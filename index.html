@@ -57195,6 +57195,41 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         "ડિકોડ કરતાં પહેલાં ફ્રેમની સંખ્યા અંદાજિત છે. આઉટપુટમાં 24 kHz ઑડિયો છે; સ્રોતનું ડિકોડિંગ અને ફાઇલના અંતનું રાઉન્ડિંગ અંતિમ સંખ્યા બદલી શકે છે. આ માહિતી બતાવવા માટે ઑડિયો વાંચવામાં કે નિકાસ કરવામાં આવતો નથી."
     ]
 });
+  // Round 933: explain exact shared doubling rejection without changing drafts.
+  Object.assign(TR_MSG, {
+  "Explain double-length draft limits": [
+    "दुगुने मसौदों की सीमा समझें",
+    "બમણા ડ્રાફ્ટની મર્યાદા સમજો"
+  ],
+  "Choose a file before checking doubled drafts.": [
+    "दुगुने मसौदे जांचने से पहले फ़ाइल चुनें।",
+    "બમણા ડ્રાફ્ટ તપાસતાં પહેલાં ફાઇલ પસંદ કરો."
+  ],
+  "Enter two valid timestamp drafts to check doubling.": [
+    "दुगुना जांचने के लिए दो मान्य समय मसौदे लिखें।",
+    "બમણું તપાસવા બે માન્ય સમય ડ્રાફ્ટ લખો."
+  ],
+  "Keep the doubled draft at or below 60 seconds.": [
+    "दुगुना मसौदा 60 सेकंड या कम रखें।",
+    "બમણો ડ્રાફ્ટ 60 સેકન્ડ કે ઓછો રાખો."
+  ],
+  "Doubling would cross the file beginning.": [
+    "दुगुना करने से फ़ाइल के आरंभ से बाहर जाएगा।",
+    "બમણું કરવાથી ફાઇલના આરંભની બહાર જશે."
+  ],
+  "Doubling would cross the file ending.": [
+    "दुगुना करने से फ़ाइल के अंत से बाहर जाएगा।",
+    "બમણું કરવાથી ફાઇલના અંતની બહાર જશે."
+  ],
+  "Doubling would cross both file edges.": [
+    "दुगुना करने से फ़ाइल के दोनों छोर से बाहर जाएगा।",
+    "બમણું કરવાથી ફાઇલના બંને છેડાની બહાર જશે."
+  ],
+  "Use a file duration within the supported timestamp precision.": [
+    "समर्थित समय सटीकता के भीतर की फ़ाइल अवधि चुनें।",
+    "સમર્થિત સમય ચોકસાઇની અંદરની ફાઇલ અવધિ વાપરો."
+  ]
+});
   // Round 932: independently preview each anchored double result.
   Object.assign(TR_MSG, {
   "Preview anchored double-length drafts": [
@@ -58937,6 +58972,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if(typeof value!=='string'||!value.trim()||!Number.isFinite(duration)||duration<=0)return null;
     var n=Number(value);return !Number.isFinite(n)||n<0||n>duration?null:window.VPExcerptFormatTimestamp840(n);
   };
+  window.VPExcerptDoubleIssue933=function(a,b,duration,anchor){
+    if(!Number.isFinite(duration)||duration<=0)return 'Choose a file before checking doubled drafts.';
+    if(duration>1000000000)return 'Use a file duration within the supported timestamp precision.';
+    var r=window.VPExcerptTimestampRange839(a,b,duration);if(!r)return 'Enter two valid timestamp drafts to check doubling.';
+    var first=Math.round(r.start*1000000),last=Math.round(r.end*1000000),length=last-first,total=Math.floor(duration*1000000);
+    if(length*2>60000000)return 'Keep the doubled draft at or below 60 seconds.';
+    var left=anchor==='start'?0:anchor==='end'?length:Math.floor(length/2),right=length-left,before=first-left<0,after=last+right>total;
+    return before&&after?'Doubling would cross both file edges.':before?'Doubling would cross the file beginning.':after?'Doubling would cross the file ending.':'';
+  };
   window.VPExcerptAnchorDouble931=function(a,b,duration,anchor){
     var r=window.VPExcerptTimestampRange839(a,b,duration);if(!r||duration>1000000000||(anchor!=='start'&&anchor!=='end'))return null;
     var first=Math.round(r.start*1000000),last=Math.round(r.end*1000000),length=last-first,total=Math.floor(duration*1000000),start=anchor==='start'?first:first-length,end=anchor==='end'?last:last+length;
@@ -59949,8 +59993,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var issue=ready()?window.VPExcerptDraftMidpointIssue877($('exTimestampStart839').value,$('exTimestampEnd839').value,$('exTimestampDuration860').value,video.duration):'';$('exTimestampMidpointIssue877').textContent=issue?T(issue):'';
       $('exTimestampMidpointPreview876').textContent=r?T('From draft midpoint preview: {a} to {b}. Not staged yet.').replace('{a}',r.start).replace('{b}',r.end):'';
     }
-    function paintAnchorDoublePreviews932(){var a=$('exTimestampStart839').value,b=$('exTimestampEnd839').value;[['start','exTimestampDoubleStartRange932','Double from start preview: {a} to {b}. Not staged.','Start-anchored doubling is unavailable for these drafts.'],['end','exTimestampDoubleEndRange932','Double from end preview: {a} to {b}. Not staged.','End-anchored doubling is unavailable for these drafts.']].forEach(function(entry){var r=ready()?window.VPExcerptAnchorDouble931(a,b,video.duration,entry[0]):null;$(entry[1]).textContent=r?T(entry[2]).replace('{a}',r.start).replace('{b}',r.end):T(entry[3]);});}
-    function paintDoublePreview930(){var r=ready()?window.VPExcerptDoubleDraft929($('exTimestampStart839').value,$('exTimestampEnd839').value,video.duration):null;$('exTimestampDoubleRange930').textContent=r?T('Double draft preview: {a} to {b}. Not staged.').replace('{a}',r.start).replace('{b}',r.end):T('Use a valid draft of at most 30 seconds with room to grow at both file edges.');}
+    function paintAnchorDoublePreviews932(){var a=$('exTimestampStart839').value,b=$('exTimestampEnd839').value;[['start','exTimestampDoubleStartRange932','Double from start preview: {a} to {b}. Not staged.','Start-anchored doubling is unavailable for these drafts.'],['end','exTimestampDoubleEndRange932','Double from end preview: {a} to {b}. Not staged.','End-anchored doubling is unavailable for these drafts.']].forEach(function(entry){var r=ready()?window.VPExcerptAnchorDouble931(a,b,video.duration,entry[0]):null;$(entry[1]).textContent=r?T(entry[2]).replace('{a}',r.start).replace('{b}',r.end):T(window.VPExcerptDoubleIssue933(a,b,ready()?video.duration:NaN,entry[0])||entry[3]);});}
+    function paintDoublePreview930(){var r=ready()?window.VPExcerptDoubleDraft929($('exTimestampStart839').value,$('exTimestampEnd839').value,video.duration):null;$('exTimestampDoubleRange930').textContent=r?T('Double draft preview: {a} to {b}. Not staged.').replace('{a}',r.start).replace('{b}',r.end):T(window.VPExcerptDoubleIssue933($('exTimestampStart839').value,$('exTimestampEnd839').value,ready()?video.duration:NaN,'middle')||'Use a valid draft of at most 30 seconds with room to grow at both file edges.');}
     function paintMiddlePreview928(){var r=ready()?window.VPExcerptMiddleHalf927($('exTimestampStart839').value,$('exTimestampEnd839').value,video.duration):null;$('exTimestampMiddleRange928').textContent=r?T('Middle half preview: {a} to {b}. Not staged.').replace('{a}',r.start).replace('{b}',r.end):T('Enter a valid draft range whose half is at least 0.1 seconds.');}
     function paintHalfPreviews926(){var a=$('exTimestampStart839').value,b=$('exTimestampEnd839').value;[['first','exTimestampFirstHalfPreview926','First half preview: {a} to {b}. Not staged.'],['last','exTimestampLastHalfPreview926','Last half preview: {a} to {b}. Not staged.']].forEach(function(entry){var r=ready()?window.VPExcerptHalfDraft925(a,b,video.duration,entry[0]):null;$(entry[1]).textContent=r?T(entry[2]).replace('{a}',r.start).replace('{b}',r.end):T('Enter a valid draft range whose half is at least 0.1 seconds.');});}
     function paintMirrorPreview924(){var a=$('exTimestampStart839').value,b=$('exTimestampEnd839').value,r=ready()?window.VPExcerptMirrorDraft923(a,b,video.duration):null;var text=!r?T('Enter a valid draft range inside this file to preview its mirror.'):window.VPExcerptDraftSame871(a,b,r.start,r.end)?T('These draft positions are already mirrored; their original text will stay unchanged.'):T('Mirrored draft preview: {a} to {b}. Not staged.').replace('{a}',r.start).replace('{b}',r.end);$('exTimestampMirrorRange924').textContent=text;}
@@ -60369,6 +60413,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     window.addEventListener('load',function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283('Preview the next redo range in timestamp drafts','#exTimestampNext896');},20740);});
     window.addEventListener('load',function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283('Preview the previous range in timestamp drafts','#exTimestampPrevious895');},20720);});
     window.addEventListener('load',function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283('Stage the entire short file in timestamp drafts','#exTimestampWhole894');},20700);});
+    window.addEventListener('load',function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283('Explain double-length draft limits','#exTimestampAnchorDoublePreview932');},21480);});
     window.addEventListener('load',function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283('Preview anchored double-length drafts','#exTimestampAnchorDoublePreview932');},21460);});
     window.addEventListener('load',function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283('Double timestamp drafts from either anchor','#exTimestampDoubleStart931');},21440);});
     window.addEventListener('load',function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283('Preview double-length timestamp drafts','#exTimestampDoublePreview930');},21420);});
@@ -66377,6 +66422,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ["Preview the next redo range in timestamp drafts", "excerpt next redo range history timestamp draft preview inspect अगली આગલી", "#exTimestampNext896"],
       ["Preview the previous range in timestamp drafts", "excerpt previous range undo history timestamp draft preview inspect पिछली પહેલાની", "#exTimestampPrevious895"],
       ["Stage the entire short file in timestamp drafts", "excerpt whole entire short file timestamp draft undo full source पूरी આખી", "#exTimestampWhole894"],
+      ["Explain double-length draft limits", "excerpt timestamp double draft rejection reason start end middle beginning ending limit दुगुना બમણો", "#exTimestampAnchorDoublePreview932"],
       ["Preview anchored double-length drafts", "excerpt timestamp draft double start end anchor preview independent read only दुगुना બમણો", "#exTimestampAnchorDoublePreview932"],
       ["Double timestamp drafts from either anchor", "excerpt timestamp draft double duration start end anchor exact text undo दुगुना બમણો", "#exTimestampDoubleStart931"],
       ["Preview double-length timestamp drafts", "excerpt timestamp draft double duration preview expanded middle bounds read only दुगुना બમણો", "#exTimestampDoublePreview930"],
