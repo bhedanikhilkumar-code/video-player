@@ -10507,6 +10507,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (e.repeat && !/^(Arrow(Left|Right|Up|Down)|[jlJL<>])$/.test(k)) { if (k === " ") e.preventDefault(); return; }
     if (lpActive319) {
       var lpH = true, lpD = lpv319.duration > 0 && isFinite(lpv319.duration);
+      // Round 49: remember where a keyboard jump started so U can swap back to it.
+      if (typeof k === "string" && (/^[0-9jlJL\[\]]$/.test(k) || k === "PageUp" || k === "PageDown" || k === "Home" || k === "End" || k === "ArrowLeft" || k === "ArrowRight")) lpv319._vpUndo49 = lpv319.currentTime;
       if (k === " " || k === "k" || k === "K") { if (lpv319.paused || lpv319._vpSoftPaused346) { var lpP319 = lpv319.play(); if (lpP319 && lpP319.catch) lpP319.catch(function () {}); } else lpv319.pause(); }
       else if (k === "ArrowLeft") { if (lpD) lpv319.currentTime = Math.max(0, lpv319.currentTime - (e.shiftKey ? 1 : (typeof dtStep === "function" ? dtStep() : 5))); }
       else if (k === "ArrowRight") { if (lpD) lpv319.currentTime = Math.min(lpv319.duration, lpv319.currentTime + (e.shiftKey ? 1 : (typeof dtStep === "function" ? dtStep() : 5))); }
@@ -10544,6 +10546,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (k === "s" || k === "S") { var lpS47 = $("lpShuffleBtn"); if (lpS47 && !lpS47.disabled) lpS47.click(); else lpH = false; }
       // Round 48: C shows or hides the loaded subtitle track under the file player, as it does for YouTube captions.
       else if (k === "c" || k === "C") { var lpTt48 = lpv319.textTracks, lpAny48 = false, lpI48; if (lpTt48 && lpTt48.length) { for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) if (lpTt48[lpI48].mode === "showing") lpAny48 = true; for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) lpTt48[lpI48].mode = lpAny48 ? "hidden" : "showing"; } else lpH = false; }
+      else if (k === "u" || k === "U") { if (lpD && typeof lpv319._vpUndo49 === "number") { var lpBack49 = lpv319.currentTime; lpv319.currentTime = Math.max(0, Math.min(lpv319.duration, lpv319._vpUndo49)); lpv319._vpUndo49 = lpBack49; } else lpH = false; }
       else if (k === "<" || k === ">") { var lpSteps384 = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3], lpI384 = 0, lpD384 = Infinity; lpSteps384.forEach(function (s, n) { var dx = Math.abs(s - lpv319.playbackRate); if (dx < lpD384) { lpD384 = dx; lpI384 = n; } }); lpI384 = Math.max(0, Math.min(lpSteps384.length - 1, lpI384 + (k === ">" ? 1 : -1))); var lpChips384 = document.querySelectorAll("#lpSpeeds .chip"); if (lpChips384[lpI384]) lpChips384[lpI384].click(); else lpv319.playbackRate = lpSteps384[lpI384]; }
       // Round 384 new 1: the file player answers the same loop and frame keys as the
       // YouTube side - A / B / X set and clear its practice loop, and , and . step one
