@@ -10513,6 +10513,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (k === "j" || k === "J") { if (lpD) lpv319.currentTime = Math.max(0, lpv319.currentTime - 10); }
       else if (k === "l" || k === "L") { if (lpD) lpv319.currentTime = Math.min(lpv319.duration, lpv319.currentTime + 10); }
       // Round 42: Page Up and Page Down jump a whole minute back or forward, clamped to the file.
+      // Round 44: the square bracket keys skip thirty seconds, between J/L and Page Up/Down.
+      else if (k === "[") { if (lpD) lpv319.currentTime = Math.max(0, lpv319.currentTime - 30); }
+      else if (k === "]") { if (lpD) lpv319.currentTime = Math.min(lpv319.duration, lpv319.currentTime + 30); }
       else if (k === "PageUp") { if (lpD) lpv319.currentTime = Math.max(0, lpv319.currentTime - 60); }
       else if (k === "PageDown") { if (lpD) lpv319.currentTime = Math.min(lpv319.duration, lpv319.currentTime + 60); }
       else if (k === "ArrowUp") { lpv319.muted = false; lpv319.volume = Math.min(1, Math.round((lpv319.volume + volStep297() / 100) * 100) / 100); }
@@ -10568,6 +10571,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     else if (k === "ArrowRight") seekBy(e.shiftKey ? 1 : (typeof dtStep === "function" ? dtStep() : 5));
     else if (k === "j" || k === "J") seekBy(-10);
     else if (k === "l" || k === "L") seekBy(10);
+    else if (k === "[") seekBy(-30);
+    else if (k === "]") seekBy(30);
     else if (k === "PageUp") seekBy(-60);
     else if (k === "PageDown") seekBy(60);
     else if (k === "ArrowUp") volBy(volStep297());
