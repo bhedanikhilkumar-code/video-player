@@ -10518,6 +10518,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (k === "ArrowUp") { lpv319.muted = false; lpv319.volume = Math.min(1, Math.round((lpv319.volume + volStep297() / 100) * 100) / 100); }
       else if (k === "ArrowDown") { lpv319.muted = false; lpv319.volume = Math.max(0, Math.round((lpv319.volume - volStep297() / 100) * 100) / 100); }
       else if (k === "m" || k === "M") lpv319.muted = !lpv319.muted;
+      // Round 43: plus, equals and minus nudge the volume like the arrow keys, for keyboards without arrows.
+      else if (k === "+" || k === "=") { lpv319.muted = false; lpv319.volume = Math.min(1, Math.round((lpv319.volume + volStep297() / 100) * 100) / 100); }
+      else if (k === "-" || k === "_") { lpv319.muted = false; lpv319.volume = Math.max(0, Math.round((lpv319.volume - volStep297() / 100) * 100) / 100); }
       else if (/^[0-9]$/.test(k)) { if (lpD) lpv319.currentTime = lpv319.duration * Number(k) / 10; }
       else if (k === "Home") { if (lpD) lpv319.currentTime = 0; }
       else if (k === "End") { if (lpD) lpv319.currentTime = Math.max(0, lpv319.duration - 1); }
@@ -10569,6 +10572,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     else if (k === "PageDown") seekBy(60);
     else if (k === "ArrowUp") volBy(volStep297());
     else if (k === "ArrowDown") volBy(-volStep297());
+    else if (k === "+" || k === "=") volBy(volStep297());
+    else if (k === "-" || k === "_") volBy(-volStep297());
     else if (k === "m" || k === "M") muteBtn.click();
     else if (k === "f" || k === "F") fsBtn.click();
     else if (k === "r" || k === "R") loopBtn.click();
