@@ -63433,6 +63433,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpMd92 = $("lpMidBtn"); if (lpMd92) lpMd92.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 2; toast(T("Jump to the middle"), 1000); });
   // Round 93: the Jump near the end button moves the open file to one second before its end.
   var lpEn93 = $("lpEndBtn"); if (lpEn93) lpEn93.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!isFinite(v.duration) || v.duration <= 0) return; v.currentTime = Math.max(0, v.duration - 1); toast(T("Jump near the end"), 1000); });
+  // Round 94: the Copy video length button copies how long the open file is.
+  var lpCl94 = $("lpCopyLenBtn"); if (lpCl94) lpCl94.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!isFinite(v.duration) || v.duration <= 0) return; var n = Math.floor(v.duration), hh = Math.floor(n / 3600), mm = Math.floor(n % 3600 / 60), ss = n % 60, txt = (hh ? hh + ":" + (mm < 10 ? "0" : "") + mm : mm) + ":" + (ss < 10 ? "0" : "") + ss; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
