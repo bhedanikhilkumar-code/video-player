@@ -10590,6 +10590,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (k === ";" || k === "'") { var lpFx60 = $(k === ";" ? "lpSilBtn" : "lpLoudBtn"); if (lpFx60 && !lpFx60.hidden && !lpFx60.disabled) { lpFx60.click(); toast(lpFx60.textContent, 1500); } else lpH = false; }
       // Round 62: the exclamation mark switches the music visualizer through its own button.
       else if (k === "!") { var lpVz62 = $("lpVizBtn"); if (lpVz62 && !lpVz62.hidden && !lpVz62.disabled) { lpVz62.click(); toast(lpVz62.textContent, 1500); } else lpH = false; }
+      // Round 81: F8 puts the subtitle timing back to zero through the Reset button of the sync buttons.
+      else if (k === "F8") { var lpSr81 = document.querySelectorAll("#lpSubSync button"); if (lpSr81.length > 2) { lpSr81[2].click(); toast(T("Subtitles") + ": " + ($("lpSubSyncVal") ? $("lpSubSyncVal").textContent : ""), 1200); } else lpH = false; }
       // Round 80: F6 and F7 move the subtitles 0.5 seconds earlier or later through the same sync buttons as the Subtitles panel.
       else if (k === "F6" || k === "F7") { var lpSy80 = document.querySelectorAll("#lpSubSync button"); if (lpSy80.length > 1) { lpSy80[k === "F7" ? 1 : 0].click(); toast(T("Subtitles") + ": " + ($("lpSubSyncVal") ? $("lpSubSyncVal").textContent : ""), 1200); } else lpH = false; }
       // Round 79: F3 and F4 move the left and right sound balance by 10 through the balance slider.
