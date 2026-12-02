@@ -10592,6 +10592,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (k === ";" || k === "'") { var lpFx60 = $(k === ";" ? "lpSilBtn" : "lpLoudBtn"); if (lpFx60 && !lpFx60.hidden && !lpFx60.disabled) { lpFx60.click(); toast(lpFx60.textContent, 1500); } else lpH = false; }
       // Round 62: the exclamation mark switches the music visualizer through its own button.
       else if (k === "!") { var lpVz62 = $("lpVizBtn"); if (lpVz62 && !lpVz62.hidden && !lpVz62.disabled) { lpVz62.click(); toast(lpVz62.textContent, 1500); } else lpH = false; }
+      // Round 83: F10 puts the volume boost, the balance and the equalizer back to normal in one press.
+      else if (k === "F10") { var lpGn83 = $("lpGain"), lpBl83 = $("lpBal"), lpFl83 = document.querySelectorAll("#lpEqPresets .chip")[0]; if (lpGn83) { lpGn83.value = "100"; lpGn83.dispatchEvent(new Event("input", { bubbles: true })); } if (lpBl83) { lpBl83.value = "0"; lpBl83.dispatchEvent(new Event("input", { bubbles: true })); } if (lpFl83) lpFl83.click(); toast(T("Sound back to normal"), 1200); }
       // Round 82: F9 saves the subtitles with the new timing through the Save synced subtitles button.
       else if (k === "F9") { var lpSs82 = document.querySelectorAll("#lpSubSync button")[3]; if (lpSs82 && !lpSs82.disabled) lpSs82.click(); else lpH = false; }
       // Round 81: F8 puts the subtitle timing back to zero through the Reset button of the sync buttons.
