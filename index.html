@@ -63587,6 +63587,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpTp114 = $("lpTenPctBtn"); if (lpTp114) lpTp114.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 10; toast(T("Jump to 10 percent"), 1000); });
   // Round 115: the Jump to 90 percent button moves the open file to nine tenths of its length.
   var lpNp115 = $("lpNinetyPctBtn"); if (lpNp115) lpNp115.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.9; toast(T("Jump to 90 percent"), 1000); });
+  // Round 116: the Stop and go to start button pauses the open file and returns to its start.
+  var lpSt116 = $("lpPauseStartBtn"); if (lpSt116) lpSt116.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.pause(); v.currentTime = 0; toast(T("Stopped"), 1000); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
