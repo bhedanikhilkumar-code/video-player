@@ -10582,6 +10582,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (k === ";" || k === "'") { var lpFx60 = $(k === ";" ? "lpSilBtn" : "lpLoudBtn"); if (lpFx60 && !lpFx60.hidden && !lpFx60.disabled) { lpFx60.click(); toast(lpFx60.textContent, 1500); } else lpH = false; }
       // Round 62: the exclamation mark switches the music visualizer through its own button.
       else if (k === "!") { var lpVz62 = $("lpVizBtn"); if (lpVz62 && !lpVz62.hidden && !lpVz62.disabled) { lpVz62.click(); toast(lpVz62.textContent, 1500); } else lpH = false; }
+      // Round 73: the tilde key puts the left and right balance back to the center through its own slider.
+      else if (k === "~") { var lpBa73 = $("lpBal"); if (lpBa73 && !lpBa73.disabled) { lpBa73.value = "0"; lpBa73.dispatchEvent(new Event("input", { bubbles: true })); toast(T("Balance") + ": " + T("Center"), 1200); } else lpH = false; }
       // Round 72: the pipe key opens the subtitle file chooser through the Load .srt / .vtt button.
       else if (k === "|") { var lpSu72 = $("lpSubBtn"); if (lpSu72 && !lpSu72.hidden && !lpSu72.disabled) lpSu72.click(); else lpH = false; }
       // Round 71: the backtick key presses the Cast button, only where the browser offers it.
