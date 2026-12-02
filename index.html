@@ -10572,6 +10572,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (k === ";" || k === "'") { var lpFx60 = $(k === ";" ? "lpSilBtn" : "lpLoudBtn"); if (lpFx60 && !lpFx60.hidden && !lpFx60.disabled) { lpFx60.click(); toast(lpFx60.textContent, 1500); } else lpH = false; }
       // Round 62: the exclamation mark switches the music visualizer through its own button.
       else if (k === "!") { var lpVz62 = $("lpVizBtn"); if (lpVz62 && !lpVz62.hidden && !lpVz62.disabled) { lpVz62.click(); toast(lpVz62.textContent, 1500); } else lpH = false; }
+      // Round 63: the hash key copies the picked file list through its own button.
+      else if (k === "#") { var lpCp63 = $("lpCopyBtn"); if (lpCp63 && !lpCp63.hidden && !lpCp63.disabled && lpCp63.offsetParent) lpCp63.click(); else lpH = false; }
       else if (k === "u" || k === "U") { if (lpD && typeof lpv319._vpUndo49 === "number") { var lpBack49 = lpv319.currentTime; lpv319.currentTime = Math.max(0, Math.min(lpv319.duration, lpv319._vpUndo49)); lpv319._vpUndo49 = lpBack49; } else lpH = false; }
       else if (k === "<" || k === ">") { var lpSteps384 = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3], lpI384 = 0, lpD384 = Infinity; lpSteps384.forEach(function (s, n) { var dx = Math.abs(s - lpv319.playbackRate); if (dx < lpD384) { lpD384 = dx; lpI384 = n; } }); lpI384 = Math.max(0, Math.min(lpSteps384.length - 1, lpI384 + (k === ">" ? 1 : -1))); var lpChips384 = document.querySelectorAll("#lpSpeeds .chip"); if (lpChips384[lpI384]) lpChips384[lpI384].click(); else lpv319.playbackRate = lpSteps384[lpI384]; }
       // Round 384 new 1: the file player answers the same loop and frame keys as the
