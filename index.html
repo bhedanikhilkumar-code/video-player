@@ -63517,6 +63517,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpQt104 = $("lpQuarterBtn"); if (lpQt104) lpQt104.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 4; toast(T("Jump to a quarter"), 1000); });
   // Round 105: the Jump to three quarters button moves the open file to three quarters of its length.
   var lpQ3105 = $("lpThreeQBtn"); if (lpQ3105) lpQ3105.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 3 / 4; toast(T("Jump to three quarters"), 1000); });
+  // Round 106: the Copy file size button copies the size of the open file.
+  var lpCb106 = $("lpCopyBytesBtn"); if (lpCb106) lpCb106.addEventListener("click", function () { var f = (typeof localFiles !== "undefined" && localIndex >= 0) ? localFiles[localIndex] : null; if (!f || typeof f.size !== "number") return; var b = f.size, txt = b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(1) + " MB"; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
