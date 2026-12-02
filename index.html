@@ -64776,6 +64776,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpFw240284 = $("lpFwd240Btn"); if (lpFw240284) lpFw240284.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 240); toast(T("Forward 240 seconds"), 1000); });
   // Round 285: the Forward 300 seconds button moves the open file forward 300 seconds, stopping at the end.
   var lpFw300285 = $("lpFwd300Btn"); if (lpFw300285) lpFw300285.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 300); toast(T("Forward 300 seconds"), 1000); });
+  // Round 286: the Forward 600 seconds button moves the open file forward 600 seconds, stopping at the end.
+  var lpFw600286 = $("lpFwd600Btn"); if (lpFw600286) lpFw600286.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 600); toast(T("Forward 600 seconds"), 1000); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
