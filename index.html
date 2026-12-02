@@ -63363,6 +63363,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     setTimeout(applyCues, 1200);
   })();
   if (subBtn) subBtn.addEventListener("click", function () { subFile.click(); });
+  // Round 84: the Reset sound button puts the volume boost, the balance and the equalizer back to normal, like F10.
+  var lpRs84 = $("lpSoundResetBtn"); if (lpRs84) lpRs84.addEventListener("click", function () { var g = $("lpGain"), bl = $("lpBal"), fl = document.querySelectorAll("#lpEqPresets .chip")[0]; if (g) { g.value = "100"; g.dispatchEvent(new Event("input", { bubbles: true })); } if (bl) { bl.value = "0"; bl.dispatchEvent(new Event("input", { bubbles: true })); } if (fl) fl.click(); toast(T("Sound back to normal"), 1200); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
