@@ -63391,6 +63391,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpCt86 = $("lpCopyTimeBtn"); if (lpCt86) lpCt86.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var n = Math.max(0, Math.floor(v.currentTime || 0)), hh = Math.floor(n / 3600), mm = Math.floor(n % 3600 / 60), ss = n % 60, txt = (hh ? hh + ":" + (mm < 10 ? "0" : "") + mm : mm) + ":" + (ss < 10 ? "0" : "") + ss; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 87: the Mute or unmute button switches the sound of the open file off and on.
   var lpMu87 = $("lpMuteBtn"); if (lpMu87) lpMu87.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = !v.muted; lpMu87.setAttribute("aria-pressed", v.muted ? "true" : "false"); toast(T(v.muted ? "Muted" : "Sound on"), 1200); });
+  // Round 88: the Loop this file button repeats the open file, like the O key.
+  var lpLf88 = $("lpLoopFileBtn"); if (lpLf88) lpLf88.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.loop = !v.loop; lpLf88.setAttribute("aria-pressed", v.loop ? "true" : "false"); toast(T(v.loop ? "Repeat file: on" : "Repeat file: off"), 1200); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
