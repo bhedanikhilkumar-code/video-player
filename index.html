@@ -64196,6 +64196,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpS135201 = $("lpSpd135Btn"); if (lpS135201) lpS135201.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.35; toast(T("Speed") + ": 1.35x", 1000); });
   // Round 202: the Speed to 1.65x button sets the playback speed of the open file to 1.65x.
   var lpS165202 = $("lpSpd165Btn"); if (lpS165202) lpS165202.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.65; toast(T("Speed") + ": 1.65x", 1000); });
+  // Round 203: the Speed to 1.85x button sets the playback speed of the open file to 1.85x.
+  var lpS185203 = $("lpSpd185Btn"); if (lpS185203) lpS185203.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.85; toast(T("Speed") + ": 1.85x", 1000); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
