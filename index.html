@@ -10580,6 +10580,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (k === ";" || k === "'") { var lpFx60 = $(k === ";" ? "lpSilBtn" : "lpLoudBtn"); if (lpFx60 && !lpFx60.hidden && !lpFx60.disabled) { lpFx60.click(); toast(lpFx60.textContent, 1500); } else lpH = false; }
       // Round 62: the exclamation mark switches the music visualizer through its own button.
       else if (k === "!") { var lpVz62 = $("lpVizBtn"); if (lpVz62 && !lpVz62.hidden && !lpVz62.disabled) { lpVz62.click(); toast(lpVz62.textContent, 1500); } else lpH = false; }
+      // Round 71: the backtick key presses the Cast button, only where the browser offers it.
+      else if (k === "`") { var lpCa71 = $("lpCastBtn"); if (lpCa71 && !lpCa71.hidden && !lpCa71.disabled) lpCa71.click(); else lpH = false; }
       // Round 70: the star key puts the volume boost back to 100 percent through its own slider.
       else if (k === "*") { var lpGr70 = $("lpGain"); if (lpGr70 && !lpGr70.disabled) { lpGr70.value = "100"; lpGr70.dispatchEvent(new Event("input", { bubbles: true })); toast(T("Volume boost") + ": 100%", 1200); } else lpH = false; }
       // Round 69: the round brackets pick the previous and next frame step size through its own list.
