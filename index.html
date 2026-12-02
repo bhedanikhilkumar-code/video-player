@@ -63510,6 +63510,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpB30103 = $("lpBack30Btn"); if (lpB30103) lpB30103.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, (v.currentTime || 0) - 30); toast(T("Back 30 seconds"), 1000); });
   // Round 104: the Jump to a quarter button moves the open file to a quarter of its length.
   var lpQt104 = $("lpQuarterBtn"); if (lpQt104) lpQt104.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 4; toast(T("Jump to a quarter"), 1000); });
+  // Round 105: the Jump to three quarters button moves the open file to three quarters of its length.
+  var lpQ3105 = $("lpThreeQBtn"); if (lpQ3105) lpQ3105.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 3 / 4; toast(T("Jump to three quarters"), 1000); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
