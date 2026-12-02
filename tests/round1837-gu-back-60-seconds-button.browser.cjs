@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
+await p.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());await p.waitForFunction(()=>lpVideo.readyState>=2);await p.waitForTimeout(500);
+for(let i=0;i<2;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>langBtn.getAttribute('aria-busy')==='false');await p.waitForTimeout(300)}
+assert.equal(await p.evaluate(()=>document.documentElement.lang),'gu');
+assert.match(await p.evaluate(()=>document.getElementById('lpBack60Btn').textContent),/60 \u0ab8\u0ac7\u0a95\u0aa8\u0acd\u0aa1 \u0aaa\u0abe\u0a9b\u0ab3/);
+assert.deepEqual(errors,[]);console.log('PASS Back 60 seconds button in Gujarati');});
