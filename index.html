@@ -63664,6 +63664,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpSr125 = $("lpSlowStartBtn"); if (lpSr125) lpSr125.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.75; v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); toast(T("Speed") + ": 0.75x", 1000); });
   // Round 126: the Fast replay from start button plays the open file again from the start at 1.5x.
   var lpFr126 = $("lpFastStartBtn"); if (lpFr126) lpFr126.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.5; v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); toast(T("Speed") + ": 1.5x", 1000); });
+  // Round 127: the Play from the middle button starts the open file from its halfway point.
+  var lpPm127 = $("lpPlayMidBtn"); if (lpPm127) lpPm127.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 2; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
