@@ -63594,6 +63594,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpNp115 = $("lpNinetyPctBtn"); if (lpNp115) lpNp115.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.9; toast(T("Jump to 90 percent"), 1000); });
   // Round 116: the Stop and go to start button pauses the open file and returns to its start.
   var lpSt116 = $("lpPauseStartBtn"); if (lpSt116) lpSt116.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.pause(); v.currentTime = 0; toast(T("Stopped"), 1000); });
+  // Round 117: the Volume up a little button raises the volume of the open file by 10 percent.
+  var lpVu117 = $("lpVolUpBtn"); if (lpVu117) lpVu117.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; v.volume = Math.min(1, Math.round((v.volume + 0.1) * 100) / 100); toast(T("Volume") + ": " + Math.round(v.volume * 100) + "%", 1000); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
