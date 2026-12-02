@@ -63636,6 +63636,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpF5121 = $("lpFwd5Btn"); if (lpF5121) lpF5121.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 5); toast(T("Forward 5 seconds"), 1000); });
   // Round 122: the Mute and go to start button silences the open file and returns to its start.
   var lpMs122 = $("lpMuteStartBtn"); if (lpMs122) lpMs122.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = true; v.currentTime = 0; toast(T("Muted"), 1000); });
+  // Round 123: the Copy total length with time button copies the current time and the total length together.
+  var lpCe123 = $("lpCopyEndBtn"); if (lpCe123) lpCe123.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration)) return; var f = function (x) { var n = Math.max(0, Math.floor(x || 0)), m = Math.floor(n / 60), s = n % 60; return m + ":" + (s < 10 ? "0" : "") + s; }; var txt = f(v.currentTime) + " / " + f(v.duration); try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
