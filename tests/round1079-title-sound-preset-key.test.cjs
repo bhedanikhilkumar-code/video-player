@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict');const src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+assert.ok(src.includes('"Sound preset key": ["साउंड प्रीसेट कुंजी", "સાઉન્ડ પ્રીસેટ કી"]'));
+console.log('PASS Sound preset key has Hindi and Gujarati names');
