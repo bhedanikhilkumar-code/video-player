@@ -2,5 +2,5 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
 for(let i=0;i<1;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>langBtn.getAttribute('aria-busy')==='false');await p.waitForTimeout(300)}
 assert.equal(await p.evaluate(()=>document.documentElement.lang),'hi');
 const html=await p.evaluate(()=>document.getElementById('sc48').textContent);
-assert.match(html,/\u092c\u0948\u0932\u0947\u0902\u0938 \u092c\u093e\u090f\u0901 / \u0926\u093e\u090f\u0901/,html);assert.doesNotMatch(html,/with a file open/);
+assert.match(html,/\u092c\u0948\u0932\u0947\u0902\u0938 \u092c\u093e\u090f\u0901 \/ \u0926\u093e\u090f\u0901/,html);assert.doesNotMatch(html,/with a file open/);
 assert.deepEqual(errors,[]);console.log('PASS Hindi shortcut row sc48');});
