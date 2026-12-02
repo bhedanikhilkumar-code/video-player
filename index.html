@@ -63678,6 +63678,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpPm127 = $("lpPlayMidBtn"); if (lpPm127) lpPm127.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 2; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   // Round 128: the Play the last seconds button starts the open file about one second before its end.
   var lpPl128 = $("lpPlayLastBtn"); if (lpPl128) lpPl128.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = Math.max(0, v.duration - 1); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
+  // Round 129: the Play from a quarter button starts the open file a quarter of the way in.
+  var lpPq129 = $("lpPlayQuarterBtn"); if (lpPq129) lpPq129.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 4; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
