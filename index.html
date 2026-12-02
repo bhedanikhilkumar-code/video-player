@@ -63699,6 +63699,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpP3130 = $("lpPlayThreeQBtn"); if (lpP3130) lpP3130.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 3 / 4; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   // Round 131: the Pause at the middle button pauses the open file at its halfway point.
   var lpPz131 = $("lpPauseMidBtn"); if (lpPz131) lpPz131.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.pause(); v.currentTime = v.duration / 2; });
+  // Round 132: the Pause near the end button pauses the open file one second before its end.
+  var lpPe132 = $("lpPauseEndBtn"); if (lpPe132) lpPe132.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.pause(); v.currentTime = Math.max(0, v.duration - 1); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
