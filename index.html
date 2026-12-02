@@ -63573,6 +63573,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpSh112 = $("lpSpeedHalfBtn"); if (lpSh112) lpSh112.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.5; toast(T("Speed") + ": 0.5x", 1000); });
   // Round 113: the Copy progress percent button copies how far the open file has played, as a percent.
   var lpCp113 = $("lpCopyPctBtn"); if (lpCp113) lpCp113.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; var txt = Math.round((v.currentTime || 0) / v.duration * 100) + "%"; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
+  // Round 114: the Jump to 10 percent button moves the open file to a tenth of its length.
+  var lpTp114 = $("lpTenPctBtn"); if (lpTp114) lpTp114.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 10; toast(T("Jump to 10 percent"), 1000); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
