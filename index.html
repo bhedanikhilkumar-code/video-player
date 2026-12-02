@@ -10584,6 +10584,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (k === ";" || k === "'") { var lpFx60 = $(k === ";" ? "lpSilBtn" : "lpLoudBtn"); if (lpFx60 && !lpFx60.hidden && !lpFx60.disabled) { lpFx60.click(); toast(lpFx60.textContent, 1500); } else lpH = false; }
       // Round 62: the exclamation mark switches the music visualizer through its own button.
       else if (k === "!") { var lpVz62 = $("lpVizBtn"); if (lpVz62 && !lpVz62.hidden && !lpVz62.disabled) { lpVz62.click(); toast(lpVz62.textContent, 1500); } else lpH = false; }
+      // Round 75: the double quote key adds a chapter at the current time through the Add chapter here button.
+      else if (k === "\"") { var lpCh75 = $("lpChAdd"); if (lpCh75 && !lpCh75.hidden && !lpCh75.disabled) lpCh75.click(); else lpH = false; }
       // Round 74: the colon key opens the file chooser again through the Choose files button, to pick more files.
       else if (k === ":") { var lpPk74 = $("lpPickBtn"); if (lpPk74 && !lpPk74.hidden && !lpPk74.disabled) lpPk74.click(); else lpH = false; }
       // Round 73: the tilde key puts the left and right balance back to the center through its own slider.
