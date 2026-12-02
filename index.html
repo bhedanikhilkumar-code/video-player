@@ -10587,6 +10587,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (k === ";" || k === "'") { var lpFx60 = $(k === ";" ? "lpSilBtn" : "lpLoudBtn"); if (lpFx60 && !lpFx60.hidden && !lpFx60.disabled) { lpFx60.click(); toast(lpFx60.textContent, 1500); } else lpH = false; }
       // Round 62: the exclamation mark switches the music visualizer through its own button.
       else if (k === "!") { var lpVz62 = $("lpVizBtn"); if (lpVz62 && !lpVz62.hidden && !lpVz62.disabled) { lpVz62.click(); toast(lpVz62.textContent, 1500); } else lpH = false; }
+      // Round 78: F2 puts the equalizer back to Flat through the first sound preset chip.
+      else if (k === "F2") { var lpFl78 = document.querySelectorAll("#lpEqPresets .chip")[0]; if (lpFl78) { lpFl78.click(); toast(T("Flat"), 1200); } else lpH = false; }
       // Round 77: the Insert key picks the next subtitle size (Small, Medium, Large) through the same chips as the Subtitles panel.
       else if (k === "Insert") { var lpSz77 = document.querySelectorAll("#lpSubSizes .chip"), lpAt77 = -1, lpJ77; for (lpJ77 = 0; lpJ77 < lpSz77.length; lpJ77++) if (lpSz77[lpJ77].classList.contains("active")) lpAt77 = lpJ77; if (lpSz77.length) { lpSz77[(lpAt77 + 1) % lpSz77.length].click(); toast(lpSz77[(lpAt77 + 1) % lpSz77.length].textContent, 1200); } else lpH = false; }
       // Round 76: the question mark key picks the next sound preset (Flat, Bass boost, Vocal, Treble boost) through the same chips as the Equalizer.
