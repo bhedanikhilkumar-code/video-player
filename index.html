@@ -10575,6 +10575,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (k === ";" || k === "'") { var lpFx60 = $(k === ";" ? "lpSilBtn" : "lpLoudBtn"); if (lpFx60 && !lpFx60.hidden && !lpFx60.disabled) { lpFx60.click(); toast(lpFx60.textContent, 1500); } else lpH = false; }
       // Round 62: the exclamation mark switches the music visualizer through its own button.
       else if (k === "!") { var lpVz62 = $("lpVizBtn"); if (lpVz62 && !lpVz62.hidden && !lpVz62.disabled) { lpVz62.click(); toast(lpVz62.textContent, 1500); } else lpH = false; }
+      // Round 66: the curly braces nudge the volume boost down and up by 10 percent through its own slider.
+      else if (k === "{" || k === "}") { var lpGn66 = $("lpGain"); if (lpGn66 && !lpGn66.disabled) { var lpV66 = Math.max(Number(lpGn66.min) || 100, Math.min(Number(lpGn66.max) || 300, (Number(lpGn66.value) || 100) + (k === "}" ? 10 : -10))); lpGn66.value = String(lpV66); lpGn66.dispatchEvent(new Event("input", { bubbles: true })); toast(T("Volume boost") + ": " + lpV66 + "%", 1200); } else lpH = false; }
       // Round 65: the at sign opens the speaker chooser through its own button, only where the browser offers one.
       else if (k === "@") { var lpSk65 = $("lpSinkBtn"); if (lpSk65 && !lpSk65.hidden && !lpSk65.disabled) lpSk65.click(); else lpH = false; }
       // Round 63: the hash key copies the picked file list through its own button.
