@@ -64014,6 +64014,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpBk2175 = $("lpBack2Btn"); if (lpBk2175) lpBk2175.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 2); toast(T("Back 2 seconds"), 1000); });
   // Round 176: the Volume to 30 percent button sets the volume of the open file to 30 percent.
   var lpV30176 = $("lpVol30Btn"); if (lpV30176) lpV30176.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; v.volume = 0.3; toast(T("Volume") + ": 30%", 1000); });
+  // Round 177: the Volume to 70 percent button sets the volume of the open file to 70 percent.
+  var lpV70177 = $("lpVol70Btn"); if (lpV70177) lpV70177.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; v.volume = 0.7; toast(T("Volume") + ": 70%", 1000); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
