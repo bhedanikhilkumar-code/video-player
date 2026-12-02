@@ -63608,6 +63608,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpVu117 = $("lpVolUpBtn"); if (lpVu117) lpVu117.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; v.volume = Math.min(1, Math.round((v.volume + 0.1) * 100) / 100); toast(T("Volume") + ": " + Math.round(v.volume * 100) + "%", 1000); });
   // Round 118: the Volume down a little button lowers the volume of the open file by 10 percent.
   var lpVd118 = $("lpVolDownBtn"); if (lpVd118) lpVd118.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; v.volume = Math.max(0, Math.round((v.volume - 0.1) * 100) / 100); toast(T("Volume") + ": " + Math.round(v.volume * 100) + "%", 1000); });
+  // Round 119: the Copy name without extension button copies the open file name without its extension.
+  var lpCbn119 = $("lpCopyBaseBtn"); if (lpCbn119) lpCbn119.addEventListener("click", function () { var f = (typeof localFiles !== "undefined" && localIndex >= 0) ? localFiles[localIndex] : null; if (!f || !f.name) return; var txt = f.name.replace(/\.[^.\/]+$/, "") || f.name; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
