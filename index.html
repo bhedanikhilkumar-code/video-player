@@ -63986,6 +63986,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpFw60171 = $("lpFwd60Btn"); if (lpFw60171) lpFw60171.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 60); toast(T("Forward 60 seconds"), 1000); });
   // Round 172: the Back 3 seconds button moves the open file back 3 seconds, stopping at the start.
   var lpBk3172 = $("lpBack3Btn"); if (lpBk3172) lpBk3172.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 3); toast(T("Back 3 seconds"), 1000); });
+  // Round 173: the Forward 3 seconds button moves the open file forward 3 seconds, stopping at the end.
+  var lpFw3173 = $("lpFwd3Btn"); if (lpFw3173) lpFw3173.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 3); toast(T("Forward 3 seconds"), 1000); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
