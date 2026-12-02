@@ -63482,6 +63482,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpSd99 = $("lpSpeedDownBtn"); if (lpSd99) lpSd99.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = Math.max(0.25, Math.round(((v.playbackRate || 1) - 0.25) * 100) / 100); toast(T("Speed") + ": " + v.playbackRate + "x", 1000); });
   // Round 100: the Copy playback speed button copies the current speed of the open file.
   var lpCs100 = $("lpCopySpeedBtn"); if (lpCs100) lpCs100.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var txt = (v.playbackRate || 1) + "x"; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
+  // Round 101: the Copy time left button copies how much of the open file is left.
+  var lpCl101 = $("lpCopyLeftBtn"); if (lpCl101) lpCl101.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration)) return; var n = Math.max(0, Math.floor(v.duration - (v.currentTime || 0))), hh = Math.floor(n / 3600), mm = Math.floor(n % 3600 / 60), ss = n % 60, txt = (hh ? hh + ":" + (mm < 10 ? "0" : "") + mm : mm) + ":" + (ss < 10 ? "0" : "") + ss; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
