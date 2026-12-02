@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
+await p.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());await p.waitForFunction(()=>lpVideo.readyState>=2);await p.waitForTimeout(500);
+for(let i=0;i<1;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>langBtn.getAttribute('aria-busy')==='false');await p.waitForTimeout(300)}
+assert.equal(await p.evaluate(()=>document.documentElement.lang),'hi');
+assert.match(await p.evaluate(()=>document.getElementById('lpFwd10Btn').textContent),/10 \u0938\u0947\u0915\u0902\u0921 \u0906\u0917\u0947/);
+assert.deepEqual(errors,[]);console.log('PASS Forward 10 seconds button in Hindi');});
