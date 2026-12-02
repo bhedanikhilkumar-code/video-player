@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict');const src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+assert.ok(src.includes('"Speed 0.6x button": ["गति 0.6x करें बटन", "ઝડપ 0.6x કરો બટન"]'));
+console.log('PASS Speed 0.6x button has Hindi and Gujarati names');
