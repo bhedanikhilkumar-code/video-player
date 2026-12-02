@@ -10585,6 +10585,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (k === ";" || k === "'") { var lpFx60 = $(k === ";" ? "lpSilBtn" : "lpLoudBtn"); if (lpFx60 && !lpFx60.hidden && !lpFx60.disabled) { lpFx60.click(); toast(lpFx60.textContent, 1500); } else lpH = false; }
       // Round 62: the exclamation mark switches the music visualizer through its own button.
       else if (k === "!") { var lpVz62 = $("lpVizBtn"); if (lpVz62 && !lpVz62.hidden && !lpVz62.disabled) { lpVz62.click(); toast(lpVz62.textContent, 1500); } else lpH = false; }
+      // Round 76: the question mark key picks the next sound preset (Flat, Bass boost, Vocal, Treble boost) through the same chips as the Equalizer.
+      else if (k === "?") { var lpEq76 = document.querySelectorAll("#lpEqPresets .chip"), lpAt76 = -1, lpJ76; for (lpJ76 = 0; lpJ76 < lpEq76.length; lpJ76++) if (lpEq76[lpJ76].getAttribute("aria-pressed") === "true") lpAt76 = lpJ76; if (lpEq76.length) { lpEq76[(lpAt76 + 1) % lpEq76.length].click(); toast(lpEq76[(lpAt76 + 1) % lpEq76.length].textContent, 1200); } else lpH = false; }
       // Round 75: the double quote key adds a chapter at the current time through the Add chapter here button.
       else if (k === "\"") { var lpCh75 = $("lpChAdd"); if (lpCh75 && !lpCh75.hidden && !lpCh75.disabled) lpCh75.click(); else lpH = false; }
       // Round 74: the colon key opens the file chooser again through the Choose files button, to pick more files.
