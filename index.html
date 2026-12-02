@@ -63860,6 +63860,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpJ40153 = $("lpJump40Btn"); if (lpJ40153) lpJ40153.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.4; toast(T("Jump to 40 percent"), 1000); });
   // Round 154: the Jump to 60 percent button moves the open file to 60 percent of its length.
   var lpJ60154 = $("lpJump60Btn"); if (lpJ60154) lpJ60154.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.6; toast(T("Jump to 60 percent"), 1000); });
+  // Round 155: the Jump to 80 percent button moves the open file to 80 percent of its length.
+  var lpJ80155 = $("lpJump80Btn"); if (lpJ80155) lpJ80155.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.8; toast(T("Jump to 80 percent"), 1000); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
