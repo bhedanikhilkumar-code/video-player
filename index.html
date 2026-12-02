@@ -10577,6 +10577,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (k === ";" || k === "'") { var lpFx60 = $(k === ";" ? "lpSilBtn" : "lpLoudBtn"); if (lpFx60 && !lpFx60.hidden && !lpFx60.disabled) { lpFx60.click(); toast(lpFx60.textContent, 1500); } else lpH = false; }
       // Round 62: the exclamation mark switches the music visualizer through its own button.
       else if (k === "!") { var lpVz62 = $("lpVizBtn"); if (lpVz62 && !lpVz62.hidden && !lpVz62.disabled) { lpVz62.click(); toast(lpVz62.textContent, 1500); } else lpH = false; }
+      // Round 68: the dollar key saves the picked file list as a text file through its own button.
+      else if (k === "$") { var lpTx68 = $("lpTxtBtn"); if (lpTx68 && !lpTx68.hidden && !lpTx68.disabled && lpTx68.offsetParent) lpTx68.click(); else lpH = false; }
       // Round 67: percent, caret and ampersand sort the picked files by name, size and date through their own buttons.
       else if (k === "%" || k === "^" || k === "&") { var lpSo67 = $(k === "%" ? "lpSortBtn" : k === "^" ? "lpSizeBtn" : "lpDateBtn"); if (lpSo67 && !lpSo67.hidden && !lpSo67.disabled && lpSo67.offsetParent) { lpSo67.click(); toast(lpSo67.textContent, 1500); } else lpH = false; }
       // Round 66: the curly braces nudge the volume boost down and up by 10 percent through its own slider.
