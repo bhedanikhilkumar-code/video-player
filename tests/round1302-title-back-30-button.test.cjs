@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict');const src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+assert.ok(src.includes('"Back 30s button": ["30 सेकंड पीछे बटन", "30 સેકન્ડ પાછળ બટન"]'));
+console.log('PASS Back 30s button has Hindi and Gujarati names');
