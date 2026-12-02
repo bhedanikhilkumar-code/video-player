@@ -63377,6 +63377,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpRs84 = $("lpSoundResetBtn"); if (lpRs84) lpRs84.addEventListener("click", function () { var g = $("lpGain"), bl = $("lpBal"), fl = document.querySelectorAll("#lpEqPresets .chip")[0]; if (g) { g.value = "100"; g.dispatchEvent(new Event("input", { bubbles: true })); } if (bl) { bl.value = "0"; bl.dispatchEvent(new Event("input", { bubbles: true })); } if (fl) fl.click(); toast(T("Sound back to normal"), 1200); });
   // Round 85: the Restart file button jumps the open file back to its start.
   var lpRe85 = $("lpRestartBtn"); if (lpRe85) lpRe85.addEventListener("click", function () { var v = $("lpVideo"); if (v) { v.currentTime = 0; toast(T("Back at the start"), 1200); } });
+  // Round 86: the Copy current time button copies the current time of the open file, like 1:05, to the clipboard.
+  var lpCt86 = $("lpCopyTimeBtn"); if (lpCt86) lpCt86.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var n = Math.max(0, Math.floor(v.currentTime || 0)), hh = Math.floor(n / 3600), mm = Math.floor(n % 3600 / 60), ss = n % 60, txt = (hh ? hh + ":" + (mm < 10 ? "0" : "") + mm : mm) + ":" + (ss < 10 ? "0" : "") + ss; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
