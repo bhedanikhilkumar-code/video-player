@@ -64778,6 +64778,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpCk342 = $("lpCopyPreloadBtn"); if (lpCk342) lpCk342.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = ({auto:"Auto",metadata:"Metadata",none:"None"}[String(v.preload || "auto").toLowerCase()] || "Auto"); try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 343: the Copy repeat flag button copies whether the whole video repeats: On or Off.
   var lpCk343 = $("lpCopyLoopFlagBtn"); if (lpCk343) lpCk343.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = (v.loop ? "On" : "Off"); try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
+  // Round 344: the Copy seeking state button copies whether the player is jumping to a new time right now: Seeking or Not seeking.
+  var lpCk344 = $("lpCopySeekBtn"); if (lpCk344) lpCk344.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = (v.seeking ? "Seeking" : "Not seeking"); try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 125: the Slow replay from start button plays the open file again from the start at 0.75x.
   var lpSr125 = $("lpSlowStartBtn"); if (lpSr125) lpSr125.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.75; v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); toast(T("Speed") + ": 0.75x", 1000); });
   // Round 126: the Fast replay from start button plays the open file again from the start at 1.5x.
