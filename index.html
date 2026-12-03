@@ -73346,6 +73346,8 @@ if (window.__vpApplyLang) window.__vpApplyLang();
 #remList517 li span{overflow-wrap:anywhere;min-width:0}
 
 #remEditNote518[hidden],#remEditCancel518[hidden]{display:none!important}
+/* Touch targets: every collapsible heading is at least 44px tall on touch screens and narrow phones. */
+@media (pointer:coarse),(max-width:520px){details>summary{box-sizing:border-box;min-height:44px!important;display:flex;align-items:center}}
 </style>
 </body>
           </html>
