@@ -62135,6 +62135,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Copy preload setting button", "#lpCopyPreloadBtn"); }, 38720); });
 
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Copy repeat flag button", "#lpCopyLoopFlagBtn"); }, 38720); });
+  window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Full screen button", "#lpFullBtn"); }, 38800); });
 
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Copy seeking state button", "#lpCopySeekBtn"); }, 38720); });
 
@@ -65872,7 +65873,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   if (!vid || !btn) return;
   if (!vid.requestFullscreen && !vid.webkitRequestFullscreen && !vid.webkitEnterFullscreen) return;
   btn.hidden = false;
-  if (window.vpTrAdd) window.vpTrAdd({ "Exit full screen": ["\u092b\u0941\u0932 \u0938\u094d\u0915\u094d\u0930\u0940\u0928 \u0938\u0947 \u092c\u093e\u0939\u0930", "\u0aab\u0ac1\u0ab2 \u0ab8\u0acd\u0a95\u0acd\u0ab0\u0ac0\u0aa8\u0ac7\u0aa5\u0ac0 \u0aac\u0ab9\u0abe\u0ab0"] });
+  if (window.vpTrAdd) window.vpTrAdd({ "Exit full screen":["\u092b\u0941\u0932 \u0938\u094d\u0915\u094d\u0930\u0940\u0928 \u0938\u0947 \u092c\u093e\u0939\u0930", "\u0aab\u0ac1\u0ab2 \u0ab8\u0acd\u0a95\u0acd\u0ab0\u0ac0\u0aa8\u0ac7\u0aa5\u0ac0 \u0aac\u0ab9\u0abe\u0ab0"], "Full screen button": ["\u092b\u0941\u0932 \u0938\u094d\u0915\u094d\u0930\u0940\u0928 \u092c\u091f\u0928", "\u0aab\u0ac1\u0ab2 \u0ab8\u0acd\u0a95\u0acd\u0ab0\u0ac0\u0aa8 \u0aac\u0a9f\u0aa8"], "Full screen button (local file)": ["\u092b\u0941\u0932 \u0938\u094d\u0915\u094d\u0930\u0940\u0928 \u092c\u091f\u0928 (\u0932\u094b\u0915\u0932 \u092b\u093c\u093e\u0907\u0932)", "\u0aab\u0ac1\u0ab2 \u0ab8\u0acd\u0a95\u0acd\u0ab0\u0ac0\u0aa8 \u0aac\u0a9f\u0aa8 (\u0ab2\u0acb\u0a95\u0ab2 \u0aab\u0abe\u0a87\u0ab2)"] });
   function label() { btn.textContent = T(document.fullscreenElement || document.webkitFullscreenElement ? "Exit full screen" : "Full screen"); }
   btn.addEventListener("click", function () {
     if (document.fullscreenElement || document.webkitFullscreenElement) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} return; }
@@ -69409,6 +69410,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ["Current chapter marked on local files", "current chapter local file now playing which chapter highlight", "#lpChH"],
       ["Copy the community chapter list", "copy chapters youtube community chapter list text clipboard paste notes", "#chapBtn306"],
       ["Picture in picture (local file)", "pip picture floating", "#lpPip"],
+      ["Full screen button (local file)", "full screen fullscreen button local file video iphone landscape", "#lpFullBtn"],
       ["Device mini player stays docked while scrolling", "local mini dock fixed popover scroll stability", "#lp"],
       ["Back returns to the device video", "device mini back scroll actual video return no redock", "#lp"],
       ["Device mini player respects Save and Cancel", "device mini dialog save cancel popover overlay", "#lp"],
