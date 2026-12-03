@@ -4023,6 +4023,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }).observe(document.body, { childList: true });
 
   window.T = T;
+  /* Later scripts live outside this closure; this lets them register Hindi and Gujarati text. */
+  window.vpTrAdd = function (o) { try { Object.assign(TR_MSG, o); } catch (e) {} };
   window.__vpIsPlaying = function () { return !!(playing && iframe && ready); };
   window.__vpCapturePlayback346 = function () {
     var v = $("lpVideo"), ref446=$("lcVideo445");
@@ -65870,6 +65872,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   if (!vid || !btn) return;
   if (!vid.requestFullscreen && !vid.webkitRequestFullscreen && !vid.webkitEnterFullscreen) return;
   btn.hidden = false;
+  if (window.vpTrAdd) window.vpTrAdd({ "Exit full screen": ["\u092b\u0941\u0932 \u0938\u094d\u0915\u094d\u0930\u0940\u0928 \u0938\u0947 \u092c\u093e\u0939\u0930", "\u0aab\u0ac1\u0ab2 \u0ab8\u0acd\u0a95\u0acd\u0ab0\u0ac0\u0aa8\u0ac7\u0aa5\u0ac0 \u0aac\u0ab9\u0abe\u0ab0"] });
   function label() { btn.textContent = T(document.fullscreenElement || document.webkitFullscreenElement ? "Exit full screen" : "Full screen"); }
   btn.addEventListener("click", function () {
     if (document.fullscreenElement || document.webkitFullscreenElement) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} return; }
@@ -65918,7 +65921,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       }).catch(function () {});
     });
   }
-  if (typeof TR_MSG !== "undefined") Object.assign(TR_MSG, {
+  if (window.vpTrAdd) window.vpTrAdd({
     "Reload now": ["\u0905\u092d\u0940 \u0930\u0940\u0932\u094b\u0921 \u0915\u0930\u0947\u0902", "\u0ab9\u0aae\u0aa3\u0abe\u0a82 \u0ab0\u0ac0\u0ab2\u0acb\u0aa1 \u0a95\u0ab0\u0acb"]
   });
   var btn = document.getElementById("installBtn"), ev = null;
