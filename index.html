@@ -73353,6 +73353,9 @@ if (window.__vpApplyLang) window.__vpApplyLang();
 @media (pointer:coarse),(max-width:520px){#secAllBtn.sec-all-btn{min-height:44px;font-size:12px;padding:6px 14px}}
 /* Link card on phones: Load video fills the row, the other actions sit in an even two-column grid instead of wrapping raggedly. */
 @media (max-width:520px){.actions:has(>#loadBtn){display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions:has(>#loadBtn)>*{min-width:0;margin:0}.actions:has(>#loadBtn)>#loadBtn,.actions:has(>#loadBtn)>#pasteLinkBtn{grid-column:1/-1}.pl-row:has(>#plBtn){display:grid;grid-template-columns:1fr 1fr;gap:8px}.pl-row:has(>#plBtn)>*{min-width:0;margin:0}.pl-row:has(>#plBtn)>.pl-status{grid-column:1/-1}.pl-row:has(>#plBtn)>.pl-status:empty{display:none}}
+/* The collapse toggle only sits beside a note's first line, so reserve its room there instead of squeezing every line. */
+section.collapsible .note{padding-right:16px}
+section.collapsible .note>:first-child{padding-right:42px}
 /* Header chips scroll sideways on phones; fade the clipped edge so it reads as scrollable. */
 .head-actions.more-right{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
 </style>
