@@ -1778,6 +1778,10 @@ setTimeout(done,3000);})();
 @media (prefers-reduced-motion:no-preference){#vpAskBg .vp-ask-card{animation:vpAskIn .18s ease-out}@keyframes vpAskIn{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}}
 </style>
 <script>
+/* Full screen for a local video. iPhone Safari has no element requestFullscreen for <video>; it only offers webkitEnterFullscreen, so F and the full-screen gesture did nothing there. */
+window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full screen is not available in this browser."));}catch(e){}};try{if(v.requestFullscreen){var p=v.requestFullscreen();if(p&&p.catch)p.catch(no);}else if(v.webkitRequestFullscreen){v.webkitRequestFullscreen();}else if(v.webkitEnterFullscreen&&v.readyState>0){v.webkitEnterFullscreen();}else no();}catch(e){no();}};
+</script>
+<script>
 /* In-app glass dialog (vpAsk/vpConfirm): replaces blocking browser prompt()/confirm() pop-ups,
    so naming a moment, renaming a playlist or confirming a reset feels like part of the app. */
 (function () {
@@ -10553,7 +10557,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (/^[0-9]$/.test(k)) { if (lpD) lpv319.currentTime = lpv319.duration * Number(k) / 10; }
       else if (k === "Home") { if (lpD) lpv319.currentTime = 0; }
       else if (k === "End") { if (lpD) lpv319.currentTime = Math.max(0, lpv319.duration - 1); }
-      else if (k === "f" || k === "F") { if (document.fullscreenElement) document.exitFullscreen(); else if (lpv319.requestFullscreen) lpv319.requestFullscreen().catch(function () {}); }
+      else if (k === "f" || k === "F") { if (document.fullscreenElement) document.exitFullscreen(); else window.vpEnterFs(lpv319); }
       else if (k === "n" || k === "N") { var lpN319 = $("lpNext"); if (lpN319 && !lpN319.disabled) lpN319.click(); else lpH = false; }
       else if (k === "p" || k === "P") { var lpPv319 = $("lpPrev"); if (lpPv319 && !lpPv319.disabled) lpPv319.click(); else lpH = false; }
       // Round 384 fix 1: < and > had no local case above, so with a YouTube video loaded
@@ -70488,7 +70492,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   else if(k==="j"||k==="J")v.currentTime=Math.max(0,v.currentTime-10);
   else if(k==="l"||k==="L")v.currentTime=Math.min(v.duration||1e9,v.currentTime+10);
   else if(k==="m"||k==="M"){v.muted=!v.muted;window.toast(T(v.muted?"Muted":"Sound on"),1000);}
-  else if(k==="f"||k==="F"){if(document.fullscreenElement)document.exitFullscreen();else if(v.requestFullscreen){var fp;try{fp=v.requestFullscreen();}catch(fx){fp=null;}if(fp&&fp.catch)fp.catch(function(){window.toast(T("Full screen is not available in this browser."));});}}
+  else if(k==="f"||k==="F"){if(document.fullscreenElement)document.exitFullscreen();else{window.vpEnterFs(v);}}
   else if(e.target!==v&&!(e.target&&e.target.tagName==="INPUT")&&(k===" "||k==="k"||k==="K")){if(v.paused||v._vpSoftPaused346){var pp=v.play();if(pp&&pp.catch)pp.catch(function(){});}else v.pause();}
   else if(e.target!==v&&!(e.target&&e.target.tagName==="INPUT")&&(k==="ArrowLeft"||k==="ArrowRight")&&v.duration>0){var st=5;try{var sp=JSON.parse(localStorage.getItem("vp-prefs.v1")||"null");if(sp&&[5,10,15,30].indexOf(sp.seekStep)>=0)st=sp.seekStep;}catch(x){}if(e.shiftKey)st=1;v.currentTime=Math.max(0,Math.min(v.duration,v.currentTime+(k==="ArrowRight"?st:-st)));}
   else if(e.target!==v&&!(e.target&&e.target.tagName==="INPUT")&&(k==="ArrowUp"||k==="ArrowDown")){v.muted=false;v.volume=Math.max(0,Math.min(1,Math.round((v.volume+(k==="ArrowUp"?0.05:-0.05))*100)/100));}
