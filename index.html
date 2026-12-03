@@ -73351,6 +73351,8 @@ if (window.__vpApplyLang) window.__vpApplyLang();
 /* The slider track is only 10px tall; pad the input so a thumb-sized touch lands on it. */
 @media (pointer:coarse),(max-width:520px){:is(#vol,#dimRange,#lpGain,#lpEqB,#lpEqM,#lpEqT,#lpBal,#lpZoom){box-sizing:content-box;padding-block:14px}}
 @media (pointer:coarse),(max-width:520px){#secAllBtn.sec-all-btn{min-height:44px;font-size:12px;padding:6px 14px}}
+/* Link card on phones: Load video fills the row, the other actions sit in an even two-column grid instead of wrapping raggedly. */
+@media (max-width:520px){.actions:has(>#loadBtn){display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions:has(>#loadBtn)>*{min-width:0;margin:0}.actions:has(>#loadBtn)>#loadBtn,.actions:has(>#loadBtn)>#pasteLinkBtn{grid-column:1/-1}.pl-row:has(>#plBtn){display:grid;grid-template-columns:1fr 1fr;gap:8px}.pl-row:has(>#plBtn)>*{min-width:0;margin:0}.pl-row:has(>#plBtn)>.pl-status{grid-column:1/-1}.pl-row:has(>#plBtn)>.pl-status:empty{display:none}}
 </style>
 </body>
           </html>
