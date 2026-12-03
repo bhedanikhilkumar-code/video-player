@@ -73281,6 +73281,16 @@ summary{min-height:28px;box-sizing:border-box}
       // and its siblings wrap below instead of the text overflowing the card.
       var row423 = s.parentElement, cap423 = row423 ? row423.clientWidth : 0, px423 = Math.ceil(need);
       if (cap423 > 0 && px423 > cap423) px423 = cap423;
+      // A select that shares a no-wrap flex row with a label (the playlist weave rows at 320px)
+      // can only use what the label leaves, so take the siblings and gaps off the cap.
+      if (row423 && cap423 > 0) {
+        var rcs = getComputedStyle(row423);
+        if (rcs.display === "flex" && rcs.flexWrap === "nowrap" && rcs.flexDirection.indexOf("row") === 0) {
+          var used = 0, kids = row423.children, k;
+          for (k = 0; k < kids.length; k++) if (kids[k] !== s && getComputedStyle(kids[k]).display !== "none") used += kids[k].getBoundingClientRect().width + (parseFloat(rcs.columnGap) || 0);
+          if (px423 > cap423 - used) px423 = Math.max(80, cap423 - used);
+        }
+      }
       s.style.minWidth = px423 + "px"; s.style.maxWidth = "100%";
     } catch (e) {}
   }
