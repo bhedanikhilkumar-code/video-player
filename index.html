@@ -66074,6 +66074,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         else { id = String.fromCharCode(b[pos], b[pos + 1], b[pos + 2], b[pos + 3]); len = ver === 4 ? syncsafe(b, pos + 4) : be(b, pos + 4, 4); }
         var body = b.subarray(pos + hl, pos + hl + len);
         if (len <= 0 || pos + hl + len > b.length) break;
+        if (ver === 4) {
+          // v2.4 frame flags: 0x01 = a 4-byte data-length field comes first, 0x02 = this frame is unsynchronised.
+          var ff = b[pos + 9];
+          if (ff & 1) body = body.subarray(4);
+          if (ff & 2) { var fu = new Uint8Array(body.length), fi = 0; for (var fj = 0; fj < body.length; fj++) { fu[fi++] = body[fj]; if (body[fj] === 255 && body[fj + 1] === 0) fj++; } body = fu.subarray(0, fi); }
+        }
         if (id === "TIT2" || id === "TT2") out.title = out.title || textOf(body);
         else if (id === "TPE1" || id === "TP1") out.artist = out.artist || textOf(body);
         else if (id === "TALB" || id === "TAL") out.album = out.album || textOf(body);
