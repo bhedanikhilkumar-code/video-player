@@ -65904,7 +65904,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       return new TextDecoder(enc === 3 ? "utf-8" : "iso-8859-1").decode(b).replace(/\u0000+$/, "").trim();
     } catch (e) { return ""; }
   }
-  function textOf(b) { return b.length ? decode(b.subarray(1), b[0]) : ""; }
+  function textOf(b) { return b.length ? decode(b.subarray(1), b[0]).split("\u0000").map(function (x) { return x.trim(); }).filter(Boolean).join(", ") : ""; } // v2.4 multi-value frames separate values with NUL
   function endOfString(b, from, enc) {
     var wide = enc === 1 || enc === 2;
     for (var i = from; i < b.length - (wide ? 1 : 0); i += wide ? 2 : 1) {
