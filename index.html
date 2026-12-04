@@ -66274,11 +66274,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   async function bytes(blob, from, to) { return new Uint8Array(await blob.slice(from, to).arrayBuffer()); }
   // Returns { kind: "MP4"|"MOV"|"MKV"|"WEBM"|"AVI"|"", hevc: bool }.
   window.vpSniffMedia = async function (blob) {
-    var out = { kind: "", hevc: false, audio: "" };
+    var out = { kind: "", hevc: false, audio: "", video: "", audioName: "" };
     function audioOf(b, mkv) {
       var map = mkv ? [["A_EAC3", "E-AC-3"], ["A_AC3", "AC-3"], ["A_TRUEHD", "TrueHD"], ["A_DTS", "DTS"]] : [["ec-3", "E-AC-3"], ["ac-3", "AC-3"], ["dtsc", "DTS"], ["dtsh", "DTS"], ["mlpa", "TrueHD"]];
       for (var i = 0; i < map.length; i++) if (has(b, map[i][0])) return map[i][1];
       return "";
+    }
+    function names(b, mkv) {
+      var v = mkv ? [["V_MPEGH/ISO/HEVC", "HEVC"], ["V_MPEG4/ISO/AVC", "H.264"], ["V_AV1", "AV1"], ["V_VP9", "VP9"], ["V_VP8", "VP8"]] : [["hvc1", "HEVC"], ["hev1", "HEVC"], ["avc1", "H.264"], ["av01", "AV1"], ["vp09", "VP9"]];
+      var a = mkv ? [["A_AAC", "AAC"], ["A_OPUS", "Opus"], ["A_VORBIS", "Vorbis"], ["A_MPEG/L3", "MP3"], ["A_FLAC", "FLAC"]] : [["mp4a", "AAC"], ["Opus", "Opus"], ["fLaC", "FLAC"]];
+      for (var i = 0; i < v.length; i++) if (has(b, v[i][0])) { out.video = v[i][1]; break; }
+      out.audioName = out.audio;
+      for (var j = 0; !out.audioName && j < a.length; j++) if (has(b, a[j][0])) out.audioName = a[j][1];
     }
     try {
       var head = await bytes(blob, 0, 262144);
@@ -66290,7 +66297,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           if (n === 1) n = 0; // 64-bit sizes are only used for huge media data, never for moov
           if (n === 0) { if (!guard) break; n = size - pos; }
           if (fourcc(h, 4) === "moov") {
-            if (n <= 24 * 1024 * 1024) { var moov = await bytes(blob, pos, pos + n); out.hevc = has(moov, "hvc1") || has(moov, "hev1") || has(moov, "dvh1") || has(moov, "dvhe"); out.audio = audioOf(moov, false); }
+            if (n <= 24 * 1024 * 1024) { var moov = await bytes(blob, pos, pos + n); out.hevc = has(moov, "hvc1") || has(moov, "hev1") || has(moov, "dvh1") || has(moov, "dvhe"); out.audio = audioOf(moov, false); names(moov, false); }
             break;
           }
           if (n < 8) break;
@@ -66299,7 +66306,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       } else if (head.length >= 4 && head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3) {
         out.kind = has(head.subarray(0, 64), "webm") ? "WEBM" : "MKV";
         out.hevc = has(head, "V_MPEGH/ISO/HEVC");
-        out.audio = audioOf(head, true);
+        out.audio = audioOf(head, true); names(head, true);
       } else if (head.length >= 12 && fourcc(head, 0) === "RIFF" && fourcc(head, 8) === "AVI ") out.kind = "AVI";
     } catch (e) {}
     return out;
@@ -66320,6 +66327,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     } catch (e) {}
   });
   vid.addEventListener("emptied", function () { silentFor = ""; });
+  // File info: add the container and codecs, which the panel could not know before.
+  var panel = document.getElementById("lpInfo278"), infoBtn = document.getElementById("lpInfoBtn278");
+  if (window.vpTrAdd) window.vpTrAdd({ "Format": ["फ़ॉर्मेट", "ફોર્મેટ"] });
+  async function addFormat() {
+    if (!panel || panel.hidden) return;
+    var src = vid.currentSrc || vid.getAttribute("src") || "";
+    if (!src) return;
+    try {
+      var info = await window.vpSniffMedia(await (await fetch(src)).blob());
+      if (!info.kind || panel.hidden || (vid.currentSrc || vid.getAttribute("src") || "") !== src) return;
+      var parts = [info.kind, info.video, info.audioName].filter(Boolean), line = T("Format") + ": " + parts.join(" \u00b7 ");
+      if (panel.textContent.indexOf(T("Format") + ": ") < 0) panel.textContent += (panel.textContent ? "\n" : "") + line;
+    } catch (e) {}
+  }
+  if (infoBtn) infoBtn.addEventListener("click", addFormat);
+  vid.addEventListener("loadedmetadata", function () { setTimeout(addFormat, 0); });
   vid.addEventListener("error", async function () {
     var src = vid.currentSrc || vid.getAttribute("src") || "";
     if (!src || !vid.error || (vid.error.code !== 3 && vid.error.code !== 4)) return;
