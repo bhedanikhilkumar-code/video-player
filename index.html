@@ -64545,6 +64545,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       return tm[1] + fixTs(tm[2]) + tm[3] + fixTs(tm[4]) + tm[5];
     }).join("\n");
     if (/^\s*WEBVTT/.test(text)) return text;
+    // SRT files exported from ASS/SSA editors carry override blocks like {\an8} or {\i1}; they showed up as literal text on screen.
+    text = text.split("\n").map(function (l) { return l.indexOf("-->") < 0 ? l.replace(/\{\\[^}\n]*\}/g, "") : l; }).join("\n");
     return "WEBVTT\n\n" + text;
   }
   function subDecode(buf) {
