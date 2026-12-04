@@ -66128,6 +66128,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (at >= 0 && box.open) { var el = rows[at].el; body.scrollTop = Math.max(0, el.offsetTop - body.clientHeight / 2); }
   });
   (window.__relang = window.__relang || []).push(function () { if (!box.hidden) sum.textContent = T("Lyrics in this file"); });
+  // Embedded chapters go through the same typed-list importer the Add chapters box uses, so they get
+  // the seek-bar ticks, renames and Prev/Next jumps, and duplicates or times past the end are skipped.
+  function stamp(sec) { sec = Math.max(0, Math.round(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); }
+  function addChapters(list, src) {
+    var ta = document.getElementById("lpChPasteText"), go = document.getElementById("lpChPasteAdd");
+    if (!ta || !go) return;
+    var lines = list.slice(0, 20).map(function (c, i) { return stamp(c.t) + " " + (c.title || ("Chapter " + (i + 1))); });
+    if ((vid.currentSrc || vid.getAttribute("src") || "") !== src) return;
+    ta.value = lines.join("\n"); go.click(); ta.value = "";
+  }
   var doneFor = "", artUrl = "";
   function clear() { line.hidden = true; line.textContent = ""; box.hidden = true; body.textContent = ""; rows = []; if (artUrl) { URL.revokeObjectURL(artUrl); artUrl = ""; } }
   async function apply() {
@@ -66140,6 +66150,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var parts = [tags.title, tags.artist, tags.album].filter(Boolean);
     line.textContent = parts.join(" \u00b7 "); line.hidden = !parts.length;
     if (tags.lyrics) paintLyrics(tags.lyrics);
+    if (tags.chapters && tags.chapters.length) addChapters(tags.chapters, src);
     var ns = navigator.mediaSession;
     if (ns && window.MediaMetadata) {
       try {
