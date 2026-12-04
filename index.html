@@ -36640,7 +36640,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if(token!==run)return;
         go.disabled=false;cancel.hidden=true;
         if(!chunks.length){state.textContent=T('Recording is not supported in this browser.');return;}
-        var blob=new Blob(chunks,{type:mime||(audioOnly?'audio/webm':'video/webm')});url=URL.createObjectURL(blob);save.href=url;save.setAttribute('download',audioOnly?'clip-audio.webm':'clip.webm');save.hidden=false;state.textContent=T('Clip ready - save it with the button.');
+        var blob=new Blob(chunks,{type:mime||(audioOnly?'audio/webm':'video/webm')});url=URL.createObjectURL(blob);save.href=url;var lf='';try{var qs=window.__vpLocalQueue443&&window.__vpLocalQueue443.snapshot();if(qs&&qs.index>=0&&qs.files[qs.index])lf=String(qs.files[qs.index]);}catch(e){}var base=lf.replace(/\.[^.]*$/,'').replace(/[\\\/:*?"<>|\u0000-\u001f]+/g,' ').trim().slice(0,60);save.setAttribute('download',(base?base+'-':'')+(audioOnly?'clip-audio.webm':'clip.webm'));save.hidden=false;state.textContent=T('Clip ready - save it with the button.');
       };
       var onT=function(){if(v.currentTime>=tB){v.removeEventListener('timeupdate',onT);v.pause();rec=null;try{rec2.stop();}catch(e){}}else if(token===run&&rec===rec2){var el=Math.max(0,v.currentTime-tA);state.textContent=T('Recording clip')+' \u00b7 '+ft(el)+' / '+ft(tB-tA)+' ('+Math.min(99,Math.floor(el/(tB-tA)*100))+'%)';}};
       var begin=function(){if(token!==run)return;v.addEventListener('timeupdate',onT);try{rec2.start(250);}catch(e){stopRec();state.textContent=T('Recording is not supported in this browser.');return;}var p=v.play();if(p&&p.catch)p.catch(function(){});state.textContent=T('Recording clip')+' · '+ft(tA)+' \u2192 '+ft(tB);};

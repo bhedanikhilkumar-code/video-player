@@ -10,7 +10,7 @@ require('./round538-harness.cjs')(async({p})=>{
   await p.evaluate(()=>{document.getElementById('clipAudio277').checked=true;document.getElementById('clipGo277').click();});
   await p.waitForFunction(()=>!document.getElementById('clipSave277').hidden,null,{timeout:15000});
   const r=await p.evaluate(async()=>{const a=document.getElementById('clipSave277');const b=await (await fetch(a.href)).blob();return {name:a.getAttribute('download'),type:b.type.split(';')[0],size:b.size};});
-  assert.equal(r.name,'clip-audio.webm');
+  assert.equal(r.name,'owned-tone-clip-audio.webm');
   assert.equal(r.type,'audio/webm');
   assert.ok(r.size>0);
   console.log('PASS the clip card can save an audio-only clip');
