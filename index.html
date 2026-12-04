@@ -66027,8 +66027,44 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var line = document.createElement("p");
   line.className = "hint"; line.style.overflowWrap = "anywhere"; line.id = "lpTagLine"; line.setAttribute("role", "status"); line.hidden = true;
   vid.parentNode.insertBefore(line, vid.nextSibling);
+  var T = window.T || function (x) { return x; };
+  if (window.vpTrAdd) window.vpTrAdd({ "Lyrics in this file":["\u0907\u0938 \u092b\u093c\u093e\u0907\u0932 \u0915\u0947 \u092c\u094b\u0932", "\u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aa8\u0abe \u0ab6\u0aac\u0acd\u0aa6\u0acb"] });
+  var box = document.createElement("details"); box.id = "lpLyricsBox"; box.hidden = true;
+  var sum = document.createElement("summary"); box.appendChild(sum);
+  var body = document.createElement("div"); body.id = "lpLyricsBody"; body.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto;padding:8px 4px;line-height:1.6";
+  box.appendChild(body);
+  line.parentNode.insertBefore(box, line.nextSibling);
+  var rows = [], lastAt = -2;
+  function lrc(text) {
+    var out = [], any = false;
+    String(text).split(/\r?\n/).forEach(function (row) {
+      var m = /^\s*((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/.exec(row);
+      if (!m) { if (row.trim() && !/^\s*\[[a-z]+:/i.test(row)) out.push({ t: -1, x: row.trim() }); return; }
+      any = true;
+      m[1].replace(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g, function (_, mm, ss) { out.push({ t: (+mm) * 60 + parseFloat(ss.replace(":", ".")), x: m[2].trim() }); return ""; });
+    });
+    if (any) out = out.filter(function (r) { return r.t >= 0; }).sort(function (a, b) { return a.t - b.t; });
+    return { rows: out, synced: any };
+  }
+  function paintLyrics(text) {
+    body.textContent = ""; rows = []; lastAt = -2;
+    var r = lrc(text);
+    r.rows.forEach(function (x) { var d = document.createElement("div"); d.textContent = x.x || "\u00a0"; body.appendChild(d); rows.push({ t: r.synced ? x.t : -1, el: d }); });
+    sum.textContent = T("Lyrics in this file");
+    box.hidden = !r.rows.length;
+  }
+  vid.addEventListener("timeupdate", function () {
+    if (box.hidden || !rows.length || rows[0].t < 0) return;
+    var at = -1, now = vid.currentTime + 0.2;
+    for (var i = 0; i < rows.length; i++) { if (rows[i].t <= now) at = i; else break; }
+    if (at === lastAt) return;
+    lastAt = at;
+    rows.forEach(function (r, i) { r.el.style.fontWeight = i === at ? "700" : ""; r.el.style.opacity = i === at ? "1" : "0.6"; });
+    if (at >= 0 && box.open) { var el = rows[at].el; body.scrollTop = Math.max(0, el.offsetTop - body.clientHeight / 2); }
+  });
+  (window.__relang = window.__relang || []).push(function () { if (!box.hidden) sum.textContent = T("Lyrics in this file"); });
   var doneFor = "", artUrl = "";
-  function clear() { line.hidden = true; line.textContent = ""; if (artUrl) { URL.revokeObjectURL(artUrl); artUrl = ""; } }
+  function clear() { line.hidden = true; line.textContent = ""; box.hidden = true; body.textContent = ""; rows = []; if (artUrl) { URL.revokeObjectURL(artUrl); artUrl = ""; } }
   async function apply() {
     var src = vid.currentSrc || vid.getAttribute("src") || "";
     if (!src || src === doneFor) return;
@@ -66038,6 +66074,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (!tags || (vid.currentSrc || vid.getAttribute("src") || "") !== src) return;
     var parts = [tags.title, tags.artist, tags.album].filter(Boolean);
     line.textContent = parts.join(" \u00b7 "); line.hidden = !parts.length;
+    if (tags.lyrics) paintLyrics(tags.lyrics);
     var ns = navigator.mediaSession;
     if (ns && window.MediaMetadata) {
       try {
