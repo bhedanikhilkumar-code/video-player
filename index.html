@@ -36599,6 +36599,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Cut the part between two marked points of the playing local file into its own WebM video. Recording runs in real time; keep this tab open. Local files only; nothing is uploaded.": ["चल रही लोकल फ़ाइल के दो चुने बिंदुओं के बीच का हिस्सा अपनी WebM वीडियो में काटें. रिकॉर्डिंग असली समय में चलती है; यह टैब खुला रखें. सिर्फ लोकल फ़ाइलें; कुछ अपलोड नहीं होता.", "ચાલતી લોકલ ફાઇલના બે પસંદ કરેલા બિંદુઓ વચ્ચેનો ભાગ પોતાની WebM વીડિયોમાં કાપો. રેકોર્ડિંગ વાસ્તવિક સમયમાં ચાલે છે; આ ટૅબ ખુલ્લી રાખો. ફક્ત લોકલ ફાઇલો; કંઈ અપલોડ થતું નથી."],
     "Clip start here": ["क्लिप शुरुआत यहां", "ક્લિપ શરૂઆત અહીં"],
     "Clip end here": ["क्लिप अंत यहां", "ક્લિપ અંત અહીં"],
+    "Clip: audio only": ["क्लिप: केवल ऑडियो", "ક્લિપ: માત્ર ઑડિયો"],
+    "This file has no audio to record.": ["इस फ़ाइल में रिकॉर्ड करने के लिए ऑडियो नहीं है.", "આ ફાઇલમાં રેકોર્ડ કરવા માટે ઑડિયો નથી."],
     "Recording clip": ["क्लिप रिकॉर्ड हो रही", "ક્લિપ રેકોર્ડ થઈ રહી છે"],
     "Clip ready - save it with the button.": ["क्लिप तैयार है - बटन से सेव करें.", "ક્લિપ તૈયાર છે - બટનથી સાચવો."],
     "Clip cancelled.": ["क्लिप रद्द हुई.", "ક્લિપ રદ થઈ."],
@@ -36609,7 +36611,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function(){
     var v=$('lpVideo'),anchor=$('lpPickRow');if(!v||!anchor)return;
     var box=document.createElement('details');box.className='lp-workbench';box.id='clipCut277';
-    box.innerHTML='<summary></summary><p class="hint" data-i="Cut the part between two marked points of the playing local file into its own WebM video. Recording runs in real time; keep this tab open. Local files only; nothing is uploaded."></p><div class="row" style="flex-wrap:wrap"><button type="button" class="chip" id="clipA277"></button><button type="button" class="chip" id="clipB277"></button><button type="button" class="chip" id="clipGo277" data-i="Save clip"></button><button type="button" class="chip" id="clipCancel277" data-i="Cancel" hidden></button><a class="chip" id="clipSave277" download="clip.webm" data-i="Save clip" hidden></a></div><p class="hint" id="clipState277" role="status"></p>';
+    box.innerHTML='<summary></summary><p class="hint" data-i="Cut the part between two marked points of the playing local file into its own WebM video. Recording runs in real time; keep this tab open. Local files only; nothing is uploaded."></p><div class="row" style="flex-wrap:wrap"><button type="button" class="chip" id="clipA277"></button><button type="button" class="chip" id="clipB277"></button><button type="button" class="chip" id="clipGo277" data-i="Save clip"></button><button type="button" class="chip" id="clipCancel277" data-i="Cancel" hidden></button><a class="chip" id="clipSave277" download="clip.webm" data-i="Save clip" hidden></a><label class="hint" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="clipAudio277"><span data-i="Clip: audio only"></span></label></div><p class="hint" id="clipState277" role="status"></p>';
     anchor.after(box);
     var a=$('clipA277'),b=$('clipB277'),go=$('clipGo277'),cancel=$('clipCancel277'),save=$('clipSave277'),state=$('clipState277');
     var tA=null,tB=null,rec=null,chunks=[],url=null,run=0;
@@ -36628,8 +36630,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var capF=v.captureStream||v.mozCaptureStream;
       if(typeof capF!=='function'||typeof MediaRecorder==='undefined'){state.textContent=T('Recording is not supported in this browser.');return;}
       clearSave();chunks=[];var token=++run;
-      var mime='';['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].forEach(function(m){if(!mime&&MediaRecorder.isTypeSupported(m))mime=m;});
-      var stream=capF.call(v),rec2;try{rec2=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);}catch(e){state.textContent=T('Recording is not supported in this browser.');return;}
+      var audioOnly=!!$('clipAudio277').checked,mime='';(audioOnly?['audio/webm;codecs=opus','audio/webm']:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']).forEach(function(m){if(!mime&&MediaRecorder.isTypeSupported(m))mime=m;});
+      var stream=capF.call(v),rec2;
+      if(audioOnly){var at=stream.getAudioTracks();if(!at.length){stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});state.textContent=T('This file has no audio to record.');return;}stream=new MediaStream(at);}try{rec2=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);}catch(e){state.textContent=T('Recording is not supported in this browser.');return;}
       rec=rec2;go.disabled=true;cancel.hidden=false;
       rec2.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
       rec2.onstop=function(){
@@ -36637,7 +36640,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if(token!==run)return;
         go.disabled=false;cancel.hidden=true;
         if(!chunks.length){state.textContent=T('Recording is not supported in this browser.');return;}
-        var blob=new Blob(chunks,{type:mime||'video/webm'});url=URL.createObjectURL(blob);save.href=url;save.hidden=false;state.textContent=T('Clip ready - save it with the button.');
+        var blob=new Blob(chunks,{type:mime||(audioOnly?'audio/webm':'video/webm')});url=URL.createObjectURL(blob);save.href=url;save.setAttribute('download',audioOnly?'clip-audio.webm':'clip.webm');save.hidden=false;state.textContent=T('Clip ready - save it with the button.');
       };
       var onT=function(){if(v.currentTime>=tB){v.removeEventListener('timeupdate',onT);v.pause();rec=null;try{rec2.stop();}catch(e){}}else if(token===run&&rec===rec2){var el=Math.max(0,v.currentTime-tA);state.textContent=T('Recording clip')+' \u00b7 '+ft(el)+' / '+ft(tB-tA)+' ('+Math.min(99,Math.floor(el/(tB-tA)*100))+'%)';}};
       var begin=function(){if(token!==run)return;v.addEventListener('timeupdate',onT);try{rec2.start(250);}catch(e){stopRec();state.textContent=T('Recording is not supported in this browser.');return;}var p=v.play();if(p&&p.catch)p.catch(function(){});state.textContent=T('Recording clip')+' · '+ft(tA)+' \u2192 '+ft(tB);};
