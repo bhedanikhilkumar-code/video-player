@@ -65927,6 +65927,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     return new Blob([b.subarray(i)], { type: mime });
   }
+  // ID3 CHAP frame: element id, start/end times in ms, byte offsets, then sub-frames (the name is TIT2).
+  function parseChap(b, v4) {
+    var e = endOfString(b, 0, 0);
+    if (e < 0 || e + 17 > b.length) return null;
+    var start = be(b, e + 1, 4), p = e + 17, name = "";
+    while (p + 10 <= b.length) {
+      var id = fourcc(b, p), len = v4 ? syncsafe(b, p + 4) : be(b, p + 4, 4);
+      if (len <= 0 || p + 10 + len > b.length) break;
+      if (id === "TIT2") name = textOf(b.subarray(p + 10, p + 10 + len));
+      p += 10 + len;
+    }
+    return { t: start / 1000, title: name.slice(0, 60) };
+  }
   function parseUslt(b) {
     if (b.length < 5) return "";
     var enc = b[0], e = endOfString(b, 4, enc);
@@ -65946,7 +65959,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
   }
   function mp4Tags(b) {
-    var out = { title: "", artist: "", album: "", lyrics: "", art: null };
+    var out = { title: "", artist: "", album: "", lyrics: "", art: null, chapters: [] };
     function items(s, e) {
       boxes(b, s, e, function (t, is, ie) {
         var key = t === "\u00a9nam" ? "title" : t === "\u00a9ART" ? "artist" : t === "\u00a9alb" ? "album" : t === "covr" ? "art" : t === "\u00a9lyr" ? "lyrics" : "";
@@ -65960,15 +65973,28 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         });
       });
     }
+    function nero(s, e) {
+      var p = s + 4, version = b[s];
+      if (version === 1) p += 4;
+      if (p + 1 > e) return;
+      var n = b[p++];
+      for (var i = 0; i < n && p + 9 <= e && out.chapters.length < 60; i++) {
+        var t = be(b, p, 8) / 10000000, l = b[p + 8]; p += 9;
+        if (p + l > e) break;
+        out.chapters.push({ t: t, title: decode(b.subarray(p, p + l), 3).slice(0, 60) });
+        p += l;
+      }
+    }
     function walk(from, to, depth) {
       boxes(b, from, to, function (t, s, e) {
         if (t === "ilst") items(s, e);
+        else if (t === "chpl") nero(s, e);
         else if (t === "moov" || t === "udta") walk(s, e, depth + 1);
         else if (t === "meta") walk(s + 4, e, depth + 1);
       });
     }
     walk(0, b.length, 0);
-    return (out.title || out.artist || out.album || out.lyrics || out.art) ? out : null;
+    return (out.title || out.artist || out.album || out.lyrics || out.art || out.chapters.length) ? out : null;
   }
   async function readMp4(file) {
     var pos = 0, size = file.size;
@@ -66034,7 +66060,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!(size > 0) || size > 12 * 1024 * 1024) return null;
       var b = new Uint8Array(await file.slice(10, 10 + size).arrayBuffer());
       if (head[5] & 64) { var ext = ver === 4 ? syncsafe(b, 0) : be(b, 0, 4) + 4; if (ext > 0 && ext < b.length) b = b.subarray(ext); }
-      var out = { title: "", artist: "", album: "", lyrics: "", art: null }, pos = 0, hl = ver === 2 ? 6 : 10;
+      var out = { title: "", artist: "", album: "", lyrics: "", art: null, chapters: [] }, pos = 0, hl = ver === 2 ? 6 : 10;
       while (pos + hl <= b.length) {
         if (b[pos] === 0) break;
         var id, len;
@@ -66047,9 +66073,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         else if (id === "TALB" || id === "TAL") out.album = out.album || textOf(body);
         else if ((id === "APIC" || id === "PIC") && !out.art) out.art = parseApic(body, ver === 2);
         else if ((id === "USLT" || id === "ULT") && !out.lyrics) out.lyrics = parseUslt(body);
+        else if (id === "CHAP" && ver >= 3 && out.chapters.length < 60) { var ch = parseChap(body, ver === 4); if (ch) out.chapters.push(ch); }
         pos += hl + len;
       }
-      return (out.title || out.artist || out.album || out.lyrics || out.art) ? out : null;
+      if (out.chapters.length) out.chapters.sort(function (x, y) { return x.t - y.t; });
+      return (out.title || out.artist || out.album || out.lyrics || out.art || out.chapters.length) ? out : null;
     } catch (e) { return null; }
   };
 })();
