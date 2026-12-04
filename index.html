@@ -65886,6 +65886,78 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 })();
 </script>
 <script>
+/* Reads the title, artist, album and cover picture stored inside an MP3 (ID3v2.2 to 2.4 tags).
+   Local music used to show only the file name on the lock screen. Pure reader: returns null when the
+   file has no usable tag, and never throws. */
+(function () {
+  "use strict";
+  function syncsafe(b, o) { return ((b[o] & 127) << 21) | ((b[o + 1] & 127) << 14) | ((b[o + 2] & 127) << 7) | (b[o + 3] & 127); }
+  function be(b, o, n) { var v = 0; for (var i = 0; i < n; i++) v = v * 256 + b[o + i]; return v; }
+  function decode(b, enc) {
+    try {
+      if (enc === 1 || enc === 2) {
+        var le = enc === 1 && b.length > 1 && b[0] === 255 && b[1] === 254;
+        var start = (b.length > 1 && ((b[0] === 255 && b[1] === 254) || (b[0] === 254 && b[1] === 255))) ? 2 : 0;
+        var name = enc === 2 ? "utf-16be" : (le ? "utf-16le" : (start ? "utf-16be" : "utf-16le"));
+        return new TextDecoder(name).decode(b.subarray(start)).replace(/\u0000+$/, "").trim();
+      }
+      return new TextDecoder(enc === 3 ? "utf-8" : "iso-8859-1").decode(b).replace(/\u0000+$/, "").trim();
+    } catch (e) { return ""; }
+  }
+  function textOf(b) { return b.length ? decode(b.subarray(1), b[0]) : ""; }
+  function endOfString(b, from, enc) {
+    var wide = enc === 1 || enc === 2;
+    for (var i = from; i < b.length - (wide ? 1 : 0); i += wide ? 2 : 1) {
+      if (b[i] === 0 && (!wide || b[i + 1] === 0)) return i;
+    }
+    return -1;
+  }
+  function parseApic(b, v22) {
+    var enc = b[0], i = 1, mime;
+    if (v22) { mime = "image/" + String.fromCharCode(b[1], b[2], b[3]).toLowerCase().replace("jpg", "jpeg"); i = 4; }
+    else { var e = endOfString(b, 1, 0); if (e < 0) return null; mime = decode(b.subarray(1, e), 0).toLowerCase(); i = e + 1; }
+    i += 1;
+    var d = endOfString(b, i, enc); if (d < 0) return null;
+    i = d + ((enc === 1 || enc === 2) ? 2 : 1);
+    if (i >= b.length) return null;
+    if (!/^image\/(jpeg|png|gif|webp)$/.test(mime)) {
+      var h = b.subarray(i, i + 4);
+      mime = h[0] === 137 ? "image/png" : (h[0] === 255 && h[1] === 216 ? "image/jpeg" : "");
+      if (!mime) return null;
+    }
+    return new Blob([b.subarray(i)], { type: mime });
+  }
+  window.vpReadId3 = async function (file) {
+    try {
+      if (!file || typeof file.slice !== "function") return null;
+      var head = new Uint8Array(await file.slice(0, 10).arrayBuffer());
+      if (head.length < 10 || head[0] !== 73 || head[1] !== 68 || head[2] !== 51) return null;
+      var ver = head[3];
+      if (ver < 2 || ver > 4) return null;
+      var size = syncsafe(head, 6);
+      if (!(size > 0) || size > 12 * 1024 * 1024) return null;
+      var b = new Uint8Array(await file.slice(10, 10 + size).arrayBuffer());
+      if (head[5] & 64) { var ext = ver === 4 ? syncsafe(b, 0) : be(b, 0, 4) + 4; if (ext > 0 && ext < b.length) b = b.subarray(ext); }
+      var out = { title: "", artist: "", album: "", art: null }, pos = 0, hl = ver === 2 ? 6 : 10;
+      while (pos + hl <= b.length) {
+        if (b[pos] === 0) break;
+        var id, len;
+        if (ver === 2) { id = String.fromCharCode(b[pos], b[pos + 1], b[pos + 2]); len = be(b, pos + 3, 3); }
+        else { id = String.fromCharCode(b[pos], b[pos + 1], b[pos + 2], b[pos + 3]); len = ver === 4 ? syncsafe(b, pos + 4) : be(b, pos + 4, 4); }
+        var body = b.subarray(pos + hl, pos + hl + len);
+        if (len <= 0 || pos + hl + len > b.length) break;
+        if (id === "TIT2" || id === "TT2") out.title = out.title || textOf(body);
+        else if (id === "TPE1" || id === "TP1") out.artist = out.artist || textOf(body);
+        else if (id === "TALB" || id === "TAL") out.album = out.album || textOf(body);
+        else if ((id === "APIC" || id === "PIC") && !out.art) out.art = parseApic(body, ver === 2);
+        pos += hl + len;
+      }
+      return (out.title || out.artist || out.album || out.art) ? out : null;
+    } catch (e) { return null; }
+  };
+})();
+</script>
+<script>
 (function () {
   "use strict";
   if ("serviceWorker" in navigator && location.protocol === "https:") {
