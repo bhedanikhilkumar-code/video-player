@@ -66200,6 +66200,51 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 })();
 </script>
 <script>
+/* Subtitle track chip for subtitles stored inside the video file (MP4 or MKV with text tracks).
+   Browsers that expose them (Safari and iPhone mostly) list them in video.textTracks; until now the
+   only way to use one was the browser's own control. The chip steps Off, track 1, track 2 and so on.
+   Tracks from a picked .srt/.vtt file (they have a <track> element) keep their own controls. */
+(function () {
+  "use strict";
+  var vid = document.getElementById("lpVideo"), after = document.getElementById("lpAudioTrackBtn") || document.getElementById("lpFullBtn");
+  var T = window.T || function (x) { return x; };
+  if (!vid || !after || !vid.textTracks) return;
+  if (window.vpTrAdd) window.vpTrAdd({ "Embedded subtitles":["\u092b\u093c\u093e\u0907\u0932 \u0915\u0947 \u0905\u0902\u0926\u0930 \u0915\u0947 \u0938\u092c\u091f\u093e\u0907\u091f\u0932", "\u0aab\u0abe\u0a87\u0ab2\u0aa8\u0ac0 \u0a85\u0a82\u0aa6\u0ab0\u0aa8\u0abe \u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2"] });
+  var btn = document.createElement("button");
+  btn.className = "chip"; btn.type = "button"; btn.id = "lpEmbSubBtn"; btn.hidden = true;
+  after.parentNode.insertBefore(btn, after.nextSibling);
+  function mine() { var set = [], els = vid.querySelectorAll("track"); for (var i = 0; i < els.length; i++) if (els[i].track) set.push(els[i].track); return set; }
+  function embedded() {
+    var own = mine(), out = [];
+    for (var i = 0; i < vid.textTracks.length; i++) {
+      var t = vid.textTracks[i];
+      if ((t.kind === "subtitles" || t.kind === "captions") && own.indexOf(t) < 0) out.push(t);
+    }
+    return out;
+  }
+  function label() {
+    var list = embedded();
+    btn.hidden = !list.length;
+    if (!list.length) return;
+    var at = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].mode === "showing") at = i;
+    var name = at >= 0 ? (list[at].label || list[at].language || "").toString().slice(0, 24) : "";
+    btn.textContent = T("Embedded subtitles") + ": " + (at < 0 ? T("Off") : (at + 1) + "/" + list.length + (name ? " (" + name + ")" : ""));
+  }
+  btn.addEventListener("click", function () {
+    var list = embedded(); if (!list.length) return;
+    var at = -1; for (var i = 0; i < list.length; i++) if (list[i].mode === "showing") at = i;
+    var next = at + 1 >= list.length ? -1 : at + 1;
+    for (var j = 0; j < list.length; j++) list[j].mode = j === next ? "showing" : "disabled";
+    label();
+  });
+  ["loadedmetadata", "emptied", "loadeddata"].forEach(function (e) { vid.addEventListener(e, label); });
+  if (vid.textTracks.addEventListener) ["addtrack", "removetrack", "change"].forEach(function (e) { vid.textTracks.addEventListener(e, label); });
+  (window.__relang = window.__relang || []).push(label);
+  label();
+})();
+</script>
+<script>
 (function () {
   "use strict";
   if ("serviceWorker" in navigator && location.protocol === "https:") {
