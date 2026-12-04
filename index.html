@@ -67058,7 +67058,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (ti < 0) return;
       var t = vttToSec(lines[ti].split("-->")[0].trim());
       if (t == null) return;
-      var text = lines.slice(ti + 1).join(" ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+      var text = lines.slice(ti + 1).join(" ").replace(/<[^>]{1,200}>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
       if (text) out.push({ t: t, text: text });
     });
     return out;
@@ -73438,7 +73438,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
         if (!lm) continue;
         var a = tsec(lm[1]), z = tsec(lm[2]);
         if (a == null || z == null || z <= a) return;
-        var tx = lines.slice(i + 1).join("\n").replace(/<[^>]*>/g, "").replace(/\{[^}]*\}/g, "").trim();
+        var tx = lines.slice(i + 1).join("\n").replace(/<[^>]{0,200}>/g, "").replace(/\{[^}]{0,200}\}/g, "").trim();
         if (tx) cues.push({ s: a, e: z, t: tx });
         return;
       }
