@@ -103,11 +103,13 @@
           ".mp3"
         ],
         "audio/mp4": [
-          ".m4a"
+          ".m4a",
+          ".m4b"
         ],
         "audio/ogg": [
           ".ogg",
-          ".opus"
+          ".opus",
+          ".oga"
         ],
         "audio/wav": [
           ".wav"
@@ -120,6 +122,9 @@
         ],
         "video/ogg": [
           ".ogv"
+        ],
+        "video/3gpp": [
+          ".3gp"
         ]
       }
     }
