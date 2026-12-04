@@ -15317,7 +15317,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   function plDisplayOrder() {
     var order = playlists.map(function (_, i) { return i; });
     if (plSortMode === "recent") order.sort(function (a, b) { return (playlists[b].lastPlay || 0) - (playlists[a].lastPlay || 0); });
-    if (plSortAZ) order.sort(function (a, b) { return String(playlists[a].name).toLowerCase().localeCompare(String(playlists[b].name).toLowerCase()); });
+    if (plSortAZ) order.sort(function (a, b) { return String(playlists[a].name).toLowerCase().localeCompare(String(playlists[b].name).toLowerCase(), undefined, { numeric: true }); });
     order.sort(function (a, b) { return (playlists[b].pinned === true ? 1 : 0) - (playlists[a].pinned === true ? 1 : 0); });
     return order;
   }
@@ -30069,7 +30069,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function grpNames() {
       var seen = {}, out = [];
       playlists.forEach(function (p) { var g = grpOf(p); if (g && !seen[g.toLowerCase()]) { seen[g.toLowerCase()] = 1; out.push(g); } });
-      return out.sort(function (a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); });
+      return out.sort(function (a, b) { return a.toLowerCase().localeCompare(b.toLowerCase(), undefined, { numeric: true }); });
     }
     plDisplayOrder = (function (orig) {
       return function () {
