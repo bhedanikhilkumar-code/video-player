@@ -66245,6 +66245,73 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 })();
 </script>
 <script>
+/* When a local file cannot be played, say why. The old message was always "could not be played, try a
+   format your browser supports". This looks inside the file (container and video codec) and names the
+   actual cause: HEVC video, or an MKV / AVI file the browser cannot decode. */
+(function () {
+  "use strict";
+  var vid = document.getElementById("lpVideo"), msg = document.getElementById("lpSessionMsg");
+  if (!vid || !msg) return;
+  var T = window.T || function (x) { return x; };
+  var HEVC = "This video uses HEVC (H.265), which this browser cannot play. Open it in Safari or Edge, or convert it to an H.264 MP4.";
+  var KIND = "This {kind} file uses a format this browser cannot play. Convert it to an H.264 MP4 with AAC audio.";
+  if (window.vpTrAdd) {
+    var tr = {};
+    tr[HEVC] = ["यह वीडियो HEVC (H.265) इस्तेमाल करता है, जो इस ब्राउज़र में नहीं चलता. इसे Safari या Edge में खोलें, या H.264 MP4 में बदलें.", "આ વિડિયો HEVC (H.265) વાપરે છે, જે આ બ્રાઉઝરમાં ચાલતું નથી. તેને Safari અથવા Edge માં ખોલો, અથવા H.264 MP4 માં બદલો."];
+    tr[KIND] = ["यह {kind} फ़ाइल ऐसा फ़ॉर्मेट इस्तेमाल करती है जो इस ब्राउज़र में नहीं चलता. इसे AAC ऑडियो वाले H.264 MP4 में बदलें.", "આ {kind} ફાઇલ એવું ફોર્મેટ વાપરે છે જે આ બ્રાઉઝરમાં ચાલતું નથી. તેને AAC ઓડિયો સાથેના H.264 MP4 માં બદલો."];
+    window.vpTrAdd(tr);
+  }
+  function fourcc(b, o) { return String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]); }
+  function has(bytes, text) {
+    var n = text.length, c0 = text.charCodeAt(0);
+    outer: for (var i = 0; i + n <= bytes.length; i++) {
+      if (bytes[i] !== c0) continue;
+      for (var j = 1; j < n; j++) if (bytes[i + j] !== text.charCodeAt(j)) continue outer;
+      return true;
+    }
+    return false;
+  }
+  async function bytes(blob, from, to) { return new Uint8Array(await blob.slice(from, to).arrayBuffer()); }
+  // Returns { kind: "MP4"|"MOV"|"MKV"|"WEBM"|"AVI"|"", hevc: bool }.
+  window.vpSniffMedia = async function (blob) {
+    var out = { kind: "", hevc: false };
+    try {
+      var head = await bytes(blob, 0, 262144);
+      if (head.length >= 12 && fourcc(head, 4) === "ftyp") {
+        out.kind = fourcc(head, 8) === "qt  " ? "MOV" : "MP4";
+        var pos = 0, size = blob.size;
+        for (var guard = 0; guard < 64 && pos + 8 <= size; guard++) {
+          var h = await bytes(blob, pos, pos + 16), n = (h[0] * 16777216) + (h[1] << 16) + (h[2] << 8) + h[3];
+          if (n === 1) n = 0; // 64-bit sizes are only used for huge media data, never for moov
+          if (n === 0) { if (!guard) break; n = size - pos; }
+          if (fourcc(h, 4) === "moov") {
+            if (n <= 24 * 1024 * 1024) { var moov = await bytes(blob, pos, pos + n); out.hevc = has(moov, "hvc1") || has(moov, "hev1") || has(moov, "dvh1") || has(moov, "dvhe"); }
+            break;
+          }
+          if (n < 8) break;
+          pos += n;
+        }
+      } else if (head.length >= 4 && head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3) {
+        out.kind = has(head.subarray(0, 64), "webm") ? "WEBM" : "MKV";
+        out.hevc = has(head, "V_MPEGH/ISO/HEVC");
+      } else if (head.length >= 12 && fourcc(head, 0) === "RIFF" && fourcc(head, 8) === "AVI ") out.kind = "AVI";
+    } catch (e) {}
+    return out;
+  };
+  vid.addEventListener("error", async function () {
+    var src = vid.currentSrc || vid.getAttribute("src") || "";
+    if (!src || !vid.error || (vid.error.code !== 3 && vid.error.code !== 4)) return;
+    try {
+      var info = await window.vpSniffMedia(await (await fetch(src)).blob());
+      if ((vid.currentSrc || vid.getAttribute("src") || "") !== src) return;
+      var hevcOk = !!(vid.canPlayType && vid.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"'));
+      if (info.hevc && !hevcOk) msg.textContent = T(HEVC);
+      else if (info.kind === "MKV" || info.kind === "AVI") msg.textContent = T(KIND).replace("{kind}", info.kind);
+    } catch (e) {}
+  });
+})();
+</script>
+<script>
 (function () {
   "use strict";
   if ("serviceWorker" in navigator && location.protocol === "https:") {
