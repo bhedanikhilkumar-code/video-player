@@ -65927,6 +65927,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     return new Blob([b.subarray(i)], { type: mime });
   }
+  function parseUslt(b) {
+    if (b.length < 5) return "";
+    var enc = b[0], e = endOfString(b, 4, enc);
+    if (e < 0) return "";
+    return decode(b.subarray(e + ((enc === 1 || enc === 2) ? 2 : 1)), enc).slice(0, 20000);
+  }
   // MP4 / M4A / M4B: title, artist, album and cover live in moov > udta > meta > ilst.
   function fourcc(b, o) { return String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]); }
   function boxes(b, from, to, fn) {
@@ -65940,17 +65946,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
   }
   function mp4Tags(b) {
-    var out = { title: "", artist: "", album: "", art: null };
-    function dig(path, from, to) {
-      boxes(b, from, to, function (t, s, e) {
-        if (t !== path[0]) return;
-        if (path.length === 1) return;
-        dig(path.slice(1), t === "meta" ? s + 4 : s, e);
-      });
-    }
+    var out = { title: "", artist: "", album: "", lyrics: "", art: null };
     function items(s, e) {
       boxes(b, s, e, function (t, is, ie) {
-        var key = t === "\u00a9nam" ? "title" : t === "\u00a9ART" ? "artist" : t === "\u00a9alb" ? "album" : t === "covr" ? "art" : "";
+        var key = t === "\u00a9nam" ? "title" : t === "\u00a9ART" ? "artist" : t === "\u00a9alb" ? "album" : t === "covr" ? "art" : t === "\u00a9lyr" ? "lyrics" : "";
         if (!key) return;
         boxes(b, is, ie, function (dt, ds, de) {
           if (dt !== "data" || de - ds < 8) return;
@@ -65969,7 +65968,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       });
     }
     walk(0, b.length, 0);
-    return (out.title || out.artist || out.album || out.art) ? out : null;
+    return (out.title || out.artist || out.album || out.lyrics || out.art) ? out : null;
   }
   async function readMp4(file) {
     var pos = 0, size = file.size;
@@ -65998,7 +65997,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!(size > 0) || size > 12 * 1024 * 1024) return null;
       var b = new Uint8Array(await file.slice(10, 10 + size).arrayBuffer());
       if (head[5] & 64) { var ext = ver === 4 ? syncsafe(b, 0) : be(b, 0, 4) + 4; if (ext > 0 && ext < b.length) b = b.subarray(ext); }
-      var out = { title: "", artist: "", album: "", art: null }, pos = 0, hl = ver === 2 ? 6 : 10;
+      var out = { title: "", artist: "", album: "", lyrics: "", art: null }, pos = 0, hl = ver === 2 ? 6 : 10;
       while (pos + hl <= b.length) {
         if (b[pos] === 0) break;
         var id, len;
@@ -66010,9 +66009,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         else if (id === "TPE1" || id === "TP1") out.artist = out.artist || textOf(body);
         else if (id === "TALB" || id === "TAL") out.album = out.album || textOf(body);
         else if ((id === "APIC" || id === "PIC") && !out.art) out.art = parseApic(body, ver === 2);
+        else if ((id === "USLT" || id === "ULT") && !out.lyrics) out.lyrics = parseUslt(body);
         pos += hl + len;
       }
-      return (out.title || out.artist || out.album || out.art) ? out : null;
+      return (out.title || out.artist || out.album || out.lyrics || out.art) ? out : null;
     } catch (e) { return null; }
   };
 })();
