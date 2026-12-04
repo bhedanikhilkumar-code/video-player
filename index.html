@@ -2323,7 +2323,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <li id="sc38"><b>(</b> / <b>)</b> with a file open: previous / next frame step size</li>
             <li id="sc39"><b>*</b> with a file open: reset the volume boost to 100%</li>
             <li id="sc40"><b>`</b> with a file open: cast to a screen (where available)</li>
-            <li id="sc41"><b>|</b> with a file open: load a subtitle .srt / .vtt file</li>
+            <li id="sc41"><b>|</b> with a file open: load a subtitle .srt / .vtt / .ass / .lrc file</li>
             <li id="sc42"><b>~</b> with a file open: put the left/right balance back to the center</li>
             <li id="sc43"><b>:</b> with a file open: choose more files</li>
             <li id="sc44"><b>&quot;</b> with a file open: add a chapter at the current time</li>
@@ -2434,7 +2434,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <div class="row" id="lpSpeeds"></div>
         <div class="lib-head"><h3 id="lpSubH">Subtitles file</h3></div>
         <div class="row">
-          <button class="chip" id="lpSubBtn" type="button">Load .srt / .vtt file</button>
+          <button class="chip" id="lpSubBtn" type="button">Load .srt / .vtt / .ass / .lrc file</button>
           <button class="chip" id="lpSubOff" type="button" hidden>Subtitles off</button>
         </div>
         <input id="lpSubFile" type="file" accept=".srt,.vtt,.ass,.ssa,.lrc,text/vtt" hidden>
@@ -19150,7 +19150,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     ["#lpEqTLab", "Treble: ", "ट्रेबल: "],
     ["#lpEqHint", "The equalizer works on files you open here. The YouTube player's sound cannot be changed (a browser security limit).", "इक्वलाइज़र यहां खोली गई फ़ाइलों पर काम करता है. YouTube प्लेयर की आवाज़ नहीं बदली जा सकती (ब्राउज़र सुरक्षा सीमा)."],
     ["#lpSubH", "Subtitles file", "सबटाइटल फ़ाइल"],
-    ["#lpSubBtn", "Load .srt / .vtt file", ".srt / .vtt फ़ाइल चुनें"],
+    ["#lpSubBtn", "Load .srt / .vtt / .ass / .lrc file", ".srt / .vtt / .ass / .lrc फ़ाइल चुनें"],
     ["#lpCopySeekBtn", "Copy seeking state", "सीक स्थिति कॉपी करें"],
     ["#lpCopyLoopFlagBtn", "Copy repeat flag", "रिपीट फ्लैग कॉपी करें"],
     ["#lpCopyPreloadBtn", "Copy preload setting", "प्रीलोड सेटिंग कॉपी करें"],
@@ -19774,7 +19774,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
  "#lpEqTLab": "ટ્રેબલ: ",
  "#lpEqHint": "ઇક્વલાઇઝર અહીં ખોલેલી ફાઇલો પર કામ કરે છે. YouTube પ્લેયરનો અવાજ બદલી શકાય નહીં (બ્રાઉઝર સુરક્ષા મર્યાદા).",
  "#lpSubH": "સબટાઇટલ ફાઇલ",
- "#lpSubBtn": ".srt / .vtt ફાઇલ પસંદ કરો",
+ "#lpSubBtn": ".srt / .vtt / .ass / .lrc ફાઇલ પસંદ કરો",
  "#lpCopySeekBtn": "સીક સ્થિતિ કૉપિ કરો",
  "#lpCopyLoopFlagBtn": "રિપીટ ફ્લેગ કૉપિ કરો",
  "#lpCopyPreloadBtn": "પ્રીલોડ સેટિંગ કૉપિ કરો",
@@ -20156,7 +20156,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     ["#sc38", "<b>(</b> / <b>)</b> with a file open: previous / next frame step size", "<b>(</b> / <b>)</b> फ़ाइल खुली होने पर: पिछला / अगला फ़्रेम स्टेप आकार"],
     ["#sc39", "<b>*</b> with a file open: reset the volume boost to 100%", "<b>*</b> फ़ाइल खुली होने पर: वॉल्यूम बूस्ट 100% पर वापस"],
     ["#sc40", "<b>`</b> with a file open: cast to a screen (where available)", "<b>`</b> फ़ाइल खुली होने पर: स्क्रीन पर कास्ट (जहाँ उपलब्ध)"],
-    ["#sc41", "<b>|</b> with a file open: load a subtitle .srt / .vtt file", "<b>|</b> फ़ाइल खुली होने पर: सबटाइटल फ़ाइल लोड करें"],
+    ["#sc41", "<b>|</b> with a file open: load a subtitle .srt / .vtt / .ass / .lrc file", "<b>|</b> फ़ाइल खुली होने पर: सबटाइटल फ़ाइल लोड करें"],
     ["#sc42", "<b>~</b> with a file open: put the left/right balance back to the center", "<b>~</b> फ़ाइल खुली होने पर: बाएँ/दाएँ बैलेंस को बीच में लाएँ"],
     ["#sc43", "<b>:</b> with a file open: choose more files", "<b>:</b> फ़ाइल खुली होने पर: और फ़ाइलें चुनें"],
     ["#sc44", "<b>&quot;</b> with a file open: add a chapter at the current time", "<b>&quot;</b> फ़ाइल खुली होने पर: अभी के समय पर अध्याय जोड़ें"],
