@@ -2437,7 +2437,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           <button class="chip" id="lpSubBtn" type="button">Load .srt / .vtt file</button>
           <button class="chip" id="lpSubOff" type="button" hidden>Subtitles off</button>
         </div>
-        <input id="lpSubFile" type="file" accept=".srt,.vtt,.ass,.ssa,text/vtt" hidden>
+        <input id="lpSubFile" type="file" accept=".srt,.vtt,.ass,.ssa,.lrc,text/vtt" hidden>
         <p class="hint" id="lpSubMsg" role="status"></p>
         <span class="label" id="lpSubSizeLab">Subtitle size</span>
         <div class="row" id="lpSubSizes"></div>
@@ -64553,8 +64553,26 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     cues.sort(function (p, q) { return p.a < q.a ? -1 : p.a > q.a ? 1 : 0; });
     return "WEBVTT\n\n" + cues.map(function (c, i) { return (i + 1) + "\n" + c.a + " --> " + c.b + "\n" + c.x; }).join("\n\n") + "\n";
   }
+  // .lrc lyric files: each timed line becomes a caption that lasts until the next line (at most 8 s, last line 5 s).
+  function lrcToVtt(text) {
+    var rows = [], offMs = 0, om = /^\s*\[offset:\s*([+-]?\d+)\s*\]/im.exec(text);
+    if (om) offMs = parseInt(om[1], 10) || 0;
+    text.replace(/<\d+:\d+(?:[.:]\d+)?>/g, "").split("\n").forEach(function (row) {
+      var m = /^\s*((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/.exec(row);
+      if (!m || !m[2].trim()) return;
+      m[1].replace(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g, function (_, mm, ss) { rows.push({ t: Math.max(0, (+mm) * 60 + parseFloat(ss.replace(":", ".")) - offMs / 1000), x: m[2].trim() }); return ""; });
+    });
+    rows.sort(function (a, b) { return a.t - b.t; });
+    var ts = function (sec) { var ms = Math.round(sec * 1000), h = Math.floor(ms / 3600000), mi = Math.floor(ms / 60000) % 60, s2 = Math.floor(ms / 1000) % 60, r = ms % 1000, p = function (n, w) { return String(n).padStart(w, "0"); }; return p(h, 2) + ":" + p(mi, 2) + ":" + p(s2, 2) + "." + p(r, 3); };
+    return "WEBVTT\n\n" + rows.map(function (r, i) {
+      var end = i + 1 < rows.length ? Math.min(rows[i + 1].t, r.t + 8) : r.t + 5;
+      if (end <= r.t) end = r.t + 0.5;
+      return ts(r.t) + " --> " + ts(end) + "\n" + r.x;
+    }).join("\n\n") + "\n";
+  }
   function srtToVtt(text) {
     text = String(text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    if (text.indexOf("-->") < 0 && /^\s*\[\d+:\d+(?:[.:]\d+)?\]/m.test(text)) return lrcToVtt(text);
     if (/^\s*\[(Script Info|V4\+? Styles|Events)\]/im.test(text)) return assToVtt(text);
     var pad2 = function (n) { n = String(n); return n.length < 2 ? "0" + n : n; };
     // Round 203 fix: normalise every timing line to HH:MM:SS.mmm. SRT files with 2-digit ms (00:00:05,50),
