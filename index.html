@@ -66059,6 +66059,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var size = syncsafe(head, 6);
       if (!(size > 0) || size > 12 * 1024 * 1024) return null;
       var b = new Uint8Array(await file.slice(10, 10 + size).arrayBuffer());
+      if ((head[5] & 128) && ver < 4) {
+        // Tag-level unsynchronisation (v2.2/v2.3): every FF 00 pair was padded, which corrupts cover art and sizes unless undone first.
+        var un = new Uint8Array(b.length), ui = 0;
+        for (var uj = 0; uj < b.length; uj++) { un[ui++] = b[uj]; if (b[uj] === 255 && b[uj + 1] === 0) uj++; }
+        b = un.subarray(0, ui);
+      }
       if (head[5] & 64) { var ext = ver === 4 ? syncsafe(b, 0) : be(b, 0, 4) + 4; if (ext > 0 && ext < b.length) b = b.subarray(ext); }
       var out = { title: "", artist: "", album: "", lyrics: "", art: null, chapters: [] }, pos = 0, hl = ver === 2 ? 6 : 10;
       while (pos + hl <= b.length) {
