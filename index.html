@@ -65992,6 +65992,41 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 })();
 </script>
 <script>
+/* Audio track picker for local files that carry more than one audio track (dual-language movies).
+   Browsers that expose video.audioTracks (Safari, Edge) get a chip that cycles through the tracks;
+   everywhere else the chip stays hidden. */
+(function () {
+  "use strict";
+  var vid = document.getElementById("lpVideo"), after = document.getElementById("lpFullBtn");
+  var T = window.T || function (x) { return x; };
+  if (!vid || !after) return;
+  if (window.vpTrAdd) window.vpTrAdd({ "Audio track":["\u0911\u0921\u093f\u092f\u094b \u091f\u094d\u0930\u0948\u0915", "\u0a91\u0aa1\u0abf\u0aaf\u0acb \u0a9f\u0acd\u0ab0\u0ac7\u0a95"] });
+  var btn = document.createElement("button");
+  btn.className = "chip"; btn.type = "button"; btn.id = "lpAudioTrackBtn"; btn.hidden = true;
+  after.parentNode.insertBefore(btn, after.nextSibling);
+  function list() { var t = vid.audioTracks; return t && t.length > 1 ? t : null; }
+  function active(t) { for (var i = 0; i < t.length; i++) if (t[i].enabled) return i; return 0; }
+  function label() {
+    var t = list();
+    btn.hidden = !t;
+    if (!t) return;
+    var i = active(t), tr = t[i];
+    var name = (tr.label || tr.language || "").toString().slice(0, 24);
+    btn.textContent = T("Audio track") + " " + (i + 1) + "/" + t.length + (name ? " (" + name + ")" : "");
+  }
+  btn.addEventListener("click", function () {
+    var t = list(); if (!t) return;
+    var next = (active(t) + 1) % t.length;
+    for (var i = 0; i < t.length; i++) t[i].enabled = i === next;
+    label();
+  });
+  ["loadedmetadata", "emptied", "loadeddata"].forEach(function (e) { vid.addEventListener(e, label); });
+  if (vid.audioTracks && vid.audioTracks.addEventListener) { vid.audioTracks.addEventListener("addtrack", label); vid.audioTracks.addEventListener("removetrack", label); }
+  (window.__relang = window.__relang || []).push(label);
+  label();
+})();
+</script>
+<script>
 (function () {
   "use strict";
   if ("serviceWorker" in navigator && location.protocol === "https:") {
