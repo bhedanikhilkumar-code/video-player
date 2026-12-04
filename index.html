@@ -65607,6 +65607,23 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   $("lpSetA").addEventListener("click",function(){if(!isFinite(vid.duration)||vid.duration<=0)return;loopA=vid.currentTime;loopB=null;lpLoopCount=0;loopText();});
   $("lpSetB").addEventListener("click",function(){if(loopA===null)return;if(vid.currentTime<loopA+.5){$("lpLoopMsg").textContent=T("Choose B after A.");return;}loopB=vid.currentTime;lpLoopCount=0;loopText();});
   $("lpLoopClear").addEventListener("click",resetLocalLoop);
+  // Typed loop ends: Set A / Set B only take the playhead, so an exact passage (1:23 to 1:41) meant scrubbing for it.
+  (function(){
+    var box=$("lpLoopBox");if(!box)return;
+    if(window.vpTrAdd)window.vpTrAdd({"Loop start time":["लूप शुरू होने का समय","લૂપ શરૂ થવાનો સમય"],"Loop end time":["लूप खत्म होने का समय","લૂપ પૂરો થવાનો સમય"],"Set the loop start first.":["पहले लूप की शुरुआत तय करें.","પહેલા લૂપની શરૂઆત નક્કી કરો."],"Type a time like 1:23, inside the file.":["1:23 जैसा समय लिखें, फ़ाइल के अंदर का.","1:23 જેવો સમય લખો, ફાઇલની અંદરનો."]});
+    var row=document.createElement("div");row.className="row";row.id="lpLoopTypeRow";row.style.marginTop="6px";
+    function mk(id,ph){var e=document.createElement("input");e.type="text";e.id=id;e.className="note-box";e.size=7;e.placeholder=ph;e.style.cssText="min-height:40px;width:7em";row.appendChild(e);return e;}
+    var ia=mk("lpLoopAT","0:00"),ib=mk("lpLoopBT","0:30");
+    box.insertBefore(row,$("lpLoopMsg"));
+    function lab(){ia.setAttribute("aria-label",T("Loop start time"));ib.setAttribute("aria-label",T("Loop end time"));}
+    (window.__relang=window.__relang||[]).push(lab);lab();
+    function ts(x){return typeof fmt==="function"?fmt(Math.floor(x)):Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");}
+    function sync(){ia.value=loopA!==null?ts(loopA):"";ib.value=loopB!==null?ts(loopB):"";}
+    ["lpSetA","lpSetB","lpLoopClear"].forEach(function(id){$(id).addEventListener("click",function(){setTimeout(sync,0);});});
+    function parse(el){var t=typeof window.vpParseTime==="function"?window.vpParseTime(el.value):NaN;if(!isFinite(t)||t<0||!isFinite(vid.duration)||t>vid.duration){$("lpLoopMsg").textContent=T("Type a time like 1:23, inside the file.");sync();return null;}return t;}
+    ia.addEventListener("change",function(){if(!ia.value.trim()){resetLocalLoop();sync();return;}var t=parse(ia);if(t===null)return;loopA=t;loopB=null;lpLoopCount=0;loopText();sync();});
+    ib.addEventListener("change",function(){if(!ib.value.trim()){loopB=null;loopText();sync();return;}if(loopA===null){$("lpLoopMsg").textContent=T("Set the loop start first.");sync();return;}var t=parse(ib);if(t===null)return;if(t<loopA+.5){$("lpLoopMsg").textContent=T("Choose B after A.");sync();return;}loopB=t;lpLoopCount=0;loopText();sync();});
+  })();
   vid.addEventListener("timeupdate",function(){
     if(loopA===null||loopB===null||vid.paused||vid.currentTime<loopB)return;
     if(lpLoopLimit>0){lpLoopCount++;if(lpLoopCount>=lpLoopLimit){var n=lpLoopLimit;resetLocalLoop();toast(T("Practice loop finished: {n} passes.").replace("{n}",n));return;}}
