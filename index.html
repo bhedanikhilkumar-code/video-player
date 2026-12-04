@@ -36611,6 +36611,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Recording clip {n} of {m}": ["क्लिप {n} / {m} रिकॉर्ड हो रही", "ક્લિપ {n} / {m} રેકોર્ડ થઈ રહી"],
     "Batch ready - save each clip below.": ["बैच तैयार है - हर क्लिप नीचे से सेव करें.", "બૅચ તૈયાર છે - દરેક ક્લિપ નીચેથી સાચવો."],
     "The batch can hold at most 10 ranges.": ["बैच में अधिकतम 10 रेंज हो सकती हैं.", "બૅચમાં વધુમાં વધુ 10 રેન્જ હોઈ શકે."],
+    "Wait for the current clip to finish first.": ["पहले चल रही क्लिप पूरी होने दें.", "પહેલા ચાલુ ક્લિપ પૂરી થવા દો."],
     "Recording clip": ["क्लिप रिकॉर्ड हो रही", "ક્લિપ રેકોર્ડ થઈ રહી છે"],
     "Clip ready - save it with the button.": ["क्लिप तैयार है - बटन से सेव करें.", "ક્લિપ તૈયાર છે - બટનથી સાચવો."],
     "Clip cancelled.": ["क्लिप रद्द हुई.", "ક્લિપ રદ થઈ."],
@@ -36680,6 +36681,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     batchGo.addEventListener('click',function(){
       if(batchBusy)return;
+      if(rec){state.textContent=T('Wait for the current clip to finish first.');return;}
       if(!batch.length){state.textContent=T('Add range to batch')+'.';return;}
       if(!v.currentSrc||!isFinite(v.duration)||v.duration<=0){state.textContent=T('Choose a local video first.');return;}
       if(typeof capF!=='function'||typeof MediaRecorder==='undefined'){state.textContent=T('Recording is not supported in this browser.');return;}
