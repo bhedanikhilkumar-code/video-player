@@ -36639,7 +36639,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if(!chunks.length){state.textContent=T('Recording is not supported in this browser.');return;}
         var blob=new Blob(chunks,{type:mime||'video/webm'});url=URL.createObjectURL(blob);save.href=url;save.hidden=false;state.textContent=T('Clip ready - save it with the button.');
       };
-      var onT=function(){if(v.currentTime>=tB){v.removeEventListener('timeupdate',onT);v.pause();rec=null;try{rec2.stop();}catch(e){}}};
+      var onT=function(){if(v.currentTime>=tB){v.removeEventListener('timeupdate',onT);v.pause();rec=null;try{rec2.stop();}catch(e){}}else if(token===run&&rec===rec2){var el=Math.max(0,v.currentTime-tA);state.textContent=T('Recording clip')+' \u00b7 '+ft(el)+' / '+ft(tB-tA)+' ('+Math.min(99,Math.floor(el/(tB-tA)*100))+'%)';}};
       var begin=function(){if(token!==run)return;v.addEventListener('timeupdate',onT);try{rec2.start(250);}catch(e){stopRec();state.textContent=T('Recording is not supported in this browser.');return;}var p=v.play();if(p&&p.catch)p.catch(function(){});state.textContent=T('Recording clip')+' · '+ft(tA)+' \u2192 '+ft(tB);};
       if(Math.abs(v.currentTime-tA)>0.3){v.currentTime=tA;var onS=function(){v.removeEventListener('seeked',onS);begin();};v.addEventListener('seeked',onS);}else begin();
     });
