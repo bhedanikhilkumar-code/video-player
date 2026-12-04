@@ -65962,7 +65962,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var out = { title: "", artist: "", album: "", lyrics: "", art: null, chapters: [] };
     function items(s, e) {
       boxes(b, s, e, function (t, is, ie) {
-        var key = t === "\u00a9nam" ? "title" : t === "\u00a9ART" ? "artist" : t === "\u00a9alb" ? "album" : t === "covr" ? "art" : t === "\u00a9lyr" ? "lyrics" : "";
+        var key = t === "\u00a9nam" ? "title" : t === "\u00a9ART" ? "artist" : t === "\u00a9alb" ? "album" : t === "covr" ? "art" : t === "\u00a9lyr" ? "lyrics" : t === "aART" ? "albumArtist" : "";
         if (!key) return;
         boxes(b, is, ie, function (dt, ds, de) {
           if (dt !== "data" || de - ds < 8) return;
@@ -65994,6 +65994,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       });
     }
     walk(0, b.length, 0);
+    if (!out.artist && out.albumArtist) out.artist = out.albumArtist; // many files only set the album artist
     return (out.title || out.artist || out.album || out.lyrics || out.art || out.chapters.length) ? out : null;
   }
   async function readMp4(file) {
@@ -66032,6 +66033,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
             var k = kv.slice(0, eq).toUpperCase(), v = kv.slice(eq + 1);
             if (k === "TITLE" && !out.title) out.title = v.trim();
             else if (k === "ARTIST" && !out.artist) out.artist = v.trim();
+            else if (k === "ALBUMARTIST" && !out.albumArtist) out.albumArtist = v.trim();
             else if (k === "ALBUM" && !out.album) out.album = v.trim();
             else if ((k === "LYRICS" || k === "UNSYNCEDLYRICS") && !out.lyrics) out.lyrics = v.slice(0, 20000);
           }
@@ -66045,6 +66047,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (last) break;
       pos += 4 + len;
     }
+    if (!out.artist && out.albumArtist) out.artist = out.albumArtist;
     return (out.title || out.artist || out.album || out.lyrics || out.art) ? out : null;
   }
   window.vpReadId3 = async function (file) {
@@ -66087,12 +66090,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         }
         if (id === "TIT2" || id === "TT2") out.title = out.title || textOf(body);
         else if (id === "TPE1" || id === "TP1") out.artist = out.artist || textOf(body);
+        else if (id === "TPE2" || id === "TP2") out.albumArtist = out.albumArtist || textOf(body);
         else if (id === "TALB" || id === "TAL") out.album = out.album || textOf(body);
         else if ((id === "APIC" || id === "PIC") && !out.art) out.art = parseApic(body, ver === 2);
         else if ((id === "USLT" || id === "ULT") && !out.lyrics) out.lyrics = parseUslt(body);
         else if (id === "CHAP" && ver >= 3 && out.chapters.length < 60) { var ch = parseChap(body, ver === 4); if (ch) out.chapters.push(ch); }
         pos += hl + len;
       }
+      if (!out.artist && out.albumArtist) out.artist = out.albumArtist; // fall back to the album artist
       if (out.chapters.length) out.chapters.sort(function (x, y) { return x.t - y.t; });
       return (out.title || out.artist || out.album || out.lyrics || out.art || out.chapters.length) ? out : null;
     } catch (e) { return null; }
