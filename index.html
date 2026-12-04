@@ -66138,8 +66138,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if ((vid.currentSrc || vid.getAttribute("src") || "") !== src) return;
     ta.value = lines.join("\n"); go.click(); ta.value = "";
   }
-  var doneFor = "", artUrl = "";
-  function clear() { line.hidden = true; line.textContent = ""; box.hidden = true; body.textContent = ""; rows = []; if (artUrl) { URL.revokeObjectURL(artUrl); artUrl = ""; } }
+  var doneFor = "", artUrl = "", posterSet = false;
+  function clear() { line.hidden = true; line.textContent = ""; box.hidden = true; body.textContent = ""; rows = []; if (artUrl) { URL.revokeObjectURL(artUrl); artUrl = ""; } if (posterSet) { vid.removeAttribute("poster"); posterSet = false; } }
   async function apply() {
     var src = vid.currentSrc || vid.getAttribute("src") || "";
     if (!src || src === doneFor) return;
@@ -66149,13 +66149,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (!tags || (vid.currentSrc || vid.getAttribute("src") || "") !== src) return;
     var parts = [tags.title, tags.artist, tags.album].filter(Boolean);
     line.textContent = parts.join(" \u00b7 "); line.hidden = !parts.length;
+    if (tags.art && !(vid.videoWidth > 0)) {
+      // A song has no picture of its own: show its cover art where the video would be.
+      if (!artUrl) artUrl = URL.createObjectURL(tags.art);
+      vid.poster = artUrl; posterSet = true;
+    }
     if (tags.lyrics) paintLyrics(tags.lyrics);
     if (tags.chapters && tags.chapters.length) addChapters(tags.chapters, src);
     var ns = navigator.mediaSession;
     if (ns && window.MediaMetadata) {
       try {
         var meta = { title: tags.title || "", artist: tags.artist || "", album: tags.album || "" };
-        if (tags.art) { artUrl = URL.createObjectURL(tags.art); meta.artwork = [{ src: artUrl, sizes: "512x512", type: tags.art.type }]; }
+        if (tags.art) { if (!artUrl) artUrl = URL.createObjectURL(tags.art); meta.artwork = [{ src: artUrl, sizes: "512x512", type: tags.art.type }]; }
         if (meta.title) ns.metadata = new MediaMetadata(meta);
       } catch (e) {}
     }

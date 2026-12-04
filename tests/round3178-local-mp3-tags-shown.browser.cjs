@@ -11,5 +11,6 @@ require('./round538-harness.cjs')(async({p})=>{
  assert.equal(await p.evaluate(()=>lpTagLine.textContent),'Kesariya \u00b7 Arijit Singh');
  const md=await p.evaluate(()=>navigator.mediaSession.metadata&&{t:navigator.mediaSession.metadata.title,a:navigator.mediaSession.metadata.artist,art:navigator.mediaSession.metadata.artwork.length});
  assert.deepEqual(md,{t:'Kesariya',a:'Arijit Singh',art:1});
- console.log('PASS a tagged local MP3 shows its title and artist and sets the lock screen metadata');
+ const pz=await p.evaluate(()=>lpVideo.poster);assert.match(pz,/^blob:/,'cover art becomes the poster of an audio file');
+ console.log('PASS a tagged local MP3 shows its title and artist and sets the lock screen metadata and the poster');
 }).catch(e=>{console.error(e);process.exitCode=1;});
