@@ -65333,6 +65333,25 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (typeof chRender === "function") { try { chRender(); } catch (e2) {} }
   });
   function chCur() { return posKey ? (chStore[posKey] = chStore[posKey] || []) : null; }
+  // Round 584 fix: embedded chapters the user deleted came back on the next play of the file.
+  // The tag reader re-imports them every session, and a fully deleted chapter list cannot record
+  // "already imported" because empty lists are dropped from the store above. A small separate
+  // store remembers which files already had their embedded chapters imported; the tag reader
+  // asks through this bridge before importing again, so a deletion now sticks. Device-local on
+  // purpose: after a fresh install the import simply runs once more.
+  var EMB_KEY = "vp-chapters-embedded.v1";
+  window.__vpChEmbedded584 = function (claim) {
+    if (!posKey) return true;
+    var done = {};
+    try { var d = JSON.parse(localStorage.getItem(EMB_KEY) || "null"); if (d && typeof d === "object" && !Array.isArray(d)) done = d; } catch (e) {}
+    if (done[posKey]) return true;
+    if (!claim) return false;
+    done[posKey] = 1;
+    var ks = Object.keys(done);
+    while (ks.length > 200) delete done[ks.shift()];
+    try { localStorage.setItem(EMB_KEY, JSON.stringify(done)); } catch (e) {}
+    return false;
+  };
   function chFmt(t) { t = Math.max(0, Math.floor(t)); var m = Math.floor(t / 60), s = t % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
   function chRender() {
     if (!chList) return;
@@ -66247,9 +66266,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function addChapters(list, src) {
     var ta = document.getElementById("lpChPasteText"), go = document.getElementById("lpChPasteAdd");
     if (!ta || !go) return;
+    if (window.__vpChEmbedded584 && window.__vpChEmbedded584(false)) return;
     var lines = list.slice(0, 20).map(function (c, i) { return stamp(c.t) + " " + (c.title || ("Chapter " + (i + 1))); });
     if ((vid.currentSrc || vid.getAttribute("src") || "") !== src) return;
-    ta.value = lines.join("\n"); go.click(); ta.value = "";
+    ta.value = lines.join("\n");
+    if (window.__vpChEmbedded584) window.__vpChEmbedded584(true);
+    go.click(); ta.value = "";
   }
   var doneFor = "", artUrl = "", posterSet = false;
   function clear() { line.hidden = true; line.textContent = ""; box.hidden = true; body.textContent = ""; rows = []; if (artUrl) { URL.revokeObjectURL(artUrl); artUrl = ""; } if (posterSet) { vid.removeAttribute("poster"); posterSet = false; } }
