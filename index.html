@@ -65958,6 +65958,40 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 })();
 </script>
 <script>
+/* Shows the tags of the MP3 that is playing from a local file: a line under the player, and the real
+   title, artist, album and cover on the lock screen and media keys (they showed the file name before). */
+(function () {
+  "use strict";
+  var vid = document.getElementById("lpVideo");
+  if (!vid || typeof window.vpReadId3 !== "function") return;
+  var line = document.createElement("p");
+  line.className = "hint"; line.style.overflowWrap = "anywhere"; line.id = "lpTagLine"; line.setAttribute("role", "status"); line.hidden = true;
+  vid.parentNode.insertBefore(line, vid.nextSibling);
+  var doneFor = "", artUrl = "";
+  function clear() { line.hidden = true; line.textContent = ""; if (artUrl) { URL.revokeObjectURL(artUrl); artUrl = ""; } }
+  async function apply() {
+    var src = vid.currentSrc || vid.getAttribute("src") || "";
+    if (!src || src === doneFor) return;
+    doneFor = src; clear();
+    var tags = null;
+    try { var blob = await (await fetch(src)).blob(); tags = await window.vpReadId3(blob); } catch (e) {}
+    if (!tags || (vid.currentSrc || vid.getAttribute("src") || "") !== src) return;
+    var parts = [tags.title, tags.artist, tags.album].filter(Boolean);
+    line.textContent = parts.join(" \u00b7 "); line.hidden = !parts.length;
+    var ns = navigator.mediaSession;
+    if (ns && window.MediaMetadata) {
+      try {
+        var meta = { title: tags.title || "", artist: tags.artist || "", album: tags.album || "" };
+        if (tags.art) { artUrl = URL.createObjectURL(tags.art); meta.artwork = [{ src: artUrl, sizes: "512x512", type: tags.art.type }]; }
+        if (meta.title) ns.metadata = new MediaMetadata(meta);
+      } catch (e) {}
+    }
+  }
+  document.addEventListener("vp-local-playing", apply);
+  vid.addEventListener("emptied", function () { doneFor = ""; clear(); });
+})();
+</script>
+<script>
 (function () {
   "use strict";
   if ("serviceWorker" in navigator && location.protocol === "https:") {
