@@ -66057,6 +66057,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var ver = head[3];
       if (ver < 2 || ver > 4) return null;
       var size = syncsafe(head, 6);
+      // A FLAC file can carry a leading ID3v2 block (common after tagging tools); its real tags sit behind "fLaC".
+      if (size >= 0) {
+        var foff = 10 + size + ((head[5] & 16) ? 10 : 0), fsig = new Uint8Array(await file.slice(foff, foff + 4).arrayBuffer());
+        if (fsig.length === 4 && fourcc(fsig, 0) === "fLaC") return await readFlac(file.slice(foff));
+      }
       if (!(size > 0) || size > 12 * 1024 * 1024) return null;
       var b = new Uint8Array(await file.slice(10, 10 + size).arrayBuffer());
       if ((head[5] & 128) && ver < 4) {
