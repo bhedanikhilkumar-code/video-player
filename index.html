@@ -66274,7 +66274,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   async function bytes(blob, from, to) { return new Uint8Array(await blob.slice(from, to).arrayBuffer()); }
   // Returns { kind: "MP4"|"MOV"|"MKV"|"WEBM"|"AVI"|"", hevc: bool }.
   window.vpSniffMedia = async function (blob) {
-    var out = { kind: "", hevc: false };
+    var out = { kind: "", hevc: false, audio: "" };
+    function audioOf(b, mkv) {
+      var map = mkv ? [["A_EAC3", "E-AC-3"], ["A_AC3", "AC-3"], ["A_TRUEHD", "TrueHD"], ["A_DTS", "DTS"]] : [["ec-3", "E-AC-3"], ["ac-3", "AC-3"], ["dtsc", "DTS"], ["dtsh", "DTS"], ["mlpa", "TrueHD"]];
+      for (var i = 0; i < map.length; i++) if (has(b, map[i][0])) return map[i][1];
+      return "";
+    }
     try {
       var head = await bytes(blob, 0, 262144);
       if (head.length >= 12 && fourcc(head, 4) === "ftyp") {
@@ -66285,7 +66290,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           if (n === 1) n = 0; // 64-bit sizes are only used for huge media data, never for moov
           if (n === 0) { if (!guard) break; n = size - pos; }
           if (fourcc(h, 4) === "moov") {
-            if (n <= 24 * 1024 * 1024) { var moov = await bytes(blob, pos, pos + n); out.hevc = has(moov, "hvc1") || has(moov, "hev1") || has(moov, "dvh1") || has(moov, "dvhe"); }
+            if (n <= 24 * 1024 * 1024) { var moov = await bytes(blob, pos, pos + n); out.hevc = has(moov, "hvc1") || has(moov, "hev1") || has(moov, "dvh1") || has(moov, "dvhe"); out.audio = audioOf(moov, false); }
             break;
           }
           if (n < 8) break;
@@ -66294,10 +66299,27 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       } else if (head.length >= 4 && head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3) {
         out.kind = has(head.subarray(0, 64), "webm") ? "WEBM" : "MKV";
         out.hevc = has(head, "V_MPEGH/ISO/HEVC");
+        out.audio = audioOf(head, true);
       } else if (head.length >= 12 && fourcc(head, 0) === "RIFF" && fourcc(head, 8) === "AVI ") out.kind = "AVI";
     } catch (e) {}
     return out;
   };
+  var SILENT = "No sound: this file's audio is {codec}, which this browser cannot play. Convert the audio to AAC, or open the file in Safari or Edge.";
+  if (window.vpTrAdd) { var tr2 = {}; tr2[SILENT] = ["आवाज़ नहीं: इस फ़ाइल का ऑडियो {codec} है, जो इस ब्राउज़र में नहीं चलता. ऑडियो को AAC में बदलें, या फ़ाइल को Safari या Edge में खोलें.", "અવાજ નથી: આ ફાઇલનો ઓડિયો {codec} છે, જે આ બ્રાઉઝરમાં ચાલતો નથી. ઓડિયોને AAC માં બદલો, અથવા ફાઇલને Safari અથવા Edge માં ખોલો."]; window.vpTrAdd(tr2); }
+  // Chrome and Edge count decoded audio bytes. A video that has played for a few seconds, unmuted, with
+  // none decoded has a sound track the browser cannot decode (AC-3, DTS and similar).
+  var silentFor = "";
+  vid.addEventListener("timeupdate", async function () {
+    var src = vid.currentSrc || vid.getAttribute("src") || "";
+    if (!src || silentFor === src || vid.paused || vid.muted || vid.volume === 0 || vid.currentTime < 3) return;
+    if (typeof vid.webkitAudioDecodedByteCount !== "number" || vid.webkitAudioDecodedByteCount > 0) return;
+    silentFor = src;
+    try {
+      var info = await window.vpSniffMedia(await (await fetch(src)).blob());
+      if (info.audio && (vid.currentSrc || vid.getAttribute("src") || "") === src && vid.webkitAudioDecodedByteCount === 0) msg.textContent = T(SILENT).replace("{codec}", info.audio);
+    } catch (e) {}
+  });
+  vid.addEventListener("emptied", function () { silentFor = ""; });
   vid.addEventListener("error", async function () {
     var src = vid.currentSrc || vid.getAttribute("src") || "";
     if (!src || !vid.error || (vid.error.code !== 3 && vid.error.code !== 4)) return;
