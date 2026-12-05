@@ -6386,10 +6386,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!movedQ.length && !newIds.length) { toast(T("That video is already playing.")); return; }
     var add = newIds.slice(0, Math.max(0, room0));
     if (!add.length && !movedQ.length) { showLibErr(T("The queue holds up to 50 videos. Extra links were skipped.")); return; }
-    movedQ.forEach(function (m) { var ix = lib.queue.indexOf(m); if (ix >= 0) { lib.queue.splice(ix, 1); if (ix < qPos) qPos--; } });
-    var at = (qPos >= 0 && qPos < lib.queue.length) ? qPos + 1 : 0;
+    // Round 3273 fix: with the playing row removed (qAfter remembering the row that
+    // took its place), a moved row spliced out above the pointer never shifted it,
+    // and the videos inserted at the very top instead of the remembered spot - so a
+    // video queued as next did not play next, and the pointer silently retargeted
+    // another row. The pointer now follows moved rows down, the videos land at the
+    // qAfter spot (as the single-video Play next has done since round 297), and the
+    // pointer aims at them so they are what Next plays.
+    movedQ.forEach(function (m) { var ix = lib.queue.indexOf(m); if (ix >= 0) { lib.queue.splice(ix, 1); if (ix < qPos) qPos--; if (qPos < 0 && qAfter >= 0 && ix < qAfter) qAfter--; } });
+    var at = (qPos >= 0 && qPos < lib.queue.length) ? qPos + 1 : (qPos < 0 && qAfter >= 0) ? Math.min(qAfter, lib.queue.length) : 0;
     var items = movedQ.concat(add.map(function (id) { return { id: id, title: titleFor(id) }; }));
     lib.queue = lib.queue.slice(0, at).concat(items, lib.queue.slice(at));
+    if (qPos < 0 && qAfter >= 0) qAfter = at;
     items.forEach(function (x) { if (!x.title) fetchTitle(x.id); });
     resetShuffle(); queueForceNext465(items.map(function (x) { return x.id; })); saveLib(); renderLib(); linkInput.value = "";
     toast(items.length === 1 ? T("Queued to play next") : items.length + " " + T("videos queued to play next"));
