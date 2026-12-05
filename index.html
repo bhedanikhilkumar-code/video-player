@@ -8907,6 +8907,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // means wall-clock minutes at the current speed, same as Ends at.
     if (prefs.timeLeft && duration > 0) timeLabel.textContent = "\u2212" + fmt(Math.max(0, Math.round((duration - t) / (prefs.speed > 0 ? prefs.speed : 1)))) + " " + T("left");
     else timeLabel.textContent = fmt(t) + " / " + fmt(duration);
+    // The slider's raw value (seconds) is meaningless announced aloud; give the
+    // seek bar the same spoken time as the visible label, including scrubbing.
+    seek.setAttribute("aria-valuetext", timeLabel.textContent);
     paintEndsAt(t);
     if (typeof paintPct === "function") paintPct(t);
   }
