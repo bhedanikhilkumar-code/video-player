@@ -36631,12 +36631,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Add these ranges": ["ये रेंज जोड़ें", "આ રેન્જ ઉમેરો"],
     "Added {n} ranges to the batch.": ["बैच में {n} रेंज जुड़ीं.", "બૅચમાં {n} રેન્જ ઉમેરાઈ."],
     "{n} skipped (outside the file, too long, or batch full).": ["{n} छोड़ी गईं (फ़ाइल के बाहर, बहुत लंबी या बैच भरा).", "{n} છોડી દેવાઈ (ફાઇલની બહાર, બહુ લાંબી કે બૅચ ભરાયેલો)."],
-    "No usable ranges in the list. One range per line, like 0:10 - 0:20, inside this file and at most 10 minutes each.": ["लिस्ट में कोई रेंज उपयोगी नहीं. हर लाइन में एक रेंज, जैसे 0:10 - 0:20, फ़ाइल के अंदर और हर एक अधिकतम 10 मिनट.", "લિસ્ટમાં કોઈ રેન્જ ઉપયોગી નથી. દરેક લાઇનમાં એક રેન્જ, જેમ કે 0:10 - 0:20, ફાઇલની અંદર અને દરેક વધુમાં વધુ 10 મિનિટ."]
+    "No usable ranges in the list. One range per line, like 0:10 - 0:20, inside this file and at most 10 minutes each.": ["लिस्ट में कोई रेंज उपयोगी नहीं. हर लाइन में एक रेंज, जैसे 0:10 - 0:20, फ़ाइल के अंदर और हर एक अधिकतम 10 मिनट.", "લિસ્ટમાં કોઈ રેન્જ ઉપયોગી નથી. દરેક લાઇનમાં એક રેન્જ, જેમ કે 0:10 - 0:20, ફાઇલની અંદર અને દરેક વધુમાં વધુ 10 મિનિટ."],
+    "Merge batch into one clip": ["बैच को एक क्लिप में जोड़ें", "બૅચને એક ક્લિપમાં જોડો"],
+    "Merged batch ready - save it below.": ["जुड़ा बैच तैयार है - नीचे से सेव करें.", "જોડાયેલો બૅચ તૈયાર છે - નીચેથી સાચવો."]
   });
   (function(){
     var v=$('lpVideo'),anchor=$('lpPickRow');if(!v||!anchor)return;
     var box=document.createElement('details');box.className='lp-workbench';box.id='clipCut277';
-    box.innerHTML='<summary></summary><p class="hint" data-i="Cut the part between two marked points of the playing local file into its own WebM video. Recording runs in real time; keep this tab open. Local files only; nothing is uploaded."></p><div class="row" style="flex-wrap:wrap"><button type="button" class="chip" id="clipA277"></button><button type="button" class="chip" id="clipB277"></button><button type="button" class="chip" id="clipGo277" data-i="Save clip"></button><button type="button" class="chip" id="clipCancel277" data-i="Cancel" hidden></button><a class="chip" id="clipSave277" download="clip.webm" data-i="Save clip" hidden></a><a class="chip" id="clipCap277" download="clip.vtt" data-i="Save clip captions" hidden></a><input type="text" class="note-box" id="clipAT277" size="7" placeholder="0:00" inputmode="text" style="min-height:40px;width:7em"><input type="text" class="note-box" id="clipBT277" size="7" placeholder="0:30" inputmode="text" style="min-height:40px;width:7em"><label class="hint" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="clipAudio277"><span data-i="Clip: audio only"></span></label></div><div class="row" style="flex-wrap:wrap"><button type="button" class="chip" id="clipAddB585" data-i="Add range to batch"></button><button type="button" class="chip" id="clipBatchGo585" data-i="Record batch"></button></div><details class="mark-paste" id="clipTypedBox586"><summary data-i="Add typed ranges"></summary><p class="hint" data-i="One range per line, like 0:10 - 0:20."></p><textarea class="note-box" id="clipTypedTa586" rows="3" style="width:100%" aria-label="Add typed ranges"></textarea><div class="row"><button type="button" class="chip" id="clipTypedAdd586" data-i="Add these ranges"></button></div></details><ul id="clipBatchList585"></ul><div class="row" style="flex-wrap:wrap" id="clipBatchOut585"></div><p class="hint" id="clipState277" role="status"></p>';
+    box.innerHTML='<summary></summary><p class="hint" data-i="Cut the part between two marked points of the playing local file into its own WebM video. Recording runs in real time; keep this tab open. Local files only; nothing is uploaded."></p><div class="row" style="flex-wrap:wrap"><button type="button" class="chip" id="clipA277"></button><button type="button" class="chip" id="clipB277"></button><button type="button" class="chip" id="clipGo277" data-i="Save clip"></button><button type="button" class="chip" id="clipCancel277" data-i="Cancel" hidden></button><a class="chip" id="clipSave277" download="clip.webm" data-i="Save clip" hidden></a><a class="chip" id="clipCap277" download="clip.vtt" data-i="Save clip captions" hidden></a><input type="text" class="note-box" id="clipAT277" size="7" placeholder="0:00" inputmode="text" style="min-height:40px;width:7em"><input type="text" class="note-box" id="clipBT277" size="7" placeholder="0:30" inputmode="text" style="min-height:40px;width:7em"><label class="hint" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="clipAudio277"><span data-i="Clip: audio only"></span></label></div><div class="row" style="flex-wrap:wrap"><button type="button" class="chip" id="clipAddB585" data-i="Add range to batch"></button><button type="button" class="chip" id="clipBatchGo585" data-i="Record batch"></button><label class="hint" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="clipMerge586"><span data-i="Merge batch into one clip"></span></label></div><details class="mark-paste" id="clipTypedBox586"><summary data-i="Add typed ranges"></summary><p class="hint" data-i="One range per line, like 0:10 - 0:20."></p><textarea class="note-box" id="clipTypedTa586" rows="3" style="width:100%" aria-label="Add typed ranges"></textarea><div class="row"><button type="button" class="chip" id="clipTypedAdd586" data-i="Add these ranges"></button></div></details><ul id="clipBatchList585"></ul><div class="row" style="flex-wrap:wrap" id="clipBatchOut585"></div><p class="hint" id="clipState277" role="status"></p>';
     anchor.after(box);
     var a=$('clipA277'),b=$('clipB277'),go=$('clipGo277'),cancel=$('clipCancel277'),save=$('clipSave277'),state=$('clipState277'),addB=$('clipAddB585'),batchGo=$('clipBatchGo585'),batchList=$('clipBatchList585'),batchOut=$('clipBatchOut585'),capF=v.captureStream||v.mozCaptureStream,batch=[],batchBusy=false,batchUrls=[];
     var tA=null,tB=null,rec=null,chunks=[],url=null,run=0;
@@ -36711,6 +36713,36 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       state.textContent=added?T('Added {n} ranges to the batch.').replace('{n}',added)+(skipped?' '+T('{n} skipped (outside the file, too long, or batch full).').replace('{n}',skipped):''):T('No usable ranges in the list. One range per line, like 0:10 - 0:20, inside this file and at most 10 minutes each.');
       paintBatch();
     });
+    // Round 586: merge mode - the queued ranges record back to back into ONE WebM
+    // instead of one file per range. One recorder stays open; each range is seeked
+    // to and played in turn, so the joins are the ranges' own first frames. Audio
+    // only when every queued range is audio only. Same cancel path as a batch.
+    function recordMerged(ranges,audioOnly,onProg){
+      return new Promise(function(resolve,reject){
+        chunks=[];var token=++run;
+        if(Math.abs(v.playbackRate-1)>.001){savedRate=v.playbackRate;v.playbackRate=1;}
+        var mime='';(audioOnly?['audio/webm;codecs=opus','audio/webm']:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']).forEach(function(m){if(!mime&&MediaRecorder.isTypeSupported(m))mime=m;});
+        var stream=capF.call(v),rec2;
+        if(audioOnly){var at=stream.getAudioTracks();if(!at.length){stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});reject('noaudio');return;}stream=new MediaStream(at);}
+        try{rec2=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);}catch(e){stream.getTracks().forEach(function(t){try{t.stop();}catch(e2){}});reject('unsupported');return;}
+        rec=rec2;var idx=0,onT=null;
+        rec2.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+        rec2.onstop=function(){stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});restoreRate();if(token!==run){reject('cancelled');return;}if(!chunks.length){reject('unsupported');return;}resolve(new Blob(chunks,{type:mime||(audioOnly?'audio/webm':'video/webm')}));};
+        function startRange(){
+          if(token!==run){try{rec2.stop();}catch(e){}return;}
+          if(idx>=ranges.length){rec=null;try{rec2.stop();}catch(e){}return;}
+          var r=ranges[idx];if(onProg)onProg(idx,ranges.length);
+          onT=function(){
+            if(token!==run)return;
+            if(v.currentTime>=r.b){v.removeEventListener('timeupdate',onT);v.pause();idx++;startRange();}
+          };
+          var begin=function(){if(token!==run)return;v.addEventListener('timeupdate',onT);var p=v.play();if(p&&p.catch)p.catch(function(){});};
+          v.currentTime=r.a;var onS=function(){v.removeEventListener('seeked',onS);begin();};v.addEventListener('seeked',onS);
+        }
+        try{rec2.start(250);}catch(e){stopRec();reject('unsupported');return;}
+        startRange();
+      });
+    }
     batchGo.addEventListener('click',function(){
       if(batchBusy)return;
       if(rec){state.textContent=T('Wait for the current clip to finish first.');return;}
@@ -36721,6 +36753,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       go.disabled=true;addB.disabled=true;batchGo.disabled=true;cancel.hidden=false;
       var i=0,done=0;
       var fin=function(msg){batchBusy=false;go.disabled=false;addB.disabled=false;batchGo.disabled=false;cancel.hidden=true;if(msg)state.textContent=msg;};
+      if($('clipMerge586').checked){
+        var allAudio=batch.every(function(r){return r.audio;});
+        recordMerged(batch,allAudio,function(n,m){state.textContent=T('Recording clip {n} of {m}').replace('{n}',n+1).replace('{m}',m);}).then(function(blob){
+          var u=URL.createObjectURL(blob);batchUrls.push(u);
+          var a2=document.createElement('a');a2.className='chip';a2.href=u;a2.setAttribute('download',(clipBase()?clipBase()+'-':'')+'merged.webm');a2.textContent=a2.getAttribute('download');batchOut.appendChild(a2);
+          fin(T('Merged batch ready - save it below.'));
+        },function(err){fin(err==='cancelled'?T('Clip cancelled.'):err==='noaudio'?T('This file has no audio to record.'):T('Recording is not supported in this browser.'));});
+        return;
+      }
       var next=function(){
         if(i>=batch.length){fin(done?T('Batch ready - save each clip below.'):T('Recording is not supported in this browser.'));return;}
         var r=batch[i],idx=i;i++;
