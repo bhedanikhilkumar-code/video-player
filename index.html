@@ -36779,7 +36779,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if(!stream){reject('noaudio');return;}
         if(fmt==='mp4'&&!mime){stopStream587(stream);reject('unsupported');return;}
         try{rec2=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);}catch(e){stopStream587(stream);reject('unsupported');return;}
-        rec=rec2;var idx=0,onT=null;
+        rec=rec2;var idx=0,onT=null,totalDur587=0;
+        ranges.forEach(function(r){totalDur587+=r.b-r.a;});
         rec2.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
         rec2.onstop=function(){stopStream587(stream);restoreRate();if(token!==run){reject('cancelled');return;}if(!chunks.length){reject('unsupported');return;}resolve(new Blob(chunks,{type:mime||(audioOnly?'audio/'+fmt:'video/'+fmt)}));};
         function startRange(){
@@ -36788,7 +36789,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           var r=ranges[idx];if(onProg)onProg(idx,ranges.length);
           onT=function(){
             if(token!==run)return;
-            if(v.currentTime>=r.b){v.removeEventListener('timeupdate',onT);v.pause();idx++;startRange();}
+            if(v.currentTime>=r.b){v.removeEventListener('timeupdate',onT);v.pause();idx++;startRange();return;}
+            // Round 587: a merged recording of several ranges showed only "clip n of m"
+            // for minutes; give it the same elapsed / total / percent the single and
+            // batch recordings show, counted across the whole joined length.
+            if(onProg){var done587=0;for(var j=0;j<idx;j++)done587+=ranges[j].b-ranges[j].a;onProg(idx,ranges.length,Math.max(0,done587+v.currentTime-r.a),totalDur587);}
           };
           var begin=function(){if(token!==run)return;v.addEventListener('timeupdate',onT);var p=v.play();if(p&&p.catch)p.catch(function(){});};
           v.currentTime=r.a;var onS=function(){v.removeEventListener('seeked',onS);begin();};v.addEventListener('seeked',onS);
@@ -36809,7 +36814,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var fin=function(msg){batchBusy=false;go.disabled=false;addB.disabled=false;batchGo.disabled=false;cancel.hidden=true;if(msg)state.textContent=msg;};
       if($('clipMerge586').checked){
         var allAudio=batch.every(function(r){return r.audio;});
-        recordMerged(batch,allAudio,function(n,m){state.textContent=T('Recording clip {n} of {m}').replace('{n}',n+1).replace('{m}',m);},clipFmt()).then(function(blob){
+        recordMerged(batch,allAudio,function(n,m,el,total){
+          var msg=T('Recording clip {n} of {m}').replace('{n}',n+1).replace('{m}',m);
+          if(total>0&&typeof el==='number')msg+=' \u00b7 '+ft(el)+' / '+ft(total)+' ('+Math.min(99,Math.floor(el/total*100))+'%)';
+          state.textContent=msg;
+        },clipFmt()).then(function(blob){
           var u=URL.createObjectURL(blob);batchUrls.push(u);
           var a2=document.createElement('a');a2.className='chip';a2.href=u;a2.setAttribute('download',(clipBase()?clipBase()+'-':'')+'merged.'+clipFmt());a2.textContent=a2.getAttribute('download');batchOut.appendChild(a2);
           fin(T('Merged batch ready - save it below.'));
