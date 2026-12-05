@@ -64281,13 +64281,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     lpSeekBar.addEventListener("pointerleave", function () { if (!lpScrub) lpThumb.hidden = true; });
     lpSeekBar.addEventListener("keydown", function (e) {
       if (!(vid.duration > 0)) return;
-      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      // A slider's vertical arrows are its horizontal ones (ARIA): without them a
+      // press fell through to the document-level volume keys, so aiming at the
+      // position changed the volume instead.
+      var k = e.key === "ArrowUp" ? "ArrowRight" : e.key === "ArrowDown" ? "ArrowLeft" : e.key;
+      if (k !== "ArrowLeft" && k !== "ArrowRight") return;
       // This bar takes the seek itself: the event must not bubble to the document-level
       // playback keys, which used to seek a second time (one press jumped both steps).
       e.stopPropagation(); e.preventDefault();
       var step = 10;
       try { var pf = JSON.parse(localStorage.getItem("vp-prefs.v1") || "null"); if (pf && [5, 10, 15, 30].indexOf(pf.seekStep) >= 0) step = pf.seekStep; } catch (err) {}
-      var d = (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 1 : step);
+      var d = (k === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 1 : step);
       vid.currentTime = Math.min(vid.duration, Math.max(0, vid.currentTime + d));
     });
     vid.addEventListener("timeupdate", function () {
