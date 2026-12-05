@@ -7920,7 +7920,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     (window.__relang = window.__relang || []).push(renderFit); renderFit();
   })();
   markActive(qualityChips, "auto");
-  vol.value = prefs.volume; volLabel.textContent = prefs.volume + "%";
+  vol.value = prefs.volume; volLabel.textContent = prefs.volume + "%"; vol.setAttribute("aria-valuetext", prefs.volume + "%");
   if (prefs.loop) { loopBtn.classList.add("active"); loopBtn.textContent = T("🔁 Loop on"); }
 
   /* Non-YouTube link in the player box: the Downloader handles other sites, so offer
@@ -8279,7 +8279,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function effVol() { var v = (prefs.nightVol > 0 && nightOn()) ? Math.min(prefs.volume, prefs.nightVol) : prefs.volume; return [50, 70, 85].indexOf(prefs.volCeil) >= 0 ? Math.min(v, prefs.volCeil) : v; }
   function paintVolLabel() {
     var capped = prefs.nightVol > 0 && nightOn() && prefs.volume > prefs.nightVol;
-    volLabel.textContent = (capped ? effVol() : prefs.volume) + "%" + (capped ? " (" + T("night cap") + ")" : "");
+    var vTx = (capped ? effVol() : prefs.volume) + "%" + (capped ? " (" + T("night cap") + ")" : "");
+    volLabel.textContent = vTx;
+    vol.setAttribute("aria-valuetext", vTx);
   }
   var nvLast = null;
   function nightTick() {
@@ -9659,7 +9661,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (fadeOn && iframe && ready && playing && leftMs <= fadeWin507) {
         if (fadeBase == null) fadeBase = effVol();
         var fvol = Math.max(5, Math.round(fadeBase * leftMs / fadeWin507));
-        send("setVolume", [fvol]); vol.value = fvol; volLabel.textContent = fvol + "%";
+        send("setVolume", [fvol]); vol.value = fvol; volLabel.textContent = fvol + "%"; vol.setAttribute("aria-valuetext", fvol + "%");
       }
       // Round 306 fix 2: "Fade the sound out in the last minute" only ever reached the
       // YouTube player (send setVolume) - a local file played at full volume straight
