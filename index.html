@@ -6615,12 +6615,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Re-orders only the videos after the current one, so what is playing stays put.
     // Round 406 fix 1: adopt the playing row first, or qPos = -1 mixes the playing row too.
     qAdoptPlaying292();
-    var snap = lib.queue.slice(), sp = qPos, start = qPos + 1;
+    // Round 3276 fix: with the playing row removed from the queue, qAfter remembers
+    // the row that took its place and adopting no-ops on it, so the reorder ran from
+    // row 0 and left the pointer aimed at its old index - Next played whatever row
+    // landed there and skipped the remembered one. The pointer now follows its row
+    // across the reorder, and Undo restores it (like the Pick many buttons, round 3274).
+    var snap = lib.queue.slice(), sp = qPos, sa = qAfter, start = qPos + 1;
+    var afterRow = (qPos < 0 && sa >= 0 && sa < lib.queue.length) ? lib.queue[sa] : null;
     if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos after the current one to mix.")); return; }
     var tail = lib.queue.slice(start);
     for (var i = tail.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = tail[i]; tail[i] = tail[j]; tail[j] = t; }
-    lib.queue = lib.queue.slice(0, start).concat(tail); saveLib(); renderLib(); showLibErr("");
-    toastUndo(T("Queue order mixed"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    lib.queue = lib.queue.slice(0, start).concat(tail);
+    if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
+    saveLib(); renderLib(); showLibErr("");
+    toastUndo(T("Queue order mixed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
   });
   // Reverse the videos after the current one (what is playing stays put), with undo.
   var reverseQueueBtn = $("reverseQueueBtn");
@@ -6630,10 +6638,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // counted the PLAYING row as upcoming and reversed it to the bottom (seen live:
     // Rick Astley playing top of queue, Reverse moved him last).
     qAdoptPlaying292();
-    var snap = lib.queue.slice(), sp = qPos, start = qPos + 1;
+    // Round 3276 fix: with the playing row removed from the queue, qAfter remembers
+    // the row that took its place and adopting no-ops on it, so the reorder ran from
+    // row 0 and left the pointer aimed at its old index - Next played whatever row
+    // landed there and skipped the remembered one. The pointer now follows its row
+    // across the reorder, and Undo restores it (like the Pick many buttons, round 3274).
+    var snap = lib.queue.slice(), sp = qPos, sa = qAfter, start = qPos + 1;
+    var afterRow = (qPos < 0 && sa >= 0 && sa < lib.queue.length) ? lib.queue[sa] : null;
     if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos after the current one to reverse.")); return; }
-    lib.queue = lib.queue.slice(0, start).concat(lib.queue.slice(start).reverse()); resetShuffle(); saveLib(); renderLib(); showLibErr("");
-    toastUndo(T("Queue order reversed"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    lib.queue = lib.queue.slice(0, start).concat(lib.queue.slice(start).reverse());
+    if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
+    resetShuffle(); saveLib(); renderLib(); showLibErr("");
+    toastUndo(T("Queue order reversed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
   });
   // Sort by length (round 158): order the videos after the current one by the
   // lengths the app has learned - shortest first, tap again for longest first -
@@ -6655,11 +6671,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var known = [], unknown = [];
     lib.queue.slice(start).forEach(function (x) { if (queueRowDur(x.id) > 0) known.push(x); else unknown.push(x); });
     if (known.length < 2) { showLibErr(T("Lengths are learned once a video plays here - at least 2 known lengths are needed to sort.")); return; }
-    var snap = lib.queue.slice(), sp = qPos, dir = sortLenNextShort ? 1 : -1;
+    // Round 3276 fix: with the playing row removed from the queue, qAfter remembers
+    // the row that took its place and adopting no-ops on it, so the reorder ran from
+    // row 0 and left the pointer aimed at its old index - Next played whatever row
+    // landed there and skipped the remembered one. The pointer now follows its row
+    // across the reorder, and Undo restores it (like the Pick many buttons, round 3274).
+    var snap = lib.queue.slice(), sp = qPos, sa = qAfter, dir = sortLenNextShort ? 1 : -1;
+    var afterRow = (qPos < 0 && sa >= 0 && sa < lib.queue.length) ? lib.queue[sa] : null;
     known.sort(function (a, b) { return dir * (queueRowDur(a.id) - queueRowDur(b.id)); });
     lib.queue = lib.queue.slice(0, start).concat(known, unknown);
+    if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     resetShuffle(); saveLib(); renderLib(); showLibErr("");
-    toastUndo(dir === 1 ? T("Queue sorted: shortest first") : T("Queue sorted: longest first"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    toastUndo(dir === 1 ? T("Queue sorted: shortest first") : T("Queue sorted: longest first"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
     if (unknown.length) showLibErr(unknown.length === 1 ? T("1 video with unknown length stayed at the end") : unknown.length + " " + T("videos with unknown length stayed at the end"));
     sortLenNextShort = !sortLenNextShort; sortLenPaint();
   });
@@ -6688,12 +6711,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var named = [], unnamed = [];
     lib.queue.slice(start).forEach(function (x) { if (sortAzTitle(x)) named.push(x); else unnamed.push(x); });
     if (named.length < 2) { showLibErr(T("Need at least 2 videos with known titles after the current one to sort.")); return; }
-    var snap = lib.queue.slice(), sp = qPos, dir = sortAzNextAz ? 1 : -1;
+    // Round 3276 fix: with the playing row removed from the queue, qAfter remembers
+    // the row that took its place and adopting no-ops on it, so the reorder ran from
+    // row 0 and left the pointer aimed at its old index - Next played whatever row
+    // landed there and skipped the remembered one. The pointer now follows its row
+    // across the reorder, and Undo restores it (like the Pick many buttons, round 3274).
+    var snap = lib.queue.slice(), sp = qPos, sa = qAfter, dir = sortAzNextAz ? 1 : -1;
+    var afterRow = (qPos < 0 && sa >= 0 && sa < lib.queue.length) ? lib.queue[sa] : null;
     var coll = (typeof Intl !== "undefined" && Intl.Collator) ? new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }) : null;
     named.sort(function (a, b) { var x = sortAzTitle(a), y = sortAzTitle(b); return dir * (coll ? coll.compare(x, y) : (x.toLowerCase() < y.toLowerCase() ? -1 : x.toLowerCase() > y.toLowerCase() ? 1 : 0)); });
     lib.queue = lib.queue.slice(0, start).concat(named, unnamed);
+    if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     resetShuffle(); saveLib(); renderLib(); showLibErr("");
-    toastUndo(dir === 1 ? T("Queue sorted: A to Z") : T("Queue sorted: Z to A"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    toastUndo(dir === 1 ? T("Queue sorted: A to Z") : T("Queue sorted: Z to A"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
     // Round 228 fix: one untitled video read "1 videos with no title yet stayed at the end" -
     // the length sort next to it has always had the singular form; this one was missed.
     if (unnamed.length) showLibErr(unnamed.length === 1 ? T("1 video with no title yet stayed at the end") : unnamed.length + " " + T("videos with no title yet stayed at the end"));
@@ -28131,11 +28161,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       qAdoptPlaying292();
       var start = qPos + 1, up = lib.queue.slice(start);
       if (up.length < 2) { toast(T("Need at least 2 upcoming videos to mix.")); return; }
-      var snap = lib.queue.slice(), sp = qPos, tries = 0, a;
+      // Round 3276 fix: same qAfter hole as the header reorder buttons - the pointer
+      // stayed aimed at its old index while the mix moved rows under it.
+      var snap = lib.queue.slice(), sp = qPos, sa = qAfter, tries = 0, a;
+      var afterRow = (qPos < 0 && sa >= 0 && sa < lib.queue.length) ? lib.queue[sa] : null;
       do { a = up.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } tries++; }
       while (tries < 5 && a.every(function (x, i) { return x === up[i]; }));
-      lib.queue = lib.queue.slice(0, start).concat(a); resetShuffle(); saveLib(); renderLib(); showLibErr("");
-      toastUndo(T("Upcoming videos mixed"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue order restored"));
+      lib.queue = lib.queue.slice(0, start).concat(a);
+      if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
+      resetShuffle(); saveLib(); renderLib(); showLibErr("");
+      toastUndo(T("Upcoming videos mixed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue order restored"));
     });
   })();
 
