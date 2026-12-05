@@ -36674,7 +36674,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var watchOne588=null;
     function clipWatch588(u){
       var box2=$('clipWatchBox588'),pv=box2?box2.querySelector('video'):null;
-      if(!pv&&box2){pv=document.createElement('video');pv.controls=true;pv.setAttribute('aria-label',T('Watch clip'));pv.style.cssText='display:block;width:100%;max-height:240px;margin-top:8px;border-radius:12px;background:#000';box2.appendChild(pv);}
+      if(!pv&&box2){pv=document.createElement('video');pv.controls=true;pv.playsInline=true;pv.setAttribute('playsinline','');pv.setAttribute('aria-label',T('Watch clip'));pv.style.cssText='display:block;width:100%;max-height:240px;margin-top:8px;border-radius:12px;background:#000';box2.appendChild(pv);}
       if(!pv)return;
       pv.src=u;var pr=pv.play();if(pr&&pr.catch)pr.catch(function(){});
       if(pv.scrollIntoView)pv.scrollIntoView({block:'nearest'});
