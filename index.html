@@ -2160,7 +2160,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <button class="chip" id="subOff314" type="button" hidden>Own subtitles: on</button>
             <button class="chip" id="subLineBtn316" type="button" hidden>📋 Copy line</button>
             <button class="chip" id="subSaveBtn316" type="button" hidden>💾 Save as .srt</button>
-            <input id="subFile314" type="file" accept=".srt,.vtt,text/plain" hidden>
+            <input id="subFile314" type="file" accept=".srt,.vtt,.lrc,text/plain" hidden>
           </div>
           <p class="hint" id="subMsg314" role="status"></p>
           <div class="look-row" id="subLook503" role="group" aria-label="Own subtitle look"><span class="label" id="subLookLab503">Own subtitle look</span><span class="look-chips" id="subLookCol503"></span><span class="look-chips" id="subLookBg503"></span><span id="subLookSample503" class="sublook-sample503" aria-hidden="true">Aa 123</span></div>
@@ -73691,6 +73691,30 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     } catch (e) {}
     try { return new TextDecoder("windows-1252").decode(u); } catch (e2) { return ""; }
   }
+  // LRC lyrics as cues: one entry per stamp, [offset:] in ms, enhanced word stamps
+  // (<00:12.30>) dropped - the same reading as the captions and embedded-lyrics paths.
+  function parseLrc314(text) {
+    var rows = [], offSec = 0, om = /^\s*\[offset:\s*([+-]?\d+)\s*\]/im.exec(text);
+    if (om) offSec = (parseInt(om[1], 10) || 0) / 1000;
+    text.replace(/<\d+:\d+(?:[.:]\d+)?>/g, "").split(/\r?\n/).forEach(function (row) {
+      var m = /^\s*((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/.exec(row);
+      if (!m) return;
+      var txt = m[2].trim();
+      if (!txt) return;
+      m[1].replace(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g, function (_, mm, ss) {
+        var t = (+mm) * 60 + parseFloat(ss.replace(":", ".")) - offSec;
+        if (t >= 0) rows.push({ s: t, t: txt });
+        return "";
+      });
+    });
+    rows.sort(function (a, b) { return a.s - b.s; });
+    rows = rows.slice(0, 6000);
+    return rows.map(function (r, i) {
+      var e = i + 1 < rows.length ? Math.min(rows[i + 1].s, r.s + 8) : r.s + 5;
+      if (e <= r.s) e = r.s + 0.5;
+      return { s: r.s, e: e, t: r.t };
+    });
+  }
   function tsec(s) {
     var m = s.trim().match(/^(?:(\d{1,3}):)?(\d{1,2}):(\d{2})[.,](\d{1,3})$/);
     if (!m) return null;
@@ -73752,7 +73776,10 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     if (f.size > 600 * 1024) { toast(T("That file is too large for subtitles (600 KB max).")); return; }
     var rd = new FileReader();
     rd.onload = function () {
-      var cues = parse(decode314(rd.result));
+      var text314 = decode314(rd.result);
+      var cues = parse(text314);
+      // An .lrc lyrics file has no "-->" lines; read its stamps like the other LRC readers do.
+      if (!cues.length && /^\s*\[\d+:\d+(?:[.:]\d+)?\]/m.test(text314)) cues = parseLrc314(text314);
       if (!cues.length) { toast(T("No subtitle lines found in that file.")); return; }
       if (order.indexOf(curVid) < 0) { order.push(curVid); if (order.length > 5) { var drop = order.shift(); if (drop !== curVid) delete store[drop]; } }
       store[curVid] = { cues: cues, off: 0, name: f.name.length > 40 ? f.name.slice(0, 37) + "…" : f.name };
