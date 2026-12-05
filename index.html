@@ -16432,6 +16432,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   // Security: backups are data, never object prototypes or unbounded input.
   function parseBackupSecurity(text) {
     if (typeof text !== "string" || text.length > 10 * 1024 * 1024) throw Error("Backup too large");
+    // Some editors save a UTF-8 byte order mark; the backup itself is unchanged, so accept it.
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
     var data = JSON.parse(text, function (key, value) {
       return key === "__proto__" || key === "constructor" || key === "prototype" ? undefined : value;
     });
@@ -25173,6 +25175,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   renderLib();
   function backupCheckSummary(text) {
     var d;
+    text = String(text || "").replace(/^\uFEFF/, "");
     try { d = JSON.parse(text); } catch (e) { return "❌ " + T("That file could not be read. Use a backup file made by this app."); }
     if (!d || typeof d !== "object" || Array.isArray(d)) return "❌ " + T("That file is not a backup from this app.");
     if (d.type === "playlist") return "ℹ️ " + T("That file is one exported playlist, not a full backup - import it with Import playlist in the queue card.");
