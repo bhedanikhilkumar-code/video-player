@@ -13471,8 +13471,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       grip.setAttribute("aria-label", T("Drag to reorder") + ": " + ((lib.queue[idx] && lib.queue[idx].title) || T("video")));
       grip.addEventListener("keydown", function (e) {
         var cur = Number(li.dataset.qi);
-        if (e.key === "ArrowUp") { e.preventDefault(); moveQueued(cur, cur - 1); }
-        if (e.key === "ArrowDown") { e.preventDefault(); moveQueued(cur, cur + 1); }
+        if (e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); moveQueued(cur, cur - 1); }
+        if (e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); moveQueued(cur, cur + 1); }
       });
       grip.addEventListener("dragstart", function (e) { e.preventDefault(); });
       grip.addEventListener("pointerdown", function (e) {
