@@ -38495,6 +38495,21 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         closeSheet();
         var i = findIn(src.list, id); if (i < 0) return;
         var gone = src.list[i];
+        // Round 3281 fix: removing a QUEUE row through this sheet never moved qPos or
+        // qAfter the way the row's own Remove chip does (round 3272) - removing a row
+        // above the playing one left qPos aiming one row late (Next skipped a video),
+        // removing the playing row left qPos dangling, and Undo never restored the
+        // pointers. Queue removals now use the chip's adjust-and-restore; the other
+        // lists keep the simple re-insert (no queue pointers point into them).
+        if (src.name === "queue") {
+          var snapQ281 = lib.queue.slice(), snapP281 = qPos, snapA281 = qAfter;
+          src.list.splice(i, 1);
+          if (i < qPos) qPos--; else if (i === qPos) { qPos = -1; qAfter = i; }
+          else if (i < qAfter) qAfter--; else if (i === qAfter) qAfter = -1;
+          saveLib(); renderLib();
+          toastUndo(T("Removed."), function () { lib.queue = snapQ281; qPos = snapP281; qAfter = snapA281; saveLib(); renderLib(); }, T("Restored."));
+          return;
+        }
         src.list.splice(i, 1); saveLib(); renderLib();
         toastUndo(T("Removed."), function () { src.list.splice(Math.min(i, src.list.length), 0, gone); saveLib(); renderLib(); }, T("Restored."));
       }
