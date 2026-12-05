@@ -13567,6 +13567,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (qPos === from) qPos = to;
     else if (from < qPos && to >= qPos) qPos--;
     else if (from > qPos && to <= qPos) qPos++;
+    // Round 3282 fix: the move never adjusted qAfter - with the playing row removed,
+    // dragging a row across the remembered next-up row left the pointer glued to its
+    // old index, so Next played whichever row moved in. Same shift rules as qPos.
+    if (qAfter === from) qAfter = to;
+    else if (from < qAfter && to >= qAfter) qAfter--;
+    else if (from > qAfter && to <= qAfter) qAfter++;
     saveLib(); renderLib();
   }
   function decorateQueue() {
