@@ -36699,6 +36699,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         recordRange(r.a,r.b,r.audio,function(el,total){state.textContent=T('Recording clip {n} of {m}').replace('{n}',idx+1).replace('{m}',batch.length)+' \u00b7 '+ft(el)+' / '+ft(total)+' ('+Math.min(99,Math.floor(el/total*100))+'%)';}).then(function(blob){
           var u=URL.createObjectURL(blob);batchUrls.push(u);done++;
           var a2=document.createElement('a');a2.className='chip';a2.href=u;a2.setAttribute('download',(clipBase()?clipBase()+'-':'')+(r.audio?'clip-audio-':'clip-')+(idx+1)+'.webm');a2.textContent=a2.getAttribute('download');batchOut.appendChild(a2);
+          // Round 586: batch clips get the same cut-captions offer as a single clip.
+          var cap=clipVtt(r.a,r.b);
+          if(cap){var cu=URL.createObjectURL(new Blob([cap],{type:'text/vtt'}));batchUrls.push(cu);var c2=document.createElement('a');c2.className='chip';c2.href=cu;c2.setAttribute('download',(clipBase()?clipBase()+'-':'')+'clip-'+(idx+1)+'.vtt');c2.textContent=c2.getAttribute('download');batchOut.appendChild(c2);}
           next();
         },function(err){
           if(err==='cancelled'){fin('');return;}
