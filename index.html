@@ -32036,7 +32036,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 410 fix 2: adopt the playing row first, or qPos = -1 sorts the playing
       // row itself into the rated/unrated piles and the count check includes it.
       qAdoptPlaying292();
-      var start = qPos + 1;
+      // Round 3277 fix 1: when the Remove chip remembered the next row (qAfter >= 0,
+      // qPos = -1) adopt no-ops and qPos + 1 is 0, so the sort dealt already-played
+      // rows into the piles and left the pointer aimed at its old index. Start at the
+      // remembered row and keep the pointer on it across the reorder and Undo.
+      var start = (qPos >= 0) ? qPos + 1 : ((typeof qAfter === "number" && qAfter >= 0) ? qAfter : 0);
+      var sa277 = (typeof qAfter === "number" && qAfter >= 0) ? qAfter : -1;
+      var afterRow277 = sa277 >= 0 ? lib.queue[sa277] : null;
       if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos after the current one to sort.")); return; }
       var rated = [], unrated = [];
       lib.queue.slice(start).forEach(function (x) { if (vpRateOf(x.id) > 0) rated.push(x); else unrated.push(x); });
@@ -32044,8 +32050,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var snap = lib.queue.slice(), sp = qPos, dir = nextBest ? -1 : 1;
       rated.sort(function (a, b) { return dir * (vpRateOf(a.id) - vpRateOf(b.id)); });
       lib.queue = lib.queue.slice(0, start).concat(rated, unrated);
+      if (afterRow277) { var ix277 = lib.queue.indexOf(afterRow277); if (ix277 >= 0) qAfter = ix277; }
       resetShuffle(); saveLib(); renderLib(); showLibErr("");
-      toastUndo(dir === -1 ? T("Queue sorted: best rated first") : T("Queue sorted: lowest rated first"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      toastUndo(dir === -1 ? T("Queue sorted: best rated first") : T("Queue sorted: lowest rated first"), function () { lib.queue = snap; qPos = sp; qAfter = sa277; saveLib(); renderLib(); }, T("Queue restored"));
       nextBest = !nextBest; paint();
     });
   })();
@@ -33464,7 +33471,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       }
       return out;
     }
-    function ctx() { var start = qPos + 1, cur = (qPos >= 0 && lib.queue[qPos]) ? ch(lib.queue[qPos]) : ""; return { start: start, up: lib.queue.slice(start), prev: cur }; }
+    // Round 3277 fix 3: with qAfter set (Remove chip remembered the next row, qPos = -1)
+    // qPos + 1 is 0, so the spread counted and reordered already-played rows and left the
+    // pointer on its old index. The upcoming window starts at the remembered row.
+    function ctx() { var start = (qPos >= 0) ? qPos + 1 : ((typeof qAfter === "number" && qAfter >= 0) ? qAfter : 0), cur = (qPos >= 0 && lib.queue[qPos]) ? ch(lib.queue[qPos]) : ""; return { start: start, up: lib.queue.slice(start), prev: cur }; }
     function paint() {
       card.querySelector("summary").textContent = T("Spread channels");
       card.querySelector(".r239-desc").textContent = T("Reorders the upcoming queue so the same channel does not play back to back.");
@@ -33485,9 +33495,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var before = pairs(c.up, c.prev), out = spread(c.up, c.prev), after = pairs(out, c.prev);
       if (after >= before && out.every(function (x, i) { return x === c.up[i]; })) { toast(T("Already well spread - nothing to move.")); return; }
       if (after > before) { toast(T("Already well spread - nothing to move.")); return; }
-      var snap = lib.queue.slice(), sp = qPos;
-      lib.queue = lib.queue.slice(0, c.start).concat(out); resetShuffle(); saveLib(); renderLib(); showLibErr("");
-      paint(); toastUndo(T("Upcoming queue spread across channels") + " (" + T("Back-to-back same channel now: {n}").replace("{n}", after) + ")", function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); paint(); }, T("Queue order restored"));
+      var snap = lib.queue.slice(), sp = qPos, sa277 = (typeof qAfter === "number" && qAfter >= 0) ? qAfter : -1, afterRow277 = sa277 >= 0 ? lib.queue[sa277] : null;
+      lib.queue = lib.queue.slice(0, c.start).concat(out);
+      if (afterRow277) { var ix277 = lib.queue.indexOf(afterRow277); if (ix277 >= 0) qAfter = ix277; }
+      resetShuffle(); saveLib(); renderLib(); showLibErr("");
+      paint(); toastUndo(T("Upcoming queue spread across channels") + " (" + T("Back-to-back same channel now: {n}").replace("{n}", after) + ")", function () { lib.queue = snap; qPos = sp; qAfter = sa277; saveLib(); renderLib(); paint(); }, T("Queue order restored"));
     });
     card.addEventListener("toggle", function () { if (card.open) paint(); });
     // Round 530 fix 2: the counts only repainted when the card was opened, so a queue
@@ -41329,7 +41341,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // top, and the count check includes it - the same hole round 410 fix 2 closed for
       // the rating and most-played sorts.
       qAdoptPlaying292();
-      var start = qPos + 1;
+      // Round 3277 fix 2: same Remove-chip hole as the rating sort - with qAfter set
+      // and qPos = -1 the channel sort started at row 0, reordered already-played rows
+      // and left the pointer stale. Start at the remembered row and track it.
+      var start = (qPos >= 0) ? qPos + 1 : ((typeof qAfter === "number" && qAfter >= 0) ? qAfter : 0);
+      var sa277 = (typeof qAfter === "number" && qAfter >= 0) ? qAfter : -1;
+      var afterRow277 = sa277 >= 0 ? lib.queue[sa277] : null;
       if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos after the current one to sort.")); return; }
       var known = [], unknown = [];
       lib.queue.slice(start).forEach(function (x) { if (chanOf(x)) known.push(x); else unknown.push(x); });
@@ -41338,8 +41355,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var stable = known.map(function (x, i) { return { x: x, i: i }; });
       stable.sort(function (a, b) { var ca = chanOf(a.x).toLocaleLowerCase(), cb = chanOf(b.x).toLocaleLowerCase(); return dir * (ca < cb ? -1 : ca > cb ? 1 : (a.i - b.i)); });
       lib.queue = lib.queue.slice(0, start).concat(stable.map(function (s) { return s.x; }), unknown);
+      if (afterRow277) { var ix277 = lib.queue.indexOf(afterRow277); if (ix277 >= 0) qAfter = ix277; }
       resetShuffle(); saveLib(); renderLib(); showLibErr("");
-      toastUndo(nextAz ? T("Queue sorted by channel, A to Z") : T("Queue sorted by channel, Z to A"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      toastUndo(nextAz ? T("Queue sorted by channel, A to Z") : T("Queue sorted by channel, Z to A"), function () { lib.queue = snap; qPos = sp; qAfter = sa277; saveLib(); renderLib(); }, T("Queue restored"));
       nextAz = !nextAz; paint294();
     });
     (window.__relang = window.__relang || []).push(paint294); paint294();
