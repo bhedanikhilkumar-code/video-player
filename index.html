@@ -13419,7 +13419,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var qr = qrcode(0, "M");
       qr.addData(shareLink());
       qr.make();
-      qrImg.innerHTML = qr.createSvgTag(4, 0);
+      qrImg.innerHTML = qr.createSvgTag(4, 0, { text: T("QR code") });
       qrBox.hidden = false;
       shareMsg.textContent = T("QR code for this video at ") + fmt(Math.floor(curTime)) + ".";
     } catch (e) {
@@ -40811,7 +40811,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (typeof qrcode !== "function") { var qrSrcEl = document.getElementById("qrLibSrc"); if (qrSrcEl) (0, eval)(qrSrcEl.textContent); }
         if (typeof qrcode !== "function") throw new Error("qr library missing");
         var qr = qrcode(0, "M"); qr.addData(url); qr.make();
-        svg = qr.createSvgTag(4, 0);
+        svg = qr.createSvgTag(4, 0, { text: T("QR code") });
       } catch (e) { toast(T("Could not make the QR code in this browser. Copy link at this time still works.")); return; }
       ov = document.createElement("div"); ov.id = "qrQOv291";
       ov.style.cssText = "position:fixed;inset:0;z-index:9995;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#080a1288";
