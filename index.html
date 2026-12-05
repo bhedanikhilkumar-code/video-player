@@ -10123,6 +10123,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (r.width > 0) miniProgSeek280((e.clientX - r.left) / r.width);
   });
   miniProg280.addEventListener("keydown", function (e) {
+    // The bar's arrow seeks bubbled to the global playback keys, which applied
+    // their own equal seek on the YouTube side - every ArrowLeft/Right on the
+    // focused mini bar jumped twice the chosen step (same double-seek family as
+    // the local seek slider and the queue grips). Stop the event here.
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.stopPropagation(); e.stopImmediatePropagation(); }
     if (!(duration > 0)) return;
     var step = (typeof dtStep === "function" ? dtStep() : 5);
     if (e.key === "ArrowLeft") { e.preventDefault(); miniProgSeek280((curTime - step) / duration); }
