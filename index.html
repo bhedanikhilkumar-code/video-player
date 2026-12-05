@@ -6533,15 +6533,24 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // leaves qPos = -1 and the chip wrongly answers "Nothing upcoming" with a full queue
     // waiting behind the playing row.
     qAdoptPlaying292();
-    if (qPos < 0 || qPos >= lib.queue.length - 1) { toast(T("Nothing upcoming in the queue")); return; }
-    var snap = lib.queue.slice(), sp = qPos;
+    // Round 3267 fix: when the playing video's row was removed from the queue (qPos = -1
+    // and the qAfter pointer remembering the next-play spot), the qPos check below
+    // answered "Nothing upcoming in the queue" with a full queue waiting at that spot.
+    // The qAfter spot IS the first upcoming row: clear from there, move the pointer with
+    // its row when a pin keeps it, clear it when its row is cut, and let Undo restore it.
+    var base = qPos >= 0 ? qPos + 1 : (qAfter >= 0 ? qAfter : -1);
+    if (base < 0 || base >= lib.queue.length) { toast(T("Nothing upcoming in the queue")); return; }
+    var snap = lib.queue.slice(), sp = qPos, sa = qAfter, qAfterNew = qAfter;
     // Round 297 new 3: pinned queue rows survive clean-up chips.
-    var tail = lib.queue.slice(qPos + 1), kept = tail.filter(function (x) { return x.pin; });
+    var tail = lib.queue.slice(base), kept = [];
+    tail.forEach(function (x, ti) { if (x.pin) { if (sa === base + ti) qAfterNew = base + kept.length; kept.push(x); } });
     var dropped = tail.length - kept.length;
     if (dropped <= 0) { toast(T("Only pinned videos upcoming - pinned rows stay.")); return; }
-    lib.queue = lib.queue.slice(0, qPos + 1).concat(kept);
+    if (sa >= base && qAfterNew === sa) qAfterNew = -1;
+    lib.queue = lib.queue.slice(0, base).concat(kept);
+    qAfter = qAfterNew;
     saveLib(); renderLib();
-    toastUndo(T("Upcoming queue cleared") + " (" + dropped + ")", function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    toastUndo(T("Upcoming queue cleared") + " (" + dropped + ")", function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
   });
   // Round 292 fix 4: clearing the queue forgot to clear qAfter, the "removed row took
   // this place" pointer. Remove the video that is playing (qAfter = its old row), clear
