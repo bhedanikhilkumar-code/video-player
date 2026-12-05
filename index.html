@@ -63497,8 +63497,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   try { var routeSaved543 = JSON.parse(localStorage.getItem(LK) || "{}"); if (routeSaved543 && window.VPChannelRouter543.valid(routeSaved543.channelRoute543)) lp.channelRoute543 = routeSaved543.channelRoute543; } catch (e543) {}
   gain.value = lp.gain;
   function saveLp() { try { localStorage.setItem(LK, JSON.stringify(lp)); } catch (e) { if(window.vpStorageWarning276)window.vpStorageWarning276(); } }
-  function setGain() { var v = Number(gain.value); lp.gain = v; saveLp(); gv.textContent = v + "%"; warn.hidden = v <= 200; if (node) node.gain.value = v / 100; }
-  gv.textContent = lp.gain + "%"; warn.hidden = lp.gain <= 200;
+  function setGain() { var v = Number(gain.value); lp.gain = v; saveLp(); gv.textContent = v + "%"; gain.setAttribute("aria-valuetext", v + "%"); warn.hidden = v <= 200; if (node) node.gain.value = v / 100; }
+  gv.textContent = lp.gain + "%"; gain.setAttribute("aria-valuetext", lp.gain + "%"); warn.hidden = lp.gain <= 200;
   gain.addEventListener("input", function () { ensureAudio(); setGain(); });
   vid.addEventListener("play", ensureAudio);
   // Soft pause (round 283 new 5): pausing a local file cut the sound dead mid-note,
@@ -64425,9 +64425,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var eq = lp.eq, eqB = $("lpEqB"), eqM = $("lpEqM"), eqT = $("lpEqT"), lpEqPresets = $("lpEqPresets");
   var EQ_PRESETS = [["Flat", 0, 0, 0], ["Bass boost", 7, 1, 0], ["Vocal", -2, 5, 2], ["Treble boost", 0, 1, 7]];
   function eqLabel() {
-    $("lpEqBVal").textContent = (eq.b > 0 ? "+" : "") + eq.b + " dB";
-    $("lpEqMVal").textContent = (eq.m > 0 ? "+" : "") + eq.m + " dB";
-    $("lpEqTVal").textContent = (eq.t > 0 ? "+" : "") + eq.t + " dB";
+    var bTx = (eq.b > 0 ? "+" : "") + eq.b + " dB", mTx = (eq.m > 0 ? "+" : "") + eq.m + " dB", tTx = (eq.t > 0 ? "+" : "") + eq.t + " dB";
+    $("lpEqBVal").textContent = bTx;
+    $("lpEqMVal").textContent = mTx;
+    $("lpEqTVal").textContent = tTx;
+    if (eqB) eqB.setAttribute("aria-valuetext", bTx);
+    if (eqM) eqM.setAttribute("aria-valuetext", mTx);
+    if (eqT) eqT.setAttribute("aria-valuetext", tTx);
   }
   function eqPresetMark() {
     if (!lpEqPresets) return;
