@@ -27615,7 +27615,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // outside the queue leaves qPos = -1 and the trim counts the PLAYING row as
       // upcoming - Keep next 10 could cut the very video that is on.
       qAdoptPlaying292();
-      var start = qPos + 1, extra = lib.queue.length - start - KEEP;
+      // Round 3280 fix 1: with the playing row removed (qAfter remembering the next-up
+      // row, qPos = -1) the adopt no-ops and qPos + 1 is 0, so the already-played rows
+      // counted toward the kept ten and upcoming rows past them were cut instead. The
+      // window starts at the remembered row; the pointer logic below already follows.
+      var start = (qPos >= 0) ? qPos + 1 : ((typeof qAfter === "number" && qAfter >= 0) ? qAfter : 0), extra = lib.queue.length - start - KEEP;
       if (extra <= 0) { toast(T("The queue already has 10 or fewer upcoming videos.")); return; }
       var snap = lib.queue.slice(), sp = qPos, sa = qAfter;
       // Round 296 fix 4: same qAfter hole as Drop 30+ min (fix 3) - when the playing video
@@ -28202,7 +28206,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // start 0 and parks the PLAYING video in Watch later from under playback - seen
       // live: Rick Astley playing, all 3 rows parked. Same adoption hole as round 406.
       qAdoptPlaying292();
-      var start = qPos + 1, up = lib.queue.slice(start);
+      // Round 3280 fix 2: with the playing row removed (qAfter set, qPos = -1) the
+      // adopt no-ops and qPos + 1 is 0, so rows you already watched were parked into
+      // Watch later along with the upcoming tail. Park from the remembered row on.
+      var start = (qPos >= 0) ? qPos + 1 : ((typeof qAfter === "number" && qAfter >= 0) ? qAfter : 0), up = lib.queue.slice(start);
       if (!up.length) { toast(T("No upcoming videos to park.")); return; }
       // Round 297 fix 4: parking the rest never moved the qAfter removal pointer - the
       // same hole as Drop 30+ min (round 296 fix 3). With the playing video outside the
