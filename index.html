@@ -1211,6 +1211,10 @@ video::cue { background: rgba(0,0,0,.55); color: #fff; text-shadow: 0 1px 2px rg
   background: #000; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.4); z-index: 6;
 }
 .lp-thumb canvas { display: block; width: 160px; height: 90px; }
+/* Audio files have no frames: the bubble shrinks to a time-only pill (round 586). */
+.lp-thumb.audio canvas { display: none; }
+.lp-thumb.audio { padding: 4px 12px; }
+.lp-thumb.audio span { position: static; background: none; padding: 0; }
 .lp-thumb span {
   position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 11px;
   color: #fff; background: rgba(0,0,0,.55); padding: 1px 0; font-variant-numeric: tabular-nums;
@@ -64127,13 +64131,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   thumbVid.muted = true; thumbVid.preload = "auto"; thumbVid.playsInline = true; thumbVid.crossOrigin = "anonymous";
   var thumbOk = false, thumbSeekT = -1, thumbDrawing = false;
   function lfmt(s) { if (!isFinite(s) || s < 0) return "0:00"; s = Math.floor(s); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60; return (h > 0 ? h + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(ss).padStart(2, "0"); }
-  thumbVid.addEventListener("loadeddata", function () { thumbOk = true; });
+  // Round 586: an audio file has no frames, so its hover preview was a black canvas
+  // around a correct time. Hide the canvas when the file has no video track and keep
+  // the time bubble on its own.
+  thumbVid.addEventListener("loadeddata", function () { thumbOk = true; lpThumb.classList.toggle("audio", !(thumbVid.videoWidth > 0)); });
   thumbVid.addEventListener("error", function () { thumbOk = false; });
   thumbVid.addEventListener("seeked", function () {
     if (thumbSeekT < 0) return;
     try {
-      var c2 = lpThumbCv.getContext("2d");
-      c2.drawImage(thumbVid, 0, 0, lpThumbCv.width, lpThumbCv.height);
+      if (thumbVid.videoWidth > 0) {
+        var c2 = lpThumbCv.getContext("2d");
+        c2.drawImage(thumbVid, 0, 0, lpThumbCv.width, lpThumbCv.height);
+      }
       lpThumbT.textContent = lfmt(thumbSeekT);
     } catch (e) { thumbOk = false; lpThumb.hidden = true; }
     thumbDrawing = false;
