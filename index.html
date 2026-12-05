@@ -47444,7 +47444,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       pill.appendChild(fillEl); pill.appendChild(ptxt); bar.appendChild(txt); bar.appendChild(pill);
       pill.addEventListener("pointerdown", function (e) { e.preventDefault(); holdStop(); holdT0 = Date.now(); holdRAF = requestAnimationFrame(holdTick); });
       ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { pill.addEventListener(ev, holdStop); });
-      pill.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); guestEnd(); } });
+      pill.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); guestEnd(); } });
       document.body.appendChild(bar);
       paintBtn();
       toast(T("Guest session on - history paused and lists hidden"), 4000);
