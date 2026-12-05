@@ -36633,17 +36633,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "{n} skipped (outside the file, too long, or batch full).": ["{n} छोड़ी गईं (फ़ाइल के बाहर, बहुत लंबी या बैच भरा).", "{n} છોડી દેવાઈ (ફાઇલની બહાર, બહુ લાંબી કે બૅચ ભરાયેલો)."],
     "No usable ranges in the list. One range per line, like 0:10 - 0:20, inside this file and at most 10 minutes each.": ["लिस्ट में कोई रेंज उपयोगी नहीं. हर लाइन में एक रेंज, जैसे 0:10 - 0:20, फ़ाइल के अंदर और हर एक अधिकतम 10 मिनट.", "લિસ્ટમાં કોઈ રેન્જ ઉપયોગી નથી. દરેક લાઇનમાં એક રેન્જ, જેમ કે 0:10 - 0:20, ફાઇલની અંદર અને દરેક વધુમાં વધુ 10 મિનિટ."],
     "Merge batch into one clip": ["बैच को एक क्लिप में जोड़ें", "બૅચને એક ક્લિપમાં જોડો"],
-    "Merged batch ready - save it below.": ["जुड़ा बैच तैयार है - नीचे से सेव करें.", "જોડાયેલો બૅચ તૈયાર છે - નીચેથી સાચવો."]
+    "Merged batch ready - save it below.": ["जुड़ा बैच तैयार है - नीचे से सेव करें.", "જોડાયેલો બૅચ તૈયાર છે - નીચેથી સાચવો."],
+    "Clip format": ["क्लिप फ़ॉर्मैट", "ક્લિપ ફોર્મેટ"]
   });
   (function(){
     var v=$('lpVideo'),anchor=$('lpPickRow');if(!v||!anchor)return;
     var box=document.createElement('details');box.className='lp-workbench';box.id='clipCut277';
-    box.innerHTML='<summary></summary><p class="hint" data-i="Cut the part between two marked points of the playing local file into its own WebM video. Recording runs in real time; keep this tab open. Local files only; nothing is uploaded."></p><div class="row" style="flex-wrap:wrap"><button type="button" class="chip" id="clipA277"></button><button type="button" class="chip" id="clipB277"></button><button type="button" class="chip" id="clipGo277" data-i="Save clip"></button><button type="button" class="chip" id="clipCancel277" data-i="Cancel" hidden></button><a class="chip" id="clipSave277" download="clip.webm" data-i="Save clip" hidden></a><a class="chip" id="clipCap277" download="clip.vtt" data-i="Save clip captions" hidden></a><input type="text" class="note-box" id="clipAT277" size="7" placeholder="0:00" inputmode="text" style="min-height:40px;width:7em"><input type="text" class="note-box" id="clipBT277" size="7" placeholder="0:30" inputmode="text" style="min-height:40px;width:7em"><label class="hint" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="clipAudio277"><span data-i="Clip: audio only"></span></label></div><div class="row" style="flex-wrap:wrap"><button type="button" class="chip" id="clipAddB585" data-i="Add range to batch"></button><button type="button" class="chip" id="clipBatchGo585" data-i="Record batch"></button><label class="hint" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="clipMerge586"><span data-i="Merge batch into one clip"></span></label></div><details class="mark-paste" id="clipTypedBox586"><summary data-i="Add typed ranges"></summary><p class="hint" data-i="One range per line, like 0:10 - 0:20."></p><textarea class="note-box" id="clipTypedTa586" rows="3" style="width:100%" aria-label="Add typed ranges"></textarea><div class="row"><button type="button" class="chip" id="clipTypedAdd586" data-i="Add these ranges"></button></div></details><ul id="clipBatchList585"></ul><div class="row" style="flex-wrap:wrap" id="clipBatchOut585"></div><p class="hint" id="clipState277" role="status"></p>';
+    box.innerHTML='<summary></summary><p class="hint" data-i="Cut the part between two marked points of the playing local file into its own WebM video. Recording runs in real time; keep this tab open. Local files only; nothing is uploaded."></p><div class="row" style="flex-wrap:wrap"><button type="button" class="chip" id="clipA277"></button><button type="button" class="chip" id="clipB277"></button><button type="button" class="chip" id="clipGo277" data-i="Save clip"></button><button type="button" class="chip" id="clipCancel277" data-i="Cancel" hidden></button><a class="chip" id="clipSave277" download="clip.webm" data-i="Save clip" hidden></a><a class="chip" id="clipCap277" download="clip.vtt" data-i="Save clip captions" hidden></a><input type="text" class="note-box" id="clipAT277" size="7" placeholder="0:00" inputmode="text" style="min-height:40px;width:7em"><input type="text" class="note-box" id="clipBT277" size="7" placeholder="0:30" inputmode="text" style="min-height:40px;width:7em"><label class="hint" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="clipAudio277"><span data-i="Clip: audio only"></span></label><label class="hint" style="display:inline-flex;gap:6px;align-items:center"><span data-i="Clip format"></span><select id="clipFmt586" style="min-height:40px" aria-label="Clip format"><option value="webm">WebM</option><option value="mp4">MP4</option></select></label></div><div class="row" style="flex-wrap:wrap"><button type="button" class="chip" id="clipAddB585" data-i="Add range to batch"></button><button type="button" class="chip" id="clipBatchGo585" data-i="Record batch"></button><label class="hint" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="clipMerge586"><span data-i="Merge batch into one clip"></span></label></div><details class="mark-paste" id="clipTypedBox586"><summary data-i="Add typed ranges"></summary><p class="hint" data-i="One range per line, like 0:10 - 0:20."></p><textarea class="note-box" id="clipTypedTa586" rows="3" style="width:100%" aria-label="Add typed ranges"></textarea><div class="row"><button type="button" class="chip" id="clipTypedAdd586" data-i="Add these ranges"></button></div></details><ul id="clipBatchList585"></ul><div class="row" style="flex-wrap:wrap" id="clipBatchOut585"></div><p class="hint" id="clipState277" role="status"></p>';
     anchor.after(box);
     var a=$('clipA277'),b=$('clipB277'),go=$('clipGo277'),cancel=$('clipCancel277'),save=$('clipSave277'),state=$('clipState277'),addB=$('clipAddB585'),batchGo=$('clipBatchGo585'),batchList=$('clipBatchList585'),batchOut=$('clipBatchOut585'),capF=v.captureStream||v.mozCaptureStream,batch=[],batchBusy=false,batchUrls=[];
     var tA=null,tB=null,rec=null,chunks=[],url=null,run=0;
     function ft(t){return typeof fmt==='function'?fmt(Math.floor(t)):Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');}
-    function paint(){box.querySelector('summary').textContent=T('Save a clip');box.querySelectorAll('[data-i]').forEach(function(el){el.textContent=T(el.getAttribute('data-i'));});$('clipAT277').setAttribute('aria-label',T('Clip start time'));$('clipBT277').setAttribute('aria-label',T('Clip end time'));$('clipTypedTa586').setAttribute('aria-label',T('Add typed ranges'));$('clipAT277').value=tA!=null?ft(tA):'';$('clipBT277').value=tB!=null?ft(tB):'';a.textContent=T('Clip start here')+(tA!=null?' ('+ft(tA)+')':'');b.textContent=T('Clip end here')+(tB!=null?' ('+ft(tB)+')':'');if(typeof paintBatch==='function')paintBatch();}
+    function paint(){box.querySelector('summary').textContent=T('Save a clip');box.querySelectorAll('[data-i]').forEach(function(el){el.textContent=T(el.getAttribute('data-i'));});$('clipAT277').setAttribute('aria-label',T('Clip start time'));$('clipBT277').setAttribute('aria-label',T('Clip end time'));$('clipTypedTa586').setAttribute('aria-label',T('Add typed ranges'));$('clipFmt586').setAttribute('aria-label',T('Clip format'));$('clipAT277').value=tA!=null?ft(tA):'';$('clipBT277').value=tB!=null?ft(tB):'';a.textContent=T('Clip start here')+(tA!=null?' ('+ft(tA)+')':'');b.textContent=T('Clip end here')+(tB!=null?' ('+ft(tB)+')':'');if(typeof paintBatch==='function')paintBatch();}
     var capUrl=null;function clearSave(){if(url)URL.revokeObjectURL(url);url=null;save.hidden=true;save.removeAttribute('href');if(capUrl)URL.revokeObjectURL(capUrl);capUrl=null;var cl=$('clipCap277');cl.hidden=true;cl.removeAttribute('href');}
     function clipVtt(a0,b0){var tr=v.querySelector('track'),cs=tr&&tr.track&&tr.track.cues;if(!cs||!cs.length)return '';var ts=function(x){var ms=Math.round(x*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s2=Math.floor(ms/1000)%60,r=ms%1000,z=function(n,w){return String(n).padStart(w,'0');};return z(h,2)+':'+z(m,2)+':'+z(s2,2)+'.'+z(r,3);};var out=[];for(var i=0;i<cs.length;i++){var c=cs[i];if(c.endTime<=a0||c.startTime>=b0)continue;var s0=Math.max(c.startTime,a0)-a0,e0=Math.min(c.endTime,b0)-a0;if(e0>s0&&c.text)out.push(ts(s0)+' --> '+ts(e0)+'\n'+c.text);}return out.length?'WEBVTT\n\n'+out.join('\n\n')+'\n':'';}
     var savedRate=null;function restoreRate(){if(savedRate!=null){try{v.playbackRate=savedRate;}catch(e){}savedRate=null;}}
@@ -36652,13 +36653,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // range by hand; a batch queues up to 10 ranges of the same file (each with its own
     // audio-only choice) and records them in one go, in media time, with "clip n of m"
     // progress. Each finished clip gets its own save link under the card.
-    function recordRange(rA,rB,audioOnly,onProg){
+    // Round 586: clip format choice. WebM stays the default; MP4 is offered only
+    // where this browser can record it, so clips open in more players and editors.
+    function clipFmt(){var f=$('clipFmt586');return f&&f.value==='mp4'?'mp4':'webm';}
+    function mimeList(audioOnly,fmt){
+      if(fmt==='mp4')return audioOnly?['audio/mp4']:['video/mp4'];
+      return audioOnly?['audio/webm;codecs=opus','audio/webm']:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    }
+    (function(){var f=$('clipFmt586');if(f&&!MediaRecorder.isTypeSupported('video/mp4')&&!MediaRecorder.isTypeSupported('audio/mp4')){var o=f.querySelector('option[value="mp4"]');if(o)o.remove();}})();
+    function recordRange(rA,rB,audioOnly,onProg,fmt){
       return new Promise(function(resolve,reject){
         chunks=[];var token=++run;
         if(Math.abs(v.playbackRate-1)>.001){savedRate=v.playbackRate;v.playbackRate=1;}
-        var mime='';(audioOnly?['audio/webm;codecs=opus','audio/webm']:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']).forEach(function(m){if(!mime&&MediaRecorder.isTypeSupported(m))mime=m;});
+        var mime='';mimeList(audioOnly,fmt).forEach(function(m){if(!mime&&MediaRecorder.isTypeSupported(m))mime=m;});
         var stream=capF.call(v),rec2;
         if(audioOnly){var at=stream.getAudioTracks();if(!at.length){stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});reject('noaudio');return;}stream=new MediaStream(at);}
+        if(fmt==='mp4'&&!mime){stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});reject('unsupported');return;}
         try{rec2=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);}catch(e){stream.getTracks().forEach(function(t){try{t.stop();}catch(e2){}});reject('unsupported');return;}
         rec=rec2;
         rec2.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
@@ -36667,7 +36677,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           restoreRate();
           if(token!==run){reject('cancelled');return;}
           if(!chunks.length){reject('unsupported');return;}
-          resolve(new Blob(chunks,{type:mime||(audioOnly?'audio/webm':'video/webm')}));
+          resolve(new Blob(chunks,{type:mime||(audioOnly?'audio/'+fmt:'video/'+fmt)}));
         };
         var onT=function(){if(v.currentTime>=rB){v.removeEventListener('timeupdate',onT);v.pause();rec=null;try{rec2.stop();}catch(e){}}else if(token===run&&rec===rec2&&onProg){var el=Math.max(0,v.currentTime-rA);onProg(el,rB-rA);}};
         var begin=function(){if(token!==run){reject('cancelled');return;}v.addEventListener('timeupdate',onT);try{rec2.start(250);}catch(e){stopRec();reject('unsupported');return;}var p=v.play();if(p&&p.catch)p.catch(function(){});};
@@ -36717,17 +36727,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // instead of one file per range. One recorder stays open; each range is seeked
     // to and played in turn, so the joins are the ranges' own first frames. Audio
     // only when every queued range is audio only. Same cancel path as a batch.
-    function recordMerged(ranges,audioOnly,onProg){
+    function recordMerged(ranges,audioOnly,onProg,fmt){
       return new Promise(function(resolve,reject){
         chunks=[];var token=++run;
         if(Math.abs(v.playbackRate-1)>.001){savedRate=v.playbackRate;v.playbackRate=1;}
-        var mime='';(audioOnly?['audio/webm;codecs=opus','audio/webm']:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']).forEach(function(m){if(!mime&&MediaRecorder.isTypeSupported(m))mime=m;});
+        var mime='';mimeList(audioOnly,fmt).forEach(function(m){if(!mime&&MediaRecorder.isTypeSupported(m))mime=m;});
         var stream=capF.call(v),rec2;
         if(audioOnly){var at=stream.getAudioTracks();if(!at.length){stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});reject('noaudio');return;}stream=new MediaStream(at);}
+        if(fmt==='mp4'&&!mime){stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});reject('unsupported');return;}
         try{rec2=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);}catch(e){stream.getTracks().forEach(function(t){try{t.stop();}catch(e2){}});reject('unsupported');return;}
         rec=rec2;var idx=0,onT=null;
         rec2.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
-        rec2.onstop=function(){stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});restoreRate();if(token!==run){reject('cancelled');return;}if(!chunks.length){reject('unsupported');return;}resolve(new Blob(chunks,{type:mime||(audioOnly?'audio/webm':'video/webm')}));};
+        rec2.onstop=function(){stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});restoreRate();if(token!==run){reject('cancelled');return;}if(!chunks.length){reject('unsupported');return;}resolve(new Blob(chunks,{type:mime||(audioOnly?'audio/'+fmt:'video/'+fmt)}));};
         function startRange(){
           if(token!==run){try{rec2.stop();}catch(e){}return;}
           if(idx>=ranges.length){rec=null;try{rec2.stop();}catch(e){}return;}
@@ -36755,9 +36766,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var fin=function(msg){batchBusy=false;go.disabled=false;addB.disabled=false;batchGo.disabled=false;cancel.hidden=true;if(msg)state.textContent=msg;};
       if($('clipMerge586').checked){
         var allAudio=batch.every(function(r){return r.audio;});
-        recordMerged(batch,allAudio,function(n,m){state.textContent=T('Recording clip {n} of {m}').replace('{n}',n+1).replace('{m}',m);}).then(function(blob){
+        recordMerged(batch,allAudio,function(n,m){state.textContent=T('Recording clip {n} of {m}').replace('{n}',n+1).replace('{m}',m);},clipFmt()).then(function(blob){
           var u=URL.createObjectURL(blob);batchUrls.push(u);
-          var a2=document.createElement('a');a2.className='chip';a2.href=u;a2.setAttribute('download',(clipBase()?clipBase()+'-':'')+'merged.webm');a2.textContent=a2.getAttribute('download');batchOut.appendChild(a2);
+          var a2=document.createElement('a');a2.className='chip';a2.href=u;a2.setAttribute('download',(clipBase()?clipBase()+'-':'')+'merged.'+clipFmt());a2.textContent=a2.getAttribute('download');batchOut.appendChild(a2);
           fin(T('Merged batch ready - save it below.'));
         },function(err){fin(err==='cancelled'?T('Clip cancelled.'):err==='noaudio'?T('This file has no audio to record.'):T('Recording is not supported in this browser.'));});
         return;
@@ -36765,9 +36776,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var next=function(){
         if(i>=batch.length){fin(done?T('Batch ready - save each clip below.'):T('Recording is not supported in this browser.'));return;}
         var r=batch[i],idx=i;i++;
-        recordRange(r.a,r.b,r.audio,function(el,total){state.textContent=T('Recording clip {n} of {m}').replace('{n}',idx+1).replace('{m}',batch.length)+' \u00b7 '+ft(el)+' / '+ft(total)+' ('+Math.min(99,Math.floor(el/total*100))+'%)';}).then(function(blob){
+        recordRange(r.a,r.b,r.audio,function(el,total){state.textContent=T('Recording clip {n} of {m}').replace('{n}',idx+1).replace('{m}',batch.length)+' \u00b7 '+ft(el)+' / '+ft(total)+' ('+Math.min(99,Math.floor(el/total*100))+'%)';},clipFmt()).then(function(blob){
           var u=URL.createObjectURL(blob);batchUrls.push(u);done++;
-          var a2=document.createElement('a');a2.className='chip';a2.href=u;a2.setAttribute('download',(clipBase()?clipBase()+'-':'')+(r.audio?'clip-audio-':'clip-')+(idx+1)+'.webm');a2.textContent=a2.getAttribute('download');batchOut.appendChild(a2);
+          var a2=document.createElement('a');a2.className='chip';a2.href=u;a2.setAttribute('download',(clipBase()?clipBase()+'-':'')+(r.audio?'clip-audio-':'clip-')+(idx+1)+'.'+clipFmt());a2.textContent=a2.getAttribute('download');batchOut.appendChild(a2);
           // Round 586: batch clips get the same cut-captions offer as a single clip.
           var cap=clipVtt(r.a,r.b);
           if(cap){var cu=URL.createObjectURL(new Blob([cap],{type:'text/vtt'}));batchUrls.push(cu);var c2=document.createElement('a');c2.className='chip';c2.href=cu;c2.setAttribute('download',(clipBase()?clipBase()+'-':'')+'clip-'+(idx+1)+'.vtt');c2.textContent=c2.getAttribute('download');batchOut.appendChild(c2);}
@@ -36792,9 +36803,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       clearSave();var rA=tA,rB=tB,audioOnly=!!$('clipAudio277').checked;
       go.disabled=true;cancel.hidden=false;
       state.textContent=T('Recording clip')+' \u00b7 '+ft(rA)+' \u2192 '+ft(rB);
-      recordRange(rA,rB,audioOnly,function(el,total){state.textContent=T('Recording clip')+' \u00b7 '+ft(el)+' / '+ft(total)+' ('+Math.min(99,Math.floor(el/total*100))+'%)';}).then(function(blob){
+      recordRange(rA,rB,audioOnly,function(el,total){state.textContent=T('Recording clip')+' \u00b7 '+ft(el)+' / '+ft(total)+' ('+Math.min(99,Math.floor(el/total*100))+'%)';},clipFmt()).then(function(blob){
         go.disabled=false;cancel.hidden=true;
-        url=URL.createObjectURL(blob);save.href=url;var base=clipBase();save.setAttribute('download',(base?base+'-':'')+(audioOnly?'clip-audio.webm':'clip.webm'));var cap=clipVtt(rA,rB);if(cap){capUrl=URL.createObjectURL(new Blob([cap],{type:'text/vtt'}));var cl2=$('clipCap277');cl2.href=capUrl;cl2.setAttribute('download',(base?base+'-':'')+'clip.vtt');cl2.hidden=false;}save.hidden=false;state.textContent=T('Clip ready - save it with the button.');
+        url=URL.createObjectURL(blob);save.href=url;var base=clipBase();save.setAttribute('download',(base?base+'-':'')+(audioOnly?'clip-audio.':'clip.')+clipFmt());var cap=clipVtt(rA,rB);if(cap){capUrl=URL.createObjectURL(new Blob([cap],{type:'text/vtt'}));var cl2=$('clipCap277');cl2.href=capUrl;cl2.setAttribute('download',(base?base+'-':'')+'clip.vtt');cl2.hidden=false;}save.hidden=false;state.textContent=T('Clip ready - save it with the button.');
       },function(err){
         go.disabled=false;cancel.hidden=true;
         if(err==='cancelled')return;
