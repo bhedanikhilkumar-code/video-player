@@ -43475,6 +43475,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ov.appendChild(ck); ov.appendChild(ht);
       document.body.appendChild(ov);
       ov.addEventListener("pointerdown", hide);
+      ov.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); hide(); } });
       document.addEventListener("keydown", escH);
       tick = setInterval(paintClock, 1000); paintClock();
       paintBtn();
