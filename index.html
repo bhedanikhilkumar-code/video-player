@@ -6566,7 +6566,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // follows the row it remembered, and Undo restores it.
     var seen = {}, nq = [], nqPos = -1, removed = 0, snap = lib.queue.slice(), sp = qPos, sa = qAfter, qAfterNew = qAfter;
     lib.queue.forEach(function (it, i) {
-      if (seen[it.id] && !it.pin) { removed++; if (i < sa) qAfterNew--; return; }
+      // Round 3271 fix: removing the pointer's own row left qAfter dangling past the
+      // shorter queue, so Next played nothing with a real row waiting - the same hole
+      // rounds 3269/3270 closed in Drop 30+ min and Drop Shorts. Clear it like they do.
+      if (seen[it.id] && !it.pin) { removed++; if (i < sa) qAfterNew--; else if (i === sa) qAfterNew = -1; return; }
       seen[it.id] = true;
       if (i === qPos) nqPos = nq.length;
       nq.push(it);
