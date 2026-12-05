@@ -8015,6 +8015,25 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (vidRepN !== 0) { vidRepN = 0; renderVidRep(); }
     if (typeof upnextCancel === "function") upnextCancel(true);
     var id = parseVideoId(linkInput.value);
+    // Round 3265 fix: parseVideoIdOne refuses a bare all-lowercase 11-letter string as a
+    // typed word, but library rows store bare ids and play them back through this same
+    // box - a real video whose id is all lowercase (about 1 in 20,000; the watch?v= URL
+    // path has no case guard and loads it fine) could be queued, faved and watched, then
+    // refused on every row tap, and auto-next died at the end of its countdown with
+    // "That link does not look valid". When the box holds exactly an id the library
+    // already knows, trust the library; typed words not in it stay refused.
+    if (!id) {
+      var rawKnown3265 = String(linkInput.value || "").trim();
+      if (/^[a-z]{11}$/.test(rawKnown3265)) {
+        var known3265 = findIn(lib.queue, rawKnown3265) >= 0 || findIn(lib.favs, rawKnown3265) >= 0 || findIn(lib.later, rawKnown3265) >= 0 || findIn(lib.hist, rawKnown3265) >= 0;
+        if (!known3265 && typeof playlists !== "undefined" && Array.isArray(playlists)) {
+          for (var pk3265 = 0; pk3265 < playlists.length && !known3265; pk3265++) {
+            if (playlists[pk3265] && Array.isArray(playlists[pk3265].items) && findIn(playlists[pk3265].items, rawKnown3265) >= 0) known3265 = true;
+          }
+        }
+        if (known3265) id = rawKnown3265;
+      }
+    }
     if (id) clearUndoSeek();
     if (id) qPos = typeof queueIndex === "number" ? queueIndex : -1;
     if (!id) {
