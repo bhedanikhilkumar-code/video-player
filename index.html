@@ -36722,6 +36722,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if(!v.currentSrc||!isFinite(v.duration)||v.duration<=0){state.textContent=T('Choose a local video first.');return;}
       var ta=$('clipTypedTa586'),added=0,skipped=0;
       ta.value.split('\n').forEach(function(line){
+        // A leading list marker ("1. ", "2) ") is numbering, not a time - drop it
+        // before picking the two times, or "1. 0:02 - 0:04" clipped 0:01 - 0:02.
+        line=line.replace(/^\s*\d{1,2}[.)]\s+/,'');
         var nums=line.match(/\d+(?::\d+)*(?:\.\d+)?/g);
         if(!nums||nums.length<2)return;
         var a0=window.vpParseTime?window.vpParseTime(nums[0]):NaN,b0=window.vpParseTime?window.vpParseTime(nums[1]):NaN;
