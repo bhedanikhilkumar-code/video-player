@@ -31502,7 +31502,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var keep = lib.queue.filter(function (x, i) {
         if (i < start) return true;
         var hi = findIn(lib.hist, x.id), d = (infoCache[x.id] && infoCache[x.id].dur) || (hi >= 0 && lib.hist[hi].dur) || 0;
-        if (typeof d === "number" && d > 0 && d < 61 && !x.pin) { n++; if (i < sa) qAfterNew--; return false; }
+        // Round 3270 fix: dropping the pointer's own row left qAfter glued to the index -
+        // the same hole round 3269 closed in Drop 30+ min. The pointer now clears when
+        // its row is dropped, so Next sees the queue as over instead of replaying a row.
+        if (typeof d === "number" && d > 0 && d < 61 && !x.pin) { n++; if (i < sa) qAfterNew--; else if (i === sa) qAfterNew = -1; return false; }
         return true;
       });
       if (!n) { toast(T("No upcoming Short (under a minute) with a learned length.")); return; }
