@@ -64342,6 +64342,25 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     return r.width > 0 ? Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) : 0;
   }
   var lpScrub = false;
+  // Keyboard scrubbing showed no bubble at all: the thumbnail preview answered
+  // only the pointer, so arrow-key seeks never showed the time or chapter they
+  // landed on. Focus and arrow keys now show the same bubble at the playhead;
+  // it stays until the bar loses focus (mirrors the YouTube seek tip).
+  function lpPreviewShow586(t) {
+    if (!(vid.duration > 0) || !(thumbOk && thumbVid.src)) return;
+    var r = lpSeekBar.getBoundingClientRect();
+    if (!(r.width > 0)) return;
+    var frac = Math.min(1, Math.max(0, t / vid.duration));
+    lpThumb.hidden = false;
+    lpThumbT.textContent = lpThumbLabel(t);
+    var px = frac * r.width, half = lpThumb.offsetWidth / 2;
+    if (half > 0) px = Math.min(Math.max(px, half), Math.max(half, r.width - half));
+    lpThumb.style.left = px + "px";
+    if (!thumbDrawing && Math.abs(t - thumbSeekT) > 0.34) {
+      thumbDrawing = true; thumbSeekT = t;
+      try { thumbVid.currentTime = t; } catch (err2) {}
+    }
+  }
   function lpPreviewAt(e, commit) {
     if (!(vid.duration > 0)) return;
     var frac = lpSeekFrac(e), t = frac * vid.duration;
@@ -64382,7 +64401,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       try { var pf = JSON.parse(localStorage.getItem("vp-prefs.v1") || "null"); if (pf && [5, 10, 15, 30].indexOf(pf.seekStep) >= 0) step = pf.seekStep; } catch (err) {}
       var d = (k === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 1 : step);
       vid.currentTime = Math.min(vid.duration, Math.max(0, vid.currentTime + d));
+      if (typeof lpPreviewShow586 === "function") lpPreviewShow586(vid.currentTime);
     });
+    lpSeekBar.addEventListener("focus", function () { if (typeof lpPreviewShow586 === "function") lpPreviewShow586(vid.currentTime); });
+    lpSeekBar.addEventListener("blur", function () { lpThumb.hidden = true; });
     vid.addEventListener("timeupdate", function () {
       if (!(vid.duration > 0)) return;
       var pct = vid.currentTime / vid.duration * 100;
