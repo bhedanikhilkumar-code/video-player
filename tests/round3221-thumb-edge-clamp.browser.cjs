@@ -9,11 +9,13 @@ require('./round538-harness.cjs')(async({p})=>{
   await p.mouse.move(box.x+2,box.y+box.height/2);
   await p.waitForFunction(()=>!document.getElementById('lpThumb').hidden,null,{timeout:10000});
   await p.waitForTimeout(800);
+  await p.waitForFunction(()=>!document.getElementById('lpThumb').hidden,null,{timeout:10000});
   const t=await p.locator('#lpThumb').boundingBox();
   assert.ok(t,'thumb box');
   assert.ok(t.x>=box.x-1,'bubble overflows the left edge of the bar: '+JSON.stringify({t,box}));
   await p.mouse.move(box.x+box.width-2,box.y+box.height/2);
   await p.waitForTimeout(400);
+  await p.waitForFunction(()=>!document.getElementById('lpThumb').hidden,null,{timeout:10000});
   const t2=await p.locator('#lpThumb').boundingBox();
   assert.ok(t2.x+t2.width<=box.x+box.width+1,'bubble overflows the right edge of the bar: '+JSON.stringify({t2,box}));
   console.log('PASS hover bubble stays inside the seek bar at both ends');

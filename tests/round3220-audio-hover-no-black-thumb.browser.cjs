@@ -10,7 +10,7 @@ require('./round538-harness.cjs')(async({p})=>{
   await p.mouse.move(box.x+box.width*0.5,box.y+box.height/2);
   await p.waitForFunction(()=>!document.getElementById('lpThumb').hidden,null,{timeout:10000});
   await p.mouse.move(box.x+box.width*0.4,box.y+box.height/2);
-  await p.waitForTimeout(800);
+  await p.waitForFunction(()=>{const t=document.getElementById('lpThumb');return t&&!t.hidden&&document.getElementById('lpThumbT').textContent!=='0:10';},null,{timeout:10000});
   const st=await p.evaluate(()=>({hidden:document.getElementById('lpThumb').hidden,canvasShown:getComputedStyle(document.getElementById('lpThumbCv')).display!=='none',label:document.getElementById('lpThumbT').textContent}));
   assert.equal(st.hidden,false,'hover bubble should show for audio: '+JSON.stringify(st));
   assert.equal(st.canvasShown,false,'audio file must not show a black canvas: '+JSON.stringify(st));
