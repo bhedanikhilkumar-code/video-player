@@ -2080,7 +2080,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <div class="ctl-card" id="ctl-sound">
           <h3>Sound</h3>
           <div class="row">
-            <button class="chip" id="muteBtn">🔊 Mute</button>
+            <button class="chip" id="muteBtn" aria-pressed="false">🔊 Mute</button>
             <label class="label" for="vol"><span id="volLabT">Volume: </span><span id="volLabel">80%</span></label>
           </div>
           <input class="slider" id="vol" type="range" min="0" max="100" step="1" value="80">
@@ -7448,7 +7448,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (!fadeActive && !(prefs.nightVol > 0 && nightOn() && volIn <= prefs.nightVol && prefs.volume > prefs.nightVol) && !(window.__vpVolAutoT && Date.now() - window.__vpVolAutoT < 8000)) { prefs.volume = volIn; vol.value = volIn; }
         paintVolLabel();
       }
-      if (typeof i.muted === "boolean") { muted = i.muted; muteBtn.textContent = muted ? T("🔇 Unmute") : T("🔊 Mute"); if (window.__ccMuteOn) window.__ccMuteOn(muted); if (window.__vpMutePop) window.__vpMutePop(muted); }
+      if (typeof i.muted === "boolean") { muted = i.muted; muteBtn.setAttribute("aria-pressed", String(muted)); muteBtn.textContent = muted ? T("🔇 Unmute") : T("🔊 Mute"); if (window.__ccMuteOn) window.__ccMuteOn(muted); if (window.__vpMutePop) window.__vpMutePop(muted); }
       // A fresh embed's first report says currentTime=0 even when the video was cued to a
       // resume point; until it has actually played, ignore that zero so the saved spot survives.
       if (typeof i.currentTime === "number" && !(i.currentTime === 0 && !playedOnce && curTime >= 5)) {
