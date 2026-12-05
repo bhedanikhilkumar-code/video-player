@@ -73674,6 +73674,17 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   ov.id = "subOv314"; ov.hidden = true; ov.setAttribute("aria-hidden", "true");
   wrap.appendChild(ov);
   var store = {}, order = [], curVid = null, shown = true, lastLine = "";
+  // Decode like every other subtitle reader in the app (rounds 203, 586): UTF-16 BOM first,
+  // strict UTF-8, then windows-1252. A plain UTF-8 read turned older Windows files into mojibake here.
+  function decode314(buf) {
+    var u = new Uint8Array(buf);
+    try {
+      if (u[0] === 0xFF && u[1] === 0xFE) return new TextDecoder("utf-16le").decode(u.subarray(2));
+      if (u[0] === 0xFE && u[1] === 0xFF) return new TextDecoder("utf-16be").decode(u.subarray(2));
+      return new TextDecoder("utf-8", { fatal: true }).decode(u);
+    } catch (e) {}
+    try { return new TextDecoder("windows-1252").decode(u); } catch (e2) { return ""; }
+  }
   function tsec(s) {
     var m = s.trim().match(/^(?:(\d{1,3}):)?(\d{1,2}):(\d{2})[.,](\d{1,3})$/);
     if (!m) return null;
@@ -73735,7 +73746,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     if (f.size > 600 * 1024) { toast(T("That file is too large for subtitles (600 KB max).")); return; }
     var rd = new FileReader();
     rd.onload = function () {
-      var cues = parse(String(rd.result || ""));
+      var cues = parse(decode314(rd.result));
       if (!cues.length) { toast(T("No subtitle lines found in that file.")); return; }
       if (order.indexOf(curVid) < 0) { order.push(curVid); if (order.length > 5) { var drop = order.shift(); if (drop !== curVid) delete store[drop]; } }
       store[curVid] = { cues: cues, off: 0, name: f.name.length > 40 ? f.name.slice(0, 37) + "…" : f.name };
@@ -73743,7 +73754,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       toast(T("Subtitles loaded: {name} ({n} lines)").replace("{name}", store[curVid].name).replace("{n}", cues.length));
     };
     rd.onerror = function () { toast(T("File could not be read.")); };
-    rd.readAsText(f);
+    rd.readAsArrayBuffer(f);
   });
   // Round 316 new 4: save corrected subtitles - the -0.5s/+0.5s nudges fixed a file that
   // ran early or late, but the fix lived only in this tab; the next visit needed the same
