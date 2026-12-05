@@ -28798,8 +28798,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // at row 0 and the dice can land on the PLAYING video itself - the "surprise"
       // then restarts the video you are already watching.
       qAdoptPlaying292();
+      // Round 3278 fix: when the Remove chip removed the playing row, qAfter remembers
+      // the next-up row and qPos = -1, so the adopt no-ops and qPos + 1 is 0 - the pool
+      // then included already-played rows and the dice could land on one, even though
+      // the feature only offers upcoming videos. Start the pool at the remembered row.
+      var start278 = (qPos >= 0) ? qPos + 1 : ((typeof qAfter === "number" && qAfter >= 0) ? qAfter : 0);
       var pool = [], i;
-      for (i = Math.max(0, qPos + 1); i < lib.queue.length; i++) { if (!neverHas316(lib.queue[i].id)) pool.push(i); }
+      for (i = Math.max(0, start278); i < lib.queue.length; i++) { if (!neverHas316(lib.queue[i].id)) pool.push(i); }
       if (!pool.length && lib.queue.length) { for (i = 0; i < lib.queue.length; i++) { if (!neverHas316(lib.queue[i].id)) pool.push(i); } }
       if (!pool.length) { toast(T("Nothing upcoming in the queue to pick from.")); return; }
       var pick = pool[Math.floor(Math.random() * pool.length)];
