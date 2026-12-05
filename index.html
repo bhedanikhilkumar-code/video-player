@@ -40372,7 +40372,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var al = prefs.alarm290; if (!al || al.on !== true) return;
         var n = new Date(), today = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
         if (al.last === today) return;
-        if (n.getHours() !== al.hh || n.getMinutes() !== al.mm) return;
+        var nowMin293 = n.getHours() * 60 + n.getMinutes(), targetMin293 = al.hh * 60 + al.mm;
+        // Round 3263 fix: the 15-second tick can first land in the minute AFTER the alarm
+        // minute when the page opened in the alarm minute's last seconds - the strict
+        // minute match then skipped the whole day silently. Allow one minute of grace:
+        // a tick in the minute right after the alarm still rings, once (al.last guards
+        // repeats), so an open page never misses its alarm.
+        if (nowMin293 !== targetMin293 && !(targetMin293 < 1439 && nowMin293 === targetMin293 + 1)) return;
         if (Array.isArray(al.days) && al.days.length && al.days.indexOf(n.getDay()) < 0) return;
         if (al.skip === today || (window.__vpQuiet293 && window.__vpQuiet293())) { al.last = today; al.skip = ""; savePrefs(); return; }
         al.last = today; savePrefs();
