@@ -13986,14 +13986,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // all offer Undo - one accidental tap destroyed a carefully built order with no way
     // back. It now snapshots the queue, its place and the picks first and offers the
     // same Queue restored Undo toast.
-    var snapQ = lib.queue.slice(), snapP = qPos, snapSel = qPicked.slice();
+    var snapQ = lib.queue.slice(), snapP = qPos, snapSel = qPicked.slice(), sa = qAfter;
     var cur = qPos >= 0 ? lib.queue[qPos] : null;
+    // Round 3274 fix: the reorder left the qAfter removal pointer aimed at its old
+    // index, which a different row takes over - Next played that row and skipped the
+    // remembered one. Track the pointer's row and re-aim it after the move, like the
+    // round 292 Remove/Keep fixes do.
+    var afterRow = (qPos < 0 && sa >= 0 && sa < lib.queue.length) ? lib.queue[sa] : null;
     var sel = lib.queue.filter(function (it) { return qPicked.indexOf(it) >= 0; });
     lib.queue = lib.queue.filter(function (it) { return qPicked.indexOf(it) < 0; });
     lib.queue = sel.concat(lib.queue);
     qPos = cur ? lib.queue.indexOf(cur) : -1;
+    if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     qPicked = []; resetShuffle(); saveLib(); renderLib();
-    toastUndo(T("Moved to the top of the queue."), function () { lib.queue = snapQ; qPos = snapP; qPicked = snapSel; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
+    toastUndo(T("Moved to the top of the queue."), function () { lib.queue = snapQ; qPos = snapP; qAfter = sa; qPicked = snapSel; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
   });
   // Move to end (round 162): the Pick many bar already has Move to top; this is its mirror.
   // Pick the videos you are not in the mood for and send them to the very end of the queue,
@@ -14001,13 +14007,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // current one, the shuffle bag is reset like Move to top, and an Undo restores the old order.
   if ($("qPickEndBtn")) $("qPickEndBtn").addEventListener("click", function () {
     if (!qPickNeed()) return;
-    var snapQ = lib.queue.slice(), snapP = qPos, snapSel = qPicked.slice();
+    var snapQ = lib.queue.slice(), snapP = qPos, snapSel = qPicked.slice(), sa = qAfter;
     var cur = qPos >= 0 ? lib.queue[qPos] : null;
+    var afterRow = (qPos < 0 && sa >= 0 && sa < lib.queue.length) ? lib.queue[sa] : null;
     var sel = lib.queue.filter(function (it) { return qPicked.indexOf(it) >= 0; });
     lib.queue = lib.queue.filter(function (it) { return qPicked.indexOf(it) < 0; }).concat(sel);
     qPos = cur ? lib.queue.indexOf(cur) : -1;
+    if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     qPicked = []; resetShuffle(); saveLib(); renderLib();
-    toastUndo(T("Moved to the end of the queue."), function () { lib.queue = snapQ; qPos = snapP; qPicked = snapSel; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
+    toastUndo(T("Moved to the end of the queue."), function () { lib.queue = snapQ; qPos = snapP; qAfter = sa; qPicked = snapSel; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
   });
   // Play picked next (round 170): Move to top sends picked videos to the very start of
   // the queue, where they wait behind the video playing now; Move to end sends them last.
@@ -14025,15 +14033,23 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
   if ($("qPickNextBtn")) $("qPickNextBtn").addEventListener("click", function () {
     if (!qPickNeed()) return;
-    var snapQ = lib.queue.slice(), snapP = qPos, snapSel = qPicked.slice();
+    var snapQ = lib.queue.slice(), snapP = qPos, snapSel = qPicked.slice(), sa = qAfter;
     var cur = qPos >= 0 ? lib.queue[qPos] : null;
     var sel = lib.queue.filter(function (it) { return qPicked.indexOf(it) >= 0; });
+    // Round 3274 fix: with the playing row removed (qAfter remembering the row that
+    // took its place), the picked videos landed at the very top and the pointer never
+    // moved - Next played the row the stale pointer landed on, not the picked videos.
+    // They now land at the qAfter spot and become what Next plays, like the single
+    // Play next (round 297) and Queue as next (round 3273).
+    var goneBeforeAfter = 0;
+    if (!cur && sa >= 0) lib.queue.forEach(function (it, i) { if (i < sa && qPicked.indexOf(it) >= 0) goneBeforeAfter++; });
     lib.queue = lib.queue.filter(function (it) { return qPicked.indexOf(it) < 0; });
-    var at = cur ? lib.queue.indexOf(cur) + 1 : 0;
+    var at = cur ? lib.queue.indexOf(cur) + 1 : (sa >= 0 ? Math.min(sa - goneBeforeAfter, lib.queue.length) : 0);
     Array.prototype.splice.apply(lib.queue, [at, 0].concat(sel));
     qPos = cur ? lib.queue.indexOf(cur) : -1;
+    if (qPos < 0 && sa >= 0) qAfter = at;
     qPicked = []; resetShuffle(); saveLib(); renderLib();
-    toastUndo(cur ? T("Picked videos play next.") : T("Nothing playing from the queue - picked videos moved to the top."), function () { lib.queue = snapQ; qPos = snapP; qPicked = snapSel; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
+    toastUndo(cur ? T("Picked videos play next.") : T("Nothing playing from the queue - picked videos moved to the top."), function () { lib.queue = snapQ; qPos = snapP; qAfter = sa; qPicked = snapSel; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
   });
   if ($("qPickLaterBtn")) $("qPickLaterBtn").addEventListener("click", function () {
     if (!qPickNeed()) return;
