@@ -28057,7 +28057,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var keep = lib.queue.filter(function (x, i) {
         if (i < start) return true;
         var hi = findIn(lib.hist, x.id), d = (infoCache[x.id] && infoCache[x.id].dur) || (hi >= 0 && lib.hist[hi].dur) || 0;
-        if (typeof d === "number" && d > 1800 && !x.pin) { n++; if (i < sa) qAfterNew--; return false; }
+        // Round 3269 fix: dropping the pointer's own row left qAfter glued to the index,
+        // so Next could restart the video already playing (when a later row shared its
+        // id) instead of seeing the queue as over. Keep next 10 (round 296 fix 4) clears
+        // the pointer when its row is trimmed away; Drop 30+ min now does the same.
+        if (typeof d === "number" && d > 1800 && !x.pin) { n++; if (i < sa) qAfterNew--; else if (i === sa) qAfterNew = -1; return false; }
         return true;
       });
       if (!n) { toast(T("No upcoming video with a learned length over 30 minutes.")); return; }
