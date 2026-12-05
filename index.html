@@ -38451,10 +38451,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var curQ = (qPos >= 0 && lib.queue[qPos]) ? lib.queue[qPos].id : null;
         if (id === curQ) { toast(T("That video is already playing.")); return; }
         var ix = findIn(lib.queue, id);
-        if (ix >= 0) { lib.queue.splice(ix, 1); if (ix < qPos) qPos--; }
+        // Round 3278c fix: same hole round 3273 closed in Queue as next - with the
+        // playing row removed (qAfter remembering the next-up row, qPos = -1) the
+        // splice never shifted qAfter and the row was inserted at the very top, so it
+        // did not land at the remembered spot and the pointer retargeted an
+        // already-played row. Follow the pointer down, insert at the qAfter spot and
+        // aim the pointer at the picked row.
+        if (ix >= 0) { lib.queue.splice(ix, 1); if (ix < qPos) qPos--; if (qPos < 0 && qAfter >= 0 && ix < qAfter) qAfter--; }
         else if (lib.queue.length >= 50) { showLibErr(T("The queue holds up to 50 videos. Extra links were skipped.")); return; }
-        var at = (qPos >= 0 && qPos < lib.queue.length) ? qPos + 1 : 0;
+        var at = (qPos >= 0 && qPos < lib.queue.length) ? qPos + 1 : (qPos < 0 && qAfter >= 0) ? Math.min(qAfter, lib.queue.length) : 0;
         lib.queue = lib.queue.slice(0, at).concat([{ id: id, title: titleFor(id) }], lib.queue.slice(at));
+        if (qPos < 0 && qAfter >= 0) qAfter = at;
         fetchTitle(id); resetShuffle(); saveLib(); renderLib();
         toast(T("Queued to play next"));
         if (!iframe) playQueueAt(at);
