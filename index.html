@@ -64410,6 +64410,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var pct = vid.currentTime / vid.duration * 100;
       lpSeekFill.style.width = pct + "%";
       lpSeekBar.setAttribute("aria-valuenow", String(Math.round(pct)));
+      lpSeekBar.setAttribute("aria-valuetext", lfmt(vid.currentTime) + " / " + lfmt(vid.duration));
     });
   }
   var baseShowPv = show;
