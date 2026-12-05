@@ -35490,7 +35490,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var target = nextClock269(inp.value, now), remain = Math.max(0, duration - curTime);
         plan = finishPlan269(remain, (target - now) / 1000);
         if (plan.kind === "normal") msg = T("At normal speed this video ends at {t} - no need to speed up.").replace("{t}", clock(now + remain * 1000));
-        else if (plan.kind === "speed" && +prefs.speed >= plan.speed) msg = T("Your speed of {n}x already finishes by {t}.").replace("{n}", prefs.speed).replace("{t}", clock(target));
+        else if (plan.kind === "speed" && +prefs.speed >= plan.speed) {
+          // Round 3268 new: with a faster speed left on, "already finishes" is true but
+          // misleading - the video would end sooner than asked at a pace nobody wants.
+          // Offer the exact slower speed that still makes the time (the same clamp the
+          // Custom speed box applies), instead of only offering faster speeds.
+          msg = T("Your speed of {n}x already finishes by {t}.").replace("{n}", prefs.speed).replace("{t}", clock(target));
+          if (+prefs.speed > plan.speed) { plan = { kind: "slowdown", speed: plan.speed }; showBtn = true; }
+        }
         else if (plan.kind === "speed") { msg = T("To finish by {t} you need {n}x.").replace("{t}", clock(target)).replace("{n}", plan.speed); showBtn = true; }
         else if (plan.kind === "toofast") msg = T("Even at 2x this video ends after {t}. Try a later time.").replace("{t}", clock(target));
         else msg = T("Pick a time.");
@@ -35499,7 +35506,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     inp.addEventListener("input", paint); inp.addEventListener("change", paint);
     btn.addEventListener("click", function () {
-      if (!plan || plan.kind !== "speed") return;
+      if (!plan || (plan.kind !== "speed" && plan.kind !== "slowdown")) return;
       var c = $("speedCustom"), g = $("speedCustomGo"); if (!c || !g) return;
       c.value = String(plan.speed); g.click(); toast(T("Speed set to {n}x.").replace("{n}", plan.speed)); setTimeout(paint, 300);
     });
@@ -35562,7 +35569,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var target = nextClock269(inp.value, now);
         plan = finishPlan269(rk.total, (target - now) / 1000);
         if (plan.kind === "normal") msg = T("At normal speed the queue ends at {t} - no need to speed up.").replace("{t}", clock(now + rk.total * 1000));
-        else if (plan.kind === "speed" && +prefs.speed >= plan.speed) msg = T("Your speed of {n}x already finishes by {t}.").replace("{n}", prefs.speed).replace("{t}", clock(target));
+        else if (plan.kind === "speed" && +prefs.speed >= plan.speed) {
+          // Round 3268 new: same faster-than-needed offer as Finish by (round 269).
+          msg = T("Your speed of {n}x already finishes by {t}.").replace("{n}", prefs.speed).replace("{t}", clock(target));
+          if (+prefs.speed > plan.speed) { plan = { kind: "slowdown", speed: plan.speed }; showBtn = true; }
+        }
         else if (plan.kind === "speed") { msg = T("To finish the queue by {t} you need {n}x.").replace("{t}", clock(target)).replace("{n}", plan.speed); showBtn = true; }
         else if (plan.kind === "toofast") msg = T("Even at 2x the known part of the queue ends after {t}. Try a later time.").replace("{t}", clock(target));
         else msg = T("Pick a time.");
@@ -35572,7 +35583,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     inp.addEventListener("input", paint); inp.addEventListener("change", paint);
     btn.addEventListener("click", function () {
-      if (!plan || plan.kind !== "speed") return;
+      if (!plan || (plan.kind !== "speed" && plan.kind !== "slowdown")) return;
       var c = $("speedCustom"), g = $("speedCustomGo"); if (!c || !g) return;
       c.value = String(plan.speed); g.click(); toast(T("Speed set to {n}x.").replace("{n}", plan.speed)); setTimeout(paint, 300);
     });
