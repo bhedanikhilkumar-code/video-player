@@ -29127,7 +29127,10 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
     if(!curId){toast(T('Load a video first, then share from it.'));return;}
     var t=Math.max(0,Math.floor(curTime||0));
     var link=location.origin+location.pathname+'?v='+curId+(t>=5?'&from='+t:'');
-    var from=qPos>=0?qPos+1:0, up=lib.queue.slice(from,from+20);
+    // Round 3278b fix: with the playing row removed by its Remove chip (qAfter remembers
+    // the next-up row, qPos = -1) the window started at row 0, so the other device was
+    // offered videos you already watched. Start at the remembered row, like playNext.
+    var from=(qPos>=0)?qPos+1:((typeof qAfter==='number'&&qAfter>=0)?qAfter:0), up=lib.queue.slice(from,from+20);
     if(up.length){var b64=btoa(unescape(encodeURIComponent(JSON.stringify({v:up.map(function(x){return [x.id,String(x.title||'').slice(0,120)];})})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');link+='&q='+b64;}
     vpCopySafe(link,function(ok){
       toast(ok?T('Handoff link copied'):T('Could not copy - select the text and copy it by hand.'));
