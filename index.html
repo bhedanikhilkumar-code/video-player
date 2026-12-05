@@ -22031,7 +22031,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // replayed the very same video instead of moving on. Adopting sets qPos to its row, and
     // a video that is not in the queue still falls through to playQueueAt(0) as before.
     qAdoptPlaying292();
-    if (qPos < 0) { playQueueAt(0); return; }
+    // Round 3275 fix: with the playing row removed from the queue, qAfter remembers
+    // the row that took its place and the Up next strips name it (round 292), but a
+    // natural finish ignored the pointer and jumped to the queue's first row -
+    // playing a video the strips never promised. Go through playNext, the same path
+    // the Next button takes, so the remembered row plays and the skip-watched and
+    // skip-shorts hops apply the same way. A video that is not in the queue still
+    // falls through to the first row as before (playNext starts there too).
+    if (qPos < 0) { if (!playNext()) playQueueAt(0); return; }
     // Watch later feed (round 160): a failed playNext tries the feed once before giving up.
     var tryNext = function () { if (playNext()) return true; if (qFeedPull()) return playNext(); return false; };
     var peek = upnextPeek();
