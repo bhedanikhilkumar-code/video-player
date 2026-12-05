@@ -73720,6 +73720,9 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     lineBtn316 = document.getElementById("subLineBtn316"), saveBtn316 = document.getElementById("subSaveBtn316");
   var wrap = document.querySelector(".frame-wrap");
   if (!up || !wrap) return;
+  // Full screen promotes only #frameBox, so an overlay appended to .frame-wrap was
+  // left behind: own subtitles vanished exactly when the video filled the screen.
+  var fsHost314 = document.getElementById("frameBox") || wrap;
   var st = document.createElement("style");
   st.textContent = "#subOv314{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);max-width:88%;padding:6px 14px;border-radius:12px;background:rgba(10,10,18,.62);color:#fff;font-size:clamp(14px,2.6vw,20px);line-height:1.35;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:6;pointer-events:none;white-space:pre-line}"
     + "#subOv314[hidden]{display:none!important}"
@@ -73729,7 +73732,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   document.head.appendChild(st);
   var ov = document.createElement("div");
   ov.id = "subOv314"; ov.hidden = true; ov.setAttribute("aria-hidden", "true");
-  wrap.appendChild(ov);
+  fsHost314.appendChild(ov);
   var store = {}, order = [], curVid = null, shown = true, lastLine = "";
   // Decode like every other subtitle reader in the app (rounds 203, 586): UTF-16 BOM first,
   // strict UTF-8, then windows-1252. A plain UTF-8 read turned older Windows files into mojibake here.
