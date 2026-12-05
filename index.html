@@ -33290,7 +33290,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         ul.appendChild(li);
       });
       $("gsFill").style.width = (n / STEPS.length * 100) + "%"; $("gsBar").setAttribute("aria-valuenow", String(n));
-      $("gsMsg").textContent = n === STEPS.length ? T("All 8 steps done. You know your way around.") : T("{a} of {b} done").replace("{a}", n).replace("{b}", STEPS.length);
+      var gsTx = n === STEPS.length ? T("All 8 steps done. You know your way around.") : T("{a} of {b} done").replace("{a}", n).replace("{b}", STEPS.length);
+      $("gsMsg").textContent = gsTx;
+      $("gsBar").setAttribute("aria-label", T("Getting started"));
+      $("gsBar").setAttribute("aria-valuetext", gsTx);
     }
     var tm = null;
     card.addEventListener("toggle", function () { clearInterval(tm); if (card.open) { paint(); tm = setInterval(function () { if (card.open) paint(); else clearInterval(tm); }, 2500); } });
