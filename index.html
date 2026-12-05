@@ -10127,11 +10127,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // their own equal seek on the YouTube side - every ArrowLeft/Right on the
     // focused mini bar jumped twice the chosen step (same double-seek family as
     // the local seek slider and the queue grips). Stop the event here.
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.stopPropagation(); e.stopImmediatePropagation(); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") { e.stopPropagation(); e.stopImmediatePropagation(); }
     if (!(duration > 0)) return;
     var step = (typeof dtStep === "function" ? dtStep() : 5);
-    if (e.key === "ArrowLeft") { e.preventDefault(); miniProgSeek280((curTime - step) / duration); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); miniProgSeek280((curTime + step) / duration); }
+    // ARIA slider keys, same as the local seek bar: Up seeks forward, Down back.
+    // Without a handler here Up/Down fell through to the global volume keys, so
+    // the focused bar could not be driven vertically at all.
+    if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); miniProgSeek280((curTime - step) / duration); }
+    else if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); miniProgSeek280((curTime + step) / duration); }
   });
   setInterval(function () { if (playerDock.classList.contains("is-mini")) miniProgPaint280(); }, 500);
   Object.assign(TR_MSG, {
