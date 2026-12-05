@@ -22023,6 +22023,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     clearInterval(upnextTimer);
     upnextTimer = setInterval(function () {
       if (tk !== upnextToken) { clearInterval(upnextTimer); upnextTimer = 0; return; }
+      // Round 3266 fix: the bar named the row peeked when the countdown began, but queue
+      // edits during the countdown moved rows under that fixed index - removing the
+      // playing row (or any row above the peeked one) left the bar naming the WRONG
+      // video, and removing the peeked last row turned the name into "a shuffled pick".
+      // Re-peek each second so the bar follows the row the queue will actually play;
+      // an emptied or finished queue hands back to upnextBegin for the feed-or-finished
+      // flow, with the bar hidden first so it cannot strand on screen.
+      var nowPeek3266 = upnextPeek();
+      if (nowPeek3266 === -2) { clearInterval(upnextTimer); upnextTimer = 0; upnextHide(); upnextBegin(); return; }
+      if (nowPeek3266 !== peek) peek = nowPeek3266;
       upnextLeft--;
       if (upnextLeft <= 0) { upnextHide(); if (!tryNext()) fin(); }
       else label();
