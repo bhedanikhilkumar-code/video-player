@@ -8942,7 +8942,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       toast(prefs.timeLeft ? T("Showing time left") : T("Showing elapsed time"));
     }
     timeLabel.addEventListener("click", toggleTimeLeft);
-    timeLabel.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleTimeLeft(); } });
+    timeLabel.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); toggleTimeLeft(); } });
   })();
 
   // Seekbar preview: hovering or dragging the bar shows the exact time at that point.
