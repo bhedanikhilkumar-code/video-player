@@ -8994,10 +8994,30 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Chapter names in the seek tip", "#seekTip"); }, 7620); });
   seek.addEventListener("pointermove", function (e) { seekTipShow(e.clientX); });
-  seek.addEventListener("pointerdown", function (e) { seekTipShow(e.clientX); });
+  seek.addEventListener("pointerdown", function (e) { seekTipKb463 = false; seekTipShow(e.clientX); });
   seek.addEventListener("pointerleave", function () { if (seekTip && !seeking) seekTip.hidden = true; });
-  seek.addEventListener("blur", function () { if (seekTip) seekTip.hidden = true; });
-  seek.addEventListener("change", function () { if (seekTip) seekTip.hidden = true; });
+  seek.addEventListener("blur", function () { seekTipKb463 = false; if (seekTip) seekTip.hidden = true; });
+  // Keyboard scrubbing showed no bubble at all: the tip answered only the mouse,
+  // so arrow-key seeks never named the time, moment or chapter they landed on.
+  // Focus and arrow keys now show the same tip at the slider's value; it stays
+  // until the bar loses focus (a keyboard "change" fires on every arrow press,
+  // so the change-hide below applies to pointer commits only).
+  var seekTipKb463 = false, seekPtrDown463 = false;
+  seek.addEventListener("pointerdown", function () { seekPtrDown463 = true; });
+  window.addEventListener("pointerup", function () { seekPtrDown463 = false; });
+  function seekTipShowValue463() {
+    if (!seekTip || !(duration > 0)) return;
+    var r = seek.getBoundingClientRect();
+    if (!(r.width > 0)) return;
+    seekTipShow(r.left + Math.min(1, Math.max(0, Number(seek.value) / duration)) * r.width);
+  }
+  seek.addEventListener("focus", function () { if (!seekPtrDown463) { seekTipKb463 = true; seekTipShowValue463(); } });
+  seek.addEventListener("keydown", function (e) {
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].indexOf(e.key) < 0) return;
+    seekTipKb463 = true;
+    setTimeout(seekTipShowValue463, 0);
+  });
+  seek.addEventListener("change", function () { if (seekTip && !seekTipKb463) seekTip.hidden = true; });
   loopBtn.addEventListener("click", function () {
     prefs.loop = !prefs.loop; savePrefs(); loopBtn.setAttribute("aria-pressed", String(prefs.loop));
     loopBtn.classList.toggle("active", prefs.loop);
