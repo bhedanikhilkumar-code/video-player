@@ -64158,8 +64158,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var r = lpSeekBar.getBoundingClientRect();
     if (commit) { try { vid.currentTime = t; } catch (err) {} }
     if (thumbOk && thumbVid.src) {
-      lpThumb.style.left = (frac * r.width) + "px";
+      // Round 586: keep the bubble inside the bar - centred on the cursor as before,
+      // but clamped so the bar's first and last moments stay readable instead of the
+      // bubble hanging halfway off the card's edge.
       lpThumb.hidden = false;
+      var px = frac * r.width, half = lpThumb.offsetWidth / 2;
+      if (half > 0) px = Math.min(Math.max(px, half), Math.max(half, r.width - half));
+      lpThumb.style.left = px + "px";
       if (!thumbDrawing && Math.abs(t - thumbSeekT) > 0.34) {
         thumbDrawing = true; thumbSeekT = t;
         try { thumbVid.currentTime = t; } catch (err2) {}
