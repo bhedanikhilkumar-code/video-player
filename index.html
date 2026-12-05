@@ -31699,7 +31699,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       msg.textContent = T("This month: about") + " " + fmtGb320(r.gb) + " / " + b + " GB " + T("of the budget used") + (over ? " - " + T("Over budget - Data saver can help.") : "");
       msg.style.color = over ? "#c0392b" : "";
       if (over) {
-        var day = new Date().toISOString().slice(0, 10);
+        // Round 3264 fix: this once-a-day key used toISOString() - a UTC day - while the
+        // app's other day keys (stats, streaks, alarm) are local. Between local midnight and
+        // UTC midnight a user already told that local day was told again, and prefs recorded
+        // the UTC day as if it were today. Key the dedupe by the local day like the rest.
+        var nowD320 = new Date();
+        var day = nowD320.getFullYear() + "-" + String(nowD320.getMonth() + 1).padStart(2, "0") + "-" + String(nowD320.getDate()).padStart(2, "0");
         if (prefs.dataBudgetDay320 !== day) {
           prefs.dataBudgetDay320 = day; savePrefs();
           toast(T("Data budget crossed: about {x} this month (budget {y}). Data saver can help.").replace("{x}", fmtGb320(r.gb)).replace("{y}", b + " GB"));
