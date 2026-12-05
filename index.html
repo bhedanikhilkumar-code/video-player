@@ -64572,7 +64572,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (balLab) balLab.textContent = T("Balance: ");
     if (balVal) balVal.textContent = balSupported ? balText() : T("Not supported here");
     if (balHint) balHint.textContent = balSupported ? T("Move the sound towards the left or right ear - handy when one earphone sounds louder. Works on files you open here.") : T("This browser cannot move sound left or right, so Balance stays in the middle.");
-    if (balIn) { balIn.disabled = !balSupported; balIn.value = lp.bal || 0; }
+    if (balIn) { balIn.disabled = !balSupported; balIn.value = lp.bal || 0; balIn.setAttribute("aria-valuetext", balSupported ? balText() : T("Center")); }
   }
   if (nightBtn) nightBtn.addEventListener("click", function () {
     lp.night = !lp.night; saveLp(); ensureAudio(); nightBalApply(); nightBalRender();
