@@ -36680,7 +36680,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if(pv.scrollIntoView)pv.scrollIntoView({block:'nearest'});
     }
     function clipWatchClear588(){var box2=$('clipWatchBox588'),pv=box2?box2.querySelector('video'):null;if(pv){try{pv.pause();}catch(e){}pv.removeAttribute('src');if(pv.load)pv.load();}watchOne588=null;}
-    function clipWatchBtn588(u){var w=document.createElement('button');w.type='button';w.className='chip';w.textContent=T('Watch clip');w.addEventListener('click',function(){clipWatch588(u);});return w;}
+    function clipWatchBtn588(u){var w=document.createElement('button');w.type='button';w.className='chip';w.setAttribute('data-i','Watch clip');w.textContent=T('Watch clip');w.addEventListener('click',function(){clipWatch588(u);});return w;}
     // A closed card must not keep playing: folding the details hides the preview
     // but its sound would go on with no visible control, so folding stops it.
     box.addEventListener('toggle',function(){if(!box.open)clipWatchClear588();});
