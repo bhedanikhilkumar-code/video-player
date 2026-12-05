@@ -36681,6 +36681,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     function clipWatchClear588(){var box2=$('clipWatchBox588'),pv=box2?box2.querySelector('video'):null;if(pv){try{pv.pause();}catch(e){}pv.removeAttribute('src');if(pv.load)pv.load();}watchOne588=null;}
     function clipWatchBtn588(u){var w=document.createElement('button');w.type='button';w.className='chip';w.textContent=T('Watch clip');w.addEventListener('click',function(){clipWatch588(u);});return w;}
+    // A closed card must not keep playing: folding the details hides the preview
+    // but its sound would go on with no visible control, so folding stops it.
+    box.addEventListener('toggle',function(){if(!box.open)clipWatchClear588();});
     function clipWatchClearSave588(){var wg=$('clipWatchGo588');if(wg)wg.hidden=true;clipWatchClear588();}
     function clipVtt(a0,b0){var tr=v.querySelector('track'),cs=tr&&tr.track&&tr.track.cues;if(!cs||!cs.length)return '';var ts=function(x){var ms=Math.round(x*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s2=Math.floor(ms/1000)%60,r=ms%1000,z=function(n,w){return String(n).padStart(w,'0');};return z(h,2)+':'+z(m,2)+':'+z(s2,2)+'.'+z(r,3);};var out=[];for(var i=0;i<cs.length;i++){var c=cs[i];if(c.endTime<=a0||c.startTime>=b0)continue;var s0=Math.max(c.startTime,a0)-a0,e0=Math.min(c.endTime,b0)-a0;if(e0>s0&&c.text)out.push(ts(s0)+' --> '+ts(e0)+'\n'+c.text);}return out.length?'WEBVTT\n\n'+out.join('\n\n')+'\n':'';}
     var savedRate=null;function restoreRate(){if(savedRate!=null){try{v.playbackRate=savedRate;}catch(e){}savedRate=null;}}
