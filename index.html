@@ -17113,7 +17113,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 241 fix: on a first launch this toast opened on top of the Welcome tour
         // (two overlays at once, the toast covering the tour's lower half); wait until
         // the tour is closed (checked every 1.5 s for up to a minute) before offering.
-        if (((document.getElementById("tourOverlay") && document.getElementById("tourOverlay").parentNode) || document.getElementById("lp360")) && lowFxTries++ < 40) { setTimeout(lowFxOffer, 1500); return; }
+        // Round 3286 fix: the same wait now covers a live toast. The offer fires on a
+        // 4 s timer on exactly the slow phones that take longest to load, so an
+        // important note already up - a storage-full "Could not save" warning, say -
+        // was replaced before it could be read (seen in CI, where the offer sat on top
+        // of the storage warning mid-flow). The offer waits the note out like the tour
+        // and still shows afterwards; only a full minute of non-stop notes drops it.
+        var liveToast3286 = toastEl && toastEl.classList && toastEl.classList.contains("show");
+        if (((document.getElementById("tourOverlay") && document.getElementById("tourOverlay").parentNode) || document.getElementById("lp360") || liveToast3286) && lowFxTries++ < 40) { setTimeout(lowFxOffer, 1500); return; }
         toast(T("This phone may run smoother in Low-end mode (lighter effects)."), 12000);
         if (!toastEl) return;
         var b = document.createElement("button");
