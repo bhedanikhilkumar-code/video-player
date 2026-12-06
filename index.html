@@ -23093,7 +23093,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // Round 212 fix: the card is meant to show the 10 newest additions, but the list
     // had grown to 13 rows because new entries were added faster than old ones were
     // dropped. The render now hard-caps at 10 no matter how long WNEW gets.
-    WNEW.slice(0, 10).forEach(function (w) {
+    var wnewShow3285 = WNEW.slice(0, 10);
+    if (window.__vpWnewPinned3285) {
+      for (var pi3285 = 0; pi3285 < WNEW.length; pi3285++) {
+        if (WNEW[pi3285] && WNEW[pi3285][0] === window.__vpWnewPinned3285) {
+          wnewShow3285 = [WNEW[pi3285]].concat(WNEW.slice(0, 10).filter(function (x) { return x[0] !== window.__vpWnewPinned3285; })).slice(0, 10);
+          break;
+        }
+      }
+    }
+    wnewShow3285.forEach(function (w) {
       var li = document.createElement("li");
       var b = document.createElement("button"); b.type = "button"; b.className = "wnew-item";
       var badge = document.createElement("span"); badge.className = "wnew-badge"; badge.textContent = T("New");
@@ -39368,6 +39377,31 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Frame deleted.": ["फ़्रेम मिट गया.", "ફ્રેમ કઢાયો."],
     "Storage is full - delete some frames first.": ["स्टोरेज भर गई - पहले कुछ फ़्रेम मिटाएं.", "સ્ટોરેજ ભરાઈ ગઈ - પહેલા થોડા ફ્રેમ કાઢો."]
   });
+  // Round 3285 fix: several rounds booked their What's new announcement for the same
+  // staggered slot, so one timer batch unshifted them all at once and only the
+  // last-registered was ever seen on top (the Sperner check at 28000ms shared its slot
+  // and could never top the card). Serializing the timers was tried first and dropped:
+  // hundreds of staggered announcements stretched the rotation into minutes, breaking
+  // the card's "newest stays on top" promise (round 458).
+  window.__vpWnewPinned3285 = null;
+  // The real fix: the card should answer "what did I just try?" first. Opening a feature
+  // from Search moves its What's new entry to the top and keeps it there until another
+  // feature is opened; staggered announcements keep filling in below it as before.
+  window.__vpWnewUse3285 = function (name, sel) {
+    try {
+      for (var wi = WNEW.length - 1; wi >= 0; wi--) { if (WNEW[wi] && WNEW[wi][0] === name) WNEW.splice(wi, 1); }
+      WNEW.unshift([name, sel]);
+      if (WNEW.length > 10) {
+        WNEW.splice(10).forEach(function (old) {
+          for (var ai = WNEW_ARCH.length - 1; ai >= 0; ai--) { if (WNEW_ARCH[ai] && WNEW_ARCH[ai][0] === old[0]) WNEW_ARCH.splice(ai, 1); }
+          WNEW_ARCH.unshift(old);
+        });
+        WNEW_ARCH.length = Math.min(30, WNEW_ARCH.length);
+      }
+      window.__vpWnewPinned3285 = name;
+      wnewRender();
+    } catch (e) {}
+  };
   window.__vpWnew283 = function (name, sel) {
     try {
       for (var wi = WNEW.length - 1; wi >= 0; wi--) { if (WNEW[wi] && WNEW[wi][0] === name) WNEW.splice(wi, 1); }
@@ -71412,7 +71446,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var simpleOn = document.documentElement.classList.contains("simple-mode");
     FEATS.forEach(function (f) {
       if (simpleOn) { var fel = null; try { fel = document.querySelector(f[2]); } catch (e) {} if (fel && fel.offsetParent === null) return; }
-      out.push({ label: T(f[0]), kw: f[1] + (WORDS361[f[0]] ? " " + WORDS361[f[0]] : ""), group: "Features", key: "feat:" + f[2], run: jump(f[2]) });
+      out.push({ label: T(f[0]), en: f[0], kw: f[1] + (WORDS361[f[0]] ? " " + WORDS361[f[0]] : ""), group: "Features", key: "feat:" + f[2], run: jump(f[2]) });
     });
     return out;
   }
@@ -71507,6 +71541,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (!it.noRec) writeRec(it.label);
     close();
     try { it.run(); } catch (e) {}
+    if (it.en && it.key && it.key.indexOf("feat:") === 0 && window.__vpWnewUse3285) {
+      try { window.__vpWnewUse3285(it.en, it.key.slice(5)); } catch (e) {}
+    }
   }
 
   function relabel() {
