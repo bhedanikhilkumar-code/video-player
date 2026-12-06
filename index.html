@@ -17156,10 +17156,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     try {
       if (!navigator.getBattery || prefs.battSaver === true || prefs.battHinted === true) return;
       navigator.getBattery().then(function (batt) {
-        var done = false;
+        var done = false, battTries3287 = 0;
         function check() {
           if (done || prefs.battSaver === true || prefs.battHinted === true) return;
           if (batt.charging || !(batt.level <= 0.2)) return;
+          // Round 3287 fix: wait out a live toast like the Low-end offer (round 3286) -
+          // a timed offer must not replace an important note (a storage-full "Could not
+          // save" warning, say) before it is read. Retried every 1.5 s for a minute; a
+          // later level or charging change still re-runs this check either way.
+          if (toastEl && toastEl.classList && toastEl.classList.contains("show")) { if (battTries3287++ < 40) setTimeout(check, 1500); return; }
           done = true; prefs.battHinted = true; savePrefs();
           toast(T("Your battery is low - turn on Battery saver to calm animations and stretch it out."), 12000);
           if (!toastEl) return;
@@ -17415,7 +17420,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       if (!conn || conn.saveData !== true) return;
       prefs.dsHinted = true; savePrefs();
-      setTimeout(function () {
+      // Round 3287 fix: wait out a live toast like the Low-end offer (round 3286) -
+      // a timed offer must not replace an important note (a storage-full "Could not
+      // save" warning, say) before it is read. Retried every 1.5 s for a minute.
+      var dsTries3287 = 0;
+      setTimeout(function dsOffer3287() {
+        if (toastEl && toastEl.classList && toastEl.classList.contains("show") && dsTries3287++ < 40) { setTimeout(dsOffer3287, 1500); return; }
         toast(T("Your phone's Data Saver is on - turn on the app's Data saver to use less data here too."), 12000);
         if (!toastEl) return;
         var b = document.createElement("button");
