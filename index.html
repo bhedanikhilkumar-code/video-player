@@ -23095,12 +23095,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // dropped. The render now hard-caps at 10 no matter how long WNEW gets.
     var wnewShow3285 = WNEW.slice(0, 10);
     if (window.__vpWnewPinned3285) {
-      for (var pi3285 = 0; pi3285 < WNEW.length; pi3285++) {
-        if (WNEW[pi3285] && WNEW[pi3285][0] === window.__vpWnewPinned3285) {
-          wnewShow3285 = [WNEW[pi3285]].concat(WNEW.slice(0, 10).filter(function (x) { return x[0] !== window.__vpWnewPinned3285; })).slice(0, 10);
-          break;
-        }
-      }
+      wnewShow3285 = [window.__vpWnewPinned3285].concat(WNEW.slice(0, 10).filter(function (x) { return x[0] !== window.__vpWnewPinned3285[0]; })).slice(0, 10);
     }
     wnewShow3285.forEach(function (w) {
       var li = document.createElement("li");
@@ -39384,21 +39379,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // hundreds of staggered announcements stretched the rotation into minutes, breaking
   // the card's "newest stays on top" promise (round 458).
   window.__vpWnewPinned3285 = null;
-  // The real fix: the card should answer "what did I just try?" first. Opening a feature
-  // from Search moves its What's new entry to the top and keeps it there until another
-  // feature is opened; staggered announcements keep filling in below it as before.
+  var wnewEver3285 = [], wnewWanted3285 = [];
+  // The card answers "what did I just try?" first: opening a feature from Search pins
+  // its What's new entry on top until another feature is opened. The pin lives outside
+  // WNEW because several older announcement sites unshift straight into WNEW and hard
+  // trim it to 10, which would bury a pinned row seconds after the pick (seen live:
+  // pins vanished during announcement bursts). A feature that was never announced is
+  // remembered as wanted - if its announcement fires later it pins then - but it never
+  // enters the card on its own: What's new lists additions, not every opened feature.
   window.__vpWnewUse3285 = function (name, sel) {
     try {
-      for (var wi = WNEW.length - 1; wi >= 0; wi--) { if (WNEW[wi] && WNEW[wi][0] === name) WNEW.splice(wi, 1); }
-      WNEW.unshift([name, sel]);
-      if (WNEW.length > 10) {
-        WNEW.splice(10).forEach(function (old) {
-          for (var ai = WNEW_ARCH.length - 1; ai >= 0; ai--) { if (WNEW_ARCH[ai] && WNEW_ARCH[ai][0] === old[0]) WNEW_ARCH.splice(ai, 1); }
-          WNEW_ARCH.unshift(old);
-        });
-        WNEW_ARCH.length = Math.min(30, WNEW_ARCH.length);
+      if (wnewWanted3285.indexOf(name) < 0) {
+        wnewWanted3285.push(name);
+        if (wnewWanted3285.length > 20) wnewWanted3285.shift();
       }
-      window.__vpWnewPinned3285 = name;
+      if (wnewEver3285.indexOf(name) < 0) return;
+      window.__vpWnewPinned3285 = [name, sel];
       wnewRender();
     } catch (e) {}
   };
@@ -39413,6 +39409,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         });
         WNEW_ARCH.length = Math.min(30, WNEW_ARCH.length);
       }
+      if (wnewEver3285.indexOf(name) < 0) wnewEver3285.push(name);
+      if (wnewWanted3285.indexOf(name) >= 0) window.__vpWnewPinned3285 = [name, sel];
       wnewRender();
     } catch (e) {}
   };
