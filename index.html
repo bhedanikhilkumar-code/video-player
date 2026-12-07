@@ -23108,6 +23108,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (!h || !ul) return;
     h.textContent = T("What's new");
     if (hint) hint.textContent = T("The latest additions to the app - tap one to jump straight to it.");
+    // Round 3293: the staggered announcements call this ~450 times in the first 40s, and
+    // each call tore the whole list down and rebuilt it even when nothing had changed,
+    // which kept the card's buttons unstable for clicks on slow devices. Skip the rebuild
+    // when the shown rows, the earlier-additions fold and the language are identical.
+    var sig3293 = [T("What's new"), T("New"), T("Jump to it"), T("Show earlier additions"),
+      WNEW.slice(0, 10).map(function (x) { return x[0] + ">" + x[1]; }).join("|"),
+      window.__vpWnewPinned3285 ? window.__vpWnewPinned3285[0] + ">" + window.__vpWnewPinned3285[1] : "",
+      WNEW_ARCH.map(function (x) { return x[0] + ">" + x[1]; }).join("|")].join("\u0001");
+    if (ul.getAttribute("data-sig3293") === sig3293 && ul.children.length) return;
+    ul.setAttribute("data-sig3293", sig3293);
     ul.innerHTML = "";
     // Round 212 fix: the card is meant to show the 10 newest additions, but the list
     // had grown to 13 rows because new entries were added faster than old ones were
