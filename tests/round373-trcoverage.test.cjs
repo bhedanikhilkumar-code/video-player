@@ -34,6 +34,11 @@ for (const vn of guardVars) {
   const declRe = new RegExp("var\\s+" + vn + "\\s*=\\s*(\\{(?:[^{}]|\\{[^{}]*\\})*?\\});", "g");
   for (const dm of all.matchAll(declRe)) { try { const o = eval("(" + dm[1] + ")"); Object.keys(o).forEach((k) => keys.add(k)); } catch (e) {} }
 }
+// Round 3293 fix: window.vpTrAdd({...}) is Object.assign(TR_MSG, o) at runtime, so its rows are real too.
+// The audit could not see this merge shape and reported seven live rows as missing.
+for (const m of all.matchAll(/vpTrAdd\(\s*(\{(?:[^{}]|\{[^{}]*\})*?\})\s*\)/g)) {
+  try { const o = eval("(" + m[1] + ")"); Object.keys(o).forEach((k) => keys.add(k)); } catch (e) {}
+}
 const li = all.indexOf("TR_MSG = {");
 if (li >= 0) {
   let depth = 0, j = all.indexOf("{", li); const start = j;
