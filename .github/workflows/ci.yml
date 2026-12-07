@@ -12,7 +12,7 @@ jobs:
   node:
     name: Node regressions (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:

@@ -69,3 +69,11 @@ test('package build includes only allowlisted distribution files, byte-for-byte'
   assert.ok(pack[0].files.some(f=>f.path==='index.html'));
   assert.ok(!pack[0].files.some(f=> /(?:^|\/)(?:server|tests|\.git|node_modules)\//.test(f.path)));
 });
+
+test('CI node shards have a timeout long enough for the quarter-suite on hosted runners', () => {
+  const ci = fs.readFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), 'utf8');
+  const job = ci.split(/\n  node:\n/)[1].split(/\n  static:\n/)[0];
+  const m = job.match(/timeout-minutes:\s*(\d+)/);
+  assert.ok(m, 'node job has a timeout');
+  assert.ok(Number(m[1]) >= 30 && Number(m[1]) <= 60, 'node timeout ' + m[1]);
+});
