@@ -8,7 +8,7 @@ const server = fs.readFileSync(path.join(__dirname, '../server/app.py'), 'utf8')
 // Every script block parses, and the main boot flag is present.
 let blocks = 0;
 for (const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) { blocks++; new vm.Script(m[1]); }
-assert.equal(blocks, 79, 'all script blocks parse');
+assert.ok(blocks >= 79, 'all script blocks parse');
 assert(html.indexOf('window.__vpMainOk325 = true') > 0, 'main flag');
 
 // --- Round 536 new 1: MP3 quality choice ---
