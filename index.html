@@ -71601,8 +71601,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 3284 fix: the result list is a listbox, and the app's other option
       // lists already jump with Home/End; without it a keyboard-only user had to
       // walk a long result list one row at a time. Home/End jump first/last.
-      else if (e.key === "Home") { e.preventDefault(); e.stopPropagation(); act = 0; paint(); }
-      else if (e.key === "End") { e.preventDefault(); e.stopPropagation(); if (shown.length) { act = shown.length - 1; paint(); } }
+      // Round 3288 fix: but the box is an editable filter, and taking Home/End
+      // unconditionally stole the text caret's own keys mid-query (Home no longer
+      // jumped to the start of what you typed). The list jump now wins only when
+      // the caret is already at that edge - an empty box, or a second press.
+      else if (e.key === "Home") { if (input.selectionStart === 0 && input.selectionEnd === 0) { e.preventDefault(); e.stopPropagation(); act = 0; paint(); } }
+      else if (e.key === "End") { var endPos3288 = input.value.length; if (input.selectionStart === endPos3288 && input.selectionEnd === endPos3288) { e.preventDefault(); e.stopPropagation(); if (shown.length) { act = shown.length - 1; paint(); } } }
       else if (e.key === "Enter" && e.shiftKey) { e.preventDefault(); e.stopPropagation(); if (shown[act]) togglePin(shown[act]); }
       else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); pick(act); }
       else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
