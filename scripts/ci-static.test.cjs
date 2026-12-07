@@ -77,3 +77,10 @@ test('CI node shards have a timeout long enough for the quarter-suite on hosted 
   assert.ok(m, 'node job has a timeout');
   assert.ok(Number(m[1]) >= 30 && Number(m[1]) <= 60, 'node timeout ' + m[1]);
 });
+
+test('scripts that need Playwright or the browser harness are named .browser.cjs so only the Chrome job runs them', () => {
+  const dir = path.join(root, 'tests');
+  const bad = fs.readdirSync(dir).filter(f => f.endsWith('.test.cjs'))
+    .filter(f => /require\((['"])playwright\1\)|round445-harness|round538-harness/.test(fs.readFileSync(path.join(dir, f), 'utf8')));
+  assert.deepEqual(bad, []);
+});
