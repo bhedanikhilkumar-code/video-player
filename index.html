@@ -65368,9 +65368,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 101: the Copy time left button copies how much of the open file is left.
   var lpCl101 = $("lpCopyLeftBtn"); if (lpCl101) lpCl101.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration)) return; var n = Math.max(0, Math.floor(v.duration - (v.currentTime || 0))), hh = Math.floor(n / 3600), mm = Math.floor(n % 3600 / 60), ss = n % 60, txt = (hh ? hh + ":" + (mm < 10 ? "0" : "") + mm : mm) + ":" + (ss < 10 ? "0" : "") + ss; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 102: the Forward 30 seconds button jumps the open file ahead, stopping at the end.
-  var lpF30102 = $("lpFwd30Btn"); if (lpF30102) lpF30102.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 30); toast(T("Forward 30 seconds"), 1000); });
+  var lpF30102 = $("lpFwd30Btn"); if (lpF30102) lpF30102.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 30); toast(T("Forward {n} seconds").replace("{n}", 30), 1000); });
   // Round 103: the Back 30 seconds button jumps the open file back, stopping at the start.
-  var lpB30103 = $("lpBack30Btn"); if (lpB30103) lpB30103.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, (v.currentTime || 0) - 30); toast(T("Back 30 seconds"), 1000); });
+  var lpB30103 = $("lpBack30Btn"); if (lpB30103) lpB30103.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, (v.currentTime || 0) - 30); toast(T("Back {n} seconds").replace("{n}", 30), 1000); });
   // Round 104: the Jump to a quarter button moves the open file to a quarter of its length.
   var lpQt104 = $("lpQuarterBtn"); if (lpQt104) lpQt104.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 4; toast(T("Jump to a quarter"), 1000); });
   // Round 105: the Jump to three quarters button moves the open file to three quarters of its length.
@@ -65404,9 +65404,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 119: the Copy name without extension button copies the open file name without its extension.
   var lpCbn119 = $("lpCopyBaseBtn"); if (lpCbn119) lpCbn119.addEventListener("click", function () { var f = (typeof localFiles !== "undefined" && localIndex >= 0) ? localFiles[localIndex] : null; if (!f || !f.name) return; var txt = f.name.replace(/\.[^.\/]+$/, "") || f.name; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 120: the Back 5 seconds button jumps the open file back, stopping at the start.
-  var lpB5120 = $("lpBack5Btn"); if (lpB5120) lpB5120.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, (v.currentTime || 0) - 5); toast(T("Back 5 seconds"), 1000); });
+  var lpB5120 = $("lpBack5Btn"); if (lpB5120) lpB5120.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, (v.currentTime || 0) - 5); toast(T("Back {n} seconds").replace("{n}", 5), 1000); });
   // Round 121: the Forward 5 seconds button jumps the open file ahead, stopping at the end.
-  var lpF5121 = $("lpFwd5Btn"); if (lpF5121) lpF5121.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 5); toast(T("Forward 5 seconds"), 1000); });
+  var lpF5121 = $("lpFwd5Btn"); if (lpF5121) lpF5121.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 5); toast(T("Forward {n} seconds").replace("{n}", 5), 1000); });
   // Round 122: the Mute and go to start button silences the open file and returns to its start.
   var lpMs122 = $("lpMuteStartBtn"); if (lpMs122) lpMs122.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = true; v.currentTime = 0; toast(T("Muted"), 1000); });
   // Round 123: the Copy total length with time button copies the current time and the total length together.
@@ -65532,25 +65532,25 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 165: the Jump to 5 percent button moves the open file to 5 percent of its length.
   var lpJ5165 = $("lpJump5Btn"); if (lpJ5165) lpJ5165.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.05; toast(T("Jump to 5 percent"), 1000); });
   // Round 166: the Back 15 seconds button moves the open file back 15 seconds, stopping at the start.
-  var lpBk15166 = $("lpBack15Btn"); if (lpBk15166) lpBk15166.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 15); toast(T("Back 15 seconds"), 1000); });
+  var lpBk15166 = $("lpBack15Btn"); if (lpBk15166) lpBk15166.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 15); toast(T("Back {n} seconds").replace("{n}", 15), 1000); });
   // Round 167: the Forward 15 seconds button moves the open file forward 15 seconds, stopping at the end.
-  var lpFw15167 = $("lpFwd15Btn"); if (lpFw15167) lpFw15167.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 15); toast(T("Forward 15 seconds"), 1000); });
+  var lpFw15167 = $("lpFwd15Btn"); if (lpFw15167) lpFw15167.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 15); toast(T("Forward {n} seconds").replace("{n}", 15), 1000); });
   // Round 168: the Back 20 seconds button moves the open file back 20 seconds, stopping at the start.
-  var lpBk20168 = $("lpBack20Btn"); if (lpBk20168) lpBk20168.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 20); toast(T("Back 20 seconds"), 1000); });
+  var lpBk20168 = $("lpBack20Btn"); if (lpBk20168) lpBk20168.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 20); toast(T("Back {n} seconds").replace("{n}", 20), 1000); });
   // Round 169: the Forward 20 seconds button moves the open file forward 20 seconds, stopping at the end.
-  var lpFw20169 = $("lpFwd20Btn"); if (lpFw20169) lpFw20169.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 20); toast(T("Forward 20 seconds"), 1000); });
+  var lpFw20169 = $("lpFwd20Btn"); if (lpFw20169) lpFw20169.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 20); toast(T("Forward {n} seconds").replace("{n}", 20), 1000); });
   // Round 170: the Back 60 seconds button moves the open file back 60 seconds, stopping at the start.
-  var lpBk60170 = $("lpBack60Btn"); if (lpBk60170) lpBk60170.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 60); toast(T("Back 60 seconds"), 1000); });
+  var lpBk60170 = $("lpBack60Btn"); if (lpBk60170) lpBk60170.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 60); toast(T("Back {n} seconds").replace("{n}", 60), 1000); });
   // Round 171: the Forward 60 seconds button moves the open file forward 60 seconds, stopping at the end.
-  var lpFw60171 = $("lpFwd60Btn"); if (lpFw60171) lpFw60171.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 60); toast(T("Forward 60 seconds"), 1000); });
+  var lpFw60171 = $("lpFwd60Btn"); if (lpFw60171) lpFw60171.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 60); toast(T("Forward {n} seconds").replace("{n}", 60), 1000); });
   // Round 172: the Back 3 seconds button moves the open file back 3 seconds, stopping at the start.
-  var lpBk3172 = $("lpBack3Btn"); if (lpBk3172) lpBk3172.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 3); toast(T("Back 3 seconds"), 1000); });
+  var lpBk3172 = $("lpBack3Btn"); if (lpBk3172) lpBk3172.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 3); toast(T("Back {n} seconds").replace("{n}", 3), 1000); });
   // Round 173: the Forward 3 seconds button moves the open file forward 3 seconds, stopping at the end.
-  var lpFw3173 = $("lpFwd3Btn"); if (lpFw3173) lpFw3173.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 3); toast(T("Forward 3 seconds"), 1000); });
+  var lpFw3173 = $("lpFwd3Btn"); if (lpFw3173) lpFw3173.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 3); toast(T("Forward {n} seconds").replace("{n}", 3), 1000); });
   // Round 174: the Forward 2 seconds button moves the open file forward 2 seconds, stopping at the end.
-  var lpFw2174 = $("lpFwd2Btn"); if (lpFw2174) lpFw2174.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 2); toast(T("Forward 2 seconds"), 1000); });
+  var lpFw2174 = $("lpFwd2Btn"); if (lpFw2174) lpFw2174.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 2); toast(T("Forward {n} seconds").replace("{n}", 2), 1000); });
   // Round 175: the Back 2 seconds button moves the open file back 2 seconds, stopping at the start.
-  var lpBk2175 = $("lpBack2Btn"); if (lpBk2175) lpBk2175.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 2); toast(T("Back 2 seconds"), 1000); });
+  var lpBk2175 = $("lpBack2Btn"); if (lpBk2175) lpBk2175.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 2); toast(T("Back {n} seconds").replace("{n}", 2), 1000); });
   // Round 176: the Volume to 30 percent button sets the volume of the open file to 30 percent.
   var lpV30176 = $("lpVol30Btn"); if (lpV30176) lpV30176.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; v.volume = 0.3; toast(T("Volume") + ": 30%", 1000); });
   // Round 177: the Volume to 70 percent button sets the volume of the open file to 70 percent.
@@ -65680,179 +65680,179 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 239: the Speed to 3.95x button sets the playback speed of the open file to 3.95x.
   var lpS395239 = $("lpSpd395Btn"); if (lpS395239) lpS395239.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.95; toast(T("Speed") + ": 3.95x", 1000); });
   // Round 240: the Back 25 seconds button moves the open file back 25 seconds, stopping at the start.
-  var lpBk25240 = $("lpBack25Btn"); if (lpBk25240) lpBk25240.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 25); toast(T("Back 25 seconds"), 1000); });
+  var lpBk25240 = $("lpBack25Btn"); if (lpBk25240) lpBk25240.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 25); toast(T("Back {n} seconds").replace("{n}", 25), 1000); });
   // Round 241: the Forward 25 seconds button moves the open file forward 25 seconds, stopping at the end.
-  var lpFw25241 = $("lpFwd25Btn"); if (lpFw25241) lpFw25241.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 25); toast(T("Forward 25 seconds"), 1000); });
+  var lpFw25241 = $("lpFwd25Btn"); if (lpFw25241) lpFw25241.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 25); toast(T("Forward {n} seconds").replace("{n}", 25), 1000); });
   // Round 242: the Back 45 seconds button moves the open file back 45 seconds, stopping at the start.
-  var lpBk45242 = $("lpBack45Btn"); if (lpBk45242) lpBk45242.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 45); toast(T("Back 45 seconds"), 1000); });
+  var lpBk45242 = $("lpBack45Btn"); if (lpBk45242) lpBk45242.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 45); toast(T("Back {n} seconds").replace("{n}", 45), 1000); });
   // Round 243: the Forward 45 seconds button moves the open file forward 45 seconds, stopping at the end.
-  var lpFw45243 = $("lpFwd45Btn"); if (lpFw45243) lpFw45243.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 45); toast(T("Forward 45 seconds"), 1000); });
+  var lpFw45243 = $("lpFwd45Btn"); if (lpFw45243) lpFw45243.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 45); toast(T("Forward {n} seconds").replace("{n}", 45), 1000); });
   // Round 244: the Back 90 seconds button moves the open file back 90 seconds, stopping at the start.
-  var lpBk90244 = $("lpBack90Btn"); if (lpBk90244) lpBk90244.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 90); toast(T("Back 90 seconds"), 1000); });
+  var lpBk90244 = $("lpBack90Btn"); if (lpBk90244) lpBk90244.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 90); toast(T("Back {n} seconds").replace("{n}", 90), 1000); });
   // Round 245: the Forward 90 seconds button moves the open file forward 90 seconds, stopping at the end.
-  var lpFw90245 = $("lpFwd90Btn"); if (lpFw90245) lpFw90245.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 90); toast(T("Forward 90 seconds"), 1000); });
+  var lpFw90245 = $("lpFwd90Btn"); if (lpFw90245) lpFw90245.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 90); toast(T("Forward {n} seconds").replace("{n}", 90), 1000); });
   // Round 246: the Back 120 seconds button moves the open file back 120 seconds, stopping at the start.
-  var lpBk120246 = $("lpBack120Btn"); if (lpBk120246) lpBk120246.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 120); toast(T("Back 120 seconds"), 1000); });
+  var lpBk120246 = $("lpBack120Btn"); if (lpBk120246) lpBk120246.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 120); toast(T("Back {n} seconds").replace("{n}", 120), 1000); });
   // Round 247: the Forward 120 seconds button moves the open file forward 120 seconds, stopping at the end.
-  var lpFw120247 = $("lpFwd120Btn"); if (lpFw120247) lpFw120247.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 120); toast(T("Forward 120 seconds"), 1000); });
+  var lpFw120247 = $("lpFwd120Btn"); if (lpFw120247) lpFw120247.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 120); toast(T("Forward {n} seconds").replace("{n}", 120), 1000); });
   // Round 248: the Back 40 seconds button moves the open file back 40 seconds, stopping at the start.
-  var lpBk40248 = $("lpBack40Btn"); if (lpBk40248) lpBk40248.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 40); toast(T("Back 40 seconds"), 1000); });
+  var lpBk40248 = $("lpBack40Btn"); if (lpBk40248) lpBk40248.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 40); toast(T("Back {n} seconds").replace("{n}", 40), 1000); });
   // Round 249: the Forward 40 seconds button moves the open file forward 40 seconds, stopping at the end.
-  var lpFw40249 = $("lpFwd40Btn"); if (lpFw40249) lpFw40249.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 40); toast(T("Forward 40 seconds"), 1000); });
+  var lpFw40249 = $("lpFwd40Btn"); if (lpFw40249) lpFw40249.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 40); toast(T("Forward {n} seconds").replace("{n}", 40), 1000); });
   // Round 250: the Back 35 seconds button moves the open file back 35 seconds, stopping at the start.
-  var lpBk35250 = $("lpBack35Btn"); if (lpBk35250) lpBk35250.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 35); toast(T("Back 35 seconds"), 1000); });
+  var lpBk35250 = $("lpBack35Btn"); if (lpBk35250) lpBk35250.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 35); toast(T("Back {n} seconds").replace("{n}", 35), 1000); });
   // Round 251: the Forward 35 seconds button moves the open file forward 35 seconds, stopping at the end.
-  var lpFw35251 = $("lpFwd35Btn"); if (lpFw35251) lpFw35251.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 35); toast(T("Forward 35 seconds"), 1000); });
+  var lpFw35251 = $("lpFwd35Btn"); if (lpFw35251) lpFw35251.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 35); toast(T("Forward {n} seconds").replace("{n}", 35), 1000); });
   // Round 252: the Back 50 seconds button moves the open file back 50 seconds, stopping at the start.
-  var lpBk50252 = $("lpBack50Btn"); if (lpBk50252) lpBk50252.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 50); toast(T("Back 50 seconds"), 1000); });
+  var lpBk50252 = $("lpBack50Btn"); if (lpBk50252) lpBk50252.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 50); toast(T("Back {n} seconds").replace("{n}", 50), 1000); });
   // Round 253: the Forward 50 seconds button moves the open file forward 50 seconds, stopping at the end.
-  var lpFw50253 = $("lpFwd50Btn"); if (lpFw50253) lpFw50253.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 50); toast(T("Forward 50 seconds"), 1000); });
+  var lpFw50253 = $("lpFwd50Btn"); if (lpFw50253) lpFw50253.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 50); toast(T("Forward {n} seconds").replace("{n}", 50), 1000); });
   // Round 254: the Back 75 seconds button moves the open file back 75 seconds, stopping at the start.
-  var lpBk75254 = $("lpBack75Btn"); if (lpBk75254) lpBk75254.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 75); toast(T("Back 75 seconds"), 1000); });
+  var lpBk75254 = $("lpBack75Btn"); if (lpBk75254) lpBk75254.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 75); toast(T("Back {n} seconds").replace("{n}", 75), 1000); });
   // Round 255: the Forward 75 seconds button moves the open file forward 75 seconds, stopping at the end.
-  var lpFw75255 = $("lpFwd75Btn"); if (lpFw75255) lpFw75255.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 75); toast(T("Forward 75 seconds"), 1000); });
+  var lpFw75255 = $("lpFwd75Btn"); if (lpFw75255) lpFw75255.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 75); toast(T("Forward {n} seconds").replace("{n}", 75), 1000); });
   // Round 256: the Back 8 seconds button moves the open file back 8 seconds, stopping at the start.
-  var lpBk8256 = $("lpBack8Btn"); if (lpBk8256) lpBk8256.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 8); toast(T("Back 8 seconds"), 1000); });
+  var lpBk8256 = $("lpBack8Btn"); if (lpBk8256) lpBk8256.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 8); toast(T("Back {n} seconds").replace("{n}", 8), 1000); });
   // Round 257: the Back 7 seconds button moves the open file back 7 seconds, stopping at the start.
-  var lpBk7257 = $("lpBack7Btn"); if (lpBk7257) lpBk7257.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 7); toast(T("Back 7 seconds"), 1000); });
+  var lpBk7257 = $("lpBack7Btn"); if (lpBk7257) lpBk7257.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 7); toast(T("Back {n} seconds").replace("{n}", 7), 1000); });
   // Round 258: the Back 12 seconds button moves the open file back 12 seconds, stopping at the start.
-  var lpBk12258 = $("lpBack12Btn"); if (lpBk12258) lpBk12258.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 12); toast(T("Back 12 seconds"), 1000); });
+  var lpBk12258 = $("lpBack12Btn"); if (lpBk12258) lpBk12258.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 12); toast(T("Back {n} seconds").replace("{n}", 12), 1000); });
   // Round 259: the Back 6 seconds button moves the open file back 6 seconds, stopping at the start.
-  var lpBk6259 = $("lpBack6Btn"); if (lpBk6259) lpBk6259.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 6); toast(T("Back 6 seconds"), 1000); });
+  var lpBk6259 = $("lpBack6Btn"); if (lpBk6259) lpBk6259.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 6); toast(T("Back {n} seconds").replace("{n}", 6), 1000); });
   // Round 260: the Back 4 seconds button moves the open file back 4 seconds, stopping at the start.
-  var lpBk4260 = $("lpBack4Btn"); if (lpBk4260) lpBk4260.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 4); toast(T("Back 4 seconds"), 1000); });
+  var lpBk4260 = $("lpBack4Btn"); if (lpBk4260) lpBk4260.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 4); toast(T("Back {n} seconds").replace("{n}", 4), 1000); });
   // Round 261: the Back 9 seconds button moves the open file back 9 seconds, stopping at the start.
-  var lpBk9261 = $("lpBack9Btn"); if (lpBk9261) lpBk9261.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 9); toast(T("Back 9 seconds"), 1000); });
+  var lpBk9261 = $("lpBack9Btn"); if (lpBk9261) lpBk9261.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 9); toast(T("Back {n} seconds").replace("{n}", 9), 1000); });
   // Round 262: the Back 11 seconds button moves the open file back 11 seconds, stopping at the start.
-  var lpBk11262 = $("lpBack11Btn"); if (lpBk11262) lpBk11262.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 11); toast(T("Back 11 seconds"), 1000); });
+  var lpBk11262 = $("lpBack11Btn"); if (lpBk11262) lpBk11262.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 11); toast(T("Back {n} seconds").replace("{n}", 11), 1000); });
   // Round 263: the Back 14 seconds button moves the open file back 14 seconds, stopping at the start.
-  var lpBk14263 = $("lpBack14Btn"); if (lpBk14263) lpBk14263.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 14); toast(T("Back 14 seconds"), 1000); });
+  var lpBk14263 = $("lpBack14Btn"); if (lpBk14263) lpBk14263.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 14); toast(T("Back {n} seconds").replace("{n}", 14), 1000); });
   // Round 264: the Back 13 seconds button moves the open file back 13 seconds, stopping at the start.
-  var lpBk13264 = $("lpBack13Btn"); if (lpBk13264) lpBk13264.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 13); toast(T("Back 13 seconds"), 1000); });
+  var lpBk13264 = $("lpBack13Btn"); if (lpBk13264) lpBk13264.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 13); toast(T("Back {n} seconds").replace("{n}", 13), 1000); });
   // Round 265: the Back 16 seconds button moves the open file back 16 seconds, stopping at the start.
-  var lpBk16265 = $("lpBack16Btn"); if (lpBk16265) lpBk16265.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 16); toast(T("Back 16 seconds"), 1000); });
+  var lpBk16265 = $("lpBack16Btn"); if (lpBk16265) lpBk16265.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 16); toast(T("Back {n} seconds").replace("{n}", 16), 1000); });
   // Round 266: the Back 18 seconds button moves the open file back 18 seconds, stopping at the start.
-  var lpBk18266 = $("lpBack18Btn"); if (lpBk18266) lpBk18266.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 18); toast(T("Back 18 seconds"), 1000); });
+  var lpBk18266 = $("lpBack18Btn"); if (lpBk18266) lpBk18266.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 18); toast(T("Back {n} seconds").replace("{n}", 18), 1000); });
   // Round 267: the Back 22 seconds button moves the open file back 22 seconds, stopping at the start.
-  var lpBk22267 = $("lpBack22Btn"); if (lpBk22267) lpBk22267.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 22); toast(T("Back 22 seconds"), 1000); });
+  var lpBk22267 = $("lpBack22Btn"); if (lpBk22267) lpBk22267.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 22); toast(T("Back {n} seconds").replace("{n}", 22), 1000); });
   // Round 268: the Back 28 seconds button moves the open file back 28 seconds, stopping at the start.
-  var lpBk28268 = $("lpBack28Btn"); if (lpBk28268) lpBk28268.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 28); toast(T("Back 28 seconds"), 1000); });
+  var lpBk28268 = $("lpBack28Btn"); if (lpBk28268) lpBk28268.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 28); toast(T("Back {n} seconds").replace("{n}", 28), 1000); });
   // Round 269: the Back 33 seconds button moves the open file back 33 seconds, stopping at the start.
-  var lpBk33269 = $("lpBack33Btn"); if (lpBk33269) lpBk33269.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 33); toast(T("Back 33 seconds"), 1000); });
+  var lpBk33269 = $("lpBack33Btn"); if (lpBk33269) lpBk33269.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 33); toast(T("Back {n} seconds").replace("{n}", 33), 1000); });
   // Round 270: the Back 38 seconds button moves the open file back 38 seconds, stopping at the start.
-  var lpBk38270 = $("lpBack38Btn"); if (lpBk38270) lpBk38270.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 38); toast(T("Back 38 seconds"), 1000); });
+  var lpBk38270 = $("lpBack38Btn"); if (lpBk38270) lpBk38270.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 38); toast(T("Back {n} seconds").replace("{n}", 38), 1000); });
   // Round 271: the Back 42 seconds button moves the open file back 42 seconds, stopping at the start.
-  var lpBk42271 = $("lpBack42Btn"); if (lpBk42271) lpBk42271.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 42); toast(T("Back 42 seconds"), 1000); });
+  var lpBk42271 = $("lpBack42Btn"); if (lpBk42271) lpBk42271.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 42); toast(T("Back {n} seconds").replace("{n}", 42), 1000); });
   // Round 272: the Back 48 seconds button moves the open file back 48 seconds, stopping at the start.
-  var lpBk48272 = $("lpBack48Btn"); if (lpBk48272) lpBk48272.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 48); toast(T("Back 48 seconds"), 1000); });
+  var lpBk48272 = $("lpBack48Btn"); if (lpBk48272) lpBk48272.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 48); toast(T("Back {n} seconds").replace("{n}", 48), 1000); });
   // Round 273: the Back 55 seconds button moves the open file back 55 seconds, stopping at the start.
-  var lpBk55273 = $("lpBack55Btn"); if (lpBk55273) lpBk55273.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 55); toast(T("Back 55 seconds"), 1000); });
+  var lpBk55273 = $("lpBack55Btn"); if (lpBk55273) lpBk55273.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 55); toast(T("Back {n} seconds").replace("{n}", 55), 1000); });
   // Round 274: the Back 65 seconds button moves the open file back 65 seconds, stopping at the start.
-  var lpBk65274 = $("lpBack65Btn"); if (lpBk65274) lpBk65274.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 65); toast(T("Back 65 seconds"), 1000); });
+  var lpBk65274 = $("lpBack65Btn"); if (lpBk65274) lpBk65274.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 65); toast(T("Back {n} seconds").replace("{n}", 65), 1000); });
   // Round 275: the Back 80 seconds button moves the open file back 80 seconds, stopping at the start.
-  var lpBk80275 = $("lpBack80Btn"); if (lpBk80275) lpBk80275.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 80); toast(T("Back 80 seconds"), 1000); });
+  var lpBk80275 = $("lpBack80Btn"); if (lpBk80275) lpBk80275.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 80); toast(T("Back {n} seconds").replace("{n}", 80), 1000); });
   // Round 276: the Back 100 seconds button moves the open file back 100 seconds, stopping at the start.
-  var lpBk100276 = $("lpBack100Btn"); if (lpBk100276) lpBk100276.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 100); toast(T("Back 100 seconds"), 1000); });
+  var lpBk100276 = $("lpBack100Btn"); if (lpBk100276) lpBk100276.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 100); toast(T("Back {n} seconds").replace("{n}", 100), 1000); });
   // Round 277: the Back 150 seconds button moves the open file back 150 seconds, stopping at the start.
-  var lpBk150277 = $("lpBack150Btn"); if (lpBk150277) lpBk150277.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 150); toast(T("Back 150 seconds"), 1000); });
+  var lpBk150277 = $("lpBack150Btn"); if (lpBk150277) lpBk150277.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 150); toast(T("Back {n} seconds").replace("{n}", 150), 1000); });
   // Round 278: the Back 180 seconds button moves the open file back 180 seconds, stopping at the start.
-  var lpBk180278 = $("lpBack180Btn"); if (lpBk180278) lpBk180278.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 180); toast(T("Back 180 seconds"), 1000); });
+  var lpBk180278 = $("lpBack180Btn"); if (lpBk180278) lpBk180278.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 180); toast(T("Back {n} seconds").replace("{n}", 180), 1000); });
   // Round 279: the Back 240 seconds button moves the open file back 240 seconds, stopping at the start.
-  var lpBk240279 = $("lpBack240Btn"); if (lpBk240279) lpBk240279.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 240); toast(T("Back 240 seconds"), 1000); });
+  var lpBk240279 = $("lpBack240Btn"); if (lpBk240279) lpBk240279.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 240); toast(T("Back {n} seconds").replace("{n}", 240), 1000); });
   // Round 280: the Back 300 seconds button moves the open file back 300 seconds, stopping at the start.
-  var lpBk300280 = $("lpBack300Btn"); if (lpBk300280) lpBk300280.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 300); toast(T("Back 300 seconds"), 1000); });
+  var lpBk300280 = $("lpBack300Btn"); if (lpBk300280) lpBk300280.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 300); toast(T("Back {n} seconds").replace("{n}", 300), 1000); });
   // Round 281: the Back 600 seconds button moves the open file back 600 seconds, stopping at the start.
-  var lpBk600281 = $("lpBack600Btn"); if (lpBk600281) lpBk600281.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 600); toast(T("Back 600 seconds"), 1000); });
+  var lpBk600281 = $("lpBack600Btn"); if (lpBk600281) lpBk600281.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 600); toast(T("Back {n} seconds").replace("{n}", 600), 1000); });
   // Round 282: the Forward 150 seconds button moves the open file forward 150 seconds, stopping at the end.
-  var lpFw150282 = $("lpFwd150Btn"); if (lpFw150282) lpFw150282.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 150); toast(T("Forward 150 seconds"), 1000); });
+  var lpFw150282 = $("lpFwd150Btn"); if (lpFw150282) lpFw150282.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 150); toast(T("Forward {n} seconds").replace("{n}", 150), 1000); });
   // Round 283: the Forward 180 seconds button moves the open file forward 180 seconds, stopping at the end.
-  var lpFw180283 = $("lpFwd180Btn"); if (lpFw180283) lpFw180283.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 180); toast(T("Forward 180 seconds"), 1000); });
+  var lpFw180283 = $("lpFwd180Btn"); if (lpFw180283) lpFw180283.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 180); toast(T("Forward {n} seconds").replace("{n}", 180), 1000); });
   // Round 284: the Forward 240 seconds button moves the open file forward 240 seconds, stopping at the end.
-  var lpFw240284 = $("lpFwd240Btn"); if (lpFw240284) lpFw240284.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 240); toast(T("Forward 240 seconds"), 1000); });
+  var lpFw240284 = $("lpFwd240Btn"); if (lpFw240284) lpFw240284.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 240); toast(T("Forward {n} seconds").replace("{n}", 240), 1000); });
   // Round 285: the Forward 300 seconds button moves the open file forward 300 seconds, stopping at the end.
-  var lpFw300285 = $("lpFwd300Btn"); if (lpFw300285) lpFw300285.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 300); toast(T("Forward 300 seconds"), 1000); });
+  var lpFw300285 = $("lpFwd300Btn"); if (lpFw300285) lpFw300285.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 300); toast(T("Forward {n} seconds").replace("{n}", 300), 1000); });
   // Round 286: the Forward 600 seconds button moves the open file forward 600 seconds, stopping at the end.
-  var lpFw600286 = $("lpFwd600Btn"); if (lpFw600286) lpFw600286.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 600); toast(T("Forward 600 seconds"), 1000); });
+  var lpFw600286 = $("lpFwd600Btn"); if (lpFw600286) lpFw600286.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 600); toast(T("Forward {n} seconds").replace("{n}", 600), 1000); });
   // Round 287: the Back 360 seconds button moves the open file back 360 seconds, stopping at the start.
-  var lpBk360287 = $("lpBack360Btn"); if (lpBk360287) lpBk360287.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 360); toast(T("Back 360 seconds"), 1000); });
+  var lpBk360287 = $("lpBack360Btn"); if (lpBk360287) lpBk360287.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 360); toast(T("Back {n} seconds").replace("{n}", 360), 1000); });
   // Round 288: the Forward 360 seconds button moves the open file forward 360 seconds, stopping at the end.
-  var lpFw360288 = $("lpFwd360Btn"); if (lpFw360288) lpFw360288.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 360); toast(T("Forward 360 seconds"), 1000); });
+  var lpFw360288 = $("lpFwd360Btn"); if (lpFw360288) lpFw360288.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 360); toast(T("Forward {n} seconds").replace("{n}", 360), 1000); });
   // Round 289: the Back 420 seconds button moves the open file back 420 seconds, stopping at the start.
-  var lpBk420289 = $("lpBack420Btn"); if (lpBk420289) lpBk420289.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 420); toast(T("Back 420 seconds"), 1000); });
+  var lpBk420289 = $("lpBack420Btn"); if (lpBk420289) lpBk420289.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 420); toast(T("Back {n} seconds").replace("{n}", 420), 1000); });
   // Round 290: the Forward 420 seconds button moves the open file forward 420 seconds, stopping at the end.
-  var lpFw420290 = $("lpFwd420Btn"); if (lpFw420290) lpFw420290.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 420); toast(T("Forward 420 seconds"), 1000); });
+  var lpFw420290 = $("lpFwd420Btn"); if (lpFw420290) lpFw420290.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 420); toast(T("Forward {n} seconds").replace("{n}", 420), 1000); });
   // Round 291: the Back 480 seconds button moves the open file back 480 seconds, stopping at the start.
-  var lpBk480291 = $("lpBack480Btn"); if (lpBk480291) lpBk480291.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 480); toast(T("Back 480 seconds"), 1000); });
+  var lpBk480291 = $("lpBack480Btn"); if (lpBk480291) lpBk480291.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 480); toast(T("Back {n} seconds").replace("{n}", 480), 1000); });
   // Round 292: the Forward 480 seconds button moves the open file forward 480 seconds, stopping at the end.
-  var lpFw480292 = $("lpFwd480Btn"); if (lpFw480292) lpFw480292.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 480); toast(T("Forward 480 seconds"), 1000); });
+  var lpFw480292 = $("lpFwd480Btn"); if (lpFw480292) lpFw480292.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 480); toast(T("Forward {n} seconds").replace("{n}", 480), 1000); });
   // Round 293: the Back 540 seconds button moves the open file back 540 seconds, stopping at the start.
-  var lpBk540293 = $("lpBack540Btn"); if (lpBk540293) lpBk540293.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 540); toast(T("Back 540 seconds"), 1000); });
+  var lpBk540293 = $("lpBack540Btn"); if (lpBk540293) lpBk540293.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 540); toast(T("Back {n} seconds").replace("{n}", 540), 1000); });
   // Round 294: the Forward 540 seconds button moves the open file forward 540 seconds, stopping at the end.
-  var lpFw540294 = $("lpFwd540Btn"); if (lpFw540294) lpFw540294.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 540); toast(T("Forward 540 seconds"), 1000); });
+  var lpFw540294 = $("lpFwd540Btn"); if (lpFw540294) lpFw540294.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 540); toast(T("Forward {n} seconds").replace("{n}", 540), 1000); });
   // Round 295: the Back 660 seconds button moves the open file back 660 seconds, stopping at the start.
-  var lpBk660295 = $("lpBack660Btn"); if (lpBk660295) lpBk660295.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 660); toast(T("Back 660 seconds"), 1000); });
+  var lpBk660295 = $("lpBack660Btn"); if (lpBk660295) lpBk660295.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 660); toast(T("Back {n} seconds").replace("{n}", 660), 1000); });
   // Round 296: the Forward 660 seconds button moves the open file forward 660 seconds, stopping at the end.
-  var lpFw660296 = $("lpFwd660Btn"); if (lpFw660296) lpFw660296.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 660); toast(T("Forward 660 seconds"), 1000); });
+  var lpFw660296 = $("lpFwd660Btn"); if (lpFw660296) lpFw660296.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 660); toast(T("Forward {n} seconds").replace("{n}", 660), 1000); });
   // Round 297: the Back 720 seconds button moves the open file back 720 seconds, stopping at the start.
-  var lpBk720297 = $("lpBack720Btn"); if (lpBk720297) lpBk720297.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 720); toast(T("Back 720 seconds"), 1000); });
+  var lpBk720297 = $("lpBack720Btn"); if (lpBk720297) lpBk720297.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 720); toast(T("Back {n} seconds").replace("{n}", 720), 1000); });
   // Round 298: the Forward 720 seconds button moves the open file forward 720 seconds, stopping at the end.
-  var lpFw720298 = $("lpFwd720Btn"); if (lpFw720298) lpFw720298.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 720); toast(T("Forward 720 seconds"), 1000); });
+  var lpFw720298 = $("lpFwd720Btn"); if (lpFw720298) lpFw720298.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 720); toast(T("Forward {n} seconds").replace("{n}", 720), 1000); });
   // Round 299: the Back 780 seconds button moves the open file back 780 seconds, stopping at the start.
-  var lpBk780299 = $("lpBack780Btn"); if (lpBk780299) lpBk780299.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 780); toast(T("Back 780 seconds"), 1000); });
+  var lpBk780299 = $("lpBack780Btn"); if (lpBk780299) lpBk780299.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 780); toast(T("Back {n} seconds").replace("{n}", 780), 1000); });
   // Round 300: the Forward 780 seconds button moves the open file forward 780 seconds, stopping at the end.
-  var lpFw780300 = $("lpFwd780Btn"); if (lpFw780300) lpFw780300.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 780); toast(T("Forward 780 seconds"), 1000); });
+  var lpFw780300 = $("lpFwd780Btn"); if (lpFw780300) lpFw780300.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 780); toast(T("Forward {n} seconds").replace("{n}", 780), 1000); });
   // Round 301: the Back 840 seconds button moves the open file back 840 seconds, stopping at the start.
-  var lpBk840301 = $("lpBack840Btn"); if (lpBk840301) lpBk840301.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 840); toast(T("Back 840 seconds"), 1000); });
+  var lpBk840301 = $("lpBack840Btn"); if (lpBk840301) lpBk840301.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 840); toast(T("Back {n} seconds").replace("{n}", 840), 1000); });
   // Round 302: the Forward 840 seconds button moves the open file forward 840 seconds, stopping at the end.
-  var lpFw840302 = $("lpFwd840Btn"); if (lpFw840302) lpFw840302.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 840); toast(T("Forward 840 seconds"), 1000); });
+  var lpFw840302 = $("lpFwd840Btn"); if (lpFw840302) lpFw840302.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 840); toast(T("Forward {n} seconds").replace("{n}", 840), 1000); });
   // Round 303: the Back 900 seconds button moves the open file back 900 seconds, stopping at the start.
-  var lpBk900303 = $("lpBack900Btn"); if (lpBk900303) lpBk900303.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 900); toast(T("Back 900 seconds"), 1000); });
+  var lpBk900303 = $("lpBack900Btn"); if (lpBk900303) lpBk900303.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 900); toast(T("Back {n} seconds").replace("{n}", 900), 1000); });
   // Round 304: the Forward 900 seconds button moves the open file forward 900 seconds, stopping at the end.
-  var lpFw900304 = $("lpFwd900Btn"); if (lpFw900304) lpFw900304.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 900); toast(T("Forward 900 seconds"), 1000); });
+  var lpFw900304 = $("lpFwd900Btn"); if (lpFw900304) lpFw900304.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 900); toast(T("Forward {n} seconds").replace("{n}", 900), 1000); });
   // Round 305: the Back 960 seconds button moves the open file back 960 seconds, stopping at the start.
-  var lpBk960305 = $("lpBack960Btn"); if (lpBk960305) lpBk960305.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 960); toast(T("Back 960 seconds"), 1000); });
+  var lpBk960305 = $("lpBack960Btn"); if (lpBk960305) lpBk960305.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 960); toast(T("Back {n} seconds").replace("{n}", 960), 1000); });
   // Round 306: the Forward 960 seconds button moves the open file forward 960 seconds, stopping at the end.
-  var lpFw960306 = $("lpFwd960Btn"); if (lpFw960306) lpFw960306.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 960); toast(T("Forward 960 seconds"), 1000); });
+  var lpFw960306 = $("lpFwd960Btn"); if (lpFw960306) lpFw960306.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 960); toast(T("Forward {n} seconds").replace("{n}", 960), 1000); });
   // Round 307: the Back 1200 seconds button moves the open file back 1200 seconds, stopping at the start.
-  var lpBk1200307 = $("lpBack1200Btn"); if (lpBk1200307) lpBk1200307.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 1200); toast(T("Back 1200 seconds"), 1000); });
+  var lpBk1200307 = $("lpBack1200Btn"); if (lpBk1200307) lpBk1200307.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 1200); toast(T("Back {n} seconds").replace("{n}", 1200), 1000); });
   // Round 308: the Forward 1200 seconds button moves the open file forward 1200 seconds, stopping at the end.
-  var lpFw1200308 = $("lpFwd1200Btn"); if (lpFw1200308) lpFw1200308.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 1200); toast(T("Forward 1200 seconds"), 1000); });
+  var lpFw1200308 = $("lpFwd1200Btn"); if (lpFw1200308) lpFw1200308.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 1200); toast(T("Forward {n} seconds").replace("{n}", 1200), 1000); });
   // Round 309: the Back 1500 seconds button moves the open file back 1500 seconds, stopping at the start.
-  var lpBk1500309 = $("lpBack1500Btn"); if (lpBk1500309) lpBk1500309.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 1500); toast(T("Back 1500 seconds"), 1000); });
+  var lpBk1500309 = $("lpBack1500Btn"); if (lpBk1500309) lpBk1500309.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 1500); toast(T("Back {n} seconds").replace("{n}", 1500), 1000); });
   // Round 310: the Forward 1500 seconds button moves the open file forward 1500 seconds, stopping at the end.
-  var lpFw1500310 = $("lpFwd1500Btn"); if (lpFw1500310) lpFw1500310.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 1500); toast(T("Forward 1500 seconds"), 1000); });
+  var lpFw1500310 = $("lpFwd1500Btn"); if (lpFw1500310) lpFw1500310.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 1500); toast(T("Forward {n} seconds").replace("{n}", 1500), 1000); });
   // Round 311: the Back 1800 seconds button moves the open file back 1800 seconds, stopping at the start.
-  var lpBk1800311 = $("lpBack1800Btn"); if (lpBk1800311) lpBk1800311.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 1800); toast(T("Back 1800 seconds"), 1000); });
+  var lpBk1800311 = $("lpBack1800Btn"); if (lpBk1800311) lpBk1800311.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 1800); toast(T("Back {n} seconds").replace("{n}", 1800), 1000); });
   // Round 312: the Forward 1800 seconds button moves the open file forward 1800 seconds, stopping at the end.
-  var lpFw1800312 = $("lpFwd1800Btn"); if (lpFw1800312) lpFw1800312.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 1800); toast(T("Forward 1800 seconds"), 1000); });
+  var lpFw1800312 = $("lpFwd1800Btn"); if (lpFw1800312) lpFw1800312.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 1800); toast(T("Forward {n} seconds").replace("{n}", 1800), 1000); });
   // Round 313: the Back 2400 seconds button moves the open file back 2400 seconds, stopping at the start.
-  var lpBk2400313 = $("lpBack2400Btn"); if (lpBk2400313) lpBk2400313.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 2400); toast(T("Back 2400 seconds"), 1000); });
+  var lpBk2400313 = $("lpBack2400Btn"); if (lpBk2400313) lpBk2400313.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 2400); toast(T("Back {n} seconds").replace("{n}", 2400), 1000); });
   // Round 314: the Forward 2400 seconds button moves the open file forward 2400 seconds, stopping at the end.
-  var lpFw2400314 = $("lpFwd2400Btn"); if (lpFw2400314) lpFw2400314.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 2400); toast(T("Forward 2400 seconds"), 1000); });
+  var lpFw2400314 = $("lpFwd2400Btn"); if (lpFw2400314) lpFw2400314.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 2400); toast(T("Forward {n} seconds").replace("{n}", 2400), 1000); });
   // Round 315: the Back 3000 seconds button moves the open file back 3000 seconds, stopping at the start.
-  var lpBk3000315 = $("lpBack3000Btn"); if (lpBk3000315) lpBk3000315.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 3000); toast(T("Back 3000 seconds"), 1000); });
+  var lpBk3000315 = $("lpBack3000Btn"); if (lpBk3000315) lpBk3000315.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 3000); toast(T("Back {n} seconds").replace("{n}", 3000), 1000); });
   // Round 316: the Forward 3000 seconds button moves the open file forward 3000 seconds, stopping at the end.
-  var lpFw3000316 = $("lpFwd3000Btn"); if (lpFw3000316) lpFw3000316.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 3000); toast(T("Forward 3000 seconds"), 1000); });
+  var lpFw3000316 = $("lpFwd3000Btn"); if (lpFw3000316) lpFw3000316.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 3000); toast(T("Forward {n} seconds").replace("{n}", 3000), 1000); });
   // Round 317: the Back 3600 seconds button moves the open file back 3600 seconds, stopping at the start.
-  var lpBk3600317 = $("lpBack3600Btn"); if (lpBk3600317) lpBk3600317.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 3600); toast(T("Back 3600 seconds"), 1000); });
+  var lpBk3600317 = $("lpBack3600Btn"); if (lpBk3600317) lpBk3600317.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 3600); toast(T("Back {n} seconds").replace("{n}", 3600), 1000); });
   // Round 318: the Forward 3600 seconds button moves the open file forward 3600 seconds, stopping at the end.
-  var lpFw3600318 = $("lpFwd3600Btn"); if (lpFw3600318) lpFw3600318.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 3600); toast(T("Forward 3600 seconds"), 1000); });
+  var lpFw3600318 = $("lpFwd3600Btn"); if (lpFw3600318) lpFw3600318.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 3600); toast(T("Forward {n} seconds").replace("{n}", 3600), 1000); });
   // Round 319: the Back 4200 seconds button moves the open file back 4200 seconds, stopping at the start.
-  var lpBk4200319 = $("lpBack4200Btn"); if (lpBk4200319) lpBk4200319.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 4200); toast(T("Back 4200 seconds"), 1000); });
+  var lpBk4200319 = $("lpBack4200Btn"); if (lpBk4200319) lpBk4200319.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 4200); toast(T("Back {n} seconds").replace("{n}", 4200), 1000); });
   // Round 320: the Forward 4200 seconds button moves the open file forward 4200 seconds, stopping at the end.
-  var lpFw4200320 = $("lpFwd4200Btn"); if (lpFw4200320) lpFw4200320.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 4200); toast(T("Forward 4200 seconds"), 1000); });
+  var lpFw4200320 = $("lpFwd4200Btn"); if (lpFw4200320) lpFw4200320.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 4200); toast(T("Forward {n} seconds").replace("{n}", 4200), 1000); });
   // Round 321: the Back 4800 seconds button moves the open file back 4800 seconds, stopping at the start.
-  var lpBk4800321 = $("lpBack4800Btn"); if (lpBk4800321) lpBk4800321.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 4800); toast(T("Back 4800 seconds"), 1000); });
+  var lpBk4800321 = $("lpBack4800Btn"); if (lpBk4800321) lpBk4800321.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 4800); toast(T("Back {n} seconds").replace("{n}", 4800), 1000); });
   // Round 322: the Forward 4800 seconds button moves the open file forward 4800 seconds, stopping at the end.
-  var lpFw4800322 = $("lpFwd4800Btn"); if (lpFw4800322) lpFw4800322.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 4800); toast(T("Forward 4800 seconds"), 1000); });
+  var lpFw4800322 = $("lpFwd4800Btn"); if (lpFw4800322) lpFw4800322.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 4800); toast(T("Forward {n} seconds").replace("{n}", 4800), 1000); });
   // Round 323: the Back 5400 seconds button moves the open file back 5400 seconds, stopping at the start.
-  var lpBk5400323 = $("lpBack5400Btn"); if (lpBk5400323) lpBk5400323.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 5400); toast(T("Back 5400 seconds"), 1000); });
+  var lpBk5400323 = $("lpBack5400Btn"); if (lpBk5400323) lpBk5400323.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 5400); toast(T("Back {n} seconds").replace("{n}", 5400), 1000); });
   // Round 324: the Forward 5400 seconds button moves the open file forward 5400 seconds, stopping at the end.
-  var lpFw5400324 = $("lpFwd5400Btn"); if (lpFw5400324) lpFw5400324.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 5400); toast(T("Forward 5400 seconds"), 1000); });
+  var lpFw5400324 = $("lpFwd5400Btn"); if (lpFw5400324) lpFw5400324.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 5400); toast(T("Forward {n} seconds").replace("{n}", 5400), 1000); });
   // Round 325: the Back 6000 seconds button moves the open file back 6000 seconds, stopping at the start.
-  var lpBk6000325 = $("lpBack6000Btn"); if (lpBk6000325) lpBk6000325.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 6000); toast(T("Back 6000 seconds"), 1000); });
+  var lpBk6000325 = $("lpBack6000Btn"); if (lpBk6000325) lpBk6000325.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 6000); toast(T("Back {n} seconds").replace("{n}", 6000), 1000); });
   // Round 326: the Forward 6000 seconds button moves the open file forward 6000 seconds, stopping at the end.
-  var lpFw6000326 = $("lpFwd6000Btn"); if (lpFw6000326) lpFw6000326.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 6000); toast(T("Forward 6000 seconds"), 1000); });
+  var lpFw6000326 = $("lpFwd6000Btn"); if (lpFw6000326) lpFw6000326.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 6000); toast(T("Forward {n} seconds").replace("{n}", 6000), 1000); });
   if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
