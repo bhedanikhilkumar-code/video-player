@@ -42825,6 +42825,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!prefs.lpSpdMem299) return;
       var nm = fname(); if (!nm || typeof mem[nm] !== "number") return;
       var r = mem[nm];
+      // Round 3298: a stored speed outside what the browser can play (0, negative, above 16) made the
+      // assignment throw NotSupportedError, or froze the file at 0x. Such a value is ignored.
+      if (!isFinite(r) || r < 0.0625 || r > 16) return;
       if (Math.abs((vid.playbackRate || 1) - r) < 0.001) return;
       vid.playbackRate = r;
       [].forEach.call(sp.children, function (c) { c.classList.toggle("active", c.textContent === r + "x"); });
