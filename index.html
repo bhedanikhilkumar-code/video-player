@@ -8191,11 +8191,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 241 fix: clock-style starts ("t=1:02:03", "t=12:30") - the form the app itself shows and
     // people type - read as 0:00 because only 1h2m3s / plain seconds were understood.
     var cl = String(raw).match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/);
+    // Round 3297: a clock-style start must be a real reading (seconds under 60, and minutes under 60 in h:mm:ss);
+    // "t=1:75" used to start at 2:15.
+    if (cl && (cl[3] != null ? +cl[2] > 59 || +cl[3] > 59 : +cl[2] > 59)) return null;
     if (cl) { x = cl[3] != null ? [0, cl[1], cl[2], cl[3]] : [0, 0, cl[1], cl[2]]; }
     if (!x || !(x[1] || x[2] || x[3])) return null;
     s = (parseInt(x[1] || "0", 10) * 3600) + (parseInt(x[2] || "0", 10) * 60) + parseInt(x[3] || "0", 10);
     return isFinite(s) && (s === 0 || s >= 5) && s < 86400 ? s : null; // round 265 fix 1: an explicit t=0 means "from the start" and must beat the saved resume spot
   }
+  if (typeof window !== "undefined") window.__vpLinkStart3297 = linkStartSeconds;
   Object.assign(TR_MSG, {
     "Starting at {t} from your link.": ["आपके लिंक के अनुसार {t} से शुरू.", "તમારી લિંક મુજબ {t} થી શરૂ."]
   });
