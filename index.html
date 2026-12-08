@@ -22622,11 +22622,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var om = /^\s*\[offset:\s*([+-]?\d+)\s*\]/im.exec(raw);
     if (om) offSec = (parseInt(om[1], 10) || 0) / 1000;
     raw.replace(/<\d+:\d+(?:[.:]\d+)?>/g, "").split(/\r?\n/).forEach(function (row) {
-      var m = /^\s*((?:\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]\s*)+)(.*)$/.exec(row);
+      var m = /^\s*((?:\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]\s*)+)(.*)$/.exec(row);
       if (!m) return;
       var txt = m[2].trim();
       if (!txt) return;
-      m[1].replace(/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g, function (_, mm, ss, fr) {
+      m[1].replace(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g, function (_, mm, ss, fr) {
         var t = Number(mm) * 60 + Number(ss) + (fr ? Number("0." + fr) : 0) - offSec;
         if (t >= 0) rows.push({ t: Math.round(t * 10) / 10, x: txt });
         return "";
