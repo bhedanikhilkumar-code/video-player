@@ -38653,6 +38653,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       String(txt || "").split(/\n+/).forEach(function (line) {
         var re = /(?:^|[^\d:])((\d{1,2}):(\d{2})(?::(\d{2}))?)(?![\d])/g, m;
         while ((m = re.exec(line))) {
+          // Round 3296: like the note time buttons, only real clock readings count: seconds (and minutes in
+          // h:mm:ss) must be under 60, so "1:75" or a stray "5:99" no longer pops at 2:15 or 6:39.
+          if ((m[4] ? +m[3] > 59 || +m[4] > 59 : +m[3] > 59)) continue;
           var t = m[4] ? (+m[2]) * 3600 + (+m[3]) * 60 + (+m[4]) : (+m[2]) * 60 + (+m[3]);
           if (t < 1 || t > 36000 || seen[t]) continue;
           var clean = line.trim();
@@ -38663,6 +38666,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       out.sort(function (a, b) { return a.t - b.t; });
       return out.slice(0, 30);
     }
+    window.__vpNoteParse3296 = parseTimes;
     function hide() { if (pop) { pop.remove(); pop = null; } clearTimeout(hideT); }
     function showPop(entry) {
       hide();
