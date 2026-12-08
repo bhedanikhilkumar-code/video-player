@@ -66914,11 +66914,21 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Embedded chapters go through the same typed-list importer the Add chapters box uses, so they get
   // the seek-bar ticks, renames and Prev/Next jumps, and duplicates or times past the end are skipped.
   function stamp(sec) { sec = Math.max(0, Math.round(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); }
+  // Round 3309: one text line per embedded chapter: a one-line title, and no line for a chapter without a usable time.
+  function chapterLines3309(list) {
+    var out = [];
+    list.slice(0, 20).forEach(function (c, i) {
+      if (!c || !isFinite(c.t) || c.t < 0) return;
+      var title = String(c.title || "").replace(/\s+/g, " ").trim();
+      out.push(stamp(c.t) + " " + (title || ("Chapter " + (i + 1))));
+    });
+    return out;
+  }
   function addChapters(list, src) {
     var ta = document.getElementById("lpChPasteText"), go = document.getElementById("lpChPasteAdd");
     if (!ta || !go) return;
     if (window.__vpChEmbedded584 && window.__vpChEmbedded584(false)) return;
-    var lines = list.slice(0, 20).map(function (c, i) { return stamp(c.t) + " " + (c.title || ("Chapter " + (i + 1))); });
+    var lines = chapterLines3309(list);
     if ((vid.currentSrc || vid.getAttribute("src") || "") !== src) return;
     ta.value = lines.join("\n");
     if (window.__vpChEmbedded584) window.__vpChEmbedded584(true);
