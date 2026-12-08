@@ -66879,7 +66879,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var m = /^\s*((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/.exec(row);
       if (!m) { if (row.trim() && !/^\s*\[[a-z]+:/i.test(row)) out.push({ t: -1, x: row.trim() }); return; }
       any = true;
-      m[1].replace(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g, function (_, mm, ss) { out.push({ t: Math.max(0, (+mm) * 60 + parseFloat(ss.replace(":", ".")) - offMs / 1000), x: m[2].trim() }); return ""; });
+      m[1].replace(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g, function (_, mm, ss) { var t0 = (+mm) * 60 + parseFloat(ss.replace(":", ".")) - offMs / 1000; if (t0 >= 0) out.push({ t: t0, x: m[2].trim() }); return ""; });
     });
     if (any) out = out.filter(function (r) { return r.t >= 0; }).sort(function (a, b) { return a.t - b.t; });
     return { rows: out, synced: any };
