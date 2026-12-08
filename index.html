@@ -65197,7 +65197,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     text.replace(/<\d+:\d+(?:[.:]\d+)?>/g, "").split("\n").forEach(function (row) {
       var m = /^\s*((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/.exec(row);
       if (!m || !m[2].trim()) return;
-      m[1].replace(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g, function (_, mm, ss) { rows.push({ t: Math.max(0, (+mm) * 60 + parseFloat(ss.replace(":", ".")) - offMs / 1000), x: m[2].trim() }); return ""; });
+      m[1].replace(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g, function (_, mm, ss) { var t0 = (+mm) * 60 + parseFloat(ss.replace(":", ".")) - offMs / 1000; if (t0 >= 0) rows.push({ t: t0, x: m[2].trim() }); return ""; });
     });
     rows.sort(function (a, b) { return a.t - b.t; });
     var ts = function (sec) { var ms = Math.round(sec * 1000), h = Math.floor(ms / 3600000), mi = Math.floor(ms / 60000) % 60, s2 = Math.floor(ms / 1000) % 60, r = ms % 1000, p = function (n, w) { return String(n).padStart(w, "0"); }; return p(h, 2) + ":" + p(mi, 2) + ":" + p(s2, 2) + "." + p(r, 3); };
