@@ -65922,7 +65922,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Chapters for local files: your own jump markers, saved on this device per file.
   var CH_KEY = "vp-chapters.v1", chList = $("lpChList"), chAdd = $("lpChAdd");
   var chStore = {};
-  try { var chIn = JSON.parse(localStorage.getItem(CH_KEY) || "null"); if (chIn && typeof chIn === "object") chStore = chIn; } catch (e) {}
+  // Round 3301: only a list of {t, n} rows is a chapter list. A damaged entry (a string, an object) made
+  // the chapter list throw "list.sort is not a function" every time that file opened.
+  function chClean3301(m) {
+    var out = {};
+    if (!m || typeof m !== "object" || Array.isArray(m)) return out;
+    Object.keys(m).forEach(function (k) {
+      if (!Array.isArray(m[k])) return;
+      var rows = m[k].filter(function (c) { return c && typeof c === "object" && typeof c.t === "number" && isFinite(c.t) && c.t >= 0; });
+      if (rows.length) out[k] = rows;
+    });
+    return out;
+  }
+  try { chStore = chClean3301(JSON.parse(localStorage.getItem(CH_KEY) || "null")); } catch (e) {}
   // Round 466 fix 5: chapters you add to your own files were written whole from this tab's memory, so
   // with the app open in two tabs the tab that saved last wiped the chapters the other tab had made for
   // other files - the two-tab flaw of fixes 1 to 4. A save now merges only the files this tab changed
@@ -65930,7 +65942,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // tab is adopted at once.
   function chSnap466(o) { var b = {}; Object.keys(o).forEach(function (k) { b[k] = JSON.stringify(o[k]); }); return b; }
   var chBase466 = chSnap466(chStore);
-  function chRead466() { try { var m = JSON.parse(localStorage.getItem(CH_KEY) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
+  function chRead466() { try { return chClean3301(JSON.parse(localStorage.getItem(CH_KEY) || "null")); } catch (e) { return {}; } }
   function chSave() {
     try {
       var latest = chRead466();
