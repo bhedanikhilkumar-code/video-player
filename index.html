@@ -10167,6 +10167,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   (window.__relang = window.__relang || []).push(function () { if (sleepClockTxt && sleepEnd) sleepClockTxt = sleepStopClock(sleepEnd); });
   markActive(sleepChips, "0");
   try { sleepEnd = Number(localStorage.getItem("vp-sleep-end.v1")) || 0; } catch(e) {}
+  // Round 3300: a saved end that is not a time within the next 25 hours (a hand-edited or damaged value such as
+  // 1e300) showed "Pauses in 2.7e+293:24:36 (Invalid Date)" and never fired. It is dropped instead.
+  if (sleepEnd && !(sleepEnd > Date.now() - 86400000 && sleepEnd < Date.now() + 90000000)) { sleepEnd = 0; try { localStorage.removeItem("vp-sleep-end.v1"); } catch (e) {} }
   // Round 226 fix 2: after a reload with a timer still running the Off chip stayed lit (the
   // chips were marked Off before the saved timer was read back), so the card said Off and
   // "Pauses in 12:00" at once. A restored timer now lights no preset, like a clock timer.
