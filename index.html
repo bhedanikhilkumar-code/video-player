@@ -21780,19 +21780,29 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   });
   (function () {
     var b = $("noteToMarksBtn"), nb = $("noteBox"); if (!b || !nb) return;
+    // Round 3307: the clock times in a note, in order, as {sec, rest}; minutes in h:mm:ss must be under 60.
+    function noteMomentTimes3307(txt) {
+      var out = [], m, re = /(?:^|[^0-9:])((?:\d{1,2}:)?\d{1,2}:[0-5]\d)(?![0-9:])([^\n]*)/g;
+      while ((m = re.exec(txt))) {
+        var p = m[1].split(":").map(Number), sec = p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1];
+        if (p.length === 3 && p[1] > 59) continue;
+        out.push({ sec: sec, rest: m[2] });
+      }
+      return out;
+    }
     function paint() { b.textContent = T("🔖 Times to moments"); b.disabled = !curId || !nb.value.trim(); }
     b.addEventListener("click", function () {
       if (!curId) return;
       noteFlush();
-      var id = curId, arr = marks[id] = marks[id] || [], have = {}, add = [], m, re = /(?:^|[^0-9:])((?:\d{1,2}:)?\d{1,2}:[0-5]\d)(?![0-9:])([^\n]*)/g, txt = nb.value, left = 30 - arr.length;
+      var id = curId, arr = marks[id] = marks[id] || [], have = {}, add = [], left = 30 - arr.length;
       arr.forEach(function (x) { have[x.t] = 1; });
-      while ((m = re.exec(txt))) {
-        var p = m[1].split(":").map(Number), sec = p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1];
-        if (have[sec] || (duration > 0 && sec >= duration)) continue;
-        if (add.length >= left) break;
+      noteMomentTimes3307(nb.value).forEach(function (e) {
+        var sec = e.sec;
+        if (have[sec] || (duration > 0 && sec >= duration)) return;
+        if (add.length >= left) return;
         have[sec] = 1;
-        add.push({ t: sec, name: m[2].replace(/^[\s\-\u2013:.,;)\]]+/, "").trim().slice(0, 40) || fmt(sec) });
-      }
+        add.push({ t: sec, name: e.rest.replace(/^[\s\-\u2013:.,;)\]]+/, "").trim().slice(0, 40) || fmt(sec) });
+      });
       if (!arr.length && !add.length) delete marks[id];
       if (!add.length) { toast(T("No new times in this note to save as moments.")); return; }
       add.forEach(function (x) { arr.push(x); });
