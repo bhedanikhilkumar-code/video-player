@@ -22698,7 +22698,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var f = fi.files && fi.files[0]; if (!f) return;
         if (f.size > 200000) { setOpen(true); msg.textContent = T("That file is too big. Use a text file under 200 KB."); return; }
         var r = new FileReader();
-        r.onload = function () { setOpen(true); box.value = String(r.result || "").slice(0, 6000); $("plPasteAdd").click(); };
+        // Round 7357: the picker accepts a file up to 200 KB but only the first 6000 characters ever reach the
+        // paste box, so most of a long list was dropped before it was read while the result line blamed links.
+        r.onload = function () { setOpen(true); var full7357 = String(r.result || ""); box.value = full7357.slice(0, 6000); $("plPasteAdd").click(); if (full7357.length > 6000) msg.textContent += " " + T("Only the first 6000 characters of that file were read - split a longer list into smaller files."); };
         r.readAsText(f);
       });
     }
