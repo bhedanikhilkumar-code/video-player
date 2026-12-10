@@ -11331,7 +11331,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else if (k === "r" || k === "R") { var lpR47 = $("lpRepeatBtn"); if (lpR47 && !lpR47.disabled) lpR47.click(); else lpH = false; }
       else if (k === "s" || k === "S") { var lpS47 = $("lpShuffleBtn"); if (lpS47 && !lpS47.disabled) lpS47.click(); else lpH = false; }
       // Round 48: C shows or hides the loaded subtitle track under the file player, as it does for YouTube captions.
-      else if (k === "c" || k === "C") { var lpTt48 = lpv319.textTracks, lpAny48 = false, lpI48; if (lpTt48 && lpTt48.length) { for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) if (lpTt48[lpI48].mode === "showing") lpAny48 = true; for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) lpTt48[lpI48].mode = lpAny48 ? "hidden" : "showing"; } else lpH = false; }
+      // Round 5955 fix (w2): with a file open C flipped the subtitle track silently, so between two
+      // cues there was nothing on screen to say whether captions were on - every neighbouring key
+      // (O, W, V, F2) names its new state in a short toast. It says "Subtitles off" / "Subtitles on".
+      else if (k === "c" || k === "C") { var lpTt48 = lpv319.textTracks, lpAny48 = false, lpI48; if (lpTt48 && lpTt48.length) { for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) if (lpTt48[lpI48].mode === "showing") lpAny48 = true; for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) lpTt48[lpI48].mode = lpAny48 ? "hidden" : "showing"; toast(lpAny48 ? T("Subtitles off") : T("Subtitles on"), 1500); } else lpH = false; }
       // Round 50: O repeats the open file when it ends (or stops repeating), with a short toast.
       else if (k === "o" || k === "O") { lpv319.loop = !lpv319.loop; toast(lpv319.loop ? T("Repeat file: on") : T("Repeat file: off"), 1500); }
       // Round 51: T shows the current time and total length in a short toast, handy in fullscreen.
