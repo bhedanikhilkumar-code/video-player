@@ -48939,6 +48939,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Last good position": ["पिछली सही जगह", "છેલ્લી સારી જગ્યા"],
     "Choose a file or open a direct link first.": ["पहले फ़ाइल चुनें या सीधा लिंक खोलें.", "પહેલાં ફાઇલ પસંદ કરો કે સીધી લિંક ખોલો."],
     "Reloading this source...": ["यही स्रोत फिर लोड हो रहा है...", "આ જ સ્રોત ફરી લોડ થાય છે..."],
+    "Chapter loop off.": ["चैप्टर लूप बंद.", "ચેપ્ટર લૂપ બંધ."],
     "Playing this link.": ["यह लिंक चल रहा है.", "આ લિંક ચાલી રહી છે."],
     "Source reloaded. Press Play when ready.": ["स्रोत फिर लोड हुआ. तैयार हों तो चलाएं दबाएँ.", "સ્રોત ફરી લોડ થયો. તૈયાર થાઓ ત્યારે ચલાવો દબાવો."],
     "Retry stopped because the source changed.": ["स्रोत बदल गया इसलिए कोशिश रुकी.", "સ્રોત બદલાયો એટલે પ્રયાસ અટક્યો."],
@@ -66845,6 +66846,24 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   show = function (url, local) { clearSub(); if (subMsg) subNote443 = null; subMsg.textContent = ""; baseShowSub(url, local); };
 
   // Chapters for local files: your own jump markers, saved on this device per file.
+  // Round 5568: releasing a chapter loop left "Looping chapter 0:10 - 0:20." sitting in the
+  // status line, still reporting a loop that was no longer running - the chips showed it off
+  // while the line said it was on. The line also held whatever language was live when it was
+  // written. The note now keeps its own bounds, rebuilds on a language switch, and steps aside
+  // for "Chapter loop off." when the loop is released while the note is still on screen.
+  var chLoopNote411 = null;
+  function chLoopNoteText411() { return T("Looping chapter ") + chFmt(chLoopNote411.a) + " - " + chFmt(chLoopNote411.b) + "."; }
+  function setChLoopNote411(a, b) { chLoopNote411 = { a: a, b: b, text: "" }; chLoopNote411.text = chLoopNoteText411(); sessionMsg.textContent = chLoopNote411.text; }
+  function clearChLoopNote411() {
+    if (!chLoopNote411) return;
+    var onScreen = sessionMsg.textContent === chLoopNote411.text;
+    chLoopNote411 = null;
+    if (onScreen) setFailMsg5553("Chapter loop off.");
+  }
+  (window.__relang = window.__relang || []).push(function () {
+    if (!chLoopNote411 || sessionMsg.textContent !== chLoopNote411.text) return;
+    chLoopNote411.text = chLoopNoteText411(); sessionMsg.textContent = chLoopNote411.text;
+  });
   var CH_KEY = "vp-chapters.v1", chList = $("lpChList"), chAdd = $("lpChAdd");
   var chStore = {};
   // Round 3301: only a list of {t, n} rows is a chapter list. A damaged entry (a string, an object) made
@@ -66939,7 +66958,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (end - ch.t < 0.5) { sessionMsg.textContent = T("This chapter is too short to loop."); return; }
         loopA = ch.t; loopB = end; lpLoopCount = 0; loopText();
         vid.currentTime = ch.t; localPlay();
-        sessionMsg.textContent = T("Looping chapter ") + chFmt(ch.t) + " - " + chFmt(end) + ".";
+        setChLoopNote411(ch.t, end);
         chRender();
       });
       var del = document.createElement("button"); del.type = "button"; del.className = "chip ch-mini"; del.textContent = "\u2715";
@@ -67193,7 +67212,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function labPaint(){lab.textContent=T("Repeat:");}
     (window.__relang=window.__relang||[]).push(labPaint);labPaint();
   })();
-  function resetLocalLoop(){loopA=null;loopB=null;lpLoopCount=0;loopText();}
+  function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;loopText();}
   $("lpSetA").addEventListener("click",function(){if(!isFinite(vid.duration)||vid.duration<=0)return;loopA=vid.currentTime;loopB=null;lpLoopCount=0;loopText();});
   $("lpSetB").addEventListener("click",function(){if(loopA===null)return;if(vid.currentTime<loopA+.5){$("lpLoopMsg").textContent=T("Choose B after A.");return;}loopB=vid.currentTime;lpLoopCount=0;loopText();});
   $("lpLoopClear").addEventListener("click",resetLocalLoop);
