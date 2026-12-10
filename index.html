@@ -1625,6 +1625,7 @@ html.low-fx.vp-playing .frame-glow { opacity: .22; }
 html.low-fx #volHud { backdrop-filter: none; -webkit-backdrop-filter: none; transition: opacity .15s ease; }
 html.tab-hidden #volHud { transition: none; }
 @media (prefers-reduced-motion: reduce) { #volHud { transition: none; transform: translate(-50%, 0); } #volHud .vh-fill { transition: none; } }
+@media (forced-colors: active) { #volHud .vh-fill { background-image: none; background-color: Highlight; } }/* forced colors strips the teal-to-violet gradient, so the level bar needs a solid system colour to show the level */
 </style>
 <style id="r36-mini-title">
 /* Mini player: now-playing title scrolls under the video; tap it to jump back */
