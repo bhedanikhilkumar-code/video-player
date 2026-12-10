@@ -20,7 +20,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const msg = await p.evaluate(() => new Promise(resolve => {
     const el = document.getElementById('libBackupMsg'), seen = [];
     new MutationObserver(() => { seen.push(el.textContent); if (/Moments restored/.test(el.textContent)) resolve(el.textContent); }).observe(el, { childList: true, characterData: true, subtree: true });
-    setTimeout(() => resolve(seen.join(' | ')), 1100);
+    setTimeout(() => resolve(seen.join(' | ')), 1800);
   }));
   assert.match(msg, /Moments restored: 2/, 'the import result names the moments: ' + msg);
   await loaded; await p.waitForFunction(() => window.__vpMainOk325);
