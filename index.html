@@ -229,6 +229,13 @@ html.big-text .lib-head h3{font-size:16px}
    "Due now", the offline session builder, Recommended and "Saved rules" follow the setting now,
    the same 16px the library headings use. */
 html.big-text :is(#rvDueH,#offlineSessionTitle435,#lpRecsH505,#smSavedT262){font-size:16px}
+/* Round 3390 (worker 4): three pieces of visible running text ignored the Larger text setting - the
+   hero greeting line (15.2px), the "LISTENING HELP" eyebrow (11px) and the footer line (13px). They
+   follow the setting now, so a reader who needs larger text does not hit a sentence that stays
+   phone-small in the middle of a page that grew. */
+html.big-text .greet-line{font-size:18px}
+html.big-text .listen-eyebrow{font-size:14px}
+html.big-text footer{font-size:16px}
   .lib-head .chip { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .lib-item { display: flex; align-items: center; gap: 8px; }
