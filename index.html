@@ -7148,14 +7148,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var v;
     if (favSortMode === "az") v = lib.favs.slice().sort(function (a, b) { return String(a.title || "~").toLowerCase().localeCompare(String(b.title || "~").toLowerCase(), undefined, { numeric: true }); });
     else if (favSortMode === "rate") v = lib.favs.slice().sort(function (a, b) { return vpRateOf(b.id) - vpRateOf(a.id); });
+    // Round 5599: use the same saved-duration lookup as the dedicated length sort.
     else if (favSortMode === "short") v = lib.favs.slice().sort(function (a, b) {
-      var da = infoCache[a.id] && infoCache[a.id].dur, db = infoCache[b.id] && infoCache[b.id].dur;
+      var da = queueRowDur(a.id), db = queueRowDur(b.id);
       var ka = (typeof da === "number" && da > 0) ? da : Infinity, kb = (typeof db === "number" && db > 0) ? db : Infinity;
       if (ka !== kb) return ka - kb;
       return String(a.title || "~").toLowerCase().localeCompare(String(b.title || "~").toLowerCase(), undefined, { numeric: true });
     });
     else if (favSortMode === "long") v = lib.favs.slice().sort(function (a, b) {
-      var da = infoCache[a.id] && infoCache[a.id].dur, db = infoCache[b.id] && infoCache[b.id].dur;
+      var da = queueRowDur(a.id), db = queueRowDur(b.id);
       var ka = (typeof da === "number" && da > 0) ? da : -1, kb = (typeof db === "number" && db > 0) ? db : -1;
       if (ka !== kb) return kb - ka;
       return String(a.title || "~").toLowerCase().localeCompare(String(b.title || "~").toLowerCase(), undefined, { numeric: true });
