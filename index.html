@@ -6514,7 +6514,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     });
     var show = playlists.length > 0 && nVids > 0;
     plTotalLine.hidden = !show;
-    plTotalLine.textContent = !show ? "" : (playlists.length === 1 ? "1 " + T("playlist") : playlists.length + " " + T("playlists")) + " · " + (nVids === 1 ? "1 " + T("video") : nVids + " " + T("videos")) + (secs > 0 ? " · ~ " + fmtWatch(secs) : "");
+    // Round 7374 fix: the total summed only the lengths it had learned and printed them as the whole collection's run
+    // time, so a list of mostly unknown lengths read as its full length. It names the known count now, like the queue.
+    plTotalLine.textContent = !show ? "" : (playlists.length === 1 ? "1 " + T("playlist") : playlists.length + " " + T("playlists")) + " · " + (nVids === 1 ? "1 " + T("video") : nVids + " " + T("videos")) + (secs > 0 ? " · ~ " + fmtWatch(secs) : "") + (nKnown > 0 && nKnown < nVids ? " · " + nKnown + "/" + nVids + " " + T("lengths known") : "");
     // Playlists done-by clock (round 232 new 4): the glance line sums the learned
     // lengths, but "would this whole collection run past lunch?" needed a clock and
     // mental addition - the same gap round 231 closed for Continue watching. When every
