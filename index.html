@@ -16595,6 +16595,29 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (!data || typeof data !== "object" || Array.isArray(data)) throw Error("Invalid backup");
     return data;
   }
+  // Round 3312 fix 2: the per-video memory (vmem) was the one imported section copied raw -
+  // the passport import next door already checks a remembered speed, volume, captions and
+  // intro/outro before writing, but a whole backup dropped any object straight into
+  // vp-vmem.v1. A remembered speed of 100 was then applied the next time that video opened
+  // (vmemApply sends it to the player and saves it as the global speed, which no speed chip
+  // can show) and a volume of 250 printed "vol 250%" in the remembered line. The import now
+  // keeps a valid 11-character video id and drops only the values the app cannot represent,
+  // leaving every other field of an entry untouched.
+  function cleanVmem3312(v) {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+    var o = {}, n = 0;
+    Object.keys(v).forEach(function (f) { if (f === "__proto__" || f === "constructor" || f === "prototype") return; o[f] = v[f]; n++; });
+    if (!n) return null;
+    if (!(typeof o.speed === "number" && isFinite(o.speed) && o.speed >= 0.25 && o.speed <= 2)) delete o.speed;
+    if (!(typeof o.vol === "number" && isFinite(o.vol) && o.vol >= 0 && o.vol <= 100)) delete o.vol; else o.vol = Math.round(o.vol);
+    if (typeof o.cc !== "boolean") delete o.cc;
+    if (typeof o.ccLang !== "string") delete o.ccLang; else o.ccLang = o.ccLang.slice(0, 10);
+    ["intro", "outro"].forEach(function (k) { if (typeof o[k] !== "number" || !isFinite(o[k]) || o[k] < 1) delete o[k]; else o[k] = Math.floor(o[k]); });
+    if (!QUALITIES.some(function (q) { return q.value === o.qual; })) delete o.qual;
+    if (Array.isArray(o.skips)) o.skips = o.skips.filter(function (a) { return Array.isArray(a) && a.length === 2 && isFinite(a[0]) && isFinite(a[1]) && a[1] > a[0]; }); else delete o.skips;
+    if (typeof o.seen !== "string" || !/^[01]{100}$/.test(o.seen)) delete o.seen;
+    return o;
+  }
   $("libImport").addEventListener("click", function () { $("libImportFile").click(); });
   $("libImportFile").addEventListener("change", function () {
     var f = this.files[0]; this.value = "";
@@ -16814,7 +16837,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
             if (!QUALITIES.some(function (q) { return q.value === prefs.quality; })) prefs.quality = "auto"; if ([17, 18, 19, 20, 21, 22].indexOf(prefs.nightFrom273) < 0) prefs.nightFrom273 = 19; if ([5, 6, 7, 8].indexOf(prefs.nightTo273) < 0) prefs.nightTo273 = 7;
             savePrefs(); gotSettings = true; }
           if (s.queueModes && typeof s.queueModes === "object") { ["shuffle", "repeat", "auto"].forEach(function (k) { if (typeof s.queueModes[k] === "boolean") queueModes[k] = s.queueModes[k]; }); try { localStorage.setItem("vp-queue-modes.v1", JSON.stringify(queueModes)); } catch (e) {} gotSettings = true; }
-          if (s.vmem && typeof s.vmem === "object") { Object.keys(s.vmem).forEach(function (k) { vmem[k] = s.vmem[k]; }); vmemSave(); gotSettings = true; }
+          if (s.vmem && typeof s.vmem === "object" && !Array.isArray(s.vmem)) {
+            // Round 3312 fix 2: validated like every other imported section (see cleanVmem3312).
+            Object.keys(s.vmem).forEach(function (k) { if (!/^[a-zA-Z0-9_-]{11}$/.test(k)) return; var ent = cleanVmem3312(s.vmem[k]); if (ent) vmem[k] = ent; });
+            vmemSave(); gotSettings = true;
+          }
           ["vp-lp.v1", "vp-lp-pos.v1", "vp-lphist.v1", "vp-playback-cues.v1", "vp-ytcues.v1", "vp-lpview.v1", "vp-chapters.v1", "vp-ctl-use.v1", "vp-search-hist.v1", "vp-chanmap.v1", "vp-focus.v1", "vp-scratch.v1", "vp-flip.v1", "vp-keymap.v1", "vp-tags.v1", "vp-plan.v1", "vp-review.v1", "vp-today.v1", "vp-saved-searches.v1", "vp-media-shelf346.v1", "vp-media-progress347.v1", "vp-media-collections349.v1", "vp-circuit-presets421.v1", "vp-interval-routines440.v1", "vp-offline-sessions435.v1", "vp-plresume.v1", "vp-recall.v1", "vp-activity.v1", "vp-smart.v1", "vp-profiles.v1", "vp-chintro.v1", "vp-abmem.v1", "vp-abmem.v1.o", "vp-speedmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-zoommem.v1.o", "vp-sections.v1", "vp-recent-hide.v1", "vp-resume.v1", "vp-lyrics-ui.v1", "vp-vnotes.v1", "vp-vphotos.v1", "vp-tnotes306.v1", "vp-archive388.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-pal-recent.v1", "vp-pal-pins.v1", "vp-remind517.v1"].forEach(function (k) {
             if (s[k] !== undefined) { try { if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-media-shelf346.v1")s[k]=cleanMediaShelf346(s[k]); if(k==="vp-media-progress347.v1")s[k]=cleanMediaProgress347(s[k]); if(k==="vp-media-collections349.v1")s[k]=cleanMediaCollections349(s[k]); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]); localStorage.setItem(k, JSON.stringify(s[k])); if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
           });
