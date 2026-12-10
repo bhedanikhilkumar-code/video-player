@@ -76713,6 +76713,11 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     // Round 5941 new (w2): the sync row has a Reset chip and this row did not, so putting a shifted
     // subtitle back where it started meant pressing the chips the same number of times again.
     reset314.hidden = !en; reset314.textContent = T("Reset");
+    // Round 5942 fix (w2): at the one-minute ceiling the sync row marks its chips aria-disabled so a
+    // screen reader knows they cannot go further; these chips kept reading as ready to move.
+    var lim314 = en ? en.off : 0;
+    [back, back5].forEach(function (b) { b.setAttribute("aria-disabled", en && lim314 <= -60 ? "true" : "false"); });
+    [fwd, fwd5].forEach(function (b) { b.setAttribute("aria-disabled", en && lim314 >= 60 ? "true" : "false"); });
     back5.setAttribute("aria-label", T("Subtitles 5 seconds earlier"));
     fwd5.setAttribute("aria-label", T("Subtitles 5 seconds later"));
     if (lineBtn316) lineBtn316.hidden = !en;
@@ -76797,13 +76802,13 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; }
     var next = Math.max(-60, Math.min(60, Math.round((en.off + d) * 10) / 10));
     if (next === en.off) { toast(T("The subtitle timing is already at its limit.") + " (" + en.off.toFixed(1) + " s)"); return; }
-    en.off = next; toast(T("Timing shifted by {n}s").replace("{n}", en.off.toFixed(1)));
+    en.off = next; paint(); toast(T("Timing shifted by {n}s").replace("{n}", en.off.toFixed(1)));
   }
   back.addEventListener("click", function () { shift314(-0.5); });
   fwd.addEventListener("click", function () { shift314(0.5); });
   back5.addEventListener("click", function () { shift314(-5); });
   fwd5.addEventListener("click", function () { shift314(5); });
-  reset314.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = 0; toast(T("Timing shifted by {n}s").replace("{n}", "0.0")); });
+  reset314.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = 0; paint(); toast(T("Timing shifted by {n}s").replace("{n}", "0.0")); });
   offBtn.addEventListener("click", function () { shown = !shown; if (!shown) { ov.hidden = true; lastLine = ""; } paint(); toast(T(shown ? "Own subtitles: on" : "Own subtitles: off")); });
   (window.__relang = window.__relang || []).push(function () { msg.dataset.for = ""; msg.textContent = ""; paint(); });
   (window.__relang = window.__relang || []).push(function () {
