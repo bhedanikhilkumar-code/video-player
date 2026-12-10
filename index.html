@@ -814,10 +814,10 @@ body{overflow-x:clip}
 @media (prefers-reduced-motion: reduce) { .vs-mic.listening { animation: none; } }
 .lib-scope { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -4px 0 12px; }
 .lib-scope .hint { font-size: 13px; }
-.lib-scope .chip { min-height: 36px; padding: 4px 10px; font-size: 13px; }
+.lib-scope .chip { height: 36px; min-height: 36px; padding: 4px 10px; font-size: 13px; line-height: 20px; align-self: center; }/* a fixed line box keeps the bold chip the same height as the plain ones */
 /* Round 3357: on a phone the search scope chips were 36px tall, under the 44px a finger
    needs (the rest of the app's chips are 44px). Same compact look, full-height targets. */
-@media (max-width: 480px) { .lib-scope .chip { min-height: 44px; } }
+@media (max-width: 480px) { .lib-scope .chip { height: 44px; min-height: 44px; } }
 /* Round 3358: the same head rows in the storage card ("Trim old history", "Clear watched",
    "Clear", "Archived", "Pick many", "Sort", "Queue all", "Shuffle play", "Copy list",
    "Clear all") were 40px tall on a phone, under the 44px a finger needs, while the item
@@ -15220,6 +15220,25 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   })();
   (function () {
     var wrap = $("libScope"); if (!wrap) return;
+    // The chosen scope chip is bold, so it grew by 1-3px and pushed every neighbour along
+    // under the finger that had just tapped. Each chip reserves its own bold width instead,
+    // which keeps the bold as the "active" look and leaves the row still.
+    function reserveScopeWidths() {
+      var chips = wrap.querySelectorAll("button[data-scope]");
+      Array.prototype.forEach.call(chips, function (x) { x.style.minWidth = ""; });
+      Array.prototype.forEach.call(chips, function (x) {
+        var was = x.style.fontWeight;
+        x.style.fontWeight = "700";
+        var bold = x.getBoundingClientRect().width;
+        x.style.fontWeight = was;
+        x.style.minWidth = Math.ceil(bold) + "px";
+      });
+    }
+    reserveScopeWidths();
+    (window.__relang = window.__relang || []).push(reserveScopeWidths);
+    if (document.fonts && document.fonts.ready) { try { document.fonts.ready.then(reserveScopeWidths); } catch (e) {} }
+    var scopeResizeT = 0;
+    window.addEventListener("resize", function () { clearTimeout(scopeResizeT); scopeResizeT = setTimeout(reserveScopeWidths, 150); });
     Array.prototype.forEach.call(wrap.querySelectorAll("button[data-scope]"), function (b) {
       libScopeBtns.push(b);
       b.addEventListener("click", function () {
