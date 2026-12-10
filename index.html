@@ -29379,6 +29379,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         });
         row.appendChild(t); row.appendChild(r); listEl.appendChild(row);
       });
+      // Round 7363 fix: the bin keeps only the 20 newest removals, and one action can remove more than
+      // that at once (Tidy's Remove on a big group, Select videos), so the oldest of that batch were
+      // dropped without a word - the toast only said how many were removed. At the cap the panel says so.
+      if (binItems.length >= 20) { var pc7363 = document.createElement("p"); pc7363.className = "hint"; pc7363.id = "binCap7363"; pc7363.textContent = T("The bin keeps the last 20 removals - anything older cannot be brought back."); listEl.appendChild(pc7363); }
     }
     // Round 236 fix 1: backup export / import hooks for the bin (validated, newest first, max 20, an entry already in the bin or its list wins).
     // Round 3315 fix 1: the bin rode the backup as id and title only, so a video restored from
