@@ -19676,7 +19676,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // Round 3422 fix: the saved file skipped the two goal lines, so the daily and weekly goal
     // progress and the streak the card shows were missing from the file saved to compare later.
     // Both are copied from the card like the other lines, so they cannot drift apart.
-    ["statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsInsight", "goalStatus", "wgoalStatus"].forEach(function (id) { // Round 3443 fix: the insights line (average per active day, finish rate, most replayed) was on the card but missing from the saved file.
+    ["statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"].forEach(function (id) { // Round 3452 fix: the Top channels line on the card was missing from the saved file. // Round 3443 fix: the insights line (average per active day, finish rate, most replayed) was on the card but missing from the saved file.
       var lineEl = $(id); if (lineEl && !lineEl.hidden && lineEl.textContent) lines.push(lineEl.textContent);
     });
     lines.push("");
