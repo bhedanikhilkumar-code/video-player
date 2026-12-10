@@ -15811,13 +15811,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (p && typeof p.name === "string" && Array.isArray(p.items)) playlists.push({ name: p.name.slice(0, 40), pinned: p.pinned === true ? true : undefined, note: typeof p.note === "string" ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, items: p.items.filter(validItem).slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; }) });
     });
   } catch (e) {}
-  function savePlaylists() { try { localStorage.setItem(PL_KEY, JSON.stringify(playlists)); } catch (e) { plMsg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); storageWarn(); } } if (window.__vpPlFeedPaint311) { try { window.__vpPlFeedPaint311(); } catch (e) {} }
+  // Round 7345: a failed save wrote the failure into plMsg, and the success line every caller says
+  // right after the call overwrote it, so a full storage looked like a saved playlist. The save now
+  // reports whether the write went through, and the one message that follows a failure is dropped.
+  var plFail7345 = false;
+  function savePlaylists() { try { localStorage.setItem(PL_KEY, JSON.stringify(playlists)); plFail7345 = false; return true; } catch (e) { plMsg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); storageWarn(); plFail7345 = true; return false; } } if (window.__vpPlFeedPaint311) { try { window.__vpPlFeedPaint311(); } catch (e) {} }
   Object.assign(TR_MSG, {
     "Save as text file": ["\u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902", "\u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0abe\u0a9a\u0ab5\u0acb"],
     "Playlist saved as a text file.": ["\u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0939\u0941\u0908\u0964", "\u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0ac7\u0ab5 \u0aa5\u0a88."],
     "Save a playlist as a text file": ["\u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902", "\u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0acb"]
   });
-  function plSay(m) { plMsg.textContent = m; }
+  function plSay(m) { if (plFail7345) { plFail7345 = false; return; } plMsg.textContent = m; }
   function plFind(name) { var n = name.toLowerCase(); for (var i = 0; i < playlists.length; i++) if (playlists[i].name.toLowerCase() === n) return i; return -1; }
   function cleanName(v) { return String(v || "").replace(/\s+/g, " ").trim().slice(0, 40); }
   /* Playlists can be shown newest first (default) or sorted A to Z; the choice is remembered on this device. */
@@ -55841,19 +55845,26 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         }, function () { btn.disabled = false; H("lpRecsMsg505").textContent = T("The file is gone or was moved. Pick it again."); });
       });
     }
+    // Round 7346: both writes above ran inside empty catches and the row still said "Hidden", so on a
+    // full storage the file came back on the next render with nothing said. The row is only reported
+    // hidden when the history entry is really gone, and the position copy is named if it stays.
     function hideRow(name) {
       var m = readMap(HK); delete m[name];
-      try { localStorage.setItem(HK, JSON.stringify(m)); } catch (e) {}
+      try { localStorage.setItem(HK, JSON.stringify(m)); } catch (e) { H("lpRecsMsg505").textContent = T("Could not hide that file: browser storage is full or blocked."); render(); return; }
       var pm = readMap(PK2), changed = false;
       Object.keys(pm).forEach(function (k) { if (k.split("|")[0] === name) { delete pm[k]; changed = true; } });
-      if (changed) { try { localStorage.setItem(PK2, JSON.stringify(pm)); } catch (e) {} }
-      H("lpRecsMsg505").textContent = T("Hidden. It returns if you play it again.");
+      var posOk = true;
+      if (changed) { try { localStorage.setItem(PK2, JSON.stringify(pm)); } catch (e) { posOk = false; } }
+      H("lpRecsMsg505").textContent = posOk ? T("Hidden. It returns if you play it again.") : T("Hidden, but its saved position could not be removed: browser storage is full or blocked.");
       render();
     }
     function render() {
       H("lpRecsH505").textContent = T("Recommended");
       H("lpRecsHint505").textContent = T("Suggestions use only files you opened in this app on this device. A browser cannot scan your phone's storage.");
       var hist = readMap(HK), pos = readMap(PK2), items = [], seen = {};
+      // Round 7347: a damaged entry (a null, a string where a record belongs) threw in the sort and the
+      // counts below, so one junk key emptied the whole shelf. Only real records are read now.
+      Object.keys(hist).forEach(function (k) { if (!hist[k] || typeof hist[k] !== "object") delete hist[k]; });
       Object.keys(pos).reverse().forEach(function (k) {
         if (items.length >= 4) return;
         var name = k.split("|")[0], secs = Number(pos[k]);
