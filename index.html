@@ -15631,7 +15631,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (seen[it.id]) return; seen[it.id] = 1;
       if (findIn(lib.queue, it.id) >= 0) return;
       if (lib.queue.length + add.length >= 50) { full++; return; }
-      add.push({ id: it.id, title: it.title || "" });
+      // Round 7381 fix: the hit was rebuilt as {id, title}, so a pinned favourite or Watch later video found by the
+      // search arrived in the queue unpinned and without its note - and the queue's clean-up chips may then drop it.
+      var itQ7381 = { id: it.id, title: it.title || "" };
+      if (it.pin === true) itQ7381.pin = true;
+      if (typeof it.why === "string" && it.why.trim()) itQ7381.why = it.why;
+      add.push(itQ7381);
     });
     if (!add.length) { showLibErr(T(full ? "The queue is full (50 videos)." : "Everything that matches is already in the queue.")); return; }
     showLibErr("");
