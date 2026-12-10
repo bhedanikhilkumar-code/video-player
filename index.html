@@ -24246,7 +24246,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "App data on this device: {size}": ["इस डिवाइस पर ऐप डेटा: {size}", "આ ડિવાઇસ પર એપ ડેટા: {size}"],
     "How much storage this app uses on this device": ["यह ऐप इस डिवाइस पर कितनी स्टोरेज उपयोग करता है", "આ એપ આ ડિવાઇસ પર કેટલી સ્ટોરેજ વાપરે છે"],
     "App data size": ["ऐप डेटा साइज़", "એપ ડેટા સાઇઝ"],
-    "Reset the look to default? Theme, accent, card style, text size, contrast, motion and every visual effect go back to default. Language, volume, speed and your other settings, lists and stats stay.": ["लुक डिफ़ॉल्ट पर रीसेट करें? थीम, एक्सेंट, कार्ड स्टाइल, टेक्स्ट साइज़, कंट्रास्ट, मोशन और हर विज़ुअल इफेक्ट डिफ़ॉल्ट पर लौट जाएगा. भाषा, वॉल्यूम, स्पीड और आपकी बाकी सेटिंग्स, लिस्ट और आंकड़े बने रहते हैं.", "લુક ડિફોલ્ટ પર રીસેટ કરો? થીમ, એક્સન્ટ, કાર્ડ સ્ટાઇલ, ટેક્સ્ટ સાઇઝ, કોન્ટ્રાસ્ટ, મોશન અને દરેક વિઝ્યુઅલ ઇફેક્ટ ડિફોલ્ટ પર પાછા આવશે. ભાષા, વોલ્યુમ, સ્પીડ અને તમારી બાકીની સેટિંગ્સ, યાદીઓ અને આંકડા રહે છે."],
+        // Round 5917 fix (w2): the dialog promised "every visual effect" back to default, which
+    // read as a promise to undo reading and control preferences the chip deliberately keeps -
+    // subtitle size and position, the cursor, Simple mode and left-handed layout. The copy now
+    // names what really resets and what really stays.
+    "Reset the look to default? Theme, accent, card style, the app's text size, contrast, motion and the appearance switches go back to default. Subtitle size and position, the cursor, Simple mode, left-handed layout, language, volume, speed, lists and stats stay.": ["लुक डिफ़ॉल्ट पर रीसेट करें? थीम, एक्सेंट, कार्ड स्टाइल, ऐप का टेक्स्ट साइज़, कंट्रास्ट, मोशन और विज़ुअल स्विच डिफ़ॉल्ट पर लौट जाएंगे. सबटाइटल का साइज़ और जगह, कर्सर, सिंपल मोड, बाएं हाथ का लेआउट, भाषा, वॉल्यूम, स्पीड, लिस्ट और आंकड़े बने रहते हैं.", "લુક ડિફોલ્ટ પર રીસેટ કરો? થીમ, એક્સન્ટ, કાર્ડ સ્ટાઇલ, એપનું ટેક્સ્ટ સાઇઝ, કોન્ટ્રાસ્ટ, મોશન અને વિઝ્યુઅલ સ્વિચ ડિફોલ્ટ પર પાછા આવશે. સબટાઇટલનું સાઇઝ અને જગ્યા, કર્સર, સિમ્પલ મોડ, ડાબા હાથનું લેઆઉટ, ભાષા, વોલ્યુમ, સ્પીડ, યાદીઓ અને આંકડા રહે છે."],
     "Sort the selected files from largest to smallest": ["चुनी फ़ाइलें सबसे बड़ी से सबसे छोटी क्रमाएं", "પસંદ કરેલી ફાઇલો સૌથી મોટીથી સૌથી નાની ગોઠવો"],
     "Files are already in size order.": ["फ़ाइलें पहले से साइज़ क्रम में हैं.", "ફાઇલો પહેલેથી સાઇઝ ક્રમમાં છે."],
     "Files sorted by size, largest first.": ["फ़ाइलें साइज़ से क्रमाईं, सबसे बड़ी पहले.", "ફાઇલો સાઇઝથી ગોઠવાઈ, સૌથી મોટી પહેલા."],
@@ -69513,7 +69517,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (window.__relang = window.__relang || []).push(paint);
   paint();
   btn.addEventListener("click", async function () {
-    if (!await vpConfirm(T("Reset the look to default? Theme, accent, card style, text size, contrast, motion and every visual effect go back to default. Language, volume, speed and your other settings, lists and stats stay."))) return;
+    if (!await vpConfirm(T("Reset the look to default? Theme, accent, card style, the app's text size, contrast, motion and the appearance switches go back to default. Subtitle size and position, the cursor, Simple mode, left-handed layout, language, volume, speed, lists and stats stay."))) return;
     try {
       var p = JSON.parse(localStorage.getItem("vp-prefs.v1") || "{}") || {};
       LOOK_KEYS.forEach(function (k) { delete p[k]; });
