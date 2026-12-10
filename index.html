@@ -1682,7 +1682,7 @@ html.calm-motion #miniTitle.long #miniTitleTxt { white-space: nowrap; }
 .wnew-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 14px; border: 1px solid var(--hairline); background: var(--soft); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); transition: transform .18s cubic-bezier(.2,.9,.3,1.2), box-shadow .18s ease, border-color .18s ease; }
 .wnew-item:hover { transform: translateY(-1px); border-color: var(--teal); box-shadow: 0 6px 18px rgba(0,0,0,.12); }
 .wnew-item:active { transform: scale(.97); }
-.wnew-badge { flex: none; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; color: #fff; background: linear-gradient(120deg, var(--teal, #0a8), #6a5cff); box-shadow: 0 2px 8px rgba(60,120,255,.35); }
+.wnew-badge { flex: none; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; color: #fff; background: linear-gradient(120deg, #226b5b, #4a3ecc); background: linear-gradient(120deg, color-mix(in srgb, var(--teal, #0a8) 72%, #04241d), color-mix(in srgb, #6a5cff 78%, #1b1140)); box-shadow: 0 2px 8px rgba(60,120,255,.35); }
 .wnew-name { flex: 1; min-width: 0; }
 .wnew-go { flex: none; opacity: .55; transition: transform .18s ease, opacity .18s ease; }
 .wnew-item:hover .wnew-go { transform: translateX(3px); opacity: 1; }
@@ -74833,6 +74833,16 @@ section.collapsible .note>:first-child{padding-right:42px}
   .site-head .chip { min-height: 36px; padding: 6px 12px; }
   .feat-nav { padding: 4px 6px; }
   .feat-nav .feat { min-height: 36px; padding: 6px 12px; }
+}
+</style>
+<style id="os-contrast-3316">
+/* Respect the operating system’s increase-contrast setting: same treatment as the in-app High contrast switch. */
+@media (prefers-contrast: more) {
+  :root { --hairline: #8a8487; --ink2: #3f393c; }
+  :root[data-theme="dark"] { --hairline: #6d666a; }
+  section, .ctl-card, .site-head, .feat-nav, .note, .help-card, .faq { border-width: 2px !important; }
+  .chip, .btn, input, select, textarea { border-width: 2px !important; }
+  :focus-visible { outline-width: 4px; }
 }
 </style>
 </body>
