@@ -34500,6 +34500,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Card restored": ["कार्ड वापस आया", "કાર્ડ પાછો આવ્યો"],
     "Not saved. Your text is still here.": ["सेव नहीं हुआ. आपका पाठ यहीं है.", "સાચવાયું નથી. તમારું લખાણ અહીં જ છે."],
     "No cards match.": ["कोई कार्ड नहीं मिला.", "કોઈ કાર્ડ મળ્યો નથી."],
+    "Cards found: {n} of {total}": ["{total} में से {n} कार्ड मिले", "{total}માંથી {n} કાર્ડ મળ્યાં"],
     "No cards yet. Add your first question above.": ["अभी कार्ड नहीं हैं. ऊपर पहला सवाल जोड़ें.", "હજુ કાર્ડ નથી. ઉપર પહેલો પ્રશ્ન ઉમેરો."],
     "{n} cards": ["{n} कार्ड", "{n} કાર્ડ"], "General card": ["सामान्य कार्ड", "સામાન્ય કાર્ડ"]
   });
@@ -34523,9 +34524,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function paint() {
       card.querySelector("summary").textContent=T("Recall cards");card.querySelector(".r239-desc").textContent=T("Write a question and its answer while watching. Saved only on this device; up to 200 cards.");
       $("rcQL261").textContent=T("Question");$("rcAL261").textContent=T("Answer");$("rcAttachL261").textContent=T("Attach the current video and time");$("rcSave261").textContent=T("Save card");$("rcCancel261").textContent=T("Cancel edit");$("rcSL261").textContent=T("Search cards");
-      var all=read(),q=$("rcSearch261").value.trim().toLowerCase(),list=all.filter(function(x){return (x.q+" "+x.a+" "+x.title).toLowerCase().indexOf(q)>=0;});$("rcCount261").textContent=all.length===1?T("1 card"):T("{n} cards").replace("{n}",all.length);var ul=$("rcList261");ul.textContent="";
+      var all=read(),q=$("rcSearch261").value.trim().toLowerCase(),list=all.filter(function(x){return (x.q+" "+x.a+" "+x.title).toLowerCase().indexOf(q)>=0;});$("rcCount261").textContent=q&&all.length?T("Cards found: {n} of {total}").replace("{n}",list.length).replace("{total}",all.length):all.length===1?T("1 card"):T("{n} cards").replace("{n}",all.length);var ul=$("rcList261");ul.textContent="";
       if(!list.length){var p=document.createElement("li");p.textContent=T(all.length?"No cards match.":"No cards yet. Add your first question above.");ul.appendChild(p);}
-      list.forEach(function(x){var li=document.createElement("li"),h=document.createElement("strong"),a=document.createElement("p"),s=document.createElement("p");h.textContent=x.q;a.textContent=x.a;s.className="hint";s.textContent=x.video?(x.title||x.video)+" · "+fmt(x.t):T("General card");li.append(h,a,s);
+      list.forEach(function(x){var li=document.createElement("li"),h=document.createElement("strong"),a=document.createElement("p"),s=document.createElement("p");h.textContent=x.q;a.textContent=x.a;s.className="hint";
+        if(x.video){var sourceTitle5591=document.createElement("span");sourceTitle5591.textContent=x.title||x.video;s.append(sourceTitle5591,document.createTextNode(" · "+fmt(x.t)));}else s.textContent=T("General card");
+        // Round 5591: report the filtered count and mark matches within their displayed field.
+        if(q){markRun5582(h,[q]);markRun5582(a,[q]);if(x.video&&x.title)markRun5582(sourceTitle5591,[q]);}li.append(h,a,s);
         li.appendChild(btn("Edit card",function(){editing=x.key;$("rcQ261").value=x.q;$("rcA261").value=x.a;$("rcCancel261").hidden=false;$("rcQ261").focus();}));
         li.appendChild(btn("Delete card",function(){if(change(function(a){var i=a.findIndex(function(c){return c.key===x.key;});if(i>=0)a.splice(i,1);})){if(editing===x.key)reset();toastUndo(T("Card deleted"),function(){change(function(a){if(a.length<200&&!a.some(function(c){return c.key===x.key;}))a.push(x);});},T("Card restored"));}}));
         if(x.video)li.appendChild(btn("Replay source",function(){source(x);}));ul.appendChild(li);
