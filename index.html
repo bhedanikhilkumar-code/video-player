@@ -45261,7 +45261,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     window.__histLenActive304 = function () { return mode !== "all"; };
     window.__histLenOk304 = function (x) {
       if (mode === "all") return true;
-      var d = x && typeof x.dur === "number" && x.dur > 0 ? x.dur : (x && infoCache[x.id] && infoCache[x.id].dur);
+      // Round 5604: another saved list can know a duration that history lacks.
+      var d = x && typeof x.dur === "number" && x.dur > 0 ? x.dur : (x ? queueRowDur(x.id) : 0);
       if (typeof d !== "number" || d <= 0) return true;
       if (mode === "u10") return d < 600;
       if (mode === "m30") return d >= 600 && d <= 1800;
