@@ -234,12 +234,23 @@ window.vpReducedMotion = function () {
     .lib-item { flex-wrap: wrap; }
     .lib-item .lib-open { flex: 1 1 100%; }
     .lib-item > .chip { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
+    /* Round 3359: on a phone those equal shares squeezed word chips under their own text -
+       "Unarchive" was 47px wide and needed 71, "Remove" 25px in a ten-chip row - and the
+       label spilled over the chip beside it. Chips take the width their label needs, with
+       a 44px floor, and wrap onto another line instead of shrinking. */
+    .lib-item > .chip { flex: 0 0 auto; min-width: 44px; }
     .lib-item .q-move { flex: 1 1 100%; flex-direction: row; justify-content: flex-end; margin-left: 0; }
   }
   /* Round 162: the desktop side panel is only about 340px wide, so its rows get the same wrap as a phone: the title row takes the full width and Remove, pin, snooze and playlist sit in their own row below, instead of squeezing the thumbnail under the Remove chip. */
   .side .lib-item { flex-wrap: wrap; }
   .side .lib-item .lib-open { flex: 1 1 100%; }
   .side .lib-item > .chip { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
+  /* Round 3359: the side panel is narrow at every width, so its rows had the same squeeze.
+     On the Archived shelf the Unarchive chip takes its own full-width row and the icon
+     chips share the row below it, so no label is cut and no chip sits alone. */
+  .side .lib-item > .chip { flex: 0 0 auto; min-width: 44px; }
+  #archList388 .lib-item > .lib-act { flex: 1 1 100%; }
+  #archList388 .lib-item > .chip:not(.lib-act) { flex: 1 1 0; }
   .side .lib-item .q-move { flex: 1 1 100%; flex-direction: row; justify-content: flex-end; margin-left: 0; }
   .lib-empty { color: var(--ink2); font-size: 14px; margin: 0; padding: 6px 2px; }
 
@@ -4426,7 +4437,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (onOpen) onOpen(); else { linkInput.value = item.id; loadVideo(null, null, undefined, true); }
       if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
     });
-    var act = document.createElement("button"); act.className = "chip"; act.type = "button";
+    var act = document.createElement("button"); act.className = "chip lib-act"; act.type = "button";
     act.textContent = actionLabel; act.setAttribute("aria-label", actionLabel + ": " + (customName480(item.id) || item.title || item.id));
     act.addEventListener("click", onAction);
     li.appendChild(open); li.appendChild(act);
@@ -21003,7 +21014,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       prog.appendChild(fill); box.appendChild(span); box.appendChild(meta); box.appendChild(prog);
       open.appendChild(img); open.appendChild(box);
       open.addEventListener("click", function () { linkInput.value = "https://youtu.be/" + item.id; var cqi = findIn(lib.queue, item.id); loadVideo(resumeStart(item.t), null, cqi >= 0 ? cqi : undefined, true); });
-      var act = document.createElement("button"); act.className = "chip"; act.type = "button"; act.textContent = T("Remove");
+      var act = document.createElement("button"); act.className = "chip lib-act"; act.type = "button"; act.textContent = T("Remove");
       // Round 209 fix: this Remove wiped the saved position on the spot, while every
       // other list removal in the app (queue, Watch later, favourites, history)
       // offers Undo. One accidental tap lost your place for good. It now offers the
