@@ -23000,7 +23000,18 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         hits++;
         var snip = v.slice(Math.max(0, i - 18), i + q.length + 28).replace(/\s+/g, " ").trim();
         var go = document.createElement("button"); go.type = "button"; go.className = "chip";
-        go.textContent = "\u25b6 " + (titleFor(id) || (T("Video ") + id)) + " - " + snip;
+        // Round 5582: the snippet already centres on the match; the matched run itself is
+        // marked so the chip shows why it is there.
+        go.appendChild(document.createTextNode("\u25b6 "));
+        var ntEl = document.createElement("span");
+        ntEl.textContent = titleFor(id) || (T("Video ") + id);
+        markRun5582(ntEl, [q]);
+        go.appendChild(ntEl);
+        go.appendChild(document.createTextNode(" - "));
+        var nsEl = document.createElement("span");
+        nsEl.textContent = snip;
+        markRun5582(nsEl, [q]);
+        go.appendChild(nsEl);
         go.addEventListener("click", function () {
           linkInput.value = "https://youtu.be/" + id; loadBtn.click();
           window.scrollTo({ top: 0, behavior: window.vpReducedMotion() ? "auto" : "smooth" });
@@ -23034,6 +23045,34 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "Find in all moments": ["\u0938\u092d\u0940 \u092a\u0932\u094b\u0902 \u092e\u0947\u0902 \u0916\u094b\u091c\u0947\u0902", "\u0aac\u0aa7\u0abe \u0a95\u0acd\u0ab7\u0aa3\u0acb\u0aae\u0abe\u0a82 \u0ab6\u0acb\u0aa7\u0acb"],
     "Search every saved moment...": ["\u0939\u0930 \u0938\u0947\u0935 \u0915\u093f\u092f\u093e \u092a\u0932 \u0916\u094b\u091c\u0947\u0902...", "\u0aa6\u0ab0\u0ac7\u0a95 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0acb \u0a95\u0acd\u0ab7\u0aa3 \u0ab6\u0acb\u0aa7\u0acb..."]
   });
+  // Round 5582: the two "find in all" boxes list what matched, but the run that matched was
+  // left plain in the chip - the library search marks it, so a result you had to read twice to
+  // see why was the odd one out. Same tint, same inline span, so a chip keeps its size.
+  function markRun5582(el, words) {
+    if (!el || !words || !words.length) return;
+    words.forEach(function (w) {
+      if (!w) return;
+      var nodes = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n;
+      while ((n = tw.nextNode())) nodes.push(n);
+      nodes.forEach(function (node) {
+        if (node.parentNode && node.parentNode.className === "lshl5558") return;
+        var text = node.nodeValue || "", low = text.toLowerCase(), at = low.indexOf(w);
+        if (at < 0) return;
+        var frag = document.createDocumentFragment(), last = 0;
+        while (at >= 0) {
+          if (at > last) frag.appendChild(document.createTextNode(text.slice(last, at)));
+          var sp = document.createElement("span");
+          sp.className = "lshl5558";
+          sp.textContent = text.slice(at, at + w.length);
+          frag.appendChild(sp);
+          last = at + w.length;
+          at = low.indexOf(w, last);
+        }
+        if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+        if (node.parentNode) node.parentNode.replaceChild(frag, node);
+      });
+    });
+  }
   (function () {
     var inp = $("markFindIn"), out = $("markFindOut"); if (!inp || !out) return;
     var deb = null;
@@ -23053,7 +23092,20 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           hits++;
           var f = fmt(m.t);
           var go = document.createElement("button"); go.type = "button"; go.className = "chip";
-          go.textContent = "\u25b6 " + (titleFor(id) || (T("Video ") + id)) + " - " + f + (name && name !== f ? " " + name : "");
+          // Round 5582: build the chip in parts so the run that matched - in the video name or
+          // in the moment's own name - can carry the mark.
+          go.appendChild(document.createTextNode("\u25b6 "));
+          var mtEl = document.createElement("span");
+          mtEl.textContent = titleFor(id) || (T("Video ") + id);
+          markRun5582(mtEl, [q]);
+          go.appendChild(mtEl);
+          go.appendChild(document.createTextNode(" - " + f + (name && name !== f ? " " : "")));
+          if (name && name !== f) {
+            var mnEl = document.createElement("span");
+            mnEl.textContent = name;
+            markRun5582(mnEl, [q]);
+            go.appendChild(mnEl);
+          }
           go.setAttribute("aria-label", T("Jump to moment") + " " + f);
           go.addEventListener("click", function () {
             if (id === curId) { manualSeek(m.t); send("playVideo"); }
