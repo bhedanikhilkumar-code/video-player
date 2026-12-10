@@ -18401,7 +18401,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (!prefs.bestStreak || typeof prefs.bestStreak !== "object") prefs.bestStreak = {};
     if (st2 > (prefs.bestStreak[g] || 0)) { prefs.bestStreak[g] = st2; savePrefs(); }
     var best = prefs.bestStreak[g] || 0;
-    status.textContent = T("Today") + ": " + fmtWatch(Math.min(today, need)) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + st2 + " " + T(st2 === 1 ? "day streak" : "day streaks") : "") + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
+    // Round 3420 fix: the line showed the watched time capped at the goal, so three hours watched
+    // against a one-hour goal read "Today: 1 hr / 1 hr" - a number that was simply wrong. It shows
+    // the time actually watched now; the percentage still stops at 100%.
+    status.textContent = T("Today") + ": " + fmtWatch(today) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + st2 + " " + T(st2 === 1 ? "day streak" : "day streaks") : "") + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
   }
   (function () {
     var chips = $("goalChips"); if (!chips) return;
@@ -18448,7 +18451,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var tw = 0;
     for (var wi = 0; wi < 7; wi++) tw += Math.floor(stats.days[dayKey(new Date(Date.now() - wi * 86400000))] || 0);
     var need = g * 60, pct = Math.min(100, Math.round(tw / need * 100));
-    status.textContent = T("This week") + ": " + fmtWatch(Math.min(tw, need)) + " / " + fmtWatch(need) + " (" + pct + "%)" + (tw >= need ? " · " + T("Goal reached!") : "");
+    // Round 3420 fix: same capped figure on the weekly line; it shows the week actually watched.
+    status.textContent = T("This week") + ": " + fmtWatch(tw) + " / " + fmtWatch(need) + " (" + pct + "%)" + (tw >= need ? " · " + T("Goal reached!") : "");
   }
   (function () {
     var chips = $("wgoalChips"); if (!chips) return;
