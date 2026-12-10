@@ -6960,13 +6960,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var queueToLaterBtn = $("queueToLaterBtn");
   if (queueToLaterBtn) queueToLaterBtn.addEventListener("click", function () {
     if (!lib.queue.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
-    var snap = lib.later.slice(), added = 0;
+    // Round 7351: the cap skip was silent here, and when nothing fitted the message claimed everything
+    // was already saved. Both are counted now, so a full list is named instead of misreported.
+    var snap = lib.later.slice(), added = 0, full7351 = 0;
     lib.queue.forEach(function (q) {
-      if (findIn(lib.later, q.id) < 0 && lib.later.length < 50) { lib.later.push({ id: q.id, title: q.title, ts: Date.now() }); added++; }
+      if (findIn(lib.later, q.id) >= 0) return;
+      if (lib.later.length >= 50) { full7351++; return; }
+      lib.later.push({ id: q.id, title: q.title, ts: Date.now() }); added++;
     });
-    if (!added) { showLibErr(T("Everything in the queue is already in Watch later.")); return; }
+    if (!added) { showLibErr(full7351 ? T("Watch later is full at 50 videos.") : T("Everything in the queue is already in Watch later.")); return; }
     saveLib(); renderLib(); showLibErr("");
-    toastUndo(added === 1 ? T("1 video saved to Watch later") : added + " " + T("videos saved to Watch later"), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later restored"));
+    toastUndo((added === 1 ? T("1 video saved to Watch later") : added + " " + T("videos saved to Watch later")) + (full7351 ? " " + full7351 + " " + T("left out - Watch later is full at 50.") : ""), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later restored"));
   });
   // Round 210 new 3: Save all to favourites - the queue could be saved to Watch later, as a playlist or as a
   // text file, but not kept as favourites in one tap. Videos not yet favourites go to the top of Favourites
