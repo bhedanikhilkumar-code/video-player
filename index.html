@@ -7295,7 +7295,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (prefs.laterUnwatched && lib.later.length) return T("Everything here is watched. Turn the filter off to see the full list.");
     return T("Nothing saved for later yet. Load a video and tap Watch later.");
   }
-  function histView() { var v = typeof histSort !== "undefined" && histSort ? histSort.view(lib.hist) : lib.hist; if (prefs.histUnwatched === true) v = v.filter(function (x) { return !(x && x.done === true); }); if (prefs.histHideShorts === true) v = v.filter(function (x) { return !(x && typeof x.dur === "number" && x.dur > 0 && x.dur <= 60); }); if (typeof window.__histLenOk304 === "function") v = v.filter(window.__histLenOk304); return v; }
+  function histView() { var v = typeof histSort !== "undefined" && histSort ? histSort.view(lib.hist) : lib.hist; if (prefs.histUnwatched === true) v = v.filter(function (x) { return !(x && x.done === true); });
+    // Round 5601: history may omit a duration that the library already knows.
+    if (prefs.histHideShorts === true) v = v.filter(function (x) { var d = x ? queueRowDur(x.id) : 0; return !(d > 0 && d <= 60); });
+    if (typeof window.__histLenOk304 === "function") v = v.filter(window.__histLenOk304); return v; }
   function makeSortBtn(headingId, sort, items, labelKey) {
     var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.id = headingId + "SortBtn";
     b.addEventListener("click", function () { sort.toggle(); renderLib(); });
