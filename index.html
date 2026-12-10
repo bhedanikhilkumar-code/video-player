@@ -5024,7 +5024,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           if (hi475 >= 0 && lib.hist[hi475].done === true) return;
           if (typeof laterSnoozed === "function" && laterSnoozed(x)) return;
           if (typeof neverHas316 === "function" && neverHas316(x.id)) return;
-          pool.push({ id: x.id, title: x.title || "" });
+          pool.push(x);
         });
       });
       if (!pool.length) { showLibErr(T("Nothing unwatched saved to shuffle.")); return; }
@@ -6193,7 +6193,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!pool.length) { showLibErr(T("Nothing active in Watch later to shuffle.")); return; }
     // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
-    lib.queue = plShuffled(pool.map(function (it) { return { id: it.id, title: it.title || "" }; }));
+    lib.queue = plShuffled(pool);
     qPos = -1; resetShuffle(); saveLib(); renderLib(); showLibErr("");
     toastUndo(T("Playing Watch later in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
     playQueueAt(0);
@@ -6219,7 +6219,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!pool.length) { showLibErr(T("No favourites to shuffle.")); return; }
     // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
-    lib.queue = plShuffled(pool.map(function (it) { return { id: it.id, title: it.title || "" }; }));
+    lib.queue = plShuffled(pool);
     qPos = -1; resetShuffle(); saveLib(); renderLib(); showLibErr("");
     toastUndo(T("Playing favourites in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
     playQueueAt(0);
@@ -16541,7 +16541,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "Playlist order restored": ["प्लेलिस्ट का क्रम पहले जैसा", "પ્લેલિસ્ટનો ક્રમ પહેલા જેવો"]
   });
   function plShuffled(items) {
-    var a = items.map(function (x) { return { id: x.id, title: x.title }; });
+    // Round 7385 fix: every row was rebuilt as {id, title}, so a pinned saved video lost its pin and note on the way
+    // into the shuffled queue - and the queue's clean-up chips could then drop it. The fields travel now.
+    var a = items.map(function (x) { var o = { id: x.id, title: x.title }; if (x.pin === true) o.pin = true; if (typeof x.why === "string" && x.why.trim()) o.why = x.why; return o; });
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
     if (a.length > 1 && items[0] && a[0].id === items[0].id) { var k = 1 + Math.floor(Math.random() * (a.length - 1)); var u = a[0]; a[0] = a[k]; a[k] = u; }
     return a;
@@ -29344,7 +29346,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (!pool.length) { showLibErr(T("No unwatched videos to shuffle.")); return; }
         // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
         var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
-        lib.queue = plShuffled(pool.map(function (it) { return { id: it.id, title: it.title || "" }; }));
+        lib.queue = plShuffled(pool);
         qPos = -1; resetShuffle(); saveLib(); renderLib(); showLibErr("");
         toastUndo(T("Playing unwatched in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
         playQueueAt(0);
@@ -55181,7 +55183,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       });
       shuf.addEventListener("click", function () {
         var pool = pool478(); if (!pool.length) { toast(T("Nothing matches these rules yet.")); return; }
-        var items = plShuffled(pool.map(function (x) { return { id: x.id, title: x.title || titleFor(x.id) || "" }; })).slice(0, 50);
+        var items = plShuffled(pool).slice(0, 50);
         var snap478 = lib.queue.slice(), sp478 = qPos, sa478 = qAfter;
         lib.queue = items; qPos = -1; resetShuffle(); saveLib(); renderLib(); showLibErr("");
         toastUndo(T("Playing the smart list shuffled."), function () { lib.queue = snap478; qPos = sp478; qAfter = sa478; saveLib(); renderLib(); }, T("Queue restored"));
