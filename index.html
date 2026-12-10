@@ -896,6 +896,12 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
 .dark .note-badge { background: rgba(52,96,220,.96); color: #fff; }
 .lib-open .note-badge.moment-badge { bottom: 74px; background: rgba(125,80,205,.96); }
 .dark .note-badge.moment-badge { background: rgba(125,85,210,.96); }
+/* Round 5558: the run the library search matched, marked inside the row's own text. A
+   background tint only, no padding or border, so a row never changes size when the mark
+   appears. Kept legible in both themes and over long Hindi and Gujarati titles. */
+.lshl5558 { background: rgba(255,214,10,.45); color: inherit; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+:root[data-theme="dark"] .lshl5558 { background: rgba(255,214,10,.30); }
+html.cb-safe .lshl5558 { background: rgba(230,159,0,.45); }
 .goal-row .row { gap: 6px; }
 </style>
 <style id="liquid-glass-ui">
@@ -14693,6 +14699,61 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // Playlists) hide rows without the search box knowing, so a query whose only match was
   // in a length bucket that is switched off ended at "Nothing matches. Try another word." -
   // the word was right and the filter was the reason. These read the four saved choices.
+  // Round 5558 new: the search marked nothing in a result row, so a row that matched on its
+  // title looked like every other row and the only way to see why it was there was to read
+  // it again. The run the word matched is now marked inside the row's own text: plain words
+  // and "quoted phrases" from the query, never the leave-out words or the operators. Marking
+  // is a background tint on a span, so nothing moves.
+  var LIB_HL_CLASS5558 = "lshl5558";
+  function libHlClear5558(root) {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll("." + LIB_HL_CLASS5558), function (sp) {
+      var p = sp.parentNode;
+      if (!p) return;
+      p.replaceChild(document.createTextNode(sp.textContent), sp);
+      if (p.normalize) p.normalize();
+    });
+  }
+  function libHlPaint5558(el, terms) {
+    if (!el || !terms || !terms.length) return;
+    var text = el.textContent || "";
+    if (!text) return;
+    var low = text.toLowerCase(), hits = [];
+    terms.forEach(function (t) {
+      if (!t) return;
+      var from = 0, at;
+      while ((at = low.indexOf(t, from)) !== -1) { hits.push([at, at + t.length]); from = at + t.length; }
+    });
+    if (!hits.length) return;
+    hits.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
+    var spans = [];
+    hits.forEach(function (h) {
+      var last = spans[spans.length - 1];
+      if (last && h[0] <= last[1]) { if (h[1] > last[1]) last[1] = h[1]; } else spans.push([h[0], h[1]]);
+    });
+    el.textContent = "";
+    var pos = 0;
+    spans.forEach(function (h) {
+      if (h[0] > pos) el.appendChild(document.createTextNode(text.slice(pos, h[0])));
+      var sp = document.createElement("span");
+      sp.className = LIB_HL_CLASS5558;
+      sp.textContent = text.slice(h[0], h[1]);
+      el.appendChild(sp);
+      pos = h[1];
+    });
+    if (pos < text.length) el.appendChild(document.createTextNode(text.slice(pos)));
+  }
+  // The title of a library row sits in the innermost span of its open button; a playlist row
+  // keeps its name in .pl-name. Anything else is left alone.
+  function libHlTarget5558(li) {
+    var name = li.querySelector(".pl-name");
+    if (name) return name;
+    var open = li.querySelector(".lib-open");
+    if (!open) return null;
+    var outer = open.querySelector("span");
+    if (!outer) return null;
+    return outer.querySelector("span") || outer;
+  }
   var LIB_LEN_KEYS5556 = ["vp-favlen.v1", "vp-histlen.v1", "vp-laterlen.v1", "vp-pllen.v1"];
   function libLenFilterOn5556() {
     try {
@@ -14884,6 +14945,23 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (lenOffBtn5556) {
       lenOffBtn5556.hidden = !deadEnd5556;
       lenOffBtn5556.style.display = deadEnd5556 ? "" : "none";
+    }
+    // Round 5558: mark the matched run in every row the search is showing. The marks are
+    // cleared first, so a word that no longer matches leaves no stale tint behind.
+    var hlRoots5558 = [queueList, laterList, favList, histList, $("continueList"), $("archList388"), plList];
+    hlRoots5558.forEach(libHlClear5558);
+    if (q) {
+      var hlTerms5558 = sqParse259(q).words;
+      if (hlTerms5558 && hlTerms5558.length) {
+        hlRoots5558.forEach(function (ul) {
+          if (!ul) return;
+          Array.prototype.forEach.call(ul.children, function (li) {
+            if (!li.querySelector || li.querySelector(".lib-empty")) return;
+            if (li.style.display === "none") return;
+            libHlPaint5558(libHlTarget5558(li), hlTerms5558);
+          });
+        });
+      }
     }
     libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : T("Nothing matches. Try another word.")) : "";
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
