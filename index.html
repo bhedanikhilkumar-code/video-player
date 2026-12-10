@@ -30543,7 +30543,9 @@ var rows=['title,link,watched_at,minutes_watched,length_minutes,finished'];
 lib.hist.forEach(function(x){rows.push([q(x.title||x.id),q('https://youtu.be/'+x.id),q(x.ts?new Date(x.ts).toISOString():''),Math.round((x.t||0)/6)/10,Math.round((x.dur||0)/6)/10,x.done===true?'yes':'no'].join(','));});
 var blob=new Blob(['\ufeff'+rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');
 a.href=u;a.download='video-player-history.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);
-toast(T('History saved as CSV'));});
+// Round 7373 fix: this export writes the whole stored history while the text export beside it writes the filtered
+// view, and the toast said neither - with a filter hiding every row the CSV still saved everything. It says so now.
+toast(T('History saved as CSV')+' · '+T('the whole history, filters ignored'));});
 (window.__relang=window.__relang||[]).push(paint);paint();})();
 Object.assign(TR_MSG, {"Watch later overlap": ["बाद में देखें और पसंदीदा में दोहराव", "પછી જુઓ અને ફેવરિટમાં બેવડું"], "Also in Favourites:": ["पसंदीदा में भी:", "ફેવરિટમાં પણ:"], "remove from Watch later": ["बाद में देखें से हटाएँ", "પછી જુઓમાંથી દૂર કરો"], "Removed from Watch later:": ["बाद में देखें से हटाए:", "પછી જુઓમાંથી દૂર કર્યા:"]});
 (function(){var row=$('laterOverlap');if(!row)return;
