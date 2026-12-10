@@ -29160,7 +29160,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var snap = JSON.stringify({ f: lib.favs, l: lib.later }), list = u.toLater ? lib.later : lib.favs;
       pickN.forEach(function (x) { var row = { id: x.id, title: x.title || titleFor(x.id) }; if (u.toLater) row.ts = Date.now(); list.push(row); });
       saveLib(); renderLib(); refresh();
-      toastUndo(T("Imported from history file") + " " + pickN.length, function () { var o = JSON.parse(snap); lib.favs = o.f; lib.later = o.l; saveLib(); renderLib(); refresh(); }, T("Import undone"));
+      // Round 7358: the Watch later cap cut this import short with no word - the button said (50) before the
+      // tap, but the result line counted only what went in, so the videos left out were invisible afterwards.
+      var left7358 = u.toLater ? u.all.length - pickN.length : 0;
+      toastUndo(T("Imported from history file") + " " + pickN.length + (left7358 ? " - " + left7358 + " " + T("more did not fit - Watch later is full at 50.") : ""), function () { var o = JSON.parse(snap); lib.favs = o.f; lib.later = o.l; saveLib(); renderLib(); refresh(); }, T("Import undone"));
     });
   })();
 
