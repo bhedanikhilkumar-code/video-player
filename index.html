@@ -38427,9 +38427,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // state all behave exactly like a tap there; app-wide like play, so it answers with a
     // device file in front too (music mode has its own local-file view).
     if (act === "music") { var mm476 = $("musicModeBtn"); if (mm476) mm476.click(); return true; }
-    // Round 5905 fix (w2): with a device file in front these actions still belong to the
-    // YouTube player (round 403), but the key is now the reader's own, so the press used to
-    // do nothing at all. It says why.
+    // Round 5906 fix (w2): mute and loop work on the video element itself, so a key bound to
+    // them was refused with "that action needs a YouTube video" while a device file was in
+    // front, although the file's own M and O keys do exactly this. Both answer the file now.
+    if (lpOn403 && (act === "mute" || act === "loop")) {
+      if (act === "mute") { lpv403.muted = !lpv403.muted; toast(lpv403.muted ? T("Muted") : T("Sound on")); }
+      else { lpv403.loop = !lpv403.loop; toast(lpv403.loop ? T("Repeat file: on") : T("Repeat file: off")); }
+      return true;
+    }
+    // Round 5905 fix (w2): with a device file in front the actions that belong to the YouTube
+    // player (round 403) still stay off it, but the key is the reader's own, so the press says
+    // why instead of doing nothing at all.
     if (lpOn403 && act !== "speed" && act !== "sleep") { toast(T("That action needs a YouTube video.")); return true; }
     // Round 405 fix 1: run the existing Moments buttons, not a parallel hop (below).
     if (act === "marknext" || act === "markprev") {
