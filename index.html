@@ -3626,6 +3626,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Not added because the channel list is full at {n}: ": ["जोड़े नहीं गए क्योंकि चैनल सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે ચેનલ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the lyrics list is full at {n}: ": ["जोड़े नहीं गए क्योंकि लिरिक्स सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે લિરિક્સ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the moment lists are full: ": ["जोड़े नहीं गए क्योंकि पल की सूचियां भरी हैं: ", "ઉમેર્યા નથી કારણ કે ક્ષણોની યાદીઓ ભરાઈ ગઈ છે: "],
+   "Not added because the practice loop lists are full: ": ["जोड़े नहीं गए क्योंकि अभ्यास लूप सूचियां भरी हैं: ", "ઉમેર્યા નથી કારણ કે પ્રેક્ટિસ લૂપ યાદીઓ ભરાઈ ગઈ છે: "],
    "Name this moment": ["इस पल को नाम दें", "આ ક્ષણને નામ આપો"],
    "This video already has that moment.": ["यह पल इस वीडियो में पहले से है.", "આ ક્ષણ આ વીડિયોમાં પહેલેથી છે."],
    "No moments saved for this video yet.": ["इस वीडियो के लिए अभी कोई पल सेव नहीं है.", "આ વીડિયો માટે હજુ કોઈ ક્ષણ સેવ નથી."],
@@ -9389,18 +9390,23 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     return x && typeof x.name === "string" && x.name.trim() && typeof x.a === "number" && typeof x.b === "number" && isFinite(x.a) && isFinite(x.b) && x.a >= 0 && x.b > x.a && x.b <= 604800;
   }
   function mergePracticeLoops(data) {
-    var added = 0;
-    if (!data || typeof data !== "object" || Array.isArray(data)) return added;
+    var added = 0, dropped3327 = 0;
+    // Round 3327 fix 1: loops beyond the device 200 videos were dropped in silence; the count
+    // rides back on the function so the import can say what it left out.
+    if (!data || typeof data !== "object" || Array.isArray(data)) { mergePracticeLoops.lastDropped = 0; return added; }
     Object.keys(data).slice(0, 200).forEach(function (id) {
       if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || !Array.isArray(data[id])) return;
-      if (!practiceLoops[id] && Object.keys(practiceLoops).length >= 200) return;
+      if (!practiceLoops[id] && Object.keys(practiceLoops).length >= 200) { dropped3327 += data[id].filter(validPracticeLoop).length; return; }
       var arr = practiceLoops[id] || [];
       data[id].slice(0, 12).forEach(function (x) {
-        if (!validPracticeLoop(x) || arr.length >= 12 || arr.some(function (y) { return y.a === x.a && y.b === x.b; })) return;
+        if (!validPracticeLoop(x)) return;
+        if (arr.some(function (y) { return y.a === x.a && y.b === x.b; })) return;
+        if (arr.length >= 12) { dropped3327++; return; }
         arr.push({ name: x.name.trim().slice(0, 40), a: x.a, b: x.b }); added++;
       });
       if (arr.length) practiceLoops[id] = arr;
     });
+    mergePracticeLoops.lastDropped = dropped3327;
     return added;
   }
   try { mergePracticeLoops(JSON.parse(localStorage.getItem(PRACTICE_KEY) || "{}")); } catch (e) {}
@@ -16729,6 +16735,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // was practice loops read "Imported 0 queued, 0 favourites and 0 playlists." with no
         // sign the loops came back. The count is carried to the result line below.
         var pnLoops3317 = mergePracticeLoops(d.practiceLoops);
+        var pnLoopsDrop3327 = mergePracticeLoops.lastDropped || 0;
         if (pnLoops3317) { savePracticeLoops(); renderPracticeLoops(); }
         var qn = 0, fn = 0, capN = 0;
         // Round 3319 fix 1: a backup history rows beyond this device cap were dropped in
@@ -16987,6 +16994,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (ccapN3324) libBackupMsg.textContent += " " + T("Not added because the channel list is full at {n}: ").replace("{n}", 30) + ccapN3324 + ".";
         if (lcapN3325) libBackupMsg.textContent += " " + T("Not added because the lyrics list is full at {n}: ").replace("{n}", 100) + lcapN3325 + ".";
         if (mcapN3325) libBackupMsg.textContent += " " + T("Not added because the moment lists are full: ") + mcapN3325 + ".";
+        if (pnLoopsDrop3327) libBackupMsg.textContent += " " + T("Not added because the practice loop lists are full: ") + pnLoopsDrop3327 + ".";
         // Round 526 fix 1: Watch later items always imported (ln counted them, and the
         // preview dialog named them), but the done message never said so - a backup that
         // only added Watch later entries read "Imported 0 queued, 0 favourites and 0
