@@ -29974,6 +29974,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function paint(){card.querySelector('summary').textContent=T('Activity calendar');card.querySelector('.r239-desc').textContent=T('Each day you watched is shaded by how long. Kept for the last 100 days.');
     $('acPrev').textContent='‹';$('acPrev').setAttribute('aria-label',T('Previous month'));$('acNext').textContent='›';$('acNext').setAttribute('aria-label',T('Next month'));
     $('acTitle').textContent=mon.toLocaleDateString(loc(),{month:'long',year:'numeric'});
+    $('acNext').disabled=(new Date(mon.getFullYear(),mon.getMonth()+1,1,12).getTime()>Date.now());
     var g=$('acGrid');g.textContent='';g.setAttribute('aria-label',T('Activity calendar'));var first=(mon.getDay()+6)%7;
     for(var w=0;w<7;w++){var h=document.createElement('div');h.className='ac-h';h.setAttribute('aria-hidden','true');h.textContent=new Date(2024,0,1+w).toLocaleDateString(loc(),{weekday:'narrow'});g.appendChild(h);}
     for(var e=0;e<first;e++){var x=document.createElement('div');x.className='ac-e';g.appendChild(x);}
