@@ -15707,7 +15707,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (seen358[it.id]) return; seen358[it.id] = 1;
       if (findIn(lib.later, it.id) >= 0) return;
       if (lib.later.length + add358.length >= 50) { full358++; return; }
-      add358.push({ id: it.id, title: it.title || "", ts: Date.now() });
+      // Round 7380 fix: the hit was rebuilt as {id, title, ts}, so a pinned favourite found by the search arrived in
+      // Watch later unpinned and without its note - and Tidy Watch later and the 50-cap trim may then drop it.
+      var itL7380 = { id: it.id, title: it.title || "", ts: Date.now() };
+      if (it.pin === true) itL7380.pin = true;
+      if (typeof it.why === "string" && it.why.trim()) itL7380.why = it.why;
+      add358.push(itL7380);
     });
     if (!add358.length) { showLibErr(T(full358 ? "Watch later is full (50 videos). Remove one first." : "Everything that matches is already in Watch later.")); return; }
     showLibErr("");
