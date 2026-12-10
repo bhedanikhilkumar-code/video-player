@@ -1206,6 +1206,10 @@ body:has(#playerDock.is-mini) #vpToast{bottom:min(calc(12px + env(safe-area-inse
    screen - 616px above the bottom edge on a 1280x900 window. Here it keeps the bottom edge and
    stops short of the dock column instead. */
 @media (min-width:1040px){
+  /* Round 3360: the sleep timer's pill had the same ride-up, so on a wide window it parked 642px
+     above the bottom edge - a control floating in the middle of the screen. It keeps the bottom
+     edge here too, and the note that clears it stays above it. */
+  body:has(#playerDock.is-mini) #sleepPill{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
   body:has(#playerDock.is-mini) #vpToast{bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));max-width:min(92vw,calc(100vw - var(--vp-dock-w,360px) - 36px))}
   body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:calc(72px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px))}
 }
