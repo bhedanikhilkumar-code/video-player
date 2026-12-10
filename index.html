@@ -23109,25 +23109,41 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   // Round 5582: the two "find in all" boxes list what matched, but the run that matched was
   // left plain in the chip - the library search marks it, so a result you had to read twice to
   // see why was the odd one out. Same tint, same inline span, so a chip keeps its size.
-  function markRun5582(el, words) {
+  function markRun5582(el, words, markClass) {
+    markClass = markClass || "lshl5558";
     if (!el || !words || !words.length) return;
     words.forEach(function (w) {
       if (!w) return;
       var nodes = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n;
       while ((n = tw.nextNode())) nodes.push(n);
       nodes.forEach(function (node) {
-        if (node.parentNode && node.parentNode.className === "lshl5558") return;
+        if (node.parentNode && node.parentNode.className === markClass) return;
         var text = node.nodeValue || "", low = text.toLowerCase(), at = low.indexOf(w);
         if (at < 0) return;
+        // Round 5595: lowercasing can expand a letter (İ becomes i plus a dot).
+        // In that case translate the folded offsets back to the original string.
+        var starts, ends;
+        if (low.length !== text.length) {
+          starts = []; ends = [];
+          var original = 0;
+          for (var ch of text) {
+            var end = original + ch.length;
+            for (var j = 0; j < ch.toLowerCase().length; j++) { starts.push(original); ends.push(end); }
+            original = end;
+          }
+        }
         var frag = document.createDocumentFragment(), last = 0;
         while (at >= 0) {
-          if (at > last) frag.appendChild(document.createTextNode(text.slice(last, at)));
-          var sp = document.createElement("span");
-          sp.className = "lshl5558";
-          sp.textContent = text.slice(at, at + w.length);
-          frag.appendChild(sp);
-          last = at + w.length;
-          at = low.indexOf(w, last);
+          var after = at + w.length, from = starts ? starts[at] : at, to = ends ? ends[after - 1] : after;
+          if (from >= last) {
+            if (from > last) frag.appendChild(document.createTextNode(text.slice(last, from)));
+            var sp = document.createElement("span");
+            sp.className = markClass;
+            sp.textContent = text.slice(from, to);
+            frag.appendChild(sp);
+            last = to;
+          }
+          at = low.indexOf(w, after);
         }
         if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
         if (node.parentNode) node.parentNode.replaceChild(frag, node);
@@ -43755,27 +43771,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!open || !q) return;
       qWords5579(q).forEach(function (w) { qFilterMarkWord5566(open, w); });
     }
-    function qFilterMarkWord5566(open, q) {
-      var nodes = [], w = document.createTreeWalker(open, NodeFilter.SHOW_TEXT, null), n;
-      while ((n = w.nextNode())) nodes.push(n);
-      nodes.forEach(function (node) {
-        if (node.parentNode && node.parentNode.className === "qhl5565") return;
-        var text = node.nodeValue || "", low = text.toLowerCase(), at = low.indexOf(q);
-        if (at < 0) return;
-        var frag = document.createDocumentFragment(), last = 0;
-        while (at >= 0) {
-          if (at > last) frag.appendChild(document.createTextNode(text.slice(last, at)));
-          var sp = document.createElement("span");
-          sp.className = "qhl5565";
-          sp.textContent = text.slice(at, at + q.length);
-          frag.appendChild(sp);
-          last = at + q.length;
-          at = low.indexOf(q, last);
-        }
-        if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
-        if (node.parentNode) node.parentNode.replaceChild(frag, node);
-      });
-    }
+    // Keep the queue's own mark class so clearing its filter leaves library marks in place.
+    function qFilterMarkWord5566(open, q) { markRun5582(open, [q], "qhl5565"); }
     function applyQFilter297() {
       var q = (inp.value || "").trim().toLowerCase();
       var rows = ul.querySelectorAll("li"), tot = 0, vis = 0, own = 0;
