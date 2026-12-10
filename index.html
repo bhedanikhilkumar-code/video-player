@@ -8854,7 +8854,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         favCtl.hidden.push(d.sel); favCtlSave(); favCtlRender();
         if (typeof toastUndo === "function") toastUndo(T("Dropped from Often used."), function () { favCtl.hidden = favCtl.hidden.filter(function (s) { return s !== d.sel; }); favCtlSave(); favCtlRender(); }, T("Often-used controls restored."));
       }
-      b.addEventListener("pointerdown", function () { lpDone = false; if (lpTimer) clearTimeout(lpTimer); lpTimer = setTimeout(drop, 600); });
+      var hx439 = 0, hy439 = 0;
+      b.addEventListener("pointerdown", function (e) { lpDone = false; if (lpTimer) clearTimeout(lpTimer); hx439 = e.clientX; hy439 = e.clientY; lpTimer = setTimeout(drop, 600); });
+      b.addEventListener("pointermove", function (e) { if (lpTimer && (Math.abs(e.clientX - hx439) > 10 || Math.abs(e.clientY - hy439) > 10)) { clearTimeout(lpTimer); lpTimer = 0; } });
       ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { b.addEventListener(ev, function () { if (lpTimer) clearTimeout(lpTimer); lpTimer = 0; }); });
       b.addEventListener("contextmenu", function (e) { e.preventDefault(); drop(); });
       chips.appendChild(b);
@@ -19199,8 +19201,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       prefs.looks301.forEach(function (lk) {
         var c = document.createElement("button"); c.type = "button"; c.className = "chip"; c.textContent = lk.name;
         c.title = T("Tap to wear this look, hold to remove it");
-        var holdT301 = null, held301 = false;
-        c.addEventListener("pointerdown", function () { held301 = false; clearTimeout(holdT301); holdT301 = setTimeout(function () { held301 = true; looksRemove301(lk); }, 600); });
+        var holdT301 = null, held301 = false, hx301 = 0, hy301 = 0;
+        c.addEventListener("pointerdown", function (e) { held301 = false; clearTimeout(holdT301); hx301 = e.clientX; hy301 = e.clientY; holdT301 = setTimeout(function () { held301 = true; looksRemove301(lk); }, 600); });
+        // Round 3325: a finger that slides is scrolling, not holding - without this the
+        // hold fired mid-swipe and deleted the look.
+        c.addEventListener("pointermove", function (e) { if (holdT301 && (Math.abs(e.clientX - hx301) > 10 || Math.abs(e.clientY - hy301) > 10)) { clearTimeout(holdT301); holdT301 = null; } });
         ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { c.addEventListener(ev, function () { clearTimeout(holdT301); }); });
         c.addEventListener("click", function () {
           if (held301) { held301 = false; return; }
@@ -74985,6 +74990,10 @@ if (window.__vpApplyLang) window.__vpApplyLang();
 /* The slider track is only 10px tall; pad the input so a thumb-sized touch lands on it. */
 @media (pointer:coarse),(max-width:520px){:is(#vol,#dimRange,#lpGain,#lpEqB,#lpEqM,#lpEqT,#lpBal,#lpZoom){box-sizing:content-box;padding-block:14px}}
 @media (pointer:coarse),(max-width:520px){#secAllBtn.sec-all-btn{min-height:44px;font-size:12px;padding:6px 14px}}
+/* Round 3325: a long press is the app's own gesture on these chips (hold a look to remove
+   it, hold an Often-used control to drop it), so iOS must not answer it with its text
+   selection menu and the hold must not select the label instead of acting. */
+#myLooksRow301 .chip,#favCtlChips .chip{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 /* Round 3324: iOS Safari magnifies the whole page when a field smaller than 16px takes
    focus, and it never zooms back out when the keyboard closes - typing in any panel
    search box, a date or time picker, the lock password or the local link box left the
