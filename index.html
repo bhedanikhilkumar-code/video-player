@@ -18667,7 +18667,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var todayEl = $("statsToday"), daysEl = $("statsDays");
     if (todayEl) {
       var tSecs = Math.floor(stats.days[dayKey(new Date())] || 0);
-      todayEl.textContent = hasAny ? T("Today") + ": " + fmtWatch(tSecs) : "";
+      // Round 3437 fix: a day with nothing watched read "Today: 0 sec" here while the chart under it
+      // and the calendar said "No watching" about the same day. The line uses the chart's words now,
+      // so one state has one name on the panel; a day with watching still shows its time.
+      todayEl.textContent = hasAny ? T("Today") + ": " + (tSecs > 0 ? fmtWatch(tSecs) : T("No watching")) : "";
       todayEl.hidden = !hasAny;
     }
     if (daysEl) {
