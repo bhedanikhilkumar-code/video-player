@@ -2290,7 +2290,10 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <li id="sc1"><b>Space</b> or <b>K</b>: play / pause</li>
             <li id="sc2"><b>Left / Right</b>: back / forward 5 seconds</li>
             <li id="sc3"><b>J / L</b>: back / forward 10 seconds</li>
+            <li id="sc53"><b>[</b> / <b>]</b>: back / forward 30 seconds</li>
+            <li id="sc54"><b>Page Up</b> / <b>Page Down</b>: back / forward 1 minute</li>
             <li id="sc4"><b>Up / Down</b>: volume up / down</li>
+            <li id="sc55"><b>+</b> / <b>-</b>: volume up / down</li>
             <li id="sc5"><b>M</b>: mute, <b>F</b>: full screen, <b>R</b>: loop on / off, <b>N</b>: next in queue</li>
             <li id="sc6"><b>0 - 9</b>: jump to 0% - 90% of the video</li>
             <li id="sc7"><b>C</b>: subtitles on / off</li>
@@ -2339,6 +2342,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <li id="sc50"><b>F8</b> with a file open: subtitle timing back to zero</li>
             <li id="sc51"><b>F9</b> with a file open: save the subtitles with the new timing</li>
             <li id="sc52"><b>F10</b> with a file open: sound back to normal (boost, balance, equalizer)</li>
+            <li id="sc56"><b>\</b> with a file open: playback speed back to 1x</li>
           </ul>
           <div class="row" id="xkRow280" style="margin-top:8px;flex-wrap:wrap;align-items:center;gap:8px">
             <span class="label" id="xkLab280">Your own keys</span>
@@ -11360,7 +11364,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   Object.assign(TR_MSG, {"Key echo": ["की इको", "કી ઇકો"]});
   var keyEchoMap = {
     " ":[1,0], "k":[1,1], "arrowleft":[2,0], "arrowright":[2,0],
-    "j":[3,0], "l":[3,0], "arrowup":[4,0], "arrowdown":[4,0],
+    "j":[3,0], "l":[3,0],
+    // Round 5538 fix: [ ] (30 seconds), Page Up / Page Down (1 minute), + / - (volume) and
+    // \ (speed back to 1x with a file open) all worked but were missing from this list, so
+    // pressing them lit no key cap. They have their own rows now (sc53-sc56).
+    "[":[53,0], "]":[53,1], "pageup":[54,0], "pagedown":[54,1],
+    "arrowup":[4,0], "arrowdown":[4,0], "+":[55,0], "=":[55,0], "-":[55,1], "_":[55,1], "\\":[56,0],
     "m":[5,0], "f":[5,1], "r":[5,2], "n":[5,3],
     "c":[7,0], "?":[8,0], "a":[9,0], "b":[9,1], "x":[9,2],
     "t":[10,0], "s":[11,0], ",":[12,0], ".":[12,1],
@@ -20363,7 +20372,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     ["#sc1", "<b>Space</b> or <b>K</b>: play / pause", "<b>Space</b> या <b>K</b>: चलाएं / रोकें"],
     ["#sc2", "<b>Left / Right</b>: back / forward 5 seconds", "<b>Left / Right</b>: 5 सेकंड पीछे / आगे"],
     ["#sc3", "<b>J / L</b>: back / forward 10 seconds", "<b>J / L</b>: 10 सेकंड पीछे / आगे"],
+    ["#sc53", "<b>[</b> / <b>]</b>: back / forward 30 seconds", "<b>[</b> / <b>]</b>: 30 सेकंड पीछे / आगे"],
+    ["#sc54", "<b>Page Up</b> / <b>Page Down</b>: back / forward 1 minute", "<b>Page Up</b> / <b>Page Down</b>: 1 मिनट पीछे / आगे"],
     ["#sc4", "<b>Up / Down</b>: volume up / down", "<b>Up / Down</b>: आवाज़ बढ़ाएं / घटाएं"],
+    ["#sc55", "<b>+</b> / <b>-</b>: volume up / down", "<b>+</b> / <b>-</b>: आवाज़ बढ़ाएं / घटाएं"],
     ["#sc5", "<b>M</b>: mute, <b>F</b>: full screen, <b>R</b>: loop on / off, <b>N</b>: next in queue", "<b>M</b>: म्यूट, <b>F</b>: फुल स्क्रीन, <b>R</b>: लूप चालू / बंद, <b>N</b>: कतार में अगला"],
     ["#sc6", "<b>0 - 9</b>: jump to 0% - 90% of the video", "<b>0 - 9</b>: वीडियो के 0% - 90% पर जाएं"],
     ["#sc7", "<b>C</b>: subtitles on / off", "<b>C</b>: सबटाइटल चालू / बंद"],
@@ -20410,6 +20422,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     ["#sc50", "<b>F8</b> with a file open: subtitle timing back to zero", "<b>F8</b> फ़ाइल खुली होने पर: सबटाइटल टाइमिंग वापस शून्य"],
     ["#sc51", "<b>F9</b> with a file open: save the subtitles with the new timing", "<b>F9</b> फ़ाइल खुली होने पर: नई टाइमिंग के साथ सबटाइटल सेव करें"],
     ["#sc52", "<b>F10</b> with a file open: sound back to normal (boost, balance, equalizer)", "<b>F10</b> फ़ाइल खुली होने पर: साउंड वापस सामान्य (बूस्ट, बैलेंस, इक्वलाइज़र)"],
+    ["#sc56", "<b>\\</b> with a file open: playback speed back to 1x", "<b>\\</b> फ़ाइल खुली होने पर: प्लेबैक स्पीड वापस 1x"],
     ["#faq7a", "See the <a href=\"#backgroundHelp\">Listening help card</a> below the player for simple steps and the screen-off limits.", "सरल कदम और स्क्रीन बंद होने की सीमाओं के लिए प्लेयर के नीचे <a href=\"#backgroundHelp\">सुनने की मदद</a> कार्ड देखें."]
   ];
   var I18N_GU_HTML = {
@@ -20451,6 +20464,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
  "#sc49": "<b>F6</b> <b>F7</b> ફાઇલ ખુલ્લી હોય ત્યારે: સબટાઇટલ 0.5 સેકંડ વહેલા અથવા મોડા",
  "#sc50": "<b>F8</b> ફાઇલ ખુલ્લી હોય ત્યારે: સબટાઇટલ ટાઇમિંગ પાછું શૂન્ય",
  "#sc51": "<b>F9</b> ફાઇલ ખુલ્લી હોય ત્યારે: નવા ટાઇમિંગ સાથે સબટાઇટલ સેવ કરો",
+ "#sc53": "<b>[</b> / <b>]</b>: 30 સેકંડ પાછળ / આગળ",
+ "#sc54": "<b>Page Up</b> / <b>Page Down</b>: 1 મિનિટ પાછળ / આગળ",
+ "#sc55": "<b>+</b> / <b>-</b>: અવાજ વધારો / ઘટાડો",
+ "#sc56": "<b>\\</b> ફાઇલ ખુલ્લી હોય ત્યારે: પ્લેબેક સ્પીડ પાછી 1x",
  "#sc52": "<b>F10</b> ફાઇલ ખુલ્લી હોય ત્યારે: સાઉન્ડ પાછું સામાન્ય (બૂસ્ટ, બેલેન્સ, ઇક્વેલાઇઝર)",
  "#sc1": "<b>Space</b> અથવા <b>K</b>: ચલાવો / રોકો",
  "#sc2": "<b>Left / Right</b>: 5 સેકંડ પાછળ / આગળ",
