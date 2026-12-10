@@ -65728,6 +65728,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     session.playbackState = "playing";
     document.dispatchEvent(new Event("vp-local-playing"));
   }
+  // Round 3320 fix: the lock-screen title was only written when playback started, so after choosing another file
+  // the old name stayed there until Play. It now follows the loaded file; the old file's artwork is dropped.
+  vid.addEventListener("loadedmetadata", function () {
+    if (!localSessionOwned443 || !session || !window.MediaMetadata || !session.metadata || localIndex < 0 || !localFiles[localIndex]) return;
+    if (session.metadata.title === localFiles[localIndex].name) return;
+    try { session.metadata = new MediaMetadata({ title: localFiles[localIndex].name, artist: "HD Video Player" }); } catch (e) {}
+  });
   vid.addEventListener("play",claimLocalSession);
   vid.addEventListener("timeupdate", function () { updatePosState(false); });
   ["seeked", "ratechange", "durationchange", "play", "pause"].forEach(function (ev) { vid.addEventListener(ev, function () { updatePosState(true); }); });
