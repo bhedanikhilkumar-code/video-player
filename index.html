@@ -8655,8 +8655,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var statsCopyBtn = $("statsCopyBtn");
   if (statsCopyBtn) {
     statsCopyBtn.addEventListener("click", function () {
+      // Round 3408 fix: the copy chip took five lines off the card (total, today, this week, top
+      // channel, goal) while the card itself shows yesterday, this month, vs last month, per play,
+      // best day, daily average, weekend vs weekday, watching since and the hour pattern, and the
+      // saved text file already carries them all. A paste in a chat said less than the screen it
+      // came from. It now copies the card's own lines in the card's order, after a fresh render so
+      // a paste cannot be stale.
+      renderStats();
       var lines = [];
-      ["statsTotal", "statsToday", "statsWeek", "statsTopChan", "goalStatus"].forEach(function (id) { var el = $(id); if (el && !el.hidden && el.textContent.trim()) lines.push(el.textContent.trim()); });
+      ["statsTotal", "statsToday", "statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsTopChan", "goalStatus"].forEach(function (id) { var el = $(id); if (el && !el.hidden && el.textContent.trim()) lines.push(el.textContent.trim()); });
       if (!lines.length) { toast(T("Watch some videos first, then copy your stats.")); return; }
       var text = "📊 " + T("My watch stats") + "\n" + lines.join("\n");
       function done(ok) { toast(ok ? T("Stats copied") : T("Could not copy. Try again.")); }
