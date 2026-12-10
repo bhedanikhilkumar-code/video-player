@@ -48934,6 +48934,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Last good position": ["पिछली सही जगह", "છેલ્લી સારી જગ્યા"],
     "Choose a file or open a direct link first.": ["पहले फ़ाइल चुनें या सीधा लिंक खोलें.", "પહેલાં ફાઇલ પસંદ કરો કે સીધી લિંક ખોલો."],
     "Reloading this source...": ["यही स्रोत फिर लोड हो रहा है...", "આ જ સ્રોત ફરી લોડ થાય છે..."],
+    "Playing this link.": ["यह लिंक चल रहा है.", "આ લિંક ચાલી રહી છે."],
     "Source reloaded. Press Play when ready.": ["स्रोत फिर लोड हुआ. तैयार हों तो चलाएं दबाएँ.", "સ્રોત ફરી લોડ થયો. તૈયાર થાઓ ત્યારે ચલાવો દબાવો."],
     "Retry stopped because the source changed.": ["स्रोत बदल गया इसलिए कोशिश रुकी.", "સ્રોત બદલાયો એટલે પ્રયાસ અટક્યો."],
     "The source did not become ready. Check your connection or choose the file again.": ["स्रोत तैयार नहीं हुआ. कनेक्शन जाँचें या फ़ाइल फिर चुनें.", "સ્રોત તૈયાર ન થયો. કનેક્શન તપાસો કે ફાઇલ ફરી પસંદ કરો."],
@@ -65333,6 +65334,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 5564: the recovery card lives in its own closure and owns the retry, so it needs a
   // way to take over this sticky line when a retry works. It may only replace the line while
   // the line is still the one written here; anything else that took the status line wins.
+  // Round 5566: the reloaded line said "Press Play when ready" and then stayed there while the
+  // video played. Once playback actually starts that line has done its job, so it steps aside
+  // for the normal status line.
+  vid.addEventListener("play", function () {
+    if (!failMsg5553 || failMsg5553.key !== "Source reloaded. Press Play when ready.") return;
+    var f5566 = localFiles[localIndex];
+    if (f5566) setFileLine5555(localIndex, f5566.name); else setFailMsg5553("Playing this link.");
+  });
   window.__vpStickyReplace5553 = function (el, key) {
     if (!failMsg5553 || !el || el.textContent !== failMsg5553.text) return false;
     setFailMsg5553(key); return true;
