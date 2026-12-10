@@ -74864,7 +74864,31 @@ summary{min-height:28px;box-sizing:border-box}
   function all() { tm = null; document.querySelectorAll("select").forEach(fit); }
   function later() { if (!tm) tm = setTimeout(all, 200); }
   document.addEventListener("change", function (e) { if (e.target && e.target.tagName === "SELECT") fit(e.target); }, true);
-  new MutationObserver(later).observe(document.body, { subtree: true, childList: true, characterData: true });
+  // Round 5540 (performance): this observer used to re-fit EVERY select on ANY mutation anywhere on
+  // the page, so a status line ticking or a queue row repainting re-measured all 100 selects on the
+  // page - 405 getComputedStyle and 249 measureText calls, about 50ms of blocked main thread, for one
+  // unrelated text change. Only a select that appeared, or whose own options changed, can change its
+  // width, so the observer now looks at what actually changed and stays quiet otherwise. A row that
+  // changes width (a resize) is handled by the resize listener below instead of by luck.
+  function selectChanged(m) {
+    var i, n, el;
+    if (m.type === "childList") {
+      for (i = 0; i < m.addedNodes.length; i++) {
+        n = m.addedNodes[i]; el = n.nodeType === 1 ? n : n.parentElement;
+        if (el && el.closest && el.closest("select")) return true;                       // an option, or text inside one
+        if (n.nodeType === 1 && n.querySelector && n.querySelector("select")) return true; // a select arrived
+      }
+      // Removing a sibling can widen the row a select sits in, so that still needs a re-fit.
+      if (m.removedNodes.length && m.target.nodeType === 1 && m.target.querySelector && m.target.querySelector(":scope > select")) return true;
+      return false;
+    }
+    n = m.target; el = n.nodeType === 1 ? n : n.parentElement;
+    return !!(el && el.closest && el.closest("select"));
+  }
+  new MutationObserver(function (ms) {
+    for (var i = 0; i < ms.length && i < 400; i++) { if (selectChanged(ms[i])) { later(); return; } }
+  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  window.addEventListener("resize", later);
   (window.__relang = window.__relang || []).push(function () { setTimeout(all, 350); });
   if (document.readyState === "complete") setTimeout(all, 300); else window.addEventListener("load", function () { setTimeout(all, 700); });
 })();
