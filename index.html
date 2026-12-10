@@ -918,6 +918,9 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
    there, the note shows under the title with the matched run marked. One line, cut with an
    ellipsis, so the row keeps its shape. */
 .lib-item.has-notehit5559 .lib-open, .lib-item.has-taghit5560 .lib-open { flex-wrap: wrap; }
+/* Round 5562: a playlist row that came back only because a video inside it matched shows
+   that video under the name, with the matched run marked. */
+.lib-plhit5562 { display: block; font-size: .78rem; line-height: 1.35; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Round 5560: a row that came back because of a tag: filter shows that tag the same way a
    note row shows its note - one line under the title, with the matched run marked. */
 .lib-item.has-taghit5560 { flex-wrap: wrap; }
@@ -14562,6 +14565,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Include notes: off": ["नोट्स में भी खोजें: बंद", "નોંધોમાં પણ શોધો: બંધ"],
     "Note:": ["नोट:", "નોંધ:"],
     "Tag:": ["टैग:", "ટૅગ:"],
+    "Found in:": ["इसमें मिला:", "આમાં મળ્યું:"],
     "Search your private notes as well as titles and video IDs": ["शीर्षक और वीडियो ID के साथ अपने निजी नोट्स भी खोजें", "શીર્ષક અને વીડિયો ID સાથે પોતાની ખાનગી નોંધો પણ શોધો"]
   });
   // Search operators (round 259 new 2): the search box also understands "exact phrase",
@@ -14801,6 +14805,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     Array.prototype.forEach.call(root.querySelectorAll(".lib-notehit5559"), function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
     Array.prototype.forEach.call(root.querySelectorAll(".has-notehit5559"), function (li) { li.classList.remove("has-notehit5559"); });
     Array.prototype.forEach.call(root.querySelectorAll(".lib-taghit5560"), function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
+    Array.prototype.forEach.call(root.querySelectorAll(".lib-plhit5562"), function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
     Array.prototype.forEach.call(root.querySelectorAll(".has-taghit5560"), function (li) { li.classList.remove("has-taghit5560"); });
   }
   function libHlPaint5558(el, terms) {
@@ -14893,6 +14898,36 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     li.classList.add("has-notehit5559");
     var open = li.querySelector(".lib-open");
     if (open) open.appendChild(line); else li.appendChild(line);
+  }
+  // Round 5562: a playlist row matches on its name and on the titles of the videos inside it,
+  // so a search could bring back a playlist whose name had nothing to do with the word - the
+  // row showed no mark and read like a wrong answer. The video that matched is named under the
+  // playlist name instead.
+  function libPlMatchLine5562(li, terms) {
+    if (!terms || !terms.length) return;
+    var nameEl = li.querySelector(".pl-name");
+    var lowName = (nameEl ? nameEl.textContent : "").toLowerCase();
+    if (terms.some(function (t) { return t && lowName.indexOf(t) !== -1; })) return;
+    var idx = Number(li.dataset ? li.dataset.playlistIndex : NaN);
+    var pl = Number.isInteger(idx) && typeof playlists !== "undefined" && playlists ? playlists[idx] : null;
+    if (!pl || !pl.items) return;
+    var hit = null;
+    pl.items.some(function (x) {
+      var named = typeof customName480 === "function" ? customName480(x.id) : "";
+      var hay = ((x.title || "") + " " + x.id + " " + (named || "")).toLowerCase();
+      if (terms.some(function (t) { return t && hay.indexOf(t) !== -1; })) { hit = named || x.title || x.id; return true; }
+      return false;
+    });
+    if (!hit) return;
+    var line = document.createElement("span");
+    line.className = "lib-plhit5562";
+    line.appendChild(document.createTextNode(T("Found in:") + " "));
+    var body = document.createElement("span");
+    body.textContent = hit;
+    libHlPaint5558(body, terms);
+    line.appendChild(body);
+    var top = li.querySelector(".pl-top");
+    if (top && top.parentNode === li) li.insertBefore(line, top.nextSibling); else li.appendChild(line);
   }
   // Round 5560: tag:name and has:tag filter rows by a tag, but the row said nothing about the
   // tag that put it there. While a tag is why the row matched, the matching tags show under
@@ -15129,6 +15164,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           if (hlTerms5558.length) libHlPaint5558(hlTitle5559, hlTerms5558);
           libNoteLine5559(li, hlTitle5559, hlTerms5558);
           libTagLine5560(li, hlParsed5560);
+          libPlMatchLine5562(li, hlTerms5558);
         });
       });
     }
