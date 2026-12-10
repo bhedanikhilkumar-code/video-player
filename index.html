@@ -17971,7 +17971,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         for (var off = 6; off >= 0; off--) {
           var dt = new Date(Date.now() - off * 86400000);
           arr.push({ secs: Math.floor(stats.days[dayKey(dt)] || 0),
-            label: dt.toLocaleDateString(loc, { weekday: "narrow" }),
+            // Round 3413 fix: the chart used one-letter weekday names, so Tuesday and Thursday
+            // both read "T" and Saturday and Sunday both read "S" and two bars were unreadable.
+            // English uses the three-letter name now; Hindi and Gujarati already have distinct
+            // short forms and keep them, so seven labels fit the card width.
+            label: dt.toLocaleDateString(loc, { weekday: loc === "en-US" ? "short" : "narrow" }),
             full: dt.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "short" }),
             today: off === 0 });
         }
@@ -29016,7 +29020,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var bar = document.createElement("i"); bar.className = "stats-bar" + (cnt[i] ? "" : " zero");
         bar.style.height = (cnt[i] ? Math.max(3, Math.round(avg[i] / maxA * 40)) : 2) + "px";
         bar.title = cnt[i] ? name + ": ~ " + fmtWatch(avg[i]) + " (" + cnt[i] + ")" : name + ": " + T("No watching");
-        var sl = document.createElement("span"); sl.textContent = ref.toLocaleDateString(loc, { weekday: "narrow" });
+        // Round 3413 fix: the same one-letter collision (two "T", two "S") hit the weekday chart.
+        var sl = document.createElement("span"); sl.textContent = ref.toLocaleDateString(loc, { weekday: loc === "en-US" ? "short" : "narrow" });
         col.appendChild(bar); col.appendChild(sl); box.appendChild(col);
         aria.push(cnt[i] ? name + " ~ " + fmtWatch(avg[i]) : name + ": " + T("No watching"));
       }
