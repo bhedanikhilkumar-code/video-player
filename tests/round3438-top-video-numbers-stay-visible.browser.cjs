@@ -23,10 +23,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     };
   }));
   assert.equal(rows.length, 2, 'both watched videos are listed, got ' + rows.length);
-  assert.equal(rows[0].nums, '2 hr · 4x', 'the long titled row carries its time and plays, got ' + JSON.stringify(rows[0].nums));
+  assert.equal(rows[0].nums, '2 hr · 4 plays', 'the long titled row carries its time and plays, got ' + JSON.stringify(rows[0].nums));
   assert.ok(rows[0].visible, 'the numbers stay inside the row for a long title, got ' + JSON.stringify(rows[0]));
   assert.ok(rows[0].rowHeight <= 80, 'a long title still takes two lines, not more, got ' + rows[0].rowHeight);
-  assert.equal(rows[1].nums, '1 hr · 2x', 'the short titled row keeps its numbers, got ' + JSON.stringify(rows[1].nums));
+  assert.equal(rows[1].nums, '1 hr · 2 plays', 'the short titled row keeps its numbers, got ' + JSON.stringify(rows[1].nums));
   assert.ok(rows[1].visible, 'the short row keeps its numbers visible');
   console.log('PASS the top videos keep their time and play count beside a long title');
 });
