@@ -1274,7 +1274,13 @@ body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,
 <style id="ux-totop">
 /* Back to top: the page is very long on a phone, so after one screen of scrolling
    a small round button offers a one-tap jump back to the link field. */
-#toTop{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:1px solid var(--hairline);background:var(--card);color:var(--ink);font-size:20px;line-height:1;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:70;cursor:pointer;padding:0;}
+/* Round 3369: this used to float at the bottom left, where it sat on top of whatever card text was
+   scrolling past - on a 320px phone it covered the first characters of any line under it ("peed ramp
+   is off"). Every fixed corner of the page has content behind it, so the button now lives in the
+   sticky feature strip instead: it is the first item of that row, pinned to the strip's left edge,
+   over the strip's own background. Nothing is ever under it, it is on screen the whole time the page
+   is scrolled (the strip is sticky), and it cannot reach the docked or mini player at the bottom. */
+#toTop{position:sticky;left:6px;flex:0 0 auto;align-self:center;width:36px;height:36px;margin:0 6px 0 2px;border-radius:50%;border:1px solid var(--hairline);background:var(--card);color:var(--ink);font-size:17px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.14);opacity:0;transform:scale(.88);pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:2;cursor:pointer;padding:0;}
 #toTop.show{opacity:1;transform:none;pointer-events:auto;}
 @media (prefers-reduced-motion:reduce){#toTop{transition:none;}}
 </style>
@@ -1674,8 +1680,9 @@ html.mini-on { scroll-padding-bottom: calc(var(--vp-dock-h, 316px) + 28px); }
 html.high-contrast .later-group-h281 { opacity: 1; }
 </style>
 <style id="r35-mini-totop">
-/* Back-to-top button hides while the mini player floats so the two never overlap */
-html.mini-on #toTop { opacity: 0; pointer-events: none; transform: translateY(12px); }
+/* Back-to-top used to hide while the mini player floated, because it hung at the bottom next to it.
+   Round 3369 moved it into the top feature strip, where there is nothing to collide with, so it now
+   stays available in that state too. */
 </style>
 <style id="r35-mini-side">
 /* Mini player: move to the left or right corner, remembered */
@@ -71241,7 +71248,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 (function () {
   var b = document.createElement("button");
   b.id = "toTop"; b.type = "button"; b.textContent = "\u2191";
-  document.body.appendChild(b);
+  // Round 3369: first item of the sticky feature strip, not a floating circle over the page content.
+  var navStrip = document.getElementById("featNav");
+  if (navStrip) navStrip.insertBefore(b, navStrip.firstChild); else document.body.appendChild(b);
   var on = false;
   function relabel() { b.setAttribute("aria-label", T("Back to top")); }
   // Round 207 fix: the button was only transparent when hidden (scrolled near the top, or the mini player
@@ -71253,7 +71262,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // below, so the writes now happen only when the state really flips, and upd runs at most once a frame.
   var shownNow = null;
   function reach() {
-    var shown = on && !document.documentElement.classList.contains("mini-on");
+    // Round 3369: this used to drop the button whenever the mini player floated, because the button
+    // hung at the bottom beside it. It now sits in the top strip, so the docked player cannot reach it.
+    var shown = on;
     if (shown === shownNow) return;
     shownNow = shown;
     b.inert = !shown; b.tabIndex = shown ? 0 : -1; b.setAttribute("aria-hidden", shown ? "false" : "true");
@@ -74732,7 +74743,7 @@ html.low-fx main.main.lang-swap { animation: none; }
 <style id="r47-totop-ring">
 #continueEmpty[hidden]{display:none !important;}
 /* Back to top: a thin ring around the button fills as you scroll down the page. */
-#toTop{--p:0;position:fixed;}
+#toTop{--p:0;}
 #toTop::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(var(--teal) calc(var(--p) * 1%),rgba(127,127,127,.22) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));pointer-events:none;}
 </style>
 <script>
