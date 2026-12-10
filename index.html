@@ -2758,6 +2758,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <div class="row">
           <button class="chip" id="lpSubBtn" type="button">Load .srt / .vtt / .ass / .lrc file</button>
           <button class="chip" id="lpSubOff" type="button" hidden>Subtitles off</button>
+          <button class="chip" id="lpSubRm5958" type="button" hidden>Remove subtitle file</button>
         </div>
         <input id="lpSubFile" type="file" accept=".srt,.vtt,.ass,.ssa,.lrc,text/vtt" hidden>
         <p class="hint" id="lpSubMsg" role="status"></p>
@@ -3796,8 +3797,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Small": ["छोटा", "નાનું"],
    "Medium": ["मध्यम", "મધ્યમ"],
    "Subtitles turned off.": ["सबटाइटल बंद किए गए.", "સબટાઇટલ બંધ કર્યા."],
-   "Subtitles turned off. Pick the file again to bring them back.": ["सबटाइटल बंद कर दिए. वापस लाने के लिए फ़ाइल फिर चुनें.", "સબટાઇટલ બંધ કર્યા. પાછા લાવવા માટે ફાઇલ ફરી પસંદ કરો."],
+   "Subtitles removed. Pick the file again to bring them back.": ["सबटाइटल हटा दिए. वापस लाने के लिए फ़ाइल फिर चुनें.", "સબટાઇટલ દૂર કર્યા. પાછા લાવવા માટે ફાઇલ ફરી પસંદ કરો."],
    "Subtitles turned on.": ["सबटाइटल चालू कर दिए.", "સબટાઇટલ ચાલુ કર્યા."],
+   "Remove subtitle file": ["सबटाइटल फ़ाइल हटाएं", "સબટાઇટલ ફાઇલ દૂર કરો"],
    "Subtitles loaded: ": ["सबटाइटल जुड़ गए: ", "સબટાઇટલ જોડાયા: "],
    "That subtitle file is too large (over 2 MB).": ["सबटाइटल फ़ाइल बहुत बड़ी है (2 MB से ऊपर).", "સબટાઇટલ ફાઇલ બહુ મોટી છે (2 MB થી વધુ)."],
    "That subtitle file could not be read.": ["सबटाइटल फ़ाइल नहीं पढ़ी जा सकी.", "સબટાઇટલ ફાઇલ વાંચી શકાઈ નહીં."],
@@ -67549,7 +67551,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   })();
 
   // Subtitle upload: .srt/.vtt files are converted to WebVTT on this device, never uploaded.
-  var subBtn = $("lpSubBtn"), subFile = $("lpSubFile"), subOff = $("lpSubOff"), subMsg = $("lpSubMsg"), subSizes = $("lpSubSizes");
+  var subBtn = $("lpSubBtn"), subFile = $("lpSubFile"), subOff = $("lpSubOff"), subRm5958 = $("lpSubRm5958"), subMsg = $("lpSubMsg"), subSizes = $("lpSubSizes");
   var subUrl = null, subTrack = null, ccSize = (lp.ccSize === "s" || lp.ccSize === "l") ? lp.ccSize : "m";
   // Round 5957 fix (w2): "Subtitles off" threw the picked file away instead of hiding the captions,
   // so turning them back on meant finding the same file again. It is a real toggle now: the track
@@ -67661,6 +67663,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (subUrl) { URL.revokeObjectURL(subUrl); subUrl = null; }
     subHidden = false;
     if (subOff) { subOff.hidden = true; subOff.textContent = T("Subtitles off"); subOff.setAttribute("aria-pressed", "true"); }
+    if (subRm5958) subRm5958.hidden = true;
   }
   var SUB_SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"]];
   function ccSizeApply() {
@@ -68315,6 +68318,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // the button disappears and there is no way back except picking the same file again. The line it
   // left said "Subtitles turned off.", which reads like a toggle, so the way back went unsaid.
   function subTogglePaint() {
+    // Round 5958 new (w2): hiding the captions is no longer a way to get rid of the file, so a chip
+    // that does throw it away sits beside them - it shows while a file is loaded and says what it did.
+    if (subRm5958) { subRm5958.hidden = !subTrack; subRm5958.textContent = T("Remove subtitle file"); }
     if (!subOff) return;
     if (!subTrack) { subOff.hidden = true; return; }
     subOff.hidden = false;
@@ -68326,6 +68332,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // loaded - otherwise the chip's words and the captions on screen could disagree.
   window.__vpSubToggle5957 = function () { if (subOff && subTrack && !subOff.hidden) { subOff.click(); return true; } return false; };
   window.__vpSubHidden5957 = function () { return subHidden; };
+  if (subRm5958) subRm5958.addEventListener("click", function () {
+    if (!subTrack) return;
+    clearSub();
+    setSubNote443("Subtitles removed. Pick the file again to bring them back.");
+  });
   if (subOff) subOff.addEventListener("click", function () {
     if (!subTrack) return;
     subHidden = !subHidden;
