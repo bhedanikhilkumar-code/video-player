@@ -6485,6 +6485,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "tracked": ["ट्रैक किए", "ટ્રૅક થયેલા"],
     "Watching since in Watch stats": ["देखने के आंकड़े में देखना शुरू", "જોવાના આંકડામાં જોવાનું શરૂ"],
     "Weekend vs weekday": ["वीकेंड बनाम वीकडे", "વીકેન્ડ સામે વીકડે"],
+    "about the same": ["लगभग बराबर", "લગભગ સરખું"],
     "weekends": ["वीकेंड", "વીકેન્ડ"],
     "weekdays": ["वीकडे", "વીકડે"],
     "Weekend vs weekday in Watch stats": ["देखने के आंकड़े में वीकेंड बनाम वीकडे", "જોવાના આંકડામાં વીકેન્ડ સામે વીકડે"],
@@ -18731,9 +18732,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       });
       wendEl.hidden = !(wdN >= 1 && weN >= 1);
       if (!wendEl.hidden) {
-        var wdA = Math.round(wdSum / wdN), weA = Math.round(weSum / weN);
+        // Round 3431 fix: the two averages were compared in seconds but printed in whole minutes,
+        // so a 48.0 minute weekday average against a 47.6 minute weekend average printed
+        // "48 min/day" on both sides and still claimed "-1%" between them. The averages are
+        // rounded to whole minutes before the comparison, so the percentage can only describe a
+        // gap the two figures show, and an even split says "about the same" instead of "+0%".
+        var wdA = Math.round(wdSum / wdN / 60) * 60, weA = Math.round(weSum / weN / 60) * 60;
         var wpct = wdA > 0 ? Math.round((weA - wdA) / wdA * 100) : 0;
-        wendEl.textContent = T("Weekend vs weekday") + ": " + (wpct >= 0 ? "+" : "") + wpct + "% · " + T("weekends") + " " + fmtWatch(weA) + "/" + T("day") + " (" + weN + ") · " + T("weekdays") + " " + fmtWatch(wdA) + "/" + T("day") + " (" + wdN + ")";
+        wendEl.textContent = T("Weekend vs weekday") + ": " + (wpct === 0 ? T("about the same") : (wpct > 0 ? "+" : "") + wpct + "%") + " · " + T("weekends") + " " + fmtWatch(weA) + "/" + T("day") + " (" + weN + ") · " + T("weekdays") + " " + fmtWatch(wdA) + "/" + T("day") + " (" + wdN + ")";
       } else wendEl.textContent = "";
     }
     // Watching since in Watch stats (round 229 new 2): the totals grow forever, but the
