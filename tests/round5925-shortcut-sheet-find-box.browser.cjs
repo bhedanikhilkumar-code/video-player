@@ -18,7 +18,8 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  await p.waitForFunction(()=>window.__copied!==null,{timeout:5000});
  const copied=await p.evaluate(()=>window.__copied);
  assert.equal(copied.split('\n\n')[1].split('\n').length,want.length,'the copy holds only the rows the box left');
- assert.equal(await p.evaluate(()=>document.getElementById('scCopyMsg').textContent.trim()),'Copied '+want.length+' shortcuts.','and says how many');
+ const told=want.length===1?'Copied 1 matching shortcut.':'Copied '+want.length+' matching shortcuts.';
+ assert.equal(await p.evaluate(()=>document.getElementById('scCopyMsg').textContent.trim()),told,'and says how many, and that they are the matching rows');
  await type('zzzznothing');
  assert.equal(await p.evaluate(()=>document.getElementById('scFindEmpty').hidden),false,'an empty result says so instead of a blank list');
  assert.equal((await vis()).filter(r=>!r.h).length,0,'with no rows left');

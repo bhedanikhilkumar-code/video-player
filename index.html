@@ -2539,6 +2539,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           <p class="hint" id="scNote">These keys stay quiet while you are typing in a text box.</p>
           <input class="chip" id="scFind" type="search" placeholder="Find a shortcut" style="width:100%;box-sizing:border-box;margin:6px 0 8px">
           <p class="hint" id="scFindEmpty" hidden>No shortcut matches that.</p>
+          <p class="hint" id="scFindCount" hidden></p>
           <ul>
             <li id="sc1"><b>Space</b> or <b>K</b>: play / pause</li>
             <li id="sc2"><b>Left / Right</b>: back / forward 5 seconds</li>
@@ -69696,6 +69697,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   "use strict";
   var box = document.getElementById("scBox"), input = document.getElementById("scFind"), empty = document.getElementById("scFindEmpty");
   if (!box || !input || !empty) return;
+  (window.vpTrAdd || function () {})({
+    "Showing {n} of {t} shortcuts.": ["{t} में से {n} शॉर्टकट दिख रहे हैं.", "{t} માંથી {n} શોર્ટકટ દેખાય છે."]
+  });
+  var count = document.getElementById("scFindCount");
   function rows() { return Array.prototype.slice.call(box.querySelectorAll("ul li")); }
   function paint() {
     var q = (input.value || "").trim().toLowerCase(), shown = 0;
@@ -69714,6 +69719,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (hit) shown++;
     });
     empty.hidden = !q || shown > 0;
+    // Round 5931 new (w2): a filter that hides most of the list left the reader guessing how much
+    // was gone - the count says "Showing 3 of 57 shortcuts." while a word is in the box.
+    var total = rows().length + (mine ? mine.children.length : 0);
+    if (count) {
+      count.hidden = !q;
+      if (q) count.textContent = T("Showing {n} of {t} shortcuts.").replace("{n}", String(shown)).replace("{t}", String(total));
+    }
   }
   input.addEventListener("input", paint);
   input.addEventListener("keydown", function (e) {
