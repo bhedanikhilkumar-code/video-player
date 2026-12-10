@@ -69276,6 +69276,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     ov.setAttribute("aria-modal", "true");
     ov.setAttribute("aria-labelledby", "scHelpTitle");
     ov.innerHTML = '<div class="sc-help-card"><h2 id="scHelpTitle"></h2><ul class="sc-help-list">' + (ul ? ul.innerHTML : "") + '</ul><button type="button" id="scHelpClose" class="sc-help-close"></button></div>';
+    // Round 5915 fix (w2): the sheet lists the app's own keys and said nothing about the keys
+    // the reader added, so the one place to look up a shortcut was the one place their own
+    // keys were missing. The list of them goes at the end of the sheet.
+    var mine5915 = document.getElementById("xkList280");
+    if (mine5915 && mine5915.children.length) {
+      var ownLi5915 = document.createElement("li");
+      ownLi5915.id = "scOwnKeys5915";
+      ownLi5915.textContent = T("Your own keys") + ": " + Array.prototype.map.call(mine5915.children, function (c) {
+        return c.textContent.replace("\u00d7", "").replace(/\s+/g, " ").trim();
+      }).join(", ");
+      ov.querySelector(".sc-help-list").appendChild(ownLi5915);
+    }
     ov.querySelector("#scHelpTitle").textContent = T("Keyboard shortcuts");
     var btn = ov.querySelector("#scHelpClose");
     btn.textContent = T("Close");
