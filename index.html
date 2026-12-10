@@ -1544,12 +1544,6 @@ html.low-fx section::after, html.high-contrast section::after { content: none !i
 <style id="r85-mini-clear">
 /* While the mini player floats, the library panel stops above it and the page keeps room at the bottom, so it never covers playlist buttons */
 html.mini-on body { padding-bottom: 316px; }
-/* Round 3353: with the mini player docked the page keeps 316px clear at the bottom so the
-   end of the page is not behind the dock, but the browser's own scroll-into-view (Tab to a
-   control, an anchor jump, focus after a search) still lined a control up with the very
-   bottom edge - straight behind the dock. Reserve the dock's measured height as scroll
-   padding too, so anything the page scrolls to stops above it. Layout does not change. */
-html.mini-on { scroll-padding-bottom: 332px; }
 @media (min-width: 1040px) {
   html.mini-on:not(.mini-left) .side { max-height: calc(100dvh - var(--nav-clearance, 16px) - 316px); }
 }
@@ -3529,6 +3523,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    ". This browser does not support Media Session controls.": [". यह ब्राउज़र Media Session कंट्रोल नहीं देता.", ". આ બ્રાઉઝર Media Session કંટ્રોલ નથી આપતું."],
    "Tap Play on the local player to continue. Your browser blocked automatic playback.": ["जारी रखने के लिए लोकल प्लेयर में चलाएं दबाएं. आपके ब्राउज़र ने ऑटो-प्ले रोका.", "ચાલુ રાખવા લોકલ પ્લેયરમાં ચલાવો દબાવો. તમારા બ્રાઉઝરે ઓટો-પ્લે રોક્યો."],
    "This file could not be played. Try a format your browser supports or choose Next file.": ["यह फ़ाइल नहीं चल सकी. अपने ब्राउज़र के सपोर्टेड फॉर्मेट की कोशिश करें या अगली फ़ाइल चुनें.", "આ ફાઇલ ન ચાલી શકી. તમારા બ્રાઉઝરના સપોર્ટેડ ફોર્મેટ અજમાવો અથવા આગળની ફાઇલ પસંદ કરો."],
+   "This file could not be played. Try a format your browser supports.": ["यह फ़ाइल नहीं चल सकी. अपने ब्राउज़र के सपोर्टेड फॉर्मेट की कोशिश करें.", "આ ફાઇલ ન ચાલી શકી. તમારા બ્રાઉઝરના સપોર્ટેડ ફોર્મેટ અજમાવો."],
    "This file is empty (0 bytes). Choose another file.": ["यह फ़ाइल खाली है (0 बाइट). दूसरी फ़ाइल चुनें.", "આ ફાઇલ ખાલી છે (0 બાઇટ). બીજી ફાઇલ પસંદ કરો."],
    "This link could not be played. Check the address or try another link.": ["यह लिंक नहीं चल सका. पता जाँचें या दूसरी लिंक आज़माएँ.", "આ લિંક ન ચાલી શકી. સરનામું તપાસો અથવા બીજી લિંક અજમાવો."],
    "Play a file first": ["पहले फ़ाइल चलाएं", "પહેલા ફાઇલ ચલાવો"],
@@ -3864,20 +3859,6 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   /* Toast feedback: one short note at the bottom for actions that used to be silent or
      only changed a far-away status line. role=status so screen readers announce it. */
   var toastEl = null, toastTimer = 0;
-  /* Round 3353: the docked player's measured size was recorded only when the first toast was
-     built, so until then anything else that needs it (the scroll padding that keeps a focused
-     control clear of the dock) saw nothing. Watch the dock from the start. */
-  function meterDock3353() {
-    var d = document.getElementById("playerDock");
-    if (!d || !window.ResizeObserver) return false;
-    new ResizeObserver(function () {
-      var r = d.getBoundingClientRect();
-      document.documentElement.style.setProperty("--vp-dock-h", Math.round(r.height) + "px");
-      document.documentElement.style.setProperty("--vp-dock-w", Math.round(r.width) + "px");
-    }).observe(d);
-    return true;
-  }
-  if (!meterDock3353()) document.addEventListener("DOMContentLoaded", meterDock3353);
   function toast(msg, ms) {
     if (!msg) return;
     // Round 3332: the toast is fixed to the bottom edge, which is exactly where the
@@ -3903,9 +3884,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         clearTimeout(toastTimer); toastEl.classList.remove("show");
       });
       document.body.appendChild(toastEl);
-      // Round 3363: the docked mini player's measured size keeps the toast above it in
-      // portrait or beside it on a landscape phone; Round 3353 moved that measurement to
-      // the start of this block so it no longer waits for the first toast.
+      // Round 3363: keep the docked mini player's measured size on the page so the toast can
+      // sit above it in portrait or beside it on a landscape phone, instead of under it.
+      try {
+        var dockEl3363 = document.getElementById("playerDock");
+        if (dockEl3363 && window.ResizeObserver) new ResizeObserver(function () {
+          var r = dockEl3363.getBoundingClientRect();
+          document.documentElement.style.setProperty("--vp-dock-h", Math.round(r.height) + "px");
+          document.documentElement.style.setProperty("--vp-dock-w", Math.round(r.width) + "px");
+        }).observe(dockEl3363);
+      } catch (e) {}
     }
     // Round 165 fix: a fresh toast used to wipe a still-live Undo button with the
     // old text (textContent replaces every child), so an Undo that a follow-up note
@@ -10818,28 +10806,6 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   $("miniClose").addEventListener("click", function() { miniDismissed = true; send("pauseVideo"); setMini(false); });
   var miniRaf = 0;
   window.addEventListener("scroll", function() { if (!miniRaf) miniRaf = requestAnimationFrame(function() { miniRaf = 0; updateMini(); }); }, {passive:true});
-  /* Round 3353: the docked mini player is a fixed box over the bottom corner, and the browser
-     scrolls a control it brings into view (Tab, an anchor jump) to the very bottom edge - so
-     focus could land behind the dock. When that happens, nudge the page so the control sits
-     just above the dock instead. Nothing moves unless focus is actually behind it. */
-  document.addEventListener("focusin", function (e) {
-    var t = e.target;
-    if (!t || !t.getBoundingClientRect || (t.closest && t.closest("#playerDock"))) return;
-    if (!playerDock.classList.contains("is-mini")) return;
-    var d = playerDock.getBoundingClientRect(), r = t.getBoundingClientRect();
-    if (r.bottom <= d.top || r.top >= d.bottom || r.right <= d.left || r.left >= d.right) return;
-    var by = Math.ceil(r.bottom - d.top + 12);
-    if (by <= 0) return;
-    // the control may live in a panel that scrolls on its own (the sidebar), so scroll
-    // whichever box actually holds it rather than always the page
-    var box = null, n = t.parentElement;
-    while (n && n !== document.body) {
-      var st = getComputedStyle(n);
-      if (/(auto|scroll)/.test(st.overflowY) && n.scrollHeight > n.clientHeight + 1) { box = n; break; }
-      n = n.parentElement;
-    }
-    if (box) box.scrollTop += by; else window.scrollBy(0, by);
-  }, true);
   window.addEventListener("resize", updateMini);
   window.addEventListener("vp-ask-closed435", updateMini);
   document.addEventListener("fullscreenchange", updateMini);
@@ -18639,14 +18605,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // hours carry a "zero" class and a flat 2px baseline.
           var bar2 = document.createElement("i"); bar2.className = hv2 > 0 ? "" : "zero";
           bar2.style.height = (hv2 > 0 ? Math.max(3, Math.round(hv2 / hMax * 34)) : 2) + "px";
-          // Round 3427 fix: in Hindi and Gujarati the hour labels and tooltips read "12am" / "6pm" -
-          // English day words inside a Hindi card - while the app's own hour chips say "रात 12" and
-          // "6 સવારે". Hindi and Gujarati now use the natural day-period form; English is unchanged.
-          var hDate = new Date(2000, 0, 1, hh2);
-          var hName = hLoc === "en-US" ? hDate.toLocaleTimeString(hLoc, { hour: "numeric" }) : hDate.toLocaleTimeString(hLoc, { hour: "numeric", dayPeriod: "long" });
+          var hName = new Date(2000, 0, 1, hh2).toLocaleTimeString(hLoc, { hour: "numeric" });
           bar2.title = hName + ": " + (hv2 > 0 ? fmtWatch(hv2) : T("No watching"));
           var lab2 = document.createElement("span");
-          lab2.textContent = (hh2 % 6 === 0) ? (hLoc === "en-US" ? hName.replace(/\s+/g, "") : hName) : "";
+          lab2.textContent = (hh2 % 6 === 0) ? hName.replace(/\s+/g, "") : "";
           col2.appendChild(bar2); col2.appendChild(lab2); hEl.appendChild(col2);
         }
         hEl.setAttribute("role", "img");
@@ -65681,7 +65643,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var src5551=vid.getAttribute("src")||"",stopped5562=vid.currentTime>0.5;
     if (/^https?:/i.test(src5551)) { setFailMsg5553(stopped5562?"This link stopped partway. The transfer ended before the file did, so check the connection and retry this source.":"This link could not be played. Check the address or try another link."); return; }
     var f5548=localFiles[localIndex],empty5548=!!(f5548&&f5548.size===0&&/^blob:/i.test(src5551));
-    setFailMsg5553(empty5548?"This file is empty (0 bytes). Choose another file.":stopped5562?"This file stopped partway. It looks damaged or incomplete, so try another copy.":"This file could not be played. Try a format your browser supports or choose Next file.");
+    // Round 5574: "or choose Next file" was offered even when this was the only file picked,
+    // where Next is greyed out - advice the user cannot follow. Offer it only when a next file
+    // really exists (one file picked, or the last file of a batch, has no next).
+    var next5574=localCanStep443(1);
+    setFailMsg5553(empty5548?"This file is empty (0 bytes). Choose another file.":stopped5562?"This file stopped partway. It looks damaged or incomplete, so try another copy.":next5574?"This file could not be played. Try a format your browser supports or choose Next file.":"This file could not be played. Try a format your browser supports.");
   });
   document.addEventListener("vp-youtube-selected",function(){localSessionOwned443=false;vid.pause(); if(session) {session.metadata=null;session.playbackState="none";["play","pause","previoustrack","nexttrack","seekbackward","seekforward","seekto"].forEach(function(n){mediaAction(n,null);});}});
   vid.addEventListener("loadedmetadata", function () {
