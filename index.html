@@ -10640,6 +10640,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   (function () {
     var v3310 = $("lpVideo"); if (!v3310) return;
     v3310.addEventListener("keydown", function (e) {
+      if (e.key === " " && !e.ctrlKey && !e.metaKey && !e.altKey && e.target === v3310) { e.preventDefault(); return; }
       if (e.ctrlKey || e.metaKey || e.altKey || e.target !== v3310 || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
       e.__vpPre3310 = { t: v3310.currentTime, vol: v3310.volume, muted: v3310.muted };
     }, true);
