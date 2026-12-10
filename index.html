@@ -259,6 +259,12 @@ html.big-text .stats-cal-wd{font-size:12px;line-height:15px}
    Larger text switch itself - stayed at 13px with the setting on, so the person who needs bigger
    text could not read the list of accessibility options. They follow the setting now (16px). */
 html.big-text .dl-chk{font-size:16px}
+/* Round 3396 (worker 4): the app-colour swatches were 30px buttons - the only control in the app
+   under the 44px target everything else uses, and the "Bigger tap targets" option did not reach
+   them. The circle stays 30px; a transparent child carries the tap area out to 44px, and the row
+   gap grows to 14px so neighbouring targets meet without overlapping. */
+html .accent-row{gap:14px;padding:0 9px;margin:6px -9px 2px}
+.accent-hit{position:absolute;inset:-9px;border-radius:50%;background:transparent}
   .lib-head .chip { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .lib-item { display: flex; align-items: center; gap: 8px; }
@@ -20565,6 +20571,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       else toast(T("Load a video and the app colour follows it."));
     });
     accentRow.appendChild(videoDot);
+    // Round 3396 (worker 4): every swatch was a 30px circle with a 30px hit area - the only control
+    // in the app under the 44px target the rest of it uses, and the "Bigger tap targets" option did
+    // not reach them. An empty span carries the tap area out to 44px without changing how a swatch
+    // looks. One pass covers all three kinds of dot (plain, custom, match-video).
+    Array.prototype.forEach.call(accentRow.querySelectorAll(".accent-dot"), function (b) {
+      var hit = document.createElement("span"); hit.className = "accent-hit"; hit.setAttribute("aria-hidden", "true");
+      b.appendChild(hit);
+    });
     (window.__relang = window.__relang || []).push(function () {
       videoDot.title = T("Match video");
       videoDot.setAttribute("aria-label", T("App color: match the video's colours"));
