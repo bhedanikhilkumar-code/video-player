@@ -5385,7 +5385,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       foldBtn.addEventListener("click", function () { favFoldOpen = !favFoldOpen; renderLib(); });
       foldLi.appendChild(foldBtn); favList.appendChild(foldLi);
     }
-    fillList(histList, histView(), (typeof window.__histLenActive304 === "function" && window.__histLenActive304() && lib.hist.length) ? T("Nothing here is in this length range - turn the length filter off to see the full list.") : (prefs.histUnwatched === true && lib.hist.length) ? T("Everything here is watched. Turn the filter off to see the full list.") : (prefs.histHideShorts === true && lib.hist.length) ? T("Everything here is a short clip. Turn Hide shorts off to see the full list.") : T("Videos you play will show up here."), T("☆ Save"), function (item) { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id); }, null, [{ label: function (item) { return item.keep320 === true ? "\u{1F4CC}" : "\u{1F4CD}"; }, aria: function (item) { return item.keep320 === true ? T("Kept in history - tap to stop keeping") : T("Keep this row in history - the tidy-up chips will not remove it"); }, cls: "pin-chip", on: function (item) { return item.keep320 === true; }, fn: function (item) {
+    fillList(histList, histView(), histEmptyMsg5607(), T("☆ Save"), function (item) { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id); }, null, [{ label: function (item) { return item.keep320 === true ? "\u{1F4CC}" : "\u{1F4CD}"; }, aria: function (item) { return item.keep320 === true ? T("Kept in history - tap to stop keeping") : T("Keep this row in history - the tidy-up chips will not remove it"); }, cls: "pin-chip", on: function (item) { return item.keep320 === true; }, fn: function (item) {
       var hi320 = findIn(lib.hist, item.id); if (hi320 < 0) return;
       if (lib.hist[hi320].keep320 === true) delete lib.hist[hi320].keep320; else lib.hist[hi320].keep320 = true;
       saveLib(); renderLib();
@@ -7361,6 +7361,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 5601: history may omit a duration that the library already knows.
     if (prefs.histHideShorts === true) v = v.filter(function (x) { var d = x ? queueRowDur(x.id) : 0; return !(d > 0 && d <= 60); });
     if (typeof window.__histLenOk304 === "function") v = v.filter(window.__histLenOk304); return v; }
+  function histEmptyMsg5607() {
+    if (!lib.hist.length) return T("Videos you play will show up here.");
+    var len = typeof window.__histLenActive304 === "function" && window.__histLenActive304();
+    var unwatched = prefs.histUnwatched === true, shorts = prefs.histHideShorts === true;
+    // Round 5607: plain and grouped history must not blame one filter for an empty intersection.
+    if (Number(len) + Number(unwatched) + Number(shorts) > 1) return T("No saved videos match these filters.");
+    if (len) return T("Nothing here is in this length range - turn the length filter off to see the full list.");
+    if (unwatched) return T("Everything here is watched. Turn the filter off to see the full list.");
+    if (shorts) return T("Everything here is a short clip. Turn Hide shorts off to see the full list.");
+    return T("Videos you play will show up here.");
+  }
   function makeSortBtn(headingId, sort, items, labelKey) {
     var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.id = headingId + "SortBtn";
     b.addEventListener("click", function () { sort.toggle(); renderLib(); });
@@ -40058,7 +40069,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!box) return;
       box.innerHTML = "";
       var items = histView();
-      if (!items.length) { var em = document.createElement("p"); em.className = "hint"; em.textContent = (typeof window.__histLenActive304 === "function" && window.__histLenActive304() && lib.hist.length) ? T("Nothing here is in this length range - turn the length filter off to see the full list.") : (prefs.histUnwatched === true && lib.hist.length) ? T("Everything here is watched. Turn the filter off to see the full list.") : (prefs.histHideShorts === true && lib.hist.length) ? T("Everything here is a short clip. Turn Hide shorts off to see the full list.") : T("Videos you play will show up here."); box.appendChild(em); return; }
+      if (!items.length) { var em = document.createElement("p"); em.className = "hint"; em.textContent = histEmptyMsg5607(); box.appendChild(em); return; }
       var groups = {}, order = [];
       items.forEach(function (it) {
         var c = chanOfH(it.id) || T("Other channel");
