@@ -48998,6 +48998,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var t = pending.time, rate = pending.rate; resetPending();
       try { v.currentTime = Number.isFinite(v.duration) ? Math.max(0, Math.min(t, Math.max(0,v.duration - 0.1))) : t; v.playbackRate = rate; } catch(e) {}
       status = "Source reloaded. Press Play when ready."; paint();
+      // Round 5564: a retry that worked left the old failure line standing in the player's own
+      // status line - "check the connection and retry this source" - while the card right below
+      // it said the source had been reloaded. The retry had just succeeded, so that line was
+      // telling the user to do the thing they had done. The status line belongs to the local
+      // player's closure, so it is replaced through the small hook it exposes.
+      var sm5564 = $("lpSessionMsg");
+      if (sm5564 && window.__vpStickyReplace5553) window.__vpStickyReplace5553(sm5564, "Source reloaded. Press Play when ready.");
     }
     retry.addEventListener("click", function () {
       var src = source(); if (!src || pending) return;
@@ -65318,6 +65325,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function setFileLine5555(i, name) { fileLine5555 = { index: i, name: name, text: "" }; fileLine5555.text = fileLineText5555(); sessionMsg.textContent = fileLine5555.text; }
   var failMsg5553 = null;
   function setFailMsg5553(key) { failMsg5553 = { key: key, text: T(key) }; sessionMsg.textContent = failMsg5553.text; }
+  // Round 5564: the recovery card lives in its own closure and owns the retry, so it needs a
+  // way to take over this sticky line when a retry works. It may only replace the line while
+  // the line is still the one written here; anything else that took the status line wins.
+  window.__vpStickyReplace5553 = function (el, key) {
+    if (!failMsg5553 || !el || el.textContent !== failMsg5553.text) return false;
+    setFailMsg5553(key); return true;
+  };
   // Round 5560: a direct link whose host accepts the connection and then sends nothing left
   // the app silent. The status line still read "Select one or more local files" and the
   // recovery card sat on "Waiting for playable media..." for as long as anyone watched, so a
