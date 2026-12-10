@@ -29465,7 +29465,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var hi = findIn(lib.hist, x.id);
         if (hi >= 0 && lib.hist[hi].done) return;
         if (findIn(lib.queue, x.id) >= 0 || lib.queue.length + add.length >= 50) return;
-        add.push({ id: x.id, title: x.title || titleFor(x.id) || "" });
+        // Round 7384 fix: the parked row was rebuilt as {id, title}, so a pinned Watch later row (and its saved note)
+        // arrived in the queue unpinned, and the queue's clean-up chips could then drop it.
+        var itO7384 = { id: x.id, title: x.title || titleFor(x.id) || "" };
+        if (x.pin === true) itO7384.pin = true;
+        if (typeof x.why === "string" && x.why.trim()) itO7384.why = x.why;
+        add.push(itO7384);
       });
       if (!add.length) { toast(T("Nothing old to queue: every Watch later video is snoozed, watched or already queued.")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
