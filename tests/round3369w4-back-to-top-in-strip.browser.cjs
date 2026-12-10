@@ -46,6 +46,7 @@ const probe=async(w,h,mini,y)=>{
    scrollLeft:Math.round(nav.scrollLeft),scrollMax:Math.round(nav.scrollWidth-nav.clientWidth),
    active:(()=>{const a=nav.querySelector('a.feat.active');if(!a)return null;const r=a.getBoundingClientRect();
     return {t:(a.textContent||'').trim(),l:Math.round(r.left-nr.left),r:Math.round(r.right-nr.left),w:Math.round(nav.clientWidth)};})(),
+   ring:(()=>{const pb=getComputedStyle(b,'::before');return {w:Math.round(parseFloat(pb.width)),h:Math.round(parseFloat(pb.height)),btnW:Math.round(br.width),btnH:Math.round(br.height)};})(),
    hintHidden:(()=>{const cap=band.previousElementSibling;return cap&&cap.classList.contains('nav-caption')?cap.lastElementChild.hidden:null;})()};
  });
 };
@@ -62,6 +63,7 @@ for(const [w,h] of [[320,568],[390,844]]){
 
  assert.equal(r.covered,null,'nothing covers the first whole chip\'s label at '+w+'x'+h+' (covered by '+r.covered+')');
  assert.equal(r.overDock,false,'the button does not sit over the player at '+w+'x'+h);
+ assert.ok(Math.abs(r.ring.w-(r.ring.btnW+4))<=2&&Math.abs(r.ring.h-(r.ring.btnH+4))<=2,'the scroll-progress ring wraps the arrow, not the whole strip, at '+w+'x'+h+' ('+JSON.stringify(r.ring)+')');
  assert.ok(r.scrollLeft>0,'the chip scroller still follows the section in view at '+w+'x'+h+' (scrollLeft '+r.scrollLeft+' of '+r.scrollMax+')');
  assert.ok(r.active&&r.active.l>=-1&&r.active.l<r.active.w,'the current section chip is brought into the row at '+w+'x'+h+' ('+JSON.stringify(r.active)+')');
  assert.equal(r.hintHidden,false,'the swipe hint stays on while the strip has more chips at '+w+'x'+h);
