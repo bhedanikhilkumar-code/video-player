@@ -16962,10 +16962,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // list is full).
         var gone = playlists.splice(idx, 1)[0];
         savePlaylists(); renderPlaylists(); plSay(T("Deleted."));
+        // Round 7360: when the name was taken again (or the list was full) this undo returned without a word
+        // and the toast still said "Playlist restored", so the button promised a restore it did not make.
         toastUndo(T("Playlist deleted:") + " " + gone.name, function () {
-          if (plFind(gone.name) >= 0 || playlists.length >= PL_MAX) return;
+          if (plFind(gone.name) >= 0) { toast(T("Could not restore it: a playlist with that name exists now.")); return; }
+          if (playlists.length >= PL_MAX) { toast(T("Could not restore it: the playlist list is full at 30.")); return; }
           playlists.splice(Math.min(idx, playlists.length), 0, gone); savePlaylists(); renderPlaylists();
-        }, T("Playlist restored"));
+          toast(T("Playlist restored"));
+        });
       });
       // Playlist actions More menu (round 199, wiring): the first four chips stay in the
       // row; every later chip moves into the glass More menu. Moving nodes keeps each
