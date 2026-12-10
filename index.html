@@ -1117,7 +1117,7 @@ body:has(.vp-lock-veil) #vpToast{bottom:calc(96px + env(safe-area-inset-bottom,0
    height, it moves to the free side instead. */
 body:has(#playerDock.is-mini) #vpToast{bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-dock-h,0px))}
 @media (orientation:landscape) and (max-height:520px){
-  body:has(#playerDock.is-mini) #vpToast{left:12px;right:auto;max-width:calc(100vw - var(--vp-dock-w,360px) - 36px);transform:translate(0,16px)}
+  body:has(#playerDock.is-mini) #vpToast{left:12px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));max-width:calc(50vw - 24px);transform:translate(0,16px)}
   body:has(#playerDock.is-mini) #vpToast.show{transform:none}
 }
 /* The add-to-home-screen sheet owns the bottom of the screen while it is up; the other
@@ -3892,7 +3892,6 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (dockEl3363 && window.ResizeObserver) new ResizeObserver(function () {
           var r = dockEl3363.getBoundingClientRect();
           document.documentElement.style.setProperty("--vp-dock-h", Math.round(r.height) + "px");
-          document.documentElement.style.setProperty("--vp-dock-w", Math.round(r.width) + "px");
         }).observe(dockEl3363);
       } catch (e) {}
     }
