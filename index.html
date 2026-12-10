@@ -5796,6 +5796,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Nothing to save - the filters hide every video in Favourites.": ["सेव करने के लिए कुछ नहीं - फ़िल्टर पसंदीदा का हर वीडियो छिपा रहे हैं.", "સાચવવા માટે કંઈ નથી - ફિલ્ટર મનપસંદનું દરેક વિડિયો છુપાવે છે."],
     "Nothing to save - the filters hide every video in history.": ["सेव करने के लिए कुछ नहीं - फ़िल्टर हिस्ट्री का हर वीडियो छिपा रहे हैं.", "સાચવવા માટે કંઈ નથી - ફિલ્ટર હિસ્ટ્રીનું દરેક વિડિયો છુપાવે છે."]
   });
+  // Round 5950 fix (w2): the answers a full 50-item list gives - Watch later, a playlist, the queue, the
+  // import and move summaries, and the pinned rows a Remove kept - had no translation row, so the reason
+  // a video was left out was the one part of those lines that stayed English.
+  window.vpTrAdd({
+    "Watch later is full at 50 videos - remove one first.": ["बाद में देखें में 50 वीडियो भर गए हैं - पहले एक हटाएं.", "પછી જુઓમાં 50 વિડિયો ભરાઈ ગયા છે - પહેલા એક કાઢો."],
+    "left out - Watch later is full at 50.": ["छोड़े गए - बाद में देखें 50 पर भर गया है.", "બાકી રહ્યા - પછી જુઓ 50 પર ભરાઈ ગયું છે."],
+    "left out - a playlist holds 50 videos.": ["छोड़े गए - एक प्लेलिस्ट में 50 वीडियो ही रहते हैं.", "બાકી રહ્યા - એક પ્લેલિસ્ટમાં 50 વિડિયો જ રહે છે."],
+    "left out - the queue holds 50 videos.": ["छोड़े गए - कतार में 50 वीडियो ही रहते हैं.", "બાકી રહ્યા - કતારમાં 50 વિડિયો જ રહે છે."],
+    "more did not fit - Watch later is full at 50.": ["और नहीं आए - बाद में देखें 50 पर भर गया है.", "વધુ ન ફિટ થયા - પછી જુઓ 50 પર ભરાઈ ગયું છે."],
+    "stayed - Watch later is full at 50.": ["रुके रहे - बाद में देखें 50 पर भर गया है.", "રહી ગયા - પછી જુઓ 50 પર ભરાઈ ગયું છે."],
+    "pinned videos were kept": ["पिन किए वीडियो रखे गए", "પિન કરેલા વિડિયો રાખ્યા"]
+  });
   if (laterTxtBtn) laterTxtBtn.addEventListener("click", function () {
     // Round 228 fix: the text file listed raw lib.later - filtered-out and view-sorted rows
     // came out different from the card. It now saves the same visible list the card shows.
