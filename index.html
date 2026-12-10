@@ -2593,7 +2593,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <li id="sc46"><b>Insert</b> with a file open: next subtitle size (Small, Medium, Large)</li>
             <li id="sc47"><b>F2</b> with a file open: equalizer back to Flat</li>
             <li id="sc48"><b>F3</b> / <b>F4</b> with a file open: balance left / right</li>
-            <li id="sc49"><b>F6</b> <b>F7</b> with a file open: subtitles earlier or later by 0.5 s</li>
+            <li id="sc49"><b>F6</b> <b>F7</b> with a file open: subtitles earlier or later by 0.5 s (with Shift: 5 s)</li>
             <li id="sc50"><b>F8</b> with a file open: subtitle timing back to zero</li>
             <li id="sc51"><b>F9</b> with a file open: save the subtitles with the new timing</li>
             <li id="sc52"><b>F10</b> with a file open: sound back to normal (boost, balance, equalizer)</li>
@@ -11245,7 +11245,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // Round 81: F8 puts the subtitle timing back to zero through the Reset button of the sync buttons.
       else if (k === "F8") { var lpSr81 = $("lpSubSyncReset"); if (lpSr81) { lpSr81.click(); toast(T("Subtitles") + ": " + ($("lpSubSyncVal") ? $("lpSubSyncVal").textContent : ""), 1200); } else lpH = false; }
       // Round 80: F6 and F7 move the subtitles 0.5 seconds earlier or later through the same sync buttons as the Subtitles panel.
-      else if (k === "F6" || k === "F7") { var lpSy80 = $(k === "F7" ? "lpSubPlus05" : "lpSubMinus05"); if (lpSy80) { lpSy80.click(); toast(T("Subtitles") + ": " + ($("lpSubSyncVal") ? $("lpSubSyncVal").textContent : ""), 1200); } else lpH = false; }
+      // Round 5935 new (w2): with Shift held, F6 and F7 move the subtitle timing five seconds instead of
+      // half a second, for a subtitle that is a whole phrase out of step.
+      else if (k === "F6" || k === "F7") { var lpSy80 = $("lpSub" + (k === "F7" ? "Plus" : "Minus") + (e.shiftKey ? "5" : "05")); if (lpSy80) { lpSy80.click(); toast(T("Subtitles") + ": " + ($("lpSubSyncVal") ? $("lpSubSyncVal").textContent : ""), 1200); } else lpH = false; }
       // Round 79: F3 and F4 move the left and right sound balance by 10 through the balance slider.
       else if (k === "F3" || k === "F4") { var lpBn79 = $("lpBal"); if (lpBn79 && !lpBn79.disabled) { lpBn79.value = String(Math.max(-100, Math.min(100, Number(lpBn79.value) + (k === "F4" ? 10 : -10)))); lpBn79.dispatchEvent(new Event("input", { bubbles: true })); toast($("lpBalVal") ? $("lpBalVal").textContent : lpBn79.value, 1200); } else lpH = false; }
       // Round 78: F2 puts the equalizer back to Flat through the first sound preset chip.
@@ -21604,7 +21606,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     ["#sc46", "<b>Insert</b> with a file open: next subtitle size (Small, Medium, Large)", "<b>Insert</b> फ़ाइल खुली होने पर: अगला सबटाइटल आकार"],
     ["#sc47", "<b>F2</b> with a file open: equalizer back to Flat", "<b>F2</b> फ़ाइल खुली होने पर: इक्वलाइज़र वापस फ्लैट"],
     ["#sc48", "<b>F3</b> / <b>F4</b> with a file open: balance left / right", "<b>F3</b> / <b>F4</b> फ़ाइल खुली होने पर: बैलेंस बाएँ / दाएँ"],
-    ["#sc49", "<b>F6</b> <b>F7</b> with a file open: subtitles earlier or later by 0.5 s", "<b>F6</b> <b>F7</b> फ़ाइल खुली होने पर: सबटाइटल 0.5 सेकंड पहले या बाद में"],
+    ["#sc49", "<b>F6</b> <b>F7</b> with a file open: subtitles earlier or later by 0.5 s (with Shift: 5 s)", "<b>F6</b> <b>F7</b> फ़ाइल खुली होने पर: सबटाइटल 0.5 सेकंड पहले या बाद में (Shift के साथ: 5 सेकंड)"],
     ["#sc50", "<b>F8</b> with a file open: subtitle timing back to zero", "<b>F8</b> फ़ाइल खुली होने पर: सबटाइटल टाइमिंग वापस शून्य"],
     ["#sc51", "<b>F9</b> with a file open: save the subtitles with the new timing", "<b>F9</b> फ़ाइल खुली होने पर: नई टाइमिंग के साथ सबटाइटल सेव करें"],
     ["#sc52", "<b>F10</b> with a file open: sound back to normal (boost, balance, equalizer)", "<b>F10</b> फ़ाइल खुली होने पर: साउंड वापस सामान्य (बूस्ट, बैलेंस, इक्वलाइज़र)"],
@@ -21647,7 +21649,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
  "#sc46": "<b>Insert</b> ફાઇલ ખુલ્લી હોય ત્યારે: આગલું સબટાઇટલ કદ",
  "#sc47": "<b>F2</b> ફાઇલ ખુલ્લી હોય ત્યારે: ઇક્વેલાઇઝર પાછું ફ્લેટ",
  "#sc48": "<b>F3</b> / <b>F4</b> ફાઇલ ખુલ્લી હોય ત્યારે: બેલેન્સ ડાબે / જમણે",
- "#sc49": "<b>F6</b> <b>F7</b> ફાઇલ ખુલ્લી હોય ત્યારે: સબટાઇટલ 0.5 સેકંડ વહેલા અથવા મોડા",
+ "#sc49": "<b>F6</b> <b>F7</b> ફાઇલ ખુલ્લી હોય ત્યારે: સબટાઇટલ 0.5 સેકંડ વહેલા અથવા મોડા (Shift સાથે: 5 સેકંડ)",
  "#sc50": "<b>F8</b> ફાઇલ ખુલ્લી હોય ત્યારે: સબટાઇટલ ટાઇમિંગ પાછું શૂન્ય",
  "#sc51": "<b>F9</b> ફાઇલ ખુલ્લી હોય ત્યારે: નવા ટાઇમિંગ સાથે સબટાઇટલ સેવ કરો",
  "#sc53": "<b>[</b> / <b>]</b>: 30 સેકંડ પાછળ / આગળ",
@@ -71779,7 +71781,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ["Subtitle size key", "subtitle size key insert shortcut captions small medium large text cycle local file", "#sc46"],
       ["Equalizer flat key", "equalizer flat key f2 shortcut eq reset default bass vocal treble sound local file", "#sc47"],
       ["Balance nudge keys", "balance nudge keys f3 f4 shortcut left right stereo pan speaker ear local file", "#sc48"],
-      ["Subtitle sync keys", "subtitle sync keys f6 f7 shortcut captions earlier later delay timing srt vtt local file", "#sc49"],
+      ["Subtitle sync keys", "subtitle sync keys f6 f7 shortcut captions earlier later delay timing srt vtt local file five seconds 5 s shift big jump", "#sc49"],
       ["Subtitle sync reset key", "subtitle sync reset key f8 shortcut captions timing zero back default delay srt vtt local file", "#sc50"],
       ["Save synced key", "save synced key f9 shortcut save download subtitles new timing corrected srt vtt local file", "#sc51"],
       ["Sound reset key", "sound reset key f10 shortcut volume boost balance equalizer normal default back local file", "#sc52"],
