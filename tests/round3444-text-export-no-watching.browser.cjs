@@ -1,0 +1,24 @@
+const assert = require('node:assert/strict');
+require('./round538-harness.cjs')(async ({ p, boot }) => {
+  const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const days = {}; days[dk(new Date(Date.now() - 2 * 86400000))] = 3600;
+  await p.evaluate((s) => {
+    localStorage.setItem('vp-stats.v1', JSON.stringify(s));
+    localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
+  }, { total: 3600, plays: 2, videos: { a: { secs: 3600, plays: 2, title: 'Test video' } }, days, hours: { 21: 3600 } });
+  await boot();
+  const text = await p.evaluate(() => {
+    window.__blobText = null;
+    const OB = window.Blob;
+    window.Blob = function (parts, opts) { try { window.__blobText = String(parts[0]); } catch (e) {} return new OB(parts, opts); };
+    document.getElementById('statsTxtBtn').click();
+    return window.__blobText;
+  });
+  const lines = text.split('\n');
+  assert.ok(lines.includes('Today: No watching'), 'a zero day reads "Today: No watching" like the card, got ' + JSON.stringify(lines.filter((l) => /^Today/.test(l))));
+  const i = lines.indexOf('Last 7 days:');
+  const week = lines.slice(i + 1, i + 8);
+  assert.equal(week.filter((l) => /No watching$/.test(l)).length, 6, 'six empty days say No watching, got ' + JSON.stringify(week));
+  assert.ok(!/0 sec/.test(week.join('|')) && !lines.some((l) => /^Today: 0 sec/.test(l)), 'no "0 sec" lines, got ' + JSON.stringify(week));
+  assert.ok(week.some((l) => /1 hr$/.test(l)), 'the watched day keeps its time, got ' + JSON.stringify(week));
+});
