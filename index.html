@@ -6020,7 +6020,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (watched || findIn(lib.queue, it.id) >= 0) return;
       eligible++;
       if (lib.queue.length + add.length >= 50) { leftOut++; return; }
-      add.push({ id: it.id, title: it.title || "" });
+      add.push(qRow7382(it));
     });
     if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at 50 videos.") : T("No unwatched videos to add to the queue.")); return; }
     showLibErr("");
@@ -6055,7 +6055,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (findIn(lib.queue, x.it.id) >= 0) return;
         eligible++;
         if (lib.queue.length + add.length >= 50) { leftOut++; return; }
-        add.push({ id: x.it.id, title: x.it.title || "" });
+        add.push(qRow7382(x.it));
       });
     if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at 50 videos.") : T("No Watch later videos rated 4 or 5 stars to add.")); return; }
     showLibErr("");
@@ -6087,7 +6087,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (watched || findIn(lib.queue, it.id) >= 0) return;
       eligible++;
       if (lib.queue.length + add.length >= 50) { leftOut++; return; }
-      add.push({ id: it.id, title: it.title || "" });
+      add.push(qRow7382(it));
     });
     if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at 50 videos.") : T("No unwatched favourites to add to the queue.")); return; }
     showLibErr("");
@@ -6120,7 +6120,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (findIn(lib.queue, x.it.id) >= 0) return;
         eligible++;
         if (lib.queue.length + add.length >= 50) { leftOut++; return; }
-        add.push({ id: x.it.id, title: x.it.title || "" });
+        add.push(qRow7382(x.it));
       });
     if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at 50 videos.") : T("No favourites rated 4 or 5 stars to add.")); return; }
     showLibErr("");
@@ -7301,6 +7301,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // Round 7382 fix: the Play all and Add to queue chips on the Favourites, Watch later and Recently watched cards
   // rebuilt each row as {id, title}, so a pinned row arrived in the queue unpinned and without its note - and the
   // queue's clean-up chips may then drop it. One builder keeps the row's fields.
+  // Round 7386: the Queue unwatched and Queue top rated chips on the Watch later and Favourites cards use this too,
+  // so a pinned row keeps its pin and note on the way into the queue.
   function qRow7382(x) {
     var r = { id: x.id, title: x.title || "" };
     if (x.pin === true) r.pin = true;
@@ -28528,7 +28530,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     favView().forEach(function (it) {
       if (!it || !it.id || findIn(lib.queue, it.id) >= 0) return;
       if (lib.queue.length + add.length >= 50) { full++; return; }
-      add.push({ id: it.id, title: it.title || "" });
+      add.push(qRow7382(it));
     });
     if (!add.length) { showLibErr(T(full ? "The queue is full (50 videos)." : "No favourites to add to the queue.")); return; }
     showLibErr("");
