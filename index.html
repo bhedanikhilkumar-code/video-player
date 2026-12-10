@@ -18748,8 +18748,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // Round 3420 fix: the line showed the watched time capped at the goal, so three hours watched
     // against a one-hour goal read "Today: 1 hr / 1 hr" - a number that was simply wrong. It shows
     // the time actually watched now; the percentage still stops at 100%.
-    // Round 3429 fix: one streak, so a 26 day run reads "26 day streak", not "26 day streaks".
-    status.textContent = T("Today") + ": " + fmtWatch(today) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + st2 + " " + T("day streak") : "") + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
+    status.textContent = T("Today") + ": " + fmtWatch(today) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + st2 + " " + T(st2 === 1 ? "day streak" : "day streaks") : "") + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
   }
   (function () {
     var chips = $("goalChips"); if (!chips) return;
@@ -24494,8 +24493,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       txt = T("Today") + ": " + fmtWatch(Math.min(tSecs, need)) + " / " + fmtWatch(need) + " (" + pct + "%)";
       if (tSecs >= need) txt += " · " + T("Goal reached!");
       var st2 = goalStreak(g);
-      // Round 3429 fix: "26 day streaks" read as 26 separate streaks; the run is one streak.
-      if (st2 > 0) txt += " · 🔥 " + st2 + " " + T("day streak");
+      if (st2 > 0) txt += " · 🔥 " + st2 + " " + T(st2 === 1 ? "day streak" : "day streaks");
       if (tsBar) { tsBar.hidden = false; if (tsFill) tsFill.style.width = pct + "%"; }
     } else {
       txt = T("Today") + ": " + fmtWatch(tSecs) + T(" watched") + " · " + T("See your stats");
@@ -42408,9 +42406,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // streaks" the old row produced for every count above one.
       // Round 3415 fix: the line read "26 day streak" for every count above one, because it
       // always asked for the singular word. It picks the plural now, the same way the goal line does.
-      // Round 3429 fix: the line read "26 day streaks", which reads as 26 separate streaks. One
-      // 26 day run is a single streak, so English names it once - the same way the goal line does.
-      if (streak > 1) { c.fillText(streak + " " + T("day streak"), 130, y2); y2 += 50; }
+      if (streak > 1) { c.fillText(streak + " " + T("day streaks"), 130, y2); y2 += 50; }
       c.fillStyle = "rgba(255,255,255,.6)"; c.font = "500 30px " + FF;
       c.fillText(location.host + " \u00b7 " + T("Made on this device"), 130, H - 100);
       var fname = "my-month-" + dayKey(new Date()) + ".png";
@@ -49293,7 +49289,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 5562: the same correction in this panel. A source that played and then stopped
       // partway was reported as one that could not be decoded, which points at the format when
       // the problem is that the transfer ended early.
-      if (!text && v.error) text = v.error.code === 2 ? "The connection failed. Check the connection and retry this source." : v.error.code === 3 ? (v.currentTime > 0.5 ? (/^https?:/i.test(src) ? "This source stopped partway. The transfer ended before the file did. Check the connection, then retry this source." : "This source stopped partway. The file looks damaged or incomplete, so try another copy.") : "This source could not be decoded. Try another format or another copy of the file.") : (/^https?:/i.test(src) ? "This source or format is not supported here. The host may also block playback on other sites." : "This source or format is not supported here.");
+      // Round 5575: a file with nothing in it got "This source or format is not supported here."
+      // from this card while the player's own line right above it said the file is empty - the
+      // format blamed for an empty file, the same mistake round 5548 fixed one surface up. The
+      // card now reads the picked file's size and says what the player says.
+      var empty5575 = /^blob:/i.test(src) && v.dataset.fileSize5575 === "0" && !!v.error;
+      if (!text && empty5575) text = "This file is empty (0 bytes). Choose another file.";
+      if (!text && v.error && !empty5575) text = v.error.code === 2 ? "The connection failed. Check the connection and retry this source." : v.error.code === 3 ? (v.currentTime > 0.5 ? (/^https?:/i.test(src) ? "This source stopped partway. The transfer ended before the file did. Check the connection, then retry this source." : "This source stopped partway. The file looks damaged or incomplete, so try another copy.") : "This source could not be decoded. Try another format or another copy of the file.") : (/^https?:/i.test(src) ? "This source or format is not supported here. The host may also block playback on other sites." : "This source or format is not supported here.");
       if (!text) text = !src ? "Choose a file or open a direct link first." : v.readyState < 2 ? "Waiting for playable media..." : "Ready to play";
       $("recoveryMsg346").textContent = T(text);
     }
@@ -65535,7 +65537,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function playLocalAt(i, auto) {
     if (i < 0 || i >= localFiles.length) return;
     saveLocalPositionNow(); localIndex = i; var f = localFiles[i]; posKey = f.name + "|" + f.size;
-    show(URL.createObjectURL(f), true); vid.dataset.fileName276 = f.name; updateLocalButtons();
+    show(URL.createObjectURL(f), true); vid.dataset.fileName276 = f.name; vid.dataset.fileSize5575 = String(f.size); updateLocalButtons();
     setFileLine5555(i, f.name);
     if (auto) localPlay();
   }
@@ -74332,8 +74334,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     // without an emoji font the saved week card showed an empty box before the number. Plain
     // text now, and it says "30 day streak" rather than the plural "day streaks".
     // Round 3415 fix: same singular word for every count above one; it picks the plural now.
-    // Round 3429 fix: same plural slip as the month card - one run of 26 days is "26 day streak".
-    if (streak > 1) { c.fillText(streak + " " + T("day streak"), 130, y); y += 50; }
+    if (streak > 1) { c.fillText(streak + " " + T("day streaks"), 130, y); y += 50; }
     if (top && top.title) {
       c.fillStyle = th.accent; c.font = "700 34px " + FF; c.fillText(T("Most watched:"), 130, y); y += 48;
       c.fillStyle = "#fff"; c.font = "600 40px " + FF;
