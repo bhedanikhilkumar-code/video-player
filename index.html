@@ -911,9 +911,14 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
    showed a title with no mark, so the search looked wrong. While a note is why the row is
    there, the note shows under the title with the matched run marked. One line, cut with an
    ellipsis, so the row keeps its shape. */
-.lib-item.has-notehit5559 .lib-open { flex-wrap: wrap; }
+.lib-item.has-notehit5559 .lib-open, .lib-item.has-taghit5560 .lib-open { flex-wrap: wrap; }
+/* Round 5560: a row that came back because of a tag: filter shows that tag the same way a
+   note row shows its note - one line under the title, with the matched run marked. */
+.lib-item.has-taghit5560 { flex-wrap: wrap; }
 /* .lib-open span is a two-line -webkit-box, so this needs to outrank it to stay one line
    with an ellipsis rather than clamping to two. */
+.lib-open .lib-taghit5560 { display: block; flex: 1 1 100%; min-width: 0; margin: 0; font-size: .78rem; line-height: 1.35; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-open .lib-taghit5560 > span { display: inline; overflow: visible; -webkit-line-clamp: unset; }
 .lib-open .lib-notehit5559 { display: block; flex: 1 1 100%; min-width: 0; margin: 0; font-size: .78rem; line-height: 1.35; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lib-open .lib-notehit5559 > span { display: inline; overflow: visible; -webkit-line-clamp: unset; }
 :root[data-theme="dark"] .lshl5558 { background: rgba(255,214,10,.30); }
@@ -14498,6 +14503,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Include notes: on": ["नोट्स में भी खोजें: चालू", "નોંધોમાં પણ શોધો: ચાલુ"],
     "Include notes: off": ["नोट्स में भी खोजें: बंद", "નોંધોમાં પણ શોધો: બંધ"],
     "Note:": ["नोट:", "નોંધ:"],
+    "Tag:": ["टैग:", "ટૅગ:"],
     "Search your private notes as well as titles and video IDs": ["शीर्षक और वीडियो ID के साथ अपने निजी नोट्स भी खोजें", "શીર્ષક અને વીડિયો ID સાથે પોતાની ખાનગી નોંધો પણ શોધો"]
   });
   // Search operators (round 259 new 2): the search box also understands "exact phrase",
@@ -14736,6 +14742,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     });
     Array.prototype.forEach.call(root.querySelectorAll(".lib-notehit5559"), function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
     Array.prototype.forEach.call(root.querySelectorAll(".has-notehit5559"), function (li) { li.classList.remove("has-notehit5559"); });
+    Array.prototype.forEach.call(root.querySelectorAll(".lib-taghit5560"), function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
+    Array.prototype.forEach.call(root.querySelectorAll(".has-taghit5560"), function (li) { li.classList.remove("has-taghit5560"); });
   }
   function libHlPaint5558(el, terms) {
     if (!el || !terms || !terms.length) return;
@@ -14780,6 +14788,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var n = libNoteMap5559[id];
     return typeof n === "string" ? n : "";
   }
+  // Round 5560: the tag store, read the same way the note store is (this block cannot see the
+  // tags map either). Tags are the same shape the tags card writes: video id -> [tag, ...].
+  var libTagRaw5560 = null, libTagMap5560 = {};
+  function libTags5560(id) {
+    if (!id) return [];
+    var raw = "";
+    try { raw = localStorage.getItem("vp-tags.v1") || ""; } catch (e) {}
+    if (raw !== libTagRaw5560) {
+      libTagRaw5560 = raw;
+      try { var m = JSON.parse(raw || "{}"); libTagMap5560 = (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { libTagMap5560 = {}; }
+    }
+    var a = libTagMap5560[id];
+    return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string" && x; }) : [];
+  }
   // The title of a library row sits in the innermost span of its open button; a playlist row
   // keeps its name in .pl-name. Anything else is left alone.
   function libHlTarget5558(li) {
@@ -14811,6 +14833,31 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     libHlPaint5558(body, terms);
     line.appendChild(body);
     li.classList.add("has-notehit5559");
+    var open = li.querySelector(".lib-open");
+    if (open) open.appendChild(line); else li.appendChild(line);
+  }
+  // Round 5560: tag:name and has:tag filter rows by a tag, but the row said nothing about the
+  // tag that put it there. While a tag is why the row matched, the matching tags show under
+  // the title with the matched run marked.
+  function libTagLine5560(li, parsed) {
+    if (!parsed || !((parsed.tags && parsed.tags.length) || parsed.ops.indexOf("has:tag") >= 0)) return;
+    var tags = libTags5560(li.dataset ? li.dataset.vid : "");
+    if (!tags.length) return;
+    var want = (parsed.tags || []).filter(function (t) { return !t.neg; }).map(function (t) { return t.name; });
+    var shown = tags.filter(function (tag) {
+      var low = String(tag).toLowerCase();
+      if (!want.length) return true; // has:tag on its own: every tag the row carries
+      return want.every(function (w) { return low.indexOf(w) >= 0; });
+    });
+    if (!shown.length) return;
+    var line = document.createElement("span");
+    line.className = "lib-taghit5560";
+    line.appendChild(document.createTextNode(T("Tag:") + " "));
+    var body = document.createElement("span");
+    body.textContent = shown.join(", ");
+    libHlPaint5558(body, want);
+    line.appendChild(body);
+    li.classList.add("has-taghit5560");
     var open = li.querySelector(".lib-open");
     if (open) open.appendChild(line); else li.appendChild(line);
   }
@@ -15011,19 +15058,21 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var hlRoots5558 = [queueList, laterList, favList, histList, $("continueList"), $("archList388"), plList];
     hlRoots5558.forEach(libHlClear5558);
     if (q) {
-      var hlTerms5558 = sqParse259(q).words;
-      if (hlTerms5558 && hlTerms5558.length) {
-        hlRoots5558.forEach(function (ul) {
-          if (!ul) return;
-          Array.prototype.forEach.call(ul.children, function (li) {
-            if (!li.querySelector || li.querySelector(".lib-empty")) return;
-            if (li.style.display === "none") return;
-            var hlTitle5559 = libHlTarget5558(li);
-            libHlPaint5558(hlTitle5559, hlTerms5558);
-            libNoteLine5559(li, hlTitle5559, hlTerms5558);
-          });
+      var hlParsed5560 = sqParse259(q);
+      var hlTerms5558 = hlParsed5560.words || [];
+      // Round 5560: the rows are walked even when the query has no plain word (tag:exam has
+      // none), because the tag line still has to explain why the row is there.
+      hlRoots5558.forEach(function (ul) {
+        if (!ul) return;
+        Array.prototype.forEach.call(ul.children, function (li) {
+          if (!li.querySelector || li.querySelector(".lib-empty")) return;
+          if (li.style.display === "none") return;
+          var hlTitle5559 = libHlTarget5558(li);
+          if (hlTerms5558.length) libHlPaint5558(hlTitle5559, hlTerms5558);
+          libNoteLine5559(li, hlTitle5559, hlTerms5558);
+          libTagLine5560(li, hlParsed5560);
         });
-      }
+      });
     }
     libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : T("Nothing matches. Try another word.")) : "";
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
