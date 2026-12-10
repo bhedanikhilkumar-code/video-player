@@ -17178,7 +17178,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var text = withItems.map(function (p) {
       return p.name + "\n\n" + p.items.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n");
     }).join("\n\n----\n\n") + "\n";
-    if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { plSay(ok ? (withItems.length === 1 ? T("1 playlist copied.") : T("All {n} playlists copied.").replace("{n}", withItems.length)) : T("Could not copy. Try again.")); });
+    // Round 7356: the same skip the text export had - empty playlists are left out of the text, but the
+    // line said "All N playlists copied" with N counting only the non-empty ones.
+    var empty7356 = playlists.length - withItems.length;
+    var skipped7356 = empty7356 ? " " + (empty7356 === 1 ? T("1 empty playlist was skipped.") : empty7356 + " " + T("empty playlists were skipped.")) : "";
+    if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { plSay(ok ? (withItems.length === 1 ? T("1 playlist copied.") : T("All {n} playlists copied.").replace("{n}", withItems.length)) + skipped7356 : T("Could not copy. Try again.")); });
     else plSay(T("Could not copy. Try again."));
   });
   (window.__relang = window.__relang || []).push(plAllCopyPaint); plAllCopyPaint();
