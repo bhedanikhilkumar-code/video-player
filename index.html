@@ -16927,7 +16927,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         (Array.isArray(d.playlists) ? d.playlists : []).forEach(function (p) {
           if (!p || typeof p.name !== "string" || !Array.isArray(p.items)) return;
           var nm = cleanName(p.name); if (!nm) return;
-          var items = p.items.filter(validItem).slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; });
+          // Round 7340 fix: a backup's playlist was copied in as it came, so a video listed twice
+          // inside one playlist landed twice on the new phone - every other list this import merges
+          // (queue, favourites, Watch later, history) already skips a video it has. Repeats go now.
+          var seenPl7340 = {}, uniqPl7340 = [];
+          p.items.forEach(function (x) { if (!validItem(x) || seenPl7340[x.id]) return; seenPl7340[x.id] = 1; uniqPl7340.push(x); });
+          var items = uniqPl7340.slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; });
           // Round 207 fix: importing the same backup twice used to add every playlist again as "Name (2)", "Name (3)".
           // A playlist with the same name and the same videos in the same order is already here - skip it.
           if (playlists.some(function (q) { return q.name === nm && q.items.length === items.length && q.items.every(function (it, ix) { return it.id === items[ix].id; }); })) return;
