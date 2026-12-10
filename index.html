@@ -3608,6 +3608,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Not added because the playlist list is full at {n}: ": ["जोड़ी नहीं गईं क्योंकि प्लेलिस्ट सूची भरी है ({n} तक): ", "ઉમેરી નથી કારણ કે પ્લેલિસ્ટ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the notes list is full at {n}: ": ["जोड़े नहीं गए क्योंकि नोट्स सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે નોટ્સ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the channel list is full at {n}: ": ["जोड़े नहीं गए क्योंकि चैनल सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે ચેનલ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
+   "Not added because the lyrics list is full at {n}: ": ["जोड़े नहीं गए क्योंकि लिरिक्स सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે લિરિક્સ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
+   "Not added because the moment lists are full: ": ["जोड़े नहीं गए क्योंकि पल की सूचियां भरी हैं: ", "ઉમેર્યા નથી કારણ કે ક્ષણોની યાદીઓ ભરાઈ ગઈ છે: "],
    "Name this moment": ["इस पल को नाम दें", "આ ક્ષણને નામ આપો"],
    "This video already has that moment.": ["यह पल इस वीडियो में पहले से है.", "આ ક્ષણ આ વીડિયોમાં પહેલેથી છે."],
    "No moments saved for this video yet.": ["इस वीडियो के लिए अभी कोई पल सेव नहीं है.", "આ વીડિયો માટે હજુ કોઈ ક્ષણ સેવ નથી."],
@@ -16835,13 +16837,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           }
         }
         var mn = 0;
+        // Round 3325 fix 2: moments beyond the device 200 videos were dropped in silence.
+        var mcapN3325 = 0;
         if (d.moments && typeof d.moments === "object" && !Array.isArray(d.moments)) {
           Object.keys(d.moments).forEach(function (id) {
             if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || !Array.isArray(d.moments[id])) return;
-            if (!marks[id] && Object.keys(marks).length >= 200) return;
+            if (!marks[id] && Object.keys(marks).length >= 200) { mcapN3325 += d.moments[id].length; return; }
             var arr = marks[id] = marks[id] || [];
             d.moments[id].forEach(function (m) {
-              if (!m || typeof m.t !== "number" || !isFinite(m.t) || m.t < 0 || arr.length >= 30) return;
+              if (!m || typeof m.t !== "number" || !isFinite(m.t) || m.t < 0) return;
+              if (arr.length >= 30) { mcapN3325++; return; }
               var tt = Math.floor(m.t);
               if (arr.some(function (x) { return x.t === tt; })) return;
               arr.push({ t: tt, name: typeof m.name === "string" ? m.name.slice(0, 40) : "" }); mn++;
@@ -16864,12 +16869,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           if (nn) { notesSave(); renderNotes(); }
         }
         var nl = 0;
+        // Round 3325 fix 1: lyrics beyond the device 100 were dropped in silence.
+        var lcapN3325 = 0;
         if (d.lyrics && typeof d.lyrics === "object" && !Array.isArray(d.lyrics) && typeof lyrics === "object" && lyrics) {
           Object.keys(d.lyrics).forEach(function (id) {
             if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || typeof d.lyrics[id] !== "string") return;
             var v = d.lyrics[id].slice(0, 4000); if (!v.trim()) return;
             if (typeof lyrics[id] === "string" && lyrics[id].trim()) return;
-            if (Object.keys(lyrics).length >= 100) return;
+            if (Object.keys(lyrics).length >= 100) { lcapN3325++; return; }
             lyrics[id] = v; nl++;
           });
           if (nl) { lyricsSave(); renderLyrics(); }
@@ -16962,6 +16969,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (pcapN3320) libBackupMsg.textContent += " " + T("Not added because the playlist list is full at {n}: ").replace("{n}", PL_MAX) + pcapN3320 + ".";
         if (ncapN3323) libBackupMsg.textContent += " " + T("Not added because the notes list is full at {n}: ").replace("{n}", 200) + ncapN3323 + ".";
         if (ccapN3324) libBackupMsg.textContent += " " + T("Not added because the channel list is full at {n}: ").replace("{n}", 30) + ccapN3324 + ".";
+        if (lcapN3325) libBackupMsg.textContent += " " + T("Not added because the lyrics list is full at {n}: ").replace("{n}", 100) + lcapN3325 + ".";
+        if (mcapN3325) libBackupMsg.textContent += " " + T("Not added because the moment lists are full: ") + mcapN3325 + ".";
         // Round 526 fix 1: Watch later items always imported (ln counted them, and the
         // preview dialog named them), but the done message never said so - a backup that
         // only added Watch later entries read "Imported 0 queued, 0 favourites and 0
