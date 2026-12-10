@@ -818,6 +818,11 @@ body{overflow-x:clip}
 /* Round 3357: on a phone the search scope chips were 36px tall, under the 44px a finger
    needs (the rest of the app's chips are 44px). Same compact look, full-height targets. */
 @media (max-width: 480px) { .lib-scope .chip { min-height: 44px; } }
+/* Round 3358: the same head rows in the storage card ("Trim old history", "Clear watched",
+   "Clear", "Archived", "Pick many", "Sort", "Queue all", "Shuffle play", "Copy list",
+   "Clear all") were 40px tall on a phone, under the 44px a finger needs, while the item
+   rows and list tools in that same card are already 44px. Same compact look, full height. */
+@media (max-width: 480px) { .lib-head .chip { min-height: 44px; } }
 @media(max-width:480px) {.music-bar {padding:12px}.music-bar .btn {width:100%}.music-mode #musicQueue {padding:10px}}
 .accent-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 6px 0 2px; }
 .accent-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--hairline); cursor: pointer; padding: 0; position: relative; }
