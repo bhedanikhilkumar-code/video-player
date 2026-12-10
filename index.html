@@ -1294,6 +1294,11 @@ body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,
    is scrolled (the strip is sticky), and it cannot reach the docked or mini player at the bottom. */
 #toTop{position:relative;flex:0 0 auto;align-self:center; /* relative, not static: the scroll-progress ring is an absolutely placed ::before, and without a positioned box here it resolved against the sticky pill and drew its ring around the whole strip */width:36px;height:36px;margin:0;border-radius:50%;border:1px solid var(--hairline);background:var(--card);color:var(--ink);font-size:17px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.14);opacity:0;transform:scale(.88);pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:2;cursor:pointer;padding:0;}
 #toTop.show{opacity:1;transform:none;pointer-events:auto;}
+/* A 36px circle is under the 44px touch target the rest of the app uses, so the button carries an
+   invisible 44x44 square around it: it fits inside the strip without making it taller, and it stops
+   4px short of the chip row so the arrow still never covers a chip. The visible circle, its ring and
+   its position are unchanged. */
+#toTop::after{content:"";position:absolute;inset:-5px;border-radius:0;background:transparent;}
 @media (prefers-reduced-motion:reduce){#toTop{transition:none;}}
 </style>
 <style id="ux-hit">
