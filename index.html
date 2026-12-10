@@ -69881,6 +69881,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 </script>
 <style id="subtitle-sync">
 #lpSubSync{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+#lpSubSync .chip-pair{display:inline-flex;align-items:center;gap:8px}
+@media (max-width:520px){#lpSubSync .chip{padding:4px 7px;font-size:12px}}
 #lpSubSyncVal{min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
 </style>
 <script>
@@ -69945,7 +69947,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // for the last bit. Both stop at the same one-minute ceiling as the fine chips.
   var minus5 = document.createElement("button"); minus5.className = "chip"; minus5.type = "button"; minus5.id = "lpSubMinus5"; minus5.textContent = "-5 s";
   var plus5 = document.createElement("button"); plus5.className = "chip"; plus5.type = "button"; plus5.id = "lpSubPlus5"; plus5.textContent = "+5 s";
-  row.appendChild(minus5); row.appendChild(minus); row.appendChild(val); row.appendChild(plus); row.appendChild(plus5); row.appendChild(reset);
+  // Round 5937 fix (w2): on a phone the row wrapped with the +5 s chip alone on the next line, right
+  // beside Reset, which read as if Reset belonged to it. Each pair of chips now travels together, so a
+  // narrow screen shows the earlier pair with the readout, then the later pair, then the two actions.
+  var earlier = document.createElement("span"); earlier.className = "chip-pair"; earlier.id = "lpSubEarlier";
+  var later = document.createElement("span"); later.className = "chip-pair"; later.id = "lpSubLater";
+  earlier.appendChild(minus5); earlier.appendChild(minus);
+  later.appendChild(plus); later.appendChild(plus5);
+  row.appendChild(earlier); row.appendChild(val); row.appendChild(later); row.appendChild(reset);
   // Round 523 fix 2: repaint the sync button labels on a language switch too.
   (window.__relang = window.__relang || []).push(function () {
     minus.setAttribute("aria-label", T("Subtitles 0.5 seconds earlier"));
