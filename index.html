@@ -18012,12 +18012,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // empty day carries a "zero" class and draws a flat 2px baseline instead.
           var bar = document.createElement("i"); bar.className = "stats-bar" + (x.secs > 0 ? "" : " zero");
           bar.style.height = (x.secs > 0 ? Math.max(3, Math.round(x.secs / maxS * 40)) : 2) + "px";
-          bar.title = x.full + ": " + fmtWatch(x.secs);
+          // Round 3417 fix: the day with nothing watched said "0 sec" in its tooltip while the hour
+          // chart and the calendar say "No watching", so the two charts described the same empty
+          // day differently. The tooltip and the screen-reader label use the same words now.
+          bar.title = x.full + ": " + (x.secs > 0 ? fmtWatch(x.secs) : T("No watching"));
           var lab = document.createElement("span"); lab.textContent = x.label;
           col.appendChild(bar); col.appendChild(lab); daysEl.appendChild(col);
         });
         daysEl.setAttribute("role", "img");
-        daysEl.setAttribute("aria-label", T("Watch time, last 7 days: ") + arr.map(function (x) { return x.full + " " + fmtWatch(x.secs); }).join(", "));
+        daysEl.setAttribute("aria-label", T("Watch time, last 7 days: ") + arr.map(function (x) { return x.full + " " + (x.secs > 0 ? fmtWatch(x.secs) : T("No watching")); }).join(", "));
       }
     }
     var weekEl = $("statsWeek");
