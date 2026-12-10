@@ -49386,10 +49386,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       box.querySelector("summary").textContent = T("Local playback recovery");
       box.querySelector("p").textContent = T("Reloads only the open file or direct link at its last good position. It stays paused so you can check it before pressing Play. No other file is opened and nothing is downloaded for offline use.");
       var src = source(), label = v.dataset.fileName276 || T("Local file");
+      // Round 5576: a file with nothing in it cannot be retried - reloading it reads the same
+      // empty file and ends in the same line. The card offered the button anyway, next to a
+      // message telling the user to choose another file.
+      var empty5576 = /^blob:/i.test(src) && v.dataset.fileSize5575 === "0";
       if (/^https?:/i.test(src)) { try { label = new URL(src).host; } catch(e){} }
       $("recoverySource346").textContent = src ? label : T("Choose a file or open a direct link first.");
       $("recoveryPosition346").textContent = src ? T("Last good position") + ": " + fmt(good) : "";
-      retry.textContent = T("Retry this source"); cancel.textContent = T("Cancel"); retry.disabled = !src || !!pending; cancel.hidden = !pending;
+      retry.textContent = T("Retry this source"); cancel.textContent = T("Cancel"); retry.disabled = !src || !!pending || empty5576; cancel.hidden = !pending;
       var text = status;
       // Round 5549: the host clause only makes sense for a direct link. For a file picked off
       // the device there is no host and no other site to be blocked on, so the panel used to
@@ -49401,7 +49405,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // from this card while the player's own line right above it said the file is empty - the
       // format blamed for an empty file, the same mistake round 5548 fixed one surface up. The
       // card now reads the picked file's size and says what the player says.
-      var empty5575 = /^blob:/i.test(src) && v.dataset.fileSize5575 === "0" && !!v.error;
+      var empty5575 = empty5576 && !!v.error;
       if (!text && empty5575) text = "This file is empty (0 bytes). Choose another file.";
       if (!text && v.error && !empty5575) text = v.error.code === 2 ? "The connection failed. Check the connection and retry this source." : v.error.code === 3 ? (v.currentTime > 0.5 ? (/^https?:/i.test(src) ? "This source stopped partway. The transfer ended before the file did. Check the connection, then retry this source." : "This source stopped partway. The file looks damaged or incomplete, so try another copy.") : "This source could not be decoded. Try another format or another copy of the file.") : (/^https?:/i.test(src) ? "This source or format is not supported here. The host may also block playback on other sites." : "This source or format is not supported here.");
       if (!text) text = !src ? "Choose a file or open a direct link first." : v.readyState < 2 ? "Waiting for playable media..." : "Ready to play";
