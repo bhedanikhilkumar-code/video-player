@@ -76950,6 +76950,36 @@ section.collapsible .note>:first-child{padding-right:42px}
   setTimeout(mark, 400);
 })();
 </script>
+<style id="headfade-3363">
+/* Round 3363: the header action chips scroll sideways on a phone, and the row ended on a chip cut in
+   half with nothing saying more was there - "Car mode: of" instead of a row that reads as scrollable.
+   Same soft edge as the section strip, on whichever side still has chips. */
+.head-actions { --hm-fade: 22px; }
+.head-actions.hm-more-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--hm-fade)), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - var(--hm-fade)), transparent); }
+.head-actions.hm-more-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--hm-fade)); mask-image: linear-gradient(90deg, transparent, #000 var(--hm-fade)); }
+.head-actions.hm-more-lr { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--hm-fade), #000 calc(100% - var(--hm-fade)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--hm-fade), #000 calc(100% - var(--hm-fade)), transparent); }
+@media (prefers-reduced-transparency: reduce) { .head-actions.hm-more-r, .head-actions.hm-more-l, .head-actions.hm-more-lr { -webkit-mask-image: none; mask-image: none; } }
+</style>
+<script id="headfade-3363-js">
+(function () {
+  var row = document.querySelector(".head-actions");
+  if (!row) return;
+  function mark() {
+    var max = row.scrollWidth - row.clientWidth;
+    var l = row.scrollLeft > 2, r = max > 2 && row.scrollLeft < max - 2;
+    row.classList.toggle("hm-more-l", l && !r);
+    row.classList.toggle("hm-more-r", r && !l);
+    row.classList.toggle("hm-more-lr", l && r);
+  }
+  row.addEventListener("scroll", mark, { passive: true });
+  window.addEventListener("resize", mark);
+  window.addEventListener("orientationchange", mark);
+  (window.__relang = window.__relang || []).push(mark);
+  if (window.ResizeObserver) new ResizeObserver(mark).observe(row);
+  mark();
+  setTimeout(mark, 400);
+})();
+</script>
 <script id="scroll-focus-3326">
 /* A sideways row does not follow keyboard focus on its own, so tabbing to a control past the right edge
    left it off screen: the section strip had this for four of its eighteen stops, and the header row for
