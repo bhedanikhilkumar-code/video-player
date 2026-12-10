@@ -1197,6 +1197,13 @@ body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,
    two seconds it stayed up - a real touch on the sleep pill's +10 hit the note and the timer kept
    counting. The note itself is transparent to touches now; only its own buttons take them. */
 #vpToast button{pointer-events:auto}
+/* Round 3379: the note is transparent to touches so the page under it stays usable, but that took
+   tap-to-dismiss away with it. A finger-sized dismiss button brings it back. It is a flex item, not
+   an absolutely positioned child: the note's width depends on its text, and an absolute child hung
+   outside the note once the text was narrower than expected. */
+#vpToast{display:flex;align-items:center;gap:8px}
+#vpToastClose{flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:none;color:inherit;font:inherit;font-size:16px;line-height:1;opacity:.65;cursor:pointer;pointer-events:auto}
+#vpToastClose:hover,#vpToastClose:focus-visible{opacity:1}
 @media (prefers-reduced-motion:reduce){#vpToast{transition:none;}}
 </style>
 <style id="ux-marks">
@@ -3951,7 +3958,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   window.vpStorageWarn475 = storageWarn; // downloader block lives outside this closure
   /* Toast feedback: one short note at the bottom for actions that used to be silent or
      only changed a far-away status line. role=status so screen readers announce it. */
-  var toastEl = null, toastTimer = 0;
+  var toastEl = null, toastTimer = 0, toastClose = null;
   /* Round 3353: the docked player's measured size was recorded only when the first toast was
      built, so until then anything else that needs it (the scroll padding that keeps a focused
      control clear of the dock) saw nothing. Watch the dock from the start. */
@@ -3993,6 +4000,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (ev.target && ev.target.closest && ev.target.closest("button")) return;
         clearTimeout(toastTimer); toastEl.classList.remove("show");
       });
+      // Round 3379: the box itself is transparent to touches; this is the one control in it that
+      // takes one, so tap-to-dismiss survives without eating taps meant for the page underneath.
+      toastClose = document.createElement("button");
+      toastClose.type = "button";
+      toastClose.id = "vpToastClose";
+      toastClose.setAttribute("aria-label", "Dismiss");
+      toastClose.textContent = "\u2715";
+      toastClose.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        clearTimeout(toastTimer); toastEl.classList.remove("show");
+      });
       document.body.appendChild(toastEl);
       // Round 3363: the docked mini player's measured size keeps the toast above it in
       // portrait or beside it on a landscape phone; Round 3353 moved that measurement to
@@ -4017,6 +4035,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     toastEl._undo = null;
     carry.forEach(function (cb) { toastEl.appendChild(cb); });
     toastEl._undo = carry[0] || null;
+    if (toastClose) toastEl.appendChild(toastClose);
     // Round 145 (Toast spring): re-adding .show with a forced reflow restarts the
     // entrance animation when a new toast lands while one is already up. The
     // animation itself is opt-out under Calm/reduced motion, Low-end and High
