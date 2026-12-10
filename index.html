@@ -3596,6 +3596,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "No later moment": ["इसके बाद कोई पल नहीं", "આના પછી કોઈ ક્ષણ નથી"],
    "No moments to copy yet.": ["कॉपी करने के लिए अभी कोई पल नहीं.", "કૉપી કરવા હજી કોઈ ક્ષણ નથી."],
    "Moments restored: ": ["पल वापस आए: ", "ક્ષણો પાછી આવી: "],
+   "Moments included: ": ["पल शामिल: ", "ક્ષણો સામેલ: "],
    "Name this moment": ["इस पल को नाम दें", "આ ક્ષણને નામ આપો"],
    "This video already has that moment.": ["यह पल इस वीडियो में पहले से है.", "આ ક્ષણ આ વીડિયોમાં પહેલેથી છે."],
    "No moments saved for this video yet.": ["इस वीडियो के लिए अभी कोई पल सेव नहीं है.", "આ વીડિયો માટે હજુ કોઈ ક્ષણ સેવ નથી."],
@@ -16538,6 +16539,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (nLoops) libBackupMsg.textContent += " " + T("Practice loops included: ") + nLoops + ".";
     if (data.history.length) libBackupMsg.textContent += " " + T("History included: ") + data.history.length + ".";
     if (data.stats) libBackupMsg.textContent += " " + T("Watch stats included.");
+    // Round 3318 fix 1: the import result names the restored moments ("Moments restored: N",
+    // round 261) but the export summary never counted them - a backup whose only saved
+    // content was moments read "Backup saved (0 queued, 0 favourites, 0 playlists)." with no
+    // sign they went in. Count them like notes, lyrics and the rest.
+    var nMom3318 = Object.keys(data.moments || {}).reduce(function (n, id) { return n + (data.moments[id] || []).length; }, 0);
+    if (nMom3318) libBackupMsg.textContent += " " + T("Moments included: ") + nMom3318 + ".";
     var nNotes = Object.keys(data.notes).length;
     if (nNotes) libBackupMsg.textContent += " " + T("Notes included: ") + nNotes + ".";
     var nLyrics = Object.keys(data.lyrics || {}).length;
