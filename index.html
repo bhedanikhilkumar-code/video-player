@@ -29257,7 +29257,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     function refresh() {
       if (!found.length) { sum.textContent = ""; addB.hidden = true; prev.hidden = true; return; }
       var u = usable(), n = Math.min(u.all.length, u.room);
-      sum.textContent = found.length + " " + T("videos found") + " - " + u.all.length + " " + T("new in this range");
+      // Round 7377 fix: with Watch later full the summary still only counted the videos found, so the panel showed a
+      // disabled "Add to Watch later (0)" and never said why. The reason is in the summary now.
+      sum.textContent = found.length + " " + T("videos found") + " - " + u.all.length + " " + T("new in this range")
+        + (u.toLater && u.room === 0 && u.all.length ? " · " + T("Watch later is full at 50 videos - remove one first.") : "");
       addB.hidden = false; addB.disabled = n === 0;
       addB.textContent = (u.toLater ? T("Add to Watch later") : T("Add to favourites")) + " (" + n + ")";
       prev.hidden = false; prev.textContent = u.all.slice(0, 4).map(function (x) { return "\u2022 " + (x.title || x.id); }).join("\n");
