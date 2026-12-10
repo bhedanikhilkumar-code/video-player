@@ -38428,6 +38428,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // state all behave exactly like a tap there; app-wide like play, so it answers with a
     // device file in front too (music mode has its own local-file view).
     if (act === "music") { var mm476 = $("musicModeBtn"); if (mm476) mm476.click(); return true; }
+    // Round 5911 fix (w2): next and previous in the queue are the file player's own buttons
+    // with a device file in front, so a bound key reaches them instead of answering that
+    // YouTube is needed. With a single file open the key says there is nothing to move to.
+    if (lpOn403 && (act === "next" || act === "prev")) {
+      var qb5911 = $(act === "next" ? "lpNext" : "lpPrev");
+      if (qb5911 && !qb5911.disabled) { qb5911.click(); return true; }
+      toast(T("No other file in the list."));
+      return true;
+    }
     // Round 5910 fix (w2): cinema mode is a page mode, not a player API, so a bound key
     // reaches it with a device file in front too.
     if (lpOn403 && act === "cinema") { var cn5910 = $("cinemaBtn"); if (cn5910) { cn5910.click(); return true; } return false; }
@@ -38568,6 +38577,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "Loop on / off": ["लूप ऑन / ऑफ", "લૂપ ઑન / ઑફ"],
       "Next in queue": ["कतार में अगला", "કતારમાં આગળનું"],
       "Previous in queue": ["कतार में पिछला", "કતારમાં પહેલું"],
+      "No other file in the list.": ["सूची में कोई और फ़ाइल नहीं।", "યાદીમાં બીજી કોઈ ફાઇલ નથી."],
       "Subtitles on": ["सबटाइटल चालू", "સબટાઇટલ ચાલુ"],
       "Subtitles on / off": ["सबटाइटल ऑन / ऑफ", "સબટાઇટલ ઑન / ઑફ"],
       "Your own shortcut keys": ["अपनी शॉर्टकट कीज़", "પોતાની શોર્ટકટ કીઝ"],
