@@ -19221,7 +19221,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // English day words inside a Hindi card - while the app's own hour chips say "रात 12" and
           // "6 સવારે". Hindi and Gujarati now use the natural day-period form; English is unchanged.
           var hDate = new Date(2000, 0, 1, hh2);
-          var hName = hLoc === "en-US" ? hDate.toLocaleTimeString(hLoc, { hour: "numeric" }) : hDate.toLocaleTimeString(hLoc, { hour: "numeric", dayPeriod: "long" });
+          // Round 3447 fix: the day word came from the system locale data, so 8 pm read "रात 8" while the
+          // summary line below counts 5-10 pm as evening ("शाम"). The word is the app's own bucket name now.
+          var hBucket = (hh2 >= 5 && hh2 < 12) ? 0 : (hh2 >= 12 && hh2 < 17) ? 1 : (hh2 >= 17 && hh2 < 22) ? 2 : 3;
+          var hWords = prefs.lang === "gu" ? ["\u0ab8\u0ab5\u0abe\u0ab0\u0ac7", "\u0aac\u0aaa\u0acb\u0ab0\u0ac7", "\u0ab8\u0abe\u0a82\u0a9c\u0ac7", "\u0ab0\u0abe\u0aa4\u0ac7"] : ["\u0938\u0941\u092c\u0939", "\u0926\u094b\u092a\u0939\u0930", "\u0936\u093e\u092e", "\u0930\u093e\u0924"];
+          var hName = hLoc === "en-US" ? hDate.toLocaleTimeString(hLoc, { hour: "numeric" }) : new Intl.DateTimeFormat(hLoc, { hour: "numeric", dayPeriod: "long" }).formatToParts(hDate).map(function (pt) { return pt.type === "dayPeriod" ? hWords[hBucket] : pt.value; }).join("");
           bar2.title = hName + ": " + (hv2 > 0 ? fmtWatch(hv2) : T("No watching"));
           var lab2 = document.createElement("span");
           lab2.textContent = (hh2 % 6 === 0) ? (hLoc === "en-US" ? hName.replace(/\s+/g, "") : hName) : "";
