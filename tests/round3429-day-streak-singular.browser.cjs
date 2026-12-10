@@ -1,0 +1,52 @@
+const assert = require('node:assert/strict');
+require('./round538-harness.cjs')(async ({ p, boot }) => {
+  const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const days = {}; let total = 0;
+  for (let i = 0; i < 26; i++) { const d = new Date(Date.now() - i * 86400000); days[dk(d)] = 3600; total += 3600; }
+  const seed = async (lang) => {
+    await p.evaluate((s) => {
+      localStorage.setItem('vp-stats.v1', JSON.stringify(s.st));
+      localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: s.lang, langPick360: true, lowFxHinted: true, goalMin: 60 }));
+    }, { st: { total, plays: 26, videos: { dQw4w9WgXcQ: { secs: total, plays: 26, title: 'Test video' } }, days, hours: { 21: total } }, lang });
+    await boot();
+  };
+
+  // The on-screen goal line names one streak, so a 26 day run is "26 day streak", not "26 day streaks".
+  await seed('en');
+  const goalText = await p.evaluate(() => (document.getElementById('goalStatus') || {}).textContent || '');
+  assert.match(goalText, /26 day streak(?!s)/, 'the goal line says "26 day streak", got "' + goalText + '"');
+  assert.ok(!/day streaks/.test(goalText), 'the goal line does not say "day streaks", got "' + goalText + '"');
+
+  const cards = async () => p.evaluate(async () => {
+    const seen = [];
+    const proto = CanvasRenderingContext2D.prototype, of = proto.fillText;
+    proto.fillText = function (txt, ...rest) { try { seen.push(String(txt)); } catch (e) {} return of.call(this, txt, ...rest); };
+    const grab = async (id) => {
+      seen.length = 0;
+      const b = document.getElementById(id); if (!b) return null;
+      b.click();
+      await new Promise((r) => setTimeout(r, 900));
+      return seen.slice();
+    };
+    const month = await grab('monthCardBtn294');
+    const week = await grab('weekCardBtn');
+    return { month, week };
+  });
+
+  const en = await cards();
+  for (const [name, lines] of [['month card', en.month], ['week card', en.week]]) {
+    assert.ok(lines && lines.length, 'the ' + name + ' drew text');
+    const streak = lines.filter((l) => /day streak/.test(l));
+    assert.equal(streak.length, 1, 'the ' + name + ' draws one streak line, got ' + JSON.stringify(streak));
+    assert.equal(streak[0], '26 day streak', 'the ' + name + ' says "26 day streak" for one 26-day run, got "' + streak[0] + '"');
+  }
+
+  // Hindi keeps its own wording, which is already correct for any count.
+  await seed('hi');
+  const hi = await cards();
+  const hiStreak = (hi.month || []).filter((l) => /स्ट्रीक/.test(l));
+  assert.equal(hiStreak.length, 1, 'the Hindi month card draws one streak line, got ' + JSON.stringify(hiStreak));
+  assert.equal(hiStreak[0], '26 दिन की स्ट्रीक', 'the Hindi month card keeps "26 दिन की स्ट्रीक", got "' + hiStreak[0] + '"');
+
+  console.log('PASS streak lines read "26 day streak" in English and keep the Hindi wording');
+});

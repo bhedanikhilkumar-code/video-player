@@ -27,7 +27,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     assert.ok(lines && lines.length, 'the ' + name + ' drew text');
     const streakLine = lines.filter((l) => /day streak/.test(l));
     assert.equal(streakLine.length, 1, 'the ' + name + ' draws one streak line, got ' + JSON.stringify(streakLine));
-    assert.equal(streakLine[0], '26 day streaks', 'the ' + name + ' says "26 day streaks" for 26 days, got "' + streakLine[0] + '"');
+    // Round 3429: this test used to demand the plural. A 26 day run is one streak, so English says
+    // "26 day streak"; the plural read as 26 separate streaks. The Hindi and Gujarati wording never
+    // changed - both languages name the noun once, whatever the count.
+    assert.equal(streakLine[0], '26 day streak', 'the ' + name + ' says "26 day streak" for one 26-day run, got "' + streakLine[0] + '"');
   }
-  console.log('PASS both cards say "26 day streaks" for a 26-day streak');
+  console.log('PASS both cards say "26 day streak" for one 26-day run');
 });

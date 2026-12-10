@@ -18748,7 +18748,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // Round 3420 fix: the line showed the watched time capped at the goal, so three hours watched
     // against a one-hour goal read "Today: 1 hr / 1 hr" - a number that was simply wrong. It shows
     // the time actually watched now; the percentage still stops at 100%.
-    status.textContent = T("Today") + ": " + fmtWatch(today) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + st2 + " " + T(st2 === 1 ? "day streak" : "day streaks") : "") + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
+    // Round 3429 fix: one streak, so a 26 day run reads "26 day streak", not "26 day streaks".
+    status.textContent = T("Today") + ": " + fmtWatch(today) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + st2 + " " + T("day streak") : "") + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
   }
   (function () {
     var chips = $("goalChips"); if (!chips) return;
@@ -24493,7 +24494,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       txt = T("Today") + ": " + fmtWatch(Math.min(tSecs, need)) + " / " + fmtWatch(need) + " (" + pct + "%)";
       if (tSecs >= need) txt += " · " + T("Goal reached!");
       var st2 = goalStreak(g);
-      if (st2 > 0) txt += " · 🔥 " + st2 + " " + T(st2 === 1 ? "day streak" : "day streaks");
+      // Round 3429 fix: "26 day streaks" read as 26 separate streaks; the run is one streak.
+      if (st2 > 0) txt += " · 🔥 " + st2 + " " + T("day streak");
       if (tsBar) { tsBar.hidden = false; if (tsFill) tsFill.style.width = pct + "%"; }
     } else {
       txt = T("Today") + ": " + fmtWatch(tSecs) + T(" watched") + " · " + T("See your stats");
@@ -42406,7 +42408,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // streaks" the old row produced for every count above one.
       // Round 3415 fix: the line read "26 day streak" for every count above one, because it
       // always asked for the singular word. It picks the plural now, the same way the goal line does.
-      if (streak > 1) { c.fillText(streak + " " + T("day streaks"), 130, y2); y2 += 50; }
+      // Round 3429 fix: the line read "26 day streaks", which reads as 26 separate streaks. One
+      // 26 day run is a single streak, so English names it once - the same way the goal line does.
+      if (streak > 1) { c.fillText(streak + " " + T("day streak"), 130, y2); y2 += 50; }
       c.fillStyle = "rgba(255,255,255,.6)"; c.font = "500 30px " + FF;
       c.fillText(location.host + " \u00b7 " + T("Made on this device"), 130, H - 100);
       var fname = "my-month-" + dayKey(new Date()) + ".png";
@@ -74328,7 +74332,8 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     // without an emoji font the saved week card showed an empty box before the number. Plain
     // text now, and it says "30 day streak" rather than the plural "day streaks".
     // Round 3415 fix: same singular word for every count above one; it picks the plural now.
-    if (streak > 1) { c.fillText(streak + " " + T("day streaks"), 130, y); y += 50; }
+    // Round 3429 fix: same plural slip as the month card - one run of 26 days is "26 day streak".
+    if (streak > 1) { c.fillText(streak + " " + T("day streak"), 130, y); y += 50; }
     if (top && top.title) {
       c.fillStyle = th.accent; c.font = "700 34px " + FF; c.fillText(T("Most watched:"), 130, y); y += 48;
       c.fillStyle = "#fff"; c.font = "600 40px " + FF;
