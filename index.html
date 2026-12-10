@@ -2661,7 +2661,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           <button class="chip vs-mic" id="vsMic" type="button" aria-label="Voice search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg></button>
         </div>
         <span class="hint" id="libSearchMsg" role="status"></span>
-        <div class="row"><button class="chip" id="libNotesBtn" type="button" aria-pressed="false">Include notes: off</button><button class="chip" id="dimWatchedBtn481" type="button" aria-pressed="false">Dim watched: off</button><button class="chip" id="libQueueMatchBtn" type="button" hidden>➕ Queue matches</button><button class="chip" id="libCopyMatchBtn" type="button" hidden>📋 Copy matches</button><button class="chip" id="libPlMatchBtn" type="button" hidden>💾 Save matches as playlist</button><button class="chip" id="libLaterMatchBtn" type="button" hidden>🕒 Watch later matches</button></div>
+        <div class="row"><button class="chip" id="libSearchAllBtn5551" type="button" style="white-space:nowrap" hidden>Search all lists</button><button class="chip" id="libNotesBtn" type="button" aria-pressed="false">Include notes: off</button><button class="chip" id="dimWatchedBtn481" type="button" aria-pressed="false">Dim watched: off</button><button class="chip" id="libQueueMatchBtn" type="button" hidden>➕ Queue matches</button><button class="chip" id="libCopyMatchBtn" type="button" hidden>📋 Copy matches</button><button class="chip" id="libPlMatchBtn" type="button" hidden>💾 Save matches as playlist</button><button class="chip" id="libLaterMatchBtn" type="button" hidden>🕒 Watch later matches</button></div>
         <div id="rsRow" hidden><span class="hint" id="rsLab">Recent:</span><span class="rs-chips" id="rsChips"></span><button class="chip" id="rsClear" type="button">Clear</button></div>
       </div>
       <div class="lib-scope" id="libScope" role="group" aria-label="Search in">
@@ -14380,6 +14380,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // An opt-in search expansion, temporary for this visit, not a saved preference.
   var libSearchNotes202 = false;
   Object.assign(TR_MSG, {
+    "Search all lists": ["सभी सूचियों में खोजें", "બધી યાદીઓમાં શોધો"],
+    "Clear the scope and search every list": ["सीमा हटाकर हर सूची में खोजें", "સીમા હટાવી ને બધी યાદીમાં શોધો"],
     "Include notes: on": ["नोट्स में भी खोजें: चालू", "નોંધોમાં પણ શોધો: ચાલુ"],
     "Include notes: off": ["नोट्स में भी खोजें: बंद", "નોંધોમાં પણ શોધો: બંધ"],
     "Search your private notes as well as titles and video IDs": ["शीर्षक और वीडियो ID के साथ अपने निजी नोट्स भी खोजें", "શીર્ષક અને વીડિયો ID સાથે પોતાની ખાનગી નોંધો પણ શોધો"]
@@ -14725,6 +14727,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     });
     var cw = $("continueWrap");
     if (cw) cw.style.display = inScope("hist") ? "" : "none";
+    // Round 5551 fix: with a scope picked, a query whose only match sits in another list
+    // ended at "Nothing matches. Try another word." - the word was right and the scope was
+    // the reason, so the box blamed the user's typing and left them there. In that state a
+    // chip now offers the way out: it clears the scope so the real match shows. It is not
+    // shown when the scope is already All, or when the box is empty.
+    var allBtn5551 = $("libSearchAllBtn5551");
+    var deadEnd5551 = !!q && !shown && libScope !== "all";
+    if (allBtn5551) {
+      allBtn5551.hidden = !deadEnd5551;
+      allBtn5551.style.display = deadEnd5551 ? "" : "none";
+    }
     libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.join(" · ") : "") : T("Nothing matches. Try another word.")) : "";
   }
   if (libSearch) {
@@ -15162,6 +15175,22 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // longer on screen. It refreshes the summary through this hook - a full re-render on every
   // keystroke in that box would be wasted work.
   window.__libSearchRefresh = applyLibSearch;
+  (function () {
+    var allBtn = $("libSearchAllBtn5551"); if (!allBtn) return;
+    allBtn.addEventListener("click", function () {
+      // The scope chips already own the state, the pressed look and the repaint, so the
+      // chip presses All rather than repeating that work.
+      var allChip = document.querySelector('#libScope button[data-scope="all"]');
+      if (allChip) allChip.click(); else { libScope = "all"; applyLibSearch(); }
+      try { libSearch.focus(); } catch (e) {}
+    });
+    (window.__relang = window.__relang || []).push(function () {
+      allBtn.textContent = T("Search all lists");
+      allBtn.setAttribute("aria-label", T("Clear the scope and search every list"));
+    });
+    allBtn.textContent = T("Search all lists");
+    allBtn.setAttribute("aria-label", T("Clear the scope and search every list"));
+  })();
 
   function renderQueueModes() {
     [["shuffleQueueBtn","shuffle","Shuffle"],["repeatQueueBtn","repeat","Repeat queue"],["autoNextBtn","auto","Auto-next"]].forEach(function(x) {
