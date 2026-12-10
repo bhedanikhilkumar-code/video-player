@@ -55623,6 +55623,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       H("lpRecsH505").textContent = T("Recommended");
       H("lpRecsHint505").textContent = T("Suggestions use only files you opened in this app on this device. A browser cannot scan your phone's storage.");
       var hist = readMap(HK), pos = readMap(PK2), items = [], seen = {};
+      // Round 7347: a damaged entry (a null, a string where a record belongs) threw in the sort and the
+      // counts below, so one junk key emptied the whole shelf. Only real records are read now.
+      Object.keys(hist).forEach(function (k) { if (!hist[k] || typeof hist[k] !== "object") delete hist[k]; });
       Object.keys(pos).reverse().forEach(function (k) {
         if (items.length >= 4) return;
         var name = k.split("|")[0], secs = Number(pos[k]);
