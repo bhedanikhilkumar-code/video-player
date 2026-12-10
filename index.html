@@ -16592,7 +16592,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   Object.assign(TR_MSG, { "Not added because the list holds 50 at most: ": ["जोड़े नहीं गए क्योंकि सूची में अधिकतम 50 आते हैं: ", "ઉમેર્યા નથી કારણ કે યાદીમાં વધુમાં વધુ 50 આવે છે: "] });
   Object.assign(TR_MSG, {
     "Recently removed included: ": ["हाल में हटाए गए शामिल: ", "તાજેતરમાં હટાવેલા સામેલ: "],
-    "Recently removed restored: ": ["हाल में हटाए गए वापस आए: ", "તાજેતરમાં હટાવેલા પાછા આવ્યા: "]
+    "Recently removed restored: ": ["हाल में हटाए गए वापस आए: ", "તાજેતરમાં હટાવેલા પાછા આવ્યા: "],
+    "Practice loops restored: ": ["अभ्यास लूप वापस आए: ", "પ્રેક્ટિસ લૂપ પાછા આવ્યા: "]
   });
   // Security: backups are data, never object prototypes or unbounded input.
   function parseBackupSecurity(text) {
@@ -16650,7 +16651,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var d = parseBackupSecurity(rd.result);
         var q = Array.isArray(d.queue) ? d.queue : [];
         var fv = Array.isArray(d.favourites) ? d.favourites : (Array.isArray(d.favs) ? d.favs : []);
-        if (mergePracticeLoops(d.practiceLoops)) { savePracticeLoops(); renderPracticeLoops(); }
+        // Round 3317 fix 1: the export summary names the practice loops ("Practice loops
+        // included: N") but the import result never did - a backup whose only saved content
+        // was practice loops read "Imported 0 queued, 0 favourites and 0 playlists." with no
+        // sign the loops came back. The count is carried to the result line below.
+        var pnLoops3317 = mergePracticeLoops(d.practiceLoops);
+        if (pnLoops3317) { savePracticeLoops(); renderPracticeLoops(); }
         var qn = 0, fn = 0, capN = 0;
         q.forEach(function (x) { if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length >= 50) capN++; if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length < 50) { var qi297 = { id: x.id, title: typeof x.title === "string" ? x.title : "" }; if (x.pin === true) qi297.pin = true; lib.queue.push(qi297); qn++; } });
         if (typeof d.queuePos === "string") { var iqPos = findIn(lib.queue, d.queuePos); if (iqPos >= 0) qPos = iqPos; }
@@ -16900,6 +16906,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (rtn) libBackupMsg.textContent += " " + T("Ratings restored: ") + rtn + ".";
         if (dn) libBackupMsg.textContent += " " + T("Downloads restored: ") + dn + ".";
         if (binN3316) libBackupMsg.textContent += " " + T("Recently removed restored: ") + binN3316 + ".";
+        if (pnLoops3317) libBackupMsg.textContent += " " + T("Practice loops restored: ") + pnLoops3317 + ".";
         if (gotSettings) { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026"); setTimeout(function () { location.reload(); }, 1200); }
       } catch (e) { libBackupMsg.textContent = T("That file could not be read. Use a backup file made by this app."); }
     };
