@@ -1651,16 +1651,20 @@ html.low-fx section::after, html.high-contrast section::after { content: none !i
 }
 </style>
 <style id="r85-mini-clear">
-/* While the mini player floats, the library panel stops above it and the page keeps room at the bottom, so it never covers playlist buttons */
-html.mini-on body { padding-bottom: 316px; }
+/* While the mini player floats, the library panel stops above it and the page keeps room at the bottom, so it never covers playlist buttons.
+   Round 3365: that room was a fixed 316px, but the dock is 351px tall on a phone, so the last rows
+   of the page still ended behind it - at full scroll the footer's bottom edge sat 3px under the
+   dock's top edge at 320 and at 390 wide. Reserve the dock's own measured height (--vp-dock-h, set
+   from offsetHeight since round 3362) plus the gap it floats above the bottom edge by. */
+html.mini-on body { padding-bottom: calc(var(--vp-dock-h, 316px) + 12px); }
 /* Round 3353: with the mini player docked the page keeps 316px clear at the bottom so the
    end of the page is not behind the dock, but the browser's own scroll-into-view (Tab to a
    control, an anchor jump, focus after a search) still lined a control up with the very
    bottom edge - straight behind the dock. Reserve the dock's measured height as scroll
    padding too, so anything the page scrolls to stops above it. Layout does not change. */
-html.mini-on { scroll-padding-bottom: 332px; }
+html.mini-on { scroll-padding-bottom: calc(var(--vp-dock-h, 316px) + 28px); }
 @media (min-width: 1040px) {
-  html.mini-on:not(.mini-left) .side { max-height: calc(100dvh - var(--nav-clearance, 16px) - 316px); }
+  html.mini-on:not(.mini-left) .side { max-height: calc(100dvh - var(--nav-clearance, 16px) - var(--vp-dock-h, 316px) - 12px); }
 }
 </style>
 <style id="r281-later-group">
