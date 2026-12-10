@@ -3696,6 +3696,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Remembered for this video: ": ["इस वीडियो के लिए याद रखा: ", "આ વીડિયો માટે યાદ રાખ્યું: "],
    "Subtitle sync (timing)": ["सबटाइटल सिंक (समय)", "સબટાઇટલ સિંક (સમય)"],
    "Reset": ["रीसेट", "રીસેટ"],
+   "Dismiss": ["हटाएं", "દૂર કરો"],
    "Load a subtitle file first, then adjust.": ["पहले सबटाइटल फ़ाइल लोड करें, फिर समय बदलें.", "પહેલા સબટાઇટલ ફાઇલ લોડ કરો, પછી સમય બદલો."],
    "Subtitles shifted by ": ["सबटाइटल इतना आगे-पीछे: ", "સબટાઇટલ આટલું આગળ-પાછળ: "],
    "The subtitle timing is already at its limit.": ["सबटाइटल का समय अपनी सीमा पर है.", "સબટાઇટલનો સમય તેની મર્યાદા પર છે."],
@@ -4046,7 +4047,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       toastClose = document.createElement("button");
       toastClose.type = "button";
       toastClose.id = "vpToastClose";
-      toastClose.setAttribute("aria-label", "Dismiss");
+      // Round 5922 fix (w2): this label was the one visible control label left in English
+      // after a language switch - a screen reader still said "Dismiss". It is set through
+      // T() here and the I18N_ARIA row repaints it, because the toast is built on first use.
+      toastClose.setAttribute("aria-label", T("Dismiss"));
       toastClose.textContent = "\u2715";
       toastClose.addEventListener("click", function (ev) {
         ev.stopPropagation();
@@ -20884,6 +20888,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   // repaint, before the dynamic labels repaint (those already translate and win).
   var I18N_ARIA = [
     ["#installBtn", "Install app", "ऐप इंस्टॉल करें", "એપ ઇન્સ્ટોલ કરો"],
+    ["#vpToastClose", "Dismiss", "हटाएं", "દૂર કરો"],
     ["#linkInput", "YouTube link", "यूट्यूब लिंक", "યુટ્યુબ લિંક"],
     ["#seek", "Seek through the video", "वीडियो में आगे-पीछे जाएं", "વીડિયોમાં આગળ-પાછળ જાઓ"],
     ["#pctRow", "Jump to a part of the video", "वीडियो के किसी हिस्से पर जाएं", "વીડિયોના ભાગ પર જાઓ"],
