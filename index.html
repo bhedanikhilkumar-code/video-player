@@ -2980,7 +2980,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <div class="lib-head"><h3 id="lhStats">Watch stats</h3><button class="chip" id="weekCardBtn" type="button">My week card</button><button class="chip" id="statsPlaysBtn" type="button" aria-pressed="false">Sort by plays: off</button><button class="chip" id="statsTxtBtn" type="button">Save as text file</button><button class="chip" id="statsCsvBtn" type="button">Save as spreadsheet (.csv)</button><button class="chip" id="statsCopyBtn" type="button">Copy my stats</button><button class="chip" id="statsClear" type="button">Clear</button></div>
       <div id="statsBox"><p class="hint" id="statsTotal" role="status"></p><p class="hint" id="statsToday" role="status"></p><p class="hint" id="statsYest" role="status" hidden></p><p class="hint" id="statsWeek" role="status"></p><p class="hint" id="statsMonth" role="status" hidden></p><p class="hint" id="statsBest" role="status" hidden></p><p class="hint" id="statsAvg" role="status" hidden></p><p class="hint" id="statsWend" role="status" hidden></p><p class="hint" id="statsSince" role="status" hidden></p><p class="hint" id="statsMonthCmp" role="status" hidden></p><p class="hint" id="statsPerPlay" role="status" hidden></p><p class="hint" id="statsTopChan" role="status" hidden></p><div class="stats-days" id="statsDays"></div><div class="stats-hours-wrap" id="statsHoursWrap" hidden><p class="hint stats-hours-lab" id="statsHoursLab"></p><div class="stats-hours" id="statsHours"></div><p class="hint" id="statsHoursSum" role="status"></p></div><div class="stats-cal-wrap" id="statsCalWrap" hidden><p class="hint stats-cal-lab" id="statsCalLab"></p><div class="stats-cal" id="statsCal"></div></div><div class="goal-row" id="goalRow"><span class="hint" id="goalLab">Daily goal:</span><span class="row" id="goalChips"></span></div><p class="hint" id="goalStatus" role="status"></p><div class="goal-row" id="wgoalRow"><span class="hint" id="wgoalLab">Weekly goal:</span><span class="row" id="wgoalChips"></span></div><p class="hint" id="wgoalStatus" role="status"></p><div class="badges-wrap" id="badgesWrap" hidden><p class="hint badges-lab" id="badgesLab"></p><div class="badges" id="badges"></div></div><ul class="lib-list" id="statsList"></ul>
       <p class="hint" id="statsListNote" hidden></p>
-      <p class="hint">Counts watch time while a video plays. On this device only.</p></div>
+      <p class="hint" id="statsTimeNote">Counts watch time while a video plays. On this device only.</p></div>
       <div class="goal-row" id="storRow"><p class="hint" id="storInfo" role="status"></p><button class="chip" id="storBtn" type="button">Refresh</button><button class="chip" id="storKeepBtn" type="button">Protect my data</button></div>
       <p class="hint" id="storKeepInfo" role="status" hidden></p>
     </section>
@@ -20798,7 +20798,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     ["#plMsg", "Add videos to the queue, give it a name, and save it.", "कतार में वीडियो डालें, नाम दें और सेव करें."],
     ["#library .music-controls + p.hint", "Save your current queue as Music once. Play Music starts that saved list in Music mode. Saved on this device only.", "अपनी मौजूदा कतार को एक बार Music के रूप में सेव करें. म्यूज़िक चलाएं उस सेव लिस्ट को Music मोड में चलाता है. सिर्फ इसी डिवाइस पर सेव रहता है."],
     ["#histFinLine + p.hint", "Saved on this device only.", "सिर्फ इसी डिवाइस पर सेव रहता है."],
-    ["#statsList + p.hint", "Counts watch time while a video plays. On this device only.", "वीडियो चलते समय देखने का समय गिनता है. सिर्फ इसी डिवाइस पर."],
+    // Round 5916 fix (w2): this row pointed at "#statsList + p.hint", which stopped being the
+    // watch-time note when the stats list got its own status line (statsListNote) between them.
+    // The Hindi and Gujarati text landed on that empty hidden line and the note stayed English.
+    ["#statsTimeNote", "Counts watch time while a video plays. On this device only.", "वीडियो चलते समय देखने का समय गिनता है. सिर्फ इसी डिवाइस पर."],
     ["#installBtn .install-label", "Install app", "ऐप इंस्टॉल करें"],
     ["footer", "Paste a link, queue a few videos, and watch them your way.", "लिंक पेस्ट करें, कुछ वीडियो कतार में डालें और अपने तरीके से देखें."],
     [".nav-caption span:first-child", "YOUR WORKSPACE", "आपका वर्कस्पेस"],
@@ -21421,7 +21424,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
  "#plMsg": "કતારમાં વીડિયો નાખો, નામ આપો અને સેવ કરો.",
  "#library .music-controls + p.hint": "તમારી હાલની કતાર એક વાર Music તરીકે સેવ કરો. મ્યુઝિક ચલાવો તે સેવ થયેલી યાદી Music મોડમાં ચલાવે છે. ફક્ત આ ડિવાઇસ પર સેવ થાય છે.",
  "#histFinLine + p.hint": "ફક્ત આ ડિવાઇસ પર સેવ થાય છે.",
- "#statsList + p.hint": "વીડિયો ચાલે ત્યારે જોવાનો સમય ગણે છે. ફક્ત આ ડિવાઇસ પર.",
+ "#statsTimeNote": "વીડિયો ચાલે ત્યારે જોવાનો સમય ગણે છે. ફક્ત આ ડિવાઇસ પર.",
  "#installBtn .install-label": "એપ ઇન્સ્ટોલ કરો",
  "footer": "લિંક પેસ્ટ કરો, થોડા વીડિયો કતારમાં નાખો અને તમારી રીતે જુઓ.",
  ".nav-caption span:first-child": "તમારું વર્કસ્પેસ",
@@ -24251,7 +24254,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "App data on this device: {size}": ["इस डिवाइस पर ऐप डेटा: {size}", "આ ડિવાઇસ પર એપ ડેટા: {size}"],
     "How much storage this app uses on this device": ["यह ऐप इस डिवाइस पर कितनी स्टोरेज उपयोग करता है", "આ એપ આ ડિવાઇસ પર કેટલી સ્ટોરેજ વાપરે છે"],
     "App data size": ["ऐप डेटा साइज़", "એપ ડેટા સાઇઝ"],
-    "Reset the look to default? Theme, accent, card style, text size, contrast, motion and every visual effect go back to default. Language, volume, speed and your other settings, lists and stats stay.": ["लुक डिफ़ॉल्ट पर रीसेट करें? थीम, एक्सेंट, कार्ड स्टाइल, टेक्स्ट साइज़, कंट्रास्ट, मोशन और हर विज़ुअल इफेक्ट डिफ़ॉल्ट पर लौट जाएगा. भाषा, वॉल्यूम, स्पीड और आपकी बाकी सेटिंग्स, लिस्ट और आंकड़े बने रहते हैं.", "લુક ડિફોલ્ટ પર રીસેટ કરો? થીમ, એક્સન્ટ, કાર્ડ સ્ટાઇલ, ટેક્સ્ટ સાઇઝ, કોન્ટ્રાસ્ટ, મોશન અને દરેક વિઝ્યુઅલ ઇફેક્ટ ડિફોલ્ટ પર પાછા આવશે. ભાષા, વોલ્યુમ, સ્પીડ અને તમારી બાકીની સેટિંગ્સ, યાદીઓ અને આંકડા રહે છે."],
+        // Round 5917 fix (w2): the dialog promised "every visual effect" back to default, which
+    // read as a promise to undo reading and control preferences the chip deliberately keeps -
+    // subtitle size and position, the cursor, Simple mode and left-handed layout. The copy now
+    // names what really resets and what really stays.
+    "Reset the look to default? Theme, accent, card style, the app's text size, contrast, motion and the appearance switches go back to default. Subtitle size and position, the cursor, Simple mode, left-handed layout, language, volume, speed, lists and stats stay.": ["लुक डिफ़ॉल्ट पर रीसेट करें? थीम, एक्सेंट, कार्ड स्टाइल, ऐप का टेक्स्ट साइज़, कंट्रास्ट, मोशन और विज़ुअल स्विच डिफ़ॉल्ट पर लौट जाएंगे. सबटाइटल का साइज़ और जगह, कर्सर, सिंपल मोड, बाएं हाथ का लेआउट, भाषा, वॉल्यूम, स्पीड, लिस्ट और आंकड़े बने रहते हैं.", "લુક ડિફોલ્ટ પર રીસેટ કરો? થીમ, એક્સન્ટ, કાર્ડ સ્ટાઇલ, એપનું ટેક્સ્ટ સાઇઝ, કોન્ટ્રાસ્ટ, મોશન અને વિઝ્યુઅલ સ્વિચ ડિફોલ્ટ પર પાછા આવશે. સબટાઇટલનું સાઇઝ અને જગ્યા, કર્સર, સિમ્પલ મોડ, ડાબા હાથનું લેઆઉટ, ભાષા, વોલ્યુમ, સ્પીડ, યાદીઓ અને આંકડા રહે છે."],
     "Sort the selected files from largest to smallest": ["चुनी फ़ाइलें सबसे बड़ी से सबसे छोटी क्रमाएं", "પસંદ કરેલી ફાઇલો સૌથી મોટીથી સૌથી નાની ગોઠવો"],
     "Files are already in size order.": ["फ़ाइलें पहले से साइज़ क्रम में हैं.", "ફાઇલો પહેલેથી સાઇઝ ક્રમમાં છે."],
     "Files sorted by size, largest first.": ["फ़ाइलें साइज़ से क्रमाईं, सबसे बड़ी पहले.", "ફાઇલો સાઇઝથી ગોઠવાઈ, સૌથી મોટી પહેલા."],
@@ -69518,7 +69525,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (window.__relang = window.__relang || []).push(paint);
   paint();
   btn.addEventListener("click", async function () {
-    if (!await vpConfirm(T("Reset the look to default? Theme, accent, card style, text size, contrast, motion and every visual effect go back to default. Language, volume, speed and your other settings, lists and stats stay."))) return;
+    if (!await vpConfirm(T("Reset the look to default? Theme, accent, card style, the app's text size, contrast, motion and the appearance switches go back to default. Subtitle size and position, the cursor, Simple mode, left-handed layout, language, volume, speed, lists and stats stay."))) return;
     try {
       var p = JSON.parse(localStorage.getItem("vp-prefs.v1") || "{}") || {};
       LOOK_KEYS.forEach(function (k) { delete p[k]; });
