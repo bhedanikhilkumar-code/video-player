@@ -54898,7 +54898,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var cur480 = customName480(id) || titleFor(id) || "";
     var nv480 = await vpAsk(T("Name for this video (empty clears your name)"), cur480);
     if (nv480 === null || typeof nv480 === "undefined") return;
-    nv480 = String(nv480).trim().slice(0, 120);
+    // Round 7376 fix: a long name was cut to 120 characters and the toast only said "Renamed.", so a pasted name
+    // came back shortened with nothing saying why. The cut is named in the toast now.
+    var raw7376 = String(nv480).trim();
+    nv480 = raw7376.slice(0, 120);
     if (nv480 === cur480) return;
     if (nv480) prefs.customNames480[id] = nv480; else delete prefs.customNames480[id];
     savePrefs(); renderLib();
@@ -54907,7 +54910,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var it480 = $("infoTitle"); if (it480) it480.textContent = shown480;
       var bg480 = $("backgroundVideo"); if (bg480) bg480.textContent = shown480;
     }
-    toast(nv480 ? T("Renamed.") : T("Custom name removed."));
+    toast(nv480 ? T("Renamed.") + (raw7376.length > 120 ? " · " + T("the name was cut to 120 characters") : "") : T("Custom name removed."));
   }
   // Round 481 new 1: Dim watched rows. A watched video keeps its green Watched pill, but in
   // a long queue or Watch later list the finished rows still shout as loud as the ones left
