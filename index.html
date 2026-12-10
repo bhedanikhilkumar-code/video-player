@@ -73959,7 +73959,13 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
       words.forEach(function (w) { var t = cur ? cur + " " + w : w; if (c.measureText(t).width > W - 260 && cur) { lines.push(cur); cur = w; } else cur = t; });
       if (cur) lines.push(cur);
       if (lines.length > 2) { lines = lines.slice(0, 2); lines[1] = lines[1].replace(/.{0,2}$/, "") + "\u2026"; }
-      lines.forEach(function (ln) { c.fillText(ln, 130, y); y += 46; });
+      // Round 3425 fix: a long title wrapped to two lines and the second one ran into the footer
+      // line at the bottom of the card. The title now uses only the lines that fit above the
+      // footer, and the last one is cut with an ellipsis when something had to go.
+      var maxTitleY = H - 160;
+      var fitLines = Math.max(1, Math.floor((maxTitleY - y) / 46) + 1);
+      if (lines.length > fitLines) { lines = lines.slice(0, fitLines); lines[fitLines - 1] = lines[fitLines - 1].replace(/\s+\S*$/, "") + "\u2026"; }
+      lines.forEach(function (ln) { if (y > maxTitleY) return; c.fillText(ln, 130, y); y += 46; });
     }
     c.fillStyle = "rgba(255,255,255,.6)"; c.font = "500 30px " + FF;
     c.fillText(location.host + " \u00b7 " + T("Made on this device"), 130, H - 100);
