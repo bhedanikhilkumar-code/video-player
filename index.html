@@ -15086,15 +15086,30 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     Array.prototype.forEach.call(root.querySelectorAll(".has-chanhit5564"), function (li) { li.classList.remove("has-chanhit5564"); });
     Array.prototype.forEach.call(root.querySelectorAll(".has-taghit5560"), function (li) { li.classList.remove("has-taghit5560"); });
   }
+  // Round 5595: lowercasing can expand a letter (İ becomes i plus a dot).
+  // Round 5612: share the original offsets with the main library highlighter.
+  function libFoldOffsets5612(text, low) {
+    if (low.length === text.length) return null;
+    var starts = [], ends = [], original = 0;
+    for (var ch of text) {
+      var end = original + ch.length;
+      for (var j = 0; j < ch.toLowerCase().length; j++) { starts.push(original); ends.push(end); }
+      original = end;
+    }
+    return {starts: starts, ends: ends};
+  }
   function libHlPaint5558(el, terms) {
     if (!el || !terms || !terms.length) return;
     var text = el.textContent || "";
     if (!text) return;
-    var low = text.toLowerCase(), hits = [];
+    var low = text.toLowerCase(), hits = [], offsets = libFoldOffsets5612(text, low);
     terms.forEach(function (t) {
       if (!t) return;
       var from = 0, at;
-      while ((at = low.indexOf(t, from)) !== -1) { hits.push([at, at + t.length]); from = at + t.length; }
+      while ((at = low.indexOf(t, from)) !== -1) {
+        from = at + t.length;
+        hits.push(offsets ? [offsets.starts[at], offsets.ends[from - 1]] : [at, from]);
+      }
     });
     if (!hits.length) return;
     hits.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
@@ -23282,18 +23297,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (node.parentNode && node.parentNode.className === markClass) return;
         var text = node.nodeValue || "", low = text.toLowerCase(), at = low.indexOf(w);
         if (at < 0) return;
-        // Round 5595: lowercasing can expand a letter (İ becomes i plus a dot).
-        // In that case translate the folded offsets back to the original string.
-        var starts, ends;
-        if (low.length !== text.length) {
-          starts = []; ends = [];
-          var original = 0;
-          for (var ch of text) {
-            var end = original + ch.length;
-            for (var j = 0; j < ch.toLowerCase().length; j++) { starts.push(original); ends.push(end); }
-            original = end;
-          }
-        }
+        var offsets = libFoldOffsets5612(text, low), starts = offsets && offsets.starts, ends = offsets && offsets.ends;
         var frag = document.createDocumentFragment(), last = 0;
         while (at >= 0) {
           var after = at + w.length, from = starts ? starts[at] : at, to = ends ? ends[after - 1] : after;
