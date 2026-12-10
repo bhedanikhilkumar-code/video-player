@@ -41526,7 +41526,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var y2 = Math.min(gy + rows * (cell + gapc) + 34, H - 140);
       c.fillStyle = "rgba(255,255,255,.85)"; c.font = "600 38px " + FF;
       if (best.secs > 0) { c.fillText(T("Best day:") + " " + best.date.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "short" }) + " (" + fmtWatch(best.secs) + ")", 130, y2); y2 += 50; }
-      if (streak > 1) { c.fillText("\uD83D\uDD25 " + streak + " " + T(streak === 1 ? "day streak" : "day streaks"), 130, y2); y2 += 50; }
+      // Round 3402 fix: this line opened with a fire emoji, which is a font glyph rather than a
+      // shape - on a device without an emoji font the saved card showed an empty box in front of
+      // the number. It is plain text now, and says "30 day streak" instead of the plural "day
+      // streaks" the old row produced for every count above one.
+      if (streak > 1) { c.fillText(streak + " " + T("day streak"), 130, y2); y2 += 50; }
       c.fillStyle = "rgba(255,255,255,.6)"; c.font = "500 30px " + FF;
       c.fillText(location.host + " \u00b7 " + T("Made on this device"), 130, H - 100);
       var fname = "my-month-" + dayKey(new Date()) + ".png";
