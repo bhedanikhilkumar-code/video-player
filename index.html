@@ -52254,10 +52254,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!results.length) { var empty = document.createElement("p"); empty.className = "hint"; empty.textContent = T(all.length ? "No circuits match this search." : "No saved circuits yet. Save a named preset in Practice circuit, or import a circuit file there."); box.appendChild(empty); }
       results.forEach(function (preset) {
         var item = document.createElement("article"); item.style.cssText = "padding:14px;border:1px solid var(--hairline);border-radius:18px;background:var(--soft);margin:10px 0;overflow-wrap:anywhere";
-        var heading = document.createElement("strong"); heading.textContent = preset.name;
-        var video = document.createElement("p"); video.className = "hint"; video.textContent = circuitVideoTitle422(preset.video) + " · " + T("Circuit length at 1x") + ": " + fmt(preset.steps.reduce(function (n, x) { return n + (x.b-x.a)*x.passes; },0));
+        // Round 5588: the circuit search listed what matched but left the matched run plain in
+        // the name, the video title and the step names; it is marked now, inline.
+        var mk5588 = function (el) { if (query && typeof markRun5582 === "function") markRun5582(el, [query]); return el; };
+        var heading = document.createElement("strong"); heading.textContent = preset.name; mk5588(heading);
+        var video = document.createElement("p"); video.className = "hint";
+        var vt5588 = document.createElement("span"); vt5588.textContent = circuitVideoTitle422(preset.video); mk5588(vt5588);
+        video.appendChild(vt5588); video.appendChild(document.createTextNode(" · " + T("Circuit length at 1x") + ": " + fmt(preset.steps.reduce(function (n, x) { return n + (x.b-x.a)*x.passes; },0))));
         var preview = document.createElement("details"), summary = document.createElement("summary"), ol = document.createElement("ol"); summary.textContent = T("Preview routine") + " (" + preset.steps.length + ")"; ol.style.paddingLeft="24px";
-        preset.steps.forEach(function (step) { var li = document.createElement("li"); li.textContent = step.name + " · " + fmt(step.a) + " - " + fmt(step.b) + " × " + step.passes; ol.appendChild(li); }); preview.append(summary, ol);
+        preset.steps.forEach(function (step) { var li = document.createElement("li"), sn5588 = document.createElement("span"); sn5588.textContent = step.name; mk5588(sn5588); li.appendChild(sn5588); li.appendChild(document.createTextNode(" · " + fmt(step.a) + " - " + fmt(step.b) + " × " + step.passes)); ol.appendChild(li); }); preview.append(summary, ol);
         var actions = document.createElement("div"); actions.className = "row"; actions.style.cssText = "flex-wrap:wrap;gap:8px;margin-top:10px";
         var open = button("Open circuit paused", function () { openLibraryCircuit422(preset.key); }, opening422); open.setAttribute("aria-label", T("Open circuit paused") + ": " + preset.name);
         var remove = button("Remove", function () {
