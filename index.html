@@ -1430,6 +1430,7 @@ img.skel-img {
 .vp-pal-pin:hover{background:var(--soft,rgba(0,0,0,.08));}
 .vp-pal-item.is-act .vp-pal-pin{color:#fff;}
 .vp-pal-item.is-act .vp-pal-pin:hover{background:rgba(0,0,0,.18);}/* on the highlighted row the soft hover painted an opaque near-white block in the light theme and the white pin glyph vanished inside it; a dark wash keeps the glyph readable */
+@media (forced-colors: active){ .vp-pal-item.is-act { outline:2px solid Highlight; outline-offset:-2px; } }/* in forced-colors mode the browser drops the teal fill and the glow, so the highlighted row needs a real ring */
 .vp-pal-item.is-act{background:color-mix(in srgb,var(--teal,#0a8) 78%,#000);color:#fff;box-shadow:0 0 0 2px var(--teal,#0a8);}
 .vp-pal-empty{padding:18px;text-align:center;color:var(--ink2,#666);font-size:14px;}
 </style><style id="r52-find">
