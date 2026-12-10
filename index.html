@@ -15023,6 +15023,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var baseRenderPlaylistsS = renderPlaylists;
   renderPlaylists = function () { baseRenderPlaylistsS(); applyLibSearch(); };
   applyLibSearch();
+  // Round 5543 fix: the queue's own Filter box (round 297) sits in another closure and hid
+  // queue rows without telling this summary, so it kept counting a queue match that was no
+  // longer on screen. It refreshes the summary through this hook - a full re-render on every
+  // keystroke in that box would be wasted work.
+  window.__libSearchRefresh = applyLibSearch;
 
   function renderQueueModes() {
     [["shuffleQueueBtn","shuffle","Shuffle"],["repeatQueueBtn","repeat","Repeat queue"],["autoNextBtn","auto","Auto-next"]].forEach(function(x) {
@@ -42471,10 +42476,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       });
       msg.textContent = !q ? "" : (vis === 0 && tot > 0) ? T("No queue rows match.") : T("{v} of {t} shown").replace("{v}", vis).replace("{t}", tot);
     }
-    inp.addEventListener("input", applyQFilter297);
+    inp.addEventListener("input", function () { applyQFilter297(); if (typeof window.__libSearchRefresh === "function") window.__libSearchRefresh(); });
     inp.placeholder = T("Filter the queue");
     inp.setAttribute("aria-label", T("Filter the queue"));
-    (window.__relang = window.__relang || []).push(function () { inp.placeholder = T("Filter the queue"); inp.setAttribute("aria-label", T("Filter the queue")); applyQFilter297(); });
+    (window.__relang = window.__relang || []).push(function () { inp.placeholder = T("Filter the queue"); inp.setAttribute("aria-label", T("Filter the queue")); applyQFilter297(); if (typeof window.__libSearchRefresh === "function") window.__libSearchRefresh(); });
     renderLib = (function (orig) { return function () { var r = orig.apply(this, arguments); applyQFilter297(); return r; }; })(renderLib);
   })();
   // Pin queue rows (round 297 new 3): Watch later rows have a pin, but the queue had
