@@ -21,6 +21,9 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.deepEqual(bad, [], 'no font-dependent emoji glyph is drawn on the card');
   const streakLine = texts.find((t) => /streak/i.test(t));
   assert.ok(streakLine, 'the streak line is drawn');
-  assert.match(streakLine, /^\d+ day streak$/, 'the streak line reads as plain text, got "' + streakLine + '"');
+  // Round 3415 made the cards say "30 day streaks" for counts above one; this test is about the
+  // line being plain text, not about the plural, so it accepts either word.
+  assert.match(streakLine, /^\d+ day streaks?$/, 'the streak line reads as plain text, got "' + streakLine + '"');
+  assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(streakLine), 'and carries no emoji glyph, got "' + streakLine + '"');
   console.log('PASS the month card streak line is plain text: ' + streakLine);
 });
