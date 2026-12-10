@@ -74941,20 +74941,38 @@ section.collapsible .note>:first-child{padding-right:42px}
     nav.classList.toggle("fn-more-lr", l && r);
   }
   nav.addEventListener("scroll", mark, { passive: true });
-  /* Tabbing to a chip past the right edge left the focused chip off-screen, because a sideways scroller
-     does not follow keyboard focus by itself. Bring the focused chip into view inside the strip only
-     (block: nearest), so the page does not jump vertically while tabbing through the nav. */
-  nav.addEventListener("focusin", function (ev) {
-    var t = ev.target;
-    if (!t || !t.closest || !t.closest(".feat")) return;
-    if (t.scrollIntoView) t.scrollIntoView({ block: "nearest", inline: "center" });
-  });
   window.addEventListener("resize", mark);
   window.addEventListener("orientationchange", mark);
   (window.__relang = window.__relang || []).push(mark);
   if (window.ResizeObserver) new ResizeObserver(mark).observe(nav);
   mark();
   setTimeout(mark, 400);
+})();
+</script>
+<script id="scroll-focus-3326">
+/* A sideways row does not follow keyboard focus on its own, so tabbing to a control past the right edge
+   left it off screen: the section strip had this for four of its eighteen stops, and the header row for
+   its Car mode chip. Scroll the focused control to the middle of its row, and only sideways, so the page
+   never jumps up or down while someone tabs through. */
+(function () {
+  function reveal(el) {
+    var n = el.parentElement;
+    while (n && n !== document.body) {
+      var cs = getComputedStyle(n);
+      if ((cs.overflowX === "auto" || cs.overflowX === "scroll") && n.scrollWidth > n.clientWidth + 4) {
+        var rc = el.getBoundingClientRect(), nb = n.getBoundingClientRect();
+        if (rc.left < nb.left - 1 || rc.right > nb.right + 1) {
+          var want = n.scrollLeft + (rc.left - nb.left) - (nb.width - rc.width) / 2;
+          n.scrollLeft = Math.max(0, Math.min(n.scrollWidth - n.clientWidth, want));
+        }
+        return;
+      }
+      n = n.parentElement;
+    }
+  }
+  document.addEventListener("focusin", function (ev) {
+    if (ev.target && ev.target.nodeType === 1) reveal(ev.target);
+  });
 })();
 </script>
 </body>
