@@ -72348,14 +72348,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       list.appendChild(em);
       return;
     }
-    var lastGroup = null;
+    var lastGroup = null, gwrap = null;
     shown.forEach(function (it, i) {
       if (it.group !== lastGroup) {
         lastGroup = it.group;
+        // The rows were flat children of the listbox with a caption div between them, so
+        // the caption was decoration: a screen reader read 1800 options and never said
+        // which group it was in. Each caption now names a real group around its rows.
+        gwrap = document.createElement("div");
+        gwrap.setAttribute("role", "group");
+        gwrap.setAttribute("aria-label", T(it.group));
         var g = document.createElement("div");
         g.className = "vp-pal-grp";
+        g.setAttribute("aria-hidden", "true");
         g.textContent = T(it.group);
-        list.appendChild(g);
+        gwrap.appendChild(g);
+        list.appendChild(gwrap);
       }
       var d = document.createElement("div");
       d.className = "vp-pal-item";
@@ -72379,7 +72387,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         d.setAttribute("aria-label", it.label + (pnon ? " - " + T("Pinned") : ""));
       }
       d.addEventListener("click", function () { pick(i); });
-      list.appendChild(d);
+      gwrap.appendChild(d);
     });
     paint();
   }
