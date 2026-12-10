@@ -1292,7 +1292,7 @@ body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,
    sticky feature strip instead: it is the first item of that row, pinned to the strip's left edge,
    over the strip's own background. Nothing is ever under it, it is on screen the whole time the page
    is scrolled (the strip is sticky), and it cannot reach the docked or mini player at the bottom. */
-#toTop{position:static;flex:0 0 auto;align-self:center;width:36px;height:36px;margin:0;border-radius:50%;border:1px solid var(--hairline);background:var(--card);color:var(--ink);font-size:17px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.14);opacity:0;transform:scale(.88);pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:2;cursor:pointer;padding:0;}
+#toTop{position:relative;flex:0 0 auto;align-self:center; /* relative, not static: the scroll-progress ring is an absolutely placed ::before, and without a positioned box here it resolved against the sticky pill and drew its ring around the whole strip */width:36px;height:36px;margin:0;border-radius:50%;border:1px solid var(--hairline);background:var(--card);color:var(--ink);font-size:17px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.14);opacity:0;transform:scale(.88);pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:2;cursor:pointer;padding:0;}
 #toTop.show{opacity:1;transform:none;pointer-events:auto;}
 @media (prefers-reduced-motion:reduce){#toTop{transition:none;}}
 </style>
