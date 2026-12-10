@@ -69428,8 +69428,21 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function relabel() { b.setAttribute("aria-label", T("Back to top")); }
   // Round 207 fix: the button was only transparent when hidden (scrolled near the top, or the mini player
   // docked), yet still a Tab stop and announced by screen readers - now it is inert unless it can be seen.
-  function reach() { var shown = on && !document.documentElement.classList.contains("mini-on"); b.inert = !shown; b.tabIndex = shown ? 0 : -1; b.setAttribute("aria-hidden", shown ? "false" : "true"); }
-  function upd() { var s = window.scrollY > 900; if (s !== on) { on = s; b.classList.toggle("show", on); } reach(); }
+  // Round 5542 (performance): every scroll event rewrote three attributes on this button (inert,
+  // tabIndex, aria-hidden) even when nothing about it had changed - a scripted 180-frame scroll spent
+  // 172ms of its 313ms of script time inside upd. The button only changes state when it crosses the
+  // 900px line or the mini player docks, and docking already reaches it through the class observer
+  // below, so the writes now happen only when the state really flips, and upd runs at most once a frame.
+  var shownNow = null;
+  function reach() {
+    var shown = on && !document.documentElement.classList.contains("mini-on");
+    if (shown === shownNow) return;
+    shownNow = shown;
+    b.inert = !shown; b.tabIndex = shown ? 0 : -1; b.setAttribute("aria-hidden", shown ? "false" : "true");
+  }
+  var updTick = 0;
+  function updNow() { updTick = 0; var s = window.scrollY > 900; if (s !== on) { on = s; b.classList.toggle("show", on); } reach(); }
+  function upd() { if (!updTick) updTick = requestAnimationFrame(updNow); }
   new MutationObserver(reach).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("scroll", upd, { passive: true });
   b.addEventListener("click", function () {
