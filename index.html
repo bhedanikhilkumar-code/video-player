@@ -14004,6 +14004,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (typeof d === "number" && d > 0) return d;
     var hi = findIn(lib.hist, id);
     if (hi >= 0 && typeof lib.hist[hi].dur === "number" && lib.hist[hi].dur > 0) return lib.hist[hi].dur;
+    // Round 5563 fix: the lookup stopped at the learned cache and the history row, so a video
+    // whose length only its own list row carries counted as unknown. That made is:short and
+    // is:long miss a row the length filters already knew, and the queue's "starts ~" line skip
+    // it. The row's own length is the last source; a video with no length anywhere stays 0.
+    var cands = [lib.queue, lib.favs, lib.later];
+    for (var ci = 0; ci < cands.length; ci++) {
+      var arr = cands[ci];
+      if (!Array.isArray(arr)) continue;
+      var ri = findIn(arr, id);
+      if (ri >= 0 && arr[ri] && typeof arr[ri].dur === "number" && arr[ri].dur > 0) return arr[ri].dur;
+    }
     return 0;
   }
   function paintQueueStarts() {
