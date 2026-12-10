@@ -1058,6 +1058,9 @@ html.cinema-on .frame{box-shadow:0 24px 90px rgba(0,0,0,.6);}
    tall), so every toast landed on it and hid the countdown and its buttons. The toast now
    sits above the pill whenever it is on screen. */
 body:has(#sleepPill.show) #vpToast{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+/* The add-to-home-screen card is a bottom sheet that covers the toast; lift the toast
+   above it by the card's own measured height (set on body when the card shows). */
+body:has(#a2hs.show) #vpToast{bottom:calc(24px + env(safe-area-inset-bottom,0px) + var(--vp-a2hs-h,240px))}
 #vpToast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;}
 @media (prefers-reduced-motion:reduce){#vpToast{transition:none;}}
 </style>
@@ -72989,14 +72992,14 @@ html.low-fx main.main.lang-swap { animation: none; }
     el.innerHTML = "<b>\ud83d\udcf2 " + d[0] + "</b><div style='font-size:13px;color:var(--ink2);margin-bottom:6px'>" + d[1] + "</div><ol>" + d[2].map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol><div class='row'><button class='chip' type='button' data-a='later'>" + d[3] + "</button><button class='btn' type='button' data-a='ok'>" + d[4] + "</button></div>";
   }
   fill(); (window.__relang = window.__relang || []).push(fill);
-  function close(remember) { el.classList.remove("show"); if (remember) { try { localStorage.setItem(KEY, "1"); } catch (e) {} } setTimeout(function () { el.remove(); }, 400); }
+  function close(remember) { el.classList.remove("show"); document.body.style.removeProperty("--vp-a2hs-h"); if (remember) { try { localStorage.setItem(KEY, "1"); } catch (e) {} } setTimeout(function () { el.remove(); }, 400); }
   // Round 387 fix 1: "Not now" used to bury the card forever. Both buttons called
   // close(true), so a tap on "Not now" (હમણાં નહીં / अभी नहीं - literally "later") set
   // vp-a2hs.v1 and the iPhone owner never saw the add-to-home-screen steps again, the
   // opposite of what the label promises. Only "Got it" dismisses for good now; "Not
   // now" closes the card for this visit and it can help again on a later one.
   el.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) close(b.getAttribute("data-a") === "ok"); });
-  setTimeout(function () { document.body.appendChild(el); requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("show"); }); }); }, force ? 800 : 8000);
+  setTimeout(function () { document.body.appendChild(el); requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("show"); document.body.style.setProperty("--vp-a2hs-h", el.offsetHeight + "px"); }); }); }, force ? 800 : 8000);
 })();
 </script>
 <style id="r49-statefx">
