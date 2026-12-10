@@ -25237,7 +25237,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       if (st2 > 0) txt += " · 🔥 " + st2 + " " + T("day streak");
       if (tsBar) { tsBar.hidden = false; if (tsFill) tsFill.style.width = pct + "%"; }
     } else {
-      txt = T("Today") + ": " + fmtWatch(tSecs) + T(" watched") + " · " + T("See your stats");
+      // Round 3450 fix: with nothing watched today the strip read "Today: 0 sec watched", where the card and charts say "No watching".
+      txt = T("Today") + ": " + (tSecs > 0 ? fmtWatch(tSecs) + T(" watched") : T("No watching")) + " · " + T("See your stats");
       if (tsBar) tsBar.hidden = true;
     }
     todayStripEl.hidden = false;
