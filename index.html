@@ -14720,6 +14720,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (wantFullLater399 !== laterSearchOpen399) { laterSearchOpen399 = wantFullLater399; renderLib(); return; }
     qPickSearchPaint();
     var q = libSearch.value.trim().toLowerCase(), shown = 0, total = 0, parts = [];
+    // Round 5557 fix: the "Search all lists" chip (round 5551) appeared whenever a scope was
+    // picked and nothing showed in it, even when the word matched nothing in any list - it
+    // promised a match one tap away and the tap led to the same "Nothing matches" screen.
+    // This counts the rows that match the word at all, whatever the scope.
+    var anywhere5557 = 0;
     // Round 5555 fix: the summary listed the lists in the order this function happens to walk
     // them, so "Playlists" came fifth in the line while the page shows that list second, and
     // Archived came last while the shelf sits above Favourites. The counts could not be read
@@ -14746,7 +14751,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var it = items[vi]; vi++;
         if (!it) return;
         if (scoped) total++;
-        var ok = scoped && (!q || libSearchHit202(it, q));
+        var hit5557 = !q || libSearchHit202(it, q);
+        if (hit5557 && q) anywhere5557++;
+        var ok = scoped && hit5557;
         // Round 5541 fix: the Queue carries a second filter of its own (round 297), whose
         // pass runs after this one and used to clear the display of every row it saw, so a
         // queue search match came back the moment anything re-rendered the lists (sorting
@@ -14777,7 +14784,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var hay = pl.name.toLowerCase();
         pl.items.forEach(function (x) { hay += " " + (x.title || "").toLowerCase() + " " + x.id + " " + customName480(x.id).toLowerCase(); if (libSearchNotes202 && typeof notes !== "undefined" && notes && typeof notes[x.id] === "string") hay += " " + notes[x.id].toLowerCase(); });
         var sp259 = q ? sqParse259(q) : null;
-        var ok = scoped && (!q || (sqText259(hay, sp259) && (!sp259.ops.length || pl.items.some(function (x) { return sqOps259(x.id, sp259.ops); }))));
+        var hit5557 = !q || (sqText259(hay, sp259) && (!sp259.ops.length || pl.items.some(function (x) { return sqOps259(x.id, sp259.ops); })));
+        if (hit5557 && q) anywhere5557++;
+        var ok = scoped && hit5557;
         li.style.display = ok ? "" : "none";
         if (ok) { shown++; n++; }
       });
@@ -14790,7 +14799,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var it = continueItems[ci]; ci++;
         if (!it) return;
         if (scopedC) total++;
-        var ok = scopedC && (!q || libSearchHit202(it, q));
+        var hit5557 = !q || libSearchHit202(it, q);
+        if (hit5557 && q) anywhere5557++;
+        var ok = scopedC && hit5557;
         li.style.display = ok ? "" : "none";
         if (ok) { shown++; nc++; }
       });
@@ -14822,6 +14833,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (typeof paintArch388 === "function") paintArch388();
       }
       var archScoped393 = inScope("later") || libScope === "arch";
+      // Round 5557: the shelf is only walked when it is in scope, so count its matches here
+      // to know whether the way-out chip has something to show.
+      if (q && !archScoped393 && archData388.some(function (x) { return libSearchHit202(x, q); })) anywhere5557++;
       if (archH393) archH393.style.display = archScoped393 ? "" : "none";
       archUl393.style.display = archScoped393 ? "" : "none";
       if (archOpen388 && archScoped393) filt(archUl393, archData388, archScoped393, "Archived");
@@ -14853,7 +14867,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // chip now offers the way out: it clears the scope so the real match shows. It is not
     // shown when the scope is already All, or when the box is empty.
     var allBtn5551 = $("libSearchAllBtn5551");
-    var deadEnd5551 = !!q && !shown && libScope !== "all";
+    // Round 5557: only when the word does match something somewhere - a chip that leads
+    // back to "Nothing matches" is worse than no chip.
+    var deadEnd5551 = !!q && !shown && libScope !== "all" && anywhere5557 > 0;
     if (allBtn5551) {
       allBtn5551.hidden = !deadEnd5551;
       allBtn5551.style.display = deadEnd5551 ? "" : "none";
