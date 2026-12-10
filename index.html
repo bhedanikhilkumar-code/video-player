@@ -72604,7 +72604,9 @@ html.low-fx :focus-visible { box-shadow: none !important; }
         var libD = JSON.parse(localStorage.getItem("vp-library.v1") || "null");
         if (libD && Array.isArray(libD.hist) && libD.hist.length >= 3) {
           var dn = libD.hist.filter(function (x) { return x && x.done; }).length;
-          if (dn > 0) parts.push(t("Finish rate") + ": " + dn + "/" + libD.hist.length + " " + t("started") + " (" + Math.round(dn / libD.hist.length * 100) + "%)");
+          // Round 3414 fix: the line read "Finish rate: 1/4 started (25%)", which says one video
+          // was started when four were and one was finished. It now reads "25% · 4 started".
+          if (dn > 0) parts.push(t("Finish rate") + ": " + Math.round(dn / libD.hist.length * 100) + "% \u00b7 " + libD.hist.length + " " + t("started"));
         }
       } catch (e2) {}
       if (s && s.videos) {
