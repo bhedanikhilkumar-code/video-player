@@ -75121,6 +75121,12 @@ summary{min-height:28px;box-sizing:border-box}
   function fit(s) {
     try {
       var o = s.options[s.selectedIndex]; if (!o) return;
+      // Round 5545 (performance): a select inside a collapsed panel cannot be seen, and measuring it
+      // there is wasted work - 38 of the 83 measurable selects on the page sit in closed panels, and a
+      // closed panel also has no real row width, so the width it got was the uncapped one. It is now
+      // fitted when its panel is revealed (the toggle, pointer and focus listeners below) or the
+      // moment the user touches it, whichever comes first.
+      if (hiddenForNow(s)) return;
       var cs = getComputedStyle(s); if (cs.display === "none") return;
       cv.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
       var ls = parseFloat(cs.letterSpacing) || 0;
@@ -75145,8 +75151,28 @@ summary{min-height:28px;box-sizing:border-box}
       s.style.minWidth = px423 + "px"; s.style.maxWidth = "100%";
     } catch (e) {}
   }
-  function all() { tm = null; document.querySelectorAll("select").forEach(fit); }
-  function later() { if (!tm) tm = setTimeout(all, 200); }
+  // Round 5545 (performance): the pass ran twice at startup - once on a 300ms timer and again after
+  // load - and measured the same 83 selects both times, because nothing said whether anything had
+  // changed. It now runs only when a select actually changed since the last pass.
+  function hiddenForNow(s) { return s.closest ? s.closest("details:not([open]),[hidden]") : null; }
+  var dirty = true;
+  // A select inside a panel that opens later is fitted the moment it becomes visible, whichever way
+  // the panel was revealed - the browser reports that through IntersectionObserver, so no guesswork
+  // about which class or attribute a panel uses.
+  var reveal = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+    for (var i = 0; i < entries.length; i++) {
+      if (!entries[i].isIntersecting) continue;
+      reveal.unobserve(entries[i].target);
+      fit(entries[i].target);
+    }
+  }) : null;
+  function all() {
+    tm = null; if (!dirty) return; dirty = false;
+    document.querySelectorAll("select").forEach(function (s) {
+      if (hiddenForNow(s)) { if (reveal) reveal.observe(s); } else fit(s);
+    });
+  }
+  function later() { dirty = true; if (!tm) tm = setTimeout(all, 200); }
   document.addEventListener("change", function (e) { if (e.target && e.target.tagName === "SELECT") fit(e.target); }, true);
   // Round 5540 (performance): this observer used to re-fit EVERY select on ANY mutation anywhere on
   // the page, so a status line ticking or a queue row repainting re-measured all 100 selects on the
@@ -75173,7 +75199,20 @@ summary{min-height:28px;box-sizing:border-box}
     for (var i = 0; i < ms.length && i < 400; i++) { if (selectChanged(ms[i])) { later(); return; } }
   }).observe(document.body, { subtree: true, childList: true, characterData: true });
   window.addEventListener("resize", later);
-  (window.__relang = window.__relang || []).push(function () { setTimeout(all, 350); });
+  // Round 5545: a select in a panel that opens later, or one the user reaches for, is fitted then.
+  document.addEventListener("toggle", function (e) {
+    var t = e.target;
+    if (t && t.open && t.querySelector && t.querySelector("select")) later();
+  }, true);
+  document.addEventListener("pointerdown", function (e) {
+    var s2 = e.target && e.target.closest ? e.target.closest("select") : null;
+    if (s2) fit(s2);
+  }, true);
+  document.addEventListener("focusin", function (e) {
+    var s2 = e.target && e.target.closest ? e.target.closest("select") : null;
+    if (s2) fit(s2);
+  }, true);
+  (window.__relang = window.__relang || []).push(function () { dirty = true; setTimeout(all, 350); });
   if (document.readyState === "complete") setTimeout(all, 300); else window.addEventListener("load", function () { setTimeout(all, 700); });
 })();
 </script>
