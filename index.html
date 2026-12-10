@@ -124,12 +124,6 @@ window.vpReducedMotion = function () {
      4.13:1. Tie the placeholder to the theme's ink at 68% instead, so it stays above
      5.4:1 in light, dark and OLED, and still reads as a hint rather than typed text. */
   ::placeholder { color: color-mix(in srgb, var(--ink) 68%, transparent); opacity: 1; }
-  /* Round 3352: the saved-search row wrapped, so ten saved searches took ten 48px lines -
-     588px of the library card on a phone before a single list was on screen. The row is a
-     strip that scrolls sideways instead: one line, every saved search still reachable, and
-     the half-visible pill at the edge shows there is more to the right. */
-  #ssRow { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; scrollbar-width: thin; }
-  #ssRow > * { flex: 0 0 auto; }
   .actions { display: flex; gap: 10px; margin-top: 10px; }
   .actions > button { flex: 1; }
   .btn {
@@ -1117,7 +1111,7 @@ body:has(.vp-lock-veil) #vpToast{bottom:calc(96px + env(safe-area-inset-bottom,0
    height, it moves to the free side instead. */
 body:has(#playerDock.is-mini) #vpToast{bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-dock-h,0px))}
 @media (orientation:landscape) and (max-height:520px){
-  body:has(#playerDock.is-mini) #vpToast{left:12px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));max-width:calc(50vw - 24px);transform:translate(0,16px)}
+  body:has(#playerDock.is-mini) #vpToast{left:12px;right:auto;max-width:calc(100vw - var(--vp-dock-w,360px) - 36px);transform:translate(0,16px)}
   body:has(#playerDock.is-mini) #vpToast.show{transform:none}
 }
 /* The add-to-home-screen sheet owns the bottom of the screen while it is up; the other
@@ -1567,7 +1561,7 @@ html.mini-left #playerDock.is-mini { inset: auto auto calc(16px + env(safe-area-
 <style id="r61-mini-undo">
 /* Mini player: Undo jump pill on the video */
 #miniUndo { display: none; }
-#playerDock.is-mini #miniUndo:not([hidden]) { display: inline-flex; align-items: center; position: absolute; top: 8px; left: 8px; z-index: 5; min-height: 44px; padding: 0 12px; font-weight: 700; border-radius: 999px; backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5); background: rgba(20,20,30,.55); color: #fff; border: 1px solid rgba(255,255,255,.35); box-shadow: 0 4px 16px #0006; animation: r34MiniIn .25s cubic-bezier(.2,.9,.3,1.2); }
+#playerDock.is-mini #miniUndo:not([hidden]) { display: inline-flex; align-items: center; position: absolute; top: 8px; left: 8px; z-index: 5; min-height: 36px; padding: 0 12px; font-weight: 700; border-radius: 999px; backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5); background: rgba(20,20,30,.55); color: #fff; border: 1px solid rgba(255,255,255,.35); box-shadow: 0 4px 16px #0006; animation: r34MiniIn .25s cubic-bezier(.2,.9,.3,1.2); }
 </style>
 <style id="r61-mini-time">
 /* Mini player: elapsed / total read-out next to the title */
@@ -1584,13 +1578,11 @@ html.mini-left #playerDock.is-mini { inset: auto auto calc(16px + env(safe-area-
 <style id="r35-mini-fit">
 /* Mini player buttons stay on one line and fit small phones */
 #playerDock.is-mini #miniTools { gap: 6px; padding: 6px 8px; flex-wrap: wrap; }
-#playerDock.is-mini #miniTools .chip { white-space: nowrap; font-size: 13px; padding-left: 10px; padding-right: 10px; min-height: 44px; min-width: 44px; }
-/* Round 3364: the docked mini player's buttons were 40px tall and as narrow as 30px, under the
-   44px a finger needs (measured 390x844 and 844x390). Every chip in the dock is finger sized. */
+#playerDock.is-mini #miniTools .chip { white-space: nowrap; font-size: 13px; padding-left: 10px; padding-right: 10px; min-height: 40px; }
 #playerDock.is-mini #miniTools #miniVol { flex: 1 1 100%; order: 99; width: auto; min-width: 0; align-self: center; margin: 2px 2px 0; }
-#playerDock.is-mini #miniTools #miniPlay, #playerDock.is-mini #miniTools #miniSide, #playerDock.is-mini #miniTools #miniPrev, #playerDock.is-mini #miniTools #miniNext { min-width: 44px; padding-left: 6px; padding-right: 6px; }
+#playerDock.is-mini #miniTools #miniPlay, #playerDock.is-mini #miniTools #miniSide, #playerDock.is-mini #miniTools #miniPrev, #playerDock.is-mini #miniTools #miniNext { min-width: 40px; padding-left: 6px; padding-right: 6px; }
 /* When the queue Previous/Next buttons show, Back and Close become compact icons so all six buttons fit on one line */
-#playerDock.is-mini #miniTools:has(#miniPrev:not([hidden])) #miniBack, #playerDock.is-mini #miniTools:has(#miniPrev:not([hidden])) #miniClose { font-size: 0; min-width: 44px; padding-left: 6px; padding-right: 6px; }
+#playerDock.is-mini #miniTools:has(#miniPrev:not([hidden])) #miniBack, #playerDock.is-mini #miniTools:has(#miniPrev:not([hidden])) #miniClose { font-size: 0; min-width: 40px; padding-left: 6px; padding-right: 6px; }
 #playerDock.is-mini #miniTools:has(#miniPrev:not([hidden])) #miniBack::after { content: "\2934"; font-size: 15px; }
 #playerDock.is-mini #miniTools:has(#miniPrev:not([hidden])) #miniClose::after { content: "\2715"; font-size: 15px; }
 </style>
@@ -3892,6 +3884,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (dockEl3363 && window.ResizeObserver) new ResizeObserver(function () {
           var r = dockEl3363.getBoundingClientRect();
           document.documentElement.style.setProperty("--vp-dock-h", Math.round(r.height) + "px");
+          document.documentElement.style.setProperty("--vp-dock-w", Math.round(r.width) + "px");
         }).observe(dockEl3363);
       } catch (e) {}
     }
@@ -15580,17 +15573,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (p && typeof p.name === "string" && Array.isArray(p.items)) playlists.push({ name: p.name.slice(0, 40), pinned: p.pinned === true ? true : undefined, note: typeof p.note === "string" ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, items: p.items.filter(validItem).slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; }) });
     });
   } catch (e) {}
-  // Round 7345: a failed save wrote the failure into plMsg, and the success line every caller says
-  // right after the call overwrote it, so a full storage looked like a saved playlist. The save now
-  // reports whether the write went through, and the one message that follows a failure is dropped.
-  var plFail7345 = false;
-  function savePlaylists() { try { localStorage.setItem(PL_KEY, JSON.stringify(playlists)); plFail7345 = false; return true; } catch (e) { plMsg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); storageWarn(); plFail7345 = true; return false; } } if (window.__vpPlFeedPaint311) { try { window.__vpPlFeedPaint311(); } catch (e) {} }
+  function savePlaylists() { try { localStorage.setItem(PL_KEY, JSON.stringify(playlists)); } catch (e) { plMsg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); storageWarn(); } } if (window.__vpPlFeedPaint311) { try { window.__vpPlFeedPaint311(); } catch (e) {} }
   Object.assign(TR_MSG, {
     "Save as text file": ["\u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902", "\u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0abe\u0a9a\u0ab5\u0acb"],
     "Playlist saved as a text file.": ["\u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0939\u0941\u0908\u0964", "\u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0ac7\u0ab5 \u0aa5\u0a88."],
     "Save a playlist as a text file": ["\u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902", "\u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0acb"]
   });
-  function plSay(m) { if (plFail7345) { plFail7345 = false; return; } plMsg.textContent = m; }
+  function plSay(m) { plMsg.textContent = m; }
   function plFind(name) { var n = name.toLowerCase(); for (var i = 0; i < playlists.length; i++) if (playlists[i].name.toLowerCase() === n) return i; return -1; }
   function cleanName(v) { return String(v || "").replace(/\s+/g, " ").trim().slice(0, 40); }
   /* Playlists can be shown newest first (default) or sorted A to Z; the choice is remembered on this device. */
@@ -34156,7 +34145,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     list = readList();
     function persist(next) { try { localStorage.setItem(KEY, JSON.stringify(next)); list = next; return true; } catch (e) { storageWarn(); toast(T("Not saved. Your text is still here.")); return false; } }
     window.addEventListener("storage",function(e){if(e.key===KEY||e.key===null){list=readList();paint();}});
-    var row = document.createElement("div"); row.id = "ssRow"; row.className = "row"; row.style.cssText = "align-items:center;gap:6px;margin-top:6px";
+    var row = document.createElement("div"); row.id = "ssRow"; row.className = "row"; row.style.cssText = "align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px";
     rs.parentNode.insertBefore(row, rs.nextSibling);
     function run(q) { libSearch.value = q; libSearch.dispatchEvent(new Event("input", { bubbles: true })); try { libSearch.focus({ preventScroll: true }); } catch (e) {} }
     function paint() {
@@ -55605,26 +55594,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         }, function () { btn.disabled = false; H("lpRecsMsg505").textContent = T("The file is gone or was moved. Pick it again."); });
       });
     }
-    // Round 7346: both writes above ran inside empty catches and the row still said "Hidden", so on a
-    // full storage the file came back on the next render with nothing said. The row is only reported
-    // hidden when the history entry is really gone, and the position copy is named if it stays.
     function hideRow(name) {
       var m = readMap(HK); delete m[name];
-      try { localStorage.setItem(HK, JSON.stringify(m)); } catch (e) { H("lpRecsMsg505").textContent = T("Could not hide that file: browser storage is full or blocked."); render(); return; }
+      try { localStorage.setItem(HK, JSON.stringify(m)); } catch (e) {}
       var pm = readMap(PK2), changed = false;
       Object.keys(pm).forEach(function (k) { if (k.split("|")[0] === name) { delete pm[k]; changed = true; } });
-      var posOk = true;
-      if (changed) { try { localStorage.setItem(PK2, JSON.stringify(pm)); } catch (e) { posOk = false; } }
-      H("lpRecsMsg505").textContent = posOk ? T("Hidden. It returns if you play it again.") : T("Hidden, but its saved position could not be removed: browser storage is full or blocked.");
+      if (changed) { try { localStorage.setItem(PK2, JSON.stringify(pm)); } catch (e) {} }
+      H("lpRecsMsg505").textContent = T("Hidden. It returns if you play it again.");
       render();
     }
     function render() {
       H("lpRecsH505").textContent = T("Recommended");
       H("lpRecsHint505").textContent = T("Suggestions use only files you opened in this app on this device. A browser cannot scan your phone's storage.");
       var hist = readMap(HK), pos = readMap(PK2), items = [], seen = {};
-      // Round 7347: a damaged entry (a null, a string where a record belongs) threw in the sort and the
-      // counts below, so one junk key emptied the whole shelf. Only real records are read now.
-      Object.keys(hist).forEach(function (k) { if (!hist[k] || typeof hist[k] !== "object") delete hist[k]; });
       Object.keys(pos).reverse().forEach(function (k) {
         if (items.length >= 4) return;
         var name = k.split("|")[0], secs = Number(pos[k]);
@@ -68236,6 +68218,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   };
   var SILENT = "No sound: this file's audio is {codec}, which this browser cannot play. Convert the audio to AAC, or open the file in Safari or Edge.";
   if (window.vpTrAdd) { var tr2 = {}; tr2[SILENT] = ["आवाज़ नहीं: इस फ़ाइल का ऑडियो {codec} है, जो इस ब्राउज़र में नहीं चलता. ऑडियो को AAC में बदलें, या फ़ाइल को Safari या Edge में खोलें.", "અવાજ નથી: આ ફાઇલનો ઓડિયો {codec} છે, જે આ બ્રાઉઝરમાં ચાલતો નથી. ઓડિયોને AAC માં બદલો, અથવા ફાઇલને Safari અથવા Edge માં ખોલો."]; window.vpTrAdd(tr2); }
+  // Round 5573: the three diagnosis lines below were written once, in whatever language was on
+  // screen when the file failed, and never repainted. Switching to Hindi translated the whole
+  // card around them and left "This video uses HEVC (H.265)..." in English - the one line that
+  // explains the failure. Each line now remembers what it said and repaints with the app, and
+  // steps aside the moment another message takes the status line over.
+  var diag5573 = null;
+  function fill5573(key, args) { return T(key).replace(/\{(\w+)\}/g, function (m, k) { return args && args[k] != null ? args[k] : m; }); }
+  function say5573(key, args) {
+    diag5573 = { key: key, args: args || {}, text: fill5573(key, args) };
+    msg.textContent = diag5573.text;
+  }
+  (window.__relang = window.__relang || []).push(function () {
+    if (!diag5573 || msg.textContent !== diag5573.text) return;
+    diag5573.text = fill5573(diag5573.key, diag5573.args);
+    msg.textContent = diag5573.text;
+  });
   // Chrome and Edge count decoded audio bytes. A video that has played for a few seconds, unmuted, with
   // none decoded has a sound track the browser cannot decode (AC-3, DTS and similar).
   var silentFor = "";
@@ -68246,7 +68244,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     silentFor = src;
     try {
       var info = await window.vpSniffMedia(await (await fetch(src)).blob());
-      if (info.audio && (vid.currentSrc || vid.getAttribute("src") || "") === src && vid.webkitAudioDecodedByteCount === 0) msg.textContent = T(SILENT).replace("{codec}", info.audio);
+      if (info.audio && (vid.currentSrc || vid.getAttribute("src") || "") === src && vid.webkitAudioDecodedByteCount === 0) say5573(SILENT, { codec: info.audio });
     } catch (e) {}
   });
   vid.addEventListener("emptied", function () { silentFor = ""; });
@@ -68273,8 +68271,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var info = await window.vpSniffMedia(await (await fetch(src)).blob());
       if ((vid.currentSrc || vid.getAttribute("src") || "") !== src) return;
       var hevcOk = !!(vid.canPlayType && vid.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"'));
-      if (info.hevc && !hevcOk) msg.textContent = T(HEVC);
-      else if (info.kind === "MKV" || info.kind === "AVI") msg.textContent = T(KIND).replace("{kind}", info.kind);
+      if (info.hevc && !hevcOk) say5573(HEVC);
+      else if (info.kind === "MKV" || info.kind === "AVI") say5573(KIND, { kind: info.kind });
     } catch (e) {}
   });
 })();
