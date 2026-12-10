@@ -29785,7 +29785,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       up.slice().reverse().forEach(function (x) {
         if (findIn(lib.later, x.id) >= 0) return;
         if (lib.later.length >= 50) { kept.unshift(x); return; }
-        var it = { id: x.id, title: x.title || "", ts: now }; lib.later.unshift(it); moved++;
+        // Round 7378 fix: the parked row was rebuilt as {id, title, ts}, so a pinned queue row arrived in Watch
+        // later unpinned and its note was dropped - the same loss the two save-the-queue chips had (round 7371).
+        var it = { id: x.id, title: x.title || "", ts: now };
+        if (x.pin === true) it.pin = true;
+        if (typeof x.why === "string" && x.why.trim()) it.why = x.why;
+        lib.later.unshift(it); moved++;
       });
       lib.queue = lib.queue.slice(0, start).concat(kept);
       if (sa >= 0) qAfter = afterGone ? -1 : Math.max(0, sa - goneBeforeAfter);
