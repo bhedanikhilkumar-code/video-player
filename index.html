@@ -69576,7 +69576,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function ownLine() {
     var mine = document.getElementById("xkList280");
     if (!mine || !mine.children.length) return "";
-    var keys = Array.prototype.map.call(mine.children, function (c) {
+    // Round 5928 fix (w2): with the find box filtering the sheet, the copy's own-keys line follows
+    // what is on screen instead of pasting keys the reader filtered away.
+    var keys = Array.prototype.filter.call(mine.children, function (c) { return !c.hidden; }).map(function (c) {
       return c.textContent.replace("\u00d7", "").replace(/\s+/g, " ").trim();
     }).filter(Boolean);
     return keys.length ? T("Your own keys") + ": " + keys.join(", ") : "";
@@ -69621,6 +69623,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     rows().forEach(function (li) {
       var hit = !q || (li.textContent || "").toLowerCase().indexOf(q) >= 0;
       li.hidden = !hit;
+      if (hit) shown++;
+    });
+    // Round 5928 fix (w2): the sheet shows the reader's own keys under the list, but the box
+    // filtered only the list - typing a word that matches their own key said nothing matched
+    // while the key sat right below it. Their chips are filtered by the same word now.
+    var mine = document.getElementById("xkList280");
+    if (mine) Array.prototype.forEach.call(mine.children, function (c) {
+      var hit = !q || (c.textContent || "").toLowerCase().indexOf(q) >= 0;
+      c.hidden = !hit;
       if (hit) shown++;
     });
     empty.hidden = !q || shown > 0;
