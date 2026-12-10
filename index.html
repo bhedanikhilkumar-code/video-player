@@ -48785,6 +48785,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "The connection failed. Check the connection and retry this source.": ["कनेक्शन टूट गया. कनेक्शन जाँचकर यही स्रोत फिर खोलें.", "કનેક્શન નિષ્ફળ થયું. કનેક્શન તપાસીને આ જ સ્રોત ફરી ખોલો."],
     "This source could not be decoded. Try another format or another copy of the file.": ["यह स्रोत पढ़ा नहीं जा सका. दूसरा फ़ॉर्मेट या फ़ाइल की दूसरी कॉपी चुनें.", "આ સ્રોત વાંચી શકાયો નહીં. બીજું ફૉર્મેટ કે ફાઇલની બીજી નકલ પસંદ કરો."],
     "This source or format is not supported here. The host may also block playback on other sites.": ["यह स्रोत या फ़ॉर्मेट यहाँ नहीं चलता. होस्ट दूसरी साइट पर प्लेबैक रोक सकता है.", "આ સ્રોત કે ફૉર્મેટ અહીં ચાલતું નથી. હોસ્ટ બીજી સાઇટ પર પ્લેબેક રોકી શકે છે."],
+    "This source or format is not supported here.": ["यह स्रोत या फ़ॉर्मेट यहाँ नहीं चलता.", "આ સ્રોત કે ફૉર્મેટ અહીં ચાલતું નથી."],
     "Waiting for playable media...": ["चलाने योग्य मीडिया का इंतज़ार...", "ચાલી શકે એવા મીડિયાની રાહ જોઈએ છીએ..."],
     "Ready to play": ["चलाने के लिए तैयार", "ચલાવવા તૈયાર"],
     "Retry cancelled. The source stays paused.": ["कोशिश रद्द. स्रोत रुका रहेगा.", "પ્રયાસ રદ થયો. સ્રોત અટકેલો રહેશે."],
@@ -48811,7 +48812,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       $("recoveryPosition346").textContent = src ? T("Last good position") + ": " + fmt(good) : "";
       retry.textContent = T("Retry this source"); cancel.textContent = T("Cancel"); retry.disabled = !src || !!pending; cancel.hidden = !pending;
       var text = status;
-      if (!text && v.error) text = v.error.code === 2 ? "The connection failed. Check the connection and retry this source." : v.error.code === 3 ? "This source could not be decoded. Try another format or another copy of the file." : "This source or format is not supported here. The host may also block playback on other sites.";
+      // Round 5549: the host clause only makes sense for a direct link. For a file picked off
+      // the device there is no host and no other site to be blocked on, so the panel used to
+      // blame a server for a local file that simply could not be decoded.
+      if (!text && v.error) text = v.error.code === 2 ? "The connection failed. Check the connection and retry this source." : v.error.code === 3 ? "This source could not be decoded. Try another format or another copy of the file." : (/^https?:/i.test(src) ? "This source or format is not supported here. The host may also block playback on other sites." : "This source or format is not supported here.");
       if (!text) text = !src ? "Choose a file or open a direct link first." : v.readyState < 2 ? "Waiting for playable media..." : "Ready to play";
       $("recoveryMsg346").textContent = T(text);
     }
