@@ -14510,7 +14510,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (!it) return;
         if (scoped) total++;
         var ok = scoped && (!q || libSearchHit202(it, q));
+        // Round 5541 fix: the Queue carries a second filter of its own (round 297), whose
+        // pass runs after this one and used to clear the display of every row it saw, so a
+        // queue search match came back the moment anything re-rendered the lists (sorting
+        // Favourites, removing one, adding to the queue) while the summary still counted it.
+        // Each filter now records its verdict on the row and both respect the other's.
+        var libOk = ok;
+        if (ok && ul === queueList && li.dataset && li.dataset.qfhide === "1") ok = false;
         li.style.display = ok ? "" : "none";
+        // Only this box's own verdict is recorded, so clearing the queue Filter brings back
+        // the rows this search matched instead of leaving them marked hidden.
+        if (li.dataset) li.dataset.libhide = libOk ? "" : "1";
         if (ok) { shown++; n++; }
       });
       if (q && scoped && n) parts.push(T(label) + " " + n);
@@ -42408,11 +42418,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var q = (inp.value || "").trim().toLowerCase();
       var rows = ul.querySelectorAll("li"), tot = 0, vis = 0;
       Array.prototype.forEach.call(rows, function (li) {
-        if (!li.dataset || li.dataset.qi == null) { li.style.display = ""; return; }
+        // Round 5541 fix: this pass cleared the display of every row it saw, so it undid the
+        // library search box's queue filter on each render. A row now carries both verdicts
+        // and stays hidden while either filter drops it.
+        var libHidden = !!(li.dataset && li.dataset.libhide === "1");
+        if (!li.dataset || li.dataset.qi == null) { li.style.display = libHidden ? "none" : ""; return; }
         tot++;
         var show = !q || (li.textContent || "").toLowerCase().indexOf(q) >= 0;
-        li.style.display = show ? "" : "none";
-        if (show) vis++;
+        li.dataset.qfhide = show ? "" : "1";
+        li.style.display = (show && !libHidden) ? "" : "none";
+        if (show && !libHidden) vis++;
       });
       msg.textContent = !q ? "" : (vis === 0 && tot > 0) ? T("No queue rows match.") : T("{v} of {t} shown").replace("{v}", vis).replace("{t}", tot);
     }
