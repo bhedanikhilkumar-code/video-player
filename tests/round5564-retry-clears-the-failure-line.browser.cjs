@@ -11,7 +11,7 @@ cp.execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','
 const full=fs.readFileSync(fullPath), part=full.slice(0,Math.round(full.length*0.62));
 let hits=0;
 // first request ends early, every later one is the whole file
-await c.route('**/__retry5564.mp4',r=>{hits++;return hits===1?r.fulfill({status:200,contentType:'video/mp4',headers:{'Content-Length':String(full.length)},body:part}):r.fulfill({status:200,contentType:'video/mp4',body:full});});
+await c.route('**/__retry5564.mp4',r=>{hits++;return hits===1?r.fulfill({status:200,contentType:'video/mp4',headers:{'Content-Length':String(full.length)},body:part}):(()=>{const h=r.request().headers().range,m=h&&/bytes=(\d+)-(\d*)/.exec(h);if(!m)return r.fulfill({status:200,contentType:'video/mp4',headers:{'Accept-Ranges':'bytes'},body:full});const st=+m[1],en=m[2]?+m[2]:full.length-1;return r.fulfill({status:206,contentType:'video/mp4',headers:{'Accept-Ranges':'bytes','Content-Range':'bytes '+st+'-'+en+'/'+full.length},body:full.slice(st,en+1)});})();});
 const msg=()=>p.locator('#lpSessionMsg').evaluate(e=>e.textContent);
 const panel=()=>p.locator('#recoveryMsg346').evaluate(e=>e.textContent);
 const T=k=>p.evaluate(k=>T(k),k);

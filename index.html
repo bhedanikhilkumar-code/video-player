@@ -50179,6 +50179,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Chapter loop off.": ["चैप्टर लूप बंद.", "ચેપ્ટર લૂપ બંધ."],
     "Finished playing this link.": ["यह लिंक चल कर पूरा हुआ.", "આ લિંક ચાલીને પૂરી થઈ."],
     "Playing this link.": ["यह लिंक चल रहा है.", "આ લિંક ચાલી રહી છે."],
+    "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready.": ["स्रोत शुरू से फिर लोड हुआ. यह स्रोत रुकी जगह पर वापस नहीं जा सका. तैयार हों तो चलाएं दबाएँ.", "સ્રોત શરૂઆતથી ફરી લોડ થયો. આ સ્રોત અટકેલી જગ્યાએ પાછો જઈ શક્યો નહીં. તૈયાર થાઓ ત્યારે ચલાવો દબાવો."],
     "Source reloaded. Press Play when ready.": ["स्रोत फिर लोड हुआ. तैयार हों तो चलाएं दबाएँ.", "સ્રોત ફરી લોડ થયો. તૈયાર થાઓ ત્યારે ચલાવો દબાવો."],
     "Retry stopped because the source changed.": ["स्रोत बदल गया इसलिए कोशिश रुकी.", "સ્રોત બદલાયો એટલે પ્રયાસ અટક્યો."],
     "The source did not become ready. Check your connection or choose the file again.": ["स्रोत तैयार नहीं हुआ. कनेक्शन जाँचें या फ़ाइल फिर चुनें.", "સ્રોત તૈયાર ન થયો. કનેક્શન તપાસો કે ફાઇલ ફરી પસંદ કરો."],
@@ -50261,16 +50262,21 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (source() !== pending.src) { sync(); return; }
       var t = pending.time, rate = pending.rate; resetPending();
       try { v.currentTime = Number.isFinite(v.duration) ? Math.max(0, Math.min(t, Math.max(0,v.duration - 0.1))) : t; v.playbackRate = rate; } catch(e) {}
-      status = "Source reloaded. Press Play when ready."; paint();
+      // Round 5583: the card promises to reload "at its last good position", but a host that
+      // does not allow seeking (no range requests) clamps the jump back to 0:00. The line still
+      // said the source was reloaded, so the user pressed Play expecting the place they were at
+      // and got the start, with the position above quietly reset. Say when the jump did not hold.
+      var key5583 = (t > 0.5 && Math.abs(v.currentTime - t) > 1) ? "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready." : "Source reloaded. Press Play when ready.";
+      status = key5583; paint();
       // Round 5564: a retry that worked left the old failure line standing in the player's own
       // status line - "check the connection and retry this source" - while the card right below
       // it said the source had been reloaded. The retry had just succeeded, so that line was
       // telling the user to do the thing they had done. The status line belongs to the local
       // player's closure, so it is replaced through the small hook it exposes.
       var sm5564 = $("lpSessionMsg");
-      if (sm5564 && window.__vpStickyReplace5553) window.__vpStickyReplace5553(sm5564, "Source reloaded. Press Play when ready.");
+      if (sm5564 && window.__vpStickyReplace5553) window.__vpStickyReplace5553(sm5564, key5583);
     }
-    v.addEventListener("play", function () { if (status === "Source reloaded. Press Play when ready.") { status = ""; paint(); } });
+    v.addEventListener("play", function () { if (status === "Source reloaded. Press Play when ready." || status === "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready.") { status = ""; paint(); } });
     retry.addEventListener("click", function () {
       var src = source(); if (!src || pending) return;
       pending = {src:src,time:good,rate:v.playbackRate,err:v.error}; status = "Reloading this source..."; v.dataset.retry5571 = "1"; setLine5571("Reloading this source...");
@@ -66693,7 +66699,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (failMsg5553 && failMsg5553.id === "Playing this link.") setFailMsg5553("Finished playing this link.");
   });
   vid.addEventListener("play", function () {
-    if (!failMsg5553 || failMsg5553.id !== "Source reloaded. Press Play when ready.") return;
+    if (!failMsg5553 || failMsg5553.id !== "Source reloaded. Press Play when ready." && failMsg5553.id !== "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready.") return;
     var f5566 = localFiles[localIndex];
     if (f5566) setFileLine5555(localIndex, f5566.name); else setFailMsg5553("Playing this link.");
   });

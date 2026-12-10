@@ -8,7 +8,7 @@ const fullPath=path.join(dir,'clip.mp4');
 cp.execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','testsrc2=size=320x180:rate=15:duration=8','-f','lavfi','-i','sine=frequency=440:duration=8','-c:v','libx264','-preset','ultrafast','-crf','40','-c:a','aac','-movflags','+faststart','-y',fullPath]);
 const full=fs.readFileSync(fullPath), part=full.slice(0,Math.round(full.length*0.62));
 let hits=0;
-await c.route('**/__play5566.mp4',r=>{hits++;return hits===1?r.fulfill({status:200,contentType:'video/mp4',headers:{'Content-Length':String(full.length)},body:part}):r.fulfill({status:200,contentType:'video/mp4',body:full});});
+await c.route('**/__play5566.mp4',r=>{hits++;return hits===1?r.fulfill({status:200,contentType:'video/mp4',headers:{'Content-Length':String(full.length)},body:part}):(()=>{const h=r.request().headers().range,m=h&&/bytes=(\d+)-(\d*)/.exec(h);if(!m)return r.fulfill({status:200,contentType:'video/mp4',headers:{'Accept-Ranges':'bytes'},body:full});const st=+m[1],en=m[2]?+m[2]:full.length-1;return r.fulfill({status:206,contentType:'video/mp4',headers:{'Accept-Ranges':'bytes','Content-Range':'bytes '+st+'-'+en+'/'+full.length},body:full.slice(st,en+1)});})();});
 const msg=()=>p.locator('#lpSessionMsg').evaluate(e=>e.textContent);
 const OK='Source reloaded. Press Play when ready.';
 await p.evaluate(()=>{document.getElementById('lpLinkIn303').value=location.origin+'/__play5566.mp4';document.getElementById('lpLinkGo303').click();});
