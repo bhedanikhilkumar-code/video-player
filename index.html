@@ -7216,8 +7216,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         // saved time (older backups) sink to the end instead of pretending to be old.
         if (mode === "old") return items.slice().sort(function (a, b) { var ta = a && a.ts > 0 ? a.ts : 9e15, tb = b && b.ts > 0 ? b.ts : 9e15; return ta - tb; });
         if (mode === "az") return items.slice().sort(function (a, b) { return String(a.title || "~").toLowerCase().localeCompare(String(b.title || "~").toLowerCase(), undefined, { numeric: true }); });
+        // Round 5600: sort by the duration already saved in history or on the list row.
         if (mode === "short") return items.slice().sort(function (a, b) {
-          var da = infoCache[a.id] && infoCache[a.id].dur, db = infoCache[b.id] && infoCache[b.id].dur;
+          var da = queueRowDur(a.id), db = queueRowDur(b.id);
           var ka = (typeof da === "number" && da > 0) ? da : Infinity, kb = (typeof db === "number" && db > 0) ? db : Infinity;
           if (ka !== kb) return ka - kb;
           return String(a.title || "~").toLowerCase().localeCompare(String(b.title || "~").toLowerCase(), undefined, { numeric: true });
@@ -7226,7 +7227,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         // lining up a long documentary (or finding what eats the evening) took scanning.
         // Videos with no learned length sink to the end, like Shortest in reverse.
         if (mode === "long") return items.slice().sort(function (a, b) {
-          var da = infoCache[a.id] && infoCache[a.id].dur, db = infoCache[b.id] && infoCache[b.id].dur;
+          var da = queueRowDur(a.id), db = queueRowDur(b.id);
           var ka = (typeof da === "number" && da > 0) ? da : -1, kb = (typeof db === "number" && db > 0) ? db : -1;
           if (ka !== kb) return kb - ka;
           return String(a.title || "~").toLowerCase().localeCompare(String(b.title || "~").toLowerCase(), undefined, { numeric: true });
