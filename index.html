@@ -18738,7 +18738,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // weekday, Watching since and the hour pattern. Those lines are copied from the card itself,
     // so the file says exactly what the card says and the two cannot drift apart.
     renderStats();
-    ["statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum"].forEach(function (id) {
+    // Round 3422 fix: the saved file skipped the two goal lines, so the daily and weekly goal
+    // progress and the streak the card shows were missing from the file saved to compare later.
+    // Both are copied from the card like the other lines, so they cannot drift apart.
+    ["statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "goalStatus", "wgoalStatus"].forEach(function (id) {
       var lineEl = $(id); if (lineEl && !lineEl.hidden && lineEl.textContent) lines.push(lineEl.textContent);
     });
     lines.push("");
