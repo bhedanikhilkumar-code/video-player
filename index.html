@@ -16570,9 +16570,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
         // stray tap here still rewrote a locked list - the exact accident the lock exists for.
         if (pl.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); return; }
-        var n = 0; lib.queue.forEach(function (x) { if (findIn(pl.items, x.id) < 0 && pl.items.length < 50) { pl.items.push({ id: x.id, title: x.title || "" }); n++; } });
+        // Round 7352: the fifty-video cap cut this add short with no word, so a playlist at 45 that took
+        // five of the queue's ten said only "5 videos added". The rows left out are counted and named.
+        var n = 0, full7352 = 0; lib.queue.forEach(function (x) { if (findIn(pl.items, x.id) >= 0) return; if (pl.items.length >= 50) { full7352++; return; } pl.items.push({ id: x.id, title: x.title || "" }); n++; });
         if (!n) { plSay(T("Nothing new to add. The queue is empty, or those videos are already in this playlist, or it is full at 50.")); return; }
-        savePlaylists(); renderPlaylists(); plSay(T("Added from the queue to") + " \"" + pl.name + "\": " + n + " " + T("videos added."));
+        savePlaylists(); renderPlaylists(); plSay(T("Added from the queue to") + " \"" + pl.name + "\": " + n + " " + T("videos added.") + (full7352 ? " " + full7352 + " " + T("left out - a playlist holds 50 videos.") : ""));
       });
       btn(T("Remove watched"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
