@@ -22715,6 +22715,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var f = fi.files && fi.files[0]; if (!f) return;
         if (f.size > 200000) { setOpen(true); msg.textContent = T("That file is too big. Use a text file under 200 KB."); return; }
         var r = new FileReader();
+        // Round 7362 fix: a file that could not be read (moved, deleted or unreadable on the device) fired only
+        // FileReader's onerror, which nothing listened for, so picking it did nothing at all and said nothing.
+        r.onerror = function () { setOpen(true); msg.textContent = T("That file could not be read. Pick it again, or copy the links into the box."); };
         // Round 7357: the picker accepts a file up to 200 KB but only the first 6000 characters ever reach the
         // paste box, so most of a long list was dropped before it was read while the result line blamed links.
         // Round 7361 fix: picking a text file wrote its text straight into the paste box, so links already
