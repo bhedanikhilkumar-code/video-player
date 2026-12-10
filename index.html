@@ -74733,5 +74733,17 @@ section.collapsible .note>:first-child{padding-right:42px}
 <script>
 (function(){var h=document.querySelector(".head-actions");if(!h)return;function f(){h.classList.toggle("more-right",h.scrollWidth-h.clientWidth-h.scrollLeft>4);}h.addEventListener("scroll",f,{passive:true});window.addEventListener("resize",f);window.addEventListener("load",function(){setTimeout(f,300);});if(window.ResizeObserver)new ResizeObserver(f).observe(h);f();})();
 </script>
+<style id="compact-landscape">
+/* Phone held sideways (e.g. 844x390): the header used to take 145px of a 390px-tall screen, so barely one card fit. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .site-head { padding: 6px 12px; border-radius: 18px; margin-bottom: 6px; }
+  .brand p { display: none; }
+  .brand h1 { font-size: 18px; }
+  .site-head .logo { width: 34px; height: 34px; border-radius: 11px; }
+  .site-head .chip { min-height: 36px; padding: 6px 12px; }
+  .feat-nav { padding: 4px 6px; }
+  .feat-nav .feat { min-height: 36px; padding: 6px 12px; }
+}
+</style>
 </body>
           </html>
