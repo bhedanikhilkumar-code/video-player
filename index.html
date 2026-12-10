@@ -1201,6 +1201,14 @@ body:has(#playerDock.is-mini) #vpToast{bottom:min(calc(12px + env(safe-area-inse
   html.calm-motion body:has(#playerDock.is-mini) #vpToast.show,html.low-fx body:has(#playerDock.is-mini) #vpToast.show{animation-name:none}
   body:has(#playerDock.is-mini) #vpToast.show{transform:none}
 }
+/* Round 3359: riding up by the dock's height is right when the dock sits under the note, but on a
+   wide window the dock is a panel down the right side, so the note was carried to the middle of the
+   screen - 616px above the bottom edge on a 1280x900 window. Here it keeps the bottom edge and
+   stops short of the dock column instead. */
+@media (min-width:1040px){
+  body:has(#playerDock.is-mini) #vpToast{bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));max-width:min(92vw,calc(100vw - var(--vp-dock-w,360px) - 36px))}
+  body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:calc(72px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px))}
+}
 /* The add-to-home-screen sheet owns the bottom of the screen while it is up; the other
    bottom cards stack above it instead of covering its buttons. */
 body:has(#a2hs.show) #remDue517{bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--vp-a2hs-h,240px))}
