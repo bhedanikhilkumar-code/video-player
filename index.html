@@ -2419,6 +2419,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <button class="chip" id="subBack314" type="button" hidden>−0.5s</button>
             <button class="chip" id="subFwd314" type="button" hidden>+0.5s</button>
             <button class="chip" id="subFwd5" type="button" hidden aria-label="Subtitles 5 seconds later">+5s</button>
+            <button class="chip" id="subReset314" type="button" hidden>Reset</button>
             <button class="chip" id="subOff314" type="button" hidden>Own subtitles: on</button>
             <button class="chip" id="subLineBtn316" type="button" hidden>📋 Copy line</button>
             <button class="chip" id="subSaveBtn316" type="button" hidden>💾 Save as .srt</button>
@@ -76600,7 +76601,8 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
 
   var up = document.getElementById("subUpBtn314"), back = document.getElementById("subBack314"),
     fwd = document.getElementById("subFwd314"), back5 = document.getElementById("subBack5"),
-    fwd5 = document.getElementById("subFwd5"), offBtn = document.getElementById("subOff314"),
+    fwd5 = document.getElementById("subFwd5"), reset314 = document.getElementById("subReset314"),
+    offBtn = document.getElementById("subOff314"),
     fileIn = document.getElementById("subFile314"), msg = document.getElementById("subMsg314"),
     lineBtn316 = document.getElementById("subLineBtn316"), saveBtn316 = document.getElementById("subSaveBtn316");
   var wrap = document.querySelector(".frame-wrap");
@@ -76687,6 +76689,9 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     // Round 5939 new (w2): the sync row beside the panel can jump five seconds; this row could only
     // step half a second, so the same pair of chips sits here too, with the same one-minute ceiling.
     back5.hidden = fwd5.hidden = !en;
+    // Round 5941 new (w2): the sync row has a Reset chip and this row did not, so putting a shifted
+    // subtitle back where it started meant pressing the chips the same number of times again.
+    reset314.hidden = !en; reset314.textContent = T("Reset");
     back5.setAttribute("aria-label", T("Subtitles 5 seconds earlier"));
     fwd5.setAttribute("aria-label", T("Subtitles 5 seconds later"));
     if (lineBtn316) lineBtn316.hidden = !en;
@@ -76777,6 +76782,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   fwd.addEventListener("click", function () { shift314(0.5); });
   back5.addEventListener("click", function () { shift314(-5); });
   fwd5.addEventListener("click", function () { shift314(5); });
+  reset314.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = 0; toast(T("Timing shifted by {n}s").replace("{n}", "0.0")); });
   offBtn.addEventListener("click", function () { shown = !shown; if (!shown) { ov.hidden = true; lastLine = ""; } paint(); toast(T(shown ? "Own subtitles: on" : "Own subtitles: off")); });
   (window.__relang = window.__relang || []).push(function () { msg.dataset.for = ""; msg.textContent = ""; paint(); });
   (window.__relang = window.__relang || []).push(function () {
