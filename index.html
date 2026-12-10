@@ -29791,7 +29791,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
       if(!d||typeof d!=='object'||typeof window.vpConfirm!=='function'){go();return;}
       var fv=Array.isArray(d.favourites)?d.favourites:d.favs;
       var pn=0;(Array.isArray(d.playlists)?d.playlists:[]).forEach(function(p){if(!p||typeof p.name!=='string'||!Array.isArray(p.items))return;var items=p.items.filter(validItem);var same=playlists.some(function(q){return q.name===p.name&&q.items.length===items.length&&q.items.every(function(it,ix){return it.id===items[ix].id;});});if(!same&&playlists.length+pn<PL_MAX)pn++;});
-      var parts=[],a=news(lib.queue,d.queue,50),b=news(lib.favs,fv),c=news(lib.later,d.later,50),h2=news(lib.hist,d.history);
+      var parts=[],a=news(lib.queue,d.queue,50),b=news(lib.favs,fv),c=news(lib.later,d.later,50),h2=news(lib.hist,d.history,histCapMax395());/* Round 7336 fix: the preview trimmed the queue and Watch later counts to their 50-row caps but counted every history row, so a backup promised "History +3" on a device whose history was already at its cap and the import then dropped all three. The history count follows the cap now, like the import does. */
       if(a)parts.push(T('Queue')+' +'+a);if(b)parts.push(T('Favourites')+' +'+b);if(c)parts.push(T('Watch later')+' +'+c);if(pn)parts.push(T('Playlists')+' +'+pn);if(h2)parts.push(T('History')+' +'+h2);
       if(!parts.length){go();return;}
       window.vpConfirm(T('This backup file would add')+': '+parts.join(', ')+'. '+T('Nothing changes until you confirm.'),T('Import')).then(function(ok){
