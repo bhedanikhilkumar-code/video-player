@@ -2561,6 +2561,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <li id="sc52"><b>F10</b> with a file open: sound back to normal (boost, balance, equalizer)</li>
             <li id="sc56"><b>\</b> with a file open: playback speed back to 1x</li>
           </ul>
+          <div class="row" id="scCopyRow" style="margin-top:8px;flex-wrap:wrap;align-items:center;gap:8px"><button class="chip" id="scCopyBtn" type="button">Copy the list</button><span class="hint" id="scCopyMsg" role="status"></span></div>
           <div class="row" id="xkRow280" style="margin-top:8px;flex-wrap:wrap;align-items:center;gap:8px">
             <span class="label" id="xkLab280">Your own keys</span>
             <select id="xkAct280" aria-label="Pick an action for your own key"></select>
@@ -69445,6 +69446,49 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (lpv5539 && !lpv5539.hidden && lpv5539.src && !(window.playing && window.ready)) return;
     e.preventDefault();
     if (ov) close(); else open();
+  });
+})();
+</script>
+<script>
+/* Round 5918 new (w2): the shortcut list could only be read on screen. A reader who wants it on
+   paper, in a note or in a chat with a friend had to select 57 rows by hand. One chip now copies
+   the whole list as plain text, in the language the page is in. */
+(function () {
+  "use strict";
+  var T = window.T || function (s) { return s; };
+  var btn = document.getElementById("scCopyBtn"), msg = document.getElementById("scCopyMsg");
+  if (!btn || !msg) return;
+  (window.vpTrAdd || function () {})({
+    "Copy the list": ["सूची कॉपी करें", "યાદી કૉપી કરો"],
+    "Copy the keyboard shortcut list as text": ["कीबोर्ड शॉर्टकट की सूची टेक्स्ट में कॉपी करें", "કીબોર્ડ શોર્ટકટની યાદી ટેક્સ્ટમાં કૉપી કરો"],
+    "There is no shortcut list to copy.": ["कॉपी करने के लिए कोई शॉर्टकट सूची नहीं है.", "કૉપી કરવા માટે કોઈ શોર્ટકટ યાદી નથી."],
+    "Copied {n} shortcuts.": ["{n} शॉर्टकट कॉपी हुए.", "{n} શોર્ટકટ કૉપી થયા."],
+    "Could not copy the list. Select it and copy it yourself.": ["सूची कॉपी नहीं हो सकी. इसे चुनकर खुद कॉपी करें.", "યાદી કૉપી ન થઈ. તેને પસંદ કરીને જાતે કૉપી કરો."]
+  });
+  // The status line is written once per click, so it is stored as a builder and rebuilt when the
+  // language changes - the same reason the subtitle sync line keeps one.
+  var say = null;
+  function setSay(fn) { say = fn; fn(); }
+  function rows() {
+    return Array.prototype.map.call(document.querySelectorAll("#scBox ul li"), function (li) {
+      return li.textContent.replace(/\s+/g, " ").trim();
+    }).filter(Boolean);
+  }
+  function relang() {
+    btn.textContent = T("Copy the list");
+    btn.setAttribute("aria-label", T("Copy the keyboard shortcut list as text"));
+    if (say) say();
+  }
+  (window.__relang = window.__relang || []).push(relang);
+  relang();
+  btn.addEventListener("click", function () {
+    var list = rows();
+    if (!list.length) { setSay(function () { msg.textContent = T("There is no shortcut list to copy."); }); return; }
+    var text = T("Keyboard shortcuts") + "\n\n" + list.join("\n");
+    (window.vpCopySafe || function (t, cb) { cb(false); })(text, function (ok) {
+      if (ok) setSay(function () { msg.textContent = T("Copied {n} shortcuts.").replace("{n}", String(list.length)); });
+      else setSay(function () { msg.textContent = T("Could not copy the list. Select it and copy it yourself."); });
+    });
   });
 })();
 </script>
