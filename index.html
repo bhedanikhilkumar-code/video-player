@@ -38428,6 +38428,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // state all behave exactly like a tap there; app-wide like play, so it answers with a
     // device file in front too (music mode has its own local-file view).
     if (act === "music") { var mm476 = $("musicModeBtn"); if (mm476) mm476.click(); return true; }
+    // Round 5909 fix (w2): subtitles on / off needs no YouTube player either. With a device
+    // file the loaded track is switched between showing and hidden, so the bound key really
+    // toggles captions instead of answering "that action needs a YouTube video".
+    if (lpOn403 && act === "cc") {
+      var tt5909 = lpv403.textTracks, shown5909 = 0, i5909;
+      for (i5909 = 0; i5909 < tt5909.length; i5909++) { if (tt5909[i5909].mode === "showing") shown5909++; }
+      if (!tt5909.length) { toast(T("Load a subtitle file first.")); return true; }
+      for (i5909 = 0; i5909 < tt5909.length; i5909++) { tt5909[i5909].mode = shown5909 ? "disabled" : "showing"; }
+      toast(shown5909 ? T("Subtitles off") : T("Subtitles on"));
+      return true;
+    }
     // Round 5908 fix (w2): full screen needs no YouTube player - a device file has its own
     // full-screen path, the same one its F key uses, so a bound key reaches it.
     if (lpOn403 && act === "fs") {
@@ -38554,6 +38565,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "Loop on / off": ["लूप ऑन / ऑफ", "લૂપ ઑન / ઑફ"],
       "Next in queue": ["कतार में अगला", "કતારમાં આગળનું"],
       "Previous in queue": ["कतार में पिछला", "કતારમાં પહેલું"],
+      "Subtitles on": ["सबटाइटल चालू", "સબટાઇટલ ચાલુ"],
       "Subtitles on / off": ["सबटाइटल ऑन / ऑफ", "સબટાઇટલ ઑન / ઑફ"],
       "Your own shortcut keys": ["अपनी शॉर्टकट कीज़", "પોતાની શોર્ટકટ કીઝ"],
       "Speed: next step": ["स्पीड: अगला स्टेप", "સ્પીડ: આગળનો સ્ટેપ"],
