@@ -7127,7 +7127,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     lib.queue.forEach(function (q) {
       if (findIn(lib.later, q.id) >= 0) return;
       if (lib.later.length >= 50) { full7351++; return; }
-      lib.later.push({ id: q.id, title: q.title, ts: Date.now() }); added++;
+      // Round 7371 fix: the saved row was rebuilt as {id, title, ts}, so a pinned queue row (a pin the queue's
+      // own clean-up chips honour) arrived in Watch later unpinned, and its note was dropped with it.
+      var itL7371 = { id: q.id, title: q.title, ts: Date.now() };
+      if (q.pin === true) itL7371.pin = true;
+      if (typeof q.why === "string" && q.why.trim()) itL7371.why = q.why;
+      lib.later.push(itL7371); added++;
     });
     if (!added) { showLibErr(full7351 ? T("Watch later is full at 50 videos.") : T("Everything in the queue is already in Watch later.")); return; }
     saveLib(); renderLib(); showLibErr("");
@@ -7146,7 +7151,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   if (queueToFavBtn) queueToFavBtn.addEventListener("click", function () {
     if (!lib.queue.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
     var snapF = lib.favs.slice(), fresh = [], seenF = {};
-    lib.queue.forEach(function (q) { if (findIn(lib.favs, q.id) < 0 && !seenF[q.id]) { seenF[q.id] = 1; fresh.push({ id: q.id, title: q.title || titleFor(q.id) }); } });
+    lib.queue.forEach(function (q) {
+      if (findIn(lib.favs, q.id) >= 0 || seenF[q.id]) return;
+      seenF[q.id] = 1;
+      // Round 7371 fix: same rebuild as the Watch later save - a pinned queue row keeps its pin in favourites.
+      var itF7371 = { id: q.id, title: q.title || titleFor(q.id) };
+      if (q.pin === true) itF7371.pin = true;
+      if (typeof q.why === "string" && q.why.trim()) itF7371.why = q.why;
+      fresh.push(itF7371);
+    });
     if (!fresh.length) { showLibErr(T("Everything in the queue is already a favourite.")); return; }
     lib.favs = fresh.concat(lib.favs);
     saveLib(); renderLib(); showLibErr("");
