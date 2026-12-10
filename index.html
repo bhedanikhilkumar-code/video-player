@@ -17559,7 +17559,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (typeof noteFlush === "function") noteFlush();
     if (typeof lyricsFlush === "function") lyricsFlush();
     var data = { app: "hd-video-player", version: 2, exportedAt: new Date().toISOString(),
-      queue: lib.queue.map(function (x) { var o = { id: x.id, title: x.title || "" }; if (x.pin === true) o.pin = true; return o; }),
+      // Round 7383 fix: a queue row's note rode no backup - the export wrote only {id, title, pin} and the import read
+      // only the pin, so a restore on a new phone dropped every queue note.
+      queue: lib.queue.map(function (x) { var o = { id: x.id, title: x.title || "" }; if (x.pin === true) o.pin = true; if (typeof x.why === "string" && x.why.trim()) o.why = x.why.slice(0, 200); return o; }),
       queuePos: (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos]) ? lib.queue[qPos].id : null,
       favourites: lib.favs.map(function (x) { var o = { id: x.id, title: x.title || "", pin: x.pin === true }; if (typeof x.why === "string" && x.why.trim()) o.why = x.why.slice(0, 200); return o; }),
       // Round 3312 fix 1: the Watch by date (round 250) rode no backup - the card says the date
@@ -17779,7 +17781,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 3319 fix 1: a backup history rows beyond this device cap were dropped in
         // silence (the queue and Watch later have reported their 50-cap drops for years).
         var hcapN3319 = 0;
-        q.forEach(function (x) { if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length >= 50) capN++; if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length < 50) { var qi297 = { id: x.id, title: typeof x.title === "string" ? x.title : "" }; if (x.pin === true) qi297.pin = true; lib.queue.push(qi297); qn++; } });
+        q.forEach(function (x) { if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length >= 50) capN++; if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length < 50) { var qi297 = { id: x.id, title: typeof x.title === "string" ? x.title : "" }; if (x.pin === true) qi297.pin = true; if (typeof x.why === "string" && x.why.trim()) qi297.why = x.why.slice(0, 200); lib.queue.push(qi297); qn++; } });
         if (typeof d.queuePos === "string") { var iqPos = findIn(lib.queue, d.queuePos); if (iqPos >= 0) qPos = iqPos; }
         fv.forEach(function (x) { if (validItem(x) && findIn(lib.favs, x.id) < 0) { var fo284 = { id: x.id, title: typeof x.title === "string" ? x.title : "", pin: x.pin === true }; if (typeof x.why === "string" && x.why.trim()) fo284.why = x.why.slice(0, 200); lib.favs.push(fo284); fn++; } });
         var pn = 0;
