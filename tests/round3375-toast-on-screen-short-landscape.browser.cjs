@@ -27,6 +27,18 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.waitForTimeout(250);
   await dock();
   const small = await note('a 568x320 landscape phone');
+  // The entrance spring hard-codes translate(-50%), so the note anchored at the left edge needs
+  // its own left-anchored copy of it. A malformed keyframes block silently dropped the animation
+  // (and the ::after sheen with it), so the name and the sheen are checked, not just the position.
+  const spring = await p.evaluate(() => {
+    window.toast('Saved to your library');
+    const t = document.getElementById('vpToast');
+    const cs = getComputedStyle(t);
+    return { name: cs.animationName, sheen: getComputedStyle(t, '::after').content };
+  });
+  assert.equal(spring.name, 'vpToastInLeft', 'the landscape note uses the left-anchored spring (' + JSON.stringify(spring) + ')');
+  assert.notEqual(spring.sheen, 'none', 'the toast sheen survived the keyframes block (' + JSON.stringify(spring) + ')');
+  await p.waitForTimeout(700);
   const smallDock = await p.evaluate(() => { const d = document.getElementById('playerDock').getBoundingClientRect(); return { left: Math.round(d.left), top: Math.round(d.top) }; });
   assert.ok(small.right <= smallDock.left, 'the note sits beside the dock, not under it (' + JSON.stringify({ small, smallDock }) + ')');
 
