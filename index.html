@@ -23495,11 +23495,50 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "Warn before closing during playback": ["चलते समय बंद करने की चेतावनी", "ચાલતી વખતે બંધ કરવાની ચેતાવણી"],
     "Long break in Focus sessions": ["फ़ोकस सेशन में लंबा ब्रेक", "ફોકસ સેશનમાં લાંબો બ્રેક"]
   });
+  // Round 5546: the staggered announcements fire this render hundreds of times in the
+  // first minute (measured 334 calls before the app is ready, 1130 in the first 45s), and
+  // each call tore the card down and rebuilt all ten rows plus the fold. Every announcement
+  // only unshifts one entry and trims the oldest, so the rows are now keyed by feature name
+  // and target and reused: a build that adds one entry creates one row, not forty-five
+  // elements with fresh listeners. Keys make the reuse safe when a row moves position, and
+  // a language switch still rebuilds the text (the keys are stored per rendered language).
+  function wnewRow5546(w, withBadge) {
+    var li = document.createElement("li");
+    var b = document.createElement("button"); b.type = "button"; b.className = "wnew-item";
+    if (withBadge) {
+      var badge = document.createElement("span"); badge.className = "wnew-badge"; badge.textContent = T("New");
+      // Round 353 fix 1: the badge is visual garnish; the accessible name already carries
+      // the feature's name. Marked decorative so the Label-in-Name pass (round 336) does not
+      // fold "New" into the button's spoken name.
+      badge.setAttribute("aria-hidden", "true");
+      b.appendChild(badge);
+    }
+    var name = document.createElement("span"); name.className = "wnew-name"; name.textContent = T(w[0]);
+    var go = document.createElement("span"); go.className = "wnew-go"; go.setAttribute("aria-hidden", "true"); go.textContent = "\u2192";
+    b.appendChild(name); b.appendChild(go);
+    b.setAttribute("aria-label", T(w[0]) + " - " + T("Jump to it"));
+    b.addEventListener("click", function () { favCtlJump(w[1]); });
+    li.appendChild(b);
+    li.setAttribute("data-wk5546", w[0] + ">" + w[1]);
+    return li;
+  }
+  function wnewKeyed5546(list, items, withBadge) {
+    var existing = Object.create(null), i, key, node, kids = list.children;
+    for (i = 0; i < kids.length; i++) { key = kids[i].getAttribute && kids[i].getAttribute("data-wk5546"); if (key) existing[key] = kids[i]; }
+    for (i = 0; i < items.length; i++) {
+      key = items[i][0] + ">" + items[i][1];
+      node = existing[key];
+      if (node) delete existing[key]; else node = wnewRow5546(items[i], withBadge);
+      if (list.children[i] !== node) list.insertBefore(node, list.children[i] || null);
+    }
+    for (key in existing) { if (existing[key].parentNode === list) list.removeChild(existing[key]); }
+  }
   function wnewRender() {
     var h = $("whatsNewH"), hint = $("whatsNewHint"), ul = $("whatsNewList");
     if (!h || !ul) return;
-    h.textContent = T("What's new");
-    if (hint) hint.textContent = T("The latest additions to the app - tap one to jump straight to it.");
+    if (h.textContent !== T("What's new")) h.textContent = T("What's new");
+    var hintTxt = T("The latest additions to the app - tap one to jump straight to it.");
+    if (hint && hint.textContent !== hintTxt) hint.textContent = hintTxt;
     // Round 3293: the staggered announcements call this ~450 times in the first 40s, and
     // each call tore the whole list down and rebuilt it even when nothing had changed,
     // which kept the card's buttons unstable for clicks on slow devices. Skip the rebuild
@@ -23510,7 +23549,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       WNEW_ARCH.map(function (x) { return x[0] + ">" + x[1]; }).join("|")].join("\u0001");
     if (ul.getAttribute("data-sig3293") === sig3293 && ul.children.length) return;
     ul.setAttribute("data-sig3293", sig3293);
-    ul.innerHTML = "";
+    var arch = $("wnewArch475"), archList = $("wnewArchList475"), archSum = $("wnewArchSum475");
+    // Row text is translated, so a language switch has to rebuild the rows themselves.
+    var langNow = T("New");
+    if (ul.getAttribute("data-lang5546") !== langNow) {
+      ul.textContent = ""; if (archList) archList.textContent = "";
+      ul.setAttribute("data-lang5546", langNow);
+    }
     // Round 212 fix: the card is meant to show the 10 newest additions, but the list
     // had grown to 13 rows because new entries were added faster than old ones were
     // dropped. The render now hard-caps at 10 no matter how long WNEW gets.
@@ -23518,42 +23563,19 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (window.__vpWnewPinned3285) {
       wnewShow3285 = [window.__vpWnewPinned3285].concat(WNEW.slice(0, 10).filter(function (x) { return x[0] !== window.__vpWnewPinned3285[0]; })).slice(0, 10);
     }
-    wnewShow3285.forEach(function (w) {
-      var li = document.createElement("li");
-      var b = document.createElement("button"); b.type = "button"; b.className = "wnew-item";
-      var badge = document.createElement("span"); badge.className = "wnew-badge"; badge.textContent = T("New");
-      // Round 353 fix 1: the badge is visual garnish; the accessible name already carries
-      // the feature's name. Marked decorative so the Label-in-Name pass (round 336) does not
-      // fold "New" into the button's spoken name.
-      badge.setAttribute("aria-hidden", "true");
-      var name = document.createElement("span"); name.className = "wnew-name"; name.textContent = T(w[0]);
-      var go = document.createElement("span"); go.className = "wnew-go"; go.setAttribute("aria-hidden", "true"); go.textContent = "\u2192";
-      b.appendChild(badge); b.appendChild(name); b.appendChild(go);
-      b.setAttribute("aria-label", T(w[0]) + " - " + T("Jump to it"));
-      b.addEventListener("click", function () { favCtlJump(w[1]); });
-      li.appendChild(b); ul.appendChild(li);
-    });
+    wnewKeyed5546(ul, wnewShow3285, true);
     // Round 475 new 1: the card hard-caps at 10 rows and every later announcement pushed
     // the oldest row out for good, so a feature added two busy rounds ago could never be
     // found from here again. The overflow now falls into an "Earlier additions" fold
     // under the list (kept in memory for this visit, newest first, capped at 30): same
     // look, same jump. Nothing new is saved - the staggered announcements rebuild it on
     // every load.
-    var arch = $("wnewArch475"), archList = $("wnewArchList475"), archSum = $("wnewArchSum475");
     if (arch && archList && archSum) {
-      arch.hidden = !WNEW_ARCH.length;
-      archSum.textContent = T("Show earlier additions") + (WNEW_ARCH.length ? " (" + WNEW_ARCH.length + ")" : "");
-      archList.innerHTML = "";
-      WNEW_ARCH.forEach(function (w2) {
-        var li2 = document.createElement("li");
-        var b2 = document.createElement("button"); b2.type = "button"; b2.className = "wnew-item";
-        var nm2 = document.createElement("span"); nm2.className = "wnew-name"; nm2.textContent = T(w2[0]);
-        var go2 = document.createElement("span"); go2.className = "wnew-go"; go2.setAttribute("aria-hidden", "true"); go2.textContent = "\u2192";
-        b2.appendChild(nm2); b2.appendChild(go2);
-        b2.setAttribute("aria-label", T(w2[0]) + " - " + T("Jump to it"));
-        b2.addEventListener("click", function () { favCtlJump(w2[1]); });
-        li2.appendChild(b2); archList.appendChild(li2);
-      });
+      var hideNow = !WNEW_ARCH.length;
+      if (arch.hidden !== hideNow) arch.hidden = hideNow;
+      var sumTxt = T("Show earlier additions") + (WNEW_ARCH.length ? " (" + WNEW_ARCH.length + ")" : "");
+      if (archSum.textContent !== sumTxt) archSum.textContent = sumTxt;
+      wnewKeyed5546(archList, WNEW_ARCH, false);
     }
   }
   (window.__relang = window.__relang || []).push(wnewRender);
