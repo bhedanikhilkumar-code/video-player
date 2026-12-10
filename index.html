@@ -3698,6 +3698,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Reset": ["रीसेट", "રીસેટ"],
    "Load a subtitle file first, then adjust.": ["पहले सबटाइटल फ़ाइल लोड करें, फिर समय बदलें.", "પહેલા સબટાઇટલ ફાઇલ લોડ કરો, પછી સમય બદલો."],
    "Subtitles shifted by ": ["सबटाइटल इतना आगे-पीछे: ", "સબટાઇટલ આટલું આગળ-પાછળ: "],
+   "The subtitle timing is already at its limit.": ["सबटाइटल का समय अपनी सीमा पर है.", "સબટાઇટલનો સમય તેની મર્યાદા પર છે."],
    "View: zoom, fit, rotate": ["दृश्य: ज़ूम, फ़िट, घुमाएं", "વ્યૂ: ઝૂમ, ફિટ, ફેરવો"],
    "Fit": ["फ़िट", "ફિટ"],
    "Fill": ["भरें", "ભરો"],
@@ -69721,6 +69722,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function say5533Clear() { say5533 = null; msg.textContent = ""; }
   function apply() {
     val.textContent = fmtOff();
+    marks();
     var tr = track();
     if (!subText || !tr) { say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return; }
     if (myUrl) { URL.revokeObjectURL(myUrl); myUrl = null; }
@@ -69731,8 +69733,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     try { if (t2) t2.mode = "showing"; } catch (e) {}
     say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOff() + "." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : ""); });
   }
-  minus.addEventListener("click", function () { offset = Math.max(-60, Math.round((offset - 0.5) * 2) / 2); apply(); });
-  plus.addEventListener("click", function () { offset = Math.min(60, Math.round((offset + 0.5) * 2) / 2); apply(); });
+  // Round 5921 fix (w2): the shift stops at one minute either way, but pressing +0.5 s there
+  // just repeated "Subtitles shifted by +60.0 s." with nothing changed, so the ceiling looked
+  // like a stuck button. The row now says the timing is at its limit, and the chip that cannot
+  // go further marks itself aria-disabled.
+  function bump(d) {
+    var next = Math.max(-60, Math.min(60, Math.round((offset + d) * 2) / 2));
+    if (next === offset) { say5533Set(function () { msg.textContent = T("The subtitle timing is already at its limit.") + " (" + fmtOff() + ")"; }); return; }
+    offset = next; apply();
+  }
+  function marks() { minus.setAttribute("aria-disabled", offset <= -60 ? "true" : "false"); plus.setAttribute("aria-disabled", offset >= 60 ? "true" : "false"); }
+  minus.addEventListener("click", function () { bump(-0.5); });
+  plus.addEventListener("click", function () { bump(0.5); });
+  marks();
   reset.addEventListener("click", function () { offset = 0; apply(); });
   // Round 203: keep the corrected timing - download the shifted subtitles as a .vtt file.
   saveSub.addEventListener("click", function () {
