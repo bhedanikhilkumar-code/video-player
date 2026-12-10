@@ -16485,13 +16485,18 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           if (d && Array.isArray(d.playlists)) { plSay(T("That file is a full backup. Use Import backup above to restore it.")); return; }
           if (!d || typeof d.name !== "string" || !Array.isArray(d.items)) { plSay(T("That file did not have a playlist.")); return; }
           var nm = cleanName(d.name);
-          var validAll489 = d.items.filter(validItem), over489 = Math.max(0, validAll489.length - 50);
-          var items = validAll489.slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; });
+          // Round 7339 fix: this reader kept whatever passed the id test - a repeated video went in
+          // twice - and said nothing about the rows it threw away, while the .m3u reader just above
+          // counts its skips. Repeats are dropped and every skipped row is named now.
+          var seen489 = {}, uniq489 = [], skip489 = 0;
+          d.items.forEach(function (x) { if (!validItem(x)) { skip489++; return; } if (seen489[x.id]) { skip489++; return; } seen489[x.id] = 1; uniq489.push(x); });
+          var over489 = Math.max(0, uniq489.length - 50);
+          var items = uniq489.slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; });
           if (!nm || !items.length) { plSay(T("That file did not have a playlist.")); return; }
           if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
           var base = nm, k = 2; while (plFind(nm) >= 0) { nm = (base.slice(0, 34) + " (" + k + ")"); k++; }
           playlists.push({ name: nm, items: items }); savePlaylists(); renderPlaylists();
-          plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : ""));
+          plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + skip489 + " " + T("rows were not videos or were repeats - skipped.") : ""));
           toast(T("Playlist saved"));
         } catch (e) { plSay(T("That file could not be read. Use a backup file made by this app.")); }
       };
@@ -16509,6 +16514,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   Object.assign(TR_MSG, {
     "Save all playlists as a text file": ["सभी प्लेलिस्ट टेक्स्ट फ़ाइल में सेव करें", "બધી પ્લેલિસ્ટ ટેક્સ્ટ ફાઇલમાં સાચવો"],
     "No saved playlists yet.": ["अभी कोई सेव प्लेलिस्ट नहीं.", "હજી કોઈ સાચવેલી પ્લેલિસ્ટ નથી."],
+    "rows were not videos or were repeats - skipped.": ["पंक्तियाँ वीडियो नहीं थीं या दोहराई गई थीं - छोड़ी गईं.", "પંક્તિઓ વિડિયો નહોતી અથવા પુનરાવર્તિત હતી - છોડી દીધી."],
     "All {n} playlists saved as a text file.": ["सभी {n} प्लेलिस्ट टेक्स्ट फ़ाइल में सेव हुईं.", "બધી {n} પ્લેલિસ્ટ ટેક્સ્ટ ફાઇલમાં સાચવાઈ."]
   });
   var plAllTxtBtn = $("plAllTxtBtn");
