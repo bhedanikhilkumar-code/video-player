@@ -22925,7 +22925,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   Object.assign(TR_MSG, {"Search notes in Library": ["लाइब्रेरी से नोट्स खोजें", "લાઇબ્રેરીથી નોંધો શોધો"]});
   Object.assign(TR_MSG, {"Compare playlists": ["प्लेलिस्ट की तुलना", "પ્લેલિસ્ટની સરખામણી"]});
   Object.assign(TR_MSG, {"Subtitles saved": ["सबटाइटल सेव हुए", "સબટાઇટલ સાચવ્યા"]});
-  Object.assign(TR_MSG, {"Save synced subtitles": ["सिंक किए सबटाइटल सेव करें", "સિંક કરેલા સબટાઇટલ સાચવો"]});
+  Object.assign(TR_MSG, {"Save synced subtitles": ["सिंक किए सबटाइटल सेव करें", "સિંક કરેલા સબટાઇટલ સાચવો"], "Cues removed before the start:": ["शुरुआत से पहले की पंक्तियाँ हटीं:", "શરૂઆત પહેલાંની લાઇનો કાઢી:"]});
   Object.assign(TR_MSG, {"Jump forward or back by an amount": ["अभी की जगह से आगे या पीछे जाएं", "અત્યારની જગ્યાએથી આગળ કે પાછળ જાઓ"]});
   Object.assign(TR_MSG, {"Pause after an amount of video": ["इतने समय के वीडियो बाद रुकें", "આટલા સમયના વીડિયો પછી રોકો"]});
   Object.assign(TR_MSG, {"Subtitle background": ["सबटाइटल का बैकग्राउंड", "સબટાઇટલનું બેકગ્રાઉન્ડ"], "Shaded": ["हल्का शेड", "હળવો શેડ"], "Outline only": ["सिर्फ़ आउटलाइन", "ફક્ત આઉટલાઇન"], "Solid black": ["गहरा काला", "ઘેરો કાળો"]});
@@ -67710,6 +67710,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   }
   function tsToSec(s) { var p = s.split(":"), n = p.length; return (+p[n - 3] || 0) * 3600 + (+p[n - 2] || 0) * 60 + parseFloat(p[n - 1]); }
   function secToTs(s) { if (s < 0) s = 0; var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = (s % 60).toFixed(3); return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(ss).padStart(6, "0"); }
+  // Round 5531: how many cues the last shift dropped because they ended before zero.
+  var shiftedAway5531 = 0;
   function shiftVtt(text, off) {
     // Round 499: a spoken clock time is caption CONTENT, not a cue boundary.
     // Shift only the two timestamps on actual WebVTT timing lines; keep settings.
@@ -67718,13 +67720,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // came out zero-length and every browser dropped it. The LRC and embedded lyric
     // paths already drop the lines such an offset pushes before zero. The cue and its
     // numeric identifier line are removed here, so the saved file stays valid.
+    shiftedAway5531 = 0;
     var lines = text.split("\n"), out = [], drop = false, i, m, a, b;
     for (i = 0; i < lines.length; i++) {
       m = lines[i].match(/^(\s*)((?:\d{2}:)?\d{2}:\d{2}\.\d{3})([ \t]+-->[ \t]+)((?:\d{2}:)?\d{2}:\d{2}\.\d{3})([^\n]*)$/);
       if (m) {
         a = tsToSec(m[2]) + off; b = tsToSec(m[4]) + off;
         if (b <= 0) {
-          drop = true;
+          drop = true; shiftedAway5531++;
           if (out.length && /^\s*\d{1,9}\s*$/.test(out[out.length - 1])) out.pop();
           continue;
         }
@@ -67780,7 +67783,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     try { t2 = tr.track; if (t2) t2.mode = "hidden"; } catch (e) {}
     tr.src = myUrl;
     try { if (t2) t2.mode = "showing"; } catch (e) {}
-    msg.textContent = T("Subtitles shifted by ") + fmtOff() + ".";
+    msg.textContent = T("Subtitles shifted by ") + fmtOff() + "." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : "");
   }
   minus.addEventListener("click", function () { offset = Math.max(-60, Math.round((offset - 0.5) * 2) / 2); apply(); });
   plus.addEventListener("click", function () { offset = Math.min(60, Math.round((offset + 0.5) * 2) / 2); apply(); });
@@ -67792,7 +67795,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var url = URL.createObjectURL(new Blob([shiftVtt(subText, offset)], { type: "text/vtt;charset=utf-8" }));
       var a = document.createElement("a"); a.href = url; a.download = "subtitles-synced.vtt"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-      msg.textContent = T("Subtitles saved") + " (" + fmtOff() + ").";
+      msg.textContent = T("Subtitles saved") + " (" + fmtOff() + ")." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : "");
     } catch (e) { msg.textContent = T("Could not save the file. Try again."); }
   });
 
