@@ -23334,7 +23334,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var hb = $("histTxtBtn");
     if (hb) hb.addEventListener("click", function () {
       if (!lib.hist.length) { toast(T("Nothing watched yet.")); return; }
-      dl(histView().map(function (x, i) {
+      // Round 7364 fix: the guard above reads the stored history, but the file is built from the filtered view,
+      // so a filter hiding every row (Only unwatched, Hide shorts, a length filter) downloaded an empty file
+      // while the toast still said the history was saved. The view itself is checked now.
+      var hv7364 = histView();
+      if (!hv7364.length) { toast(T("Nothing to save - the filters hide every video in history.")); return; }
+      dl(hv7364.map(function (x, i) {
         var s = (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id;
         if (x.ts) { var d = new Date(x.ts); var hxLoc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : undefined; s += "\n" + T("Watched") + " " + d.toLocaleDateString(hxLoc) + ", " + d.toLocaleTimeString(hxLoc, { hour: "2-digit", minute: "2-digit" }); if (x.done) s += " - " + T("Finished"); }
         return s;
