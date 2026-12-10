@@ -14850,6 +14850,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
     return true;
   }
+  // Round 5579: the queue's own Filter box only knew plain text, so is:short, tag:exam or
+  // channel:physics typed there found nothing and the box said "No queue rows match." while
+  // the queue held a short video. The library's own predicate answers for a queue row too, so
+  // the two boxes understand the same words.
+  window.__libQueueHit5579 = function (id, qq) {
+    var lists = [lib.queue, lib.favs, lib.later, lib.hist], it = null, i, j;
+    for (i = 0; i < lists.length && !it; i++) {
+      var arr = lists[i] || [];
+      for (j = 0; j < arr.length; j++) { if (arr[j] && String(arr[j].id) === String(id)) { it = arr[j]; break; } }
+    }
+    if (!it) return null;
+    return libSearchHit202(it, qq);
+  };
   function libNotesPaint202() {
     var b = $("libNotesBtn"); if (!b) return;
     b.textContent = T(libSearchNotes202 ? "Include notes: on" : "Include notes: off");
@@ -43579,6 +43592,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var inp = $("qFilter297"), msg = $("qFilterMsg297"), ul = $("queueList");
     if (!inp || !ul || !msg) return;
     // Round 5566: mark the run that matched, the way the library search marks its rows.
+    // Round 5579: only the plain words of the query are painted; an operator is not a word in
+    // the row and marking it would put a tint on text that is not there.
+    var qOps5579 = /(^|\s)-?(is|tag|channel|has):\S+/;
+    function qWords5579(qq) {
+      return String(qq || "").split(/\s+/).filter(function (w) { return w && !/^-?(is|tag|channel|has):\S+$/.test(w); });
+    }
     function qFilterClear5566(root) {
       if (!root) return;
       Array.prototype.forEach.call(root.querySelectorAll(".qhl5565"), function (sp) {
@@ -43591,9 +43610,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function qFilterPaint5566(li, q) {
       var open = li.querySelector ? li.querySelector(".lib-open") : null;
       if (!open || !q) return;
+      qWords5579(q).forEach(function (w) { qFilterMarkWord5566(open, w); });
+    }
+    function qFilterMarkWord5566(open, q) {
       var nodes = [], w = document.createTreeWalker(open, NodeFilter.SHOW_TEXT, null), n;
       while ((n = w.nextNode())) nodes.push(n);
       nodes.forEach(function (node) {
+        if (node.parentNode && node.parentNode.className === "qhl5565") return;
         var text = node.nodeValue || "", low = text.toLowerCase(), at = low.indexOf(q);
         if (at < 0) return;
         var frag = document.createDocumentFragment(), last = 0;
@@ -43627,6 +43650,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var openEl = li.querySelector ? li.querySelector(".lib-open") : null;
         var hay = ((openEl ? openEl.textContent : li.textContent) || "").toLowerCase();
         var show = !q || hay.indexOf(q) >= 0;
+        // Round 5579: an operator in this box is answered by the library's predicate, so
+        // is:short and tag:exam work here as they do in the search box. A plain word keeps
+        // reading the row's own text, which is what this box has always done.
+        if (q && qOps5579.test(q)) {
+          var verdict5579 = typeof window.__libQueueHit5579 === "function" ? window.__libQueueHit5579(li.dataset ? li.dataset.vid : "", q) : null;
+          if (verdict5579 !== null && verdict5579 !== undefined) show = !!verdict5579;
+        }
         qFilterClear5566(li);
         if (show && q) qFilterPaint5566(li, q);
         if (show) own++;
