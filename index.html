@@ -10634,6 +10634,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     pvVolRec();
     if (window.__vpChVolNote) window.__vpChVolNote(v);
   }
+  // Round 3310 fix: with the local video itself focused, Chrome's built-in media controls act on Arrow keys
+  // first (seek 1% of the file, volume step, unmute at a low level); the handler below then applied its own
+  // step on top. The state before the key is recorded here and put back there, so one step applies.
+  (function () {
+    var v3310 = $("lpVideo"); if (!v3310) return;
+    v3310.addEventListener("keydown", function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target !== v3310 || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
+      e.__vpPre3310 = { t: v3310.currentTime, vol: v3310.volume, muted: v3310.muted };
+    }, true);
+  })();
   document.addEventListener("keydown", function (e) {
     // Round 319 fix 1: with a local file open, the playback keys were dead when no
     // YouTube video was loaded, and when one was, they aimed at the paused YouTube
@@ -10659,6 +10669,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (e.repeat && !/^(Arrow(Left|Right|Up|Down)|[jlJL<>])$/.test(k)) { if (k === " ") e.preventDefault(); return; }
     if (lpActive319) {
       var lpH = true, lpD = lpv319.duration > 0 && isFinite(lpv319.duration);
+      if (e.__vpPre3310 && e.target === lpv319) { lpv319.currentTime = e.__vpPre3310.t; lpv319.volume = e.__vpPre3310.vol; lpv319.muted = e.__vpPre3310.muted; }
       // Round 49: remember where a keyboard jump started so U can swap back to it.
       if (typeof k === "string" && (/^[0-9jlJL\[\]]$/.test(k) || k === "PageUp" || k === "PageDown" || k === "Home" || k === "End" || k === "ArrowLeft" || k === "ArrowRight")) lpv319._vpUndo49 = lpv319.currentTime;
       if (k === " " || k === "k" || k === "K") { if (lpv319.paused || lpv319._vpSoftPaused346) { var lpP319 = lpv319.play(); if (lpP319 && lpP319.catch) lpP319.catch(function () {}); } else lpv319.pause(); }
