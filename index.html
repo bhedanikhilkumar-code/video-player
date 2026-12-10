@@ -713,6 +713,12 @@ h3#smSavedT262 { font-size:15px; margin:1.33em 0; }
 }
 @media (prefers-contrast:more) {
  .site-head,.feat-nav,section { background:var(--card)!important; border-color:var(--ink2)!important; }
+ /* Round 3355: the stronger-contrast setting only sharpened borders - the muted text people
+    read most (hints, secondary lines, field labels) stayed at its normal strength, 6.6:1 in
+    the light themes. Push the muted ink to the stronger pair the app already uses for its
+    high-contrast switch, so the setting actually makes the words easier to read. */
+ :root { --ink2: #3f393c; }
+ :root[data-theme="dark"] { --ink2: #ded7da; }
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
  .site-head,.feat-nav,section { background:var(--card)!important; }
