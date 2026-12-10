@@ -74868,5 +74868,35 @@ section.collapsible .note>:first-child{padding-right:42px}
   .feat.active, .chip.active, .chip[aria-pressed="true"], .btn.active, [aria-current="location"] { outline: 2px solid Highlight; outline-offset: 1px; }
 }
 </style>
+<style id="featnav-fade-3320">
+/* The section strip scrolls sideways on every phone and on a 1280px laptop, and it used to end on a
+   chip cut in half with nothing saying more was there. A soft edge appears only on the side that has
+   more chips, so the strip reads as scrollable without a visible scrollbar. */
+#featNav { --fn-fade: 34px; }
+#featNav.fn-more-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--fn-fade)), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - var(--fn-fade)), transparent); }
+#featNav.fn-more-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fn-fade)); mask-image: linear-gradient(90deg, transparent, #000 var(--fn-fade)); }
+#featNav.fn-more-lr { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fn-fade), #000 calc(100% - var(--fn-fade)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fn-fade), #000 calc(100% - var(--fn-fade)), transparent); }
+@media (prefers-reduced-transparency: reduce) { #featNav.fn-more-r, #featNav.fn-more-l, #featNav.fn-more-lr { -webkit-mask-image: none; mask-image: none; } }
+</style>
+<script id="featnav-fade-3320-js">
+(function () {
+  var nav = document.getElementById("featNav");
+  if (!nav) return;
+  function mark() {
+    var max = nav.scrollWidth - nav.clientWidth;
+    var l = nav.scrollLeft > 2, r = max > 2 && nav.scrollLeft < max - 2;
+    nav.classList.toggle("fn-more-l", l && !r);
+    nav.classList.toggle("fn-more-r", r && !l);
+    nav.classList.toggle("fn-more-lr", l && r);
+  }
+  nav.addEventListener("scroll", mark, { passive: true });
+  window.addEventListener("resize", mark);
+  window.addEventListener("orientationchange", mark);
+  (window.__relang = window.__relang || []).push(mark);
+  if (window.ResizeObserver) new ResizeObserver(mark).observe(nav);
+  mark();
+  setTimeout(mark, 400);
+})();
+</script>
 </body>
           </html>
