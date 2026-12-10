@@ -2390,7 +2390,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <select id="xkAct280" aria-label="Pick an action for your own key"></select>
             <button class="chip" id="xkSet280" type="button">Set key</button>
           </div>
-          <p class="hint" id="xkHint280">Give an action an extra key of your own, for example ! for mute. Letters, numbers and the keys above are already taken, so pick a punctuation key. Your keys work like the built-in ones: click outside the video first.</p>
+          <p class="hint" id="xkHint280">Give an action an extra key of your own. Every key already does something while a video is open, so the picker only takes a key when no video is open. Your keys work like the built-in ones: click outside the video first.</p>
           <div class="row" id="xkList280" style="flex-wrap:wrap;gap:6px"></div>
           <p class="hint">Shortcuts work when the page itself is focused (click outside the video first). Picture-in-picture: many browsers offer it from the video itself, for example right-click the video twice on desktop Chrome.</p>
         </details>
@@ -38366,6 +38366,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ch === "/" || ch === "?" || ch === "," || ch === "." || ch === "<" || ch === ">" || ch === "`" ||
       /^[0-9]$/.test(ch);
   }
+  // Round 5903 fix (w2): the picker only knew letters, digits and a few marks, so the key its
+  // own hint recommended ("! for mute") was accepted and stored while the app's own ! shortcut
+  // (music visualizer) already ran on it: the note said the key worked, and pressing it ran the
+  // visualizer instead. With a file open every punctuation key is already in use, so the picker
+  // refuses those keys in that state instead of promising them.
+  function xkTakenNow280(ch) {
+    if (xkReserved280(ch)) return true;
+    var lpv5903 = $("lpVideo");
+    var open5903 = !!(lpv5903 && !lpv5903.hidden && lpv5903.src && !(playing && ready));
+    return open5903 && " !#$%&()*+,-.:;<=>?@[\\]^_`{|}~\"/'".indexOf(ch) >= 0;
+  }
   function xkeyRun280(k) {
     var map = prefs.xkeys280 || {}, act = null;
     Object.keys(map).forEach(function (a) { if (map[a] === k) act = a; });
@@ -38465,9 +38476,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "Your own keys": ["\u0905\u092a\u0928\u0940 \u0915\u0940\u091c\u093c", "\u0aaa\u0acb\u0aa4\u0abe\u0aa8\u0ac0 \u0a95\u0ac0\u0a9d"],
       "Set key": ["\u0915\u0940 \u0938\u0947\u091f \u0915\u0930\u0947\u0902", "\u0a95\u0ac0 \u0ab8\u0ac7\u0a9f \u0a95\u0ab0\u0acb"],
       "Pick an action for your own key": ["\u0905\u092a\u0928\u0940 \u0915\u0940 \u0915\u0947 \u0932\u093f\u090f \u0915\u093e\u0930\u094d\u092f \u091a\u0941\u0928\u0947\u0902", "\u0aaa\u0acb\u0aa4\u0abe\u0aa8\u0ac0 \u0a95\u0ac0 \u0aae\u0abe\u0a9f\u0ac7 \u0a95\u0abe\u0ab0\u0acd\u0aaf \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb"],
-      "Give an action an extra key of your own, for example ! for mute. Letters, numbers and the keys above are already taken, so pick a punctuation key. Your keys work like the built-in ones: click outside the video first.": ["किसी काम को अपनी कोई अतिरिक्त की दें, जैसे म्यूट के लिए !। अक्षर, अंक और ऊपर की कुंजियाँ पहले से ली हुई हैं, इसलिए कोई विराम-चिह्न कुंजी चुनें। आपकी कुंजियाँ बिल्ट-इन कुंजियों की तरह काम करती हैं: पहले वीडियो के बाहर क्लिक करें।", "કોઈ કામને તમારી પોતાની વધારાની કી આપો, જેમ કે મ્યૂટ માટે !. અક્ષરો, અંકો અને ઉપરની કીઓ પહેલેથી લેવાયેલા છે, એટલે કોઈ વિરામચિહ્ન કી પસંદ કરો. તમારી કીઓ બિલ્ટ-ઇન કીઓની જેમ કામ કરે છે: પહેલા વીડિયોની બહાર ક્લિક કરો."],
+      "Give an action an extra key of your own. Every key already does something while a video is open, so the picker only takes a key when no video is open. Your keys work like the built-in ones: click outside the video first.": ["किसी काम को अपनी कोई अतिरिक्त की दें। वीडियो खुला होने पर हर कुंजी पहले से कुछ करती है, इसलिए कुंजी तभी ली जाती है जब कोई वीडियो खुला न हो। आपकी कुंजियाँ बिल्ट-इन कुंजियों की तरह काम करती हैं: पहले वीडियो के बाहर क्लिक करें।", "કોઈ કામને તમારી પોતાની વધારાની કી આપો. વીડિયો ખુલ્લો હોય ત્યારે દરેક કી પહેલેથી કંઈક કરે છે, એટલે કી ત્યારે જ લેવાય છે જ્યારે કોઈ વીડિયો ખુલ્લો ન હોય. તમારી કીઓ બિલ્ટ-ઇન કીઓની જેમ કામ કરે છે: પહેલા વીડિયોની બહાર ક્લિક કરો."],
       "Press any key for ": ["कोई भी की दबाएं: ", "કોઈપણ કી દબાવો: "],
-      "Use a single key, such as ! or ;.": ["एक ही कुंजी दें, जैसे ! या ;।", "એક જ કી આપો, જેમ કે ! કે ;."],
+      "Use a single key, not a combination.": ["एक ही कुंजी दें, कोई जोड़ी नहीं।", "એક જ કી આપો, કોઈ જોડી નહીં."],
       "That key is already used by the app.": ["\u0935\u0939 \u0915\u0940 \u090f\u092a \u092a\u0939\u0932\u0947 \u0938\u0947 \u0907\u0938\u094d\u0924\u0947\u092e\u093e\u0932 \u0915\u0930\u0924\u093e \u0939\u0948.", "\u0a8f \u0a95\u0ac0 \u0a8f\u0aaa \u0aaa\u0ab9\u0ac7\u0ab2\u0ac7\u0aa5\u0ac0 \u0ab5\u0aaa\u0ab0\u0ac7 \u0a9b\u0ac7."],
       "now runs": ["अब चलाती है", "હવે ચલાવે છે"],
       "Key removed.": ["\u0915\u0940 \u0939\u091f\u093e \u0926\u0940.", "\u0a95\u0ac0 \u0a95\u0abe\u0aa2\u0ac0 \u0aa8\u0abe\u0a96\u0ac0."],
@@ -38490,7 +38501,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     function paint() {
       lab.textContent = T("Your own keys");
-      hint.textContent = T("Give an action an extra key of your own, for example ! for mute. Letters, numbers and the keys above are already taken, so pick a punctuation key. Your keys work like the built-in ones: click outside the video first.");
+      hint.textContent = T("Give an action an extra key of your own. Every key already does something while a video is open, so the picker only takes a key when no video is open. Your keys work like the built-in ones: click outside the video first.");
       setB.textContent = T("Set key");
       // Round 404 fix 1: rebuilding the options on every repaint threw away the chosen
       // action - set a key for Watch later and the dropdown jumped back to Mute, so
@@ -38548,9 +38559,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // was refused with "That key is already used by the app.", which is not true - the
         // app never uses F5. The hint also offered "V for mute" as its example, and every
         // letter and digit is reserved, so following the hint got that same wrong message.
-        if (typeof k !== "string" || k.length !== 1) { toast(T("Use a single key, such as ! or ;.")); return; }
+        if (typeof k !== "string" || k.length !== 1) { toast(T("Use a single key, not a combination.")); return; }
         if (k === " ") { toast(T("That key is already used by the app.")); return; }
-        if (xkReserved280(k)) { toast(T("That key is already used by the app.")); return; }
+        if (xkTakenNow280(k)) { toast(T("That key is already used by the app.")); return; }
         Object.keys(prefs.xkeys280).forEach(function (a) { if (prefs.xkeys280[a] === k) delete prefs.xkeys280[a]; });
         prefs.xkeys280[act404] = k; savePrefs(); paint();
         toast((/^[A-Z]$/.test(k) ? "Shift+" + k : k.toUpperCase()) + " " + T("now runs") + " " + name404 + ".");
