@@ -3792,6 +3792,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Small": ["छोटा", "નાનું"],
    "Medium": ["मध्यम", "મધ્યમ"],
    "Subtitles turned off.": ["सबटाइटल बंद किए गए.", "સબટાઇટલ બંધ કર્યા."],
+   "Subtitles turned off. Pick the file again to bring them back.": ["सबटाइटल बंद कर दिए. वापस लाने के लिए फ़ाइल फिर चुनें.", "સબટાઇટલ બંધ કર્યા. પાછા લાવવા માટે ફાઇલ ફરી પસંદ કરો."],
    "Subtitles loaded: ": ["सबटाइटल जुड़ गए: ", "સબટાઇટલ જોડાયા: "],
    "That subtitle file is too large (over 2 MB).": ["सबटाइटल फ़ाइल बहुत बड़ी है (2 MB से ऊपर).", "સબટાઇટલ ફાઇલ બહુ મોટી છે (2 MB થી વધુ)."],
    "That subtitle file could not be read.": ["सबटाइटल फ़ाइल नहीं पढ़ी जा सकी.", "સબટાઇટલ ફાઇલ વાંચી શકાઈ નહીં."],
@@ -68300,7 +68301,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   }
   function setSubNote443(kind, name) { subNote443 = kind ? { kind: kind, name: name || "" } : null; paintSubNote443(); }
   (window.__relang = window.__relang || []).push(paintSubNote443);
-  if (subOff) subOff.addEventListener("click", function () { clearSub(); setSubNote443("Subtitles turned off."); });
+  // Round 5956 fix (w2): "Subtitles off" does not hide the track, it throws the picked file away -
+  // the button disappears and there is no way back except picking the same file again. The line it
+  // left said "Subtitles turned off.", which reads like a toggle, so the way back went unsaid.
+  if (subOff) subOff.addEventListener("click", function () { clearSub(); setSubNote443("Subtitles turned off. Pick the file again to bring them back."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
     if (!f) return;
