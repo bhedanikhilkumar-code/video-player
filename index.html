@@ -236,6 +236,8 @@ html.big-text :is(#rvDueH,#offlineSessionTitle435,#lpRecsH505,#smSavedT262){font
 html.big-text .greet-line{font-size:18px}
 html.big-text .listen-eyebrow{font-size:14px}
 html.big-text footer{font-size:16px}
+.vp-key3391{font-size:12px;overflow-wrap:anywhere}
+html.big-text .vp-key3391{font-size:14px}
   .lib-head .chip { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .lib-item { display: flex; align-items: center; gap: 8px; }
@@ -44548,7 +44550,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!items.length) { var p0 = document.createElement("p"); p0.className = "hint"; p0.textContent = T("Nothing stored yet."); rows.appendChild(p0); return; }
       items.slice(0, 8).forEach(function (it) {
         var r = document.createElement("div"); r.className = "row"; r.style.cssText = "align-items:center;gap:8px;flex-wrap:wrap";
-        var nm = document.createElement("code"); nm.textContent = it[0]; nm.style.cssText = "font-size:12px;overflow-wrap:anywhere";
+        // Round 3391 (worker 4): the key was pinned at 12px by an inline style, so no stylesheet rule could
+        // ever scale it with the Larger text setting. The class carries the same size and wrapping now.
+        var nm = document.createElement("code"); nm.textContent = it[0]; nm.className = "vp-key3391";
         var sz = document.createElement("span"); sz.className = "hint"; sz.textContent = fmtB298(it[1]);
         var cl = document.createElement("button"); cl.type = "button"; cl.className = "chip";
         var armed = arm298 === it[0];
