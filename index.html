@@ -73363,7 +73363,10 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     for (var off = 6; off >= 0; off--) {
       var dt = new Date(Date.now() - off * 86400000);
       days.push({ secs: Math.floor(st.days[dayKey(dt)] || 0),
-        letter: dt.toLocaleDateString(loc, { weekday: "narrow" }),
+        // Round 3416 fix: the seven day letters under the bars were one-letter names, so the
+        // card showed "F S S M T W T" - two S and two T - on the picture that gets shared.
+        // English uses the three-letter name; Hindi and Gujarati keep their distinct short names.
+        letter: dt.toLocaleDateString(loc, { weekday: loc === "en-US" ? "short" : "narrow" }),
         date: dt, today: off === 0 });
     }
     var total = 0, best = days[0];
