@@ -65033,7 +65033,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
       lp.soft = !lp.soft; saveLp(); paint();
-      sessionMsg.textContent = lp.soft ? T("Soft pause on - the sound eases out and back in.") : T("Soft pause off.");
+      setStickyMsg5570(function () { return lp.soft ? T("Soft pause on - the sound eases out and back in.") : T("Soft pause off."); });
     });
     if (window.__vpWnew283) window.__vpWnew283("Soft pause", "#lpSoftBtn");
   })();
@@ -65375,8 +65375,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var fileLine5555 = null;
   function fileLineText5555() { return T("File ") + (fileLine5555.index + 1) + T(" of ") + localFiles.length + ": " + fileLine5555.name + (session ? T(". Media controls available where your browser allows them.") : T(". This browser does not support Media Session controls.")); }
   function setFileLine5555(i, name) { fileLine5555 = { index: i, name: name, text: "" }; fileLine5555.text = fileLineText5555(); sessionMsg.textContent = fileLine5555.text; }
+  // Round 5570: every line this player writes about a file, a failure or a chapter was written
+  // once with T() in the language of that moment and never rebuilt, so a language switch left
+  // the line in the old language while the card around it translated. The sticky line now takes
+  // a builder instead of a finished string, so any message can be rebuilt from its parts.
   var failMsg5553 = null;
-  function setFailMsg5553(key) { failMsg5553 = { key: key, text: T(key) }; sessionMsg.textContent = failMsg5553.text; }
+  function setStickyMsg5570(build, id) { failMsg5553 = { id: id || null, build: build, text: build() }; sessionMsg.textContent = failMsg5553.text; }
+  function setFailMsg5553(key) { setStickyMsg5570(function () { return T(key); }, key); }
   // Round 5564: the recovery card lives in its own closure and owns the retry, so it needs a
   // way to take over this sticky line when a retry works. It may only replace the line while
   // the line is still the one written here; anything else that took the status line wins.
@@ -65384,7 +65389,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // video played. Once playback actually starts that line has done its job, so it steps aside
   // for the normal status line.
   vid.addEventListener("play", function () {
-    if (!failMsg5553 || failMsg5553.key !== "Source reloaded. Press Play when ready.") return;
+    if (!failMsg5553 || failMsg5553.id !== "Source reloaded. Press Play when ready.") return;
     var f5566 = localFiles[localIndex];
     if (f5566) setFileLine5555(localIndex, f5566.name); else setFailMsg5553("Playing this link.");
   });
@@ -65413,12 +65418,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   vid.addEventListener("loadstart", armLinkWait5560);
   ["loadedmetadata", "canplay", "error", "emptied", "abort"].forEach(function (ev) { vid.addEventListener(ev, clearLinkWait5560); });
   vid.addEventListener("loadedmetadata", function () {
-    if (failMsg5553 && failMsg5553.key === LINKWAIT5560) { failMsg5553 = null; sessionMsg.textContent = T(LP_DEF); }
+    if (failMsg5553 && failMsg5553.id === LINKWAIT5560) { failMsg5553 = null; sessionMsg.textContent = T(LP_DEF); }
   });
   (window.__relang = window.__relang || []).push(function () {
     if (fileLine5555 && sessionMsg.textContent === fileLine5555.text) { fileLine5555.text = fileLineText5555(); sessionMsg.textContent = fileLine5555.text; }
     if (!failMsg5553 || sessionMsg.textContent !== failMsg5553.text) return;
-    failMsg5553.text = T(failMsg5553.key); sessionMsg.textContent = failMsg5553.text;
+    failMsg5553.text = failMsg5553.build(); sessionMsg.textContent = failMsg5553.text;
   });
   vid.addEventListener("error",function(){
     // Round 5548: a zero-byte file is not an unsupported format, but this said it was, which
@@ -66999,7 +67004,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (!isFinite(vid.duration) || !vid.duration) return;
         if (loopA !== null && loopB !== null && Math.abs(loopA - ch.t) < 0.5) { resetLocalLoop(); chRender(); return; }
         var end = (i + 1 < list.length) ? list[i + 1].t : vid.duration;
-        if (end - ch.t < 0.5) { sessionMsg.textContent = T("This chapter is too short to loop."); return; }
+        if (end - ch.t < 0.5) { setFailMsg5553("This chapter is too short to loop."); return; }
         loopA = ch.t; loopB = end; lpLoopCount = 0; loopText();
         vid.currentTime = ch.t; localPlay();
         setChLoopNote411(ch.t, end);
@@ -67066,11 +67071,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Current chapter marked on local files", "#lpChH"); }, 2260); });
   if (chAdd) chAdd.addEventListener("click", function () {
     var list = chCur(); if (!list) return;
-    if (list.length >= 20) { sessionMsg.textContent = T("A file can hold up to 20 chapters. Delete one first."); return; }
+    if (list.length >= 20) { setFailMsg5553("A file can hold up to 20 chapters. Delete one first."); return; }
     var t = Math.floor(vid.currentTime);
-    for (var ci = 0; ci < list.length; ci++) if (Math.abs(list[ci].t - t) < 2) { sessionMsg.textContent = T("There is already a chapter at this time."); return; }
+    for (var ci = 0; ci < list.length; ci++) if (Math.abs(list[ci].t - t) < 2) { setFailMsg5553("There is already a chapter at this time."); return; }
     list.push({ t: t, n: "" }); chSave(); chRender();
-    sessionMsg.textContent = T("Chapter added at ") + chFmt(t) + ".";
+    setStickyMsg5570(function () { return T("Chapter added at ") + chFmt(t) + "."; });
   });
   vid.addEventListener("loadedmetadata", chTicks);
   var baseShowCh = show;
@@ -67094,14 +67099,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       (window.__relang = window.__relang || []).push(cp); cp();
       c.addEventListener("click", function () {
         var list = chCur();
-        if (!list) { sessionMsg.textContent = T("Choose a local file first."); return; }
-        if (!isFinite(vid.duration) || vid.duration < m * 60) { sessionMsg.textContent = T("The file is shorter than one chapter."); return; }
+        if (!list) { setFailMsg5553("Choose a local file first."); return; }
+        if (!isFinite(vid.duration) || vid.duration < m * 60) { setFailMsg5553("The file is shorter than one chapter."); return; }
         var step = m * 60, n = 0, t = 0;
         var fresh = [];
         while (t <= vid.duration - 1 && fresh.length < 20) { fresh.push({ t: Math.floor(t), n: T("Part") + " " + (fresh.length + 1) }); t += step; }
         list.length = 0; fresh.forEach(function (x) { list.push(x); });
         chSave(); chRender();
-        sessionMsg.textContent = T("Chapters split every {n} min.").replace("{n}", m);
+        setStickyMsg5570(function () { return T("Chapters split every {n} min.").replace("{n}", m); });
       });
     });
     chRow.parentNode.insertBefore(row, chRow.nextSibling);
@@ -67134,20 +67139,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     chRender = function () { baseRender283(); paint(); };
     paint();
     prev.addEventListener("click", function () {
-      var l = chCur(); if (!l || !l.length) { sessionMsg.textContent = T("No chapters yet - add one first."); return; }
-      var cur = vid.currentTime, target = 0, msg = T("Back to the start of the file.");
+      var l = chCur(); if (!l || !l.length) { setFailMsg5553("No chapters yet - add one first."); return; }
+      var cur = vid.currentTime, target = 0, back = true;
       l.forEach(function (ch) { if (ch.t <= cur - 3 && ch.t > target) target = ch.t; });
-      if (target > 0) msg = "";
+      if (target > 0) back = false;
       vid.currentTime = target; localPlay();
-      sessionMsg.textContent = msg || (T("Previous chapter") + " " + chFmt(target));
+      setStickyMsg5570(function () { return back ? T("Back to the start of the file.") : T("Previous chapter") + " " + chFmt(target); });
     });
     next.addEventListener("click", function () {
-      var l = chCur(); if (!l || !l.length) { sessionMsg.textContent = T("No chapters yet - add one first."); return; }
+      var l = chCur(); if (!l || !l.length) { setFailMsg5553("No chapters yet - add one first."); return; }
       var cur = vid.currentTime, target = -1;
       l.forEach(function (ch) { if (ch.t > cur + 0.5 && (target < 0 || ch.t < target)) target = ch.t; });
-      if (target < 0) { sessionMsg.textContent = T("This is the last chapter."); return; }
+      if (target < 0) { setFailMsg5553("This is the last chapter."); return; }
       vid.currentTime = target; localPlay();
-      sessionMsg.textContent = T("Next chapter") + " " + chFmt(target);
+      setStickyMsg5570(function () { return T("Next chapter") + " " + chFmt(target); });
     });
     if (window.__vpWnew283) window.__vpWnew283("Chapter previous and next", "#lpChPrev");
   })();
@@ -67221,7 +67226,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     paint();
     b.addEventListener("click", function () {
       var l = chCur();
-      if (!l || !l.length) { sessionMsg.textContent = T("No chapters yet - add one first."); return; }
+      if (!l || !l.length) { setFailMsg5553("No chapters yet - add one first."); return; }
       var text = l.slice().sort(function (a, b2) { return a.t - b2.t; }).map(function (ch, i) { return chFmt(ch.t) + " " + (ch.n || (T("Chapter") + " " + (i + 1))); }).join("\n");
       function done(ok) { toast(ok ? T("Chapter list copied") : T("Could not copy - select the text and copy it by hand.")); }
       if (window.vpCopySafe) window.vpCopySafe(text, done); else done(false);
