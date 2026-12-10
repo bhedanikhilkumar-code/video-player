@@ -4,11 +4,16 @@ require('./round538-harness.cjs')(async({p})=>{
   const out2=await p.evaluate(async()=>{
     // announce the entry already on top again: nothing visible changes
     const ul=document.getElementById('whatsNewList');
-    const name=ul.querySelector('.wnew-name').textContent;
-    window.__vpWnew283(name,'#whatsNewList');
+    // The row remembers the name and the jump target it was announced with ("name>sel").
+    // Re-announce with both: a different target is a different entry and rebuilds the row.
+    const key=ul.firstElementChild.getAttribute('data-wk5546')||'';
+    const cut=key.indexOf('>');
+    const name=cut>0?key.slice(0,cut):ul.querySelector('.wnew-name').textContent;
+    const sel=cut>0?key.slice(cut+1):'#whatsNewList';
+    window.__vpWnew283(name,sel);
     let muts=0;const mo=new MutationObserver(m=>{muts+=m.length});mo.observe(ul,{childList:true});
     const li=ul.firstElementChild;
-    for(let i=0;i<5;i++){window.__vpWnew283(name,'#whatsNewList');}
+    for(let i=0;i<5;i++){window.__vpWnew283(name,sel);}
     await new Promise(r=>setTimeout(r,50));mo.disconnect();
     return {muts,same:ul.firstElementChild===li};
   });
