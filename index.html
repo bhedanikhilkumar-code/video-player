@@ -52304,7 +52304,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 5593: repainting the search results must not close an opened preview.
     var circuitOpen5593 = new Set();
     function paintCircuitLibrary422() {
-      var all = readPresets421(), query = $("clSearch422").value.trim().toLocaleLowerCase(), results = all.filter(function (p) { return [p.name, p.video, circuitVideoTitle422(p.video)].concat(p.steps.map(function (x) { return x.name; })).join(" ").toLocaleLowerCase().indexOf(query) >= 0; });
+      var all = readPresets421(), query = $("clSearch422").value.trim().toLocaleLowerCase(), results = all.filter(function (p) {
+        // Round 5594: a phrase must occur in one searchable field, not across two step names.
+        return !query || [p.name, p.video, circuitVideoTitle422(p.video)].concat(p.steps.map(function (x) { return x.name; })).some(function (field) { return field.toLocaleLowerCase().indexOf(query) >= 0; });
+      });
       circuitLibrary422.querySelector("summary").textContent = T("Circuit library") + " (" + all.length + ")";
       $("clHint422").textContent = T("Find routines across every video without loading each video first. Opening loads its video paused and prepares the draft; press Start circuit yourself.");
       $("clSearch422").placeholder = T("Search circuits, videos and loop names"); $("clSearch422").setAttribute("aria-label", T("Search circuits, videos and loop names"));
