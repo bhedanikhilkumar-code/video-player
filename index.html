@@ -73170,7 +73170,10 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     if (best.secs > 0) {
       c.fillText(T("Best day:") + " " + best.date.toLocaleDateString(loc, { weekday: "long" }) + " (" + fmtW(best.secs) + ")", 130, y); y += 50;
     }
-    if (streak > 1) { c.fillText("\uD83D\uDD25 " + streak + " " + T(streak === 1 ? "day streak" : "day streaks"), 130, y); y += 50; }
+    // Round 3403 fix: the same font-dependent fire emoji the month card carried - on a device
+    // without an emoji font the saved week card showed an empty box before the number. Plain
+    // text now, and it says "30 day streak" rather than the plural "day streaks".
+    if (streak > 1) { c.fillText(streak + " " + T("day streak"), 130, y); y += 50; }
     if (top && top.title) {
       c.fillStyle = th.accent; c.font = "700 34px " + FF; c.fillText(T("Most watched:"), 130, y); y += 48;
       c.fillStyle = "#fff"; c.font = "600 40px " + FF;
