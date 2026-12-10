@@ -38428,6 +38428,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // state all behave exactly like a tap there; app-wide like play, so it answers with a
     // device file in front too (music mode has its own local-file view).
     if (act === "music") { var mm476 = $("musicModeBtn"); if (mm476) mm476.click(); return true; }
+    // Round 5910 fix (w2): cinema mode is a page mode, not a player API, so a bound key
+    // reaches it with a device file in front too.
+    if (lpOn403 && act === "cinema") { var cn5910 = $("cinemaBtn"); if (cn5910) { cn5910.click(); return true; } return false; }
     // Round 5909 fix (w2): subtitles on / off needs no YouTube player either. With a device
     // file the loaded track is switched between showing and hidden, so the bound key really
     // toggles captions instead of answering "that action needs a YouTube video".
