@@ -74854,5 +74854,11 @@ section.collapsible .note>:first-child{padding-right:42px}
   :focus-visible { outline-width: 4px; }
 }
 </style>
+<style id="forced-colors-3317">
+/* OS high-contrast mode strips background colours, so the active menu chip and pressed chips need a system-colour marker. */
+@media (forced-colors: active) {
+  .feat.active, .chip.active, .chip[aria-pressed="true"], .btn.active, [aria-current="location"] { outline: 2px solid Highlight; outline-offset: 1px; }
+}
+</style>
 </body>
           </html>
