@@ -29392,7 +29392,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     window.__vpBinPaint = paint; (window.__relang = window.__relang || []).push(paint);
     btn.addEventListener("click", function () { panel.hidden = !panel.hidden; btn.setAttribute("aria-expanded", String(!panel.hidden)); paint(); if (!panel.hidden && window.vpExpandSection) window.vpExpandSection("library"); });
     closeB.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); });
-    emptyB.addEventListener("click", function () { binItems = []; binSave(); paint(); toast(T("Bin emptied")); });
+    // Round 7359: emptying the bin was the one destructive list action with no Undo - up to 20 recoverable
+    // videos went on a single tap. The rows are kept and the usual Undo puts them back.
+    emptyB.addEventListener("click", function () {
+      if (!binItems.length) { toast(T("Bin is already empty")); return; }
+      var snapB7359 = binItems.slice();
+      binItems = []; binSave(); paint();
+      toastUndo(T("Bin emptied"), function () { binItems = snapB7359; binSave(); paint(); }, T("Bin restored"));
+    });
     paint();
   })();
   (function () { var st = document.createElement("style"); st.textContent = ".bin-row{align-items:center;justify-content:space-between;gap:8px}.bin-t{flex:1;min-width:0;overflow-wrap:anywhere}"; document.head.appendChild(st); })();
