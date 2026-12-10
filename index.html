@@ -73887,12 +73887,13 @@ html.low-fx :focus-visible { box-shadow: none !important; }
       if (s && s.days) {
         var keys = Object.keys(s.days).filter(function (k) { return s.days[k] >= 30; });
         if (keys.length) {
-          var sum = 0, best = keys[0];
-          keys.forEach(function (k) { sum += s.days[k]; if (s.days[k] > s.days[best]) best = k; });
+          var sum = 0;
+          keys.forEach(function (k) { sum += s.days[k]; });
+          // Round 3436 fix: this line named the best day as well, so the panel said it twice with
+          // two different formats - "Best day: Mon, Dec 7 · 2 hr" on its own line and
+          // "Best day: Mon, Dec 7 (2 hr)" inside this sentence. The dedicated line keeps it; the
+          // insight keeps the average, the finish rate and the most replayed video.
           parts.push(t("Average per active day") + ": " + fmt(sum / keys.length));
-          var d = new Date(best + "T12:00:00"), lg = document.documentElement.lang;
-          var loc = lg === "hi" ? "hi-IN" : lg === "gu" ? "gu-IN" : "en-US";
-          parts.push(t("Best day") + ": " + d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" }) + " (" + fmt(s.days[best]) + ")");
         }
       }
       try {
