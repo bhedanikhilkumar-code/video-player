@@ -55606,13 +55606,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         }, function () { btn.disabled = false; H("lpRecsMsg505").textContent = T("The file is gone or was moved. Pick it again."); });
       });
     }
+    // Round 7346: both writes above ran inside empty catches and the row still said "Hidden", so on a
+    // full storage the file came back on the next render with nothing said. The row is only reported
+    // hidden when the history entry is really gone, and the position copy is named if it stays.
     function hideRow(name) {
       var m = readMap(HK); delete m[name];
-      try { localStorage.setItem(HK, JSON.stringify(m)); } catch (e) {}
+      try { localStorage.setItem(HK, JSON.stringify(m)); } catch (e) { H("lpRecsMsg505").textContent = T("Could not hide that file: browser storage is full or blocked."); render(); return; }
       var pm = readMap(PK2), changed = false;
       Object.keys(pm).forEach(function (k) { if (k.split("|")[0] === name) { delete pm[k]; changed = true; } });
-      if (changed) { try { localStorage.setItem(PK2, JSON.stringify(pm)); } catch (e) {} }
-      H("lpRecsMsg505").textContent = T("Hidden. It returns if you play it again.");
+      var posOk = true;
+      if (changed) { try { localStorage.setItem(PK2, JSON.stringify(pm)); } catch (e) { posOk = false; } }
+      H("lpRecsMsg505").textContent = posOk ? T("Hidden. It returns if you play it again.") : T("Hidden, but its saved position could not be removed: browser storage is full or blocked.");
       render();
     }
     function render() {
