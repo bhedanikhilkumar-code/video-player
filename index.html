@@ -18177,7 +18177,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // like with like, and the label shows the days it covers (e.g. October 1-13).
       var cutDay = Math.min(nowD.getDate(), new Date(nowD.getFullYear(), nowD.getMonth(), 0).getDate());
       Object.keys(stats.days).forEach(function (k) { var p = k.slice(0, 7); if (p === curP) curS += Math.floor(stats.days[k] || 0); else if (p === prevP && parseInt(k.slice(8, 10), 10) <= cutDay) prevS += Math.floor(stats.days[k] || 0); });
-      if (curS > 0 && prevS > 0) {
+      // Round 3424 fix: on the first day or two of a month the line compared a single day with a
+      // single day and printed a percentage from it ("November 1-1"), which is noise. It waits
+      // until the month has at least three days to compare.
+      if (curS > 0 && prevS > 0 && cutDay >= 3) {
         var pct = Math.round((curS - prevS) / prevS * 100);
         var mLoc2 = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
         mcmpEl.hidden = false;
