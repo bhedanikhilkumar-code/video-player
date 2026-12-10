@@ -6307,6 +6307,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
   Object.assign(TR_MSG, {
     "Watching since": ["देखना शुरू:", "જોવાનું શરૂ:"],
+    "in the last 100 days": ["पिछले 100 दिनों में", "છેલ્લા 100 દિવસોમાં"],
     "tracked": ["ट्रैक किए", "ટ્રૅક થયેલા"],
     "Watching since in Watch stats": ["देखने के आंकड़े में देखना शुरू", "જોવાના આંકડામાં જોવાનું શરૂ"],
     "Weekend vs weekday": ["वीकेंड बनाम वीकडे", "વીકેન્ડ સામે વીકડે"],
@@ -17813,6 +17814,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   function pruneDays() {
     var cut = dayKey(new Date(Date.now() - 100 * 86400000));
     Object.keys(stats.days).forEach(function (k) { if (k < cut) delete stats.days[k]; });
+    // Round 3409 fix 2: an install that already had history has no first day recorded, and the
+    // first tick after this change would have stamped today as the start of watching. The
+    // oldest day still on the device is the best answer available, and it stays put from here.
+    if (!stats.firstDay) {
+      var earliest = "";
+      Object.keys(stats.days).forEach(function (k) { if (!earliest || k < earliest) earliest = k; });
+      if (earliest) stats.firstDay = earliest;
+    }
   }
   var lastStatId = null, lastStatT = -1, lastPlayId = null, lastStatSave = 0, statsDirty = false;
   function saveStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
@@ -18076,7 +18085,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       sinceEl.hidden = !firstK;
       if (firstK) {
         var sLoc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
-        sinceEl.textContent = T("Watching since") + " " + new Date(firstK + "T00:00:00").toLocaleDateString(sLoc, { day: "numeric", month: "short", year: "numeric" }) + " · " + sinceN + " " + (sinceN === 1 ? T("day") : T("days")) + " " + T("tracked");
+        // Round 3409 fix: the date came from the oldest kept day, so it jumped forward once the
+        // 100-day trim dropped older days, and the count was shown as a lifetime total. The date
+        // is the first day ever tracked now, and when older day totals were trimmed the line says
+        // the count only covers the last 100 days.
+        var sinceFirst = firstK;
+        if (stats.firstDay && stats.firstDay < sinceFirst) sinceFirst = stats.firstDay;
+        var sinceTail = sinceN + " " + (sinceN === 1 ? T("day") : T("days")) + " " + T("tracked");
+        if (firstK > sinceFirst) sinceTail += " " + T("in the last 100 days");
+        sinceEl.textContent = T("Watching since") + " " + new Date(sinceFirst + "T00:00:00").toLocaleDateString(sLoc, { day: "numeric", month: "short", year: "numeric" }) + " · " + sinceTail;
       } else sinceEl.textContent = "";
     }
     var calWrap = $("statsCalWrap"), calEl = $("statsCal");
@@ -18440,7 +18457,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var d = curTime - lastStatT;
       if (d > 0 && d <= 3) {
         stats.total += d;
-        stats.days[dayKey(new Date())] = (stats.days[dayKey(new Date())] || 0) + d;
+        var tickDay = dayKey(new Date());
+        stats.days[tickDay] = (stats.days[tickDay] || 0) + d;
+        // Round 3409 fix: pruneDays() drops day totals older than 100 days, so "Watching since"
+        // was reading the oldest KEPT day and quietly moved forward as history aged out. The
+        // first day ever tracked is kept on its own now and never pruned.
+        if (!stats.firstDay || tickDay < stats.firstDay) stats.firstDay = tickDay;
         var tickHr = new Date().getHours();
         if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
         stats.hours[tickHr] = (stats.hours[tickHr] || 0) + d;
