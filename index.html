@@ -23277,6 +23277,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "Pinned": ["पिन किया हुआ", "પિન કરેલું"],
     "Pinned to the top": ["सबसे ऊपर पिन किया", "સૌથી ઉપર પિન કર્યું"],
     "Pin removed": ["पिन हटा दिया", "પિન દૂર કરી"],
+    "Shift+Enter pins the highlighted result.": ["Shift+Enter दबाने पर चुना हुआ नतीजा पिन हो जाता है।", "Shift+Enter દબાવવાથી પસંદ કરેલું પરિણામ પિન થાય છે."],
     "Pin favourites to the top": ["पसंदीदा सबसे ऊपर पिन करें", "પસંદગીઓ સૌથી ઉપર પિન કરો"],
     "Pause when headphones disconnect": ["हेडफ़ोन निकलने पर रोकें", "હેડફોન નીકળે તો રોકો"],
     "When earphones or Bluetooth headphones come off, the video pauses so your place is not lost. Works in browsers that report device changes (Chrome, Edge); other browsers keep it off.": ["ईयरफ़ोन या Bluetooth हेडफ़ोन निकलने पर वीडियो रुक जाता है, ताकि आपकी जगह खोए नहीं. यह उन्हीं ब्राउज़र में चलता है जो डिवाइस बदलाव बताते हैं (Chrome, Edge); बाकी में यह बंद रहता है.", "ઇયરફોન કે Bluetooth હેડફોન નીકળી જાય તો વીડિયો રોકાઈ જાય, જેથી તમારી જગ્યા ખોવાય નહીં. ડિવાઇસ ફેરફાર જણાવતા બ્રાઉઝર (Chrome, Edge)માં જ કામ કરે છે; બાકીમાં આ બંધ રહે છે."],
@@ -72608,6 +72609,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 
   function relabel() {
     if (input) { input.setAttribute("placeholder", T("Type to filter. Enter opens, Esc closes.")); input.setAttribute("aria-label",T("Search everything: videos, sections and actions")); input.setAttribute("aria-keyshortcuts","Shift+Enter"); }
+    // The keyboard instructions lived only in the placeholder, which assistive tech treats as
+    // a hint it may skip. The same words are a real description now.
+    var hintEl = ov && ov.querySelector("#vpPalHint");
+    if (hintEl) hintEl.textContent = T("Type to filter. Enter opens, Esc closes.") + " " + T("Shift+Enter pins the highlighted result.");
     if(ov){ov.querySelector("#vpPalTitle").textContent=T("Search");ov.querySelector("#vpPalClose").textContent=T("Close");}
     if (ov) ov.setAttribute("aria-label", T("Search"));
     // Round 361 fix 2: relabel() runs on every language switch, but while the palette sat
@@ -72625,7 +72630,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     prevFocus = document.activeElement; oldOverflow=document.body.style.overflow; document.body.style.overflow="hidden";
     ov = document.createElement("dialog");
     ov.id = "vpPal"; ov.setAttribute("aria-modal", "true");
-    ov.innerHTML = '<div class="vp-pal-card"><div class="vp-pal-tools"><span id="vpPalTitle"></span><button class="chip" id="vpPalClose" type="button"></button></div><input id="vpPalIn" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="vpPalList"><div class="vp-pal-list" id="vpPalList" role="listbox"></div><span class="sr-only" id="vpPalLive" role="status" aria-live="polite" aria-atomic="true"></span></div>';
+    ov.innerHTML = '<div class="vp-pal-card"><div class="vp-pal-tools"><span id="vpPalTitle"></span><button class="chip" id="vpPalClose" type="button"></button></div><input id="vpPalIn" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="vpPalList" aria-describedby="vpPalHint"><span class="sr-only" id="vpPalHint"></span><div class="vp-pal-list" id="vpPalList" role="listbox"></div><span class="sr-only" id="vpPalLive" role="status" aria-live="polite" aria-atomic="true"></span></div>';
     document.body.appendChild(ov);
     ov.querySelector("#vpPalClose").onclick=close;
     ov.addEventListener("cancel", function () { if (ov) { var d = ov; ov = null; input = null; list = null; document.body.style.overflow = oldOverflow; setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 0); } });
