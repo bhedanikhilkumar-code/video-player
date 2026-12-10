@@ -1186,7 +1186,7 @@ body:has(#playerDock.is-mini) #vpToast{bottom:min(calc(12px + env(safe-area-inse
   /* Round 3375: on a landscape phone the dock sits beside the note, not under it, so the note
      drops back to the bottom edge here instead of riding up by the dock height. Riding up put
      it at the top of the screen on an 844x390 phone and clean off it on a 568x320 one. */
-  body:has(#playerDock.is-mini) #vpToast{left:12px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));max-width:calc(100vw - var(--vp-dock-w,360px) - 36px);transform:translate(0,16px)}
+  body:has(#playerDock.is-mini) #vpToast{left:12px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));max-width:calc(100vw - var(--vp-dock-w,360px) - 44px);transform:translate(0,16px)}
   /* Round 3376: the docked player owns the bottom of the screen and paints in the top layer, so
      a running sleep timer's pill sat behind it - invisible and untappable, and off the top of a
      568x320 screen entirely. Beside the dock it now sits bottom left, and the note that clears
@@ -4001,9 +4001,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var d = document.getElementById("playerDock");
     if (!d || !window.ResizeObserver) return false;
     new ResizeObserver(function () {
-      var r = d.getBoundingClientRect();
-      document.documentElement.style.setProperty("--vp-dock-h", Math.round(r.height) + "px");
-      document.documentElement.style.setProperty("--vp-dock-w", Math.round(r.width) + "px");
+      /* Round 3362: the dock slides in with a scale(.92) entrance, and the observer fires while
+         that transform is still on it, so the recorded size was 92% of the real one (331px for a
+         360px dock) and never corrected - a transform does not change the layout box, so nothing
+         re-fired once it settled. offsetWidth/offsetHeight are the layout box: no transform, no
+         wrong size for everything that has to clear the dock. */
+      document.documentElement.style.setProperty("--vp-dock-h", d.offsetHeight + "px");
+      document.documentElement.style.setProperty("--vp-dock-w", d.offsetWidth + "px");
     }).observe(d);
     return true;
   }
