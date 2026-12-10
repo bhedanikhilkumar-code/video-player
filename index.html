@@ -7280,7 +7280,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // length is the third source, and a row with no length anywhere still stays.
     if (prefs.laterHideShorts330 === true) v = v.filter(function (it) { var d2 = infoCache[it.id] && infoCache[it.id].dur; if (!(typeof d2 === "number" && d2 > 0)) { var hi2 = findIn(lib.hist, it.id); d2 = hi2 >= 0 ? lib.hist[hi2].dur : 0; } if (!(typeof d2 === "number" && d2 > 0) && typeof it.dur === "number" && it.dur > 0) d2 = it.dur; return !(typeof d2 === "number" && d2 > 0 && d2 <= 60); });
     // Round 132: the length filter chip narrows the list by learned length.
-    if (laterLenActive()) v = v.filter(function (it) { return laterLenOk(it.id, it); });
+    if (laterLenActive()) v = v.filter(function (it) { return laterLenOk(it.id); });
     // Round 130: pinned Watch later rows float to the top, whatever the sort - like pinned favourites.
     // Round 138: snoozed rows sink below everything active, soonest wake-up first.
     return v.sort(function (a, b) {
@@ -7301,11 +7301,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var laterLenMode = "all";
   try { var llm = localStorage.getItem("vp-laterlen.v1"); if (llm === "u10" || llm === "m30" || llm === "o30") laterLenMode = llm; } catch (e) {}
   function laterLenActive() { return typeof laterLenMode !== "undefined" && laterLenMode !== "all"; }
-  function laterLenOk(id, it) {
-    var d = infoCache[id] && infoCache[id].dur;
-    // Round 5561 fix: the row's own length counts too, so a video that was never played can
-    // still answer the length chip instead of hiding as unknown.
-    if (!(typeof d === "number" && d > 0) && it && typeof it.dur === "number" && it.dur > 0) d = it.dur;
+  function laterLenOk(id) {
+    // Round 5603: keep the saved-row fallback from 5561 and also consult history.
+    var d = queueRowDur(id);
     if (typeof d !== "number" || d <= 0) return false;
     if (laterLenMode === "u10") return d < 600;
     if (laterLenMode === "m30") return d >= 600 && d <= 1800;
