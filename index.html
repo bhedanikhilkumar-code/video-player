@@ -3820,6 +3820,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Sound on": ["आवाज़ चालू", "અવાજ ચાલુ"],
    "Drop a video or audio file to open it": ["वीडियो या ऑडियो फ़ाइल यहां छोड़ें", "વીડિયો કે ઓડિયો ફાઇલ અહીં છોડો"],
    "That file cannot be played here.": ["यह फ़ाइल यहां नहीं चल सकती.", "આ ફાઇલ અહીં ચાલી શકતી નથી."],
+   "Skipped files that cannot be played here: {n}.": ["यहाँ न चल सकने वाली फ़ाइलें छोड़ी गईं: {n}.", "અહીં ન ચાલી શકતી ફાઇલો છોડી: {n}."],
    "Features": ["फ़ीचर", "ફીચર"],
    "Did you know?": ["क्या आप जानते हैं?", "શું તમે જાણો છો?"],
    "Try it": ["आज़माएं", "અજમાવો"],
@@ -73416,7 +73417,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
    if(/^(video|audio)\//.test(t))return true;
    if(t&&t!=="application/octet-stream")return false;
    if(!hasExt)return true;
-   return ["mp4","webm","mkv","mov","m4v","mp3","m4a","aac","ogg","oga","opus","weba","wav","flac"].indexOf(ext)>=0;});if(!ok.length){window.toast(T("That file cannot be played here."));return;}if(window.vpOpenFiles){window.vpOpenFiles(ok);return;}var f=ok[0];if(window.vpPlayUrl)window.vpPlayUrl(URL.createObjectURL(f),f.name+"|"+f.size);});
+   return ["mp4","webm","mkv","mov","m4v","mp3","m4a","aac","ogg","oga","opus","weba","wav","flac"].indexOf(ext)>=0;});if(!ok.length){window.toast(T("That file cannot be played here."));return;}
+   // Round 5578: when a drop mixed playable files with ones that are not media, the refused
+   // files vanished without a word - the user believed everything they dropped had been opened.
+   // The app now says how many it left out.
+   if(ok.length<all.length)window.toast(T("Skipped files that cannot be played here: {n}.").replace("{n}",all.length-ok.length));if(window.vpOpenFiles){window.vpOpenFiles(ok);return;}var f=ok[0];if(window.vpPlayUrl)window.vpPlayUrl(URL.createObjectURL(f),f.name+"|"+f.size);});
 })();
 </script>
 <script>
