@@ -1682,7 +1682,7 @@ html.calm-motion #miniTitle.long #miniTitleTxt { white-space: nowrap; }
 .wnew-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 14px; border: 1px solid var(--hairline); background: var(--soft); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); transition: transform .18s cubic-bezier(.2,.9,.3,1.2), box-shadow .18s ease, border-color .18s ease; }
 .wnew-item:hover { transform: translateY(-1px); border-color: var(--teal); box-shadow: 0 6px 18px rgba(0,0,0,.12); }
 .wnew-item:active { transform: scale(.97); }
-.wnew-badge { flex: none; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; color: #fff; background: linear-gradient(120deg, #226b5b, #4a3ecc); background: linear-gradient(120deg, color-mix(in srgb, var(--teal, #0a8) 72%, #04241d), color-mix(in srgb, #6a5cff 78%, #1b1140)); box-shadow: 0 2px 8px rgba(60,120,255,.35); }
+.wnew-badge { flex: none; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; color: #fff; background: linear-gradient(120deg, var(--teal, #0a8), #6a5cff); box-shadow: 0 2px 8px rgba(60,120,255,.35); }
 .wnew-name { flex: 1; min-width: 0; }
 .wnew-go { flex: none; opacity: .55; transition: transform .18s ease, opacity .18s ease; }
 .wnew-item:hover .wnew-go { transform: translateX(3px); opacity: 1; }
@@ -16558,6 +16558,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // Round 526 fix 1: the export carried Watch later (data.later) but its summary never
     // counted it, unlike queue, favourites and history - say it here too.
     if (data.later.length) libBackupMsg.textContent += " " + T("Watch later included: ") + data.later.length + ".";
+    // Round 3316 fix 1: the Recently removed bin rides the backup (round 236) but neither the
+    // export summary nor the import result ever named it, so a backup holding only bin rows
+    // read "Imported 0 queued, 0 favourites and 0 playlists." - the same gap round 526 closed
+    // for Watch later.
+    if (data.bin.length) libBackupMsg.textContent += " " + T("Recently removed included: ") + data.bin.length + ".";
     bkMark();
   }
   $("libExport").addEventListener("click", vpSaveBackup282);
@@ -16584,6 +16589,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "Downloads": ["डाउनलोड", "ડાઉનલોડ"]
   });
   Object.assign(TR_MSG, { "Not added because the list holds 50 at most: ": ["जोड़े नहीं गए क्योंकि सूची में अधिकतम 50 आते हैं: ", "ઉમેર્યા નથી કારણ કે યાદીમાં વધુમાં વધુ 50 આવે છે: "] });
+  Object.assign(TR_MSG, {
+    "Recently removed included: ": ["हाल में हटाए गए शामिल: ", "તાજેતરમાં હટાવેલા સામેલ: "],
+    "Recently removed restored: ": ["हाल में हटाए गए वापस आए: ", "તાજેતરમાં હટાવેલા પાછા આવ્યા: "]
+  });
   // Security: backups are data, never object prototypes or unbounded input.
   function parseBackupSecurity(text) {
     if (typeof text !== "string" || text.length > 10 * 1024 * 1024) throw Error("Backup too large");
@@ -16823,7 +16832,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           saveStats(); renderStats(); sn = 1;
         }
         var s = d.settings && typeof d.settings === "object" ? d.settings : null, gotSettings = false;
-        if (Array.isArray(d.bin) && typeof window.__vpBinMerge === "function" && window.__vpBinMerge(d.bin)) gotSettings = true;
+        var binN3316 = 0;
+        if (Array.isArray(d.bin) && typeof window.__vpBinMerge === "function") { binN3316 = window.__vpBinMerge(d.bin) || 0; if (binN3316) gotSettings = true; }
         if (s) {
           if (s.prefs && typeof s.prefs === "object") { Object.keys(s.prefs).forEach(function (k) { if (Object.prototype.hasOwnProperty.call(prefs, k) && typeof s.prefs[k] === typeof prefs[k]) prefs[k] = s.prefs[k]; });
             // Round 214 fix: imported settings were saved after only a type check, so a hand-edited or
@@ -16888,6 +16898,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (ccc) libBackupMsg.textContent += " " + T("Channel captions restored: ") + ccc + ".";
         if (rtn) libBackupMsg.textContent += " " + T("Ratings restored: ") + rtn + ".";
         if (dn) libBackupMsg.textContent += " " + T("Downloads restored: ") + dn + ".";
+        if (binN3316) libBackupMsg.textContent += " " + T("Recently removed restored: ") + binN3316 + ".";
         if (gotSettings) { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026"); setTimeout(function () { location.reload(); }, 1200); }
       } catch (e) { libBackupMsg.textContent = T("That file could not be read. Use a backup file made by this app."); }
     };
@@ -74822,16 +74833,6 @@ section.collapsible .note>:first-child{padding-right:42px}
   .site-head .chip { min-height: 36px; padding: 6px 12px; }
   .feat-nav { padding: 4px 6px; }
   .feat-nav .feat { min-height: 36px; padding: 6px 12px; }
-}
-</style>
-<style id="os-contrast-3316">
-/* Respect the operating system’s increase-contrast setting: same treatment as the in-app High contrast switch. */
-@media (prefers-contrast: more) {
-  :root { --hairline: #8a8487; --ink2: #3f393c; }
-  :root[data-theme="dark"] { --hairline: #6d666a; }
-  section, .ctl-card, .site-head, .feat-nav, .note, .help-card, .faq { border-width: 2px !important; }
-  .chip, .btn, input, select, textarea { border-width: 2px !important; }
-  :focus-visible { outline-width: 4px; }
 }
 </style>
 </body>
