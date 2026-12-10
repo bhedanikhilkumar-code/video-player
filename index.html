@@ -18892,7 +18892,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (lwSecs <= 0) cmp = T("no stats from last week yet");
         else if (Math.abs(twSecs - lwSecs) < 60) cmp = T("same as last week");
         else cmp = Math.abs(Math.round((twSecs - lwSecs) / lwSecs * 100)) + "% " + T(twSecs > lwSecs ? "more than last week" : "less than last week");
-        weekEl.textContent = T("This week") + ": " + fmtWatch(twSecs) + " \u00b7 " + cmp;
+        weekEl.textContent = T("This week") + ": " + (twSecs > 0 ? fmtWatch(twSecs) : T("No watching")) + " \u00b7 " + cmp; // Round 3445 fix: a week with nothing watched read "0 sec" where the Today line and the charts say "No watching".
       }
     }
     // This month in Watch stats (round 222 new 6): the week line compares seven days with
