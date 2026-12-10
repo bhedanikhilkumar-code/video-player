@@ -27836,6 +27836,64 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   (window.__relang = window.__relang || []).push(topChanRender);
   topChanRender();
 
+  // Round 3451 feature: per-tag time. A "Tag breakdown" button under the channel line opens a list of
+  // the video tags with the time spent on videos carrying each tag and its share of the time on tagged
+  // videos. It reads the same tag map the tag search and the Tags card use (vp-tags.v1) and the same
+  // per-video watch time; nothing new is stored. A video with several tags counts for each of them,
+  // so the file says so. Tags under a minute are left out, like channels. Up to ten are listed.
+  var tagOpen3451 = false, tagBtn3451 = null, tagList3451 = null;
+  Object.assign(TR_MSG, {
+    "Tag breakdown": ["\u091f\u0948\u0917 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0a9f\u0ac7\u0a97 \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"],
+    "Hide tag breakdown": ["\u091f\u0948\u0917 \u0938\u0942\u091a\u0940 \u091b\u093f\u092a\u093e\u090f\u0902", "\u0a9f\u0ac7\u0a97 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9b\u0ac1\u0aaa\u0abe\u0ab5\u0acb"],
+    "of time on tagged videos. A video with several tags counts for each.": ["\u091f\u0948\u0917 \u0935\u093e\u0932\u0947 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0947 \u0938\u092e\u092f \u092e\u0947\u0902 \u0938\u0947\u0964 \u0915\u0908 \u091f\u0948\u0917 \u0935\u093e\u0932\u093e \u0935\u0940\u0921\u093f\u092f\u094b \u0939\u0930 \u091f\u0948\u0917 \u092e\u0947\u0902 \u0917\u093f\u0928\u093e \u091c\u093e\u0924\u093e \u0939\u0948\u0964", "\u0a9f\u0ac7\u0a97 \u0a95\u0ab0\u0ac7\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0abe \u0ab8\u0aae\u0aaf\u0aae\u0abe\u0a82\u0aa5\u0ac0. \u0a8f\u0a95\u0aa5\u0ac0 \u0ab5\u0aa7\u0ac1 \u0a9f\u0ac7\u0a97\u0ab5\u0abe\u0ab3\u0acb \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aa6\u0ab0\u0ac7\u0a95 \u0a9f\u0ac7\u0a97\u0aae\u0abe\u0a82 \u0a97\u0aa3\u0abe\u0aaf \u0a9b\u0ac7."]
+  });
+  function tagBreakdownRender() {
+    if (!topChanEl || !topChanEl.parentNode) return;
+    if (!tagBtn3451) {
+      tagBtn3451 = document.createElement("button"); tagBtn3451.type = "button"; tagBtn3451.className = "chip"; tagBtn3451.id = "statsTagBtn";
+      tagList3451 = document.createElement("div"); tagList3451.id = "statsTagList"; tagList3451.setAttribute("role", "list"); tagList3451.hidden = true;
+      var wrap = document.createElement("div"); wrap.id = "statsTagWrap";
+      wrap.appendChild(tagBtn3451); wrap.appendChild(tagList3451);
+      var after3451 = chanList3448 || topChanEl; // sits below the channel breakdown when that exists
+      topChanEl.parentNode.insertBefore(wrap, after3451.nextSibling);
+      tagBtn3451.setAttribute("aria-controls", "statsTagList");
+      tagBtn3451.addEventListener("click", function () { tagOpen3451 = !tagOpen3451; tagBreakdownRender(); });
+    }
+    var tmap = {}, rows = [];
+    try { var raw = JSON.parse(localStorage.getItem("vp-tags.v1") || "{}"); if (raw && typeof raw === "object" && !Array.isArray(raw)) tmap = raw; } catch (e) {}
+    var byTag = {}, seen = {}, taggedSecs = 0;
+    Object.keys((stats && stats.videos) || {}).forEach(function (id) {
+      var sv = stats.videos[id] && stats.videos[id].secs, arr = tmap[id];
+      if (typeof sv !== "number" || !(sv > 0) || !Array.isArray(arr)) return;
+      var mine = {}, any = false;
+      arr.forEach(function (t) {
+        if (typeof t !== "string" || !t.trim()) return;
+        var key = t.trim().toLowerCase(); if (mine[key]) return; mine[key] = true; any = true;
+        if (!byTag[key]) byTag[key] = { name: t.trim(), s: 0 };
+        byTag[key].s += sv;
+      });
+      if (any) taggedSecs += sv;
+    });
+    rows = Object.keys(byTag).map(function (k) { return byTag[k]; }).filter(function (r) { return r.s >= 60; })
+      .sort(function (x, y) { return y.s - x.s || (x.name < y.name ? -1 : 1); });
+    if (!rows.length) { tagBtn3451.hidden = true; tagList3451.hidden = true; tagList3451.textContent = ""; return; }
+    tagBtn3451.hidden = false;
+    tagBtn3451.textContent = T(tagOpen3451 ? "Hide tag breakdown" : "Tag breakdown");
+    tagBtn3451.setAttribute("aria-expanded", tagOpen3451 ? "true" : "false");
+    tagList3451.hidden = !tagOpen3451; tagList3451.textContent = "";
+    if (!tagOpen3451) return;
+    rows.slice(0, 10).forEach(function (r) {
+      var row = document.createElement("div"); row.className = "hint"; row.setAttribute("role", "listitem");
+      row.textContent = r.name + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + Math.round(r.s / taggedSecs * 100) + "%";
+      tagList3451.appendChild(row);
+    });
+    var note = document.createElement("div"); note.className = "hint"; note.textContent = T("of time on tagged videos. A video with several tags counts for each.");
+    tagList3451.appendChild(note);
+  }
+  renderStats = (function (orig) { return function () { var r = orig.apply(this, arguments); try { tagBreakdownRender(); } catch (e) {} return r; }; })(renderStats);
+  (window.__relang = window.__relang || []).push(tagBreakdownRender);
+  tagBreakdownRender();
+
   // Menu lift (round 151): the sticky feature menu sits flat while you are at the
   // top of the page, and the moment you scroll it lifts - a soft drop shadow and a
   // brighter glass edge appear, like the floating bar on an iPhone - so the menu
