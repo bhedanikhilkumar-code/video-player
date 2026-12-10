@@ -8,9 +8,18 @@ const s=http.createServer((q,r)=>{try{const f=path.join(root,new URL(q.url,'http
 const pick=async name=>{await p.locator('#lpSubFile').setInputFiles({name,mimeType:'text/plain',buffer:Buffer.from('1\n00:00:00,000 --> 00:00:10,000\nCaption\n')});};
 const finish=async(name,error=false)=>p.evaluate(({name,error})=>{const r=window._subReads443.find(x=>x.name===name);r.readyState=2;if(error){r.onerror();return;}r.result=new TextEncoder().encode('1\n00:00:00,000 --> 00:00:10,000\nCaption\n').buffer;r.onload();},{name,error});
 await pick('Slow.srt');await pick('Newest.srt');await finish('Newest.srt');assert.match(await p.locator('#lpSubMsg').textContent(),/Newest/);await finish('Slow.srt');console.log('Caption after stale read:',await p.locator('#lpSubMsg').textContent());assert.match(await p.locator('#lpSubMsg').textContent(),/Newest/);
-// Turning off captions must also cancel a read that is still pending.
-await pick('Pending.srt');await p.locator('#lpSubOff').click();await finish('Pending.srt');assert.equal(await p.locator('#lpVideo track').count(),0);assert.match(await p.locator('#lpSubMsg').textContent(),/turned off/);
+// Round 5957: "Subtitles off" is a toggle now, not a discard. It hides the loaded track and the same
+// chip reads "Subtitles on"; the file stays loaded, so nobody has to pick it again. A read that is
+// still pending cannot be cancelled from the chip any more (it is hidden until a track exists); a
+// second pick or closing the player still discards it, which the two checks below cover.
+await pick('Toggle.srt');await finish('Toggle.srt');assert.equal(await p.locator('#lpVideo track').count(),1);
+await p.locator('#lpSubOff').click();assert.equal(await p.locator('#lpVideo track').count(),1,'the loaded file stays after Subtitles off');
+assert.equal(await p.evaluate(()=>document.querySelector('#lpVideo track').track.mode),'hidden','the track is hidden, not removed');
+assert.equal((await p.locator('#lpSubOff').textContent()).trim(),'Subtitles on','the same chip offers to bring them back');
+assert.match(await p.locator('#lpSubMsg').textContent(),/turned off/);
+await p.locator('#lpSubOff').click();assert.equal(await p.evaluate(()=>document.querySelector('#lpVideo track').track.mode),'showing','the second tap brings the same file back');
+assert.equal((await p.locator('#lpSubOff').textContent()).trim(),'Subtitles off');
 // Both stale success and stale failure are ignored after selecting a different file.
 await pick('Old-source.srt');await p.locator('#lpFile').setInputFiles(files.slice(1));await finish('Old-source.srt',true);assert.equal(await p.locator('#lpSubMsg').textContent(),'');
-await pick('Before-close.srt');await p.locator('#lpClose').click();await finish('Before-close.srt');assert.equal(await p.locator('#lpVideo track').count(),0);assert.equal(await p.locator('#lpSubMsg').textContent(),'');assert.deepEqual(errors,[]);console.log('PASS: latest local subtitle pick wins, Off cancels pending reads, and source-switch/Close discard stale success and failure callbacks.');
+await pick('Before-close.srt');await p.locator('#lpClose').click();await finish('Before-close.srt');assert.equal(await p.locator('#lpVideo track').count(),0);assert.equal(await p.locator('#lpSubMsg').textContent(),'');assert.deepEqual(errors,[]);console.log('PASS: latest local subtitle pick wins, Off toggles the loaded track, and source-switch/Close discard stale success and failure callbacks.');
 }finally{await b.close();s.close();}})().catch(e=>{console.error(e);s.close();process.exitCode=1;});
