@@ -3604,6 +3604,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Not added because history is full at {n}: ": ["जोड़े नहीं गए क्योंकि हिस्ट्री भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે હિસ્ટ્રી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the playlist list is full at {n}: ": ["जोड़ी नहीं गईं क्योंकि प्लेलिस्ट सूची भरी है ({n} तक): ", "ઉમેરી નથી કારણ કે પ્લેલિસ્ટ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the notes list is full at {n}: ": ["जोड़े नहीं गए क्योंकि नोट्स सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે નોટ્સ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
+   "Not added because the channel list is full at {n}: ": ["जोड़े नहीं गए क्योंकि चैनल सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે ચેનલ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Name this moment": ["इस पल को नाम दें", "આ ક્ષણને નામ આપો"],
    "This video already has that moment.": ["यह पल इस वीडियो में पहले से है.", "આ ક્ષણ આ વીડિયોમાં પહેલેથી છે."],
    "No moments saved for this video yet.": ["इस वीडियो के लिए अभी कोई पल सेव नहीं है.", "આ વીડિયો માટે હજુ કોઈ ક્ષણ સેવ નથી."],
@@ -16710,10 +16711,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var ln = 0;
         (Array.isArray(d.later) ? d.later : []).forEach(function (x) { if (validItem(x) && findIn(lib.later, x.id) < 0 && lib.later.length >= 50) capN++; if (validItem(x) && findIn(lib.later, x.id) < 0 && lib.later.length < 50) { var li2 = { id: x.id, title: typeof x.title === "string" ? x.title : "", ts: typeof x.ts === "number" ? x.ts : 0, pin: x.pin === true }; if (typeof x.snoozeUntil === "number" && x.snoozeUntil > Date.now() && x.snoozeUntil < Date.now() + 30 * 864e5) li2.snoozeUntil = x.snoozeUntil; if (typeof x.why === "string" && x.why.trim()) li2.why = x.why.slice(0, 200); if (typeof x.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.due)) li2.due = x.due; lib.later.push(li2); ln++; } });
         var cn = 0;
+        // Round 3324 fix 1: channels beyond the device 30 were dropped in silence.
+        var ccapN3324 = 0;
         if (Array.isArray(d.channels) && typeof vpChans !== "undefined") {
           d.channels.forEach(function (c) {
             if (!c || typeof c.n !== "string" || !c.n.trim() || typeof c.u !== "string") return;
-            if (vpChans.length >= 30) return;
+            if (vpChans.length >= 30) { ccapN3324++; return; }
             if (chanFind(c.n.trim().slice(0, 60)) >= 0) return;
             vpChans.push({ n: c.n.trim().slice(0, 60), u: /^https:\/\/(www\.)?youtube\.com\//.test(c.u) ? c.u : "" }); cn++;
           });
@@ -16933,6 +16936,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (hcapN3319) libBackupMsg.textContent += " " + T("Not added because history is full at {n}: ").replace("{n}", histCapMax395()) + hcapN3319 + ".";
         if (pcapN3320) libBackupMsg.textContent += " " + T("Not added because the playlist list is full at {n}: ").replace("{n}", PL_MAX) + pcapN3320 + ".";
         if (ncapN3323) libBackupMsg.textContent += " " + T("Not added because the notes list is full at {n}: ").replace("{n}", 200) + ncapN3323 + ".";
+        if (ccapN3324) libBackupMsg.textContent += " " + T("Not added because the channel list is full at {n}: ").replace("{n}", 30) + ccapN3324 + ".";
         // Round 526 fix 1: Watch later items always imported (ln counted them, and the
         // preview dialog named them), but the done message never said so - a backup that
         // only added Watch later entries read "Imported 0 queued, 0 favourites and 0
