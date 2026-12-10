@@ -16,9 +16,9 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  // The other statuses repaint too, and the off message survives a switch back to English.
  await p.evaluate(()=>document.getElementById('lpSubOff').click());
  await p.waitForTimeout(300);
- assert.equal(await msg(),'સબટાઇટલ બંધ કર્યા.','Gujarati off status');
+ assert.equal(await msg(),'સબટાઇટલ બંધ કર્યા. પાછા લાવવા માટે ફાઇલ ફરી પસંદ કરો.','Gujarati off status');
  await lang(1);
- assert.equal(await msg(),'Subtitles turned off.','the off status follows the switch back to English');
+ assert.equal(await msg(),'Subtitles turned off. Pick the file again to bring them back.','the off status follows the switch back to English');
  assert.deepEqual(errors,[]);
  console.log('PASS the subtitle status line follows the language, en/hi/gu');
 });
