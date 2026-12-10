@@ -14660,6 +14660,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (wantFullLater399 !== laterSearchOpen399) { laterSearchOpen399 = wantFullLater399; renderLib(); return; }
     qPickSearchPaint();
     var q = libSearch.value.trim().toLowerCase(), shown = 0, total = 0, parts = [];
+    // Round 5555 fix: the summary listed the lists in the order this function happens to walk
+    // them, so "Playlists" came fifth in the line while the page shows that list second, and
+    // Archived came last while the shelf sits above Favourites. The counts could not be read
+    // against the page top to bottom. Each part now carries its own list element and the line
+    // is ordered by where those lists actually sit in the page.
+    function part5555(ul, label, n) { return { el: ul, s: T(label) + " " + n }; }
+    function pageOrder5555(a, b) {
+      if (!a.el || !b.el || a.el === b.el) return 0;
+      return (a.el.compareDocumentPosition(b.el) & 4) ? -1 : 1;
+    }
     function inScope(s) { return libScope === "all" || libScope === s; }
     function filt(ul, items, scope, label) {
       if (!ul) return;
@@ -14690,7 +14700,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (li.dataset) li.dataset.libhide = libOk ? "" : "1";
         if (ok) { shown++; n++; }
       });
-      if (q && scoped && n) parts.push(T(label) + " " + n);
+      if (q && scoped && n) parts.push(part5555(ul, label, n));
     }
     filt(queueList, lib.queue, "queue", "Queue");
     filt(laterList, laterView(), "later", "Watch later");
@@ -14711,7 +14721,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         li.style.display = ok ? "" : "none";
         if (ok) { shown++; n++; }
       });
-      if (q && scoped && n) parts.push(T("Playlists") + " " + n);
+      if (q && scoped && n) parts.push(part5555(plList, "Playlists", n));
     }
     var contUl = $("continueList");
     if (contUl && typeof continueItems !== "undefined" && continueItems) {
@@ -14724,7 +14734,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         li.style.display = ok ? "" : "none";
         if (ok) { shown++; nc++; }
       });
-      if (q && scopedC && nc) parts.push(T("Continue watching") + " " + nc);
+      if (q && scopedC && nc) parts.push(part5555(contUl, "Continue watching", nc));
     }
     // Round 393 new 2: the Archived shelf joins the search. Until now a parked video was
     // invisible to the library search box: archive a lecture, search its title later and
@@ -14788,7 +14798,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       allBtn5551.hidden = !deadEnd5551;
       allBtn5551.style.display = deadEnd5551 ? "" : "none";
     }
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.join(" · ") : "") : T("Nothing matches. Try another word.")) : "";
+    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : T("Nothing matches. Try another word.")) : "";
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
   }
   if (libSearch) {
