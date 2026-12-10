@@ -48929,6 +48929,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Source reloaded. Press Play when ready.": ["स्रोत फिर लोड हुआ. तैयार हों तो चलाएं दबाएँ.", "સ્રોત ફરી લોડ થયો. તૈયાર થાઓ ત્યારે ચલાવો દબાવો."],
     "Retry stopped because the source changed.": ["स्रोत बदल गया इसलिए कोशिश रुकी.", "સ્રોત બદલાયો એટલે પ્રયાસ અટક્યો."],
     "The source did not become ready. Check your connection or choose the file again.": ["स्रोत तैयार नहीं हुआ. कनेक्शन जाँचें या फ़ाइल फिर चुनें.", "સ્રોત તૈયાર ન થયો. કનેક્શન તપાસો કે ફાઇલ ફરી પસંદ કરો."],
+    "This link has not sent any media yet. The host may be slow or blocking it. Check the address, then retry this source.": ["इस लिंक से अभी तक कोई मीडिया नहीं आया. होस्ट धीमा हो सकता है या इसे रोक रहा हो सकता है. पता जाँचें, फिर यही स्रोत फिर खोलें.", "આ લિંક પરથી હજી કોઈ મીડિયા આવ્યું નથી. હોસ્ટ ધીમો હોઈ શકે છે કે તેને રોકતો હોઈ શકે છે. સરનામું તપાસો, પછી આ જ સ્રોત ફરી ખોલો."],
     "The reload failed. This source is still not playable.": ["फिर लोड करना नाकाम रहा. यह स्रोत अब भी नहीं चलता.", "ફરી લોડ કરવું નિષ્ફળ ગયું. આ સ્રોત હજી પણ ચાલતો નથી."],
     "The connection failed. Check the connection and retry this source.": ["कनेक्शन टूट गया. कनेक्शन जाँचकर यही स्रोत फिर खोलें.", "કનેક્શન નિષ્ફળ થયું. કનેક્શન તપાસીને આ જ સ્રોત ફરી ખોલો."],
     "This source could not be decoded. Try another format or another copy of the file.": ["यह स्रोत पढ़ा नहीं जा सका. दूसरा फ़ॉर्मेट या फ़ाइल की दूसरी कॉपी चुनें.", "આ સ્રોત વાંચી શકાયો નહીં. બીજું ફૉર્મેટ કે ફાઇલની બીજી નકલ પસંદ કરો."],
@@ -65306,6 +65307,29 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function setFileLine5555(i, name) { fileLine5555 = { index: i, name: name, text: "" }; fileLine5555.text = fileLineText5555(); sessionMsg.textContent = fileLine5555.text; }
   var failMsg5553 = null;
   function setFailMsg5553(key) { failMsg5553 = { key: key, text: T(key) }; sessionMsg.textContent = failMsg5553.text; }
+  // Round 5560: a direct link whose host accepts the connection and then sends nothing left
+  // the app silent. The status line still read "Select one or more local files" and the
+  // recovery card sat on "Waiting for playable media..." for as long as anyone watched, so a
+  // slow link and a dead one looked identical. A link that has sent no media after ten
+  // seconds now says so, and the line goes back to the normal one as soon as media arrives.
+  var LINKWAIT5560 = "This link has not sent any media yet. The host may be slow or blocking it. Check the address, then retry this source.";
+  var linkWait5560 = null;
+  function clearLinkWait5560() { if (linkWait5560) { clearTimeout(linkWait5560); linkWait5560 = null; } }
+  function armLinkWait5560() {
+    clearLinkWait5560();
+    var src = vid.getAttribute("src") || "";
+    if (!/^https?:/i.test(src)) return;
+    linkWait5560 = setTimeout(function () {
+      linkWait5560 = null;
+      if (vid.getAttribute("src") !== src || vid.readyState >= 1 || vid.error) return;
+      setFailMsg5553(LINKWAIT5560);
+    }, 10000);
+  }
+  vid.addEventListener("loadstart", armLinkWait5560);
+  ["loadedmetadata", "canplay", "error", "emptied", "abort"].forEach(function (ev) { vid.addEventListener(ev, clearLinkWait5560); });
+  vid.addEventListener("loadedmetadata", function () {
+    if (failMsg5553 && failMsg5553.key === LINKWAIT5560) { failMsg5553 = null; sessionMsg.textContent = T(LP_DEF); }
+  });
   (window.__relang = window.__relang || []).push(function () {
     if (fileLine5555 && sessionMsg.textContent === fileLine5555.text) { fileLine5555.text = fileLineText5555(); sessionMsg.textContent = fileLine5555.text; }
     if (!failMsg5553 || sessionMsg.textContent !== failMsg5553.text) return;
