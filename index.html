@@ -17178,6 +17178,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         "Unlock it with the Lock chip on the playlist.": ["प्लेलिस्ट की लॉक चिप से इसे अनलॉक करें.", "પ્લેલિસ્ટની લૉક ચિપથી તેને અનલૉક કરો."]
       });
       Object.assign(TR_MSG, { "Playlist deleted:": ["प्लेलिस्ट हटाई:", "પ્લેલિસ્ટ કાઢી:"] });
+      // Round 5948 fix (w2): both failed-restore answers for a deleted playlist fell back to English.
+      Object.assign(TR_MSG, {
+        "Could not restore it: a playlist with that name exists now.": ["वापस नहीं लाया जा सका: इस नाम की प्लेलिस्ट अब मौजूद है.", "પાછું લાવી શકાયું નહીં: આ નામની પ્લેલિસ્ટ હવે છે."],
+        "Could not restore it: the playlist list is full at 30.": ["वापस नहीं लाया जा सका: प्लेलिस्ट सूची 30 पर भर गई है.", "પાછું લાવી શકાયું નહીં: પ્લેલિસ્ટ યાદી 30 પર ભરાઈ ગઈ છે."]
+      });
       btn(T("Delete"), "pl-del", async function () {
         if (pl.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); return; }
         if (!await vpConfirm(T("Delete the playlist") + " \"" + pl.name + "\"? " + T("Your queue stays as it is."), T("Delete"))) return;
@@ -29686,7 +29691,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "Nothing removed lately. Videos you take out of Favourites or Watch later wait here for 30 days.": ["हाल में कुछ नहीं हटाया. पसंदीदा या बाद में देखें से हटाए वीडियो यहां 30 दिन रहते हैं.", "તાજેતરમાં કંઈ કાઢ્યું નથી. મનપસંદ કે પછી જોવામાંથી કાઢેલા વીડિયો અહીં 30 દિવસ રહે છે."],
     "Restored": ["वापस लाया गया", "પાછું લાવ્યા"],
     "Already in that list.": ["पहले से उसी सूची में है.", "પહેલેથી તે યાદીમાં છે."],
-    "Bin emptied": ["बिन खाली हुआ", "બિન ખાલી થયું"]
+    "Bin emptied": ["बिन खाली हुआ", "બિન ખાલી થયું"],
+    // Round 5948 fix (w2): these three bin notes had no translation row, so Empty bin's two
+    // answers and the 20-removal cap line stayed English in Hindi and Gujarati.
+    "Bin is already empty": ["बिन पहले से खाली है", "બિન પહેલેથી ખાલી છે"],
+    "Bin restored": ["बिन वापस आ गई", "બિન પાછી આવી"],
+    "The bin keeps the last 20 removals - anything older cannot be brought back.": ["बिन में पिछले 20 हटाए हुए ही रहते हैं - उससे पुराने वापस नहीं आ सकते.", "બિનમાં છેલ્લા 20 દૂર કરેલા જ રહે છે - તેનાથી જૂનાં પાછાં ન આવે."]
   });
   var BIN_KEY = "vp-bin.v1", binItems = [], binPrev = null;
   try { var bin0 = JSON.parse(localStorage.getItem(BIN_KEY) || "null"); if (Array.isArray(bin0)) { binItems = bin0.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < 30 * 86400000; }).slice(0, 20); if (binItems.length !== bin0.length) { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); } catch (e1) {} } } } catch (e) {}
