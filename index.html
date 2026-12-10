@@ -30507,11 +30507,14 @@ toast(T('History saved as CSV'));});
 Object.assign(TR_MSG, {"Watch later overlap": ["बाद में देखें और पसंदीदा में दोहराव", "પછી જુઓ અને ફેવરિટમાં બેવડું"], "Also in Favourites:": ["पसंदीदा में भी:", "ફેવરિટમાં પણ:"], "remove from Watch later": ["बाद में देखें से हटाएँ", "પછી જુઓમાંથી દૂર કરો"], "Removed from Watch later:": ["बाद में देखें से हटाए:", "પછી જુઓમાંથી દૂર કર્યા:"]});
 (function(){var row=$('laterOverlap');if(!row)return;
 var b=document.createElement('button');b.type='button';b.className='chip';b.id='laterOverlapBtn';row.appendChild(b);var n=0;
-function paint(){var f={};lib.favs.forEach(function(x){f[x.id]=1;});n=lib.later.filter(function(x){return f[x.id];}).length;row.hidden=!n;
+// Round 7369 fix: the overlap chip counted and removed pinned Watch later rows too, while Tidy Watch later never
+// lists a pinned row and the rest of the app treats a pin as untouchable by bulk clean-ups.
+function paint(){var f={};lib.favs.forEach(function(x){f[x.id]=1;});n=lib.later.filter(function(x){return f[x.id]&&x.pin!==true;}).length;row.hidden=!n;
 b.textContent=T('Also in Favourites:')+' '+n+' - '+T('remove from Watch later');}
 b.addEventListener('click',function(){var f={};lib.favs.forEach(function(x){f[x.id]=1;});var snap=lib.later.slice();
-lib.later=snap.filter(function(x){return !f[x.id];});var gone=snap.length-lib.later.length;if(!gone)return;saveLib();renderLib();
-toastUndo(T('Removed from Watch later:')+' '+gone,function(){lib.later=snap;saveLib();renderLib();},T('Watch later list restored'));});
+var pinKept7369=snap.filter(function(x){return f[x.id]&&x.pin===true;}).length;
+lib.later=snap.filter(function(x){return !(f[x.id]&&x.pin!==true);});var gone=snap.length-lib.later.length;if(!gone){if(pinKept7369)toast(T('The overlapping videos are all pinned - unpin them first.'));return;}saveLib();renderLib();
+toastUndo(T('Removed from Watch later:')+' '+gone+(pinKept7369?' · '+pinKept7369+' '+T('pinned videos were kept'):''),function(){lib.later=snap;saveLib();renderLib();},T('Watch later list restored'));});
 var mo=window.MutationObserver?new MutationObserver(function(){mo.disconnect();paint();attach();}):null;
 function attach(){if(!mo)return;['laterList','favList'].forEach(function(id){var e=$(id);if(e)mo.observe(e,{childList:true});});}
 attach();(window.__relang=window.__relang||[]).push(paint);paint();})();
