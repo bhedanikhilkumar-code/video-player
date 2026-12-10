@@ -15326,7 +15326,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function libPlMatchLine5562(li, terms, parsed) {
     var nameEl = li.querySelector(".pl-name");
     var lowName = (nameEl ? nameEl.textContent : "").toLowerCase();
-    if (terms.some(function (t) { return t && lowName.indexOf(t) !== -1; })) return;
+    // Round 5616: a marked name may explain only part of a multi-word match.
+    var remaining = terms.filter(function (t) { return t && lowName.indexOf(t) === -1; });
+    if (terms.length && !remaining.length) return;
+    terms = remaining;
     var idx = Number(li.dataset ? li.dataset.playlistIndex : NaN);
     var pl = Number.isInteger(idx) && typeof playlists !== "undefined" && playlists ? playlists[idx] : null;
     if (!pl || !pl.items) return;
