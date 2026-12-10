@@ -72973,7 +72973,13 @@ html.low-fx main.main.lang-swap { animation: none; }
     b.style.setProperty("--p", p);
   }
   window.addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
-  upd();
+  // Round 5544 (performance): upd() ran once during startup, and reading documentElement.scrollHeight
+  // there forced a full layout of the 8468-node page in the middle of the main script - 108ms of
+  // startup script time for a ring that starts at --p:0 in the CSS above, which is exactly what a page
+  // at the top shows. The first update now waits for the load event (the layout is already clean by
+  // then), and every later one comes from the scroll handler.
+  if (document.readyState === "complete") setTimeout(upd, 0);
+  else window.addEventListener("load", function () { setTimeout(upd, 0); });
 })();
 </script>
 <style id="r47-a2hs">
