@@ -14704,18 +14704,30 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     libSearch.addEventListener("keydown", function (e) {
       if (e.key !== "Enter") return;
       if (!libSearch.value.trim()) return;
-      var uls = [queueList, laterList, $("archList388"), favList, histList, $("continueList")], hit = null;
+      // Round 5549 fix: the saved playlists were the one list this walk never looked at, so
+      // when a playlist was the only match the summary counted it ("\u00b7 Playlists 1") and
+      // Enter answered "No match to open." over the row on screen. Playlists sit right after
+      // the queue on the page, so they are walked there; their open control is the cover
+      // that plays them (an empty playlist has none, and is skipped).
+      var uls = [queueList, plList, laterList, $("archList388"), favList, histList, $("continueList")], hit = null;
       for (var ui = 0; ui < uls.length && !hit; ui++) {
         var ul = uls[ui]; if (!ul) continue;
         var lis = ul.children;
         for (var li2 = 0; li2 < lis.length; li2++) {
           var row = lis[li2];
           if (row.style && row.style.display === "none") continue;
-          var open = row.querySelector && row.querySelector(".lib-open");
+          var open = row.querySelector && row.querySelector(".lib-open, .pl-cover");
           if (open && open.offsetParent !== null) { hit = open; break; }
         }
       }
-      if (hit) { e.preventDefault(); hit.click(); toast(T("Opened the first match.")); }
+      if (hit) {
+        e.preventDefault();
+        // A playlist's own "Playing the playlist: ..." note (with its Undo) is the right
+        // word for that match, so the generic note is left for the row lists only.
+        var wasPl5549 = hit.classList && hit.classList.contains("pl-cover");
+        hit.click();
+        if (!wasPl5549) toast(T("Opened the first match."));
+      }
       else toast(T("No match to open."));
     });
   }
