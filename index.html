@@ -14844,6 +14844,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     Array.prototype.forEach.call(root.querySelectorAll(".has-notehit5559"), function (li) { li.classList.remove("has-notehit5559"); });
     Array.prototype.forEach.call(root.querySelectorAll(".lib-taghit5560"), function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
     Array.prototype.forEach.call(root.querySelectorAll(".lib-plhit5562"), function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
+    Array.prototype.forEach.call(root.querySelectorAll(".has-chanhit5564"), function (li) { li.classList.remove("has-chanhit5564"); });
     Array.prototype.forEach.call(root.querySelectorAll(".has-taghit5560"), function (li) { li.classList.remove("has-taghit5560"); });
   }
   function libHlPaint5558(el, terms) {
@@ -14936,6 +14937,35 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     li.classList.add("has-notehit5559");
     var open = li.querySelector(".lib-open");
     if (open) open.appendChild(line); else li.appendChild(line);
+  }
+  // Round 5564: channel:name filters rows by the channel the app has learned for each video.
+  // The row does show that channel under its title, but the search never marked it, so the one
+  // word that explained the row was the one word left plain. The matched run inside that
+  // channel line is marked like the title.
+  var libChanRaw5564 = null, libChanMap5564 = {};
+  function libChan5564(id) {
+    if (!id) return "";
+    var raw = "";
+    try { raw = localStorage.getItem("vp-chanmap.v1") || ""; } catch (e) {}
+    if (raw !== libChanRaw5564) {
+      libChanRaw5564 = raw;
+      try { var m = JSON.parse(raw || "{}"); libChanMap5564 = (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { libChanMap5564 = {}; }
+    }
+    var c = libChanMap5564[id];
+    return typeof c === "string" ? c : "";
+  }
+  function libChanMark5564(li, parsed) {
+    if (!parsed || !parsed.chans) return;
+    var want = parsed.chans.filter(function (c) { return !c.neg; });
+    if (!want.length) return;
+    var el = li.querySelector(".later-chan468");
+    if (!el) return;
+    var chan = (el.textContent || "").trim();
+    var low = chan.toLowerCase();
+    if (!chan) return;
+    if (!want.every(function (c) { return low.indexOf(c.name) >= 0; })) return;
+    libHlPaint5558(el, want.map(function (c) { return c.name; }));
+    li.classList.add("has-chanhit5564");
   }
   // Round 5562: a playlist row matches on its name and on the titles of the videos inside it,
   // so a search could bring back a playlist whose name had nothing to do with the word - the
@@ -15203,6 +15233,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           libNoteLine5559(li, hlTitle5559, hlTerms5558);
           libTagLine5560(li, hlParsed5560);
           libPlMatchLine5562(li, hlTerms5558);
+          libChanMark5564(li, hlParsed5560);
         });
       });
     }
