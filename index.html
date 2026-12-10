@@ -19705,6 +19705,62 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     } catch (e) { toast(T("Could not copy. Try again.")); }
   });
 
+
+  // Round 3449 feature: "Month report" saves a text file for the calendar month so far - the month's
+  // total, how many days had watching, the best day, a subtotal for each calendar week (Monday to
+  // Sunday, cut at the month's edges) and one line per day. It reads the same per-day numbers as the
+  // card and the other exports; nothing new is stored and the file never leaves the device.
+  (function () {
+    var csvB = $("statsCsvBtn"); if (!csvB || !csvB.parentNode) return;
+    Object.assign(TR_MSG, {
+    "Total watched": ["\u0915\u0941\u0932 \u0926\u0947\u0916\u093e", "\u0a95\u0ac1\u0ab2 \u0a9c\u0acb\u0aaf\u0ac1\u0a82"],
+    "Month report": ["\u092e\u0939\u0940\u0928\u0947 \u0915\u0940 \u0930\u093f\u092a\u094b\u0930\u094d\u091f", "\u0aae\u0ab9\u0abf\u0aa8\u0abe\u0aa8\u0acb \u0a85\u0ab9\u0ac7\u0ab5\u0abe\u0ab2"],
+    "Month report saved as a text file": ["\u092e\u0939\u0940\u0928\u0947 \u0915\u0940 \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0939\u0941\u0908", "\u0aae\u0ab9\u0abf\u0aa8\u0abe\u0aa8\u0acb \u0a85\u0ab9\u0ac7\u0ab5\u0abe\u0ab2 \u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0ac7\u0ab5 \u0aa5\u0aaf\u0acb"],
+    "Days with watching": ["\u0926\u0947\u0916\u0928\u0947 \u0935\u093e\u0932\u0947 \u0926\u093f\u0928", "\u0a9c\u0acb\u0ab5\u0abe\u0aa8\u0abe \u0aa6\u0abf\u0ab5\u0ab8\u0acb"],
+    "By week": ["\u0939\u092b\u093c\u094d\u0924\u0947 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0a85\u0aa0\u0ab5\u0abe\u0aa1\u0abf\u0aaf\u0abe \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"],
+    "By day": ["\u0926\u093f\u0928 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0aa6\u0abf\u0ab5\u0ab8 \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"]
+    });
+    var mrBtn = document.createElement("button"); mrBtn.type = "button"; mrBtn.className = "chip"; mrBtn.id = "statsMonthReportBtn";
+    csvB.parentNode.insertBefore(mrBtn, csvB.nextSibling);
+    function mrPaint() { mrBtn.textContent = T("Month report"); }
+    (window.__relang = window.__relang || []).push(mrPaint); mrPaint();
+    mrBtn.addEventListener("click", function () {
+      var loc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
+      var now = new Date(), y = now.getFullYear(), m = now.getMonth(), last = now.getDate();
+      var secs = [], total = 0, watched = 0, bestI = -1;
+      for (var k = 1; k <= last; k++) {
+        var sv = Math.floor(stats.days[dayKey(new Date(y, m, k))] || 0);
+        secs.push(sv); total += sv; if (sv > 0) watched++;
+        if (sv > 0 && (bestI < 0 || sv > secs[bestI])) bestI = k - 1;
+      }
+      if (total <= 0) { toast(T("No watch stats yet.")); return; }
+      var dl = function (k) { return new Date(y, m, k).toLocaleDateString(loc, { day: "numeric", month: "short" }); };
+      var lines = [];
+      lines.push(T("Month report") + " - " + new Date(y, m, 1).toLocaleDateString(loc, { month: "long", year: "numeric" }));
+      lines.push(T("Total watched") + ": " + fmtWatch(total));
+      lines.push(T("Days with watching") + ": " + watched + "/" + last);
+      lines.push(T("Best day:") + " " + new Date(y, m, bestI + 1).toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" }) + " \u00b7 " + fmtWatch(secs[bestI]));
+      lines.push("");
+      lines.push(T("By week") + ":");
+      var start = 1;
+      while (start <= last) {
+        var dow = (new Date(y, m, start).getDay() + 6) % 7, end = Math.min(last, start + (6 - dow)), sub = 0;
+        for (var q = start; q <= end; q++) sub += secs[q - 1];
+        lines.push(dl(start) + (end > start ? " - " + dl(end) : "") + ": " + (sub > 0 ? fmtWatch(sub) : T("No watching")));
+        start = end + 1;
+      }
+      lines.push("");
+      lines.push(T("By day") + ":");
+      for (var d2 = 1; d2 <= last; d2++) lines.push(new Date(y, m, d2).toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" }) + ": " + (secs[d2 - 1] > 0 ? fmtWatch(secs[d2 - 1]) : T("No watching")));
+      try {
+        var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/plain" }));
+        a.download = "video-player-month-report-" + dayKey(now).slice(0, 7) + ".txt";
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        toast(T("Month report saved as a text file"));
+      } catch (e) { toast(T("Could not save the file. Try again.")); }
+    });
+  })();
+
   // Subtitles: the official captions module of the YouTube iframe player, plus a language shortcut.
   var ccBtn = $("ccBtn"), ccLangChips = $("ccLangChips");
   var CC_LANGS = [["auto", "Auto"], ["en", "English"], ["hi", "Hindi"], ["gu", "Gujarati"]];
