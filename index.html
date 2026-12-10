@@ -124,6 +124,12 @@ window.vpReducedMotion = function () {
      4.13:1. Tie the placeholder to the theme's ink at 68% instead, so it stays above
      5.4:1 in light, dark and OLED, and still reads as a hint rather than typed text. */
   ::placeholder { color: color-mix(in srgb, var(--ink) 68%, transparent); opacity: 1; }
+  /* Round 3352: the saved-search row wrapped, so ten saved searches took ten 48px lines -
+     588px of the library card on a phone before a single list was on screen. The row is a
+     strip that scrolls sideways instead: one line, every saved search still reachable, and
+     the half-visible pill at the edge shows there is more to the right. */
+  #ssRow { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; scrollbar-width: thin; }
+  #ssRow > * { flex: 0 0 auto; }
   .actions { display: flex; gap: 10px; margin-top: 10px; }
   .actions > button { flex: 1; }
   .btn {
@@ -1560,6 +1566,12 @@ html.low-fx section::after, html.high-contrast section::after { content: none !i
 <style id="r85-mini-clear">
 /* While the mini player floats, the library panel stops above it and the page keeps room at the bottom, so it never covers playlist buttons */
 html.mini-on body { padding-bottom: 316px; }
+/* Round 3353: with the mini player docked the page keeps 316px clear at the bottom so the
+   end of the page is not behind the dock, but the browser's own scroll-into-view (Tab to a
+   control, an anchor jump, focus after a search) still lined a control up with the very
+   bottom edge - straight behind the dock. Reserve the dock's measured height as scroll
+   padding too, so anything the page scrolls to stops above it. Layout does not change. */
+html.mini-on { scroll-padding-bottom: 332px; }
 @media (min-width: 1040px) {
   html.mini-on:not(.mini-left) .side { max-height: calc(100dvh - var(--nav-clearance, 16px) - 316px); }
 }
@@ -3883,6 +3895,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   /* Toast feedback: one short note at the bottom for actions that used to be silent or
      only changed a far-away status line. role=status so screen readers announce it. */
   var toastEl = null, toastTimer = 0;
+  /* Round 3353: the docked player's measured size was recorded only when the first toast was
+     built, so until then anything else that needs it (the scroll padding that keeps a focused
+     control clear of the dock) saw nothing. Watch the dock from the start. */
+  function meterDock3353() {
+    var d = document.getElementById("playerDock");
+    if (!d || !window.ResizeObserver) return false;
+    new ResizeObserver(function () {
+      var r = d.getBoundingClientRect();
+      document.documentElement.style.setProperty("--vp-dock-h", Math.round(r.height) + "px");
+      document.documentElement.style.setProperty("--vp-dock-w", Math.round(r.width) + "px");
+    }).observe(d);
+    return true;
+  }
+  if (!meterDock3353()) document.addEventListener("DOMContentLoaded", meterDock3353);
   function toast(msg, ms) {
     if (!msg) return;
     // Round 3332: the toast is fixed to the bottom edge, which is exactly where the
@@ -3911,16 +3937,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         clearTimeout(toastTimer); toastEl.classList.remove("show");
       });
       document.body.appendChild(toastEl);
-      // Round 3363: keep the docked mini player's measured size on the page so the toast can
-      // sit above it in portrait or beside it on a landscape phone, instead of under it.
-      try {
-        var dockEl3363 = document.getElementById("playerDock");
-        if (dockEl3363 && window.ResizeObserver) new ResizeObserver(function () {
-          var r = dockEl3363.getBoundingClientRect();
-          document.documentElement.style.setProperty("--vp-dock-h", Math.round(r.height) + "px");
-          document.documentElement.style.setProperty("--vp-dock-w", Math.round(r.width) + "px");
-        }).observe(dockEl3363);
-      } catch (e) {}
+      // Round 3363: the docked mini player's measured size keeps the toast above it in
+      // portrait or beside it on a landscape phone; Round 3353 moved that measurement to
+      // the start of this block so it no longer waits for the first toast.
     }
     // Round 165 fix: a fresh toast used to wipe a still-live Undo button with the
     // old text (textContent replaces every child), so an Undo that a follow-up note
@@ -10833,6 +10852,28 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   $("miniClose").addEventListener("click", function() { miniDismissed = true; send("pauseVideo"); setMini(false); });
   var miniRaf = 0;
   window.addEventListener("scroll", function() { if (!miniRaf) miniRaf = requestAnimationFrame(function() { miniRaf = 0; updateMini(); }); }, {passive:true});
+  /* Round 3353: the docked mini player is a fixed box over the bottom corner, and the browser
+     scrolls a control it brings into view (Tab, an anchor jump) to the very bottom edge - so
+     focus could land behind the dock. When that happens, nudge the page so the control sits
+     just above the dock instead. Nothing moves unless focus is actually behind it. */
+  document.addEventListener("focusin", function (e) {
+    var t = e.target;
+    if (!t || !t.getBoundingClientRect || (t.closest && t.closest("#playerDock"))) return;
+    if (!playerDock.classList.contains("is-mini")) return;
+    var d = playerDock.getBoundingClientRect(), r = t.getBoundingClientRect();
+    if (r.bottom <= d.top || r.top >= d.bottom || r.right <= d.left || r.left >= d.right) return;
+    var by = Math.ceil(r.bottom - d.top + 12);
+    if (by <= 0) return;
+    // the control may live in a panel that scrolls on its own (the sidebar), so scroll
+    // whichever box actually holds it rather than always the page
+    var box = null, n = t.parentElement;
+    while (n && n !== document.body) {
+      var st = getComputedStyle(n);
+      if (/(auto|scroll)/.test(st.overflowY) && n.scrollHeight > n.clientHeight + 1) { box = n; break; }
+      n = n.parentElement;
+    }
+    if (box) box.scrollTop += by; else window.scrollBy(0, by);
+  }, true);
   window.addEventListener("resize", updateMini);
   window.addEventListener("vp-ask-closed435", updateMini);
   document.addEventListener("fullscreenchange", updateMini);
@@ -34296,7 +34337,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     list = readList();
     function persist(next) { try { localStorage.setItem(KEY, JSON.stringify(next)); list = next; return true; } catch (e) { storageWarn(); toast(T("Not saved. Your text is still here.")); return false; } }
     window.addEventListener("storage",function(e){if(e.key===KEY||e.key===null){list=readList();paint();}});
-    var row = document.createElement("div"); row.id = "ssRow"; row.className = "row"; row.style.cssText = "align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px";
+    var row = document.createElement("div"); row.id = "ssRow"; row.className = "row"; row.style.cssText = "align-items:center;gap:6px;margin-top:6px";
     rs.parentNode.insertBefore(row, rs.nextSibling);
     function run(q) { libSearch.value = q; libSearch.dispatchEvent(new Event("input", { bubbles: true })); try { libSearch.focus({ preventScroll: true }); } catch (e) {} }
     function paint() {
