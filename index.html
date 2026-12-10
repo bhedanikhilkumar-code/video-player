@@ -17143,7 +17143,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       a.download = "video-player-playlists.txt";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      plSay(withItems.length === 1 ? T("1 playlist saved as a text file.") : T("All {n} playlists saved as a text file.").replace("{n}", withItems.length));
+      // Round 7355: playlists with no videos are skipped by design, but the line still said "All N
+      // playlists saved" with N counting only the non-empty ones, so a skipped list was invisible.
+      var empty7355 = playlists.length - withItems.length;
+      plSay((withItems.length === 1 ? T("1 playlist saved as a text file.") : T("All {n} playlists saved as a text file.").replace("{n}", withItems.length)) + (empty7355 ? " " + (empty7355 === 1 ? T("1 empty playlist was skipped.") : empty7355 + " " + T("empty playlists were skipped.")) : ""));
     } catch (e) { plSay(T("Could not copy. Try again.")); }
   });
   (window.__relang = window.__relang || []).push(plAllTxtPaint); plAllTxtPaint();
