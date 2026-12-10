@@ -43544,7 +43544,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var libHidden = !!(li.dataset && li.dataset.libhide === "1");
         if (!li.dataset || li.dataset.qi == null) { li.style.display = libHidden ? "none" : ""; return; }
         tot++;
-        var show = !q || (li.textContent || "").toLowerCase().indexOf(q) >= 0;
+        // Round 5565: the row's own text was matched through li.textContent, which also holds
+        // the action chips - Remove, Pin, Add to queue, Rename - so filtering the queue for
+        // "remove" or "pin" brought back every row, none of which said it. Only the part of the
+        // row that carries the video (title, channel, note) is read now.
+        var openEl = li.querySelector ? li.querySelector(".lib-open") : null;
+        var hay = ((openEl ? openEl.textContent : li.textContent) || "").toLowerCase();
+        var show = !q || hay.indexOf(q) >= 0;
         if (show) own++;
         li.dataset.qfhide = show ? "" : "1";
         li.style.display = (show && !libHidden) ? "" : "none";
