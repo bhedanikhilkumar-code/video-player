@@ -3556,6 +3556,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "When you watch": ["आप कब देखते हैं", "તમે ક્યારે જુઓ છો"],
    "Watch time by hour of day": ["दिन के किस घंटे कितना देखा", "દિવસના કયા કલાકે કેટલું જોયું"],
    "You mostly watch in the morning.": ["आप ज़्यादातर सुबह देखते हैं.", "તમે મોટાભાગે સવારે જુઓ છો."],
+   "Your watching is spread across the day.": ["आपका देखना दिन भर में फैला है.", "તમારું જોવું આખા દિવસમાં ફેલાયેલું છે."],
    "You mostly watch in the afternoon.": ["आप ज़्यादातर दोपहर देखते हैं.", "તમે મોટાભાગે બપોરે જુઓ છો."],
    "You mostly watch in the evening.": ["आप ज़्यादातर शाम को देखते हैं.", "તમે મોટાભાગે સાંજે જુઓ છો."],
    "You mostly watch at night.": ["आप ज़्यादातर रात को देखते हैं.", "તમે મોટાભાગે રાતે જુઓ છો."],
@@ -19001,7 +19002,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           var topBk = 0;
           for (var bi = 1; bi < 4; bi++) if (bk[bi] > bk[topBk]) topBk = bi;
           var bFull = [T("You mostly watch in the morning."), T("You mostly watch in the afternoon."), T("You mostly watch in the evening."), T("You mostly watch at night.")];
-          hSum.textContent = bFull[topBk] + " (" + Math.round(bk[topBk] / hTot * 100) + "%)";
+          // Round 3439 fix: the line named a habit whatever the numbers said, so watching spread over
+          // the whole day read "You mostly watch in the morning. (29%)" - a habit it had just
+          // disproved. A block has to hold at least 40% of the watching before the line names it;
+          // below that the honest line is that the watching is spread across the day.
+          var topShare = hTot > 0 ? bk[topBk] / hTot : 0;
+          hSum.textContent = topShare >= 0.4 ? bFull[topBk] + " (" + Math.round(topShare * 100) + "%)" : T("Your watching is spread across the day.");
         } else {
           hSum.textContent = T("Hours count from today on - watch a little and your pattern shows up.");
         }
