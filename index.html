@@ -5701,7 +5701,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 228 fix: the text file listed raw lib.later - filtered-out and view-sorted rows
     // came out different from the card. It now saves the same visible list the card shows.
     if (!lib.later.length) { toast(T("Nothing in Watch later yet.")); return; }
-    var text = laterView().map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n";
+    // Round 7366 fix: the guard above reads the stored list, but the file is built from the filtered view, so a
+    // filter hiding every row (Only unwatched, Hide shorts, a length filter) downloaded an empty file while the
+    // toast still said Watch later was saved. The view itself is checked now.
+    var lv7366 = laterView();
+    if (!lv7366.length) { toast(T("Nothing to save - the filters hide every video in Watch later.")); return; }
+    var text = lv7366.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n";
     try {
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-watch-later.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
