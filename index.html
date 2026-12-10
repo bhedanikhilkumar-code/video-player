@@ -3473,6 +3473,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Tap Play on the local player to continue. Your browser blocked automatic playback.": ["जारी रखने के लिए लोकल प्लेयर में चलाएं दबाएं. आपके ब्राउज़र ने ऑटो-प्ले रोका.", "ચાલુ રાખવા લોકલ પ્લેયરમાં ચલાવો દબાવો. તમારા બ્રાઉઝરે ઓટો-પ્લે રોક્યો."],
    "This file could not be played. Try a format your browser supports or choose Next file.": ["यह फ़ाइल नहीं चल सकी. अपने ब्राउज़र के सपोर्टेड फॉर्मेट की कोशिश करें या अगली फ़ाइल चुनें.", "આ ફાઇલ ન ચાલી શકી. તમારા બ્રાઉઝરના સપોર્ટેડ ફોર્મેટ અજમાવો અથવા આગળની ફાઇલ પસંદ કરો."],
    "This file is empty (0 bytes). Choose another file.": ["यह फ़ाइल खाली है (0 बाइट). दूसरी फ़ाइल चुनें.", "આ ફાઇલ ખાલી છે (0 બાઇટ). બીજી ફાઇલ પસંદ કરો."],
+   "This link could not be played. Check the address or try another link.": ["यह लिंक नहीं चल सका. पता जाँचें या दूसरी लिंक आज़माएँ.", "આ લિંક ન ચાલી શકી. સરનામું તપાસો અથવા બીજી લિંક અજમાવો."],
    "Play a file first": ["पहले फ़ाइल चलाएं", "પહેલા ફાઇલ ચલાવો"],
    "PiP not available": ["PiP उपलब्ध नहीं", "PiP ઉપલબ્ધ નથી"],
    "Exit PiP": ["PiP बंद करें", "PiP બંધ કરો"],
@@ -65145,7 +65146,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   vid.addEventListener("error",function(){
     // Round 5548: a zero-byte file is not an unsupported format, but this said it was, which
     // sends the user off to transcode a file that has nothing in it. Name the real problem.
-    var f5548=localFiles[localIndex],empty5548=!!(f5548&&f5548.size===0&&/^blob:/i.test(vid.getAttribute("src")||""));
+    // Round 5551: the same line also greeted a failing direct link, where "try a format your
+    // browser supports" is advice the user cannot act on: they did not encode that video and
+    // cannot re-encode it. A link gets link advice, a picked file keeps the format advice.
+    var src5551=vid.getAttribute("src")||"";
+    if (/^https?:/i.test(src5551)) { sessionMsg.textContent=T("This link could not be played. Check the address or try another link."); return; }
+    var f5548=localFiles[localIndex],empty5548=!!(f5548&&f5548.size===0&&/^blob:/i.test(src5551));
     sessionMsg.textContent=T(empty5548?"This file is empty (0 bytes). Choose another file.":"This file could not be played. Try a format your browser supports or choose Next file.");
   });
   document.addEventListener("vp-youtube-selected",function(){localSessionOwned443=false;vid.pause(); if(session) {session.metadata=null;session.playbackState="none";["play","pause","previoustrack","nexttrack","seekbackward","seekforward","seekto"].forEach(function(n){mediaAction(n,null);});}});
