@@ -15203,9 +15203,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var hit = null;
     pl.items.some(function (x) {
       var named = typeof customName480 === "function" ? customName480(x.id) : "";
-      var hay = ((x.title || "") + " " + x.id + " " + (named || "")).toLowerCase();
-      if (terms.some(function (t) { return t && hay.indexOf(t) !== -1; })) { hit = named || x.title || x.id; return true; }
-      return false;
+      // Round 5610: a nickname can differ from the field that actually matched.
+      hit = [named, x.title || "", x.id || ""].find(function (field) {
+        var low = field.toLowerCase();
+        return terms.some(function (t) { return t && low.indexOf(t) !== -1; });
+      });
+      return !!hit;
     });
     if (!hit) return;
     var line = document.createElement("span");
