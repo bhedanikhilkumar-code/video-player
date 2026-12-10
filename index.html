@@ -67694,6 +67694,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     subHidden = false;
     if (subOff) { subOff.hidden = true; subOff.textContent = T("Subtitles off"); subOff.setAttribute("aria-pressed", "true"); }
     if (subRm5958) subRm5958.hidden = true;
+    if (window.__vpSubSyncClear5959) window.__vpSubSyncClear5959();
   }
   var SUB_SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"]];
   function ccSizeApply() {
@@ -70456,6 +70457,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // stored builder has to go with it - otherwise the next language switch rebuilt the old
   // "Subtitles shifted by ..." message for a file that is no longer loaded.
   function say5533Clear() { say5533 = null; msg.textContent = ""; }
+  // Round 5959 fix (w2): removing the subtitle file left this row as it was - a file that is gone
+  // still had "+1.0 s" in the readout and "Subtitles shifted by +1.0 s." under it, and F6/F7 would
+  // have answered "Load a subtitle file first" over that stale claim. The row goes back to zero and
+  // the line clears when the file leaves.
+  window.__vpSubSyncClear5959 = function () {
+    offset = 0; shiftedAway5531 = 0;
+    if (myUrl) { try { URL.revokeObjectURL(myUrl); } catch (e0) {} myUrl = null; }
+    say5533Clear();
+    val.textContent = fmtOff();
+    marks();
+  };
   function apply() {
     val.textContent = fmtOff();
     marks();
