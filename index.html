@@ -16135,15 +16135,18 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // like the other add paths, and the usual Undo toast takes the whole batch back.
       btn(T("To Watch later"), "", function () {
         if (!pl.items.length) { plSay(T("This playlist has no videos yet.")); return; }
-        var snapWL = lib.later.slice(), nWL = 0, dupWL = 0;
+        // Round 7348: the cap skip was silent here - parking a six-video playlist into a nearly full
+        // Watch later said only "Parked in Watch later: 2", so the four videos left out were never
+        // named, while every other add path counts its cap drops.
+        var snapWL = lib.later.slice(), nWL = 0, dupWL = 0, fullWL = 0;
         pl.items.forEach(function (x) {
           if (findIn(lib.later, x.id) >= 0) { dupWL++; return; }
-          if (lib.later.length >= 50) return;
+          if (lib.later.length >= 50) { fullWL++; return; }
           lib.later.push({ id: x.id, title: x.title || titleFor(x.id) || "", ts: Date.now() }); nWL++;
         });
         if (!nWL) { plSay(dupWL ? T("Those videos are already in Watch later (or the list is full at 50).") : T("Watch later is full at 50 videos.")); return; }
         saveLib(); renderLib();
-        plSay(T("Parked in Watch later:") + " " + nWL + " (" + pl.name + ").");
+        plSay(T("Parked in Watch later:") + " " + nWL + " (" + pl.name + ")." + (fullWL ? " " + fullWL + " " + T("left out - Watch later is full at 50.") : ""));
         toastUndo(T("Parked in Watch later:") + " " + nWL, function () { lib.later = snapWL; saveLib(); renderLib(); }, T("Watch later list restored"));
       });
       btn(T("Queue playlist next"), "", function () { plQueueNext202(pl); });
