@@ -3633,6 +3633,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Not added because the playlist list is full at {n}: ": ["जोड़ी नहीं गईं क्योंकि प्लेलिस्ट सूची भरी है ({n} तक): ", "ઉમેરી નથી કારણ કે પ્લેલિસ્ટ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the notes list is full at {n}: ": ["जोड़े नहीं गए क्योंकि नोट्स सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે નોટ્સ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the channel list is full at {n}: ": ["जोड़े नहीं गए क्योंकि चैनल सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે ચેનલ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
+   "Not added because the recently removed list is full at {n}: ": ["जोड़े नहीं गए क्योंकि हाल में हटाए गए की सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે તાજેતરમાં કાઢેલા યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the lyrics list is full at {n}: ": ["जोड़े नहीं गए क्योंकि लिरिक्स सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે લિરિક્સ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the moment lists are full: ": ["जोड़े नहीं गए क्योंकि पल की सूचियां भरी हैं: ", "ઉમેર્યા નથી કારણ કે ક્ષણોની યાદીઓ ભરાઈ ગઈ છે: "],
    "Not added because the practice loop lists are full: ": ["जोड़े नहीं गए क्योंकि अभ्यास लूप सूचियां भरी हैं: ", "ઉમેર્યા નથી કારણ કે પ્રેક્ટિસ લૂપ યાદીઓ ભરાઈ ગઈ છે: "],
@@ -17018,7 +17019,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         }
         var s = d.settings && typeof d.settings === "object" ? d.settings : null, gotSettings = false;
         var binN3316 = 0;
-        if (Array.isArray(d.bin) && typeof window.__vpBinMerge === "function") { binN3316 = window.__vpBinMerge(d.bin) || 0; if (binN3316) gotSettings = true; }
+        var binDrop7332 = 0;
+        if (Array.isArray(d.bin) && typeof window.__vpBinMerge === "function") { binN3316 = window.__vpBinMerge(d.bin) || 0; binDrop7332 = window.__vpBinMerge.lastDropped || 0; if (binN3316) gotSettings = true; }
         if (s) {
           if (s.prefs && typeof s.prefs === "object") { Object.keys(s.prefs).forEach(function (k) { if (Object.prototype.hasOwnProperty.call(prefs, k) && typeof s.prefs[k] === typeof prefs[k]) prefs[k] = s.prefs[k]; });
             // Round 214 fix: imported settings were saved after only a type check, so a hand-edited or
@@ -17058,7 +17060,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
             });
           }
         }
-        if (!qn && !fn && !pn && !ln && !mn && !nn && !nl && !nSyn && !cn && !csn && !cqn && !cvn && !rtn && !dn && !hn && !sn && !gotSettings) { libBackupMsg.textContent = T("Nothing new to import - use a backup file made by this app.") + (capN ? " " + T("Not added because the list holds 50 at most: ") + capN + "." : ""); return; }
+        if (!qn && !fn && !pn && !ln && !mn && !nn && !nl && !nSyn && !cn && !csn && !cqn && !cvn && !rtn && !dn && !hn && !sn && !gotSettings) { libBackupMsg.textContent = T("Nothing new to import - use a backup file made by this app.") + (capN ? " " + T("Not added because the list holds 50 at most: ") + capN + "." : "") + (binDrop7332 ? " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", 20) + binDrop7332 + "." : ""); return; }
         saveLib(); renderLib(); if (pn) { savePlaylists(); renderPlaylists(); }
         bkMark();
         if (typeof window.__vpImportSnap === "function") window.__vpImportSnap(impSnap);
@@ -17091,6 +17093,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (rtn) libBackupMsg.textContent += " " + T("Ratings restored: ") + rtn + ".";
         if (dn) libBackupMsg.textContent += " " + T("Downloads restored: ") + dn + ".";
         if (binN3316) libBackupMsg.textContent += " " + T("Recently removed restored: ") + binN3316 + ".";
+        if (binDrop7332) libBackupMsg.textContent += " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", 20) + binDrop7332 + ".";
         if (pnLoops3317) libBackupMsg.textContent += " " + T("Practice loops restored: ") + pnLoops3317 + ".";
         if (gotSettings) { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026"); setTimeout(function () { location.reload(); }, 1200); }
       } catch (e) { libBackupMsg.textContent = T("That file could not be read. Use a backup file made by this app."); }
@@ -28412,14 +28415,25 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     }
     window.__vpBinExport = function () { return binItems.map(function (b) { return { list: b.list, at: b.at, item: binItem3315(b.item) }; }); };
     window.__vpBinMerge = function (arr) {
-      var n = 0, now = Date.now();
+      var n = 0, now = Date.now(), had = {};
+      binItems.forEach(function (x) { had[x.list + ":" + x.item.id] = 1; });
       arr.forEach(function (b) {
         if (!b || !validItem(b.item) || (b.list !== "favs" && b.list !== "later") || typeof b.at !== "number" || now - b.at > 30 * 86400000) return;
         if (findIn(b.list === "favs" ? lib.favs : lib.later, b.item.id) >= 0) return;
         if (binItems.some(function (x) { return x.list === b.list && x.item.id === b.item.id; })) return;
         binItems.push({ list: b.list, at: b.at, item: binItem3315({ id: b.item.id, title: typeof b.item.title === "string" ? b.item.title.slice(0, 200) : "", why: b.item.why, due: b.item.due, pin: b.item.pin, ts: b.item.ts }) }); n++;
       });
-      if (n) { binItems.sort(function (x, y) { return y.at - x.at; }); binItems = binItems.slice(0, 20); binSave(); paint(); }
+      // Round 7332 fix: the bin holds 20 at most, but the count handed back was every entry the
+      // import accepted, so a backup with more than fit reported rows that were never there. The
+      // kept count is what stays, and the rest is named in the import result.
+      window.__vpBinMerge.lastDropped = 0;
+      if (n) {
+        binItems.sort(function (x, y) { return y.at - x.at; });
+        var kept = binItems.slice(0, 20), keptN = 0;
+        kept.forEach(function (x) { if (!had[x.list + ":" + x.item.id]) keptN++; });
+        window.__vpBinMerge.lastDropped = n - keptN;
+        binItems = kept; binSave(); paint(); n = keptN;
+      }
       return n;
     };
     window.__vpBinPaint = paint; (window.__relang = window.__relang || []).push(paint);
