@@ -18623,7 +18623,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var ids = Object.keys(stats.videos);
     total.textContent = (stats.plays === 0 && !ids.length)
       ? T("Nothing counted yet. Watch a video and your stats appear here.")
-      : fmtWatch(stats.total) + T(" watched") + " \u00b7 " + stats.plays + " " + (stats.plays === 1 ? T("play") : T("plays")) + " \u00b7 " + ids.length + " " + (ids.length === 1 ? T("video") : T("videos"));
+      // Round 3435 fix: a stats file that kept its plays but lost its per-video records printed
+      // "1 hr watched · 3 plays · 0 videos" - three plays of no video, on the line that is meant to
+      // summarise the watching. The video count is only shown when there is one to show; the time
+      // and the plays are what the file still knows.
+      : fmtWatch(stats.total) + T(" watched") + " \u00b7 " + stats.plays + " " + (stats.plays === 1 ? T("play") : T("plays")) + (ids.length ? " \u00b7 " + ids.length + " " + (ids.length === 1 ? T("video") : T("videos")) : "");
     pruneDays();
     var hasAny = !(stats.plays === 0 && !ids.length);
     var todayEl = $("statsToday"), daysEl = $("statsDays");
