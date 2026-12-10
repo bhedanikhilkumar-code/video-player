@@ -898,8 +898,15 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
 .dark .note-badge.moment-badge { background: rgba(125,85,210,.96); }
 /* Round 5558: the run the library search matched, marked inside the row's own text. A
    background tint only, no padding or border, so a row never changes size when the mark
-   appears. Kept legible in both themes and over long Hindi and Gujarati titles. */
+   appears. display:inline is load-bearing: the row's title spans are flow-root, so an
+   unqualified span would become a block and the tint would run to the row's right edge
+   instead of hugging the word. Kept legible in both themes and over long titles. */
 .lshl5558 { background: rgba(255,214,10,.45); color: inherit; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* The row's title spans are a two-line -webkit-box, which turns any child into a block
+   box: an unqualified mark would stretch the tint to the row's right edge and break the
+   two-line clamp. These two selectors outrank .lib-open span, so the mark stays inline and
+   hugs the word. */
+.lib-item .lshl5558, .pl-item .lshl5558, .lib-open .lshl5558 { display: inline; }
 :root[data-theme="dark"] .lshl5558 { background: rgba(255,214,10,.30); }
 html.cb-safe .lshl5558 { background: rgba(230,159,0,.45); }
 .goal-row .row { gap: 6px; }

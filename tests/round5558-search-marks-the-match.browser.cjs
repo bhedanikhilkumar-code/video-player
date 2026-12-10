@@ -9,7 +9,8 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
     const mk = (id, t, secs) => ({ id, title: t, ts: now - secs * 1000, dur: secs });
     localStorage.setItem('vp-library.v1', JSON.stringify({
       queue: [mk('aaaaaaaaaa1', 'Alpha queued', 10)],
-      favs: [mk('bbbbbbbbb01', 'Zebra favourite clip', 20), mk('bbbbbbbbb02', 'Zebra favourite thing', 25), mk('bbbbbbbbb03', 'ज़ेब्रा वाला वीडियो', 27)],
+      favs: [mk('bbbbbbbbb01', 'Zebra favourite clip', 20), mk('bbbbbbbbb02', 'Zebra favourite thing', 25), mk('bbbbbbbbb03', 'ज़ेब्रा वाला वीडियो', 27),
+             mk('bbbbbbbbb04', 'Zebra one two three four five six seven eight nine ten eleven twelve thirteen', 28)],
       later: [mk('cccccccccc1', 'Other later', 30)],
       hist: []
     }));
@@ -29,10 +30,14 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
       if (li.style.display === 'none') return;
       const t = li.querySelector('.lib-open span span');
       out.push({
+        titleH: Math.round(t.getBoundingClientRect().height),
+        liW: Math.round(li.getBoundingClientRect().width),
         text: t.textContent,
         marks: [...t.querySelectorAll('.lshl5558')].map(s => s.textContent),
         bg: t.querySelector('.lshl5558') ? getComputedStyle(t.querySelector('.lshl5558')).backgroundColor : null,
         h: Math.round(li.getBoundingClientRect().height),
+        markW: t.querySelector('.lshl5558') ? Math.round(t.querySelector('.lshl5558').getBoundingClientRect().width) : null,
+        needW: (() => { const sp = t.querySelector('.lshl5558'); if (!sp) return null; const pr = document.createElement('span'); pr.textContent = sp.textContent; pr.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:' + getComputedStyle(sp).font; document.body.appendChild(pr); const w = pr.getBoundingClientRect().width; pr.remove(); return Math.round(w); })(),
         w: Math.round(li.getBoundingClientRect().width)
       });
     });
@@ -42,7 +47,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
 
   // the row heights with no search at all
   const before = await rows();
-  assert.equal(before.length, 3, 'all three favourites show before a search');
+  assert.equal(before.length, 4, 'all four favourites show before a search');
   const heights = before.map(r => r.h);
 
   // 1. a plain word marks exactly that run, keeping the row's text whole
@@ -56,6 +61,17 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
 
   // 2. no layout shift: same height and width with the mark on
   assert.deepEqual(plain.map(r => r.h), heights.filter((h, i) => true).slice(0, plain.length), 'a row keeps its height when the mark appears (' + plain.map(r => r.h).join(',') + ')');
+
+  // 2b. the tint hugs the word: the mark's box is the word's own width, not the row's
+  assert.ok(Math.abs(clipRow.markW - clipRow.needW) <= 3, 'the mark is as wide as the word it marks (' + clipRow.markW + ' vs ' + clipRow.needW + ')');
+  assert.ok(clipRow.markW < clipRow.liW / 2, 'and nowhere near the width of the row (' + clipRow.markW + ' of ' + clipRow.liW + ')');
+
+  // 2c. a title that wraps to two lines keeps its two-line clamp with the mark on
+  const longRow = plain.find(r => r.text.indexOf('Zebra one two') === 0);
+  const longBefore = before.find(r => r.text.indexOf('Zebra one two') === 0);
+  assert.ok(longRow && longBefore, 'the long title is on screen before and during the search');
+  assert.equal(longRow.titleH, longBefore.titleH, 'the mark does not add a line to a clamped title (' + longRow.titleH + ' vs ' + longBefore.titleH + ')');
+  assert.deepEqual(plain.map(r => r.h), before.filter(r => plain.some(x => x.text === r.text)).map(r => r.h), 'no row grows when the marks appear');
 
   // 3. a capitalised query still marks the row's own casing
   await type('ZEBRA');
