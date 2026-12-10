@@ -15322,6 +15322,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // so a search could bring back a playlist whose name had nothing to do with the word - the
   // row showed no mark and read like a wrong answer. The video that matched is named under the
   // playlist name instead.
+  TR_MSG["Channel:"] = ["चैनल:", "ચેનલ:"];
   function libPlMatchLine5562(li, terms, parsed) {
     var nameEl = li.querySelector(".pl-name");
     var lowName = (nameEl ? nameEl.textContent : "").toLowerCase();
@@ -15361,6 +15362,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           hit = tags.join(", "); label = "Tag:"; marks = want; return true;
         });
       }
+    }
+    // Round 5615: a channel-only playlist result should name its matching channel.
+    if (!hit && parsed && parsed.chans) {
+      var channels = parsed.chans.filter(function (c) { return !c.neg; }).map(function (c) { return c.name; });
+      if (channels.length) pl.items.some(function (x) {
+        if (!libItemFilters5609(x, parsed)) return false;
+        var name = typeof chanMap === "object" && chanMap && chanMap[x.id];
+        if (!name) return false;
+        hit = String(name); label = "Channel:"; marks = channels; return true;
+      });
     }
     if (!hit) return;
     var line = document.createElement("span");
