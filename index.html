@@ -76803,6 +76803,7 @@ section.collapsible .note>:first-child{padding-right:42px}
 })();
 </script>
 <script id="vpSwipeFile3381">
+<!-- vpSwipeGuards3382 -->
 // Round 3381: swipe the video surface left or right to change file.
 // A phone photo viewer moves between pictures with a horizontal swipe, and a picked list of
 // files is the same shape of thing: left for the next one, right for the previous one. This
@@ -76811,7 +76812,19 @@ section.collapsible .note>:first-child{padding-right:42px}
 (function () {
   var vid = document.getElementById("lpVideo");
   if (!vid) return;
-  var sw = { id: null, x: 0, y: 0, t: 0, dx: 0, n: 0 };
+  var sw = { id: null, x: 0, y: 0, t: 0, dx: 0, n: 0, skip: false };
+  // Round 3382: the guards. A swipe must never take over a drag that belongs to something else -
+  // a control, the browser's own video controls, or a slider.
+  var STRIP = 56, sliding = false;
+  function isControl(el) {
+    return !!(el && el.closest && el.closest('button,a[href],input,select,textarea,[role="button"],[role="slider"],[contenteditable="true"]'));
+  }
+  window.addEventListener("pointerdown", function (e) {
+    sliding = !!(e.target && e.target.closest && e.target.closest('input[type="range"],#lpSeekBar,[role="slider"]'));
+  }, true);
+  ["pointerup", "pointercancel"].forEach(function (ev) {
+    window.addEventListener(ev, function () { sliding = false; }, true);
+  });
   function zoomed() {
     var z = getComputedStyle(vid).getPropertyValue("--vp-lz");
     return z && parseFloat(z) > 1.02;
@@ -76823,6 +76836,11 @@ section.collapsible .note>:first-child{padding-right:42px}
   vid.addEventListener("pointerdown", function (e) {
     if (e.pointerType === "mouse") return;
     if (sw.id !== null && sw.id !== e.pointerId) { sw.n++; return; }
+    var r = vid.getBoundingClientRect();
+    // The browser's own video controls live in the bottom strip of the video's shadow tree,
+    // where no listener of ours can see which part was touched: a drag there is a seek, and a
+    // seek to the end opens the next file on its own.
+    sw.skip = sliding || isControl(e.target) || e.clientY > r.bottom - STRIP;
     sw.id = e.pointerId; sw.x = e.clientX; sw.y = e.clientY; sw.t = Date.now(); sw.dx = 0; sw.n = 1;
   }, { passive: true });
   // The move and the release are tracked on the window: opening the next file replaces the
@@ -76834,9 +76852,9 @@ section.collapsible .note>:first-child{padding-right:42px}
   }, { passive: true });
   window.addEventListener("pointerup", function (e) {
     if (e.pointerId !== sw.id) return;
-    var dx = sw.dx, dy = e.clientY - sw.y, dt = Date.now() - sw.t, n = sw.n;
-    sw.id = null; sw.n = 0; sw.dx = 0;
-    if (n !== 1 || zoomed()) return;
+    var dx = sw.dx, dy = e.clientY - sw.y, dt = Date.now() - sw.t, n = sw.n, skip = sw.skip;
+    sw.id = null; sw.n = 0; sw.dx = 0; sw.skip = false;
+    if (n !== 1 || skip || zoomed()) return;
     if (dt > 700) return;
     if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
     step(dx < 0 ? 1 : -1);
