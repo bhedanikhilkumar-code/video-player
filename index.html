@@ -25744,6 +25744,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (objLen(d.lyrics)) parts.push(T("Lyrics") + " " + objLen(d.lyrics));
     if (objLen(d.practiceLoops)) parts.push(T("Practice loops") + " " + objLen(d.practiceLoops));
     if (cnt(d.dlHistory)) parts.push(T("Downloads") + " " + cnt(d.dlHistory));
+    // Round 7335 fix: the checker stopped at downloads, so a backup whose only saved content was
+    // the Recently removed bin, the lyrics sync or a per-channel speed, quality, volume or caption
+    // choice showed none of them - and it still said "Looks good". The export summary names every
+    // one of these, so the checker does now too.
+    if (cnt(d.bin)) parts.push(T("Recently removed") + " " + cnt(d.bin));
+    if (objLen(d.lyricSync)) parts.push(T("Lyrics sync") + " " + objLen(d.lyricSync));
+    if (objLen(d.chanSpeeds)) parts.push(T("Channel speeds") + " " + objLen(d.chanSpeeds));
+    if (objLen(d.chanQuals)) parts.push(T("Channel qualities") + " " + objLen(d.chanQuals));
+    if (objLen(d.chanVols)) parts.push(T("Channel volumes") + " " + objLen(d.chanVols));
+    if (objLen(d.chanCcs)) parts.push(T("Channel captions") + " " + objLen(d.chanCcs));
     parts.push(T("Settings") + " " + (d.settings ? "✓" : "✗"));
     return "✅ " + T("Backup from") + " " + (when || T("date unknown")) + " - " + parts.join(" · ") + ". " + T("Looks good - Import backup above merges it into this device.");
   }
@@ -25751,7 +25761,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "Watch stats": ["देखने के आंकड़े", "જોવાના આંકડા"],
     "Channels": ["चैनल", "ચેનલો"],
     "Ratings": ["रेटिंग", "રેટિંગ"],
-    "Practice loops": ["प्रैक्टिस लूप", "પ્રેક્ટિસ લૂપ"]
+    "Practice loops": ["प्रैक्टिस लूप", "પ્રેક્ટિસ લૂપ"],
+    "Lyrics sync": ["लिरिक्स सिंक", "લિરિક્સ સિંક"],
+    "Channel speeds": ["चैनल गति", "ચેનલ ઝડપ"],
+    "Channel qualities": ["चैनल क्वालिटी", "ચેનલ ગુણવત્તા"],
+    "Channel volumes": ["चैनल आवाज़", "ચેનલ અવાજ"]
   });
   window.__vpCheckBackup = backupCheckSummary;
   if ($("libCheck")) $("libCheck").addEventListener("click", function () { $("libCheckFile").click(); });
