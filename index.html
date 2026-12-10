@@ -28872,12 +28872,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var ref = new Date(); ref.setDate(ref.getDate() - ((todayWd - i + 7) % 7));
         var name = ref.toLocaleDateString(loc, { weekday: "long" });
         var col = document.createElement("div"); col.className = "stats-day" + (i === todayWd ? " today" : "");
-        var bar = document.createElement("i"); bar.className = "stats-bar";
-        bar.style.height = Math.max(3, Math.round(avg[i] / maxA * 40)) + "px";
-        bar.title = name + ": ~ " + fmtWatch(avg[i]) + " (" + cnt[i] + ")";
+        // Round 3406 fix: a weekday with no watched days drew the same 3px stub as one with a few
+        // minutes, and its tooltip read "~ 0 sec (0)". It is marked empty now, the same way the
+        // 7-day and hour charts mark a day or hour with nothing watched.
+        var bar = document.createElement("i"); bar.className = "stats-bar" + (cnt[i] ? "" : " zero");
+        bar.style.height = (cnt[i] ? Math.max(3, Math.round(avg[i] / maxA * 40)) : 2) + "px";
+        bar.title = cnt[i] ? name + ": ~ " + fmtWatch(avg[i]) + " (" + cnt[i] + ")" : name + ": " + T("No watching");
         var sl = document.createElement("span"); sl.textContent = ref.toLocaleDateString(loc, { weekday: "narrow" });
         col.appendChild(bar); col.appendChild(sl); box.appendChild(col);
-        aria.push(name + " ~ " + fmtWatch(avg[i]));
+        aria.push(cnt[i] ? name + " ~ " + fmtWatch(avg[i]) : name + ": " + T("No watching"));
       }
       box.setAttribute("role", "img");
       box.setAttribute("aria-label", T("Watch time by weekday") + ": " + aria.join(", "));
