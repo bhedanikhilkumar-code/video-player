@@ -14759,6 +14759,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       allBtn5551.style.display = deadEnd5551 ? "" : "none";
     }
     libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.join(" · ") : "") : T("Nothing matches. Try another word.")) : "";
+    if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
   }
   if (libSearch) {
     libSearch.addEventListener("input", applyLibSearch);
@@ -42817,7 +42818,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (!inp || !ul || !msg) return;
     function applyQFilter297() {
       var q = (inp.value || "").trim().toLowerCase();
-      var rows = ul.querySelectorAll("li"), tot = 0, vis = 0;
+      var rows = ul.querySelectorAll("li"), tot = 0, vis = 0, own = 0;
       Array.prototype.forEach.call(rows, function (li) {
         // Round 5541 fix: this pass cleared the display of every row it saw, so it undid the
         // library search box's queue filter on each render. A row now carries both verdicts
@@ -42826,17 +42827,26 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (!li.dataset || li.dataset.qi == null) { li.style.display = libHidden ? "none" : ""; return; }
         tot++;
         var show = !q || (li.textContent || "").toLowerCase().indexOf(q) >= 0;
+        if (show) own++;
         li.dataset.qfhide = show ? "" : "1";
         li.style.display = (show && !libHidden) ? "" : "none";
         if (show && !libHidden) vis++;
       });
-      msg.textContent = !q ? "" : (vis === 0 && tot > 0) ? T("No queue rows match.") : T("{v} of {t} shown").replace("{v}", vis).replace("{t}", tot);
+      // Round 5553 fix: "No queue rows match." was also said when this word did match a row
+      // and the library search was hiding it - the row exists, so the line now says how many
+      // of the queue's rows are actually shown instead of denying the match.
+      msg.textContent = !q ? "" : (vis === 0 && tot > 0 && own === 0) ? T("No queue rows match.") : T("{v} of {t} shown").replace("{v}", vis).replace("{t}", tot);
     }
     inp.addEventListener("input", function () { applyQFilter297(); if (typeof window.__libSearchRefresh === "function") window.__libSearchRefresh(); });
     inp.placeholder = T("Filter the queue");
     inp.setAttribute("aria-label", T("Filter the queue"));
     (window.__relang = window.__relang || []).push(function () { inp.placeholder = T("Filter the queue"); inp.setAttribute("aria-label", T("Filter the queue")); applyQFilter297(); if (typeof window.__libSearchRefresh === "function") window.__libSearchRefresh(); });
     renderLib = (function (orig) { return function () { var r = orig.apply(this, arguments); applyQFilter297(); return r; }; })(renderLib);
+    // Round 5553 fix: the line above is written by this pass only, so a change in the library
+    // search (which hides queue rows through the other filter) left it stale - one row on
+    // screen under "3 of 3 shown". The search now refreshes it, the same way this box already
+    // refreshes the search summary in the other direction.
+    window.__qfFilterRefresh297 = applyQFilter297;
   })();
   // Pin queue rows (round 297 new 3): Watch later rows have a pin, but the queue had
   // none, so tidying a long evening queue - Clear upcoming, Keep next 10, Drop 30+ min,
