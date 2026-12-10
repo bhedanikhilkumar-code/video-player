@@ -5490,7 +5490,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     return { label: "\u2795", aria: function () { return T("Add to queue"); }, cls: "q-add-chip", fn: function (item) {
       if (findIn(lib.queue, item.id) >= 0) { toast(T("Already in the queue")); return; }
       if (lib.queue.length >= 50) { toast(T("The queue is full (50 videos).")); return; }
-      lib.queue.push({ id: item.id, title: item.title || titleFor(item.id) });
+      // Round 7379 fix: the row was rebuilt as {id, title}, so a pinned favourite or Watch later video arrived in the
+      // queue unpinned and the queue's own clean-up chips (Drop 30+ min, Dedupe, Keep next 10) could remove it. The
+      // pin and note travel with the row now.
+      var itQ7379 = { id: item.id, title: item.title || titleFor(item.id) };
+      if (item.pin === true) itQ7379.pin = true;
+      if (typeof item.why === "string" && item.why.trim()) itQ7379.why = item.why;
+      lib.queue.push(itQ7379);
       resetShuffle(); saveLib(); renderLib();
       toast(T("Added to queue"));
     } };
