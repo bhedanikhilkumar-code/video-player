@@ -75044,6 +75044,11 @@ section.collapsible .note>:first-child{padding-right:42px}
   section, .ctl-card, .site-head, .feat-nav, .note, .help-card, .faq { border-width: 2px !important; }
   .chip, .btn, input, select, textarea { border-width: 2px !important; }
   :focus-visible { outline-width: 4px; }
+  /* The month heatmap needs its steps further apart when the OS asks for more contrast, otherwise the
+     first shade sits too close to an empty day for the setting to mean anything. */
+  #actCalCard .ac-d[data-l="1"] { background: #2bb59a80; }
+  #actCalCard .ac-d[data-l="2"] { background: #2bb59a; color: #04231d; }
+  #actCalCard .ac-d[data-l="3"] { background: #16806c; color: #ffffff; }
 }
 </style>
 <style id="forced-colors-3317">
