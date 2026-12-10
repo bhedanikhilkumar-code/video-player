@@ -70061,7 +70061,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lab = document.createElement("span"); lab.className = "label"; lab.id = "lpSubSyncLab";
   var row = document.createElement("div"); row.id = "lpSubSync";
   var minus = document.createElement("button"); minus.className = "chip"; minus.type = "button"; minus.id = "lpSubMinus05"; minus.textContent = "-0.5 s"; minus.setAttribute("aria-label", T("Subtitles 0.5 seconds earlier"));
-  var val = document.createElement("b"); val.id = "lpSubSyncVal"; val.textContent = "+0.0 s";
+  // Round 5943 new (w2): the readout carried no live region, so a screen reader said nothing when a
+  // chip moved the timing. It announces each change now, and its starting text is the wording fmtOff()
+  // writes for zero rather than a second spelling of it.
+  var val = document.createElement("b"); val.id = "lpSubSyncVal"; val.textContent = "0.0 s";
+  val.setAttribute("aria-live", "polite"); val.setAttribute("aria-atomic", "true");
   var plus = document.createElement("button"); plus.className = "chip"; plus.type = "button"; plus.id = "lpSubPlus05"; plus.textContent = "+0.5 s"; plus.setAttribute("aria-label", T("Subtitles 0.5 seconds later"));
   var reset = document.createElement("button"); reset.className = "chip"; reset.type = "button"; reset.id = "lpSubSyncReset";
   // Round 5933 new (w2): the sync row stepped 0.5 s at a time, so a file that is ten seconds out -
