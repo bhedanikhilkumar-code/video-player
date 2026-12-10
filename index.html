@@ -28122,14 +28122,26 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       });
     }
     // Round 236 fix 1: backup export / import hooks for the bin (validated, newest first, max 20, an entry already in the bin or its list wins).
-    window.__vpBinExport = function () { return binItems.map(function (b) { return { list: b.list, at: b.at, item: { id: b.item.id, title: b.item.title || "" } }; }); };
+    // Round 3315 fix 1: the bin rode the backup as id and title only, so a video restored from
+    // the bin after a device move lost the favourite's "why" note and the Watch later date and
+    // pin it was parked with - the two lists themselves carry those fields (rounds 231/250), the
+    // bin that holds their removed rows did not. Both directions now keep the item's own fields.
+    function binItem3315(it) {
+      var o = { id: it.id, title: it.title || "" };
+      if (typeof it.why === "string" && it.why.trim()) o.why = it.why.slice(0, 200);
+      if (typeof it.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(it.due)) o.due = it.due;
+      if (it.pin === true) o.pin = true;
+      if (typeof it.ts === "number" && isFinite(it.ts) && it.ts > 0) o.ts = it.ts;
+      return o;
+    }
+    window.__vpBinExport = function () { return binItems.map(function (b) { return { list: b.list, at: b.at, item: binItem3315(b.item) }; }); };
     window.__vpBinMerge = function (arr) {
       var n = 0, now = Date.now();
       arr.forEach(function (b) {
         if (!b || !validItem(b.item) || (b.list !== "favs" && b.list !== "later") || typeof b.at !== "number" || now - b.at > 30 * 86400000) return;
         if (findIn(b.list === "favs" ? lib.favs : lib.later, b.item.id) >= 0) return;
         if (binItems.some(function (x) { return x.list === b.list && x.item.id === b.item.id; })) return;
-        binItems.push({ list: b.list, at: b.at, item: { id: b.item.id, title: typeof b.item.title === "string" ? b.item.title.slice(0, 200) : "" } }); n++;
+        binItems.push({ list: b.list, at: b.at, item: binItem3315({ id: b.item.id, title: typeof b.item.title === "string" ? b.item.title.slice(0, 200) : "", why: b.item.why, due: b.item.due, pin: b.item.pin, ts: b.item.ts }) }); n++;
       });
       if (n) { binItems.sort(function (x, y) { return y.at - x.at; }); binItems = binItems.slice(0, 20); binSave(); paint(); }
       return n;
@@ -74805,16 +74817,6 @@ section.collapsible .note>:first-child{padding-right:42px}
   .site-head .chip { min-height: 36px; padding: 6px 12px; }
   .feat-nav { padding: 4px 6px; }
   .feat-nav .feat { min-height: 36px; padding: 6px 12px; }
-}
-</style>
-<style id="os-contrast-3316">
-/* Respect the operating system’s increase-contrast setting: same treatment as the in-app High contrast switch. */
-@media (prefers-contrast: more) {
-  :root { --hairline: #8a8487; --ink2: #3f393c; }
-  :root[data-theme="dark"] { --hairline: #6d666a; }
-  section, .ctl-card, .site-head, .feat-nav, .note, .help-card, .faq { border-width: 2px !important; }
-  .chip, .btn, input, select, textarea { border-width: 2px !important; }
-  :focus-visible { outline-width: 4px; }
 }
 </style>
 </body>
