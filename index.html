@@ -1124,6 +1124,11 @@ input[type=file]::file-selector-button { box-shadow: inset 1px 1px 0 rgba(255,25
     -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   }
   .btn { background: var(--teal) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  /* Round 3357: the rule above names its fields by hand, so the boxes it did not list kept a 1.3:1
+     edge - a field you cannot find is a field you cannot fill. Every text box, picker and text area
+     takes the strong ink as its edge when the reader asks their device for more contrast. */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]),
+  select, textarea { border-color: var(--ink2) !important; }
 }
 html.high-contrast .chip, html.high-contrast .lib-open,
 html.high-contrast .input-row input, html.high-contrast .dl-sel, html.high-contrast .dl-trim input,
