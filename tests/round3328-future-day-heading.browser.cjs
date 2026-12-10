@@ -17,7 +17,10 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   if (await p.locator('#library').evaluate(e => e.classList.contains('sec-collapsed'))) await p.locator('#library .sec-toggle').click();
   await p.waitForTimeout(400);
   const heads = await p.evaluate(() => Array.prototype.map.call(document.querySelectorAll('#histList .hist-day span'), e => e.textContent));
-  const expected = new Date(now + 5 * day).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+  const fd = new Date(now + 5 * day);
+  const fmtOpts = { weekday: 'short', day: 'numeric', month: 'short' };
+  if (fd.getFullYear() !== new Date(now).getFullYear()) fmtOpts.year = 'numeric';
+  const expected = fd.toLocaleDateString('en-US', fmtOpts);
   assert.equal(heads.length, 2, 'two day headings, not one: ' + JSON.stringify(heads));
   assert.equal(heads[0], expected, 'the future row carries its own date: ' + JSON.stringify(heads));
   assert.equal(heads[1], 'Today', 'today keeps its heading: ' + JSON.stringify(heads));
