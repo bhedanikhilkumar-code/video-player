@@ -3793,6 +3793,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Medium": ["मध्यम", "મધ્યમ"],
    "Subtitles turned off.": ["सबटाइटल बंद किए गए.", "સબટાઇટલ બંધ કર્યા."],
    "Subtitles turned off. Pick the file again to bring them back.": ["सबटाइटल बंद कर दिए. वापस लाने के लिए फ़ाइल फिर चुनें.", "સબટાઇટલ બંધ કર્યા. પાછા લાવવા માટે ફાઇલ ફરી પસંદ કરો."],
+   "Subtitles turned on.": ["सबटाइटल चालू कर दिए.", "સબટાઇટલ ચાલુ કર્યા."],
    "Subtitles loaded: ": ["सबटाइटल जुड़ गए: ", "સબટાઇટલ જોડાયા: "],
    "That subtitle file is too large (over 2 MB).": ["सबटाइटल फ़ाइल बहुत बड़ी है (2 MB से ऊपर).", "સબટાઇટલ ફાઇલ બહુ મોટી છે (2 MB થી વધુ)."],
    "That subtitle file could not be read.": ["सबटाइटल फ़ाइल नहीं पढ़ी जा सकी.", "સબટાઇટલ ફાઇલ વાંચી શકાઈ નહીં."],
@@ -11335,7 +11336,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // Round 5955 fix (w2): with a file open C flipped the subtitle track silently, so between two
       // cues there was nothing on screen to say whether captions were on - every neighbouring key
       // (O, W, V, F2) names its new state in a short toast. It says "Subtitles off" / "Subtitles on".
-      else if (k === "c" || k === "C") { var lpTt48 = lpv319.textTracks, lpAny48 = false, lpI48; if (lpTt48 && lpTt48.length) { for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) if (lpTt48[lpI48].mode === "showing") lpAny48 = true; for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) lpTt48[lpI48].mode = lpAny48 ? "hidden" : "showing"; toast(lpAny48 ? T("Subtitles off") : T("Subtitles on"), 1500); } else lpH = false; }
+      else if (k === "c" || k === "C") { if (window.__vpSubToggle5957 && window.__vpSubToggle5957()) { /* the chip toasts and repaints itself */ } else { var lpTt48 = lpv319.textTracks, lpAny48 = false, lpI48; if (lpTt48 && lpTt48.length) { for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) if (lpTt48[lpI48].mode === "showing") lpAny48 = true; for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) lpTt48[lpI48].mode = lpAny48 ? "hidden" : "showing"; toast(lpAny48 ? T("Subtitles off") : T("Subtitles on"), 1500); } else lpH = false; } }
       // Round 50: O repeats the open file when it ends (or stops repeating), with a short toast.
       else if (k === "o" || k === "O") { lpv319.loop = !lpv319.loop; toast(lpv319.loop ? T("Repeat file: on") : T("Repeat file: off"), 1500); }
       // Round 51: T shows the current time and total length in a short toast, handy in fullscreen.
@@ -67546,6 +67547,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Subtitle upload: .srt/.vtt files are converted to WebVTT on this device, never uploaded.
   var subBtn = $("lpSubBtn"), subFile = $("lpSubFile"), subOff = $("lpSubOff"), subMsg = $("lpSubMsg"), subSizes = $("lpSubSizes");
   var subUrl = null, subTrack = null, ccSize = (lp.ccSize === "s" || lp.ccSize === "l") ? lp.ccSize : "m";
+  // Round 5957 fix (w2): "Subtitles off" threw the picked file away instead of hiding the captions,
+  // so turning them back on meant finding the same file again. It is a real toggle now: the track
+  // stays loaded, its mode goes hidden and back, and the same chip reads "Subtitles on".
+  var subHidden = false;
   // .ass / .ssa subtitles: take the Dialogue lines of [Events], drop the styling, keep the timing and text.
   function assToVtt(text) {
     var cols = null, cues = [], inEvents = false;
@@ -67650,7 +67655,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     cancelSubRead443();
     if (subTrack) { try { subTrack.remove(); } catch (e) {} subTrack = null; }
     if (subUrl) { URL.revokeObjectURL(subUrl); subUrl = null; }
-    if (subOff) subOff.hidden = true;
+    subHidden = false;
+    if (subOff) { subOff.hidden = true; subOff.textContent = T("Subtitles off"); subOff.setAttribute("aria-pressed", "true"); }
   }
   var SUB_SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"]];
   function ccSizeApply() {
@@ -68304,7 +68310,28 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 5956 fix (w2): "Subtitles off" does not hide the track, it throws the picked file away -
   // the button disappears and there is no way back except picking the same file again. The line it
   // left said "Subtitles turned off.", which reads like a toggle, so the way back went unsaid.
-  if (subOff) subOff.addEventListener("click", function () { clearSub(); setSubNote443("Subtitles turned off. Pick the file again to bring them back."); });
+  function subTogglePaint() {
+    if (!subOff) return;
+    if (!subTrack) { subOff.hidden = true; return; }
+    subOff.hidden = false;
+    subOff.textContent = subHidden ? T("Subtitles on") : T("Subtitles off");
+    subOff.setAttribute("aria-pressed", subHidden ? "false" : "true");
+  }
+  (window.__relang = window.__relang || []).push(subTogglePaint);
+  // The C key flips every track by hand, so it goes through this chip while a picked subtitle file is
+  // loaded - otherwise the chip's words and the captions on screen could disagree.
+  window.__vpSubToggle5957 = function () { if (subOff && subTrack && !subOff.hidden) { subOff.click(); return true; } return false; };
+  window.__vpSubHidden5957 = function () { return subHidden; };
+  if (subOff) subOff.addEventListener("click", function () {
+    if (!subTrack) return;
+    subHidden = !subHidden;
+    try { if (subTrack.track) subTrack.track.mode = subHidden ? "hidden" : "showing"; } catch (e) {}
+    subTogglePaint();
+    setSubNote443(subHidden ? "Subtitles turned off." : "Subtitles turned on.");
+    // The C key runs through this chip, so the short note it used to show lives here now - a tap
+    // gets the same answer as the key.
+    toast(subHidden ? T("Subtitles off") : T("Subtitles on"), 1500);
+  });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
     if (!f) return;
@@ -68331,7 +68358,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       vid.appendChild(subTrack);
       try { for (var i = 0; i < vid.textTracks.length; i++) vid.textTracks[i].mode = (vid.textTracks[i] === subTrack.track) ? "showing" : "disabled"; } catch (e) {}
       if (subTrack.track && subTrack.track.mode !== "showing") subTrack.track.mode = "showing";
-      subOff.hidden = false;
+      subHidden = false; subTogglePaint();
       toast(T("Subtitles loaded"));
       setSubNote443("loaded", f.name);
     };
@@ -70394,7 +70421,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var t2 = null;
     try { t2 = tr.track; if (t2) t2.mode = "hidden"; } catch (e) {}
     tr.src = myUrl;
-    try { if (t2) t2.mode = "showing"; } catch (e) {}
+    try { if (t2) t2.mode = (window.__vpSubHidden5957 && window.__vpSubHidden5957()) ? "hidden" : "showing"; } catch (e) {}
     say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOff() + "." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : ""); });
   }
   // Round 5921 fix (w2): the shift stops at one minute either way, but pressing +0.5 s there
