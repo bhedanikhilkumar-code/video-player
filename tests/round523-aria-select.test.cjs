@@ -18,8 +18,11 @@ assert(html.indexOf('window.__vpMainOk325 = true') > 0, 'main flag');
 const fit = html.match(/function fit\(s\) \{[\s\S]*?\n  \}/);
 assert(fit, 'select fit function exists');
 assert(/row\.clientWidth|clientWidth/.test(fit[0]), 'fit caps at the row width');
-const capLine = fit[0].match(/var row423 = s\.parentElement, cap423 = row423 \? row423\.clientWidth : 0, px423 = Math\.ceil\(need\);\n      if \(cap423 > 0 && px423 > cap423\) px423 = cap423;/);
-assert(capLine, 'min-width capped at the row clientWidth');
+// Round 3364: the cap must be the row's content width, not its clientWidth - clientWidth counts
+// the row's own padding, so a picker inside a padded card was still set wider than the space it
+// had (the export format picker poked 12px out of its card at 320px).
+assert(/cap423 = row423\.clientWidth - \(parseFloat\(prcs\.paddingLeft\) \|\| 0\) - \(parseFloat\(prcs\.paddingRight\) \|\| 0\)/.test(fit[0]), 'min-width capped at the row content width');
+assert(/if \(cap423 > 0 && px423 > cap423\) px423 = cap423;/.test(fit[0]), 'cap applied before min-width is written');
 assert(/s\.style\.minWidth = px423 \+ "px"/.test(fit[0]), 'min-width written from the capped value');
 
 // --- Round 523 fix 2: dynamic aria-labels must be translated and repaint --------------
