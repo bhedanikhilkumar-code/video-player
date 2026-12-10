@@ -69477,6 +69477,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       return li.textContent.replace(/\s+/g, " ").trim();
     }).filter(Boolean);
   }
+  // Round 5919 fix (w2): the sheet on screen lists the keys the reader bound themselves, but the
+  // copy took only the app's rows - so pasting the list into a note dropped exactly the keys that
+  // are hardest to remember. The own-keys line now ends the copy, worded as the sheet words it.
+  function ownLine() {
+    var mine = document.getElementById("xkList280");
+    if (!mine || !mine.children.length) return "";
+    var keys = Array.prototype.map.call(mine.children, function (c) {
+      return c.textContent.replace("\u00d7", "").replace(/\s+/g, " ").trim();
+    }).filter(Boolean);
+    return keys.length ? T("Your own keys") + ": " + keys.join(", ") : "";
+  }
   function relang() {
     btn.textContent = T("Copy the list");
     btn.setAttribute("aria-label", T("Copy the keyboard shortcut list as text"));
@@ -69485,11 +69496,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (window.__relang = window.__relang || []).push(relang);
   relang();
   btn.addEventListener("click", function () {
-    var list = rows();
+    var list = rows(), own = ownLine();
     if (!list.length) { setSay(function () { msg.textContent = T("There is no shortcut list to copy."); }); return; }
-    var text = T("Keyboard shortcuts") + "\n\n" + list.join("\n");
+    var lines = own ? list.concat([own]) : list;
+    var text = T("Keyboard shortcuts") + "\n\n" + lines.join("\n");
     (window.vpCopySafe || function (t, cb) { cb(false); })(text, function (ok) {
-      if (ok) setSay(function () { msg.textContent = T("Copied {n} shortcuts.").replace("{n}", String(list.length)); });
+      if (ok) setSay(function () { msg.textContent = T("Copied {n} shortcuts.").replace("{n}", String(lines.length)); });
       else setSay(function () { msg.textContent = T("Could not copy the list. Select it and copy it yourself."); });
     });
   });
