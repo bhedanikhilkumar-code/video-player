@@ -13878,7 +13878,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (diff === 0) return T("Today");
     if (diff === 1) return T("Yesterday");
     var loc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
-    return d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" });
+    // Round 7334 fix: the heading left the year out, so a row from a previous year read exactly
+    // like one from this year (two November rows a year apart both said "Wed, Nov 5"). A date
+    // outside the current year carries its year now.
+    var hdOpts = { weekday: "short", day: "numeric", month: "short" };
+    if (d.getFullYear() !== n.getFullYear()) hdOpts.year = "numeric";
+    return d.toLocaleDateString(loc, hdOpts);
   }
   // Round 210 new 5: each day heading also has a Queue this day chip - "carry on with yesterday's videos" in
   // one tap. It adds that day's videos to the end of the queue (duplicates skipped, 50 at most) and says how
