@@ -41491,7 +41491,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       c.fillStyle = "#fff"; c.font = "800 120px " + FF; c.fillText(fmtWatch(total), 130, 520);
       c.fillStyle = "rgba(255,255,255,.8)"; c.font = "500 40px " + FF; c.fillText(T("watched in the last 30 days"), 130, 580);
       var maxS = Math.max.apply(null, days.map(function (d) { return d.secs; }).concat([1]));
-      var cols = 6, cell = 128, gapc = 14, gx = 130, gy = 660;
+      // Round 3401 fix: the grid was a fixed 128px cell in six columns from y=660, so five rows
+      // ended at 1356 on a 1350px card - the last row of days was cut off by the bottom edge and
+      // the footer line printed straight across it. The cell size is now worked out from the box
+      // the grid has to fit, so all 30 days land inside the card whatever the row count.
+      var cols = 6, gapc = 14, rows = Math.ceil(days.length / cols);
+      var gridTop = 640, gridBottom = 1076, gridL = 130, gridR = W - 130;
+      var cell = Math.floor(Math.min((gridR - gridL - (cols - 1) * gapc) / cols, (gridBottom - gridTop - (rows - 1) * gapc) / rows));
+      cell = Math.max(40, cell);
+      var gx = gridL + Math.round((gridR - gridL - (cols * cell + (cols - 1) * gapc)) / 2), gy = gridTop;
       days.forEach(function (d, i) {
         var col = i % cols, rowi = Math.floor(i / cols);
         var x = gx + col * (cell + gapc), y = gy + rowi * (cell + gapc);
@@ -41506,7 +41514,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         c.fillText(String(d.date.getDate()), x + cell / 2, y + cell / 2 + 12);
         c.textAlign = "left";
       });
-      var y2 = gy + 5 * (cell + gapc) + 60;
+      // Round 3401 fix: this line used to sit at y=1430 on a 1350px card, so the Best day and
+      // streak lines were drawn below the bottom edge and never appeared at all.
+      var y2 = Math.min(gy + rows * (cell + gapc) + 34, H - 140);
       c.fillStyle = "rgba(255,255,255,.85)"; c.font = "600 38px " + FF;
       if (best.secs > 0) { c.fillText(T("Best day:") + " " + best.date.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "short" }) + " (" + fmtWatch(best.secs) + ")", 130, y2); y2 += 50; }
       if (streak > 1) { c.fillText("\uD83D\uDD25 " + streak + " " + T(streak === 1 ? "day streak" : "day streaks"), 130, y2); y2 += 50; }
