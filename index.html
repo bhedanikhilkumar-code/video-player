@@ -1145,7 +1145,7 @@ html.cinema-on .frame{box-shadow:0 24px 90px rgba(0,0,0,.6);}
 /* Round 3328: while a sleep timer runs the pill owns the bottom centre (14px up, about 52px
    tall), so every toast landed on it and hid the countdown and its buttons. The toast now
    sits above the pill whenever it is on screen. */
-body:has(#sleepPill.show) #vpToast{bottom:calc(72px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px))}
+body:has(#sleepPill.show) #vpToast{bottom:calc(20px + env(safe-area-inset-bottom,0px) + var(--vp-pill-h,52px) + var(--vp-kb,0px))}
 /* The add-to-home-screen card is a bottom sheet that covers the toast; lift the toast
    above it by the card's own measured height (set on body when the card shows). */
 body:has(#a2hs.show) #vpToast{bottom:calc(24px + env(safe-area-inset-bottom,0px) + var(--vp-a2hs-h,240px) + var(--vp-kb,0px))}
@@ -1166,7 +1166,7 @@ body:has(.vp-lock-veil) #vpToast{bottom:calc(96px + env(safe-area-inset-bottom,0
    above the dock the same way the note is, capped so it cannot leave the screen. The note that
    clears the pill keeps clearing it, now above the dock as well. */
 body:has(#playerDock.is-mini) #sleepPill{bottom:min(calc(38px + env(safe-area-inset-bottom,0px) + var(--vp-dock-h,0px)),calc(100dvh - 66px))}
-body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:min(calc(96px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-dock-h,0px)),calc(100dvh - 64px))}
+body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:min(calc(44px + env(safe-area-inset-bottom,0px) + var(--vp-pill-h,52px) + var(--vp-kb,0px) + var(--vp-dock-h,0px)),calc(100dvh - 64px))}
 body:has(#playerDock.is-mini) #vpToast{bottom:min(calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-dock-h,0px)),calc(100dvh - 64px))}
 @media (orientation:landscape) and (max-height:520px) and (prefers-reduced-motion:reduce){body:has(#playerDock.is-mini) #vpToast.show{animation-name:none}}
 @media (orientation:landscape) and (max-height:520px){
@@ -74069,6 +74069,13 @@ html.low-fx #sleepPill .sp-dot{animation:none}
     // height the toast uses, so the inline value is only cleared here.
     pill.style.bottom = "";
   }
+  // Round 3377: the note that clears the timer pill was lifted by a fixed 72px, which assumed a
+  // one-line pill. On a 320px phone a long countdown wraps it to 120px tall and the note landed
+  // on top of it, swallowing the taps on +10 and the x. Record the pill's real height.
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    var rr = pill.getBoundingClientRect();
+    if (rr.height) document.documentElement.style.setProperty("--vp-pill-h", Math.round(rr.height) + "px");
+  }).observe(pill);
   function update() {
     var on = !extend.hidden && /:/.test(label.textContent || "");
     txt.textContent = on ? label.textContent : "";
