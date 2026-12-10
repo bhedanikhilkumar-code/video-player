@@ -5819,6 +5819,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "stayed - Watch later is full at 50.": ["रुके रहे - बाद में देखें 50 पर भर गया है.", "રહી ગયા - પછી જુઓ 50 પર ભરાઈ ગયું છે."],
     "pinned videos were kept": ["पिन किए वीडियो रखे गए", "પિન કરેલા વિડિયો રાખ્યા"]
   });
+  // Round 5951 fix (w2): the import and restore summaries - restore points, chapter lists at their 50-file
+  // cap, skipped empty playlists, a shortened name and the filters-ignored history export - had no hi/gu
+  // row, so only the counts in those lines translated. The {n}/{d}/{f} placeholders stay as they are.
+  window.vpTrAdd({
+    "{n} restore points imported. {d} did not fit: the card keeps 6.": ["{n} रिस्टोर पॉइंट इम्पोर्ट हुए. {d} नहीं आए: कार्ड 6 ही रखता है.", "{n} રિસ્ટોર પોઇન્ટ ઇમ્પોર્ટ થયા. {d} ન ફિટ થયા: કાર્ડ 6 જ રાખે છે."],
+    "Restore point saved. The oldest point was dropped: this card keeps 6.": ["रिस्टोर पॉइंट सेव हुआ. सबसे पुराना पॉइंट हट गया: यह कार्ड 6 ही रखता है.", "રિસ્ટોર પોઇન્ટ સેવ થયો. સૌથી જૂનો પોઇન્ટ કાઢી નાખ્યો: આ કાર્ડ 6 જ રાખે છે."],
+    "Chapter lists are full at 50 files. Chapter lists for {n} files were dropped.": ["अध्याय सूचियां 50 फ़ाइलों पर भर गई हैं. {n} फ़ाइलों की अध्याय सूचियां हट गईं.", "ચેપ્ટર યાદીઓ 50 ફાઇલો પર ભરાઈ ગઈ છે. {n} ફાઇલોની ચેપ્ટર યાદીઓ કાઢી નાખી."],
+    "Chapter lists are full at 50 files. The chapters saved for \"{f}\" were dropped.": ["अध्याय सूचियां 50 फ़ाइलों पर भर गई हैं. \"{f}\" के लिए सेव किए अध्याय हट गए.", "ચેપ્ટર યાદીઓ 50 ફાઇલો પર ભરાઈ ગઈ છે. \"{f}\" માટે સાચવેલા ચેપ્ટર કાઢી નાખ્યા."],
+    "1 empty playlist was skipped.": ["1 खाली प्लेलिस्ट छोड़ दी गई.", "1 ખાલી પ્લેલિસ્ટ છોડી દીધી."],
+    "empty playlists were skipped.": ["खाली प्लेलिस्ट छोड़ दी गईं.", "ખાલી પ્લેલિસ્ટ છોડી દીધી."],
+    "the name was cut to 120 characters": ["नाम 120 अक्षरों पर काटा गया", "નામ 120 અક્ષરો પર કાપ્યું"],
+    "the whole history, filters ignored": ["पूरी हिस्ट्री, फ़िल्टर छोड़कर", "આખી હિસ્ટ્રી, ફિલ્ટર છોડીને"]
+  });
   if (laterTxtBtn) laterTxtBtn.addEventListener("click", function () {
     // Round 228 fix: the text file listed raw lib.later - filtered-out and view-sorted rows
     // came out different from the card. It now saves the same visible list the card shows.
