@@ -29694,7 +29694,10 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   function cleanList484(v){return Array.isArray(v)?v.filter(validItem):[];}
   function cleanPl484(v){return Array.isArray(v)?v.filter(function(x){return x&&typeof x.name==='string'&&Array.isArray(x.items);}).map(function(x){return {name:x.name,items:cleanList484(x.items)};}):[];}
   function cleanD484(d){if(!d||typeof d!=='object'||Array.isArray(d))return {queue:[],favs:[],later:[],playlists:[]};return {queue:cleanList484(d.queue),favs:cleanList484(d.favs),later:cleanList484(d.later),playlists:cleanPl484(d.playlists)};}
-  function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(function(p){return p&&typeof p.ts==='number'&&p.d&&typeof p.d==='object';}).map(function(p){p.d=cleanD484(p.d);return p;}):[];}catch(e){return [];}}
+  // Round 3329 fix 1: a stored point whose ts cannot be a date (1e300 from a hand-edited store
+  // or another tool's file) reached the card as a row dated "Invalid Date"; such points are now
+  // ignored on load, the one place paint, Peek, Pin, Rename, Export and Restore read through.
+  function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(function(p){return p&&typeof p.ts==='number'&&p.ts>0&&p.ts<4102444800000&&p.d&&typeof p.d==='object';}).map(function(p){p.d=cleanD484(p.d);return p;}):[];}catch(e){return [];}}
   function store(a){while(a.length){try{localStorage.setItem(KEY,JSON.stringify(a));return true;}catch(e){a.pop();}}try{localStorage.removeItem(KEY);}catch(e2){}return false;}
   function cur(){return JSON.parse(JSON.stringify({queue:lib.queue,favs:lib.favs,later:lib.later,playlists:playlists}));}
   function total(d){return (d.queue||[]).length+(d.favs||[]).length+(d.later||[]).length+(d.playlists||[]).length;}
