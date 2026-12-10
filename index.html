@@ -3620,6 +3620,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Type a word from the subtitles": ["सबटाइटल का कोई शब्द लिखें", "સબટાઇટલનો કોઈ શબ્દ લખો"],
    "Load a subtitle file first, then search.": ["पहले सबटाइटल फ़ाइल लोड करें, फिर खोजें.", "પહેલા સબટાઇટલ ફાઇલ લોડ કરો, પછી શોધો."],
    " matches": [" मेल", " મેળ"],
+   " match": [" मेल", " મેળ"],
    "Change theme": ["थीम बदलें", "થીમ બદલો"],
    "Switch language": ["भाषा बदलें", "ભાષા બદલો"],
    "Cinema mode on / off": ["सिनेमा मोड चालू / बंद", "સિનેમા મોડ ચાલુ / બંધ"],
@@ -67908,6 +67909,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // to the one before, and the message line names the place: "4 / 27 matches". The full
   // match list is kept for navigation while the rendered rows still cap at 12.
   var navHits = [], navIdx = -1;
+  // Round 5535 fix: the counter read "1 matches" and "1 / 1 matches" for a single hit.
+  function matches5535(n) { return String(n) + T(n === 1 ? " match" : " matches"); }
   function searchRender() {
     var q = (inp.value || "").trim().toLowerCase();
     listBox.textContent = ""; navHits = []; navIdx = -1;
@@ -67915,7 +67918,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (!q) { msg.textContent = ""; return; }
     for (var j = 0; j < cues.length; j++) { if (cues[j].text.toLowerCase().indexOf(q) >= 0) navHits.push(cues[j]); }
     var total = navHits.length;
-    msg.textContent = total ? String(total) + T(" matches") + " - " + T("Enter jumps to the next one") : T("No matches.");
+    msg.textContent = total ? matches5535(total) + " - " + T("Enter jumps to the next one") : T("No matches.");
     navHits.slice(0, 12).forEach(function (c) {
       var li = document.createElement("li"); li.className = "ch-item";
       var go = document.createElement("button"); go.type = "button"; go.className = "chip ch-go";
@@ -67933,7 +67936,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var c = navHits[navIdx];
     try { vid.currentTime = c.t; } catch (err) {}
     var p = vid.play(); if (p && p.catch) p.catch(function () {});
-    msg.textContent = String(navIdx + 1) + " / " + String(navHits.length) + T(" matches");
+    msg.textContent = String(navIdx + 1) + " / " + matches5535(navHits.length);
     [].forEach.call(listBox.children, function (li, i) { li.classList.toggle("ch-nav", i === navIdx); });
     var cur = listBox.children[navIdx];
     if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest" });
@@ -67962,7 +67965,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // language switch left that line in the old language until the next Enter, because
     // only the untouched search re-rendered. The counter now re-renders in place - the
     // navigation position and match list are kept, only the words are repainted.
-    else msg.textContent = String(navIdx + 1) + " / " + String(navHits.length) + T(" matches");
+    else msg.textContent = String(navIdx + 1) + " / " + matches5535(navHits.length);
   }
   (window.__relang = window.__relang || []).push(relang);
   relang();
