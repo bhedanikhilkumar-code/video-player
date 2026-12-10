@@ -624,7 +624,8 @@ body { font-size:15px; }
 section { padding:22px; margin-top:18px; box-shadow:0 4px 18px rgba(31,45,60,.045); background:rgba(255,255,255,.74); }
 :root[data-theme="dark"] section { background:rgba(31,29,35,.78); border-color:rgba(255,255,255,.09); }
 h2 { font-size:18px; letter-spacing:-.025em; margin-bottom:16px; }
-h3#smSavedT262 { font-size:15px; margin:1.33em 0; } /* the saved-rules sub-heading inside the smart-collections card keeps its old h4 size and rhythm now that it is an h3 */
+h3#smSavedT262 { font-size:15px; margin:1.33em 0; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; } /* the class was used by the live regions but never defined, so their text was in the layout */ /* the saved-rules sub-heading inside the smart-collections card keeps its old h4 size and rhythm now that it is an h3 */
 .ctl-card { border-radius:16px; padding:16px; }
 .hint { line-height:1.65; }
 .input-row input { background:rgba(255,255,255,.7); border-color:rgba(90,110,110,.20); }
@@ -70059,6 +70060,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     else { if (p.length >= 8) { if (window.toast) window.toast(T("Up to 8 pinned actions.")); return; } p.push(it.key); }
     try { localStorage.setItem(PINKEY, JSON.stringify(p)); } catch (e) {}
     render();
+    // The pin is a pointer affordance on the row and the row's own name carries the
+    // state, but a keyboard user's focus stays in the filter box, so nothing told them
+    // the pin changed. This status region says which row and which way.
+    var live = document.getElementById("vpPalLive");
+    if (live) live.textContent = (i >= 0 ? T("Pin removed") : T("Pinned")) + " - " + it.label;
   }
 
   function buildItems() {
@@ -72391,7 +72397,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     prevFocus = document.activeElement; oldOverflow=document.body.style.overflow; document.body.style.overflow="hidden";
     ov = document.createElement("dialog");
     ov.id = "vpPal"; ov.setAttribute("aria-modal", "true");
-    ov.innerHTML = '<div class="vp-pal-card"><div class="vp-pal-tools"><span id="vpPalTitle"></span><button class="chip" id="vpPalClose" type="button"></button></div><input id="vpPalIn" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="vpPalList"><div class="vp-pal-list" id="vpPalList" role="listbox"></div></div>';
+    ov.innerHTML = '<div class="vp-pal-card"><div class="vp-pal-tools"><span id="vpPalTitle"></span><button class="chip" id="vpPalClose" type="button"></button></div><input id="vpPalIn" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="vpPalList"><div class="vp-pal-list" id="vpPalList" role="listbox"></div><span class="sr-only" id="vpPalLive" role="status" aria-live="polite" aria-atomic="true"></span></div>';
     document.body.appendChild(ov);
     ov.querySelector("#vpPalClose").onclick=close;
     ov.addEventListener("cancel", function () { if (ov) { var d = ov; ov = null; input = null; list = null; document.body.style.overflow = oldOverflow; setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 0); } });
