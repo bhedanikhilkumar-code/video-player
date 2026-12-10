@@ -1154,7 +1154,7 @@ html.cinema-on #player{position:relative;z-index:65;}
 html.cinema-on .frame{box-shadow:0 24px 90px rgba(0,0,0,.6);}
 @media (prefers-reduced-motion:reduce){#cinemaVeil{transition:none;}}
 #vpToastUndo,.vp-undo{margin-left:10px;}
-#vpToast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));transform:translate(-50%,16px);max-width:min(92vw,420px);padding:10px 16px;border-radius:14px;border:1px solid var(--hairline);background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14px;line-height:1.35;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:9500;}
+#vpToast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));transform:translate(-50%,16px);/* Round 3366: without a width this fixed box shrinks to fit the space left of its 50% offset - half the viewport - so a long note on a phone collapsed to a 160px column 9 lines tall. max-content lets the max-width do the clamping. */width:max-content;max-width:min(92vw,420px);padding:10px 16px;border-radius:14px;border:1px solid var(--hairline);background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14px;line-height:1.35;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:9500;}
 /* Round 3328: while a sleep timer runs the pill owns the bottom centre (14px up, about 52px
    tall), so every toast landed on it and hid the countdown and its buttons. The toast now
    sits above the pill whenever it is on screen. */
