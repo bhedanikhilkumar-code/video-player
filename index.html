@@ -65174,6 +65174,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   ["seeked", "ratechange", "durationchange", "play", "pause"].forEach(function (ev) { vid.addEventListener(ev, function () { updatePosState(true); }); });
   vid.addEventListener("pause",function(){if(session)session.playbackState="paused";});
   vid.addEventListener("ended",function(){if(window.__vpSleepStopped300){window.__vpSleepStopped300=false;if(session)session.playbackState="none";return;}if(typeof loopB!=="undefined" && loopB!==null)return;if(lp.lrepeat===2&&localFiles.length&&localIndex>=0){vid.currentTime=0;localPlay();}else if(lp.lshuffle&&localFiles.length>1)localStep(1);else if(localIndex>=0&&localIndex<localFiles.length-1)localStep(1);else if(lp.lrepeat&&localFiles.length)playLocalAt(0,true);else if(session)session.playbackState="none";});
+  // Round 5553: these failure lines were written once, in whatever language was on screen
+  // when the file failed, and never repainted. Switching language afterwards left the one
+  // line that matters ("this file could not be played") in the old language while the rest
+  // of the card translated around it. The message now remembers its own key and repaints on
+  // a language change, but only while it is still the line on screen - any other message
+  // that has taken over the status line wins and this one stays quiet.
+  var failMsg5553 = null;
+  function setFailMsg5553(key) { failMsg5553 = { key: key, text: T(key) }; sessionMsg.textContent = failMsg5553.text; }
+  (window.__relang = window.__relang || []).push(function () {
+    if (!failMsg5553 || sessionMsg.textContent !== failMsg5553.text) return;
+    failMsg5553.text = T(failMsg5553.key); sessionMsg.textContent = failMsg5553.text;
+  });
   vid.addEventListener("error",function(){
     // Round 5548: a zero-byte file is not an unsupported format, but this said it was, which
     // sends the user off to transcode a file that has nothing in it. Name the real problem.
@@ -65181,9 +65193,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // browser supports" is advice the user cannot act on: they did not encode that video and
     // cannot re-encode it. A link gets link advice, a picked file keeps the format advice.
     var src5551=vid.getAttribute("src")||"";
-    if (/^https?:/i.test(src5551)) { sessionMsg.textContent=T("This link could not be played. Check the address or try another link."); return; }
+    if (/^https?:/i.test(src5551)) { setFailMsg5553("This link could not be played. Check the address or try another link."); return; }
     var f5548=localFiles[localIndex],empty5548=!!(f5548&&f5548.size===0&&/^blob:/i.test(src5551));
-    sessionMsg.textContent=T(empty5548?"This file is empty (0 bytes). Choose another file.":"This file could not be played. Try a format your browser supports or choose Next file.");
+    setFailMsg5553(empty5548?"This file is empty (0 bytes). Choose another file.":"This file could not be played. Try a format your browser supports or choose Next file.");
   });
   document.addEventListener("vp-youtube-selected",function(){localSessionOwned443=false;vid.pause(); if(session) {session.metadata=null;session.playbackState="none";["play","pause","previoustrack","nexttrack","seekbackward","seekforward","seekto"].forEach(function(n){mediaAction(n,null);});}});
   vid.addEventListener("loadedmetadata", function () {
