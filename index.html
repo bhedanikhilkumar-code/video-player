@@ -17130,7 +17130,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
             // pin survived in the file but never came back. Kept rows now always import.
             if (!validItem(x) || findIn(lib.hist, x.id) >= 0) return;
             if (lib.hist.length >= histCapMax395() && x.keep320 !== true) { hcapN3319++; return; }
-            var o = { id: x.id, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", ts: typeof x.ts === "number" && isFinite(x.ts) && x.ts > 0 ? x.ts : 1 };
+            // Round 7341 fix: a row with no saved date was imported with a timestamp of 1, which is
+            // 1 January 1970 - Group by day grew a "Thu, 1 Jan 1970" heading for a video watched
+            // last week. A row with no date keeps 0, which the day headings already show as
+            // "Earlier" and which sorts to the end, where an undated row belongs.
+            var o = { id: x.id, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", ts: typeof x.ts === "number" && isFinite(x.ts) && x.ts > 0 ? x.ts : 0 };
             if (typeof x.t === "number" && isFinite(x.t) && x.t > 0) o.t = Math.floor(x.t);
             if (typeof x.dur === "number" && isFinite(x.dur) && x.dur > 0) o.dur = Math.floor(x.dur);
             if (x.done === true) o.done = true;
