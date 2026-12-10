@@ -1104,6 +1104,16 @@ body:has(#a2hs.show) #vpToast{bottom:calc(24px + env(safe-area-inset-bottom,0px)
    the toast that says "hold the lock to unlock" was landing on top of it and swallowing the
    press. It sits above the pill instead. */
 body:has(.vp-lock-veil) #vpToast{bottom:calc(96px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px))}
+/* Round 3363: the docked mini player is a popover, so it paints over the toast and the
+   toast's Undo button could not be tapped while a video sat in the dock - measured on a
+   390x844 and an 844x390 phone, the undo point hit the dock's bar. The toast now sits
+   above the dock's measured height, and on a landscape phone, where the dock is full
+   height, it moves to the free side instead. */
+body:has(#playerDock.is-mini) #vpToast{bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-dock-h,0px))}
+@media (orientation:landscape) and (max-height:520px){
+  body:has(#playerDock.is-mini) #vpToast{left:12px;right:auto;max-width:calc(100vw - var(--vp-dock-w,360px) - 36px);transform:translate(0,16px)}
+  body:has(#playerDock.is-mini) #vpToast.show{transform:none}
+}
 /* The add-to-home-screen sheet owns the bottom of the screen while it is up; the other
    bottom cards stack above it instead of covering its buttons. */
 body:has(#a2hs.show) #remDue517{bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--vp-a2hs-h,240px))}
@@ -3867,6 +3877,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         clearTimeout(toastTimer); toastEl.classList.remove("show");
       });
       document.body.appendChild(toastEl);
+      // Round 3363: keep the docked mini player's measured size on the page so the toast can
+      // sit above it in portrait or beside it on a landscape phone, instead of under it.
+      try {
+        var dockEl3363 = document.getElementById("playerDock");
+        if (dockEl3363 && window.ResizeObserver) new ResizeObserver(function () {
+          var r = dockEl3363.getBoundingClientRect();
+          document.documentElement.style.setProperty("--vp-dock-h", Math.round(r.height) + "px");
+          document.documentElement.style.setProperty("--vp-dock-w", Math.round(r.width) + "px");
+        }).observe(dockEl3363);
+      } catch (e) {}
     }
     // Round 165 fix: a fresh toast used to wipe a still-live Undo button with the
     // old text (textContent replaces every child), so an Undo that a follow-up note
