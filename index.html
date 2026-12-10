@@ -239,6 +239,9 @@ window.vpReducedMotion = function () {
   .lib-open:hover { border-color: var(--teal); }
   .lib-open img { width: 80px; height: 45px; object-fit: cover; border-radius: 8px; background: #141114; flex: none; }
   .lib-open span { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+#statsList .lib-open span.stats-li-text { display: flex; flex-direction: column; overflow: visible; -webkit-line-clamp: none; min-width: 0; }
+#statsList .lib-open .stats-li-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#statsList .lib-open .stats-li-nums { white-space: nowrap; color: var(--ink2); }
   .lib-item .chip { min-height: 44px; padding: 6px 12px; font-size: 14px; }
   /* Round 131: on phone width the action buttons (Remove, pin, playlist, move) wrap into their own tidy row under the title instead of squeezing the title to nothing. */
   @media (max-width: 520px) {
@@ -19021,7 +19024,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var open = document.createElement("button"); open.className = "lib-open"; open.type = "button";
         var img = document.createElement("img"); img.alt = ""; img.loading = "lazy";
         thumbSet(img, v.id, "default.jpg");
-        var span = document.createElement("span"); span.textContent = v.title + " \u00b7 " + fmtWatch(v.secs) + (v.plays ? " \u00b7 " + v.plays + "x" : "");
+        // Round 3438 fix: the whole line sat in one clamped span, so a long title took both of the
+        // two visible lines and the time and play count were clipped away - the top video lost its
+        // numbers. The title clamps on its own now and the numbers sit beside it, always visible.
+        var span = document.createElement("span"); span.className = "stats-li-text";
+        var tSpan = document.createElement("span"); tSpan.className = "stats-li-title"; tSpan.textContent = v.title;
+        var nSpan = document.createElement("span"); nSpan.className = "stats-li-nums"; nSpan.textContent = fmtWatch(v.secs) + (v.plays ? " \u00b7 " + v.plays + "x" : "");
+        span.appendChild(tSpan); span.appendChild(nSpan);
         open.appendChild(img); open.appendChild(span);
         open.addEventListener("click", function () { linkInput.value = "https://youtu.be/" + v.id; loadVideo(null, null, undefined, true); });
         li.appendChild(open); ul.appendChild(li);
