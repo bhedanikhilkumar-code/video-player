@@ -2390,7 +2390,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <select id="xkAct280" aria-label="Pick an action for your own key"></select>
             <button class="chip" id="xkSet280" type="button">Set key</button>
           </div>
-          <p class="hint" id="xkHint280">Give an action an extra key of your own. Every key already does something while a video is open, so the picker only takes a key when no video is open. Your keys work like the built-in ones: click outside the video first.</p>
+          <p class="hint" id="xkHint280">Give an action an extra key of your own. A key you pick is yours: if the app already uses it, your action takes over until you remove the binding. Your keys work like the built-in ones: click outside the video first.</p>
           <div class="row" id="xkList280" style="flex-wrap:wrap;gap:6px"></div>
           <p class="hint">Shortcuts work when the page itself is focused (click outside the video first). Picture-in-picture: many browsers offer it from the video itself, for example right-click the video twice on desktop Chrome.</p>
         </details>
@@ -10798,6 +10798,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 203 fix: a held key repeats keydown; only seek, volume and speed keys may repeat.
     // Toggles (H, W, M, C, R...) used to flip on and off again and Z or N skipped several videos.
     if (e.repeat && !/^(Arrow(Left|Right|Up|Down)|[jlJL<>])$/.test(k)) { if (k === " ") e.preventDefault(); return; }
+    // Round 5905 fix (w2): a key the reader bound to an action is theirs, so it runs here,
+    // before the app's own branches - otherwise a bound key the app also uses ("!" is the
+    // music visualizer) ran the built-in and the reader's action never happened. Removing
+    // the binding in Settings gives the built-in back.
+    if (k && k.length === 1 && xkeyBound280(k)) { e.preventDefault(); xkeyRun280(k); return; }
     if (lpActive319) {
       var lpH = true, lpD = lpv319.duration > 0 && isFinite(lpv319.duration);
       if (e.__vpPre3310 && e.target === lpv319) { lpv319.currentTime = e.__vpPre3310.t; lpv319.volume = e.__vpPre3310.vol; lpv319.muted = e.__vpPre3310.muted; }
@@ -38377,16 +38382,27 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ch === "/" || ch === "?" || ch === "," || ch === "." || ch === "<" || ch === ">" || ch === "`" ||
       /^[0-9]$/.test(ch);
   }
-  // Round 5903 fix (w2): the picker only knew letters, digits and a few marks, so the key its
-  // own hint recommended ("! for mute") was accepted and stored while the app's own ! shortcut
-  // (music visualizer) already ran on it: the note said the key worked, and pressing it ran the
-  // visualizer instead. With a file open every punctuation key is already in use, so the picker
-  // refuses those keys in that state instead of promising them.
-  function xkTakenNow280(ch) {
-    if (xkReserved280(ch)) return true;
-    var lpv5903 = $("lpVideo");
-    var open5903 = !!(lpv5903 && !lpv5903.hidden && lpv5903.src && !(playing && ready));
-    return open5903 && " !#$%&()*+,-.:;<=>?@[\\]^_`{|}~\"/'".indexOf(ch) >= 0;
+  // Round 5905 fix (w2): a key the reader picks is theirs. The picker used to take the key,
+  // announce it and store it, while the app's own shortcut on that key still ran first ("! for
+  // mute" ran the music visualizer), and refusing the key instead left the row useless with a
+  // video open. The key now takes over from the built-in: the note names the shortcut it
+  // replaces, the handler runs the reader's action first, and removing the binding gives the
+  // built-in back. This map is what the note names.
+  function xkBuiltinName280(ch) {
+    var M = { "!": "Music visualizer", ";": "Skip silence", "'": "Loudness match",
+      "#": "Copy the file list", "$": "Save the file list", "%": "Sort by name", "^": "Sort by size", "&": "Sort by date",
+      "{": "Volume boost down", "}": "Volume boost up", "*": "Volume boost back to 100%",
+      "(": "Smaller frame step", ")": "Bigger frame step", "~": "Balance back to the centre",
+      "|": "Load a subtitle file", ":": "Choose more files", "\"": "Add a chapter", "@": "Choose the speaker",
+      "[": "Back 30 seconds", "]": "Forward 30 seconds", "+": "Volume up", "=": "Volume up", "-": "Volume down", "_": "Volume down",
+      "`": "Cast to a screen", "?": "Next sound preset", "\\": "Speed back to 1x", "<": "Slower playback speed", ">": "Faster playback speed",
+      ",": "Previous saved moment", ".": "Next saved moment", "/": "Library search" };
+    return M[ch] || "";
+  }
+  function xkeyBound280(k) {
+    var map = prefs.xkeys280 || {};
+    for (var a in map) { if (map[a] === k) return true; }
+    return false;
   }
   function xkeyRun280(k) {
     var map = prefs.xkeys280 || {}, act = null;
@@ -38411,7 +38427,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // state all behave exactly like a tap there; app-wide like play, so it answers with a
     // device file in front too (music mode has its own local-file view).
     if (act === "music") { var mm476 = $("musicModeBtn"); if (mm476) mm476.click(); return true; }
-    if (lpOn403 && act !== "speed" && act !== "sleep") return false;
+    // Round 5905 fix (w2): with a device file in front these actions still belong to the
+    // YouTube player (round 403), but the key is now the reader's own, so the press used to
+    // do nothing at all. It says why.
+    if (lpOn403 && act !== "speed" && act !== "sleep") { toast(T("That action needs a YouTube video.")); return true; }
     // Round 405 fix 1: run the existing Moments buttons, not a parallel hop (below).
     if (act === "marknext" || act === "markprev") {
       var mb405 = $(act === "marknext" ? "markNextBtn" : "markPrevBtn");
@@ -38487,11 +38506,33 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "Your own keys": ["\u0905\u092a\u0928\u0940 \u0915\u0940\u091c\u093c", "\u0aaa\u0acb\u0aa4\u0abe\u0aa8\u0ac0 \u0a95\u0ac0\u0a9d"],
       "Set key": ["\u0915\u0940 \u0938\u0947\u091f \u0915\u0930\u0947\u0902", "\u0a95\u0ac0 \u0ab8\u0ac7\u0a9f \u0a95\u0ab0\u0acb"],
       "Pick an action for your own key": ["\u0905\u092a\u0928\u0940 \u0915\u0940 \u0915\u0947 \u0932\u093f\u090f \u0915\u093e\u0930\u094d\u092f \u091a\u0941\u0928\u0947\u0902", "\u0aaa\u0acb\u0aa4\u0abe\u0aa8\u0ac0 \u0a95\u0ac0 \u0aae\u0abe\u0a9f\u0ac7 \u0a95\u0abe\u0ab0\u0acd\u0aaf \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb"],
-      "Give an action an extra key of your own. Every key already does something while a video is open, so the picker only takes a key when no video is open. Your keys work like the built-in ones: click outside the video first.": ["किसी काम को अपनी कोई अतिरिक्त की दें। वीडियो खुला होने पर हर कुंजी पहले से कुछ करती है, इसलिए कुंजी तभी ली जाती है जब कोई वीडियो खुला न हो। आपकी कुंजियाँ बिल्ट-इन कुंजियों की तरह काम करती हैं: पहले वीडियो के बाहर क्लिक करें।", "કોઈ કામને તમારી પોતાની વધારાની કી આપો. વીડિયો ખુલ્લો હોય ત્યારે દરેક કી પહેલેથી કંઈક કરે છે, એટલે કી ત્યારે જ લેવાય છે જ્યારે કોઈ વીડિયો ખુલ્લો ન હોય. તમારી કીઓ બિલ્ટ-ઇન કીઓની જેમ કામ કરે છે: પહેલા વીડિયોની બહાર ક્લિક કરો."],
+      "Give an action an extra key of your own. A key you pick is yours: if the app already uses it, your action takes over until you remove the binding. Your keys work like the built-in ones: click outside the video first.": ["किसी काम को अपनी कोई अतिरिक्त की दें। आपकी चुनी कुंजी आपकी है: अगर ऐप उसे पहले से इस्तेमाल करता है, तो जब तक आप बाइंडिंग न हटाएं आपका काम चलेगा। आपकी कुंजियाँ बिल्ट-इन कुंजियों की तरह काम करती हैं: पहले वीडियो के बाहर क्लिक करें।", "કોઈ કામને તમારી પોતાની વધારાની કી આપો. તમે પસંદ કરેલી કી તમારી છે: જો એપ એ કી પહેલેથી વાપરે છે, તો તમે બાઇન્ડિંગ ન કાઢો ત્યાં સુધી તમારું કામ ચાલશે. તમારી કીઓ બિલ્ટ-ઇન કીઓની જેમ કામ કરે છે: પહેલા વીડિયોની બહાર ક્લિક કરો."],
       "Press any key for ": ["कोई भी की दबाएं: ", "કોઈપણ કી દબાવો: "],
       "Use a single key, not a combination.": ["एक ही कुंजी दें, कोई जोड़ी नहीं।", "એક જ કી આપો, કોઈ જોડી નહીં."],
       "That key is already used by the app.": ["\u0935\u0939 \u0915\u0940 \u090f\u092a \u092a\u0939\u0932\u0947 \u0938\u0947 \u0907\u0938\u094d\u0924\u0947\u092e\u093e\u0932 \u0915\u0930\u0924\u093e \u0939\u0948.", "\u0a8f \u0a95\u0ac0 \u0a8f\u0aaa \u0aaa\u0ab9\u0ac7\u0ab2\u0ac7\u0aa5\u0ac0 \u0ab5\u0aaa\u0ab0\u0ac7 \u0a9b\u0ac7."],
       "now runs": ["अब चलाती है", "હવે ચલાવે છે"],
+      "{KEY} also runs {WHAT}. Your binding takes over.": ["{KEY} पहले से {WHAT} चलाती है। अब आपकी की चलेगी।", "{KEY} પહેલેથી {WHAT} ચલાવે છે. હવે તમારી કી ચાલશે."],
+      "That action needs a YouTube video.": ["यह काम YouTube वीडियो के साथ चलता है।", "આ કામ YouTube વિડિયો સાથે ચાલે છે."],
+      "Copy the file list": ["फ़ाइल सूची कॉपी करें", "ફાઇલ યાદી કૉપી કરો"],
+      "Save the file list": ["फ़ाइल सूची सेव करें", "ફાઇલ યાદી સેવ કરો"],
+      "Sort by name": ["नाम से क्रम में", "નામ પ્રમાણે ગોઠવો"],
+      "Volume boost down": ["वॉल्यूम बूस्ट कम", "વોલ્યુમ બૂસ્ટ ઓછું"],
+      "Volume boost up": ["वॉल्यूम बूस्ट ज़्यादा", "વોલ્યુમ બૂસ્ટ વધુ"],
+      "Volume boost back to 100%": ["वॉल्यूम बूस्ट 100% पर", "વોલ્યુમ બૂસ્ટ 100% પર"],
+      "Smaller frame step": ["छोटा फ़्रेम स्टेप", "નાનું ફ્રેમ સ્ટેપ"],
+      "Bigger frame step": ["बड़ा फ़्रेम स्टेप", "મોટું ફ્રેમ સ્ટેપ"],
+      "Balance back to the centre": ["बैलेंस बीच में", "બેલેન્સ વચ્ચે"],
+      "Load a subtitle file": ["सबटाइटल फ़ाइल लोड करें", "સબટાઇટલ ફાઇલ લોડ કરો"],
+      "Choose more files": ["और फ़ाइलें चुनें", "વધુ ફાઇલો પસંદ કરો"],
+      "Add a chapter": ["अध्याय जोड़ें", "પ્રકરણ ઉમેરો"],
+      "Back 30 seconds": ["30 सेकंड पीछे", "30 સેકંડ પાછળ"],
+      "Forward 30 seconds": ["30 सेकंड आगे", "30 સેકંડ આગળ"],
+      "Cast to a screen": ["स्क्रीन पर भेजें", "સ્ક્રીન પર મોકલો"],
+      "Next sound preset": ["अगला साउंड प्रीसेट", "આગલું સાઉન્ડ પ્રીસેટ"],
+      "Speed back to 1x": ["स्पीड 1x पर", "સ્પીડ 1x પર"],
+      "Slower playback speed": ["स्पीड कम", "સ્પીડ ઓછી"],
+      "Faster playback speed": ["स्पीड ज़्यादा", "સ્પીડ વધુ"],
+      "Library search": ["लाइब्रेरी खोज", "લાઇબ્રેરી શોધ"],
       "Key removed.": ["\u0915\u0940 \u0939\u091f\u093e \u0926\u0940.", "\u0a95\u0ac0 \u0a95\u0abe\u0aa2\u0ac0 \u0aa8\u0abe\u0a96\u0ac0."],
       "Mute": ["\u092e\u094d\u092f\u0942\u091f", "\u0aae\u0acd\u0aaf\u0ac1\u0a9f"],
       "Full screen": ["\u092b\u0941\u0932 \u0938\u094d\u0915\u094d\u0930\u0940\u0928", "\u0aab\u0ac1\u0ab2 \u0ab8\u0acd\u0a95\u0acd\u0ab0\u0ac0\u0aa8"],
@@ -38512,7 +38553,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     function paint() {
       lab.textContent = T("Your own keys");
-      hint.textContent = T("Give an action an extra key of your own. Every key already does something while a video is open, so the picker only takes a key when no video is open. Your keys work like the built-in ones: click outside the video first.");
+      hint.textContent = T("Give an action an extra key of your own. A key you pick is yours: if the app already uses it, your action takes over until you remove the binding. Your keys work like the built-in ones: click outside the video first.");
       setB.textContent = T("Set key");
       // Round 404 fix 1: rebuilding the options on every repaint threw away the chosen
       // action - set a key for Watch later and the dropdown jumped back to Mute, so
@@ -38572,10 +38613,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // letter and digit is reserved, so following the hint got that same wrong message.
         if (typeof k !== "string" || k.length !== 1) { toast(T("Use a single key, not a combination.")); return; }
         if (k === " ") { toast(T("That key is already used by the app.")); return; }
-        if (xkTakenNow280(k)) { toast(T("That key is already used by the app.")); return; }
+        var builtin5905 = xkBuiltinName280(k);
         Object.keys(prefs.xkeys280).forEach(function (a) { if (prefs.xkeys280[a] === k) delete prefs.xkeys280[a]; });
         prefs.xkeys280[act404] = k; savePrefs(); paint();
-        toast((/^[A-Z]$/.test(k) ? "Shift+" + k : k.toUpperCase()) + " " + T("now runs") + " " + name404 + ".");
+        var keyLab5905 = /^[A-Z]$/.test(k) ? "Shift+" + k : k.toUpperCase();
+        if (builtin5905) toast(T("{KEY} also runs {WHAT}. Your binding takes over.").replace("{KEY}", keyLab5905).replace("{WHAT}", T(builtin5905)));
+        else toast(keyLab5905 + " " + T("now runs") + " " + name404 + ".");
     }
     setB.addEventListener("click", function () {
       if (armed404) return;
