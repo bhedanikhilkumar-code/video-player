@@ -74807,5 +74807,15 @@ section.collapsible .note>:first-child{padding-right:42px}
   .feat-nav .feat { min-height: 36px; padding: 6px 12px; }
 }
 </style>
+<style id="os-contrast-3316">
+/* Respect the operating system’s increase-contrast setting: same treatment as the in-app High contrast switch. */
+@media (prefers-contrast: more) {
+  :root { --hairline: #8a8487; --ink2: #3f393c; }
+  :root[data-theme="dark"] { --hairline: #6d666a; }
+  section, .ctl-card, .site-head, .feat-nav, .note, .help-card, .faq { border-width: 2px !important; }
+  .chip, .btn, input, select, textarea { border-width: 2px !important; }
+  :focus-visible { outline-width: 4px; }
+}
+</style>
 </body>
           </html>
