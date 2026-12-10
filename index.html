@@ -1896,9 +1896,13 @@ html.high-contrast #prName262,html.high-contrast #smName262,html.high-contrast #
    the page place with a placeholder so nothing jumps, and stays a plain position change so
    Calm motion and Low-end mode need no special case. top/left stay auto because the
    popover UA sheet pins inset:0, which would otherwise park the dock at the top-left. */
-#lpViewWrap.lpMini447{position:fixed;top:auto;left:auto;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));z-index:80;margin:0;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.33)}
+/* Round 3380: the docked file player sat 8px off the bottom edge and ignored the home
+   indicator, so its two chips landed inside the system swipe-up strip, where a thumb aimed
+   at them can be taken by the phone instead of the app. The YouTube dock next door already
+   carried this inset; the file player now matches it. */
+#lpViewWrap.lpMini447{position:fixed;top:auto;left:auto;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 32px));z-index:80;margin:0;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.33)}
 html.mini-left #lpViewWrap.lpMini447{right:auto;left:16px}
-@media(max-width:480px){#lpViewWrap.lpMini447{right:8px;bottom:8px;width:min(320px,calc(100vw - 16px))}html.mini-left #lpViewWrap.lpMini447{left:8px}}
+@media(max-width:480px){#lpViewWrap.lpMini447{right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100vw - 16px))}html.mini-left #lpViewWrap.lpMini447{left:8px}}
 #lpViewWrap.lpMini447 #lpVideo{max-height:220px}
 .lpMiniBar447{display:flex;gap:6px;justify-content:flex-end;padding:6px;background:rgba(12,16,20,.82)}
 .lpMiniBar447 .chip{min-height:36px;color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
