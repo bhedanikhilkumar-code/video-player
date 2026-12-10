@@ -3479,7 +3479,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Up-next countdown:": ["अप-नेक्स्ट काउंटडाउन:", "અપ-નેક્સ્ટ કાઉન્ટડાઉન:"],
    "Up-next countdown set to ": ["अप-नेक्स्ट काउंटडाउन ", "અપ-નેક્સ્ટ કાઉન્ટડાઉન "],
    "Up-next countdown off. The next video starts at once.": ["अप-नेक्स्ट काउंटडाउन बंद. अगला वीडियो तुरंत शुरू होगा.", "અપ-નેક્સ્ટ કાઉન્ટડાઉન બંધ. આગળનો વીડિયો તરત શરૂ થશે."],
-   "hr": ["घं", "કલા"],
+   // Round 3432 fix: the Gujarati short hour unit was "કલા", which on its own reads as "art" -
+   // "1 કલા 10 મિ" looked like a broken word, and the app's own goal chips say "કલાક". Every
+   // Gujarati figure that shows an hour now says "કલાક", the same word the chips use.
+   "hr": ["घं", "કલાક"],
    "Load a video first, then add chapters.": ["पहले एक वीडियो लोड करें, फिर अध्याय जोड़ें.", "પહેલા વીડિયો લોડ કરો, પછી ચેપ્ટર ઉમેરો."],
    "Added ": ["जोड़े गए ", "ઉમેરાયા "],
    " moment.": [" पल.", " ક્ષણ."],
