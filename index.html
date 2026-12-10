@@ -69606,6 +69606,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   input.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && input.value) { e.stopPropagation(); input.value = ""; paint(); }
   });
+  // Round 5927 fix (w2): the filter ran only on typing, so after a language switch the rows kept
+  // the hidden flags from the old language - a word typed in English left English rows on screen
+  // in a Hindi list, and rows that now matched stayed hidden. The language pass repaints it too.
+  (window.__relang = window.__relang || []).push(paint);
   paint();
 })();
 </script>
