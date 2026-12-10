@@ -18786,10 +18786,18 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // least two watched days exist, where a single day is its own average.
     var avgEl = $("statsAvg");
     if (avgEl) {
-      var aN = 0, aSum = 0;
-      Object.keys(stats.days).forEach(function (k) { var s3 = Math.floor(stats.days[k] || 0); if (s3 > 0) { aN++; aSum += s3; } });
-      avgEl.hidden = aN < 2;
-      avgEl.textContent = aN < 2 ? "" : T("Daily average") + ": " + fmtWatch(Math.round(aSum / aN)) + " \u00b7 " + aN + " " + T("days");
+      var aN = 0, aSum = 0, aFirst = "";
+      Object.keys(stats.days).forEach(function (k) { var s3 = Math.floor(stats.days[k] || 0); if (s3 > 0) { aN++; aSum += s3; if (!aFirst || k < aFirst) aFirst = k; } });
+      // Round 3434 fix: this line said "Daily average" but divided by the days that were watched,
+      // so three watched hours over ten days read "1 hr · 3 days" - a habit it was not describing -
+      // and it printed the same number as the insights line's "Average per active day". It divides
+      // by every day the totals span now, from the first tracked day up to today, so the two lines
+      // answer two different questions.
+      if (stats.firstDay && (!aFirst || stats.firstDay < aFirst)) aFirst = stats.firstDay;
+      var aSpan = aFirst ? Math.floor((Date.now() - new Date(aFirst + "T00:00:00").getTime()) / 86400000) + 1 : 0;
+      if (aSpan < aN) aSpan = aN;
+      avgEl.hidden = aN < 2 || aSpan < 1;
+      avgEl.textContent = aN < 2 ? "" : T("Daily average") + ": " + fmtWatch(Math.round(aSum / aSpan)) + " \u00b7 " + aSpan + " " + (aSpan === 1 ? T("day") : T("days"));
     }
     // Weekend vs weekday in Watch stats (round 229 new 1): the card answers how much and
     // which single day was biggest, but not the shape of the habit - does watching pile up
