@@ -184,6 +184,14 @@ window.vpReducedMotion = function () {
   /* Controls */
   .controls[hidden] { display: none; }
   .controls { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+  /* Round 3347: the "Often used" bar only appears once a control has been used, and it
+     sits at the top of the controls grid. While it was display:none it took no room, so
+     the first tap that revealed it pulled everything below it - the gesture pad
+     included - down 68px in the middle of the gesture, and the second tap of a
+     double-tap landed where the pad used to be. The bar now keeps its row reserved
+     (its own height plus the grid gap and its margin) while it is hidden, so revealing
+     it moves nothing. What it does and when its buttons work is unchanged. */
+  #favCtlBar[hidden] { display: flex; visibility: hidden; pointer-events: none; min-height: 48px; }
   .ctl-card { padding: 14px; box-shadow: none; background: var(--soft); display: flex; flex-direction: column; gap: 10px; }
   .ctl-card h3 { color: var(--ink2); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
   .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
