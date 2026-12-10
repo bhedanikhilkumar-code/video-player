@@ -37151,6 +37151,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Hindi and Gujarati, feature finder and What's new included.
   Object.assign(TR_MSG, {
     "Seek history": ["सीक हिस्ट्री", "સીક હિસ્ટ્રી"],
+    "No jumps yet": ["अभी कोई जंप नहीं", "હજી કોઈ જમ્પ નથી"],
     "Jump back:": ["वापस जाएं:", "પાછા જાઓ:"],
     "Jump back to ": ["वापस जाएं ", "પાછા જાઓ "]
   });
@@ -37165,7 +37166,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function paint() {
       lab.textContent = T("Jump back:");
       chips.textContent = "";
-      row.hidden = !hist.length || !curId;
+      // Round 3351: the row used to stay hidden until the first jump and then appear, which
+      // pushed the whole transport card - and the gesture pad under it - 58px down the page
+      // while the finger was still on the pad. It now shows from the moment a video is loaded
+      // and says it is empty, so nothing moves when the first jump lands.
+      row.hidden = !curId;
+      if (!hist.length) {
+        var none = document.createElement("button");
+        none.type = "button"; none.className = "chip"; none.disabled = true;
+        none.id = "seekHistNone3351";
+        none.textContent = T("No jumps yet");
+        chips.appendChild(none);
+      }
       hist.forEach(function (t, i) {
         var b = document.createElement("button"); b.type = "button"; b.className = "chip";
         b.textContent = (i + 1) + ". " + fmt(t);
