@@ -74933,6 +74933,14 @@ section.collapsible .note>:first-child{padding-right:42px}
     nav.classList.toggle("fn-more-lr", l && r);
   }
   nav.addEventListener("scroll", mark, { passive: true });
+  /* Tabbing to a chip past the right edge left the focused chip off-screen, because a sideways scroller
+     does not follow keyboard focus by itself. Bring the focused chip into view inside the strip only
+     (block: nearest), so the page does not jump vertically while tabbing through the nav. */
+  nav.addEventListener("focusin", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest || !t.closest(".feat")) return;
+    if (t.scrollIntoView) t.scrollIntoView({ block: "nearest", inline: "center" });
+  });
   window.addEventListener("resize", mark);
   window.addEventListener("orientationchange", mark);
   (window.__relang = window.__relang || []).push(mark);
