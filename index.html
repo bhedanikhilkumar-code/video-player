@@ -29576,7 +29576,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       rows.forEach(function (x) {
         if (findIn(dest, x.id) >= 0) { srcL.splice(findIn(srcL, x.id), 1); return; }
         if (to === "later" && dest.length >= 50) { stayed7353++; return; }
-        srcL.splice(findIn(srcL, x.id), 1); var it = { id: x.id, title: x.title }; if (to === "later") it.ts = Date.now(); dest.push(it); moved++;
+        srcL.splice(findIn(srcL, x.id), 1);
+        // Round 7370 fix: the moved row was rebuilt as {id, title}, so a pinned row lost its pin and a favourite
+        // lost its "why" note on the way to Watch later (and a pinned Watch later row lost its pin going the other
+        // way). The row's own fields travel with it now; the parked date is Watch later's alone.
+        var it = { id: x.id, title: x.title };
+        if (x.pin === true) it.pin = true;
+        if (typeof x.why === "string" && x.why.trim()) it.why = x.why;
+        if (to === "later") it.ts = Date.now(); dest.push(it); moved++;
       });
       chosen = {}; saveLib(); renderLib(); count();
       toastUndo(T("Moved") + " " + moved + (stayed7353 ? " - " + stayed7353 + " " + T("stayed - Watch later is full at 50.") : ""), function () { restore(s); }, T("Restored the selection"));
