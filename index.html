@@ -73688,10 +73688,14 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     var maxS = Math.max.apply(null, days.map(function (d) { return d.secs; }).concat([1]));
     var bx = 130, bw = (W - 260 - 6 * 28) / 7, base = 920, bh = 260;
     days.forEach(function (d, i) {
-      var h = Math.max(10, Math.round(d.secs / maxS * bh));
+      // Round 3423 fix: a day with nothing watched drew the same 10px stub as a day with a few
+      // minutes, so the shared week card showed every day as used. An empty day draws a flat,
+      // dim baseline now, the same way the on-screen chart marks it.
+      var empty = d.secs <= 0;
+      var h = empty ? 6 : Math.max(10, Math.round(d.secs / maxS * bh));
       var x = bx + i * (bw + 28);
-      rr(x, base - h, bw, h, 14);
-      c.fillStyle = d.secs === maxS && d.secs > 0 ? th.accent : "rgba(255,255,255," + (d.today ? ".95" : ".55") + ")";
+      rr(x, base - h, bw, h, empty ? 3 : 14);
+      c.fillStyle = empty ? "rgba(255,255,255,.22)" : (d.secs === maxS ? th.accent : "rgba(255,255,255," + (d.today ? ".95" : ".55") + ")");
       c.fill();
       c.fillStyle = "rgba(255,255,255,.75)"; c.font = "600 32px " + FF; c.textAlign = "center";
       c.fillText(d.letter, x + bw / 2, base + 48);
