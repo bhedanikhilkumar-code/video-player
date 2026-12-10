@@ -765,6 +765,12 @@ html.big-text h2 { font-size:20px; }
 html.big-text .chip, html.big-text .btn { font-size:17px; }
 html.big-text input, html.big-text .label, html.big-text .hint, html.big-text .time, html.big-text .faq p, html.big-text .faq summary, html.big-text .lib-open { font-size:16px; }
 html.big-text .feat { font-size:15px; }
+/* Round 3386: the workspace caption row was the smallest text on the page (10px label, 11px hint) and its
+   Collapse all button was pinned at 11px, 12px on a phone by an id rule, so none of the three followed the
+   Larger text setting. They follow it now, and the row wraps instead of clipping when it needs the space. */
+html.big-text .nav-caption { font-size:13px; flex-wrap:wrap; row-gap:4px; }
+html.big-text .nav-caption span:last-child { font-size:13px; }
+html.big-text #secAllBtn { font-size:17px; }
 html.easy-read .wrap { letter-spacing:.02em; word-spacing:.06em; }
 html.easy-read p, html.easy-read .hint, html.easy-read .faq p, html.easy-read .faq summary, html.easy-read li, html.easy-read .label, html.easy-read .lib-open { line-height:1.65; }
 html.high-contrast { --hairline:#8a8487; }
