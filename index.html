@@ -1274,13 +1274,25 @@ body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,
 <style id="ux-totop">
 /* Back to top: the page is very long on a phone, so after one screen of scrolling
    a small round button offers a one-tap jump back to the link field. */
+/* Round 3369 (second pass): the arrow lives inside the pill but outside the chip scroller. Pinning it
+   inside the scroller made it cover the start of whichever chip rested under it ("Local file" read as
+   "file"), because the strip's scroll-spy parks a chip right at the left edge. The pill is now a flex
+   band holding the arrow and the scroller side by side, so a chip can never be behind the arrow and
+   the first visible chip keeps its whole label. The band keeps every .feat-nav look (sticky, glass,
+   rounded); the nav inside is only the scroller. */
+.feat-band { display: flex; align-items: center; gap: 6px; overflow: visible; }
+.feat-band > .feat-scroll { position: static; top: auto; margin: 0; flex: 1 1 auto; min-width: 0;
+  display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
+  background: none; border: 0; padding: 0; border-radius: 0; box-shadow: none; isolation: auto; }
+
 /* Round 3369: this used to float at the bottom left, where it sat on top of whatever card text was
    scrolling past - on a 320px phone it covered the first characters of any line under it ("peed ramp
    is off"). Every fixed corner of the page has content behind it, so the button now lives in the
    sticky feature strip instead: it is the first item of that row, pinned to the strip's left edge,
    over the strip's own background. Nothing is ever under it, it is on screen the whole time the page
    is scrolled (the strip is sticky), and it cannot reach the docked or mini player at the bottom. */
-#toTop{position:sticky;left:6px;flex:0 0 auto;align-self:center;width:36px;height:36px;margin:0 6px 0 2px;border-radius:50%;border:1px solid var(--hairline);background:var(--card);color:var(--ink);font-size:17px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.14);opacity:0;transform:scale(.88);pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:2;cursor:pointer;padding:0;}
+#toTop{position:static;flex:0 0 auto;align-self:center;width:36px;height:36px;margin:0;border-radius:50%;border:1px solid var(--hairline);background:var(--card);color:var(--ink);font-size:17px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.14);opacity:0;transform:scale(.88);pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:2;cursor:pointer;padding:0;}
 #toTop.show{opacity:1;transform:none;pointer-events:auto;}
 @media (prefers-reduced-motion:reduce){#toTop{transition:none;}}
 </style>
@@ -2096,7 +2108,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
   </header>
 
   <div class="nav-caption"><span>YOUR WORKSPACE</span><button class="chip sec-all-btn" id="secAllBtn" type="button">Collapse all</button><span>Swipe to explore &rarr;</span></div>
-  <nav class="feat-nav" aria-label="All features">
+  <div class="feat-nav feat-band" id="featBand"><nav class="feat-scroll" id="featNav" aria-label="All features">
     <a class="feat" href="#link">Link</a>
     <a class="feat" href="#player">Player</a>
     <a class="feat" href="#musicBar">Music mode</a>
@@ -2118,7 +2130,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
     <a class="feat" href="#library">Library</a>
     <a class="feat" href="#about">Info</a>
     <a class="feat" href="#help">Help</a>
-  </nav>
+  </nav></div>
 
   <div class="resume simple-banner" id="simpleBanner">
     <span id="simpleBannerT">Simple mode is on - only the everyday controls are showing.</span>
@@ -69216,9 +69228,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   "use strict";
   var nav = document.querySelector(".feat-nav"); if (!nav) return;
   var links = [].slice.call(nav.querySelectorAll("a.feat"));
+  function row() { return nav.querySelector(".feat-scroll") || nav; }
   function measureNav() {
-    var hint = nav.previousElementSibling;
-    if (hint && hint.classList.contains("nav-caption")) hint.lastElementChild.hidden = nav.scrollWidth <= nav.clientWidth + 2;
+    var hint = nav.previousElementSibling, r = row();
+    if (hint && hint.classList.contains("nav-caption")) hint.lastElementChild.hidden = r.scrollWidth <= r.clientWidth + 2;
     var top = parseFloat(getComputedStyle(nav).top) || 8;
     document.documentElement.style.setProperty("--nav-clearance", (nav.offsetHeight + top + 16) + "px");
   }
@@ -69269,13 +69282,26 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     links.forEach(function (a) { a.classList.toggle("active", a === cur); });
     if (cur && cur !== lastSpyCur) {
       lastSpyCur = cur;
-      if (nav.scrollWidth > nav.clientWidth + 2) nav.scrollTo({ left: cur.offsetLeft - nav.clientWidth / 2 + cur.clientWidth / 2, behavior: window.vpReducedMotion() ? "auto" : "smooth" });
+      var r = row();
+      if (r.scrollWidth > r.clientWidth + 2) {
+        var want = (cur.offsetLeft - r.offsetLeft) - r.clientWidth / 2 + cur.clientWidth / 2;
+        /* Land on a chip edge rather than inside a chip, so the row never rests with a label half cut
+           off at its left edge ("Local file" read as "file"). The nearest edge is at most one chip away. */
+        var max = r.scrollWidth - r.clientWidth, best = want;
+        links.forEach(function (a) {
+          var edge = a.offsetLeft - r.offsetLeft;
+          if (edge > max) return;
+          if (Math.abs(edge - want) < Math.abs(best - want)) best = edge;
+        });
+        r.scrollTo({ left: best, behavior: window.vpReducedMotion() ? "auto" : "smooth" });
+      }
     }
   }
   window.addEventListener("scroll", function () {
     if (!ticking) { ticking = true; requestAnimationFrame(spy); }
   }, { passive: true });
   spy();
+
 })();
 </script>
 <script>
@@ -71287,8 +71313,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var b = document.createElement("button");
   b.id = "toTop"; b.type = "button"; b.textContent = "\u2191";
   // Round 3369: first item of the sticky feature strip, not a floating circle over the page content.
-  var navStrip = document.getElementById("featNav");
-  if (navStrip) navStrip.insertBefore(b, navStrip.firstChild); else document.body.appendChild(b);
+  var navStrip = document.getElementById("featBand");
+  if (navStrip && navStrip.firstChild) navStrip.insertBefore(b, navStrip.firstChild);
+  else if (navStrip) navStrip.appendChild(b); else document.body.appendChild(b);
   var on = false;
   function relabel() { b.setAttribute("aria-label", T("Back to top")); }
   // Round 207 fix: the button was only transparent when hidden (scrolled near the top, or the mini player
