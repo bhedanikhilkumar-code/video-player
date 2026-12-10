@@ -76755,10 +76755,19 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { done(true); }, fb); else fb();
   });
-  back.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = Math.max(-60, en.off - 0.5); toast(T("Timing shifted by {n}s").replace("{n}", en.off.toFixed(1))); });
-  back5.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = Math.max(-60, en.off - 5); toast(T("Timing shifted by {n}s").replace("{n}", en.off.toFixed(1))); });
-  fwd5.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = Math.min(60, en.off + 5); toast(T("Timing shifted by {n}s").replace("{n}", en.off.toFixed(1))); });
-  fwd.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = Math.min(60, en.off + 0.5); toast(T("Timing shifted by {n}s").replace("{n}", en.off.toFixed(1))); });
+  // Round 5940 fix (w2): at the one-minute ceiling the chips kept toasting "Timing shifted by" the value
+  // that was already set, which reads as if the tap did something. They say the timing is at its limit
+  // now, the same words the sync row beside the panel uses.
+  function shift314(d) {
+    var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; }
+    var next = Math.max(-60, Math.min(60, Math.round((en.off + d) * 10) / 10));
+    if (next === en.off) { toast(T("The subtitle timing is already at its limit.") + " (" + en.off.toFixed(1) + " s)"); return; }
+    en.off = next; toast(T("Timing shifted by {n}s").replace("{n}", en.off.toFixed(1)));
+  }
+  back.addEventListener("click", function () { shift314(-0.5); });
+  fwd.addEventListener("click", function () { shift314(0.5); });
+  back5.addEventListener("click", function () { shift314(-5); });
+  fwd5.addEventListener("click", function () { shift314(5); });
   offBtn.addEventListener("click", function () { shown = !shown; if (!shown) { ov.hidden = true; lastLine = ""; } paint(); toast(T(shown ? "Own subtitles: on" : "Own subtitles: off")); });
   (window.__relang = window.__relang || []).push(function () { msg.dataset.for = ""; msg.textContent = ""; paint(); });
   (window.__relang = window.__relang || []).push(function () {
