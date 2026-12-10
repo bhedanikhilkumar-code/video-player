@@ -67713,8 +67713,29 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function shiftVtt(text, off) {
     // Round 499: a spoken clock time is caption CONTENT, not a cue boundary.
     // Shift only the two timestamps on actual WebVTT timing lines; keep settings.
-    return text.replace(/^(\s*)((?:\d{2}:)?\d{2}:\d{2}\.\d{3})([ \t]+-->[ \t]+)((?:\d{2}:)?\d{2}:\d{2}\.\d{3})([^\n]*)$/gm,
-      function (all, space, start, arrow, end, settings) { return space + secToTs(tsToSec(start) + off) + arrow + secToTs(tsToSec(end) + off) + settings; });
+    // Round 5531 fix: a cue a negative offset pushes entirely before zero used to be
+    // written as "00:00:00.000 --> 00:00:00.000" - secToTs clamps at zero, so the cue
+    // came out zero-length and every browser dropped it. The LRC and embedded lyric
+    // paths already drop the lines such an offset pushes before zero. The cue and its
+    // numeric identifier line are removed here, so the saved file stays valid.
+    var lines = text.split("\n"), out = [], drop = false, i, m, a, b;
+    for (i = 0; i < lines.length; i++) {
+      m = lines[i].match(/^(\s*)((?:\d{2}:)?\d{2}:\d{2}\.\d{3})([ \t]+-->[ \t]+)((?:\d{2}:)?\d{2}:\d{2}\.\d{3})([^\n]*)$/);
+      if (m) {
+        a = tsToSec(m[2]) + off; b = tsToSec(m[4]) + off;
+        if (b <= 0) {
+          drop = true;
+          if (out.length && /^\s*\d{1,9}\s*$/.test(out[out.length - 1])) out.pop();
+          continue;
+        }
+        drop = false;
+        out.push(m[1] + secToTs(a) + m[3] + secToTs(b) + m[5]);
+        continue;
+      }
+      if (drop) { if (lines[i].trim() === "") drop = false; continue; }
+      out.push(lines[i]);
+    }
+    return out.join("\n");
   }
   function track() { return vid.querySelector("track"); }
   function fmtOff() { return (offset > 0 ? "+" : "") + offset.toFixed(1) + " s"; }
