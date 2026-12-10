@@ -15260,40 +15260,53 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // so a search could bring back a playlist whose name had nothing to do with the word - the
   // row showed no mark and read like a wrong answer. The video that matched is named under the
   // playlist name instead.
-  function libPlMatchLine5562(li, terms) {
-    if (!terms || !terms.length) return;
+  function libPlMatchLine5562(li, terms, parsed) {
     var nameEl = li.querySelector(".pl-name");
     var lowName = (nameEl ? nameEl.textContent : "").toLowerCase();
     if (terms.some(function (t) { return t && lowName.indexOf(t) !== -1; })) return;
     var idx = Number(li.dataset ? li.dataset.playlistIndex : NaN);
     var pl = Number.isInteger(idx) && typeof playlists !== "undefined" && playlists ? playlists[idx] : null;
     if (!pl || !pl.items) return;
-    var hit = null, fromNote = false;
+    var hit = null, label = "Found in:", marks = terms;
     function matches(field) {
       var low = field.toLowerCase();
       return terms.some(function (t) { return t && low.indexOf(t) !== -1; });
     }
-    pl.items.some(function (x) {
+    if (terms.length) pl.items.some(function (x) {
       var named = typeof customName480 === "function" ? customName480(x.id) : "";
       // Round 5610: a nickname can differ from the field that actually matched.
       hit = [named, x.title || "", x.id || ""].find(matches);
       return !!hit;
     });
     // Round 5613: Include notes can find a playlist even when no contained title matches.
-    if (!hit && libSearchNotes202) {
+    if (!hit && terms.length && libSearchNotes202) {
       pl.items.some(function (x) {
         var note = libNote5559(x.id);
         if (!matches(note)) return false;
-        hit = note; fromNote = true; return true;
+        hit = note; label = "Note:"; return true;
       });
+    }
+    // Round 5614: tag-only playlist matches can name the tags on a qualifying video.
+    if (!hit && parsed) {
+      var want = (parsed.tags || []).filter(function (t) { return !t.neg; }).map(function (t) { return t.name; });
+      if (want.length || parsed.ops.indexOf("has:tag") >= 0) {
+        pl.items.some(function (x) {
+          if (!libItemFilters5609(x, parsed)) return false;
+          var tags = libTags5560(x.id).filter(function (tag) {
+            return !want.length || want.some(function (term) { return String(tag).toLowerCase().indexOf(term) >= 0; });
+          });
+          if (!tags.length) return false;
+          hit = tags.join(", "); label = "Tag:"; marks = want; return true;
+        });
+      }
     }
     if (!hit) return;
     var line = document.createElement("span");
     line.className = "lib-plhit5562";
-    line.appendChild(document.createTextNode(T(fromNote ? "Note:" : "Found in:") + " "));
+    line.appendChild(document.createTextNode(T(label) + " "));
     var body = document.createElement("span");
     body.textContent = hit;
-    libHlPaint5558(body, terms);
+    libHlPaint5558(body, marks);
     line.appendChild(body);
     var top = li.querySelector(".pl-top");
     if (top && top.parentNode === li) li.insertBefore(line, top.nextSibling); else li.appendChild(line);
@@ -15536,7 +15549,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           if (hlTerms5558.length) libHlPaint5558(hlTitle5559, hlTerms5558);
           libNoteLine5559(li, hlTitle5559, hlTerms5558);
           libTagLine5560(li, hlParsed5560);
-          libPlMatchLine5562(li, hlTerms5558);
+          libPlMatchLine5562(li, hlTerms5558, hlParsed5560);
           libChanMark5564(li, hlParsed5560);
         });
       });
