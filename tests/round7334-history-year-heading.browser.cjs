@@ -5,8 +5,12 @@ const assert = require('node:assert/strict');
 const now = Date.now(), day = 86400000;
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const old = new Date(now - 400 * day);
+  // Round 7365: "an hour ago" is yesterday when the suite runs just after midnight, so the today row
+  // sat under a "Yesterday" heading and the test failed for the clock, not for the code. Pin it to a
+  // minute past local midnight instead.
+  const today = new Date(); today.setHours(0, 5, 0, 0);
   const hist = [
-    { id: 'today000001', title: 'Watched today', ts: now - 3600000 },
+    { id: 'today000001', title: 'Watched today', ts: today.getTime() },
     { id: 'old00000001', title: 'Watched last year', ts: old.getTime() }
   ];
   await p.evaluate(h => {
