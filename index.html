@@ -6170,7 +6170,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Favourites sorted: longest first": ["पसंदीदा क्रमबद्ध: सबसे लंबा पहले", "મનપસંદ ક્રમમાં: સૌથી લાંબો પહેલા"],
     "Lengths are not learned yet - play a saved video once, then sort by length.": ["लंबाई अभी जानी नहीं गई - पहले एक बार कोई सेव किया वीडियो चलाएं, फिर लंबाई से क्रम में लगाएं.", "લંબાઈ હજી જાણી શકાઈ નથી - પહેલા એક વાર સાચવેલો વીડિયો ચલાવો, પછી લંબાઈ મુજબ ક્રમમાં ગોઠવો."]
   });
-  function sortLen292Do(arr, setArr, resetView, dirShort, doneMsg, restored) {
+  // Round 5585: Undo restored the order but left the button's next-click direction where the
+  // sort put it, so after sort, sort, Undo the next tap sorted into the order already on
+  // screen - a click whose only visible result was nothing. onUndo puts the direction back.
+  function sortLen292Do(arr, setArr, resetView, dirShort, doneMsg, restored, onUndo) {
     var known = [], unknown = [];
     arr.forEach(function (x) { if (queueRowDur(x.id) > 0) known.push(x); else unknown.push(x); });
     if (known.length < 2) { toast(T("Lengths are not learned yet - play a saved video once, then sort by length.")); return false; }
@@ -6178,13 +6181,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     known.sort(function (a, b) { return dir * (queueRowDur(a.id) - queueRowDur(b.id)); });
     resetView();
     setArr(known.concat(unknown)); saveLib(); renderLib();
-    toastUndo(T(doneMsg), function () { setArr(snap); saveLib(); renderLib(); }, T(restored));
+    toastUndo(T(doneMsg), function () { setArr(snap); saveLib(); renderLib(); if (typeof onUndo === "function") onUndo(); }, T(restored));
     return true;
   }
   var laterSortLenBtn = $("laterSortLenBtn"), laterSortLenShort = true;
   function laterSortLenPaint() { if (laterSortLenBtn) { laterSortLenBtn.textContent = laterSortLenShort ? T("Sort by length") : T("Sort: longest first"); laterSortLenBtn.setAttribute("aria-label", T("Sort Watch later by length")); } }
   if (laterSortLenBtn) laterSortLenBtn.addEventListener("click", function () {
-    var ok = sortLen292Do(lib.later, function (a) { lib.later = a; }, function () { if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new"); }, laterSortLenShort, laterSortLenShort ? "Watch later sorted: shortest first" : "Watch later sorted: longest first", "Watch later list restored");
+    var wasShort585 = laterSortLenShort;
+    var ok = sortLen292Do(lib.later, function (a) { lib.later = a; }, function () { if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new"); }, laterSortLenShort, laterSortLenShort ? "Watch later sorted: shortest first" : "Watch later sorted: longest first", "Watch later list restored", function () { laterSortLenShort = wasShort585; laterSortLenPaint(); });
     if (!ok) return;
     laterSortLenShort = !laterSortLenShort; laterSortLenPaint();
   });
@@ -6193,7 +6197,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var favSortLenBtn = $("favSortLenBtn"), favSortLenShort = true;
   function favSortLenPaint() { if (favSortLenBtn) { favSortLenBtn.textContent = favSortLenShort ? T("Sort by length") : T("Sort: longest first"); favSortLenBtn.setAttribute("aria-label", T("Sort favourites by length")); } }
   if (favSortLenBtn) favSortLenBtn.addEventListener("click", function () {
-    var ok = sortLen292Do(lib.favs, function (a) { lib.favs = a; }, function () { if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} } }, favSortLenShort, favSortLenShort ? "Favourites sorted: shortest first" : "Favourites sorted: longest first", "Favourites restored");
+    var wasShort585 = favSortLenShort;
+    var ok = sortLen292Do(lib.favs, function (a) { lib.favs = a; }, function () { if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} } }, favSortLenShort, favSortLenShort ? "Favourites sorted: shortest first" : "Favourites sorted: longest first", "Favourites restored", function () { favSortLenShort = wasShort585; favSortLenPaint(); });
     if (!ok) return;
     favSortLenShort = !favSortLenShort; favSortLenPaint();
   });
@@ -6947,13 +6952,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // row 0 and left the pointer aimed at its old index - Next played whatever row
     // landed there and skipped the remembered one. The pointer now follows its row
     // across the reorder, and Undo restores it (like the Pick many buttons, round 3274).
+    var wasShort585 = sortLenNextShort;
     var snap = lib.queue.slice(), sp = qPos, sa = qAfter, dir = sortLenNextShort ? 1 : -1;
     var afterRow = (qPos < 0 && sa >= 0 && sa < lib.queue.length) ? lib.queue[sa] : null;
     known.sort(function (a, b) { return dir * (queueRowDur(a.id) - queueRowDur(b.id)); });
     lib.queue = lib.queue.slice(0, start).concat(known, unknown);
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     resetShuffle(); saveLib(); renderLib(); showLibErr("");
-    toastUndo(dir === 1 ? T("Queue sorted: shortest first") : T("Queue sorted: longest first"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
+    toastUndo(dir === 1 ? T("Queue sorted: shortest first") : T("Queue sorted: longest first"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); sortLenNextShort = wasShort585; sortLenPaint(); }, T("Queue restored"));
     if (unknown.length) showLibErr(unknown.length === 1 ? T("1 video with unknown length stayed at the end") : unknown.length + " " + T("videos with unknown length stayed at the end"));
     sortLenNextShort = !sortLenNextShort; sortLenPaint();
   });
