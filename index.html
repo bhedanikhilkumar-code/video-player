@@ -49065,7 +49065,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     anchor.after(box);
     var retry = $("recoveryRetry346"), cancel = $("recoveryCancel346"), current = "", good = 0, pending = null, timer = null, status = "";
     function source() { return v.getAttribute("src") ? v.currentSrc || v.src : ""; }
-    function resetPending() { clearTimeout(timer); timer = null; pending = null; }
+    function resetPending() { clearTimeout(timer); timer = null; pending = null; delete v.dataset.retry5571; }
+    // Round 5571: the player's own status line kept saying "This link has not sent any media yet
+    // ... retry this source" while the card under it was already retrying, so the two surfaces
+    // disagreed and one of them told the user to press a button that was already pressed. The
+    // card now takes that line for the length of the retry and gives it back with what happened.
+    function setLine5571(key) { var sm = $("lpSessionMsg"); if (sm && window.__vpStickyReplace5553) return window.__vpStickyReplace5553(sm, key); return false; }
     function paint() {
       box.querySelector("summary").textContent = T("Local playback recovery");
       box.querySelector("p").textContent = T("Reloads only the open file or direct link at its last good position. It stays paused so you can check it before pressing Play. No other file is opened and nothing is downloaded for offline use.");
@@ -49114,12 +49119,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     retry.addEventListener("click", function () {
       var src = source(); if (!src || pending) return;
-      pending = {src:src,time:good,rate:v.playbackRate,err:v.error}; status = "Reloading this source...";
+      pending = {src:src,time:good,rate:v.playbackRate,err:v.error}; status = "Reloading this source..."; v.dataset.retry5571 = "1"; setLine5571("Reloading this source...");
       // A reload is explicitly paused, even when Soft pause is enabled.
       HTMLMediaElement.prototype.pause.call(v); v.load();
-      timer = setTimeout(function () { if (!pending) return; resetPending(); status = "The source did not become ready. Check your connection or choose the file again."; paint(); }, 15000); paint();
+      timer = setTimeout(function () { if (!pending) return; resetPending(); status = "The source did not become ready. Check your connection or choose the file again."; setLine5571(status); paint(); }, 15000); paint();
     });
-    cancel.addEventListener("click", function () { resetPending(); status = "Retry cancelled. The source stays paused."; paint(); });
+    cancel.addEventListener("click", function () { resetPending(); status = "Retry cancelled. The source stays paused."; setLine5571(status); paint(); });
     ["timeupdate", "loadeddata", "loadstart", "emptied", "error", "waiting", "canplay"].forEach(function (ev) { v.addEventListener(ev, sync); });
     v.addEventListener("canplay", function () { finish(); sync(); });
     (window.__relang = window.__relang || []).push(paint); paint();
@@ -65467,6 +65472,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     linkWait5560 = setTimeout(function () {
       linkWait5560 = null;
       if (vid.getAttribute("src") !== src || vid.readyState >= 1 || vid.error) return;
+      // Round 5571: while the recovery card is running a retry it owns the status line, so this
+      // warning must not fire over the card's "Reloading this source..." and tell the user to
+      // press the button they have already pressed.
+      if (vid.dataset.retry5571) return;
       setFailMsg5553(LINKWAIT5560);
     }, 10000);
   }
