@@ -1154,6 +1154,12 @@ body:has(.vp-lock-veil) #vpToast{bottom:calc(96px + env(safe-area-inset-bottom,0
 /* Round 3375: the lift by the dock height is capped so the note always has room on screen. On a
    568x320 landscape phone the dock measures 302px tall, the note was pushed to top -35 and the
    confirmation was never seen at all. */
+/* Round 3376: while a video is docked the pill that says a sleep timer is running was covered by
+   the dock at every phone size I measured - it is the only sign the timer is on, so it is lifted
+   above the dock the same way the note is, capped so it cannot leave the screen. The note that
+   clears the pill keeps clearing it, now above the dock as well. */
+body:has(#playerDock.is-mini) #sleepPill{bottom:min(calc(38px + env(safe-area-inset-bottom,0px) + var(--vp-dock-h,0px)),calc(100dvh - 66px))}
+body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:min(calc(96px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-dock-h,0px)),calc(100dvh - 64px))}
 body:has(#playerDock.is-mini) #vpToast{bottom:min(calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-dock-h,0px)),calc(100dvh - 64px))}
 @media (orientation:landscape) and (max-height:520px) and (prefers-reduced-motion:reduce){body:has(#playerDock.is-mini) #vpToast.show{animation-name:none}}
 @media (orientation:landscape) and (max-height:520px){
@@ -1161,6 +1167,13 @@ body:has(#playerDock.is-mini) #vpToast{bottom:min(calc(12px + env(safe-area-inse
      drops back to the bottom edge here instead of riding up by the dock height. Riding up put
      it at the top of the screen on an 844x390 phone and clean off it on a 568x320 one. */
   body:has(#playerDock.is-mini) #vpToast{left:12px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));max-width:calc(100vw - var(--vp-dock-w,360px) - 36px);transform:translate(0,16px)}
+  /* Round 3376: the docked player owns the bottom of the screen and paints in the top layer, so
+     a running sleep timer's pill sat behind it - invisible and untappable, and off the top of a
+     568x320 screen entirely. Beside the dock it now sits bottom left, and the note that clears
+     the pill stays above it. */
+  body:has(#playerDock.is-mini) #sleepPill{left:12px;right:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(0,8px)}
+  body:has(#playerDock.is-mini) #sleepPill.show{transform:none}
+  body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:calc(72px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px))}
   /* Round 3375: the entrance spring hard-codes translate(-50%) in every frame, so the note that
      now sits at the left edge still flew in from half off the left of the screen. A left-anchored
      copy of the same spring keeps it on screen while it lands. */
@@ -73994,8 +74007,12 @@ html.low-fx #sleepPill .sp-dot{animation:none}
   var T = window.T || function (x) { return x; };
   var dock = document.getElementById("playerDock");
   function place() {
-    if (dock && dock.classList.contains("is-mini")) pill.style.bottom = Math.round(dock.getBoundingClientRect().height + 24) + "px";
-    else pill.style.bottom = "";
+    // Round 3376: this used to lift the pill by the dock's height, measured once when the timer
+    // started, so when the docked player grew afterwards the pill ended up behind it - a top-layer
+    // popover covered the countdown and its +10 / off buttons, and on a 568x320 landscape phone the
+    // pill was pushed clean off the top. The stylesheet now clears the dock by the same measured
+    // height the toast uses, so the inline value is only cleared here.
+    pill.style.bottom = "";
   }
   function update() {
     var on = !extend.hidden && /:/.test(label.textContent || "");
