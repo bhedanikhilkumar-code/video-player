@@ -69559,6 +69559,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Copy the keyboard shortcut list as text": ["कीबोर्ड शॉर्टकट की सूची टेक्स्ट में कॉपी करें", "કીબોર્ડ શોર્ટકટની યાદી ટેક્સ્ટમાં કૉપી કરો"],
     "There is no shortcut list to copy.": ["कॉपी करने के लिए कोई शॉर्टकट सूची नहीं है.", "કૉપી કરવા માટે કોઈ શોર્ટકટ યાદી નથી."],
     "Copied {n} shortcuts.": ["{n} शॉर्टकट कॉपी हुए.", "{n} શોર્ટકટ કૉપી થયા."],
+    "Copied {n} matching shortcuts.": ["{n} मिलते शॉर्टकट कॉपी हुए.", "{n} મળતા શોર્ટકટ કૉપી થયા."],
+    "Copied {n} shortcut.": ["{n} शॉर्टकट कॉपी हुआ.", "{n} શોર્ટકટ કૉપી થયો."],
+    "Copied {n} matching shortcut.": ["{n} मिलता शॉर्टकट कॉपी हुआ.", "{n} મળતો શોર્ટકટ કૉપી થયો."],
     "Could not copy the list. Select it and copy it yourself.": ["सूची कॉपी नहीं हो सकी. इसे चुनकर खुद कॉपी करें.", "યાદી કૉપી ન થઈ. તેને પસંદ કરીને જાતે કૉપી કરો."]
   });
   // The status line is written once per click, so it is stored as a builder and rebuilt when the
@@ -69602,7 +69605,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var lines = own ? list.concat([own]) : list;
     var text = T("Keyboard shortcuts") + "\n\n" + lines.join("\n");
     (window.vpCopySafe || function (t, cb) { cb(false); })(text, function (ok) {
-      if (ok) setSay(function () { msg.textContent = T("Copied {n} shortcuts.").replace("{n}", String(lines.length)); });
+      // Round 5929 fix (w2): with the find box filtering the sheet, the copy could hold a handful
+      // of rows while the status line said it copied the list - a reader pasting it into a note
+      // believed they had every key. The line says "matching" while a filter is on.
+      var filtered5929 = (function () { var f = document.getElementById("scFind"); return !!(f && (f.value || "").trim()); })();
+      if (ok) setSay(function () {
+        // One row is a real case now that the box can narrow the list to a single key, and
+        // "Copied 1 shortcuts." reads like a bug, so the line has a singular too.
+        var one = lines.length === 1;
+        var tpl = filtered5929 ? (one ? "Copied {n} matching shortcut." : "Copied {n} matching shortcuts.")
+                               : (one ? "Copied {n} shortcut." : "Copied {n} shortcuts.");
+        msg.textContent = T(tpl).replace("{n}", String(lines.length));
+      });
       else setSay(function () { msg.textContent = T("Could not copy the list. Select it and copy it yourself."); });
     });
   });
