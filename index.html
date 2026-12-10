@@ -15160,7 +15160,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           libSearch.value = text;
           libSearch.dispatchEvent(new Event("input", { bubbles: true }));
           libSearch.focus();
-          if (vsMsg) vsMsg.textContent = T("Heard: ") + text;
+          // Round 5554 fix: this note went into the search summary line, so the voice search
+          // that had just run lost its "Showing N of M" count - and when it found nothing the
+          // "Nothing matches. Try another word." sentence disappeared while the round-5551
+          // way-out chip still appeared under it. The note is a confirmation, not a result:
+          // it goes to the toast and the summary stays where it belongs.
+          toast(T("Heard: ") + text);
         } else if (vsMsg) vsMsg.textContent = T("Didn't catch that - tap the mic and try again.");
       };
       rec.onerror = function (ev) {
