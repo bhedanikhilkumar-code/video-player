@@ -219,6 +219,11 @@ window.vpReducedMotion = function () {
   .lib-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 0 8px; flex-wrap: wrap; }
   .lib-head:first-of-type { margin-top: 0; }
   .lib-head h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink2); }
+/* Round 3388 (worker 4): the library section headings were the smallest headings in the app
+   (13px uppercase) and the only ones that ignored the Larger text setting - the h1/h2 headings
+   all grow, so "Continue watching", "Up next (queue)" and the rest stayed put at 13px.
+   They follow the setting now; .lib-head already wraps, so the row gives way instead of clipping. */
+html.big-text .lib-head h3{font-size:16px}
   .lib-head .chip { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .lib-item { display: flex; align-items: center; gap: 8px; }
