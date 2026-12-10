@@ -224,6 +224,11 @@ window.vpReducedMotion = function () {
    all grow, so "Continue watching", "Up next (queue)" and the rest stayed put at 13px.
    They follow the setting now; .lib-head already wraps, so the row gives way instead of clipping. */
 html.big-text .lib-head h3{font-size:16px}
+/* Round 3389 (worker 4): four more card headings stayed at 14-15px with Larger text on - they take
+   their size from the UA h3/h4 em step off a small parent, so no rule of their own grows them.
+   "Due now", the offline session builder, Recommended and "Saved rules" follow the setting now,
+   the same 16px the library headings use. */
+html.big-text :is(#rvDueH,#offlineSessionTitle435,#lpRecsH505,#smSavedT262){font-size:16px}
   .lib-head .chip { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .lib-item { display: flex; align-items: center; gap: 8px; }
