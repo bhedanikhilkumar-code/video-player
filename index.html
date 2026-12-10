@@ -14719,6 +14719,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (archH393) archH393.style.display = archScoped393 ? "" : "none";
       archUl393.style.display = archScoped393 ? "" : "none";
       if (archOpen388 && archScoped393) filt(archUl393, archData388, archScoped393, "Archived");
+      // Round 5552 fix: the shelf opened itself for a matching query (round 393) and then
+      // stayed open with its heading over an empty list once the query stopped matching
+      // anything parked - "Archived" over nothing, while every other list keeps its own
+      // empty row. A query with no archived match now leaves the shelf and its heading out
+      // of the way; the next match, or clearing the box, brings them back.
+      if (q && archScoped393 && !archData388.some(function (x) { return libSearchHit202(x, q); })) {
+        if (archH393) archH393.style.display = "none";
+        archUl393.style.display = "none";
+      }
     }
     // Scope picker also narrows the visible sections, so each list heading matches what is searched.
     [["queue", "lhQueue", queueList], ["playlists", "lhPlaylists", plList], ["later", "lhLater", laterList], ["favs", "lhFavs", favList], ["hist", "lhHist", histList]].forEach(function (s) {
