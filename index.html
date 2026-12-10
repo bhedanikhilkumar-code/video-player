@@ -16775,17 +16775,23 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (Array.isArray(d.dlHistory)) {
           var curD = []; try { curD = JSON.parse(localStorage.getItem("vp-dl-hist") || "[]"); } catch (e) {} if (!Array.isArray(curD)) curD = [];
           var seenD = {}; curD.forEach(function (x) { if (x && typeof x.url === "string") seenD[x.url + "|" + (x.kind === "mp3" ? "mp3" : "video")] = 1; });
+          var impD3321 = {};
           d.dlHistory.forEach(function (x) {
             if (!x || typeof x.url !== "string" || !x.url || x.url.length > 2000) return;
             var k = x.url + "|" + (x.kind === "mp3" ? "mp3" : "video");
             if (seenD[k]) return;
-            seenD[k] = 1;
+            seenD[k] = 1; impD3321[k] = 1;
             curD.push({ url: x.url, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", kind: x.kind === "mp3" ? "mp3" : "video", t: typeof x.t === "number" ? x.t : 0 });
             dn++;
           });
           if (dn) {
             curD.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
-            if (!impSet3314("vp-dl-hist", JSON.stringify(curD.slice(0, 10)))) dn = 0;
+            var keptD3321 = curD.slice(0, 10);
+            // Round 3321 fix 1: dn counted every row pushed, but only ten are kept, so a phone
+            // that already held eight downloads was told five came back when fewer did. Count
+            // what survived the ten-row window.
+            dn = keptD3321.filter(function (x) { return impD3321[x.url + "|" + (x.kind === "mp3" ? "mp3" : "video")]; }).length;
+            if (!impSet3314("vp-dl-hist", JSON.stringify(keptD3321))) dn = 0;
             if (typeof window.__dlHistRender === "function") window.__dlHistRender();
           }
         }
