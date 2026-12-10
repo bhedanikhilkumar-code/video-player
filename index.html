@@ -3234,6 +3234,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Touch unlocked": ["टच अनलॉक हुआ", "ટચ અનલૉક થયું"],
    "Load a video first, then set this.": ["पहले वीडियो चलाएं, फिर इसे लगाएं.", "પહેલા વીડિયો ચલાવો, પછી આ સેટ કરો."],
    "Load a video first, then the pad skips and changes volume.": ["पहले वीडियो चलाएं, तब पैड से स्किप और वॉल्यूम बदलेगा.", "પહેલા વીડિયો ચલાવો, ત્યારજ પેડથી સ્કિપ અને વોલ્યુમ બદલાશે."],
+   "The pad works with a linked video. Your own file uses the player's own controls.": ["पैड लिंक किए वीडियो के लिए है. आपकी अपनी फाइल के अपने कंट्रोल हैं.", "પેડ લિંક કરેલા વીડિયો માટે છે. તમારી પોતાની ફાઇલના પોતાના કંટ્રોલ છે."],
    "Volume ": ["आवाज़ ", "અવાજ "],
    "Load a video first, then jump to a time.": ["पहले एक वीडियो चलाएं, फिर समय पर जाएं.", "પહેલા વીડિયો ચલાવો, પછી સમય પર જાઓ."],
    "Type a time like 1:23 or 90s.": ["1:23 या 90s जैसा समय लिखें.", "1:23 કે 90s જેવો સમય લખો."],
@@ -12177,7 +12178,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (!tracking) return; tracking = false;
       if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
       if (holdBoost) { holdEnd(); return; }
-      if (!padReady()) { say(T("Load a video first, then the pad skips and changes volume.")); return; }
+      if (!padReady()) {
+        // A linked video is what this pad drives (its player is cross-origin, so the pad
+        // stands in for an overlay). With one of the user's own files loaded the pad is
+        // not idle-because-nothing-is-loaded, so do not tell them to load a video.
+        var lpv = document.getElementById("lpVideo");
+        var own = !!(lpv && lpv.src && !lpv.hidden && lpv.readyState > 0);
+        say(T(own ? "The pad works with a linked video. Your own file uses the player's own controls." : "Load a video first, then the pad skips and changes volume."));
+        return;
+      }
       var dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx) * 1.2) {
         var steps = Math.min(10, Math.max(1, Math.round(Math.abs(dy) / 24)));
