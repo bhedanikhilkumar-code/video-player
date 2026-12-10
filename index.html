@@ -907,6 +907,15 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
    two-line clamp. These two selectors outrank .lib-open span, so the mark stays inline and
    hugs the word. */
 .lib-item .lshl5558, .pl-item .lshl5558, .lib-open .lshl5558 { display: inline; }
+/* Round 5559: a row that came back only because of its note said nothing about it - the row
+   showed a title with no mark, so the search looked wrong. While a note is why the row is
+   there, the note shows under the title with the matched run marked. One line, cut with an
+   ellipsis, so the row keeps its shape. */
+.lib-item.has-notehit5559 .lib-open { flex-wrap: wrap; }
+/* .lib-open span is a two-line -webkit-box, so this needs to outrank it to stay one line
+   with an ellipsis rather than clamping to two. */
+.lib-open .lib-notehit5559 { display: block; flex: 1 1 100%; min-width: 0; margin: 0; font-size: .78rem; line-height: 1.35; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-open .lib-notehit5559 > span { display: inline; overflow: visible; -webkit-line-clamp: unset; }
 :root[data-theme="dark"] .lshl5558 { background: rgba(255,214,10,.30); }
 html.cb-safe .lshl5558 { background: rgba(230,159,0,.45); }
 .goal-row .row { gap: 6px; }
@@ -14485,6 +14494,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Clear the scope and search every list": ["सीमा हटाकर हर सूची में खोजें", "સીમા હટાવી ને બધी યાદીમાં શોધો"],
     "Include notes: on": ["नोट्स में भी खोजें: चालू", "નોંધોમાં પણ શોધો: ચાલુ"],
     "Include notes: off": ["नोट्स में भी खोजें: बंद", "નોંધોમાં પણ શોધો: બંધ"],
+    "Note:": ["नोट:", "નોંધ:"],
     "Search your private notes as well as titles and video IDs": ["शीर्षक और वीडियो ID के साथ अपने निजी नोट्स भी खोजें", "શીર્ષક અને વીડિયો ID સાથે પોતાની ખાનગી નોંધો પણ શોધો"]
   });
   // Search operators (round 259 new 2): the search box also understands "exact phrase",
@@ -14721,6 +14731,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       p.replaceChild(document.createTextNode(sp.textContent), sp);
       if (p.normalize) p.normalize();
     });
+    Array.prototype.forEach.call(root.querySelectorAll(".lib-notehit5559"), function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
+    Array.prototype.forEach.call(root.querySelectorAll(".has-notehit5559"), function (li) { li.classList.remove("has-notehit5559"); });
   }
   function libHlPaint5558(el, terms) {
     if (!el || !terms || !terms.length) return;
@@ -14751,6 +14763,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     });
     if (pos < text.length) el.appendChild(document.createTextNode(text.slice(pos)));
   }
+  // Round 5559: the note store is read straight from its saved value (re-parsed only when
+  // that value changes), because this script block cannot see the notes map itself.
+  var libNoteRaw5559 = null, libNoteMap5559 = {};
+  function libNote5559(id) {
+    if (!id) return "";
+    var raw = "";
+    try { raw = localStorage.getItem("vp-notes.v1") || ""; } catch (e) {}
+    if (raw !== libNoteRaw5559) {
+      libNoteRaw5559 = raw;
+      try { var m = JSON.parse(raw || "{}"); libNoteMap5559 = (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { libNoteMap5559 = {}; }
+    }
+    var n = libNoteMap5559[id];
+    return typeof n === "string" ? n : "";
+  }
   // The title of a library row sits in the innermost span of its open button; a playlist row
   // keeps its name in .pl-name. Anything else is left alone.
   function libHlTarget5558(li) {
@@ -14761,6 +14787,29 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var outer = open.querySelector("span");
     if (!outer) return null;
     return outer.querySelector("span") || outer;
+  }
+  // Round 5559: shows the note under a row's title when the note is why the row matched, with
+  // the matched run marked. Rows whose title already shows the match get no note line.
+  function libNoteLine5559(li, titleEl, terms) {
+    if (!libSearchNotes202 || !terms || !terms.length) return;
+    var note = libNote5559(li.dataset ? li.dataset.vid : "");
+    if (!note) return;
+    var lowNote = note.toLowerCase();
+    if (!terms.some(function (t) { return t && lowNote.indexOf(t) !== -1; })) return;
+    var lowTitle = (titleEl ? titleEl.textContent : "").toLowerCase();
+    if (terms.some(function (t) { return t && lowTitle.indexOf(t) !== -1; })) return;
+    // A span, not a div: it lives inside the row's button. The button wraps it onto its own
+    // line, directly under the title, so the note reads as part of the row it explains.
+    var line = document.createElement("span");
+    line.className = "lib-notehit5559";
+    line.appendChild(document.createTextNode(T("Note:") + " "));
+    var body = document.createElement("span");
+    body.textContent = note;
+    libHlPaint5558(body, terms);
+    line.appendChild(body);
+    li.classList.add("has-notehit5559");
+    var open = li.querySelector(".lib-open");
+    if (open) open.appendChild(line); else li.appendChild(line);
   }
   var LIB_LEN_KEYS5556 = ["vp-favlen.v1", "vp-histlen.v1", "vp-laterlen.v1", "vp-pllen.v1"];
   function libLenFilterOn5556() {
@@ -14966,7 +15015,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           Array.prototype.forEach.call(ul.children, function (li) {
             if (!li.querySelector || li.querySelector(".lib-empty")) return;
             if (li.style.display === "none") return;
-            libHlPaint5558(libHlTarget5558(li), hlTerms5558);
+            var hlTitle5559 = libHlTarget5558(li);
+            libHlPaint5558(hlTitle5559, hlTerms5558);
+            libNoteLine5559(li, hlTitle5559, hlTerms5558);
           });
         });
       }
