@@ -29459,6 +29459,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "Import undone": ["इम्पोर्ट वापस लिया", "ઇમ્પોર્ટ પાછું લીધું"],
     "All folders": ["सभी फ़ोल्डर", "બધા ફોલ્ડર"],
     "Bookmarks folder": ["बुकमार्क फ़ोल्डर", "બુકમાર્ક ફોલ્ડર"],
+    "Folder": ["फ़ोल्डर", "ફોલ્ડર"],
     "Pick watch-history.json from Google Takeout or a bookmarks .html file exported from your browser. It is read on this device only.": ["Google Takeout की watch-history.json या ब्राउज़र से एक्सपोर्ट की गई bookmarks .html फ़ाइल चुनें. यह सिर्फ़ इसी डिवाइस पर पढ़ी जाती है.", "Google Takeout ની watch-history.json અથવા બ્રાઉઝરમાંથી એક્સપોર્ટ કરેલી bookmarks .html ફાઇલ પસંદ કરો. તે ફક્ત આ ડિવાઇસ પર વંચાય છે."],
     "That is not a history or bookmarks file with YouTube videos in it.": ["इस फ़ाइल में YouTube वीडियो वाली हिस्ट्री या बुकमार्क नहीं हैं.", "આ ફાઇલમાં YouTube વીડિયોવાળી હિસ્ટ્રી કે બુકમાર્ક નથી."]
   });
@@ -29479,6 +29480,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       dest.options[0].textContent = T("Add to Watch later"); dest.options[1].textContent = T("Add to favourites");
       rng.setAttribute("aria-label", T("Last 30 days") + " / " + T("Last 6 months") + " / " + T("Everything"));
       dest.setAttribute("aria-label", T("Add to Watch later") + " / " + T("Add to favourites"));
+      // Round 5944 fix (w2): the folder select was the one control in the import panel with no name.
+      folderSel.setAttribute("aria-label", T("Folder"));
       refresh();
     }
     function refresh() {
