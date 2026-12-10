@@ -54990,6 +54990,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Equalizer flat key": ["इक्वलाइज़र फ्लैट कुंजी", "ઇક્વેલાઇઝર ફ્લેટ કી"],
     "Balance nudge keys": ["बैलेंस खिसकाएँ कुंजियाँ", "બેલેન્સ ખસેડો કીઓ"],
     "Subtitle sync keys": ["सबटाइटल सिंक कुंजियाँ", "સબટાઇટલ સિંક કીઓ"],
+    "Subtitle five-second step": ["सबटाइटल पाँच सेकंड का कदम", "સબટાઇટલ પાંચ સેકંડનું સ્ટેપ"],
     "Subtitle sync reset key": ["सबटाइटल सिंक रीसेट कुंजी", "સબટાઇટલ સિંક રીસેટ કી"],
     "Save synced key": ["सिंक सबटाइटल सेव कुंजी", "સિંક સબટાઇટલ સેવ કી"],
     "Sound reset key": ["साउंड रीसेट कुंजी", "સાઉન્ડ રીસેટ કી"],
@@ -64485,6 +64486,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Subtitle sync reset key", "#sc50"); }, 12920); });
 
+  // Round 5936 new (w2): the sync row can now step five seconds (chips, and Shift with F6/F7), and no
+  // What is new row mentioned it, so nobody who did not open the sheet would find it.
+  window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Subtitle five-second step", "#sc49"); }, 13320); });
+
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Save synced key", "#sc51"); }, 13020); });
 
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Sound reset key", "#sc52"); }, 13120); });
@@ -71788,6 +71793,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ["Equalizer flat key", "equalizer flat key f2 shortcut eq reset default bass vocal treble sound local file", "#sc47"],
       ["Balance nudge keys", "balance nudge keys f3 f4 shortcut left right stereo pan speaker ear local file", "#sc48"],
       ["Subtitle sync keys", "subtitle sync keys f6 f7 shortcut captions earlier later delay timing srt vtt local file five seconds 5 s shift big jump", "#sc49"],
+      ["Subtitle five-second step", "subtitle five second step 5 s big jump sync captions timing delay chips shift f6 f7 earlier later srt vtt local file", "#sc49"],
       ["Subtitle sync reset key", "subtitle sync reset key f8 shortcut captions timing zero back default delay srt vtt local file", "#sc50"],
       ["Save synced key", "save synced key f9 shortcut save download subtitles new timing corrected srt vtt local file", "#sc51"],
       ["Sound reset key", "sound reset key f10 shortcut volume boost balance equalizer normal default back local file", "#sc52"],
@@ -73533,6 +73539,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "Equalizer flat key": "इक्वलाइज़र फ्लैट कुंजी ઇક્વેલાઇઝર ફ્લેટ કી equalizer flat kunji key eq reset",
       "Balance nudge keys": "बैलेंस खिसकाएँ कुंजियाँ બેલેન્સ ખસેડો કીઓ balance nudge kunji keys stereo pan",
       "Subtitle sync keys": "सबटाइटल सिंक कुंजियाँ સબટાઇટલ સિંક કીઓ subtitle sync kunji keys captions timing",
+      "Subtitle five-second step": "सबटाइटल पाँच सेकंड स्टेप સબટાઇટલ પાંચ સેકંડ સ્ટેપ subtitle paanch second five step bada jump sync timing",
       "Subtitle sync reset key": "सबटाइटल सिंक रीसेट कुंजी સબટાઇટલ સિંક રીસેટ કી subtitle sync reset kunji key captions timing",
       "Save synced key": "सिंक सबटाइटल सेव कुंजी સિંક સબટાઇટલ સેવ કી save synced kunji key subtitles download",
       "Sound reset key": "साउंड रीसेट कुंजी સાઉન્ડ રીસેટ કી sound reset kunji key awaaz normal",
