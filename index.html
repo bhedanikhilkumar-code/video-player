@@ -2931,6 +2931,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
 .stats-cal-lab{margin:0 0 6px;font-weight:600}
 .stats-cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:3px;overflow-x:auto;padding:2px;width:max-content;max-width:100%}
 .stats-cal i{display:block;width:12px;height:12px;border-radius:3px;background:var(--soft);border:1px solid var(--border)}
+.stats-cal-wd{display:flex;align-items:center;justify-content:flex-end;height:12px;font-size:9px;line-height:12px;color:var(--ink2);padding-right:3px}
 .stats-cal i.l1,.stats-cal-legend i.l1{background:var(--teal);opacity:.3;border-color:transparent}
 .stats-cal i.l2,.stats-cal-legend i.l2{background:var(--teal);opacity:.52;border-color:transparent}
 .stats-cal i.l3,.stats-cal-legend i.l3{background:var(--teal);opacity:.76;border-color:transparent}
@@ -18722,6 +18723,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var calMax = 1;
         for (var ci = 0; ci < 98; ci++) calMax = Math.max(calMax, stats.days[dayKey(new Date(calStart.getTime() + ci * 86400000))] || 0);
         var calScale = calGoal > 0 ? calGoal : calMax, calTodayKey = dayKey(calToday);
+        // Round 3430 fix: the watch calendar is a 7 row grid of 14 weeks, so each row is one
+        // weekday, but nothing on screen said which - the only clue was a per-square tooltip that a
+        // phone never shows. Seven narrow weekday labels now sit in the first grid column, top row
+        // Monday, matching the row order the squares are appended in.
+        for (var wdi = 0; wdi < 7; wdi++) {
+          var wdCell = document.createElement("span");
+          wdCell.className = "stats-cal-wd";
+          wdCell.textContent = new Date(calStart.getTime() + wdi * 86400000).toLocaleDateString(calLoc, { weekday: "narrow" });
+          calEl.appendChild(wdCell);
+        }
         for (var ci2 = 0; ci2 < 98; ci2++) {
           var cd = new Date(calStart.getTime() + ci2 * 86400000);
           if (cd > calToday) break;
@@ -18777,10 +18788,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // hours carry a "zero" class and a flat 2px baseline.
           var bar2 = document.createElement("i"); bar2.className = hv2 > 0 ? "" : "zero";
           bar2.style.height = (hv2 > 0 ? Math.max(3, Math.round(hv2 / hMax * 34)) : 2) + "px";
-          var hName = new Date(2000, 0, 1, hh2).toLocaleTimeString(hLoc, { hour: "numeric" });
+          // Round 3427 fix: in Hindi and Gujarati the hour labels and tooltips read "12am" / "6pm" -
+          // English day words inside a Hindi card - while the app's own hour chips say "रात 12" and
+          // "6 સવારે". Hindi and Gujarati now use the natural day-period form; English is unchanged.
+          var hDate = new Date(2000, 0, 1, hh2);
+          var hName = hLoc === "en-US" ? hDate.toLocaleTimeString(hLoc, { hour: "numeric" }) : hDate.toLocaleTimeString(hLoc, { hour: "numeric", dayPeriod: "long" });
           bar2.title = hName + ": " + (hv2 > 0 ? fmtWatch(hv2) : T("No watching"));
           var lab2 = document.createElement("span");
-          lab2.textContent = (hh2 % 6 === 0) ? hName.replace(/\s+/g, "") : "";
+          lab2.textContent = (hh2 % 6 === 0) ? (hLoc === "en-US" ? hName.replace(/\s+/g, "") : hName) : "";
           col2.appendChild(bar2); col2.appendChild(lab2); hEl.appendChild(col2);
         }
         hEl.setAttribute("role", "img");
@@ -18851,7 +18866,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // Round 3420 fix: the line showed the watched time capped at the goal, so three hours watched
     // against a one-hour goal read "Today: 1 hr / 1 hr" - a number that was simply wrong. It shows
     // the time actually watched now; the percentage still stops at 100%.
-    status.textContent = T("Today") + ": " + fmtWatch(today) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + st2 + " " + T(st2 === 1 ? "day streak" : "day streaks") : "") + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
+    status.textContent = T("Today") + ": " + fmtWatch(today) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + st2 + " " + T("day streak") : "") /* Round 3429: one streak, so "26 day streak" */ + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
   }
   (function () {
     var chips = $("goalChips"); if (!chips) return;
@@ -24596,7 +24611,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       txt = T("Today") + ": " + fmtWatch(Math.min(tSecs, need)) + " / " + fmtWatch(need) + " (" + pct + "%)";
       if (tSecs >= need) txt += " · " + T("Goal reached!");
       var st2 = goalStreak(g);
-      if (st2 > 0) txt += " · 🔥 " + st2 + " " + T(st2 === 1 ? "day streak" : "day streaks");
+      if (st2 > 0) txt += " · 🔥 " + st2 + " " + T("day streak");
       if (tsBar) { tsBar.hidden = false; if (tsFill) tsFill.style.width = pct + "%"; }
     } else {
       txt = T("Today") + ": " + fmtWatch(tSecs) + T(" watched") + " · " + T("See your stats");
@@ -42509,7 +42524,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // streaks" the old row produced for every count above one.
       // Round 3415 fix: the line read "26 day streak" for every count above one, because it
       // always asked for the singular word. It picks the plural now, the same way the goal line does.
-      if (streak > 1) { c.fillText(streak + " " + T("day streaks"), 130, y2); y2 += 50; }
+      // Round 3429 fix: the line read "26 day streaks", which reads as 26 separate streaks. One
+      // 26 day run is a single streak, so English names it once - the same way the goal line does.
+      if (streak > 1) { c.fillText(streak + " " + T("day streak"), 130, y2); y2 += 50; }
       c.fillStyle = "rgba(255,255,255,.6)"; c.font = "500 30px " + FF;
       c.fillText(location.host + " \u00b7 " + T("Made on this device"), 130, H - 100);
       var fname = "my-month-" + dayKey(new Date()) + ".png";
@@ -74460,7 +74477,8 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     // without an emoji font the saved week card showed an empty box before the number. Plain
     // text now, and it says "30 day streak" rather than the plural "day streaks".
     // Round 3415 fix: same singular word for every count above one; it picks the plural now.
-    if (streak > 1) { c.fillText(streak + " " + T("day streaks"), 130, y); y += 50; }
+    // Round 3429 fix: same plural slip as the month card - one run of 26 days is "26 day streak".
+    if (streak > 1) { c.fillText(streak + " " + T("day streak"), 130, y); y += 50; }
     if (top && top.title) {
       c.fillStyle = th.accent; c.font = "700 34px " + FF; c.fillText(T("Most watched:"), 130, y); y += 48;
       c.fillStyle = "#fff"; c.font = "600 40px " + FF;
