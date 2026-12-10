@@ -15286,9 +15286,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var note = libNote5559(li.dataset ? li.dataset.vid : "");
     if (!note) return;
     var lowNote = note.toLowerCase();
-    if (!terms.some(function (t) { return t && lowNote.indexOf(t) !== -1; })) return;
     var lowTitle = (titleEl ? titleEl.textContent : "").toLowerCase();
-    if (terms.some(function (t) { return t && lowTitle.indexOf(t) !== -1; })) return;
+    // Round 5617: a two-word search can be split across the title and the note ("alpha" in
+    // the title, "zebra" in the note). The line used to be skipped as soon as the title held
+    // ANY of the words, so the note never explained the rest and the row looked like a wrong
+    // answer. Only the words the title does not hold are left for the note to explain, and
+    // the line marks just those.
+    terms = terms.filter(function (t) { return t && lowTitle.indexOf(t) === -1; });
+    if (!terms.length) return;
+    if (!terms.some(function (t) { return lowNote.indexOf(t) !== -1; })) return;
     // A span, not a div: it lives inside the row's button. The button wraps it onto its own
     // line, directly under the title, so the note reads as part of the row it explains.
     var line = document.createElement("span");
