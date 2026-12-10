@@ -2701,7 +2701,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           <button class="chip vs-mic" id="vsMic" type="button" aria-label="Voice search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg></button>
         </div>
         <span class="hint" id="libSearchMsg" role="status"></span>
-        <div class="row"><button class="chip" id="libSearchAllBtn5551" type="button" style="white-space:nowrap" hidden>Search all lists</button><button class="chip" id="libNotesBtn" type="button" aria-pressed="false">Include notes: off</button><button class="chip" id="dimWatchedBtn481" type="button" aria-pressed="false">Dim watched: off</button><button class="chip" id="libQueueMatchBtn" type="button" hidden>➕ Queue matches</button><button class="chip" id="libCopyMatchBtn" type="button" hidden>📋 Copy matches</button><button class="chip" id="libPlMatchBtn" type="button" hidden>💾 Save matches as playlist</button><button class="chip" id="libLaterMatchBtn" type="button" hidden>🕒 Watch later matches</button></div>
+        <div class="row"><button class="chip" id="libSearchAllBtn5551" type="button" style="white-space:nowrap" hidden>Search all lists</button><button class="chip" id="libSearchLenOffBtn5556" type="button" style="white-space:nowrap" hidden>Turn off length filters</button><button class="chip" id="libNotesBtn" type="button" aria-pressed="false">Include notes: off</button><button class="chip" id="dimWatchedBtn481" type="button" aria-pressed="false">Dim watched: off</button><button class="chip" id="libQueueMatchBtn" type="button" hidden>➕ Queue matches</button><button class="chip" id="libCopyMatchBtn" type="button" hidden>📋 Copy matches</button><button class="chip" id="libPlMatchBtn" type="button" hidden>💾 Save matches as playlist</button><button class="chip" id="libLaterMatchBtn" type="button" hidden>🕒 Watch later matches</button></div>
         <div id="rsRow" hidden><span class="hint" id="rsLab">Recent:</span><span class="rs-chips" id="rsChips"></span><button class="chip" id="rsClear" type="button">Clear</button></div>
       </div>
       <div class="lib-scope" id="libScope" role="group" aria-label="Search in">
@@ -14446,6 +14446,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var libSearchNotes202 = false;
   Object.assign(TR_MSG, {
     "Search all lists": ["सभी सूचियों में खोजें", "બધી યાદીઓમાં શોધો"],
+    "Turn off length filters": ["लंबाई फ़िल्टर बंद करें", "લંબાઈ ફિલ્ટર બંધ કરો"],
+    "Turn off the length filters so every match can show": ["लंबाई के फ़िल्टर बंद करें ताकि हर मैच दिख सके", "લંબાઈના ફિલ્ટર બંધ કરો જેથી દરેક મેચ દેખાય"],
     "Clear the scope and search every list": ["सीमा हटाकर हर सूची में खोजें", "સીમા હટાવી ને બધी યાદીમાં શોધો"],
     "Include notes: on": ["नोट्स में भी खोजें: चालू", "નોંધોમાં પણ શોધો: ચાલુ"],
     "Include notes: off": ["नोट्स में भी खोजें: बंद", "નોંધોમાં પણ શોધો: બંધ"],
@@ -14667,6 +14669,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var favSearchOpen219 = false;
   var archAutoOpen393 = false;
   var laterSearchOpen399 = false;
+  // Round 5556 fix: the lists' length chips (Favourites, Watch later, Recently watched,
+  // Playlists) hide rows without the search box knowing, so a query whose only match was
+  // in a length bucket that is switched off ended at "Nothing matches. Try another word." -
+  // the word was right and the filter was the reason. These read the four saved choices.
+  var LIB_LEN_KEYS5556 = ["vp-favlen.v1", "vp-histlen.v1", "vp-laterlen.v1", "vp-pllen.v1"];
+  function libLenFilterOn5556() {
+    try {
+      for (var i = 0; i < LIB_LEN_KEYS5556.length; i++) {
+        var m = localStorage.getItem(LIB_LEN_KEYS5556[i]);
+        if (m === "u10" || m === "m30" || m === "o30") return true;
+      }
+    } catch (e) {}
+    return false;
+  }
   function applyLibSearch() {
     if (!libSearch) return;
     var qNow = libSearch.value.trim();
@@ -14821,6 +14837,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (allBtn5551) {
       allBtn5551.hidden = !deadEnd5551;
       allBtn5551.style.display = deadEnd5551 ? "" : "none";
+    }
+    // Round 5556 fix: same dead end, other cause. A list whose length chip is set to a
+    // bucket the match is not in hides the only match, so the box said "Nothing matches"
+    // while the video sat one tap away. When that is why nothing showed, a chip turns the
+    // length filters off. It stays out of the way with an empty box, with a match on
+    // screen, and when no length filter is on.
+    var lenOffBtn5556 = $("libSearchLenOffBtn5556");
+    var deadEnd5556 = !!q && !shown && libLenFilterOn5556();
+    if (lenOffBtn5556) {
+      lenOffBtn5556.hidden = !deadEnd5556;
+      lenOffBtn5556.style.display = deadEnd5556 ? "" : "none";
     }
     libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : T("Nothing matches. Try another word.")) : "";
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
@@ -15299,6 +15326,29 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     });
     allBtn.textContent = T("Search all lists");
     allBtn.setAttribute("aria-label", T("Clear the scope and search every list"));
+  })();
+  (function () {
+    var lenBtn = $("libSearchLenOffBtn5556"); if (!lenBtn) return;
+    // Round 5556: the four length chips own their state in their own closures, so this
+    // writes the saved choice the way a language switch or another tab would and lets each
+    // chip's own storage listener adopt it. Their repaint and the re-render then show the
+    // match that was hidden.
+    lenBtn.addEventListener("click", function () {
+      LIB_LEN_KEYS5556.forEach(function (k) {
+        try {
+          localStorage.setItem(k, "all");
+          window.dispatchEvent(new StorageEvent("storage", { key: k }));
+        } catch (e) {}
+      });
+      renderLib();
+      try { libSearch.focus(); } catch (e) {}
+    });
+    (window.__relang = window.__relang || []).push(function () {
+      lenBtn.textContent = T("Turn off length filters");
+      lenBtn.setAttribute("aria-label", T("Turn off the length filters so every match can show"));
+    });
+    lenBtn.textContent = T("Turn off length filters");
+    lenBtn.setAttribute("aria-label", T("Turn off the length filters so every match can show"));
   })();
 
   function renderQueueModes() {
