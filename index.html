@@ -23582,6 +23582,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "App color: ": ["ऐप का रंग: ", "એપનો રંગ: "],
     "Subtitles 0.5 seconds earlier": ["उपशीर्षक 0.5 सेकंड पहले", "સબટાઇટલ 0.5 સેકંડ વહેલા"],
     "Subtitles 0.5 seconds later": ["उपशीर्षक 0.5 सेकंड बाद", "સબટાઇટલ 0.5 સેકંડ મોડા"],
+    "Subtitles 5 seconds earlier": ["उपशीर्षक 5 सेकंड पहले", "સબટાઇટલ 5 સેકંડ પહેલાં"],
+    "Subtitles 5 seconds later": ["उपशीर्षक 5 सेकंड बाद", "સબટાઇટલ 5 સેકંડ પછી"],
     "Rotate 90 degrees. Current angle: {n} degrees.": ["90 डिग्री घुमाएं. अभी का कोण: {n} डिग्री.", "90 ડિગ્રી ફેરવો. હાલનો ખૂણો: {n} ડિગ્રી."]
   });
   function accentNames202() {
@@ -69921,11 +69923,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var val = document.createElement("b"); val.id = "lpSubSyncVal"; val.textContent = "+0.0 s";
   var plus = document.createElement("button"); plus.className = "chip"; plus.type = "button"; plus.textContent = "+0.5 s"; plus.setAttribute("aria-label", T("Subtitles 0.5 seconds later"));
   var reset = document.createElement("button"); reset.className = "chip"; reset.type = "button"; reset.id = "lpSubSyncReset";
-  row.appendChild(minus); row.appendChild(val); row.appendChild(plus); row.appendChild(reset);
+  // Round 5933 new (w2): the sync row stepped 0.5 s at a time, so a file that is ten seconds out -
+  // the common case for a subtitle grabbed for a different release - took twenty taps. A pair of
+  // 5-second chips sits either side of the fine ones for the big correction, then the 0.5 s chips
+  // for the last bit. Both stop at the same one-minute ceiling as the fine chips.
+  var minus5 = document.createElement("button"); minus5.className = "chip"; minus5.type = "button"; minus5.id = "lpSubMinus5"; minus5.textContent = "-5 s";
+  var plus5 = document.createElement("button"); plus5.className = "chip"; plus5.type = "button"; plus5.id = "lpSubPlus5"; plus5.textContent = "+5 s";
+  row.appendChild(minus5); row.appendChild(minus); row.appendChild(val); row.appendChild(plus); row.appendChild(plus5); row.appendChild(reset);
   // Round 523 fix 2: repaint the sync button labels on a language switch too.
   (window.__relang = window.__relang || []).push(function () {
     minus.setAttribute("aria-label", T("Subtitles 0.5 seconds earlier"));
     plus.setAttribute("aria-label", T("Subtitles 0.5 seconds later"));
+    minus5.setAttribute("aria-label", T("Subtitles 5 seconds earlier"));
+    plus5.setAttribute("aria-label", T("Subtitles 5 seconds later"));
   });
   var saveSub = document.createElement("button"); saveSub.className = "chip"; saveSub.type = "button"; saveSub.id = "lpSubSaveBtn";
   row.appendChild(saveSub);
@@ -69942,6 +69952,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     saveSub.textContent = T("Save synced subtitles");
     minus.setAttribute("aria-label", T("Subtitles 0.5 seconds earlier"));
     plus.setAttribute("aria-label", T("Subtitles 0.5 seconds later"));
+    minus5.setAttribute("aria-label", T("Subtitles 5 seconds earlier"));
+    plus5.setAttribute("aria-label", T("Subtitles 5 seconds later"));
   }
   (window.__relang = window.__relang || []).push(relang);
   relang();
@@ -69979,9 +69991,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (next === offset) { say5533Set(function () { msg.textContent = T("The subtitle timing is already at its limit.") + " (" + fmtOff() + ")"; }); return; }
     offset = next; apply();
   }
-  function marks() { minus.setAttribute("aria-disabled", offset <= -60 ? "true" : "false"); plus.setAttribute("aria-disabled", offset >= 60 ? "true" : "false"); }
+  function marks() { [minus, minus5].forEach(function (b) { b.setAttribute("aria-disabled", offset <= -60 ? "true" : "false"); }); [plus, plus5].forEach(function (b) { b.setAttribute("aria-disabled", offset >= 60 ? "true" : "false"); }); }
   minus.addEventListener("click", function () { bump(-0.5); });
   plus.addEventListener("click", function () { bump(0.5); });
+  minus5.addEventListener("click", function () { bump(-5); });
+  plus5.addEventListener("click", function () { bump(5); });
   marks();
   reset.addEventListener("click", function () { offset = 0; apply(); });
   // Round 203: keep the corrected timing - download the shifted subtitles as a .vtt file.
