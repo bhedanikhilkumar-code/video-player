@@ -612,6 +612,9 @@ button .fx-ripple { position:absolute; border-radius:50%; background:currentColo
 .skip-link:focus,.skip-link:focus-visible { top:12px;outline:3px solid var(--teal);outline-offset:2px; }
 :root[data-theme="dark"] .skip-link { color:#e8fbf6;background:rgba(32,38,42,.94);border-color:rgba(255,255,255,.18); }
 html.high-contrast .skip-link { background:#fff;color:#000;border:2px solid #000; }
+/* Round 3385: the skip link is the first stop for a keyboard or screen-reader user and it was a fixed 14px,
+   so the Larger text setting never reached it. It follows the setting at the size the other controls take. */
+html.big-text .skip-link { font-size:17px; }
 /* Round 205 fix 5: on a 390px phone the Sleep card's two clock-time rows stayed on one line (no-wrap label + box + button), making the card wider than the screen. */
 @media (max-width:430px) {
   #sleepAtRow,#premRow { flex-wrap:wrap!important; }
