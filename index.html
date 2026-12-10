@@ -43767,10 +43767,6 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 5566: mark the run that matched, the way the library search marks its rows.
     // Round 5579: only the plain words of the query are painted; an operator is not a word in
     // the row and marking it would put a tint on text that is not there.
-    var qOps5579 = /(^|\s)-?(is|tag|channel|has):\S+/;
-    function qWords5579(qq) {
-      return String(qq || "").split(/\s+/).filter(function (w) { return w && !/^-?(is|tag|channel|has):\S+$/.test(w); });
-    }
     function qFilterClear5566(root) {
       if (!root) return;
       Array.prototype.forEach.call(root.querySelectorAll(".qhl5565"), function (sp) {
@@ -43780,15 +43776,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (p.normalize) p.normalize();
       });
     }
-    function qFilterPaint5566(li, q) {
+    function qFilterPaint5566(li, words) {
       var open = li.querySelector ? li.querySelector(".lib-open") : null;
-      if (!open || !q) return;
-      qWords5579(q).forEach(function (w) { qFilterMarkWord5566(open, w); });
+      if (!open) return;
+      words.forEach(function (w) { qFilterMarkWord5566(open, w); });
     }
     // Keep the queue's own mark class so clearing its filter leaves library marks in place.
     function qFilterMarkWord5566(open, q) { markRun5582(open, [q], "qhl5565"); }
     function applyQFilter297() {
       var q = (inp.value || "").trim().toLowerCase();
+      // Round 5597: the same parser identifies operators and the positive phrases to mark.
+      var parsed = sqParse259(q), useOperators = parsed.ops.length || (parsed.tags && parsed.tags.length) || (parsed.chans && parsed.chans.length);
+      var words = useOperators ? parsed.words : [q];
       var rows = ul.querySelectorAll("li"), tot = 0, vis = 0, own = 0;
       Array.prototype.forEach.call(rows, function (li) {
         // Round 5541 fix: this pass cleared the display of every row it saw, so it undid the
@@ -43807,12 +43806,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // Round 5579: an operator in this box is answered by the library's predicate, so
         // is:short and tag:exam work here as they do in the search box. A plain word keeps
         // reading the row's own text, which is what this box has always done.
-        if (q && qOps5579.test(q)) {
+        if (useOperators) {
           var verdict5579 = typeof window.__libQueueHit5579 === "function" ? window.__libQueueHit5579(li.dataset ? li.dataset.vid : "", q) : null;
           if (verdict5579 !== null && verdict5579 !== undefined) show = !!verdict5579;
         }
         qFilterClear5566(li);
-        if (show && q) qFilterPaint5566(li, q);
+        if (show && q) qFilterPaint5566(li, words);
         if (show) own++;
         li.dataset.qfhide = show ? "" : "1";
         li.style.display = (show && !libHidden) ? "" : "none";
