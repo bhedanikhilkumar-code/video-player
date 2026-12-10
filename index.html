@@ -28130,12 +28130,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var el = $("favTime"); if (!el) return;
     if (!lib.favs.length) { el.textContent = ""; return; }
     var known = 0, secs = 0;
-    lib.favs.forEach(function (x) { var hi3 = lib.hist.findIndex(function (h) { return h && h.id === x.id; }); var d = (infoCache[x.id] && infoCache[x.id].dur) || (hi3 >= 0 && lib.hist[hi3].dur) || 0; if (typeof d === "number" && d > 0) { known++; secs += d; } });
+    // Round 7375 fix: this total summed the whole stored list while the card under it shows the filtered view, so
+    // Hide shorts (or a length filter) left clips counted in the line that the card was hiding. It follows the card
+    // now, the same way Watch later's total leaves out the rows its own filters hide.
+    var fvT7375 = favView();
+    fvT7375.forEach(function (x) { var hi3 = lib.hist.findIndex(function (h) { return h && h.id === x.id; }); var d = (infoCache[x.id] && infoCache[x.id].dur) || (hi3 >= 0 && lib.hist[hi3].dur) || 0; if (typeof d === "number" && d > 0) { known++; secs += d; } });
     if (!known) { el.textContent = ""; return; }
     var t = Math.round(secs), h = Math.floor(t / 3600), m = h ? Math.round((t % 3600) / 60) : Math.max(1, Math.round(t / 60));
     // Round 213 fix: 59.6+ minutes used to round to a printed "1 hr 60 min".
     if (m === 60) { h += 1; m = 0; }
-    el.textContent = T("Total length") + ": ~ " + (h ? h + " " + T("hr") + (m > 0 ? " " + m + " " + T("min") : "") : m + " " + T("min")) + (known < lib.favs.length ? " · " + known + "/" + lib.favs.length + " " + T("lengths known") : "");
+    el.textContent = T("Total length") + ": ~ " + (h ? h + " " + T("hr") + (m > 0 ? " " + m + " " + T("min") : "") : m + " " + T("min")) + (known < fvT7375.length ? " · " + known + "/" + fvT7375.length + " " + T("lengths known") : "");
     // Favourites done-by clock (round 233 new 6): the same question round 232 answered for
     // Watch later, Continue watching and the playlists - "would this rewatch run past
     // dinner?" - still needed a clock and mental addition here. When every favourite's
