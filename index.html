@@ -67158,13 +67158,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (JSON.stringify(chStore[k]) === chBase466[k]) return;
         if (chStore[k] && chStore[k].length) latest[k] = chStore[k]; else delete latest[k];
       });
-      var ks = Object.keys(latest), chDrop466 = 0;
-      while (ks.length > 50) { delete latest[ks.shift()]; chDrop466++; }
+      var ks = Object.keys(latest), chDropped466 = [];
+      // Round 7342 added the warning; round 7349 names the file. The store keeps its keys in
+      // insertion order, not by age, so "the oldest file" was a claim the app cannot make - the
+      // dropped key's own file name is what the user can check.
+      while (ks.length > 50) { var dk466 = ks.shift(); chDropped466.push(String(dk466).split("|")[0]); delete latest[dk466]; }
       localStorage.setItem(CH_KEY, JSON.stringify(latest)); chStore = latest; chBase466 = chSnap466(chStore);
-      // Round 7342: the fifty-file cap dropped the oldest file's chapters without a word, so a
-      // chapter list that was there yesterday was simply gone today. The cap stays; the drop is
-      // named now, once, when it happens.
-      if (chDrop466) { try { toast(chDrop466 === 1 ? T("Chapter lists are full at 50 files. The oldest file's chapters were dropped.") : T("Chapter lists are full at 50 files. The oldest {n} files' chapters were dropped.").replace("{n}", chDrop466)); } catch (eT) {} }
+      if (chDropped466.length === 1) { try { toast(T("Chapter lists are full at 50 files. The chapters saved for \"{f}\" were dropped.").replace("{f}", chDropped466[0].slice(0, 40))); } catch (eT) {} }
+      else if (chDropped466.length > 1) { try { toast(T("Chapter lists are full at 50 files. Chapter lists for {n} files were dropped.").replace("{n}", chDropped466.length)); } catch (eT) {} }
     } catch (e) {}
   }
   window.addEventListener("storage", function (e) {
