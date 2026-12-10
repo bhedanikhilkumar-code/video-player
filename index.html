@@ -1076,6 +1076,10 @@ body:has(#sleepPill.show) #vpToast{bottom:calc(72px + env(safe-area-inset-bottom
 /* The add-to-home-screen card is a bottom sheet that covers the toast; lift the toast
    above it by the card's own measured height (set on body when the card shows). */
 body:has(#a2hs.show) #vpToast{bottom:calc(24px + env(safe-area-inset-bottom,0px) + var(--vp-a2hs-h,240px) + var(--vp-kb,0px))}
+/* Round 3355: while touch is locked the pill owns the bottom centre and is the only way out;
+   the toast that says "hold the lock to unlock" was landing on top of it and swallowing the
+   press. It sits above the pill instead. */
+body:has(.vp-lock-veil) #vpToast{bottom:calc(96px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px))}
 /* The add-to-home-screen sheet owns the bottom of the screen while it is up; the other
    bottom cards stack above it instead of covering its buttons. */
 body:has(#a2hs.show) #remDue517{bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--vp-a2hs-h,240px))}
@@ -1109,6 +1113,11 @@ body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,
 .upnext-bar img[hidden]{display:none;}
 .upnext-bar[hidden]{display:none;}
 .vp-lock-veil{position:fixed;inset:0;z-index:99990;touch-action:none;overscroll-behavior:contain;}
+/* Round 3355: the docked mini player and the toasts are popovers, and a popover paints above
+   any z-index, so the lock veil has to be one too - otherwise the dock floats over the lock
+   and its buttons still take pocket taps, and the hold-to-unlock pill underneath it can never
+   be pressed. The UA's popover box styles are neutralised so the veil still fills the screen. */
+.vp-lock-veil[popover]{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:transparent;overflow:hidden;inset:0;}
 .vp-lock-pill{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:13px 20px;border-radius:999px;border:1px solid var(--hairline);background:var(--card);color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.28);font-size:14px;font-weight:700;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;overflow:hidden;white-space:nowrap;}
 .vp-lock-pill .lk-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--teal);opacity:.3;pointer-events:none;}
 .vp-lock-pill .lk-txt{position:relative;}
@@ -13629,6 +13638,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     });
     ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { pill.addEventListener(ev, function (e) { e.stopPropagation(); lockHoldStop(); }); });
     (document.fullscreenElement || document.body).appendChild(lockVeil);
+    // Round 3355: a popover (the docked mini player, a toast) paints above any z-index, so the
+    // veil joins the top layer as the newest popover and covers them instead of the other way
+    // round. Without this the dock sat on the unlock pill and kept taking taps while locked.
+    if (typeof lockVeil.showPopover === "function") {
+      try { lockVeil.setAttribute("popover", "manual"); lockVeil.showPopover(); } catch (eLockPop) { lockVeil.removeAttribute("popover"); }
+    }
     toast(T("Touch locked. Hold the lock to unlock."), 4000);
   }
   function touchLockOff() {
