@@ -67666,6 +67666,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     if (e.key !== "?") return;
     if (isTyping(e.target)) return;
+    // Round 5539 fix: with a device file open, ? is the file player's own key - it moves
+    // to the next sound preset, as the Keyboard shortcuts list says (sc45). This sheet
+    // opened on the same press, so one ? both changed the sound and covered the screen
+    // with the list, and the list then held the focus so the next ? could not reach the
+    // file. The list is still in Settings, and the sheet comes back as soon as no file
+    // is in front.
+    var lpv5539 = document.getElementById("lpVideo");
+    if (lpv5539 && !lpv5539.hidden && lpv5539.src && !(window.playing && window.ready)) return;
     e.preventDefault();
     if (ov) close(); else open();
   });
