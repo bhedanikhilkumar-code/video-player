@@ -2789,6 +2789,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <p class="hint">Saved on this device only.</p>
       <div class="lib-head"><h3 id="lhStats">Watch stats</h3><button class="chip" id="weekCardBtn" type="button">My week card</button><button class="chip" id="statsPlaysBtn" type="button" aria-pressed="false">Sort by plays: off</button><button class="chip" id="statsTxtBtn" type="button">Save as text file</button><button class="chip" id="statsCsvBtn" type="button">Save as spreadsheet (.csv)</button><button class="chip" id="statsCopyBtn" type="button">Copy my stats</button><button class="chip" id="statsClear" type="button">Clear</button></div>
       <div id="statsBox"><p class="hint" id="statsTotal" role="status"></p><p class="hint" id="statsToday" role="status"></p><p class="hint" id="statsYest" role="status" hidden></p><p class="hint" id="statsWeek" role="status"></p><p class="hint" id="statsMonth" role="status" hidden></p><p class="hint" id="statsBest" role="status" hidden></p><p class="hint" id="statsAvg" role="status" hidden></p><p class="hint" id="statsWend" role="status" hidden></p><p class="hint" id="statsSince" role="status" hidden></p><p class="hint" id="statsMonthCmp" role="status" hidden></p><p class="hint" id="statsPerPlay" role="status" hidden></p><p class="hint" id="statsTopChan" role="status" hidden></p><div class="stats-days" id="statsDays"></div><div class="stats-hours-wrap" id="statsHoursWrap" hidden><p class="hint stats-hours-lab" id="statsHoursLab"></p><div class="stats-hours" id="statsHours"></div><p class="hint" id="statsHoursSum" role="status"></p></div><div class="stats-cal-wrap" id="statsCalWrap" hidden><p class="hint stats-cal-lab" id="statsCalLab"></p><div class="stats-cal" id="statsCal"></div></div><div class="goal-row" id="goalRow"><span class="hint" id="goalLab">Daily goal:</span><span class="row" id="goalChips"></span></div><p class="hint" id="goalStatus" role="status"></p><div class="goal-row" id="wgoalRow"><span class="hint" id="wgoalLab">Weekly goal:</span><span class="row" id="wgoalChips"></span></div><p class="hint" id="wgoalStatus" role="status"></p><div class="badges-wrap" id="badgesWrap" hidden><p class="hint badges-lab" id="badgesLab"></p><div class="badges" id="badges"></div></div><ul class="lib-list" id="statsList"></ul>
+      <p class="hint" id="statsListNote" hidden></p>
       <p class="hint">Counts watch time while a video plays. On this device only.</p></div>
       <div class="goal-row" id="storRow"><p class="hint" id="storInfo" role="status"></p><button class="chip" id="storBtn" type="button">Refresh</button><button class="chip" id="storKeepBtn" type="button">Protect my data</button></div>
       <p class="hint" id="storKeepInfo" role="status" hidden></p>
@@ -17953,6 +17954,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   // Hindi and Gujarati text, What's new (kept at 10) and feature finder included.
   Object.assign(TR_MSG, {
     "Sort by plays": ["सबसे ज़्यादा चले पहले", "સૌથી વધુ ચલાવેલા પહેલા"],
+    "Top 5 of {n} videos. The spreadsheet has all of them.": ["{n} में से टॉप 5 वीडियो. स्प्रेडशीट में सभी हैं.", "{n} માંથી ટોપ 5 વીડિયો. સ્પ્રેડશીટમાં બધા છે."],
     "Order the top videos by play count instead of watch time": ["टॉप वीडियो देखने के समय के बजाय चलने की गिनती से क्रमाएं", "ટૉપ વીડિયો જોવાના સમયને બદલે ચલાવવાની ગણતરીથી ગોઠવો"],
     "Top videos now ordered by play count.": ["टॉप वीडियो अब चलने की गिनती से क्रम में हैं.", "ટૉપ વીડિયો હવે ચલાવવાની ગણતરીથી ક્રમમાં છે."],
     "Top videos ordered by watch time.": ["टॉप वीडियो देखने के समय से क्रम में हैं.", "ટૉપ વીડિયો જોવાના સમયથી ક્રમમાં છે."],
@@ -18288,6 +18290,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           hSum.textContent = T("Hours count from today on - watch a little and your pattern shows up.");
         }
       }
+    }
+    // Round 3418 fix: the list under Watch stats shows the top five videos and said nothing about
+    // the rest, so a device with forty watched videos looked like it had five. A line under the
+    // list names how many there are and where the full list is.
+    var noteEl = $("statsListNote");
+    if (noteEl) {
+      var topN = Math.min(5, ids.length);
+      noteEl.hidden = !(ids.length > topN);
+      noteEl.textContent = ids.length > topN ? T("Top 5 of {n} videos. The spreadsheet has all of them.").replace("{n}", ids.length) : "";
     }
     var ul = $("statsList"); ul.innerHTML = "";
     ids.map(function (id) { var v = stats.videos[id]; return { id: id, secs: v.secs || 0, plays: v.plays || 0, title: v.title || titleFor(id) || (T("Video ") + id) }; })
