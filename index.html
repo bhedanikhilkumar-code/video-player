@@ -7305,6 +7305,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     return d > 1800;
   }
   function laterEmptyMsg() {
+    // Round 5602: an intersection can be empty without any single filter removing every row.
+    var filters5602 = Number(prefs.laterHideShorts330 === true) + Number(laterLenActive()) + Number(!!prefs.laterUnwatched);
+    if (lib.later.length && filters5602 > 1) return T("No saved videos match these filters.");
     if (prefs.laterHideShorts330 === true && lib.later.length) return T("Everything saved here is a short clip. Turn Hide shorts off to see the full list.");
     if (laterLenActive() && lib.later.length) return T("No saved videos in this length range. The app learns each length once you play a video - Length: All brings everything back.");
     if (prefs.laterUnwatched && lib.later.length) return T("Everything here is watched. Turn the filter off to see the full list.");
@@ -48376,6 +48379,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // finder and What's new included.
   Object.assign(TR_MSG, {
     "Hide shorts in Watch later": ["बाद में देखें में शॉर्ट्स छिपाएं", "પછી જુઓમાં શૉર્ટ્સ છુપાવો"],
+    "No saved videos match these filters.": ["इन फ़िल्टरों से कोई सेव किया गया वीडियो नहीं मिला।", "આ ફિલ્ટર સાથે મેળ ખાતો કોઈ સાચવેલો વીડિયો નથી."],
     "Everything saved here is a short clip. Turn Hide shorts off to see the full list.": ["यहां सेव सब शॉर्ट क्लिप हैं. पूरी लिस्ट देखने के लिए Shorts छिपाएं बंद करें.", "અહીં સાચવેલું બધું ટૂંકી ક્લિપ છે. આખી યાદી જોવા Shorts છુપાવો બંધ કરો."],
     "Short clips hidden in Watch later.": ["बाद में देखें में शॉर्ट क्लिप छिपीं.", "પછી જુઓમાં ટૂંકી ક્લિપ છુપાઈ."],
     "Hide videos a minute long or less in Watch later": ["बाद में देखें में एक मिनट या उससे छोटे वीडियो छिपाएं", "પછી જુઓમાં એક મિનિટ કે તેથી ટૂંકા વીડિયો છુપાવો"],
