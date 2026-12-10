@@ -17460,10 +17460,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   });
   (function () {
     var box = $("faqSearch"), msg = $("faqSearchMsg"); if (!box || !msg) return;
-    var items = [].slice.call(document.querySelectorAll("#help details.faq"));
+    // Read the questions on every keystroke: rounds that add a question later append it
+    // after this script runs, and a list captured here once never saw those (typing a word
+    // from one of their titles said "No question matches that." over a question on screen).
+    function items() { return [].slice.call(document.querySelectorAll("#help details.faq")); }
     function run() {
+      var list = items();
       var q = box.value.trim().toLowerCase(), n = 0;
-      items.forEach(function (d) {
+      list.forEach(function (d) {
         if (d.getAttribute("data-was") === null) d.setAttribute("data-was", d.open ? "1" : "0");
         if (!q) { d.hidden = false; d.open = d.getAttribute("data-was") === "1"; d.removeAttribute("data-was"); n++; return; }
         var hit = d.textContent.toLowerCase().indexOf(q) >= 0;
@@ -17471,7 +17475,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       });
       if (!q) { msg.hidden = true; msg.textContent = ""; return; }
       msg.hidden = false;
-      msg.textContent = n ? T("{n} of {total} questions").replace("{n}", n).replace("{total}", items.length) : T("No question matches that.");
+      msg.textContent = n ? T("{n} of {total} questions").replace("{n}", n).replace("{total}", list.length) : T("No question matches that.");
     }
     box.addEventListener("input", run);
     (window.__relang = window.__relang || []).push(function () {
