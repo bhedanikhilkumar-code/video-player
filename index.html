@@ -679,10 +679,7 @@ h3#smSavedT262 { font-size:15px; margin:1.33em 0; }
     theme chips until each label folded into a three-line pill ("Simple / mode: / off"),
     twice the height of the neat round chips beside them. Chips now keep one-line labels
     and the row scrolls sideways instead of crushing them. */
- .head-actions { flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; justify-content:flex-start;
-   /* this row scrolls, so it clipped the chips' keyboard focus ring top and bottom; 5px of room above and
-      below (cancelled by a negative margin so the header keeps its height) keeps the ring whole */
-   padding:5px 0; margin:-5px 0; }
+ .head-actions { flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; justify-content:flex-start; }
  .head-actions::-webkit-scrollbar { display:none; }
  .head-actions .chip { white-space:nowrap; flex:0 0 auto; }
  .theme-prefix, .install-label { display:none; }
@@ -1287,7 +1284,7 @@ body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,
 .feat-band > .feat-scroll { position: static; top: auto; margin: 0; flex: 1 1 auto; min-width: 0;
   display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
   -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
-  background: none; border: 0; padding: 5px 0; margin: -5px 0; border-radius: 0; box-shadow: none; isolation: auto;
+  background: none; border: 0; padding: 0; border-radius: 0; box-shadow: none; isolation: auto;
   /* the chips' keyboard focus ring is drawn outside the chip, and a scroller clips it; 5px of room above
      and below (taken back with a negative margin so the strip keeps its height) keeps the ring whole */ }
 
@@ -1299,6 +1296,10 @@ body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,
    is scrolled (the strip is sticky), and it cannot reach the docked or mini player at the bottom. */
 #toTop{position:relative;flex:0 0 auto;align-self:center; /* relative, not static: the scroll-progress ring is an absolutely placed ::before, and without a positioned box here it resolved against the sticky pill and drew its ring around the whole strip */width:36px;height:36px;margin:0;border-radius:50%;border:1px solid var(--hairline);background:var(--card);color:var(--ink);font-size:17px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.14);opacity:0;transform:scale(.88);pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:2;cursor:pointer;padding:0;}
 #toTop.show{opacity:1;transform:none;pointer-events:auto;}
+/* The two sideways chip rows clip anything drawn outside a chip, so a chip parked at either end lost the
+   outer edge of its focus ring. Their chips draw the ring just inside their own rounded edge instead,
+   which every scroller shows whole; chips everywhere else keep the app's outer ring. */
+#featNav > .feat:focus-visible, .head-actions .chip:focus-visible { outline-offset: -4px; }
 /* A 36px circle is under the 44px touch target the rest of the app uses, so the button carries an
    invisible 44x44 square around it: it fits inside the strip without making it taller, and it stops
    4px short of the chip row so the arrow still never covers a chip. The visible circle, its ring and

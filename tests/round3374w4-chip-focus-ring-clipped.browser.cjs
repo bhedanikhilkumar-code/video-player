@@ -13,9 +13,10 @@ const probe=async(w,h)=>{
   chip.focus();
   const cs=getComputedStyle(chip),r=chip.getBoundingClientRect();
   const nr=nav.getBoundingClientRect(),br=band.getBoundingClientRect();
-  const pad=(parseFloat(cs.outlineWidth)||0)+(parseFloat(cs.outlineOffset)||0);
+  const pad=parseFloat(cs.outlineOffset)||0; // the ring's outer edge sits this far from the box; a negative offset puts it inside
   return {bandH:Math.round(br.height),rowH:Math.round(nr.height),chipH:Math.round(r.height),
    ringTop:Math.round((r.top-pad)-nr.top),ringBottom:Math.round(nr.bottom-(r.bottom+pad)),
+   ringLeft:Math.round((r.left-pad)-nr.left),ringRight:Math.round(nr.right-(r.right+pad)),
    ringInBand:Math.round((r.top-pad)-br.top),outline:cs.outline};
  });
  return g;
@@ -28,6 +29,18 @@ for(const [w,h] of [[320,568],[390,844]]){
  assert.ok(g.ringTop>=0,`the focus ring's top edge is not cut off by the row at ${w} (it sits ${g.ringTop}px above the row)`);
  assert.ok(g.ringBottom>=0,`the focus ring's bottom edge is not cut off by the row at ${w} (it sits ${g.ringBottom}px below the row)`);
  assert.equal(g.bandH,58,`the strip does not grow to make room for the ring at ${w} (height ${g.bandH})`);
+ // the two ends of the row: a chip parked at either edge still shows its whole ring
+ const ends=await p.evaluate(()=>{
+  const nav=document.getElementById('featNav'),chips=[...nav.children].filter(c=>c.tagName==='A');
+  const measure=(chip)=>{chip.focus();const cs=getComputedStyle(chip),r=chip.getBoundingClientRect(),nr=nav.getBoundingClientRect();
+   const pad=parseFloat(cs.outlineOffset)||0;
+   return {l:Math.round((r.left-pad)-nr.left),r:Math.round(nr.right-(r.right+pad))};};
+  nav.scrollLeft=0; const first=measure(chips[0]);
+  nav.scrollLeft=nav.scrollWidth; const last=measure(chips[chips.length-1]);
+  return {first,last};
+ });
+ assert.ok(ends.first.l>=0,`a chip at the row's start keeps its whole ring at ${w} (left ${ends.first.l}px outside)`);
+ assert.ok(ends.last.r>=0,`a chip at the row's end keeps its whole ring at ${w} (right ${ends.last.r}px outside)`);
 }
 assert.deepEqual(errors,[]);
 console.log('PASS the chip focus ring is drawn whole inside the strip ('+seen.join('; ')+')');
