@@ -38527,6 +38527,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     var row = $("xkRow280"), sel = $("xkAct280"), setB = $("xkSet280"), list = $("xkList280"), lab = $("xkLab280"), hint = $("xkHint280");
     if (!row || !sel || !setB || !list) return;
+    // Actions that need a YouTube video: their chip carries the "YouTube only" tag.
+    var XK_YT_ONLY280 = ["fav", "later", "marknext", "markprev", "copytime", "savemark", "youtube"];
     var ACTS = [
       ["mute", "Mute"], ["fs", "Full screen"], ["loop", "Loop on / off"],
       ["next", "Next in queue"], ["prev", "Previous in queue"], ["cc", "Subtitles on / off"],
@@ -38580,6 +38582,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "Loop on / off": ["लूप ऑन / ऑफ", "લૂપ ઑન / ઑફ"],
       "Next in queue": ["कतार में अगला", "કતારમાં આગળનું"],
       "Previous in queue": ["कतार में पिछला", "કતારમાં પહેલું"],
+      "YouTube only": ["सिर्फ़ YouTube पर", "ફક્ત YouTube પર"],
       "No other file in the list.": ["सूची में कोई और फ़ाइल नहीं।", "યાદીમાં બીજી કોઈ ફાઇલ નથી."],
       "Subtitles on": ["सबटाइटल चालू", "સબટાઇટલ ચાલુ"],
       "Subtitles on / off": ["सबटाइटल ऑन / ऑफ", "સબટાઇટલ ઑન / ઑફ"],
@@ -38619,6 +38622,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // read "Shift+X"; plain letters stay uppercase as before.
         var keyLab405 = /^[A-Z]$/.test(k) ? "Shift+" + k : k.toUpperCase();
         c.textContent = keyLab405 + " = " + T(a[1]) + " \u00d7";
+        // Round 5912 fix (w2): favourite, watch later, the moments, the at-this-time link and
+        // open on YouTube only work on a YouTube video, so with a device file in front their
+        // key answers "that action needs a YouTube video". The chip says so up front instead
+        // of leaving it to be discovered by pressing.
+        if (XK_YT_ONLY280.indexOf(a[0]) >= 0) {
+          var ytTag5912 = document.createElement("span");
+          ytTag5912.className = "xk-yt-tag";
+          ytTag5912.textContent = T("YouTube only");
+          ytTag5912.style.cssText = "margin-left:6px;font-size:11px;opacity:.75;white-space:nowrap";
+          c.appendChild(ytTag5912);
+        }
         c.setAttribute("aria-label", T("Remove") + " " + keyLab405 + " " + T(a[1]));
         c.addEventListener("click", function () { delete prefs.xkeys280[a[0]]; savePrefs(); paint(); toast(T("Key removed.")); });
         list.appendChild(c);
