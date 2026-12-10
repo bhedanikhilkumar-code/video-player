@@ -1210,7 +1210,12 @@ body:has(#playerDock.is-mini) #vpToast{bottom:min(calc(12px + env(safe-area-inse
      above the bottom edge - a control floating in the middle of the screen. It keeps the bottom
      edge here too, and the note that clears it stays above it. */
   body:has(#playerDock.is-mini) #sleepPill{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
-  body:has(#playerDock.is-mini) #vpToast{bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));max-width:min(92vw,calc(100vw - var(--vp-dock-w,360px) - 36px))}
+  /* Round 3361: a centred note grew past the dock column once the cap allowed a long message, and
+     the dock painted over its last words. Here it sits beside the dock, the same way it does on a
+     landscape phone, so it can never reach into it. */
+  body:has(#playerDock.is-mini) #vpToast{left:12px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));max-width:min(92vw,420px);transform:translate(0,16px)}
+  body:has(#playerDock.is-mini) #vpToast.show{animation-name:vpToastInLeft;transform:none}
+  html.calm-motion body:has(#playerDock.is-mini) #vpToast.show,html.low-fx body:has(#playerDock.is-mini) #vpToast.show{animation-name:none}
   body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:calc(72px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px))}
 }
 /* The add-to-home-screen sheet owns the bottom of the screen while it is up; the other
