@@ -65133,7 +65133,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (i < 0 || i >= localFiles.length) return;
     saveLocalPositionNow(); localIndex = i; var f = localFiles[i]; posKey = f.name + "|" + f.size;
     show(URL.createObjectURL(f), true); vid.dataset.fileName276 = f.name; updateLocalButtons();
-    sessionMsg.textContent = T("File ") + (i+1) + T(" of ") + localFiles.length + ": " + f.name + (session ? T(". Media controls available where your browser allows them.") : T(". This browser does not support Media Session controls."));
+    setFileLine5555(i, f.name);
     if (auto) localPlay();
   }
   function localStep(n) {
@@ -65232,9 +65232,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // of the card translated around it. The message now remembers its own key and repaints on
   // a language change, but only while it is still the line on screen - any other message
   // that has taken over the status line wins and this one stays quiet.
+  // Round 5555: the "File 2 of 4: name" line was built once, by joining translated pieces in
+  // the language of that moment, so a language switch left the line that tells you which file
+  // you are looking at in the old language while the rest of the card translated. It is now
+  // rebuilt from its parts on a language change instead of being kept as a finished sentence,
+  // and only while it is still the line on screen.
+  var fileLine5555 = null;
+  function fileLineText5555() { return T("File ") + (fileLine5555.index + 1) + T(" of ") + localFiles.length + ": " + fileLine5555.name + (session ? T(". Media controls available where your browser allows them.") : T(". This browser does not support Media Session controls.")); }
+  function setFileLine5555(i, name) { fileLine5555 = { index: i, name: name, text: "" }; fileLine5555.text = fileLineText5555(); sessionMsg.textContent = fileLine5555.text; }
   var failMsg5553 = null;
   function setFailMsg5553(key) { failMsg5553 = { key: key, text: T(key) }; sessionMsg.textContent = failMsg5553.text; }
   (window.__relang = window.__relang || []).push(function () {
+    if (fileLine5555 && sessionMsg.textContent === fileLine5555.text) { fileLine5555.text = fileLineText5555(); sessionMsg.textContent = fileLine5555.text; }
     if (!failMsg5553 || sessionMsg.textContent !== failMsg5553.text) return;
     failMsg5553.text = T(failMsg5553.key); sessionMsg.textContent = failMsg5553.text;
   });
