@@ -679,7 +679,10 @@ h3#smSavedT262 { font-size:15px; margin:1.33em 0; }
     theme chips until each label folded into a three-line pill ("Simple / mode: / off"),
     twice the height of the neat round chips beside them. Chips now keep one-line labels
     and the row scrolls sideways instead of crushing them. */
- .head-actions { flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; justify-content:flex-start; }
+ .head-actions { flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; justify-content:flex-start;
+   /* this row scrolls, so it clipped the chips' keyboard focus ring top and bottom; 5px of room above and
+      below (cancelled by a negative margin so the header keeps its height) keeps the ring whole */
+   padding:5px 0; margin:-5px 0; }
  .head-actions::-webkit-scrollbar { display:none; }
  .head-actions .chip { white-space:nowrap; flex:0 0 auto; }
  .theme-prefix, .install-label { display:none; }
