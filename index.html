@@ -1142,9 +1142,21 @@ body:has(.vp-lock-veil) #vpToast{bottom:calc(96px + env(safe-area-inset-bottom,0
    390x844 and an 844x390 phone, the undo point hit the dock's bar. The toast now sits
    above the dock's measured height, and on a landscape phone, where the dock is full
    height, it moves to the free side instead. */
-body:has(#playerDock.is-mini) #vpToast{bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-dock-h,0px))}
+/* Round 3375: the lift by the dock height is capped so the note always has room on screen. On a
+   568x320 landscape phone the dock measures 302px tall, the note was pushed to top -35 and the
+   confirmation was never seen at all. */
+body:has(#playerDock.is-mini) #vpToast{bottom:min(calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-dock-h,0px)),calc(100dvh - 64px))}
+@media (orientation:landscape) and (max-height:520px) and (prefers-reduced-motion:reduce){body:has(#playerDock.is-mini) #vpToast.show{animation-name:none}}
 @media (orientation:landscape) and (max-height:520px){
-  body:has(#playerDock.is-mini) #vpToast{left:12px;right:auto;max-width:calc(100vw - var(--vp-dock-w,360px) - 36px);transform:translate(0,16px)}
+  /* Round 3375: on a landscape phone the dock sits beside the note, not under it, so the note
+     drops back to the bottom edge here instead of riding up by the dock height. Riding up put
+     it at the top of the screen on an 844x390 phone and clean off it on a 568x320 one. */
+  body:has(#playerDock.is-mini) #vpToast{left:12px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));max-width:calc(100vw - var(--vp-dock-w,360px) - 36px);transform:translate(0,16px)}
+  /* Round 3375: the entrance spring hard-codes translate(-50%) in every frame, so the note that
+     now sits at the left edge still flew in from half off the left of the screen. A left-anchored
+     copy of the same spring keeps it on screen while it lands. */
+  body:has(#playerDock.is-mini) #vpToast.show{animation-name:vpToastInLeft}
+  html.calm-motion body:has(#playerDock.is-mini) #vpToast.show,html.low-fx body:has(#playerDock.is-mini) #vpToast.show{animation-name:none}
   body:has(#playerDock.is-mini) #vpToast.show{transform:none}
 }
 /* The add-to-home-screen sheet owns the bottom of the screen while it is up; the other
@@ -27055,6 +27067,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   toastSpringSt.textContent = "#vpToast{overflow:hidden}"
     + "#vpToast.show{animation:vpToastIn .52s cubic-bezier(.2,.9,.3,1.22) 1}"
     + "@keyframes vpToastIn{0%{opacity:0;transform:translate(-50%,22px) scale(.94)}58%{opacity:1;transform:translate(-50%,-3px) scale(1.012)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}"
+    + "@keyframes vpToastInLeft{0%{opacity:0;transform:translate(0,22px) scale(.94)}58%{opacity:1;transform:translate(0,-3px) scale(1.012)}100%{opacity:1;transform:translate(0,0) scale(1)}"
     + "#vpToast::after{content:\"\";position:absolute;top:0;bottom:0;left:-70%;width:42%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.30),transparent);transform:skewX(-14deg);opacity:0}"
     + "#vpToast.show::after{animation:vpToastSheen .85s ease-out .1s 1}"
     + "@keyframes vpToastSheen{0%{left:-70%;opacity:0}14%{opacity:1}100%{left:135%;opacity:0}}"
