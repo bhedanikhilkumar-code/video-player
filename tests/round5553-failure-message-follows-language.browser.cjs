@@ -5,7 +5,10 @@ require('./round538-harness.cjs')(async({p,errors})=>{
 // repainted. Switching language afterwards translated the whole card around it and left the
 // one line that matters in the old language. The failure line now repaints with the app, and
 // stops doing so the moment another message takes the status line over.
-const KEY='This file could not be played. Try a format your browser supports or choose Next file.';
+// Round 5580: one picked file has no Next to offer, so the line for this case is the shorter
+// one (round 5574 stopped offering a Next file that does not exist). This test is about the
+// line following the language, so it follows the wording the app now uses.
+const KEY='This file could not be played. Try a format your browser supports.';
 function wav(ms){const n=Math.round(8*ms),b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(36+n*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(16000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);return b;}
 const msg=()=>p.locator('#lpSessionMsg').evaluate(e=>e.textContent);
 const T=k=>p.evaluate(k=>T(k),k);
