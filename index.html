@@ -5354,9 +5354,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     });
     var fvSearchOn219 = !!(libSearch && libSearch.value && libSearch.value.trim());
     var fvAll206 = favView(), fvShow206 = (favFoldOpen || fvSearchOn219 || fvAll206.length <= 30) ? fvAll206 : fvAll206.slice(0, 30);
-    // Round 5606: an empty filtered view does not mean there are no favourites.
-    var favFilters5606 = Number(typeof window.__favLenActive304 === "function" && window.__favLenActive304()) + Number(prefs.favRated === true) + Number(prefs.favUnwatched === true) + Number(prefs.favHideShorts === true);
-    fillList(favList, fvShow206, (lib.favs.length && favFilters5606 > 1) ? T("No saved videos match these filters.") : (typeof window.__favLenActive304 === "function" && window.__favLenActive304() && lib.favs.length) ? T("No favourite is in this length range - turn the length filter off to see the full list.") : (prefs.favRated === true && lib.favs.length) ? T("No favourite has a star rating yet. Turn the filter off to see the full list.") : (prefs.favUnwatched === true && lib.favs.length) ? T("Every favourite is watched. Turn the filter off to see the full list.") : (prefs.favHideShorts === true && lib.favs.length) ? T("Everything here is a short clip. Turn Hide shorts off to see the full list.") : T("No favourites yet. Load a video and tap Add to favourites."), T("Remove"), function (item) {
+    fillList(favList, fvShow206, favEmptyMsg5608(), T("Remove"), function (item) {
       // Round 118: removing a favourite row offers Undo too - the pin flag rides along in the snapshot.
       var fIdx = findIn(lib.favs, item.id); if (fIdx < 0) return;
       var snapFv = lib.favs.slice();
@@ -7361,6 +7359,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 5601: history may omit a duration that the library already knows.
     if (prefs.histHideShorts === true) v = v.filter(function (x) { var d = x ? queueRowDur(x.id) : 0; return !(d > 0 && d <= 60); });
     if (typeof window.__histLenOk304 === "function") v = v.filter(window.__histLenOk304); return v; }
+  function favEmptyMsg5608() {
+    // Round 5608: grouped favourites use the same filter explanation as the plain list.
+    // Round 5606: an empty filtered view does not mean there are no favourites.
+    var favFilters5606 = Number(typeof window.__favLenActive304 === "function" && window.__favLenActive304()) + Number(prefs.favRated === true) + Number(prefs.favUnwatched === true) + Number(prefs.favHideShorts === true);
+    return (lib.favs.length && favFilters5606 > 1) ? T("No saved videos match these filters.") : (typeof window.__favLenActive304 === "function" && window.__favLenActive304() && lib.favs.length) ? T("No favourite is in this length range - turn the length filter off to see the full list.") : (prefs.favRated === true && lib.favs.length) ? T("No favourite has a star rating yet. Turn the filter off to see the full list.") : (prefs.favUnwatched === true && lib.favs.length) ? T("Every favourite is watched. Turn the filter off to see the full list.") : (prefs.favHideShorts === true && lib.favs.length) ? T("Everything here is a short clip. Turn Hide shorts off to see the full list.") : T("No favourites yet. Load a video and tap Add to favourites.");
+  }
   function histEmptyMsg5607() {
     if (!lib.hist.length) return T("Videos you play will show up here.");
     var len = typeof window.__histLenActive304 === "function" && window.__histLenActive304();
@@ -39991,7 +39995,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!box) return;
       box.innerHTML = "";
       var items = favView();
-      if (!items.length) { var em = document.createElement("p"); em.className = "hint"; em.textContent = T("No favourites yet. Load a video and tap Add to favourites."); box.appendChild(em); return; }
+      if (!items.length) { var em = document.createElement("p"); em.className = "hint"; em.textContent = favEmptyMsg5608(); box.appendChild(em); return; }
       var groups = {}, order = [];
       items.forEach(function (it) {
         var c = chanOfF(it.id) || T("Other channel");
