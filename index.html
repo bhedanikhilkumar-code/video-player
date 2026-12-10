@@ -18433,7 +18433,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     [].forEach.call(chips.children, function (c) {
       var on = Number(c.dataset.v) === g;
       c.classList.toggle("active", on); c.setAttribute("aria-pressed", on ? "true" : "false");
-      c.textContent = c.dataset.v === "0" ? T("Off") : (Number(c.dataset.v) / 60) + "h";
+      // Round 3419 fix: the weekly goal chips read "3h", "5h", "7h", "10h" in every language, while
+      // the daily goal chips beside them read "15 min" and the toast says "3 घं" in Hindi. They use
+      // the app's own hour word now, so a Hindi phone reads "3 घं".
+      c.textContent = c.dataset.v === "0" ? T("Off") : (Number(c.dataset.v) / 60) + " " + T("hr");
     });
     if (!g) { status.textContent = T("Goal off. Pick 3, 5, 7 or 10 hours to start a weekly goal."); return; }
     var tw = 0;
@@ -18445,7 +18448,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var chips = $("wgoalChips"); if (!chips) return;
     WGOAL_OPTS.forEach(function (v) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.v = v; b.setAttribute("aria-pressed", "false");
-      b.textContent = v === 0 ? T("Off") : (v / 60) + "h";
+      b.textContent = v === 0 ? T("Off") : (v / 60) + " " + T("hr");
       b.addEventListener("click", function () { prefs.weekGoalMin = v; savePrefs(); wgoalRender(); if (typeof toast === "function") toast(v === 0 ? T("Weekly goal off") : T("Weekly goal set") + ": " + (v / 60) + " " + T("hours")); });
       chips.appendChild(b);
     });
