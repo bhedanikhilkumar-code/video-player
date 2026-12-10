@@ -10,8 +10,9 @@ require('./round538-harness.cjs')(async ({ p, c, origin }) => {
   const files = ['one', 'two', 'three'].map(k => { const f = fixture('stereo'); f.name = 'guard-' + k + '.wav'; return f; });
   const drag = async (fromX, fromY, toX, toY) => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: fromX, y: fromY }] });
-    for (let i = 1; i <= 3; i++) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(fromX + (toX - fromX) * i / 3), y: Math.round(fromY + (toY - fromY) * i / 3) }] });
+    // Two samples keep the path inside the flick limit even when CDP acks are slow.
+    for (let i = 1; i <= 2; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(fromX + (toX - fromX) * i / 2), y: Math.round(fromY + (toY - fromY) * i / 2) }] });
     }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await p.waitForTimeout(600);
