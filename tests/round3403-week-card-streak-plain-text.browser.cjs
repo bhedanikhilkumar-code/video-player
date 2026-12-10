@@ -1,0 +1,26 @@
+const assert = require('node:assert/strict');
+require('./round538-harness.cjs')(async ({ p, boot }) => {
+  const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const days = {}; let total = 0;
+  for (let i = 0; i < 14; i++) { const d = new Date(Date.now() - i * 86400000); const s = i === 3 ? 7200 : 1800; days[dk(d)] = s; total += s; }
+  await p.evaluate((s) => {
+    localStorage.setItem('vp-stats.v1', JSON.stringify(s));
+    localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
+  }, { total, plays: 14, videos: { dQw4w9WgXcQ: { secs: total, plays: 14, title: 'Test video' } }, days, hours: { 20: 4000 } });
+  await boot();
+  await p.evaluate(() => {
+    window.__texts = [];
+    const P = CanvasRenderingContext2D.prototype, of = P.fillText;
+    P.fillText = function (t) { window.__texts.push(String(t)); return of.apply(this, arguments); };
+    document.getElementById('weekCardBtn').click();
+  });
+  const texts = await p.evaluate(() => window.__texts);
+  assert.ok(texts.length > 3, 'the week card drew its text, got ' + texts.length + ' lines');
+  const emoji = /[\u2190-\u21FF\u2300-\u27BF\u2B00-\u2BFF\uFE0F\u{1F000}-\u{1FAFF}]/u;
+  const bad = texts.filter((t) => emoji.test(t));
+  assert.deepEqual(bad, [], 'no font-dependent emoji glyph is drawn on the card');
+  const streakLine = texts.find((t) => /streak/i.test(t));
+  assert.ok(streakLine, 'the streak line is drawn');
+  assert.match(streakLine, /^\d+ day streak$/, 'the streak line reads as plain text, got "' + streakLine + '"');
+  console.log('PASS the week card streak line is plain text: ' + streakLine);
+});
