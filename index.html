@@ -31312,19 +31312,29 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div id="trBody"></div><div class="row" id="trAct" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div><p class="hint" id="trMsg" role="status"></p>';
   host.parentNode.insertBefore(card,host);
   var ids=null,pos=0,cnt={k:0,f:0,r:0};
+  // Round 5901 fix (w2): these notes were written once in whatever language was live at that
+  // moment, so "Watch later is empty." and the triage summary stayed English after a switch
+  // while every button beside them was translated. The note is now kept and rebuilt by paint().
+  var trNote443 = null;
+  function trSay443(k, vals) {
+    trNote443 = k ? { k: k, v: vals || null } : null;
+    var s = "";
+    if (k) { s = T(k); if (vals) Object.keys(vals).forEach(function (n) { s = s.replace("{" + n + "}", vals[n]); }); }
+    $("trMsg").textContent = s;
+  }
   function cur(){if(!ids)return null;while(pos<ids.length&&findIn(lib.later,ids[pos])<0)pos++;return pos<ids.length?lib.later[findIn(lib.later,ids[pos])]:null;}
-  function start(){var l=lib.later.slice().sort(function(a,b){return (a.ts||0)-(b.ts||0);});if(!l.length){ids=null;$('trMsg').textContent=T('Watch later is empty.');paint();return;}ids=l.map(function(x){return x.id;});pos=0;cnt={k:0,f:0,r:0};$('trMsg').textContent='';paint();}
+  function start(){var l=lib.later.slice().sort(function(a,b){return (a.ts||0)-(b.ts||0);});if(!l.length){ids=null;trSay443('Watch later is empty.');paint();return;}ids=l.map(function(x){return x.id;});pos=0;cnt={k:0,f:0,r:0};trSay443(null);paint();}
   function next(){pos++;paint();}
   function paint(){card.querySelector('summary').textContent=T('Watch later triage');card.querySelector('.r239-desc').textContent=T('Go through Watch later one video at a time, oldest first: play it, keep it, move it to Favourites or remove it.');
     var B=$('trBody'),A=$('trAct');B.textContent='';A.textContent='';
     function ab(tx,fn,lab){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);if(lab)b.setAttribute('aria-label',T(tx)+': '+lab);A.appendChild(b);b.addEventListener('click',fn);return b;}
     var it=cur();
-    if(!ids||!it){if(ids){$('trMsg').textContent=T('Triage done. Kept {k}, moved to Favourites {f}, removed {r}.').replace('{k}',cnt.k).replace('{f}',cnt.f).replace('{r}',cnt.r);ids=null;}ab('Start triage',start);return;}
+    if(!ids||!it){if(ids){trSay443('Triage done. Kept {k}, moved to Favourites {f}, removed {r}.',{k:cnt.k,f:cnt.f,r:cnt.r});ids=null;}ab('Start triage',start);if(trNote443)trSay443(trNote443.k,trNote443.v);return;}
     var t=it.title||titleFor(it.id)||it.id,d=it.ts?Math.floor((Date.now()-it.ts)/86400000):-1;
     var h=document.createElement('p');h.className='hint';h.textContent=T('Video {n} of {t}').replace('{n}',pos+1).replace('{t}',ids.length)+(d>0?' · '+(d===1?T('Saved 1 day ago'):T('Saved {n} days ago').replace('{n}',d)):d===0?' · '+T('Saved today'):'');B.appendChild(h);
     var p=document.createElement('p');p.style.cssText='font-weight:650;margin:6px 0;overflow-wrap:anywhere';p.textContent=t;B.appendChild(p);
     var id=it.id;
-    ab('Play now',function(){if(findIn(lib.queue,id)<0){if(lib.queue.length>=50){$('trMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:id,title:t});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);cnt.k++;if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});next();},t);
+    ab('Play now',function(){if(findIn(lib.queue,id)<0){if(lib.queue.length>=50){trSay443('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:id,title:t});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);cnt.k++;if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});next();},t);
     ab('Keep',function(){cnt.k++;next();},t);
     ab('To Favourites',function(){if(findIn(lib.favs,id)<0)lib.favs.unshift({id:id,title:t});var snap=lib.later.slice();lib.later=lib.later.filter(function(x){return x.id!==id;});saveLib();renderLib();cnt.f++;next();},t);
     ab('Remove',function(){var snap=lib.later.slice();lib.later=lib.later.filter(function(x){return x.id!==id;});saveLib();renderLib();cnt.r++;toastUndo(T('Removed from Watch later'),function(){lib.later=snap;saveLib();renderLib();cnt.r--;paint();},T('Watch later list restored'));next();},t);
