@@ -914,6 +914,13 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
    unqualified span would become a block and the tint would run to the row's right edge
    instead of hugging the word. Kept legible in both themes and over long titles. */
 .lshl5558 { background: rgba(255,214,10,.45); color: inherit; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* Round 5566: the queue's Filter box hid the rows that did not match but never marked the word
+   that did, so a filtered queue read like a shorter queue. Same tint, same inline rule, so a
+   row keeps its size. */
+.qhl5565 { background: rgba(255,214,10,.45); color: inherit; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; display: inline; }
+.lib-item .qhl5565, .lib-open .qhl5565 { display: inline; }
+:root[data-theme="dark"] .qhl5565 { background: rgba(255,214,10,.30); }
+html.cb-safe .qhl5565 { background: rgba(230,159,0,.45); }
 /* The row's title spans are a two-line -webkit-box, which turns any child into a block
    box: an unqualified mark would stretch the tint to the row's right edge and break the
    two-line clamp. These two selectors outrank .lib-open span, so the mark stays inline and
@@ -43542,6 +43549,38 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     var inp = $("qFilter297"), msg = $("qFilterMsg297"), ul = $("queueList");
     if (!inp || !ul || !msg) return;
+    // Round 5566: mark the run that matched, the way the library search marks its rows.
+    function qFilterClear5566(root) {
+      if (!root) return;
+      Array.prototype.forEach.call(root.querySelectorAll(".qhl5565"), function (sp) {
+        var p = sp.parentNode;
+        if (!p) return;
+        p.replaceChild(document.createTextNode(sp.textContent), sp);
+        if (p.normalize) p.normalize();
+      });
+    }
+    function qFilterPaint5566(li, q) {
+      var open = li.querySelector ? li.querySelector(".lib-open") : null;
+      if (!open || !q) return;
+      var nodes = [], w = document.createTreeWalker(open, NodeFilter.SHOW_TEXT, null), n;
+      while ((n = w.nextNode())) nodes.push(n);
+      nodes.forEach(function (node) {
+        var text = node.nodeValue || "", low = text.toLowerCase(), at = low.indexOf(q);
+        if (at < 0) return;
+        var frag = document.createDocumentFragment(), last = 0;
+        while (at >= 0) {
+          if (at > last) frag.appendChild(document.createTextNode(text.slice(last, at)));
+          var sp = document.createElement("span");
+          sp.className = "qhl5565";
+          sp.textContent = text.slice(at, at + q.length);
+          frag.appendChild(sp);
+          last = at + q.length;
+          at = low.indexOf(q, last);
+        }
+        if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+        if (node.parentNode) node.parentNode.replaceChild(frag, node);
+      });
+    }
     function applyQFilter297() {
       var q = (inp.value || "").trim().toLowerCase();
       var rows = ul.querySelectorAll("li"), tot = 0, vis = 0, own = 0;
@@ -43559,6 +43598,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var openEl = li.querySelector ? li.querySelector(".lib-open") : null;
         var hay = ((openEl ? openEl.textContent : li.textContent) || "").toLowerCase();
         var show = !q || hay.indexOf(q) >= 0;
+        qFilterClear5566(li);
+        if (show && q) qFilterPaint5566(li, q);
         if (show) own++;
         li.dataset.qfhide = show ? "" : "1";
         li.style.display = (show && !libHidden) ? "" : "none";
