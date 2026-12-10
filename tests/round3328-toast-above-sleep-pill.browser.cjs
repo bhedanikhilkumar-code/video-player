@@ -6,10 +6,18 @@
 // above it.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
+  // Round 3400: the pill fades in over .25s and the toast over .18s, so the fixed 300ms and
+  // 250ms waits this replaced left only 50-70ms of slack. On a machine running a dozen test browsers
+  // the computed opacity was read mid-fade and the "both on screen" check failed on a build
+  // where nothing was wrong. Wait for each one to finish fading in instead of guessing.
+  const shown = (sel) => p.waitForFunction((s) => {
+    const el = document.querySelector(s);
+    return !!el && getComputedStyle(el).opacity === '1';
+  }, sel, { timeout: 5000 });
   await p.evaluate(() => { document.getElementById('sleepPill').classList.add('show'); });
-  await p.waitForTimeout(300);
+  await shown('#sleepPill');
   await p.evaluate(() => window.toast('Saved to your library'));
-  await p.waitForTimeout(250);
+  await shown('#vpToast');
   const r = await p.evaluate(() => {
     const pill = document.getElementById('sleepPill'), toast = document.getElementById('vpToast');
     const a = pill.getBoundingClientRect(), b = toast.getBoundingClientRect();
@@ -19,9 +27,9 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   assert.ok(r.toastBottom <= r.pillTop - 2, 'the toast sits above the sleep-timer pill instead of covering it (' + JSON.stringify(r) + ')');
   // Without the pill the toast still sits low, where it belongs.
   await p.evaluate(() => { document.getElementById('sleepPill').classList.remove('show'); });
-  await p.waitForTimeout(400);
+  await p.waitForFunction(() => getComputedStyle(document.getElementById('sleepPill')).opacity === '0', null, { timeout: 5000 });
   await p.evaluate(() => window.toast('Saved to your library'));
-  await p.waitForTimeout(250);
+  await shown('#vpToast');
   const r2 = await p.evaluate(() => { const b = document.getElementById('vpToast').getBoundingClientRect(); return Math.round(b.bottom); });
   assert.ok(r2 > r.pillTop, 'with no timer running the toast drops back to the bottom (' + r2 + ' vs pill top ' + r.pillTop + ')');
   assert.deepEqual(errors, []);
