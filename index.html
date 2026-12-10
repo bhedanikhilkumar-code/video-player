@@ -27710,12 +27710,47 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     ids.forEach(function (id) { chanMapLearn(id); var c = chanMap[id]; if (!c) return; var s = stats.videos[id] && stats.videos[id].secs; if (typeof s === "number" && s > 0) byChan[c] = (byChan[c] || 0) + s; });
     var rows = Object.keys(byChan).map(function (c) { return { c: c, s: byChan[c] }; })
       .filter(function (r) { return r.s >= 60; })
-      .sort(function (x, y) { return y.s - x.s; })
-      .slice(0, 3);
-    if (!rows.length) { topChanEl.hidden = true; topChanEl.textContent = ""; return; }
+      .sort(function (x, y) { return y.s - x.s; });
+    var allChanRows = rows; rows = rows.slice(0, 3);
+    if (!rows.length) { topChanEl.hidden = true; topChanEl.textContent = ""; chanBreakdownRender([]); return; }
     topChanEl.textContent = T("Top channels: ") + rows.map(function (r) { return r.c + " " + fmtWatch(Math.floor(r.s)); }).join(" \u00b7 ");
     topChanEl.hidden = false;
+    chanBreakdownRender(allChanRows);
   }
+  // Round 3448 feature: the "Top channels" line shows three names and stops. With two or more channels
+  // a "Channel breakdown" button opens the full list (up to ten) with each channel's time and its share
+  // of the watching on videos whose channel is known. Nothing new is stored; it reads the same numbers.
+  var chanOpen3448 = false, chanBtn3448 = null, chanList3448 = null;
+  function chanBreakdownRender(all) {
+    if (!topChanEl || !topChanEl.parentNode) return;
+    if (!chanBtn3448) {
+      chanBtn3448 = document.createElement("button"); chanBtn3448.type = "button"; chanBtn3448.className = "chip"; chanBtn3448.id = "statsChanBtn";
+      chanList3448 = document.createElement("div"); chanList3448.id = "statsChanList"; chanList3448.setAttribute("role", "list"); chanList3448.hidden = true;
+      topChanEl.parentNode.insertBefore(chanBtn3448, topChanEl.nextSibling);
+      topChanEl.parentNode.insertBefore(chanList3448, chanBtn3448.nextSibling);
+      chanBtn3448.setAttribute("aria-controls", "statsChanList");
+      chanBtn3448.addEventListener("click", function () { chanOpen3448 = !chanOpen3448; topChanRender(); });
+    }
+    if (all.length < 2) { chanBtn3448.hidden = true; chanList3448.hidden = true; chanList3448.textContent = ""; return; }
+    chanBtn3448.hidden = false;
+    chanBtn3448.textContent = T(chanOpen3448 ? "Hide channel breakdown" : "Channel breakdown");
+    chanBtn3448.setAttribute("aria-expanded", chanOpen3448 ? "true" : "false");
+    chanList3448.hidden = !chanOpen3448; chanList3448.textContent = "";
+    if (!chanOpen3448) return;
+    var sum = 0; all.forEach(function (r) { sum += r.s; });
+    all.slice(0, 10).forEach(function (r) {
+      var row = document.createElement("div"); row.className = "hint"; row.setAttribute("role", "listitem");
+      row.textContent = r.c + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + Math.round(r.s / sum * 100) + "%";
+      chanList3448.appendChild(row);
+    });
+    var note = document.createElement("div"); note.className = "hint"; note.textContent = T("of time on videos with a known channel");
+    chanList3448.appendChild(note);
+  }
+  Object.assign(TR_MSG, {
+    "Channel breakdown": ["\u091a\u0948\u0928\u0932 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0a9a\u0ac7\u0aa8\u0ab2 \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"],
+    "Hide channel breakdown": ["\u091a\u0948\u0928\u0932 \u0938\u0942\u091a\u0940 \u091b\u093f\u092a\u093e\u090f\u0902", "\u0a9a\u0ac7\u0aa8\u0ab2 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9b\u0ac1\u0aaa\u0abe\u0ab5\u0acb"],
+    "of time on videos with a known channel": ["\u091c\u093f\u0928 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u093e \u091a\u0948\u0928\u0932 \u092a\u0924\u093e \u0939\u0948 \u0909\u0928\u0915\u0947 \u0938\u092e\u092f \u092e\u0947\u0902 \u0938\u0947", "\u0a9c\u0ac7 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0a9a\u0ac7\u0aa8\u0ab2 \u0a96\u0aac\u0ab0 \u0a9b\u0ac7 \u0aa4\u0ac7\u0aa8\u0abe \u0ab8\u0aae\u0aaf\u0aae\u0abe\u0a82\u0aa5\u0ac0"]
+  });
   window.__vpChanLearn = function (id) { chanMapLearn(id); topChanRender(); };
   renderStats = (function (orig) { return function () { var r = orig.apply(this, arguments); try { topChanRender(); } catch (e) {} return r; }; })(renderStats);
   (window.__relang = window.__relang || []).push(topChanRender);
