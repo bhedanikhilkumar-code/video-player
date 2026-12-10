@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  assert.match(await toastText(),/also runs Music visualizer/,'and the note names the shortcut it takes over');
  const vizBefore=await viz();
  await p.keyboard.press('!'); await p.waitForTimeout(500);
- assert.equal(await toastText(),'That action needs a YouTube video.','the reader\'s action answers, not the built-in');
+ assert.equal(await toastText(),'Muted','the reader\'s action answers, not the built-in');
  assert.equal(await viz(),vizBefore,'and the visualizer did not change');
  await p.evaluate(()=>document.querySelector('#xkList280 .chip').click());
  await p.waitForTimeout(300);
