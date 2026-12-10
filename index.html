@@ -15227,14 +15227,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // tag that put it there. While a tag is why the row matched, the matching tags show under
   // the title with the matched run marked.
   function libTagLine5560(li, parsed) {
-    if (!parsed || !((parsed.tags && parsed.tags.length) || parsed.ops.indexOf("has:tag") >= 0)) return;
-    var tags = libTags5560(li.dataset ? li.dataset.vid : "");
-    if (!tags.length) return;
+    if (!parsed) return;
     var want = (parsed.tags || []).filter(function (t) { return !t.neg; }).map(function (t) { return t.name; });
+    var hasTag = parsed.ops.indexOf("has:tag") >= 0;
+    // Round 5611: each positive query term may match a different tag on the same video.
+    if (!want.length && !hasTag) return;
+    var tags = libTags5560(li.dataset ? li.dataset.vid : "");
     var shown = tags.filter(function (tag) {
       var low = String(tag).toLowerCase();
       if (!want.length) return true; // has:tag on its own: every tag the row carries
-      return want.every(function (w) { return low.indexOf(w) >= 0; });
+      return want.some(function (w) { return low.indexOf(w) >= 0; });
     });
     if (!shown.length) return;
     var line = document.createElement("span");
