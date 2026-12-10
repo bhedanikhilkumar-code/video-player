@@ -1960,6 +1960,12 @@ html.high-contrast #prName262,html.high-contrast #smName262,html.high-contrast #
    changed. It now has its own flow row, so every control keeps its full hit area. */
 #playerDock.is-mini #miniTime:not([hidden]){position:static;width:max-content;max-width:calc(100% - 16px);margin:4px 8px 6px auto;min-height:32px;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
 #playerDock.is-mini #miniTitle{padding-right:10px}
+/* Round 3387 (worker 4): the mini dock's title (12.5px) and time pill (11.5px) ignored the
+   Larger text setting - both stayed put while the rest of the app grew, so the one place the
+   name and remaining time are shown stayed the smallest text on the phone. Scaled with the
+   setting, capped so the two-row dock keeps its height. */
+html.big-text #playerDock.is-mini #miniTitle{font-size:16px;line-height:1.3}
+html.big-text #playerDock.is-mini #miniTime{font-size:14px}
 </style>
 <style id="r447-lpmini">
 /* Mini player for device files (round 447 new 1): a device file playing in Play a file
