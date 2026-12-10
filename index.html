@@ -47534,10 +47534,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // block below), so this click - always after full script run - calls them directly.
     bArch.addEventListener("click", function () {
       if (!laterPicked332.length) { toast(T("Tap videos to pick them.")); return; }
-      var snapL = lib.later.slice(), snapA = archData388.slice(), moved = 0;
+      var snapL = lib.later.slice(), snapA = archData388.slice(), moved = 0, fullN7333 = 0;
       laterPicked332.forEach(function (id) {
         var li = findIn(lib.later, id); if (li < 0) return;
         if (archIdx388(id) >= 0) return;
+        // Round 7333 fix: this batch hit the 200-entry shelf cap by cutting the oldest entries off
+        // the shelf with no word. The rows that do not fit now stay in Watch later and are counted.
+        if (archData388.length >= 200) { fullN7333++; return; }
         var it = lib.later.splice(li, 1)[0];
         var entry = {}; for (var k in it) if (Object.prototype.hasOwnProperty.call(it, k)) entry[k] = it[k];
         entry.archTs = Date.now();
@@ -47546,11 +47549,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 391 fix 1: every pick already shelved (a video re-added to Watch later
       // after archiving sits in both lists) fell into the same toast as an empty pick,
       // telling the user to pick rows they had already picked. Say what actually happened.
-      if (!moved) { toast(T("Already in the Archived shelf.")); return; }
-      if (archData388.length > 200) archData388.length = 200;
+      if (!moved) { toast(fullN7333 ? T("The archive is full at 200 videos. Remove one first.") : T("Already in the Archived shelf.")); return; }
       laterPicked332 = [];
       saveArch388(); saveLib(); renderLib(); renderArch388(); paintArch388();
-      toastUndo(T("Archived.") + " (" + moved + ")", function () {
+      toastUndo(T("Archived.") + " (" + moved + ")" + (fullN7333 ? " - " + T("The archive is full at 200 videos - left in Watch later: ") + fullN7333 : ""), function () {
         archData388 = snapA; lib.later = snapL;
         saveArch388(); saveLib(); renderLib(); renderArch388(); paintArch388();
       }, T("Archived rows brought back"));
@@ -49659,6 +49661,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Watch later row brought back": ["बाद में देखें की पंक्ति वापस आई", "પછી જુઓ ની પંક્તિ પાછી આવી"],
     "Remove from the archive for good": ["संग्रह से हमेशा के लिए हटाएं", "સંગ્રહમાંથી કાયમ માટે કાઢો"],
     "Removed from the archive.": ["संग्रह से हटाया गया.", "સંગ્રહમાંથી કાઢી નાખ્યું."],
+    "The archive is full at 200 videos. Remove one first.": ["संग्रह 200 वीडियो पर भरा है. पहले एक हटाएँ.", "સંગ્રહ 200 વિડિયો પર ભરાઈ ગયો છે. પહેલા એક કાઢો."],
+    "The archive is full at 200 videos - left in Watch later: ": ["संग्रह 200 वीडियो पर भरा है - बाद में देखें में बचे: ", "સંગ્રહ 200 વિડિયો પર ભરાઈ ગયો છે - પછી જુઓ માં બચ્યા: "],
     "Archive entry restored": ["संग्रह की प्रविष्टि वापस आई", "સંગ્રહ ની એન્ટ્રી પાછી આવી"],
     "Nothing archived yet. Tap 📥 on a Watch later row to park a video here.": ["अभी कुछ संग्रहीत नहीं. किसी बाद में देखें पंक्ति पर 📥 दबाकर वीडियो यहां रखें.", "હજી કંઈ સંગ્રહિત નથી. પછી જુઓ પંક્તિ પર 📥 દબાવી વીડિયો અહીં મૂકો."],
     "Show or hide the archived shelf": ["संग्रहीत शेल्फ दिखाएं या छिपाएं", "સંગ્રહિત શેલ્ફ બતાવો કે છુપાવો"]
@@ -49692,11 +49696,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function archRowAction388() {
     return { label: "📥", aria: function () { return T("Archive - hide from Watch later, keep it saved"); }, cls: "", fn: function (item) {
       var lIdx = findIn(lib.later, item.id); if (lIdx < 0) return;
+      // Round 7333 fix: the shelf holds 200, and archiving one more used to cut the OLDEST entry
+      // off the shelf in silence - the toast still said "Archived." and its Undo only brought the
+      // new video back, so a saved video was gone for good. A full shelf now refuses the new
+      // entry and says so, the way Watch later refuses at 50.
+      if (archData388.length >= 200) { toast(T("The archive is full at 200 videos. Remove one first.")); return; }
       var snapLat = lib.later.slice();
       var moved = lib.later.splice(lIdx, 1)[0];
       var entry = {}; for (var k in moved) if (Object.prototype.hasOwnProperty.call(moved, k)) entry[k] = moved[k];
       entry.archTs = Date.now();
-      archData388.unshift(entry); if (archData388.length > 200) archData388.length = 200;
+      archData388.unshift(entry);
       saveArch388(); saveLib(); renderLib(); renderArch388(); paintArch388();
       toastUndo(T("Archived."), function () { var di = archIdx388(moved.id); if (di >= 0) { archData388.splice(di, 1); saveArch388(); } lib.later = snapLat; saveLib(); renderLib(); renderArch388(); paintArch388(); }, T("Watch later row brought back"));
     } };
