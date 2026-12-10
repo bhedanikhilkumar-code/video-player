@@ -68240,7 +68240,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // so the factory follow-the-phone behaviour returns too) and the App font choice
   // (uiFont359, round 359). Their section siblings Larger text (bigText) and High
   // contrast (highContrast) were already here. They reset with the rest now.
-  var LOOK_KEYS = ["palette534", "picBright", "picContrast", "picSat", "picX", "picY", "theme", "accent", "accentCustom", "cardTheme", "bigText", "highContrast", "lowFx", "reduceMotion", "bgMotion", "ambGlow", "vinyl", "playFlash", "tilt", "nightWarm", "progLine", "skipRipple", "filmBars", "curtains", "speedStreaks", "liveFrame", "stars", "snow", "refl", "ffly", "tapRip", "reveal", "fin", "settle", "wave", "titleCard", "react", "rainGlass", "dreamOrbs", "auroraGlow", "volWaves", "seekComet", "easyRead", "bigTap", "compactLists", "lowTrans", "lowTransTouched333", "uiFont359", "cbSafe296"];
+  var LOOK_KEYS = ["palette534", "picBright", "picContrast", "picSat", "picX", "picY", "theme", "accent", "accentCustom", "cardTheme", "bigText", "highContrast", "lowFx", "reduceMotion", "bgMotion", "ambGlow", "vinyl", "playFlash", "tilt", "nightWarm", "progLine", "skipRipple", "filmBars", "curtains", "speedStreaks", "liveFrame", "stars", "snow", "refl", "ffly", "tapRip", "reveal", "fin", "settle", "wave", "titleCard", "react", "rainGlass", "dreamOrbs", "auroraGlow", "volWaves", "seekComet", "easyRead", "bigTap", "compactLists", "lowTrans", "lowTransTouched333", "uiFont359", "cbSafe296",
+  // Round 5901 fix (w2): three appearance settings added after this list was last revisited
+  // (round 375) survived "Reset look and feel" - Dim watched rows (round 481), the idle
+  // screen dim (round 285) and the big lyric line on the video (lyricsBig). Each one only
+  // changes how the app looks, which is exactly what this chip and its dialog promise to put
+  // back to default, and the round 238 / 282 / 300 / 374 / 375 / 376 fixes cleared their
+  // siblings. They reset with the rest now.
+  "dimWatched481", "autoDim285", "lyricsBig"];
   function paint() { btn.textContent = T("Reset look and feel"); btn.setAttribute("aria-label", T("Reset look and feel")); }
   (window.__relang = window.__relang || []).push(paint);
   paint();
