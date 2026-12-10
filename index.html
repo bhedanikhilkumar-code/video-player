@@ -14707,6 +14707,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       else toast(T("No match to open."));
     });
   }
+  // Round 5544 fix: the search covers the Archived shelf (round 393), but the four
+  // "matches" chips beside the box only walked the queue, favourites, Watch later, history
+  // and playlists - a parked video showed up in the results and was then left out, with the
+  // chip saying "Everything that matches is already in the queue". One helper answers
+  // "which parked rows does this search match" for every chip, under every scope the shelf
+  // is visible in (All, Watch later and its own Archived chip).
+  function libArchHits5544(hit) {
+    var out = [];
+    if (libScope !== "all" && libScope !== "later" && libScope !== "arch") return out;
+    if (typeof archData388 === "undefined" || !Array.isArray(archData388)) return out;
+    archData388.forEach(function (it) { if (hit(it)) out.push(it); });
+    return out;
+  }
 
   // Pick queue search matches (round 182): replaces only the temporary picks.
   // Use the same title/id substring and scope as Library search, never DOM row
@@ -14766,6 +14779,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (libScope === "all" || libScope === "later") lib.later.forEach(function (it) { if (hit(it)) pool.push(it); });
     if (libScope === "all" || libScope === "hist") lib.hist.forEach(function (it) { if (hit(it)) pool.push(it); });
     if ((libScope === "all" || libScope === "playlists") && typeof playlists !== "undefined" && playlists) playlists.forEach(function (pl) { pl.items.forEach(function (it) { if (hit(it)) pool.push(it); }); });
+    libArchHits5544(hit).forEach(function (it) { pool.push(it); });
     var snap = lib.queue.slice(), sp = qPos, add = [], seen = {}, full = 0;
     pool.forEach(function (it) {
       if (seen[it.id]) return; seen[it.id] = 1;
@@ -14812,6 +14826,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (libScope === "all" || libScope === "later") lib.later.forEach(function (it) { if (hit(it) && !seen[it.id]) { seen[it.id] = 1; pool.push(it); } });
     if (libScope === "all" || libScope === "hist") lib.hist.forEach(function (it) { if (hit(it) && !seen[it.id]) { seen[it.id] = 1; pool.push(it); } });
     if ((libScope === "all" || libScope === "playlists") && typeof playlists !== "undefined" && playlists) playlists.forEach(function (pl) { pl.items.forEach(function (it) { if (hit(it) && !seen[it.id]) { seen[it.id] = 1; pool.push(it); } }); });
+    libArchHits5544(hit).forEach(function (it) { if (!seen[it.id]) { seen[it.id] = 1; pool.push(it); } });
     if (!pool.length) { toast(T("Nothing matches to copy.")); return; }
     var text = pool.map(function (it, i) { return (i + 1) + ". " + (it.title || titleFor(it.id) || ("Video " + it.id)) + " - https://youtu.be/" + it.id; }).join("\n");
     (window.vpCopySafe || function (t, cb) { cb(false); })(text, function (ok) { toast(ok ? pool.length + " " + T("matches copied") : T("Could not copy. Try again.")); });
@@ -14851,6 +14866,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (libScope === "all" || libScope === "favs") lib.favs.forEach(function (it) { if (hit358(it)) pool358.push(it); });
     if (libScope === "all" || libScope === "hist") lib.hist.forEach(function (it) { if (hit358(it)) pool358.push(it); });
     if ((libScope === "all" || libScope === "playlists") && typeof playlists !== "undefined" && playlists) playlists.forEach(function (pl) { pl.items.forEach(function (it) { if (hit358(it)) pool358.push(it); }); });
+    libArchHits5544(hit358).forEach(function (it) { pool358.push(it); });
     var snap358 = lib.later.slice(), add358 = [], seen358 = {}, full358 = 0;
     pool358.forEach(function (it) {
       if (seen358[it.id]) return; seen358[it.id] = 1;
@@ -14899,6 +14915,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (libScope === "all" || libScope === "later") lib.later.forEach(function (it) { if (hit2(it) && !seen2[it.id]) { seen2[it.id] = 1; pool.push(it); } });
     if (libScope === "all" || libScope === "hist") lib.hist.forEach(function (it) { if (hit2(it) && !seen2[it.id]) { seen2[it.id] = 1; pool.push(it); } });
     if ((libScope === "all" || libScope === "playlists") && typeof playlists !== "undefined" && playlists) playlists.forEach(function (pl) { pl.items.forEach(function (it) { if (hit2(it) && !seen2[it.id]) { seen2[it.id] = 1; pool.push(it); } }); });
+    libArchHits5544(hit2).forEach(function (it) { if (!seen2[it.id]) { seen2[it.id] = 1; pool.push(it); } });
     if (!pool.length) { toast(T("Nothing matches to save.")); return; }
     var nm = cleanName(await vpAsk(T("Name the playlist for these matches"), q.slice(0, 40)));
     if (!nm) return;
