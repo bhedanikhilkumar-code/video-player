@@ -15677,7 +15677,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // Enter answered "No match to open." over the row on screen. Playlists sit right after
       // the queue on the page, so they are walked there; their open control is the cover
       // that plays them (an empty playlist has none, and is skipped).
-      var uls = [queueList, plList, laterList, $("archList388"), favList, histList, $("continueList")], hit = null;
+      // Round 5618: the walk carried its own order, but the page puts Continue watching at
+      // the top of the library and Saved playlists above the queue, so Enter could open a
+      // queue row while a matching playlist sat above it, or a history row over the
+      // Continue watching row at the top. The walk follows the page now.
+      var uls = [$("continueList"), plList, queueList, laterList, $("archList388"), favList, histList], hit = null;
       for (var ui = 0; ui < uls.length && !hit; ui++) {
         var ul = uls[ui]; if (!ul) continue;
         var lis = ul.children;
