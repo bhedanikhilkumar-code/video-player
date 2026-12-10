@@ -1923,6 +1923,11 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       function kbFit3327() {
         if (!vv3327) return;
         var overlap = Math.max(0, window.innerHeight - (vv3327.height + vv3327.offsetTop));
+        // Round 3374: a browser bar is not a keyboard. On iOS the bar collapsing changes the gap
+        // between the layout and visual viewports by 60-110px, and this measured it as a keyboard
+        // and pushed the card up by that much. A software keyboard is at least 216px, so anything
+        // under 120px is the bar, not a keyboard.
+        if (overlap < 120) overlap = 0;
         bg.style.paddingBottom = (20 + overlap) + "px";
       }
       if (vv3327) { vv3327.addEventListener("resize", kbFit3327); vv3327.addEventListener("scroll", kbFit3327); kbFit3327(); }
@@ -3887,6 +3892,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     try {
       var vv = window.visualViewport;
       var kb = vv ? Math.max(0, window.innerHeight - (vv.height + vv.offsetTop)) : 0;
+      // Round 3374: same trap for the toast - a collapsing browser bar is not a keyboard, and
+      // lifting the note by the bar height left it floating a bar's width above the bottom edge.
+      if (kb < 120) kb = 0;
       document.documentElement.style.setProperty("--vp-kb", kb + "px");
     } catch (e) {}
     if (!toastEl) {
