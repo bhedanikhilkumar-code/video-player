@@ -76818,12 +76818,30 @@ section.collapsible .note>:first-child{padding-right:42px}
     var z = getComputedStyle(vid).getPropertyValue("--vp-lz");
     return z && parseFloat(z) > 1.02;
   }
+  // vpSwipeGuards3382: reserve the native video controls and require multiple picked files,
+  // even if Repeat all leaves Next/Previous enabled for a single file.
+  var otherControls = new Set();
+  window.addEventListener("pointerdown", function (e) {
+    if (e.target.closest && e.target.closest('#lpSeekBar,input[type="range"],[role="slider"]')) {
+      otherControls.add(e.pointerId);
+    }
+    if (sw.id !== null && e.pointerId !== sw.id) sw.n = 2;
+  }, true);
+  ["pointerup", "pointercancel"].forEach(function (type) {
+    window.addEventListener(type, function (e) { otherControls.delete(e.pointerId); }, true);
+  });
+  window.addEventListener("blur", function () { otherControls.clear(); sw.id = null; });
+  function hasMultipleFiles() {
+    var queue = document.getElementById("lpQueue");
+    return !!(queue && queue.children.length > 1 && vid.dataset.fileName276);
+  }
   function step(dir) {
     var b = document.getElementById(dir > 0 ? "lpNext" : "lpPrev");
     if (b && !b.disabled) b.click();
   }
   vid.addEventListener("pointerdown", function (e) {
-    if (e.pointerType === "mouse") return;
+    if (e.pointerType !== "touch" || !e.isPrimary || otherControls.size || !hasMultipleFiles()) return;
+    if (vid.controls && e.clientY >= vid.getBoundingClientRect().bottom - 56) return;
     if (sw.id !== null && sw.id !== e.pointerId) { sw.n++; return; }
     sw.id = e.pointerId; sw.x = e.clientX; sw.y = e.clientY; sw.t = Date.now(); sw.dx = 0; sw.n = 1;
   }, { passive: true });
@@ -76838,7 +76856,7 @@ section.collapsible .note>:first-child{padding-right:42px}
     if (e.pointerId !== sw.id) return;
     var dx = sw.dx, dy = e.clientY - sw.y, dt = Date.now() - sw.t, n = sw.n;
     sw.id = null; sw.n = 0; sw.dx = 0;
-    if (n !== 1 || zoomed()) return;
+    if (n !== 1 || otherControls.size || !hasMultipleFiles() || zoomed()) return;
     if (dt > 700) return;
     if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
     step(dx < 0 ? 1 : -1);
