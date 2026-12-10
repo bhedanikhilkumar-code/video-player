@@ -49086,6 +49086,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Choose a file or open a direct link first.": ["पहले फ़ाइल चुनें या सीधा लिंक खोलें.", "પહેલાં ફાઇલ પસંદ કરો કે સીધી લિંક ખોલો."],
     "Reloading this source...": ["यही स्रोत फिर लोड हो रहा है...", "આ જ સ્રોત ફરી લોડ થાય છે..."],
     "Chapter loop off.": ["चैप्टर लूप बंद.", "ચેપ્ટર લૂપ બંધ."],
+    "Finished playing this link.": ["यह लिंक चल कर पूरा हुआ.", "આ લિંક ચાલીને પૂરી થઈ."],
     "Playing this link.": ["यह लिंक चल रहा है.", "આ લિંક ચાલી રહી છે."],
     "Source reloaded. Press Play when ready.": ["स्रोत फिर लोड हुआ. तैयार हों तो चलाएं दबाएँ.", "સ્રોત ફરી લોડ થયો. તૈયાર થાઓ ત્યારે ચલાવો દબાવો."],
     "Retry stopped because the source changed.": ["स्रोत बदल गया इसलिए कोशिश रुकी.", "સ્રોત બદલાયો એટલે પ્રયાસ અટક્યો."],
@@ -49168,6 +49169,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var sm5564 = $("lpSessionMsg");
       if (sm5564 && window.__vpStickyReplace5553) window.__vpStickyReplace5553(sm5564, "Source reloaded. Press Play when ready.");
     }
+    v.addEventListener("play", function () { if (status === "Source reloaded. Press Play when ready.") { status = ""; paint(); } });
     retry.addEventListener("click", function () {
       var src = source(); if (!src || pending) return;
       pending = {src:src,time:good,rate:v.playbackRate,err:v.error}; status = "Reloading this source..."; v.dataset.retry5571 = "1"; setLine5571("Reloading this source...");
@@ -65499,6 +65501,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 5566: the reloaded line said "Press Play when ready" and then stayed there while the
   // video played. Once playback actually starts that line has done its job, so it steps aside
   // for the normal status line.
+  // Round 5572: "Playing this link." stayed on screen after the clip reached its end, and the
+  // recovery card kept "Press Play when ready." while the thing was already playing. Both are
+  // states that had changed, so both step aside when the fact behind them changes.
+  vid.addEventListener("ended", function () {
+    if (failMsg5553 && failMsg5553.id === "Playing this link.") setFailMsg5553("Finished playing this link.");
+  });
   vid.addEventListener("play", function () {
     if (!failMsg5553 || failMsg5553.id !== "Source reloaded. Press Play when ready.") return;
     var f5566 = localFiles[localIndex];
