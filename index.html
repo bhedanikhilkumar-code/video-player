@@ -7379,7 +7379,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     laterLenBtn.setAttribute("aria-label", T("Filter Watch later by length"));
     laterLenBtn.setAttribute("aria-pressed", String(laterLenMode !== "all"));
     laterLenBtn.classList.toggle("active", laterLenMode !== "all");
-    laterLenBtn.hidden = lib.later.length < 2;
+    // Round 5605: always leave an active length filter reachable so it can be cleared.
+    laterLenBtn.hidden = laterLenMode === "all" && lib.later.length < 2;
   };
   // Mix order for favourites and Watch later (round 317 new 2): the queue has had a
   // Mix order chip for a long time, but the two saved lists only ever SORTED - A-Z,
@@ -45300,7 +45301,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       b.setAttribute("aria-label", T("Filter Recently watched by length"));
       b.setAttribute("aria-pressed", String(mode !== "all"));
       b.classList.toggle("active", mode !== "all");
-      b.hidden = lib.hist.length < 2;
+      b.hidden = mode === "all" && lib.hist.length < 2;
     };
     window.__histLenRefresh304();
     // Round 478 fix 1: adopt a length-filter change made in another tab, same contract
@@ -45358,7 +45359,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       b.setAttribute("aria-label", T("Filter Favourites by length"));
       b.setAttribute("aria-pressed", String(mode !== "all"));
       b.classList.toggle("active", mode !== "all");
-      b.hidden = lib.favs.length < 2;
+      b.hidden = mode === "all" && lib.favs.length < 2;
     };
     window.__favLenRefresh304();
     // Round 478 fix 2: adopt a length-filter change made in another tab, same contract
