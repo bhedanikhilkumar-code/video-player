@@ -7219,11 +7219,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   /* Library: play or queue a whole list at once. */
   var libListMsg = $("libListMsg");
   function libSay(m) { if (libListMsg) libListMsg.textContent = m || ""; }
+  // Round 7382 fix: the Play all and Add to queue chips on the Favourites, Watch later and Recently watched cards
+  // rebuilt each row as {id, title}, so a pinned row arrived in the queue unpinned and without its note - and the
+  // queue's clean-up chips may then drop it. One builder keeps the row's fields.
+  function qRow7382(x) {
+    var r = { id: x.id, title: x.title || "" };
+    if (x.pin === true) r.pin = true;
+    if (typeof x.why === "string" && x.why.trim()) r.why = x.why;
+    return r;
+  }
   function listPlay(items) {
     var src = items.filter(validItem);
     if (!src.length) { libSay(T("Nothing here to play yet.")); return; }
     var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
-    lib.queue = src.slice(0, 50).map(function (x) { return { id: x.id, title: x.title || "" }; }); qPos = -1; qAfter = -1;
+    lib.queue = src.slice(0, 50).map(qRow7382); qPos = -1; qAfter = -1;
     saveLib(); renderLib(); showLibErr("");
     toastUndo(T("Queue replaced and playing. Items:") + " " + lib.queue.length, function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored"));
     libSay(T("Queue replaced and playing. Items:") + " " + lib.queue.length + (src.length > 50 ? ". " + T("Only the first 50 were used.") : ""));
@@ -7232,7 +7241,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
   function listAdd(items) {
     var n = 0;
-    items.filter(validItem).forEach(function (x) { if (findIn(lib.queue, x.id) < 0 && lib.queue.length < 50) { lib.queue.push({ id: x.id, title: x.title || "" }); n++; } });
+    items.filter(validItem).forEach(function (x) { if (findIn(lib.queue, x.id) < 0 && lib.queue.length < 50) { lib.queue.push(qRow7382(x)); n++; } });
     saveLib(); renderLib();
     libSay(n ? T("Added to the queue:") + " " + n : T("Already in the queue, or the queue is full at 50."));
   }
