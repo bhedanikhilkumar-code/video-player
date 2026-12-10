@@ -1439,7 +1439,7 @@ img.skel-img {
 .vp-pal-item>span{flex:1 1 auto;min-width:0;}
 .vp-pal-item>span.vp-pal-pin{flex:0 0 auto;min-width:24px;}/* the pin is a fixed target, not the stretching label */
 .vp-pal-pin{border:0;background:transparent;cursor:pointer;font-size:13px;line-height:1;padding:4px 6px;border-radius:8px;color:var(--ink2,#666);flex:0 0 auto;font-family:inherit;min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center;}
-.vp-pal-pin:hover{background:var(--soft,rgba(0,0,0,.08));}
+.vp-pal-pin:hover{background:rgba(127,127,127,.22);}/* --soft sits within 1.1:1 of the card in both themes, so the hover chip was invisible */
 .vp-pal-item.is-act .vp-pal-pin{color:#fff;}
 .vp-pal-item.is-act .vp-pal-pin:hover{background:rgba(0,0,0,.18);}/* on the highlighted row the soft hover painted an opaque near-white block in the light theme and the white pin glyph vanished inside it; a dark wash keeps the glyph readable */
 @media (forced-colors: active){ .vp-pal-item.is-act { outline:2px solid Highlight; outline-offset:-2px; } }/* in forced-colors mode the browser drops the teal fill and the glow, so the highlighted row needs a real ring */
