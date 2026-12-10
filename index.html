@@ -1192,7 +1192,11 @@ body:has(#playerDock.is-mini) #vpToast{bottom:min(calc(12px + env(safe-area-inse
    bottom cards stack above it instead of covering its buttons. */
 body:has(#a2hs.show) #remDue517{bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--vp-a2hs-h,240px))}
 body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,0px) + var(--vp-a2hs-h,240px))}
-#vpToast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;}
+#vpToast.show{opacity:1;transform:translate(-50%,0);}
+/* Round 3378: a showing note ate every tap in its box, so any control under it was dead for the
+   two seconds it stayed up - a real touch on the sleep pill's +10 hit the note and the timer kept
+   counting. The note itself is transparent to touches now; only its own buttons take them. */
+#vpToast button{pointer-events:auto}
 @media (prefers-reduced-motion:reduce){#vpToast{transition:none;}}
 </style>
 <style id="ux-marks">
