@@ -18467,6 +18467,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       if (!stats.plays && !ids.length) { toast(T("No watch stats yet.")); return; }
       var rows = [["type", "date_or_video_id", "title", "seconds_watched", "plays", "link"]];
       Object.keys(stats.days || {}).sort().forEach(function (d) { rows.push(["day", d, "", Math.round(stats.days[d] || 0), "", ""]); });
+      // Round 3407 fix: the spreadsheet had a row per day and a row per video but nothing for the
+      // hour pattern the saved text file already prints, so the hours could not be charted or
+      // compared in a spreadsheet. Each hour with watching gets its own row, in clock order.
+      Object.keys(stats.hours || {}).filter(function (h) { return (stats.hours[h] || 0) > 0; })
+        .sort(function (a, b) { return Number(a) - Number(b); })
+        .forEach(function (h) { var hh = String(h); if (hh.length < 2) hh = "0" + hh; rows.push(["hour", hh + ":00", "", Math.round(stats.hours[h]), "", ""]); });
       ids.map(function (id) { var v = stats.videos[id]; return { id: id, secs: v.secs || 0, plays: v.plays || 0, title: v.title || titleFor(id) || "" }; })
         .sort(function (x, y) { return y.secs - x.secs; })
         .forEach(function (v) { rows.push(["video", v.id, v.title, Math.round(v.secs), v.plays, "https://youtu.be/" + v.id]); });
