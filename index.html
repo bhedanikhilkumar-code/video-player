@@ -15250,20 +15250,29 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var idx = Number(li.dataset ? li.dataset.playlistIndex : NaN);
     var pl = Number.isInteger(idx) && typeof playlists !== "undefined" && playlists ? playlists[idx] : null;
     if (!pl || !pl.items) return;
-    var hit = null;
+    var hit = null, fromNote = false;
+    function matches(field) {
+      var low = field.toLowerCase();
+      return terms.some(function (t) { return t && low.indexOf(t) !== -1; });
+    }
     pl.items.some(function (x) {
       var named = typeof customName480 === "function" ? customName480(x.id) : "";
       // Round 5610: a nickname can differ from the field that actually matched.
-      hit = [named, x.title || "", x.id || ""].find(function (field) {
-        var low = field.toLowerCase();
-        return terms.some(function (t) { return t && low.indexOf(t) !== -1; });
-      });
+      hit = [named, x.title || "", x.id || ""].find(matches);
       return !!hit;
     });
+    // Round 5613: Include notes can find a playlist even when no contained title matches.
+    if (!hit && libSearchNotes202) {
+      pl.items.some(function (x) {
+        var note = libNote5559(x.id);
+        if (!matches(note)) return false;
+        hit = note; fromNote = true; return true;
+      });
+    }
     if (!hit) return;
     var line = document.createElement("span");
     line.className = "lib-plhit5562";
-    line.appendChild(document.createTextNode(T("Found in:") + " "));
+    line.appendChild(document.createTextNode(T(fromNote ? "Note:" : "Found in:") + " "));
     var body = document.createElement("span");
     body.textContent = hit;
     libHlPaint5558(body, terms);
