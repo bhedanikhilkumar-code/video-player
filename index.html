@@ -10240,9 +10240,24 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     manualSeek(Math.max(0, Math.min(duration, frac * duration)), curTime);
     miniProgPaint280();
   }
+  // Round 3326: the bar seeked on pointerdown only, so on a phone a tap jumped to that
+  // second but sliding along the bar did nothing - the time stayed where the finger first
+  // landed. A drag now scrubs like the full seek bar, and letting go commits there.
+  var miniProgDrag280 = false;
   miniProg280.addEventListener("pointerdown", function (e) {
     var r = miniProg280.getBoundingClientRect();
+    if (!(r.width > 0)) return;
+    miniProgDrag280 = true;
+    try { miniProg280.setPointerCapture(e.pointerId); } catch (x) {}
+    miniProgSeek280((e.clientX - r.left) / r.width);
+  });
+  miniProg280.addEventListener("pointermove", function (e) {
+    if (!miniProgDrag280) return;
+    var r = miniProg280.getBoundingClientRect();
     if (r.width > 0) miniProgSeek280((e.clientX - r.left) / r.width);
+  });
+  ["pointerup", "pointercancel"].forEach(function (ev) {
+    miniProg280.addEventListener(ev, function () { miniProgDrag280 = false; });
   });
   miniProg280.addEventListener("keydown", function (e) {
     // The bar's arrow seeks bubbled to the global playback keys, which applied
