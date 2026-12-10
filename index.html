@@ -22717,7 +22717,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var r = new FileReader();
         // Round 7357: the picker accepts a file up to 200 KB but only the first 6000 characters ever reach the
         // paste box, so most of a long list was dropped before it was read while the result line blamed links.
-        r.onload = function () { setOpen(true); var full7357 = String(r.result || ""); box.value = full7357.slice(0, 6000); $("plPasteAdd").click(); if (full7357.length > 6000) msg.textContent += " " + T("Only the first 6000 characters of that file were read - split a longer list into smaller files."); };
+        // Round 7361 fix: picking a text file wrote its text straight into the paste box, so links already
+        // typed there were thrown away and never added, and nothing said so. The typed links are kept in
+        // front of the file's text and both are added in one go; the 6000-character limit covers the box.
+        r.onload = function () { setOpen(true); var full7357 = String(r.result || ""); var typed7361 = box.value.trim() ? box.value.replace(/\s+$/, "") + "\n" : ""; var kept7361 = full7357.slice(0, Math.max(0, 6000 - typed7361.length)); box.value = typed7361 + kept7361; $("plPasteAdd").click(); if (kept7361.length < full7357.length) msg.textContent += " " + T("Only the first 6000 characters of that file were read - split a longer list into smaller files."); };
         r.readAsText(f);
       });
     }
