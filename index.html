@@ -240,6 +240,10 @@ html.big-text footer{font-size:16px}
 html.big-text .vp-key3391{font-size:14px}
 .vp-qrlink3392{font-size:12px;overflow-wrap:anywhere;color:var(--ink2,#666)}
 html.big-text .vp-qrlink3392{font-size:14px}
+/* Round 3393 (worker 4): the name line above the link in both QR dialogs was pinned at 13px the
+   same way, so the video or playlist name you are about to send stayed small with Larger text on. */
+.vp-qrname3393{font-size:13px;color:var(--ink2,#666);margin-bottom:10px}
+html.big-text .vp-qrname3393{font-size:16px}
   .lib-head .chip { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .lib-item { display: flex; align-items: center; gap: 8px; }
@@ -51972,7 +51976,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var h = document.createElement("div"); h.style.cssText = "font-weight:700;margin-bottom:8px";
       h.textContent = T("Scan to continue on another device"); dlg.appendChild(h);
       var nm = (typeof titleFor === "function" && curId) ? (titleFor(curId) || "") : "";
-      if (nm) { var nn = document.createElement("div"); nn.style.cssText = "font-size:13px;color:var(--ink2,#666);margin-bottom:10px"; nn.textContent = nm; dlg.appendChild(nn); }
+      if (nm) { var nn = document.createElement("div"); nn.className = "vp-qrname3393"; nn.textContent = nm; dlg.appendChild(nn); }
       if (img) { var im = document.createElement("img"); im.src = img; im.alt = T("QR code"); im.style.cssText = "width:240px;max-width:70vw;border-radius:12px;background:#fff;padding:6px"; dlg.appendChild(im); }
       else { var warn = document.createElement("p"); warn.textContent = T("QR code could not be drawn - the link below still works."); dlg.appendChild(warn); }
       // Round 3392 (worker 4): the link line was pinned at 12px by an inline style, so it could never
@@ -71068,7 +71072,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     dlg.style.cssText = "background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);border-radius:18px;padding:18px;max-width:92vw;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)";
     var h = document.createElement("div"); h.style.cssText = "font-weight:700;margin-bottom:8px";
     h.textContent = T("Scan to open this playlist"); dlg.appendChild(h);
-    if (name) { var nn = document.createElement("div"); nn.style.cssText = "font-size:13px;color:var(--ink2,#666);margin-bottom:10px"; nn.textContent = name; dlg.appendChild(nn); }
+    if (name) { var nn = document.createElement("div"); nn.className = "vp-qrname3393"; nn.textContent = name; dlg.appendChild(nn); }
     if (img) { var im = document.createElement("img"); im.src = img; im.alt = T("QR code"); im.style.cssText = "width:240px;max-width:70vw;border-radius:12px;background:#fff;padding:6px"; dlg.appendChild(im); }
     else { var warn = document.createElement("p"); warn.textContent = T("QR code could not be drawn - the link below still works."); dlg.appendChild(warn); }
     // Round 3392 (worker 4): the link line was pinned at 12px by an inline style, so it could never
