@@ -38428,6 +38428,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // state all behave exactly like a tap there; app-wide like play, so it answers with a
     // device file in front too (music mode has its own local-file view).
     if (act === "music") { var mm476 = $("musicModeBtn"); if (mm476) mm476.click(); return true; }
+    // Round 5908 fix (w2): full screen needs no YouTube player - a device file has its own
+    // full-screen path, the same one its F key uses, so a bound key reaches it.
+    if (lpOn403 && act === "fs") {
+      if (document.fullscreenElement) document.exitFullscreen(); else window.vpEnterFs(lpv403);
+      return true;
+    }
     // Round 5906 fix (w2): mute and loop work on the video element itself, so a key bound to
     // them was refused with "that action needs a YouTube video" while a device file was in
     // front, although the file's own M and O keys do exactly this. Both answer the file now.
