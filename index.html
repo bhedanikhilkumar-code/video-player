@@ -18054,9 +18054,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var yShow = hasAny && ySecs > 0;
       yestEl.hidden = !yShow; yestEl.textContent = "";
       if (yShow) {
+        // Round 3412 fix: the "usual day" average left yesterday out but counted today, which is
+        // still being watched, so the figure drifted down all day and a morning glance compared
+        // yesterday with a number that was mostly a half-finished day. It averages the finished
+        // days only now: everything except yesterday and today.
+        var yKey = dayKey(new Date(Date.now() - 86400000)), tKey = dayKey(new Date());
         var ySum = 0, yN = 0;
-        Object.keys(stats.days).forEach(function (k) { var s2 = Math.floor(stats.days[k] || 0); if (s2 > 0) { ySum += s2; yN++; } });
-        var yAvg = yN > 1 ? Math.floor((ySum - ySecs) / (yN - 1)) : 0;
+        Object.keys(stats.days).forEach(function (k) { var s2 = Math.floor(stats.days[k] || 0); if (s2 > 0 && k !== yKey && k !== tKey) { ySum += s2; yN++; } });
+        var yAvg = yN > 0 ? Math.floor(ySum / yN) : 0;
         yestEl.textContent = T("Yesterday") + ": " + fmtWatch(ySecs) + (yAvg > 0 ? " \u00b7 " + T("usual day") + " " + fmtWatch(yAvg) : "");
       }
     }
