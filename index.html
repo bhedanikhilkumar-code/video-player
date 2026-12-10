@@ -16517,11 +16517,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       });
       var qUnwBtn326 = btn(T("\u2795 Queue playlist unwatched"), "", function () {
         var un = pl.items.filter(function (x) { var hi = findIn(lib.hist, x.id); return !(hi >= 0 && lib.hist[hi].done); });
-        var snapQ326 = lib.queue.slice(), spQ326 = qPos, nQ326 = 0;
-        un.forEach(function (x) { if (findIn(lib.queue, x.id) < 0 && lib.queue.length < 50) { lib.queue.push({ id: x.id, title: x.title }); nQ326++; } });
-        if (!nQ326) { plSay(T("Everything in this playlist is watched or already queued.")); return; }
+        // Round 7354: the queue cap cut this add short with no word, and a full queue was reported as
+        // "Everything in this playlist is watched or already queued." Both are counted and named now.
+        var snapQ326 = lib.queue.slice(), spQ326 = qPos, nQ326 = 0, fullQ326 = 0;
+        un.forEach(function (x) { if (findIn(lib.queue, x.id) >= 0) return; if (lib.queue.length >= 50) { fullQ326++; return; } lib.queue.push({ id: x.id, title: x.title }); nQ326++; });
+        if (!nQ326) { plSay(fullQ326 ? T("The queue is full at 50 videos.") : T("Everything in this playlist is watched or already queued.")); return; }
         saveLib(); renderLib();
-        toastUndo(T("Added ") + nQ326 + " " + (nQ326 === 1 ? T("video") : T("videos")) + T(" to the queue."), function () { lib.queue = snapQ326; qPos = spQ326; saveLib(); renderLib(); }, T("Queue restored"));
+        toastUndo(T("Added ") + nQ326 + " " + (nQ326 === 1 ? T("video") : T("videos")) + T(" to the queue.") + (fullQ326 ? " " + fullQ326 + " " + T("left out - the queue holds 50 videos.") : ""), function () { lib.queue = snapQ326; qPos = spQ326; saveLib(); renderLib(); }, T("Queue restored"));
       });
       qUnwBtn326.setAttribute("aria-label", T("Queue the unwatched videos of this playlist after the playing queue") + ": " + pl.name);
       // Queue a playlist's top rated (round 326 new 5): favourites and Watch later can
