@@ -3502,6 +3502,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Subtitles loaded: ": ["सबटाइटल जुड़ गए: ", "સબટાઇટલ જોડાયા: "],
    "That subtitle file is too large (over 2 MB).": ["सबटाइटल फ़ाइल बहुत बड़ी है (2 MB से ऊपर).", "સબટાઇટલ ફાઇલ બહુ મોટી છે (2 MB થી વધુ)."],
    "That subtitle file could not be read.": ["सबटाइटल फ़ाइल नहीं पढ़ी जा सकी.", "સબટાઇટલ ફાઇલ વાંચી શકાઈ નહીં."],
+   "Load a video first, then add its subtitles.": ["पहले वीडियो खोलें, फिर उसके सबटाइटल जोड़ें.", "પહેલા વીડિયો ખોલો, પછી તેના સબટાઇટલ જોડો."],
    "Flat": ["समान", "સપાટ"],
    "Bass boost": ["बेस बूस्ट", "બેસ બૂસ્ટ"],
    "Vocal": ["आवाज़", "અવાજ"],
@@ -66573,6 +66574,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var f = this.files && this.files[0]; this.value = "";
     if (!f) return;
     cancelSubRead443();
+    // Round 5902 fix (w2): a subtitle file picked before any video was open was dropped
+    // without a word - no message, no track, and the pick was gone. It now says what to do.
+    if (!vid || !(vid.currentSrc || vid.src)) { setSubNote443("Load a video first, then add its subtitles."); return; }
     if (f.size > 2 * 1024 * 1024) { setSubNote443("That subtitle file is too large (over 2 MB)."); return; }
     var rd = new FileReader(), sourceAtRead = curUrl, versionAtRead443 = subReadVersion443;
     subReader443 = rd;
