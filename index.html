@@ -13818,7 +13818,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var d = new Date(ts), n = new Date();
     var d0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), n0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
     var diff = Math.round((n0 - d0) / 86400000);
-    if (diff <= 0) return T("Today");
+    // Round 3328 fix 1: a row later than today (a phone whose clock ran ahead, or a backup from
+    // one) was labelled Today and sat among today's real rows until the date caught up. Only a
+    // zero difference is Today now; a future date falls through to its own heading.
+    if (diff === 0) return T("Today");
     if (diff === 1) return T("Yesterday");
     var loc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
     return d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" });
