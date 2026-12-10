@@ -17593,7 +17593,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   // its shown order, the first 50), named Watch later; Undo removes the new playlist.
   var laterPlBtn = $("laterPlBtn");
   function laterPlPaint() { if (laterPlBtn) laterPlBtn.textContent = T("Save as playlist"); }
-  if (laterPlBtn) laterPlBtn.addEventListener("click", function () { libToPlaylist(lib.later, T("Watch later")); });
+  // Round 7387 fix: this saved the raw stored list, so with Hide shorts, Only unwatched or a length filter on, the
+  // playlist held videos the card was hiding - Favourites was fixed for the same thing in round 238; Watch later now
+  // saves the card it shows, in its shown order.
+  if (laterPlBtn) laterPlBtn.addEventListener("click", function () { libToPlaylist(laterView(), T("Watch later")); });
   (window.__relang = window.__relang || []).push(laterPlPaint);
   laterPlPaint();
 
