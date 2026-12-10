@@ -67787,6 +67787,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   parent.insertBefore(lab, row);
 
   function relang() {
+    if (say5533) say5533();
     lab.textContent = T("Subtitle sync (timing)");
     reset.textContent = T("Reset");
     saveSub.textContent = T("Save synced subtitles");
@@ -67796,24 +67797,31 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (window.__relang = window.__relang || []).push(relang);
   relang();
 
+  // Round 5533 fix: the status line under Subtitle sync was written once in the language
+  // that was current at the time, so switching to Hindi or Gujarati left "Subtitles shifted
+  // by -1.0 s." in English until the next click (the search box's counter and the sync
+  // button labels already repaint on a language switch). Every message is stored as a
+  // builder and rebuilt by relang().
+  var say5533 = null;
+  function say5533Set(fn) { say5533 = fn; fn(); }
   function apply() {
     val.textContent = fmtOff();
     var tr = track();
-    if (!subText || !tr) { msg.textContent = T("Load a subtitle file first, then adjust."); return; }
+    if (!subText || !tr) { say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return; }
     if (myUrl) { URL.revokeObjectURL(myUrl); myUrl = null; }
     myUrl = URL.createObjectURL(new Blob([shiftVtt(subText, offset)], { type: "text/vtt" }));
     var t2 = null;
     try { t2 = tr.track; if (t2) t2.mode = "hidden"; } catch (e) {}
     tr.src = myUrl;
     try { if (t2) t2.mode = "showing"; } catch (e) {}
-    msg.textContent = T("Subtitles shifted by ") + fmtOff() + "." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : "");
+    say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOff() + "." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : ""); });
   }
   minus.addEventListener("click", function () { offset = Math.max(-60, Math.round((offset - 0.5) * 2) / 2); apply(); });
   plus.addEventListener("click", function () { offset = Math.min(60, Math.round((offset + 0.5) * 2) / 2); apply(); });
   reset.addEventListener("click", function () { offset = 0; apply(); });
   // Round 203: keep the corrected timing - download the shifted subtitles as a .vtt file.
   saveSub.addEventListener("click", function () {
-    if (!subText || !track()) { msg.textContent = T("Load a subtitle file first, then adjust."); return; }
+    if (!subText || !track()) { say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return; }
     try {
       var url = URL.createObjectURL(new Blob([shiftVtt(subText, offset)], { type: "text/vtt;charset=utf-8" }));
       // Round 5532 fix: every save was called "subtitles-synced.vtt", so a second save at a
@@ -67823,7 +67831,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       a.download = "subtitles-synced" + (offset ? "-" + (offset > 0 ? "plus" : "minus") + "-" + Math.abs(offset).toFixed(1) + "s" : "") + ".vtt";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-      msg.textContent = T("Subtitles saved") + " (" + fmtOff() + ")." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : "");
+      say5533Set(function () { msg.textContent = T("Subtitles saved") + " (" + fmtOff() + ")." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : ""); });
     } catch (e) { msg.textContent = T("Could not save the file. Try again."); }
   });
 
