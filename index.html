@@ -28804,7 +28804,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     function groups() {
       var now = Date.now();
       function ok(x) { return x.pin !== true; }
-      function done(x) { var h = findIn(lib.hist, x.id); if (h < 0) return false; var e = lib.hist[h]; return !(typeof e.t === "number" && e.t > 0 && !(e.dur > 0 && e.t >= e.dur * 0.9)); }
+      // Round 7337 fix: this test treated any history row with no saved position as finished, so a
+      // Watch later video you opened but never played (t = 0, not marked watched) was offered for
+      // removal under "Already watched to the end". Only a row marked watched, or one past 90% of a
+      // known length, counts now.
+      function done(x) { var h = findIn(lib.hist, x.id); if (h < 0) return false; var e = lib.hist[h]; if (e.done === true) return true; return typeof e.dur === "number" && e.dur > 0 && typeof e.t === "number" && e.t >= e.dur * 0.9; }
       return [
         { k: "Already in Favourites", rows: lib.later.filter(function (x) { return ok(x) && findIn(lib.favs, x.id) >= 0; }) },
         { k: "Already watched to the end", rows: lib.later.filter(function (x) { return ok(x) && done(x); }) },
