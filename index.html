@@ -2786,6 +2786,8 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
 .stats-day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;height:56px}
 .stats-bar{display:block;width:100%;max-width:26px;border-radius:6px 6px 3px 3px;background:var(--teal);opacity:.8;min-height:3px}
 .stats-day.today .stats-bar{opacity:1}
+.stats-bar.zero{min-height:2px;height:2px!important;background:var(--ink2);opacity:.3}
+.stats-day.today .stats-bar.zero{opacity:.45}
 .stats-day span{font-size:11px;color:var(--ink2)}
 #goalConfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4000}
 .goal-cheer{border-radius:10px;animation:goalPulse 1.4s ease-out 2}
@@ -2819,6 +2821,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
 .stats-hour{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0;height:54px}
 .stats-hour i{display:block;width:100%;max-width:16px;border-radius:4px 4px 2px 2px;background:var(--teal);opacity:.55;min-height:3px}
 .stats-hour.hot i{opacity:.95}
+.stats-hour i.zero{min-height:2px;height:2px!important;background:var(--ink2);opacity:.3}
 .stats-hour span{font-size:9px;line-height:1;color:var(--ink2);white-space:nowrap}
 .stats-hour:first-child span{transform:translateX(35%)}
 .stats-hour:last-child span{transform:translateX(-35%)}
@@ -17864,8 +17867,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var maxS = Math.max.apply(null, arr.map(function (x) { return x.secs; }).concat([1]));
         arr.forEach(function (x) {
           var col = document.createElement("div"); col.className = "stats-day" + (x.today ? " today" : "");
-          var bar = document.createElement("i"); bar.className = "stats-bar";
-          bar.style.height = Math.max(3, Math.round(x.secs / maxS * 40)) + "px";
+          // Round 3405 fix: every bar was at least 3px tall, so a day with no watching drew the
+          // same stub as a day with a minute of it and the week chart could not show a gap. An
+          // empty day carries a "zero" class and draws a flat 2px baseline instead.
+          var bar = document.createElement("i"); bar.className = "stats-bar" + (x.secs > 0 ? "" : " zero");
+          bar.style.height = (x.secs > 0 ? Math.max(3, Math.round(x.secs / maxS * 40)) : 2) + "px";
           bar.title = x.full + ": " + fmtWatch(x.secs);
           var lab = document.createElement("span"); lab.textContent = x.label;
           col.appendChild(bar); col.appendChild(lab); daysEl.appendChild(col);
@@ -18092,8 +18098,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         for (var hh2 = 0; hh2 < 24; hh2++) {
           var hv2 = Math.floor(stats.hours[hh2] || 0);
           var col2 = document.createElement("div"); col2.className = "stats-hour" + (hv2 > 0 && hv2 >= hMax ? " hot" : "");
-          var bar2 = document.createElement("i");
-          bar2.style.height = Math.max(3, Math.round(hv2 / hMax * 34)) + "px";
+          // Round 3405 fix: an hour with no watching drew the same 3px stub as an hour with a few
+          // minutes, so the "when you watch" chart showed every hour of the day as used. Empty
+          // hours carry a "zero" class and a flat 2px baseline.
+          var bar2 = document.createElement("i"); bar2.className = hv2 > 0 ? "" : "zero";
+          bar2.style.height = (hv2 > 0 ? Math.max(3, Math.round(hv2 / hMax * 34)) : 2) + "px";
           var hName = new Date(2000, 0, 1, hh2).toLocaleTimeString(hLoc, { hour: "numeric" });
           bar2.title = hName + ": " + (hv2 > 0 ? fmtWatch(hv2) : T("No watching"));
           var lab2 = document.createElement("span");
