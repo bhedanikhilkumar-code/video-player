@@ -2980,7 +2980,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <div class="lib-head"><h3 id="lhStats">Watch stats</h3><button class="chip" id="weekCardBtn" type="button">My week card</button><button class="chip" id="statsPlaysBtn" type="button" aria-pressed="false">Sort by plays: off</button><button class="chip" id="statsTxtBtn" type="button">Save as text file</button><button class="chip" id="statsCsvBtn" type="button">Save as spreadsheet (.csv)</button><button class="chip" id="statsCopyBtn" type="button">Copy my stats</button><button class="chip" id="statsClear" type="button">Clear</button></div>
       <div id="statsBox"><p class="hint" id="statsTotal" role="status"></p><p class="hint" id="statsToday" role="status"></p><p class="hint" id="statsYest" role="status" hidden></p><p class="hint" id="statsWeek" role="status"></p><p class="hint" id="statsMonth" role="status" hidden></p><p class="hint" id="statsBest" role="status" hidden></p><p class="hint" id="statsAvg" role="status" hidden></p><p class="hint" id="statsWend" role="status" hidden></p><p class="hint" id="statsSince" role="status" hidden></p><p class="hint" id="statsMonthCmp" role="status" hidden></p><p class="hint" id="statsPerPlay" role="status" hidden></p><p class="hint" id="statsTopChan" role="status" hidden></p><div class="stats-days" id="statsDays"></div><div class="stats-hours-wrap" id="statsHoursWrap" hidden><p class="hint stats-hours-lab" id="statsHoursLab"></p><div class="stats-hours" id="statsHours"></div><p class="hint" id="statsHoursSum" role="status"></p></div><div class="stats-cal-wrap" id="statsCalWrap" hidden><p class="hint stats-cal-lab" id="statsCalLab"></p><div class="stats-cal" id="statsCal"></div></div><div class="goal-row" id="goalRow"><span class="hint" id="goalLab">Daily goal:</span><span class="row" id="goalChips"></span></div><p class="hint" id="goalStatus" role="status"></p><div class="goal-row" id="wgoalRow"><span class="hint" id="wgoalLab">Weekly goal:</span><span class="row" id="wgoalChips"></span></div><p class="hint" id="wgoalStatus" role="status"></p><div class="badges-wrap" id="badgesWrap" hidden><p class="hint badges-lab" id="badgesLab"></p><div class="badges" id="badges"></div></div><ul class="lib-list" id="statsList"></ul>
       <p class="hint" id="statsListNote" hidden></p>
-      <p class="hint">Counts watch time while a video plays. On this device only.</p></div>
+      <p class="hint" id="statsTimeNote">Counts watch time while a video plays. On this device only.</p></div>
       <div class="goal-row" id="storRow"><p class="hint" id="storInfo" role="status"></p><button class="chip" id="storBtn" type="button">Refresh</button><button class="chip" id="storKeepBtn" type="button">Protect my data</button></div>
       <p class="hint" id="storKeepInfo" role="status" hidden></p>
     </section>
@@ -20790,7 +20790,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     ["#plMsg", "Add videos to the queue, give it a name, and save it.", "कतार में वीडियो डालें, नाम दें और सेव करें."],
     ["#library .music-controls + p.hint", "Save your current queue as Music once. Play Music starts that saved list in Music mode. Saved on this device only.", "अपनी मौजूदा कतार को एक बार Music के रूप में सेव करें. म्यूज़िक चलाएं उस सेव लिस्ट को Music मोड में चलाता है. सिर्फ इसी डिवाइस पर सेव रहता है."],
     ["#histFinLine + p.hint", "Saved on this device only.", "सिर्फ इसी डिवाइस पर सेव रहता है."],
-    ["#statsList + p.hint", "Counts watch time while a video plays. On this device only.", "वीडियो चलते समय देखने का समय गिनता है. सिर्फ इसी डिवाइस पर."],
+    // Round 5916 fix (w2): this row pointed at "#statsList + p.hint", which stopped being the
+    // watch-time note when the stats list got its own status line (statsListNote) between them.
+    // The Hindi and Gujarati text landed on that empty hidden line and the note stayed English.
+    ["#statsTimeNote", "Counts watch time while a video plays. On this device only.", "वीडियो चलते समय देखने का समय गिनता है. सिर्फ इसी डिवाइस पर."],
     ["#installBtn .install-label", "Install app", "ऐप इंस्टॉल करें"],
     ["footer", "Paste a link, queue a few videos, and watch them your way.", "लिंक पेस्ट करें, कुछ वीडियो कतार में डालें और अपने तरीके से देखें."],
     [".nav-caption span:first-child", "YOUR WORKSPACE", "आपका वर्कस्पेस"],
@@ -21413,7 +21416,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
  "#plMsg": "કતારમાં વીડિયો નાખો, નામ આપો અને સેવ કરો.",
  "#library .music-controls + p.hint": "તમારી હાલની કતાર એક વાર Music તરીકે સેવ કરો. મ્યુઝિક ચલાવો તે સેવ થયેલી યાદી Music મોડમાં ચલાવે છે. ફક્ત આ ડિવાઇસ પર સેવ થાય છે.",
  "#histFinLine + p.hint": "ફક્ત આ ડિવાઇસ પર સેવ થાય છે.",
- "#statsList + p.hint": "વીડિયો ચાલે ત્યારે જોવાનો સમય ગણે છે. ફક્ત આ ડિવાઇસ પર.",
+ "#statsTimeNote": "વીડિયો ચાલે ત્યારે જોવાનો સમય ગણે છે. ફક્ત આ ડિવાઇસ પર.",
  "#installBtn .install-label": "એપ ઇન્સ્ટોલ કરો",
  "footer": "લિંક પેસ્ટ કરો, થોડા વીડિયો કતારમાં નાખો અને તમારી રીતે જુઓ.",
  ".nav-caption span:first-child": "તમારું વર્કસ્પેસ",
