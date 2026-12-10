@@ -18723,7 +18723,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       "HD Video Player - Watch stats": ["HD Video Player - \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0906\u0902\u0915\u0921\u093c\u0947", "HD Video Player - \u0a9c\u0acb\u0ab5\u0abe\u0aa8\u0abe \u0a86\u0a82\u0a95\u0aa1\u0abe"],
       "Total watched": ["\u0915\u0941\u0932 \u0926\u0947\u0916\u093e", "\u0a95\u0ac1\u0ab2 \u0a9c\u0acb\u0aaf\u0ac1\u0a82"],
       "Last 7 days": ["\u092a\u093f\u091b\u0932\u0947 7 \u0926\u093f\u0928", "\u0a9b\u0ac7\u0ab2\u0acd\u0ab2\u0abe 7 \u0aa6\u0abf\u0ab5\u0ab8"],
-      "Most watched": ["\u0938\u092c\u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0926\u0947\u0916\u0947", "\u0ab8\u0acc\u0aa5\u0ac0 \u0ab5\u0aa7\u0ac1 \u0a9c\u0acb\u0aaf\u0ac7\u0ab2\u0abe"]
+      "Most watched": ["\u0938\u092c\u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0926\u0947\u0916\u0947", "\u0ab8\u0acc\u0aa5\u0ac0 \u0ab5\u0aa7\u0ac1 \u0a9c\u0acb\u0aaf\u0ac7\u0ab2\u0abe"],
+      "top 10": ["\u091f\u0949\u092a 10", "\u0a9f\u0acb\u0aaa 10"],
     });
     var lines = [];
     lines.push(T("HD Video Player - Watch stats"));
@@ -18747,7 +18748,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var tops = ids0.map(function (id) { var v = stats.videos[id]; return { id: id, secs: v.secs || 0, plays: v.plays || 0, title: v.title || titleFor(id) || (T("Video ") + id) }; }).sort(function (a, b) { return b.secs - a.secs; }).slice(0, 10);
     if (tops.length) {
       lines.push("");
-      lines.push(T("Most watched") + ":");
+      // Round 3421 fix: the saved file listed the ten most watched videos under a plain
+      // "Most watched:" heading, so a device with twelve watched videos looked like it had ten.
+      // The heading names the ten when the list is cut, and stays plain when nothing is left out.
+      lines.push(T("Most watched") + (ids0.length > tops.length ? " (" + T("top 10") + ")" : "") + ":");
       tops.forEach(function (v, i) {
         lines.push((i + 1) + ". " + v.title + " · " + fmtWatch(Math.floor(v.secs)) + (v.plays ? " · " + v.plays + "x" : ""));
         lines.push("   https://youtu.be/" + v.id);
