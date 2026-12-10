@@ -1423,6 +1423,7 @@ img.skel-img {
 .vp-pal-grp{padding:8px 12px 2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2,#666);}
 .vp-pal-item{padding:10px 12px;border-radius:12px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .vp-pal-item>span{flex:1 1 auto;min-width:0;}
+.vp-pal-item>span.vp-pal-pin{flex:0 0 auto;min-width:24px;}/* the pin is a fixed target, not the stretching label */
 .vp-pal-pin{border:0;background:transparent;cursor:pointer;font-size:13px;line-height:1;padding:4px 6px;border-radius:8px;color:var(--ink2,#666);flex:0 0 auto;font-family:inherit;min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center;}
 .vp-pal-pin:hover{background:var(--soft,rgba(0,0,0,.08));}
 .vp-pal-item.is-act .vp-pal-pin{color:#fff;}
@@ -72312,16 +72313,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       sp.textContent = it.label;
       d.appendChild(sp);
       if (it.key) {
-        var pb = document.createElement("button");
-        pb.type = "button";
+        // The row is an option, and an option must not hold a focusable control (axe
+        // nested-interactive). The pin is a pointer affordance on the row; the keyboard
+        // path is Shift+Enter on the filter box, which pins the highlighted result.
+        var pb = document.createElement("span");
         pb.className = "vp-pal-pin";
+        pb.setAttribute("aria-hidden", "true");
         var pnon = isPinnedKey(it.key);
         pb.textContent = pnon ? "\uD83D\uDCCC" : "\u2606";
-        pb.setAttribute("aria-label", T(pnon ? "Unpin this action" : "Pin this action"));
-        pb.setAttribute("aria-pressed", pnon ? "true" : "false");
         pb.title = T(pnon ? "Unpin this action" : "Pin this action");
         pb.addEventListener("click", function (e) { e.stopPropagation(); togglePin(it); });
         d.appendChild(pb);
+        d.setAttribute("aria-label", it.label + (pnon ? " - " + T("Pinned") : ""));
       }
       d.addEventListener("click", function () { pick(i); });
       list.appendChild(d);
@@ -72340,7 +72343,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   }
 
   function relabel() {
-    if (input) { input.setAttribute("placeholder", T("Type to filter. Enter opens, Esc closes.")); input.setAttribute("aria-label",T("Search everything: videos, sections and actions")); }
+    if (input) { input.setAttribute("placeholder", T("Type to filter. Enter opens, Esc closes.")); input.setAttribute("aria-label",T("Search everything: videos, sections and actions")); input.setAttribute("aria-keyshortcuts","Shift+Enter"); }
     if(ov){ov.querySelector("#vpPalTitle").textContent=T("Search");ov.querySelector("#vpPalClose").textContent=T("Close");}
     if (ov) ov.setAttribute("aria-label", T("Search"));
     // Round 361 fix 2: relabel() runs on every language switch, but while the palette sat
