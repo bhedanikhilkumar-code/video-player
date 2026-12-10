@@ -67804,6 +67804,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // builder and rebuilt by relang().
   var say5533 = null;
   function say5533Set(fn) { say5533 = fn; fn(); }
+  // Round 5534: loading another subtitle file or another video empties the status line, so the
+  // stored builder has to go with it - otherwise the next language switch rebuilt the old
+  // "Subtitles shifted by ..." message for a file that is no longer loaded.
+  function say5533Clear() { say5533 = null; msg.textContent = ""; }
   function apply() {
     val.textContent = fmtOff();
     var tr = track();
@@ -67843,12 +67847,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (!tr || !tr.src || tr.src === myUrl || tr.src.indexOf("blob:") !== 0) return;
     fetch(tr.src).then(function (r) { return r.text(); }).then(function (t) {
       if (track() !== tr) return;
-      subText = t; offset = 0; val.textContent = fmtOff(); msg.textContent = "";
+      subText = t; offset = 0; val.textContent = fmtOff(); say5533Clear();
     }).catch(function () {});
   }
   new MutationObserver(grab).observe(vid, { childList: true, attributes: true, attributeFilter: ["src"], subtree: true });
   vid.addEventListener("loadstart", function () {
-    if (!track()) { subText = null; offset = 0; val.textContent = fmtOff(); msg.textContent = ""; }
+    if (!track()) { subText = null; offset = 0; val.textContent = fmtOff(); say5533Clear(); }
   });
 })();
 </script>
