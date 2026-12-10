@@ -124,6 +124,12 @@ window.vpReducedMotion = function () {
      4.13:1. Tie the placeholder to the theme's ink at 68% instead, so it stays above
      5.4:1 in light, dark and OLED, and still reads as a hint rather than typed text. */
   ::placeholder { color: color-mix(in srgb, var(--ink) 68%, transparent); opacity: 1; }
+  /* Round 3352: the saved-search row wrapped, so ten saved searches took ten 48px lines -
+     588px of the library card on a phone before a single list was on screen. The row is a
+     strip that scrolls sideways instead: one line, every saved search still reachable, and
+     the half-visible pill at the edge shows there is more to the right. */
+  #ssRow { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; scrollbar-width: thin; }
+  #ssRow > * { flex: 0 0 auto; }
   .actions { display: flex; gap: 10px; margin-top: 10px; }
   .actions > button { flex: 1; }
   .btn {
@@ -34151,7 +34157,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     list = readList();
     function persist(next) { try { localStorage.setItem(KEY, JSON.stringify(next)); list = next; return true; } catch (e) { storageWarn(); toast(T("Not saved. Your text is still here.")); return false; } }
     window.addEventListener("storage",function(e){if(e.key===KEY||e.key===null){list=readList();paint();}});
-    var row = document.createElement("div"); row.id = "ssRow"; row.className = "row"; row.style.cssText = "align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px";
+    var row = document.createElement("div"); row.id = "ssRow"; row.className = "row"; row.style.cssText = "align-items:center;gap:6px;margin-top:6px";
     rs.parentNode.insertBefore(row, rs.nextSibling);
     function run(q) { libSearch.value = q; libSearch.dispatchEvent(new Event("input", { bubbles: true })); try { libSearch.focus({ preventScroll: true }); } catch (e) {} }
     function paint() {
