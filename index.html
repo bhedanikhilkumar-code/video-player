@@ -7104,9 +7104,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (prefs.laterUnwatched) v = v.filter(function (it) { var hi = findIn(lib.hist, it.id); return !(hi >= 0 && lib.hist[hi].done); });
     // Round 330 new 2: Hide shorts in Watch later - same one-minute rule favourites and
     // history use, lengths from the learned cache first and the history row after.
-    if (prefs.laterHideShorts330 === true) v = v.filter(function (it) { var d2 = infoCache[it.id] && infoCache[it.id].dur; if (!(typeof d2 === "number" && d2 > 0)) { var hi2 = findIn(lib.hist, it.id); d2 = hi2 >= 0 ? lib.hist[hi2].dur : 0; } return !(typeof d2 === "number" && d2 > 0 && d2 <= 60); });
+    // Round 5561 fix: the length lookup stopped at the learned cache and the history row, so a
+    // video whose length only the row itself carries (a 30 second clip saved with its dur and
+    // never played) counted as unknown and stayed on screen with Hide shorts on. The row's own
+    // length is the third source, and a row with no length anywhere still stays.
+    if (prefs.laterHideShorts330 === true) v = v.filter(function (it) { var d2 = infoCache[it.id] && infoCache[it.id].dur; if (!(typeof d2 === "number" && d2 > 0)) { var hi2 = findIn(lib.hist, it.id); d2 = hi2 >= 0 ? lib.hist[hi2].dur : 0; } if (!(typeof d2 === "number" && d2 > 0) && typeof it.dur === "number" && it.dur > 0) d2 = it.dur; return !(typeof d2 === "number" && d2 > 0 && d2 <= 60); });
     // Round 132: the length filter chip narrows the list by learned length.
-    if (laterLenActive()) v = v.filter(function (it) { return laterLenOk(it.id); });
+    if (laterLenActive()) v = v.filter(function (it) { return laterLenOk(it.id, it); });
     // Round 130: pinned Watch later rows float to the top, whatever the sort - like pinned favourites.
     // Round 138: snoozed rows sink below everything active, soonest wake-up first.
     return v.sort(function (a, b) {
@@ -7127,8 +7131,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var laterLenMode = "all";
   try { var llm = localStorage.getItem("vp-laterlen.v1"); if (llm === "u10" || llm === "m30" || llm === "o30") laterLenMode = llm; } catch (e) {}
   function laterLenActive() { return typeof laterLenMode !== "undefined" && laterLenMode !== "all"; }
-  function laterLenOk(id) {
+  function laterLenOk(id, it) {
     var d = infoCache[id] && infoCache[id].dur;
+    // Round 5561 fix: the row's own length counts too, so a video that was never played can
+    // still answer the length chip instead of hiding as unknown.
+    if (!(typeof d === "number" && d > 0) && it && typeof it.dur === "number" && it.dur > 0) d = it.dur;
     if (typeof d !== "number" || d <= 0) return false;
     if (laterLenMode === "u10") return d < 600;
     if (laterLenMode === "m30") return d >= 600 && d <= 1800;
@@ -44785,6 +44792,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (mode === "all") return true;
       var d = infoCache[a.id] && infoCache[a.id].dur;
       if (!(typeof d === "number" && d > 0)) { var hi = findIn(lib.hist, a.id); d = hi >= 0 ? lib.hist[hi].dur : 0; }
+      // Round 5561 fix: the row's own length is the last source, so a favourite saved with its
+      // length but never played still answers the chip.
+      if (!(typeof d === "number" && d > 0) && typeof a.dur === "number" && a.dur > 0) d = a.dur;
       if (!(typeof d === "number" && d > 0)) return true;
       if (mode === "u10") return d < 600;
       if (mode === "m30") return d >= 600 && d <= 1800;
@@ -44841,6 +44851,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (mode === "all") return true;
       var d = infoCache[x.id] && infoCache[x.id].dur;
       if (!(typeof d === "number" && d > 0)) { var hi = findIn(lib.hist, x.id); d = hi >= 0 ? lib.hist[hi].dur : 0; }
+      // Round 5561 fix: the row's own length counts here too.
+      if (!(typeof d === "number" && d > 0) && typeof x.dur === "number" && x.dur > 0) d = x.dur;
       if (!(typeof d === "number" && d > 0)) return true;
       if (mode === "u10") return d < 600;
       if (mode === "m30") return d >= 600 && d <= 1800;
