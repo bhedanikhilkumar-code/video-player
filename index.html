@@ -5788,6 +5788,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   if (ytOpenBtn) ytOpenBtn.textContent = T("Open in YouTube");
   var laterBtn = $("laterBtn"), laterClearBtn = $("laterClearBtn");
   var laterTxtBtn = $("laterTxtBtn");
+  // Round 5949 fix (w2): the three "Nothing to save" answers for the text-file buttons (Watch later,
+  // Favourites, history) had no translation row, so a filter that hides every row was explained in
+  // English to a Hindi or Gujarati reader. One block, because the three lines only differ by list name.
+  window.vpTrAdd({
+    "Nothing to save - the filters hide every video in Watch later.": ["सेव करने के लिए कुछ नहीं - फ़िल्टर बाद में देखें का हर वीडियो छिपा रहे हैं.", "સાચવવા માટે કંઈ નથી - ફિલ્ટર પછી જુઓનું દરેક વિડિયો છુપાવે છે."],
+    "Nothing to save - the filters hide every video in Favourites.": ["सेव करने के लिए कुछ नहीं - फ़िल्टर पसंदीदा का हर वीडियो छिपा रहे हैं.", "સાચવવા માટે કંઈ નથી - ફિલ્ટર મનપસંદનું દરેક વિડિયો છુપાવે છે."],
+    "Nothing to save - the filters hide every video in history.": ["सेव करने के लिए कुछ नहीं - फ़िल्टर हिस्ट्री का हर वीडियो छिपा रहे हैं.", "સાચવવા માટે કંઈ નથી - ફિલ્ટર હિસ્ટ્રીનું દરેક વિડિયો છુપાવે છે."]
+  });
   if (laterTxtBtn) laterTxtBtn.addEventListener("click", function () {
     // Round 228 fix: the text file listed raw lib.later - filtered-out and view-sorted rows
     // came out different from the card. It now saves the same visible list the card shows.
