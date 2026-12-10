@@ -72550,7 +72550,10 @@ html.low-fx :focus-visible { box-shadow: none !important; }
   function fmt(s) {
     s = Math.floor(s); if (s < 60) return s + " " + u463("sec");
     var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); if (m === 60) { h++; m = 0; }
-    return h ? h + " " + u463("hr") + " " + m + " " + u463("min") : m + " " + u463("min");
+    // Round 3411 fix: a whole number of hours read "2 hr 0 min" on the insights line and in both
+    // card images (the cards carry their own copy of the formatter). The minutes are dropped
+    // when there are none, the same as the app's own watch-time line.
+    return h ? h + " " + u463("hr") + (m > 0 ? " " + m + " " + u463("min") : "") : m + " " + u463("min");
   }
   var el = document.createElement("p"); el.className = "hint"; el.id = "statsInsight"; el.setAttribute("role", "status"); el.hidden = true;
   var anchor = document.getElementById("statsDays"); if (!anchor || !anchor.parentNode) return;
@@ -73189,7 +73192,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     if (s < 60) return s + " " + T("sec");
     var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
     if (m === 60) { h += 1; m = 0; }
-    return h > 0 ? h + " " + T("hr") + " " + m + " " + T("min") : m + " " + T("min");
+    return h > 0 ? h + " " + T("hr") + (m > 0 ? " " + m + " " + T("min") : "") : m + " " + T("min");
   }
   function render() {
     var secs = todaySecs();
@@ -73296,7 +73299,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     if (s < 60) return s + " " + T("sec");
     var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
     if (m === 60) { h += 1; m = 0; }
-    return h > 0 ? h + " " + T("hr") + " " + m + " " + T("min") : m + " " + T("min");
+    return h > 0 ? h + " " + T("hr") + (m > 0 ? " " + m + " " + T("min") : "") : m + " " + T("min");
   }
   function dayKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function make() {
