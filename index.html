@@ -67805,7 +67805,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (!subText || !track()) { msg.textContent = T("Load a subtitle file first, then adjust."); return; }
     try {
       var url = URL.createObjectURL(new Blob([shiftVtt(subText, offset)], { type: "text/vtt;charset=utf-8" }));
-      var a = document.createElement("a"); a.href = url; a.download = "subtitles-synced.vtt"; document.body.appendChild(a); a.click(); a.remove();
+      // Round 5532 fix: every save was called "subtitles-synced.vtt", so a second save at a
+      // different shift replaced the first one in the Downloads folder and the two timings
+      // could not be compared. The name now carries the shift, e.g. subtitles-synced-minus-1.0s.vtt.
+      var a = document.createElement("a"); a.href = url;
+      a.download = "subtitles-synced" + (offset ? "-" + (offset > 0 ? "plus" : "minus") + "-" + Math.abs(offset).toFixed(1) + "s" : "") + ".vtt";
+      document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
       msg.textContent = T("Subtitles saved") + " (" + fmtOff() + ")." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : "");
     } catch (e) { msg.textContent = T("Could not save the file. Try again."); }
