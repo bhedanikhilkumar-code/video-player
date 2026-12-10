@@ -30014,7 +30014,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var card=document.createElement('details');card.id='weekPlanCard';card.className='r239-card';
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><p id="wpToday" class="wp-today" role="status"></p><div class="row" id="wpAct" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div><div id="wpDays"></div><p class="hint" id="wpMsg" role="status"></p>';
   host.parentNode.insertBefore(card,host);
-  var st=document.createElement('style');st.textContent='#weekPlanCard .wp-today{font-weight:650;margin:6px 0}#weekPlanCard .wp-d{display:flex;align-items:center;gap:8px;margin:6px 0}#weekPlanCard .wp-d label{flex:0 0 96px;font-size:14px}#weekPlanCard .wp-d select{flex:1;min-width:0}#weekPlanCard .wp-d.now label{font-weight:750;color:var(--teal)}#weekPlanCard .wp-warn{color:#b3261e}';document.head.appendChild(st);
+  var st=document.createElement('style');st.textContent='#weekPlanCard .wp-today{font-weight:650;margin:6px 0}#weekPlanCard .wp-d{display:flex;align-items:center;gap:8px;margin:6px 0}#weekPlanCard .wp-d label{flex:0 0 96px;font-size:14px}#weekPlanCard .wp-d select{flex:1;min-width:0}#weekPlanCard .wp-d.now label{font-weight:750;color:#2f7565;color:color-mix(in srgb,var(--teal) 55%,#000)}:root[data-theme="dark"] #weekPlanCard .wp-d.now label{color:#7fd2bf}#weekPlanCard .wp-warn{color:#b3261e}';document.head.appendChild(st);
   function loc(){var l=document.documentElement.lang;return l==='hi'?'hi-IN':l==='gu'?'gu-IN':undefined;}
   function find(n){for(var i=0;i<playlists.length;i++)if(playlists[i].name===n)return playlists[i];return null;}
   function wname(i){return new Date(2024,0,7+i).toLocaleDateString(loc(),{weekday:'long'});}
