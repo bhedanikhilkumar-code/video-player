@@ -18446,6 +18446,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     lines.push(T("HD Video Player - Watch stats"));
     lines.push(T("Total watched") + ": " + fmtWatch(Math.floor(stats.total)) + " · " + stats.plays + " " + (stats.plays === 1 ? T("play") : T("plays")) + " · " + ids0.length + " " + (ids0.length === 1 ? T("video") : T("videos")));
     lines.push(T("Today") + ": " + fmtWatch(Math.floor(stats.days[dayKey(new Date())] || 0)));
+    // Round 3404 fix: the saved file carried only Total, Today, Last 7 days and Most watched, so a
+    // file saved to compare later was missing the lines the card on screen shows - This week, This
+    // month, Vs last month, Yesterday, Average per play, Best day, Daily average, Weekend vs
+    // weekday, Watching since and the hour pattern. Those lines are copied from the card itself,
+    // so the file says exactly what the card says and the two cannot drift apart.
+    renderStats();
+    ["statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum"].forEach(function (id) {
+      var lineEl = $(id); if (lineEl && !lineEl.hidden && lineEl.textContent) lines.push(lineEl.textContent);
+    });
     lines.push("");
     lines.push(T("Last 7 days") + ":");
     for (var off = 6; off >= 0; off--) {
