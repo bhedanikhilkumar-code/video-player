@@ -30466,10 +30466,14 @@ Object.assign(TR_MSG, {"Remove quick opens (under 30 s)": ["बस खोले 
 var b=document.createElement('button');b.type='button';b.className='chip';b.id='histQuickBtn';row.appendChild(b);
 function paint(){b.textContent=T('Remove quick opens (under 30 s)');}
 b.addEventListener('click',function(){var snap=lib.hist.slice();
-var keep=snap.filter(function(x){return !(x.done!==true&&(x.t||0)<30&&!x.fav);}),gone=snap.length-keep.length;
-if(!gone){toast(T('No quick opens in history.'));return;}
+// Round 7368 fix: a pinned (kept) history row was removed by this clean-up too, while Clear this day and the
+// history cap never touch one ("That day only has kept rows - unpin them first."). Pinned rows stay now.
+function quick7368(x){return x.keep320!==true&&x.done!==true&&(x.t||0)<30&&!x.fav;}
+var keep=snap.filter(function(x){return x.keep320===true||!(x.done!==true&&(x.t||0)<30&&!x.fav);}),gone=snap.length-keep.length;
+if(!gone){toast(snap.some(function(x){return x.keep320===true&&x.done!==true&&(x.t||0)<30&&!x.fav;})?T('The quick opens are all pinned - unpin them first.'):T('No quick opens in history.'));return;}
 lib.hist=keep;saveLib();renderLib();
-toastUndo(T('Removed quick opens:')+' '+gone,function(){lib.hist=snap;saveLib();renderLib();},T('History restored'));});
+var pinKept7368=snap.filter(function(x){return x.keep320===true&&x.done!==true&&(x.t||0)<30&&!x.fav;}).length;
+toastUndo(T('Removed quick opens:')+' '+gone+(pinKept7368?' · '+pinKept7368+' '+T('pinned videos were kept'):''),function(){lib.hist=snap;saveLib();renderLib();},T('History restored'));});
 (window.__relang=window.__relang||[]).push(paint);paint();})();
 Object.assign(TR_MSG, {"History as CSV": ["हिस्ट्री CSV में", "હિસ્ટ્રી CSV માં"], "History saved as CSV": ["हिस्ट्री CSV में सेव हुई", "હિસ્ટ્રી CSV માં સચવાઈ"]});
 (function(){var row=$('histTidy');if(!row)return;
