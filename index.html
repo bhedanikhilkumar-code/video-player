@@ -2921,7 +2921,10 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
 .stats-hour i{display:block;width:100%;max-width:16px;border-radius:4px 4px 2px 2px;background:var(--teal);opacity:.55;min-height:3px}
 .stats-hour.hot i{opacity:.95}
 .stats-hour i.zero{min-height:2px;height:2px!important;background:var(--ink2);opacity:.3}
-.stats-hour span{font-size:9px;line-height:1;color:var(--ink2);white-space:nowrap}
+/* Round 3428 fix: only four hours carry a label, and an empty label took no height, so the bars
+   for 0, 6, 12 and 18 sat 9px higher than every other hour - the chart showed those four hours as
+   taller than they were. Every column reserves the label band now, so all 24 bars share a baseline. */
+.stats-hour span{font-size:9px;line-height:1;color:var(--ink2);white-space:nowrap;min-height:10px}
 .stats-hour:first-child span{transform:translateX(35%)}
 .stats-hour:last-child span{transform:translateX(-35%)}
 </style>
