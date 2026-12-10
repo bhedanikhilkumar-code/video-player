@@ -76856,12 +76856,53 @@ section.collapsible .note>:first-child{padding-right:42px}
     var queue = document.getElementById("lpQueue");
     return !!(queue && queue.children.length > 1 && vid.dataset.fileName276);
   }
+  var keys3383 = { off: "vp-file-swipe-off.v1", seen: "vp-file-swipe-hint.v1" };
+  function read3383(key) { try { return localStorage.getItem(key) === "1"; } catch (e) { return false; } }
+  function write3383(key, value) { try { value ? localStorage.setItem(key, "1") : localStorage.removeItem(key); } catch (e) {} }
+  var enabled3383 = !read3383(keys3383.off), seen3383 = read3383(keys3383.seen);
+  var row3383 = document.createElement("div"), toggle3383 = document.createElement("button"), hint3383 = document.createElement("p");
+  row3383.className = "row";
+  toggle3383.id = "lpSwipeToggle3383"; toggle3383.type = "button"; toggle3383.className = "chip";
+  hint3383.id = "lpSwipeHint3383"; hint3383.className = "hint"; hint3383.hidden = true;
+  row3383.appendChild(toggle3383);
+  var pickRow3383 = document.getElementById("lpPickRow"), status3383 = document.getElementById("lpSessionMsg");
+  pickRow3383.after(row3383); status3383.after(hint3383);
+  var words3383 = {
+    en: ["Swipe to change file", "Swipe left for the next file, right for the previous one."],
+    hi: ["स्वाइप से फ़ाइल बदलें", "अगली फ़ाइल के लिए बाएँ, पिछली के लिए दाएँ स्वाइप करें।"],
+    gu: ["સ્વાઇપથી ફાઇલ બદલો", "આગળની ફાઇલ માટે ડાબે અને પાછલી માટે જમણે સ્વાઇપ કરો."]
+  };
+  function label3383() {
+    var words = words3383[document.documentElement.lang] || words3383.en;
+    toggle3383.textContent = words[0];
+    toggle3383.setAttribute("aria-pressed", String(enabled3383));
+    toggle3383.classList.toggle("active", enabled3383);
+    hint3383.textContent = words[1];
+  }
+  var shown3383 = !seen3383, touch3383 = navigator.maxTouchPoints > 0 || matchMedia("(any-pointer: coarse)").matches;
+  function hintState3383() { hint3383.hidden = !shown3383 || !touch3383 || !enabled3383 || !hasMultipleFiles(); }
+  toggle3383.addEventListener("click", function () {
+    enabled3383 = !enabled3383;
+    if (!enabled3383) sw.id = null;
+    write3383(keys3383.off, !enabled3383);
+    label3383(); hintState3383();
+  });
+  document.addEventListener("vp-local-queue443", function () { queueMicrotask(hintState3383); });
+  if (typeof IntersectionObserver === "function") {
+    new IntersectionObserver(function (entries, observer) {
+      if (seen3383 || hint3383.hidden || !entries.some(function (e) { return e.intersectionRatio >= 0.9; })) return;
+      seen3383 = true; write3383(keys3383.seen, true); observer.disconnect();
+      // Keep this short line in place for the visit so it doesn't move the video mid-gesture.
+    }, { threshold: 0.9 }).observe(hint3383);
+  }
+  (window.__relang = window.__relang || []).push(label3383);
+  label3383(); hintState3383();
   function step(dir) {
     var b = document.getElementById(dir > 0 ? "lpNext" : "lpPrev");
     if (b && !b.disabled) b.click();
   }
   vid.addEventListener("pointerdown", function (e) {
-    if (e.pointerType !== "touch" || !e.isPrimary || otherControls.size || !hasMultipleFiles()) return;
+    if (!enabled3383 || e.pointerType !== "touch" || !e.isPrimary || otherControls.size || !hasMultipleFiles()) return;
     if (vid.controls && e.clientY >= vid.getBoundingClientRect().bottom - 56) return;
     if (sw.id !== null && sw.id !== e.pointerId) { sw.n++; return; }
     sw.id = e.pointerId; sw.x = e.clientX; sw.y = e.clientY; sw.t = Date.now(); sw.dx = 0; sw.n = 1;
@@ -76877,7 +76918,7 @@ section.collapsible .note>:first-child{padding-right:42px}
     if (e.pointerId !== sw.id) return;
     var dx = sw.dx, dy = e.clientY - sw.y, dt = Date.now() - sw.t, n = sw.n;
     sw.id = null; sw.n = 0; sw.dx = 0;
-    if (n !== 1 || otherControls.size || !hasMultipleFiles() || zoomed()) return;
+    if (!enabled3383 || n !== 1 || otherControls.size || !hasMultipleFiles() || zoomed()) return;
     if (dt > 700) return;
     if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
     step(dx < 0 ? 1 : -1);
