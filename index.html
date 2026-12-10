@@ -1284,7 +1284,9 @@ body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,
 .feat-band > .feat-scroll { position: static; top: auto; margin: 0; flex: 1 1 auto; min-width: 0;
   display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
   -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
-  background: none; border: 0; padding: 0; border-radius: 0; box-shadow: none; isolation: auto; }
+  background: none; border: 0; padding: 5px 0; margin: -5px 0; border-radius: 0; box-shadow: none; isolation: auto;
+  /* the chips' keyboard focus ring is drawn outside the chip, and a scroller clips it; 5px of room above
+     and below (taken back with a negative margin so the strip keeps its height) keeps the ring whole */ }
 
 /* Round 3369: this used to float at the bottom left, where it sat on top of whatever card text was
    scrolling past - on a 320px phone it covered the first characters of any line under it ("peed ramp
