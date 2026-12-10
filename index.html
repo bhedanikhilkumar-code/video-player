@@ -3620,6 +3620,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "No moments to copy yet.": ["कॉपी करने के लिए अभी कोई पल नहीं.", "કૉપી કરવા હજી કોઈ ક્ષણ નથી."],
    "Moments restored: ": ["पल वापस आए: ", "ક્ષણો પાછી આવી: "],
    "Moments included: ": ["पल शामिल: ", "ક્ષણો સામેલ: "],
+   " (not added, notes list is full: ": [" (नहीं जोड़े, नोट्स सूची भरी है: ", " (ઉમેર્યા નથી, નોટ્સ યાદી ભરાઈ ગઈ છે: "],
    "Not added because history is full at {n}: ": ["जोड़े नहीं गए क्योंकि हिस्ट्री भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે હિસ્ટ્રી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the playlist list is full at {n}: ": ["जोड़ी नहीं गईं क्योंकि प्लेलिस्ट सूची भरी है ({n} तक): ", "ઉમેરી નથી કારણ કે પ્લેલિસ્ટ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the notes list is full at {n}: ": ["जोड़े नहीं गए क्योंकि नोट्स सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે નોટ્સ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
@@ -22005,12 +22006,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var items = window.__vpParseNotesFile(String(rd.result || ""));
         if (!items.length) { toast(T("That file has no notes to import.")); return; }
         noteFlush();
-        var added = [], skipped = 0;
+        var added = [], skipped = 0, fullN3330 = 0;
         items.forEach(function (it) {
           if (typeof notes[it.id] === "string" && notes[it.id].trim()) { skipped++; return; }
+          // Round 3330 fix 1: this path had no cap, so a file pushed the notes list past the 200
+          // the backup import and the rest of the app enforce, without saying a word about it.
+          if (Object.keys(notes).length >= 200) { fullN3330++; return; }
           notes[it.id] = it.note; added.push(it.id);
         });
-        if (!added.length) { toast(T("Notes imported: ") + "0" + T(" (skipped, already have a note: ") + skipped + ")"); return; }
+        if (!added.length) { toast(T("Notes imported: ") + "0" + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : "") + (fullN3330 ? T(" (not added, notes list is full: ") + fullN3330 + ")" : "")); return; }
         notesSave(); renderNotes(); if (typeof renderLib === "function") renderLib();
         // Round 229 fix: the Undo deleted every imported note by id, so a note you edited
         // after the import (one added line, then a tap on Undo) lost your edit with it.
@@ -22018,7 +22022,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // removes only notes that still read exactly as the import wrote them and says
         // how many edited ones were kept.
         var importedMap = {}; added.forEach(function (id) { importedMap[id] = notes[id]; });
-        toastUndo(T("Notes imported: ") + added.length + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : ""), function () {
+        toastUndo(T("Notes imported: ") + added.length + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : "") + (fullN3330 ? T(" (not added, notes list is full: ") + fullN3330 + ")" : ""), function () {
           var kept = 0;
           added.forEach(function (id) { if (notes[id] === importedMap[id]) delete notes[id]; else kept++; });
           notesSave(); renderNotes(); if (typeof renderLib === "function") renderLib();
