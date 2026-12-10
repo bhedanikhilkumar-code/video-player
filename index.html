@@ -17867,7 +17867,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (s < 60) return s + " " + T("sec");
     var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
     if (m === 60) { h += 1; m = 0; }
-    return h > 0 ? h + " " + T("hr") + " " + m + " " + T("min") : m + " " + T("min");
+    // Round 3410 fix: a whole number of hours read "2 hr 0 min" on every line that uses this
+    // formatter (the total, Today, Best day, the video rows, the copied and saved stats).
+    // The minutes are dropped when there are none.
+    return h > 0 ? h + " " + T("hr") + (m > 0 ? " " + m + " " + T("min") : "") : m + " " + T("min");
   }
   // Sort stats by plays (round 220 new 3): the top-videos list always ranked by total watch
   // time, which buries the song you replay ten times under one long documentary you sat
