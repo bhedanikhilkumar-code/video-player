@@ -65451,7 +65451,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function ccSizeApply() {
     ["lp-cc-s", "lp-cc-m", "lp-cc-l"].forEach(function (c) { document.documentElement.classList.remove(c); });
     document.documentElement.classList.add("lp-cc-" + ccSize);
-    if (subSizes) [].forEach.call(subSizes.children, function (c, i) { c.classList.toggle("active", c.dataset.value === ccSize); });
+    // Round 5543 fix: the size chips were created with aria-pressed="false" and only the
+    // active class was ever updated, so a screen reader heard "Small, not pressed" for
+    // every size, including the one in use. The background and font rows next to them set
+    // aria-pressed correctly; these do now too.
+    if (subSizes) [].forEach.call(subSizes.children, function (c, i) { var on = c.dataset.value === ccSize; c.classList.toggle("active", on); c.setAttribute("aria-pressed", String(on)); });
   }
   function subChipText() { if (subSizes) [].forEach.call(subSizes.children, function (c, i) { c.textContent = T(SUB_SIZES[i][1]); }); }
   if (subSizes) SUB_SIZES.forEach(function (o) {
