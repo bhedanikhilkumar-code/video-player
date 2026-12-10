@@ -18639,10 +18639,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // hours carry a "zero" class and a flat 2px baseline.
           var bar2 = document.createElement("i"); bar2.className = hv2 > 0 ? "" : "zero";
           bar2.style.height = (hv2 > 0 ? Math.max(3, Math.round(hv2 / hMax * 34)) : 2) + "px";
-          var hName = new Date(2000, 0, 1, hh2).toLocaleTimeString(hLoc, { hour: "numeric" });
+          // Round 3427 fix: in Hindi and Gujarati the hour labels and tooltips read "12am" / "6pm" -
+          // English day words inside a Hindi card - while the app's own hour chips say "रात 12" and
+          // "6 સવારે". Hindi and Gujarati now use the natural day-period form; English is unchanged.
+          var hDate = new Date(2000, 0, 1, hh2);
+          var hName = hLoc === "en-US" ? hDate.toLocaleTimeString(hLoc, { hour: "numeric" }) : hDate.toLocaleTimeString(hLoc, { hour: "numeric", dayPeriod: "long" });
           bar2.title = hName + ": " + (hv2 > 0 ? fmtWatch(hv2) : T("No watching"));
           var lab2 = document.createElement("span");
-          lab2.textContent = (hh2 % 6 === 0) ? hName.replace(/\s+/g, "") : "";
+          lab2.textContent = (hh2 % 6 === 0) ? (hLoc === "en-US" ? hName.replace(/\s+/g, "") : hName) : "";
           col2.appendChild(bar2); col2.appendChild(lab2); hEl.appendChild(col2);
         }
         hEl.setAttribute("role", "img");
