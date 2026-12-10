@@ -18648,9 +18648,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (weekEl) {
       weekEl.hidden = !hasAny;
       if (hasAny) {
+        // Round 3433 fix: "This week" added up a rolling seven days, so on a Monday it counted all
+        // of last week and called it this week, and the comparison set seven days against the seven
+        // before. It counts Monday up to today now, and compares that with the same weekdays of last
+        // week - the way the month line compares the same days of the month.
+        var weekDow = (new Date().getDay() + 6) % 7;
         var twSecs = 0, lwSecs = 0;
-        for (var wi = 0; wi < 7; wi++) twSecs += Math.floor(stats.days[dayKey(new Date(Date.now() - wi * 86400000))] || 0);
-        for (var wj = 7; wj < 14; wj++) lwSecs += Math.floor(stats.days[dayKey(new Date(Date.now() - wj * 86400000))] || 0);
+        for (var wi = 0; wi <= weekDow; wi++) {
+          twSecs += Math.floor(stats.days[dayKey(new Date(Date.now() - wi * 86400000))] || 0);
+          lwSecs += Math.floor(stats.days[dayKey(new Date(Date.now() - (wi + 7) * 86400000))] || 0);
+        }
         var cmp;
         if (lwSecs <= 0) cmp = T("no stats from last week yet");
         else if (Math.abs(twSecs - lwSecs) < 60) cmp = T("same as last week");
@@ -19020,8 +19027,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       c.textContent = c.dataset.v === "0" ? T("Off") : (Number(c.dataset.v) / 60) + " " + T("hr");
     });
     if (!g) { status.textContent = T("Goal off. Pick 3, 5, 7 or 10 hours to start a weekly goal."); return; }
-    var tw = 0;
-    for (var wi = 0; wi < 7; wi++) tw += Math.floor(stats.days[dayKey(new Date(Date.now() - wi * 86400000))] || 0);
+    // Round 3433 fix: the weekly goal counted a rolling seven days under a "This week" label, so
+    // it carried last week's tail into this week's goal. It counts the calendar week, Monday up to
+    // today, the same span the This week line shows.
+    var wDow = (new Date().getDay() + 6) % 7, tw = 0;
+    for (var wi = 0; wi <= wDow; wi++) tw += Math.floor(stats.days[dayKey(new Date(Date.now() - wi * 86400000))] || 0);
     var need = g * 60, pct = Math.min(100, Math.round(tw / need * 100));
     // Round 3420 fix: same capped figure on the weekly line; it shows the week actually watched.
     status.textContent = T("This week") + ": " + fmtWatch(tw) + " / " + fmtWatch(need) + " (" + pct + "%)" + (tw >= need ? " · " + T("Goal reached!") : "");
