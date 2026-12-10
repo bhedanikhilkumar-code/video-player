@@ -1136,6 +1136,11 @@ html.high-contrast .pl-save input, html.high-contrast .lib-search input, html.hi
 html.high-contrast .report-text {
   background: var(--chipbg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
+/* Round 3358: the switch above repainted the chip fields but left their edge alone, so a box you can
+   type in sat at 1:1 against its own fill - invisible in the one mode that promises clarity. Every
+   text box, picker and text area takes the strongest ink as its edge here. */
+html.high-contrast input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]),
+html.high-contrast select, html.high-contrast textarea { border-color: var(--ink) !important; }
 html.high-contrast .btn { background: #1d5a4b !important; background: color-mix(in srgb, var(--teal) 58%, #000) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.high-contrast section::before, html.high-contrast .btn::before { content: none !important; }
 </style>
