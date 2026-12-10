@@ -23354,7 +23354,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var fb = $("favTxtBtn");
     if (fb) fb.addEventListener("click", function () {
       if (!lib.favs.length) { toast(T("No favourites yet.")); return; }
-      dl(favView().map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n", "video-player-favourites.txt", "Favourites saved as a text file");
+      // Round 7367 fix: the guard above reads the stored list, but the file is built from the filtered view, so a
+      // filter hiding every row (Hide shorts, Only unwatched, Only rated, a length filter) downloaded an empty
+      // file while the toast still said the favourites were saved. The view itself is checked now.
+      var fv7367 = favView();
+      if (!fv7367.length) { toast(T("Nothing to save - the filters hide every video in Favourites.")); return; }
+      dl(fv7367.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n", "video-player-favourites.txt", "Favourites saved as a text file");
     });
     // History as a text file (round 112): the same numbered titles-and-links list as
     // Favourites and Watch later, plus when each video was watched and a Finished mark
