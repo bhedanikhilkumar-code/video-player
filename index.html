@@ -66483,12 +66483,24 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var lpBk6000325 = $("lpBack6000Btn"); if (lpBk6000325) lpBk6000325.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 6000); toast(T("Back {n} seconds").replace("{n}", 6000), 1000); });
   // Round 326: the Forward 6000 seconds button moves the open file forward 6000 seconds, stopping at the end.
   var lpFw6000326 = $("lpFwd6000Btn"); if (lpFw6000326) lpFw6000326.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 6000); toast(T("Forward {n} seconds").replace("{n}", 6000), 1000); });
-  if (subOff) subOff.addEventListener("click", function () { clearSub(); subMsg.textContent = T("Subtitles turned off."); });
+  // Round 5901 fix (w2): this status line was written once in whatever language was live at
+  // that moment, so loading a subtitle file and then switching to Hindi or Gujarati left
+  // "Subtitles loaded: <file>" in English while every chip around it was translated. The
+  // message is now remembered as a kind plus the file name and rebuilt on a language switch.
+  var subNote443 = null;
+  function paintSubNote443() {
+    if (!subMsg) return;
+    if (!subNote443) { subMsg.textContent = ""; return; }
+    subMsg.textContent = subNote443.kind === "loaded" ? T("Subtitles loaded: ") + subNote443.name : T(subNote443.kind);
+  }
+  function setSubNote443(kind, name) { subNote443 = kind ? { kind: kind, name: name || "" } : null; paintSubNote443(); }
+  (window.__relang = window.__relang || []).push(paintSubNote443);
+  if (subOff) subOff.addEventListener("click", function () { clearSub(); setSubNote443("Subtitles turned off."); });
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
     if (!f) return;
     cancelSubRead443();
-    if (f.size > 2 * 1024 * 1024) { subMsg.textContent = T("That subtitle file is too large (over 2 MB)."); return; }
+    if (f.size > 2 * 1024 * 1024) { setSubNote443("That subtitle file is too large (over 2 MB)."); return; }
     var rd = new FileReader(), sourceAtRead = curUrl, versionAtRead443 = subReadVersion443;
     subReader443 = rd;
     function stillCurrent443() { return subReader443 === rd && versionAtRead443 === subReadVersion443 && !!curUrl && curUrl === sourceAtRead; }
@@ -66498,7 +66510,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var vtt = srtToVtt(subDecode(rd.result));
       // Round 499: a wrong/empty file used to erase working captions and say Loaded.
       if (window.__vpParseCaptions499 && !window.__vpParseCaptions499(vtt).length) {
-        subMsg.textContent = T("No readable subtitles were found. Your previous subtitles are unchanged."); return;
+        setSubNote443("No readable subtitles were found. Your previous subtitles are unchanged."); return;
       }
       clearSub();
       subUrl = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
@@ -66509,13 +66521,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (subTrack.track && subTrack.track.mode !== "showing") subTrack.track.mode = "showing";
       subOff.hidden = false;
       toast(T("Subtitles loaded"));
-      subMsg.textContent = T("Subtitles loaded: ") + f.name;
+      setSubNote443("loaded", f.name);
     };
-    rd.onerror = function () { if (!stillCurrent443()) return; subReader443 = null; subMsg.textContent = T("That subtitle file could not be read."); };
+    rd.onerror = function () { if (!stillCurrent443()) return; subReader443 = null; setSubNote443("That subtitle file could not be read."); };
     rd.readAsArrayBuffer(f);
   });
   var baseShowSub = show;
-  show = function (url, local) { clearSub(); if (subMsg) subMsg.textContent = ""; baseShowSub(url, local); };
+  show = function (url, local) { clearSub(); if (subMsg) subNote443 = null; subMsg.textContent = ""; baseShowSub(url, local); };
 
   // Chapters for local files: your own jump markers, saved on this device per file.
   var CH_KEY = "vp-chapters.v1", chList = $("lpChList"), chAdd = $("lpChAdd");
