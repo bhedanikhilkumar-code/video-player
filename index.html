@@ -49830,6 +49830,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Recovery waits for both options and a failed queued link.": ["रिकवरी के लिए दोनों विकल्प चालू हों और कतार का लिंक असफल हो.", "રિકવરી માટે બંને વિકલ્પ ચાલુ હોય અને કતારની લિંક નિષ્ફળ જાય તે જરૂરી છે."],
     "Media recovery cancelled. The source will not change.": ["मीडिया रिकवरी रोकी. स्रोत नहीं बदलेगा.", "મીડિયા રિકવરી રોકી. સ્રોત બદલાશે નહીં."],
     "No following media link. Choose a link to continue.": ["कोई अगला मीडिया लिंक नहीं. जारी रखने के लिए लिंक चुनें.", "આગળ કોઈ મીડિયા લિંક નથી. ચાલુ રાખવા લિંક પસંદ કરો."],
+    "This link finished. Press Next for the next queued link.": ["यह लिंक पूरा हुआ. कतार की अगली लिंक के लिए अगला दबाएँ.", "આ લિંક પૂરી થઈ. કતારની આગળની લિંક માટે આગળ દબાવો."],
     "This media link could not play. Choose another link or use Media queue recovery.": ["यह मीडिया लिंक नहीं चला. दूसरा लिंक चुनें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક ચાલી નહીં. બીજી લિંક પસંદ કરો કે મીડિયા કતારની રિકવરી વાપરો."]
   });
   (function () {
@@ -49882,7 +49883,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     $("mediaQueueStop347").onclick=function(){cancelRecovery349();active=null;counts=null;status="Queue playback stopped. The links are kept.";HTMLMediaElement.prototype.pause.call(v);paint();};
     $("mediaQueueClear347").onclick=function(){cancelRecovery349();var old=queue.slice();queue=[];active=null;counts=null;status="Media queue cleared.";paint();toastUndo(T("Media queue cleared."),function(){queue=old;status="";paint();});};
     $("mediaQueueAuto347").onchange=function(){auto=this.checked;if(!auto)cancelRecovery349("Media recovery cancelled. The source will not change.");};
-    v.addEventListener("ended",function(){if(!active||src()!==active.url)return;if(window.__vpSleepStopped300||playbackCovered345()||prefs.privateView)return;var i=ix();if(auto&&i>=0&&i<queue.length-1)open(queue[i+1]);else{counts=null;status=i===queue.length-1?"Queue finished. Pick a link to replay.":"Source opened. Press Play if playback does not start.";paint();}});
+    v.addEventListener("ended",function(){if(!active||src()!==active.url)return;if(window.__vpSleepStopped300||playbackCovered345()||prefs.privateView)return;var i=ix();if(auto&&i>=0&&i<queue.length-1)open(queue[i+1]);else{
+  // Round 5579: a queued link that played to its end reported "Source opened. Press Play if
+  // playback does not start." - the line from the moment it opened, which by then described
+  // the opposite of what had happened. A finished link with another one queued says so.
+  counts=null;status=i===queue.length-1?"Queue finished. Pick a link to replay.":"This link finished. Press Next for the next queued link.";paint();}});
+  // Round 5579: the same opening line stayed up while the link was playing. Once playback
+  // really starts it has done its job, so it steps aside.
+  v.addEventListener("playing",function(){if(status==="Source opened. Press Play if playback does not start."){status="";paint();}});
     v.addEventListener("loadstart",function(){if(active&&src()!==active.url){active=null;counts=null;status="The source changed. Pick a queued link to continue.";paint();}});
     ["vp-local-closed","vp-youtube-selected"].forEach(function(event){document.addEventListener(event,function(){if(!active)return;active=null;counts=null;status="The source changed. Pick a queued link to continue.";paint();});});
     (window.__relang=window.__relang||[]).push(paint);paint();
