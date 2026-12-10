@@ -296,10 +296,10 @@ window.vpReducedMotion = function () {
 /* Floating player keeps the original iframe alive. Controls never cover video. */
 #playerSlot { position:relative; }
 #miniTools { display:none; padding:8px; background:var(--bg); gap:8px; justify-content:flex-end; }
-#playerDock.is-mini { position:fixed; inset:auto 16px 16px auto; margin:0; padding:0; border:0; width:min(360px, calc(100vw - 32px)); z-index:80; border-radius:16px; background:var(--bg); box-shadow:0 8px 40px #0005; overflow:hidden; }
+#playerDock.is-mini { position:fixed; inset:auto calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) auto; margin:0; padding:0; border:0; width:min(360px, calc(100vw - 32px)); z-index:80; border-radius:16px; background:var(--bg); box-shadow:0 8px 40px #0005; overflow:hidden; }
 #playerDock.is-mini #frameBox { margin:0; border-radius:0; min-height:200px; }
 #playerDock.is-mini #miniTools { display:flex; }
-@media(max-width:480px) { #playerDock.is-mini { right:8px; bottom:8px; width:min(320px,calc(100vw - 16px)); } }
+@media(max-width:480px) { #playerDock.is-mini { right:calc(8px + env(safe-area-inset-right,0px)); bottom:calc(8px + env(safe-area-inset-bottom,0px)); width:min(320px,calc(100vw - 16px)); } }
 .ctl-card input[type="number"], .ctl-card #abFrom, .ctl-card #abTo { min-height:44px; padding:8px; border:1px solid var(--border); border-radius:10px; background:var(--soft); color:var(--ink); font:inherit; }
 
 /* Visible listening guide: no hidden player or audio-only mode. */
@@ -1487,8 +1487,8 @@ html.mini-on #toTop { opacity: 0; pointer-events: none; transform: translateY(12
 <style id="r35-mini-side">
 /* Mini player: move to the left or right corner, remembered */
 #miniSide { min-width: 40px; }
-html.mini-left #playerDock.is-mini { inset: auto auto 16px 16px; }
-@media(max-width:480px) { html.mini-left #playerDock.is-mini { inset: auto auto 8px 8px; } }
+html.mini-left #playerDock.is-mini { inset: auto auto calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px)); }
+@media(max-width:480px) { html.mini-left #playerDock.is-mini { inset: auto auto calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px)); } }
 </style>
 <style id="r61-mini-undo">
 /* Mini player: Undo jump pill on the video */
@@ -10346,11 +10346,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!tools302 || !dock302) return;
     var st302 = document.createElement("style");
     st302.textContent =
-      "html.mini-c-tr #playerDock.is-mini{inset:16px 16px auto auto}" +
-      "html.mini-c-tl #playerDock.is-mini{inset:16px auto auto 16px}" +
-      "html.mini-c-bl #playerDock.is-mini{inset:auto auto 16px 16px}" +
-      "html.mini-c-br #playerDock.is-mini{inset:auto 16px 16px auto}" +
-      "@media(max-width:480px){html.mini-c-tr #playerDock.is-mini{inset:8px 8px auto auto}html.mini-c-tl #playerDock.is-mini{inset:8px auto auto 8px}html.mini-c-bl #playerDock.is-mini{inset:auto auto 8px 8px}html.mini-c-br #playerDock.is-mini{inset:auto 8px 8px auto}}" +
+      "html.mini-c-tr #playerDock.is-mini{inset:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) auto auto}" +
+      "html.mini-c-tl #playerDock.is-mini{inset:calc(16px + env(safe-area-inset-top,0px)) auto auto calc(16px + env(safe-area-inset-left,0px))}" +
+      "html.mini-c-bl #playerDock.is-mini{inset:auto auto calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}" +
+      "html.mini-c-br #playerDock.is-mini{inset:auto calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) auto}" +
+      "@media(max-width:480px){html.mini-c-tr #playerDock.is-mini{inset:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) auto auto}html.mini-c-tl #playerDock.is-mini{inset:calc(8px + env(safe-area-inset-top,0px)) auto auto calc(8px + env(safe-area-inset-left,0px))}html.mini-c-bl #playerDock.is-mini{inset:auto auto calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px))}html.mini-c-br #playerDock.is-mini{inset:auto calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) auto}}" +
       "#miniGrip302{touch-action:none;cursor:grab;min-width:40px}";
     document.head.appendChild(st302);
     var grip302 = document.createElement("button");
@@ -10364,11 +10364,25 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (c) root302.classList.add("mini-c-" + c);
     }
     try { var svc = localStorage.getItem("vp-mini-corner.v1"); if (CORNERS302.indexOf(svc) >= 0) cornerApply302(svc); } catch (e) {}
+    // The screen edges are not all usable: a notched phone keeps its camera housing and its
+    // home-indicator swipe strip inside them, so the drag keeps an 8px margin plus whatever
+    // the device reports as a safe-area inset.
+    var ins302 = null;
+    function safeInsets302() {
+      if (ins302) return ins302;
+      var probe = document.createElement("div");
+      probe.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
+      document.body.appendChild(probe);
+      var cs = getComputedStyle(probe);
+      ins302 = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
+      probe.remove();
+      return ins302;
+    }
     var dg = null;
     grip302.addEventListener("pointerdown", function (e) {
       if (!dock302.classList.contains("is-mini")) return;
       var r = dock302.getBoundingClientRect();
-      dg = { dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height };
+      dg = { dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height, ins: safeInsets302() };
       dock302.style.left = r.left + "px"; dock302.style.top = r.top + "px";
       dock302.style.right = "auto"; dock302.style.bottom = "auto";
       try { grip302.setPointerCapture(e.pointerId); } catch (x) {}
@@ -10376,8 +10390,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     });
     grip302.addEventListener("pointermove", function (e) {
       if (!dg) return;
-      var x = Math.max(0, Math.min(window.innerWidth - dg.w, e.clientX - dg.dx));
-      var y = Math.max(0, Math.min(window.innerHeight - dg.h, e.clientY - dg.dy));
+      // The dock can change height while it moves (the volume row wraps on a narrow
+      // phone), so measure it again before clamping instead of trusting the start size.
+      var m = 8, ins = dg.ins;
+      var now = dock302.getBoundingClientRect();
+      dg.w = now.width || dg.w; dg.h = now.height || dg.h;
+      var x = Math.max(ins.l + m, Math.min(window.innerWidth - dg.w - ins.r - m, e.clientX - dg.dx));
+      var y = Math.max(ins.t + m, Math.min(window.innerHeight - dg.h - ins.b - m, e.clientY - dg.dy));
       dock302.style.left = x + "px"; dock302.style.top = y + "px";
     });
     function dgEnd() {
