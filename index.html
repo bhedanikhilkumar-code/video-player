@@ -74084,6 +74084,7 @@ html.low-fx :focus-visible { box-shadow: none !important; }
     "Average per active day": ["सक्रिय दिन का औसत", "સક્રિય દિવસની સરેરાશ"],
     "Best day": ["सबसे अच्छा दिन", "શ્રેષ્ઠ દિવસ"],
     "Most replayed": ["सबसे ज़्यादा दोबारा देखा", "સૌથી વધુ ફરી જોયું"],
+    "play": ["बार", "વાર"], "plays": ["बार", "વાર"],
     "Last 14 days": ["पिछले 14 दिन", "છેલ્લા 14 દિવસ"],
     "Finish rate": ["पूरा करने की दर", "પૂરા કરવાનો દર"],
     "started": ["शुरू किए गए", "શરૂ કરેલા"]
@@ -74135,7 +74136,7 @@ html.low-fx :focus-visible { box-shadow: none !important; }
       if (s && s.videos) {
         var top = null;
         Object.keys(s.videos).forEach(function (id) { var v = s.videos[id]; if ((v.plays || 0) >= 2 && (!top || v.plays > top.plays)) top = { plays: v.plays, title: v.title || "" }; });
-        if (top && top.title) parts.push(t("Most replayed") + ": " + (top.title.length > 36 ? top.title.slice(0, 35).trim() + "\u2026" : top.title) + " (" + top.plays + "x)");
+        if (top && top.title) parts.push(t("Most replayed") + ": " + (top.title.length > 36 ? top.title.slice(0, 35).trim() + "\u2026" : top.title) + " (" + top.plays + " " + (top.plays === 1 ? t("play") : t("plays")) + ")"); // Round 3441 fix: "(60x)" stayed Latin in Hindi and Gujarati while the total line said "60 वार"; use the same translated word.
       }
       el.textContent = parts.join(" \u00b7 ");
       el.hidden = !parts.length;

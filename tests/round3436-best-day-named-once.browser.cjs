@@ -23,6 +23,6 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.match(t.best, /^Best day: /, 'the dedicated Best day line keeps it, got "' + t.best + '"');
   assert.ok(!/Best day/.test(t.insight), 'the insights line does not repeat it, got "' + t.insight + '"');
   assert.match(t.insight, /Average per active day: 1 hr 10 min/, 'the insights line keeps its own average, got "' + t.insight + '"');
-  assert.match(t.insight, /Most replayed: Vid \(3x\)/, 'the insights line keeps the most replayed video, got "' + t.insight + '"');
+  assert.match(t.insight, /Most replayed: Vid \(3 plays\)/, 'the insights line keeps the most replayed video, got "' + t.insight + '"');
   console.log('PASS the panel names the best day once');
 });
