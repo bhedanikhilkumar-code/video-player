@@ -12239,6 +12239,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (now - lastTap < 350 && side === lastSide) {
         lastTap = 0; lastSide = "";
         var st = dtStep();
+        // Round 3348: the third tap of a triple tap turns Cinema mode on, and the triple tap
+        // should not also move the video. Record what this skip did so the third tap can put
+        // the time back (the listener that owns the gesture lives in another closure, so the
+        // way back is handed over here, where manualSeek is in scope).
+        var padFrom3348 = curTime;
+        window.__vpPadSkip3348 = { at: now, side: side, restore: function () { manualSeek(padFrom3348, "padSkip3350"); } };
         seekBy((side === "left" ? -st : st) * (prefs.leftHand303 ? -1 : 1), "padSkip3350");
         if (window.__vpBuzz) window.__vpBuzz(10);
         showFlash((((side === "left") !== !!prefs.leftHand303) ? "-" : "+") + st + "s");
@@ -45947,6 +45953,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (seq.length < 3) return;
       seq = [];
       var cine = $("cinemaBtn"); if (!cine) return;
+      // Round 3348: three taps are the Cinema-mode gesture, not a skip. The second tap of the
+      // three already skipped back 10 seconds, so put that back before the lights go down.
+      var ps3348 = window.__vpPadSkip3348;
+      if (ps3348 && now - ps3348.at < 800) { try { ps3348.restore(); } catch (e) {} window.__vpPadSkip3348 = null; }
       cine.click();
       if (window.__vpBuzz) window.__vpBuzz(12);
       if (typeof showFlash === "function") showFlash("🎬 " + T("Cinema mode"));
