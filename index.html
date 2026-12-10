@@ -69704,7 +69704,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var box = document.getElementById("scBox"), input = document.getElementById("scFind"), empty = document.getElementById("scFindEmpty");
   if (!box || !input || !empty) return;
   (window.vpTrAdd || function () {})({
-    "Showing {n} of {t} shortcuts.": ["{t} में से {n} शॉर्टकट दिख रहे हैं.", "{t} માંથી {n} શોર્ટકટ દેખાય છે."]
+    "Showing {n} of {t} shortcuts.": ["{t} में से {n} शॉर्टकट दिख रहे हैं.", "{t} માંથી {n} શોર્ટકટ દેખાય છે."],
+    "Copy the matching rows": ["मिलती पंक्तियां कॉपी करें", "મળતી લાઇન કૉપી કરો"]
   });
   var count = document.getElementById("scFindCount");
   function rows() { return Array.prototype.slice.call(box.querySelectorAll("ul li")); }
@@ -69727,6 +69728,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     empty.hidden = !q || shown > 0;
     // Round 5931 new (w2): a filter that hides most of the list left the reader guessing how much
     // was gone - the count says "Showing 3 of 57 shortcuts." while a word is in the box.
+    // Round 5932 fix (w2): with a filter on, the copy chip copied only the matching rows but still
+    // said "Copy the list", so a reader expected the whole sheet. The label says what it will do.
+    var copyBtn = document.getElementById("scCopyBtn");
+    if (copyBtn) {
+      // The screen-reader label matches the visible words: the app prefixes an aria-label that does
+      // not start with the button's own text, which read "Copy the matching rows - Copy the ...".
+      var copyLbl = q ? T("Copy the matching rows") : T("Copy the list");
+      copyBtn.textContent = copyLbl;
+      copyBtn.setAttribute("aria-label", copyLbl);
+    }
     var total = rows().length + (mine ? mine.children.length : 0);
     if (count) {
       count.hidden = !q;
