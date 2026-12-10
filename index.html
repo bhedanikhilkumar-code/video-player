@@ -19230,7 +19230,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var on = !!prefs.badges[b.id];
       var c = document.createElement("button");
       c.type = "button"; c.className = "badge-chip" + (on ? " on" : "");
-      var ic = document.createElement("span"); ic.className = "bi"; ic.textContent = b.icon;
+      // Round 3440 fix: the icon is decoration, but the accessibility pass reads every button's
+      // visible text and prepends it to the aria-label when it is missing. The emoji left a stray
+      // variation selector behind, so the hour badges were announced as
+      // "One hour - One hour - earned!". Marking the icon aria-hidden keeps it out of that text.
+      var ic = document.createElement("span"); ic.className = "bi"; ic.textContent = b.icon; ic.setAttribute("aria-hidden", "true");
       var tx = document.createElement("span"); tx.textContent = T(b.label);
       c.appendChild(ic); c.appendChild(tx);
       c.title = on ? T(b.label) + " - " + T("earned!") : T(b.label) + " - " + T(b.hint);
