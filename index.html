@@ -4766,7 +4766,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var t = Math.round(secs / sp), h = Math.floor(t / 3600), m = h ? Math.round((t % 3600) / 60) : Math.max(1, Math.round(t / 60));
       // Round 213 fix: 59.6+ minutes used to round to a printed "1 hr 60 min".
       if (m === 60) { h += 1; m = 0; }
-      txt += " · " + T("about ") + (h ? h + " " + T("hr") + " " + m + " " + T("min") : m + " " + T("min"));
+      // Round 7331 fix: the minutes part was printed even when it was zero, so a queue,
+      // Watch later list or favourites list of whole hours read "2 hr 0 min". The empty
+      // minutes part is dropped now; a real minutes count still shows.
+      txt += " · " + T("about ") + (h ? h + " " + T("hr") + (m > 0 ? " " + m + " " + T("min") : "") : m + " " + T("min"));
       if (sp !== 1) txt += " " + T("at current speed");
       if (known < lib.queue.length) txt += " · " + known + "/" + lib.queue.length + " " + T("lengths known");
       // Round 461 fix: the "ends ~" clock also ran while a loop meant the queue never
@@ -4816,7 +4819,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var t = Math.round(secs), h = Math.floor(t / 3600), m = h ? Math.round((t % 3600) / 60) : Math.max(1, Math.round(t / 60));
     // Round 213 fix: 59.6+ minutes used to round to a printed "1 hr 60 min".
     if (m === 60) { h += 1; m = 0; }
-    el.textContent = T("Total length") + ": ~ " + (h ? h + " " + T("hr") + " " + m + " " + T("min") : m + " " + T("min")) + (known < active ? " · " + known + "/" + active + " " + T("lengths known") : "") + (snzN ? " · 😴 " + snzN + " " + T("snoozed") : "");
+    el.textContent = T("Total length") + ": ~ " + (h ? h + " " + T("hr") + (m > 0 ? " " + m + " " + T("min") : "") : m + " " + T("min")) + (known < active ? " · " + known + "/" + active + " " + T("lengths known") : "") + (snzN ? " · 😴 " + snzN + " " + T("snoozed") : "");
     // Watch later done-by clock (round 232 new 3): the total says how long the backlog
     // runs, but "can I finish before dinner?" still needed a look at the clock and mental
     // addition - the same gap round 231 closed for Continue watching. When every active
@@ -27008,7 +27011,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var t = Math.round(secs), h = Math.floor(t / 3600), m = h ? Math.round((t % 3600) / 60) : Math.max(1, Math.round(t / 60));
     // Round 213 fix: 59.6+ minutes used to round to a printed "1 hr 60 min".
     if (m === 60) { h += 1; m = 0; }
-    el.textContent = T("Total length") + ": ~ " + (h ? h + " " + T("hr") + " " + m + " " + T("min") : m + " " + T("min")) + (known < lib.favs.length ? " · " + known + "/" + lib.favs.length + " " + T("lengths known") : "");
+    el.textContent = T("Total length") + ": ~ " + (h ? h + " " + T("hr") + (m > 0 ? " " + m + " " + T("min") : "") : m + " " + T("min")) + (known < lib.favs.length ? " · " + known + "/" + lib.favs.length + " " + T("lengths known") : "");
     // Favourites done-by clock (round 233 new 6): the same question round 232 answered for
     // Watch later, Continue watching and the playlists - "would this rewatch run past
     // dinner?" - still needed a clock and mental addition here. When every favourite's
