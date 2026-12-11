@@ -12145,6 +12145,29 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
     if (box) box.scrollTop += by; else window.scrollBy(0, by);
   }, true);
+  // Round 7638 (vp-kb-field-7638): with the on-screen keyboard up, a field the browser did not bring into
+  // view sits behind it, and the chip that commits it is then unreachable without dismissing the keyboard.
+  // This nudges the page only when the field is actually below the keyboard's top edge, so on the phones
+  // whose browser already pans the field into view nothing moves - a second scroll there would fight the
+  // browser and jump the page. It reads the same --vp-kb the note and the pill already key off, so there is
+  // one idea of how tall the keyboard is, and it scrolls whichever box holds the field, like the dock nudge.
+  document.addEventListener("focusin", function (e) {
+    var t = e.target;
+    if (!t || !t.getBoundingClientRect || !t.matches) return;
+    if (!t.matches("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]), textarea, select, [contenteditable=''], [contenteditable=true]")) return;
+    var kb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--vp-kb")) || 0;
+    if (!(kb > 0)) return;
+    var limit = window.innerHeight - kb, r = t.getBoundingClientRect();
+    if (r.bottom <= limit) return;
+    var by = Math.ceil(r.bottom - limit + 12);
+    var box = null, n = t.parentElement;
+    while (n && n !== document.body) {
+      var st = getComputedStyle(n);
+      if (/(auto|scroll)/.test(st.overflowY) && n.scrollHeight > n.clientHeight + 1) { box = n; break; }
+      n = n.parentElement;
+    }
+    if (box) box.scrollTop += by; else window.scrollBy(0, by);
+  }, true);
   window.addEventListener("resize", updateMini);
   window.addEventListener("vp-ask-closed435", updateMini);
   document.addEventListener("fullscreenchange", updateMini);
