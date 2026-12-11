@@ -79299,7 +79299,16 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     return rowKeys8402(it).some(function (k) { return p.indexOf(k) >= 0; });
   }
   function togglePin(it) {
-    if (!it || !it.key) return;
+    // Round 8413: a row with no stable key - one of your own videos - cannot be pinned, and it carries no
+    // pin glyph, but Shift+Enter is the documented pin shortcut and pressing it there did nothing at all: no
+    // toast, no word in the live region, nothing. The refusal says so, in the same words in both places.
+    if (!it || !it.key) {
+      var noPin8413 = T("This row cannot be pinned.");
+      if (window.toast) window.toast(noPin8413);
+      var liveNoPin = document.getElementById("vpPalLive");
+      if (liveNoPin) liveNoPin.textContent = noPin8413 + " " + (it && it.label ? it.label : "");
+      return;
+    }
     var keys8402 = rowKeys8402(it);
     var pinned8402 = keys8402.filter(function (k) { return readPins().indexOf(k) >= 0; });
     var p = readPins(), i = pinned8402.length ? p.indexOf(pinned8402[0]) : -1;
@@ -81671,6 +81680,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   if (window.vpTrAdd) window.vpTrAdd({
     "1 result": ["1 \u092a\u0930\u093f\u0923\u093e\u092e", "1 \u0aaa\u0ab0\u0abf\u0aa3\u0abe\u0aae"],
     "{n} results": ["{n} \u092a\u0930\u093f\u0923\u093e\u092e", "{n} \u0aaa\u0ab0\u0abf\u0aa3\u0abe\u0aae"],
+    "This row cannot be pinned.": ["\u092f\u0939 \u0930\u094b \u092a\u093f\u0928 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u0924\u0940.", "\u0a86 \u0ab0\u0acb \u0aaa\u0abf\u0aa8 \u0aa5\u0a88 \u0ab6\u0a95\u0abe\u0aaf \u0aa8\u0939\u0ac0\u0a82."],
     "Takes you to the control.": ["\u0906\u092a\u0915\u094b \u0915\u0902\u091f\u094d\u0930\u094b\u0932 \u0924\u0915 \u0932\u0947 \u091c\u093e\u0924\u093e \u0939\u0948.", "\u0aa4\u0aae\u0aa8\u0ac7 \u0a95\u0a82\u0a9f\u0acd\u0ab0\u0acb\u0ab2 \u0ab8\u0ac1\u0aa7\u0ac0 \u0ab2\u0a88 \u0a9c\u0abe\u0aaf \u0a9b\u0ac7."],
     "Pin not added - 8 is the most. Unpin one to make room.": ["\u092a\u093f\u0928 \u0928\u0939\u0940\u0902 \u0932\u0917\u093e - \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e 8 \u0939\u0940. \u091c\u0917\u0939 \u092c\u0928\u093e\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0915\u094b\u0908 \u090f\u0915 \u0905\u0928\u092a\u093f\u0928 \u0915\u0930\u0947\u0902.", "\u0aaa\u0abf\u0aa8 \u0a89\u0aae\u0ac7\u0ab0\u0acd\u0aaf\u0acb \u0aa8\u0ab9\u0ac0\u0a82 - \u0ab5\u0aa7\u0ac1\u0aae\u0abe\u0a82\u0ab9\u0ac0 8 \u0a9c. \u0a9c\u0a97\u0acd\u0aaf\u0abe \u0aac\u0aa8\u0abe\u0ab5\u0ab5\u0abe \u0a8f\u0a95 \u0a85\u0aa8\u0aaa\u0abf\u0aa8 \u0a95\u0ab0\u0acb."],
     "This one needs a saved playlist. No saved playlists yet, so make one first.": ["\u092f\u0939 \u0938\u0939\u0947\u091c\u0947 \u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u092e\u093e\u0902\u0917\u0924\u093e \u0939\u0948. \u0905\u092d\u0940 \u0915\u094b\u0908 \u0938\u0939\u0947\u091c\u0940 \u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u0928\u0939\u0940\u0902 \u0939\u0948, \u0924\u094b \u092a\u0939\u0932\u0947 \u090f\u0915 \u092c\u0928\u093e\u090f\u0902.", "\u0a86 \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0ac0 \u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0a9c\u0acb\u0a88\u0a8f \u0a9b\u0ac7. \u0a85\u0ab9\u0ac0\u0a82 \u0a95\u0acb\u0a88 \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0ac0 \u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0aa8\u0aa5\u0ac0, \u0aa4\u0ac7 \u0aaa\u0ab9\u0ac7\u0ab2\u0abe \u0a8f\u0a95 \u0aac\u0aa8\u0abe\u0ab5\u0acb."],
