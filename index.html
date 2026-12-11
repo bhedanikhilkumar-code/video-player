@@ -75807,6 +75807,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     lab.textContent = T("Subtitle sync (timing)");
     reset.textContent = T("Reset");
     saveSub.textContent = T("Save synced subtitles");
+    // Round 8106 fix (w2): two chips in the subtitle area both save the subtitles with the timing
+    // applied - this one writes .vtt, the own-subtitle row's writes .srt - and neither name said
+    // which file a person gets, so a screen reader user heard two saves with no way to choose.
+    saveSub.setAttribute("aria-label", T("Save the subtitles as a .vtt file with the timing shift applied."));
     minus.setAttribute("aria-label", T("Subtitles 0.5 seconds earlier"));
     plus.setAttribute("aria-label", T("Subtitles 0.5 seconds later"));
     minus5.setAttribute("aria-label", T("Subtitles 5 seconds earlier"));
@@ -76147,6 +76151,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // card names it like the other subtitle rows, with its Hindi and Gujarati text. Announced in
   // the last stagger slot (the card keeps the ten newest rows, so an early row rotates out
   // before the reader scrolls to it).
+  window.vpTrAdd({
+    "Save the subtitles as a .vtt file with the timing shift applied.": ["सबटाइटल को टाइमिंग बदलाव के साथ .vtt फ़ाइल के रूप में सेव करें.", "સબટાઇટલને ટાઇમિંગ ફેરફાર સાથે .vtt ફાઇલ તરીકે સેવ કરો."],
+    "Save the subtitles as a .srt file with the timing shift applied.": ["सबटाइटल को टाइमिंग बदलाव के साथ .srt फ़ाइल के रूप में सेव करें.", "સબટાઇટલને ટાઇમિંગ ફેરફાર સાથે .srt ફાઇલ તરીકે સેવ કરો."]
+  });
   window.vpTrAdd({
     "Subtitle timing remembered per file": ["सबटाइटल का टाइमिंग हर फ़ाइल के लिए याद रहता है", "\u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2\u0aa8\u0ac1\u0a82 \u0a9f\u0abe\u0a87\u0aae\u0abf\u0a82\u0a97 દરેક ફાઈલ માટે યાદ રહે છે"]
   });
@@ -83253,7 +83261,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   (window.__relang = window.__relang || []).push(function () { msg.dataset.for = ""; msg.textContent = ""; paint(); });
   (window.__relang = window.__relang || []).push(function () {
     if (lineBtn316) { lineBtn316.textContent = T("📋 Copy line"); lineBtn316.setAttribute("aria-label", T("Copy the subtitle line on screen")); }
-    if (saveBtn316) { saveBtn316.textContent = T("💾 Save as .srt"); saveBtn316.setAttribute("aria-label", T("Downloads this video's subtitle file with your timing shifts applied.")); saveBtn316.title = T("Downloads this video's subtitle file with your timing shifts applied."); }
+    if (saveBtn316) { saveBtn316.textContent = T("💾 Save as .srt"); saveBtn316.setAttribute("aria-label", T("Save the subtitles as a .srt file with the timing shift applied.")); saveBtn316.title = T("Save the subtitles as a .srt file with the timing shift applied."); }
   });
   paint();
 })();
