@@ -29,7 +29,7 @@ assert.ok(sites > 300, 'expected the library write paths to be present, saw ' + 
 assert.ok(unguarded.length <= 156, 'new unguarded library toast(s): ' + unguarded.slice(0, 8).join(' | '));
 const fixed = [
   'toastUndo(T("Removed from Continue watching")',
-  'toastUndo(T("Added to the queue") + " (" + lib.queue.length + ")"',
+  'toastUndo(T("Added to the queue") + " \\u00b7 " + T("{n} in the queue").replace("{n}", lib.queue.length)',
   'toastUndo(T("Added picked to favourites")',
   'toastUndo(T("History cleared")',
   'toastUndo(gone.length === 1 ? T("1 video removed")',
