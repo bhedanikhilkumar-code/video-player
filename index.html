@@ -6523,6 +6523,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   window.vpTrAdd({
     "{n} restore points imported. {d} did not fit: the card keeps 6.": ["{n} रिस्टोर पॉइंट इम्पोर्ट हुए. {d} नहीं आए: कार्ड 6 ही रखता है.", "{n} રિસ્ટોર પોઇન્ટ ઇમ્પોર્ટ થયા. {d} ન ફિટ થયા: કાર્ડ 6 જ રાખે છે."],
     "Restore point saved. The oldest point was dropped: this card keeps 6.": ["रिस्टोर पॉइंट सेव हुआ. सबसे पुराना पॉइंट हट गया: यह कार्ड 6 ही रखता है.", "રિસ્ટોર પોઇન્ટ સેવ થયો. સૌથી જૂનો પોઇન્ટ કાઢી નાખ્યો: આ કાર્ડ 6 જ રાખે છે."],
+    "Restore point saved. The oldest unpinned point was dropped.": ["रिस्टोर पॉइंट सेव हुआ. सबसे पुराना पिन न किया पॉइंट हट गया.", "રિસ્ટોર પોઇન્ટ સેવ થયો. સૌથી જૂનો પિન ન કરેલો પોઇન્ટ કાઢી નાખ્યો."],
     "Chapter lists are full at 50 files. Chapter lists for {n} files were dropped.": ["अध्याय सूचियां 50 फ़ाइलों पर भर गई हैं. {n} फ़ाइलों की अध्याय सूचियां हट गईं.", "ચેપ્ટર યાદીઓ 50 ફાઇલો પર ભરાઈ ગઈ છે. {n} ફાઇલોની ચેપ્ટર યાદીઓ કાઢી નાખી."],
     "Chapter lists are full at 50 files. The chapters saved for \"{f}\" were dropped.": ["अध्याय सूचियां 50 फ़ाइलों पर भर गई हैं. \"{f}\" के लिए सेव किए अध्याय हट गए.", "ચેપ્ટર યાદીઓ 50 ફાઇલો પર ભરાઈ ગઈ છે. \"{f}\" માટે સાચવેલા ચેપ્ટર કાઢી નાખ્યા."],
     "1 empty playlist was skipped.": ["1 खाली प्लेलिस्ट छोड़ दी गई.", "1 ખાલી પ્લેલિસ્ટ છોડી દીધી."],
@@ -34046,7 +34047,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // said only 'Restore point saved.', so an older point vanished with no word. The trim is exact
   // about which points it keeps (pinned and unpinned are capped apart), so the message is built
   // by comparing what was there before the save with what survived it.
-  $('rpSave').addEventListener('click',function(){var pre7344=load(),r=add('manual',true),dropped7344=false;if(r===1){var now7344=load();dropped7344=pre7344.some(function(p9){return !now7344.some(function(q9){return q9.ts===p9.ts;});});}$('rpMsg').textContent=r===1?(dropped7344?T('Restore point saved. The oldest point was dropped: this card keeps 6.'):T('Restore point saved.')):r===-1?T('Nothing changed since the last restore point.'):T('Could not save: browser storage is full or blocked.');paint();});
+  $('rpSave').addEventListener('click',function(){var pre7344=load(),r=add('manual',true),dropped7344=false,unpinnedDrop7666=false;if(r===1){var now7344=load();var gone7666=pre7344.filter(function(p9){return !now7344.some(function(q9){return q9.ts===p9.ts;});});dropped7344=gone7666.length>0;unpinnedDrop7666=dropped7344&&gone7666.every(function(p9){return p9.pin!==true;})&&now7344.some(function(q9){return q9.pin===true;});}$('rpMsg').textContent=r===1?(dropped7344?(unpinnedDrop7666?T('Restore point saved. The oldest unpinned point was dropped.'):T('Restore point saved. The oldest point was dropped: this card keeps 6.')):T('Restore point saved.')):r===-1?T('Nothing changed since the last restore point.'):T('Could not save: browser storage is full or blocked.');paint();});
   // Round 483 fix 2: a second open tab never saw this tab's restore points. The card only
   // painted on open, on its own taps and on language change, so with the app open twice the
   // other tab's list went stale: a point saved (or a restore made) in one tab stayed
