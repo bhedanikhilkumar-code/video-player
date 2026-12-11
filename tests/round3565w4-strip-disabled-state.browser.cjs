@@ -13,7 +13,9 @@ require('./round445-harness.cjs')(async ({ p, c, errors }) => {
       body: '<script>var n=0,t=setInterval(function(){'
         + 'parent.postMessage(JSON.stringify({event:"onReady"}),"*");'
         + 'parent.postMessage(JSON.stringify({event:"infoDelivery",info:{currentTime:' + (dur ? 10 : 0) + ',duration:' + dur + '}}),"*");'
-        + 'if(++n>=30)clearInterval(t);},300);</script>' });
+        // six reports then stop: a mock that keeps posting currentTime would overwrite the seek this
+        // test makes, which is the mock talking, not the app
+        + 'if(++n>=6)clearInterval(t);},300);</script>' });
   });
   async function dock() {
     for (let i = 0; i < 30; i++) {
