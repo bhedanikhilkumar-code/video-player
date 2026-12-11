@@ -73034,6 +73034,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     host.parentNode.appendChild(sb);
     paint7598(); stripPaint7600();
   })();
+  // Round 6115 (w2): the clip button and its real-time note were wrapped for translation but had no
+  // rows, so a Hindi or Gujarati loop card showed both in English. The note's facts (real time, 40
+  // seconds, local files only) are all kept in both languages.
+  window.vpTrAdd({
+    "Save this loop as a clip": ["इस लूप को क्लिप के रूप में सेव करें", "આ લૂપને ક્લિપ તરીકે સાચવો"],
+    "Recording runs in real time: a 40 second loop takes 40 seconds. Local files only.": ["रिकॉर्डिंग असली समय में चलती है: 40 सेकंड के लूप में 40 सेकंड लगते हैं. सिर्फ़ लोकल फ़ाइलें.", "રેકોર્ડિંગ સાચા સમયમાં ચાલે છે: 40 સેકન્ડના લૂપમાં 40 સેકન્ડ લાગે છે. ફક્ત લોકલ ફાઇલો."]
+  });
   function loopText(){
     if(lpOnce7567&&lpOnceKey7575!==lpOnceKeyNow7575())lpOnceStop7567();
     $("lpLoopH").textContent=T("Local practice loop");$("lpSetA").textContent=T("Set A");$("lpSetB").textContent=T("Set B");$("lpLoopClear").textContent=T("Clear loop");
