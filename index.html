@@ -14809,14 +14809,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // one tap. It adds that day's videos to the end of the queue (duplicates skipped, 50 at most) and says how
   // many were added and how many were skipped. Nothing else changes.
   function histDayQueue() {
-    var ids = this._ids || [], added = 0, skipped = 0;
+    var ids = this._ids || [], added = 0, skipped = 0, full7414 = 0;
+    // Round 7414: videos kept out by the 50-video queue cap were counted as "skipped", the same word used for
+    // duplicates, so a full queue read as "already queued". The two are counted apart and the cap is named now.
     ids.forEach(function (id) {
-      if (findIn(lib.queue, id) >= 0 || lib.queue.length >= 50) { skipped++; return; }
+      if (findIn(lib.queue, id) >= 0) { skipped++; return; }
+      if (lib.queue.length >= 50) { full7414++; return; }
       var hi = findIn(lib.hist, id);
       lib.queue.push({ id: id, title: (hi >= 0 && lib.hist[hi].title) || titleFor(id) }); added++;
     });
     if (added) { resetShuffle(); saveLib(); renderLib(); }
-    toast(added ? (added === 1 ? T("1 video added to queue") : added + " " + T("videos added to queue")) + (skipped ? " - " + skipped + " " + T("skipped") : "") : T("Already in the queue, or the queue is full at 50."));
+    toast(added ? (added === 1 ? T("1 video added to queue") : added + " " + T("videos added to queue")) + (full7414 ? " - " + full7414 + " " + T("left out - the queue holds 50 videos.") : "") + (skipped ? " - " + skipped + " " + T("skipped") : "") : (full7414 ? T("The queue is full at 50 videos.") : T("Already in the queue, or the queue is full at 50.")));
   }
   // Clear this day (round 211 new 5): a binge day or a borrowed-phone day can leave a whole
   // date in history that the viewer wants gone, and removing its videos one by one is slow.
