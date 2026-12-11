@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const fx = require('./vp-fixtures.cjs');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3525: the stage top-aligns its content whenever the window is 400px tall or less. That rule exists so
 // the controls sit below a docked video, but it also applies when nothing is docked: at 844x390 with a local file
 // the controls sat 12px from the top with 118px of empty screen under them, so the stage looked top-heavy. It
@@ -9,7 +9,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 for (const [w, h] of [[844, 390], [568, 320]]) {
   await p.setViewportSize({ width: w, height: h });
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
-  await p.goto('http://localhost:8538/?cb=r3525', { waitUntil: 'domcontentloaded' });
+  await p.goto(origin + '?cb=r3525', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.waitForTimeout(700);
   await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3520: the lock screen is where getting focus back wrong costs the most, and nothing pinned it. This
 // holds three behaviours in place: it announces itself, Tab stays inside it, Escape does not unlock (a lock is a
 // lock), and the right PIN closes it and hands focus back to the control the user was on.
@@ -13,7 +13,7 @@ await p.evaluate(h => {
   localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
   localStorage.setItem('vp-lock288.v1', JSON.stringify({ s: 'abcd', h: h }));
 }, fnv('abcd', '1234'));
-await p.goto('http://localhost:8538/?cb=r3520', { waitUntil: 'domcontentloaded' });
+await p.goto(origin + '?cb=r3520', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__vpMainOk325);
 await p.waitForTimeout(700);
 

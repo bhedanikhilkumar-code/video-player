@@ -6,10 +6,10 @@
 const zlib = require('zlib');
 const fx = require('./vp-fixtures.cjs');
 function decodePNG(buf){let pos=8,w=0,h=0,ct=6,idat=[];while(pos<buf.length){const len=buf.readUInt32BE(pos);const t=buf.toString('ascii',pos+4,pos+8);const d=buf.slice(pos+8,pos+8+len);if(t==='IHDR'){w=d.readUInt32BE(0);h=d.readUInt32BE(4);ct=d[9];}else if(t==='IDAT')idat.push(d);else if(t==='IEND')break;pos+=12+len;}const raw=zlib.inflateSync(Buffer.concat(idat));const bpp=ct===6?4:3,stride=w*bpp,out=Buffer.alloc(h*stride);let p=0;for(let y=0;y<h;y++){const f=raw[p++],row=raw.slice(p,p+stride);p+=stride;const prev=y>0?out.slice((y-1)*stride,y*stride):Buffer.alloc(stride);const cur=out.slice(y*stride,(y+1)*stride);for(let x=0;x<stride;x++){const a=x>=bpp?cur[x-bpp]:0,b=prev[x],c=x>=bpp?prev[x-bpp]:0;let v=row[x];if(f===1)v=(v+a)&255;else if(f===2)v=(v+b)&255;else if(f===3)v=(v+((a+b)>>1))&255;else if(f===4){const pa=Math.abs(b-c),pb=Math.abs(a-c),pc=Math.abs(a+b-2*c);v=(v+(pa<=pb&&pa<=pc?a:(pb<=pc?b:c)))&255;}cur[x]=v;}}return {w,h,px:(x,y)=>{const i=y*stride+x*bpp;return [out[i],out[i+1],out[i+2]];}};}
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   await p.setViewportSize({ width: 844, height: 390 });
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
-  await p.goto('http://localhost:8538/?cb=ring3560', { waitUntil: 'domcontentloaded' });
+  await p.goto(origin + '?cb=ring3560', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.waitForTimeout(600);
   await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

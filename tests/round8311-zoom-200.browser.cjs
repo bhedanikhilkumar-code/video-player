@@ -19,13 +19,13 @@ const fx = require('./vp-fixtures.cjs');
 // the player paints, so an exact number would be a flaky test rather than a stricter one.
 const BUDGET = { 320: { clipped: 3 }, 160: { clipped: 46 } };
 
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   const out = {};
 
   for (const width of [320, 160]) {
     await p.setViewportSize({ width, height: 800 });
     await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1','1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({lang:'en',langPick360:true,lowFxHinted:true})); });
-    await p.goto('http://localhost:8538/?cb=zoom' + width, { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '?cb=zoom' + width, { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.waitForTimeout(600);
     await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

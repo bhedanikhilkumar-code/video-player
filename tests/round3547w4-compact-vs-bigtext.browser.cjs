@@ -2,11 +2,11 @@
    the big-text rule, so with both on the words shrink from 17px to 13px - smaller than the
    default 14px. Density is not size. */
 const fx = require('./vp-fixtures.cjs');
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   await p.setViewportSize({ width: 390, height: 844 });
   const run = async (modes) => {
     await p.evaluate((modes) => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify(Object.assign({ lang: 'en', langPick360: true, lowFxHinted: true }, modes))); }, modes);
-    await p.goto('http://localhost:8538/?cb=cv' + Object.keys(modes).join(''), { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '?cb=cv' + Object.keys(modes).join(''), { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.waitForTimeout(800);
     await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

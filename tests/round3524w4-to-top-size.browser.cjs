@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3524: the back-to-top button is a 36px circle that carries an invisible 44px square so it can be hit.
 // The target cleared the floor, but the button a thumb aims at is the smallest thing in a strip of chips - the
 // app's own chips and the car stage's controls are 44. It is a 44px circle now, and the strip it sits in has not
@@ -8,7 +8,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 for (const [w, h] of [[390, 844], [320, 568]]) {
   await p.setViewportSize({ width: w, height: h });
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
-  await p.goto('http://localhost:8538/?cb=r3524', { waitUntil: 'domcontentloaded' });
+  await p.goto(origin + '?cb=r3524', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.waitForTimeout(700);
   await p.evaluate(() => window.scrollTo(0, Math.round(document.body.scrollHeight * 0.5)));

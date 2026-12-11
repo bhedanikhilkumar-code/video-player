@@ -16,7 +16,7 @@ const fx = require('./vp-fixtures.cjs');
 
 const DECLARED = ['lpSeekBar'];   // draws its own inset two-tone ring; outline: none is deliberate
 
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   const sweep = () => p.evaluate((declared) => {
     document.querySelectorAll('details').forEach(d => { d.open = true; });
     document.querySelectorAll('section.sec-collapsed').forEach(s => { const t = s.querySelector('.sec-toggle'); if (t) t.click(); });
@@ -44,7 +44,7 @@ require('./round538-harness.cjs')(async ({ p }) => {
     await p.setViewportSize({ width: 390, height: 844 });
     await p.emulateMedia({ forcedColors: mode === 'forced' ? 'active' : 'none' });
     await p.evaluate((t) => { localStorage.clear(); localStorage.setItem('vp-tour.v1','1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({lang:'en',langPick360:true,lowFxHinted:true, theme:t})); }, theme);
-    await p.goto('http://localhost:8538/?cb=audit' + mode, { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '?cb=audit' + mode, { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.waitForTimeout(500);
     await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

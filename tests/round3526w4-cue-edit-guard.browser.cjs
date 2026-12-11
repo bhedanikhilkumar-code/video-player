@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const fx = require('./vp-fixtures.cjs');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3526: in the subtitle workbench, typing a new line and then picking another line from the list threw the
 // typed text away without a word - the change handler refilled the box from the newly selected cue. A reader who
 // tabbed to the list mid-edit lost the edit silently. Switching now asks first, and the line being edited stays
@@ -8,7 +8,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 
 await p.setViewportSize({ width: 390, height: 844 });
 await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
-await p.goto('http://localhost:8538/?cb=r3526', { waitUntil: 'domcontentloaded' });
+await p.goto(origin + '?cb=r3526', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__vpMainOk325);
 await p.waitForTimeout(700);
 await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

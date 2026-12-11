@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3521: the playlist QR dialog had no accessible name at all - its title is a plain div, so a screen
 // reader announced "dialog" and nothing else. Tab after its last button also landed on the page body, and
 // closing it dropped focus there too. It is named by its own title now, keeps Tab inside, and hands focus back
@@ -12,7 +12,7 @@ await p.evaluate(() => {
   localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
   localStorage.setItem('vp-playlists.v1', JSON.stringify([{ name: 'Seeded list', items: [{ id: 'abcdefghijk', title: 'One' }, { id: 'lmnopqrstuv', title: 'Two' }] }]));
 });
-await p.goto('http://localhost:8538/?cb=r3521', { waitUntil: 'domcontentloaded' });
+await p.goto(origin + '?cb=r3521', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__vpMainOk325);
 await p.waitForTimeout(900);
 

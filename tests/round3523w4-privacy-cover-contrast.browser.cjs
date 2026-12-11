@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const zlib = require('zlib');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3523: the privacy cover paints its two lines in #6b6b6b on pure black - 3.88:1, under the 4.5 a
 // 15px and a 13px line need. The cover is meant to look like a dark screen, but the one thing it has to say
 // ("press ` to show it again") has to be readable. Both lines are a grey that clears the floor and still
@@ -36,7 +36,7 @@ const lum = px => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 :
 
 await p.setViewportSize({ width: 390, height: 844 });
 await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
-await p.goto('http://localhost:8538/?cb=r3523', { waitUntil: 'domcontentloaded' });
+await p.goto(origin + '?cb=r3523', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__vpMainOk325);
 await p.waitForTimeout(700);
 await p.evaluate(() => { const o = document.getElementById('lpPickBtn'); o.scrollIntoView({ block: 'center', behavior: 'instant' }); o.focus(); });

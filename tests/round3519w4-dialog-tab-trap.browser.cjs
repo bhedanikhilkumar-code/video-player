@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3519: a native modal dialog keeps the page inert, but Chrome still moves focus to the document body for
 // one Tab press past the last control. The focus ring vanishes for that press and the dialog reads as left
 // behind. It showed up in the passport review and the mini sleep sheet. Both keep Tab inside now.
@@ -23,7 +23,7 @@ async function tabAround(dlgId, presses) {
 
 await p.setViewportSize({ width: 390, height: 844 });
 await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
-await p.goto('http://localhost:8538/?cb=r3519', { waitUntil: 'domcontentloaded' });
+await p.goto(origin + '?cb=r3519', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__vpMainOk325);
 await p.waitForTimeout(600);
 

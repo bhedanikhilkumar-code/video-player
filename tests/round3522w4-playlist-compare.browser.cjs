@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3522: the playlist comparison dialog is named by its own heading and Escape closes it and hands focus
 // back to the row, but Tab past its last control landed on the page body for a press - the same shape as the
 // passport review and the sleep sheet. It uses the shared trap now.
@@ -14,7 +14,7 @@ await p.evaluate(() => {
     { name: 'List B', items: [{ id: 'lmnopqrstuv', title: 'Two' }] },
   ]));
 });
-await p.goto('http://localhost:8538/?cb=r3522', { waitUntil: 'domcontentloaded' });
+await p.goto(origin + '?cb=r3522', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__vpMainOk325);
 await p.waitForTimeout(1000);
 

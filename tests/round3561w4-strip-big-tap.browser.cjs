@@ -3,11 +3,11 @@
    enlarge targets did not touch it. This measures the strip's real band with bigger tap targets on and off,
    and holds the cost: the dock may grow 4px in that mode only, and no other mode changes. */
 const fx = require('./vp-fixtures.cjs');
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   async function run(bigTap) {
     await p.setViewportSize({ width: 844, height: 390 });
     await p.evaluate((bt) => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true, bigTap: bt })); }, bigTap);
-    await p.goto('http://localhost:8538/?cb=bt' + Number(bigTap), { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '?cb=bt' + Number(bigTap), { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.waitForTimeout(600);
     await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

@@ -35,7 +35,7 @@ function decodePNG(buf) {
 }
 const lum = (c) => { const f = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
 const ratio = (a, b) => { const l1 = lum(a), l2 = lum(b); return Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100; };
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   const rows = [];
   // round 3562: the four modes that can repaint the dock are measured too - a theme is not the only
   // thing that changes what the track sits on.
@@ -46,7 +46,7 @@ require('./round538-harness.cjs')(async ({ p }) => {
     const theme = cfg.name;
     await p.setViewportSize({ width: 844, height: 390 });
     await p.evaluate((prefs) => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify(Object.assign({ lang: 'en', langPick360: true, lowFxHinted: true }, prefs))); }, cfg.prefs);
-    await p.goto('http://localhost:8538/?cb=trk' + encodeURIComponent(theme), { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '?cb=trk' + encodeURIComponent(theme), { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.waitForTimeout(600);
     await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

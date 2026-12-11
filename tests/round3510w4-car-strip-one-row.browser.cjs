@@ -1,6 +1,6 @@
 const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3510: the car stage's transport strip is five buttons that wrap. On a phone in portrait the widths add
 // up to 408px, so the row broke into two lines at every phone width - three on top with the play button hanging
 // off the right edge and two below at 320, and at 390 the "next" button sat alone under the strip. A driver
@@ -31,7 +31,7 @@ for (const [w, h] of [[320, 568], [360, 800], [390, 844], [414, 896]]) {
     localStorage.setItem('vp-tour.v1', '1');
     localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
   });
-  await p.goto('http://localhost:8538/?cb=r3510', { waitUntil: 'domcontentloaded' });
+  await p.goto(origin + '?cb=r3510', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
   await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

@@ -17,10 +17,10 @@ const TARGETS = [
   ['#timingCalibration446 .hint', 56], ['#galCompare492 .hint', 48], ['#offlineShelf432 .hint', 74],
 ];
 
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   await p.setViewportSize({ width: 160, height: 800 });
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
-  await p.goto('http://localhost:8538/?cb=r8314', { waitUntil: 'domcontentloaded' });
+  await p.goto(origin + '?cb=r8314', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.waitForTimeout(800);
   await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });

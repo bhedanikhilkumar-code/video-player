@@ -1,6 +1,6 @@
 const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3515: on a phone held in landscape with the browser's chrome up, the stage's own height is around
 // 240-280px. Its content needed more than that, so the stage scrolled and the exit chip sat below the fold:
 // at 480x240 the chip was at 219-275 in a 240px window, with 47px of scroll under it. The one screen that must
@@ -13,7 +13,7 @@ async function openAt(w, h, lang, bigText) {
     localStorage.setItem('vp-tour.v1', '1');
     localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: l, langPick360: true, lowFxHinted: true, bigText: b }));
   }, [lang, bigText]);
-  await p.goto('http://localhost:8538/?cb=r3515', { waitUntil: 'domcontentloaded' });
+  await p.goto(origin + '?cb=r3515', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
   await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));
