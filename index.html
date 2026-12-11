@@ -2490,13 +2490,16 @@ summary { overflow-wrap: anywhere; }
 #pairedCapture446 button {
   max-width: 100%; min-width: 0; overflow-wrap: anywhere; padding-left: 8px; padding-right: 8px;
 }
-/* #dlInfoBtn was flex: 1 1 0% in a row that refuses to wrap, so it was squeezed to 18px and its own overflow:hidden
-   cut "Get formats" to "Get format". It takes its own width now and the row wraps instead of squeezing it. */
-#dlInfoBtn { flex: 0 0 auto; max-width: 100%; min-width: 0; overflow-wrap: anywhere; padding-left: 8px; padding-right: 8px; }
-/* The downloader's action row is the same defect one level up: three chips needing 56+62+18px share a 108px row
-   that refuses to wrap, so the first one was squeezed to 18px and its own overflow:hidden cut the label to "Get
-   format". Wrapping the row costs a second line at 160px and nothing at 320px, where the three fit. */
-#actions { flex-wrap: wrap; }
+/* Round 8317 (worker 4): the downloader's action row is the same defect one level up, and my first attempt at it
+   made it worse. #dlInfoBtn was flex: 1 1 0% in a row that refuses to wrap, so it was squeezed to 18px and its own
+   overflow:hidden cut "Get formats" to "Get format". Giving that one button its own width fixed its label and pushed
+   its two neighbours out of the card instead - dlPasteBtn 52px past, dlQAllBtn 122px past, measured with the same
+   sweep that found the original 46px. The row is what is wrong, not the button: below a row width that fits all
+   three, they stack full width instead of being squeezed or shoved. 96px basis means one per line in a 108px row
+   and two per line at 320px, the same shape as round 8313's action grids. The rule also names the row properly -
+   the earlier attempt styled #actions, an id nothing in the source sets, so it landed on nothing. */
+#dl-body .actions { flex-wrap: wrap; }
+#dl-body .actions > * { flex: 1 1 96px; min-width: 0; overflow-wrap: anywhere; padding-left: 8px; padding-right: 8px; }
 </style>
 </head>
 <body>
