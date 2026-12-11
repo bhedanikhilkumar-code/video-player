@@ -15802,10 +15802,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // the top of the library and Saved playlists above the queue, so Enter could open a
       // queue row while a matching playlist sat above it, or a history row over the
       // Continue watching row at the top. The walk follows the page now.
-      var uls = [$("continueList"), plList, queueList, laterList, $("archList388"), favList, histList], hit = null;
+      // Round 5624 fix: a list folded into channel or day groups (rounds 281, 324, 327,
+      // 478) keeps its plain rows hidden while the group box shows them (round 5623), so
+      // this walk found no visible row in that list and answered "No match to open." over
+      // a matching grouped row. Each group box is walked right after its own list, in page
+      // order; a box with no match, or one whose list is out of the search scope, is hidden
+      // and its rows have no layout box, so they are skipped like a hidden row.
+      var uls = [$("continueList"), plList, queueList, laterList, $("laterGroup281"), $("archList388"), favList, $("favGroup324"), histList, $("histDay478"), $("histGroup327")], hit = null;
       for (var ui = 0; ui < uls.length && !hit; ui++) {
         var ul = uls[ui]; if (!ul) continue;
-        var lis = ul.children;
+        var lis = ul.tagName === "UL" ? ul.children : ul.querySelectorAll("li");
         for (var li2 = 0; li2 < lis.length; li2++) {
           var row = lis[li2];
           if (row.style && row.style.display === "none") continue;
