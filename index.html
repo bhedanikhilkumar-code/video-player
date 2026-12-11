@@ -68380,8 +68380,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Subtitles on / off and Remove", "#lpSubBtn"); }, 6100);
   if (subRm5958) subRm5958.addEventListener("click", function () {
     if (!subTrack) return;
+    // Round 5962 fix (w2): this chip hides itself when it does its job, and a button that hides
+    // itself drops the keyboard user back to the top of the page - the next Tab started again from
+    // the browser chrome instead of from the Subtitles row they were working in. Focus goes to the
+    // Load chip that replaces it, which is the control they need next anyway.
+    var hadFocus5962 = document.activeElement === subRm5958;
     clearSub();
     setSubNote443("Subtitles removed. Pick the file again to bring them back.");
+    if (hadFocus5962 && subBtn && !subBtn.hidden) { try { subBtn.focus(); } catch (e) {} }
   });
   if (subOff) subOff.addEventListener("click", function () {
     if (!subTrack) return;
