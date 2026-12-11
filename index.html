@@ -17405,18 +17405,21 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var rateM326 = {};
         try { rateM326 = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}") || {}; } catch (e) {}
         function r326(id) { var r = rateM326[id] | 0; return r >= 1 && r <= 5 ? r : 0; }
-        var snapQT = lib.queue.slice(), spQT = qPos, addQT = [];
+        var snapQT = lib.queue.slice(), spQT = qPos, addQT = [], fullQT7413 = 0;
+        // Round 7413: the queue cap cut this add short with no word, and with no room at all the chip said the
+        // playlist had no 4/5-star videos - it had them, the queue was full. Both are counted and named now.
         pl.items.map(function (it, i) { return { it: it, r: r326(it.id), i: i }; })
           .filter(function (x) { return x.r >= 4; })
           .sort(function (a, b) { return (b.r - a.r) || (a.i - b.i); })
           .forEach(function (x) {
-            if (findIn(lib.queue, x.it.id) >= 0 || lib.queue.length + addQT.length >= 50) return;
+            if (findIn(lib.queue, x.it.id) >= 0) return;
+            if (lib.queue.length + addQT.length >= 50) { fullQT7413++; return; }
             addQT.push({ id: x.it.id, title: x.it.title || "" });
           });
-        if (!addQT.length) { plSay(T("No videos in this playlist rated 4 or 5 stars to add.")); return; }
+        if (!addQT.length) { plSay(fullQT7413 ? T("The queue is full at 50 videos.") : T("No videos in this playlist rated 4 or 5 stars to add.")); return; }
         addQT.forEach(function (x) { lib.queue.push(x); });
         saveLib(); renderLib();
-        toastUndo(addQT.length === 1 ? T("1 video added to the queue") : addQT.length + " " + T("videos added to the queue"), function () { lib.queue = snapQT; qPos = spQT; saveLib(); renderLib(); }, T("Queue restored"));
+        toastUndo((addQT.length === 1 ? T("1 video added to the queue") : addQT.length + " " + T("videos added to the queue")) + (fullQT7413 ? " " + fullQT7413 + " " + T("left out - the queue holds 50 videos.") : ""), function () { lib.queue = snapQT; qPos = spQT; saveLib(); renderLib(); }, T("Queue restored"));
       });
       qTopBtn326.setAttribute("aria-label", T("Queue this playlist's videos rated 4 or 5 stars, best first") + ": " + pl.name);
       // Round 233 new 2: Save a playlist to Watch later - the queue could be parked whole
