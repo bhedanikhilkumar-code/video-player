@@ -32138,7 +32138,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (!secs && !rows.length) continue;
         totSecs += secs; totVids += rows.length;
         if (lines.length > 0) lines.push("");
-        lines.push(new Date(dayStart).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "short" }) + " - " + fmtWatch(secs) + ", " + rows.length + " " + T(rows.length === 1 ? "video" : "videos"));
+        // Round 7620 fix: the day line counted the history rows only, and the history keeps one row
+        // per video under the day it was last played - so a day whose videos were played again later
+        // read "Monday, May 10 - 15 min, 0 videos", a day of watching reported as nothing watched.
+        // A day with time but no rows to list shows its time alone.
+        lines.push(new Date(dayStart).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "short" }) + " - " + fmtWatch(secs) + (rows.length ? ", " + rows.length + " " + T(rows.length === 1 ? "video" : "videos") : ""));
         rows.forEach(function (x) { lines.push("- " + (x.title || x.id) + " - https://youtu.be/" + x.id); });
       }
       if (!lines.length) return T("Nothing watched in the last 7 days.");
