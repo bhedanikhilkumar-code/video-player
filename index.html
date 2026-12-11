@@ -72012,6 +72012,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var t = ((f && f.type) || "").toLowerCase(), name = (f && f.name) || "";
     var ext = (name.split(".").pop() || "").toLowerCase(), hasExt = /\.[A-Za-z0-9]{1,6}$/.test(name);
     if (/^(video|audio)\//.test(t)) return true;
+    // Round 8643: a file the app saved itself can carry a label that no longer describes it - the offline shelf
+    // stores a copy when the browser labels it media OR when its name ends in a media extension (432), so a real
+    // recording saved under a stale label was refused here and the person told to save a file the app already had.
+    // A media extension in the name is a fact about the file; a label that says otherwise is what an earlier step
+    // claimed. The extension wins, and the player still says what happened if the bytes cannot be decoded.
+    if (hasExt && ["mp4", "webm", "mkv", "mov", "m4v", "mp3", "m4a", "aac", "ogg", "oga", "opus", "weba", "wav", "flac"].indexOf(ext) >= 0) return true;
     if (t && t !== "application/octet-stream") return false;
     if (!hasExt) return true;
     return ["mp4", "webm", "mkv", "mov", "m4v", "mp3", "m4a", "aac", "ogg", "oga", "opus", "weba", "wav", "flac"].indexOf(ext) >= 0;
