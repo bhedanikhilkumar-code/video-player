@@ -51896,6 +51896,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Chapter loop off.": ["चैप्टर लूप बंद.", "ચેપ્ટર લૂપ બંધ."],
     "Finished playing this link.": ["यह लिंक चल कर पूरा हुआ.", "આ લિંક ચાલીને પૂરી થઈ."],
     "Playing this link.": ["यह लिंक चल रहा है.", "આ લિંક ચાલી રહી છે."],
+    "Source reloaded. Playing this source.": ["स्रोत फिर लोड हुआ. यह अभी चल रहा है.", "સ્રોત ફરી લોડ થયો. તે હમણાં ચાલી રહ્યો છે."],
     "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready.": ["स्रोत शुरू से फिर लोड हुआ. यह स्रोत रुकी जगह पर वापस नहीं जा सका. तैयार हों तो चलाएं दबाएँ.", "સ્રોત શરૂઆતથી ફરી લોડ થયો. આ સ્રોત અટકેલી જગ્યાએ પાછો જઈ શક્યો નહીં. તૈયાર થાઓ ત્યારે ચલાવો દબાવો."],
     "Source reloaded. Press Play when ready.": ["स्रोत फिर लोड हुआ. तैयार हों तो चलाएं दबाएँ.", "સ્રોત ફરી લોડ થયો. તૈયાર થાઓ ત્યારે ચલાવો દબાવો."],
     "Retry stopped because the source changed.": ["स्रोत बदल गया इसलिए कोशिश रुकी.", "સ્રોત બદલાયો એટલે પ્રયાસ અટક્યો."],
@@ -52016,7 +52017,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // round 5583 does when the jump does not hold.
         var back5730 = lateRestore5730 > 0.5 ? lateRestore5730 : good;
         if (back5730 > 0.5) { try { v.currentTime = Number.isFinite(v.duration) ? Math.max(0, Math.min(back5730, Math.max(0, v.duration - 0.1))) : back5730; } catch (e) {} }
-        status = (back5730 > 0.5 && Math.abs(v.currentTime - back5730) > 1) ? "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready." : "Source reloaded. Press Play when ready.";
+        status = !v.paused ? "Source reloaded. Playing this source." : ((back5730 > 0.5 && Math.abs(v.currentTime - back5730) > 1) ? "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready." : "Source reloaded. Press Play when ready.");
         lateRestore5730 = -1;
         setLine5571(status);
       }
@@ -52031,7 +52032,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // does not allow seeking (no range requests) clamps the jump back to 0:00. The line still
       // said the source was reloaded, so the user pressed Play expecting the place they were at
       // and got the start, with the position above quietly reset. Say when the jump did not hold.
-      var key5583 = (t > 0.5 && Math.abs(v.currentTime - t) > 1) ? "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready." : "Source reloaded. Press Play when ready.";
+      // Round 5732: the user can press Play while the reload is still waiting. Playback then starts
+      // before this line is written, no play event follows it, and both surfaces told the user to
+      // press Play while the video was already playing. Say what is actually happening.
+      var key5583 = !v.paused ? "Source reloaded. Playing this source." : ((t > 0.5 && Math.abs(v.currentTime - t) > 1) ? "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready." : "Source reloaded. Press Play when ready.");
       status = key5583; paint();
       // Round 5564: a retry that worked left the old failure line standing in the player's own
       // status line - "check the connection and retry this source" - while the card right below
