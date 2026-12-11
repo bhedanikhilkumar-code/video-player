@@ -49895,7 +49895,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     style3390.textContent = "body:has(#playerDock.is-mini.sleep-in-dock3390) #sleepPill{display:none}"
       + "#playerDock.sleep-in-dock3390 #miniSleepBtn304{order:-2;min-height:44px;font-variant-numeric:tabular-nums}"
       + "#miniSleepSheet3390{box-sizing:border-box;width:min(320px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:16px;border:1px solid var(--hairline);border-radius:16px;background:var(--card);color:var(--ink)}"
-      + "#miniSleepSheet3390::backdrop{background:rgba(0,0,0,.35)}#miniSleepSheet3390 .chip{min-height:44px}";
+      + "#miniSleepSheet3390::backdrop{background:rgba(0,0,0,.35)}#miniSleepSheet3390 .chip{min-height:44px}"
+      // Round 8712: at 200% zoom the sheet's own box is 124x252, and the four chips stacked in one column
+      // made its content 391px tall - so opening it scrolled it by 141px to bring the focused chip into
+      // view, and the heading and the remaining time were already above the sheet's top edge when the
+      // person looked. Measured: sheet.scrollTop 141, title at -108, remaining at -38..30.
+      // Below 200px the chips sit two to a row and the type is one step down, so nothing scrolls.
+      + "@media (max-width:200px){#miniSleepSheet3390{padding:12px}#miniSleepSheet3390 h2{font-size:15px;line-height:1.2;margin:0 0 4px}#miniSleepSheet3390 p{font-size:12px;line-height:1.25;margin:0 0 8px}#miniSleepSheet3390 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#miniSleepSheet3390 .chip{width:100%;padding:0 4px;font-size:12px;white-space:normal}}";
     document.head.appendChild(style3390);
     var sheet3390 = document.createElement("dialog");
     sheet3390.id = "miniSleepSheet3390";
