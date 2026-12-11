@@ -205,3 +205,28 @@ assert.ok(unguarded.length <= 71, 'round 7440: unguarded library toasts over the
   });
 });
 console.log('round 7440 ok: ' + unguarded.length + ' library toasts still unchecked (cap 71) and the smart-list/clean-up/shuffle claims stay guarded');
+
+// Round 7442: the remaining pick-list add chips and the restore/park chips.
+assert.ok(unguarded.length <= 54, 'round 7442: unguarded library toasts over the 54 cap: ' + unguarded.slice(0, 8).join(' | '));
+[
+  'toastUndo((add.length === 1 ? T("1 video added to the queue")',
+  'toastUndo((add358.length === 1 ? "1 " + T("video saved to Watch later")',
+  'toastUndo(T("Added ") + nQ326',
+  'toastUndo((addQT.length === 1 ? T("1 video added to the queue")',
+  'toastUndo(T("Parked in Watch later:")',
+  'toastUndo(T("Added to queue"), function () { var qiU',
+  'toast(T("Added ") + added + " " + (added === 1 ? T("video") : T("videos"))',
+  'toast(T("Restored"));',
+  'toastUndo(T("Added to the queue") + " " + n + (fullQ7353',
+  'toastUndo((n === 1 ? T("1 video added to the queue") : T("{n} favourites added to the',
+  'toastUndo(T("{n} removed from Watch later")',
+  "toastUndo(T('Removed from Watch later:')",
+].forEach(function (claim) {
+  const hits = lines.filter(function (l) { return l.indexOf(claim) >= 0; });
+  assert.ok(hits.length, 'claim not found: ' + claim);
+  hits.forEach(function (line) {
+    const at = line.indexOf(claim);
+    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7442: claim lost its guard: ' + claim);
+  });
+});
+console.log('round 7442 ok: ' + unguarded.length + ' library toasts still unchecked (cap 54) and the pick-list/restore claims stay guarded');
