@@ -3811,6 +3811,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Subtitles removed. Pick the file again to bring them back.": ["सबटाइटल हटा दिए. वापस लाने के लिए फ़ाइल फिर चुनें.", "સબટાઇટલ દૂર કર્યા. પાછા લાવવા માટે ફાઇલ ફરી પસંદ કરો."],
    "Subtitles turned on.": ["सबटाइटल चालू कर दिए.", "સબટાઇટલ ચાલુ કર્યા."],
    "Remove subtitle file": ["सबटाइटल फ़ाइल हटाएं", "સબટાઇટલ ફાઇલ દૂર કરો"],
+   "Subtitles on / off and Remove": ["सबटाइटल चालू / बंद और हटाएं", "સબટાઇટલ ચાલુ / બંધ અને દૂર કરો"],
    "Subtitles loaded: ": ["सबटाइटल जुड़ गए: ", "સબટાઇટલ જોડાયા: "],
    "That subtitle file is too large (over 2 MB).": ["सबटाइटल फ़ाइल बहुत बड़ी है (2 MB से ऊपर).", "સબટાઇટલ ફાઇલ બહુ મોટી છે (2 MB થી વધુ)."],
    "That subtitle file could not be read.": ["सबटाइटल फ़ाइल नहीं पढ़ी जा सकी.", "સબટાઇટલ ફાઇલ વાંચી શકાઈ નહીં."],
@@ -68367,6 +68368,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // loaded - otherwise the chip's words and the captions on screen could disagree.
   window.__vpSubToggle5957 = function () { if (subOff && subTrack && !subOff.hidden) { subOff.click(); return true; } return false; };
   window.__vpSubHidden5957 = function () { return subHidden; };
+  // Round 5961 new (w2): the "Subtitles off" chip changed meaning - it hides the captions now instead
+  // of dropping the file, and a "Remove subtitle file" chip does the discarding. A reader who learned
+  // the old meaning has to hear about it, so the pair is announced through the card's own helper.
+  // The card announces late additions on staggered timers and keeps only ten rows, so this one takes a
+  // slot after the first burst instead of at parse time, where it would be trimmed out unseen.
+  setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Subtitles on / off and Remove", "#lpSubBtn"); }, 6100);
   if (subRm5958) subRm5958.addEventListener("click", function () {
     if (!subTrack) return;
     clearSub();
