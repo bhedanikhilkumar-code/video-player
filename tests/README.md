@@ -245,3 +245,15 @@ a finding. Copy the key out of `index.html` rather than typing it.
 closure where `TR_MSG` lives, so `Object.assign(TR_MSG, ...)` there throws
 "TR_MSG is not defined" three times at load and breaks the palette open path.
 Translations added in that block go through `window.vpTrAdd`.
+
+**A dead key is usually the wrong observable.** Four "the key does nothing" results
+in one night were the instrument, not the app: D read at `documentElement.className`
+when the theme lives in `prefs.theme` and `data-theme`; A/B read in the link
+player's A-B inputs and a store named from memory instead of the loop box's own
+status line; every key after a press read as dead because the previous press had
+left focus in a text box, where the sheet says keys stay quiet; and the file
+chooser keeps focus after picking, so the first press after `setInputFiles` is
+ignored by design. Before writing "the key does nothing", confirm the key reached
+the document (a capture-phase listener that records the key and whether anything
+took it), put focus on the body and assert it, and read the thing the row's own
+words name - including dialogs, not only toasts and stores.
