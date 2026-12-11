@@ -12416,7 +12416,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // lit no key cap, unlike every other shortcut.
     "home":[26,0], "end":[26,1], "o":[27,0]
   };
-  document.addEventListener("keydown", function (e) {
+  function vpKeyEcho183(e) {
     var el = e.target, key = String(e.key || "").toLowerCase();
     if (e.repeat || e.altKey || (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))) return;
     var hit = keyEchoMap[key];
@@ -12438,7 +12438,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       });
       });
     });
-  });
+  }
+  // Round 6063 fix (w2): the sheet stops the player's keys reaching the page (round 6059), which also
+  // silenced this echo. The sheet calls it directly for the keys it keeps, so a reader pressing a key
+  // with the list open still sees which row it belongs to, and the player stays quiet.
+  window.__vpKeyEcho183 = vpKeyEcho183;
+  document.addEventListener("keydown", vpKeyEcho183);
 
   // Round 213 new: '/' jumps straight into the library search box, like Gmail and YouTube.
   // This sits outside the player shortcut handler on purpose: that handler returns early
@@ -71465,6 +71470,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var t = e.target, tag = t && t.tagName;
     if (t && (t.isContentEditable || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON" || tag === "A" || tag === "SUMMARY")) return;
+    // The list's own teaching aid still answers the press: the row for this key lights, while the
+    // player behind the sheet hears nothing (round 6063).
+    if (window.__vpKeyEcho183) { try { window.__vpKeyEcho183(e); } catch (err) {} }
     e.stopPropagation();
   }, true);
 })();
