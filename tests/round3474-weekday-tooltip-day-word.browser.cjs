@@ -1,0 +1,43 @@
+const assert = require('node:assert/strict');
+require('./round538-harness.cjs')(async ({ p, boot }) => {
+  const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const now = new Date();
+  // five Mondays with watching, five Tuesdays with watching, one Wednesday: 7+ tracked days so the card shows
+  const days = {};
+  for (let i = 0; i < 40; i++) {
+    const d = new Date(now.getTime() - i * 86400000);
+    if (d.getDay() === 1 || d.getDay() === 2) days[dk(d)] = 3600;
+  }
+  days[dk(now)] = 600;
+  const run = async (lang) => {
+    await p.evaluate((s) => {
+      localStorage.setItem('vp-stats.v1', JSON.stringify({ total: 20000, plays: 6, firstDay: Object.keys(s.days).sort()[0], videos: { aaaaaaaaaaa: { secs: 20000, plays: 6, title: 'A' } }, days: s.days, hours: { 21: 20000 } }));
+      localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: s.lang, langPick360: true, lowFxHinted: true }));
+    }, { days, lang });
+    await p.setViewportSize({ width: 360, height: 900 });
+    await boot();
+    await p.evaluate(() => { const b = document.getElementById('statsBtn'); if (b) b.click(); document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
+    await p.waitForTimeout(400);
+    return p.evaluate(() => {
+      const box = document.getElementById('statsWday');
+      return { hidden: box.hidden, titles: [].slice.call(box.children).map((c) => (c.querySelector('.stats-bar') || {}).title || '') };
+    });
+  };
+  const en = await run('en');
+  assert.ok(!en.hidden && en.titles.length === 7, 'the weekday card shows seven days, got ' + JSON.stringify(en));
+  const withData = en.titles.filter((t) => !/No watching/.test(t));
+  assert.ok(withData.length >= 2, 'at least two weekdays carry watching, got ' + JSON.stringify(en.titles));
+  withData.forEach((t) => {
+    assert.match(t, /\(\d+ (day|days)\)$/, 'the tooltip names what the count counts, got "' + t + '"');
+  });
+  assert.ok(withData.some((t) => /\(1 day\)/.test(t)), 'a weekday tracked once says "1 day", got ' + JSON.stringify(withData));
+  assert.ok(withData.some((t) => /\(\d+ days\)/.test(t)), 'a weekday tracked many times says "days", got ' + JSON.stringify(withData));
+  const hi = await run('hi');
+  hi.titles.filter((t) => !/कुछ नहीं देखा|कोई देखना नहीं/.test(t)).forEach((t) => {
+    assert.match(t, /\(\d+ [^)]*\)$/, 'Hindi tooltip names its count, got "' + t + '"');
+  });
+  const gu = await run('gu');
+  gu.titles.filter((t) => !/કંઈ જોયું નથી|કોઈ જોવું નથી/.test(t)).forEach((t) => {
+    assert.match(t, /\(\d+ [^)]*\)$/, 'Gujarati tooltip names its count, got "' + t + '"');
+  });
+});
