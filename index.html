@@ -80101,9 +80101,16 @@ details.dl-more > summary::after,
    the last thing in that scroll - about 2,600px below the fold on a phone, with no backdrop tap to fall
    back on, so the only quick way out was a hardware Escape key. The button is pinned to the bottom edge
    of the card and centred, so it is always one tap away and the list scrolls under it. */
-#scHelpOverlay .sc-help-foot { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: center; padding: 10px 0 2px; margin-top: 6px;
-  background: linear-gradient(160deg, rgba(255,255,255,.86), rgba(255,255,255,.66)); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
-:root[data-theme="dark"] #scHelpOverlay .sc-help-foot { background: linear-gradient(160deg, rgba(38,34,38,.92), rgba(28,24,27,.84)); }
+#scHelpOverlay .sc-help-foot { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: center; padding: 10px 22px 20px; margin: 6px -22px -20px;
+  background: linear-gradient(160deg, #fdfefe, #f4f9f7); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
+:root[data-theme="dark"] #scHelpOverlay .sc-help-foot { background: linear-gradient(160deg, #262226, #1c181b); }
+/* Round 3501 (worker 4): the footer stopped at the card's padding, so a 21px strip along the bottom edge
+   still showed the next row sliding under it. It reaches the card's own edges now, and in high contrast it
+   takes the card's flat colours instead of glass, with a line across the top so the edge reads as a bar. */
+html.high-contrast #scHelpOverlay .sc-help-foot { background: var(--card, #fff); border-top: 1px solid currentColor; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* sticky cannot leave its containing block, and the card's own bottom padding was that block's edge, so the
+   bar stopped 20px short however it was pulled; the card hands that padding to the bar. */
+#scHelpOverlay .sc-help-card { padding-bottom: 0; }
 /* Round 3500 (worker 4): round 3497 pinned Close to the bottom of the scrolling card, which left the row behind it split
    either side of the floating pill - the words ran to the pill, stopped, and carried on past it. The pill sits in a footer
    bar now, with the card's own glass behind it, so the list ends at one clean edge. */
