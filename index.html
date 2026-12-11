@@ -20189,7 +20189,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // disproved. A block has to hold at least 40% of the watching before the line names it;
           // below that the honest line is that the watching is spread across the day.
           var topShare = hTot > 0 ? bk[topBk] / hTot : 0;
-          hSum.textContent = topShare >= 0.4 ? bFull[topBk] + " (" + Math.round(topShare * 100) + "%)" : T("Your watching is spread across the day.");
+          // Round 7522 fix: the line named a block once it held 40% of the watching by the raw
+          // share, but the percentage it prints is rounded, so a 39.5% evening printed "40%" and
+          // the line still said the watching was spread across the day - the same 40% named in
+          // one reading and denied in the other. The threshold is the printed percentage now.
+          var topPct7522 = Math.round(topShare * 100);
+          hSum.textContent = topPct7522 >= 40 ? bFull[topBk] + " (" + topPct7522 + "%)" : T("Your watching is spread across the day.");
         } else {
           hSum.textContent = T("Hours count from today on - watch a little and your pattern shows up.");
         }
