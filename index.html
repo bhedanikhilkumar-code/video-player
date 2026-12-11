@@ -52590,6 +52590,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // cannot. The failure block works that out and hands the verdict here so both surfaces
     // say the same thing.
     window.__vpCardNote5593 = function (key) { status = key; paint(); };
+    // Round 5756: the card follows the player's link-wait attribute, so it repaints when that
+    // attribute changes rather than waiting for the next media event.
+    if (window.MutationObserver) new MutationObserver(function () { paint(); }).observe(v, { attributes: true, attributeFilter: ["data-linkwait5560"] });
     function paint() {
       box.querySelector("summary").textContent = T("Local playback recovery");
       box.querySelector("p").textContent = T("Reloads only the open file or direct link at its last good position. It stays paused so you can check it before pressing Play. No other file is opened and nothing is downloaded for offline use.");
@@ -52610,6 +52613,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       retry.textContent = T("Retry this source"); cancel.textContent = T("Cancel"); retry.disabled = !src || !!pending || empty5576; cancel.hidden = !pending;
       var text = status;
       if (v.dataset.notMedia5737 === "1" && v.error) text = "This file is not a video or audio file. Choose a media file.";
+      // Round 5756: the player's link-wait watchdog is the truth about a link that has sent nothing,
+      // and it changes its mind ten seconds in. The card follows the read-only attribute the player
+      // exposes (round 5560) instead of comparing sentences, so a cancelled retry stops claiming a
+      // state the player has moved past.
+      if (v.dataset.linkwait5560 === "no-media") text = "This link has not sent any media yet. The host may be slow or blocking it. Check the address, then retry this source.";
       // Round 5549: the host clause only makes sense for a direct link. For a file picked off
       // the device there is no host and no other site to be blocked on, so the panel used to
       // blame a server for a local file that simply could not be decoded.
