@@ -37503,8 +37503,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // restores the time order. Hindi and Gujarati text, feature finder included.
   Object.assign(TR_MSG, {
     "Sort: most played first": ["क्रम: सबसे ज़्यादा चले पहले", "ક્રમ: સૌથી વધુ વગાડેલા પહેલા"],
-    "Sort: least played first": ["क्रम: सबसे कम चले पहले", "ક્રમ: સૌથી ઓછા વગાડેલા પહેલા"],
-    "Sort Recently watched by play count, least played first": ["हाल में देखे गए को प्ले गिनती से क्रमित करें, सबसे कम चले पहले", "તાજેતરમાં જોયેલા ને પ્લે ગણતરીથી ગોથવો, સૌથી ઓછા વગાડેલા પહેલા"],
+    "Sort: least played first \u00b7 never played last": ["क्रम: सबसे कम चले पहले \u00b7 कभी न चले अंत में", "ક્રમ: સૌથી ઓછા વગાડેલા પહેલા \u00b7 કદી ન વગાડેલા અંતે"],
+    "Sort Recently watched by play count, least played first, never played last": ["हाल में देखे गए को प्ले गिनती से क्रमित करें, सबसे कम चले पहले, कभी न चले अंत में", "તાજેતરમાં જોયેલા ને પ્લે ગણતરીથી ગોથવો, સૌથી ઓછા વગાડેલા પહેલા, કદી ન વગાડેલા અંતે"],
     "Sort Recently watched by play count, most played first": ["हाल में देखे गए को प्ले गिनती से क्रमित करें, सबसे ज़्यादा चले पहले", "તાજેતરમાં જોયેલા ને પ્લે ગણતરીથી ગોથવો, સૌથી વધુ વગાડેલા પહેલા"],
     "Watch some videos first - at least 2 with a play count are needed to sort.": ["\u092a\u0939\u0932\u0947 \u0915\u0941\u091b \u0935\u0940\u0921\u093f\u092f\u094b \u091a\u0932\u093e\u090f\u0901 - \u0915\u094d\u0930\u092e \u0915\u0947 \u0932\u093f\u090f \u0915\u092e \u0938\u0947 \u0915\u092e 2 \u092a\u094d\u0932\u0947 \u0917\u093f\u0928\u0924\u0940 \u0935\u093e\u0932\u0947 \u091a\u093e\u0939\u093f\u090f.", "\u0aaa\u0ab9\u0ac7\u0ab2\u0abe \u0a95\u0ac7\u0a9f\u0ab2\u0abe\u0a95 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab5\u0a97\u0abe\u0aa1\u0acb - \u0a95\u0acd\u0ab0\u0aae \u0aae\u0abe\u0a9f\u0ac7 \u0a93\u0a9b\u0abe\u0aae\u0abe\u0a82 \u0a93\u0a9b\u0abe 2 \u0aaa\u0acd\u0ab2\u0ac7 \u0a97\u0aa3\u0aa4\u0ab0\u0ac0\u0ab5\u0abe\u0ab3\u0abe \u0a9c\u0acb\u0a88\u0a8f."],
     "Recently watched sorted: most played first": ["हाल में देखे गए क्रमित: सबसे ज़्यादा चले पहले", "તાજેતરમાં જોયેલા ગોથવાયું: સૌથી વધુ વગાડેલા પહેલા"],
@@ -37527,8 +37527,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var nextMost = hPlays5654 !== "most";
     function playsOf(id) { var v = stats && stats.videos && stats.videos[id]; return v && v.plays ? v.plays : 0; }
     function paint() {
-      btn.textContent = hPlays5654 === "most" ? T("Sort: most played first") : hPlays5654 === "least" ? T("Sort: least played first") : T("Sort by most played");
-      btn.setAttribute("aria-label", hPlays5654 === "least" ? T("Sort Recently watched by play count, least played first") : T("Sort Recently watched by play count, most played first"));
+      btn.textContent = hPlays5654 === "most" ? T("Sort: most played first") : hPlays5654 === "least" ? T("Sort: least played first \u00b7 never played last") : T("Sort by most played");
+      btn.setAttribute("aria-label", hPlays5654 === "least" ? T("Sort Recently watched by play count, least played first, never played last") : T("Sort Recently watched by play count, most played first"));
     }
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
