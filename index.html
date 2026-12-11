@@ -2586,6 +2586,12 @@ setTimeout(done,3000);})();
 #vpAskBg .vp-ask-in:focus{border-color:var(--teal,#3a8a77);}
 #vpAskBg .vp-ask-row{display:flex;gap:10px;justify-content:flex-end;flex:0 0 auto;flex-wrap:wrap;}
 #vpAskBg .vp-ask-row .chip{min-width:84px;text-align:center;flex:1 1 auto;max-width:100%;}
+/* Round 8709: the Help search field had no width or height rule at all, so it kept the browser's default
+   215x40 box at every viewport. At 200% zoom on a 320-wide phone that box is wider than the 108px row it
+   sits in - it ran 26..241 in a 160px viewport and the whole page scrolled sideways (document scrollWidth
+   230). It was also 40px tall everywhere, under the 44px every other field in the app meets (the library
+   search beside it measures 44). It fills its row now and meets the same floor. */
+#faqSearch{width:100%;min-width:0;max-width:100%;min-height:44px}
 /* Round 8706: below 200px the car stage's floor is 44, not 48. 44 is the standard touch minimum and 48 is
    the app's own preference above it, so the one width where space is scarcest is where the preference yields:
    at 48 the transport row needed three lines (176px) and pushed the exit chip 23px below the fold at 200%
