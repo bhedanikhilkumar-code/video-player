@@ -56448,7 +56448,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       qAll.addEventListener("click", function () {
         var pool = pool478(); if (!pool.length) { toast(T("Nothing matches these rules yet.")); return; }
         var n = queueAdd(pool.map(function (x) { return x.id; }).join(" "));
-        toast(n > 0 ? T("Queued the smart list.") : T("Nothing new to add: those videos are already in your queue."));
+        // Round 7419: the queue cap cut this add short with no word, and a full queue was reported as
+        // "already in your queue". queueAdd counts both; the rows the cap kept out are named now.
+        var outQ7419 = queueAddLastFull ? " " + queueAddLastFull + " " + T("left out - the queue holds 50 videos.") : "";
+        toast(n > 0 ? T("Queued the smart list.") + outQ7419 : (queueAddLastFull ? T("The queue is full at 50 videos.") : T("Nothing new to add: those videos are already in your queue.")));
       });
       pl479.addEventListener("click", function () {
         var pool = pool478();
