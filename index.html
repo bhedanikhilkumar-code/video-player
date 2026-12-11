@@ -2504,7 +2504,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           <h3 id="subsH3">Subtitles</h3>
           <div class="row"><button class="chip" id="ccBtn" type="button" aria-pressed="false">CC off</button> <button class="chip" id="ccMuteBtn" type="button" aria-pressed="false">💬 CC when muted: off</button></div>
           <span class="label" id="ccLangLab">Language shortcut</span>
-          <div class="chips" id="ccLangChips"></div>
+          <div class="chips" id="ccLangChips" role="group" aria-labelledby="ccLangLab"></div>
           <p class="hint">Subtitles show only when the video has them. If the language is missing, YouTube uses the video's default.</p>
           <div class="row" id="sub314Row" role="group" aria-labelledby="subsH3" style="margin-top:8px">
             <button class="chip" id="subUpBtn314" type="button">📄 Own subtitle file</button>
