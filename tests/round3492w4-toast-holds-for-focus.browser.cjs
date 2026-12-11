@@ -28,6 +28,20 @@ assert.ok(hasClose, 'the note has no focusable close button');
 await p.waitForTimeout(2600);
 assert.ok(await shown(), 'the note closed after 2.6s while the keyboard focus was still on its close button');
 
+// 1b. The note's drain bar has to hold with it: a bar that runs to empty under a note that stays
+// up says the opposite of what the note is doing.
+const drain = () => p.evaluate(() => {
+  const t = document.getElementById('vpToast');
+  const a = (t.getAnimations({ subtree: true }) || []).filter(x => x.effect && x.effect.pseudoElement)[0];
+  return a ? { t: Math.round(a.currentTime || 0), state: a.playState } : null;
+});
+const d1 = await drain();
+assert.ok(d1, 'the note has no drain bar to check');
+await p.waitForTimeout(500);
+const d2 = await drain();
+assert.ok(d2 && d2.state === 'paused', 'the drain bar keeps running under a note that is being held (' + d2.state + ')');
+assert.ok(d2 && Math.abs(d2.t - d1.t) <= 60, 'the drain bar moved from ' + d1.t + 'ms to ' + d2.t + 'ms while the note was held');
+
 // 2. Leaving the note lets it go.
 await p.evaluate(() => document.activeElement.blur());
 await p.waitForTimeout(2600);
