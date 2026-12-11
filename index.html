@@ -51573,6 +51573,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Reloads only the open file or direct link at its last good position. It stays paused so you can check it before pressing Play. No other file is opened and nothing is downloaded for offline use.": ["सिर्फ़ खुली फ़ाइल या सीधे लिंक को पिछली सही जगह पर फिर लोड करता है. यह रुका रहता है ताकि चलाएं दबाने से पहले जाँच सकें. दूसरी फ़ाइल नहीं खुलती और ऑफ़लाइन के लिए कुछ डाउनलोड नहीं होता.", "ફક્ત ખુલ્લી ફાઇલ કે સીધી લિંક છેલ્લી સારી જગ્યાએ ફરી લોડ કરે છે. તે અટકેલી રહે છે જેથી ચલાવો દબાવતાં પહેલાં તપાસી શકો. બીજી ફાઇલ ખૂલતી નથી અને ઑફલાઇન માટે કંઈ ડાઉનલોડ થતું નથી."],
     "Retry this source": ["यही स्रोत फिर खोलें", "આ જ સ્રોત ફરી ખોલો"],
     "Last good position": ["पिछली सही जगह", "છેલ્લી સારી જગ્યા"],
+    "This source has not played yet": ["यह स्रोत अभी चला नहीं है", "આ સ્રોત હજી ચાલ્યો નથી"],
     "Choose a file or open a direct link first.": ["पहले फ़ाइल चुनें या सीधा लिंक खोलें.", "પહેલાં ફાઇલ પસંદ કરો કે સીધી લિંક ખોલો."],
     "sec left": ["सेकंड बचे", "સેકન્ડ બાકી"],
     "Reloading this source...": ["यही स्रोत फिर लोड हो रहा है...", "આ જ સ્રોત ફરી લોડ થાય છે..."],
@@ -51629,7 +51630,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var empty5576 = /^blob:/i.test(src) && v.dataset.fileSize5575 === "0";
       if (/^https?:/i.test(src)) { try { label = new URL(src).host; } catch(e){} }
       $("recoverySource346").textContent = src ? label : T("Choose a file or open a direct link first.");
-      $("recoveryPosition346").textContent = src ? T("Last good position") + ": " + fmt(good) : "";
+      // Round 5595: a source that never played has no last good position, but the card printed
+      // "Last good position: 0:00" for one, which reads as a place it can go back to. Say it has
+      // not played instead.
+      $("recoveryPosition346").textContent = src ? (good > 0.5 ? T("Last good position") + ": " + fmt(good) : T("This source has not played yet")) : "";
       retry.textContent = T("Retry this source"); cancel.textContent = T("Cancel"); retry.disabled = !src || !!pending || empty5576; cancel.hidden = !pending;
       var text = status;
       // Round 5549: the host clause only makes sense for a direct link. For a file picked off
