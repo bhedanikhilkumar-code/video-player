@@ -67121,8 +67121,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var FILE_ERR_3436 = "This file could not be played. It may be damaged, or in a format this browser cannot open.";
   function showFileError3436(show) {
     var el = $("lpFileErr"); if (!el) return;
-    el.textContent = show ? (typeof window.T === "function" ? window.T(FILE_ERR_3436) : FILE_ERR_3436) : "";
-    el.hidden = !show;
+    // Round 3450 (worker 4): the message was written while the line was still hidden, so the text landed
+    // outside the accessibility tree and a status region that is not live yet announces nothing. Show the
+    // line first, then write into it.
+    if (show) {
+      el.hidden = false;
+      el.textContent = typeof window.T === "function" ? window.T(FILE_ERR_3436) : FILE_ERR_3436;
+    } else {
+      el.textContent = "";
+      el.hidden = true;
+    }
   }
   if (vid) {
     vid.addEventListener("error", function () { if (vid.currentSrc) showFileError3436(true); });
