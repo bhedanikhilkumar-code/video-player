@@ -30971,10 +30971,14 @@ var b=document.createElement('button');b.type='button';b.className='chip';b.id='
 row.appendChild(lab);row.appendChild(sel);row.appendChild(b);
 function paint(){lab.textContent=T('Remove older than:');sel.setAttribute('aria-label',T('Remove older than:'));[].forEach.call(sel.options,function(o){o.textContent=o.value+' '+T('days');});b.textContent=T('Remove older');}
 b.addEventListener('click',function(){var d=parseInt(sel.value,10)||30,cut=Date.now()-d*864e5,snap=lib.hist.slice();
-var keep=snap.filter(function(x){return !(typeof x.ts==='number'&&x.ts<cut);}),gone=snap.length-keep.length;
-if(!gone){toast(T('Nothing that old in history.'));return;}
+// Round 7390 fix: this removed a pinned (kept) history row too, while Clear this day, the history cap and Remove
+// quick opens all leave one alone. Pinned rows stay, and the toast says how many were kept.
+var old7390=function(x){return typeof x.ts==='number'&&x.ts<cut;};
+var keep=snap.filter(function(x){return x.keep320===true||!old7390(x);}),gone=snap.length-keep.length;
+if(!gone){toast(snap.some(function(x){return x.keep320===true&&old7390(x);})?T('Every old row is pinned - unpin one first.'):T('Nothing that old in history.'));return;}
 lib.hist=keep;saveLib();renderLib();
-toastUndo(T('Removed older history:')+' '+gone,function(){lib.hist=snap;saveLib();renderLib();},T('History restored'));});
+var pinKept7390=snap.filter(function(x){return x.keep320===true&&old7390(x);}).length;
+toastUndo(T('Removed older history:')+' '+gone+(pinKept7390?' \u00b7 '+pinKept7390+' '+T('pinned videos were kept'):''),function(){lib.hist=snap;saveLib();renderLib();},T('History restored'));});
 (window.__relang=window.__relang||[]).push(paint);paint();})();
 Object.assign(TR_MSG, {"Remove quick opens (under 30 s)": ["बस खोले गए हटाएँ (30 सेकंड से कम)", "ફક્ત ખોલેલા દૂર કરો (30 સેકન્ડથી ઓછા)"], "Removed quick opens:": ["बस खोले गए हटाए:", "ફક્ત ખોલેલા દૂર કર્યા:"], "No quick opens in history.": ["हिस्ट्री में ऐसा कुछ नहीं है।", "હિસ્ટ્રીમાં આવું કંઈ નથી."], "Quick opens cleanup": ["जल्दी खोले गए की सफ़ाई", "ઝડપથી ખોલેલાની સફાઈ"]});
 (function(){var row=$('histTidy');if(!row)return;
