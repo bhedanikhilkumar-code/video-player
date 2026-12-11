@@ -3935,6 +3935,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Settings restored. Reloading to apply\u2026": ["सेटिंग वापस आ गईं. लागू करने के लिए रीलोड हो रहा है\u2026", "સેટિંગ પાછી આવી. લાગુ કરવા રીલોડ થાય છે\u2026"],
    "That file could not be read. Use a backup file made by this app.": ["वह फ़ाइल नहीं पढ़ी जा सकी. इसी ऐप की बनाई बैकअप फ़ाइल इस्तेमाल करें.", "તે ફાઇલ વાંચી ન શકાઈ. આ જ એપની બનાવેલી બેકઅપ ફાઇલ વાપરો."],
    "Notes included: ": ["नोट्स शामिल: ", "નોંધો સામેલ: "],
+   "Nothing in this file to restore.": ["इस फ़ाइल में वापस लाने के लिए कुछ नहीं है.", "આ ફાઇલમાં પાછું લાવવા માટે કંઈ નથી."],
    "Notes restored: ": ["नोट्स वापस आए: ", "નોંધો પાછી આવી: "],
    "Per-file memories restored: ": ["प्रति-वीडियो यादें वापस आईं: ", "પ્રતિ-વિડિયો યાદો પાછી આવી: "],
    "Chapters restored: ": ["चैप્टर वापस आए: ", "ચેપ્ટર પાછા આવ્યા: "],
@@ -29252,7 +29253,18 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var nOffChk7651 = incChk7651("vp-offline-links.v1");
     if (nOffChk7651) parts.push(T("Links saved while offline") + " " + nOffChk7651);
     parts.push(T("Settings") + " " + (d.settings ? "✓" : "✗"));
-    return "✅ " + T("Backup from") + " " + (when || T("date unknown")) + " - " + parts.join(" · ") + ". " + T("Looks good - Import backup above merges it into this device.");
+    // Round 7652: an empty file - no lists, no stores, no settings - still closed with "Looks good - Import backup
+    // above merges it into this device." A backup that carries nothing was the one file the checker should be
+    // plain about, so it says what it found instead of reassuring.
+    var content7652 = cnt(d.queue) + cnt(d.favourites || d.favs) + cnt(d.later) + cnt(d.playlists) + cnt(d.history) + cnt(d.channels) + cnt(d.dlHistory) + cnt(d.bin)
+      + objLen(d.ratings) + objLen(d.lyrics) + objLen(d.lyricSync) + objLen(d.practiceLoops) + objLen(d.chanSpeeds) + objLen(d.chanQuals) + objLen(d.chanVols) + objLen(d.chanCcs)
+      + nMom + nNotes + nVmChk7651 + nChChk7651 + nSpChk7651 + nVolChk7651 + nEqChk7651 + nTagChk7651 + nSsChk7651 + nScrChk7651 + nPalChk7651 + nRpChk7651 + nOffChk7651
+      + ((d.stats && typeof d.stats === "object" && ((d.stats.total > 0) || (d.stats.plays > 0))) ? 1 : 0);
+    var settings7652 = (d.settings && typeof d.settings === "object" && !Array.isArray(d.settings)) ? Object.keys(d.settings).length : 0;
+    var close7652 = (!content7652 && !settings7652)
+      ? T("Nothing in this file to restore.")
+      : T("Looks good - Import backup above merges it into this device.");
+    return "✅ " + T("Backup from") + " " + (when || T("date unknown")) + " - " + parts.join(" · ") + ". " + close7652;
   }
   Object.assign(TR_MSG, {
     "Watch stats": ["देखने के आंकड़े", "જોવાના આંકડા"],
