@@ -53639,6 +53639,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // afterwards - and then "The source stays paused" is a false claim about the source on
       // screen. Say both, in the order they happened.
       if (status === "Retry cancelled. The source stays paused." && v.readyState >= 2 && !v.error) { status = "Retry cancelled, and the source has since loaded. Press Play when ready."; setLine5571(status); }
+      // Round 5790: a reload that then hit the same damage kept "Source reloaded. Press Play when
+      // ready." on both surfaces while the source had errored. The failure wins.
+      var reloadFailed5790 = !!(v.error && status && /^Source reloaded/.test(status));
+      if (reloadFailed5790) status = "";
       var text = status;
       // Round 5779: the same advice the line gives, and the Next file button is the real test of
       // whether a next file exists (it is greyed out when there is not one).
@@ -53703,6 +53707,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         v.dataset.wait5786 = waitKey5786;
         if (waitKey5786 && !box.open) box.open = true;
       }
+      if (reloadFailed5790) setLine5571(text);
       $("recoveryMsg346").textContent = T(text) + (left5584 >= 0 ? " (" + left5584 + " " + T("sec left") + ")" : "");
     }
     function sync() {
@@ -70492,8 +70497,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // played. A later error does not clear it - that is the fact worth knowing.
   function setHasPlayed7596(yes) { var val = yes ? "yes" : "no"; if (vid.dataset.hasplayed === val) return; vid.dataset.hasplayed = val; }
   setHasPlayed7596(false);
-  vid.addEventListener("playing", function () { setHasPlayed7596(true); });
-  ["loadstart", "emptied"].forEach(function (ev) { vid.addEventListener(ev, function () { setHasPlayed7596(false); }); });
+  vid.addEventListener("playing", function () { setHasPlayed7596(true); playedSrc7596 = vid.getAttribute("src") || ""; });
+  // Round 5790: a reload of the same source fires loadstart again, which threw away the fact that
+  // this source had already produced frames - so a file that played and then hit damage read as
+  // one that never decoded, and the retry blamed the format. Only a different source clears it.
+  var playedSrc7596 = "";
+  vid.addEventListener("loadstart", function () {
+    var s = vid.getAttribute("src") || "";
+    if (s && s === playedSrc7596) { setHasPlayed7596(true); return; }
+    setHasPlayed7596(false);
+  });
+  vid.addEventListener("emptied", function () { setHasPlayed7596(false); });
   function clearLinkWait5560() { if (linkWait5560) { clearTimeout(linkWait5560); linkWait5560 = null; } setLinkWaitState5560("none"); }
   function armLinkWait5560() {
     clearLinkWait5560();
