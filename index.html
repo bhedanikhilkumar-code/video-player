@@ -81508,9 +81508,12 @@ section.collapsible .note>:first-child{padding-right:42px}
   }
   var exit = null, savedY = 0, inLand = false, savedAnc = null;
   function coarse() { try { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); } catch (e) { return false; } }
+  // Round 7579 (vp-land-video-only-7579): the landscape player is for a video. A song playing from the local
+  // player has no picture at all, so lifting its section filled the screen with black and hid the page behind it.
+  // A file only counts once it has a picture to show.
   function lpLive() {
     var v = document.getElementById("lpVideo");
-    return !!(v && !v.hidden && v.currentSrc && !v.paused && !v.ended);
+    return !!(v && !v.hidden && v.currentSrc && !v.paused && !v.ended && v.videoWidth > 0);
   }
   function ytLive() { return root.classList.contains("vp-playing"); }
   function busy() {
