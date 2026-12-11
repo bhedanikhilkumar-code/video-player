@@ -5647,10 +5647,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       }
     });
     if (!known) { el.textContent = snzN ? "😴 " + snzN + " " + T("snoozed") : ""; return; }
-    var t = Math.round(secs), h = Math.floor(t / 3600), m = h ? Math.round((t % 3600) / 60) : Math.max(1, Math.round(t / 60));
+    // Round 7564 fix: the total was the videos' own length while the "done by" clock at the end of
+    // the same line counted the time at the current speed, so at 2x the line read "Total length:
+    // ~ 30 min - done by 3:16 PM" a quarter of an hour before the clock named. The queue's own line
+    // divides by the speed and says so; this one does the same now, so both figures on it are wall
+    // time and cannot disagree.
+    var spL = prefs.speed > 0 ? prefs.speed : 1;
+    var t = Math.round(secs / spL), h = Math.floor(t / 3600), m = h ? Math.round((t % 3600) / 60) : Math.max(1, Math.round(t / 60));
     // Round 213 fix: 59.6+ minutes used to round to a printed "1 hr 60 min".
     if (m === 60) { h += 1; m = 0; }
-    el.textContent = T("Total length") + ": ~ " + (h ? h + " " + T("hr") + (m > 0 ? " " + m + " " + T("min") : "") : m + " " + T("min")) + (known < active ? " · " + known + "/" + active + " " + T("lengths known") : "") + (snzN ? " · 😴 " + snzN + " " + T("snoozed") : "");
+    el.textContent = T("Total length") + ": ~ " + (h ? h + " " + T("hr") + (m > 0 ? " " + m + " " + T("min") : "") : m + " " + T("min")) + (spL !== 1 ? " " + T("at current speed") : "") + (known < active ? " · " + known + "/" + active + " " + T("lengths known") : "") + (snzN ? " · 😴 " + snzN + " " + T("snoozed") : "");
     // Watch later done-by clock (round 232 new 3): the total says how long the backlog
     // runs, but "can I finish before dinner?" still needed a look at the clock and mental
     // addition - the same gap round 231 closed for Continue watching. When every active
