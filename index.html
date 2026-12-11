@@ -60327,7 +60327,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // the shared filter rule in the Picture look block carries var(--vp-cvd) as its last term
     var KINDS = [["off", "Off"], ["pro", "Red-weak"], ["deu", "Green-weak"], ["tri", "Blue-weak"]];
     var strRow = document.createElement("span"); strRow.className = "look-chips"; strRow.id = "cvdStr503"; row.appendChild(strRow);
-    var sBtns = [[1, "Light"], [2, "Medium"], [3, "Strong"]].map(function (p) {
+    // Round 6119 (w2): this row's first chip said "Light", the same English word as the Light theme. The
+    // translation table is keyed by the English text and the theme's row is older, so the correction
+    // strength read "लाइट" (the theme's word, meaning bright) instead of "हल्का" (mild) on a Hindi card.
+    // One English word cannot mean two things in one table, so the strength row says Mild.
+    var sBtns = [[1, "Mild"], [2, "Medium"], [3, "Strong"]].map(function (p) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.s = String(p[0]); b.dataset.t = p[1];
       b.addEventListener("click", function () { var k = cur.split("-")[0]; if (k === "off") { toast(T("Choose Red-weak, Green-weak or Blue-weak first.")); return; } set(k + "-" + p[0] + (/-sim$/.test(cur) ? "-sim" : "")); });
       strRow.appendChild(b); return b;
@@ -60360,7 +60364,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   })();
 
   // Round 503 new 1 (translations, finder and What's new): inside the main closure so TR_MSG is in
-  // scope. Existing words (Off, Light, Medium, Strong) keep their current translation.
+  // scope. Existing words (Off, Medium, Strong) keep their current translation; the first strength chip
+  // says Mild since round 6119, because "Light" is the theme's word in the same table.
   (function () {
     var add = {
       "Colour-vision assist": ["रंग-दृष्टि सहायक", "રંગ-દૃષ્ટિ સહાયક"],
@@ -60374,7 +60379,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "Preview the picture as a viewer with this colour weakness sees it, instead of correcting it": ["सुधारने की जगह देखें कि इस रंग-कमज़ोरी वाला दर्शक तस्वीर कैसी देखता है", "સુધારવાને બદલે જુઓ કે આ રંગ-નબળાઈ ધરાવતો દર્શક ચિત્ર કેવું જુએ છે"],
       "Simulating how this looks to a viewer with this colour weakness.": ["दिखा रहे हैं कि इस रंग-कमज़ोरी वाले दर्शक को यह कैसा दिखता है।", "બતાવી રહ્યા છીએ કે આ રંગ-નબળાઈ ધરાવતા દર્શકને આ કેવું દેખાય છે."],
       "Off": ["बंद", "બંધ"],
-      "Light": ["हल्का", "હળવું"],
+      "Mild": ["हल्का", "હળવું"],
       "Medium": ["मध्यम", "મધ્યમ"],
       "Strong": ["तेज़", "તીવ્ર"],
       "Choose Red-weak, Green-weak or Blue-weak first.": ["पहले लाल कमज़ोर, हरा कमज़ोर या नीला कमज़ोर चुनें।", "પહેલાં લાલ નબળો, લીલો નબળો અથવા વાદળી નબળો પસંદ કરો."]
