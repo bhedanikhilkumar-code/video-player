@@ -2,7 +2,7 @@ const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const zlib = require('zlib');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3511: the stage's focus ring is the page's teal (58,138,119). Over the stage's dark veil that measures
 // 2.83:1 in light, 2.92:1 in dark, 2.96:1 in OLED and 2.47:1 in high contrast - under the 3:1 a focus indicator
 // needs to be seen. The ring on this stage gets a colour that clears 3:1 against both the stage and the button.
@@ -42,7 +42,7 @@ async function boot(prefs) {
     localStorage.setItem('vp-tour.v1', '1');
     localStorage.setItem('vp-prefs.v1', JSON.stringify(Object.assign({ lang: 'en', langPick360: true, lowFxHinted: true }, o)));
   }, prefs);
-  await p.goto('http://localhost:8538/?cb=r3511', { waitUntil: 'domcontentloaded' });
+  await p.goto(origin + '?cb=r3511', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
   await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

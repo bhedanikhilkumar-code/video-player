@@ -1,6 +1,6 @@
 const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3512: the app ships a "Larger text" setting and 53 rules carry it into its panels - but none of them
 // reaches the car stage, whose title, hint and exit label are fixed at 18/14/17px. The one place a user reads
 // while driving ignored the setting they turned on. The stage follows it now, without breaking at 320px.
@@ -11,7 +11,7 @@ async function stageWith(bigText, lang) {
     localStorage.setItem('vp-tour.v1', '1');
     localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: l, langPick360: true, lowFxHinted: true, bigText: b }));
   }, [bigText, lang]);
-  await p.goto('http://localhost:8538/?cb=r3512', { waitUntil: 'domcontentloaded' });
+  await p.goto(origin + '?cb=r3512', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
   await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

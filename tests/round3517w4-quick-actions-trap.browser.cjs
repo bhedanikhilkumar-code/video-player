@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3517: the Library's quick-actions sheet says it is a modal dialog, but Tab walked straight out of it
 // after six presses - onto the page behind, which the sheet covers. A keyboard user who opened it with the
 // keyboard could not stay in it. Escape does close it and hand focus back; Tab now stays inside too.
@@ -11,7 +11,7 @@ await p.evaluate(() => {
   localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
   localStorage.setItem('vp-library.v1', JSON.stringify({ hist: [{ id: 'abcdefghijk', title: 'Seeded video one' }, { id: 'lmnopqrstuv', title: 'Seeded video two' }], favs: [], queue: [], later: [] }));
 });
-await p.goto('http://localhost:8538/?cb=r3517', { waitUntil: 'domcontentloaded' });
+await p.goto(origin + '?cb=r3517', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__vpMainOk325);
 await p.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
 await p.waitForTimeout(1200);

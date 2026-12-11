@@ -2,12 +2,12 @@
    (17px for every chip) does not reach them and they stay at 14.4px - the smallest control text
    on the screen with the text-size mode on. */
 const fx = require('./vp-fixtures.cjs');
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   await p.setViewportSize({ width: 390, height: 844 });
   const IDS = ['lpSubMinus5', 'lpSubMinus05', 'lpSubPlus05', 'lpSubPlus5', 'lpSubSyncReset', 'lpSubSaveBtn'];
   const run = async (bigText) => {
     await p.evaluate((bigText) => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true, bigText })); }, bigText);
-    await p.goto('http://localhost:8538/?cb=ss' + (bigText ? '1' : '0'), { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '?cb=ss' + (bigText ? '1' : '0'), { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.waitForTimeout(800);
     await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

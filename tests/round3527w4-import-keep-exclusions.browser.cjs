@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3527: the import card re-ticked every link on every preview. A reader who excluded a link and then
 // previewed again - after fixing one line of the text, say - got their exclusion back and could add a link they
 // had deliberately left out. The exclusions follow the link now, not the preview run: the same link stays
@@ -9,7 +9,7 @@ const TEXT = 'https://example.com/a.mp3\nhttps://example.com/b.mp3\nhttps://exam
 
 await p.setViewportSize({ width: 390, height: 844 });
 await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
-await p.goto('http://localhost:8538/?cb=r3527', { waitUntil: 'domcontentloaded' });
+await p.goto(origin + '?cb=r3527', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__vpMainOk325);
 await p.waitForTimeout(900);
 await p.evaluate(() => { const b = document.getElementById('mediaImport347'); const d = b.closest('details'); if (d && !d.open) d.querySelector('summary').click(); });

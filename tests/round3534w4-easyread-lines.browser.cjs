@@ -2,11 +2,11 @@
    sets line-height 1.65 - which is exactly the line-height these paragraphs already
    have. Letter spacing changes; line spacing does not. */
 const fx = require('./vp-fixtures.cjs');
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   await p.setViewportSize({ width: 390, height: 844 });
   const run = async (easyRead) => {
     await p.evaluate((easyRead) => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true, easyRead })); }, easyRead);
-    await p.goto('http://localhost:8538/?cb=er' + (easyRead ? '1' : '0'), { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '?cb=er' + (easyRead ? '1' : '0'), { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.waitForTimeout(700);
     await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

@@ -12,11 +12,11 @@
 // pattern for the head-actions row, the feature band and the dock - those are reachable by swiping that row.
 const assert = require('node:assert');
 
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   for (const W of [160, 320]) {
     await p.setViewportSize({ width: W, height: 800 });
     await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
-    await p.goto('http://localhost:8538/?cb=r8320-' + W, { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '?cb=r8320-' + W, { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.waitForTimeout(1200);
 

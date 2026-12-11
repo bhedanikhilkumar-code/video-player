@@ -12,12 +12,12 @@
    decorative effect by name, but this test cannot see inside them. */
 const fx = require('./vp-fixtures.cjs');
 
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   const run = async (reducedMotion) => {
     await p.setViewportSize({ width: 390, height: 844 });
     await p.emulateMedia({ reducedMotion });
     await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1','1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({lang:'en',langPick360:true,lowFxHinted:true})); });
-    await p.goto('http://localhost:8538/?cb=rm' + reducedMotion, { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '?cb=rm' + reducedMotion, { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.waitForTimeout(600);
     await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

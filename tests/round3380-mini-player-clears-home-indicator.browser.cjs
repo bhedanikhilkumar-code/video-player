@@ -8,7 +8,7 @@
 // Headless Chrome reports every safe-area inset as 0, so the inset is injected through CDP and
 // then read back from a probe element before anything is measured.
 const assert = require('node:assert/strict');
-require('./round538-harness.cjs')(async ({ p, c }) => {
+require('./round538-harness.cjs')(async ({ p, c, origin }) => {
   const cdp = await c.newCDPSession(p);
   const setInset = async (bottom) => {
     await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, left: 0, bottom, right: 0 } });
@@ -70,7 +70,7 @@ require('./round538-harness.cjs')(async ({ p, c }) => {
     assert.equal(after.docked, false, 'a real touch on close still undocks the mini player at ' + vp.width + 'px');
     assert.equal(after.paused, true, 'a real touch on close still pauses the file at ' + vp.width + 'px');
     await setInset(0);
-    await p.goto('http://localhost:8538/', { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '', { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     // The first-run language sheet is a full-screen overlay; it is not what this test measures.
     await p.evaluate(() => { const o = document.getElementById('lp360'); if (o) o.remove(); });

@@ -29,7 +29,7 @@ function gainRunsAcross(offImg, onImg, y, x0, x1) {
 }
 const fx = require('./vp-fixtures.cjs');
 
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   const out = [];
 
   // A difference between two shots is only meaningful if the control held the same position in both. These
@@ -65,7 +65,7 @@ require('./round538-harness.cjs')(async ({ p }) => {
   const boot = async (theme, tag) => {
     await p.setViewportSize({ width: 390, height: 844 });
     await p.evaluate((t) => { localStorage.clear(); localStorage.setItem('vp-tour.v1','1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({lang:'en',langPick360:true,lowFxHinted:true, theme:t})); }, theme);
-    await p.goto('http://localhost:8538/?cb=sb' + theme + tag, { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '?cb=sb' + theme + tag, { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.waitForTimeout(500);
     await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

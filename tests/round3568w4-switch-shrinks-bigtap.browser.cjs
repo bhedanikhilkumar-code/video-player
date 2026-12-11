@@ -3,11 +3,11 @@
    rule that sizes real checkboxes for that mode also caught the two switches, which have their own shape.
    This measures both switches in both modes and holds that turning the mode on never shrinks a control. */
 const fx = require('./vp-fixtures.cjs');
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   async function measure(bigTap) {
     await p.setViewportSize({ width: 390, height: 844 });
     await p.evaluate((bt) => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true, bigTap: bt })); }, bigTap);
-    await p.goto('http://localhost:8538/?cb=sw' + Number(bigTap), { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '?cb=sw' + Number(bigTap), { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.waitForTimeout(600);
     await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

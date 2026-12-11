@@ -1,6 +1,6 @@
 const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3516: the saved-frame viewer opens as a modal dialog, but closing it - Escape, the Close button, or a
 // click outside - left focus on the page body. A keyboard user who opened a frame lost their place in the grid
 // and had to tab back through the whole page. The viewer now puts focus back on the frame it was opened from,
@@ -26,7 +26,7 @@ const state = () => p.evaluate(() => {
 
 await p.setViewportSize({ width: 1100, height: 800 });
 await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
-await p.goto('http://localhost:8538/?cb=r3516', { waitUntil: 'domcontentloaded' });
+await p.goto(origin + '?cb=r3516', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__vpMainOk325);
 await p.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
 await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

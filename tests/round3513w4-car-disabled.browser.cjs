@@ -2,7 +2,7 @@ const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const zlib = require('zlib');
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
 // Round 3513: with one file loaded, the stage's prev and next buttons are disabled but painted exactly like the
 // enabled ones - same fill, same border, same white glyph, opacity 1. A driver taps "next" and nothing happens,
 // with nothing on screen saying why. The stage follows the app's own disabled convention (.45, not-allowed) and
@@ -46,7 +46,7 @@ async function glyphPeak(sel, tag) {
 
 await p.setViewportSize({ width: 390, height: 844 });
 await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
-await p.goto('http://localhost:8538/?cb=r3513', { waitUntil: 'domcontentloaded' });
+await p.goto(origin + '?cb=r3513', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__vpMainOk325);
 await p.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
 await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

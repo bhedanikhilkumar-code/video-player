@@ -10,12 +10,12 @@ const lum=(c)=>{const f=c.map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0
 const ratio=(a,b)=>{const l1=lum(a),l2=lum(b);return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);};
 const near=(a,b,tol)=>Math.abs(a[0]-b[0])<=tol&&Math.abs(a[1]-b[1])<=tol&&Math.abs(a[2]-b[2])<=tol;
 const parse=(s)=>{const m=/rgba?\(([^)]+)\)/.exec(s||'');if(!m)return null;const p=m[1].split(',').map(Number);return [p[0],p[1],p[2]];};
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   const results = [];
   for (const prefs of [{ name: 'light' }, { name: 'dark', theme: 'dark' }, { name: 'high contrast', highContrast: true }, { name: 'bigger targets', bigTap: true }]) {
     await p.setViewportSize({ width: 390, height: 844 });
     await p.evaluate((o) => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify(Object.assign({ lang: 'en', langPick360: true, lowFxHinted: true }, o))); }, prefs);
-    await p.goto('http://localhost:8538/?cb=ring3571' + prefs.name.length, { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '?cb=ring3571' + prefs.name.length, { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.waitForTimeout(600);
     await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

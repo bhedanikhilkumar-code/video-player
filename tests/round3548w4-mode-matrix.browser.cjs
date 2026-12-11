@@ -3,14 +3,14 @@
    text, bigger tap targets and compact lists is measured in one run, asserting the text size and
    the target size for each, plus that neither setting moves the other. */
 const fx = require('./vp-fixtures.cjs');
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   await p.setViewportSize({ width: 390, height: 844 });
   const combos = [];
   for (const bigText of [false, true]) for (const bigTap of [false, true]) for (const compactLists of [false, true]) combos.push({ bigText, bigTap, compactLists });
   const rows = [];
   for (const c of combos) {
     await p.evaluate((c) => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true, bigText: c.bigText, bigTap: c.bigTap, compactLists: c.compactLists })); }, c);
-    await p.goto('http://localhost:8538/?cb=mm' + [c.bigText, c.bigTap, c.compactLists].map(Number).join(''), { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '?cb=mm' + [c.bigText, c.bigTap, c.compactLists].map(Number).join(''), { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.waitForTimeout(600);
     await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));

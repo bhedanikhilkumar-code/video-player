@@ -16,10 +16,10 @@ const assert = require('node:assert');
 const CARDS = ['ytTakeCard', 'laterPickRow', 'mixCard', 'duelCard', 'clipCut277', 'queueList', 'remindCard517',
   'chanImportRow', 'pairStage446', 'slRules478', 'mediaCollectionForm349', 'gsList'];
 
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   await p.setViewportSize({ width: 160, height: 800 });
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
-  await p.goto('http://localhost:8538/?cb=r8318', { waitUntil: 'domcontentloaded' });
+  await p.goto(origin + '?cb=r8318', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.waitForTimeout(900);
   await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
