@@ -8391,6 +8391,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
 
   var rateHudSkipUntil = 0;
+  // Round 7539 fix: the play counter, in one place so a start after the video ended counts and a
+  // resume after a pause does not. Returns true when this call counted a play.
+  function vpCountPlay7539(id, isPlaying) {
+    if (!isPlaying || !id || prefs.privateView) return false;
+    if (lastPlayId === id) return false;
+    lastPlayId = id;
+    stats.plays += 1; statsRec(id).plays += 1; saveStats(); renderStats();
+    return true;
+  }
+  function vpPlayEnded7539() { lastPlayId = null; }
+  window.__vpCountPlay7539 = vpCountPlay7539;
+  window.__vpPlayEnded7539 = vpPlayEnded7539;
   window.addEventListener("message", function (e) {
     if (!iframe || e.source !== iframe.contentWindow) return;
     if (e.origin !== YT_ORIGIN && e.origin !== "https://www.youtube.com") return;
@@ -8443,7 +8455,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       } else if (data.info === 0 || data.info === 5) rwPausedAt = 0;
       if (playing && prefs.dataSaver && curId && dsAppliedFor !== curId) { dsAppliedFor = curId; send("setPlaybackQuality", ["large"]); markActive(qualityChips, "large"); }
       if (playing && curId && prefs.qualityLock && !prefs.dataSaver && qlAppliedFor !== curId) { qlAppliedFor = curId; send("setPlaybackQuality", [prefs.quality || "auto"]); markActive(qualityChips, prefs.quality || "auto"); }
-      if (playing && curId && lastPlayId !== curId && !prefs.privateView) { lastPlayId = curId; stats.plays += 1; statsRec(curId).plays += 1; saveStats(); renderStats(); if (typeof window.__vpAutoFav338 === "function") window.__vpAutoFav338(curId); }
+      // Round 7539 fix: a play was counted once per video per session, so playing a video to its
+      // end and playing it again from the start counted nothing - "plays" stayed at one, the
+      // average per play was divided by a count that missed the replay, and the "Most replayed"
+      // insight, which needs two plays of the same video, could never fire for a song on loop. The
+      // count is the same rule the app already had (one per start, not one per resume), and the
+      // player's ended state clears the mark so the next start counts.
+      if (data.info === 0) vpPlayEnded7539();
+      if (vpCountPlay7539(curId, playing)) { if (typeof window.__vpAutoFav338 === "function") window.__vpAutoFav338(curId); }
       if (!playing && statsDirty) { statsDirty = false; saveStats(); renderStats(); }
       if (tpPlayLast === null) tpPlayLast = playing;
       else if (tpPlayLast !== playing) { tpPlayLast = playing; tpPop(); }
