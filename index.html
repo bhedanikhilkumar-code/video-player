@@ -3957,6 +3957,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    " of ": [" / ", " / "],
    " saved items.": [" सेव आइटम.", " સેવ આઇટમ."],
    "Nothing matches. Try another word.": ["कुछ नहीं मिला. दूसरा शब्द आज़माएं.", "કંઈ મળ્યું નહીં. બીજો શબ્દ અજમાવો."],
+   "Nothing matches. Include notes is off, so your notes were not searched.": ["कुछ नहीं मिला. नोट्स खोज बंद है, इसलिए आपके नोट्स नहीं खोजे गए.", "કંਈ મਲ਼્યું નહીં. નોંધ શોધ બંધ છે, તેથી તમારી નોંધ શોધાઈ નથી."],
    "sec": ["सेकंड", "સેકંડ"],
    "min": ["मि", "મિ"],
    "Nothing counted yet. Watch a video and your stats appear here.": ["अभी कुछ नहीं गिना गया. वीडियो देखें और आपके आंकड़े यहां आएंगे.", "હજી કંઈ ગણાયું નથી. વીડિયો જુઓ અને તમારા આંકડા અહીં આવશે."],
@@ -15683,6 +15684,26 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!it) return null;
     return libSearchHit202(it, qq);
   };
+  // Round 5639: does turning Include notes on actually show a row? Only a note that supplies
+  // the word the row's own text lacks counts, so the line below never promises a match that is
+  // not there. A row whose rules already fail stays out: the note cannot fix a length rule.
+  function libNoteWouldMatch5639(q) {
+    var p = sqParse259(q);
+    if (!p || !p.words.length) return false;
+    var lists = [lib.queue, lib.favs, lib.later, lib.hist];
+    for (var i = 0; i < lists.length; i++) {
+      var arr = lists[i] || [];
+      for (var j = 0; j < arr.length; j++) {
+        var it = arr[j];
+        if (!it || !it.id) continue;
+        if (libSearchHit202(it, q)) continue;
+        if (!libItemFilters5609(it, p)) continue;
+        var note = libNote5559(it.id).toLowerCase();
+        if (note && sqText259(note, p)) return true;
+      }
+    }
+    return false;
+  }
   function libNotesPaint202() {
     var b = $("libNotesBtn"); if (!b) return;
     b.textContent = T(libSearchNotes202 ? "Include notes: on" : "Include notes: off");
@@ -16296,6 +16317,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // length filters off. It stays out of the way with an empty box, with a match on
     // screen, and when no length filter is on.
     var lenOffBtn5556 = $("libSearchLenOffBtn5556");
+    // Round 5639 fix: Include notes is off by default, so a word that only a private note holds
+    // ended at "Nothing matches. Try another word." - the word was right and the setting was the
+    // reason. The line names the setting when turning it on would really show a row.
+    var noteOff5639 = !!q && !shown && !libSearchNotes202 && libNoteWouldMatch5639(q);
     // Round 5626 fix: Hide shorts, Only unwatched and Only rated hide the only match the way
     // a length chip does - the box said "Nothing matches. Try another word." while three
     // saved videos sat one chip away, and the way out stayed hidden. The chip covers them
@@ -16331,7 +16356,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // an empty library is the more useful thing to hear.
     var sq5636 = q ? sqParse259(q) : null;
     var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T(wordless5636 ? "Nothing matches these rules." : "Nothing matches. Try another word.") : T("Nothing saved yet to search. Play or save a video first."))) : "";
+    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T(wordless5636 ? "Nothing matches these rules." : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : "Nothing matches. Try another word.")) : T("Nothing saved yet to search. Play or save a video first."))) : "";
     qfHid5634Last = qfHid5634;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
   }
