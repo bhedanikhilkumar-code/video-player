@@ -37496,30 +37496,47 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // (never-played keep their order at the end); tap again for least played first. Undo
   // restores the time order. Hindi and Gujarati text, feature finder included.
   Object.assign(TR_MSG, {
+    "Sort: most played first": ["क्रम: सबसे ज़्यादा चले पहले", "ક્રમ: સૌથી વધુ વગાડેલા પહેલા"],
+    "Sort: least played first": ["क्रम: सबसे कम चले पहले", "ક્રમ: સૌથી ઓછા વગાડેલા પહેલા"],
+    "Sort Recently watched by play count, least played first": ["हाल में देखे गए को प्ले गिनती से क्रमित करें, सबसे कम चले पहले", "તાજેતરમાં જોયેલા ને પ્લે ગણતરીથી ગોથવો, સૌથી ઓછા વગાડેલા પહેલા"],
     "Sort Recently watched by play count, most played first": ["हाल में देखे गए को प्ले गिनती से क्रमित करें, सबसे ज़्यादा चले पहले", "તાજેતરમાં જોયેલા ને પ્લે ગણતરીથી ગોથવો, સૌથી વધુ વગાડેલા પહેલા"],
     "Watch some videos first - at least 2 with a play count are needed to sort.": ["\u092a\u0939\u0932\u0947 \u0915\u0941\u091b \u0935\u0940\u0921\u093f\u092f\u094b \u091a\u0932\u093e\u090f\u0901 - \u0915\u094d\u0930\u092e \u0915\u0947 \u0932\u093f\u090f \u0915\u092e \u0938\u0947 \u0915\u092e 2 \u092a\u094d\u0932\u0947 \u0917\u093f\u0928\u0924\u0940 \u0935\u093e\u0932\u0947 \u091a\u093e\u0939\u093f\u090f.", "\u0aaa\u0ab9\u0ac7\u0ab2\u0abe \u0a95\u0ac7\u0a9f\u0ab2\u0abe\u0a95 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab5\u0a97\u0abe\u0aa1\u0acb - \u0a95\u0acd\u0ab0\u0aae \u0aae\u0abe\u0a9f\u0ac7 \u0a93\u0a9b\u0abe\u0aae\u0abe\u0a82 \u0a93\u0a9b\u0abe 2 \u0aaa\u0acd\u0ab2\u0ac7 \u0a97\u0aa3\u0aa4\u0ab0\u0ac0\u0ab5\u0abe\u0ab3\u0abe \u0a9c\u0acb\u0a88\u0a8f."],
     "Recently watched sorted: most played first": ["हाल में देखे गए क्रमित: सबसे ज़्यादा चले पहले", "તાજેતરમાં જોયેલા ગોથવાયું: સૌથી વધુ વગાડેલા પહેલા"],
     "Recently watched sorted: least played first": ["हाल में देखे गए क्रमित: सबसे कम चले पहले", "તાજેતરમાં જોયેલા ગોથવાયું: સૌથી ઓછા વગાડેલા પહેલા"],
     "Recently watched restored": ["हाल में देखे गए पहले जैसा", "તાજેતરમાં જોયેલા પહેલા જેવું"]
   });
+  // Round 5654: this chip named the next direction instead of the order it applied, so after a
+  // most-played sort it read "Sort: least played first" over a most-played list, and a reload
+  // forgot the direction while the sorted order stayed in vp-library.v1. It now names what it
+  // sorted - remembered in vp-hsort5654.v1 like the queue's chips and the cards' - and Undo puts
+  // the name back with the order.
+  var hSort5654 = {};
+  try { var hSortRaw5654 = JSON.parse(localStorage.getItem("vp-hsort5654.v1") || "null"); if (hSortRaw5654 && typeof hSortRaw5654 === "object") hSort5654 = hSortRaw5654; } catch (e) {}
+  function hSortSave5654() { try { var v = JSON.stringify(hSort5654); if (typeof vpSafeSet475 === "function") vpSafeSet475("vp-hsort5654.v1", v); else localStorage.setItem("vp-hsort5654.v1", v); } catch (e) {} }
   (function () {
     var shuf = $("histShufBtn"); if (!shuf || !shuf.parentNode) return;
     var btn = document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "histSortPlaysBtn";
     shuf.parentNode.insertBefore(btn, shuf.nextSibling);
-    var nextMost = true;
+    var hPlays5654 = hSort5654.plays === "most" ? "most" : (hSort5654.plays === "least" ? "least" : "");
+    var nextMost = hPlays5654 !== "most";
     function playsOf(id) { var v = stats && stats.videos && stats.videos[id]; return v && v.plays ? v.plays : 0; }
-    function paint() { btn.textContent = nextMost ? T("Sort by most played") : T("Sort: least played first"); btn.setAttribute("aria-label", T("Sort Recently watched by play count, most played first")); }
+    function paint() {
+      btn.textContent = hPlays5654 === "most" ? T("Sort: most played first") : hPlays5654 === "least" ? T("Sort: least played first") : T("Sort by most played");
+      btn.setAttribute("aria-label", hPlays5654 === "least" ? T("Sort Recently watched by play count, least played first") : T("Sort Recently watched by play count, most played first"));
+    }
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
       var played = [], fresh = [];
       lib.hist.forEach(function (x) { if (x && x.id && playsOf(x.id) > 0) played.push(x); else fresh.push(x); });
       if (played.length < 2) { toast(T("Watch some videos first - at least 2 with a play count are needed to sort.")); return; }
+      var wasNextMost5654 = nextMost, prevHPlays5654 = hPlays5654;
       var snap = lib.hist.slice(), dir = nextMost ? -1 : 1;
       played.sort(function (a, b) { return dir * (playsOf(a.id) - playsOf(b.id)); });
       if (typeof histSort !== "undefined" && histSort && histSort.mode() !== "new") histSort.set("new");
       lib.hist = played.concat(fresh); var okLib7445_9 = saveLib(); renderLib();
-      if (okLib7445_9 !== false) toastUndo(dir === -1 ? T("Recently watched sorted: most played first") : T("Recently watched sorted: least played first"), function () { lib.hist = snap; saveLib(); renderLib(); }, T("Recently watched restored"));
-      nextMost = !nextMost; paint();
+      var nextHPlays5654 = dir === -1 ? "most" : "least";
+      if (okLib7445_9 !== false) toastUndo(dir === -1 ? T("Recently watched sorted: most played first") : T("Recently watched sorted: least played first"), function () { lib.hist = snap; saveLib(); renderLib(); nextMost = wasNextMost5654; hPlays5654 = prevHPlays5654; if (prevHPlays5654) hSort5654.plays = prevHPlays5654; else delete hSort5654.plays; hSortSave5654(); paint(); }, T("Recently watched restored"));
+      nextMost = !nextMost; hPlays5654 = nextHPlays5654; hSort5654.plays = hPlays5654; hSortSave5654(); paint();
     });
   })();
 
