@@ -82901,6 +82901,16 @@ html.low-fx #sleepPillPlus:active{transform:none}
    It moves above the mini player when that floats, and hides in cinema mode. */
 #sleepPill{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--vp-pill-kb,0px));transform:translate(-50%,8px); /* Round 3380: with left:50% and no width the pill shrank to its min-content inside the right half of the screen, so the countdown label broke into six lines and the pill stood 210x100 on every phone. Size it to its content, capped to the viewport, so the countdown stays one line (two at 320px). */width:max-content;max-width:calc(100vw - 32px);z-index:70;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:99px;border:1px solid var(--hairline);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s cubic-bezier(.2,.9,.3,1.2),bottom .25s ease;cursor:pointer}
 #sleepPill.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+/* Round 8713: at 200% zoom the pill is capped at 128px wide, but its row cannot shrink - the label, +10 and the
+   X are 176px of min-content - so the overflow spilled out of the pill and off the screen. Measured at 160x284
+   with the pill shown and the dock closed: pill 16..144, the label crushed to 61x78, +10 ending at 171.6 and the
+   X at 179.6..209.6, entirely past the 160px edge, so the only cancel control could not be reached. Below 200px
+   the pill takes the screen width and wraps: label on its own row, +10 and X under it, everything inside. */
+@media (max-width:200px){
+  #sleepPill{flex-wrap:wrap;justify-content:center;row-gap:6px;width:calc(100vw - 16px);max-width:calc(100vw - 16px);padding:8px 12px}
+  #sleepPillGo{flex:1 1 100%;min-width:0;justify-content:center;text-align:center;white-space:normal}
+  #sleepPillPlus,#sleepPillOff{flex:0 0 auto}
+}
 #sleepPill .sp-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);animation:r40Pulse 2s ease-in-out infinite}
 @keyframes r40Pulse{0%,100%{opacity:.45}50%{opacity:1}}
 html.cinema-on #sleepPill{display:none}
