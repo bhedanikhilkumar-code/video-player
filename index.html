@@ -19322,7 +19322,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // 228 even added a text-file save because there was no other way to keep it). The
       // export now carries it (validated like the other sections) and the import merges
       // it, an entry already on this device winning on the same url+kind.
-      dlHistory: (function () { var h = []; try { h = JSON.parse(localStorage.getItem("vp-dl-hist") || "[]"); } catch (e) {} if (!Array.isArray(h)) return []; return h.filter(function (x) { return x && typeof x.url === "string" && x.url && x.url.length <= 2000; }).slice(0, 10).map(function (x) { return { url: String(x.url), title: typeof x.title === "string" ? x.title.slice(0, 200) : "", kind: x.kind === "mp3" ? "mp3" : "video", t: typeof x.t === "number" ? x.t : 0 }; }); })(),
+      dlHistory: (function () { try { return window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist") || "[]")).slice(0, 10); } catch (e) { return []; } })(),
       // Round 236 fix 1: the Recently removed bin rode no backup - a restore on a new phone started with an empty bin.
       bin: typeof window.__vpBinExport === "function" ? window.__vpBinExport() : [],
       settings: { prefs: prefs, queueModes: queueModes, vmem: vmem } };
@@ -19658,15 +19658,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // downloader keeps it.
         var dn = 0;
         if (Array.isArray(d.dlHistory)) {
-          var curD = []; try { curD = JSON.parse(localStorage.getItem("vp-dl-hist") || "[]"); } catch (e) {} if (!Array.isArray(curD)) curD = [];
-          var seenD = {}; curD.forEach(function (x) { if (x && typeof x.url === "string") seenD[x.url + "|" + (x.kind === "mp3" ? "mp3" : "video")] = 1; });
+          var curD = []; try { curD = window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist") || "[]")); } catch (e) { curD = []; }
+          var seenD = {}; curD.forEach(function (x) { seenD[x.url + "|" + x.kind] = 1; });
           var impD3321 = {};
-          d.dlHistory.forEach(function (x) {
-            if (!x || typeof x.url !== "string" || !x.url || x.url.length > 2000) return;
-            var k = x.url + "|" + (x.kind === "mp3" ? "mp3" : "video");
+          window.__dlHistClean(d.dlHistory).forEach(function (x) {
+            var k = x.url + "|" + x.kind;
             if (seenD[k]) return;
             seenD[k] = 1; impD3321[k] = 1;
-            curD.push({ url: x.url, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", kind: x.kind === "mp3" ? "mp3" : "video", t: typeof x.t === "number" ? x.t : 0 });
+            curD.push(x);
             dn++;
           });
           if (dn) {
@@ -20393,9 +20392,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   (function () {
     var btn = $("dlHistCopy"); if (!btn) return;
     btn.addEventListener("click", function () {
-      var h = []; try { h = JSON.parse(localStorage.getItem("vp-dl-hist")); } catch (e) {}
-      if (!Array.isArray(h)) h = [];
-      h = h.filter(function (x) { return x && typeof x.url === "string" && x.url; });
+      var h = []; try { h = window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist"))); } catch (e) { h = []; }
       if (!h.length) { toast(T("Nothing to copy yet.")); return; }
       var text = h.map(function (x, i) { return (i + 1) + ". " + (x.title ? String(x.title) + (x.kind === "mp3" ? " (MP3)" : "") + " - " : (x.kind === "mp3" ? "(MP3) " : "")) + x.url; }).join("\n");
       window.vpCopySafe(text, function (ok) { toast(ok ? T("Download list copied.") : T("Could not copy. Try again.")); });
@@ -20418,9 +20415,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   (function () {
     var btn = $("dlHistTxtBtn"); if (!btn) return;
     btn.addEventListener("click", function () {
-      var h = []; try { h = JSON.parse(localStorage.getItem("vp-dl-hist")); } catch (e) {}
-      if (!Array.isArray(h)) h = [];
-      h = h.filter(function (x) { return x && typeof x.url === "string" && x.url; });
+      var h = []; try { h = window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist"))); } catch (e) { h = []; }
       if (!h.length) { toast(T("Nothing to copy yet.")); return; }
       var text = h.map(function (x, i) { return (i + 1) + ". " + (x.title ? String(x.title) + (x.kind === "mp3" ? " (MP3)" : "") + " - " : (x.kind === "mp3" ? "(MP3) " : "")) + x.url; }).join("\n") + "\n";
       try {
@@ -69752,7 +69747,23 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
   });
   var HK = "vp-dl-hist", histEl = $("dlHist"), histWrap = $("dlHistWrap");
-  function histGet() { try { var v = JSON.parse(localStorage.getItem(HK)); return Array.isArray(v) ? v.filter(function (x) { return x && typeof x === "object"; }) : []; } catch (e) { return []; } }
+  // Round 8210: five readers of vp-dl-hist each decided for themselves what a usable download row was,
+  // and the Recent downloads card decided nothing at all - a row with no url still drew a chip, and
+  // clicking it typed "undefined" into the downloader box and started a fetch for it. One cleaner now
+  // serves the card, the backup export, the restore, Copy list and Save as text file, so a row that
+  // cannot be downloaded is never drawn, never carried in a backup and never written into a list.
+  window.__dlHistClean = function (v) {
+    var out = [], i, x;
+    if (!Array.isArray(v)) return out;
+    for (i = 0; i < v.length; i++) {
+      x = v[i];
+      if (!x || typeof x !== "object" || Array.isArray(x)) continue;
+      if (typeof x.url !== "string" || !x.url || x.url.length > 2000) continue;
+      out.push({ url: x.url, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", kind: x.kind === "mp3" ? "mp3" : "video", t: typeof x.t === "number" && isFinite(x.t) ? x.t : 0 });
+    }
+    return out;
+  };
+  function histGet() { try { return window.__dlHistClean(JSON.parse(localStorage.getItem(HK))); } catch (e) { return []; } }
   function histAdd(it) { var h = histGet().filter(function (x) { return !(x.url === it.url && x.kind === it.kind); }); h.unshift(it); try { localStorage.setItem(HK, JSON.stringify(h.slice(0, 10))); } catch (e) {} histRender(); }
   function histRender() {
     var h = histGet(); histWrap.hidden = !h.length; histEl.innerHTML = "";
