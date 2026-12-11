@@ -19781,7 +19781,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (lastNew7648["vp-restorepoints.v1"]) add7650(T("Restore points") + " " + T("restored: ") + lastNew7648["vp-restorepoints.v1"] + ".", false);
         if (lastNew7648["vp-offline-links.v1"]) add7650(T("Links saved while offline") + " " + T("restored: ") + lastNew7648["vp-offline-links.v1"] + ".", false);
         if (pnLoops3317) add7650(T("Practice loops restored: ") + pnLoops3317 + ".", false);
-        if (more7650) libBackupMsg.textContent += " " + T("and {n} more kinds of saved data.").replace("{n}", more7650);
+        if (more7650) libBackupMsg.textContent += " " + T("{n} more kinds of saved data restored.").replace("{n}", more7650);
         if (ledger7650.length) { try { localStorage.setItem("vp-lastrestore.v1", JSON.stringify({ at: Date.now(), text: ledger7650.join(" ") })); } catch (eLedger7650) {} }
         if (gotSettings) { if (!prefOk7426) { libBackupMsg.textContent += " " + T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); } else { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026"); setTimeout(function () { location.reload(); }, 1200); } }
       } catch (e) { libBackupMsg.textContent = T("That file could not be read. Use a backup file made by this app."); }
@@ -32542,7 +32542,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "Biggest items": ["सबसे बड़े हिस्से", "સૌથી મોટા ભાગ"],
     "Library (lists and history)": ["लाइब्रेरी (सूचियां और हिस्ट्री)", "લાઇબ્રેરી (યાદીઓ અને હિસ્ટ્રી)"],
     "Last restore": ["पिछली बार वापस आया", "છેલ્લી વખત પાછું આવ્યું"],
-    "and {n} more kinds of saved data.": ["और {n} तरह का सेव डेटा", "અને {n} પ્રકારનો સાચવેલો ડેટા"],
+    "{n} more kinds of saved data restored.": ["और {n} तरह का सेव डेटा", "અને {n} પ્રકારનો સાચવેલો ડેટા"],
     "Other data": ["अन्य डेटा", "અન્ય ડેટા"],
     "Per-video memory": ["हर वीडियो की याददाश्त", "દરેક વીડિયોની યાદદાસ્ત"],
     "Archive": ["आर्काइव", "આર્કાઇવ"],
