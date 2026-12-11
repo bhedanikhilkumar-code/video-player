@@ -21354,7 +21354,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     ["#favCtlBar", "Often used controls", "अक्सर इस्तेमाल होने वाले कंट्रोल", "વારંવાર વપરાતા કંટ્રોલ"],
     ["#laterNudgeX", "Hide for today", "आज के लिए छिपाएं", "આજ માટે છુપાવો"],
     ["#tipHideBtn", "Hide tips for today", "आज के लिए टिप्स छिपाएं", "આજ માટે ટિપ્સ છુપાવો"],
-    ["nav.feat-nav", "All features", "सभी सुविधाएं", "બધી સુવિધાઓ"],
+    // Round 5986 fix (w2): this row pointed at "nav.feat-nav", but the element carrying the words is
+    // the nav inside the band - the band itself is a div - so the selector matched nothing and the
+    // menu's spoken name stayed "All features" on Hindi and Gujarati. It goes by the nav's id now.
+    ["#featNav", "All features", "सभी सुविधाएं", "બધી સુવિધાઓ"],
     ["aside.side", "Queue, favourites and recent videos", "कतार, पसंदीदा और हाल के वीडियो", "કતાર, મનપસંદ અને તાજેતરના વીડિયો"],
     ["#plPick", "Choose a playlist", "प्लेलिस्ट चुनें", "પ્લેલિસ્ટ પસંદ કરો"],
     ["#libScope", "Search in", "इसमें खोजें", "આમાં શોધો"],
