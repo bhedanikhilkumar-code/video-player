@@ -15702,6 +15702,36 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (note && sqText259(note, p)) return true;
       }
     }
+    // Round 5640: a playlist row can match on a note inside it (round 5613), and the archived
+    // shelf answers the same predicate, so the line has to see both - otherwise the same note
+    // got the old advice inside a playlist and the new line on a list row.
+    if (typeof playlists !== "undefined" && playlists) {
+      for (var k = 0; k < playlists.length; k++) {
+        var pl = playlists[k];
+        if (!pl || !pl.items || !pl.items.length) continue;
+        var noteInPl = false, hay = String(pl.name || "").toLowerCase();
+        pl.items.forEach(function (x) {
+          if (!x || !x.id) return;
+          hay += " " + (x.title || "").toLowerCase() + " " + x.id + " " + customName480(x.id).toLowerCase();
+          if (noteInPl) return;
+          var n = libNote5559(x.id).toLowerCase();
+          if (n && sqText259(n, p)) noteInPl = true;
+        });
+        if (!noteInPl) continue;
+        if (sqText259(hay, p)) continue;
+        var itemFilters = p.ops.length || (p.tags && p.tags.length) || (p.chans && p.chans.length);
+        if (!itemFilters || pl.items.some(function (x) { return x && x.id && libItemFilters5609(x, p); })) return true;
+      }
+    }
+    if (typeof archData388 !== "undefined" && Array.isArray(archData388)) {
+      for (var a = 0; a < archData388.length; a++) {
+        var ai = archData388[a];
+        if (!ai || !ai.id || libSearchHit202(ai, q)) continue;
+        if (!libItemFilters5609(ai, p)) continue;
+        var an = libNote5559(ai.id).toLowerCase();
+        if (an && sqText259(an, p)) return true;
+      }
+    }
     return false;
   }
   function libNotesPaint202() {
