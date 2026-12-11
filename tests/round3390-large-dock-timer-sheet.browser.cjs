@@ -29,6 +29,9 @@ require('./round538-harness.cjs')(async ({p,c}) => {
       },paused);
       const chip=p.locator('#miniSleepBtn304');
       await p.waitForFunction(()=>document.getElementById('miniSleepBtn304').getAttribute('aria-haspopup')==='dialog',null,{timeout:2500});
+      // Round 3391: a confirmation note now owns the dock row while it shows, so the
+      // countdown chip is hidden for those seconds. Measure the chip once the note has gone.
+      await chip.waitFor({state:'visible',timeout:14000});
       const large=await p.locator('#playerDock').boundingBox(), t=await chip.boundingBox();
       assert.equal(large.width, fullLandscape, 'the active timer does not shrink Large');
       assert.ok(large.width >= standard+60, 'Large remains wider than Standard');
@@ -63,6 +66,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   assert.equal((await p.locator('#playerDock').boundingBox()).width, fullPortrait);
   await p.setViewportSize({width:568,height:320});
   await p.waitForFunction(()=>document.getElementById('miniSleepBtn304').getAttribute('aria-haspopup')==='dialog');
+  await p.locator('#miniSleepBtn304').waitFor({state:'visible',timeout:14000});
   await tap('miniSleepBtn304');
   await tap('miniSleepOff3390');
   await p.locator('#miniSleepSheet3390').waitFor({state:'hidden'});

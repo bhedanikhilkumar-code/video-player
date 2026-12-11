@@ -1383,6 +1383,19 @@ body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,
 #vpToast{display:flex;align-items:center;gap:8px}
 #vpToastClose{flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:none;color:inherit;font:inherit;font-size:16px;line-height:1;opacity:.65;cursor:pointer;pointer-events:auto}
 #vpToastClose:hover,#vpToastClose:focus-visible{opacity:1}
+/* Round 3391: one slot, first in the dock row. The toast wins until it closes. */
+#miniTools > #vpToast:not(.show){display:none}
+body:has(#playerDock.is-mini) #playerDock #miniTools:has(> #vpToast.show) #miniSleepBtn304{display:none}
+/* A live timer shows the sleep pill, and that variant's bottom rule outweighs a plain
+   dock rule; match its weight so the note really leaves the fixed bottom edge. */
+body:has(#playerDock.is-mini) #playerDock #miniTools > #vpToast.show{
+  position:relative;inset:auto;transform:none;animation:none;transition:none;order:-3;
+  flex:1 0 100%;width:100%;max-width:100%;min-width:0;min-height:44px;
+  padding:0 8px;box-shadow:none;margin:0;justify-content:flex-start;
+}
+#miniTools > #vpToast .vp-toast-text3391{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:has(#playerDock.is-mini) #playerDock #miniTools > #vpToast button{flex:none;min-width:44px;min-height:44px;margin:0}
+
 @media (prefers-reduced-motion:reduce){#vpToast{transition:none;}}
 </style>
 <style id="ux-marks">
@@ -4246,6 +4259,37 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     return true;
   }
   if (!meterDock3353()) document.addEventListener("DOMContentLoaded", meterDock3353);
+  // Round 3391: Large fills short landscape. Give the note the timer chip's row slot
+  // instead of squeezing it into a side column. Keep the same node, timer and Undo.
+  var inlineToast3391 = matchMedia("(orientation:landscape) and (max-height:520px)");
+  function placeToast3391(refresh) {
+    if (!toastEl) return;
+    var tools = document.querySelector("#playerDock.is-mini.mini-lg304 #miniTools");
+    var host = inlineToast3391.matches && tools && !document.querySelector(".vp-lock-veil") ? tools : document.body;
+    if (toastEl.parentNode === host && (!refresh || host === tools)) return;
+    if (toastEl.matches(":popover-open")) toastEl.hidePopover();
+    if (host === tools) {
+      toastEl.removeAttribute("popover");
+      host.prepend(toastEl);
+    } else {
+      host.appendChild(toastEl);
+      if (typeof toastEl.showPopover === "function") {
+        try { toastEl.setAttribute("popover", "manual"); toastEl.showPopover(); }
+        catch (e) { toastEl.removeAttribute("popover"); }
+      }
+    }
+  }
+  inlineToast3391.addEventListener("change", function () { if (toastEl && toastEl.classList.contains("show")) placeToast3391(false); });
+  // The main script runs in the head, so the dock does not exist yet; the meter above
+  // defers the same way. Observing a missing node killed the whole app at startup.
+  function watchDock3391() {
+    var dock = $("playerDock");
+    if (!dock) return false;
+    new MutationObserver(function () { if (toastEl && toastEl.classList.contains("show")) placeToast3391(false); })
+      .observe(dock, {attributes:true, attributeFilter:["class"]});
+    return true;
+  }
+  if (!watchDock3391()) document.addEventListener("DOMContentLoaded", watchDock3391);
   function toast(msg, ms) {
     if (!msg) return;
     // Round 3332: the toast is fixed to the bottom edge, which is exactly where the
@@ -4307,7 +4351,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // is replaced before it was used is handed back (its flag reset) so it can be shown again on a later visit.
       carry = carry.filter(function (cb) { if (!cb.classList.contains("vp-offer")) return true; if (typeof cb._displaced === "function") cb._displaced(); return false; });
     }
-    toastEl.textContent = msg;
+    var text3391 = document.createElement("span");
+    text3391.className = "vp-toast-text3391";
+    text3391.textContent = msg;
+    toastEl.replaceChildren(text3391);
     toastEl._undo = null;
     carry.forEach(function (cb) { toastEl.appendChild(cb); });
     toastEl._undo = carry[0] || null;
@@ -4319,15 +4366,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 195 fix: the docked mini player lives in the browser's top layer, so a
     // toast (z-index only) landed behind it on a phone. The toast now joins the top
     // layer again on every note, after the mini player, so it always paints on top.
-    if (typeof toastEl.showPopover === "function") {
-      try {
-        if (!toastEl.hasAttribute("popover")) toastEl.setAttribute("popover", "manual");
-        if (toastEl.matches(":popover-open")) toastEl.hidePopover();
-        toastEl.showPopover();
-      } catch (e) { toastEl.removeAttribute("popover"); }
-    }
+    placeToast3391(true);
     toastEl.classList.remove("show"); void toastEl.offsetWidth;
     toastEl.classList.add("show");
+    if (toastEl.parentNode.id === "miniTools") toastEl.parentNode.scrollTop = 0;
     clearTimeout(toastTimer);
     var showMs = ms || 2200;
     if (carry.length && showMs < 6000) showMs = 6000;
