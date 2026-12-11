@@ -16584,8 +16584,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!add.length) { showLibErr(T(full ? "The queue is full (50 videos)." : "Everything that matches is already in the queue.")); return; }
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); if (!x.title && typeof fetchTitle === "function") fetchTitle(x.id); });
-    saveLib(); renderLib();
-    toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full ? " \u00b7 " + full + " " + T("left out - queue is full") : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    var okLib7442_1 = saveLib(); renderLib();
+    if (okLib7442_1 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full ? " \u00b7 " + full + " " + T("left out - queue is full") : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
   });
 
   // Copy search matches (round 232 new 2): Queue matches sends every hit to the queue,
@@ -16676,8 +16676,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!add358.length) { showLibErr(T(full358 ? "Watch later is full (50 videos). Remove one first." : "Everything that matches is already in Watch later.")); return; }
     showLibErr("");
     add358.forEach(function (x) { lib.later.push(x); if (!x.title && typeof fetchTitle === "function") fetchTitle(x.id); });
-    saveLib(); renderLib();
-    toastUndo((add358.length === 1 ? "1 " + T("video saved to Watch later") : add358.length + " " + T("videos saved to Watch later")) + (full358 ? " · " + full358 + " " + T("left out - Watch later is full") : ""), function () { lib.later = snap358; saveLib(); renderLib(); }, T("Watch later restored"));
+    var okLib7442_7 = saveLib(); renderLib();
+    if (okLib7442_7 !== false) toastUndo((add358.length === 1 ? "1 " + T("video saved to Watch later") : add358.length + " " + T("videos saved to Watch later")) + (full358 ? " · " + full358 + " " + T("left out - Watch later is full") : ""), function () { lib.later = snap358; saveLib(); renderLib(); }, T("Watch later restored"));
   });
   setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Save search matches to Watch later", "#libLaterMatchBtn"); }, 0);
 
@@ -17716,8 +17716,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var snapQ326 = lib.queue.slice(), spQ326 = qPos, nQ326 = 0, fullQ326 = 0;
         un.forEach(function (x) { if (findIn(lib.queue, x.id) >= 0) return; if (lib.queue.length >= 50) { fullQ326++; return; } lib.queue.push({ id: x.id, title: x.title }); nQ326++; });
         if (!nQ326) { plSay(fullQ326 ? T("The queue is full at 50 videos.") : T("Everything in this playlist is watched or already queued.")); return; }
-        saveLib(); renderLib();
-        toastUndo(T("Added ") + nQ326 + " " + (nQ326 === 1 ? T("video") : T("videos")) + T(" to the queue.") + (fullQ326 ? " " + fullQ326 + " " + T("left out - the queue holds 50 videos.") : ""), function () { lib.queue = snapQ326; qPos = spQ326; saveLib(); renderLib(); }, T("Queue restored"));
+        var okLib7442_8 = saveLib(); renderLib();
+        if (okLib7442_8 !== false) toastUndo(T("Added ") + nQ326 + " " + (nQ326 === 1 ? T("video") : T("videos")) + T(" to the queue.") + (fullQ326 ? " " + fullQ326 + " " + T("left out - the queue holds 50 videos.") : ""), function () { lib.queue = snapQ326; qPos = spQ326; saveLib(); renderLib(); }, T("Queue restored"));
       });
       qUnwBtn326.setAttribute("aria-label", T("Queue the unwatched videos of this playlist after the playing queue") + ": " + pl.name);
       // Queue a playlist's top rated (round 326 new 5): favourites and Watch later can
@@ -17749,8 +17749,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           });
         if (!addQT.length) { plSay(fullQT7413 ? T("The queue is full at 50 videos.") : T("No videos in this playlist rated 4 or 5 stars to add.")); return; }
         addQT.forEach(function (x) { lib.queue.push(x); });
-        saveLib(); renderLib();
-        toastUndo((addQT.length === 1 ? T("1 video added to the queue") : addQT.length + " " + T("videos added to the queue")) + (fullQT7413 ? " " + fullQT7413 + " " + T("left out - the queue holds 50 videos.") : ""), function () { lib.queue = snapQT; qPos = spQT; saveLib(); renderLib(); }, T("Queue restored"));
+        var okLib7442_9 = saveLib(); renderLib();
+        if (okLib7442_9 !== false) toastUndo((addQT.length === 1 ? T("1 video added to the queue") : addQT.length + " " + T("videos added to the queue")) + (fullQT7413 ? " " + fullQT7413 + " " + T("left out - the queue holds 50 videos.") : ""), function () { lib.queue = snapQT; qPos = spQT; saveLib(); renderLib(); }, T("Queue restored"));
       });
       qTopBtn326.setAttribute("aria-label", T("Queue this playlist's videos rated 4 or 5 stars, best first") + ": " + pl.name);
       // Round 233 new 2: Save a playlist to Watch later - the queue could be parked whole
@@ -17771,9 +17771,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           lib.later.push({ id: x.id, title: x.title || titleFor(x.id) || "", ts: Date.now() }); nWL++;
         });
         if (!nWL) { plSay(dupWL ? T("Those videos are already in Watch later (or the list is full at 50).") : T("Watch later is full at 50 videos.")); return; }
-        saveLib(); renderLib();
+        var okLib7442_10 = saveLib(); renderLib();
         plSay(T("Parked in Watch later:") + " " + nWL + " (" + pl.name + ")." + (fullWL ? " " + fullWL + " " + T("left out - Watch later is full at 50.") : ""));
-        toastUndo(T("Parked in Watch later:") + " " + nWL, function () { lib.later = snapWL; saveLib(); renderLib(); }, T("Watch later list restored"));
+        if (okLib7442_10 !== false) toastUndo(T("Parked in Watch later:") + " " + nWL, function () { lib.later = snapWL; saveLib(); renderLib(); }, T("Watch later list restored"));
       });
       btn(T("Queue playlist next"), "", function () { plQueueNext202(pl); });
       btn(T("Compare"), "", function () { plCompareOpen202(pl); });
@@ -23305,8 +23305,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (findIn(lib.queue, item.id) >= 0) { toast(T("Already in the queue")); return; }
         if (lib.queue.length >= 50) { toast(T("The queue is full at 50 videos.")); return; }
         lib.queue.push({ id: item.id, title: item.title || titleFor(item.id) });
-        saveLib(); renderLib();
-        toastUndo(T("Added to queue"), function () { var qiU = findIn(lib.queue, item.id); if (qiU >= 0) { lib.queue.splice(qiU, 1); saveLib(); renderLib(); } }, T("Removed from queue"));
+        var okLib7442_11 = saveLib(); renderLib();
+        if (okLib7442_11 !== false) toastUndo(T("Added to queue"), function () { var qiU = findIn(lib.queue, item.id); if (qiU >= 0) { lib.queue.splice(qiU, 1); saveLib(); renderLib(); } }, T("Removed from queue"));
       });
       li.appendChild(open); li.appendChild(so452); li.appendChild(q452); li.appendChild(act); ul.appendChild(li);
     });
@@ -23398,8 +23398,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     });
     if (!add.length) { toast(T("No continue watching videos to add - they are all queued (or the queue is full).")); return; }
     add.forEach(function (x) { lib.queue.push(x); });
-    saveLib(); renderLib();
-    toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7404 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7404) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    var okLib7442_2 = saveLib(); renderLib();
+    if (okLib7442_2 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7404 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7404) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
   });
 
   // Shuffle play Continue watching (round 221 new 2): the card could line every unfinished
@@ -26511,8 +26511,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       });
       if (!added) { toast(T("Those videos are already in the queue (or the queue is full at 50).")); return; }
       var mins = Math.max(1, Math.round(planState.total / 60));
-      saveLib(); renderLib();
-      toast(T("Added ") + added + " " + (added === 1 ? T("video") : T("videos")) + T(" to the queue.") + " ~" + mins + " " + T("min"));
+      var okLib7442_12 = saveLib(); renderLib();
+      if (okLib7442_12 !== false) toast(T("Added ") + added + " " + (added === 1 ? T("video") : T("videos")) + T(" to the queue.") + " ~" + mins + " " + T("min"));
       planState = null; laterPlanPaint();
       var m = $("laterPlanMsg"); if (m) m.textContent = "";
     });
@@ -29878,8 +29878,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (!add.length) { showLibErr(T(full ? "The queue is full (50 videos)." : "No favourites to add to the queue.")); return; }
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
-    saveLib(); renderLib();
-    toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full ? " · " + full + " " + T("left out - queue is full") : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    var okLib7442_3 = saveLib(); renderLib();
+    if (okLib7442_3 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full ? " · " + full + " " + T("left out - queue is full") : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
   });
 
   // Trim old history (round 172): Recently watched only had Clear, which wipes everything,
@@ -30849,8 +30849,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       });
       if (!add.length) { toast(fullO7418 ? T("The queue is full at 50 videos.") : T("Nothing old to queue: every Watch later video is snoozed, watched or already queued.")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
-      saveLib(); renderLib();
-      toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (fullO7418 ? " " + fullO7418 + " " + T("left out - the queue holds 50 videos.") : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      var okLib7442_4 = saveLib(); renderLib();
+      if (okLib7442_4 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (fullO7418 ? " " + fullO7418 + " " + T("left out - the queue holds 50 videos.") : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
     });
   })();
 
@@ -30880,8 +30880,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (typeof x.why === "string" && x.why.trim()) r.why = x.why;
         lib.queue.push(r);
       });
-      saveLib(); renderLib();
-      toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (left7402 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", left7402) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      var okLib7442_5 = saveLib(); renderLib();
+      if (okLib7442_5 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (left7402 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", left7402) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
     });
   })();
 
@@ -30907,8 +30907,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       });
       if (!add.length) { toast(T("Nothing in history was last watched yesterday (or it is all queued already).")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
-      saveLib(); renderLib();
-      toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7403 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7403) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      var okLib7442_6 = saveLib(); renderLib();
+      if (okLib7442_6 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7403 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7403) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
     });
   })();
 
@@ -31223,7 +31223,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           if (b.list === "later" && lib.later.length >= 50) { toast(T("Watch later is full (50 videos).")); return; }
           var it = b.item; if (b.list === "later") it.ts = it.ts || Date.now();
           binItems = binItems.filter(function (x) { return x !== b; }); binSave();
-          list.unshift(it); saveLib(); renderLib(); paint(); toast(T("Restored"));
+          list.unshift(it); var okLib7442_13 = saveLib(); renderLib(); paint(); if (okLib7442_13 !== false) toast(T("Restored"));
         });
         row.appendChild(t); row.appendChild(r); listEl.appendChild(row);
       });
@@ -31344,7 +31344,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (typeof x.why === "string" && x.why.trim()) q.why = x.why;
         lib.queue.push(q); n++;
       });
-      if (n) { saveLib(); renderLib(); toastUndo(T("Added to the queue") + " " + n + (fullQ7353 ? " " + fullQ7353 + " " + T("left out - the queue holds 50 videos.") : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored")); } else toast(fullQ7353 ? T("The queue is full at 50 videos.") : T("Already in that list."));
+      if (n) { var okLib7442_14 = saveLib(); renderLib(); if (okLib7442_14 !== false) toastUndo(T("Added to the queue") + " " + n + (fullQ7353 ? " " + fullQ7353 + " " + T("left out - the queue holds 50 videos.") : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored")); } else toast(fullQ7353 ? T("The queue is full at 50 videos.") : T("Already in that list."));
       chosen = {}; decorate(); count();
     });
     function snapLists() { return JSON.stringify({ f: lib.favs, l: lib.later }); }
@@ -32328,8 +32328,8 @@ function paint(){var f={};lib.favs.forEach(function(x){f[x.id]=1;});n=lib.later.
 b.textContent=T('Also in Favourites:')+' '+n+' - '+T('remove from Watch later');}
 b.addEventListener('click',function(){var f={};lib.favs.forEach(function(x){f[x.id]=1;});var snap=lib.later.slice();
 var pinKept7369=snap.filter(function(x){return f[x.id]&&x.pin===true;}).length;
-lib.later=snap.filter(function(x){return !(f[x.id]&&x.pin!==true);});var gone=snap.length-lib.later.length;if(!gone){if(pinKept7369)toast(T('The overlapping videos are all pinned - unpin them first.'));return;}saveLib();renderLib();
-toastUndo(T('Removed from Watch later:')+' '+gone+(pinKept7369?' · '+pinKept7369+' '+T('pinned videos were kept'):''),function(){lib.later=snap;saveLib();renderLib();},T('Watch later list restored'));});
+lib.later=snap.filter(function(x){return !(f[x.id]&&x.pin!==true);});var gone=snap.length-lib.later.length;if(!gone){if(pinKept7369)toast(T('The overlapping videos are all pinned - unpin them first.'));return;}var okLib7442_17 = saveLib();renderLib();
+if (okLib7442_17 !== false) toastUndo(T('Removed from Watch later:')+' '+gone+(pinKept7369?' · '+pinKept7369+' '+T('pinned videos were kept'):''),function(){lib.later=snap;saveLib();renderLib();},T('Watch later list restored'));});
 var mo=window.MutationObserver?new MutationObserver(function(){mo.disconnect();paint();attach();}):null;
 function attach(){if(!mo)return;['laterList','favList'].forEach(function(id){var e=$(id);if(e)mo.observe(e,{childList:true});});}
 attach();(window.__relang=window.__relang||[]).push(paint);paint();})();
@@ -36009,8 +36009,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         lib.queue.push(r); n++;
       });
       if (!n) { toast(T("The queue is full at 50 videos. Remove some first.")); return; }
-      saveLib(); renderLib(); paint();
-      toastUndo((n === 1 ? T("1 video added to the queue") : T("{n} favourites added to the queue").replace("{n}", n)) + (full7400 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7400) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); paint(); }, T("Queue restored"));
+      var okLib7442_15 = saveLib(); renderLib(); paint();
+      if (okLib7442_15 !== false) toastUndo((n === 1 ? T("1 video added to the queue") : T("{n} favourites added to the queue").replace("{n}", n)) + (full7400 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7400) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); paint(); }, T("Queue restored"));
     }
     $("dustAll").addEventListener("click", function () { add(pick()); });
     (window.__libPaint = window.__libPaint || []).push(function () { if (card.open) paint(); });
@@ -36049,8 +36049,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function drop(test) {
       var snap = lib.later.slice(), keep = lib.later.filter(function (x) { return !test(x); }), n = snap.length - keep.length;
       if (!n) return;
-      lib.later = keep; saveLib(); renderLib(); paint();
-      toastUndo(T("{n} removed from Watch later").replace("{n}", n), function () { lib.later = snap; saveLib(); renderLib(); paint(); }, T("Watch later restored"));
+      lib.later = keep; var okLib7442_16 = saveLib(); renderLib(); paint();
+      if (okLib7442_16 !== false) toastUndo(T("{n} removed from Watch later").replace("{n}", n), function () { lib.later = snap; saveLib(); renderLib(); paint(); }, T("Watch later restored"));
     }
     $("loQ").addEventListener("click", function () { drop(inQ); });
     $("loF").addEventListener("click", function () { drop(inF); });
