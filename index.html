@@ -15346,6 +15346,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var libSearchNotes202 = false;
   Object.assign(TR_MSG, {
     "Search all lists": ["सभी सूचियों में खोजें", "બધી યાદીઓમાં શોધો"],
+    "Nothing saved yet to search. Play or save a video first.": ["खोजने के लिए अभी कुछ सेव नहीं. पहले कोई वीडियो चलाएं या सेव करें.", "શોધવા માટે હજી કંઈ સાચવ્યું નથી. પહેલાં કોઈ વિડિયો ચલાવો કે સાચવો."],
     "Turn off length filters": ["लंबाई फ़िल्टर बंद करें", "લંબાઈ ફિલ્ટર બંધ કરો"],
     "Turn off the list filters": ["सूची फ़िल्टर बंद करें", "યાદી ફિલ્ટર બંધ કરો"],
     "Turn off the filters": ["फ़िल्टर बंद करें", "ફિલ્ટર બંધ કરો"],
@@ -16107,6 +16108,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
     // Round 5631: the counts the walk above collected are the only honest answer to "does this
     // list have a row on screen", so the heading pass asks them instead of re-reading the page.
+    // Round 5633: "Nothing matches" blames the word, which is wrong when there is nothing saved
+    // to search at all - and round 5631 took the empty lists' own hints off the page while the
+    // box has text, so a brand-new library had nothing left to say why the search came up empty.
+    function libAnySaved5633() {
+      var n5633 = (lib.queue ? lib.queue.length : 0) + (lib.favs ? lib.favs.length : 0) + (lib.later ? lib.later.length : 0) + (lib.hist ? lib.hist.length : 0);
+      if (typeof archData388 !== "undefined" && Array.isArray(archData388)) n5633 += archData388.length;
+      if (typeof playlists !== "undefined" && Array.isArray(playlists)) playlists.forEach(function (pl5633) { n5633 += (pl5633 && pl5633.items && pl5633.items.length) || 0; });
+      return n5633 > 0;
+    }
     function libHasPart5631(ul) {
       for (var i5631 = 0; i5631 < parts.length; i5631++) if (parts[i5631].el === ul) return true;
       return false;
@@ -16185,7 +16195,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         });
       });
     }
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : T("Nothing matches. Try another word.")) : "";
+    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T("Nothing matches. Try another word.") : T("Nothing saved yet to search. Play or save a video first."))) : "";
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
   }
   if (libSearch) {
