@@ -44290,9 +44290,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       }
       var total = 0, best = days[0];
       days.forEach(function (d) { total += d.secs; if (d.secs > best.secs) best = d; });
+      // Round 3487 fix: the shared card counted a day as a streak day from a fraction of a second,
+      // while the activity calendar's own streak, its shaded squares and the month report's "Days
+      // with watching" all need a whole second. One 0.4 sec day made the card claim a day more than
+      // the panel showed. The card counts whole seconds now, so the two agree.
       var streak = 0, sd = new Date();
-      if ((stats.days[dayKey(sd)] || 0) <= 0) sd = new Date(sd.getTime() - 86400000);
-      while ((stats.days[dayKey(sd)] || 0) > 0) { streak++; sd = new Date(sd.getTime() - 86400000); if (streak > 3660) break; }
+      var streakSecs3487 = function (d) { return Math.floor(stats.days[dayKey(d)] || 0); };
+      if (streakSecs3487(sd) <= 0) sd = new Date(sd.getTime() - 86400000);
+      while (streakSecs3487(sd) > 0) { streak++; sd = new Date(sd.getTime() - 86400000); if (streak > 3660) break; }
       var th = theme294(), W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
       var c = cv.getContext("2d");
       var g = c.createLinearGradient(0, 0, W, H); th.stops.forEach(function (sp) { g.addColorStop(sp[0], sp[1]); });
@@ -77121,9 +77126,13 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     }
     var total = 0, best = days[0];
     days.forEach(function (d) { total += d.secs; if (d.secs > best.secs) best = d; });
+    // Round 3487 fix: same as the month card - the week card counted a day as a streak day from a
+    // fraction of a second, so a 0.4 sec day made the shared picture claim a streak one day longer
+    // than the activity calendar's own streak. Whole seconds only, like the calendar.
     var streak = 0, sd = new Date();
-    if ((st.days[dayKey(sd)] || 0) <= 0) sd = new Date(sd.getTime() - 86400000);
-    while ((st.days[dayKey(sd)] || 0) > 0) { streak++; sd = new Date(sd.getTime() - 86400000); if (streak > 3660) break; }
+    var streakSecs3487b = function (d) { return Math.floor(st.days[dayKey(d)] || 0); };
+    if (streakSecs3487b(sd) <= 0) sd = new Date(sd.getTime() - 86400000);
+    while (streakSecs3487b(sd) > 0) { streak++; sd = new Date(sd.getTime() - 86400000); if (streak > 3660) break; }
     var top = null;
     Object.keys(st.videos || {}).forEach(function (id) {
       var v = st.videos[id]; if (!v) return;
