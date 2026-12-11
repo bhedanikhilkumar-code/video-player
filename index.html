@@ -54090,6 +54090,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Next media link now: {name}": ["अगली मीडिया लिंक अब: {name}", "આગળની મીડિયા લિંક હવે: {name}"],
     "The reload failed. This source is still not playable.": ["फिर लोड करना नाकाम रहा. यह स्रोत अब भी नहीं चलता.", "ફરી લોડ કરવું નિષ્ફળ ગયું. આ સ્રોત હજી પણ ચાલતો નથી."],
     "The reload failed. This source is still not playable. Choose the file again once the copy has finished writing.": ["फिर लोड करना नाकाम रहा. यह स्रोत अब भी नहीं चलता. कॉपी पूरी लिख जाने पर फ़ाइल फिर चुनें.", "ફરી લોડ કરવું નિષ્ફળ રહ્યું. આ સ્રોત હજી ચાલતો નથી. કૉપી પૂરી લખાઈ જાય પછી ફાઇલ ફરી પસંદ કરો."],
+    "The reload failed. This file is not a video or audio file. Choose a media file.": ["फिर लोड करना नाकाम रहा. यह फ़़ाइल वीडियो या ऑडियो फ़़ाइल नहीं है. कोई मीडिया फ़़ाइल चुनें.", "ફરી લોડ કરવું નિષ્ફળ ગયું. આ ફાઇલ વિડિયો કે ઓડિયો ફાઇલ નથી. કોઈ મીડિયા ફાઇલ પસંદ કરો."],
     "The connection failed. Check the connection and retry this source.": ["कनेक्शन टूट गया. कनेक्शन जाँचकर यही स्रोत फिर खोलें.", "કનેક્શન નિષ્ફળ થયું. કનેક્શન તપાસીને આ જ સ્રોત ફરી ખોલો."],
     "This source could not be decoded. Try another format or another copy of the file.": ["यह स्रोत पढ़ा नहीं जा सका. दूसरा फ़ॉर्मेट या फ़ाइल की दूसरी कॉपी चुनें.", "આ સ્રોત વાંચી શકાયો નહીં. બીજું ફૉર્મેટ કે ફાઇલની બીજી નકલ પસંદ કરો."],
     "This source or format is not supported here. The host may also block playback on other sites.": ["यह स्रोत या फ़ॉर्मेट यहाँ नहीं चलता. होस्ट दूसरी साइट पर प्लेबैक रोक सकता है.", "આ સ્રોત કે ફૉર્મેટ અહીં ચાલતું નથી. હોસ્ટ બીજી સાઇટ પર પ્લેબેક રોકી શકે છે."],
@@ -54137,8 +54138,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // step, though the common case - a copy that had not finished writing - is fixed by choosing
     // the file again (round 5576 keeps Retry for exactly that). A link has no copy to re-choose.
     var RELOADFAIL_FILE5739 = "The reload failed. This source is still not playable. Choose the file again once the copy has finished writing.";
+    // Round 5841: the file line above tells the reader to wait for a copy to finish writing, which is
+    // true of a half-written file and false of one whose own bytes say it is not media at all. Round 5737
+    // gave the card the right sentence for that case and left the player line saying "the copy has
+    // finished writing" about a text file.
+    var RELOADFAIL_NOTMEDIA5841 = "The reload failed. This file is not a video or audio file. Choose a media file.";
     var RELOADFAIL5739 = "The reload failed. This source is still not playable.";
-    function reloadFailLine5739(src) { return /^https?:/i.test(src || "") ? RELOADFAIL5739 : RELOADFAIL_FILE5739; }
+    function reloadFailLine5739(src) { return /^https?:/i.test(src || "") ? RELOADFAIL5739 : (v.dataset.notMedia5737 === "1" ? RELOADFAIL_NOTMEDIA5841 : RELOADFAIL_FILE5739); }
     // Round 5593: the file's own bytes can say it is not media at all, which the media error
     // cannot. The failure block works that out and hands the verdict here so both surfaces
     // say the same thing.
@@ -71155,7 +71161,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // disagreed about the same source. The mark is still cleared when the source changes or a retry
     // succeeds, which is where it stops being true.
     var reloadFailed5587 = vid.dataset.reload5587 === "1";
-    if (reloadFailed5587) { setFailMsg5553(/^https?:/i.test(vid.getAttribute("src") || "") ? "The reload failed. This source is still not playable." : "The reload failed. This source is still not playable. Choose the file again once the copy has finished writing."); return; }
+    if (reloadFailed5587) { setFailMsg5553(/^https?:/i.test(vid.getAttribute("src") || "") ? "The reload failed. This source is still not playable." : (vid.dataset.notMedia5737 === "1" ? "The reload failed. This file is not a video or audio file. Choose a media file." : "The reload failed. This source is still not playable. Choose the file again once the copy has finished writing.")); return; }
     // Round 5763: a file whose tail is missing can be opened by seeking straight into the missing
     // part, and then it has never played - yet it was reported as having stopped partway, one line
     // under "This source has not played yet". The player records whether the source has played
