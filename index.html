@@ -52497,6 +52497,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // that. The source then arrived and played while both surfaces went on saying it never
       // became ready, which told the user the reload had failed when it had worked. Take the
       // give-up line back when the media turns up.
+      // Round 5752: "Retry stopped because the source changed." belongs to the moment of the
+      // change. Once the new source is ready the card went on describing an abandoned retry that
+      // had nothing to do with what is on screen.
+      if (status === "Retry stopped because the source changed." && !v.error && v.readyState >= 2) status = "";
       if (!pending && !v.error && v.readyState >= 1 && isGaveUp5701(status)) {
         // Round 5730: this arrival came after the give-up, so the restore step never ran and the
         // player sat at 0:00 while the card said the source had reloaded and the position line
