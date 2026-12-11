@@ -17615,9 +17615,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
         var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
         lib.queue = plShuffled(pl.items); qPos = -1; resetShuffle();
-        saveLib(); renderLib(); showLibErr(""); plHookPlay246(pl);
+        var okLib7443_1 = saveLib(); renderLib(); showLibErr(""); plHookPlay246(pl);
         plSay(T("Playing in shuffled order:") + " \"" + pl.name + "\" - " + pl.items.length + " " + (pl.items.length === 1 ? T("video") : T("videos")) + ".");
-        toastUndo(T("Queue replaced with the shuffled playlist"), function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
+        if (okLib7443_1 !== false) toastUndo(T("Queue replaced with the shuffled playlist"), function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
         playQueueAt(0);
         if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       });
@@ -28323,9 +28323,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var it = lib.later[i], now = Date.now(), cur = laterSnoozed(it) ? it.snoozeUntil : 0;
     var step = 1;
     if (cur) { var left = (cur - now) / 864e5; step = left <= 1.5 ? 3 : (left <= 4.5 ? 7 : 0); }
-    if (!step) { delete it.snoozeUntil; saveLib(); renderLib(); toast(T("Back in Watch later")); return; }
-    it.snoozeUntil = now + step * 864e5; saveLib(); renderLib();
-    toast(step === 1 ? T("Snoozed for a day") : step === 3 ? T("Snoozed for 3 days") : T("Snoozed for a week"));
+    if (!step) { delete it.snoozeUntil; var okLib7443_2 = saveLib(); renderLib(); if (okLib7443_2 !== false) toast(T("Back in Watch later")); return; }
+    it.snoozeUntil = now + step * 864e5; var okLib7443_4 = saveLib(); renderLib();
+    if (okLib7443_4 !== false) toast(step === 1 ? T("Snoozed for a day") : step === 3 ? T("Snoozed for 3 days") : T("Snoozed for a week"));
   }
   window.__vpSnoozeCycle = laterSnoozeCycle;
   // Wake-up check rides every list repaint, so a parked video comes back by itself
@@ -28334,7 +28334,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   renderLib = function () {
     var woken = 0, now = Date.now();
     lib.later.forEach(function (it) { if (typeof it.snoozeUntil === "number" && it.snoozeUntil > 0 && it.snoozeUntil <= now) { delete it.snoozeUntil; woken++; } });
-    if (woken) { saveLib(); setTimeout(function () { toast(woken === 1 ? T("A snoozed video is back in Watch later") : woken + " " + T("snoozed videos are back in Watch later")); }, 80); }
+    if (woken) { var okLib7443_5 = saveLib(); setTimeout(function () { if (okLib7443_5 !== false) toast(woken === 1 ? T("A snoozed video is back in Watch later") : woken + " " + T("snoozed videos are back in Watch later")); }, 80); }
     baseRenderLibSnz();
   };
   renderLib();
@@ -37030,8 +37030,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var snap = lib.queue.slice(), sp = qPos, sa277 = (typeof qAfter === "number" && qAfter >= 0) ? qAfter : -1, afterRow277 = sa277 >= 0 ? lib.queue[sa277] : null;
       lib.queue = lib.queue.slice(0, c.start).concat(out);
       if (afterRow277) { var ix277 = lib.queue.indexOf(afterRow277); if (ix277 >= 0) qAfter = ix277; }
-      resetShuffle(); saveLib(); renderLib(); showLibErr("");
-      paint(); toastUndo(T("Upcoming queue spread across channels") + " (" + T("Back-to-back same channel now: {n}").replace("{n}", after) + ")", function () { lib.queue = snap; qPos = sp; qAfter = sa277; saveLib(); renderLib(); paint(); }, T("Queue order restored"));
+      resetShuffle(); var okLib7443_20 = saveLib(); renderLib(); showLibErr("");
+      paint(); if (okLib7443_20 !== false) toastUndo(T("Upcoming queue spread across channels") + " (" + T("Back-to-back same channel now: {n}").replace("{n}", after) + ")", function () { lib.queue = snap; qPos = sp; qAfter = sa277; saveLib(); renderLib(); paint(); }, T("Queue order restored"));
     });
     card.addEventListener("toggle", function () { if (card.open) paint(); });
     // Round 530 fix 2: the counts only repainted when the card was opened, so a queue
@@ -39067,8 +39067,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var prevQ = lib.queue.slice(), prevPos = qPos;
       lib.queue = sn.q.map(function (x) { var r = { id: x.id, title: x.title }; if (x.pin === true) r.pin = true; if (typeof x.why === "string" && x.why.trim()) r.why = x.why; return r; });
       qPos = curId ? findIn(lib.queue, curId) : -1; qAfter = -1;
-      resetShuffle(); saveLib(); renderLib();
-      toastUndo(T("Queue restored from the snapshot."), function () { lib.queue = prevQ; qPos = prevPos; qAfter = -1; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
+      resetShuffle(); var okLib7443_6 = saveLib(); renderLib();
+      if (okLib7443_6 !== false) toastUndo(T("Queue restored from the snapshot."), function () { lib.queue = prevQ; qPos = prevPos; qAfter = -1; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
     }
     save.addEventListener("click", function () {
       var r = snapAdd269(snaps(), lib.queue, Date.now());
@@ -39419,8 +39419,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var ids = {}; drop.forEach(function (q) { ids[q.id] = 1; });
       var keepCur = qPos >= 0 ? lib.queue[qPos] : null;
       lib.queue = lib.queue.filter(function (q, i) { return i === qPos || !(ids[q.id] && isBlockedAt(q)); });
-      qPos = keepCur ? lib.queue.indexOf(keepCur) : -1; qAfter = -1; saveLib(); renderLib();
-      toastUndo((snap.length - lib.queue.length) === 1 ? T("1 video removed from the queue.") : T("{n} videos removed from the queue.").replace("{n}", snap.length - lib.queue.length), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      qPos = keepCur ? lib.queue.indexOf(keepCur) : -1; qAfter = -1; var okLib7443_7 = saveLib(); renderLib();
+      if (okLib7443_7 !== false) toastUndo((snap.length - lib.queue.length) === 1 ? T("1 video removed from the queue.") : T("{n} videos removed from the queue.").replace("{n}", snap.length - lib.queue.length), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
       paint();
     });
     function isBlockedAt(q) { return isBlocked271(infoCache[q.id] && infoCache[q.id].author || chanMap[q.id], get()); }
@@ -39584,8 +39584,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       lib.queue = keep ? [keep] : [];
       qPos = keep ? 0 : -1; qAfter = -1;
       shuffleBag = []; shuffleFinished = false;
-      saveLib(); renderLib();
-      toastUndo(T("Queue cleared."), function () { lib.queue = snapQ; qPos = snapP; qAfter = snapA; shuffleBag = []; shuffleFinished = false; saveLib(); renderLib(); }, T("Queue restored"));
+      var okLib7443_9 = saveLib(); renderLib();
+      if (okLib7443_9 !== false) toastUndo(T("Queue cleared."), function () { lib.queue = snapQ; qPos = snapP; qAfter = snapA; shuffleBag = []; shuffleFinished = false; saveLib(); renderLib(); }, T("Queue restored"));
     });
     (window.__relang = window.__relang || []).push(qClearPaint273); qClearPaint273();
   }
@@ -41644,8 +41644,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (marks[id]) { delete marks[id]; marksSave(); renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks(); }
       if (snapNote !== null) { delete notes[id]; notesSave(); if (typeof renderNotes === "function") renderNotes(); }
       lib.hist = lib.hist.filter(function (h) { return h && h.id !== id; });
-      saveLib(); renderLib();
-      toastUndo(T("Forgot everything about this video."), function () {
+      var okLib7443_10 = saveLib(); renderLib();
+      if (okLib7443_10 !== false) toastUndo(T("Forgot everything about this video."), function () {
         STORES.forEach(function (k) {
           try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) {}
           try { if (snap[k + ".o"] === null) localStorage.removeItem(k + ".o"); else localStorage.setItem(k + ".o", snap[k + ".o"]); } catch (e) {}
@@ -42211,12 +42211,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           src.list.splice(i, 1);
           if (i < qPos) qPos--; else if (i === qPos) { qPos = -1; qAfter = i; }
           else if (i < qAfter) qAfter--; else if (i === qAfter) qAfter = -1;
-          saveLib(); renderLib();
-          toastUndo(T("Removed."), function () { lib.queue = snapQ281; qPos = snapP281; qAfter = snapA281; saveLib(); renderLib(); }, T("Restored."));
+          var okLib7443_11 = saveLib(); renderLib();
+          if (okLib7443_11 !== false) toastUndo(T("Removed."), function () { lib.queue = snapQ281; qPos = snapP281; qAfter = snapA281; saveLib(); renderLib(); }, T("Restored."));
           return;
         }
-        src.list.splice(i, 1); saveLib(); renderLib();
-        toastUndo(T("Removed."), function () { src.list.splice(Math.min(i, src.list.length), 0, gone); saveLib(); renderLib(); }, T("Restored."));
+        src.list.splice(i, 1); var okLib7443_12 = saveLib(); renderLib();
+        if (okLib7443_12 !== false) toastUndo(T("Removed."), function () { src.list.splice(Math.min(i, src.list.length), 0, gone); saveLib(); renderLib(); }, T("Restored."));
       }
     }
     function openSheet(row) {
@@ -44158,8 +44158,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         return !au || isBlocked271(au, o.allow);
       });
       if (keep.length === lib.queue.length) { toast(T("No queued videos from other channels.")); return; }
-      lib.queue = keep; qPos = keepCur ? lib.queue.indexOf(keepCur) : -1; qAfter = -1; saveLib(); renderLib();
-      toastUndo((snap.length - lib.queue.length) === 1 ? T("1 video removed from the queue.") : T("{n} videos removed from the queue.").replace("{n}", snap.length - lib.queue.length), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      lib.queue = keep; qPos = keepCur ? lib.queue.indexOf(keepCur) : -1; qAfter = -1; var okLib7443_8 = saveLib(); renderLib();
+      if (okLib7443_8 !== false) toastUndo((snap.length - lib.queue.length) === 1 ? T("1 video removed from the queue.") : T("{n} videos removed from the queue.").replace("{n}", snap.length - lib.queue.length), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
       paint();
     });
     function paint() {
@@ -45168,8 +45168,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       stable.sort(function (a, b) { var ca = chanOf(a.x).toLocaleLowerCase(), cb = chanOf(b.x).toLocaleLowerCase(); return dir * (ca < cb ? -1 : ca > cb ? 1 : (a.i - b.i)); });
       lib.queue = lib.queue.slice(0, start).concat(stable.map(function (s) { return s.x; }), unknown);
       if (afterRow277) { var ix277 = lib.queue.indexOf(afterRow277); if (ix277 >= 0) qAfter = ix277; }
-      resetShuffle(); saveLib(); renderLib(); showLibErr("");
-      toastUndo(nextAz ? T("Queue sorted by channel, A to Z") : T("Queue sorted by channel, Z to A"), function () { lib.queue = snap; qPos = sp; qAfter = sa277; saveLib(); renderLib(); }, T("Queue restored"));
+      resetShuffle(); var okLib7443_13 = saveLib(); renderLib(); showLibErr("");
+      if (okLib7443_13 !== false) toastUndo(nextAz ? T("Queue sorted by channel, A to Z") : T("Queue sorted by channel, Z to A"), function () { lib.queue = snap; qPos = sp; qAfter = sa277; saveLib(); renderLib(); }, T("Queue restored"));
       nextAz = !nextAz; paint294();
     });
     (window.__relang = window.__relang || []).push(paint294); paint294();
@@ -50295,9 +50295,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var fi = findIn(lib.favs, id); if (fi >= 0) { lib.favs.splice(fi, 1); n++; }
       var li2 = findIn(lib.later, id); if (li2 >= 0) { lib.later.splice(li2, 1); n++; }
       playlists.forEach(function (p) { var pi = findIn(p.items, id); if (pi >= 0) { p.items.splice(pi, 1); n++; } });
-      saveLib(); renderLib();
+      var okLib7443_14 = saveLib(); renderLib();
       if (li && li.parentNode) li.remove();
-      toastUndo(T("Removed everywhere"), function () { lib.favs = snapF; lib.later = snapL; playlists.splice.apply(playlists, [0, playlists.length].concat(snapP)); saveLib(); renderLib(); }, T("Restore"));
+      if (okLib7443_14 !== false) toastUndo(T("Removed everywhere"), function () { lib.favs = snapF; lib.later = snapL; playlists.splice.apply(playlists, [0, playlists.length].concat(snapP)); saveLib(); renderLib(); }, T("Restore"));
     }
     cancel328.addEventListener("click", function () { if (run) run.stop = true; });
     btn328.addEventListener("click", async function () {
@@ -50443,8 +50443,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!favPicked328.length) { toast(T("Tap favourites to pick them.")); return; }
       var snapF = lib.favs.slice();
       lib.favs = lib.favs.filter(function (x) { return favPicked328.indexOf(x.id) < 0; });
-      favPicked328 = []; saveLib(); renderLib();
-      toastUndo(T("Removed from favourites"), function () { lib.favs = snapF; saveLib(); renderLib(); }, T("Favourites restored"));
+      favPicked328 = []; var okLib7443_15 = saveLib(); renderLib();
+      if (okLib7443_15 !== false) toastUndo(T("Removed from favourites"), function () { lib.favs = snapF; saveLib(); renderLib(); }, T("Favourites restored"));
     });
     renderLib = (function (prev) { return function () { var r = prev.apply(this, arguments); decorate328(); paint328(); return r; }; })(renderLib);
     (window.__relang = window.__relang || []).push(function () { paint328(); });
@@ -51016,8 +51016,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!laterPicked332.length) { toast(T("Tap videos to pick them.")); return; }
       var snapL = lib.later.slice();
       lib.later = lib.later.filter(function (x) { return laterPicked332.indexOf(x.id) < 0; });
-      laterPicked332 = []; saveLib(); renderLib();
-      toastUndo(T("Removed from Watch later"), function () { lib.later = snapL; saveLib(); renderLib(); }, T("Watch later restored"));
+      laterPicked332 = []; var okLib7443_16 = saveLib(); renderLib();
+      if (okLib7443_16 !== false) toastUndo(T("Removed from Watch later"), function () { lib.later = snapL; saveLib(); renderLib(); }, T("Watch later restored"));
     });
     renderLib = (function (prev) { return function () { var r = prev.apply(this, arguments); decorate332(); paint332(); return r; }; })(renderLib);
     (window.__relang = window.__relang || []).push(function () { paint332(); });
@@ -51132,8 +51132,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!histPicked332.length) { toast(T("Tap videos to pick them.")); return; }
       var snapH = lib.hist.slice();
       lib.hist = lib.hist.filter(function (x) { return histPicked332.indexOf(x.id) < 0; });
-      histPicked332 = []; saveLib(); renderLib();
-      toastUndo(T("Removed from history"), function () { lib.hist = snapH; saveLib(); renderLib(); }, T("History restored"));
+      histPicked332 = []; var okLib7443_17 = saveLib(); renderLib();
+      if (okLib7443_17 !== false) toastUndo(T("Removed from history"), function () { lib.hist = snapH; saveLib(); renderLib(); }, T("History restored"));
     });
     renderLib = (function (prev) { return function () { var r = prev.apply(this, arguments); decorate332(); paint332(); return r; }; })(renderLib);
     (window.__relang = window.__relang || []).push(function () { paint332(); });
@@ -53300,9 +53300,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var i = archIdx388(item.id); if (i < 0) return;
       if (findIn(lib.later, item.id) < 0 && lib.later.length >= 50) { toast(T("Watch later is full (50 videos). Remove one first.")); return; }
       var it = archData388.splice(i, 1)[0]; delete it.archTs; saveArch388();
-      if (findIn(lib.later, it.id) < 0) { lib.later.push(it); saveLib(); }
+      if (findIn(lib.later, it.id) < 0) { lib.later.push(it); var okLib7443_3 = saveLib(); }
       renderLib(); renderArch388(); paintArch388();
-      toast(T("Back in Watch later"));
+      if (okLib7443_3 !== false) toast(T("Back in Watch later"));
     }, null, [{ label: "🗑", aria: function () { return T("Remove from the archive for good"); }, cls: "", fn: function (item) {
       var i = archIdx388(item.id); if (i < 0) return;
       var it = archData388.splice(i, 1)[0]; saveArch388(); renderArch388(); paintArch388();
@@ -56374,8 +56374,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (findIn(lib.queue, r.id) >= 0) { toast(T("Already in the queue")); return; }
       if (lib.queue.length >= 50) { toast(T("The queue is full at 50 videos.")); return; }
       lib.queue.push({ id: r.id, title: r.title || titleFor(r.id) });
-      saveLib(); renderLib();
-      toastUndo(T("Added to queue"), function () { var qi2 = findIn(lib.queue, r.id); if (qi2 >= 0) { lib.queue.splice(qi2, 1); saveLib(); renderLib(); } }, T("Removed from queue"));
+      var okLib7443_18 = saveLib(); renderLib();
+      if (okLib7443_18 !== false) toastUndo(T("Added to queue"), function () { var qi2 = findIn(lib.queue, r.id); if (qi2 >= 0) { lib.queue.splice(qi2, 1); saveLib(); renderLib(); } }, T("Removed from queue"));
     });
     (window.__relang = window.__relang || []).push(paint456);
     paint456();
@@ -57053,8 +57053,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var pool = pool478(); if (!pool.length) { toast(T("Nothing matches these rules yet.")); return; }
         var items = plShuffled(pool).slice(0, 50);
         var snap478 = lib.queue.slice(), sp478 = qPos, sa478 = qAfter;
-        lib.queue = items; qPos = -1; resetShuffle(); saveLib(); renderLib(); showLibErr("");
-        toastUndo(T("Playing the smart list shuffled."), function () { lib.queue = snap478; qPos = sp478; qAfter = sa478; saveLib(); renderLib(); }, T("Queue restored"));
+        lib.queue = items; qPos = -1; resetShuffle(); var okLib7443_19 = saveLib(); renderLib(); showLibErr("");
+        if (okLib7443_19 !== false) toastUndo(T("Playing the smart list shuffled."), function () { lib.queue = snap478; qPos = sp478; qAfter = sa478; saveLib(); renderLib(); }, T("Queue restored"));
         playQueueAt(0);
         if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       });
