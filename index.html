@@ -3223,6 +3223,9 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
 .badge-chip .bi{font-size:14px}
 .badge-chip.on{opacity:1;border-color:var(--teal);background:linear-gradient(120deg,rgba(58,138,119,.18),rgba(106,92,255,.14));box-shadow:0 2px 10px rgba(60,120,255,.16)}
 .stats-hours-lab{margin:0 0 6px;font-weight:600}
+/* Round 3469 fix: on a narrow screen the weekend-vs-weekday line wraps between its items, which left
+   the dot at the end of a line. Each item takes its own line there and the dots step aside. */
+@media (max-width:420px){#statsWend .vp-piece3469{display:block}#statsWend .vp-sep3469{display:none}}
 /* Round 3468 fix: the "When you watch" card repeated its own name right under the section header
    that already says it, so the panel read the same title twice and lost ~34px at 320 wide. The
    header is the one that names the section and holds the collapse toggle, so the inner label stays
@@ -28211,8 +28214,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     el.textContent = "";
     if (lead) el.appendChild(document.createTextNode(lead));
     items.forEach(function (t, i) {
-      if (i) el.appendChild(document.createTextNode(sep));
-      var sp = document.createElement("span"); sp.style.whiteSpace = "nowrap"; sp.textContent = t; el.appendChild(sp);
+      // Round 3469 fix: the separators were bare text, so at 320 wide a wrap left the dot stranded at
+      // the end of a line ("... (8 दिन) ·"). They are spans now, which lets a narrow screen drop them
+      // and give each item its own line. The line's text is unchanged.
+      if (i) { var sepEl = document.createElement("span"); sepEl.className = "vp-sep3469"; sepEl.textContent = sep; el.appendChild(sepEl); }
+      var sp = document.createElement("span"); sp.className = "vp-piece3469"; sp.style.whiteSpace = "nowrap"; sp.textContent = t; el.appendChild(sp);
     });
   }
   function topChanRender() {
