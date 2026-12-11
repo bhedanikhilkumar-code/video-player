@@ -71478,7 +71478,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&lpCountTimer7566!==null){countInStop7566();e.preventDefault();} },true);
     ["lpSetA","lpSetB","lpLoopClear","lpJumpA7555","lpJumpB7555"].forEach(function(id){var b=$(id);if(b)b.addEventListener("click",countInStop7566);});
   })();
-  function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;loopText();}
+  // Round 7574: Play once was armed for a loop and stayed armed when that loop was cleared, so the next
+  // loop played one pass and stopped as if Play once had been pressed for it. Every path that drops the
+  // loop drops the armed pass with it.
+  function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;if(typeof lpOnceStop7567==="function")lpOnceStop7567();loopText();}
   // Round 7547: the practice loop was forgotten the moment the file closed, so a passage you were
   // drilling had to be found again every time. "Remember this loop" keeps it per file - keyed by the
   // name, the byte size and the last-modified time like the other per-file memories - up to 25 files,
