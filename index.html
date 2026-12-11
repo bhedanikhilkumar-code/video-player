@@ -79973,6 +79973,9 @@ details.dl-more > summary::after,
    back on, so the only quick way out was a hardware Escape key. The button is pinned to the bottom edge
    of the card and centred, so it is always one tap away and the list scrolls under it. */
 #scHelpOverlay .sc-help-close { position: sticky; bottom: 0; display: block; margin: 12px auto 0; z-index: 2; }
+/* Round 3499 (worker 4): the sheet's Close is the one way out of a modal on a touch screen, and it
+   measured 41px tall - under the 44px line every other control in the app holds. It holds it too. */
+#scHelpOverlay .sc-help-close { min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
 #scHelpOverlay .sc-help-close:active { transform: scale(.95); }
 html.calm-motion #scHelpOverlay, html.calm-motion #scHelpOverlay .sc-help-card,
 html.low-fx #scHelpOverlay, html.low-fx #scHelpOverlay .sc-help-card { animation: none; }
