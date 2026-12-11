@@ -18579,11 +18579,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // They now export and import like the other per-choice stores (validated JSON object;
     // a memo that does not fit localStorage on the new device is skipped by the per-key
     // try/catch and the rest of the import still lands).
-        // Round 6083 fix (w2): the per-file subtitle timing corrections (vp-suboff.v1) rode no
+    // Round 6083 fix (w2): the per-file subtitle timing corrections (vp-suboff.v1) rode no
     // backup either, so a restored phone brought back every video and its position but forgot
     // how far each subtitle line had been nudged - the same gap rounds 282 and 296 closed for
     // the resume record, the lyrics choices and the voice notes.
-["vp-lp.v1", "vp-lp-pos.v1", "vp-lphist.v1", "vp-playback-cues.v1", "vp-ytcues.v1", "vp-lpview.v1", "vp-chapters.v1", "vp-suboff.v1", "vp-ctl-use.v1", "vp-search-hist.v1", "vp-chanmap.v1", "vp-focus.v1", "vp-scratch.v1", "vp-flip.v1", "vp-keymap.v1", "vp-tags.v1", "vp-plan.v1", "vp-review.v1", "vp-today.v1", "vp-saved-searches.v1", "vp-media-shelf346.v1", "vp-media-progress347.v1", "vp-media-collections349.v1", "vp-circuit-presets421.v1", "vp-interval-routines440.v1", "vp-offline-sessions435.v1", "vp-plresume.v1", "vp-recall.v1", "vp-activity.v1", "vp-smart.v1", "vp-profiles.v1", "vp-chintro.v1", "vp-abmem.v1", "vp-abmem.v1.o", "vp-speedmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-zoommem.v1.o", "vp-sections.v1", "vp-recent-hide.v1", "vp-resume.v1", "vp-lyrics-ui.v1", "vp-vnotes.v1", "vp-vphotos.v1", "vp-tnotes306.v1", "vp-archive388.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-pal-recent.v1", "vp-pal-pins.v1", "vp-remind517.v1"].forEach(function (k) {
+    ["vp-lp.v1", "vp-lp-pos.v1", "vp-lphist.v1", "vp-playback-cues.v1", "vp-ytcues.v1", "vp-lpview.v1", "vp-chapters.v1", "vp-suboff.v1", "vp-ctl-use.v1", "vp-search-hist.v1", "vp-chanmap.v1", "vp-focus.v1", "vp-scratch.v1", "vp-flip.v1", "vp-keymap.v1", "vp-tags.v1", "vp-plan.v1", "vp-review.v1", "vp-today.v1", "vp-saved-searches.v1", "vp-media-shelf346.v1", "vp-media-progress347.v1", "vp-media-collections349.v1", "vp-circuit-presets421.v1", "vp-interval-routines440.v1", "vp-offline-sessions435.v1", "vp-plresume.v1", "vp-recall.v1", "vp-activity.v1", "vp-smart.v1", "vp-profiles.v1", "vp-chintro.v1", "vp-abmem.v1", "vp-abmem.v1.o", "vp-speedmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-zoommem.v1.o", "vp-sections.v1", "vp-recent-hide.v1", "vp-resume.v1", "vp-lyrics-ui.v1", "vp-vnotes.v1", "vp-vphotos.v1", "vp-tnotes306.v1", "vp-archive388.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-pal-recent.v1", "vp-pal-pins.v1", "vp-remind517.v1"].forEach(function (k) {
       try { var v = localStorage.getItem(k); if (v !== null) data.settings[k] = JSON.parse(v); } catch (e) {}
     });
     // Round 223 fix 2: small one-word settings kept under their own keys (list sort orders,
@@ -31665,11 +31665,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     host.parentNode.insertBefore(btn, host);
     var panel = document.createElement("div"); panel.className = "pl-paste"; panel.id = "storChkPanel"; panel.hidden = true;
     host.parentNode.parentNode.insertBefore(panel, host.parentNode.nextSibling);
-    var NAMES = { "vp-library.v1": "Library (lists and history)", "vp-notes.v1": "Notes", "vp-lyrics.v1": "Lyrics", "vp-stats.v1": "Watch stats", "vp-dl-hist": "Downloads", "vp-prefs.v1": "Settings", "vp-scratch.v1": "Scratch pad",
+    var NAMES = { "vp-library.v1": "Library (lists and history)", "vp-notes.v1": "Notes", "vp-lyrics.v1": "Lyrics", "vp-stats.v1": "Watch stats", "vp-dl-hist": "Downloads", "vp-prefs.v1": "Settings", "vp-suboff.v1": "Subtitle timing", "vp-scratch.v1": "Scratch pad",
       // Round 247 fix 5: playlists (often the biggest item), video tags, the weekly plan and review reminders showed as "Other data (vp-...)".
       "vp-playlists.v1": "Playlists", "vp-tags.v1": "Video tags", "vp-plan.v1": "Weekly plan", "vp-review.v1": "Review reminders", "vp-restorepoints.v1": "Restore points",
       // Round 545 fix: keys that exist on real devices (Activity log, per-video memory, ...) showed as "Other data (vp-...)".
       "vp-activity.v1": "Activity log", "vp-vmem.v1": "Per-video memory", "vp-archive388.v1": "Archive", "vp-chanmap.v1": "Channel names", "vp-errlog.v1": "Error log", "vp-bin.v1": "Recycle bin", "vp-frames.v1": "Saved frames", "vp-saved-searches.v1": "Saved searches", "vp-search-hist.v1": "Search history", "vp-lphist.v1": "Local file history", "vp-vnotes.v1": "Video notes", "vp-marks.v1": "Saved moments", "vp-chapters.v1": "Chapters", "vp-profiles.v1": "Setting profiles" };
+    // Round 6084 fix (w2): the subtitle timing store listed in this panel as "Other data
+    // (vp-suboff.v1)" - a key with no name of its own, next to Settings and Notes. It has one now.
+    if (window.vpTrAdd) window.vpTrAdd({
+      "Subtitle timing": ["\u0938\u092c\u091f\u093e\u0907\u091f\u0932 \u091f\u093e\u0907\u092e\u093f\u0902\u0917", "\u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2 \u0a9f\u0abe\u0a87\u0aae\u0abf\u0a82\u0a97"]
+    });
     function measure() {
       var tot = 0, items = [];
       try {
