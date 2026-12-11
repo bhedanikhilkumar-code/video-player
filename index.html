@@ -71391,14 +71391,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       stepChips7569.forEach(function(c){
         var on=(c.dataset.trimstep==="fine")?(trimStep7569===0.25):(trimStep7569===1);
         c.setAttribute("aria-pressed",on?"true":"false");
+        c.classList.toggle("active",on);
       });
       stepLab.textContent=T("Trim step:");
     }
     (window.__relang=window.__relang||[]).push(stepPaint7569);
-    box.insertBefore(stepRow,$("lpLoopMsg"));
     stepPaint7569();
     window.addEventListener("blur",stop7558);
     box.insertBefore(row,$("lpLoopMsg"));
+    // Round 7572: the step row was inserted before the trim row, so "Trim step:" sat above the chips it
+    // changes and read as a separate control. It belongs directly under them.
+    row.parentNode.insertBefore(stepRow,row.nextSibling);
     loopText();
   })();
   (function(){
