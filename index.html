@@ -71444,7 +71444,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if(loopA===null||loopB===null)return;
       var dur=vid.duration||0, t=vid.currentTime||0, len=loopB-loopA, c=(loopA+loopB)/2;
       if(!(len>0)||!(dur>0))return;
-      if(t<loopA||t>loopB)return;
+      // Round 7576: Halve here with the playhead outside the loop did nothing and said nothing, which
+      // reads as a broken chip. It now says where the playhead has to be, like the shift-drag hint does.
+      if(t<loopA||t>loopB){ toast(T("Move the playhead inside the loop to halve at it.")); return; }
       var half=len/2;
       if(half<GAP7562)return;
       var a=t<=c?loopA:c, b=t<=c?c:loopB;
