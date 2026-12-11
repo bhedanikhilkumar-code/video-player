@@ -54651,6 +54651,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "This media link stopped partway. Choose another link or use Media queue recovery.": ["यह मीडिया लिंक बीच में रुक गया. दूसरा लिंक चुनें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક વચ્ચે અટકી ગઈ. બીજી લિંક પસંદ કરો કે મીડિયા કતારની રિકવરી વાપરો."],
     "This media link stopped partway. Add another link or use Media queue recovery.": ["यह मीडिया लिंक बीच में रुक गया. नया लिंक जोड़ें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક વચ્ચે અટકી ગઈ. નવી લિંક ઉમેરો કે મીડિયા કતારની રિકવરી વાપરો."],
     "This media link came back empty (0 bytes). Try another link or use Media queue recovery.": ["यह मीडिया लिंक खाली आया (0 बाइट). दूसरा लिंक आज़माएँ या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક ખાલી આવી (0 બાઇટ). બીજી લિંક વાપરો કે મીડિયા કતારની રિકવરી વાપરો."],
+    "Media recovery cancelled. The screen is covered, so nothing advances.": ["मीडिया रिकवरी रोकी. स्क्रीन ढकी है, इसलिए कुछ आगे नहीं बढ़ेगा.", "મીડિયા રિકવરી રોકી. સ્ક્રીન ઢાંકેલી છે, તેથી કંઈ આગળ નહીં વધે."],
+    "Media recovery cancelled. The tab is hidden, so nothing advances.": ["मीडिया रिकवरी रोकी. टैब छिपा है, इसलिए कुछ आगे नहीं बढ़ेगा.", "મીડિયા રિકવરી રોકી. ટૅબ છુપાયેલી છે, તેથી કંઈ આગળ નહીં વધે."],
+    "Media recovery cancelled. Private viewing is on, so nothing advances.": ["मीडिया रिकवरी रोकी. प्राइवेट व्यूइंग चालू है, इसलिए कुछ आगे नहीं बढ़ेगा.", "મીડિયા રિકવરી રોકી. ખાનગી જોવાનું ચાલુ છે, તેથી કંઈ આગળ નહીં વધે."],
+    "Media recovery cancelled. The sleep timer stopped playback, so nothing advances.": ["मीडिया रिकवरी रोकी. स्लीप टाइमर ने प्लेबैक रोका, इसलिए कुछ आगे नहीं बढ़ेगा.", "મીડિયા રિકવરી રોકી. સ્લીપ ટાઇમરે પ્લેબેક રોક્યું, તેથી કંઈ આગળ નહીં વધે."],
     "This link came back empty (0 bytes). Check the address or try another link.": ["यह लिंक खाली आया (0 बाइट). पता जाँचें या दूसरा लिंक आज़माएँ.", "આ લિંક ખાલી આવી (0 બાઇટ). સરનામું તપાસો કે બીજી લિંક વાપરો."]
   });
   (function () {
@@ -54689,7 +54693,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 5808: a cancelled, fired or replaced countdown must not leave "Skipping ... in N sec."
       // sitting in the box. Put the box's own line back.
       var box5808c=$("mediaQueueMsg347");if(box5808c)box5808c.textContent=statusText();}
-    function recoveryTick349(){if(!recoveryAllowed349()){cancelRecovery349("Media recovery cancelled. The source will not change.");return;}var i=ix();if(i<0||i>=queue.length-1){cancelRecovery349("No following media link. Choose a link to continue.");return;}if(Date.now()>=skipDue){var item=queue[i+1];detour5817=null;cancelRecovery349();open(item);return;}
+    // Round 8614: "cancelled" alone left the person to work out which of four states had stopped the countdown,
+    // and each has a different remedy - take the cover off, come back to the tab, the sleep timer did its job,
+    // or there is no following link. The sentence names the one that happened; the person's own choices (Stay,
+    // turning an option off) keep the plain wording, because they already know what they did.
+    function recoveryStopReason8614(){
+      if(playbackCovered345())return "Media recovery cancelled. The screen is covered, so nothing advances.";
+      if(document.hidden)return "Media recovery cancelled. The tab is hidden, so nothing advances.";
+      if(prefs.privateView)return "Media recovery cancelled. Private viewing is on, so nothing advances.";
+      if(window.__vpSleepStopped300)return "Media recovery cancelled. The sleep timer stopped playback, so nothing advances.";
+      return "Media recovery cancelled. The source will not change.";
+    }
+    function recoveryTick349(){if(!recoveryAllowed349()){cancelRecovery349(recoveryStopReason8614());return;}var i=ix();if(i<0||i>=queue.length-1){cancelRecovery349("No following media link. Choose a link to continue.");return;}if(Date.now()>=skipDue){var item=queue[i+1];detour5817=null;cancelRecovery349();open(item);return;}
       // Round 5808: the countdown lives in this box, so this is where it has to be visible. The
       // seconds come from skipDue - the clock that actually fires the skip - so the box and the
       // skip cannot disagree.
@@ -54718,7 +54733,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function optionOn8609(){recoveryState="";recoveryPaint349();}
     $("mediaQueueSkip349").onchange=function(){skipFailed=this.checked;if(!skipFailed)optionOff8609();else optionOn8609();};$("mediaQueueStay349").onclick=function(){detour5817=null;cancelRecovery349("Media recovery cancelled. The source will not change.");};
     (function(){var rt=$("recoveryRetry346"),cx=$("recoveryCancel346");if(rt)rt.addEventListener("click",function(){detour5817=(skipItem&&skipDue)?{due:skipDue,item:skipItem,src:skipSource}:null;});if(cx)cx.addEventListener("click",function(){var d=detour5817;if(!d)return;if(!auto||!skipFailed||document.hidden||playbackCovered345()||prefs.privateView||window.__vpSleepStopped300)return;if(active!==d.item||src()!==d.src||ix()<0||ix()>=queue.length-1)return;skipItem=d.item;skipSource=d.src;clearInterval(skipTimer);armSkip5817(d.due);recoveryPaint349();recoveryTick349();});})();
-    v.addEventListener("error",recoverError349);v.addEventListener("loadstart",function(){cancelRecovery349();});v.addEventListener("play",function(){detour5817=null;cancelRecovery349();});document.addEventListener("visibilitychange",function(){if(document.hidden&&skipItem){detour5817=null;cancelRecovery349("Media recovery cancelled. The source will not change.");}});
+    v.addEventListener("error",recoverError349);v.addEventListener("loadstart",function(){cancelRecovery349();});v.addEventListener("play",function(){detour5817=null;cancelRecovery349();});document.addEventListener("visibilitychange",function(){if(document.hidden&&skipItem){detour5817=null;cancelRecovery349(recoveryStopReason8614());}});
     (window.__relang=window.__relang||[]).push(recoveryPaint349);recoveryPaint349();window.addEventListener("load",function(){setTimeout(function(){window.__vpWnew283("Media queue recovery","#mediaQueueRecovery349");},1310);});
     function statusText(){return counts?T("Queue additions")+": "+counts.added+" · "+T("Skipped duplicates or full queue")+": "+counts.skipped:T(status||(queue.length?"This queue holds up to 50 links.":"No media links queued in this tab."));}
     function button(label,fn){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=T(label);b.onclick=fn;return b;}
