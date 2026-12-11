@@ -19916,7 +19916,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // says "No watching"; a video with plays but no time shows just its plays, since "No watching"
         // beside "3 plays" would contradict itself.
         var nParts = [];
-        if (v.secs > 0) nParts.push(fmtWatch(v.secs));
+        // Round 3484 fix: the test was on the raw seconds, so a video watched for 0.4 sec passed it
+        // and the row printed "0 sec" - the wording rounds 3445, 3478 and 3482 took off this list,
+        // since fmtWatch drops the fraction. The test is on the whole seconds now, so a sub-second
+        // video takes the same route as one never watched.
+        if (Math.floor(v.secs) > 0) nParts.push(fmtWatch(v.secs));
         if (v.plays > 0) nParts.push(v.plays + " " + (v.plays === 1 ? T("play") : T("plays")));
         if (!nParts.length) nParts.push(T("No watching"));
         var nSpan = document.createElement("span"); nSpan.className = "stats-li-nums"; nSpan.textContent = nParts.join(" \u00b7 "); // Round 3442 fix: "2x" stayed Latin in Hindi and Gujarati; use the translated plays word like the total line.
@@ -20363,7 +20367,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // The heading names the ten when the list is cut, and stays plain when nothing is left out.
       lines.push(T("Most watched") + (ids0.length > tops.length ? " (" + T("top 10") + ")" : "") + ":");
       tops.forEach(function (v, i) {
-        lines.push((i + 1) + ". " + v.title + " · " + fmtWatch(Math.floor(v.secs)) + (v.plays ? " · " + v.plays + " " + (v.plays === 1 ? T("play") : T("plays")) : ""));
+        // Round 3484 fix: the saved file wrote "0 sec" for a video with under a second of watching
+        // (and for one opened but never played), while the card beside it says "No watching" -
+        // rounds 3444 and 3478 fixed that wording on the card and in the other saved lines, not
+        // here. The file now says what the card says.
+        var tParts3484 = [];
+        if (Math.floor(v.secs) > 0) tParts3484.push(fmtWatch(v.secs));
+        if (v.plays) tParts3484.push(v.plays + " " + (v.plays === 1 ? T("play") : T("plays")));
+        if (!tParts3484.length) tParts3484.push(T("No watching"));
+        lines.push((i + 1) + ". " + v.title + " · " + tParts3484.join(" · "));
         lines.push("   https://youtu.be/" + v.id);
       });
     }
