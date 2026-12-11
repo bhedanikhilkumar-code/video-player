@@ -30007,7 +30007,16 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var objLen = function (o) { return o && typeof o === "object" && !Array.isArray(o) ? Object.keys(o).length : 0; };
     if (cntRows8226(d.history)) parts.push(T("History") + " " + cntRows8226(d.history));
     if (d.stats && typeof d.stats === "object" && ((d.stats.total > 0) || (d.stats.plays > 0))) parts.push(T("Watch stats") + " ✓");
-    if (cnt(d.channels)) parts.push(T("Channels") + " " + cnt(d.channels));
+    // Round 8238: the import takes a channel only when it has a name and a url, and only the first row naming it, so
+    // the check counts what would arrive rather than every row in the file.
+    var chNames8238 = {}, chCount8238 = 0;
+    (Array.isArray(d.channels) ? d.channels : []).forEach(function (c) {
+      if (!c || typeof c.n !== "string" || !c.n.trim() || typeof c.u !== "string") return;
+      var nmCh8238 = c.n.trim().slice(0, 60);
+      if (chNames8238[nmCh8238]) return;
+      chNames8238[nmCh8238] = 1; chCount8238++;
+    });
+    if (chCount8238) parts.push(T("Channels") + " " + chCount8238);
     if (objLen(d.ratings)) parts.push(T("Ratings") + " " + objLen(d.ratings));
     if (objLen(d.lyrics)) parts.push(T("Lyrics") + " " + objLen(d.lyrics));
     // Round 7663: loops, not the videos that hold them - the export and the restore line both count loops.
