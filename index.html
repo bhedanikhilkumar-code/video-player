@@ -12548,7 +12548,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // Round 5955 fix (w2): with a file open C flipped the subtitle track silently, so between two
       // cues there was nothing on screen to say whether captions were on - every neighbouring key
       // (O, W, V, F2) names its new state in a short toast. It says "Subtitles off" / "Subtitles on".
-      else if (k === "c" || k === "C") { if (window.__vpSubToggle5957 && window.__vpSubToggle5957()) { /* the chip toasts and repaints itself */ } else { var lpTt48 = lpv319.textTracks, lpAny48 = false, lpI48; if (lpTt48 && lpTt48.length) { for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) if (lpTt48[lpI48].mode === "showing") lpAny48 = true; for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) lpTt48[lpI48].mode = lpAny48 ? "hidden" : "showing"; toast(lpAny48 ? T("Subtitles off") : T("Subtitles on"), 1500); } else lpH = false; } }
+      else if (k === "c" || k === "C") {
+        // Round 8141 (w2): the sheet says "C: subtitles on / off", but with the app's own subtitle file
+        // loaded - the overlay this player draws itself - C did nothing at all: the 5957 toggle only
+        // knows the chip that turns a <track> off, and the overlay is not a track, so both branches
+        // missed it. The chip in the own-subtitle row owns that state, so C presses it when it is there.
+        var ownC8141 = document.getElementById("subOff314");
+        if (ownC8141 && !ownC8141.hidden) ownC8141.click();
+        else if (window.__vpSubToggle5957 && window.__vpSubToggle5957()) { /* the chip toasts and repaints itself */ } else { var lpTt48 = lpv319.textTracks, lpAny48 = false, lpI48; if (lpTt48 && lpTt48.length) { for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) if (lpTt48[lpI48].mode === "showing") lpAny48 = true; for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) lpTt48[lpI48].mode = lpAny48 ? "hidden" : "showing"; toast(lpAny48 ? T("Subtitles off") : T("Subtitles on"), 1500); } else lpH = false; } }
       // Round 50: O repeats the open file when it ends (or stops repeating), with a short toast.
       else if (k === "o" || k === "O") { lpv319.loop = !lpv319.loop; toast(lpv319.loop ? T("Repeat file: on") : T("Repeat file: off"), 1500); }
       // Round 51: T shows the current time and total length in a short toast, handy in fullscreen.
@@ -84547,7 +84554,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   reset314.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = 0; paint(); subOffKeep314(0); repaint314();
     if (window.__vpSubSyncApplyFrom314) window.__vpSubSyncApplyFrom314(0);
     toast(T("Timing shifted by {n}s").replace("{n}", "0.0")); });
-  offBtn.addEventListener("click", function () { shown = !shown; if (!shown) { ov.hidden = true; lastLine = ""; } paint(); toast(T(shown ? "Own subtitles: on" : "Own subtitles: off")); });
+  offBtn.addEventListener("click", function () { shown = !shown; if (!shown) { ov.hidden = true; lastLine = ""; } paint(); if (shown) repaint314(); /* Round 8141 (w2): turning them back on left the line hidden until the next timeupdate, so a paused file showed nothing and the chip said "on" */ toast(T(shown ? "Own subtitles: on" : "Own subtitles: off")); });
   (window.__relang = window.__relang || []).push(function () { msg.dataset.for = ""; msg.textContent = ""; paint(); });
   (window.__relang = window.__relang || []).push(function () {
     if (sameHint316) sameHint316.textContent = T("Both save chips write the same cues with the same timing - the own subtitle row as .srt, the sync row as .vtt.");
