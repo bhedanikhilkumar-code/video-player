@@ -206,6 +206,10 @@ window.vpReducedMotion = function () {
   .ctl-card { padding: 14px; box-shadow: none; background: var(--soft); display: flex; flex-direction: column; gap: 10px; }
   .ctl-card h3 { color: var(--ink2); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
   .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* Round 3410 (worker 4): the A-B fine-tune row packed three separate sets into one flex line with
+   nothing but a label to tell them apart, so a screen reader read ten chips as one run. Each set is
+   its own group now and keeps the same inline layout. */
+.ab-set { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
   .time { color: var(--ink2); font-variant-numeric: tabular-nums; font-size: 14px; flex: 1; text-align: center; }
   .ends-at { font-size: 12px; color: var(--ink2); opacity: .8; white-space: nowrap; align-self: center; }
   .label { color: var(--ink2); font-size: 14px; }
@@ -2528,7 +2532,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <button class="chip" id="bBtn">Set B</button>
             <button class="chip" id="abClearBtn">Clear</button><button class="chip" id="abLast10Btn" type="button">⏪ Last 10s</button><button class="chip" id="abBEndBtn" type="button">B = end</button><button class="chip" id="abMarkBtn" type="button">🔖 Loop to moment</button><button class="chip" id="abLinkBtn298" type="button">🔗 Copy loop link</button>
           </div>
-          <div class="row" id="abNudgeRow" style="margin-top:8px"><span class="label" id="abNudgeLab">Fine-tune:</span><button class="chip" id="abAmBtn" type="button">A -1s</button><button class="chip" id="abApBtn" type="button">A +1s</button><button class="chip" id="abBmBtn" type="button">B -1s</button><button class="chip" id="abBpBtn" type="button">B +1s</button><span class="label" id="abShiftLab" style="margin-left:6px">Shift loop:</span><button class="chip" id="abShiftMBtn" type="button">-1s</button><button class="chip" id="abShiftPBtn" type="button">+1s</button><span class="label" id="abScaleLab" style="margin-left:6px">Loop length:</span><button class="chip" id="abHalfBtn" type="button">&frac12;</button><button class="chip" id="abDoubleBtn" type="button">2&times;</button></div>
+          <div class="row" id="abNudgeRow" style="margin-top:8px"><span class="ab-set" role="group" aria-labelledby="abNudgeLab"><span class="label" id="abNudgeLab">Fine-tune:</span><button class="chip" id="abAmBtn" type="button">A -1s</button><button class="chip" id="abApBtn" type="button">A +1s</button><button class="chip" id="abBmBtn" type="button">B -1s</button><button class="chip" id="abBpBtn" type="button">B +1s</button></span><span class="ab-set" role="group" aria-labelledby="abShiftLab"><span class="label" id="abShiftLab">Shift loop:</span><button class="chip" id="abShiftMBtn" type="button">-1s</button><button class="chip" id="abShiftPBtn" type="button">+1s</button></span><span class="ab-set" role="group" aria-labelledby="abScaleLab"><span class="label" id="abScaleLab">Loop length:</span><button class="chip" id="abHalfBtn" type="button">&frac12;</button><button class="chip" id="abDoubleBtn" type="button">2&times;</button></span></div>
           <span class="label" id="abLabel" role="status">Off</span>
         </div>
 
