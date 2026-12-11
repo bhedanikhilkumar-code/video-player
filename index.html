@@ -71899,6 +71899,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     });
     v.currentTime = 1e101;
   }
+  // Round 8807: the probe mark belongs to the file it was recorded for. It was never cleared, so a second
+  // headerless file loaded after the first was never probed - measured: file A resolved to 5.917 and marked
+  // "done", then file B loaded with duration Infinity and stayed there, because the mark from A still said done.
+  // A new resource starts with no mark.
+  function clearLengthMark8807() { try { delete vid.dataset.lenProbe8806; } catch (e) { vid.dataset.lenProbe8806 = ""; } }
+  vid.addEventListener("loadstart", clearLengthMark8807);
+  vid.addEventListener("emptied", clearLengthMark8807);
   vid.addEventListener("loadeddata", resolveLengthAtLoad8806);
   vid.addEventListener("canplay", resolveLengthAtLoad8806);
   function setClosedLine8803() {

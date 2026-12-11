@@ -27,9 +27,13 @@ run(async({p,boot,errors})=>{
     const f=new File([bin],'nodur.webm',{type:'video/webm',lastModified:1700000000000});
     const dt=new DataTransfer(); dt.items.add(f);
     // Round 8806 moved the resolve to the moment a file loads, so a headerless file no longer stays unknown by
-    // itself. This test is about the state that remains for a file whose length cannot be resolved at all - a live
-    // stream - so it holds that state the way the app itself records it: the probe mark on the element.
-    document.querySelector('#lpVideo').dataset.lenProbe8806 = 'done';
+    // itself. The state this test pins is still a real one, and it is the case the guards exist for: a file whose
+    // length genuinely never resolves - a live stream or a MediaSource feed with no seekable end, or a source
+    // still being written where the element never works the length out - so the test holds that state the way the
+    // app itself records it: the probe mark on the element, set before the file loads.
+    // The app clears this mark when a new resource starts (round 8807), so it is set from a loadstart listener
+    // registered after the app's own - which runs after the clear and before the load probe.
+    document.querySelector('#lpVideo').addEventListener('loadstart', function () { this.dataset.lenProbe8806 = 'done'; });
     const inp=document.querySelector('#lpFile'); inp.files=dt.files; inp.dispatchEvent(new Event('change',{bubbles:true}));
   },{b64});
   await p.waitForFunction(()=>document.querySelector('#lpVideo').readyState>=2,null,{timeout:10000});
