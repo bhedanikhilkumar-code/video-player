@@ -9,9 +9,10 @@
      only "one more kind of saved data restored".
    So the reporter is one function used by all of them, because six sentences would be six chances to
    word the same fact differently and six places to forget when a store is added.
-   Chapters is the one store this does not cover, and the reason is in the code: its cleaned result is
-   written straight to the store rather than back into the settings object, so a raw-versus-cleaned
-   comparison cannot see the drop. Its own line already reports what came back. */
+   Chapters was not covered when this file was written, because its cleaned result is assigned back into
+   the settings object at the source and the raw value was gone by the time the comparison ran. Round
+   8134 fixed the shape rather than adding a counter - the raw value is captured before that assignment
+   - so chapters now reports through the same reporter, and the sentence names it like the rest. */
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot();
