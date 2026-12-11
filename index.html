@@ -71217,12 +71217,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     return from;
   }
+  // Round 6010 fix (w2): a Hindi or Gujarati subtitle is written with or without the chandrabindu
+  // and the nukta - "आँकड़े" and "आंकड़े" are the same word to a reader - and the search compared
+  // raw text, so one spelling of a word found nothing. The finder folds the same way (round 6009).
+  function fold6010(t) { return String(t || "").toLowerCase().replace(/[\u0901\u0902\u093C\u0A81\u0A82\u0ABC\u200C\u200D]/g, ""); }
   function searchRender() {
-    var q = (inp.value || "").trim().toLowerCase();
+    var q = fold6010((inp.value || "").trim());
     listBox.textContent = ""; navHits = []; navIdx = -1;
     if (!cues.length) { msg.textContent = T("Load a subtitle file first, then search."); return; }
     if (!q) { msg.textContent = ""; return; }
-    for (var j = 0; j < cues.length; j++) { if (cues[j].text.toLowerCase().indexOf(q) >= 0) navHits.push(cues[j]); }
+    for (var j = 0; j < cues.length; j++) { if (fold6010(cues[j].text).indexOf(q) >= 0) navHits.push(cues[j]); }
     var total = navHits.length;
     // Round 6004 fix (w2): searching while the captions are hidden jumped to the match and said
     // "1 / 1 match" while the screen stayed empty - the reader had no way to tell a jump to a blank
