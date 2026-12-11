@@ -6795,12 +6795,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   favClrWPaint();
   if (favClrWBtn) favClrWBtn.addEventListener("click", function () {
     if (!lib.favs.length) { toast(T("No favourites yet. Load a video and tap Add to favourites.")); return; }
-    var kept = [], nW = 0;
-    lib.favs.forEach(function (it) { var hi = findIn(lib.hist, it.id); if (it.done === true || (hi >= 0 && lib.hist[hi].done === true)) nW++; else kept.push(it); });
-    if (!nW) { toast(T("No watched videos in favourites.")); return; }
+    var kept = [], nW = 0, pinKept7452 = 0;
+    lib.favs.forEach(function (it) { if (it.pin === true) { pinKept7452++; kept.push(it); return; } var hi = findIn(lib.hist, it.id); if (it.done === true || (hi >= 0 && lib.hist[hi].done === true)) nW++; else kept.push(it); });
+    var pinSuffix7452 = pinKept7452 ? " \u00b7 " + pinKept7452 + " " + T("pinned videos were kept") : "";
+    if (!nW) { toast(T("No watched videos in favourites.") + pinSuffix7452); return; }
     var snapFW = lib.favs.slice();
     lib.favs = kept; var okLib7438_2 = saveLib(); renderLib();
-    if (okLib7438_2 !== false) toastUndo(nW === 1 ? T("1 watched video removed") : nW + " " + T("watched videos removed"), function () { lib.favs = snapFW; saveLib(); renderLib(); }, T("Favourites restored"));
+    if (okLib7438_2 !== false) toastUndo(nW === 1 ? T("1 watched video removed") + pinSuffix7452 : nW + " " + T("watched videos removed") + pinSuffix7452, function () { lib.favs = snapFW; saveLib(); renderLib(); }, T("Favourites restored"));
   });
 
   // Clear favourites (round 222 new 3): Watch later, history, the queue and Continue
