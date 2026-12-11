@@ -31706,7 +31706,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     host.parentNode.insertBefore(btn, host);
     var panel = document.createElement("div"); panel.className = "pl-paste"; panel.id = "storChkPanel"; panel.hidden = true;
     host.parentNode.parentNode.insertBefore(panel, host.parentNode.nextSibling);
-    var NAMES = { "vp-library.v1": "Library (lists and history)", "vp-notes.v1": "Notes", "vp-lyrics.v1": "Lyrics", "vp-stats.v1": "Watch stats", "vp-dl-hist": "Downloads", "vp-prefs.v1": "Settings", "vp-suboff.v1": "Subtitle timing", "vp-lp.v1": "Player controls", "vp-lp-pos.v1": "Playback positions", "vp-playback-cues.v1": "Saved cue sheets", "vp-today.v1": "Today's goal", "vp-scratch.v1": "Scratch pad",
+    var NAMES = { "vp-library.v1": "Library (lists and history)", "vp-notes.v1": "Notes", "vp-lyrics.v1": "Lyrics", "vp-stats.v1": "Watch stats", "vp-dl-hist": "Downloads", "vp-prefs.v1": "Settings", "vp-suboff.v1": "Subtitle timing", "vp-tour.v1": "First-run tour", "vp-tips.v1": "Tip of the day", "vp-tips-hide.v1": "Tips hidden", "vp-tips-off.v1": "Tips turned off", "vp-lp.v1": "Player controls", "vp-lp-pos.v1": "Playback positions", "vp-playback-cues.v1": "Saved cue sheets", "vp-today.v1": "Today's goal", "vp-scratch.v1": "Scratch pad",
       // Round 247 fix 5: playlists (often the biggest item), video tags, the weekly plan and review reminders showed as "Other data (vp-...)".
       "vp-playlists.v1": "Playlists", "vp-tags.v1": "Video tags", "vp-plan.v1": "Weekly plan", "vp-review.v1": "Review reminders", "vp-restorepoints.v1": "Restore points",
       // Round 545 fix: keys that exist on real devices (Activity log, per-video memory, ...) showed as "Other data (vp-...)".
@@ -31722,7 +31722,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       "Player controls": ["\u092a\u094d\u0932\u0947\u092f\u0930 \u0915\u0902\u091f\u094d\u0930\u094b\u0932", "\u0aaa\u0acd\u0ab2\u0ac7\u0aaf\u0ab0 \u0a95\u0a82\u0a9f\u0acd\u0ab0\u0acb\u0ab2"],
       "Playback positions": ["\u092a\u094d\u0932\u0947\u092c\u0948\u0915 \u0938\u094d\u0925\u093f\u0924\u093f", "\u0aaa\u0acd\u0ab2\u0ac7\u0aac\u0ac7\u0a95 \u0ab8\u0acd\u0aa5\u0abf\u0aa4\u0abf"],
       "Saved cue sheets": ["\u0938\u0939\u0947\u091c\u0940 \u0915\u094d\u092f\u0942 \u0936\u0940\u091f", "\u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0ac0 \u0a95\u0acd\u0aaf\u0ac2 \u0ab6\u0ac0\u0a9f"],
-      "Today's goal": ["\u0906\u091c \u0915\u093e \u0932\u0915\u094d\u0937\u094d\u092f", "\u0a86\u0a9c\u0aa8\u0ac1\u0a82 \u0ab2\u0a95\u0acd\u0ab7\u0acd\u0aaf"]
+      "Today's goal": ["\u0906\u091c \u0915\u093e \u0932\u0915\u094d\u0937\u094d\u092f", "\u0a86\u0a9c\u0aa8\u0ac1\u0a82 \u0ab2\u0a95\u0acd\u0ab7\u0acd\u0aaf"],
+      // Round 6086 (w2): with these named, a fresh profile's biggest-items list has no
+      // "Other data (vp-...)" row left - the tour record and the tip rotation were the last two.
+      "First-run tour": ["\u092a\u0939\u0932\u0940 \u092c\u093e\u0930 \u0915\u093e \u091f\u0942\u0930", "\u0aaa\u0ab9\u0ac7\u0ab2\u0ac0 \u0ab5\u0abe\u0ab0\u0aa8\u0acb \u0a9f\u0ac2\u0ab0"],
+      "Tip of the day": ["\u0906\u091c \u0915\u093e \u0938\u0941\u091d\u093e\u0935", "\u0a86\u0a9c\u0aa8\u0ac0 \u0a9f\u0abf\u0aaa"],
+      "Tips hidden": ["\u0938\u0941\u091d\u093e\u0935 \u091b\u093f\u092a\u0947 \u0939\u0948\u0902", "\u0a9f\u0abf\u0aaa\u0acd\u0ab8 \u0a9b\u0ac1\u0aaa\u0abe\u0aaf\u0ac7\u0ab2\u0ac0 \u0a9b\u0ac7"],
+      "Tips turned off": ["\u0938\u0941\u091d\u093e\u0935 \u092c\u0902\u0926", "\u0a9f\u0abf\u0aaa\u0acd\u0ab8 \u0aac\u0a82\u0aa7"]
     });
     function measure() {
       var tot = 0, items = [];
