@@ -28170,6 +28170,17 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (chanMap[id] !== a) { chanMap[id] = a; chanMapSave(); }
   }
   var topChanEl = $("statsTopChan");
+  // Round 3464 fix: at 320 wide a channel name broke across two lines ("Cooking" / "Shows"), so a
+  // name and its time could not be read as one entry. A line of items is built as unbreakable pieces
+  // separated by the usual dot, so it wraps only between entries. The text of the line is unchanged.
+  function statsItems3464(el, lead, items, sep) {
+    el.textContent = "";
+    if (lead) el.appendChild(document.createTextNode(lead));
+    items.forEach(function (t, i) {
+      if (i) el.appendChild(document.createTextNode(sep));
+      var sp = document.createElement("span"); sp.style.whiteSpace = "nowrap"; sp.textContent = t; el.appendChild(sp);
+    });
+  }
   function topChanRender() {
     if (!topChanEl) return;
     if (typeof stats === "undefined" || !stats || !stats.videos) { topChanEl.hidden = true; topChanEl.textContent = ""; return; }
@@ -28180,7 +28191,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       .sort(function (x, y) { return y.s - x.s; });
     var allChanRows = rows; rows = rows.slice(0, 3);
     if (!rows.length) { topChanEl.hidden = true; topChanEl.textContent = ""; chanBreakdownRender([]); return; }
-    topChanEl.textContent = T("Top channels: ") + rows.map(function (r) { return r.c + " " + fmtWatch(Math.floor(r.s)); }).join(" \u00b7 ");
+    statsItems3464(topChanEl, T("Top channels: "), rows.map(function (r) { return r.c + " " + fmtWatch(Math.floor(r.s)); }), " \u00b7 ");
     topChanEl.hidden = false;
     chanBreakdownRender(allChanRows);
   }
