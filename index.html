@@ -54619,7 +54619,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // when the retry is cancelled or fails. If those seconds ran out during the detour the box says
     // it is skipping now instead of showing a number it does not have, and the skip fires next tick.
     var detour5817=null,outNow5817=false;
-    function armSkip5817(due){var now=Date.now();outNow5817=due<=now;skipDue=outNow5817?now+400:due;skipTimer=setInterval(recoveryTick349,250);}
+    function armSkip5817(due){var now=Date.now();outNow5817=due<=now;skipDue=outNow5817?now+400:due;skipTimer=setInterval(recoveryTick349,250);
+      // Round 8610: the queue card announces the countdown and this card holds the control that stops it ("Stay
+      // on this media link"), but the card was collapsed - the cancel existed and could not be reached in the
+      // eight seconds it had, and a control inside a closed <details> cannot even take focus. The card opens
+      // when a countdown starts, the same way the player card opens for the failure that points at it.
+      if(!recovery.open)recovery.open=true;}
     function recoveryAllowed349(){return !!(auto&&skipFailed&&skipItem&&active===skipItem&&src()===skipSource&&!document.hidden&&!playbackCovered345()&&!prefs.privateView&&!window.__vpSleepStopped300);}
     function recoveryPaint349(){recovery.querySelector("summary").textContent=T("Media queue recovery");$("mediaRecoveryHint349").textContent=T("For this tab only, off by default. With Automatic next also on, a failed media link gets an 8-second countdown before the next queued link opens. Stay on this link cancels it. Nothing advances behind a privacy cover, while this tab is hidden, after sleep stops playback, or beyond the last link. No media is downloaded for offline use.");$("mediaQueueSkipLabel349").textContent=T("Skip failed media links after a countdown");$("mediaQueueSkip349").checked=skipFailed;$("mediaQueueStay349").textContent=T("Stay on this media link");$("mediaQueueStay349").disabled=!skipItem;var next=skipItem&&queue[ix()+1];
     // Round 8606: this line named the next link by its host, which is what a row prints in its small line,
