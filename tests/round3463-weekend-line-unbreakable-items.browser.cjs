@@ -19,18 +19,22 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     await p.waitForTimeout(300);
     return p.evaluate(() => {
       const e = document.getElementById('statsWend');
-      return { text: e.textContent, hidden: e.hidden, lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight || '20')) };
+      const spans = [].slice.call(e.querySelectorAll('span'));
+      return {
+        text: e.textContent, hidden: e.hidden, spans: spans.length,
+        nowrap: spans.every((s) => getComputedStyle(s).whiteSpace === 'nowrap' || s.style.whiteSpace === 'nowrap'),
+        pieces: spans.map((s) => s.textContent),
+        lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))
+      };
     });
   };
   for (const [lang, width] of [['en', 320], ['hi', 320], ['gu', 320]]) {
     const out = await run(lang, width);
     assert.ok(!out.hidden && out.text, lang + ': the weekend line shows, got ' + JSON.stringify(out));
-    const parts = out.text.split(' \u00b7 ');
-    assert.equal(parts.length, 3, lang + ': three parts (change, weekends, weekdays), got "' + out.text + '"');
-    for (const i of [1, 2]) {
-      assert.ok(parts[i].indexOf(' ') === -1, lang + ': part ' + i + ' is one unbreakable unit, so its number cannot leave its word - got "' + parts[i] + '"');
-      assert.ok(parts[i].indexOf('\u00a0') > 0, lang + ': part ' + i + ' keeps its words together with non-breaking spaces');
-    }
-    assert.ok(/^[\s\S]*\d+%$|about the same|\u0932\u0917\u092d\u0917|\u0ab2\u0917\u0aad\u0a97/.test(parts[0].replace(/\u00a0/g, ' ')), lang + ': the first part carries the comparison, got "' + parts[0] + '"');
+    assert.equal(out.spans, 3, lang + ': the line is three pieces (change, weekends, weekdays), got ' + out.spans);
+    assert.ok(out.nowrap, lang + ': every piece is unbreakable, so a figure cannot leave its word');
+    assert.ok(out.pieces[1].indexOf('\u00a0') === -1 && / \d/.test(out.pieces[1]), lang + ': the weekend piece reads as one sentence, got "' + out.pieces[1] + '"');
+    assert.ok(/\//.test(out.pieces[1]), lang + ': the piece carries the per-day unit, got "' + out.pieces[1] + '"');
+    assert.ok(/\d+%$|about the same|\u0932\u0917\u092d\u0917|\u0ab2\u0917\u0aad\u0a97/.test(out.pieces[0].replace(/\u00a0/g, ' ')), lang + ': the first piece carries the comparison, got "' + out.pieces[0] + '"');
   }
 });

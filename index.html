@@ -19446,8 +19446,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // the next), so a number could land away from the word it belongs to. Each side is one
         // unbreakable unit now, and the line can only wrap between the items, at a separator.
         var nb3463 = function (x) { return String(x).replace(/ /g, "\u00a0"); };
-        var weSide = nb3463(T("weekends") + " " + fmtWatch(weA) + "/" + T("day") + weWord), wdSide = nb3463(T("weekdays") + " " + fmtWatch(wdA) + "/" + T("day") + wdWord);
-        wendEl.textContent = nb3463(T("Weekend vs weekday")) + ": " + nb3463(wpct === 0 ? T("about the same") : (wpct > 0 ? "+" : "") + wpct + "%") + " \u00b7 " + weSide + " \u00b7 " + wdSide;
+        var weSide2 = T("weekends") + " " + fmtWatch(weA) + "/" + T("day") + weWord, wdSide2 = T("weekdays") + " " + fmtWatch(wdA) + "/" + T("day") + wdWord;
+        // Round 3465 fix: round 3463 made each side of the line one unit with non-breaking spaces, but a
+        // browser may still break after the slash, so at 320 wide "वीकेंड 20 मि/" ended a line and
+        // "दिन (5 दिन)" began the next. The sides are unbreakable pieces now, built the same way as
+        // the top channels line, so the line wraps only at a separator.
+        statsItems3464(wendEl, "", [nb3463(T("Weekend vs weekday")) + ": " + nb3463(wpct === 0 ? T("about the same") : (wpct > 0 ? "+" : "") + wpct + "%"), weSide2, wdSide2], " \u00b7 ");
       } else wendEl.textContent = "";
     }
     // Watching since in Watch stats (round 229 new 2): the totals grow forever, but the
