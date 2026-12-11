@@ -244,6 +244,11 @@ html.big-text .greet-line{font-size:18px}
    value is the only thing that says where it is set, so both follow the setting now. */
 html.big-text #lpCtl .dl-lab{font-size:17px}
 html.big-text #lpCtl .dl-lab b{font-size:17px}
+/* Round 3445 (worker 4): the seek bar's preview bubble is the only thing that names the time the pointer,
+   a drag or the keyboard has landed on, and it stayed at 11px with Larger text on while the slider labels
+   beside it grew to 17px. It follows the setting now, and the pill grows with its text. */
+html.big-text .lp-thumb span{font-size:17px;padding:2px 0}
+html.big-text .lp-thumb.audio{padding:6px 14px}
 /* Round 3440 (worker 4): the empty-state sentences in the library lists - "Nothing to continue yet...",
    "Queue is empty...", "No favourites yet...", the saved-playlist and watch-later lines - stayed at 13px
    with Larger text on. Each one is the only thing that says why a shelf is empty and what to do about it,
