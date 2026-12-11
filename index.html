@@ -6391,12 +6391,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var laterClrWBtn = $("laterClrWBtn");
   if (laterClrWBtn) laterClrWBtn.addEventListener("click", function () {
     if (!lib.later.length) { toast(T("Nothing in Watch later yet.")); return; }
-    var kept = [], nW = 0;
-    lib.later.forEach(function (it) { var hi = findIn(lib.hist, it.id); if (hi >= 0 && lib.hist[hi].done === true) nW++; else kept.push(it); });
-    if (!nW) { toast(T("No watched videos in Watch later.")); return; }
+    var kept = [], nW = 0, pinKept7451 = 0;
+    lib.later.forEach(function (it) { if (it.pin === true) { pinKept7451++; kept.push(it); return; } var hi = findIn(lib.hist, it.id); if (hi >= 0 && lib.hist[hi].done === true) nW++; else kept.push(it); });
+    if (!nW) { toast(T("No watched videos in Watch later.") + (pinKept7451 ? " \u00b7 " + pinKept7451 + " " + T("pinned videos were kept") : "")); return; }
     var snapLW = lib.later.slice();
     lib.later = kept; var okLib7438_1 = saveLib(); renderLib();
-    if (okLib7438_1 !== false) toastUndo(nW === 1 ? T("1 watched video removed") : nW + " " + T("watched videos removed"), function () { lib.later = snapLW; saveLib(); renderLib(); }, T("Watch later list restored"));
+    if (okLib7438_1 !== false) toastUndo((nW === 1 ? T("1 watched video removed") : nW + " " + T("watched videos removed")) + (pinKept7451 ? " \u00b7 " + pinKept7451 + " " + T("pinned videos were kept") : ""), function () { lib.later = snapLW; saveLib(); renderLib(); }, T("Watch later list restored"));
   });
   // Round 213 new: Trim old drops videos parked more than 30 days ago. Pinned and snoozed
   // rows stay, and Undo restores the whole list exactly like Clear watched does.
