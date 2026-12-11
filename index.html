@@ -69159,6 +69159,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       lpLoopLimit = [0, 2, 3, 5, 10].indexOf(lm7547.n) >= 0 ? lm7547.n : 0;
       lpLadder = [0, 5, 10, 20].indexOf(lm7547.l) >= 0 ? lm7547.l : 0;
       lpLadderCap = [1.5, 2, 3].indexOf(lm7547.c) >= 0 ? lm7547.c : 2;
+      lpLadderHold = [1, 2, 3].indexOf(lm7547.h) >= 0 ? lm7547.h : 1;
+      lpLadderPass = 0;
       lpLadderBase = lpLadder ? (vid.playbackRate || 1) : null;
       lpDrillStart = vid.playbackRate || 1;
       lpLadderPaint();
@@ -71086,11 +71088,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // ride the remembered loop, and the speed goes back to where the drill started when it ends, so a
   // ladder never changes the speed the file opens at.
   var lpLadder=0,lpLadderCap=2,lpLadderBase=null,lpLadderChips=[],lpLadderCapChips=[];
+  // Round 7559: a ladder that climbs on every pass is the sprint shape; learning a passage wants the same
+  // tempo a few times before it moves. Hold is how many passes sit at one speed before the ladder steps.
+  var lpLadderHold=1,lpLadderPass=0,lpLadderHoldChips=[];
   function lpLadderPaint(){
     lpLadderChips.forEach(function(c){var on=Number(c.dataset.step)===lpLadder;c.classList.toggle("active",on);c.setAttribute("aria-pressed",String(on));});
     lpLadderCapChips.forEach(function(c){var on=Number(c.dataset.cap)===lpLadderCap;c.classList.toggle("active",on);c.setAttribute("aria-pressed",String(on));});
+    lpLadderHoldChips.forEach(function(c){var on=Number(c.dataset.hold)===lpLadderHold;c.classList.toggle("active",on);c.setAttribute("aria-pressed",String(on));});
     var line=$("lpLadderLine7554"); if(!line)return;
-    line.textContent=lpLadder?(T("Ladder:")+" +"+lpLadder+"% "+T("a pass, up to")+" "+lpLadderCap+"x \u00b7 "+T("now")+" "+(Math.round((vid.playbackRate||1)*100)/100)+"x"):T("Ladder off: every pass keeps the same speed.");
+    var every7559=lpLadderHold>1?(T("every")+" "+lpLadderHold+" "+T("passes")):T("a pass");
+    line.textContent=lpLadder?(T("Ladder:")+" +"+lpLadder+"% "+every7559+", "+T("up to")+" "+lpLadderCap+"x \u00b7 "+T("now")+" "+(Math.round((vid.playbackRate||1)*100)/100)+"x"):T("Ladder off: every pass keeps the same speed.");
   }
   function lpLadderStep(){ var v=vid.playbackRate||1; return Math.min(lpLadderCap, Math.round(v*(1+lpLadder/100)*100)/100); }
   function lpLadderApply(r){
@@ -71100,6 +71107,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function lpLadderTick(){
     if(!lpLadder)return;
     if(lpLadderBase===null)lpLadderBase=vid.playbackRate||1;
+    lpLadderPass++;
+    if(lpLadderPass<lpLadderHold){lpLadderPaint();return;}
+    lpLadderPass=0;
     var next=lpLadderStep();
     if(next-(vid.playbackRate||1)>0.004)lpLadderApply(next);
     lpLadderPaint();
@@ -71117,7 +71127,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   }
   function lpLadderReset(){
     if(lpLadder&&lpLadderBase!==null&&Math.abs((vid.playbackRate||1)-lpLadderBase)>0.004)lpLadderApply(lpLadderBase);
-    lpLadderBase=null; lpLadderPaint();
+    lpLadderBase=null; lpLadderPass=0; lpLadderPaint();
   }
   var lpLoopChips=[];
   function lpLoopPaint(){lpLoopChips.forEach(function(c){c.classList.toggle("active",Number(c.dataset.n)===lpLoopLimit);c.setAttribute("aria-pressed",String(Number(c.dataset.n)===lpLoopLimit));});}
@@ -71168,7 +71178,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     row.setAttribute("role","group");row.setAttribute("aria-labelledby","lpLadderLab7554");
     [0,5,10,20].forEach(function(n){
       var c=document.createElement("button");c.type="button";c.className="chip";c.dataset.step=n;c.textContent=n===0?T("Off"):"+"+n+"%";
-      c.addEventListener("click",function(){lpLadder=n;lpLadderBase=n?(vid.playbackRate||1):null;lpDrillStart=vid.playbackRate||1;lpLadderPaint();});
+      c.addEventListener("click",function(){lpLadder=n;lpLadderBase=n?(vid.playbackRate||1):null;lpLadderPass=0;lpDrillStart=vid.playbackRate||1;lpLadderPaint();});
       row.appendChild(c);lpLadderChips.push(c);
     });
     var capLab=document.createElement("span");capLab.className="hint";capLab.id="lpLadderCapLab7554";capLab.textContent=T("up to");row.appendChild(capLab);
@@ -71177,6 +71187,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       c.addEventListener("click",function(){lpLadderCap=v;lpLadderPaint();});
       row.appendChild(c);lpLadderCapChips.push(c);
     });
+    var holdLab=document.createElement("span");holdLab.className="hint";holdLab.id="lpLadderHoldLab7559";holdLab.textContent=T("Step up every");row.appendChild(holdLab);
+    [1,2,3].forEach(function(n){
+      var c=document.createElement("button");c.type="button";c.className="chip";c.dataset.hold=n;c.textContent=String(n);
+      c.setAttribute("aria-label",T("Step up every")+" "+n+" "+T("passes"));
+      c.addEventListener("click",function(){lpLadderHold=n;lpLadderPass=0;lpLadderPaint();});
+      row.appendChild(c);lpLadderHoldChips.push(c);
+    });
+    var passLab=document.createElement("span");passLab.className="hint";passLab.id="lpLadderPassLab7559";passLab.textContent=T("passes");row.appendChild(passLab);
     var line=document.createElement("p");line.className="hint";line.id="lpLadderLine7554";row.appendChild(line);
     box.insertBefore(row,$("lpLoopMsg"));
     (window.__relang=window.__relang||[]).push(lpLadderPaint);lpLadderPaint();
@@ -71259,7 +71277,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var k = lpLoopKey7547(); if (!k) return false;
     var o = lpLoops7547();
     delete o[k];
-    if (a != null && b != null) o[k] = { a: a, b: b, n: lpLoopLimit, l: lpLadder, c: lpLadderCap };
+    if (a != null && b != null) o[k] = { a: a, b: b, n: lpLoopLimit, l: lpLadder, c: lpLadderCap, h: lpLadderHold };
     var ks = Object.keys(o); while (ks.length > 25) delete o[ks.shift()];
     try { localStorage.setItem(LPLOOP7547, JSON.stringify(o)); return true; } catch (e) { return false; }
   }
