@@ -2,6 +2,23 @@
 
 Three rules, learned the hard way. They apply to every test in this directory.
 
+**Run `node tests/round8513-inline-scripts-parse.test.cjs` first.** It parses every
+inline script block in `index.html` on its own and then loads the page to check
+its ready flags, so a file that cannot run is named by block and line instead of
+arriving as fifty unrelated timeouts. On 12 Dec a missing comma in one Gujarati
+string stopped the page from initialising and every browser test in the repo
+failed at boot; the parse half of this guard needs no browser and reports the
+block even then.
+
+Two rules that incident produced. A guard that reads source text cannot prove the
+file runs - two such guards passed on the exact `index.html` that could not load -
+so any commit touching `index.html` runs at least one browser test before the
+push, whatever it changed, because a strings-only change still lands inside the
+one script block that has to parse. And when a red arrives that you did not
+expect, the first question is whether it is yours: three neighbour failures that
+looked environmental were one lane's own breakage, and that is the moment a
+broken main survives.
+
 **Build the precondition before you measure.** A panel that needs a file, a row,
 a language or a settled layout shows nothing until it has one, and a sweep over
 what happens to be visible measures whatever the page felt like hiding. Load the
