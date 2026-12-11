@@ -53505,6 +53505,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         v.dataset.fail5594 = failKey5594;
         if (failKey5594 && !box.open) box.open = true;
       }
+      // Round 5786: the ten second link-wait warning tells the user to retry this source, and the
+      // Retry button lives in this card, but the card stayed closed - round 5594 opened it for a
+      // failed load only. Open it for the warning too, once per warning.
+      var waitKey5786 = v.dataset.linkwait5560 === "no-media" ? (v.currentSrc || src) + "#nowait" : "";
+      if (waitKey5786 !== (v.dataset.wait5786 || "")) {
+        v.dataset.wait5786 = waitKey5786;
+        if (waitKey5786 && !box.open) box.open = true;
+      }
       $("recoveryMsg346").textContent = T(text) + (left5584 >= 0 ? " (" + left5584 + " " + T("sec left") + ")" : "");
     }
     function sync() {
