@@ -5296,6 +5296,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!t393 && typeof archIdx388 === "function" && Array.isArray(archData388)) { var ai393 = archIdx388(id); if (ai393 >= 0 && archData388[ai393] && archData388[ai393].title) t393 = archData388[ai393].title; }
     return t393;
   }
+  // Round 7680: the Watch insights line lives in its own script block and could not name a video
+  // the way the panel's own list does - it had no way to reach this lookup, so a most-replayed video
+  // with no stored title was left out of the line entirely. Published like the other cross-script
+  // helpers beside it (round 8737's __vpParseId), so the line names the video the list names.
+  window.__vpTitleFor7680 = titleFor;
   function setTitle(id, title) {
     [lib.hist, lib.favs, lib.queue, lib.later].forEach(function (list) { var i = findIn(list, id); if (i >= 0) list[i].title = title; });
     saveLib(); renderLib();
@@ -80629,12 +80634,18 @@ html.low-fx :focus-visible { box-shadow: none !important; }
       } catch (e2) {}
       if (s && s.videos) {
         var top = null;
-        Object.keys(s.videos).forEach(function (id) { var v = s.videos[id]; if ((v.plays || 0) >= 2 && (!top || v.plays > top.plays)) top = { plays: v.plays, title: v.title || "" }; });
-        if (top && top.title) parts.push(t("Most replayed") + ": " + (function () {
+        Object.keys(s.videos).forEach(function (id) { var v = s.videos[id]; if ((v.plays || 0) >= 2 && (!top || v.plays > top.plays)) top = { id: id, plays: v.plays, title: v.title || "" }; });
+        // Round 7680 fix: a most replayed video with no stored title was dropped from this line
+        // whole - it fell back to the average and the finish rate and said nothing about the video -
+        // while the top videos list under it names the same video "Video <id>" (round 3435's
+        // fallback), as the spreadsheet (7649) and the saved text file already do. The name comes
+        // from that list's own chain now: the stored title, then the library's, then the id.
+        var name7680 = top ? (top.title || (typeof window.__vpTitleFor7680 === "function" ? window.__vpTitleFor7680(top.id) : "") || (u463("Video ") + top.id)) : "";
+        if (top && name7680) parts.push(t("Most replayed") + ": " + (function () {
             // Round 3477 fix: the title was cut at a fixed 35 characters, so a long one ended mid-word
             // ("Cooking a very long Sunday lunch fo…"). The cut falls on the last space that fits now,
             // so the line never ends with half a word; a title with no space in reach is cut as before.
-            var tt = top.title;
+            var tt = name7680;
             if (tt.length <= 36) return tt;
             var head = tt.slice(0, 35), cut = head.lastIndexOf(" ");
             if (cut < 12) return head.trim() + "\u2026";
