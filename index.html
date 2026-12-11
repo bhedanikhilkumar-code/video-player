@@ -69945,6 +69945,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var f5566 = localFiles[localIndex];
     if (f5566) setFileLine5555(localIndex, f5566.name); else setFailMsg5553("Playing this link.");
   });
+  vid.addEventListener("loadedmetadata", function () {
+    // Round 5775: a link that has loaded but not started left the local-file hint on the status
+    // line - "Select one or more local files..." while a link sat ready in the player, with the
+    // card beside it saying "Ready to play". Round 7571 fixed the hint while a link plays; this
+    // is the paused half. Only when nothing else owns the line.
+    if (!failMsg5553 && /^https?:/i.test(vid.getAttribute("src") || "")) setFailMsg5553("Ready to play");
+  });
   vid.addEventListener("playing", function () {
     // Round 5767: playback has actually started, so the line can say so - for a link that came
     // from the queue, from a pasted address, or from a reload that has now caught up.
