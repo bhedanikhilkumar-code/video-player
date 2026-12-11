@@ -898,7 +898,7 @@ body { font-size:15px; }
 .fx-nav-pill { border-radius:12px; }
 [id] { scroll-margin-top:var(--nav-clearance); }
 /* Round 8219: the sticky feature band parked anything the browser scrolled into view underneath it, so a
-   control reached by keyboard focus or an anchor jump could sit behind the band (round 8218 found the
+   control reached by keyboard focus or an anchor jump could sit behind the band (Round 8218 found the
    timed-note delete chip there). That round reserved the band height by writing scroll-padding-top as an
    inline style on <html>, which something else in this page rewrites wholesale - measured: the reserve was
    gone within the same load, and a resize event could not put it back. The app already keeps the clearance
