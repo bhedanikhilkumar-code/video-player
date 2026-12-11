@@ -78741,8 +78741,13 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     if (streakSecs3487b(sd) <= 0) sd = new Date(sd.getTime() - 86400000);
     while (streakSecs3487b(sd) > 0) { streak++; sd = new Date(sd.getTime() - 86400000); if (streak > 3660) break; }
     var top = null;
+    // Round 7557 fix: a video that was started and closed straight away holds a play but no whole
+    // second of watching, and it became the week card's "Most watched" - the picture named a video
+    // under a line that read "0 sec watched in the last 7 days". The card names a video only when it
+    // holds a whole second, the rule the video rows (3484), the streak (3487) and the spreadsheet
+    // rows (7533) already follow.
     Object.keys(st.videos || {}).forEach(function (id) {
-      var v = st.videos[id]; if (!v) return;
+      var v = st.videos[id]; if (!v || Math.floor(v.secs || 0) <= 0) return;
       if (!top || (v.secs || 0) > top.secs) top = { secs: v.secs || 0, title: v.title || (T("Video ") + id) };
     });
     var th = theme();
