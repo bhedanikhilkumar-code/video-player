@@ -24915,6 +24915,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     window.__vpSleepStopped300 = true;
     sleepLabel.textContent = T("Stopped at the end of the video (sleep timer).");
   });
+  // Round 8630: that line describes the stop that just happened, but it stayed up after the person started
+  // another source - the recovery card said "This source stopped partway" while the sleep line still claimed the
+  // app had stopped playback for the timer. Starting playback again takes the line back to the timer's own
+  // wording, and clears the flag the queue uses to stand down, because the person has resumed.
+  if (lpSleepEnd300) lpSleepEnd300.addEventListener("play", function () {
+    if (!sleepPaused && !window.__vpSleepStopped300) return;
+    sleepPaused = false; window.__vpSleepStopped300 = false;
+    if (typeof sleepRender === "function") sleepRender();
+  });
 
   // Sleep timer: stop after N more videos (counts each video that finishes).
   var sleepVidsChips = $("sleepVidsChips");
