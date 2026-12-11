@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
 // Round 3450: the local player's "this file could not be played" line is a status region, but the message
 // was written while the line was still hidden, so the text landed outside the accessibility tree and was
@@ -14,7 +15,7 @@ await p.evaluate(()=>{
   }
  }).observe(el,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 });
-await p.setInputFiles('#lpFile','/tmp/broken.mp4');
+await p.setInputFiles('#lpFile',fx.broken('broken.mp4'));
 await p.waitForTimeout(2200);
 const d=await p.evaluate(()=>{const el=document.getElementById('lpFileErr');
  return {order:window.__errOrder,hidden:el.hidden,text:(el.textContent||'').trim().slice(0,40),

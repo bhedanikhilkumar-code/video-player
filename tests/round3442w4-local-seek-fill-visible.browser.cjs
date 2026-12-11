@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
 // Round 3442: the local player's played-portion fill collapsed to 0px height (the waveform rule made it
 // position:relative with no height), so the seek bar painted the same picture at 10% and at 90% - no visible
@@ -12,7 +13,7 @@ const seek=async(frac)=>{
    now:b.getAttribute('aria-valuenow')};});
 };
 await p.setViewportSize({width:390,height:844});
-await p.setInputFiles('#lpFile','/tmp/long.mp4');
+await p.setInputFiles('#lpFile',fx.clip('long.mp4', 20));
 await p.waitForTimeout(1600);
 const ten=await seek(0.1);
 assert.ok(ten.fillH>=6,'the played portion has a height to paint ('+ten.fillH+'px of a '+ten.barH+'px bar)');

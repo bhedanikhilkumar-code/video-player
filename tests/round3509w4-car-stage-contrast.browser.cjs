@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const zlib = require('zlib');
@@ -86,7 +87,7 @@ async function ringPixels(sel, tag) {
 }
 
 await p.setViewportSize({ width: 844, height: 390 });
-await p.setInputFiles('#lpFile', '/tmp/sample.mp4');
+await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));
 await p.waitForTimeout(1800);
 await p.evaluate(() => {
   const b = document.getElementById('carBtn287');

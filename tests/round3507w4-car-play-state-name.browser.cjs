@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
 // Round 3507: car mode's play control only ever said "Play or pause", so a screen reader user had no way
@@ -5,7 +6,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 // take now, and it follows the video as it starts and stops.
 
 await p.setViewportSize({ width: 844, height: 390 });
-await p.setInputFiles('#lpFile', '/tmp/sample.mp4');
+await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));
 await p.waitForTimeout(1800);
 
 const label = () => p.evaluate(() => {

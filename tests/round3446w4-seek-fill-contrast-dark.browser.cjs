@@ -1,9 +1,10 @@
+const fx=require('./vp-fixtures.cjs');
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
 // Round 3446: in the dark theme the played portion of the local seek bar sat at 2.93:1 against its own
 // track, under the 3:1 that a state indicator needs. The fill is the only thing that shows where
 // playback is on the bar, so it has to clear that floor in every theme.
 await p.setViewportSize({width:390,height:844});
-await p.setInputFiles('#lpFile','/tmp/long.mp4');
+await p.setInputFiles('#lpFile',fx.clip('long.mp4', 20));
 await p.waitForTimeout(1600);
 await p.evaluate(()=>{const v=document.getElementById('lpVideo');try{v.currentTime=v.duration*0.5}catch(e){}
  v.dispatchEvent(new Event('timeupdate'));});

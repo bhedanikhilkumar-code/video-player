@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,open,errors})=>{
 // Round 3438: with a local file playing, the dock's frame still said "Enter a link above to play a video here"
 // and the mini player had no title, so the one place that shows what is playing told the person something
@@ -13,7 +14,7 @@ const snap=()=>p.evaluate(()=>{
 const idle=await snap();
 assert.equal(idle.ph,'Enter a link above to play a video here','with nothing loaded the frame keeps its prompt');
 assert.equal(idle.info,'','and no now-playing title is invented');
-await p.setInputFiles('#lpFile','/tmp/long.mp4');
+await p.setInputFiles('#lpFile',fx.clip('long.mp4', 20));
 await p.waitForTimeout(1500);
 await p.locator('#lpPlayPauseBtn').click();
 await p.waitForTimeout(1600);
@@ -44,7 +45,7 @@ assert.equal(cleared.info,'','and drops the now-playing title');
 // A long file name must not push the frame's own decoration out of the box at the biggest text size.
 await p.setViewportSize({width:320,height:568});
 await p.evaluate(()=>{const e=document.querySelector('#a11yBig');if(!e.checked)e.click();});
-await p.setInputFiles('#lpFile','/tmp/lecture-on-linear-algebra-part-three-final-version-2026-edited.mp4');
+await p.setInputFiles('#lpFile',fx.clip('lecture-on-linear-algebra-part-three-final-version-2026-edited.mp4', 25));
 await p.waitForTimeout(1800);
 const long=await p.evaluate(()=>{
  const ph=document.getElementById('placeholder'), t=document.getElementById('phText');
@@ -60,7 +61,7 @@ assert.ok(/0:2\d$/.test(long.line),'and the time still ends the line: '+long.lin
 // Two files chosen: the line has to follow the file the app is actually playing, not the first one picked.
 await p.setViewportSize({width:390,height:844});
 await p.evaluate(()=>{const e=document.querySelector('#a11yBig');if(e.checked)e.click();});
-await p.setInputFiles('#lpFile',['/tmp/long.mp4','/tmp/second-file.mp4']);
+await p.setInputFiles('#lpFile',[fx.clip('long.mp4', 20),fx.clip('second-file.mp4', 5)]);
 await p.waitForTimeout(2000);
 const first=await p.evaluate(()=>document.getElementById('phText').textContent.slice(0,20));
 assert.ok(first.indexOf('long.mp4')===0,'the first file is named: '+first);
@@ -108,7 +109,7 @@ assert.equal(enPrompt,'Enter a link above to play a video here','and back in Eng
 // A file longer than an hour: the time must not run the minutes column past 60 ("120:00" for two hours).
 await p.setViewportSize({width:320,height:568});
 await p.evaluate(()=>{const e=document.querySelector('#a11yBig');if(e&&!e.checked)e.click();});
-await p.setInputFiles('#lpFile','/tmp/lecture-on-linear-algebra-part-three-final-version-2026-edited.mp4');
+await p.setInputFiles('#lpFile',fx.clip('lecture-on-linear-algebra-part-three-final-version-2026-edited.mp4', 5));
 await p.waitForTimeout(1600);
 await p.evaluate(()=>{const v=document.getElementById('lpVideo');
  Object.defineProperty(v,'duration',{configurable:true,get:()=>7200});

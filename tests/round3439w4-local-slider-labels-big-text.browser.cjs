@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
 // Round 3439: the local player's slider rows - volume boost, zoom, bass, middle, treble, balance - kept
 // their 13px label and value with Larger text on, while the picked-file name and the error line in the
@@ -14,7 +15,7 @@ const read=()=>p.evaluate(ids=>{
      const cr=card.getBoundingClientRect();return r.left>=cr.left-1&&r.right<=cr.right+1;})()};}
  return out;},IDS);
 await p.setViewportSize({width:390,height:844});
-await p.setInputFiles('#lpFile','/tmp/long.mp4');
+await p.setInputFiles('#lpFile',fx.clip('long.mp4', 20));
 await p.waitForTimeout(1600);
 const base=await read();
 const seen=Object.keys(base);

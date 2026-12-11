@@ -1,9 +1,10 @@
+const fx=require('./vp-fixtures.cjs');
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
 // Round 3443: closing the local card dropped focus on <body>. The close handler aims focus at the
 // #lpFile input, but that input is hidden (the visible opener is the "Choose files" chip), so the
 // focus() call could not take and a keyboard user's next Tab restarted at the top of the page.
 await p.setViewportSize({width:390,height:844});
-await p.setInputFiles('#lpFile','/tmp/long.mp4');
+await p.setInputFiles('#lpFile',fx.clip('long.mp4', 20));
 await p.waitForTimeout(1600);
 const open=await p.evaluate(()=>{const c=document.getElementById('lpClose');return {disabled:c.disabled,vidHidden:document.getElementById('lpVideo').hidden};});
 assert.equal(open.disabled,false,'the card is open and its Close chip is live');

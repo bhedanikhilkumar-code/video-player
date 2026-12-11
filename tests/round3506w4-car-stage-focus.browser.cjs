@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
 // Round 3506: car mode takes the whole screen as a modal dialog, and Tab past its last control put the
@@ -5,7 +6,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 // stage keeps Tab inside itself now, and Escape still gives the page back to whatever had it before.
 
 await p.setViewportSize({ width: 844, height: 390 });
-await p.setInputFiles('#lpFile', ['/tmp/sample.mp4', '/tmp/second-file.mp4']);
+await p.setInputFiles('#lpFile', [fx.clip('sample.mp4', 5), fx.clip('second-file.mp4', 5)]);
 await p.waitForTimeout(1800);
 
 // Open it from a control that had the focus, the way a keyboard user would.
