@@ -78458,10 +78458,16 @@ html.low-fx :focus-visible { box-shadow: none !important; }
     try {
       var s = JSON.parse(localStorage.getItem("vp-stats.v1") || "null"), parts = [];
       if (s && s.days) {
-        var keys = Object.keys(s.days).filter(function (k) { return s.days[k] >= 30; });
+        // Round 7588 fix: this line averaged only the days with 30 seconds or more, while the rest
+        // of the panel counts any day with watching as an active day - the Last month line called a
+        // 20-second day "1 active day" and the since line counted it under "days with watching", on
+        // the same panel under the same word. The average now divides by the same days those lines
+        // count, with the whole seconds the other figures print (round 3483), so a day under a
+        // second stays out of it just as it reads "No watching" everywhere else.
+        var keys = Object.keys(s.days).filter(function (k) { return Math.floor(s.days[k] || 0) > 0; });
         if (keys.length) {
           var sum = 0;
-          keys.forEach(function (k) { sum += s.days[k]; });
+          keys.forEach(function (k) { sum += Math.floor(s.days[k] || 0); });
           // Round 3436 fix: this line named the best day as well, so the panel said it twice with
           // two different formats - "Best day: Mon, Dec 7 · 2 hr" on its own line and
           // "Best day: Mon, Dec 7 (2 hr)" inside this sentence. The dedicated line keeps it; the
