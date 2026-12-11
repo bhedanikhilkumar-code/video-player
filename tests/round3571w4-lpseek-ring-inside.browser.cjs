@@ -61,8 +61,12 @@ require('./round538-harness.cjs')(async ({ p }) => {
     }
     const tealPx = cols.filter(c => isTeal(c.ring)).length;
     const worst = cols.reduce((m, c) => Math.min(m, c.r), 99);
-    const thumb = await p.evaluate(() => { const t = document.querySelector('.lp-thumb'); if (!t) return null; const r = t.getBoundingClientRect(); const cs = getComputedStyle(t); return { hidden: t.hidden, display: cs.display, w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(r.bottom) }; });
-    results.push({ mode: prefs.name, geo, ringRow, compRow, columns: cols.length, tealColumns: tealPx, worst: Math.round(worst * 100) / 100, track, thumb, sample: cols.slice(0, 2) });
+    const thumb = await p.evaluate(() => { const t = document.querySelector('.lp-thumb'); if (!t) return null; const r = t.getBoundingClientRect(); const cs = getComputedStyle(t); return { hidden: t.hidden, display: cs.display, w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.left), bottom: Math.round(r.bottom) }; });
+    // the ring is an overlay, so the bubble must read whole: a pixel inside the bubble's lower band that also
+    // lies within the bar's box has to be bubble content, not the bar's own track colour
+    let bubbleIntact = null;
+    if (thumb && !thumb.hidden && thumb.display !== 'none') { const px = img.px(thumb.x + Math.round(thumb.w / 2), geo.y + 6); bubbleIntact = !near(px, track, 6); }
+    results.push({ mode: prefs.name, geo, ringRow, compRow, columns: cols.length, tealColumns: tealPx, worst: Math.round(worst * 100) / 100, track, thumb, bubbleIntact, sample: cols.slice(0, 2) });
   }
   console.log('RING ' + JSON.stringify(results));
 
@@ -80,6 +84,7 @@ require('./round538-harness.cjs')(async ({ p }) => {
     if (r.tealColumns < r.columns * 0.9) problems.push(r.mode + ': only ' + r.tealColumns + ' of ' + r.columns + ' columns show the ring - it is covered somewhere');
     if (r.worst < 3) problems.push(r.mode + ': a column has neither line at 3:1 (worst ' + r.worst + ':1)');
     if (!r.thumb || r.thumb.hidden || r.thumb.display === 'none' || r.thumb.h < 10) problems.push(r.mode + ': the playhead preview bubble is gone while the bar is focused - it must stay visible');
+    if (r.bubbleIntact === false) problems.push(r.mode + ': the bar\'s background is cutting a band out of the preview bubble');
 
   }
   if (problems.length) { problems.forEach((x) => console.log('FAIL ' + x)); process.exitCode = 1; return; }
