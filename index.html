@@ -46416,7 +46416,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         localStorage.setItem(LPEQ_KEY, JSON.stringify(eqmem302));
       } catch (e) {}
     }
-    function fname302() { return (vid302.dataset && vid302.dataset.fileName276) || ""; }
+    // Round 3376 fix: the tone was keyed by the file's name alone, so a second video with the same name
+    // opened with the first one's bass, middle and treble. The size and the last-modified time are part of
+    // the key now, the way the speed (round 3374), the boost (round 3375) and the resume position (round 3373) are.
+    function fname302() {
+      var d = (vid302 && vid302.dataset) || {};
+      if (!d.fileName276) return "";
+      return d.fileName276 + "|" + (d.fileSize5575 || "") + "|" + (d.fileModified3374 || "");
+    }
     var row302 = document.createElement("div"); row302.className = "row"; row302.id = "lpEqMemRow302"; row302.style.marginTop = "8px";
     var eqBtn302 = document.createElement("button"); eqBtn302.type = "button"; eqBtn302.className = "chip"; eqBtn302.id = "lpEqMemBtn302"; eqBtn302.setAttribute("aria-pressed", "false");
     row302.appendChild(eqBtn302);
