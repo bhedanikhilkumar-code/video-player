@@ -36,6 +36,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.match(savedChan, /<1%/, 'the saved channel line says the same as the card, got ' + JSON.stringify(savedChan));
   assert.ok(seen.saved.every((l) => !/ \u00b7 0%$/.test(l)), 'no saved line claims a share of nothing, got ' + JSON.stringify(seen.saved));
 
-  // The biggest share is untouched.
-  assert.ok(seen.tags.some((t) => /^big .*100%$/.test(t)), 'got ' + JSON.stringify(seen.tags));
+  // Round 7686 supersedes the 100% this line used to expect: the big tag holds 20000 of 20060
+  // seconds and the small tag's minute is listed beside it, so the row stops at 99%. The "<1%"
+  // wording and the saved file's match with the card are unchanged.
+  assert.ok(seen.tags.some((t) => /^big .*99%$/.test(t)), 'got ' + JSON.stringify(seen.tags));
 });
