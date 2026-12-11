@@ -4607,6 +4607,24 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var showMs = ms || 2200;
     if (carry.length && showMs < 6000) showMs = 6000;
     toastTimer = setTimeout(hideToast3449, showMs);
+    // Round 3492 (worker 4): the note closes on a plain timer, and a note that carries Undo is the one
+    // case where the user has to reach it. A keyboard user who tabbed onto Undo, or onto the note's own
+    // close button, had the note disappear under their focus and was dropped back to the page mid-action.
+    // The timer stops while the pointer or the focus is on the note and starts again when they leave.
+    toastEl._ms3492 = showMs;
+    if (!toastEl._hold3492) {
+      toastEl._hold3492 = 1;
+      var release3492 = function (ev) {
+        if (ev && ev.type === 'focusout' && toastEl.contains(ev.relatedTarget)) return;
+        if (!toastEl.classList.contains('show')) return;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(hideToast3449, toastEl._ms3492 || 2200);
+      };
+      toastEl.addEventListener('pointerenter', function () { clearTimeout(toastTimer); });
+      toastEl.addEventListener('pointerleave', release3492);
+      toastEl.addEventListener('focusin', function () { clearTimeout(toastTimer); });
+      toastEl.addEventListener('focusout', release3492);
+    }
   }
   window.toast = toast;
 
