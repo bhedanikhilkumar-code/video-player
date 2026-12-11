@@ -16936,6 +16936,40 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Add every video matching the search to the queue": ["\u0916\u094b\u091c \u0938\u0947 \u092e\u0947\u0932 \u0916\u093e\u0924\u0947 \u0938\u092d\u0940 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0924\u093e\u0930 \u092e\u0947\u0902 \u0921\u093e\u0932\u0947\u0902", "\u0ab6\u0acb\u0aa7 \u0ab8\u0abe\u0aa5\u0ac7 \u0aae\u0ac7\u0ab3 \u0a96\u0abe\u0aa4\u0abe \u0aa6\u0ab0\u0ac7\u0a95 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82 \u0a89\u0aae\u0ac7\u0ab0\u0acb"],
     "Everything that matches is already in the queue.": ["\u092e\u0947\u0932 \u0916\u093e\u0924\u093e \u0938\u092c \u0915\u0941\u091b \u092a\u0939\u0932\u0947 \u0938\u0947 \u0915\u0924\u093e\u0930 \u092e\u0947\u0902 \u0939\u0948.", "\u0aae\u0ac7\u0ab3 \u0aa5\u0aa4\u0ac1\u0a82 \u0aac\u0aa7\u0ac1\u0a82 \u0aaa\u0ab9\u0ac7\u0ab2\u0ac7\u0aa5\u0ac0 \u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82 \u0a9b\u0ac7."]
   });
+  // Round 5669: the four match chips pooled the stored lists, so a row a length, row or queue filter
+  // was hiding still went into the queue, the clipboard, Watch later or a new playlist - the toast
+  // said 3 under a summary that said 2. They follow the rows the search leaves on screen now, the
+  // rule round 5630 applied to the card chips, and say so when the filters are what emptied them.
+  function libMatchRows5669(q, hit, want) {
+    var seen = {}, out = [];
+    function add(it) { if (!it || !it.id || seen[it.id] || !hit(it)) return; seen[it.id] = 1; out.push(it); }
+    var qhide5669 = {};
+    try { Array.prototype.forEach.call(queueList.children, function (li) { if (li.dataset && li.dataset.qi != null && li.dataset.qfhide === "1") qhide5669[li.dataset.qi] = 1; }); } catch (e) {}
+    if (want.queue && (libScope === "all" || libScope === "queue")) (lib.queue || []).forEach(function (it) { if (!qhide5669[it.id]) add(it); });
+    if (want.favs && (libScope === "all" || libScope === "favs")) (typeof favView === "function" ? favView() : lib.favs).forEach(add);
+    if (want.later && (libScope === "all" || libScope === "later")) (typeof laterView === "function" ? laterView() : lib.later).forEach(add);
+    if (want.hist && (libScope === "all" || libScope === "hist")) (typeof histView === "function" ? histView() : lib.hist).forEach(add);
+    if (want.pl && (libScope === "all" || libScope === "playlists") && typeof playlists !== "undefined" && playlists) {
+      var parsed5669 = sqParse259(q);
+      var itemFilters5669 = parsed5669 && (parsed5669.ops.length || (parsed5669.tags && parsed5669.tags.length) || (parsed5669.chans && parsed5669.chans.length));
+      playlists.forEach(function (pl) { (pl.items || []).forEach(function (it) { if (!itemFilters5669 || libItemFilters5609(it, parsed5669)) add(it); }); });
+    }
+    if (want.arch) libArchHits5544(hit).forEach(add);
+    return out;
+  }
+  // True when the same lists hold matches that the filters are hiding - the chips say that instead
+  // of claiming nothing matched.
+  function libMatchHidden5669(q, hit, want) {
+    var any = false;
+    function scan(arr) { (arr || []).forEach(function (it) { if (!any && it && it.id && hit(it)) any = true; }); }
+    if (want.queue && (libScope === "all" || libScope === "queue")) scan(lib.queue);
+    if (want.favs && (libScope === "all" || libScope === "favs")) scan(lib.favs);
+    if (want.later && (libScope === "all" || libScope === "later")) scan(lib.later);
+    if (want.hist && (libScope === "all" || libScope === "hist")) scan(lib.hist);
+    if (want.pl && (libScope === "all" || libScope === "playlists") && typeof playlists !== "undefined" && playlists) playlists.forEach(function (pl) { scan(pl.items); });
+    if (want.arch) scan(libArchHits5544(hit));
+    return any;
+  }
   var libQueueMatchBtn = $("libQueueMatchBtn");
   function libQueueMatchPaint() { if (libQueueMatchBtn) { libQueueMatchBtn.textContent = T("\u2795 Queue matches"); libQueueMatchBtn.setAttribute("aria-label", T("Add every video matching the search to the queue")); } }
   (window.__relang = window.__relang || []).push(libQueueMatchPaint);
@@ -16949,12 +16983,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var q = libSearch ? libSearch.value.trim().toLowerCase() : "";
     if (!q) { libQueueMatchSync(); return; }
     function hit(it) { return it && it.id && libSearchHit202(it, q); }
-    var pool = [];
-    if (libScope === "all" || libScope === "favs") lib.favs.forEach(function (it) { if (hit(it)) pool.push(it); });
-    if (libScope === "all" || libScope === "later") lib.later.forEach(function (it) { if (hit(it)) pool.push(it); });
-    if (libScope === "all" || libScope === "hist") lib.hist.forEach(function (it) { if (hit(it)) pool.push(it); });
-    if ((libScope === "all" || libScope === "playlists") && typeof playlists !== "undefined" && playlists) playlists.forEach(function (pl) { pl.items.forEach(function (it) { if (hit(it)) pool.push(it); }); });
-    libArchHits5544(hit).forEach(function (it) { pool.push(it); });
+    var wantQ5669 = { favs: 1, later: 1, hist: 1, pl: 1, arch: 1 };
+    var pool = libMatchRows5669(q, hit, wantQ5669);
     var snap = lib.queue.slice(), sp = qPos, add = [], seen = {}, full = 0;
     pool.forEach(function (it) {
       if (seen[it.id]) return; seen[it.id] = 1;
@@ -16967,7 +16997,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (typeof it.why === "string" && it.why.trim()) itQ7381.why = it.why;
       add.push(itQ7381);
     });
-    if (!add.length) { showLibErr(T(full ? "The queue is full (50 videos)." : "Everything that matches is already in the queue.")); return; }
+    if (!add.length) { showLibErr(T(full ? "The queue is full (50 videos)." : (pool.length ? "Everything that matches is already in the queue." : (libMatchHidden5669(q, hit, wantQ5669) ? "These filters are hiding every match." : "Everything that matches is already in the queue.")))); return; }
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); if (!x.title && typeof fetchTitle === "function") fetchTitle(x.id); });
     var okLib7442_1 = saveLib(); renderLib();
@@ -16985,6 +17015,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Copy search matches": ["खोज के मिलान कॉपी करें", "શોધ મેળ કૉપી કરો"],
     "Copy every video matching the search as a numbered list": ["खोज से मेल खाते हर वीडियो को क्रमांकित सूची के रूप में कॉपी करें", "શોધ સાથે મેળ ખાતો દરેક વીડિયો ક્રમાંકિત યાદી તરીકે કૉપી કરો"],
     "matches copied": ["मिलान कॉपी हुए", "મેળ કૉપી થયા"],
+    "These filters are hiding every match.": ["\u092f\u0947 \u092b\u093c\u093f\u0932\u094d\u091f\u0930 \u0939\u0930 \u092e\u0948\u091a \u091b\u093f\u092a\u093e \u0930\u0939\u0947 \u0939\u0948\u0902.", "\u0a86 \u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0 \u0aa6\u0ab0\u0ac7\u0a95 \u0aae\u0ac7\u0a9a \u0a9b\u0ac1\u0aaa\u0abe\u0ab5\u0ac7 \u0a9b\u0ac7."],
     "Nothing matches to copy.": ["कॉपी करने के लिए कुछ नहीं मिला.", "કૉપી કરવા કંઈ મળ્યું નથી."]
   });
   var libCopyMatchBtn = $("libCopyMatchBtn");
@@ -17000,14 +17031,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var q = libSearch ? libSearch.value.trim().toLowerCase() : "";
     if (!q) { libCopyMatchSync(); return; }
     function hit(it) { return it && it.id && libSearchHit202(it, q); }
-    var pool = [], seen = {};
-    if (libScope === "all" || libScope === "queue") lib.queue.forEach(function (it) { if (hit(it) && !seen[it.id]) { seen[it.id] = 1; pool.push(it); } });
-    if (libScope === "all" || libScope === "favs") lib.favs.forEach(function (it) { if (hit(it) && !seen[it.id]) { seen[it.id] = 1; pool.push(it); } });
-    if (libScope === "all" || libScope === "later") lib.later.forEach(function (it) { if (hit(it) && !seen[it.id]) { seen[it.id] = 1; pool.push(it); } });
-    if (libScope === "all" || libScope === "hist") lib.hist.forEach(function (it) { if (hit(it) && !seen[it.id]) { seen[it.id] = 1; pool.push(it); } });
-    if ((libScope === "all" || libScope === "playlists") && typeof playlists !== "undefined" && playlists) playlists.forEach(function (pl) { pl.items.forEach(function (it) { if (hit(it) && !seen[it.id]) { seen[it.id] = 1; pool.push(it); } }); });
-    libArchHits5544(hit).forEach(function (it) { if (!seen[it.id]) { seen[it.id] = 1; pool.push(it); } });
-    if (!pool.length) { toast(T("Nothing matches to copy.")); return; }
+    var wantC5669 = { queue: 1, favs: 1, later: 1, hist: 1, pl: 1, arch: 1 };
+    var pool = libMatchRows5669(q, hit, wantC5669);
+    if (!pool.length) { toast(libMatchHidden5669(q, hit, wantC5669) ? T("These filters are hiding every match.") : T("Nothing matches to copy.")); return; }
     var text = pool.map(function (it, i) { return (i + 1) + ". " + (it.title || titleFor(it.id) || ("Video " + it.id)) + " - https://youtu.be/" + it.id; }).join("\n");
     (window.vpCopySafe || function (t, cb) { cb(false); })(text, function (ok) { toast(ok ? pool.length + " " + T("matches copied") : T("Could not copy. Try again.")); });
   });
@@ -17041,12 +17067,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var q = libSearch ? libSearch.value.trim().toLowerCase() : "";
     if (!q) { libLaterMatchSync358(); return; }
     function hit358(it) { return it && it.id && libSearchHit202(it, q); }
-    var pool358 = [];
-    if (libScope === "all" || libScope === "queue") lib.queue.forEach(function (it) { if (hit358(it)) pool358.push(it); });
-    if (libScope === "all" || libScope === "favs") lib.favs.forEach(function (it) { if (hit358(it)) pool358.push(it); });
-    if (libScope === "all" || libScope === "hist") lib.hist.forEach(function (it) { if (hit358(it)) pool358.push(it); });
-    if ((libScope === "all" || libScope === "playlists") && typeof playlists !== "undefined" && playlists) playlists.forEach(function (pl) { pl.items.forEach(function (it) { if (hit358(it)) pool358.push(it); }); });
-    libArchHits5544(hit358).forEach(function (it) { pool358.push(it); });
+    var wantL5669 = { queue: 1, favs: 1, hist: 1, pl: 1, arch: 1 };
+    var pool358 = libMatchRows5669(q, hit358, wantL5669);
     var snap358 = lib.later.slice(), add358 = [], seen358 = {}, full358 = 0;
     pool358.forEach(function (it) {
       if (seen358[it.id]) return; seen358[it.id] = 1;
@@ -17059,7 +17081,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (typeof it.why === "string" && it.why.trim()) itL7380.why = it.why;
       add358.push(itL7380);
     });
-    if (!add358.length) { showLibErr(T(full358 ? "Watch later is full (50 videos). Remove one first." : "Everything that matches is already in Watch later.")); return; }
+    if (!add358.length) { showLibErr(T(full358 ? "Watch later is full (50 videos). Remove one first." : (pool358.length ? "Everything that matches is already in Watch later." : (libMatchHidden5669(q, hit358, wantL5669) ? "These filters are hiding every match." : "Everything that matches is already in Watch later.")))); return; }
     showLibErr("");
     add358.forEach(function (x) { lib.later.push(x); if (!x.title && typeof fetchTitle === "function") fetchTitle(x.id); });
     var okLib7442_7 = saveLib(); renderLib();
@@ -17094,14 +17116,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var q = libSearch ? libSearch.value.trim().toLowerCase() : "";
     if (!q) { libPlMatchSync(); return; }
     function hit2(it) { return it && it.id && libSearchHit202(it, q); }
-    var pool = [], seen2 = {};
-    if (libScope === "all" || libScope === "queue") lib.queue.forEach(function (it) { if (hit2(it) && !seen2[it.id]) { seen2[it.id] = 1; pool.push(it); } });
-    if (libScope === "all" || libScope === "favs") lib.favs.forEach(function (it) { if (hit2(it) && !seen2[it.id]) { seen2[it.id] = 1; pool.push(it); } });
-    if (libScope === "all" || libScope === "later") lib.later.forEach(function (it) { if (hit2(it) && !seen2[it.id]) { seen2[it.id] = 1; pool.push(it); } });
-    if (libScope === "all" || libScope === "hist") lib.hist.forEach(function (it) { if (hit2(it) && !seen2[it.id]) { seen2[it.id] = 1; pool.push(it); } });
-    if ((libScope === "all" || libScope === "playlists") && typeof playlists !== "undefined" && playlists) playlists.forEach(function (pl) { pl.items.forEach(function (it) { if (hit2(it) && !seen2[it.id]) { seen2[it.id] = 1; pool.push(it); } }); });
-    libArchHits5544(hit2).forEach(function (it) { if (!seen2[it.id]) { seen2[it.id] = 1; pool.push(it); } });
-    if (!pool.length) { toast(T("Nothing matches to save.")); return; }
+    var wantP5669 = { queue: 1, favs: 1, later: 1, hist: 1, pl: 1, arch: 1 };
+    var pool = libMatchRows5669(q, hit2, wantP5669);
+    if (!pool.length) { toast(libMatchHidden5669(q, hit2, wantP5669) ? T("These filters are hiding every match.") : T("Nothing matches to save.")); return; }
     var nm = cleanName(await vpAsk(T("Name the playlist for these matches"), q.slice(0, 40)));
     if (!nm) return;
     if (plFind(nm) >= 0) { plSay(T("A playlist with that name already exists.")); toast(T("A playlist with that name already exists.")); return; }
