@@ -20611,6 +20611,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     goalConfetti();
     if (typeof toast === "function") toast("\ud83c\udf89 " + T("Goal reached!") + " " + T("Nice watching today."), 4200);
   }
+  // Round 7528: one place for the question "did this tick cross the goal the card prints?", so the
+  // celebration and the goal line cannot answer it differently. Exposed for the browser test.
+  function goalCrossed7528(before, after) {
+    var g = goalMin();
+    if (!(g > 0)) return false;
+    var need = g * 60;
+    return fmtWatchSeconds7515(after) >= need && fmtWatchSeconds7515(before) < need;
+  }
+  window.__vpGoalCrossed7528 = goalCrossed7528;
   function statsTick() {
     if (!curId || !playing || prefs.privateView) { lastStatT = -1; return; }
     if (lastStatId !== curId) { lastStatId = curId; lastStatT = -1; }
@@ -20628,7 +20637,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
         stats.hours[tickHr] = (stats.hours[tickHr] || 0) + d;
         var g2 = goalMin(), tAfter = stats.days[dayKey(new Date())] || 0;
-        if (g2 > 0 && tAfter >= g2 * 60 && tAfter - d < g2 * 60) goalCelebrate(g2);
+        // Round 7528 fix: the celebration fired when the raw seconds crossed the goal, while the
+        // goal line and the calendar count a day reached on the whole seconds they print (rounds
+        // 7518 and 7526), so the confetti could land up to a printed minute after the card already
+        // said "Goal reached!" - and never fire at all for a day that started already past the
+        // printed goal. It fires on the same printed crossing the card uses.
+        if (goalCrossed7528(tAfter - d, tAfter)) goalCelebrate(g2);
         var rec = statsRec(curId); rec.secs += d;
         var ti = titleFor(curId) || infoTitle.textContent; if (ti && ti !== rec.title) rec.title = ti;
         statsDirty = true;
