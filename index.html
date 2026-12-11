@@ -78638,9 +78638,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
 
   function buildItems() {
     var out = [];
+    hidden8405 = [];
     document.querySelectorAll(".feat-nav a.feat").forEach(function (a) {
-      if (document.documentElement.classList.contains("simple-mode") && a.offsetParent === null) return;
       var label = (a.textContent || "").replace(/\s+/g, " ").trim();
+      if (document.documentElement.classList.contains("simple-mode") && a.offsetParent === null) { if (label) hidden8405.push({ label: label, kw: label }); return; }
       if (label) out.push({ label: label, group: "Sections", key: "sec:" + (a.getAttribute("href") || label), run: function () { a.click(); } });
     });
     function click(id) { return function () { var b = document.getElementById(id); if (b) b.click(); }; }
@@ -80868,7 +80869,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // the prune below may only drop a pin whose row does not exist anywhere - a pin on a feature that is
       // hidden right now (simple mode, a setting, a filtered query) is a real pin whose row is off screen.
       catalogue8404["feat:" + f[2]] = 1;
-      if (simpleOn) { var fel = null; try { fel = document.querySelector(f[2]); } catch (e) {} if (fel && fel.offsetParent === null) return; }
+      if (simpleOn) { var fel = null; try { fel = document.querySelector(f[2]); } catch (e) {} if (fel && fel.offsetParent === null) { hidden8405.push({ label: T(f[0]), kw: f[1] + (WORDS361[f[0]] ? " " + WORDS361[f[0]] : "") }); return; } }
       out.push({ label: T(f[0]), en: f[0], kw: f[1] + (WORDS361[f[0]] ? " " + WORDS361[f[0]] : ""), group: "Features", key: "feat:" + f[2], run: jump(f[2]) });
     });
     var deduped8404 = dedupe8402(out);
@@ -80880,6 +80881,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   // the palette builds its list, so the eight-pin cap counts what a person can actually see. A key that is
   // merely not on screen right now is kept: only the catalogue decides, never the current list.
   var catalogue8404 = {};
+  // Round 8405: the rows Simple mode keeps off the list, with the words that find them. The empty state
+  // below needs them: "No matches." for a command that exists and is only hidden right now reads exactly
+  // like a typo, so a person retypes a name that was right the first time.
+  var hidden8405 = [];
   function prunePins8404() {
     var pins = readPins();
     var keep = pins.filter(function (k) { return catalogue8404[k] === 1; });
@@ -80925,13 +80930,14 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   // cleared when the box is emptied, so a stale count is never left behind.
   if (window.vpTrAdd) window.vpTrAdd({
     "1 result": ["1 \u092a\u0930\u093f\u0923\u093e\u092e", "1 \u0aaa\u0ab0\u0abf\u0aa3\u0abe\u0aae"],
-    "{n} results": ["{n} \u092a\u0930\u093f\u0923\u093e\u092e", "{n} \u0aaa\u0ab0\u0abf\u0aa3\u0abe\u0aae"]
+    "{n} results": ["{n} \u092a\u0930\u093f\u0923\u093e\u092e", "{n} \u0aaa\u0ab0\u0abf\u0aa3\u0abe\u0aae"],
+    "Simple mode hides \"{name}\". Turn Simple mode off to use it.": ["\u0938\u093f\u0902\u092a\u0932 \u092e\u094b\u0921 \"{name}\" \u091b\u093f\u092a\u093e\u0924\u093e \u0939\u0948. \u0907\u0938\u0947 \u0907\u0938\u094d\u0924\u0947\u092e\u093e\u0932 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0938\u093f\u0902\u092a\u0932 \u092e\u094b\u0921 \u092c\u0902\u0926 \u0915\u0930\u0947\u0902.", "\u0ab8\u0abf\u0aae\u0acd\u0aaa\u0ab2 \u0aae\u0acb\u0aa1 \"{name}\" \u0a9b\u0ac1\u0aaa\u0abe\u0ab5\u0ac7 \u0a9b\u0ac7. \u0a8f\u0aa8\u0ac7 \u0ab5\u0abe\u0aaa\u0ab0\u0ab5\u0abe \u0aae\u0abe\u0a9f\u0ac7 \u0ab8\u0abf\u0aae\u0acd\u0aaa\u0ab2 \u0aae\u0acb\u0aa1 \u0aac\u0a82\u0aa7 \u0a95\u0ab0\u0acb."]
   });
-  function announce8403(n, hasQuery) {
+  function announce8403(n, hasQuery, why) {
     var el = document.getElementById("vpPalLive");
     if (!el) return;
     if (!hasQuery) { el.textContent = ""; return; }
-    el.textContent = n ? (n === 1 ? T("1 result") : T("{n} results").replace("{n}", n)) : T("No matches.");
+    el.textContent = n ? (n === 1 ? T("1 result") : T("{n} results").replace("{n}", n)) : (why || T("No matches."));
   }
 
   function paint() {
@@ -80987,11 +80993,22 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     list.innerHTML = "";
     if (!shown.length) {
       input.removeAttribute("aria-activedescendant");
+      // Round 8405: two different nothings read the same. A query that names a command Simple mode is
+      // hiding right now is not a miss, and the person can act on it - so the line says which command
+      // and what to do, and the live region says the same words instead of "No matches.".
+      var hidden8405Hit = null;
+      if (q) {
+        for (var hi8405 = 0; hi8405 < hidden8405.length; hi8405++) {
+          var hh8405 = hidden8405[hi8405];
+          if (fold6009(hh8405.label).indexOf(q) >= 0 || (hh8405.kw && fold6009(hh8405.kw).indexOf(q) >= 0)) { hidden8405Hit = hh8405; break; }
+        }
+      }
       var em = document.createElement("div");
       em.className = "vp-pal-empty";
-      em.textContent = T("No matches.");
+      var empty8405 = hidden8405Hit ? T('Simple mode hides "{name}". Turn Simple mode off to use it.').replace("{name}", hidden8405Hit.label) : T("No matches.");
+      em.textContent = empty8405;
       list.appendChild(em);
-      announce8403(0, !!q);
+      announce8403(0, !!q, hidden8405Hit ? empty8405 : "");
       return;
     }
     var lastGroup = null, gwrap = null;
