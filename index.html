@@ -71493,7 +71493,26 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     pill=document.createElement('span');pill.className='fx-nav-pill';pill.setAttribute('aria-hidden','true');nav.prepend(pill);nav.classList.add('fx-nav-ready');
     new MutationObserver(queuePill).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
     var bandScroll=nav.querySelector('.feat-scroll');
-    if(bandScroll) bandScroll.addEventListener('scroll',queuePill,{passive:true});
+    // Round 3453: the scroll-spy can swap the active chip on the last frame of the band's own smooth
+    // scroll, after the final scroll event has been delivered, so the last movePill ran while the
+    // previous chip was still the active one and the pill kept that chip's position and width - at
+    // 1280px it sat 233px left of Help with Local file's width. Recompute once when the band stops
+    // moving, plus a short settle after the last scroll event for engines without scrollend.
+    var pillSettleT=0;
+    if(bandScroll){
+      bandScroll.addEventListener('scroll',queuePill,{passive:true});
+      bandScroll.addEventListener('scrollend',queuePill);
+      bandScroll.addEventListener('scroll',function(){clearTimeout(pillSettleT);pillSettleT=setTimeout(queuePill,220);},{passive:true});
+    }
+    // The active chip is chosen from what the page has scrolled to, so the pill also has to follow the
+    // page's own scrolling, not only the band's: opening Help moved .active to a chip the band was
+    // already showing, no band scroll followed, and the pill stayed on the chip that was active before.
+    window.addEventListener('scroll',queuePill,{passive:true});
+    window.addEventListener('scroll',function(){clearTimeout(pillSettleT);pillSettleT=setTimeout(queuePill,220);},{passive:true});
+    // Round 3454: the pill takes its width from the active chip, and the text-size setting only swaps a
+    // class on the root element - no scroll, no resize, no mutation inside the band - so switching Larger
+    // text on widened every chip and left the pill 4px short of the one it sits on (measured at 320px).
+    new MutationObserver(queuePill).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
     window.addEventListener('resize',queuePill,{passive:true});
     if(document.fonts) document.fonts.ready.then(queuePill);queuePill();
   }
