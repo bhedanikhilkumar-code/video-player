@@ -36200,7 +36200,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var loc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : undefined;
       var thisMon = mondayOf(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime();
       var weeks = [], i, wk;
-      for (i = 7; i >= 0; i--) { wk = thisMon - i * 7 * 86400000; weeks.push({ start: wk, secs: 0 }); }
+      // Round 7634 fix: each week start was this Monday minus seven days of milliseconds, a 24-hour
+      // step. In a zone that has just changed its clocks that lands an hour off, the days of the
+      // week no longer match the shifted start, and the card dropped them: two watched days in two
+      // weeks read as one, and the card hid itself behind "Not enough watching yet". The eight
+      // starts are calendar Mondays now.
+      for (i = 7; i >= 0; i--) { var wkD = new Date(thisMon); wkD.setDate(wkD.getDate() - i * 7); weeks.push({ start: wkD.getTime(), secs: 0 }); }
       var idx = {}; weeks.forEach(function (w, j) { idx[w.start] = j; });
       var days = 0;
       Object.keys((stats && stats.days) || {}).forEach(function (k) {
@@ -36216,11 +36221,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var nm = new Date(w.start).toLocaleDateString(loc, { day: "numeric", month: "short" });
         var col = document.createElement("div"); col.className = "vp-wkcol3394"; col.style.cssText = "flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px";
         var b = document.createElement("div"); b.style.cssText = "width:100%;border-radius:8px 8px 4px 4px;min-height:3px;background:" + (j === best ? "var(--teal,#14b8a6)" : "color-mix(in srgb, var(--teal,#14b8a6) 38%, transparent)") + ";height:" + Math.max(3, Math.round(w.secs / max * 56)) + "px";
-        b.title = T("Week starting {date}").replace("{date}", nm) + ": " + fmtWatch(w.secs);
+        // Round 7634 fix: an empty week said "0 sec", the wording rounds 3445 to 3484 and 7632 to
+        // 7633 removed everywhere else; it says "No watching" now, in the tooltip and below.
+        b.title = T("Week starting {date}").replace("{date}", nm) + ": " + (w.secs > 0 ? fmtWatch(w.secs) : T("No watching"));
         var l = document.createElement("span"); l.textContent = nm; l.style.opacity = j === best ? "1" : ".7"; if (j === best) l.style.fontWeight = "700";
         col.appendChild(b); col.appendChild(l); bars.appendChild(col);
       });
-      bars.setAttribute("aria-label", weeks.map(function (w) { return new Date(w.start).toLocaleDateString(loc, { day: "numeric", month: "short" }) + " " + fmtWatch(w.secs); }).join(", "));
+      bars.setAttribute("aria-label", weeks.map(function (w) { return new Date(w.start).toLocaleDateString(loc, { day: "numeric", month: "short" }) + " " + (w.secs > 0 ? fmtWatch(w.secs) : T("No watching")); }).join(", "));
       main.textContent = T("Best week: {date}").replace("{date}", new Date(weeks[best].start).toLocaleDateString(loc, { day: "numeric", month: "long" })) + " (" + fmtWatch(weeks[best].secs) + " " + T("total") + ")";
     }
     card.addEventListener("toggle", function () { if (card.open) paint(); });
