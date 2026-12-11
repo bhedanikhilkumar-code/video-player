@@ -6373,7 +6373,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // when unwatched videos existed, and a partial add silently dropped the rest. Cap drops
     // are counted now and both messages say the queue is full.
     var snap = lib.queue.slice(), sp = qPos, add = [], eligible = 0, leftOut = 0;
+    var shown5638 = libSearchShown5638(laterList);
     lib.later.forEach(function (it) {
+      if (shown5638 && !shown5638[it.id]) return;
       if (laterSnoozed(it)) return;
       var hi = findIn(lib.hist, it.id);
       var watched = it.done === true || (hi >= 0 && lib.hist[hi].done === true);
@@ -6441,7 +6443,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 454 fix: the 50-cap was counted as "nothing to add" - with a full queue these
     // chips claimed no matching videos existed and a partial add dropped the rest silently.
     var snap = lib.queue.slice(), sp = qPos, add = [], eligible = 0, leftOut = 0;
+    var shown5638 = libSearchShown5638(favList);
     lib.favs.forEach(function (it) {
+      if (shown5638 && !shown5638[it.id]) return;
       var hi = findIn(lib.hist, it.id);
       var watched = it.done === true || (hi >= 0 && lib.hist[hi].done === true);
       if (watched || findIn(lib.queue, it.id) >= 0) return;
@@ -6473,7 +6477,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 454 fix: the 50-cap was counted as "nothing to add" - with a full queue these
     // chips claimed no matching videos existed and a partial add dropped the rest silently.
     var snap = lib.queue.slice(), sp = qPos, add = [], eligible = 0, leftOut = 0;
-    lib.favs.map(function (it, i) { return { it: it, r: vpRateOf(it.id), i: i }; })
+    var shown5638 = libSearchShown5638(favList);
+    lib.favs.filter(function (it) { return !shown5638 || shown5638[it.id]; })
+      .map(function (it, i) { return { it: it, r: vpRateOf(it.id), i: i }; })
       .filter(function (x) { return x.r >= 4; })
       .sort(function (a, b) { return (b.r - a.r) || (a.i - b.i); })
       .forEach(function (x) {
@@ -29634,6 +29640,28 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "No favourites to add to the queue.": ["कतार में डालने के लिए कोई नया पसंदीदा नहीं.", "કતારમાં નાખવા કોઈ નવું મનપસંદ નથી."],
     "left out - queue is full": ["छूट गए - कतार भरी है", "રહી ગયા - કતાર ભરાઈ ગઈ છે"]
   });
+  // Round 5638 fix: the queue chips that sweep a whole card walked the raw list (or the chip
+  // view), so with a search on the card said "Showing 2 of 3 saved items" and the chip queued
+  // all 3 - the videos the search was hiding went into the queue behind your back. They take
+  // the rows the card is drawing now, the way round 238 made Queue favourites follow the chips
+  // and the sort. No search means no narrowing, so an untouched card behaves as before.
+  function libSearchOn5638() {
+    var box = $("libSearch");
+    return !!(box && box.value && box.value.trim());
+  }
+  function libSearchShown5638(ul) {
+    // The ids the card is drawing right now; null when no search is narrowing it, or when the
+    // list has no rows yet, so a chip never quietly adds nothing.
+    if (!libSearchOn5638() || !ul) return null;
+    var seen = Object.create(null), any = false;
+    Array.prototype.forEach.call(ul.querySelectorAll("li[data-vid]"), function (li) {
+      if (!li.dataset || !li.dataset.vid) return;
+      any = true;
+      if (li.style.display === "none") return;
+      seen[li.dataset.vid] = 1;
+    });
+    return any ? seen : null;
+  }
   var favQueueBtn = $("favQueueBtn");
   function favQueuePaint() { if (favQueueBtn) { favQueueBtn.textContent = T("➕ Queue favourites"); favQueueBtn.setAttribute("aria-label", T("Add every Favourites video to the end of the queue")); } }
   (window.__relang = window.__relang || []).push(favQueuePaint);
@@ -29643,8 +29671,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   // fixed for Copy list and Save as text file. It now queues the favourites the card shows, in that order.
   if (favQueueBtn) favQueueBtn.addEventListener("click", function () {
     var snap = lib.queue.slice(), sp = qPos, add = [], full = 0;
+    var shown5638 = libSearchShown5638(favList);
     favView().forEach(function (it) {
       if (!it || !it.id || findIn(lib.queue, it.id) >= 0) return;
+      if (shown5638 && !shown5638[it.id]) return;
       if (lib.queue.length + add.length >= 50) { full++; return; }
       add.push(qRow7382(it));
     });
