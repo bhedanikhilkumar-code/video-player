@@ -19683,6 +19683,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (typeof o.seen !== "string" || !/^[01]{100}$/.test(o.seen)) delete o.seen;
     return o;
   }
+  Object.assign(TR_MSG, {
+    "Left out saved rows it could not read: ": ["\u091c\u093f\u0928 \u0938\u0947\u0935 \u092a\u0902\u0915\u094d\u0924\u093f\u092f\u094b\u0902 \u0915\u094b \u092a\u0922\u093c\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e, \u091b\u094b\u0921\u093c\u0940 \u0917\u0908\u0902: ", "\u0a9c\u0ac7 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0ac0 \u0aaa\u0a82\u0915\u0acd\u0aa4\u0abf\u0a93 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0aa8 \u0ab6\u0a95\u0abe\u0a88, \u0aa4\u0ac7 \u0a9b\u0acb\u0aa1\u0ac0 \u0aa6\u0ac0\u0aa7\u0ac0: "]
+  });
   $("libImport").addEventListener("click", function () { $("libImportFile").click(); });
   $("libImportFile").addEventListener("change", function () {
     var f = this.files[0]; this.value = "";
@@ -19702,6 +19705,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var pnLoops3317 = mergePracticeLoops(d.practiceLoops);
         var pnLoopsDrop3327 = mergePracticeLoops.lastDropped || 0;
         if (pnLoops3317) { savePracticeLoops(); renderPracticeLoops(); }
+        // Round 8223: the merges below skip a row whose id is not an 11-character id, which is the one rule every
+        // reader of this store shares - but they skipped it in silence, so a damaged backup restored "Queue +2"
+        // and never said that a third row was refused. Counted here, without changing what any merge does.
+        var badRows8223 = 0;
+        [q, fv, d.later, d.history].forEach(function (arr) { (Array.isArray(arr) ? arr : []).forEach(function (x) { if (!validItem(x)) badRows8223++; }); });
         var qn = 0, fn = 0, capN = 0;
         // Round 3319 fix 1: a backup history rows beyond this device cap were dropped in
         // silence (the queue and Watch later have reported their 50-cap drops for years).
@@ -20084,6 +20092,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         };
         if (ln) add7650(T("Watch later restored: ") + ln + ".", true);
         if (hn) add7650(T("History restored: ") + hn + ".", true);
+        // Round 8223: rows no reader could ever show were dropped in silence. Named in the same line as what
+        // came back, and kept in the ledger the storage card shows, so the count survives the message.
+        if (badRows8223) add7650(T("Left out saved rows it could not read: ") + badRows8223 + ".", true);
         if (mn) add7650(T("Moments restored: ") + mn + ".", true);
         if (nn) add7650(T("Notes restored: ") + nn + ".", true);
         if (vmN7642) add7650(T("Per-file memories restored: ") + vmN7642 + ".", true);
