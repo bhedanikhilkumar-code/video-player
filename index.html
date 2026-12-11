@@ -294,6 +294,10 @@ html.big-text .badge-chip .bi{font-size:18px}
    only the downloader's .dl-chk labels were ever raised. Every checkbox label now holds the 44px line, so
    the row you tap is the row that grows. */
 html.big-tap label:has(input[type="checkbox"]){min-height:44px;display:flex;align-items:center;gap:8px}
+/* Round 3421 (worker 4): the eight theme swatches keep their own 38px height, so "Bigger tap targets"
+   left them the shortest buttons in the settings - the one row where a tap has to land on a 22px colour
+   dot. They hold the 44px line in that mode now. */
+html.big-tap .dt-chip{min-height:44px}
 .accent-hit{position:absolute;inset:-9px;border-radius:50%;background:transparent}
   .lib-head .chip { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
