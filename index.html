@@ -69363,11 +69363,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // seconds now says so, and the line goes back to the normal one as soon as media arrives.
   var LINKWAIT5560 = "This link has not sent any media yet. The host may be slow or blocking it. Check the address, then retry this source.";
   var linkWait5560 = null;
-  function clearLinkWait5560() { if (linkWait5560) { clearTimeout(linkWait5560); linkWait5560 = null; } }
+  // Round 7590: the recovery card had to read this watchdog's sentence to know whether a link had gone
+  // quiet, so a wording change or a translation would have broken it. The state is a read-only data
+  // attribute on the player instead - "no-media" once the watchdog has said so, "none" at every other
+  // time - and the card follows that.
+  function setLinkWaitState5560(state) {
+    var v = (state === "no-media") ? "no-media" : "none";
+    if (vid.dataset.linkwait5560 === v) return;
+    vid.dataset.linkwait5560 = v;
+  }
+  setLinkWaitState5560("none");
+  function clearLinkWait5560() { if (linkWait5560) { clearTimeout(linkWait5560); linkWait5560 = null; } setLinkWaitState5560("none"); }
   function armLinkWait5560() {
     clearLinkWait5560();
     var src = vid.getAttribute("src") || "";
-    if (!/^https?:/i.test(src)) return;
+    if (!/^https?:/i.test(src)) { setLinkWaitState5560("none"); return; }
+    setLinkWaitState5560("none");
     linkWait5560 = setTimeout(function () {
       linkWait5560 = null;
       if (vid.getAttribute("src") !== src || vid.readyState >= 1 || vid.error) return;
@@ -69375,6 +69386,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // warning must not fire over the card's "Reloading this source..." and tell the user to
       // press the button they have already pressed.
       if (vid.dataset.retry5571) return;
+      setLinkWaitState5560("no-media");
       setFailMsg5553(LINKWAIT5560);
     }, 10000);
   }
