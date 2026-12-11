@@ -21816,7 +21816,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       Object.keys(stats.hours || {}).filter(function (h) { return Math.floor(stats.hours[h] || 0) > 0; })
         .sort(function (a, b) { return Number(a) - Number(b); })
         .forEach(function (h) { var hh = String(h); if (hh.length < 2) hh = "0" + hh; rows.push(["hour", hh + ":00", "", Math.floor(stats.hours[h]), "", ""]); });
-      ids.map(function (id) { var v = stats.videos[id]; return { id: id, secs: v.secs || 0, plays: v.plays || 0, title: v.title || titleFor(id) || "" }; })
+      // Round 7649 fix: a video with no stored title was named on the card ("Video bbbbbbbbbbb",
+      // round 3435's fallback) and left as an empty title cell in the spreadsheet, so the same row
+      // read two ways in the two places. The file uses the card's fallback, as the saved text file
+      // already does in its Most watched list.
+      ids.map(function (id) { var v = stats.videos[id]; return { id: id, secs: v.secs || 0, plays: v.plays || 0, title: v.title || titleFor(id) || (T("Video ") + id) }; })
         .sort(function (x, y) { return y.secs - x.secs; })
         .forEach(function (v) { rows.push(["video", v.id, v.title, Math.floor(v.secs), v.plays, "https://youtu.be/" + v.id]); });
       try {
