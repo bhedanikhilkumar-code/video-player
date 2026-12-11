@@ -19063,7 +19063,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       lyrics: (function () { var o = {}; if (typeof lyrics === "object" && lyrics) Object.keys(lyrics).forEach(function (id) { if (typeof lyrics[id] === "string" && lyrics[id].trim()) o[id] = lyrics[id]; }); return o; })(),
       lyricSync: (function () { var o = {}; if (typeof lyrSync === "object" && lyrSync) Object.keys(lyrSync).forEach(function (id) { var a = lyrSync[id]; if (Array.isArray(a) && a.length) o[id] = a.map(function (x) { return Math.round(x * 10) / 10; }); }); return o; })(),
       practiceLoops: practiceLoops,
-      history: lib.hist.map(function (x) { var o = { id: x.id, title: x.title || "", ts: typeof x.ts === "number" ? x.ts : 0 }; if (typeof x.t === "number" && x.t > 0) o.t = Math.floor(x.t); if (typeof x.dur === "number" && x.dur > 0) o.dur = Math.floor(x.dur); if (x.done === true) o.done = true; if (x.keep320 === true) o.keep320 = true; return o; }),
+      history: lib.hist.map(function (x) { var o = { id: x.id, title: x.title || "", ts: typeof x.ts === "number" ? x.ts : 0 }; if (typeof x.t === "number" && x.t > 0) o.t = Math.floor(x.t); if (typeof x.dur === "number" && x.dur > 0) o.dur = Math.floor(x.dur); if (typeof x.pos === "number" && isFinite(x.pos) && x.pos > 0) o.pos = Math.floor(x.pos); if (x.done === true) o.done = true; if (x.keep320 === true) o.keep320 = true; return o; }),
       stats: (stats && (stats.total > 0 || stats.plays > 0)) ? stats : null,
       channels: vpChans.map(function (c) { return { n: c.n, u: c.u }; }),
       chanSpeeds: (function () { var o = {}; Object.keys(chSpeed).forEach(function (k) { o[k] = chSpeed[k]; }); return o; })(),
@@ -19475,6 +19475,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
             var o = { id: x.id, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", ts: typeof x.ts === "number" && isFinite(x.ts) && x.ts > 0 ? x.ts : 0 };
             if (typeof x.t === "number" && isFinite(x.t) && x.t > 0) o.t = Math.floor(x.t);
             if (typeof x.dur === "number" && isFinite(x.dur) && x.dur > 0) o.dur = Math.floor(x.dur);
+            // Round 7641: the spot the video stopped at rides the backup now, so a restore on a new device does
+            // not send an unfinished video back to the beginning. The export writes it and this rebuilds it.
+            if (typeof x.pos === "number" && isFinite(x.pos) && x.pos > 0) o.pos = Math.floor(x.pos);
             if (x.done === true) o.done = true;
             if (x.keep320 === true) o.keep320 = true;
             lib.hist.push(o); hn++;
