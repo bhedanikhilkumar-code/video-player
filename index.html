@@ -2228,6 +2228,13 @@ html.high-contrast #prName262,html.high-contrast #smName262,html.high-contrast #
    Keep all controls in a two-row scroll area, with return/close visible first. */
 @media(max-width:640px),(max-height:600px){
   #playerDock.is-mini #miniTools{max-height:104px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--teal) transparent;align-content:start;box-sizing:border-box}
+  /* Round 7552 (vp-dock-row-fade-7552): the dock's control row scrolls, but on a phone its thin scrollbar is
+     invisible until the row is touched, so nothing said there were more chips below. The header actions and
+     the feature band both fade their clipped edge; the row fades whichever edge has more. */
+  #playerDock.is-mini #miniTools.mt-more-b{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent)}
+  #playerDock.is-mini #miniTools.mt-more-t{-webkit-mask-image:linear-gradient(0deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(0deg,#000 calc(100% - 22px),transparent)}
+  #playerDock.is-mini #miniTools.mt-more-tb{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}
+  html.high-contrast #playerDock.is-mini #miniTools{-webkit-mask-image:none;mask-image:none}
   #playerDock.is-mini #miniTools #miniBack,#playerDock.is-mini #miniTools #miniClose{order:-1}
 }
 </style>
@@ -80047,6 +80054,29 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   window.__vpWnew283("Wide sound", "#lpWideBtn287");
   window.__vpWnew283("Waveform seek bar", "#lpSeekBar");
   window.__vpWnew283("Car mode", "#carBtn287");
+  /* Round 7552 (vp-dock-row-fade-7552): keep the dock row's fade honest - the bottom edge fades while there
+     are chips below, the top edge once the row is scrolled, and no fade at all when everything fits. */
+  (function () {
+    function init() {
+      var row = document.getElementById("miniTools"), dock = document.getElementById("playerDock");
+      if (!row || !dock) return false;
+      function cue() {
+        var more = row.scrollHeight - row.clientHeight > 4;
+        var atTop = row.scrollTop <= 2;
+        var atBottom = row.scrollTop + row.clientHeight >= row.scrollHeight - 2;
+        row.classList.toggle("mt-more-t", more && !atTop);
+        row.classList.toggle("mt-more-b", more && !atBottom);
+        row.classList.toggle("mt-more-tb", more && !atTop && !atBottom);
+      }
+      row.addEventListener("scroll", cue, { passive: true });
+      window.addEventListener("resize", cue, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(cue).observe(row);
+      new MutationObserver(cue).observe(dock, { attributes: true, attributeFilter: ["class"] });
+      cue();
+      return true;
+    }
+    if (!init()) document.addEventListener("DOMContentLoaded", init);
+  })();
   window.__vpWnew283("Save just the sound", "#lpWavBtn288");
   window.__vpWnew283("Hot spots", "#lpHotBtn288");
   window.__vpWnew283("App lock", "#lockRow288");
