@@ -12,13 +12,31 @@
    Measured before writing this: 0 English-only aria-labels across the open settings surface. */
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot, origin }) => {
+  // Seed one library row and one queue row before the page loads, so the panels that build their
+  // labels on first data are built here too. A panel that is empty at boot has no lazy labels to
+  // check, and that is exactly where the build-time fault hides next.
+  const TITLE = 'Seeded video 6132';
+  await p.addInitScript((title) => {
+    try {
+      localStorage.setItem('vp-library.v1', JSON.stringify({
+        hist: [{ id: 'dQw4w9WgXcQ', title: title, t: 12, done: false }],
+        favs: [{ id: 'dQw4w9WgXcQ', title: title }],
+        queue: [{ id: 'dQw4w9WgXcQ', title: title }],
+        later: [],
+      }));
+    } catch (e) {}
+  }, TITLE);
   await boot();
   await p.evaluate(() => window.__vpSetLangOnce('hi'));
   await p.waitForTimeout(600);
   await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
   await p.waitForTimeout(900);
 
-  const found = await p.evaluate(() => {
+  // the seeded row must actually be built, or this guard is checking an empty panel again
+  const built = await p.evaluate((title) => [...document.querySelectorAll('[aria-label]')].some((e) => e.getAttribute('aria-label') === title), TITLE);
+  assert.equal(built, true, 'the seeded library row was built (its label carries the title)');
+
+  const found = await p.evaluate((title) => {
     const EXEMPT = [/^https?:\/\//, /^vp-[a-z0-9.\-]+$/i, /^Clear vp-/, /^HD Video Player logo$/, /^0:00/, /^1:23/];
     const out = [];
     for (const el of document.querySelectorAll('[aria-label]')) {
@@ -26,12 +44,13 @@ require('./round538-harness.cjs')(async ({ p, boot, origin }) => {
       if (!v || v.length < 8) continue;
       if (/[\u0900-\u097F\u0A80-\u0AFF]/.test(v)) continue;
       if (!/[A-Za-z]{3}/.test(v)) continue;
+      if (v === title) continue; // a video's own title is data, not a label to translate
       if (EXEMPT.some((re) => re.test(v))) continue;
       if (el.closest('[aria-hidden="true"]')) continue;
       out.push([el.id || String(el.className).slice(0, 24) || el.tagName, v.slice(0, 70)]);
     }
     return out;
-  });
+  }, TITLE);
   if (found.length) {
     console.error('FAIL: ' + found.length + ' labels stay English in Hindi:');
     found.forEach((f) => console.error(' - #' + f[0] + ' = ' + JSON.stringify(f[1])));
