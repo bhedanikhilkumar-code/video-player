@@ -1,5 +1,8 @@
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
-const axe=require('/tmp/axe.min.js');
+const path3339=require('node:path'),fs3339=require('node:fs');
+const AXEPATH3339=path3339.join(__dirname,'vendor','axe.min.js');
+if(!fs3339.existsSync(AXEPATH3339)){console.log('SKIP axe is not vendored at '+AXEPATH3339+' - run the test where tests/vendor/axe.min.js exists');process.exit(0);}
+const axe=require(AXEPATH3339);
 await p.evaluate(()=>{const c=document.getElementById('transcriptCard261');if(c)c.open=true;});
 await p.waitForTimeout(400);
 const r=await p.evaluate(()=>{
@@ -27,7 +30,7 @@ const res=await p.evaluate(async()=>{
   const out=await window.axe.run(document,{runOnly:{type:'rule',values:['heading-order']}});
   return out.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length,targets:v.nodes.slice(0,4).map(n=>n.target.join(' '))}));
 }).catch(async()=>{
-  await p.addScriptTag({path:'/tmp/axe.min.js'});
+  await p.addScriptTag({path:AXEPATH3339});
   return p.evaluate(async()=>{const out=await window.axe.run(document,{runOnly:{type:'rule',values:['heading-order']}});
    return out.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length,targets:v.nodes.slice(0,4).map(n=>n.target.join(' '))}));});
 });

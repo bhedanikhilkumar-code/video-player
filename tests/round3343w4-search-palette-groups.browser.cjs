@@ -28,7 +28,10 @@ assert.notEqual(moved,first,'ArrowDown still moves through the grouped rows ('+f
 const act=await p.evaluate(()=>{const el=document.getElementById(document.getElementById('vpPalIn').getAttribute('aria-activedescendant'));
  return el?{role:el.getAttribute('role'),inGroup:!!el.closest('[role="group"]'),label:(el.textContent||'').trim().slice(0,20)}:null;});
 assert.ok(act&&act.role==='option'&&act.inGroup,'the active descendant is still an option inside a group ('+JSON.stringify(act)+')');
-await p.addScriptTag({path:'/tmp/axe.min.js'});
+const path3343=require('node:path'),fs3343=require('node:fs');
+const AXEPATH3343=path3343.join(__dirname,'vendor','axe.min.js');
+if(!fs3343.existsSync(AXEPATH3343)){console.log('SKIP axe is not vendored at '+AXEPATH3343+' - run the test where tests/vendor/axe.min.js exists');process.exit(0);}
+await p.addScriptTag({path:AXEPATH3343});
 const v=await p.evaluate(async()=>{const o=await window.axe.run(document.getElementById('vpPal'),{resultTypes:['violations']});
  return o.violations.map(x=>({id:x.id,n:x.nodes.length,t:x.nodes.slice(0,2).map(n=>n.target.join(' '))}));});
 assert.deepEqual(v,[],'axe is still clean on the grouped listbox ('+JSON.stringify(v)+')');
