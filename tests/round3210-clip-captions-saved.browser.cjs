@@ -13,7 +13,7 @@ require('./round538-harness.cjs')(async({p})=>{
   await p.waitForFunction(()=>!document.getElementById('clipSave277').hidden,null,{timeout:15000});
   assert.equal(await p.evaluate(()=>document.getElementById('clipCap277').hidden),false);
   const r=await p.evaluate(async()=>{const a=document.getElementById('clipCap277');return {name:a.getAttribute('download'),text:await (await fetch(a.href)).text()};});
-  assert.equal(r.name,'owned-tone-clip.vtt');
+  assert.equal(r.name,'owned-tone-clip-0m02s-to-0m04s.vtt');
   assert.ok(r.text.startsWith('WEBVTT'));
   assert.ok(r.text.includes('00:00:00.500 --> 00:00:02.000\nInside the clip'),r.text);
   assert.ok(!/Before the clip|After the clip/.test(r.text),r.text);
