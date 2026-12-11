@@ -17161,8 +17161,17 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         sortPlaysDesc323 = !sortPlaysDesc323;
       });
       btn(T("Add to queue"), "", function () {
-        var n = 0; pl.items.forEach(function (x) { if (findIn(lib.queue, x.id) < 0 && lib.queue.length < 50) { lib.queue.push({ id: x.id, title: x.title }); n++; } });
-        saveLib(); renderLib(); plSay(n ? T("Added ") + n + " " + (n === 1 ? T("video") : T("videos")) + T(" to the queue.") : T("Those videos are already in the queue (or the queue is full at 50)."));
+        // Round 7401: the chip appended what fit under the 50-video cap and said "Added N videos to the queue." as
+        // if the whole playlist had landed - the rest vanished without a word. The ones left out are named now.
+        var n = 0, full7401 = 0;
+        pl.items.forEach(function (x) {
+          if (findIn(lib.queue, x.id) >= 0) return;
+          if (lib.queue.length >= 50) { full7401++; return; }
+          lib.queue.push({ id: x.id, title: x.title }); n++;
+        });
+        saveLib(); renderLib();
+        plSay((n ? T("Added ") + n + " " + (n === 1 ? T("video") : T("videos")) + T(" to the queue.") : T("Those videos are already in the queue (or the queue is full at 50)."))
+          + (full7401 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7401) : ""));
       });
       // Queue a playlist's unwatched (round 326 new 1): Play unwatched starts the list over
       // the queue, and Add to queue appends everything, watched included - but the common
