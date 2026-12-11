@@ -2111,6 +2111,18 @@ html.mini-left #playerDock.is-mini { inset: auto auto calc(16px + env(safe-area-
 #playerDock.is-mini #miniBar i { position: absolute; top: 50%; transform: translateY(-50%); height: 5px; }
 #playerDock.is-mini #miniBar:active { height: 20px; }
 #playerDock.is-mini #miniBar:active::before, #playerDock.is-mini #miniBar:active i { height: 8px; }
+/* Round 8306 (worker 4): the dock's control row is masked with a gradient that fades its last 22px (line above,
+   #miniTools.mt-more-b), and the row also scrolls (overflow: auto). The app's focus ring is an outline drawn
+   OUTSIDE the control, so inside that row it was both clipped by the scroller and washed by the fade: every dock
+   button showed three solid teal rows above it and nothing at the bottom edge, in light and in high contrast.
+   Two changes, and both are needed. While a control inside the row has keyboard focus the fade is turned off,
+   because a fade that exists to say "this row scrolls" must not eat the ring of the thing you just tabbed to.
+   And the ring is drawn 1px inside the control with a 1px dark companion at its edge, so it lives within the
+   button's own box where the scroller cannot clip it and its contrast does not depend on the row behind it.
+   The dock does not move: no padding, no height, no margin is touched. */
+#playerDock.is-mini #miniTools.mt-more-b:focus-within { -webkit-mask-image: none; mask-image: none; }
+#playerDock.is-mini .mt-more-b :focus-visible { outline-offset: -1px; box-shadow: inset 0 0 0 1px rgba(12, 10, 20, .6) !important; }
+html.high-contrast #playerDock.is-mini .mt-more-b :focus-visible { outline-width: 4px !important; }
 /* Round 3560 (worker 4): the strip can be reached by keyboard, and the page's focus ring is drawn 3px wide
    2px OUTSIDE the element. The strip sits 1px from the dock's bottom edge and the dock clips its overflow,
    so only the top edge of the ring was painted - measured from pixels, a 5px strip above the bar with no
