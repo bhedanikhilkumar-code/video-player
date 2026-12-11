@@ -12594,10 +12594,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   };
   function vpKeyEcho183(e) {
     var el = e.target, key = String(e.key || "").toLowerCase();
-    if (e.repeat || e.altKey || (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))) return;
+    // Round 3496 (worker 4): Alt+Z undoes what the live note offers, and round 3495 gave it a row in
+    // this list, but the echo bailed out on any Alt combination, so its cap was the one row in the
+    // sheet that never answered the key it names.
+    var altZ3496 = e.altKey && key === "z";
+    if (e.repeat || (e.altKey && !altZ3496) || (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))) return;
     var hit = keyEchoMap[key];
     if (/^[0-9]$/.test(key)) hit = [6,0];
-    if (e.ctrlKey || e.metaKey) { if (key === "v") hit = [13,0]; else return; }
+    if (altZ3496) hit = [57,0];
+    else if (e.ctrlKey || e.metaKey) { if (key === "v") hit = [13,0]; else return; }
     if (!hit) return;
     // Round 6056 fix (w2): a key can be named in more than one row, so the map holds a list of
     // rows per key and every cap for the pressed key lights, not just the first one found.
