@@ -70531,6 +70531,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 
   var lab = document.createElement("span"); lab.className = "label"; lab.id = "lpSubSyncLab";
   var row = document.createElement("div"); row.id = "lpSubSync";
+  // Round 6002 fix (w2): the timing row had a label above it and no group name, so a screen reader
+  // read "-5 s, earlier, 0.0 s, later, Reset, Save synced subtitles" with nothing saying what they act
+  // on. The row is a group named by that label now, the same shape the subtitle size, font and
+  // position rows use.
+  row.setAttribute("role", "group"); row.setAttribute("aria-labelledby", "lpSubSyncLab");
   var minus = document.createElement("button"); minus.className = "chip"; minus.type = "button"; minus.id = "lpSubMinus05"; minus.textContent = "-0.5 s"; minus.setAttribute("aria-label", T("Subtitles 0.5 seconds earlier"));
   // Round 5943 new (w2): the readout carried no live region, so a screen reader said nothing when a
   // chip moved the timing. It announces each change now, and its starting text is the wording fmtOff()
