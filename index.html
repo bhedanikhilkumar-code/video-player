@@ -80607,6 +80607,21 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     return out;
   }
 
+  // Round 8403: the result count is spoken. Typing changed the list silently for anyone using a screen
+  // reader - the rows appeared and vanished with no word that the query had done anything, and the empty
+  // state said "No matches." only on screen. The region is written after every query-driven render and
+  // cleared when the box is emptied, so a stale count is never left behind.
+  if (window.vpTrAdd) window.vpTrAdd({
+    "1 result": ["1 \u092a\u0930\u093f\u0923\u093e\u092e", "1 \u0aaa\u0ab0\u0abf\u0aa3\u0abe\u0aae"],
+    "{n} results": ["{n} \u092a\u0930\u093f\u0923\u093e\u092e", "{n} \u0aaa\u0ab0\u0abf\u0aa3\u0abe\u0aae"]
+  });
+  function announce8403(n, hasQuery) {
+    var el = document.getElementById("vpPalLive");
+    if (!el) return;
+    if (!hasQuery) { el.textContent = ""; return; }
+    el.textContent = n ? (n === 1 ? T("1 result") : T("{n} results").replace("{n}", n)) : T("No matches.");
+  }
+
   function paint() {
     Array.prototype.forEach.call(list.querySelectorAll(".vp-pal-item"), function (d, i) {
       d.classList.toggle("is-act", i === act);
@@ -80661,6 +80676,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       em.className = "vp-pal-empty";
       em.textContent = T("No matches.");
       list.appendChild(em);
+      announce8403(0, !!q);
       return;
     }
     var lastGroup = null, gwrap = null;
@@ -80704,6 +80720,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       d.addEventListener("click", function () { pick(i); });
       gwrap.appendChild(d);
     });
+    announce8403(shown.length, !!q);
     paint();
   }
 
