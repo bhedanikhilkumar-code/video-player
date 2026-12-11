@@ -31,6 +31,16 @@ on its own is not enough, because it can be satisfied while comparing the wrong
 pair. If the diff shows a removal you did not make, the base is stale - rebuild
 on current main, re-run, re-push.
 
+The base a branch declares must be the sha its tree was patched on. A base that
+is stale but honest is unreadable - rebuild, and nothing is lost. A base newer
+than the tree it declares is destructive: the commit's parent is the newer main
+while its tree came from the older one, so the diff against the merge base
+carries the reversal of everything that landed in between, and merging it
+deletes other lanes' work. Assert the pair rather than checking it - fetch main,
+require HEAD to equal the fetched sha before the commit is created, and pass
+that same sha as the branch's base - so the declared base and the tree it came
+from cannot be different objects.
+
 Two traps in that check, both of which make it pass while the problem is still
 there:
 
