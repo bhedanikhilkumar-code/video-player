@@ -2,7 +2,8 @@
 // after a most-played sort it read "Sort: least played first" over a most-played list - and a
 // reload forgot the direction while the sorted order stayed in the library. It names what it
 // sorted now, remembered like the queue's chips and the cards', and Undo puts the name back with
-// the order.
+// the order. Least played first also says "never played last", because those rows keep their place
+// at the end rather than sorting in at zero plays.
 // Round 5654.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
@@ -45,7 +46,8 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.waitForTimeout(700);
   st = await look();
   assert.deepEqual(first(st.order), ['Alpha', 'Charlie', 'Bravo', 'Delta'], 'the second tap sorts least played first (' + JSON.stringify(st.order) + ')');
-  assert.equal(st.label, 'Sort: least played first', 'and the chip names that order (' + st.label + ')');
+  assert.equal(st.label, 'Sort: least played first \u00b7 never played last', 'and the chip names that order, and says where the never-played rows sit (' + st.label + ')');
+  assert.equal(st.order[st.order.length - 1].split(' ')[0], 'Delta', 'the never-played row really is last, as the chip says (' + JSON.stringify(st.order) + ')');
   assert.ok(/least played first/.test(st.aria), 'the accessible name follows it (' + st.aria + ')');
 
   // Undo puts the order and the name back together.
