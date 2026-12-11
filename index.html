@@ -69113,6 +69113,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (failMsg5553 && failMsg5553.id === "Playing this link.") setFailMsg5553("Finished playing this link.");
   });
   vid.addEventListener("play", function () {
+    // Round 7571: a direct link that started playing from the open path kept the local-file hint in the
+    // status line - "Select one or more local files..." while a link was playing - because this listener
+    // only ever rewrote the two reload lines. Any play from an http(s) source says what it is now.
+    var linkPlay7571 = /^https?:/i.test(vid.getAttribute("src") || "");
+    var reloadLine7571 = !!(failMsg5553 && (failMsg5553.id === "Source reloaded. Press Play when ready." || failMsg5553.id === "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready."));
+    if (linkPlay7571 && !reloadLine7571) { setFailMsg5553("Playing this link."); return; }
     if (!failMsg5553 || failMsg5553.id !== "Source reloaded. Press Play when ready." && failMsg5553.id !== "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready.") return;
     var f5566 = localFiles[localIndex];
     if (f5566) setFileLine5555(localIndex, f5566.name); else setFailMsg5553("Playing this link.");
