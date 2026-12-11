@@ -350,6 +350,10 @@ html.big-text #roughTitle490 label{font-size:17px}
 /* The base sheet pins text inputs to 16px with !important so iOS never zooms a field on focus; 18px is
    still above that 16px floor, so this card's input grows without re-opening the zoom case. */
 html.big-text #roughTitle490 input{font-size:18px!important}
+/* Round 3437 (worker 4): under "Big tap" every slider in the local card grows from 38px to 80px, but the seek
+   bar - the control that card is used for - stayed an 8px strip, so the mode that exists to make things easy to
+   hit left the hardest one alone. The bar keeps its thin look at normal size and gets a real target here. */
+html.big-tap #lpSeekBar{height:24px}
 /* Round 3424 (worker 4): the activity calendar's colour key ("Less" / "More") is set at 11px in its own
    style block, so it stayed 11px with "Larger text" on while the hints beside it grew to 16px - the key
    to the heat colours was the smallest text on the screen. It follows the setting, swatches included. */
