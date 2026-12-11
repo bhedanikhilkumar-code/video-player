@@ -2631,7 +2631,46 @@ summary { overflow-wrap: anywhere; }
    control is focused but not focus-visible, so keyboard focus paints exactly one 3px ring (4px in high contrast) like
    every other control, and clicking into the box still tints its border. The ring is not made thicker. */
 </style>
+<style id="round8327-text-past-card">
+/* Round 8327 (worker 4): 24 texts ran past the edge of the box that clips them at a 160px viewport (200% text zoom),
+   so a person saw a heading or a label cut mid-word. Found with a scan that walks each text element up to its nearest
+   clipping ancestor and compares the painted text rects (a Range, not scrollWidth) with that ancestor's content edge.
+   Four causes, and each rule below names the elements it answers:
+
+   1. Fixed-width labels in a narrow flex row. `#wpDays .wp-d > label` is `flex: 0 0 96px` and `#weaveCard .wv-r > label`
+   is `flex: 0 0 118px`; the rows are 65-74px wide at this zoom, so the label box alone is 5px and 27px past the card
+   (Sunday through Saturday, "Which list?", First/Second/Third playlist, "Videos per turn"). Below 360px the label takes
+   the whole line and wraps inside it.
+   2. Flex children with `min-width: auto` whose text cannot shrink: `#mediaQueueSkipLabel349` (21px past), the
+   `label.dl-chk` span (8px), `#acMore` (12px). They get `min-width: 0` and `overflow-wrap: break-word`.
+   3. One word wider than the box. `#dlHeading` "Downloader (non-YouTube sites)" is 11px past at 18px, `#liveWipe448 h4`
+   "Live wipe comparison" 3px past in a 56px box, and the header `h1` "HD Video Player" 28px past because the header's
+   title div could not shrink below its content (logo 44 + gap 12 + title 108 in a 132px content box). Break-word on the
+   headings and `min-width: 0` on the header's title div.
+   4. Grids with more columns than the card: `.ar-b` is `84px minmax(0,1fr) 34px` with 8px gaps = 134px of columns in a
+   74px card, so its third cell (the "0" counters) sits 43px outside. Below 360px it is one column, so the three cells
+   stack. `#acNext` in `.ac-nav` is pushed out the same way and that row now wraps.
+
+   Not fixed here, and not mine: `#sleepPillOff` is 4px past the body edge inside the floating sleep pill, which worker 8
+   owns the anchor for. It is reported rather than reached into. */
+@media (max-width: 359px) {
+  /* `#weaveCard .wv-r label` sets flex:0 0 118px and the take card's equivalent sets 0 0 96px, both at ID specificity,
+     so the label basis is overridden with !important rather than by guessing every card that carries a .wv-r. */
+  html body .wp-d > label, html body .wv-r > label { flex: 1 1 100% !important; min-width: 0; }
+  /* the real rule is `#aroundCard .ar-b` at (1,1,0), so a class-level selector loses on specificity. */
+  html body #aroundCard .ar-b { grid-template-columns: 1fr; }
+  html body .ac-nav { flex-wrap: wrap; }
+  html body #actCalCard .ac-legend { flex-wrap: wrap; }
+}
+html body #mediaQueueSkipLabel349, html body .dl-chk span { min-width: 0; overflow-wrap: break-word; }
+html body #acMore { flex: 0 0 auto; min-width: 0; overflow-wrap: anywhere; }
+/* #dlHeading is a flex container, so its text sits in an anonymous flex item: break-word leaves that item's
+   min-content alone and cannot shrink it, which is why the first attempt at this measured no change. anywhere does. */
+html body #dlHeading, html body #liveWipe448 h4 { overflow-wrap: anywhere; }
+html body .site-head > div { min-width: 0; }
+</style>
 </head>
+
 
 <body>
 <a class="skip-link" id="skipLink" href="#player">Skip to the player</a>
