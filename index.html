@@ -16088,9 +16088,25 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         archUl393.style.display = "none";
       }
     }
+    // Round 5631: the counts the walk above collected are the only honest answer to "does this
+    // list have a row on screen", so the heading pass asks them instead of re-reading the page.
+    function libHasPart5631(ul) {
+      for (var i5631 = 0; i5631 < parts.length; i5631++) if (parts[i5631].el === ul) return true;
+      return false;
+    }
     // Scope picker also narrows the visible sections, so each list heading matches what is searched.
     [["queue", "lhQueue", queueList], ["playlists", "lhPlaylists", plList], ["later", "lhLater", laterList], ["favs", "lhFavs", favList], ["hist", "lhHist", histList]].forEach(function (s) {
-      var on = inScope(s[0]);
+      // Round 5631 fix: a list whose rows the search hid kept its own heading, its count and its
+      // sort chips on screen over nothing - "Up next (queue)(2)" over an empty space read as a
+      // broken queue, and a search that matched one favourite still made you scroll past four
+      // empty sections to reach it. The Archived shelf (round 5552), the channel groups (round
+      // 5623) and the day headings (round 5628) already leave themselves out when nothing under
+      // them matches; the lists follow the same rule now, and come back the moment the box is
+      // cleared or a row matches again.
+      // The playlists section is a card with its own controls, not a bare list, so it keeps its
+      // heading; the four list sections and the Continue card leave the page when the search
+      // leaves them nothing to show.
+      var on = inScope(s[0]) && (!q || s[0] === "playlists" || libHasPart5631(s[2]));
       var head = $(s[1]);
       var wrap = head && head.parentNode && head.parentNode.classList && head.parentNode.classList.contains("lib-head") ? head.parentNode : null;
       if (wrap) wrap.style.display = on ? "" : "none";
@@ -16104,7 +16120,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // and sets its own visibility for this scope.
     libGroupPaint5623();
     var cw = $("continueWrap");
-    if (cw) cw.style.display = inScope("hist") ? "" : "none";
+    if (cw) cw.style.display = (inScope("hist") && (!q || libHasPart5631(contUl))) ? "" : "none";
     // Round 5551 fix: with a scope picked, a query whose only match sits in another list
     // ended at "Nothing matches. Try another word." - the word was right and the scope was
     // the reason, so the box blamed the user's typing and left them there. In that state a
