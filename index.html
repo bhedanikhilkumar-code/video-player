@@ -3241,7 +3241,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
 .stats-hours-lab{margin:0 0 6px;font-weight:600}
 /* Round 3469 fix: on a narrow screen the weekend-vs-weekday line wraps between its items, which left
    the dot at the end of a line. Each item takes its own line there and the dots step aside. */
-@media (max-width:420px){#statsWend .vp-piece3469,#statsTopChan .vp-piece3469,#statsWeek .vp-piece3469{display:block}#statsWend .vp-sep3469,#statsTopChan .vp-sep3469,#statsWeek .vp-sep3469{display:none}}
+@media (max-width:420px){#statsWend .vp-piece3469,#statsTopChan .vp-piece3469,#statsWeek .vp-piece3469,#statsYest .vp-piece3469,#statsMonthCmp .vp-piece3469{display:block}#statsWend .vp-sep3469,#statsTopChan .vp-sep3469,#statsWeek .vp-sep3469,#statsYest .vp-sep3469,#statsMonthCmp .vp-sep3469{display:none}}
 /* Round 3468 fix: the "When you watch" card repeated its own name right under the section header
    that already says it, so the panel read the same title twice and lost ~34px at 320 wide. The
    header is the one that names the section and holds the collapse toggle, so the inner label stays
@@ -19385,7 +19385,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 3456 fix: the compared days ran straight into the time with no separator, so the
         // line read "November 1-11 2 hr 10 min" and the range looked like part of the figure. The
         // separator the rest of the card uses goes between them, in every language.
-        mcmpEl.textContent = T("Vs last month") + ": " + (pct >= 0 ? "+" : "") + pct + "% \u00b7 " + prevD.toLocaleDateString(mLoc2, { month: "long" }) + " 1-" + cutDay + " \u00b7 " + fmtWatch(prevS);
+        // Round 3472 fix: same treatment as the Yesterday line - the percentage, the days it covers and
+        // the time are separate unbreakable items, stacked one per line on a narrow screen with the dot
+        // hidden, so a figure never leaves the words that explain it. The text is unchanged.
+        statsItems3464(mcmpEl, "", [T("Vs last month") + ": " + (pct >= 0 ? "+" : "") + pct + "%", prevD.toLocaleDateString(mLoc2, { month: "long" }) + " 1-" + cutDay, fmtWatch(prevS)], " \u00b7 ");
       }
     }
     // Round 3455 feature: the "Vs last month" line compares only the same days, so last month's own total
@@ -19432,7 +19435,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var ySum = 0, yN = 0;
         Object.keys(stats.days).forEach(function (k) { var s2 = Math.floor(stats.days[k] || 0); if (s2 > 0 && k !== yKey && k !== tKey) { ySum += s2; yN++; } });
         var yAvg = yN > 0 ? Math.floor(ySum / yN) : 0;
-        yestEl.textContent = T("Yesterday") + ": " + fmtWatch(ySecs) + (yAvg > 0 ? " \u00b7 " + T("usual day") + " " + fmtWatch(yAvg) : "");
+        // Round 3472 fix: at 320 wide the line wrapped inside "usual day 25 min", so the figure left
+        // the words that explain it. The day and its usual figure are separate unbreakable items now,
+        // and a narrow screen gives each its own line with the dot hidden. The text is unchanged.
+        var yItems3472 = [T("Yesterday") + ": " + fmtWatch(ySecs)];
+        if (yAvg > 0) yItems3472.push(T("usual day") + " " + fmtWatch(yAvg));
+        statsItems3464(yestEl, "", yItems3472, " \u00b7 ");
       }
     }
     // Average watch per play (round 230 new 5): the totals say how much you watched and
