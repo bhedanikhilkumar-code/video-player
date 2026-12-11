@@ -833,6 +833,13 @@ body { font-size:15px; }
 .feat { min-height:44px; padding:8px 14px; font-size:13px; border-radius:12px; }
 .fx-nav-pill { border-radius:12px; }
 [id] { scroll-margin-top:var(--nav-clearance); }
+/* Round 3453: the sticky feature band floats over the top of the page, and the clearance above is
+   what keeps an element from being scrolled to underneath it. The queue editor's rows are built in
+   script and carry data attributes instead of ids, so nothing reached them: Tab, find, an anchor
+   jump or any scripted scroll parked the first row under the band, and the band's own chip took
+   the tap meant for "Move file earlier" (caught by the round 443 queue-editor test as a click
+   timeout). The same clearance now covers the row buttons, the summary and Undo. */
+#localQueueEditor443 > summary, #localQueueEditor443 [data-lqe-action], #lqeUndo443 { scroll-margin-top: var(--nav-clearance); }
 .skip { z-index:110; }
 section { padding:22px; margin-top:18px; box-shadow:0 4px 18px rgba(31,45,60,.045); background:rgba(255,255,255,.74); }
 :root[data-theme="dark"] section { background:rgba(31,29,35,.78); border-color:rgba(255,255,255,.09); }
