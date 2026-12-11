@@ -17698,7 +17698,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       if (plKnown) {
         var ln = document.createElement("span"); ln.className = "pl-len";
         var totalMinutes = Math.max(1, Math.round(plSecs / 60)), ph = Math.floor(totalMinutes / 60), pm = totalMinutes % 60;
-        ln.textContent = "~ " + (ph ? ph + " " + T("hr") + " " + pm + " " + T("min") : pm + " " + T("min")) + (plKnown < pl.items.length ? " · " + plKnown + "/" + pl.items.length + " " + T("lengths known") : "");
+        // Round 7585 fix: the minutes part was printed even when it was zero, so a playlist of
+        // whole hours read "~ 2 hr 0 min" - the wording round 7331 dropped from the queue,
+        // Watch later and favourites lines. The empty minutes part is dropped here too; a real
+        // minutes count still shows.
+        ln.textContent = "~ " + (ph ? ph + " " + T("hr") + (pm > 0 ? " " + pm + " " + T("min") : "") : pm + " " + T("min")) + (plKnown < pl.items.length ? " · " + plKnown + "/" + pl.items.length + " " + T("lengths known") : "");
         // Unwatched time left (round 326 new 2): the total-length line counts watched
         // videos too, so a half-finished 40-video course still read "~ 6 hr" when only
         // an hour was actually left. When some videos are watched, the line now adds the
@@ -17707,7 +17711,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // feature finder and What's new included.
         if (plWatched326 > 0 && plUnw326 > 0) {
           var um326 = Math.max(1, Math.round(plUnwSecs326 / 60)), uh326 = Math.floor(um326 / 60), up326 = um326 % 60;
-          ln.textContent += " · " + plUnw326 + " " + T("unwatched") + (plUnwSecs326 > 0 ? " · ~ " + (uh326 ? uh326 + " " + T("hr") + " " + up326 + " " + T("min") : up326 + " " + T("min")) + " " + T("left") : "");
+          ln.textContent += " · " + plUnw326 + " " + T("unwatched") + (plUnwSecs326 > 0 ? " · ~ " + (uh326 ? uh326 + " " + T("hr") + (up326 > 0 ? " " + up326 + " " + T("min") : "") : up326 + " " + T("min")) + " " + T("left") : "");
         }
         top.appendChild(ln);
       }
