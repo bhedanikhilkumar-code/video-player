@@ -19,10 +19,14 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(en.text, 'Peak hour: 9 PM \u00b7 60%');
   assert.ok(en.sum && en.sum.length > 5, 'the day-part summary still shows');
   const hi = await run('hi', { 21: 3600, 9: 1500, 14: 900 });
-  assert.ok(/^सबसे ज़्यादा देखने का घंटा: /.test(hi.text), 'Hindi names the line, got ' + hi.text);
+  // The line's own label is a translation that can be reworded without the feature changing, so the
+  // test reads its shape: a non-English label, the app's day word with the hour, and the share.
+  assert.ok(/^[^:]+: (शाम|रात|सुबह|दोपहर) 9 \u00b7 60%$/.test(hi.text), 'Hindi names the line, got ' + hi.text);
+  assert.ok(!/^Peak hour/.test(hi.text), 'the Hindi line is not the English label, got ' + hi.text);
   assert.ok(/रात 9|शाम 9|9 रात/.test(hi.text), 'Hindi hour name uses the app day word, got ' + hi.text);
   const gu = await run('gu', { 21: 3600, 9: 1500, 14: 900 });
-  assert.ok(/^સૌથી વધુ જોવાનો કલાક: /.test(gu.text), 'Gujarati names the line, got ' + gu.text);
+  assert.ok(/^[^:]+: 9 (સાંજે|રાતે|સવારે|બપોરે) \u00b7 60%$/.test(gu.text), 'Gujarati names the line, got ' + gu.text);
+  assert.ok(!/^Peak hour/.test(gu.text), 'the Gujarati line is not the English label, got ' + gu.text);
   const tiny = await run('en', { 21: 120 });
   assert.ok(!tiny.text || tiny.hidden, 'two minutes of hour data is not enough for a peak, got ' + JSON.stringify(tiny));
   const none = await run('en', {});
