@@ -972,6 +972,11 @@ html.high-contrast section, html.high-contrast .ctl-card, html.high-contrast .si
   border:2px solid var(--ink2)!important; box-shadow:none!important; }
 html.high-contrast .chip, html.high-contrast .btn, html.high-contrast input, html.high-contrast select, html.high-contrast textarea { border-width:2px!important; }
 html.high-contrast .fx-nav-pill, html.high-contrast .fx-progress, html.high-contrast .fx-bars { display:none!important; }
+/* Round 3455: high contrast hides the moving glass pill (its gradient, glow and blur do not survive the
+   mode), which left the current section marked only by a slightly darker, slightly bolder label. The
+   active chip now carries a solid inset ring instead, drawn inside its own rounded box so it cannot
+   overlap a neighbour, and the label keeps its usual size so nothing shifts. */
+html.high-contrast .feat-nav.fx-nav-ready .feat.active { box-shadow: inset 0 0 0 2px var(--ink); }
 html.high-contrast :focus-visible { outline:4px solid var(--teal); }
 </style>
 <style id="vp-v5">
