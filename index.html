@@ -20163,7 +20163,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           var lv = 0;
           if (cSecs > 0) {
             lv = calGoal > 0
-              ? (cSecs >= calGoal ? 4 : Math.max(1, Math.min(3, Math.ceil(cSecs / calGoal * 3))))
+              // Round 7526 fix: the full square was decided from the raw seconds while the goal line
+              // above counts a day reached on the whole seconds it prints (round 7518), so a day of
+              // 890 s against a 15 min goal read "Goal reached!" on the goal line and drew a
+              // three-quarter square under a legend that says a full square is the goal.
+              ? (fmtWatchSeconds7515(cSecs) >= calGoal ? 4 : Math.max(1, Math.min(3, Math.ceil(cSecs / calGoal * 3))))
               : Math.max(1, Math.min(4, Math.ceil(cSecs / calScale * 4)));
           }
           var cell = document.createElement("i");
