@@ -71769,6 +71769,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var last7563=$("lpDrillLast7563"); if(last7563){last7563.hidden=!lpDrillLast7563;last7563.textContent=lpDrillLast7563;}
     lpLoopPaint();
   }
+  // Round 7599: this card painted its labels when it was built and never again, so a live language switch left
+  // the practice drill in English until the page reloaded, while the cards beside it repainted at once. It
+  // registers the same relang hook they use. loopText and lpLadderPaint repaint everything that has its own
+  // paint function; the two labels that were only ever written once - the ladder row and its "up to" - are
+  // written here, so no label in the card is left behind.
+  (window.__relang = window.__relang || []).push(function () {
+    try { loopText(); } catch (e) {}
+    try { lpLadderPaint(); } catch (e) {}
+    try { var labLadder = $("lpLadderLab7554"); if (labLadder) labLadder.textContent = T("Practice ladder:"); } catch (e) {}
+    try { var labCap = $("lpLadderCapLab7554"); if (labCap) labCap.textContent = T("up to"); } catch (e) {}
+  });
   (function(){
     var box=$("lpLoopBox");if(!box)return;
     var row=document.createElement("div");row.className="row";row.style.marginTop="6px";row.id="lpLoopCountRow278";
