@@ -6309,7 +6309,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 7366 fix: the guard above reads the stored list, but the file is built from the filtered view, so a
     // filter hiding every row (Only unwatched, Hide shorts, a length filter) downloaded an empty file while the
     // toast still said Watch later was saved. The view itself is checked now.
-    var lv7366 = laterView();
+    // Round 5643: same for Watch later - the search narrows the file now too.
+    var lv7366 = libSearchNarrow5638(laterView(), laterList);
     if (!lv7366.length) { toast(T("Nothing to save - the filters hide every video in Watch later.")); return; }
     var text = lv7366.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n";
     try {
@@ -6683,7 +6684,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var favShufBtn = $("favShufBtn");
   if (favShufBtn) favShufBtn.addEventListener("click", function () {
     // Round 7389 fix: same raw-store read as the Watch later chip - the favourites shuffle follows the card now.
-    var pool = favView().filter(function (it) { return it && typeof it.id === "string"; });
+    // Round 5643: with a search on, the card shows fewer rows than the list holds - the shuffle
+    // replaced the queue with favourites the search was hiding.
+    var pool = libSearchNarrow5638(favView(), favList).filter(function (it) { return it && typeof it.id === "string"; });
     if (!pool.length) { showLibErr(T("No favourites to shuffle.")); return; }
     // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
@@ -24965,7 +24968,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // Round 7367 fix: the guard above reads the stored list, but the file is built from the filtered view, so a
       // filter hiding every row (Hide shorts, Only unwatched, Only rated, a length filter) downloaded an empty
       // file while the toast still said the favourites were saved. The view itself is checked now.
-      var fv7367 = favView();
+      // Round 5643: the file followed the chips and the sort but not the search, so it listed
+      // favourites the card was hiding. It saves the rows on screen now.
+      var fv7367 = libSearchNarrow5638(favView(), favList);
       if (!fv7367.length) { toast(T("Nothing to save - the filters hide every video in Favourites.")); return; }
       dl(fv7367.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n", "video-player-favourites.txt", "Favourites saved as a text file");
     });
