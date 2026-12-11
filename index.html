@@ -70844,7 +70844,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   }
   $("dlHistClear").addEventListener("click", function () {
     var snap = null; try { snap = localStorage.getItem(HK); } catch (e) {}
-    try { localStorage.removeItem(HK); } catch (e) {} histRender();
+    // Round 8245: the clear said "Recent downloads cleared" and offered Undo whether or not the removal landed - a
+    // refused removal left the list in storage and the card said it was gone. The removal is checked first now, and a
+    // refusal puts the app's one storage warning in front of the person instead of a claim.
+    var gone8245 = false;
+    try { localStorage.removeItem(HK); gone8245 = localStorage.getItem(HK) === null; } catch (eG8245) { gone8245 = false; }
+    histRender();
+    if (!gone8245) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW8245) {} return; }
     if (snap) window.vpToastUndo(T("Recent downloads cleared"), function () { try { localStorage.setItem(HK, snap); } catch (e) {} histRender(); }, T("Recent downloads restored"));
   });
   histRender();
