@@ -80444,14 +80444,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 })();
 </script>
 <style id="glass-focus-ring">
+/* Round 3574 (worker 4): this block is the app's real focus ring, and it declared 2.5px with !important, so
+   it overrode the 3px rule earlier in the sheet everywhere - and Chrome renders 2.5px as 2px at a device
+   pixel ratio of 1, which is why a measured ring read "2px" and no enumerated rule appeared to declare it.
+   The width is 3px here now, the standard the rest of the app was believed to hold, and the seek bar's own
+   two-tone ring matches it. High contrast still takes 4px below. */
 /* Keyboard focus ring (round 38): a crisp teal ring plus a soft glass glow that follows each
    control's own corner radius. Only shows for keyboard / switch users, never on a tap. */
 :focus:not(:focus-visible) { outline: none; }
 :focus-visible {
-  outline: 2.5px solid var(--teal);
+  outline: 3px solid var(--teal);
   outline-offset: 2px;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 5px rgba(45,212,191,.24), 0 6px 18px rgba(45,212,191,.2) !important;
-  outline-width: 2.5px !important;
+  outline-width: 3px !important;
   transition: box-shadow .18s ease, outline-offset .18s ease;
 }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offset: 1px; }
