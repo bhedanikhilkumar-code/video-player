@@ -72555,6 +72555,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // link" - an address the user never typed, while the queue box below already said what to
     // do. A queued link now gets the queue's own advice.
     var queued5588 = !stopped5562 && typeof window.__vpQueueLink349 === "function" && window.__vpQueueLink349();
+    // Round 8648: that question is asked of the queue, and it is asked again every time the queue changes (5798) -
+    // so removing the row turned a queued link's failure into advice about an address the person never typed, while
+    // the player was still holding that very link. The fact that this source came from the queue is remembered
+    // against the source while the queue still holds it, and read back for that same source afterwards; a source the
+    // queue never gave the player is answered as the direct link it is.
+    if (queued5588) { vid.dataset.queued8648src = src5551; vid.dataset.queued8648 = "1"; }
+    else if (!stopped5562 && vid.dataset.queued8648 === "1" && vid.dataset.queued8648src === src5551) queued5588 = true;
     // Round 5770: a queued link that fails on the last row has nothing to choose - the Next
     // button is greyed out - so it is told to add one instead. Round 5574 made the same
     // correction for files.
