@@ -51847,6 +51847,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // identity tells the old error apart from the reload's own.
       if (pending && v.error && v.error !== pending.err) { resetPending(); status = "The reload failed. This source is still not playable."; }
       if (!pending && !v.error && v.readyState >= 2 && Number.isFinite(v.currentTime)) good = v.currentTime;
+      // Round 5650: the reload gives up after 15 seconds, but a slow host can still deliver after
+      // that. The source then arrived and played while both surfaces went on saying it never
+      // became ready, which told the user the reload had failed when it had worked. Take the
+      // give-up line back when the media turns up.
+      if (!pending && !v.error && v.readyState >= 1 && status === "The source did not become ready. Check your connection or choose the file again.") {
+        status = "Source reloaded. Press Play when ready."; setLine5571(status);
+      }
       paint();
     }
     function finish() {
