@@ -33198,6 +33198,27 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   var fwd={},blocked={};
   function rebuild(){fwd={};blocked={};ACTS.forEach(function(a){if(map[a[0]]!==a[1]){fwd[map[a[0]]]=a[1];}});ACTS.forEach(function(a){if(map[a[0]]!==a[1]&&!fwd[a[1]])blocked[a[1]]=1;});}
   rebuild();
+  // Round 6105 fix (w2): moving a key here changed what the player did, but the keyboard
+  // shortcut list above kept printing the default letter - after moving play to X the list
+  // still said "Space or K: play / pause", and K no longer did anything (a rebound default
+  // key is blocked), so the help named a dead key. The list now follows the keymap: every
+  // keycap that shows a remappable default is rewritten to the key you picked, in all three
+  // languages, whenever the map changes, a language is picked, or another tab saves one.
+  var DEF2ACT = {}; ACTS.forEach(function (a) { DEF2ACT[a[1]] = a[0]; });
+  function paintSheetKeys() {
+    var box = $("scBox"); if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll("b"), function (b) {
+      var parts = (b.textContent || "").split(" / "), changed = false;
+      parts = parts.map(function (tok) {
+        var act = DEF2ACT[tok.trim().toLowerCase()];
+        if (!act) return tok;
+        var now = show(map[act]);
+        if (now === tok) return tok;
+        changed = true; return now;
+      });
+      if (changed) b.textContent = parts.join(" / ");
+    });
+  }
   function norm(e){var k=e.key;if(typeof k==='string'&&k.length===1&&k.charCodeAt(0)>127&&/^Key[A-Z]$/.test(e.code||''))k=e.code.slice(3).toLowerCase();if(typeof k==='string'&&k.length===1&&/[A-Z]/.test(k))k=k.toLowerCase();return k;}
   function typing(e){var t=e.target,tag=t&&t.tagName;return !!(t&&t.isContentEditable)||tag==='TEXTAREA'||tag==='SELECT'||tag==='SUMMARY'||tag==='A'||(tag==='INPUT'&&t.type!=='range')||(tag==='BUTTON'&&(e.key===' '||e.key==='Enter'));}
   var card=document.createElement('details');card.id='keymapCard';card.className='r239-card';
@@ -33207,7 +33228,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   var armed=null,msg=$('kmMsg');
   function show(k){return k===' '?'Space':k.length===1&&/[a-z]/.test(k)?k.toUpperCase():k;}
   function paint(){card.querySelector('summary').textContent=T('Customize shortcuts');card.querySelector('.r239-desc').textContent=T('Tap an action, then press the key you want for it. A key that another action uses swaps with it.');$('kmReset').textContent=T('Reset shortcuts');var g=$('kmGrid');g.textContent='';
-    ACTS.forEach(function(a){var n=document.createElement('span');n.className='km-name';n.textContent=T(a[2]);var b=document.createElement('button');b.type='button';b.className='chip km-key'+(map[a[0]]!==a[1]?' is-changed':'')+(armed===a[0]?' is-armed':'');b.dataset.act=a[0];b.textContent=armed===a[0]?T('Press a key...'):show(map[a[0]]);b.setAttribute('aria-label',T(a[2])+': '+show(map[a[0]]));b.setAttribute('aria-pressed',armed===a[0]?'true':'false');b.addEventListener('click',function(){armed=armed===a[0]?null:a[0];msg.textContent='';paint();});g.appendChild(n);g.appendChild(b);});}
+    ACTS.forEach(function(a){var n=document.createElement('span');n.className='km-name';n.textContent=T(a[2]);var b=document.createElement('button');b.type='button';b.className='chip km-key'+(map[a[0]]!==a[1]?' is-changed':'')+(armed===a[0]?' is-armed':'');b.dataset.act=a[0];b.textContent=armed===a[0]?T('Press a key...'):show(map[a[0]]);b.setAttribute('aria-label',T(a[2])+': '+show(map[a[0]]));b.setAttribute('aria-pressed',armed===a[0]?'true':'false');b.addEventListener('click',function(){armed=armed===a[0]?null:a[0];msg.textContent='';paint();});g.appendChild(n);g.appendChild(b);});paintSheetKeys();}
   function assign(act,k){var a=ACTS.filter(function(x){return x[0]===act;})[0];if(!a)return;var old=map[act];if(k===old){return;}
     var other=null;ACTS.forEach(function(x){if(x[0]!==act&&map[x[0]]===k)other=x;});
     if(other){map[other[0]]=old;map[act]=k;msg.textContent=T(a[2])+': '+show(k)+' - '+T(other[2])+' '+T('swapped with')+' '+show(old);}
@@ -33228,7 +33249,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   $('kmReset').addEventListener('click',function(){map=defaults();armed=null;save();rebuild();msg.textContent=T('Shortcuts back to default.');paint();});
   card.addEventListener('toggle',function(){if(!card.open){armed=null;}paint();});
   window.addEventListener('storage',function(e){if(e.key===KEY){load();rebuild();paint();}});
-  (window.__relang=window.__relang||[]).push(paint);paint();
+  (window.__relang=window.__relang||[]).push(paint);(window.__relang=window.__relang||[]).push(paintSheetKeys);paint();paintSheetKeys();
   window.__vpKeymapReload=function(){load();rebuild();paint();};
   })();
   // Print your lists (round 243 new 2): lists could be copied, saved as text or CSV, but not put
