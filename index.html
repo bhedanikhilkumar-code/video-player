@@ -71444,6 +71444,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var lab=document.createElement("span");lab.className="hint";lab.id="lpLoopSizeLab7562";lab.textContent=T("Loop size:");row.appendChild(lab);
     row.setAttribute("role","group");row.setAttribute("aria-labelledby","lpLoopSizeLab7562");
     var GAP7562=0.5;
+    // Round 7577: at the half-second floor Halve and Halve here did nothing and said nothing, so pressing
+    // them again and again looked broken. They say the loop is as small as it can get.
+    function tooSmall7577(){ toast(T("The loop is already as small as it can get.")); }
     function rnd7562(v){return Math.round(v*100)/100;}
     // Round 7562: drilling a trouble spot means making the loop smaller and smaller around the same place.
     // Both chips keep the centre of the loop where it is, never let an end pass the other, and never go
@@ -71460,9 +71463,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // reads as a broken chip. It now says where the playhead has to be, like the shift-drag hint does.
       if(t<loopA||t>loopB){ toast(T("Move the playhead inside the loop to halve at it.")); return; }
       var half=len/2;
-      if(half<GAP7562)return;
+      if(half<GAP7562){ tooSmall7577(); return; }
       var a=t<=c?loopA:c, b=t<=c?c:loopB;
-      if(b-a<GAP7562)return;
+      if(b-a<GAP7562){ tooSmall7577(); return; }
       loopA=rnd7562(a); loopB=rnd7562(b); lpLoopCount=0;
       loopText(); if(window.__vpLoopTypedSync7550)window.__vpLoopTypedSync7550();
     }
@@ -71471,10 +71474,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if(loopA===null||loopB===null)return;
       var dur=vid.duration||0, len=loopB-loopA, c=(loopA+loopB)/2, next=len*factor;
       if(!(len>0)||!(dur>0))return;
-      if(next<GAP7562)return;
+      if(next<GAP7562){ tooSmall7577(); return; }
       if(next>dur-0.1)next=dur-0.1;
       var a=Math.max(0,rnd7562(c-next/2)), b=Math.min(rnd7562(dur-0.05),rnd7562(c+next/2));
-      if(b-a<GAP7562)return;
+      if(b-a<GAP7562){ tooSmall7577(); return; }
       loopA=a; loopB=b; lpLoopCount=0;
       loopText(); if(window.__vpLoopTypedSync7550)window.__vpLoopTypedSync7550();
     }
