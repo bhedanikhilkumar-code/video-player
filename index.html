@@ -53854,6 +53854,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "This queued link could not be played. Choose another link or use Media queue recovery.": ["यह क्यू की लिंक नहीं चल सकी. दूसरी लिंक चुनें या Media queue recovery इस्तेमाल करें.", "આ કતારની લિંક ચાલી શકી નહીં. બીજી લિંક પસંદ કરો અથવા Media queue recovery વાપરો."],
     "This media link could not play. Add another link or use Media queue recovery.": ["यह मीडिया लिंक नहीं चल सकी. दूसरी लिंक जोड़ें या Media queue recovery इस्तेमाल करें.", "આ મીડિયા લિંક ચાલી શકી નહીં. બીજી લિંક ઉમેરો અથવા Media queue recovery વાપરો."],
     "This queued link could not be played. Add another link or use Media queue recovery.": ["यह क्यू की लिंक नहीं चल सकी. दूसरी लिंक जोड़ें या Media queue recovery इस्तेमाल करें.", "આ કતારની લિંક ચાલી શકી નહીં. બીજી લિંક ઉમેરો અથવા Media queue recovery વાપરો."],
+    "Skipping to the next queued link in {n} sec.": ["अगली क्यू लिंक {n} सेकंड में खुलेगी.", "આગળની કતાર લિંક {n} સેકન્ડમાં ખૂલશે."],
     "The reload failed. This source is still not playable.": ["फिर लोड करना नाकाम रहा. यह स्रोत अब भी नहीं चलता.", "ફરી લોડ કરવું નિષ્ફળ ગયું. આ સ્રોત હજી પણ ચાલતો નથી."],
     "The reload failed. This source is still not playable. Choose the file again once the copy has finished writing.": ["फिर लोड करना नाकाम रहा. यह स्रोत अब भी नहीं चलता. कॉपी पूरी लिख जाने पर फ़ाइल फिर चुनें.", "ફરી લોડ કરવું નિષ્ફળ રહ્યું. આ સ્રોત હજી ચાલતો નથી. કૉપી પૂરી લખાઈ જાય પછી ફાઇલ ફરી પસંદ કરો."],
     "The connection failed. Check the connection and retry this source.": ["कनेक्शन टूट गया. कनेक्शन जाँचकर यही स्रोत फिर खोलें.", "કનેક્શન નિષ્ફળ થયું. કનેક્શન તપાસીને આ જ સ્રોત ફરી ખોલો."],
@@ -54237,8 +54238,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var skipFailed=false,skipTimer=null,skipDue=0,skipItem=null,skipSource="",recoveryState="";
     function recoveryAllowed349(){return !!(auto&&skipFailed&&skipItem&&active===skipItem&&src()===skipSource&&!document.hidden&&!playbackCovered345()&&!prefs.privateView&&!window.__vpSleepStopped300);}
     function recoveryPaint349(){recovery.querySelector("summary").textContent=T("Media queue recovery");$("mediaRecoveryHint349").textContent=T("For this tab only, off by default. With Automatic next also on, a failed media link gets an 8-second countdown before the next queued link opens. Stay on this link cancels it. Nothing advances behind a privacy cover, while this tab is hidden, after sleep stops playback, or beyond the last link. No media is downloaded for offline use.");$("mediaQueueSkipLabel349").textContent=T("Skip failed media links after a countdown");$("mediaQueueSkip349").checked=skipFailed;$("mediaQueueStay349").textContent=T("Stay on this media link");$("mediaQueueStay349").disabled=!skipItem;var next=skipItem&&queue[ix()+1];$("mediaQueueRecoveryMsg349").textContent=next?T("Next media link in {n}s: {name}").replace("{n}",Math.max(1,Math.ceil((skipDue-Date.now())/1000))).replace("{name}",next.name):T(recoveryState||"Recovery waits for both options and a failed queued link.");}
-    function cancelRecovery349(message){clearInterval(skipTimer);skipTimer=null;skipItem=null;skipDue=0;skipSource="";recoveryState=message||"";recoveryPaint349();}
-    function recoveryTick349(){if(!recoveryAllowed349()){cancelRecovery349("Media recovery cancelled. The source will not change.");return;}var i=ix();if(i<0||i>=queue.length-1){cancelRecovery349("No following media link. Choose a link to continue.");return;}if(Date.now()>=skipDue){var item=queue[i+1];cancelRecovery349();open(item);return;}recoveryPaint349();}
+    function cancelRecovery349(message){clearInterval(skipTimer);skipTimer=null;skipItem=null;skipDue=0;skipSource="";recoveryState=message||"";recoveryPaint349();
+      // Round 5808: a cancelled, fired or replaced countdown must not leave "Skipping ... in N sec."
+      // sitting in the box. Put the box's own line back.
+      var box5808c=$("mediaQueueMsg347");if(box5808c)box5808c.textContent=statusText();}
+    function recoveryTick349(){if(!recoveryAllowed349()){cancelRecovery349("Media recovery cancelled. The source will not change.");return;}var i=ix();if(i<0||i>=queue.length-1){cancelRecovery349("No following media link. Choose a link to continue.");return;}if(Date.now()>=skipDue){var item=queue[i+1];cancelRecovery349();open(item);return;}
+      // Round 5808: the countdown lives in this box, so this is where it has to be visible. The
+      // seconds come from skipDue - the clock that actually fires the skip - so the box and the
+      // skip cannot disagree.
+      var left5808=Math.max(0,Math.ceil((skipDue-Date.now())/1000)), box5808=$("mediaQueueMsg347");
+      if(left5808>0&&box5808)box5808.textContent=T("Skipping to the next queued link in {n} sec.").replace("{n}",String(left5808));
+      recoveryPaint349();}
     function recoverError349(){if(!active||src()!==active.url||!v.error||v.error.code===1)return;counts=null;
     // Round 5770: "Choose another link" is only advice when the queue holds another row; on the
     // last row the Next button is disabled and there is nothing to choose. Round 5574 fixed the
