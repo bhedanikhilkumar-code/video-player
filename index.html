@@ -50390,7 +50390,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     function paint() {
       btn.textContent = T(NAMES[prefs.ccSize307]);
-      btn.setAttribute("aria-label", T("Caption size"));
+      // Round 6111 fix (w2): the chip carried a fixed aria-label, "Caption size", which replaced the
+      // words on it - so until the next tap a screen reader heard the same thing for normal, big and
+      // biggest, and its aria-pressed read "pressed" for two of the three. Its own text already names
+      // the size, and the shared aria-label helper adds that text to any label, so it carries none.
+      btn.removeAttribute("aria-label");
       btn.setAttribute("aria-pressed", prefs.ccSize307 > 0 ? "true" : "false");
       btn.classList.toggle("active", prefs.ccSize307 > 0);
     }
