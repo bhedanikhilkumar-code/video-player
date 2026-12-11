@@ -36063,7 +36063,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var avgTxt7646=T('Daily average')+': '+fmtWatch(Math.round(tot/avgBars7646))+(avgBars7646<14?' \u00b7 '+avgBars7646+' '+T(avgBars7646===1?'day':'days'):'');
     var avg=Math.round(tot/avgBars7646);
     rows.forEach(function(r,idx){var c=document.createElement('div');c.className='tr-b'+(idx===13?' today':'');
-      var bar=document.createElement('i');bar.style.height=Math.max(4,Math.round(r.secs/max*56))+'px';c.appendChild(bar);
+      // Round 7647 fix: every bar drew at least 4px, so a day with no watching looked like a day with a
+      // few seconds - the defect round 3405 removed from the hour chart and the week chart, still here
+      // on the two-week trend. An empty day draws a flat 2px baseline, like the other two charts.
+      var bar=document.createElement('i');bar.style.height=(r.secs>0?Math.max(4,Math.round(r.secs/max*56)):2)+'px';c.appendChild(bar);
       bar.title=r.d.toLocaleDateString(loc,{weekday:'short',day:'numeric',month:'short'})+': '+(r.secs>0?fmtWatch(r.secs):T('No watching'));
       c.setAttribute('role','img');c.setAttribute('aria-label',bar.title);
       if(idx===0||idx===13){var lb=document.createElement('span');lb.className='tr-lab';lb.textContent=r.d.toLocaleDateString(loc,{day:'numeric',month:'narrow'});c.appendChild(lb);}
