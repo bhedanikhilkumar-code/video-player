@@ -54379,7 +54379,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // reload of the same source. A retry empties the element's src for a moment, and that moment used to read as
     // "the source changed" and throw the position away - leaving the card saying the reload could not jump back
     // while the line beneath it said the source had never played.
-    var lastSrc346 = "", lastGood346 = 0;
+    // Round 8620: one slot held only the last source that played, so a second link that played and failed
+    // pushed the first out and the card then called a link that had stopped at 0:04 "not played yet" - a false
+    // statement about the source on screen. The position is kept per source now, up to the last eight, oldest
+    // dropped first.
+    var posBy8620 = {}, posOrder8620 = [];
+    function rememberPos8620(src, t) {
+      if (!src || !(t > 0.5)) return;
+      if (!Object.prototype.hasOwnProperty.call(posBy8620, src)) { posOrder8620.push(src); if (posOrder8620.length > 8) delete posBy8620[posOrder8620.shift()]; }
+      posBy8620[src] = t;
+    }
+    function posKnown8620(src) { return (src && Object.prototype.hasOwnProperty.call(posBy8620, src)) ? posBy8620[src] : 0; }
     var retry = $("recoveryRetry346"), cancel = $("recoveryCancel346"), current = "", good = 0, pending = null, timer = null, tick5584 = null, status = "", lateRestore5730 = -1, reloaded5733 = "";
     function source() { return v.getAttribute("src") ? v.currentSrc || v.src : ""; }
     // Round 7595: a retry can end in more than one place - this card's own countdown, its cancel button, a
@@ -54452,8 +54462,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // serve a shorter file at the same address - the card then read "Last good position: 0:04" for a 3 second
       // file, naming a place that does not exist in what is playing. The remembered position is only shown
       // while it is still a place in the file the element has.
-      var pastEnd8619 = Number.isFinite(v.duration) && v.duration > 0 && lastGood346 >= v.duration - 0.5;
-      var posShow346 = good > 0.5 ? good : ((src && src === lastSrc346 && !pastEnd8619) ? lastGood346 : 0);
+      var mem8620 = posKnown8620(src);
+      var pastEnd8619 = Number.isFinite(v.duration) && v.duration > 0 && mem8620 >= v.duration - 0.5;
+      var posShow346 = good > 0.5 ? good : ((mem8620 > 0 && !pastEnd8619) ? mem8620 : 0);
       $("recoveryPosition346").textContent = src ? (posShow346 > 0.5 ? T("Last good position") + ": " + fmt(posShow346) : T("This source has not played yet")) : "";
       // Round 5737: a file whose own bytes are not media keeps its Retry (round 5576: a half-written
       // copy can still finish on disk), but a failed reload must not replace the "choose a media
@@ -54536,7 +54547,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     function sync() {
       var src = source();
-      if (src !== current) { var changed = !!pending; resetPending(); current = src; good = (src && src === lastSrc346) ? lastGood346 : 0; reloaded5733 = ""; delete v.dataset.notMedia5737; delete v.dataset.reload5587; delete v.dataset.empty8608; status = changed ? "Retry stopped because the source changed." : ""; }
+      if (src !== current) { var changed = !!pending; resetPending(); current = src; good = posKnown8620(src); reloaded5733 = ""; delete v.dataset.notMedia5737; delete v.dataset.reload5587; delete v.dataset.empty8608; status = changed ? "Retry stopped because the source changed." : ""; }
       // Round 5552: the error the user is retrying away from is still set on the element
       // while the reload starts, so this line used to end the pending retry the moment it
       // began - Cancel never showed, Retry stayed enabled and the 15s message never fired.
@@ -54544,7 +54555,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // failed. Chrome makes a new MediaError object for each failure, so the object
       // identity tells the old error apart from the reload's own.
       if (pending && v.error && v.error !== pending.err) { var rf5739 = source(); resetPending(); status = reloadFailLine5739(rf5739); }
-      if (!pending && !v.error && v.readyState >= 2 && Number.isFinite(v.currentTime)) { good = v.currentTime; if (current && good > 0.5) { lastSrc346 = current; lastGood346 = good; } }
+      if (!pending && !v.error && v.readyState >= 2 && Number.isFinite(v.currentTime)) { good = v.currentTime; if (current && good > 0.5) rememberPos8620(current, good); }
       // Round 5650: the reload gives up after 15 seconds, but a slow host can still deliver after
       // that. The source then arrived and played while both surfaces went on saying it never
       // became ready, which told the user the reload had failed when it had worked. Take the
