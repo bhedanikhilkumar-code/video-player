@@ -73929,6 +73929,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if(window.__vpStripLoop7600)window.__vpStripLoop7600(loopA,loopB);
     var rrRow7579=$("lpRerunRow7579"); if(rrRow7579)rrRow7579.hidden=!(lpRerun7579&&lpRerun7579.a===loopA&&lpRerun7579.b===loopB);
     var last7563=$("lpDrillLast7563"); if(last7563){last7563.hidden=!lpDrillLast7563;last7563.textContent=lpDrillLast7563;}
+    // Round 7624: the two typed boxes are a view of the loop, not a memory of the last edit. Opening a
+    // different file clears the loop and this line says so, but the boxes kept the previous file's times -
+    // so the card said "Set A, then set B" above a complete loop belonging to another video, and anything
+    // that reads those boxes (Enter in a field, a Halve chip) would arm a loop at the wrong timestamps.
+    // They follow the loop now, in the one place the loop is painted, so a remembered loop still shows its
+    // own times when it comes back and a dropped one leaves nothing behind.
+    if(window.__vpLoopTypedSync7550)window.__vpLoopTypedSync7550();
     lpLoopPaint();
   }
   // Round 7599: this card painted its labels when it was built and never again, so a live language switch left
