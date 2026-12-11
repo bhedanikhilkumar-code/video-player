@@ -50185,7 +50185,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   Object.assign(TR_MSG, {
     "Shift-drag a loop on the waveform": ["वेवफ़ॉर्म पर Shift-ड्रैग से लूप", "વેવફોર્મ પર Shift-ડ્રૅગથી લૂપ"],
     "Practice loop set from the waveform": ["वेवफ़ॉर्म से प्रैक्टिस लूप सेट हुआ", "વેવફોર્મથી પ્રૅક્ટિસ લૂપ સેટ થયો"],
-    "Drag a longer stretch - a loop needs at least half a second.": ["थोड़ा लंबा हिस्सा खींचें - लूप के लिए कम से कम आधा सेकंड चाहिए.", "થોડો લાંબો ભાગ ખેંચો - લૂપ માટે ઓછામાં ઓછી અડધી સેકંડ જોઈએ."]
+    "Drag a longer stretch - a loop needs at least half a second.": ["थोड़ा लंबा हिस्सा खींचें - लूप के लिए कम से कम आधा सेकंड चाहिए.", "થોડો લાંબો ભાગ ખેંચો - લૂપ માટે ઓછામાં ઓછી અડધી સેકંડ જોઈએ."],
+    "Save frame": ["फ़्रेम सेव करें", "ફ્રેમ સેવ કરો"],
+    "Frame saved.": ["फ़्रेम सेव हुआ.", "ફ્રેમ સેવ થઈ."],
+    "Open a video first, then save a frame.": ["पहले कोई वीडियो खोलें, फिर फ़्रेम सेव करें.", "પહેલા કોઈ વીડિયો ખોલો, પછી ફ્રેમ સેવ કરો."],
+    "Wait for the picture to load, then save a frame.": ["तस्वीर लोड होने दें, फिर फ़्रेम सेव करें.", "ચિત્ર લોડ થવા દો, પછી ફ્રેમ સેવ કરો."],
+    "This source does not allow its picture to be saved.": ["यह स्रोत अपनी तस्वीर सेव करने नहीं देता.", "આ સ્રોત તેનું ચિત્ર સેવ કરવા દેતું નથી."]
   });
   (function () {
     var bar310 = $("lpSeekBar"), vid310 = $("lpVideo"); if (!bar310 || !vid310) return;
@@ -71738,6 +71743,61 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   }
   var lpLoopChips=[];
   function lpLoopPaint(){lpLoopChips.forEach(function(c){c.classList.toggle("active",Number(c.dataset.n)===lpLoopLimit);c.setAttribute("aria-pressed",String(Number(c.dataset.n)===lpLoopLimit));});}
+  // Round 7598: a viewer who wanted a still had to screenshot the whole screen. The chip beside the frame
+  // steps saves the frame at the playhead as a PNG named with the source and the time. A source whose host
+  // does not allow it cannot be captured at all - the canvas refuses - and that says so plainly instead of
+  // saving a blank picture or doing nothing.
+  (function () {
+    var v = $("lpVideo"), host = $("lpFrameNext");
+    if (!v || !host || !host.parentNode) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.id = "lpSaveFrame7598";
+    var TAINT = "This source does not allow its picture to be saved.";
+    function paint7598() { b.textContent = T("Save frame"); }
+    (window.__relang = window.__relang || []).push(paint7598);
+    function baseName7598() {
+      var n = (v.dataset && v.dataset.fileName276) || "";
+      if (!n) {
+        var src = v.getAttribute("src") || "";
+        try { var u = new URL(src, location.href); n = u.pathname.split("/").pop() || u.hostname || "frame"; } catch (e) { n = "frame"; }
+      }
+      n = String(n).replace(/\.[a-z0-9]+$/i, "").replace(/[^\w\u0900-\u097F\u0A80-\u0AFF .-]+/g, "-").replace(/\s+/g, " ").trim();
+      return n || "frame";
+    }
+    function stamp7598(t) {
+      var m = Math.floor(t / 60), sec = t - m * 60;
+      return m + "m" + (sec < 10 ? "0" : "") + (Math.round(sec * 100) / 100) + "s";
+    }
+    function save7598(blob, name) {
+      try {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = name; a.rel = "noopener";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+        toast(T("Frame saved."));
+      } catch (e) { toast(T(TAINT)); }
+    }
+    b.addEventListener("click", function () {
+      if (!v.getAttribute("src")) { toast(T("Open a video first, then save a frame.")); return; }
+      if (!(v.videoWidth > 0) || v.readyState < 2) { toast(T("Wait for the picture to load, then save a frame.")); return; }
+      var name = baseName7598() + "-" + stamp7598(v.currentTime || 0) + ".png";
+      var cv = document.createElement("canvas");
+      cv.width = v.videoWidth; cv.height = v.videoHeight;
+      var ctx = null;
+      try { ctx = cv.getContext("2d"); } catch (e) { ctx = null; }
+      if (!ctx) { toast(T(TAINT)); return; }
+      try { ctx.drawImage(v, 0, 0, cv.width, cv.height); } catch (e) { toast(T(TAINT)); return; }
+      try {
+        cv.toBlob(function (blob) {
+          if (!blob) { toast(T(TAINT)); return; }
+          save7598(blob, name);
+        }, "image/png");
+      } catch (e) { toast(T(TAINT)); }
+    });
+    host.parentNode.appendChild(b);
+    paint7598();
+  })();
   function loopText(){
     if(lpOnce7567&&lpOnceKey7575!==lpOnceKeyNow7575())lpOnceStop7567();
     $("lpLoopH").textContent=T("Local practice loop");$("lpSetA").textContent=T("Set A");$("lpSetB").textContent=T("Set B");$("lpLoopClear").textContent=T("Clear loop");
