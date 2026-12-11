@@ -27,6 +27,15 @@ budget manufactures failures and a 55-second one manufactures more. Run those
 solo with a 90-second budget, and when a batch run reports them red, re-run them
 alone before believing it.
 
+**Know the box.** This machine is one CPU and about 2 GB of RAM (`nproc` = 1,
+`free -m` total 1993). Two browser tests at once is two renderers on one core, and
+a killed run leaves its Chrome processes behind: after one abandoned batch, 507 MB
+was still held by stray renderers and every later run failed with "Target page,
+context or browser has been closed" or an 8-second screenshot timeout. Kill them
+(`pkill -f chrome`) before believing a red, and run one browser test at a time.
+A test that decodes many full-page screenshots in a loop can exhaust what is left
+on its own - clip the shot to the control's box, or decode one at a time.
+
 **Concurrency manufactures its own timeouts.** At concurrency 3, six files that
 each pass alone in about 38 seconds hit 8-second boot timeouts. Prove a parallel
 fix at a concurrency the machine can actually hold, and say which.
