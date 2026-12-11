@@ -15534,6 +15534,30 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     } catch (e) {}
     return false;
   }
+  // Round 5623: the three channel groupings (Watch later round 281, Favourites round 324,
+  // Recently watched round 327) drew their rows from the list views, which know the sort
+  // and every filter but not the search box - so a search that matched one saved video
+  // still listed every row under the group headings while the summary above counted one.
+  // A grouped row now matches the same predicate as a plain row, a heading only appears
+  // with a match under it, and a matching grouped row carries the same mark a plain row
+  // does. The three groupings register their repaint here so a keystroke reaches them.
+  window.__libGroupPainters5623 = window.__libGroupPainters5623 || [];
+  function libGroupPaint5623() {
+    window.__libGroupPainters5623.forEach(function (f) { try { f(); } catch (e) {} });
+  }
+  function libSearchTerm5623() {
+    return libSearch ? String(libSearch.value || "").trim().toLowerCase() : "";
+  }
+  function libHlRow5623(li, q) {
+    var parsed5623 = sqParse259(q);
+    var terms5623 = parsed5623.words || [];
+    var title5623 = libHlTarget5558(li);
+    if (terms5623.length) libHlPaint5558(title5623, terms5623);
+    libNoteLine5559(li, title5623, terms5623);
+    libTagLine5560(li, parsed5623);
+    libPlMatchLine5562(li, terms5623, parsed5623);
+    libChanMark5564(li, parsed5623);
+  }
   function applyLibSearch() {
     if (!libSearch) return;
     var qNow = libSearch.value.trim();
@@ -15691,6 +15715,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var tools = document.querySelector('.lib-listtools[data-for="' + s[1] + '"]');
       if (tools) tools.style.display = on ? "" : "none";
     });
+    // Round 5623: the pass above hands every list its plain rows back, but a list folded
+    // into channel groups keeps that plain list hidden and shows the group box instead -
+    // with a scope picked the page showed both at once. Each grouping repaints itself here
+    // and sets its own visibility for this scope.
+    libGroupPaint5623();
     var cw = $("continueWrap");
     if (cw) cw.style.display = inScope("hist") ? "" : "none";
     // Round 5551 fix: with a scope picked, a query whose only match sits in another list
@@ -15722,21 +15751,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var hlRoots5558 = [queueList, laterList, favList, histList, $("continueList"), $("archList388"), plList];
     hlRoots5558.forEach(libHlClear5558);
     if (q) {
-      var hlParsed5560 = sqParse259(q);
-      var hlTerms5558 = hlParsed5560.words || [];
       // Round 5560: the rows are walked even when the query has no plain word (tag:exam has
-      // none), because the tag line still has to explain why the row is there.
+      // none), because the tag line still has to explain why the row is there. Round 5623:
+      // the same walk in one helper, so a grouped row is marked like a plain row.
       hlRoots5558.forEach(function (ul) {
         if (!ul) return;
         Array.prototype.forEach.call(ul.children, function (li) {
           if (!li.querySelector || li.querySelector(".lib-empty")) return;
           if (li.style.display === "none") return;
-          var hlTitle5559 = libHlTarget5558(li);
-          if (hlTerms5558.length) libHlPaint5558(hlTitle5559, hlTerms5558);
-          libNoteLine5559(li, hlTitle5559, hlTerms5558);
-          libTagLine5560(li, hlParsed5560);
-          libPlMatchLine5562(li, hlTerms5558, hlParsed5560);
-          libChanMark5564(li, hlParsed5560);
+          libHlRow5623(li, q);
         });
       });
     }
@@ -40535,8 +40558,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function paintGroups() {
       if (!box) return;
       box.innerHTML = "";
-      var items = laterView();
-      if (!items.length) { var em = document.createElement("p"); em.className = "hint"; em.textContent = laterEmptyMsg(); box.appendChild(em); return; }
+      var q5623 = libSearchTerm5623();
+      var all5623 = laterView();
+      var items = q5623 ? all5623.filter(function (it) { return libSearchHit202(it, q5623); }) : all5623;
+      if (!items.length) {
+        // Round 5623: while the box holds a word and nothing here matches, the group box
+        // stays away instead of listing rows the search ruled out - the summary above the
+        // lists already says what the word found.
+        if (q5623 && all5623.length) { box.hidden = true; return; }
+        var em = document.createElement("p"); em.className = "hint"; em.textContent = laterEmptyMsg(); box.appendChild(em); return;
+      }
+      box.hidden = false;
       var groups = {}, order = [];
       items.forEach(function (it) {
         var c = chanOfL(it.id) || T("Other channel");
@@ -40555,12 +40587,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         box.appendChild(h);
         var ul = document.createElement("ul"); ul.className = "lib-list later-group-list281";
         g.forEach(function (item) {
-          ul.appendChild(buildItem(item, T("Remove"), function () {
+          var row5623 = buildItem(item, T("Remove"), function () {
             var lIdx = findIn(lib.later, item.id); if (lIdx < 0) return;
             var snapLat = lib.later.slice();
             lib.later.splice(lIdx, 1); saveLib(); renderLib();
             toastUndo(T("Removed from Watch later."), function () { lib.later = snapLat; saveLib(); renderLib(); }, T("Watch later list restored"));
-          }));
+          });
+          if (q5623) libHlRow5623(row5623, q5623);
+          ul.appendChild(row5623);
         });
         box.appendChild(ul);
       });
@@ -40569,11 +40603,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ensure(); if (!btn || !box) return;
       btn.textContent = "🗂 " + T("Group by channel") + ": " + (on ? T("on") : T("off"));
       btn.setAttribute("aria-pressed", on ? "true" : "false");
-      $("laterList").style.display = on ? "none" : "";
+      // Round 5623: the plain list only gives way while the scope picker is showing this
+      // list. The scope pass in applyLibSearch clears this display for every list in scope,
+      // which used to leave the whole plain list on screen underneath the group box.
+      var scope5623 = libScope === "all" || libScope === "later";
+      $("laterList").style.display = (on || !scope5623) ? "none" : "";
       box.hidden = !on;
+      box.style.display = scope5623 ? "" : "none";
       if (on) paintGroups();
     }
     (window.__relang = window.__relang || []).push(paint);
+    (window.__libGroupPainters5623 = window.__libGroupPainters5623 || []).push(paint);
     paint();
     WNEW.unshift(["Watch later grouped by channel", "#laterGroupBtn281"]); WNEW.length = Math.min(10, WNEW.length); wnewRender();
   })();
@@ -40619,8 +40659,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function paintGroups() {
       if (!box) return;
       box.innerHTML = "";
-      var items = favView();
-      if (!items.length) { var em = document.createElement("p"); em.className = "hint"; em.textContent = favEmptyMsg5608(); box.appendChild(em); return; }
+      var q5623 = libSearchTerm5623();
+      var all5623 = favView();
+      var items = q5623 ? all5623.filter(function (it) { return libSearchHit202(it, q5623); }) : all5623;
+      if (!items.length) {
+        // Round 5623: a word nothing here matches keeps the group box away, like Watch later.
+        if (q5623 && all5623.length) { box.hidden = true; return; }
+        var em = document.createElement("p"); em.className = "hint"; em.textContent = favEmptyMsg5608(); box.appendChild(em); return;
+      }
+      box.hidden = false;
       var groups = {}, order = [];
       items.forEach(function (it) {
         var c = chanOfF(it.id) || T("Other channel");
@@ -40639,12 +40686,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         box.appendChild(h);
         var ul = document.createElement("ul"); ul.className = "lib-list later-group-list281";
         g.forEach(function (item) {
-          ul.appendChild(buildItem(item, T("Remove"), function () {
+          var row5623 = buildItem(item, T("Remove"), function () {
             var fIdx = findIn(lib.favs, item.id); if (fIdx < 0) return;
             var snapFv = lib.favs.slice();
             lib.favs.splice(fIdx, 1); saveLib(); renderLib();
             toastUndo(T("Removed from favourites"), function () { lib.favs = snapFv; saveLib(); renderLib(); }, T("Favourites restored"));
-          }));
+          });
+          if (q5623) libHlRow5623(row5623, q5623);
+          ul.appendChild(row5623);
         });
         box.appendChild(ul);
       });
@@ -40653,11 +40702,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ensure(); if (!btn || !box) return;
       btn.textContent = "🗂 " + T("Group by channel") + ": " + (prefs.favGroup324 ? T("on") : T("off"));
       btn.setAttribute("aria-pressed", prefs.favGroup324 ? "true" : "false");
-      if ($("favList")) $("favList").style.display = prefs.favGroup324 ? "none" : "";
+      // Round 5623: same rule as Watch later - the plain list only gives way while the
+      // scope picker is showing Favourites, so a scope pass cannot leave both on screen.
+      var scope5623 = libScope === "all" || libScope === "favs";
+      if ($("favList")) $("favList").style.display = (prefs.favGroup324 || !scope5623) ? "none" : "";
       box.hidden = !prefs.favGroup324;
+      box.style.display = scope5623 ? "" : "none";
       if (prefs.favGroup324) paintGroups();
     }
     (window.__relang = window.__relang || []).push(paint);
+    (window.__libGroupPainters5623 = window.__libGroupPainters5623 || []).push(paint);
     paint();
     // Round 324 fix 3: this block runs before the round-283 helper is defined further
     // down the file, so a parse-time call would silently never register. Register on
@@ -40706,8 +40760,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function paintGroups() {
       if (!box) return;
       box.innerHTML = "";
-      var items = histView();
-      if (!items.length) { var em = document.createElement("p"); em.className = "hint"; em.textContent = histEmptyMsg5607(); box.appendChild(em); return; }
+      var q5623 = libSearchTerm5623();
+      var all5623 = histView();
+      var items = q5623 ? all5623.filter(function (it) { return libSearchHit202(it, q5623); }) : all5623;
+      if (!items.length) {
+        // Round 5623: a word nothing here matches keeps the group box away, like Watch later.
+        if (q5623 && all5623.length) { box.hidden = true; return; }
+        var em = document.createElement("p"); em.className = "hint"; em.textContent = histEmptyMsg5607(); box.appendChild(em); return;
+      }
+      box.hidden = false;
       var groups = {}, order = [];
       items.forEach(function (it) {
         var c = chanOfH(it.id) || T("Other channel");
@@ -40726,7 +40787,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         box.appendChild(h);
         var ul = document.createElement("ul"); ul.className = "lib-list later-group-list281";
         g.forEach(function (item) {
-          ul.appendChild(buildItem(item, T("\u2606 Save"), function () { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id); }));
+          var row5623 = buildItem(item, T("\u2606 Save"), function () { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id); });
+          if (q5623) libHlRow5623(row5623, q5623);
+          ul.appendChild(row5623);
         });
         box.appendChild(ul);
       });
@@ -40735,11 +40798,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ensure(); if (!btn || !box) return;
       btn.textContent = "\u{1F5C2}\uFE0F " + T("Group by channel") + ": " + (prefs.histGroup327 ? T("on") : T("off"));
       btn.setAttribute("aria-pressed", prefs.histGroup327 ? "true" : "false");
-      if ($("histList")) $("histList").style.display = prefs.histGroup327 ? "none" : "";
+      // Round 5623: same rule as Watch later and Favourites - the plain list only gives
+      // way while the scope picker is showing Recently watched.
+      var scope5623 = libScope === "all" || libScope === "hist";
+      if ($("histList")) $("histList").style.display = (prefs.histGroup327 || prefs.histDay478 || !scope5623) ? "none" : "";
       box.hidden = !prefs.histGroup327;
+      box.style.display = scope5623 ? "" : "none";
       if (prefs.histGroup327) paintGroups();
     }
     (window.__relang = window.__relang || []).push(paint);
+    (window.__libGroupPainters5623 = window.__libGroupPainters5623 || []).push(paint);
     paint();
     window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Recently watched grouped by channel", "#histGroupBtn327"); }, 0); });
   })();
@@ -55287,8 +55355,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function paintDays478() {
       if (!box478) return;
       box478.innerHTML = "";
-      var items = histView();
-      if (!items.length) { var em = document.createElement("p"); em.className = "hint"; em.textContent = T("Videos you play will show up here."); box478.appendChild(em); return; }
+      var q5623 = libSearchTerm5623();
+      var all5623 = histView();
+      var items = q5623 ? all5623.filter(function (it) { return libSearchHit202(it, q5623); }) : all5623;
+      if (!items.length) {
+        // Round 5623: a word nothing here matches keeps the day groups away, and a matching
+        // day only shows the rows that matched it.
+        if (q5623 && all5623.length) { box478.hidden = true; return; }
+        var em = document.createElement("p"); em.className = "hint"; em.textContent = T("Videos you play will show up here."); box478.appendChild(em); return;
+      }
+      box478.hidden = false;
       var groups = {}, order = [];
       items.forEach(function (it) {
         var lab = dayLabel478(it && it.ts);
@@ -55302,7 +55378,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         box478.appendChild(h);
         var ul = document.createElement("ul"); ul.className = "lib-list later-group-list281";
         g.forEach(function (item) {
-          ul.appendChild(buildItem(item, T("\u2606 Save"), function () { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id); }));
+          var row5623 = buildItem(item, T("\u2606 Save"), function () { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id); });
+          if (q5623) libHlRow5623(row5623, q5623);
+          ul.appendChild(row5623);
         });
         box478.appendChild(ul);
       });
@@ -55311,11 +55389,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ensure478(); if (!btn478 || !box478) return;
       btn478.textContent = "\u{1F4C5} " + T("Group by day") + ": " + (prefs.histDay478 ? T("on") : T("off"));
       btn478.setAttribute("aria-pressed", prefs.histDay478 ? "true" : "false");
-      if ($("histList")) $("histList").style.display = prefs.histDay478 ? "none" : "";
+      // Round 5623: the plain list only gives way while the scope picker shows Recently
+      // watched, the same rule the channel groupings follow.
+      var scope5623 = libScope === "all" || libScope === "hist";
+      if ($("histList")) $("histList").style.display = (prefs.histDay478 || prefs.histGroup327 || !scope5623) ? "none" : "";
       box478.hidden = !prefs.histDay478;
+      box478.style.display = scope5623 ? "" : "none";
       if (prefs.histDay478) paintDays478();
     }
     (window.__relang = window.__relang || []).push(paint478);
+    (window.__libGroupPainters5623 = window.__libGroupPainters5623 || []).push(paint478);
     paint478();
     // Round 479 fix 5: the chip's on/off lives in prefs, and prefs are adopted in other
     // tabs by an earlier round, but nothing repainted this view there - turning day groups
