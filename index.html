@@ -2898,6 +2898,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <li id="sc51"><b>F9</b> with a file open: save the subtitles with the new timing</li>
             <li id="sc52"><b>F10</b> with a file open: sound back to normal (boost, balance, equalizer)</li>
             <li id="sc56"><b>\</b> with a file open: playback speed back to 1x</li>
+            <li id="sc57"><b>Alt+Z</b>: undo the last thing a note offered</li>
           </ul>
           <div class="row" id="scCopyRow" style="margin-top:8px;flex-wrap:wrap;align-items:center;gap:8px"><button class="chip" id="scCopyBtn" type="button">Copy the list</button><span class="hint" id="scCopyMsg" role="status"></span></div>
           <div class="row" id="xkRow280" style="margin-top:8px;flex-wrap:wrap;align-items:center;gap:8px">
@@ -23125,6 +23126,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     ["#sc51", "<b>F9</b> with a file open: save the subtitles with the new timing", "<b>F9</b> फ़ाइल खुली होने पर: नई टाइमिंग के साथ सबटाइटल सेव करें"],
     ["#sc52", "<b>F10</b> with a file open: sound back to normal (boost, balance, equalizer)", "<b>F10</b> फ़ाइल खुली होने पर: साउंड वापस सामान्य (बूस्ट, बैलेंस, इक्वलाइज़र)"],
     ["#sc56", "<b>\\</b> with a file open: playback speed back to 1x", "<b>\\</b> फ़ाइल खुली होने पर: प्लेबैक स्पीड वापस 1x"],
+    ["#sc57", "<b>Alt+Z</b>: undo the last thing a note offered", "<b>Alt+Z</b>: नोट में दिख रहा पिछला काम वापस लाएं"],
     ["#faq7a", "See the <a href=\"#backgroundHelp\">Listening help card</a> below the player for simple steps and the screen-off limits.", "सरल कदम और स्क्रीन बंद होने की सीमाओं के लिए प्लेयर के नीचे <a href=\"#backgroundHelp\">सुनने की मदद</a> कार्ड देखें."]
   ];
   var I18N_GU_HTML = {
@@ -23170,6 +23172,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
  "#sc54": "<b>Page Up</b> / <b>Page Down</b>: 1 મિનિટ પાછળ / આગળ",
  "#sc55": "<b>+</b> / <b>-</b> (અથવા <b>=</b> / <b>_</b>): અવાજ વધારો / ઘટાડો",
  "#sc56": "<b>\\</b> ફાઇલ ખુલ્લી હોય ત્યારે: પ્લેબેક સ્પીડ પાછી 1x",
+ "#sc57": "<b>Alt+Z</b>: નોંધમાં દેખાતું છેલ્લું કામ પાછું લાવો",
  "#sc52": "<b>F10</b> ફાઇલ ખુલ્લી હોય ત્યારે: સાઉન્ડ પાછું સામાન્ય (બૂસ્ટ, બેલેન્સ, ઇક્વેલાઇઝર)",
  "#sc1": "<b>Space</b> અથવા <b>K</b>: ચલાવો / રોકો",
  "#sc2": "<b>Left / Right</b>: 5 સેકંડ પાછળ / આગળ",
