@@ -9251,7 +9251,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       renderStats();
       var lines = [];
       // Round 3454 fix: the copy chip skipped the insights line and the weekly goal line the card shows.
-      ["statsTotal", "statsToday", "statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"].forEach(function (id) { var el = $(id); if (el && !el.hidden && el.textContent.trim()) lines.push(el.textContent.trim()); });
+      ["statsTotal", "statsToday", "statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsLastMonth", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"].forEach(function (id) { var el = $(id); if (el && !el.hidden && el.textContent.trim()) lines.push(el.textContent.trim()); });
       if (!lines.length) { toast(T("Watch some videos first, then copy your stats.")); return; }
       var text = "📊 " + T("My watch stats") + "\n" + lines.join("\n");
       function done(ok) { toast(ok ? T("Stats copied") : T("Could not copy. Try again.")); }
@@ -19240,6 +19240,30 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         mcmpEl.textContent = T("Vs last month") + ": " + (pct >= 0 ? "+" : "") + pct + "% \u00b7 " + prevD.toLocaleDateString(mLoc2, { month: "long" }) + " 1-" + cutDay + " " + fmtWatch(prevS);
       }
     }
+    // Round 3455 feature: the "Vs last month" line compares only the same days, so last month's own total
+    // was never shown. One line names it, with how many days had watching, once last month is complete:
+    // tracking began on or before its first day and that day is still inside the 100 days of day totals
+    // the app keeps. A month that is only partly on the device gets no line rather than a wrong total.
+    var lmEl = $("statsLastMonth");
+    if (!lmEl && mcmpEl && mcmpEl.parentNode) {
+      lmEl = document.createElement("p"); lmEl.className = "hint"; lmEl.id = "statsLastMonth"; lmEl.setAttribute("role", "status"); lmEl.hidden = true;
+      mcmpEl.parentNode.insertBefore(lmEl, mcmpEl.nextSibling);
+      Object.assign(TR_MSG, { "Last month": ["\u092a\u093f\u091b\u0932\u093e \u092e\u0939\u0940\u0928\u093e", "\u0a97\u0aaf\u0acb \u0aae\u0ab9\u0abf\u0aa8\u0acb"], "active day": ["\u0938\u0915\u094d\u0930\u093f\u092f \u0926\u093f\u0928", "\u0ab8\u0a95\u0acd\u0ab0\u0abf\u0aaf \u0aa6\u0abf\u0ab5\u0ab8"], "active days": ["\u0938\u0915\u094d\u0930\u093f\u092f \u0926\u093f\u0928", "\u0ab8\u0a95\u0acd\u0ab0\u0abf\u0aaf \u0aa6\u0abf\u0ab5\u0ab8\u0acb"] });
+    }
+    if (lmEl) {
+      lmEl.hidden = true; lmEl.textContent = "";
+      var lmNow = new Date(), lmStart = new Date(lmNow.getFullYear(), lmNow.getMonth() - 1, 1), lmP = dayKey(lmStart).slice(0, 7);
+      var lmFirst = dayKey(lmStart), lmCut = dayKey(new Date(Date.now() - 100 * 86400000));
+      if (hasAny && stats.firstDay && stats.firstDay <= lmFirst && lmFirst >= lmCut) {
+        var lmSecs = 0, lmDays = 0;
+        Object.keys(stats.days).forEach(function (k) { if (k.slice(0, 7) === lmP) { var v = Math.floor(stats.days[k] || 0); if (v > 0) { lmSecs += v; lmDays++; } } });
+        if (lmSecs > 0) {
+          var lmLoc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
+          lmEl.hidden = false;
+          lmEl.textContent = T("Last month") + ": " + lmStart.toLocaleDateString(lmLoc, { month: "long", year: "numeric" }) + " \u00b7 " + fmtWatch(lmSecs) + " \u00b7 " + lmDays + " " + T(lmDays === 1 ? "active day" : "active days");
+        }
+      }
+    }
     // Yesterday in Watch stats (round 231 new 3): the card jumps from Today straight to
     // the week, so last night's sitting - the one you most remember - had no line of its
     // own. One line names yesterday's watch time next to the usual-day average, so a
@@ -19877,7 +19901,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // Round 3422 fix: the saved file skipped the two goal lines, so the daily and weekly goal
     // progress and the streak the card shows were missing from the file saved to compare later.
     // Both are copied from the card like the other lines, so they cannot drift apart.
-    ["statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"].forEach(function (id) { // Round 3452 fix: the Top channels line on the card was missing from the saved file. // Round 3443 fix: the insights line (average per active day, finish rate, most replayed) was on the card but missing from the saved file.
+    ["statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsLastMonth", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"].forEach(function (id) { // Round 3452 fix: the Top channels line on the card was missing from the saved file. // Round 3443 fix: the insights line (average per active day, finish rate, most replayed) was on the card but missing from the saved file.
       var lineEl = $(id); if (lineEl && !lineEl.hidden && lineEl.textContent) lines.push(lineEl.textContent);
     });
     lines.push("");
