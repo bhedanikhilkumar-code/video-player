@@ -20323,6 +20323,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // not a second button: two places that delete the same bytes would be a worse defect than one
       // that cannot, because the person has to work out which one is authoritative.
       // Round 8136 (w2): a value that cannot be parsed is data the app cannot show, and until now nothing
+      // WHAT THIS LINE DOES NOT CATCH, said here because this is where the next reader will meet it: a
+      // value that parses but that a reader then rejects - a tags list of numbers, a plan with the wrong
+      // fields - still shows as empty with no line. Catching that would mean asking every reader what it
+      // accepts, which is a different job with a different cost; the line stays narrow and true rather
+      // than wide and promising.
       // said so anywhere - a person whose device holds an unreadable store sees an empty card and has no
       // way to know whether the store is empty or broken. This names the stores, and only the ones whose
       // value is actually JSON that fails to parse: a value that is not JSON at all (a plain one-word
