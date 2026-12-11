@@ -43445,7 +43445,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + "#vpCar287 .car-play{min-width:76px;min-height:76px;font-size:32px}"
       + "#vpCar287 .car-vol{height:44px}"
       + "#vpCar287 .car-exit{margin-top:2px;padding:10px 22px;font-size:15px}"
-      + "#vpCar287 .car-hint{display:none}}"
+      + "#vpCar287 .car-hint{display:none}"
+      // Round 7558 (vp-car-video-fits-7558): round 7551 fitted car mode without a video. With the video up the
+      // overlay still reserved 264px for it and the controls lived in a column of 100dvh-280px - on a 568x320
+      // phone that is a 40px window, so Exit and the transport row were unreachable. On a short screen the video
+      // now takes about a third of the height instead of 200px, and the controls get the rest.
+      + "html.car-video432 #playerDock.is-mini.is-mini #frameBox{height:clamp(96px,30vh,140px)!important;min-height:0!important;aspect-ratio:auto!important}"
+      + "#vpCar287.car-with-video432.car-with-video432{padding:calc(30vh + 16px) 10px 0}"
+      + "#vpCar287.car-with-video432.car-with-video432 .car-content432{max-height:calc(100dvh - 30vh - 18px);gap:6px}"
+      + "#vpCar287.car-with-video432 .car-title{display:none}"
+      + "#vpCar287.car-with-video432 .car-vol{height:32px;flex:0 0 auto}"
+      + "#vpCar287.car-with-video432 .car-exit{margin-top:0;padding:8px 20px;font-size:15px}"
+      + "#vpCar287 .car-content432.car-content432{flex:0 0 auto}}"
       + "#vpCar287 .car-hint{opacity:.75;font-size:14px;margin:0}"
       + "#vpCar287{touch-action:none}"
       + "@media (prefers-reduced-motion:reduce){#vpCar287 .car-btn:active{transform:none}}";
@@ -43486,6 +43497,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     function paint() {
       if (!ov) return;
+      // Round 7558 (vp-car-video-fits-7558): with the video up, the controls start under it. The video's height
+      // depends on the screen, so it is measured here rather than guessed in a fixed padding - capped at half the
+      // screen so the controls always keep room of their own.
+      try {
+        if (ov.classList.contains("car-with-video432") && playerDock) {
+          var dr754 = playerDock.getBoundingClientRect();
+          var top754 = Math.min(Math.round(dr754.bottom + 8), Math.round(window.innerHeight * 0.42));
+          if (top754 > 0) ov.style.paddingTop = top754 + "px";
+        } else if (ov.style.paddingTop) { ov.style.paddingTop = ""; }
+      } catch (e) {}
       var v = localVid();
       showCarVideo432(!v && !!iframe && !controls.hidden);
       var t = v ? (v.dataset.fileName276 || "") : (infoTitle && infoTitle.textContent) || "";
