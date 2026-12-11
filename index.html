@@ -73056,6 +73056,15 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (!name341 && v.currentSrc) { try { name341 = decodeURIComponent((v.currentSrc.split("/").pop() || "")).slice(0, 80); } catch (e) { name341 = ""; } }
     if (!name341) name341 = "This file";
     var said341 = ((document.getElementById("lpFileErr") || {}).textContent || "").trim();
+    // Round 8628: the code word is what the element reports and it stays, but for a link it was the whole report -
+    // "empty.mp4 - Unsupported (media error 4)" for a body that came back empty, contradicting the player line and
+    // the card directly above it. With no file-error line to carry, the report carries the sentence the screen is
+    // showing about this source, so the copy a person pastes says what they are looking at.
+    if (!said341) {
+      var line8628 = ((document.getElementById("lpSessionMsg") || {}).textContent || "").trim();
+      if (!line8628 || /^(Playing this|Ready to play)/.test(line8628)) line8628 = ((document.getElementById("recoveryMsg346") || {}).textContent || "").trim();
+      said341 = line8628;
+    }
     var txt = name341 + " - " + word341 + " (media error " + v.error.code + ")" + (said341 ? " - " + said341 : "");
     try { navigator.clipboard.writeText(txt); } catch (e) {}
     toast(T("Copied") + ": " + name341 + " - " + word341, 1800);
