@@ -71164,6 +71164,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     vid.addEventListener("error", function () {
       if (!vid.currentSrc) return;
       if (/^https?:/i.test(vid.currentSrc)) { showFileError3436(false); return; }
+      // Round 8652: a file that played and then lost its bytes is not a file that could not be played. The browser
+      // reports the same media error for a link that dropped and a file whose bytes went away, so the error cannot
+      // tell them apart - the fact the player records can, and it decides here. The format line would deny playback
+      // that already happened, one line above the line and card that say it stopped partway; the row keeps its mark.
+      if (vid.dataset.hasplayed === "yes") { if (window.__vpQueueFailMark7617) window.__vpQueueFailMark7617(true); var el8652 = $("lpFileErr"); if (el8652) { window.lpSay3451("lpFileErr", ""); el8652.hidden = true; } return; }
       showFileError3436(true);
     });
     vid.addEventListener("loadeddata", function () { showFileError3436(false); });
