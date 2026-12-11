@@ -44223,7 +44223,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // half off the screen, with Escape unavailable on a phone. A short-viewport block tightens the
       // column enough to fit, and the overlay can scroll as a last resort on anything shorter.
       + "#vpCar287{overflow-y:auto}"
-      + "@media (max-height:400px){#vpCar287{justify-content:flex-start;gap:10px;padding:12px 16px}"
+      // Round 3525 (worker 4): this block top-aligned the stage so the controls sit below a docked video, but it
+      // did that with nothing docked too - at 844x390 the controls sat 12px from the top with 118px of empty
+      // screen under them. It centres when nothing is up, and keeps the top alignment for the docked case.
+      + "@media (max-height:400px){#vpCar287{justify-content:center;gap:10px;padding:12px 16px}"
+      + "#vpCar287.car-with-video432{justify-content:flex-start}"
       + "#vpCar287 .car-title{font-size:16px;-webkit-line-clamp:1}"
       + "#vpCar287 .car-btn{min-width:56px;min-height:56px;font-size:22px}"
       + "#vpCar287 .car-play{min-width:76px;min-height:76px;font-size:32px}"
@@ -44235,7 +44239,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // chip sat at 219-275, below the fold. The one screen that must never need scrolling needed it to leave.
       // Short heights get a tighter layout: smaller controls that still clear the 44px tap target, a one-line
       // title, and no margins between the rows.
-      + "@media (max-height:320px){#vpCar287{justify-content:flex-start;gap:6px;padding:8px 12px}"
+      + "@media (max-height:320px){#vpCar287{justify-content:center;gap:6px;padding:8px 12px}"
+      + "#vpCar287.car-with-video432{justify-content:flex-start}"
       + "#vpCar287 .car-title{font-size:14px;-webkit-line-clamp:1}"
       + "#vpCar287 .car-btn{min-width:48px;min-height:48px;font-size:20px}"
       + "#vpCar287 .car-play{min-width:64px;min-height:64px;font-size:28px}"
