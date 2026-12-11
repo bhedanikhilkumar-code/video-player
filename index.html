@@ -1273,9 +1273,19 @@ body:has(#playerDock.is-mini) #vpToast{bottom:min(calc(12px + env(safe-area-inse
      a running sleep timer's pill sat behind it - invisible and untappable, and off the top of a
      568x320 screen entirely. Beside the dock it now sits bottom left, and the note that clears
      the pill stays above it. */
-  body:has(#playerDock.is-mini) #sleepPill{left:12px;right:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(0,8px)}
+  /* Round 3386: a live countdown is wider than the free column on short phones.
+     Wrap its controls below the label instead of letting the dock cover them. */
+  body:has(#playerDock.is-mini) #sleepPill{
+    left:calc(12px + env(safe-area-inset-left,0px));right:auto;
+    max-width:calc(100vw - var(--vp-dock-w,360px) - 44px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+    bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(0,8px);flex-wrap:wrap;
+  }
+  body:has(#playerDock.is-mini) #sleepPillGo{min-width:0;max-width:100%;text-align:left}
+  html:is(.mini-c-tl,.mini-c-bl,.mini-left:not(.mini-c-tr,.mini-c-br)) body:has(#playerDock.is-mini) #sleepPill{
+    left:auto;right:calc(12px + env(safe-area-inset-right,0px));
+  }
   body:has(#playerDock.is-mini) #sleepPill.show{transform:none}
-  body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:calc(72px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px))}
+  body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:calc(22px + var(--vp-pill-h,52px) + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px))}
   /* Round 3375: the entrance spring hard-codes translate(-50%) in every frame, so the note that
      now sits at the left edge still flew in from half off the left of the screen. A left-anchored
      copy of the same spring keeps it on screen while it lands. */
