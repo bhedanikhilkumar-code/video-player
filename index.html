@@ -2866,30 +2866,30 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <li id="sc7"><b>C</b>: subtitles on / off</li>
             <li id="sc8"><b>?</b>: show or hide this list (with no video open)</li>
             <li id="sc9"><b>A</b> / <b>B</b>: set loop points A and B, <b>X</b>: clear the A-B loop</li>
-            <li id="sc10"><b>T</b>: cinema mode on / off</li>
-            <li id="sc11"><b>S</b>: save this moment</li>
-            <li id="sc12"><b>,</b> / <b>.</b>: previous / next saved moment</li>
+            <li id="sc10"><b>T</b> with a link open: cinema mode on / off</li>
+            <li id="sc11"><b>S</b> with a link open: save this moment</li>
+            <li id="sc12"><b>,</b> / <b>.</b> with a link open: previous / next saved moment</li>
             <li id="sc13"><b>Ctrl+V</b>: paste a video link anywhere on the page</li>
             <li id="sc14"><b>&lt;</b> / <b>&gt;</b>: slower / faster playback speed</li>
             <li id="sc15"><b>P</b>: previous in queue</li>
-            <li id="sc16"><b>W</b>: save the playing video to Watch later (press again to remove)</li>
+            <li id="sc16"><b>W</b> with a link open: save the playing video to Watch later (press again to remove)</li>
             <!-- Round 6012 fix (w2): with a subtitle file loaded and showing, Y turns the subtitles off
                  instead of copying the link, and the help said only the link meaning, so the key looked broken. -->
-            <li id="sc17"><b>Y</b>: copy a link that opens this video at the current time (with subtitles on: turn them off first)</li>
+            <li id="sc17"><b>Y</b> with a link open: copy a link that opens this video at the current time (with subtitles on: turn them off first)</li>
             <li id="sc18"><b>G</b>: jump to the Jump to time box, type a time and press Enter</li>
-            <li id="sc19"><b>H</b>: add the playing video to Favourites (press again to remove)</li>
+            <li id="sc19"><b>H</b> with a link open: add the playing video to Favourites (press again to remove)</li>
             <li id="sc20"><b>U</b>: jump back to where you were before the last seek</li>
             <li id="sc21"><b>D</b>: switch between dark and light theme</li>
-            <li id="sc22"><b>Q</b>: find the video playing now in the queue</li>
-            <li id="sc23"><b>I</b>: copy the video title and link, ready to paste in a chat</li>
-            <li id="sc24"><b>Z</b>: skip the playing video and remove it from the queue</li>
-            <li id="sc25"><b>E</b>: add the playing video to the end of the queue</li>
+            <li id="sc22"><b>Q</b> with a link open: find the video playing now in the queue</li>
+            <li id="sc23"><b>I</b> with a link open: copy the video title and link, ready to paste in a chat</li>
+            <li id="sc24"><b>Z</b> with a link open: skip the playing video and remove it from the queue</li>
+            <li id="sc25"><b>E</b> with a link open: add the playing video to the end of the queue</li>
             <li id="sc26"><b>Home</b> / <b>End</b>: jump to the start / end of the video</li>
-            <li id="sc27"><b>O</b>: open the playing video on YouTube at the same second</li>
+            <li id="sc27"><b>O</b> with a link open: open the playing video on YouTube at the same second</li>
             <li id="sc28"><b>Shift + Left / Right</b>: back / forward 1 second</li>
             <li id="sc29"><b>/</b>: focus the library search</li>
             <li id="sc30"><b>A</b> / <b>B</b> / <b>X</b> and <b>,</b> / <b>.</b> with a file open: practice loop points and frame steps</li>
-            <li id="sc31"><b>V</b>: search your videos with your voice</li>
+            <li id="sc31"><b>V</b> with a link open: search your videos with your voice</li>
             <li id="sc32"><b>;</b> / <b>'</b> / <b>!</b> / <b>#</b> with a file open: skip silence, loudness match, music visualizer, copy the file list</li>
             <li id="sc33"><b>V</b> / <b>W</b> / <b>Y</b> with a file open: mono sound, night sound, subtitles on / off</li>
             <li id="sc34"><b>@</b> with a file open: choose the speaker</li>
@@ -23403,26 +23403,26 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     ["#sc7", "<b>C</b>: subtitles on / off", "<b>C</b>: सबटाइटल चालू / बंद"],
     ["#sc8", "<b>?</b>: show or hide this list (with no video open)", "<b>?</b>: यह सूची दिखाएं / छिपाएं (कोई वीडियो खुला न हो तब)"],
     ["#sc9", "<b>A</b> / <b>B</b>: set loop points A and B, <b>X</b>: clear the A-B loop", "<b>A</b> / <b>B</b>: लूप पॉइंट A और B लगाएं, <b>X</b>: A-B लूप हटाएं"],
-    ["#sc10", "<b>T</b>: cinema mode on / off", "<b>T</b>: सिनेमा मोड चालू / बंद"],
-    ["#sc11", "<b>S</b>: save this moment", "<b>S</b>: यह पल सेव करें"],
-    ["#sc12", "<b>,</b> / <b>.</b>: previous / next saved moment", "<b>,</b> / <b>.</b>: पिछला / अगला सेव पल"],
+    ["#sc10", "<b>T</b> with a link open: cinema mode on / off", "<b>T</b> लिंक खुला होने पर: सिनेमा मोड चालू / बंद"],
+    ["#sc11", "<b>S</b> with a link open: save this moment", "<b>S</b> लिंक खुला होने पर: यह पल सेव करें"],
+    ["#sc12", "<b>,</b> / <b>.</b> with a link open: previous / next saved moment", "<b>,</b> / <b>.</b> लिंक खुला होने पर: पिछला / अगला सेव पल"],
     ["#sc13", "<b>Ctrl+V</b>: paste a video link anywhere on the page", "<b>Ctrl+V</b>: पेज पर कहीं भी वीडियो लिंक पेस्ट करें"],
     ["#sc14", "<b>&lt;</b> / <b>&gt;</b>: slower / faster playback speed", "<b>&lt;</b> / <b>&gt;</b>: धीमी / तेज़ स्पीड"],
     ["#sc15", "<b>P</b>: previous in queue", "<b>P</b>: कतार में पिछला"],
-    ["#sc16", "<b>W</b>: save the playing video to Watch later (press again to remove)", "<b>W</b>: चल रहा वीडियो बाद में देखें में सेव करें (दोबारा दबाने पर हटेगा)"],
-    ["#sc17", "<b>Y</b>: copy a link that opens this video at the current time (with subtitles on: turn them off first)", "<b>Y</b>: इसी समय से खुलने वाली वीडियो लिंक कॉपी करें (सबटाइटल चालू हों तो पहले वे बंद होंगे)"],
+    ["#sc16", "<b>W</b> with a link open: save the playing video to Watch later (press again to remove)", "<b>W</b> लिंक खुला होने पर: चल रहा वीडियो बाद में देखें में सेव करें (दोबारा दबाने पर हटेगा)"],
+    ["#sc17", "<b>Y</b> with a link open: copy a link that opens this video at the current time (with subtitles on: turn them off first)", "<b>Y</b> लिंक खुला होने पर: इसी समय से खुलने वाली वीडियो लिंक कॉपी करें (सबटाइटल चालू हों तो पहले वे बंद होंगे)"],
     ["#sc18", "<b>G</b>: jump to the Jump to time box, type a time and press Enter", "<b>G</b>: समय पर जाएं बॉक्स में जाएं, समय लिखें और Enter दबाएं"],
-    ["#sc19", "<b>H</b>: add the playing video to Favourites (press again to remove)", "<b>H</b>: चल रहा वीडियो पसंदीदा में जोड़ें (दोबारा दबाने पर हटेगा)"],
+    ["#sc19", "<b>H</b> with a link open: add the playing video to Favourites (press again to remove)", "<b>H</b> लिंक खुला होने पर: चल रहा वीडियो पसंदीदा में जोड़ें (दोबारा दबाने पर हटेगा)"],
     ["#sc20", "<b>U</b>: jump back to where you were before the last seek", "<b>U</b>: आखिरी सीक से पहले जहां थे वहां वापस जाएं"],
     ["#sc21", "<b>D</b>: switch between dark and light theme", "<b>D</b>: डार्क और लाइट थीम के बीच बदलें"],
-    ["#sc22", "<b>Q</b>: find the video playing now in the queue", "<b>Q</b>: चल रहे वीडियो को कतार में खोजें"],
-    ["#sc23", "<b>I</b>: copy the video title and link, ready to paste in a chat", "<b>I</b>: वीडियो का शीर्षक और लिंक कॉपी करें, चैट में चिपकाने के लिए"],
-    ["#sc24", "<b>Z</b>: skip the playing video and remove it from the queue", "<b>Z</b>: चल रहे वीडियो को छोड़कर कतार से हटाएं"],
-    ["#sc25", "<b>E</b>: add the playing video to the end of the queue", "<b>E</b>: चल रहे वीडियो को कतार के अंत में जोड़ें"],
+    ["#sc22", "<b>Q</b> with a link open: find the video playing now in the queue", "<b>Q</b> लिंक खुला होने पर: चल रहे वीडियो को कतार में खोजें"],
+    ["#sc23", "<b>I</b> with a link open: copy the video title and link, ready to paste in a chat", "<b>I</b> लिंक खुला होने पर: वीडियो का शीर्षक और लिंक कॉपी करें, चैट में चिपकाने के लिए"],
+    ["#sc24", "<b>Z</b> with a link open: skip the playing video and remove it from the queue", "<b>Z</b> लिंक खुला होने पर: चल रहे वीडियो को छोड़कर कतार से हटाएं"],
+    ["#sc25", "<b>E</b> with a link open: add the playing video to the end of the queue", "<b>E</b> लिंक खुला होने पर: चल रहे वीडियो को कतार के अंत में जोड़ें"],
     ["#sc26", "<b>Home</b> / <b>End</b>: jump to the start / end of the video", "<b>Home</b> / <b>End</b>: वीडियो की शुरुआत / अंत पर जाएं"],
-    ["#sc27", "<b>O</b>: open the playing video on YouTube at the same second", "<b>O</b>: चल रहा वीडियो YouTube पर उसी सेकंड से खोलें"],
+    ["#sc27", "<b>O</b> with a link open: open the playing video on YouTube at the same second", "<b>O</b> लिंक खुला होने पर: चल रहा वीडियो YouTube पर उसी सेकंड से खोलें"],
     ["#sc30", "<b>A</b> / <b>B</b> / <b>X</b> and <b>,</b> / <b>.</b> with a file open: practice loop points and frame steps", "<b>A</b> / <b>B</b> / <b>X</b> और <b>,</b> / <b>.</b> फ़ाइल खुली हो तो: प्रैक्टिस लूप पॉइंट और फ़्रेम स्टेप"],
-    ["#sc31", "<b>V</b>: search your videos with your voice", "<b>V</b>: अपनी आवाज़ बोलकर वीडियो खोजें"],
+    ["#sc31", "<b>V</b> with a link open: search your videos with your voice", "<b>V</b> लिंक खुला होने पर: अपनी आवाज़ बोलकर वीडियो खोजें"],
     ["#sc32", "<b>;</b> / <b>'</b> / <b>!</b> / <b>#</b> with a file open: skip silence, loudness match, music visualizer, copy the file list", "<b>;</b> / <b>'</b> / <b>!</b> / <b>#</b> फ़ाइल खुली होने पर: सन्नाटा छोड़ें, आवाज़ मिलान, म्यूज़िक विज़ुअलाइज़र, फ़ाइल सूची कॉपी करें"],
     ["#sc33", "<b>V</b> / <b>W</b> / <b>Y</b> with a file open: mono sound, night sound, subtitles on / off", "<b>V</b> / <b>W</b> / <b>Y</b> फ़ाइल खुली होने पर: मोनो साउंड, नाइट साउंड, सबटाइटल चालू / बंद"],
     ["#sc34", "<b>@</b> with a file open: choose the speaker", "<b>@</b> फ़ाइल खुली होने पर: स्पीकर चुनें"],
@@ -23449,24 +23449,24 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     ["#faq7a", "See the <a href=\"#backgroundHelp\">Listening help card</a> below the player for simple steps and the screen-off limits.", "सरल कदम और स्क्रीन बंद होने की सीमाओं के लिए प्लेयर के नीचे <a href=\"#backgroundHelp\">सुनने की मदद</a> कार्ड देखें."]
   ];
   var I18N_GU_HTML = {
- "#sc12": "<b>,</b> / <b>.</b>: પાછલી / આગળની સેવ ક્ષણ",
+ "#sc12": "<b>,</b> / <b>.</b> લિંક ખુલ્લી હોય ત્યારે: પાછલી / આગળની સેવ ક્ષણ",
  "#sc13": "<b>Ctrl+V</b>: પેજ પર ગમે ત્યાં વીડિયો લિંક પેસ્ટ કરો",
  "#sc14": "<b>&lt;</b> / <b>&gt;</b>: ધીમી / ઝડપી સ્પીડ",
  "#sc15": "<b>P</b>: કતારમાં પાછલો",
- "#sc16": "<b>W</b>: ચાલતો વીડિયો પછી જુઓમાં સેવ કરો (ફરી દબાવતાં દૂર થશે)",
- "#sc17": "<b>Y</b>: આ સમયથી ખુલતી વીડિયો લિંક કૉપી કરો (સબટાઈટલ ચાલુ હોય તો પહેલાં બંધ થશે)",
+ "#sc16": "<b>W</b> લિંક ખુલ્લી હોય ત્યારે: ચાલતો વીડિયો પછી જુઓમાં સેવ કરો (ફરી દબાવતાં દૂર થશે)",
+ "#sc17": "<b>Y</b> લિંક ખુલ્લી હોય ત્યારે: આ સમયથી ખુલતી વીડિયો લિંક કૉપી કરો (સબટાઈટલ ચાલુ હોય તો પહેલાં બંધ થશે)",
  "#sc18": "<b>G</b>: સમય પર જાઓ બૉક્સમાં જાઓ, સમય લખો અને Enter દબાવો",
- "#sc19": "<b>H</b>: ચાલતો વીડિયો મનપસંદમાં ઉમેરો (ફરી દબાવતાં દૂર થશે)",
+ "#sc19": "<b>H</b> લિંક ખુલ્લી હોય ત્યારે: ચાલતો વીડિયો મનપસંદમાં ઉમેરો (ફરી દબાવતાં દૂર થશે)",
  "#sc20": "<b>U</b>: છેલ્લી સીક પહેલાં જ્યાં હતા ત્યાં પાછા જાઓ",
  "#sc21": "<b>D</b>: ડાર્ક અને લાઇટ થીમ વચ્ચે બદલો",
- "#sc22": "<b>Q</b>: ચાલતો વીડિયો કતારમાં શોધો",
- "#sc23": "<b>I</b>: વીડિયોનું શીર્ષક અને લિંક કૉપી કરો, ચેટમાં પેસ્ટ કરવા માટે",
- "#sc24": "<b>Z</b>: ચાલતો વીડિયો છોડીને કતારમાંથી કાઢો",
- "#sc25": "<b>E</b>: ચાલતા વીડિયોને કતારના અંતે ઉમેરો",
+ "#sc22": "<b>Q</b> લિંક ખુલ્લી હોય ત્યારે: ચાલતો વીડિયો કતારમાં શોધો",
+ "#sc23": "<b>I</b> લિંક ખુલ્લી હોય ત્યારે: વીડિયોનું શીર્ષક અને લિંક કૉપી કરો, ચેટમાં પેસ્ટ કરવા માટે",
+ "#sc24": "<b>Z</b> લિંક ખુલ્લી હોય ત્યારે: ચાલતો વીડિયો છોડીને કતારમાંથી કાઢો",
+ "#sc25": "<b>E</b> લિંક ખુલ્લી હોય ત્યારે: ચાલતા વીડિયોને કતારના અંતે ઉમેરો",
  "#sc26": "<b>Home</b> / <b>End</b>: વીડિયોની શરૂઆત / અંતે જાઓ",
- "#sc27": "<b>O</b>: ચાલતો વીડિયો YouTube પર એ જ સેકન્ડથી ખોલો",
+ "#sc27": "<b>O</b> લિંક ખુલ્લી હોય ત્યારે: ચાલતો વીડિયો YouTube પર એ જ સેકન્ડથી ખોલો",
  "#sc30": "<b>A</b> / <b>B</b> / <b>X</b> અને <b>,</b> / <b>.</b> ફાઇલ ખુલ્લી હોય ત્યારે: પ્રેક્ટિસ લૂપ પૉઇન્ટ અને ફ્રેમ સ્ટેપ",
- "#sc31": "<b>V</b>: તમારો અવાજ બોલીને વીડિયો શોધો",
+ "#sc31": "<b>V</b> લિંક ખુલ્લી હોય ત્યારે: તમારો અવાજ બોલીને વીડિયો શોધો",
  "#sc32": "<b>;</b> / <b>'</b> / <b>!</b> / <b>#</b> ફાઇલ ખુલ્લી હોય ત્યારે: શાંત ભાગ છોડો, અવાજ મેળ, મ્યુઝિક વિઝુઅલાઇઝર, ફાઇલ યાદી કોપી કરો",
  "#sc33": "<b>V</b> / <b>W</b> / <b>Y</b> ફાઇલ ખુલ્લી હોય ત્યારે: મોનો સાઉન્ડ, નાઇટ સાઉન્ડ, સબટાઇટલ ચાલુ / બંધ",
  "#sc34": "<b>@</b> ફાઇલ ખુલ્લી હોય ત્યારે: સ્પીકર પસંદ કરો",
@@ -23502,8 +23502,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
  "#sc7": "<b>C</b>: સબટાઇટલ ચાલુ / બંધ",
  "#sc8": "<b>?</b>: આ યાદી બતાવો / છુપાવો (કોઈ વીડિયો ખુલ્લો ન હોય ત્યારે)",
  "#sc9": "<b>A</b> / <b>B</b>: લૂપ પોઈન્ટ A અને B લગાવો, <b>X</b>: A-B લૂપ હટાવો",
- "#sc10": "<b>T</b>: સિનેમા મોડ ચાલુ / બંધ",
- "#sc11": "<b>S</b>: આ ક્ષણ સેવ કરો",
+ "#sc10": "<b>T</b> લિંક ખુલ્લી હોય ત્યારે: સિનેમા મોડ ચાલુ / બંધ",
+ "#sc11": "<b>S</b> લિંક ખુલ્લી હોય ત્યારે: આ ક્ષણ સેવ કરો",
  "#faq7a": "સરળ પગલાં અને સ્ક્રીન બંધ રાખવાની મર્યાદા માટે પ્લેયર નીચે <a href=\"#backgroundHelp\">સાંભળવાની મદદ</a> કાર્ડ જુઓ."
   };
   var LANGS = ["en", "hi", "gu"];
