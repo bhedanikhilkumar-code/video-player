@@ -6924,6 +6924,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Watching since": ["देखना शुरू:", "જોવાનું શરૂ:"],
     "in the last 100 days": ["पिछले 100 दिनों में", "છેલ્લા 100 દિવસોમાં"],
     "tracked": ["ट्रैक किए", "ટ્રૅક થયેલા"],
+    // Round 3473 fix: "1 day tracked" printed the plural Hindi and Gujarati verb, so a brand-new
+    // install read "1 दिन ट्रैक किए". The one-day wording agrees now.
+    "tracked one": ["ट्रैक किया", "ટ્રૅક થયેલો"],
     "Watching since in Watch stats": ["देखने के आंकड़े में देखना शुरू", "જોવાના આંકડામાં જોવાનું શરૂ"],
     "Weekend vs weekday": ["वीकेंड बनाम वीकडे", "વીકેન્ડ સામે વીકડે"],
     "about the same": ["लगभग बराबर", "લગભગ સરખું"],
@@ -19593,7 +19596,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // the count only covers the last 100 days.
         var sinceFirst = firstK;
         if (stats.firstDay && stats.firstDay < sinceFirst) sinceFirst = stats.firstDay;
-        var sinceTail = sinceN + " " + (sinceN === 1 ? T("day") : T("days")) + " " + T("tracked");
+        // Round 3473 fix: the verb stayed plural for a single day, so the first day of a new install
+        // read "1 दिन ट्रैक किए" in Hindi and the Gujarati form was plural too. One day takes
+        // its own wording; the English line is unchanged.
+        var sinceTail = sinceN + " " + (sinceN === 1 ? T("day") : T("days")) + " " + T(sinceN === 1 ? "tracked one" : "tracked");
         if (firstK > sinceFirst) sinceTail += " " + T("in the last 100 days");
         sinceEl.textContent = T("Watching since") + " " + new Date(sinceFirst + "T00:00:00").toLocaleDateString(sLoc, { day: "numeric", month: "short", year: "numeric" }) + " · " + sinceTail;
       } else sinceEl.textContent = "";
