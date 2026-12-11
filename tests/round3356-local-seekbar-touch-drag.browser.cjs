@@ -17,7 +17,16 @@ const root = path.resolve(__dirname, '..');
       r.end(fs.readFileSync(f));
     } catch (e) { r.writeHead(404); r.end(); }
   });
-  await new Promise(r => s.listen(8571, r));
+  // Two lanes can run this test at the same time: the server is pinned to IPv4 loopback, it
+  // takes the fixed port when that is free and otherwise asks the kernel for one, and the test
+  // routes on the port actually bound - a parallel run is then never a false red on EADDRINUSE
+  // (vp-free-port).
+  const origin = await new Promise((res, rej) => {
+    const done = () => res('http://127.0.0.1:' + s.address().port);
+    const bad = e => { if (e && e.code === 'EADDRINUSE') { s.removeListener('error', bad); s.listen(0, '127.0.0.1', done); } else rej(e); };
+    s.once('error', bad);
+    s.listen(8571, '127.0.0.1', () => { s.removeListener('error', bad); done(); });
+  });
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'] });
   try {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
@@ -26,10 +35,10 @@ const root = path.resolve(__dirname, '..');
     await c.route('**/*', r => r.request().url().includes('youtube-nocookie.com/embed/')
       ? r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>frame</title>' })
       : r.continue());
-    await p.goto('http://localhost:8571/?cb=3356', { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '/?cb=3356', { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
-    await p.goto('http://localhost:8571/?cb=3356b', { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '/?cb=3356b', { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.locator('#lpFile').setInputFiles({ name: 'demo.mp4', mimeType: 'video/mp4', buffer: bytes });
     await p.waitForFunction(() => document.querySelector('#lpVideo').readyState >= 2);
