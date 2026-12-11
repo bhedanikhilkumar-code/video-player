@@ -1938,6 +1938,16 @@ img.skel-img {
 /* Empty states: each empty library list gets a small tinted icon tile next to its hint,
    so an empty section still looks finished instead of broken. */
 .lib-empty { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin: 0; }
+/* Round 8312 (worker 4): at 200% text zoom on a 320px phone the viewport is 160px, the side card is 108px, and this
+   row laid its 22px icon and its sentence side by side inside it - the sentence was squeezed into 22px and clipped.
+   "No favourites yet. Load a video and tap Add to favourites." was on screen and unreadable, and the same row ships
+   in the saved-for-later list, the music queue and the nothing-to-continue hint. The row now wraps by container width
+   instead of by viewport: the sentence asks for 90px, so in a 108px card it drops below the icon and takes the card's
+   full width, while a card wide enough for both keeps them side by side. No breakpoint, so zoom level does not decide.
+   The :not() is needed to outrank the later .lib-empty span:last-child { flex: 1 } rule, which sets a 0 basis and so
+   never asks for a second line. */
+.lib-empty { flex-wrap: wrap; }
+.lib-empty span:last-child:not(.lib-empty-ic) { flex: 1 1 90px; min-width: 0; overflow-wrap: anywhere; }
 .lib-empty[hidden] { display: none; } /* author display:flex above was beating the UA [hidden] rule, so empty-list hints stayed visible under full lists (seen live in the Remembered videos card, round 280) */
 .dl-chk[hidden] { display: none; } /* same class of bug as .lib-empty above: .dl-chk sets display:flex, which beats the UA [hidden] rule, so the app-icon-badge row (badgeLaterRow) stayed visible on browsers without navigator.setAppBadge - a dead checkbox sitting in Settings (round 282) */
 .lib-empty-ic {
