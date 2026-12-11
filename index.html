@@ -302,6 +302,10 @@ html.big-tap .dt-chip{min-height:44px}
    text" left them the smallest words on the screen - the one setting a person turns on because small
    text is hard to read. They follow it now. */
 html.big-text .wnew-badge{font-size:13px;padding:3px 9px}
+/* Round 3423 (worker 4): the small uppercase card headings in the help cards ("Accessibility",
+   "Settings", "Report a problem", "What's new") keep their own 12px size, so with "Larger text" on the
+   body text grows to 18px and these stay the smallest words on the page. They follow the setting. */
+html.big-text :is(#whatsNewH,#a11yH,#settingsH,#rpH){font-size:15px}
 .accent-hit{position:absolute;inset:-9px;border-radius:50%;background:transparent}
   .lib-head .chip { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
