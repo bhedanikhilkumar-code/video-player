@@ -43393,6 +43393,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + "#vpCar287 .car-exit{margin-top:2px;padding:10px 22px;font-size:15px}"
       + "#vpCar287 .car-hint{display:none}}"
       + "#vpCar287 .car-hint{opacity:.75;font-size:14px;margin:0}"
+      + "#vpCar287{touch-action:none}"
       + "@media (prefers-reduced-motion:reduce){#vpCar287 .car-btn:active{transform:none}}";
     document.head.appendChild(st);
     // Keep the original YouTube iframe visible above Car mode without reparenting or
@@ -43470,6 +43471,49 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ov.querySelector(".car-fwd").addEventListener("click", function () { seekBy(prefs.seekStep || 10); });
       ov.querySelector(".car-play").addEventListener("click", playPause);
       ov.querySelector(".car-exit").addEventListener("click", close);
+      // Round 7553 (vp-car-swipe-7553): a car screen is glanced at, not aimed at. Swiping the overlay's own
+      // background now goes to the previous or next video, and up or down changes the volume, with the hint
+      // line saying what happened. A gesture that starts on a button, the volume slider or the exit chip is
+      // left entirely alone, so the big targets keep behaving exactly as they did.
+      var swipe553 = null, hintTimer553 = 0;
+      var hintEl553 = ov.querySelector(".car-hint"), hintDefault553 = hintEl553 ? hintEl553.textContent : "";
+      function say553(msg) {
+        if (!hintEl553) return;
+        hintEl553.textContent = msg;
+        if (hintTimer553) clearTimeout(hintTimer553);
+        hintTimer553 = setTimeout(function () { if (hintEl553) hintEl553.textContent = hintDefault553; }, 1400);
+      }
+      function bumpVol553(d) {
+        var vol = ov.querySelector(".car-vol"); if (!vol) return;
+        var now = Number(vol.value || 0), next = Math.max(0, Math.min(100, now + d));
+        if (next === now) return;
+        vol.value = String(next);
+        vol.dispatchEvent(new Event("input", { bubbles: true }));
+        say553(T("Volume {n}%").replace("{n}", next));
+      }
+      ov.addEventListener("pointerdown", function (e) {
+        var t = e.target;
+        if (t && t.closest && t.closest("button,input,a,label,select,textarea")) { swipe553 = null; return; }
+        swipe553 = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      }, { passive: true });
+      function endSwipe553(e) {
+        if (!swipe553 || (e.pointerId != null && e.pointerId !== swipe553.id)) return;
+        var s = swipe553; swipe553 = null;
+        var dx = e.clientX - s.x, dy = e.clientY - s.y;
+        if (Math.abs(dx) < 48 && Math.abs(dy) < 48) return;
+        if (Math.abs(dx) >= Math.abs(dy)) {
+          if (dx < 0) { ov.querySelector(".car-next").click(); say553(T("Next video")); }
+          else { ov.querySelector(".car-prev").click(); say553(T("Previous video")); }
+        } else if (dy < 0) bumpVol553(5);
+        else bumpVol553(-5);
+      }
+      ov.addEventListener("pointerup", endSwipe553);
+      ov.addEventListener("pointercancel", function (e) { if (swipe553 && (e.pointerId == null || e.pointerId === swipe553.id)) swipe553 = null; });
+      Object.assign(TR_MSG, {
+        "Next video": ["\u0905\u0917\u0932\u093e \u0935\u0940\u0921\u093f\u092f\u094b", "\u0a86\u0a97\u0ab3\u0aa8\u0acb \u0ab5\u0abf\u0aa1\u0abf\u0aaf\u0acb"],
+        "Previous video": ["\u092a\u093f\u091b\u0932\u093e \u0935\u0940\u0921\u093f\u092f\u094b", "\u0aaa\u0abe\u0a9b\u0ab2\u0acb \u0ab5\u0abf\u0aa1\u0abf\u0aaf\u0acb"],
+        "Volume {n}%": ["\u0906\u0935\u093e\u091c\u093c {n}%", "\u0a85\u0ab5\u0abe\u0a9c {n}%"]
+      });
       ov.querySelector(".car-vol").addEventListener("input", function () {
         var v = localVid();
         if (v) { v.volume = Math.max(0, Math.min(1, Number(this.value) / 100)); if (v.volume > 0) v.muted = false; return; }
