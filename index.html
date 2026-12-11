@@ -71322,6 +71322,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     e.preventDefault();
     if (ov) close(); else open();
   });
+  // Round 6059 fix (w2): the sheet is a modal that covers the screen, yet the player's keys still
+  // reached the page behind it - Space started the video instead of scrolling the list, the arrows
+  // seeked and M muted, all of it out of sight under the sheet. Keys meant for the page stop here;
+  // the sheet's own keys (Escape, Tab, ?) and anything typed into a field pass through.
+  document.addEventListener("keydown", function (e) {
+    if (!ov) return;
+    if (e.key === "Escape" || e.key === "Tab" || e.key === "?") return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target, tag = t && t.tagName;
+    if (t && (t.isContentEditable || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON" || tag === "A" || tag === "SUMMARY")) return;
+    e.stopPropagation();
+  }, true);
 })();
 </script>
 <script>
