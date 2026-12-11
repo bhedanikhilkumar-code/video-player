@@ -20632,9 +20632,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var calLoc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
         var calGoal = goalMin() * 60;
         var calToday = new Date(); calToday.setHours(0, 0, 0, 0);
-        var calStart = new Date(calToday.getTime() - ((calToday.getDay() + 6) % 7 + 13 * 7) * 86400000);
+        // Round 7626 fix: the grid was built by subtracting whole weeks of milliseconds from local
+        // midnight, and each square by adding whole days of them - 24-hour steps, not calendar days.
+        // On the morning after a clock change the first square landed on a Sunday (the rows are
+        // Monday-first), the weekday column read S M T W T F S, and the last squares skipped
+        // yesterday: Sat, Mar 13 then Mon, Mar 15. Every square steps calendar days now.
+        var calStart = new Date(calToday.getTime());
+        calStart.setDate(calStart.getDate() - (((calToday.getDay() + 6) % 7) + 13 * 7));
         var calMax = 1;
-        for (var ci = 0; ci < 98; ci++) calMax = Math.max(calMax, stats.days[dayKey(new Date(calStart.getTime() + ci * 86400000))] || 0);
+        for (var ci = 0; ci < 98; ci++) { var cdMax = new Date(calStart.getTime()); cdMax.setDate(cdMax.getDate() + ci); calMax = Math.max(calMax, stats.days[dayKey(cdMax)] || 0); }
         var calScale = calGoal > 0 ? calGoal : calMax, calTodayKey = dayKey(calToday);
         // Round 3430 fix: the watch calendar is a 7 row grid of 14 weeks, so each row is one
         // weekday, but nothing on screen said which - the only clue was a per-square tooltip that a
@@ -20643,11 +20649,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         for (var wdi = 0; wdi < 7; wdi++) {
           var wdCell = document.createElement("span");
           wdCell.className = "stats-cal-wd";
-          wdCell.textContent = new Date(calStart.getTime() + wdi * 86400000).toLocaleDateString(calLoc, { weekday: "narrow" });
+          var wdDate = new Date(calStart.getTime()); wdDate.setDate(wdDate.getDate() + wdi);
+          wdCell.textContent = wdDate.toLocaleDateString(calLoc, { weekday: "narrow" });
           calEl.appendChild(wdCell);
         }
         for (var ci2 = 0; ci2 < 98; ci2++) {
-          var cd = new Date(calStart.getTime() + ci2 * 86400000);
+          var cd = new Date(calStart.getTime()); cd.setDate(cd.getDate() + ci2);
           if (cd > calToday) break;
           var cSecs = Math.floor(stats.days[dayKey(cd)] || 0);
           // Round 3475 fix: with a daily goal set, the levels scaled straight onto four squares, so a day
