@@ -85,5 +85,43 @@ require('./round538-harness.cjs')(async ({ p, boot, origin }) => {
     selUnexpected.forEach(([id, next, back]) => console.error(' - ' + id + ': set to ' + next + ', came back ' + back));
     throw new Error('a select setting does not survive a reload');
   }
-  console.log('Round 6133 settings: ' + flipped.length + ' chips toggled, ' + (flipped.length - lost.length) + ' survived the reload, ' + lost.length + ' session-only as listed; ' + selChanged.length + ' selects changed, ' + (selChanged.length - selLost.length) + ' survived, ' + selLost.length + ' pickers');
+  // Cycling buttons are the third shape: they store through prefs like the quiet hours, carry no
+  // aria-pressed and are not selects, so neither sweep above sees them.
+  // Two things this sweep had to get right before it was worth anything:
+  // - the click must move the words away from what they were at boot, and it is that new value the
+  //   reload has to reproduce. Comparing the post-click text with the post-reload text alone passes a
+  //   button stuck at one value, because it records the same string twice.
+  // - the language button is swept last and on its own. It repaints every other chip into another
+  //   language, so with it in the same pass a chip stuck at one size still "changes" its words and
+  //   looks fine. That is exactly how the first version of this sweep passed a mutated chip.
+  const CYCLERS = ['themeBtn', 'miniSizeBtn304', 'ccBtn', 'ccMuteBtn', 'ccSizeBtn307', 'subSizeBtn329'];
+  const atBoot = await p.evaluate((ids) => Object.fromEntries(ids.map((id) => { const el = document.getElementById(id); return [id, el ? (el.textContent || '').trim() : '(missing)']; })), CYCLERS);
+  const afterClick = await p.evaluate((ids) => {
+    const out = {};
+    for (const id of ids) { const b = document.getElementById(id); if (!b) continue; b.click(); out[id] = (b.textContent || '').trim(); }
+    return out;
+  }, CYCLERS);
+  const stuck = CYCLERS.filter((id) => atBoot[id] === '(missing)' || afterClick[id] === atBoot[id]);
+  assert.deepEqual(stuck, [], 'cycling buttons whose click no longer moves their words: ' + JSON.stringify(stuck));
+  await p.reload();
+  await p.waitForTimeout(1600);
+  const afterReload = await p.evaluate((ids) => Object.fromEntries(ids.map((id) => { const el = document.getElementById(id); return [id, el ? (el.textContent || '').trim() : '(missing)']; })), CYCLERS);
+  const cycLost = CYCLERS.filter((id) => afterReload[id] !== afterClick[id]).map((id) => [id, afterClick[id], afterReload[id]]);
+  if (cycLost.length) {
+    console.error('FAIL: ' + cycLost.length + ' cycling buttons did not survive the reload:');
+    cycLost.forEach(([id, now, back]) => console.error(' - ' + id + ': set to ' + JSON.stringify(now) + ', came back ' + JSON.stringify(back)));
+    throw new Error('a cycling setting does not survive a reload');
+  }
+
+  // the language button last: it repaints every other chip, so it cannot share the pass above
+  const langBoot = await p.evaluate(() => document.getElementById('langBtn').textContent.trim());
+  await p.evaluate(() => document.getElementById('langBtn').click());
+  const langAfter = await p.evaluate(() => document.getElementById('langBtn').textContent.trim());
+  assert.notEqual(langAfter, langBoot, 'the language button changes the language: ' + langAfter);
+  await p.reload();
+  await p.waitForTimeout(1600);
+  const langReload = await p.evaluate(() => document.getElementById('langBtn').textContent.trim());
+  assert.equal(langReload, langAfter, 'the language survives a reload: ' + langReload);
+
+  console.log('Round 6133 settings: ' + flipped.length + ' chips toggled, ' + (flipped.length - lost.length) + ' survived the reload, ' + lost.length + ' session-only as listed; ' + selChanged.length + ' selects changed, ' + (selChanged.length - selLost.length) + ' survived, ' + selLost.length + ' pickers; ' + CYCLERS.length + ' cycling buttons moved and survived, language button last');
 });
