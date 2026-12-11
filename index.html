@@ -26394,7 +26394,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // Round 7518 fix: the strip repeats the card's daily goal line, so it uses the same printed
       // whole seconds for its percentage and its reached test and cannot disagree with the card.
       var need = g * 60, shownS7518 = fmtWatchSeconds7515(tSecs), pct = Math.min(100, Math.round(shownS7518 / need * 100));
-      txt = T("Today") + ": " + fmtWatch(Math.min(tSecs, need)) + " / " + fmtWatch(need) + " (" + pct + "%)";
+      // Round 7527 fix: the strip capped the watched time at the goal, so a day of 30 min against
+      // a 15 min goal read "Today: 15 min / 15 min" while the card beside it read "30 min / 15
+      // min" - the capped figure round 3420 removed from the card's goal line. The strip shows
+      // the time actually watched; the percentage still stops at 100%.
+      txt = T("Today") + ": " + fmtWatch(tSecs) + " / " + fmtWatch(need) + " (" + pct + "%)";
       if (shownS7518 >= need) txt += " \u00b7 " + T("Goal reached!");
       var st2 = goalStreak(g);
       if (st2 > 0) txt += " · 🔥 " + st2 + " " + T("day streak");
