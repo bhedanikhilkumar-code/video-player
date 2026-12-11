@@ -19600,6 +19600,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           stats = d.stats; if (!stats.days || typeof stats.days !== "object") stats.days = {}; if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
           saveStats(); renderStats(); sn = 1;
         }
+        // Round 7653: the per-file, tags and palette counters are filled in the settings block, but the restore
+        // line reads them whether or not the file has a settings section - a backup with only lists (no
+        // settings at all) threw on the first read and said "That file could not be read". They start empty here.
+        var pvNew7646 = {}, miscNew7647 = {}, lastNew7648 = {};
         var s = d.settings && typeof d.settings === "object" ? d.settings : null, gotSettings = false, prefOk7426 = true;
         var binN3316 = 0;
         var binDrop7332 = 0;
