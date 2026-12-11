@@ -68638,13 +68638,23 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     lpSeekBar.addEventListener("focus", function () { if (typeof lpPreviewShow586 === "function") lpPreviewShow586(vid.currentTime); });
     lpSeekBar.addEventListener("blur", function () { lpThumb.hidden = true; });
-    vid.addEventListener("timeupdate", function () {
-      if (!(vid.duration > 0)) return;
+    // Round 3366 fix: this ran only on timeupdate, so a file that was opened and left paused announced "0"
+    // with no length, and after switching files the bar still read the last file's numbers. One paint, run
+    // whenever the length or the position becomes known, not only while the file plays.
+    function paintSeekBar3366() {
+      if (!(vid.duration > 0)) {
+        lpSeekFill.style.width = "0%";
+        lpSeekBar.setAttribute("aria-valuenow", "0");
+        lpSeekBar.removeAttribute("aria-valuetext");
+        return;
+      }
       var pct = vid.currentTime / vid.duration * 100;
       lpSeekFill.style.width = pct + "%";
       lpSeekBar.setAttribute("aria-valuenow", String(Math.round(pct)));
       lpSeekBar.setAttribute("aria-valuetext", lfmt(vid.currentTime) + " / " + lfmt(vid.duration));
-    });
+    }
+    ["timeupdate", "loadedmetadata", "durationchange", "seeked", "emptied", "loadstart"].forEach(function (ev) { vid.addEventListener(ev, paintSeekBar3366); });
+    paintSeekBar3366();
   }
   var baseShowPv = show;
   show = function (url, local) {
