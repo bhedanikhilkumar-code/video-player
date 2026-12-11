@@ -20123,8 +20123,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   if (!stats.days || typeof stats.days !== "object") stats.days = {};
   if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
   function dayKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  // Round 7622 fix: stepping back N days as Date.now() - N * 86400000 walks a 24-hour grid, not
+  // calendar days. In a zone that has just changed its clocks the step lands an hour off, and a
+  // glance at the panel the morning after a clock change showed the last-7-days chart skipping
+  // yesterday (Mar 8, 9, 10, 11, 12, 13, 15 - the 14th missing) and the Yesterday line reading the
+  // day before it. dayAgo steps whole calendar days from local midnight.
+  function dayAgo(n) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return d; }
+  window.__vpDayAgo7622 = dayAgo;
   function pruneDays() {
-    var cut = dayKey(new Date(Date.now() - 100 * 86400000));
+    var cut = dayKey(dayAgo(100));
     Object.keys(stats.days).forEach(function (k) { if (k < cut) delete stats.days[k]; });
     // Round 3409 fix 2: an install that already had history has no first day recorded, and the
     // first tick after this change would have stamped today as the start of watching. The
@@ -20265,7 +20272,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var loc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
         var arr = [];
         for (var off = 6; off >= 0; off--) {
-          var dt = new Date(Date.now() - off * 86400000);
+          var dt = dayAgo(off);
           arr.push({ key: dayKey(dt), secs: Math.floor(stats.days[dayKey(dt)] || 0),
             // Round 3413 fix: the chart used one-letter weekday names, so Tuesday and Thursday
             // both read "T" and Saturday and Sunday both read "S" and two bars were unreadable.
@@ -20308,8 +20315,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var weekDow = (new Date().getDay() + 6) % 7;
         var twSecs = 0, lwSecs = 0;
         for (var wi = 0; wi <= weekDow; wi++) {
-          twSecs += Math.floor(stats.days[dayKey(new Date(Date.now() - wi * 86400000))] || 0);
-          lwSecs += Math.floor(stats.days[dayKey(new Date(Date.now() - (wi + 7) * 86400000))] || 0);
+          twSecs += Math.floor(stats.days[dayKey(dayAgo(wi))] || 0);
+          lwSecs += Math.floor(stats.days[dayKey(dayAgo(wi + 7))] || 0);
         }
         var cmp;
         if (lwSecs <= 0) cmp = T("no stats from last week yet");
@@ -20408,7 +20415,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (lmEl) {
       lmEl.hidden = true; lmEl.textContent = "";
       var lmNow = new Date(), lmStart = new Date(lmNow.getFullYear(), lmNow.getMonth() - 1, 1), lmP = dayKey(lmStart).slice(0, 7);
-      var lmFirst = dayKey(lmStart), lmCut = dayKey(new Date(Date.now() - 100 * 86400000));
+      var lmFirst = dayKey(lmStart), lmCut = dayKey(dayAgo(100));
       if (hasAny && stats.firstDay && stats.firstDay <= lmFirst && lmFirst >= lmCut) {
         var lmSecs = 0, lmDays = 0;
         Object.keys(stats.days).forEach(function (k) { if (k.slice(0, 7) === lmP) { var v = Math.floor(stats.days[k] || 0); if (v > 0) { lmSecs += v; lmDays++; } } });
@@ -20427,7 +20434,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // included.
     var yestEl = $("statsYest");
     if (yestEl) {
-      var ySecs = Math.floor(stats.days[dayKey(new Date(Date.now() - 86400000))] || 0);
+      var ySecs = Math.floor(stats.days[dayKey(dayAgo(1))] || 0);
       var yShow = hasAny && ySecs > 0;
       yestEl.hidden = !yShow; yestEl.textContent = "";
       if (yShow) {
@@ -20435,7 +20442,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // still being watched, so the figure drifted down all day and a morning glance compared
         // yesterday with a number that was mostly a half-finished day. It averages the finished
         // days only now: everything except yesterday and today.
-        var yKey = dayKey(new Date(Date.now() - 86400000)), tKey = dayKey(new Date());
+        var yKey = dayKey(dayAgo(1)), tKey = dayKey(dayAgo(0));
         var ySum = 0, yN = 0;
         Object.keys(stats.days).forEach(function (k) { var s2 = Math.floor(stats.days[k] || 0); if (s2 > 0 && k !== yKey && k !== tKey) { ySum += s2; yN++; } });
         var yAvg = yN > 0 ? Math.floor(ySum / yN) : 0;
@@ -20485,7 +20492,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // - the same window round 3409 named on "Watching since" and round 7532 fixed on the daily
           // average. When the first tracked day is older than the kept window the line says which
           // window it means, so the superlative is not a claim about days the device no longer has.
-          if (stats.firstDay && stats.firstDay < dayKey(new Date(Date.now() - 100 * 86400000))) bestEl.textContent += " \u00b7 " + T("in the last 100 days");
+          if (stats.firstDay && stats.firstDay < dayKey(dayAgo(100))) bestEl.textContent += " \u00b7 " + T("in the last 100 days");
         } else bestEl.hidden = true;
       }
     }
@@ -20584,7 +20591,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // device with a long history read "101 days tracked in the last 100 days". The count covers the window
       // it names now, and the window note appears only when the first day really is older than what the
       // device keeps - not when the first day simply held less than a second.
-      var sinceCut = dayKey(new Date(Date.now() - 100 * 86400000));
+      var sinceCut = dayKey(dayAgo(100));
       var firstK = "", sinceN = 0;
       // Round 7591 fix: this counted the days after the cut while pruneDays() keeps the cut day
       // itself, so the first day the device still holds was left out of the count - the CSV listed
@@ -20823,8 +20830,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // prints, the way round 3431 made the weekend line compare its own printed figures.
     var need = fmtWatchSeconds7515(min * 60), n = 0, d = new Date();
     var daySecs7518 = function (x) { return fmtWatchSeconds7515((stats.days || {})[dayKey(x)] || 0); };
-    if (daySecs7518(d) < need) d = new Date(d.getTime() - 86400000);
-    while (daySecs7518(d) >= need) { n++; d = new Date(d.getTime() - 86400000); if (n > 3660) break; }
+    if (daySecs7518(d) < need) d = dayAgo(1);
+    while (daySecs7518(d) >= need) { n++; d = new Date(d.getTime()); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 1); if (n > 3660) break; }
     return n;
   }
   function goalRender() {
@@ -20903,7 +20910,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // it carried last week's tail into this week's goal. It counts the calendar week, Monday up to
     // today, the same span the This week line shows.
     var wDow = (new Date().getDay() + 6) % 7, tw = 0;
-    for (var wi = 0; wi <= wDow; wi++) tw += Math.floor(stats.days[dayKey(new Date(Date.now() - wi * 86400000))] || 0);
+    for (var wi = 0; wi <= wDow; wi++) tw += Math.floor(stats.days[dayKey(dayAgo(wi))] || 0);
     // Round 7518 fix: the weekly line compared raw seconds with a goal printed in rounded hours, so
     // it could show the same two figures at 99%. It uses the printed whole seconds too.
     var need = g * 60, shownW7518 = fmtWatchSeconds7515(tw), pct = Math.min(100, Math.round(shownW7518 / need * 100));
@@ -20987,8 +20994,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // own streak leaves out. Whole seconds only, the same rule the calendar uses.
     var d = new Date(), n = 0;
     var daySecs3489 = function (x) { return Math.floor((stats.days || {})[dayKey(x)] || 0); };
-    if (!(daySecs3489(d) > 0)) d = new Date(d.getTime() - 86400000);
-    while (daySecs3489(d) > 0) { n++; d = new Date(d.getTime() - 86400000); if (n > 3660) break; }
+    if (!(daySecs3489(d) > 0)) d = dayAgo(1);
+    while (daySecs3489(d) > 0) { n++; d = new Date(d.getTime()); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 1); if (n > 3660) break; }
     return n;
   }
   function badgesRender() {
@@ -21243,7 +21250,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     lines.push("");
     lines.push(T("Last 7 days") + ":");
     for (var off = 6; off >= 0; off--) {
-      var dt = new Date(Date.now() - off * 86400000);
+      var dt = dayAgo(off);
       var dSecs = Math.floor(stats.days[dayKey(dt)] || 0);
       // Round 7581 fix: a day from before the first tracked day was written as "No watching", the
       // words the app uses for a day it watched and saw nothing - while the chart and the calendar
@@ -21256,7 +21263,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // device only holds part of - because the 100-day window cut it or tracking began inside it -
     // says where it starts, so a part month is never read as a full one.
     if (typeof TR_MSG === "object") Object.assign(TR_MSG, { "By month": ["\u092e\u0939\u0940\u0928\u0947 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0aae\u0ab9\u0abf\u0aa8\u0abe \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"], "(so far)": ["(\u0905\u092c \u0924\u0915)", "(\u0a85\u0aa4\u0acd\u0aaf\u0abe\u0ab0 \u0ab8\u0ac1\u0aa7\u0ac0)"] });
-    var byMon = {}, monCut = dayKey(new Date(Date.now() - 100 * 86400000)), monFirst = stats.firstDay || "";
+    var byMon = {}, monCut = dayKey(dayAgo(100)), monFirst = stats.firstDay || "";
     Object.keys(stats.days).forEach(function (k) {
       var v = Math.floor(stats.days[k] || 0); if (v <= 0) return;
       var mp = k.slice(0, 7);
@@ -45547,7 +45554,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!stats || !stats.days || (!stats.plays && !Object.keys(stats.videos || {}).length)) { toast(T("Watch a little first - your month card appears once you have watched something.")); return; }
       var loc = loc294(), days = [];
       for (var off = 29; off >= 0; off--) {
-        var dt = new Date(Date.now() - off * 86400000);
+        var dt = dayAgo(off);
         days.push({ secs: Math.floor(stats.days[dayKey(dt)] || 0), date: dt });
       }
       var total = 0, best = days[0];
@@ -79786,7 +79793,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     var loc = lang() === "hi" ? "hi-IN" : lang() === "gu" ? "gu-IN" : "en-US";
     var days = [];
     for (var off = 6; off >= 0; off--) {
-      var dt = new Date(Date.now() - off * 86400000);
+      var dt = (window.__vpDayAgo7622 || function (n) { var d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - n); return d; })(off);
       days.push({ secs: Math.floor(st.days[dayKey(dt)] || 0),
         // Round 3416 fix: the seven day letters under the bars were one-letter names, so the
         // card showed "F S S M T W T" - two S and two T - on the picture that gets shared.
