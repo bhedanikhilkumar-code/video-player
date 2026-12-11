@@ -406,6 +406,12 @@ html.big-text #roughTitle490 input{font-size:18px!important}
    bar - the control that card is used for - stayed an 8px strip, so the mode that exists to make things easy to
    hit left the hardest one alone. The bar keeps its thin look at normal size and gets a real target here. */
 html.big-tap #lpSeekBar{height:24px}
+/* Round 3568 (worker 4): bigger tap targets is turned on when thumbs need more room, and it was making two
+   switches in the download panel SMALLER - 46x28 became 24x24 - because the rule that sizes real checkboxes
+   for that mode also caught these two, which are switches with their own shape. They keep their size here;
+   real checkboxes stay at 24px, which is what that mode is for. */
+html.big-tap #switchSpeak431, html.big-tap #dlBulkMp3 { width: 46px; height: 28px; }
+
 /* Round 3424 (worker 4): the activity calendar's colour key ("Less" / "More") is set at 11px in its own
    style block, so it stayed 11px with "Larger text" on while the hints beside it grew to 16px - the key
    to the heat colours was the smallest text on the screen. It follows the setting, swatches included. */
