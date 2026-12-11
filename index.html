@@ -20172,9 +20172,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   var GOAL_OPTS = [0, 15, 30, 60];
   function goalMin() { return GOAL_OPTS.indexOf(prefs.goalMin) > 0 ? prefs.goalMin : 0; }
   function goalStreak(min) {
-    var need = min * 60, n = 0, d = new Date();
-    if ((stats.days[dayKey(d)] || 0) < need) d = new Date(d.getTime() - 86400000);
-    while ((stats.days[dayKey(d)] || 0) >= need) { n++; d = new Date(d.getTime() - 86400000); if (n > 3660) break; }
+    // Round 7518 fix: the streak counted a day from the raw seconds while the goal line prints the
+    // minutes rounded up, so a day the line calls "15 min / 15 min (100%) . Goal reached!" could be
+    // left out of the streak printed beside it. The streak counts the same whole seconds the line
+    // prints, the way round 3431 made the weekend line compare its own printed figures.
+    var need = fmtWatchSeconds7515(min * 60), n = 0, d = new Date();
+    var daySecs7518 = function (x) { return fmtWatchSeconds7515((stats.days || {})[dayKey(x)] || 0); };
+    if (daySecs7518(d) < need) d = new Date(d.getTime() - 86400000);
+    while (daySecs7518(d) >= need) { n++; d = new Date(d.getTime() - 86400000); if (n > 3660) break; }
     return n;
   }
   function goalRender() {
@@ -20189,7 +20194,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     });
     if (!g) { status.textContent = T("Goal off. Pick 15, 30 or 60 minutes to start a daily goal."); return; }
     var today = Math.floor(stats.days[dayKey(new Date())] || 0), need = g * 60;
-    var pct = Math.min(100, Math.round(today / need * 100));
+    // Round 7518 fix: 890 s against a 15 min goal printed "15 min / 15 min (99%)" - the two figures
+    // on the line were equal and the percentage denied it - and 899.6 s printed "(100%)" with no
+    // "Goal reached!". The percentage and the reached test use the same whole seconds the figures
+    // print, so the line can only claim what it shows.
+    var shown7518 = fmtWatchSeconds7515(today);
+    var pct = Math.min(100, Math.round(shown7518 / need * 100));
     var st2 = goalStreak(g);
     if (!prefs.bestStreak || typeof prefs.bestStreak !== "object") prefs.bestStreak = {};
     if (st2 > (prefs.bestStreak[g] || 0)) { prefs.bestStreak[g] = st2; savePrefs(); }
@@ -20200,7 +20210,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // Round 3478 fix: with nothing watched today the goal line read "Today: 0 sec / 15 min (0%)" while
     // the Today line right above it says "No watching" - the same "0 sec" round 3445 removed from the
     // week line. An empty day says "No watching" here too.
-    status.textContent = T("Today") + ": " + (today > 0 ? fmtWatch(today) : T("No watching")) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + st2 + " " + T("day streak") : "") /* Round 3429: one streak, so "26 day streak" */ + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
+    status.textContent = T("Today") + ": " + (today > 0 ? fmtWatch(today) : T("No watching")) + " / " + fmtWatch(need) + " (" + pct + "%)" + (shown7518 >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + st2 + " " + T("day streak") : "") /* Round 3429: one streak, so "26 day streak" */ + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
   }
   (function () {
     var chips = $("goalChips"); if (!chips) return;
@@ -20249,10 +20259,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // today, the same span the This week line shows.
     var wDow = (new Date().getDay() + 6) % 7, tw = 0;
     for (var wi = 0; wi <= wDow; wi++) tw += Math.floor(stats.days[dayKey(new Date(Date.now() - wi * 86400000))] || 0);
-    var need = g * 60, pct = Math.min(100, Math.round(tw / need * 100));
+    // Round 7518 fix: the weekly line compared raw seconds with a goal printed in rounded hours, so
+    // it could show the same two figures at 99%. It uses the printed whole seconds too.
+    var need = g * 60, shownW7518 = fmtWatchSeconds7515(tw), pct = Math.min(100, Math.round(shownW7518 / need * 100));
     // Round 3420 fix: same capped figure on the weekly line; it shows the week actually watched.
     // Round 3478 fix: the same "0 sec" on the weekly line, for a week with nothing watched yet.
-    status.textContent = T("This week") + ": " + (tw > 0 ? fmtWatch(tw) : T("No watching")) + " / " + fmtWatch(need) + " (" + pct + "%)" + (tw >= need ? " · " + T("Goal reached!") : "");
+    status.textContent = T("This week") + ": " + (tw > 0 ? fmtWatch(tw) : T("No watching")) + " / " + fmtWatch(need) + " (" + pct + "%)" + (shownW7518 >= need ? " · " + T("Goal reached!") : "");
   }
   (function () {
     var chips = $("wgoalChips"); if (!chips) return;
@@ -26220,9 +26232,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var tSecs = Math.floor((stats.days || {})[dayKey(new Date())] || 0);
     var g = goalMin(), txt;
     if (g > 0) {
-      var need = g * 60, pct = Math.min(100, Math.round(tSecs / need * 100));
+      // Round 7518 fix: the strip repeats the card's daily goal line, so it uses the same printed
+      // whole seconds for its percentage and its reached test and cannot disagree with the card.
+      var need = g * 60, shownS7518 = fmtWatchSeconds7515(tSecs), pct = Math.min(100, Math.round(shownS7518 / need * 100));
       txt = T("Today") + ": " + fmtWatch(Math.min(tSecs, need)) + " / " + fmtWatch(need) + " (" + pct + "%)";
-      if (tSecs >= need) txt += " · " + T("Goal reached!");
+      if (shownS7518 >= need) txt += " \u00b7 " + T("Goal reached!");
       var st2 = goalStreak(g);
       if (st2 > 0) txt += " · 🔥 " + st2 + " " + T("day streak");
       if (tsBar) { tsBar.hidden = false; if (tsFill) tsFill.style.width = pct + "%"; }
