@@ -84703,7 +84703,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       if (ms === 1000) { ms = 0; s3++; }
       return pad(h, 2) + ":" + pad(m, 2) + ":" + pad(s3, 2) + "." + pad(ms, 3);
     };
-    return "WEBVTT\n\n" + en.cues.map(function (c) { return stamp(c.s + en.off) + " --> " + stamp(c.e + en.off) + "\n" + c.t; }).join("\n\n") + "\n";
+    return "WEBVTT\n\n" + cues8150(en).map(function (c) { return stamp(c.s) + " --> " + stamp(c.e) + "\n" + c.t; }).join("\n\n") + "\n";
   };
   var lastT314 = 0, lastDur314 = 0;
   // Round 8115 fix (w2): tick() runs only on timeupdate, seeked and loadedmetadata, so a correction
@@ -84798,6 +84798,19 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   // ran early or late, but the fix lived only in this tab; the next visit needed the same
   // nudging again. The 💾 Save as .srt chip downloads the loaded file with every line
   // shifted by the chosen offset, so the corrected file itself can stay on the device.
+  // Round 8150 fix (w2): shifting a subtitle earlier than the start of the video pushed a cue's end past
+  // zero, and both stamps clamp a negative time to 0 - so the saved file carried "00:00:00,000 -->
+  // 00:00:00,000", a cue of no length, which most players drop and some readers choke on. A cue that ends
+  // at or before zero is gone from the video entirely; it is left out of the file now, and a cue that
+  // straddles zero keeps its start at zero. The numbering follows what is left.
+  function cues8150(en) {
+    var out = [];
+    en.cues.forEach(function (c) {
+      var s2 = c.s + en.off, e2 = c.e + en.off;
+      if (e2 > 0) out.push({ s: s2 > 0 ? s2 : 0, e: e2, t: c.t });
+    });
+    return out;
+  }
   function stamp316(sec) {
     if (sec < 0) sec = 0;
     var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), se = Math.floor(sec % 60), ms = Math.round((sec - Math.floor(sec)) * 1000);
@@ -84806,7 +84819,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   }
   if (saveBtn316) saveBtn316.addEventListener("click", function () {
     var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; }
-    var out = en.cues.map(function (c, i) { return (i + 1) + "\n" + stamp316(c.s + en.off) + " --> " + stamp316(c.e + en.off) + "\n" + c.t; }).join("\n\n") + "\n";
+    var out = cues8150(en).map(function (c, i) { return (i + 1) + "\n" + stamp316(c.s) + " --> " + stamp316(c.e) + "\n" + c.t; }).join("\n\n") + "\n";
     var blob = new Blob([out], { type: "text/srt" });
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
     // Round 8105 fix (w2): every save was called "subtitles-corrected.srt", so a second save at a
