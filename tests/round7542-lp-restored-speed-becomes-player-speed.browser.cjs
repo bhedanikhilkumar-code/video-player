@@ -1,8 +1,8 @@
-// Round 3372: a speed restored from "Remember speed per file" has to become the player's speed,
+// Round 7542: a speed restored from "Remember speed per file" has to become the player's speed,
 // not only the video's. The restore set vid.playbackRate straight, so the saved rate stayed at the
 // speed of the file before it and the next file with no memory of its own opened at that older
 // speed while the chip row said the restored one.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round3372-lp-restored-speed-becomes-player-speed.browser.cjs
+// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7542-lp-restored-speed-becomes-player-speed.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,files,boot,pick,errors,bytes})=>{
   await boot();await pick(files);

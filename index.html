@@ -46268,13 +46268,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var btn = document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "lpSpdMemBtn299"; btn.setAttribute("aria-pressed", "false");
     row.appendChild(btn);
     sp.parentNode.insertBefore(row, sp.nextSibling);
-    // Round 3374 fix: the speed was keyed by the file's name alone, so a second video with the same
+    // Round 7544 fix: the speed was keyed by the file's name alone, so a second video with the same
     // name (a "video.mp4" from another folder) opened at the first one's speed. The size and the
     // file's last-modified time are part of the key now, the way the resume position is (round 3373).
     function fname() {
       var d = (vid && vid.dataset) || {};
       if (!d.fileName276) return "";
-      return d.fileName276 + "|" + (d.fileSize5575 || "") + "|" + (d.fileModified3374 || "");
+      return d.fileName276 + "|" + (d.fileSize5575 || "") + "|" + (d.fileModified7544 || "");
     }
     // Round 3367 fix: this only recorded speeds picked from the chip row, so a speed chosen with one of the
     // preset buttons was never kept and the file came back at whatever speed the file before it left behind.
@@ -46310,7 +46310,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // assignment throw NotSupportedError, or froze the file at 0x. Such a value is ignored.
       if (!isFinite(r) || r < 0.0625 || r > 16) return;
       if (Math.abs((vid.playbackRate || 1) - r) < 0.001) return;
-      // Round 3372 fix: this set the video's rate straight, so the player's own saved speed stayed at
+      // Round 7542 fix: this set the video's rate straight, so the player's own saved speed stayed at
       // whatever the file before it left behind. The remembered speed is the player's speed now: the
       // same setter the chips and the preset buttons use keeps the video, the saved rate, the chip row
       // and the speed pill in step, and the next file with no memory of its own opens at it.
@@ -46353,13 +46353,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var btn301 = document.createElement("button"); btn301.type = "button"; btn301.className = "chip"; btn301.id = "lpVolMemBtn301"; btn301.setAttribute("aria-pressed", "false");
     row301.appendChild(btn301);
     gain301.parentNode.insertBefore(row301, gain301.nextSibling);
-    // Round 3375 fix: the boost was keyed by the file's name alone, so a second video with the same name
+    // Round 7545 fix: the boost was keyed by the file's name alone, so a second video with the same name
     // opened with the first one's boost. The size and the last-modified time are part of the key now, the
     // way the speed (round 3374) and the resume position (round 3373) are.
     function fname301() {
       var d = (vid301 && vid301.dataset) || {};
       if (!d.fileName276) return "";
-      return d.fileName276 + "|" + (d.fileSize5575 || "") + "|" + (d.fileModified3374 || "");
+      return d.fileName276 + "|" + (d.fileSize5575 || "") + "|" + (d.fileModified7544 || "");
     }
     function paint301v() {
       btn301.textContent = "\uD83C\uDF9A " + T(prefs.lpVolMem301 ? "Remember volume per file: on" : "Remember volume per file: off");
@@ -46420,13 +46420,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         localStorage.setItem(LPEQ_KEY, JSON.stringify(eqmem302));
       } catch (e) {}
     }
-    // Round 3376 fix: the tone was keyed by the file's name alone, so a second video with the same name
+    // Round 7546 fix: the tone was keyed by the file's name alone, so a second video with the same name
     // opened with the first one's bass, middle and treble. The size and the last-modified time are part of
-    // the key now, the way the speed (round 3374), the boost (round 3375) and the resume position (round 3373) are.
+    // the key now, the way the speed (round 7544), the boost (round 7545) and the resume position (round 7543) are.
     function fname302() {
       var d = (vid302 && vid302.dataset) || {};
       if (!d.fileName276) return "";
-      return d.fileName276 + "|" + (d.fileSize5575 || "") + "|" + (d.fileModified3374 || "");
+      return d.fileName276 + "|" + (d.fileSize5575 || "") + "|" + (d.fileModified7544 || "");
     }
     var row302 = document.createElement("div"); row302.className = "row"; row302.id = "lpEqMemRow302"; row302.style.marginTop = "8px";
     var eqBtn302 = document.createElement("button"); eqBtn302.type = "button"; eqBtn302.className = "chip"; eqBtn302.id = "lpEqMemBtn302"; eqBtn302.setAttribute("aria-pressed", "false");
@@ -68089,7 +68089,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (window.__vpSpeedHud) window.__vpSpeedHud(rate);
   };
   function show(url, local) {
-    delete vid.dataset.fileName276; delete vid.dataset.fileModified3374;
+    delete vid.dataset.fileName276; delete vid.dataset.fileModified7544;
     if (curUrl && curUrl.indexOf("blob:") === 0) URL.revokeObjectURL(curUrl);
     $("lpClose").disabled=false; curUrl = url; vid.src = url; vid.hidden = false; ctl.hidden = false; vid.playbackRate = lp.rate;
     if (typeof LP_DEF === "string" && sessionMsg) sessionMsg.textContent = T(LP_DEF); // round 303 fix 4: clear any earlier "could not be played" line now that a new file is loading
@@ -68348,12 +68348,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function playLocalAt(i, auto) {
     if (i < 0 || i >= localFiles.length) return;
     saveLocalPositionNow(); localIndex = i; var f = localFiles[i];
-    // Round 3373 fix: the resume point was keyed by the name and the byte size alone, so two different
+    // Round 7543 fix: the resume point was keyed by the name and the byte size alone, so two different
     // videos that share both (a "video.mp4" downloaded twice, same length) shared one position and the
     // second opened where the first was left. The file's last-modified time is part of the key now, so a
     // file resumes where it was and a different file with the same name and size starts at the beginning.
     posKey = f.name + "|" + f.size + "|" + (f.lastModified || 0);
-    show(URL.createObjectURL(f), true); vid.dataset.fileName276 = f.name; vid.dataset.fileSize5575 = String(f.size); vid.dataset.fileModified3374 = String(f.lastModified || 0); updateLocalButtons();
+    show(URL.createObjectURL(f), true); vid.dataset.fileName276 = f.name; vid.dataset.fileSize5575 = String(f.size); vid.dataset.fileModified7544 = String(f.lastModified || 0); updateLocalButtons();
     setFileLine5555(i, f.name);
     if (auto) localPlay();
   }
