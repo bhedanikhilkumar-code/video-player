@@ -15180,6 +15180,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   Object.assign(TR_MSG, {
     "Search all lists": ["सभी सूचियों में खोजें", "બધી યાદીઓમાં શોધો"],
     "Turn off length filters": ["लंबाई फ़िल्टर बंद करें", "લંબાઈ ફિલ્ટર બંધ કરો"],
+    "Turn off the list filters": ["सूची फ़िल्टर बंद करें", "યાદી ફિલ્ટર બંધ કરો"],
+    "Turn off the filters": ["फ़िल्टर बंद करें", "ફિલ્ટર બંધ કરો"],
+    "Turn off Hide shorts, Only unwatched and Only rated so every match can show": ["हाइड शॉर्ट्स, सिर्फ अनदेखे और सिर्फ रेटेड बंद करें ताकि हर मैच दिख सके", "હાઇડ શોર્ટ્સ, ફક્ત ન જોયેલા અને ફક્ત રેટ કરેલા બંધ કરો જેથી દરેક મેળ દેખાય"],
     "Turn off the length filters so every match can show": ["लंबाई के फ़िल्टर बंद करें ताकि हर मैच दिख सके", "લંબાઈના ફિલ્ટર બંધ કરો જેથી દરેક મેચ દેખાય"],
     "Clear the scope and search every list": ["सीमा हटाकर हर सूची में खोजें", "સીમા હટાવી ને બધी યાદીમાં શોધો"],
     "Include notes: on": ["नोट्स में भी खोजें: चालू", "નોંધોમાં પણ શોધો: ચાલુ"],
@@ -15728,6 +15731,34 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function libGroupPaint5623() {
     window.__libGroupPainters5623.forEach(function (f) { try { f(); } catch (e) {} });
   }
+  // Round 5626: the way out of a search dead end (round 5556) only knew the four length
+  // chips, but Hide shorts, Only unwatched and Only rated hide the only match just as well.
+  // These read the row filter chips themselves - their state is the saved choice - so the
+  // way out can name what is in the way and turn it off through the chips' own handlers.
+  var ROW_FILTER_CHIPS5626 = ["laterUnwBtn", "favUnwBtn", "histUnwBtn", "laterShortsBtn330", "favShortsBtn", "histShortsBtn", "favRatedBtn", "laterRatedBtn333", "histRatedBtn333"];
+  function libRowFilterOn5626() {
+    for (var ri = 0; ri < ROW_FILTER_CHIPS5626.length; ri++) {
+      var rb = $(ROW_FILTER_CHIPS5626[ri]);
+      if (rb && rb.getAttribute("aria-pressed") === "true") return true;
+    }
+    return false;
+  }
+  // Would the word find anything with those chips off? The rows they hide are not in the
+  // page at all, so this asks the saved lists directly with the same row predicate.
+  function libWouldMatch5626(q) {
+    var pools5626 = [lib.later, lib.favs, lib.hist];
+    for (var pi = 0; pi < pools5626.length; pi++) {
+      var arr5626 = pools5626[pi] || [];
+      for (var pj = 0; pj < arr5626.length; pj++) { if (arr5626[pj] && libSearchHit202(arr5626[pj], q)) return true; }
+    }
+    return false;
+  }
+  function libFilterOffPaint5626() {
+    var b5626 = $("libSearchLenOffBtn5556"); if (!b5626) return;
+    var lenOn5626 = libLenFilterOn5556(), rowOn5626 = libRowFilterOn5626();
+    b5626.textContent = T(rowOn5626 ? (lenOn5626 ? "Turn off the filters" : "Turn off the list filters") : "Turn off length filters");
+    b5626.setAttribute("aria-label", T(rowOn5626 ? "Turn off Hide shorts, Only unwatched and Only rated so every match can show" : "Turn off the length filters so every match can show"));
+  }
   function libSearchTerm5623() {
     return libSearch ? String(libSearch.value || "").trim().toLowerCase() : "";
   }
@@ -15924,10 +15955,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // length filters off. It stays out of the way with an empty box, with a match on
     // screen, and when no length filter is on.
     var lenOffBtn5556 = $("libSearchLenOffBtn5556");
-    var deadEnd5556 = !!q && !shown && libLenFilterOn5556();
+    // Round 5626 fix: Hide shorts, Only unwatched and Only rated hide the only match the way
+    // a length chip does - the box said "Nothing matches. Try another word." while three
+    // saved videos sat one chip away, and the way out stayed hidden. The chip covers them
+    // now, names what is in the way, and appears only when turning those chips off would
+    // actually show something (the round 5557 rule, which the length chips missed too).
+    var deadEnd5556 = !!q && !shown && (libLenFilterOn5556() || libRowFilterOn5626()) && libWouldMatch5626(q);
     if (lenOffBtn5556) {
       lenOffBtn5556.hidden = !deadEnd5556;
       lenOffBtn5556.style.display = deadEnd5556 ? "" : "none";
+      libFilterOffPaint5626();
     }
     // Round 5558: mark the matched run in every row the search is showing. The marks are
     // cleared first, so a word that no longer matches leaves no stale tint behind.
@@ -16454,7 +16491,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // writes the saved choice the way a language switch or another tab would and lets each
     // chip's own storage listener adopt it. Their repaint and the re-render then show the
     // match that was hidden.
+    // Round 5626: the row filter chips own their own state and repaint, so they are turned
+    // off by clicking the ones that are on - the same path a tap takes, saved choice and
+    // all - and the length keys are cleared the way they always were.
     lenBtn.addEventListener("click", function () {
+      ROW_FILTER_CHIPS5626.forEach(function (id) {
+        var b = $(id);
+        if (b && b.getAttribute("aria-pressed") === "true") b.click();
+      });
       LIB_LEN_KEYS5556.forEach(function (k) {
         try {
           localStorage.setItem(k, "all");
@@ -16464,12 +16508,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       renderLib();
       try { libSearch.focus(); } catch (e) {}
     });
-    (window.__relang = window.__relang || []).push(function () {
-      lenBtn.textContent = T("Turn off length filters");
-      lenBtn.setAttribute("aria-label", T("Turn off the length filters so every match can show"));
-    });
-    lenBtn.textContent = T("Turn off length filters");
-    lenBtn.setAttribute("aria-label", T("Turn off the length filters so every match can show"));
+    (window.__relang = window.__relang || []).push(libFilterOffPaint5626);
+    libFilterOffPaint5626();
   })();
 
   function renderQueueModes() {
