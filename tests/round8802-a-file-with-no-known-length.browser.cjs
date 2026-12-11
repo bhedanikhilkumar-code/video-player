@@ -26,6 +26,10 @@ run(async({p,boot,errors})=>{
     const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
     const f=new File([bin],'nodur.webm',{type:'video/webm',lastModified:1700000000000});
     const dt=new DataTransfer(); dt.items.add(f);
+    // Round 8806 moved the resolve to the moment a file loads, so a headerless file no longer stays unknown by
+    // itself. This test is about the state that remains for a file whose length cannot be resolved at all - a live
+    // stream - so it holds that state the way the app itself records it: the probe mark on the element.
+    document.querySelector('#lpVideo').dataset.lenProbe8806 = 'done';
     const inp=document.querySelector('#lpFile'); inp.files=dt.files; inp.dispatchEvent(new Event('change',{bubbles:true}));
   },{b64});
   await p.waitForFunction(()=>document.querySelector('#lpVideo').readyState>=2,null,{timeout:10000});
