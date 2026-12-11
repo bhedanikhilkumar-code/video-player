@@ -41229,6 +41229,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "That file had no YouTube links.": ["उस फ़ाइल में कोई YouTube लिंक नहीं था.", "તે ફાઇલમાં કોઈ YouTube લિંક નહોતી."],
     "A playlist holds up to 50 videos - the other ": ["एक प्लेलिस्ट में 50 वीडियो तक आते हैं - बाकी ", "એક પ્લેલિસ્ટમાં 50 વીડિયો સુધી આવે છે - બાકીના "],
     " were left out.": [" छोड़ दिए गए.", " છોડી દીધા."],
+    // Round 6011 fix (w2): the playlist-overflow message builds its tail two ways - one place
+    // passes the leading space with the key, another adds the space itself - so the key without
+    // the space had no row and the Hindi and Gujarati sentence ended in English. The coverage
+    // test caught it on main.
+    "were left out.": ["छोड़ दिए गए.", "છોડી દીધા."],
     "lines were not YouTube links - skipped.": ["लाइनें YouTube लिंक नहीं थीं - छोड़ दी गईं.", "લાઇનો YouTube લિંક નહોતી - છોડી દીધી."],
     "Import an .m3u playlist": [".m3u प्लेलिस्ट इम्पोर्ट करें", ".m3u પ્લેલિસ્ટ ઇમ્પોર્ટ કરો"],
     "Soft pause: rapid resume stays playing": ["सॉफ्ट पॉज़: तुरंत जारी करने पर वीडियो चलता रहता है", "સૉફ્ટ પોઝ: તરત ચાલુ કરતાં વીડિયો ચાલતો રહે છે"],
