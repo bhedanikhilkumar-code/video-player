@@ -41694,7 +41694,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       return audioOnly?['audio/webm;codecs=opus','audio/webm']:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
     }
     (function(){var f=$('clipFmt586');if(f&&!MediaRecorder.isTypeSupported('video/mp4')&&!MediaRecorder.isTypeSupported('audio/mp4')){var o=f.querySelector('option[value="mp4"]');if(o)o.remove();}})();
-    function recordRange(rA,rB,audioOnly,onProg,fmt){
+    function recordRangeInner7609(rA,rB,audioOnly,onProg,fmt){
       return new Promise(function(resolve,reject){
         chunks=[];var token=++run;
         if(Math.abs(v.playbackRate-1)>.001){savedRate=v.playbackRate;v.playbackRate=1;}
@@ -41716,6 +41716,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var begin=function(){if(token!==run){reject('cancelled');return;}v.addEventListener('timeupdate',onT);try{rec2.start(250);}catch(e){stopRec();reject('unsupported');return;}var p=v.play();if(p&&p.catch)p.catch(function(){});};
         if(Math.abs(v.currentTime-rA)>0.3){v.currentTime=rA;var onS=function(){v.removeEventListener('seeked',onS);begin();};v.addEventListener('seeked',onS);}else begin();
       });
+    }
+    // Round 7609: the practice loop used to pull the playhead back to A the moment it reached B, which
+    // beat the recorder to the end of the span, so a loop that was armed recorded forever. The loop stands
+    // aside while a clip records and comes back the moment the recording ends, whichever way it ends.
+    function recordRange(rA,rB,audioOnly,onProg,fmt){
+      window.__vpLoopHold7609=true;
+      var q=recordRangeInner7609(rA,rB,audioOnly,onProg,fmt);
+      var clear7609=function(){window.__vpLoopHold7609=false;};
+      q.then(clear7609,clear7609);
+      return q;
     }
     function clipBase(){var lf='';try{var qs=window.__vpLocalQueue443&&window.__vpLocalQueue443.snapshot();if(qs&&qs.index>=0&&qs.files[qs.index])lf=String(qs.files[qs.index]);}catch(e){}return lf.replace(/\.[^.]*$/,'').replace(/[\\\/:*?"<>|\u0000-\u001f]+/g,' ').trim().slice(0,60);}
     function paintBatch(){
@@ -41859,6 +41869,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         state.textContent=T(err==='noaudio'?'This file has no audio to record.':'Recording is not supported in this browser.');
       });
     });
+    // Round 7609: the recorder had its own A and B marks, so the practice loop on screen was not necessarily
+    // the span that got saved - two spans, one of them invisible. The loop card hands its own A and B in
+    // here and starts the same recording, so what the reader sees marked is what is written.
+    window.__vpClipFromLoop7609=function(a,b){
+      if(!(typeof a==="number"&&typeof b==="number"&&b>a))return false;
+      tA=a;tB=b;paint();
+      try{box.open=true;}catch(e){}
+      try{go.click();}catch(e){return false;}
+      return true;
+    };
     (window.__relang=window.__relang||[]).push(paint);paint();
   })();
   WNEW.unshift(['Save a clip','#clipCut277']);WNEW.length=Math.min(10,WNEW.length);wnewRender();
@@ -73026,6 +73046,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // the speed back to where the ladder began - instead of three separate fixes by hand.
     if($("lpRestartDrill7556")){$("lpRestartDrill7556").textContent=T("Restart drill");$("lpRestartDrill7556").disabled=loopA===null;}
     if($("lpPlayOnce7567")){$("lpPlayOnce7567").textContent=T("Play once");$("lpPlayOnce7567").disabled=(loopA===null||loopB===null);}
+    if($("lpLoopClip7609")){$("lpLoopClip7609").textContent=T("Save this loop as a clip");$("lpLoopClip7609").disabled=(loopA===null||loopB===null);}
+    if($("lpLoopClipHint7609"))$("lpLoopClipHint7609").textContent=T("Recording runs in real time: a 40 second loop takes 40 seconds. Local files only.");
     // Round 7558: framing a passage to the note usually needs one end moved a fraction of a second, which
     // used to mean setting both ends again. These move one end by a quarter second, held to repeat.
     if($("lpTrimLab7558"))$("lpTrimLab7558").textContent=T("Trim:");
@@ -73147,6 +73169,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       try{var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
     });
     host.appendChild(once);
+    // Round 7609: save the loop that is marked, as a clip. The note beside it says the one thing that
+    // matters before a press: this records while the file plays, so the clip takes as long as the loop.
+    var clip7609=document.createElement("button");clip7609.type="button";clip7609.className="chip";clip7609.id="lpLoopClip7609";clip7609.disabled=true;
+    clip7609.addEventListener("click",function(){
+      if(loopA===null||loopB===null)return;
+      if(typeof window.__vpClipFromLoop7609!=="function")return;
+      window.__vpClipFromLoop7609(loopA,loopB);
+    });
+    host.appendChild(clip7609);
+    var clipHint7609=document.createElement("p");clipHint7609.className="hint";clipHint7609.id="lpLoopClipHint7609";
+    box.insertBefore(clipHint7609,$("lpLoopMsg"));
     loopText();
   })();
   (function(){
@@ -73394,6 +73427,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     ib.addEventListener("change",function(){if(!ib.value.trim()){loopB=null;loopText();sync();return;}if(loopA===null){$("lpLoopMsg").textContent=T("Set the loop start first.");sync();return;}var t=parse(ib);if(t===null)return;if(t<loopA+.5){$("lpLoopMsg").textContent=T("Choose B after A.");sync();return;}loopB=t;lpLoopCount=0;loopText();sync();});
   })();
   vid.addEventListener("timeupdate",function(){
+    if(window.__vpLoopHold7609)return;
     if(loopA===null||loopB===null||vid.paused||vid.currentTime<loopB)return;
     if(lpOnce7567){ lpOnce7567=false; lpOncePaint7567(); try{vid.pause();}catch(e){} loopText(); return; }
     lpLadderTick();
