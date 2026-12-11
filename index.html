@@ -3936,6 +3936,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Chapters restored: ": ["चैप્टर वापस आए: ", "ચેપ્ટર પાછા આવ્યા: "],
    "Per-video memory is full at 60 videos - forgot the settings for {name}.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} ની સેટિંગ્સ ભૂલાઈ ગઈ."],
    "Per-video memory is full at 60 videos - forgot the settings for {name} and {n} more.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} और {n} और की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} અને {n} વધુ ની સેટિંગ્સ ભૂલાઈ ગઈ."],
+   "The playlist list keeps 30 at most - {name} was left out of this save.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती हैं - {name} इस सेव में बाहर रह गई.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {name} આ સેવમાં બહાર રહી ગઈ."],
+   "The playlist list keeps 30 at most - {n} playlists were left out of this save.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती हैं - {n} प्लेलिस्ट इस सेव में बाहर रह गईं.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {n} પ્લેલિસ્ટ આ સેવમાં બહાર રહી ગઈ."],
    "Lyrics": ["बोल", "બોલ"],
    "Lyrics on video": ["वीडियो पर बोल", "વિડિઓ પર બોલ"],
    "Auto-scroll": ["ऑटो-स्क्रॉल", "ઓટો-સ્ક્રોલ"],
@@ -17675,7 +17677,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var raw7473 = localStorage.getItem(PL_KEY), stored7473 = null;
       try { stored7473 = raw7473 ? JSON.parse(raw7473) : null; } catch (eS7473) { stored7473 = null; }
       if (Array.isArray(stored7473) && plBase7473) {
-        var merged7473 = plMerge7473(stored7473, plBase7473, playlists).slice(0, PL_MAX);
+        var full7473 = plMerge7473(stored7473, plBase7473, playlists);
+        // Round 7644: two tabs adding playlists can together hold more than the 30 this device keeps, and the
+        // merge cut the extra off in silence - the tab that added the last one saw it gone at the next open
+        // with nothing said. The cut is named now.
+        if (full7473.length > PL_MAX) {
+          var cut7644 = full7473.slice(PL_MAX);
+          try {
+            toast(cut7644.length === 1
+              ? T("The playlist list keeps 30 at most - {name} was left out of this save.").replace("{name}", String((cut7644[0] && cut7644[0].name) || ""))
+              : T("The playlist list keeps 30 at most - {n} playlists were left out of this save.").replace("{n}", cut7644.length));
+          } catch (eCut7644) {}
+        }
+        var merged7473 = full7473.slice(0, PL_MAX);
         var mergedPlRaw7473 = JSON.stringify(merged7473);
         if (mergedPlRaw7473 !== raw7473) {
           localStorage.setItem(PL_KEY, mergedPlRaw7473);
