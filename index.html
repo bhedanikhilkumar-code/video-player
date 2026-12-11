@@ -36293,6 +36293,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var w2p7515 = window.__vpFmtWatchSecs7515 ? window.__vpFmtWatchSecs7515(w2) : w2;
     var w1p7515 = window.__vpFmtWatchSecs7515 ? window.__vpFmtWatchSecs7515(w1) : w1;
     var cmp=w1p7515>0?Math.round((w2p7515-w1p7515)/w1p7515*100):(w2p7515>0?100:0);
+    // Round 7651 fix: a week a minute behind the seven days before printed "(0%)" over two figures
+    // that differ by that minute - the defect round 7643 removed from the This week and Vs last month
+    // lines, still here because this card computes its own percentage. A gap under one percent says
+    // "<1%" with the sign that says which way, the same words and the same form as those two lines.
+    var cmpTxt7651 = (cmp === 0 && w2p7515 !== w1p7515) ? (w2p7515 > w1p7515 ? "+" : "-") + T("<1%") : (cmp > 0 ? "+" : "") + cmp + "%";
     // Round 463 fix 2: an empty week read "last week: 0 sec" while the day bars and the
     // week-compare card both say "No watching" for zero - three answers for the same
     // nothing (seen live in Hindi: "last week: 0 seconds" beside "no stats from last
@@ -36302,7 +36307,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // stats line above it counts the calendar week (round 3433) - on a Monday the same panel showed
     // "This week: 10 min" and "This week: 1 hr 10 min" for the same phone. The card's bars are a
     // rolling fourteen days, so it names its own windows: the last seven days and the seven before.
-    sum.textContent=T('Last 7 days')+': '+(w2>0?fmtWatch(w2):T('No watching'))+' \u00b7 '+T('the 7 days before')+': '+(w1>0?fmtWatch(w1):T('No watching'))+(w1>0?' ('+(cmp>0?'+':'')+cmp+'%)':'')+' · '+avgTxt7646;}
+    sum.textContent=T('Last 7 days')+': '+(w2>0?fmtWatch(w2):T('No watching'))+' \u00b7 '+T('the 7 days before')+': '+(w1>0?fmtWatch(w1):T('No watching'))+(w1>0?' ('+cmpTxt7651+')':'')+' · '+avgTxt7646;}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   (window.__relang=window.__relang||[]).push(paint);paint();
   })();
