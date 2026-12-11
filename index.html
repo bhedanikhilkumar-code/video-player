@@ -20228,7 +20228,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // every month still on the device with its total and its days that had watching. A month the
     // device only holds part of - because the 100-day window cut it or tracking began inside it -
     // says where it starts, so a part month is never read as a full one.
-    if (typeof TR_MSG === "object") Object.assign(TR_MSG, { "By month": ["\u092e\u0939\u0940\u0928\u0947 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0aae\u0ab9\u0abf\u0aa8\u0abe \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"], "(from {date})": ["({date} \u0938\u0947)", "({date} \u0aa5\u0ac0)"] });
+    if (typeof TR_MSG === "object") Object.assign(TR_MSG, { "By month": ["\u092e\u0939\u0940\u0928\u0947 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0aae\u0ab9\u0abf\u0aa8\u0abe \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"], "(from {date})": ["({date} \u0938\u0947)", "({date} \u0aa5\u0ac0)"] , "(so far)": ["(\u0905\u092c \u0924\u0915)", "(\u0a85\u0aa4\u0acd\u0aaf\u0abe\u0ab0 \u0ab8\u0ac1\u0aa7\u0ac0)"] });
     var byMon = {}, monCut = dayKey(new Date(Date.now() - 100 * 86400000)), monFirst = stats.firstDay || "";
     Object.keys(stats.days).forEach(function (k) {
       var v = Math.floor(stats.days[k] || 0); if (v <= 0) return;
@@ -20247,6 +20247,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (monCut > from) from = monCut;
         if (monFirst && monFirst > from) from = monFirst;
         var tail = from > mStart ? " " + T("(from {date})").replace("{date}", new Date(from + "T00:00:00").toLocaleDateString(loc, { day: "numeric", month: "short" })) : "";
+        // Round 3479 fix: a month still in progress printed its total like a finished one, so the row
+        // could be read as the whole month. It says "(so far)", the mirror of the "(from ...)" a part
+        // month at the other end already carries.
+        if (mp === dayKey(new Date()).slice(0, 7)) tail += " " + T("(so far)");
         lines.push(new Date(y2, m2, 1).toLocaleDateString(loc, { month: "long", year: "numeric" }) + ": " + fmtWatch(byMon[mp].s) + " \u00b7 " + byMon[mp].n + " " + T(byMon[mp].n === 1 ? "day" : "days") + tail);
       });
     }
