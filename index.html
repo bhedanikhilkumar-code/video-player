@@ -68376,7 +68376,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (!subTrack) { subOff.hidden = true; return; }
     subOff.hidden = false;
     subOff.textContent = subHidden ? T("Subtitles on") : T("Subtitles off");
-    subOff.setAttribute("aria-pressed", subHidden ? "false" : "true");
+    // Round 5964 fix (w2): this chip's label says what the next tap does, so the state must not also
+    // ride on aria-pressed - a screen reader read "Subtitles off, pressed" while the captions were on
+    // screen. The words alone say what a tap will do, and the status line under the row says what the
+    // captions are doing now.
+    subOff.removeAttribute("aria-pressed");
   }
   (window.__relang = window.__relang || []).push(subTogglePaint);
   // The C key flips every track by hand, so it goes through this chip while a picked subtitle file is
