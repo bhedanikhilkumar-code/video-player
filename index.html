@@ -6010,16 +6010,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (findIn(pl.items, m.id) >= 0 || pl.items.length >= 50) { skN++; return; }
         pl.items.push({ id: m.id, title: m.title || titleFor(m.id) || "" }); okN++;
       });
-      if (okN) { savePlaylists(); renderPlaylists(); }
-      toast(plMultiMsg(pl.name, okN, skN));
+      if (okN) { var plOk7430a = savePlaylists(); renderPlaylists(); }
+      if (plOk7430a !== false) toast(plMultiMsg(pl.name, okN, skN));
       if (keepOpen333) { plRowTick333(i, pl); return; }
       plPopClose(); return;
     }
     if (findIn(pl.items, item.id) >= 0) { toast("\"" + pl.name + "\" " + T("already has this video.")); if (keepOpen333) { plRowTick333(i, pl); return; } plPopClose(); return; }
     if (pl.items.length >= 50) { toast("\"" + pl.name + "\" " + T("is full (50 videos).")); if (keepOpen333) return; plPopClose(); return; }
     pl.items.push({ id: item.id, title: item.title || titleFor(item.id) || "" });
-    savePlaylists(); renderPlaylists();
-    toast(T("Added to ") + "\"" + pl.name + "\".");
+    var plOk7430b = savePlaylists(); renderPlaylists();
+    if (plOk7430b !== false) toast(T("Added to ") + "\"" + pl.name + "\".");
     if (keepOpen333) { plRowTick333(i, pl); return; }
     plPopClose();
   }
@@ -6033,13 +6033,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (item.multi) {
       var made = item.multi.slice(0, 50).map(function (m) { return { id: m.id, title: m.title || titleFor(m.id) || "" }; });
       playlists.push({ name: name, items: made });
-      savePlaylists(); renderPlaylists();
-      toast(plMultiMsg(name, made.length, item.multi.length - made.length));
+      var plOk7430c = savePlaylists(); renderPlaylists();
+      if (plOk7430c !== false) toast(plMultiMsg(name, made.length, item.multi.length - made.length));
       plPopClose(); return;
     }
     playlists.push({ name: name, items: [{ id: item.id, title: item.title || titleFor(item.id) || "" }] });
-    savePlaylists(); renderPlaylists();
-    toast(T("Added to ") + "\"" + name + "\".");
+    var plOk7430d = savePlaylists(); renderPlaylists();
+    if (plOk7430d !== false) toast(T("Added to ") + "\"" + name + "\".");
     plPopClose();
   }
   function updateLaterBtn() {
@@ -16574,8 +16574,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var over233 = pool.length - items233.length;
     var overMsg233 = over233 ? " " + T("A playlist holds up to 50 videos - the other ") + over233 + " " + T("were left out.") : "";
     playlists.push({ name: nm, items: items233 });
-    savePlaylists(); renderPlaylists();
-    toast(T("Playlist saved") + overMsg233);
+    var plOk7430e = savePlaylists(); renderPlaylists();
+    if (plOk7430e !== false) toast(T("Playlist saved") + overMsg233);
     plSay(T("Saved") + " \"" + nm + "\"" + T(" with ") + items233.length + " " + (items233.length === 1 ? T("video") : T("videos")) + "." + overMsg233);
   });
 
@@ -17994,8 +17994,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         toastUndo(T("Playlist deleted:") + " " + gone.name, function () {
           if (plFind(gone.name) >= 0) { toast(T("Could not restore it: a playlist with that name exists now.")); return; }
           if (playlists.length >= PL_MAX) { toast(T("Could not restore it: the playlist list is full at 30.")); return; }
-          playlists.splice(Math.min(idx, playlists.length), 0, gone); savePlaylists(); renderPlaylists();
-          toast(T("Playlist restored"));
+          playlists.splice(Math.min(idx, playlists.length), 0, gone); var plOk7430f = savePlaylists(); renderPlaylists();
+          if (plOk7430f !== false) toast(T("Playlist restored"));
         });
       });
       // Playlist actions More menu (round 199, wiring): the first four chips stay in the
@@ -19110,9 +19110,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (pl.items.length >= 50) { plSay("\"" + pl.name + "\" " + T("is full (50 videos).")); return; }
     if (findIn(pl.items, curId) >= 0) { plSay("\"" + pl.name + "\" " + T("already has this video.")); return; }
     pl.items.push({ id: curId, title: titleFor(curId) || "" });
-    savePlaylists(); renderPlaylists();
+    var plOk7430g = savePlaylists(); renderPlaylists();
     plSay(T("Added to ") + "\"" + pl.name + "\".");
-    toast(T("Added to ") + "\"" + pl.name + "\".");
+    if (plOk7430g !== false) toast(T("Added to ") + "\"" + pl.name + "\".");
   });
   (window.__relang = window.__relang || []).push(plPickRender);
   window.__plPickRender = plPickRender;
@@ -35518,8 +35518,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 7395 fix: the best 50 rated videos went in and the rest were dropped without a word, while every other
       // 50-cap path in the app names its left-out count.
       var over255 = pool.length - items.length;
-      playlists.push({ name: nm.slice(0, 40), items: items }); savePlaylists(); renderPlaylists();
-      toast(T("Saved the playlist") + ": " + nm + (over255 ? " \u00b7 " + T("A playlist holds up to 50 videos - the other ") + over255 + " " + T("were left out.") : ""));
+      playlists.push({ name: nm.slice(0, 40), items: items }); var plOk7430h = savePlaylists(); renderPlaylists();
+      if (plOk7430h !== false) toast(T("Saved the playlist") + ": " + nm + (over255 ? " \u00b7 " + T("A playlist holds up to 50 videos - the other ") + over255 + " " + T("were left out.") : ""));
     });
   })();
 
