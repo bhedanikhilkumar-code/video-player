@@ -71170,6 +71170,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 7567: checking a passage is a different job from drilling it. Play once runs from A to B and stops
   // there - no repeat, no pass counted - so a passage can be heard before a drill is set on it.
   var lpOnce7567=false;
+  // Round 7568: Clear loop is the only destructive button in the box - it throws away A, B, the pass count and
+  // the ladder shape in one tap. It now offers the app's own Undo note (so Alt+Z works too), and a new Set A
+  // or another file closes that window instead of letting the old loop come back over the new one.
+  var loopUndoToken7568=0;
+  function loopUndoClose7568(){
+    loopUndoToken7568++;
+    try{ var b=document.querySelector("#vpToast .vp-undo"); if(b && String(b.getAttribute("aria-label")||"").indexOf(T("Loop cleared"))>=0) b.remove(); }catch(e){}
+  }
   function lpOncePaint7567(){ var b=$("lpPlayOnce7567"); if(!b)return; b.setAttribute("aria-pressed",String(lpOnce7567)); b.classList.toggle("active",lpOnce7567); }
   function lpOnceStop7567(){ if(!lpOnce7567)return; lpOnce7567=false; lpOncePaint7567(); }
   function countInStop7566(){ if(lpCountTimer7566!==null){clearInterval(lpCountTimer7566);lpCountTimer7566=null;} lpCountLeft7566=0; var m=$("lpCountInMsg7566"); if(m){m.hidden=true;m.textContent="";} }
@@ -71455,9 +71463,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     (window.__relang = window.__relang || []).push(paint7547); paint7547();
     window.__vpLoopMemPaint7547 = paint7547;
   })();
-  $("lpSetA").addEventListener("click",function(){if(!isFinite(vid.duration)||vid.duration<=0)return;loopA=vid.currentTime;loopB=null;lpLoopCount=0;loopText();});
+  $("lpSetA").addEventListener("click",function(){loopUndoClose7568();if(!isFinite(vid.duration)||vid.duration<=0)return;loopA=vid.currentTime;loopB=null;lpLoopCount=0;loopText();});
   $("lpSetB").addEventListener("click",function(){if(loopA===null)return;if(vid.currentTime<loopA+.5){$("lpLoopMsg").textContent=T("Choose B after A.");return;}loopB=vid.currentTime;lpLoopCount=0;lpDrillStart=vid.playbackRate||1;lpDrillLast7563="";loopText();});
-  $("lpLoopClear").addEventListener("click",function(){lpLadderReset();resetLocalLoop();});
+  $("lpLoopClear").addEventListener("click",function(){
+    var snap7568=(loopA===null)?null:{a:loopA,b:loopB,count:lpLoopCount,limit:lpLoopLimit,ladder:lpLadder,cap:lpLadderCap,hold:lpLadderHold};
+    lpLadderReset(); resetLocalLoop();
+    if(!snap7568)return;
+    loopUndoToken7568++; var tok7568=loopUndoToken7568;
+    if(!window.vpToastUndo)return;
+    window.vpToastUndo(T("Loop cleared"), function(){
+      if(tok7568!==loopUndoToken7568)return;
+      loopA=snap7568.a; loopB=snap7568.b; lpLoopCount=snap7568.count; lpLoopLimit=snap7568.limit;
+      lpLadder=snap7568.ladder; lpLadderCap=snap7568.cap; lpLadderHold=snap7568.hold;
+      lpLadderPass=0; lpLadderBase=lpLadder?(vid.playbackRate||1):null;
+      loopText(); lpLadderPaint(); if(window.__vpLoopTypedSync7550)window.__vpLoopTypedSync7550();
+    }, T("Loop back"));
+  });
   // Typed loop ends: Set A / Set B only take the playhead, so an exact passage (1:23 to 1:41) meant scrubbing for it.
   (function(){
     var box=$("lpLoopBox");if(!box)return;
@@ -71524,7 +71545,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     (window.__relang = window.__relang || []).push(paintBtn); paintBtn();
   })();
   // A practice range belongs to this open file, never the next file.
-  var showBeforeLoop=show;show=function(url,local){resetLocalLoop();lpDrillLast7563="";countInStop7566();lpOnceStop7567();showBeforeLoop(url,local);};
+  var showBeforeLoop=show;show=function(url,local){loopUndoClose7568();resetLocalLoop();lpDrillLast7563="";countInStop7566();lpOnceStop7567();showBeforeLoop(url,local);};
   (window.__relang=window.__relang||[]).push(loopText);loopText();
 
 
