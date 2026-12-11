@@ -43370,6 +43370,33 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     var btn = $("carBtn287"); if (!btn) return;
     var ov = null, tick = null, on = false, returnFocus431 = null;
+    // Round 7554 (vp-car-wake-lock-7554): car mode is for the road, and a phone that dims and locks mid-drive
+    // takes the controls away - the exact thing car mode exists to prevent. While car mode is on, ask for a
+    // screen wake lock, drop it when car mode closes, and take it again when the tab comes back. Browsers
+    // without the API, or that refuse the request (battery saver, hidden page), just leave the screen to its
+    // own settings: no error, no toast, nothing for a driver to dismiss, and nothing held outside car mode.
+    var wakeLock754 = null, wakeWanted754 = false;
+    function releaseWake754() {
+      wakeWanted754 = false;
+      var w = wakeLock754; wakeLock754 = null;
+      if (w && w.release) { try { var pr = w.release(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
+    }
+    function takeWake754() {
+      if (!wakeWanted754 || wakeLock754) return;
+      var nav = navigator;
+      if (!nav || !nav.wakeLock || !nav.wakeLock.request) return;
+      if (document.visibilityState !== "visible") return;
+      try {
+        var req = nav.wakeLock.request("screen");
+        if (!req || !req.then) return;
+        req.then(function (lock) {
+          if (!wakeWanted754) { try { var pr2 = lock.release(); if (pr2 && pr2.catch) pr2.catch(function () {}); } catch (e) {} return; }
+          wakeLock754 = lock;
+          if (lock && lock.addEventListener) lock.addEventListener("release", function () { if (wakeLock754 === lock) wakeLock754 = null; });
+        }).catch(function () {});
+      } catch (e) {}
+    }
+    function onVis754() { if (document.visibilityState === "visible") takeWake754(); }
     var st = document.createElement("style");
     st.textContent = "#vpCar287{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:rgba(12,16,24,.72);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);color:#fff;text-align:center}"
       + "html.high-contrast #vpCar287{background:#000;backdrop-filter:none;-webkit-backdrop-filter:none}"
@@ -43465,6 +43492,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       document.body.appendChild(ov);
       ov.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
       ov.showModal(); ov.querySelector(".car-play").focus();
+      wakeWanted754 = true; takeWake754(); document.addEventListener("visibilitychange", onVis754);
       ov.querySelector(".car-prev").addEventListener("click", function () { var b = $(localVid() ? "lpPrev" : "prevQueueBtn"); if (b && !b.disabled) b.click(); });
       ov.querySelector(".car-next").addEventListener("click", function () { var b = $(localVid() ? "lpNext" : "nextBtn"); if (b && !b.disabled) b.click(); });
       ov.querySelector(".car-back").addEventListener("click", function () { seekBy(-(prefs.seekStep || 10)); });
@@ -43531,6 +43559,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       clearInterval(tick); tick = null;
       document.removeEventListener("keydown", escClose, true);
       if (ov) { ov.close(); ov.remove(); ov = null; }
+      document.removeEventListener("visibilitychange", onVis754); releaseWake754();
       if (returnFocus431 && returnFocus431.isConnected) returnFocus431.focus();
       returnFocus431 = null;
       btn.textContent = T("🚗 Car mode: off"); btn.setAttribute("aria-pressed", "false"); btn.classList.remove("active");
