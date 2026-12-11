@@ -38306,6 +38306,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // until the next edit (the rest of the card repaints through paint()). The message is
     // stored as a builder and rebuilt by paint(), and cleared where the line is cleared.
     var msg5537=null;function say5537(fn){msg5537=fn;fn();}function clear5537(){msg5537=null;$('edMsg262').textContent='';}
+    Object.assign(TR_MSG, {
+      'Discard your edit to this line?': ['इस पंक्ति में आपका बदलाव छोड़ दें?', 'આ લીટીમાં તમારો ફેરફાર કાઢી નાખવો?'],
+      'Discard': ['छोड़ दें', 'કાઢી નાખો']
+    });
     // Round 5541 fix: parse() cut every cue's text at 2000 characters and this box capped
     // typing at 2000 too, so a long cue lost its tail the moment the file was opened and
     // Apply wrote the cut text back. The parser keeps the whole line now (the 2 MB file
@@ -38314,7 +38318,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function fill(){var x=transcript261.read()[Number($('edCue262').value)],ta=$('edText262');ta.maxLength=Math.max(2000,x?String(x.text).length:2000);$('edStart262').value=x?x.start:'';$('edEnd262').value=x?x.end:'';ta.value=x?x.text:'';}
     function paint(){if(msg5537)msg5537();card.querySelector('summary').textContent=T('Subtitle workbench');card.querySelector('.r239-desc').textContent=T('Edit text and timing in the transcript opened above, then save a new VTT file. Changes stay in this tab only. Your original file is never overwritten.');[['edCueL262','Subtitle line'],['edStartL262','Start seconds'],['edEndL262','End seconds'],['edTextL262','Subtitle text'],['edApply262','Apply line edit'],['edUndo262','Undo line edit'],['edExport262','Save edited VTT']].forEach(function(p){$(p[0]).textContent=T(p[1]);});$('edUndo262').disabled=!old;var a=transcript261.read();$('edApply262').disabled=$('edExport262').disabled=!a.length;}
     function refresh(){var a=transcript261.read(),box=$('edCue262');box.textContent='';a.forEach(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+fmt(x.start)+' '+x.text.slice(0,65);box.appendChild(o);});selected=Math.min(selected,Math.max(0,a.length-1));box.value=selected;fill();paint();}
-    $('edCue262').onchange=function(){selected=Number(this.value);fill();};$('edApply262').onclick=function(){var a=transcript261.read(),i=Number($('edCue262').value),start=Number($('edStart262').value),end=Number($('edEnd262').value),text=$('edText262').value.trim();if(!a[i]||!$('edStart262').value||!$('edEnd262').value||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>172800||!text){toast(T('Use nonempty text and valid times: 0 or later, end after start, at most 48 hours.'));return;}old=a.map(function(x){return Object.assign({},x);});a[i]={start:start,end:end,text:text};own=true;transcript261.replace(a);own=false;selected=transcript261.read().findIndex(function(x){return x.start===start&&x.end===end&&x.text===text;});refresh();say5537(function(){$('edMsg262').textContent=T('Line updated. Save VTT to keep your changes.');});};
+    // Round 3526 (worker 4): typing a new line and then picking another line from this list threw the typed text
+  // away without a word - the handler refilled the box from the newly selected cue. A reader who tabbed to the
+  // list mid-edit lost the edit silently. Switching asks first now, and the line being edited stays on screen
+  // until the question is answered.
+  $('edCue262').onchange=function(){
+    var box=this,next=Number(box.value),a=transcript261.read(),cur=a[selected];
+    var dirty=!!cur&&($('edText262').value!==String(cur.text)||Number($('edStart262').value)!==Number(cur.start)||Number($('edEnd262').value)!==Number(cur.end));
+    if(!dirty||typeof window.vpConfirm!=='function'){selected=next;fill();return;}
+    var prev=selected;box.value=String(prev);
+    window.vpConfirm(T('Discard your edit to this line?'),T('Discard')).then(function(ok){
+      selected=ok?next:prev;box.value=String(selected);
+      if(ok)fill();else{$('edText262').focus();}
+    });
+  };$('edApply262').onclick=function(){var a=transcript261.read(),i=Number($('edCue262').value),start=Number($('edStart262').value),end=Number($('edEnd262').value),text=$('edText262').value.trim();if(!a[i]||!$('edStart262').value||!$('edEnd262').value||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>172800||!text){toast(T('Use nonempty text and valid times: 0 or later, end after start, at most 48 hours.'));return;}old=a.map(function(x){return Object.assign({},x);});a[i]={start:start,end:end,text:text};own=true;transcript261.replace(a);own=false;selected=transcript261.read().findIndex(function(x){return x.start===start&&x.end===end&&x.text===text;});refresh();say5537(function(){$('edMsg262').textContent=T('Line updated. Save VTT to keep your changes.');});};
     $('edUndo262').onclick=function(){if(!old)return;var a=old;old=null;own=true;transcript261.replace(a);own=false;refresh();clear5537();};
     function stamp(t){var ms=Math.round(t*1000),h=Math.floor(ms/3600000);ms%=3600000;var m=Math.floor(ms/60000);ms%=60000;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(Math.floor(ms/1000)).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0');}
     $('edExport262').onclick=function(){var a=transcript261.read();if(!a.length)return;var text='WEBVTT\n\n'+a.map(function(x){return stamp(x.start)+' --> '+stamp(x.end)+'\n'+x.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}).join('\n\n')+'\n',url=URL.createObjectURL(new Blob([text],{type:'text/vtt;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='edited-subtitles.vtt';link.click();setTimeout(function(){URL.revokeObjectURL(url);},5000);};
