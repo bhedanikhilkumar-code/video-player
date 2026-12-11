@@ -2361,7 +2361,7 @@ html.tipcap8621 .chip[data-tip8621] { height: auto; min-height: 44px; padding-to
 <style id="round202-link-actions">
 /* Long translated labels must never be squeezed into one sixth of a phone. */
 @media(max-width:520px){
-  #link .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #link .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
   #link .actions>button{min-width:0;min-height:48px;white-space:normal;overflow-wrap:normal;word-break:normal;padding:12px 10px;line-height:1.35}
   #link .actions>#loadBtn{grid-column:1/-1}
   #link .actions>button[hidden]{display:none !important}
@@ -84257,7 +84257,7 @@ if (window.__vpApplyLang) window.__vpApplyLang();
    app's selects stayed at 13.3-15px and opening one on iOS magnified the page for good - the same
    damage that rule was written to stop. Selects get the same 16px floor on touch screens. */
 /* Link card on phones: Load video fills the row, the other actions sit in an even two-column grid instead of wrapping raggedly. */
-@media (max-width:520px){.actions:has(>#loadBtn){display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions:has(>#loadBtn)>*{min-width:0;margin:0}.actions:has(>#loadBtn)>#loadBtn,.actions:has(>#loadBtn)>#pasteLinkBtn{grid-column:1/-1}.pl-row:has(>#plBtn){display:grid;grid-template-columns:1fr 1fr;gap:8px}.pl-row:has(>#plBtn)>*{min-width:0;margin:0}.pl-row:has(>#plBtn)>.pl-status{grid-column:1/-1}.pl-row:has(>#plBtn)>.pl-status:empty{display:none}}
+@media (max-width:520px){.actions:has(>#loadBtn){display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.actions:has(>#loadBtn)>*{min-width:0;margin:0}.actions:has(>#loadBtn)>#loadBtn,.actions:has(>#loadBtn)>#pasteLinkBtn{grid-column:1/-1}.pl-row:has(>#plBtn){display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.pl-row:has(>#plBtn)>*{min-width:0;margin:0}.pl-row:has(>#plBtn)>.pl-status{grid-column:1/-1}.pl-row:has(>#plBtn)>.pl-status:empty{display:none}}
 /* The collapse toggle only sits beside a note's first line, so reserve its room there instead of squeezing every line. */
 section.collapsible .note{padding-right:16px}
 section.collapsible .note>:first-child{padding-right:42px}
