@@ -46256,7 +46256,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var btn = document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "lpSpdMemBtn299"; btn.setAttribute("aria-pressed", "false");
     row.appendChild(btn);
     sp.parentNode.insertBefore(row, sp.nextSibling);
-    function fname() { return (vid.dataset && vid.dataset.fileName276) || ""; }
+    // Round 3374 fix: the speed was keyed by the file's name alone, so a second video with the same
+    // name (a "video.mp4" from another folder) opened at the first one's speed. The size and the
+    // file's last-modified time are part of the key now, the way the resume position is (round 3373).
+    function fname() {
+      var d = (vid && vid.dataset) || {};
+      if (!d.fileName276) return "";
+      return d.fileName276 + "|" + (d.fileSize5575 || "") + "|" + (d.fileModified3374 || "");
+    }
     // Round 3367 fix: this only recorded speeds picked from the chip row, so a speed chosen with one of the
     // preset buttons was never kept and the file came back at whatever speed the file before it left behind.
     // One writer for the map, called from the shared rate setter as well as from the chip row.
@@ -68049,7 +68056,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (window.__vpSpeedHud) window.__vpSpeedHud(rate);
   };
   function show(url, local) {
-    delete vid.dataset.fileName276;
+    delete vid.dataset.fileName276; delete vid.dataset.fileModified3374;
     if (curUrl && curUrl.indexOf("blob:") === 0) URL.revokeObjectURL(curUrl);
     $("lpClose").disabled=false; curUrl = url; vid.src = url; vid.hidden = false; ctl.hidden = false; vid.playbackRate = lp.rate;
     if (typeof LP_DEF === "string" && sessionMsg) sessionMsg.textContent = T(LP_DEF); // round 303 fix 4: clear any earlier "could not be played" line now that a new file is loading
@@ -68313,7 +68320,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // second opened where the first was left. The file's last-modified time is part of the key now, so a
     // file resumes where it was and a different file with the same name and size starts at the beginning.
     posKey = f.name + "|" + f.size + "|" + (f.lastModified || 0);
-    show(URL.createObjectURL(f), true); vid.dataset.fileName276 = f.name; vid.dataset.fileSize5575 = String(f.size); updateLocalButtons();
+    show(URL.createObjectURL(f), true); vid.dataset.fileName276 = f.name; vid.dataset.fileSize5575 = String(f.size); vid.dataset.fileModified3374 = String(f.lastModified || 0); updateLocalButtons();
     setFileLine5555(i, f.name);
     if (auto) localPlay();
   }
