@@ -11808,13 +11808,25 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     miniBar.setAttribute("role", "slider");
     miniBar.tabIndex = 0;
     miniBar.setAttribute("aria-valuemin", "0");
-    miniBar.setAttribute("aria-valuemax", "100");
+    miniBar.setAttribute("aria-valuemax", "0");
     miniBar.setAttribute("aria-valuenow", "0");
     function paint() {
-      var pct = duration > 0 && curTime >= 0 ? Math.min(100, curTime / duration * 100) : 0;
+      var live = duration > 0;
+      var pct = live && curTime >= 0 ? Math.min(100, curTime / duration * 100) : 0;
       if (fill) fill.style.width = pct.toFixed(1) + "%";
       miniBar.setAttribute("aria-valuenow", String(Math.round(pct)));
-      miniBar.setAttribute("aria-valuetext", fmt(curTime) + " / " + fmt(duration));
+      if (live) {
+        miniBar.removeAttribute("aria-disabled");
+        miniBar.setAttribute("aria-valuemax", "100");
+        miniBar.setAttribute("aria-valuetext", fmt(curTime) + " / " + fmt(duration));
+      } else {
+        // Round 3565: nothing loaded. Saying "0:00 / 0:00" reads out a zero-length track; a slider that
+        // says it is unavailable is the truth, and it stays focusable so it does not vanish from the tab
+        // order. The range goes to 0 and the time pair is dropped rather than announced as a real value.
+        miniBar.setAttribute("aria-disabled", "true");
+        miniBar.setAttribute("aria-valuemax", "0");
+        miniBar.removeAttribute("aria-valuetext");
+      }
     }
     function seek(frac) {
       if (!(duration > 0)) return;
@@ -11822,8 +11834,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       paint();
     }
     miniBar.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") { e.stopPropagation(); e.stopImmediatePropagation(); }
+      // Round 3565: with nothing loaded the arrows are not ours to swallow - the strip is unavailable, so
+      // it neither seeks nor blocks the keys that would otherwise reach the player.
       if (!(duration > 0)) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") { e.stopPropagation(); e.stopImmediatePropagation(); }
       var step = (typeof dtStep === "function" ? dtStep() : 5);
       if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); seek((curTime - step) / duration); }
       else if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); seek((curTime + step) / duration); }
@@ -11833,6 +11847,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     setInterval(function () { if (playerDock.classList.contains("is-mini")) paint(); }, 500);
     (window.__relang = window.__relang || []).push(function () { miniBar.setAttribute("aria-label", T("Seek from the mini player")); });
     miniBar.setAttribute("aria-label", T("Seek from the mini player"));
+    paint();
   })();
   $("miniPlay").addEventListener("click", function () { if (!playBtn.disabled) playBtn.click(); });
   // Mini player mute chip (round 218 new 5): the floating mini player could play, pause, hop
