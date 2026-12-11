@@ -9929,7 +9929,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // rides the backup. Hindi and Gujarati text in the main closure; What's new and feature
   // finder included.
   var abRestRow299 = document.createElement("div"); abRestRow299.className = "row"; abRestRow299.style.marginTop = "6px"; abRestRow299.id = "abRestRow299";
-  abRestRow299.innerHTML = '<span class="hint" id="abRestLab299"></span><span class="chips" id="abRestChips299"></span>';
+  abRestRow299.innerHTML = '<span class="hint" id="abRestLab299"></span><span class="chips" id="abRestChips299" role="group" aria-labelledby="abRestLab299"></span>';
   abLabel.parentNode.appendChild(abRestRow299);
   [0, 1, 2, 3].forEach(function (n) {
     var c = document.createElement("button"); c.type = "button"; c.className = "chip"; c.dataset.rest = n;
@@ -44423,7 +44423,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     if (typeof abLoopRow === "undefined" || !abLoopRow || !abLoopRow.parentNode) return;
     var row = document.createElement("div"); row.className = "row"; row.id = "tempoRow297"; row.style.marginTop = "8px";
-    row.innerHTML = '<span class="label" id="tempoLab297"></span><span class="chips" id="tempoChips297"></span><p class="hint" id="tempoHint297" style="flex-basis:100%;margin:2px 0 0"></p>';
+    row.innerHTML = '<span class="label" id="tempoLab297"></span><span class="chips" id="tempoChips297" role="group" aria-labelledby="tempoLab297"></span><p class="hint" id="tempoHint297" style="flex-basis:100%;margin:2px 0 0"></p>';
     abLoopRow.parentNode.insertBefore(row, abLoopRow.nextSibling);
     function tStep() { return prefs.tempoAB297 || 0; }
     function paint297() {
@@ -44899,7 +44899,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var anchor = $("abLoopRow"); if (!anchor || !anchor.parentNode) return;
     var row = document.createElement("div"); row.className = "row"; row.id = "loopMinRow298";
     row.style.cssText = "margin-top:8px;flex-wrap:wrap;gap:8px;align-items:center";
-    row.innerHTML = '<span class="label" id="loopMinLab298"></span><span class="chips" id="loopMinChips298"></span><p class="hint" id="loopMinHint298" style="flex-basis:100%;margin:2px 0 0"></p>';
+    row.innerHTML = '<span class="label" id="loopMinLab298"></span><span class="chips" id="loopMinChips298" role="group" aria-labelledby="loopMinLab298"></span><p class="hint" id="loopMinHint298" style="flex-basis:100%;margin:2px 0 0"></p>';
     anchor.parentNode.insertBefore(row, anchor.nextSibling);
     function paint298m() {
       var lab = $("loopMinLab298"), chips = $("loopMinChips298"), hint = $("loopMinHint298"); if (!lab || !chips) return;
@@ -50040,7 +50040,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (restRow338 && restRow338.parentNode) {
       var row338 = document.createElement("div");
       row338.className = "row"; row338.style.marginTop = "6px"; row338.id = "abCountInRow338";
-      row338.innerHTML = '<span class="hint" id="abCountInLab338"></span><span class="chips" id="abCountInChips338"></span>';
+      row338.innerHTML = '<span class="hint" id="abCountInLab338"></span><span class="chips" id="abCountInChips338" role="group" aria-labelledby="abCountInLab338"></span>';
       restRow338.parentNode.insertBefore(row338, restRow338.nextSibling);
       [0, 2, 4].forEach(function (n) {
         var c = document.createElement("button");
