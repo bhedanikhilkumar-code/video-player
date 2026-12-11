@@ -53734,6 +53734,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // cannot. The failure block works that out and hands the verdict here so both surfaces
     // say the same thing.
     window.__vpCardNote5593 = function (key) { status = key; paint(); };
+    // Round 5798: the queue can change what the source is (queued link or plain link) without any
+    // media event, so it asks for a repaint after it changes.
+    window.__vpCardRepaint5798 = function () { paint(); };
     // Round 5756: the card follows the player's link-wait attribute, so it repaints when that
     // attribute changes rather than waiting for the next media event.
     if (window.MutationObserver) new MutationObserver(function () { paint(); }).observe(v, { attributes: true, attributeFilter: ["data-linkwait5560"] });
@@ -54086,6 +54089,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       box.querySelector("p").textContent=T("Queue direct media links for this tab. Pick a row to play it. Automatic next is off until you turn it on. Files and YouTube use their own queues. Reloading clears this queue; saved links stay safe.");
       [["mediaQueueAdd347","Add the direct link above"],["mediaQueueSaved347","Add saved media links"],["mediaQueuePrev347","Previous media link"],["mediaQueueNext347","Next media link"],["mediaQueueStop347","Stop queue playback"],["mediaQueueClear347","Clear queue"],["mediaQueueAutoLabel347","Automatic next media link"]].forEach(function(x){$(x[0]).textContent=T(x[1]);});
       var index=ix();$("mediaQueuePrev347").disabled=index<=0;$("mediaQueueNext347").disabled=index<0||index>=queue.length-1;$("mediaQueueStop347").disabled=!active;$("mediaQueueClear347").disabled=!queue.length;$("mediaQueueAuto347").checked=auto;
+      if (window.__vpFailLineRefresh5798) window.__vpFailLineRefresh5798();
+      if (window.__vpCardRepaint5798) window.__vpCardRepaint5798();
       $("mediaQueueMsg347").textContent=statusText();var ul=$("mediaLinkQueueRows347");ul.textContent="";
       queue.forEach(function(item,i){var li=document.createElement("li"),b=button("Play",function(){open(item);}),host=document.createElement("small"),row=document.createElement("div");li.dataset.mediaUrl=item.url;b.dataset.mediaAction="play";li.style.cssText="padding:10px;border:1px solid var(--hairline);border-radius:14px;background:var(--card);min-width:0";b.textContent=(i+1)+". "+item.name;b.style.cssText="max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left";if(item===active){b.classList.add("active");b.setAttribute("aria-current","true");}host.textContent=new URL(item.url).host;host.style.cssText="display:block;margin:6px 0;overflow-wrap:anywhere";row.className="row";var up=button("Move up",function(){var j=queue.indexOf(item);if(j>0){queue.splice(j,1);queue.splice(j-1,0,item);paint();}}),down=button("Move down",function(){var j=queue.indexOf(item);if(j>=0&&j<queue.length-1){queue.splice(j,1);queue.splice(j+1,0,item);paint();}}),remove=button("Remove",function(){if(item===active){active=null;counts=null;status="The source changed. Pick a queued link to continue.";}queue=queue.filter(function(x){return x!==item;});paint();});up.disabled=i===0;down.disabled=i===queue.length-1;[up,down,remove].forEach(function(x,j){x.dataset.mediaAction=["up","down","remove"][j];x.setAttribute("aria-label",x.textContent+": "+item.name);row.append(x);});li.append(b,host,row);ul.append(li);});
       if(focusKey){var target=Array.from(ul.children).filter(function(li){return li.dataset.mediaUrl===focusKey;})[0]||ul.children[Math.min(focusIndex,ul.children.length-1)],control=target&&Array.from(target.querySelectorAll("button")).filter(function(b){return b.dataset.mediaAction===focusAction&&!b.disabled;})[0];(control||(target&&target.querySelector("button"))||$("mediaQueueAdd347")).focus();}
@@ -70674,7 +70679,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (!failMsg5553 || sessionMsg.textContent !== failMsg5553.text) return;
     failMsg5553.text = failMsg5553.build(); sessionMsg.textContent = failMsg5553.text;
   });
-  vid.addEventListener("error",function(){
+  // Round 5798: named so the queue can ask for the line to be worked out again after it changes
+  // what the source is - see __vpFailLineRefresh5798 below.
+  function failLine5570(){
     // Round 5548: a zero-byte file is not an unsupported format, but this said it was, which
     // sends the user off to transcode a file that has nothing in it. Name the real problem.
     // Round 5551: the same line also greeted a failing direct link, where "try a format your
@@ -70732,7 +70739,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         });
       } catch (e) {}
     }
-  });
+  }
+  vid.addEventListener("error", failLine5570);
+  // Round 5798: the failure line is decided from the queue at the moment of failure. Clearing or
+  // removing rows does not change the source, but it changes whether the source is a queued link,
+  // so the queue asks for the line to be worked out again.
+  window.__vpFailLineRefresh5798 = function () { if (vid.error) failLine5570(); };
   document.addEventListener("vp-youtube-selected",function(){localSessionOwned443=false;vid.pause(); if(session) {session.metadata=null;session.playbackState="none";["play","pause","previoustrack","nexttrack","seekbackward","seekforward","seekto"].forEach(function(n){mediaAction(n,null);});}});
   vid.addEventListener("loadedmetadata", function () {
     var lk7547 = lpLoopKey7547(), lm7547 = lk7547 ? lpLoops7547()[lk7547] : null;
