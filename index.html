@@ -83196,7 +83196,10 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     var out = en.cues.map(function (c, i) { return (i + 1) + "\n" + stamp316(c.s + en.off) + " --> " + stamp316(c.e + en.off) + "\n" + c.t; }).join("\n\n") + "\n";
     var blob = new Blob([out], { type: "text/srt" });
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = "subtitles-corrected.srt"; document.body.appendChild(a); a.click(); a.remove();
+    // Round 8105 fix (w2): every save was called "subtitles-corrected.srt", so a second save at a
+    // different shift replaced the first in the Downloads folder and the two timings could not be
+    // compared - the same defect round 5532 fixed for the .vtt save chip, missed here.
+    a.download = "subtitles-corrected" + (en.off ? "-" + (en.off > 0 ? "plus" : "minus") + "-" + Math.abs(en.off).toFixed(1) + "s" : "") + ".srt"; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
     toast(T("Corrected subtitles saved."));
   });
