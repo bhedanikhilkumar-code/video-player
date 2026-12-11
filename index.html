@@ -19240,7 +19240,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var pct = Math.round((curS - prevS) / prevS * 100);
         var mLoc2 = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
         mcmpEl.hidden = false;
-        mcmpEl.textContent = T("Vs last month") + ": " + (pct >= 0 ? "+" : "") + pct + "% \u00b7 " + prevD.toLocaleDateString(mLoc2, { month: "long" }) + " 1-" + cutDay + " " + fmtWatch(prevS);
+        // Round 3456 fix: the compared days ran straight into the time with no separator, so the
+        // line read "November 1-11 2 hr 10 min" and the range looked like part of the figure. The
+        // separator the rest of the card uses goes between them, in every language.
+        mcmpEl.textContent = T("Vs last month") + ": " + (pct >= 0 ? "+" : "") + pct + "% \u00b7 " + prevD.toLocaleDateString(mLoc2, { month: "long" }) + " 1-" + cutDay + " \u00b7 " + fmtWatch(prevS);
       }
     }
     // Round 3455 feature: the "Vs last month" line compares only the same days, so last month's own total
