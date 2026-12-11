@@ -2,6 +2,10 @@
 // used to mean setting both ends again. Four chips move one end by a quarter second, holding repeats, and an
 // end can never reach the other. Trimming is session-only: the ladder, the pass count and the remembered row
 // are left exactly as they were.
+// Round 8817 corrected this file's own expectations: the two trims here leave the ends at 4.5 and 6.5 seconds, and
+// until 8817 this test asserted the line as "A 0:04 / B 0:06" because the card floored the ends it held. That floor
+// was the defect 8817 fixed, so the assertions now read 0:04.5 and 0:06.5 - they were pinning the bug, not guarding
+// against it, and they have never asserted the real ends before this.
 // Run: node tests/round7558-lp-trim-loop-ends.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
