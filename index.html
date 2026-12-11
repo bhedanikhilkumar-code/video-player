@@ -2669,6 +2669,45 @@ html body #acMore { flex: 0 0 auto; min-width: 0; overflow-wrap: anywhere; }
 html body #dlHeading, html body #liveWipe448 h4 { overflow-wrap: anywhere; }
 html body .site-head > div { min-width: 0; }
 </style>
+<style id="round8330-mini-room">
+/* Round 8330 (worker 4): with a clip loaded, the floating mini player sat on top of whatever the keyboard had just
+   focused - 429 of 1,399 tab stops at 390x844, every one of them covered by the mini player (video#lpVideo 284,
+   div.lpMiniBar447 70, button#lpMiniBack447 59, div#lpViewWrap.lpMini447 14, button#lpMiniClose447 2).
+   The mechanism is the scrollport, not the overlay: `.lpMini447` is `position: fixed` at the bottom with z-index 80, and
+   the browser's focus scrolling only guarantees a control is inside the scrollport, which still ran underneath it.
+   `scroll-padding-bottom` shrinks the scrollport the browser scrolls into, so a control under the mini player counts as
+   out of view and gets scrolled clear of it - measured 429 covered down to 2 with the padding alone, which is why this
+   beats repositioning the overlay: the mini player is a deliberate floating surface a person presses mid-video, and
+   moving it would either cover something else or leave the tab order unchanged.
+   The last 2 were controls in the final screenful of the document, where scrolling cannot go any further, so the body
+   also reserves the mini player's height at the end of the page. `--vp-mini-h` is the mini player's measured height,
+   kept current by the observer below; it is 0 when the mini player is not up, so both rules are inert then. */
+html { scroll-padding-bottom: calc(var(--vp-mini-h, 0px) + 12px); }
+body { padding-bottom: var(--vp-mini-h, 0px); }
+</style>
+<script id="round8330-mini-room-js">
+(function () {
+  var last = -1, queued = 0;
+  function sync() {
+    var m = document.querySelector('.lpMini447');
+    var h = m ? Math.round(m.getBoundingClientRect().height) : 0;
+    if (h === last) return;
+    last = h;
+    document.documentElement.style.setProperty('--vp-mini-h', h + 'px');
+  }
+  function schedule() {
+    if (queued) return;
+    queued = requestAnimationFrame(function () { queued = 0; sync(); });
+  }
+  sync();
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', sync);
+  // class/hidden/style only: those are what show, hide and resize the mini player. Reads only, and the write happens
+  // only when the height actually changes, so this cannot put the page back into the constant-mutation state round
+  // 8322 fixed.
+  new MutationObserver(schedule).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+})();
+</script>
 </head>
 
 
