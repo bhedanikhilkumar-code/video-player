@@ -68722,7 +68722,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   vid.addEventListener("loadedmetadata", function () {
     var lk7547 = lpLoopKey7547(), lm7547 = lk7547 ? lpLoops7547()[lk7547] : null;
     if (lm7547 && typeof lm7547.a === "number" && typeof lm7547.b === "number" && vid.duration > 0 && lm7547.b <= vid.duration + 0.5) {
-      loopA = lm7547.a; loopB = lm7547.b; lpLoopCount = 0; loopText();
+      loopA = lm7547.a; loopB = lm7547.b; lpLoopCount = 0;
+      // Round 7549: the count comes back with the loop. A row saved before this round has no count,
+      // so it comes back as an endless loop instead of a broken one.
+      lpLoopLimit = [0, 2, 3, 5, 10].indexOf(lm7547.n) >= 0 ? lm7547.n : 0;
+      loopText();
       toast(T("Remembered loop back: ") + lfmt(lm7547.a) + " - " + lfmt(lm7547.b));
     }
     // the chip reads the key of the file that just opened, so it repaints with every file
@@ -70647,7 +70651,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     row.setAttribute("role","group");row.setAttribute("aria-labelledby","lpLoopCountLab278");
     [0,2,3,5,10].forEach(function(n){
       var c=document.createElement("button");c.type="button";c.className="chip";c.dataset.n=n;c.textContent=n===0?"∞":n+"×";
-      c.addEventListener("click",function(){lpLoopLimit=n;lpLoopCount=0;loopText();});
+      c.addEventListener("click",function(){
+        lpLoopLimit=n;lpLoopCount=0;loopText();
+        // Round 7549: changing the count while this file's loop is remembered updates the stored row,
+        // so the next open brings back the count you last chose rather than the one saved earlier.
+        var kk7549=lpLoopKey7547();
+        if(kk7549&&lpLoops7547()[kk7549]&&loopA!==null&&loopB!==null)lpLoopSave7547(loopA,loopB);
+      });
       row.appendChild(c);lpLoopChips.push(c);
     });
     box.insertBefore(row,$("lpLoopMsg"));
@@ -70669,11 +70679,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var c = 0; for (var i = 0; i < localFiles.length; i++) { if (localFiles[i] && localFiles[i].name === nm) c++; }
     return c > 1;
   };
+  // Round 7549: the repeat count belongs to the remembered loop. A passage drilled ten times came back
+  // as an endless loop because only A and B were stored, so the row now carries the count as well.
   function lpLoopSave7547(a, b) {
     var k = lpLoopKey7547(); if (!k) return false;
     var o = lpLoops7547();
     delete o[k];
-    if (a != null && b != null) o[k] = { a: a, b: b };
+    if (a != null && b != null) o[k] = { a: a, b: b, n: lpLoopLimit };
     var ks = Object.keys(o); while (ks.length > 25) delete o[ks.shift()];
     try { localStorage.setItem(LPLOOP7547, JSON.stringify(o)); return true; } catch (e) { return false; }
   }
