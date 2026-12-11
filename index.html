@@ -43783,6 +43783,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + "#vpCar287 .car-row .car-play{flex:0 1 auto;min-width:58px;font-size:34px}}"
       + "#vpCar287 .car-btn{min-width:64px;min-height:64px;border-radius:20px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:26px;font-weight:700;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}"
       + "#vpCar287 .car-btn:active{transform:scale(.94)}"
+      // Round 3513 (worker 4): with one file loaded the previous and next buttons are disabled, but they were
+      // painted exactly like the enabled ones - same fill, border and white glyph at opacity 1 - so a driver tapped
+      // next, nothing happened, and nothing on screen said why. The stage follows the app's own disabled style
+      // (.45, not-allowed, the same as the player's own buttons) and the glyph stays readable at that level.
+      + "#vpCar287 .car-btn:disabled{opacity:.45;cursor:not-allowed}"
       // Round 3511 (worker 4): the page's focus ring is teal (58,138,119), which is made to sit on a light page.
       // Over this stage's dark veil it measured 2.83:1 in light, 2.92:1 in dark, 2.96:1 in OLED and 2.47:1 in
       // high contrast - under the 3:1 a focus indicator needs, and the high contrast theme was the worst of them.
