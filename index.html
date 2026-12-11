@@ -3228,7 +3228,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
 .stats-hours-lab{margin:0 0 6px;font-weight:600}
 /* Round 3469 fix: on a narrow screen the weekend-vs-weekday line wraps between its items, which left
    the dot at the end of a line. Each item takes its own line there and the dots step aside. */
-@media (max-width:420px){#statsWend .vp-piece3469{display:block}#statsWend .vp-sep3469{display:none}}
+@media (max-width:420px){#statsWend .vp-piece3469,#statsTopChan .vp-piece3469{display:block}#statsWend .vp-sep3469,#statsTopChan .vp-sep3469{display:none}}
 /* Round 3468 fix: the "When you watch" card repeated its own name right under the section header
    that already says it, so the panel read the same title twice and lost ~34px at 320 wide. The
    header is the one that names the section and holds the collapse toggle, so the inner label stays
@@ -28234,7 +28234,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       .sort(function (x, y) { return y.s - x.s; });
     var allChanRows = rows; rows = rows.slice(0, 3);
     if (!rows.length) { topChanEl.hidden = true; topChanEl.textContent = ""; chanBreakdownRender([]); return; }
-    statsItems3464(topChanEl, T("Top channels: "), rows.map(function (r) { return r.c + " " + fmtWatch(Math.floor(r.s)); }), " \u00b7 ");
+    // Round 3470 fix: at 320 wide in Gujarati the line wrapped between channels and left its dot at
+    // the end of a line ("... 13 મિ ·"). The label rides on the first channel now, so no piece is a
+    // bare label, and the same narrow-screen rule as the weekend line gives each channel its own
+    // line. The line's text is unchanged.
+    var tcRows3470 = rows.map(function (r) { return r.c + " " + fmtWatch(Math.floor(r.s)); });
+    tcRows3470[0] = T("Top channels: ") + tcRows3470[0];
+    statsItems3464(topChanEl, "", tcRows3470, " \u00b7 ");
     topChanEl.hidden = false;
     chanBreakdownRender(allChanRows);
   }
