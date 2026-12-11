@@ -70752,6 +70752,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     while (ks.length > 60) { delete o[ks.shift()]; }
     try { localStorage.setItem(SUBOFFKEY6006, JSON.stringify(o)); } catch (e) {}
   }
+  // Round 6007 new (w2): the remembered timing is a visible new behaviour, so the What's new
+  // card names it like the other subtitle rows, with its Hindi and Gujarati text. Announced in
+  // the last stagger slot (the card keeps the ten newest rows, so an early row rotates out
+  // before the reader scrolls to it).
+  window.vpTrAdd({
+    "Subtitle timing remembered per file": ["सबटाइटल का टाइमिंग हर फ़ाइल के लिए याद रहता है", "સબટાઈટલનું ટાઈમિંગ દરેક ફાઈલ માટે યાદ રહે છે"]
+  });
+  window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Subtitle timing remembered per file", "#lpSubSync"); }, 45100); });
   // The app's own subtitle loader builds the converted WebVTT and sets it as the
   // track's blob URL. Read that blob back, so both loaders stay in sync regardless
   // of listener order (the file input is cleared after each pick).
