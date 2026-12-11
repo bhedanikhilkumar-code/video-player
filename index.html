@@ -5022,6 +5022,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (typeof savedLib.qcur === "string") { var rq = findIn(lib.queue, savedLib.qcur); if (rq >= 0) { qPos = rq; qPlaceRestored = true; } }
     }
   } catch (e) {}
+  // Round 7472: two tabs each write the whole library object, and the storage listener further down used to
+  // adopt the other tab's lists wholesale once its event arrived - two saves in the same instant still
+  // clobbered one side (probed: 5 of 5 rounds lost a queued row). saveLib() now merges this tab's own
+  // changes onto the stored copy, the way savePrefs() has merged settings since round 426, and the
+  // listener merges too and saves once when the copies disagree, so the loser of a race gets its row
+  // back. The merged order is a total order both tabs compute the same way: the lower of a row's two
+  // positions, ties broken by id, so two tabs holding the same copies always build the identical list
+  // and stop writing once they agree (a same-instant double add is ordered by that tiebreak, not by
+  // who touched it last - no row is ever lost). A row removed in either tab stays removed: removals
+  // come from this tab's baseline diff (base ids minus current ids), never from a row merely being
+  // absent, so a merge cannot resurrect a row this tab deleted on purpose. A save whose union equals
+  // the stored copy writes nothing.
+  var libBase7472 = null;
   function validItem(x) {
     if (!(x && typeof x.id === "string" && /^[a-zA-Z0-9_-]{11}$/.test(x.id))) return false;
     // A saved or imported item whose title is not text (hand-edited or damaged backup) used to
@@ -5029,6 +5042,40 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (x.title != null && typeof x.title !== "string") x.title = "";
     return true;
   }
+  function libSnap7472() {
+    var o = {};
+    ["queue", "favs", "later", "hist"].forEach(function (k) {
+      o[k] = (Array.isArray(lib[k]) ? lib[k] : []).map(function (x) { return JSON.parse(JSON.stringify(x)); });
+    });
+    return o;
+  }
+  function libMergeList7472(storedList, baseList, curList) {
+    var stored = Array.isArray(storedList) ? storedList.filter(validItem) : [];
+    var cur = Array.isArray(curList) ? curList : [];
+    var base = Array.isArray(baseList) ? baseList : [];
+    var curPos = {}, storedPos = {}, curRow = {}, storedRow = {}, baseRow = {}, removed = {};
+    cur.forEach(function (x, i) { if (!(x.id in curPos)) { curPos[x.id] = i; curRow[x.id] = x; } });
+    stored.forEach(function (x, i) { if (!(x.id in storedPos)) { storedPos[x.id] = i; storedRow[x.id] = x; } });
+    base.forEach(function (x) { baseRow[x.id] = JSON.stringify(x); if (!(x.id in curPos)) removed[x.id] = 1; });
+    var ids = [];
+    Object.keys(curPos).forEach(function (id) { ids.push(id); });
+    Object.keys(storedPos).forEach(function (id) { if (!(id in curPos) && !removed[id]) ids.push(id); });
+    var BIG = 1e6;
+    ids.sort(function (a, b) {
+      var ka = Math.min(a in curPos ? curPos[a] : BIG, a in storedPos ? storedPos[a] : BIG);
+      var kb = Math.min(b in curPos ? curPos[b] : BIG, b in storedPos ? storedPos[b] : BIG);
+      if (ka !== kb) return ka - kb;
+      return a < b ? -1 : (a > b ? 1 : 0);
+    });
+    // A row this tab did not touch takes the stored version, so a retitle or a pin made in the other tab is
+    // not undone here; a row this tab did change keeps this tab's version.
+    return ids.map(function (id) {
+      var c = curRow[id], s = storedRow[id];
+      var pick = c && !(s && baseRow[id] === JSON.stringify(c)) ? c : (s || c);
+      return JSON.parse(JSON.stringify(pick));
+    });
+  }
+  libBase7472 = libSnap7472();
   // Queue remembers its place (round 150): the queue's current row is written into the
   // library on every save (qcur, one video id) and restored on the next open - before this,
   // reopening the app kept the queue's videos but forgot which one you were on, so Next and
@@ -5046,7 +5093,37 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // Round 138: a Watch later video parked with its snooze chip stays dimmed at the
   // bottom of the list until its wake-up time passes.
   function laterSnoozed(x) { return !!(x && typeof x.snoozeUntil === "number" && x.snoozeUntil > Date.now()); }
-  function saveLib() { try { lib.qcur = (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos] && typeof lib.queue[qPos].id === "string") ? lib.queue[qPos].id : null; localStorage.setItem(LIB_KEY, JSON.stringify(lib)); return true; } catch (e) { if (typeof storageWarn === "function") storageWarn(); return false; } }
+  function saveLib() {
+    try {
+      lib.qcur = (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos] && typeof lib.queue[qPos].id === "string") ? lib.queue[qPos].id : null;
+      var raw7472 = null, stored7472 = null;
+      try { raw7472 = localStorage.getItem(LIB_KEY); stored7472 = raw7472 ? JSON.parse(raw7472) : null; } catch (eS7472) { stored7472 = null; }
+      if (stored7472 && typeof stored7472 === "object" && libBase7472) {
+        var merged7472 = {
+          queue: libMergeList7472(stored7472.queue, libBase7472.queue, lib.queue).slice(0, 50),
+          favs: libMergeList7472(stored7472.favs, libBase7472.favs, lib.favs),
+          later: libMergeList7472(stored7472.later, libBase7472.later, lib.later).slice(0, 50),
+          hist: libMergeList7472(stored7472.hist, libBase7472.hist, lib.hist),
+          qcur: lib.qcur
+        };
+        Object.keys(stored7472).forEach(function (k) { if (!(k in merged7472)) merged7472[k] = stored7472[k]; });
+        var mergedRaw7472 = JSON.stringify(merged7472);
+        if (mergedRaw7472 !== raw7472) {
+          localStorage.setItem(LIB_KEY, mergedRaw7472);
+          // the other tab's rows are in the store now, so this tab shows them too (the queue's place follows
+          // its row by id, the way the storage listener keeps it)
+          var curQ7472 = (qPos >= 0 && lib.queue[qPos]) ? lib.queue[qPos].id : null;
+          lib.queue = merged7472.queue; lib.favs = merged7472.favs; lib.later = merged7472.later; lib.hist = merged7472.hist;
+          if (curQ7472) { var np7472 = findIn(lib.queue, curQ7472); if (np7472 >= 0) qPos = np7472; }
+        }
+        libBase7472 = libSnap7472();
+        return true;
+      }
+      localStorage.setItem(LIB_KEY, JSON.stringify(lib));
+      libBase7472 = libSnap7472();
+      return true;
+    } catch (e) { if (typeof storageWarn === "function") storageWarn(); return false; }
+  }
   function findIn(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return i; return -1; }
   function titleFor(id) {
     var cnT480 = customName480(id); if (cnT480) return cnT480;
@@ -31439,12 +31516,26 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // kept row past row 20 in the other tab (kept rows may sit past the cap - that is
       // the point of Keep) vanished here the moment the other tab saved. Use the same
       // keep-aware cap as everywhere else.
-      if (Array.isArray(o.hist)) { lib.hist = o.hist.filter(validItem); histCapNow(); }
-      if (Array.isArray(o.favs)) lib.favs = o.favs.filter(validItem);
-      if (Array.isArray(o.queue)) lib.queue = o.queue.filter(validItem).slice(0, 50);
-      if (Array.isArray(o.later)) lib.later = o.later.filter(validItem).slice(0, 50);
+      // Round 7472: adopt the other tab's copy but keep this tab's own rows that the copy lacks and this tab
+      // did not remove, then save once when the two disagree, so the loser of a same-instant race gets its row
+      // back the moment the winner's event arrives. The merge builds the same total order in both tabs, so
+      // after one repair the copies agree and saveLib() writes nothing - the tabs settle instead of
+      // repairing each other forever.
+      var base7472 = libBase7472 || { queue: [], favs: [], later: [], hist: [] };
+      var merged7472 = {
+        queue: libMergeList7472(o.queue, base7472.queue, lib.queue).slice(0, 50),
+        favs: libMergeList7472(o.favs, base7472.favs, lib.favs),
+        later: libMergeList7472(o.later, base7472.later, lib.later).slice(0, 50),
+        hist: libMergeList7472(o.hist, base7472.hist, lib.hist)
+      };
+      lib.queue = merged7472.queue; lib.favs = merged7472.favs; lib.later = merged7472.later; lib.hist = merged7472.hist;
+      histCapNow();
       var pos = curQ ? findIn(lib.queue, curQ) : -1; qPos = pos;
+      var agree7472 = JSON.stringify({ queue: merged7472.queue, favs: merged7472.favs, later: merged7472.later, hist: merged7472.hist })
+        === JSON.stringify({ queue: Array.isArray(o.queue) ? o.queue.filter(validItem).slice(0, 50) : [], favs: Array.isArray(o.favs) ? o.favs.filter(validItem) : [], later: Array.isArray(o.later) ? o.later.filter(validItem).slice(0, 50) : [], hist: Array.isArray(o.hist) ? o.hist.filter(validItem) : [] });
+      libBase7472 = libSnap7472();
       renderLib();
+      if (!agree7472) saveLib();
     } catch (err) {}
   });
 
