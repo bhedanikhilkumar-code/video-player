@@ -897,6 +897,14 @@ body { font-size:15px; }
 .feat { min-height:44px; padding:8px 14px; font-size:13px; border-radius:12px; }
 .fx-nav-pill { border-radius:12px; }
 [id] { scroll-margin-top:var(--nav-clearance); }
+/* Round 8219: the sticky feature band parked anything the browser scrolled into view underneath it, so a
+   control reached by keyboard focus or an anchor jump could sit behind the band (round 8218 found the
+   timed-note delete chip there). That round reserved the band height by writing scroll-padding-top as an
+   inline style on <html>, which something else in this page rewrites wholesale - measured: the reserve was
+   gone within the same load, and a resize event could not put it back. The app already keeps the clearance
+   in --nav-clearance for [id] scroll-margin-top above, so scroll padding now reads the same variable and
+   cannot be wiped. */ 
+html { scroll-padding-top: var(--nav-clearance); }
 /* Round 3453: the sticky feature band floats over the top of the page, and the clearance above is
    what keeps an element from being scrolled to underneath it. The queue editor's rows are built in
    script and carry data attributes instead of ids, so nothing reached them: Tab, find, an anchor
@@ -30684,18 +30692,6 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (!navLiftTick) { navLiftTick = true; requestAnimationFrame(navLiftUpdate); }
     }, { passive: true });
     navLiftUpdate();
-    // Round 8218: the band is sticky, so the browser's own scroll-into-view - keyboard focus, an anchor jump,
-    // anything bringing a control into view - parked that control underneath it: the timed-note delete chip
-    // landed under the "Downloader" link, and a click at the chip hit the band instead. Reserving the band's
-    // own height as scroll padding keeps every scrolled-to control clear of it, at whatever height the band
-    // happens to be in this theme and language.
-    (function () {
-      var reserve = function () {
-        try { document.documentElement.style.scrollPaddingTop = (Math.round(featNavEl.getBoundingClientRect().height) + 12) + "px"; } catch (e) {}
-      };
-      reserve();
-      window.addEventListener("resize", reserve);
-    })();
   }
 
   // Glass hints (round 151): hovering (or keyboard-focusing) a chip in the player

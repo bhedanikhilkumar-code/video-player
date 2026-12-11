@@ -19,13 +19,15 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.locator('#controls').waitFor({ state: 'visible' });
   await p.waitForFunction(() => document.querySelectorAll('#tnoteList306 button.chip').length >= 2, { timeout: 8000 });
 
-  // 1. the band's height is reserved for scrolling, and it is measured rather than guessed
+  // 1. the band's height is reserved for scrolling. Round 8219 moved the reserve from an inline style on
+  // <html> (which this page's own style writer wiped) to a stylesheet rule reading --nav-clearance, so the
+  // assertion reads the computed value rather than the inline property.
   const reserve = await p.evaluate(() => {
     const band = document.getElementById('featBand');
-    return { pad: document.documentElement.style.scrollPaddingTop, bandH: Math.round(band.getBoundingClientRect().height) };
+    return { pad: getComputedStyle(document.documentElement).scrollPaddingTop, bandH: Math.round(band.getBoundingClientRect().height) };
   });
-  assert.match(reserve.pad, /^\d+px$/, 'scroll padding is set from the band: ' + JSON.stringify(reserve));
-  assert.ok(parseInt(reserve.pad, 10) > reserve.bandH, 'the reserve is larger than the band itself: ' + JSON.stringify(reserve));
+  assert.match(reserve.pad, /^\d+(\.\d+)?px$/, 'scroll padding is a length, not auto: ' + JSON.stringify(reserve));
+  assert.ok(parseFloat(reserve.pad) > reserve.bandH, 'the reserve is larger than the band itself: ' + JSON.stringify(reserve));
 
   // 2. the chip is reachable: what sits under its centre is the chip, not the band
   const dl = p.locator('#tnoteList306 button.chip').nth(1);
