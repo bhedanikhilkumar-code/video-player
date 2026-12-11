@@ -265,6 +265,11 @@ html.big-text .lib-empty{font-size:17px}
    the teal sat 1.1:1 against the track, so the fill takes the text colour there. */
 html #lpSeekBar .lp-seekfill{position:absolute;left:0;top:0;bottom:0}
 html.high-contrast #lpSeekBar .lp-seekfill{background:currentColor}
+/* Round 3446 (worker 4): in the dark theme the played portion of the local seek bar sat at 2.93:1
+   against its own track, under the 3:1 a state indicator needs, and that fill is the only thing that
+   shows where playback has reached. A slightly brighter teal in the dark themes clears the floor; the
+   track keeps the shared hairline colour, and high contrast keeps its currentColor fill. */
+html[data-theme="dark"] #lpSeekFill{background:#4a9c89}
 html.big-text .listen-eyebrow{font-size:14px}
 html.big-text footer{font-size:16px}
 .vp-key3391{font-size:12px;overflow-wrap:anywhere}
