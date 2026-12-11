@@ -4152,6 +4152,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Open and play a local file first.": ["पहले कोई लोकल फ़ाइल खोलकर चलाएं.", "પહેલા કોઈ લોકલ ફાઇલ ખોલીને ચલાવો."],
    "This frame could not be saved (the browser blocked it).": ["यह फ़्रेम सेव नहीं हो सका (ब्राउज़र ने रोका).", "આ ફ્રેમ સેવ ન થઈ શક્યો (બ્રાઉઝરે રોક્યો)."],
    "Frame saved.": ["फ़्रेम सेव हो गया.", "ફ્રેમ સેવ થયું."],
+   "Frame saved as a download.": ["फ़्रेम डाउनलोड में सेव हो गया.", "ફ્રેમ ડાઉનલોડમાં સેવ થયું."],
    "Share": ["शेयर", "શેર"],
    "Share link copied for": ["के लिए शेयर लिंक कॉपी हुआ", "માટે શેર લિંક કોપી થઈ"],
    "Anyone who opens it can add this playlist.": ["जो भी इसे खोलेगा, यह प्लेलिस्ट जोड़ सकेगा.", "જે કોઈ તેને ખોલશે તે આ પ્લેલિસ્ટ ઉમેરી શકશે."],
@@ -51174,6 +51175,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Drag a longer stretch - a loop needs at least half a second.": ["थोड़ा लंबा हिस्सा खींचें - लूप के लिए कम से कम आधा सेकंड चाहिए.", "થોડો લાંબો ભાગ ખેંચો - લૂપ માટે ઓછામાં ઓછી અડધી સેકંડ જોઈએ."],
     "Save frame": ["फ़्रेम सेव करें", "ફ્રેમ સેવ કરો"],
     "Frame saved.": ["फ़्रेम सेव हुआ.", "ફ્રેમ સેવ થઈ."],
+    "Frame saved as a download.": ["फ़्रेम डाउनलोड में सेव हुआ.", "ફ્રેમ ડાઉનલોડમાં સેવ થઈ."],
     "Open a video first, then save a frame.": ["पहले कोई वीडियो खोलें, फिर फ़्रेम सेव करें.", "પહેલા કોઈ વીડિયો ખોલો, પછી ફ્રેમ સેવ કરો."],
     "Wait for the picture to load, then save a frame.": ["तस्वीर लोड होने दें, फिर फ़्रेम सेव करें.", "ચિત્ર લોડ થવા દો, પછી ફ્રેમ સેવ કરો."],
     "Save strip": ["स्ट्रिप सेव करें", "સ્ટ્રિપ સેવ કરો"],
@@ -72899,7 +72901,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         a.href = url; a.download = name; a.rel = "noopener";
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
-        toast(T("Frame saved."));
+        toast(T("Frame saved as a download."));
       } catch (e) { toast(T(TAINT)); }
     }
     b.addEventListener("click", function () {
@@ -75849,8 +75851,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       function deliver(url) {
         var a = document.createElement("a"); a.href = url; a.download = name;
         document.body.appendChild(a); a.click(); a.remove();
-        msg.textContent = T("Frame saved.");
-        toast(T("Frame saved."));
+        msg.textContent = T("Frame saved as a download.");
+        toast(T("Frame saved as a download."));
       }
       if (c.toBlob) {
         c.toBlob(function (b) {
