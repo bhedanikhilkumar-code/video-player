@@ -986,6 +986,9 @@ html.big-text .chip, html.big-text .btn { font-size:17px; }
    text alone (15px against 17px) on any surface without a more specific rule. Tap size is not
    text size: with both on, the text size wins. */
 html.big-text.big-tap .chip, html.big-text.big-tap .btn { font-size:17px; }
+/* Round 3546 (worker 4): the subtitle sync chips size themselves in em, so the generic big-text
+   rule never reached them and they stayed the smallest control text on screen with the mode on. */
+html.big-text :is(#lpSubMinus5,#lpSubMinus05,#lpSubPlus05,#lpSubPlus5,#lpSubSyncReset,#lpSubSaveBtn){font-size:17px}
 html.big-text input, html.big-text .label, html.big-text .hint, html.big-text .time, html.big-text .faq p, html.big-text .faq summary, html.big-text .lib-open { font-size:16px; }
 html.big-text .feat { font-size:15px; }
 /* Round 3386: the workspace caption row was the smallest text on the page (10px label, 11px hint) and its
