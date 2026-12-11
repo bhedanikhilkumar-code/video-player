@@ -55,7 +55,7 @@ run(async({p,boot,pick,files,errors})=>{
   await typeB('12.5'); await p.waitForTimeout(400);
   c=await card();
   assert.deepEqual(c.handles.map(h=>h.vt),['0:05','0:12.5'],'a handle between frames still announces its hundredths ('+JSON.stringify(c.handles.map(h=>h.vt))+')');
-  assert.equal(c.b,'0:12','while the box stays on whole seconds ('+c.b+')');
+  assert.equal(c.b,'0:12.5','and the box shows the end the handle announces, to the hundredth ('+c.b+')');
 
   fs.rmSync(dir,{recursive:true,force:true});
   assert.deepEqual(errors,[]);
