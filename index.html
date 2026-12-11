@@ -39667,12 +39667,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     e.preventDefault(); e.stopImmediatePropagation();
     if (e.key === "`" || e.key === "Escape" || e.key === "Enter" || e.key === " ") privShow269();
   }
+  // Round 3523 (worker 4): the cover painted both of its lines in #6b6b6b on pure black, which measures 3.94:1
+  // - under the 4.5 a 15px and a 13px line need. The cover still reads as a dark screen, but the one thing it
+  // has to say ("press ` to show it again") is readable now, with room for the smaller line's antialiasing.
   function privHide269() {
     if (privOn269) return; privOn269 = true;
     privFocus345 = document.activeElement;
     var ov = document.createElement("dialog"); ov.id = "privOv269"; ov.setAttribute("aria-modal", "true"); ov.tabIndex = 0;
     ov.setAttribute("aria-label", T("Screen hidden") + ". " + T("Tap anywhere or press ` to show it again."));
-    ov.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#000;color:#6b6b6b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:15px -apple-system,system-ui,sans-serif;cursor:pointer;text-align:center;padding:24px;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0";
+    ov.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#000;color:#8f8f8f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:15px -apple-system,system-ui,sans-serif;cursor:pointer;text-align:center;padding:24px;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0";
     var a = document.createElement("div"); a.textContent = T("Screen hidden"); a.style.fontWeight = "600";
     var b = document.createElement("div"); b.textContent = T("Tap anywhere or press ` to show it again."); b.style.fontSize = "13px";
     ov.appendChild(a); ov.appendChild(b); document.body.appendChild(ov);
