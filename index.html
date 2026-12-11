@@ -20969,21 +20969,30 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // before. It counts Monday up to today now, and compares that with the same weekdays of last
         // week - the way the month line compares the same days of the month.
         var weekDow = (new Date().getDay() + 6) % 7;
-        var twSecs = 0, lwSecs = 0;
+        var twSecs = 0, twCmp8508 = 0, lwSecs = 0, cmpDays8508 = 0;
+        // Round 8508 fix: the comparison counted the same weekdays of last week even when those days
+        // came before the device started tracking, so a phone that began on a Wednesday read "100%
+        // more than last week" against days it had never seen. A weekday is compared only when last
+        // week's one was tracked, and the comparison says how many days it covers when that is fewer
+        // than the week so far - the rule rounds 7594 and 7621 put on the month line and on the
+        // month report's week rows.
         for (var wi = 0; wi <= weekDow; wi++) {
-          twSecs += Math.floor(stats.days[dayKey(dayAgo(wi))] || 0);
-          lwSecs += Math.floor(stats.days[dayKey(dayAgo(wi + 7))] || 0);
+          var twDay8508 = Math.floor(stats.days[dayKey(dayAgo(wi))] || 0);
+          twSecs += twDay8508;
+          var lwKey8508 = dayKey(dayAgo(wi + 7));
+          if (stats.firstDay && lwKey8508 < stats.firstDay) continue;
+          lwSecs += Math.floor(stats.days[lwKey8508] || 0); twCmp8508 += twDay8508; cmpDays8508++;
         }
         var cmp;
         if (lwSecs <= 0) cmp = T("no stats from last week yet");
-        else if (twSecs <= 0) cmp = T("nothing to compare yet"); // Round 3446 fix: an empty week read "No watching \u00b7 100% less than last week" - a percentage of nothing. It says there is nothing to compare yet.
+        else if (twCmp8508 <= 0) cmp = T("nothing to compare yet"); // Round 3446 fix: an empty week read "No watching \u00b7 100% less than last week" - a percentage of nothing. It says there is nothing to compare yet.
         // Round 7519 fix: the comparison counted raw seconds while the line prints the week through
         // the app's formatter, so 899 s against 930 s read "same as last week" with the two weeks a
         // whole minute apart on the card, and a percentage could describe a gap no figure showed.
         // It compares the whole seconds the card prints, so a gap the figures hide is no gap and a
         // gap they show is the one the percentage describes.
         else {
-          var twShown7519 = fmtWatchSeconds7515(twSecs), lwShown7519 = fmtWatchSeconds7515(lwSecs);
+          var twShown7519 = fmtWatchSeconds7515(twCmp8508), lwShown7519 = fmtWatchSeconds7515(lwSecs);
           if (twShown7519 === lwShown7519) cmp = T("same as last week");
           // Round 7643 fix: a week a minute ahead of a five hour week printed "0% more than last
           // week" - a comparison that reads as no change beside the figure it prints, which is that
@@ -20993,6 +21002,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
             var wkPct7643 = Math.abs(Math.round((twShown7519 - lwShown7519) / lwShown7519 * 100));
             cmp = (wkPct7643 === 0 ? T("<1%") : wkPct7643 + "%") + " " + T(twShown7519 > lwShown7519 ? "more than last week" : "less than last week");
           }
+          // Round 8508: when only part of last week was tracked, the comparison names the days it
+          // covers, so "same as last week" over three days is not read as a whole week.
+          if (cmpDays8508 > 0 && cmpDays8508 < weekDow + 1) cmp += " (" + cmpDays8508 + " " + T(cmpDays8508 === 1 ? "day" : "days") + ")";
         }
         // Round 3471 fix: at 320 wide the comparison broke inside itself ("18% less than last" then
         // "week"), so the sentence lost its meaning. The total and the comparison are separate
