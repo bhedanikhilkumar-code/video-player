@@ -78529,11 +78529,21 @@ html.low-fx :focus-visible { box-shadow: none !important; }
         if (keys.length) {
           var sum = 0;
           keys.forEach(function (k) { sum += Math.floor(s.days[k] || 0); });
+          // Round 7593 fix: pruneDays() drops day totals older than 100 days, so this average is
+          // taken over the days the device still holds while the total two lines above it counts
+          // every second ever watched - "5 hr watched" over "5 days with watching in the last 100
+          // days" read "Average per active day: 26 min", a figure nothing on the card could be
+          // reconciled with. When the first tracked day is older than the kept window the average
+          // says which days it covers, the same note rounds 3409, 7532 and 7534 put on the since,
+          // daily average and best day lines.
+          var insCutD = new Date(Date.now() - 100 * 86400000);
+          var insCut = insCutD.getFullYear() + "-" + String(insCutD.getMonth() + 1).padStart(2, "0") + "-" + String(insCutD.getDate()).padStart(2, "0");
+          var insNote = (s.firstDay && s.firstDay < insCut) ? " " + (typeof window.T === "function" ? window.T("in the last 100 days") : "in the last 100 days") : "";
           // Round 3436 fix: this line named the best day as well, so the panel said it twice with
           // two different formats - "Best day: Mon, Dec 7 · 2 hr" on its own line and
           // "Best day: Mon, Dec 7 (2 hr)" inside this sentence. The dedicated line keeps it; the
           // insight keeps the average, the finish rate and the most replayed video.
-          parts.push(t("Average per active day") + ": " + fmt(sum / keys.length));
+          parts.push(t("Average per active day") + ": " + fmt(sum / keys.length) + insNote);
         }
       }
       try {
