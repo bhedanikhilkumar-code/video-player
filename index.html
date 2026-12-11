@@ -71887,20 +71887,45 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // Measured at load, three runs of three: duration Infinity -> 5.917 and no frame from the end was presented -
   // only the first frame, media time 0. The same probe on a press DID present the end frame (39ms, media time 5.92),
   // which is why it belongs here rather than behind the press. One probe per file, recorded on the element.
+  // Round 8808: the probe must not land on a press. Measured: play pressed 170ms after a headerless file was
+  // chosen started the element, the probe's seek to the end landed 60ms later, and the file sat paused at 5.92 for
+  // ever - the person pressed play on a 6s clip and got a finished one. So the probe waits before it starts and
+  // never runs for a file that has been played at all, and if a press does land while it is running the probe puts
+  // the playhead back where it was pressed from and resumes, rather than leaving the file at the end.
   function resolveLengthAtLoad8806() {
     var v = vid;
     if (!v || !v.getAttribute("src")) return;
     if (v.dataset.lenProbe8806) return;                        // one probe per file
     if (v.duration !== Infinity) return;                       // a real length, or no file, pays nothing
     if (v.readyState < 2) return;
+    if (v.dataset.lenPending8808) return;                      // already waiting to probe this file
+    v.dataset.lenPending8808 = "1";
+    setTimeout(function () {
+      delete v.dataset.lenPending8808;
+      if (v.dataset.lenProbe8806) return;
+      if (v.dataset.lenPlayed8808) return;                     // played at some point: leave it alone
+      if (!v.paused) return;
+      if (v.duration !== Infinity || v.readyState < 2) return;
+      probeNow8808();
+    }, 300);
+  }
+  function probeNow8808() {
+    var v = vid;
     v.dataset.lenProbe8806 = "running";
     var at = v.currentTime || 0;
     function settle(state) {
       v.removeEventListener("durationchange", settle);
       clearTimeout(timer);
+      if (v.dataset.lenProbe8806 !== "running") return;
       v.dataset.lenProbe8806 = state;
+      if (!(isFinite(v.duration) && v.duration > 0)) return;
+      if (v.dataset.lenPlayed8808) {                           // a press landed during the probe: give it back
+        v.currentTime = Math.min(at, v.duration);
+        if (v.paused) v.play();
+        return;
+      }
       if (!v.paused) return;                                   // play wins: never drag a playing file back
-      if (isFinite(v.duration) && v.duration > 0) v.currentTime = Math.min(at, v.duration);
+      v.currentTime = Math.min(at, v.duration);
     }
     var timer = setTimeout(function () { settle("gaveup"); }, 800);
     v.addEventListener("durationchange", function onDur() {
@@ -71913,7 +71938,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // headerless file loaded after the first was never probed - measured: file A resolved to 5.917 and marked
   // "done", then file B loaded with duration Infinity and stayed there, because the mark from A still said done.
   // A new resource starts with no mark.
-  function clearLengthMark8807() { try { delete vid.dataset.lenProbe8806; } catch (e) { vid.dataset.lenProbe8806 = ""; } }
+  function clearLengthMark8807() { try { delete vid.dataset.lenProbe8806; delete vid.dataset.lenPlayed8808; delete vid.dataset.lenPending8808; } catch (e) { vid.dataset.lenProbe8806 = ""; } }
+  vid.addEventListener("play", function () { vid.dataset.lenPlayed8808 = "1"; });
   vid.addEventListener("loadstart", clearLengthMark8807);
   vid.addEventListener("emptied", clearLengthMark8807);
   vid.addEventListener("loadeddata", resolveLengthAtLoad8806);
