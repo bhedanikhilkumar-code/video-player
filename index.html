@@ -1396,14 +1396,16 @@ body:has(#playerDock.is-mini):has(.vp-lock-veil) #vpToast{
    clears the pill keeps clearing it, now above the dock as well. */
 /* Round 7540 (vp-pill-above-keyboard-7540): the pill clears the dock, but the keyboard wins - with the
    keyboard open the dock is behind it too, so the pill sits just above the keyboard instead. */
-body:has(#playerDock.is-mini) #sleepPill{bottom:max(calc(var(--vp-pill-kb,0px) + 8px),min(calc(38px + env(safe-area-inset-bottom,0px) + var(--vp-dock-h,0px) + var(--vp-pill-kb,0px)),calc(100dvh - 66px - var(--vp-pill-kb,0px))))}
+/* Round 7542 (vp-pill-clears-dock-7548): clearing the dock clears the keyboard as well, so the dock term
+   keeps no keyboard height; the keyboard floor is separate and the cap keeps the pill on screen. */
+body:has(#playerDock.is-mini) #sleepPill{bottom:max(calc(var(--vp-pill-kb,0px) + 8px),min(calc(38px + env(safe-area-inset-bottom,0px) + var(--vp-dock-h,0px)),calc(100dvh - 66px)))}
 body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:min(calc(44px + env(safe-area-inset-bottom,0px) + var(--vp-pill-h,52px) + var(--vp-kb,0px) + var(--vp-dock-h,0px)),calc(100dvh - 64px))}
 body:has(#playerDock.is-mini) #vpToast{bottom:min(calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-dock-h,0px)),calc(100dvh - 64px))}
 /* Round 7541 (vp-note-follows-keyboard-7541): the keyboard wins over the dock. Adding the dock's
    height on top of the keyboard's pushed a docked note off the top edge (top -2 on a 390x844 phone).
    While a keyboard is open the note sits just above it, clearing the sleep pill when one is showing. */
 html.vp-kb-open body:has(#playerDock.is-mini) #vpToast{bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px))}
-html.vp-kb-open body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:calc(44px + env(safe-area-inset-bottom,0px) + var(--vp-pill-h,52px) + var(--vp-kb,0px))}
+html.vp-kb-open body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:min(calc(max(calc(var(--vp-pill-kb,0px) + 8px),calc(38px + env(safe-area-inset-bottom,0px) + var(--vp-dock-h,0px))) + var(--vp-pill-h,52px) + 8px),calc(100dvh - 64px))}
 @media (orientation:landscape) and (max-height:520px) and (prefers-reduced-motion:reduce){body:has(#playerDock.is-mini) #vpToast.show{animation-name:none}}
 @media (orientation:landscape) and (max-height:520px){
   /* Round 3375: on a landscape phone the dock sits beside the note, not under it, so the note
@@ -1451,7 +1453,7 @@ html.vp-kb-open body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bott
   /* Round 3360: the sleep timer's pill had the same ride-up, so on a wide window it parked 642px
      above the bottom edge - a control floating in the middle of the screen. It keeps the bottom
      edge here too, and the note that clears it stays above it. */
-  body:has(#playerDock.is-mini) #sleepPill{bottom:max(calc(var(--vp-pill-kb,0px) + 8px),min(calc(14px + env(safe-area-inset-bottom,0px) + var(--vp-pill-kb,0px)),calc(100dvh - 66px - var(--vp-pill-kb,0px))))}
+  body:has(#playerDock.is-mini) #sleepPill{bottom:max(calc(var(--vp-pill-kb,0px) + 8px),min(calc(14px + env(safe-area-inset-bottom,0px)),calc(100dvh - 66px)))}
   /* Round 3361: a centred note grew past the dock column once the cap allowed a long message, and
      the dock painted over its last words. Here it sits beside the dock, the same way it does on a
      landscape phone, so it can never reach into it. */
