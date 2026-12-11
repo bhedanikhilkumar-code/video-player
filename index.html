@@ -46904,7 +46904,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var KEY296 = "vp-greet296.v1";
     var today296 = dayKey(new Date());
     try { if (localStorage.getItem(KEY296) === today296) return; } catch (e) {}
-    var y = new Date(Date.now() - 86400000), ySecs = Math.floor((stats.days && stats.days[dayKey(y)]) || 0);
+    // Round 7642 fix: "yesterday" was found by subtracting 24 hours of milliseconds, which on the
+    // 25 hour day a clock change makes lands on today again - at 23:30 that day the greeting told
+    // the user they watched today's hour yesterday. The calendar day before today, the rule round
+    // 7622 put on the panel's day steps.
+    var y = dayAgo(1), ySecs = Math.floor((stats.days && stats.days[dayKey(y)]) || 0);
     var unfinished = lib.hist.filter(function (x) { return x && typeof x.t === "number" && x.t > 5 && !x.done; });
     if (!ySecs && !lib.queue.length && !unfinished.length) return;
     function paint296() {
