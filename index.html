@@ -51754,7 +51754,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       active=item;counts=null;status="Source opened. Press Play if playback does not start.";
       $("lpLinkIn303").value=item.url;
       if(!window.__lpShowUrl303(item.url)){active=null;status="The link player is not ready yet - pick a file once, then try the link.";paint();return;}
-      paint();var p=v.play();if(p&&p.catch)p.catch(function(){if(active===item){status=v.error?"This media link could not play. Choose another link or use Media queue recovery.":"Tap Play on the local player to continue. Your browser blocked automatic playback.";paint();}});
+      paint();var smQ349=$("lpSessionMsg");if(smQ349&&window.__vpStickyReplace5553)window.__vpStickyReplace5553(smQ349,"Playing this link.");var p=v.play();if(p&&p.catch)p.catch(function(){if(active===item){status=v.error?"This media link could not play. Choose another link or use Media queue recovery.":"Tap Play on the local player to continue. Your browser blocked automatic playback.";paint();}});
     }
     function paint(){
       var oldList=$("mediaLinkQueueRows347"), focused=document.activeElement, focusRow=focused&&focused.closest("li[data-media-url]"), focusKey=focusRow&&oldList.contains(focusRow)?focusRow.dataset.mediaUrl:null, focusAction=focused&&focused.dataset.mediaAction, focusIndex=focusRow?Array.from(oldList.children).indexOf(focusRow):0;
@@ -51766,6 +51766,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       queue.forEach(function(item,i){var li=document.createElement("li"),b=button("Play",function(){open(item);}),host=document.createElement("small"),row=document.createElement("div");li.dataset.mediaUrl=item.url;b.dataset.mediaAction="play";li.style.cssText="padding:10px;border:1px solid var(--hairline);border-radius:14px;background:var(--card);min-width:0";b.textContent=(i+1)+". "+item.name;b.style.cssText="max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left";if(item===active){b.classList.add("active");b.setAttribute("aria-current","true");}host.textContent=new URL(item.url).host;host.style.cssText="display:block;margin:6px 0;overflow-wrap:anywhere";row.className="row";var up=button("Move up",function(){var j=queue.indexOf(item);if(j>0){queue.splice(j,1);queue.splice(j-1,0,item);paint();}}),down=button("Move down",function(){var j=queue.indexOf(item);if(j>=0&&j<queue.length-1){queue.splice(j,1);queue.splice(j+1,0,item);paint();}}),remove=button("Remove",function(){if(item===active){active=null;counts=null;status="The source changed. Pick a queued link to continue.";}queue=queue.filter(function(x){return x!==item;});paint();});up.disabled=i===0;down.disabled=i===queue.length-1;[up,down,remove].forEach(function(x,j){x.dataset.mediaAction=["up","down","remove"][j];x.setAttribute("aria-label",x.textContent+": "+item.name);row.append(x);});li.append(b,host,row);ul.append(li);});
       if(focusKey){var target=Array.from(ul.children).filter(function(li){return li.dataset.mediaUrl===focusKey;})[0]||ul.children[Math.min(focusIndex,ul.children.length-1)],control=target&&Array.from(target.querySelectorAll("button")).filter(function(b){return b.dataset.mediaAction===focusAction&&!b.disabled;})[0];(control||(target&&target.querySelector("button"))||$("mediaQueueAdd347")).focus();}
     }
+    // Round 5588: a queued link is not an address the user typed into the player, so "check the
+    // address" is advice they cannot act on. The player's failure line asks this before it
+    // decides what to say about a link that just failed.
+    window.__vpQueueLink349=function(){return !!(active&&src()===active.url);};
     window.__vpMediaQueue349={read:function(){return queue.map(function(x){return {url:x.url,name:x.name};});},replace:function(items){cancelRecovery349();queue=cleanMediaQueue349(items);active=null;auto=false;counts=null;status="Collection loaded. Pick a queued link to play.";paint();},append:function(items){return add(items);}};
     function add(items){var added=0,skipped=0;(Array.isArray(items)?items:[]).forEach(function(item){var clean=cleanMediaShelf346([item]);if(!clean.length){skipped++;return;}item=clean[0];if(queue.length>=50||queue.some(function(x){return x.url===item.url;})){skipped++;return;}queue.push({url:item.url,name:item.name});added++;});status="";counts={added:added,skipped:skipped};paint();return {added:added,skipped:skipped};}
     $("mediaQueueAdd347").onclick=function(){var a=cleanMediaShelf346([{url:$("lpLinkIn303").value.trim()}]);if(!a.length){counts=null;status="Use a direct http or https media link without a username or password. YouTube links belong in the main player.";paint();return;}add(a);};
@@ -68230,7 +68234,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var reloadFailed5587 = vid.dataset.reload5587 === "1"; if (reloadFailed5587) delete vid.dataset.reload5587;
     if (reloadFailed5587) { setFailMsg5553("The reload failed. This source is still not playable."); return; }
     var src5551=vid.getAttribute("src")||"",stopped5562=vid.currentTime>0.5;
-    if (/^https?:/i.test(src5551)) { setFailMsg5553(stopped5562?"This link stopped partway. The transfer ended before the file did, so check the connection and retry this source.":"This link could not be played. Check the address or try another link."); return; }
+    // Round 5588: a queued link that fails was answered with "Check the address or try another
+    // link" - an address the user never typed, while the queue box below already said what to
+    // do. A queued link now gets the queue's own advice.
+    var queued5588 = !stopped5562 && typeof window.__vpQueueLink349 === "function" && window.__vpQueueLink349();
+    if (/^https?:/i.test(src5551)) { setFailMsg5553(queued5588?"This media link could not play. Choose another link or use Media queue recovery.":stopped5562?"This link stopped partway. The transfer ended before the file did, so check the connection and retry this source.":"This link could not be played. Check the address or try another link."); return; }
     var f5548=localFiles[localIndex],empty5548=!!(f5548&&f5548.size===0&&/^blob:/i.test(src5551));
     // Round 5574: "or choose Next file" was offered even when this was the only file picked,
     // where Next is greyed out - advice the user cannot follow. Offer it only when a next file
