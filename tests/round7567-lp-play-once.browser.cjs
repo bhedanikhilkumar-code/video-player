@@ -1,6 +1,6 @@
 // Round 7567: checking a passage is a different job from drilling it. Play once runs from A to B and stops
 // there - no repeat and no pass counted - so a passage can be heard before a drill is set on it.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7567-lp-play-once.browser.cjs
+// Run: node tests/round7567-lp-play-once.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

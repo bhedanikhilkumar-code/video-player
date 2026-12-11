@@ -1,7 +1,7 @@
 // Round 7598: a chip beside the frame steps saves the frame at the playhead as a PNG named with the source
 // and the time. A source whose host does not allow it cannot be captured at all, and that says so plainly
 // instead of saving a blank picture or doing nothing - both shapes of the refusal are checked here.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7598-lp-save-frame.browser.cjs
+// Run: node tests/round7598-lp-save-frame.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

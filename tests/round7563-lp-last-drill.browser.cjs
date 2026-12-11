@@ -1,7 +1,7 @@
 // Round 7563: the finish line was a toast, so how many passes a drill ran and what speed it reached was gone a
 // few seconds later. The loop box keeps the last result on screen until the next drill starts or another file
 // opens.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7563-lp-last-drill.browser.cjs
+// Run: node tests/round7563-lp-last-drill.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

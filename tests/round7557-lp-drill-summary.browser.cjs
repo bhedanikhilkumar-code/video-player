@@ -1,7 +1,7 @@
 // Round 7557: a counted drill ended with "Practice loop finished: 2 passes", which never said what the ladder
 // did. The finish line now carries the speed the drill started at and the speed it reached, and stays the old
 // line when the speed never moved.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7557-lp-drill-summary.browser.cjs
+// Run: node tests/round7557-lp-drill-summary.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

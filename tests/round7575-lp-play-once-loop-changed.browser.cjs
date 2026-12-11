@@ -1,7 +1,7 @@
 // Round 7575: Play once is armed for one loop. Trimming an end, typing a new end or setting A again left it
 // armed, so the changed loop played a single pass and stopped as if Play once had been pressed for it. The
 // armed pass now belongs to the loop it was armed on and is dropped the moment that loop changes.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7575-lp-play-once-loop-changed.browser.cjs
+// Run: node tests/round7575-lp-play-once-loop-changed.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes})=>{
   await boot();

@@ -1,7 +1,7 @@
 // Round 7616: one control that walks A, then B, then A again, for comparing the two ends by eye. It is a plain
 // button that keeps its focus, so a keyboard reader Tabs to it once and presses Enter or Space to keep cycling.
 // There is no new key: every letter and nearly every punctuation key on the page is already bound.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7616-next-end-cycles-with-the-keyboard.browser.cjs
+// Run: node tests/round7616-next-end-cycles-with-the-keyboard.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

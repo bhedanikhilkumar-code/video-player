@@ -1,6 +1,6 @@
 // Round 7602: R clicked the player card's loop chip, which only flips the YouTube preference, so with a local
 // file open the chip read "Loop on" while the file played through once. R now acts on the file that is open.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7602-r-key-loops-the-file.browser.cjs
+// Run: node tests/round7602-r-key-loops-the-file.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

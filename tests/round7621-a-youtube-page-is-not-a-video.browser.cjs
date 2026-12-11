@@ -4,7 +4,7 @@
 // to do with a URL that carries no video. Those links now load nothing and say what the thing is. The cross-site
 // sentence is kept for pages where it is true (another site that will not play here), and a real YouTube video
 // still opens in the main player.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7621-a-youtube-page-is-not-a-video.browser.cjs
+// Run: node tests/round7621-a-youtube-page-is-not-a-video.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 const PAGE='That is a YouTube page, not a video. Open the video itself and copy its link.';
 const CROSS='This link would not play here - the site may not allow playing on other pages. Try the Downloader below instead.';

@@ -2,7 +2,7 @@
 // drilled ten times came back as an endless loop. The count is now part of the remembered row, changing
 // it while the loop is remembered updates that row, and a row saved before this round (no count) comes
 // back as an endless loop rather than a broken one.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7549-lp-loop-count-remembered.browser.cjs
+// Run: node tests/round7549-lp-loop-count-remembered.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

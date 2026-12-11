@@ -6,7 +6,7 @@
 // carries the elapsed time and stops asserting a fraction.
 // The clip is built here with ffmpeg (-f webm -live 1 writes no duration), the way 8216 taught, and the test
 // says in words that it skipped if ffmpeg is missing rather than passing quietly.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round8802-a-file-with-no-known-length.browser.cjs
+// Run: node tests/round8802-a-file-with-no-known-length.browser.cjs
 const assert=require('node:assert/strict'),cp=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
 const run=require('./round445-harness.cjs');
 let b64=null;

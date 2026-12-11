@@ -1,6 +1,6 @@
 // Round 7610: a recording could only be cancelled, which threw away everything captured so far. There is now a
 // stop that keeps the part already recorded and says how much of the span it kept. Cancel still discards.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7610-clip-stop-keeps-what-was-recorded.browser.cjs
+// Run: node tests/round7610-clip-stop-keeps-what-was-recorded.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

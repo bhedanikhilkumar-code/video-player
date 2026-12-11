@@ -2,7 +2,7 @@
 // drilled had to be found again every time. The loop box's "Remember this loop" chip keeps it per file,
 // keyed by name, size and last-modified time like the other per-file memories, and brings it back.
 // The files are handed to the picker with a fixed last-modified time so "the same file" is the same file.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7547-lp-loop-memory-local.browser.cjs
+// Run: node tests/round7547-lp-loop-memory-local.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

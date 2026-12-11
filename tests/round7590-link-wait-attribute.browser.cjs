@@ -2,7 +2,7 @@
 // reading the watchdog's own sentence - so a wording change or a translation would have broken it. The state
 // is a read-only data attribute on the player now: "none" while nothing has gone quiet, "no-media" once the
 // watchdog has said so, and back to "none" as soon as a file or a link that answers arrives.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7590-link-wait-attribute.browser.cjs
+// Run: node tests/round7590-link-wait-attribute.browser.cjs
 const assert=require('node:assert/strict');
 require('./round538-harness.cjs')(async({p,c,errors})=>{
   const KEY='This link has not sent any media yet. The host may be slow or blocking it. Check the address, then retry this source.';

@@ -2,7 +2,7 @@
 // played" while the row for that file looked exactly like the two that play, and it was even marked active - so
 // the list claimed the broken file was the one playing. The row now carries the failure, written from the same
 // function that writes the error line, and the next file that loads wipes it.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7617-queue-row-shows-a-failed-file.browser.cjs
+// Run: node tests/round7617-queue-row-shows-a-failed-file.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,files,errors})=>{
   await boot();

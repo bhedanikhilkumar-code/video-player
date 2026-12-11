@@ -1,7 +1,7 @@
 // Round 7607: once the player measures the file's frame size, the Step size picker still said 30 fps while the
 // step was the file's own 12, so the one control that names a rate named the wrong one. The picker now carries
 // the file's own rate as its first choice and is on it until a reader picks a number instead.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7607-step-size-shows-the-file.browser.cjs
+// Run: node tests/round7607-step-size-shows-the-file.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

@@ -1,6 +1,6 @@
 // Round 7611: the progress line said how far into the span the recording was but never how long was left, which
 // is the number someone watching a real-time recording is waiting on.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7611-clip-progress-shows-time-left.browser.cjs
+// Run: node tests/round7611-clip-progress-shows-time-left.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

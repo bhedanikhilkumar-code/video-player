@@ -1,7 +1,7 @@
 // Round 7550: when a remembered practice loop came back, the two typed loop fields stayed empty while
 // the loop was running - only the Set A / Set B buttons ever filled them. The fields show the loop that
 // came back, so editing it starts from what is actually looping.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7550-lp-loop-typed-boxes-on-restore.browser.cjs
+// Run: node tests/round7550-lp-loop-typed-boxes-on-restore.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

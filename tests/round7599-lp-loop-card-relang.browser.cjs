@@ -1,7 +1,7 @@
 // Round 7599: the loop card painted its labels once and never again, so a live language switch left the
 // practice drill in English until a reload, while the cards beside it repainted at once. It registers the
 // same relang hook they use, so every label in the box follows the switch.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7599-lp-loop-card-relang.browser.cjs
+// Run: node tests/round7599-lp-loop-card-relang.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

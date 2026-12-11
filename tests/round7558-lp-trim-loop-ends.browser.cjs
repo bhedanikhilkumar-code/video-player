@@ -2,7 +2,7 @@
 // used to mean setting both ends again. Four chips move one end by a quarter second, holding repeats, and an
 // end can never reach the other. Trimming is session-only: the ladder, the pass count and the remembered row
 // are left exactly as they were.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7558-lp-trim-loop-ends.browser.cjs
+// Run: node tests/round7558-lp-trim-loop-ends.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

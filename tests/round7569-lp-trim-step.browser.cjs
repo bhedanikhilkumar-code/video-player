@@ -1,7 +1,7 @@
 // Round 7569: the trim chips move a quarter second a press, which frames a note but is slow for cutting a
 // long passage down. A step switch beside them makes the same chips move a whole second, the active chip
 // says which step is in force, and the hold-to-repeat moves by that same step.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7569-lp-trim-step.browser.cjs
+// Run: node tests/round7569-lp-trim-step.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes})=>{
   await boot();

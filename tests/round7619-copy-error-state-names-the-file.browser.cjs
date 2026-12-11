@@ -3,7 +3,7 @@
 // had said about it. It now copies the file, the code word and its number, and the sentence the player already
 // shows. With no error it copies nothing and says so instead of putting "None" on the clipboard, which reads
 // like an error code to whoever receives it.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7619-copy-error-state-names-the-file.browser.cjs
+// Run: node tests/round7619-copy-error-state-names-the-file.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,files,errors})=>{
   await boot();

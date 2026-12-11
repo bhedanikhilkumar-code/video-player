@@ -1,7 +1,7 @@
 // Round 7574: Play once is armed for one loop. Clearing that loop left it armed, so the next loop the user
 // set played a single pass and stopped as if they had pressed Play once for it. Dropping the loop now drops
 // the armed pass with it, and the undo that brings the loop back does not bring the armed pass back.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7574-lp-play-once-cleared.browser.cjs
+// Run: node tests/round7574-lp-play-once-cleared.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes})=>{
   await boot();

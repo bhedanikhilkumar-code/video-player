@@ -2,7 +2,7 @@
 // The memory only recorded speeds picked from the speed chip row, so a speed chosen with one of the
 // preset buttons (Speed to 1.5x, Speed to 0.75x, Speed up a little...) was never remembered and the
 // file came back at whatever speed the file before it had left on the video.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round3367-lp-per-file-speed-any-button.browser.cjs
+// Run: node tests/round3367-lp-per-file-speed-any-button.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,files,boot,pick,errors})=>{
   await boot();await pick(files);

@@ -1,7 +1,7 @@
 // Round 7596: a mid-playback drop and a file that never decoded both arrive as MediaError 4, and the card
 // cannot tell them apart from the error alone. The player now says whether this source ever produced a frame:
 // data-hasplayed "yes" once playback started, "no" for a fresh source and for one that never played.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7596-has-played-attribute.browser.cjs
+// Run: node tests/round7596-has-played-attribute.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

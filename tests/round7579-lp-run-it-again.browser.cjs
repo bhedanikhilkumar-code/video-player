@@ -3,7 +3,7 @@
 // again" chip that re-arms the same passage, pass count and ladder in one press.
 // Pinned here: after the last pass the player stops on B (paused) and the loop stays, so the result line never
 // describes a state the player is not in.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7579-lp-run-it-again.browser.cjs
+// Run: node tests/round7579-lp-run-it-again.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes})=>{
   await boot();

@@ -9,7 +9,7 @@
 // Both are right. The assertions sit off exact ends (12.5, 14.0, 16.5) on purpose: pinning that difference would
 // pin a browser behaviour, and a future Chromium change would fail this test for a reason that is not ours. If you
 // see the two disagree at exactly a cue's end time, that is this, not a regression.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7618-subtitle-paths-agree.browser.cjs
+// Run: node tests/round7618-subtitle-paths-agree.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 const VTT='WEBVTT\n\n00:00:02.000 --> 00:00:04.000\nfirst cue\n\n00:00:06.000 --> 00:00:08.000\nsecond cue\n\n00:00:10.000 --> 00:00:12.000\nthird cue\n';
 run(async({p,boot,bytes,errors})=>{

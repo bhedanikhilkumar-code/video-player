@@ -1,7 +1,7 @@
 // Round 7592: the two loop handles were identical, so at a glance neither said which end it was. The start
 // handle carries one grip line and the end handle two, a shape that reads at any size where a letter inside a
 // 16px handle would not. This is a look change only: dragging and the arrow keys behave exactly as before.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7592-lp-handle-grips.browser.cjs
+// Run: node tests/round7592-lp-handle-grips.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

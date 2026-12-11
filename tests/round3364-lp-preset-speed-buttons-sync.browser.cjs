@@ -1,7 +1,7 @@
 // Round 3364: the preset speed buttons must leave the speed chip row in step.
 // Speed to half, 2x, 1.25x and the rest set the rate straight on the video and toasted, so the
 // chip row kept showing the old speed as the chosen one and the next file came back at the old rate.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round3364-lp-preset-speed-buttons-sync.browser.cjs
+// Run: node tests/round3364-lp-preset-speed-buttons-sync.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,files,boot,pick,errors})=>{
   await boot();await pick(files);

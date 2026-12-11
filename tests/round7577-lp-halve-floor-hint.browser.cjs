@@ -1,7 +1,7 @@
 // Round 7577: a loop cannot be shorter than half a second, so at that floor Halve and Halve here can do
 // nothing - and they did nothing silently, which reads as a broken chip. They now say the loop is as small
 // as it can get, and leave it alone.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7577-lp-halve-floor-hint.browser.cjs
+// Run: node tests/round7577-lp-halve-floor-hint.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes})=>{
   await boot();

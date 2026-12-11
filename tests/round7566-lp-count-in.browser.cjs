@@ -1,7 +1,7 @@
 // Round 7566: a drill that starts the instant you press Restart gives no time to get the instrument up. With
 // Count in on, Restart waits three beats. Any adjustment, Escape or a tap cancels it, so a pass can never start
 // while the user is still changing the loop.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7566-lp-count-in.browser.cjs
+// Run: node tests/round7566-lp-count-in.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

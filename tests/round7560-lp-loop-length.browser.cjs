@@ -1,6 +1,6 @@
 // Round 7560: trimming an end a quarter second at a time is shaping the length of the passage, so the loop
 // line now says that length ("A 0:05 / B 0:12 - 7s - Loop active"), and it follows every trim.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7560-lp-loop-length.browser.cjs
+// Run: node tests/round7560-lp-loop-length.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

@@ -1,7 +1,7 @@
 // Round 7595: the recovery card's countdown is not the only thing that can end a retry, so the retry state
 // is published on the player instead of being readable only from the card: "pending" while a retry is owned,
 // "none" otherwise, always present, written only where the retry itself starts and ends.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7595-retry-state-attribute.browser.cjs
+// Run: node tests/round7595-retry-state-attribute.browser.cjs
 const assert=require('node:assert/strict');
 require('./round538-harness.cjs')(async({p,c,errors})=>{
   const state=()=>p.evaluate(()=>document.getElementById('lpVideo').dataset.retrystate);
