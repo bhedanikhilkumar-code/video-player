@@ -3363,6 +3363,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <p class="hint" id="backupAge" role="status"></p>
       <div class="row" id="autoBkRow296" style="margin-top:6px;align-items:center;gap:8px;flex-wrap:wrap"><span class="label" id="autoBkLab296">Automatic backup</span><span class="chips" id="autoBkChips296"></span></div>
       <p class="hint" id="dataSize" role="status"></p>
+      <p class="hint" id="dataWhere8128" hidden></p>
       <details class="faq" id="storageCard298"><summary id="storageSum298">Manage app storage</summary><p class="hint" id="storageHint298"></p><div id="storageRows298"></div></details>
       <details class="faq" id="lockCard322"><summary id="lockSum322">Lock a backup</summary><p class="hint" id="lockDesc322">Lock a backup file with a passphrase, so only someone who knows it can open the file. Everything happens on this device - the file and the passphrase never leave it. If you forget the passphrase, nobody can open the locked file, not even you.</p><div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><input id="lockPass322" type="password" autocomplete="off" placeholder="Passphrase" aria-label="Passphrase for locking a backup" style="min-width:170px"><button class="chip" id="lockGo322" type="button">Lock a backup file</button><button class="chip" id="unlockGo322" type="button">Unlock a locked file</button><input id="lockFile322" type="file" accept="application/json,.json" hidden><input id="unlockFile322" type="file" accept="application/json,.json" hidden></div><p class="hint" id="lockMsg322" role="status"></p></details>
       <div class="tip-card backup-remind" id="backupRemind" hidden>
@@ -20134,12 +20135,24 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       if (cached > 0) parts.push(T("offline app and pictures: {size}").replace("{size}", fmt8127(cached)));
       var idb = Number(d.indexedDB);
       if (idb > 0) parts.push(T("saved files and frames: {size}").replace("{size}", fmt8127(idb)));
+      // Round 8128 (w2): the card could show those saved bytes and could not act on them - its Clear
+      // chips only ever remove vp- keys from localStorage - so a person reading a two megabyte line had
+      // nowhere to go. Both stores already have their own way to remove files: the Offline file shelf
+      // card removes a copy per file, and the frame gallery clears its frames. So this is a pointer,
+      // not a second button: two places that delete the same bytes would be a worse defect than one
+      // that cannot, because the person has to work out which one is authoritative.
+      var where = $("dataWhere8128");
+      if (where) {
+        where.textContent = idb > 0 ? T("Saved files and frames are removed in the Offline file shelf and the frame gallery, not here.") : "";
+        where.hidden = !(idb > 0);
+      }
       if (!parts.length) return;
       el.textContent = T("App data on this device: {size}").replace("{size}", size) + " \u00b7 " + parts.join(" \u00b7 ");
     }).catch(function () {});
   }
   Object.assign(TR_MSG, { "offline app and pictures: {size}": ["\u0911\u092b\u093c\u0932\u093e\u0907\u0928 \u0910\u092a \u0914\u0930 \u091a\u093f\u0924\u094d\u0930: {size}", "\u0a91\u0aab\u0ab2\u0abe\u0a87\u0aa8 \u0a8f\u0aaa \u0a85\u0aa8\u0ac7 \u0a9a\u0abf\u0aa4\u0acd\u0ab0\u0acb: {size}"] });
   Object.assign(TR_MSG, { "saved files and frames: {size}": ["सेव की फ़ाइलें और फ़्रेम: {size}", "સાચવેલી ફાઇલો અને ફ્રેમ: {size}"] });
+  Object.assign(TR_MSG, { "Saved files and frames are removed in the Offline file shelf and the frame gallery, not here.": ["सेव की गई फ़ाइलें और फ़्रेम ऑफ़लाइन फ़ाइल शेल्फ और फ़्रेम गैलरी में हटाए जाते हैं, यहाँ नहीं.", "સાચવેલી ફાઇલો અને ફ્રેમ ઑફલાઇન ફાઇલ શેલ્ફ અને ફ્રેમ ગેલરીમાં દૂર થાય છે, અહીં નહિં."] });
   Object.assign(TR_MSG, { "Could not snooze this reminder: browser storage is full or blocked. Export a backup to free the space.": ["यह याद दिलाना टाला नहीं जा सका: ब्राउज़र में जगह भरी या बंद है. जगह खाली करने के लिए बैकअप निकालें.", "આ યાદ ટાળી શકાઈ નહીં: બ્રાઉઝરમાં જગ્યા ભરાયેલી કે બ્લોક છે. જગ્યા ખાલી કરવા બૅકઅપ નિકાસ કરો."] });
   (window.__relang = window.__relang || []).push(dataSizePaint);
   dataSizePaint();
