@@ -71148,7 +71148,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var d=c.dataset.trim;c.disabled=(d.charAt(0)==="a")?loopA===null:loopB===null;
     });
     var cnt=(lpLoopLimit>0&&loopB!==null)?" · "+T("Pass {a} of {b}").replace("{a}",Math.min(lpLoopCount+1,lpLoopLimit)).replace("{b}",lpLoopLimit):"";
-    $("lpLoopMsg").textContent=(loopA!==null?"A "+lfmt(loopA)+" ":"")+(loopB!==null?" / B "+lfmt(loopB)+" · "+T("Loop active")+cnt:T("Set A, then set B at least 0.5 seconds later."));
+    // Round 7560: trimming an end a quarter second at a time is shaping the length of the passage, so the
+    // loop line says that length instead of leaving it to be worked out in your head.
+    var len7560=(loopA!==null&&loopB!==null)?((Math.round((loopB-loopA)*10)/10)+"s"):"";
+    $("lpLoopMsg").textContent=(loopA!==null?"A "+lfmt(loopA)+" ":"")+(loopB!==null?" / B "+lfmt(loopB)+(len7560?" · "+len7560:"")+" · "+T("Loop active")+cnt:T("Set A, then set B at least 0.5 seconds later."));
     lpLoopPaint();
   }
   (function(){
