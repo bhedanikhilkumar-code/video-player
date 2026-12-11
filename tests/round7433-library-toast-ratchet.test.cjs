@@ -261,3 +261,23 @@ assert.ok(unguarded.length <= 34, 'round 7443: unguarded library toasts over the
   });
 });
 console.log('round 7443 ok: ' + unguarded.length + ' library toasts still unchecked (cap 34) and the queue/bin/snooze claims stay guarded');
+
+// Round 7444: the smart-list, calendar and pick-bar chips (single-line handlers).
+assert.ok(unguarded.length <= 26, 'round 7444: unguarded library toasts over the 26 cap: ' + unguarded.slice(0, 8).join(' | '));
+[
+  "toastUndo(T('Mix replaced the queue:')",
+  "toastUndo(T('Tag replaced the queue:')",
+  'toastUndo(T("Today\'s plan replaced the queue:")',
+  "toastUndo(T('Woven playlists replaced the queue:')",
+  "toastUndo(T('Woven playlists added to the queue:')",
+  "toastUndo(T('Removed from Watch later'),function(){lib.later=snap;",
+  "toastUndo(T('{n} appended. {m} did not fit.')",
+].forEach(function (claim) {
+  const hits = lines.filter(function (l) { return l.indexOf(claim) >= 0; });
+  assert.ok(hits.length, 'claim not found: ' + claim);
+  hits.forEach(function (line) {
+    const at = line.indexOf(claim);
+    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7444: claim lost its guard: ' + claim);
+  });
+});
+console.log('round 7444 ok: ' + unguarded.length + ' library toasts still unchecked (cap 26) and the smart-list/calendar claims stay guarded');
