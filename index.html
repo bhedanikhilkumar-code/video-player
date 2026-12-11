@@ -20734,7 +20734,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         else {
           var twShown7519 = fmtWatchSeconds7515(twSecs), lwShown7519 = fmtWatchSeconds7515(lwSecs);
           if (twShown7519 === lwShown7519) cmp = T("same as last week");
-          else cmp = Math.abs(Math.round((twShown7519 - lwShown7519) / lwShown7519 * 100)) + "% " + T(twShown7519 > lwShown7519 ? "more than last week" : "less than last week");
+          // Round 7643 fix: a week a minute ahead of a five hour week printed "0% more than last
+          // week" - a comparison that reads as no change beside the figure it prints, which is that
+          // minute. A gap under one percent says "<1%" now, the rule rounds 7517 and 7521 put on the
+          // share rows and the finish rate, and the words carry the direction.
+          else {
+            var wkPct7643 = Math.abs(Math.round((twShown7519 - lwShown7519) / lwShown7519 * 100));
+            cmp = (wkPct7643 === 0 ? T("<1%") : wkPct7643 + "%") + " " + T(twShown7519 > lwShown7519 ? "more than last week" : "less than last week");
+          }
         }
         // Round 3471 fix: at 320 wide the comparison broke inside itself ("18% less than last" then
         // "week"), so the sentence lost its meaning. The total and the comparison are separate
@@ -20796,6 +20803,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // difference the figures do not show is 0% instead of a plus sign on nothing.
         var curShown7519 = fmtWatchSeconds7515(curS), prevShown7519 = fmtWatchSeconds7515(prevS);
         var pct = Math.round((curShown7519 - prevShown7519) / prevShown7519 * 100);
+        // Round 7643 fix: same gap on this line - 5 hr 1 min against 5 hr printed "+0%". When the
+        // two figures differ but the percentage rounds to nothing it reads "+<1%" or "-<1%", so the
+        // sign still says which way and the size never claims there was no change.
+        var pctTxt7643 = (pct === 0 && curShown7519 !== prevShown7519) ? (curShown7519 > prevShown7519 ? "+" : "-") + T("<1%") : (pct > 0 ? "+" : "") + pct + "%";
         var mLoc2 = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
         mcmpEl.hidden = false;
         // Round 3456 fix: the compared days ran straight into the time with no separator, so the
@@ -20804,7 +20815,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 3472 fix: same treatment as the Yesterday line - the percentage, the days it covers and
         // the time are separate unbreakable items, stacked one per line on a narrow screen with the dot
         // hidden, so a figure never leaves the words that explain it. The text is unchanged.
-        statsItems3464(mcmpEl, "", [T("Vs last month") + ": " + (pct > 0 ? "+" : "") + pct + "%", prevD.toLocaleDateString(mLoc2, { month: "long" }) + " " + cmpFromDay + "-" + cutDay, fmtWatch(prevS)], " \u00b7 ");
+        statsItems3464(mcmpEl, "", [T("Vs last month") + ": " + pctTxt7643, prevD.toLocaleDateString(mLoc2, { month: "long" }) + " " + cmpFromDay + "-" + cutDay, fmtWatch(prevS)], " \u00b7 ");
       }
     }
     // Round 3455 feature: the "Vs last month" line compares only the same days, so last month's own total
