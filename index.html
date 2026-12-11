@@ -58638,6 +58638,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 TR_MSG["Could not play"] = ["नहीं चल सका", "ચાલી શક્યું નહીં"]
 TR_MSG["Finished - press play to watch again."] = ["खत्म - दोबारा देखने के लिए प्ले दबाएं.", "ખતમ - ફરી જોવા માટે પ્લે દબાવો."]
 TR_MSG["The length is not known yet - play a moment, then set B."] = ["फ़ाइल की लंबाई अभी पता नहीं है - थोड़ा चलाकर फिर B तय करें.", "ફાઇલની લંબાઈ હજી ખબર નથી - થોડું ચલાવીને પછી B નક્કી કરો."]
+TR_MSG["The length is not known yet - play a moment, then try again."] = ["फ़ाइल की लंबाई अभी पता नहीं है - थोड़ा चलाकर फिर कोशिश करें.", "ફાઇલની લંબાઈ હજી ખબર નથી - થોડું ચલાવીને પછી ફરી પ્રયાસ કરો."]
 TR_MSG["There is no error to copy."] = ["कॉपी करने के लिए कोई त्रुटि नहीं है।", "કૉપી કરવા માટે કોઈ ભૂલ નથી."];
 TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", "{name} ચાલી શક્યું નહીં"]
     Object.assign(TR_MSG, {
@@ -71674,6 +71675,46 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // saved progress survived. It was written straight into the element with no record of owning it, so the
   // language pass could not rebuild it and, because no file is loaded afterwards, put the bare-page hint there
   // instead: the one sentence a person wants to read after closing was the one a language switch deleted.
+  // Round 8805: thirteen jump controls - middle, near end, quarters, the percent jumps, play from the middle,
+  // play the last seconds, pause at the middle, pause near the end - all refused silently on a file whose length
+  // the element did not know: each handler begins with a guard that returns when duration is not a positive
+  // number, so pressing one moved nothing, said nothing and looked broken. The length is knowable: one seek far
+  // past the end makes the element work it out (measured on a headerless webm: Infinity -> 5.917 in 22ms), and
+  // after that every one of those handlers works untouched. So the press is taken, the length is resolved, and
+  // the same chip is pressed again - no handler's arithmetic is rewritten, and each keeps its own toast.
+  // The resolution is not synchronous (duration is still Infinity immediately after the seek), so this waits for
+  // durationchange, with a fallback that says so instead of leaving the press unanswered. 400ms is not a measured
+  // requirement - the measured resolve is 22ms - it is headroom for a slower machine, and firing early costs only
+  // a sentence, since nothing has moved yet.
+  (function () {
+    var jump8805 = ["lpMidBtn", "lpEndBtn", "lpQuarterBtn", "lpThreeQBtn", "lpHalfBtn", "lpJump20Btn", "lpJump95Btn", "lpTenPctBtn", "lpNinetyPctBtn", "lpPlayMidBtn", "lpPlayLastBtn", "lpPauseMidBtn", "lpPauseEndBtn"];
+    document.addEventListener("click", function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+      if (!el || jump8805.indexOf(el.id) < 0) return;
+      var v = vid;
+      if (!v) return;
+      if (isFinite(v.duration) && v.duration > 0) return;          // the length is known: the chip does its own work
+      ev.stopPropagation(); ev.preventDefault();                    // take the press, resolve, then press again
+      var settled = false;
+      function resolved() {
+        if (settled) return;
+        if (!(isFinite(v.duration) && v.duration > 0)) return;
+        settled = true;
+        v.removeEventListener("durationchange", resolved);
+        clearTimeout(timer);
+        el.click();
+      }
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        v.removeEventListener("durationchange", resolved);
+        setStickyMsg5570(function () { return T("The length is not known yet - play a moment, then try again."); }, "The length is not known yet - play a moment, then try again.");
+      }, 400);
+      v.addEventListener("durationchange", resolved);
+      v.currentTime = 1e101;
+      resolved();                                                   // it may already be known by the time the seek is issued
+    }, true);
+  })();
   function setClosedLine8803() {
     fileLine5555 = null;
     setStickyMsg5570(function () { return T("Files closed. Your chapters and saved progress are kept."); }, "Files closed. Your chapters and saved progress are kept.");
