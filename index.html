@@ -30305,7 +30305,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // Round 7353: the select panel's add and move stopped at the 50-video caps without a word, and a
       // full queue was reported as "Already in that list." - the rows that did not fit are counted now.
       if (need()) return; var n = 0, snap = lib.queue.slice(), sp = qPos, fullQ7353 = 0;
-      pickRows().forEach(function (x) { if (findIn(lib.queue, x.id) >= 0) return; if (lib.queue.length >= 50) { fullQ7353++; return; } lib.queue.push({ id: x.id, title: x.title }); n++; });
+      // Round 7396: Add to queue rebuilt each ticked row as {id, title}, so a pinned row landed in the queue unpinned
+      // and without its note, and the queue's clean-up chips could then drop it. The row's own fields travel with it now.
+      pickRows().forEach(function (x) {
+        if (findIn(lib.queue, x.id) >= 0) return;
+        if (lib.queue.length >= 50) { fullQ7353++; return; }
+        var q = { id: x.id, title: x.title };
+        if (x.pin === true) q.pin = true;
+        if (typeof x.why === "string" && x.why.trim()) q.why = x.why;
+        lib.queue.push(q); n++;
+      });
       if (n) { saveLib(); renderLib(); toastUndo(T("Added to the queue") + " " + n + (fullQ7353 ? " " + fullQ7353 + " " + T("left out - the queue holds 50 videos.") : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored")); } else toast(fullQ7353 ? T("The queue is full at 50 videos.") : T("Already in that list."));
       chosen = {}; decorate(); count();
     });
