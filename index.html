@@ -1825,6 +1825,9 @@ html.mini-left #playerDock.is-mini { inset: auto auto calc(16px + env(safe-area-
 #playerDock.is-mini #miniBar { position: relative; height: 5px; touch-action: none; cursor: pointer; }
 #playerDock.is-mini #miniBar::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; bottom: -4px; }
 #playerDock.is-mini #miniBar:active { height: 8px; }
+/* Round 3388: the progress line's padded hit area reaches into the scrollable
+   control row. Let the controls take their own touches in the shared strip. */
+#playerDock.is-mini #miniTools { position: relative; z-index: 1; }
 </style>
 <style id="r35-mini-fit">
 /* Mini player buttons stay on one line and fit small phones */
