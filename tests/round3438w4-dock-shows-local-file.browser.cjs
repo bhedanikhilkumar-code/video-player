@@ -105,6 +105,25 @@ await p.locator('#langBtn').click();await p.waitForTimeout(700);
 await p.locator('#langBtn').click();await p.waitForTimeout(700);
 const enPrompt=await p.evaluate(()=>document.getElementById('phText').textContent);
 assert.equal(enPrompt,'Enter a link above to play a video here','and back in English when the page is back in English ('+enPrompt+')');
+// A file longer than an hour: the time must not run the minutes column past 60 ("120:00" for two hours).
+await p.setViewportSize({width:320,height:568});
+await p.evaluate(()=>{const e=document.querySelector('#a11yBig');if(e&&!e.checked)e.click();});
+await p.setInputFiles('#lpFile','/tmp/lecture-on-linear-algebra-part-three-final-version-2026-edited.mp4');
+await p.waitForTimeout(1600);
+await p.evaluate(()=>{const v=document.getElementById('lpVideo');
+ Object.defineProperty(v,'duration',{configurable:true,get:()=>7200});
+ Object.defineProperty(v,'currentTime',{configurable:true,get:()=>3600,set:()=>{}});
+ v.dispatchEvent(new Event('timeupdate'));});
+await p.waitForTimeout(500);
+const hours=await p.evaluate(()=>{const ph=document.getElementById('phText'), box=document.getElementById('placeholder');
+ const pb=box.getBoundingClientRect(), tb=ph.getBoundingClientRect();
+ const wave=box.children[2]?box.children[2].getBoundingClientRect():null;
+ return {line:ph.textContent, waveInside:wave?((wave.y+wave.height)<=pb.y+pb.height+1):null, textH:Math.round(tb.height),
+  clipped:ph.scrollWidth>ph.clientWidth+1};});
+assert.ok(/1:00:00 \/ 2:00:00$/.test(hours.line),'a two hour file reads as hours, not 120 minutes ('+hours.line+')');
+assert.equal(hours.clipped,false,'the longer time does not clip the line');
+assert.equal(hours.waveInside,true,'and the frame decoration still stays inside the box');
+assert.ok(hours.textH<=60,'the line still fits two lines at the biggest size ('+hours.textH+'px)');
 assert.deepEqual(errors,[]);
 console.log('PASS The dock now says "'+playing.ph+'" instead of the link prompt, titles the mini player, follows playback, and restores the prompt when the file is cleared');
 });
