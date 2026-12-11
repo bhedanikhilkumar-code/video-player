@@ -3446,6 +3446,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <div class="row" id="autoBkRow296" style="margin-top:6px;align-items:center;gap:8px;flex-wrap:wrap"><span class="label" id="autoBkLab296">Automatic backup</span><span class="chips" id="autoBkChips296"></span></div>
       <p class="hint" id="dataSize" role="status"></p>
       <p class="hint" id="dataWhere8128" hidden></p>
+      <p class="hint" id="dataUnread8136" hidden></p>
       <details class="faq" id="storageCard298"><summary id="storageSum298">Manage app storage</summary><p class="hint" id="storageHint298"></p><div id="storageRows298"></div></details>
       <details class="faq" id="lockCard322"><summary id="lockSum322">Lock a backup</summary><p class="hint" id="lockDesc322">Lock a backup file with a passphrase, so only someone who knows it can open the file. Everything happens on this device - the file and the passphrase never leave it. If you forget the passphrase, nobody can open the locked file, not even you.</p><div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><input id="lockPass322" type="password" autocomplete="off" placeholder="Passphrase" aria-label="Passphrase for locking a backup" style="min-width:170px"><button class="chip" id="lockGo322" type="button">Lock a backup file</button><button class="chip" id="unlockGo322" type="button">Unlock a locked file</button><input id="lockFile322" type="file" accept="application/json,.json" hidden><input id="unlockFile322" type="file" accept="application/json,.json" hidden></div><p class="hint" id="lockMsg322" role="status"></p></details>
       <div class="tip-card backup-remind" id="backupRemind" hidden>
@@ -20298,6 +20299,31 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // card removes a copy per file, and the frame gallery clears its frames. So this is a pointer,
       // not a second button: two places that delete the same bytes would be a worse defect than one
       // that cannot, because the person has to work out which one is authoritative.
+      // Round 8136 (w2): a value that cannot be parsed is data the app cannot show, and until now nothing
+      // said so anywhere - a person whose device holds an unreadable store sees an empty card and has no
+      // way to know whether the store is empty or broken. This names the stores, and only the ones whose
+      // value is actually JSON that fails to parse: a value that is not JSON at all (a plain one-word
+      // setting) is not a failure, a missing key is not a failure, and an empty store is not a failure.
+      // It reports and changes nothing - no repair, no rewrite - and it uses the same JSON.parse the app's
+      // own readers use, on the same keys, rather than a second parser with its own rules.
+      var unread = $("dataUnread8136");
+      if (unread) {
+        var bad8136 = [];
+        try {
+          for (var u = 0; u < localStorage.length; u++) {
+            var uk = localStorage.key(u);
+            if (!uk || uk.indexOf("vp-") !== 0) continue;
+            var uv = localStorage.getItem(uk);
+            if (typeof uv !== "string") continue;
+            var first = uv.replace(/^\s+/, "").charAt(0);
+            if (first !== "{" && first !== "[") continue;   // not JSON-shaped: not this line's business
+            try { JSON.parse(uv); } catch (eBad8136) { bad8136.push(uk); }
+          }
+        } catch (eScan8136) {}
+        bad8136.sort();
+        unread.textContent = bad8136.length ? T("Cannot be read on this device: ") + bad8136.join(", ") + "." : "";
+        unread.hidden = !bad8136.length;
+      }
       var where = $("dataWhere8128");
       if (where) {
         where.textContent = idb > 0 ? T("Saved files and frames are removed in the Offline file shelf and the frame gallery, not here.") : "";
@@ -20309,6 +20335,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   }
   Object.assign(TR_MSG, { "offline app and pictures: {size}": ["\u0911\u092b\u093c\u0932\u093e\u0907\u0928 \u0910\u092a \u0914\u0930 \u091a\u093f\u0924\u094d\u0930: {size}", "\u0a91\u0aab\u0ab2\u0abe\u0a87\u0aa8 \u0a8f\u0aaa \u0a85\u0aa8\u0ac7 \u0a9a\u0abf\u0aa4\u0acd\u0ab0\u0acb: {size}"] });
   Object.assign(TR_MSG, { "saved files and frames: {size}": ["सेव की फ़ाइलें और फ़्रेम: {size}", "સાચવેલી ફાઇલો અને ફ્રેમ: {size}"] });
+  Object.assign(TR_MSG, { "Cannot be read on this device: ": ["\u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 \u092a\u0922\u093c\u0940 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0924\u0940\u0902: ", "\u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8 \u0aaa\u0ab0 \u0ab5\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aa4 \u0aa8\u0aa5\u0ac0: "] });
   Object.assign(TR_MSG, {
     "Not restored from the file: ": ["\u092b\u093c\u093e\u0907\u0932 \u0938\u0947 \u092c\u0939\u093e\u0932 \u0928\u0939\u0940\u0902: ", "\u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0aaa\u0ac1\u0aa8\u0ab0\u0acd\u0ab8\u0acd\u0aa5\u0abe\u0aaa\u0abf\u0aa4 \u0aa8\u0aa5\u0ac0: "],
     "Sort orders": ["\u0915\u094d\u0930\u092e \u0935\u094d\u092f\u0935\u0938\u094d\u0925\u093e", "\u0a95\u0acd\u0ab0\u0aae\u0ab5\u0acd\u0aaf\u0ab5\u0ab8\u0acd\u0aa5\u0abe"]
