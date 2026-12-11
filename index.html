@@ -20184,13 +20184,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (calLab) {
           calLab.innerHTML = "";
           calLab.appendChild(document.createTextNode(T("Watch calendar") + " \u00b7 " + T("last 14 weeks")));
+          // Round 3458: the swatches sit in a flex row that spaces them with gaps, so nothing separated the
+          // words in the text: the key read "LessMore\u00b7 full square = daily goal" to a screen reader and to
+          // a copy-paste. The row is flex, so a space between the items costs nothing on screen and is there
+          // in the text.
           var leg = document.createElement("span"); leg.className = "stats-cal-legend";
-          leg.appendChild(document.createElement("span"));
-          leg.lastChild.textContent = T("Less");
-          for (var li2 = 1; li2 <= 4; li2++) { var li3 = document.createElement("i"); li3.className = "l" + li2; leg.appendChild(li3); }
-          leg.appendChild(document.createElement("span"));
-          leg.lastChild.textContent = T("More");
-          if (calGoal > 0) { var gs = document.createElement("span"); gs.textContent = "\u00b7 " + T("full square = daily goal"); leg.appendChild(gs); }
+          var legAdd = function (node) { if (leg.childNodes.length) leg.appendChild(document.createTextNode(" ")); leg.appendChild(node); };
+          var legLess = document.createElement("span"); legLess.textContent = T("Less"); legAdd(legLess);
+          for (var li2 = 1; li2 <= 4; li2++) { var li3 = document.createElement("i"); li3.className = "l" + li2; legAdd(li3); }
+          var legMore = document.createElement("span"); legMore.textContent = T("More"); legAdd(legMore);
+          if (calGoal > 0) { var gs = document.createElement("span"); gs.textContent = "\u00b7 " + T("full square = daily goal"); legAdd(gs); }
           calLab.appendChild(document.createElement("br"));
           calLab.appendChild(leg);
         }
@@ -32861,7 +32864,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   });
   (function(){var host=$('plList');if(!host)return;
   var card=document.createElement('details');card.id='actCalCard';card.className='r239-card';
-  card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div class="ac-nav"><button type="button" class="chip" id="acPrev"></button><b id="acTitle" role="status"></b><button type="button" class="chip" id="acNext"></button></div><div class="ac-grid" id="acGrid" role="group"></div><p class="hint ac-legend"><span id="acLess"></span><i class="ac-d" data-l="0"></i><i class="ac-d" data-l="1"></i><i class="ac-d" data-l="2"></i><i class="ac-d" data-l="3"></i><span id="acMore"></span></p><p class="hint" id="acSum"></p><p class="hint" id="acDay" role="status"></p>';
+  card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div class="ac-nav"><button type="button" class="chip" id="acPrev"></button><b id="acTitle" role="status"></b><button type="button" class="chip" id="acNext"></button></div><div class="ac-grid" id="acGrid" role="group"></div><p class="hint ac-legend"><span id="acLess"></span> <i class="ac-d" data-l="0"></i><i class="ac-d" data-l="1"></i><i class="ac-d" data-l="2"></i><i class="ac-d" data-l="3"></i> <span id="acMore"></span></p><p class="hint" id="acSum"></p><p class="hint" id="acDay" role="status"></p>';
   host.parentNode.insertBefore(card,host);
   var st=document.createElement('style');st.textContent='#actCalCard .ac-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}#actCalCard .ac-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#actCalCard .ac-h{font-size:11px;text-align:center;color:var(--ink2)}#actCalCard .ac-d{aspect-ratio:1;min-height:34px;border-radius:12px;border:1px solid #8ba9a833;background:#ffffff1c;color:inherit;font:inherit;font-size:12px;padding:0;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff33}#actCalCard .ac-d[data-l="1"]{background:#2bb59a40}#actCalCard .ac-d[data-l="1"]{background:#2bb59a40}html[data-theme="dark"] #actCalCard .ac-d[data-l="1"]{background:#2bb59a73}html[data-theme="dark"] #actCalCard .ac-d[data-l="2"]{background:#2bb59ac2;color:#04231d}html[data-theme="dark"] #actCalCard .ac-d[data-l="3"]{background:#2bb59afa;color:#04231d}#actCalCard .ac-d[data-l="2"]{background:#2bb59a80}#actCalCard .ac-d[data-l="3"]{background:#2bb59ac8;color:#04231d;font-weight:700}#actCalCard .ac-d:active{transform:scale(.955)}html.calm-motion #actCalCard .ac-d:active{transform:none}#actCalCard .ac-d.today{outline:2px solid var(--teal);outline-offset:1px}#actCalCard .ac-e{visibility:hidden}html.high-contrast #actCalCard .ac-d{border:1px solid currentColor}html.high-contrast #actCalCard .ac-d[data-l="3"]{background:currentColor;color:var(--card)}#actCalCard .ac-nav .chip:disabled{opacity:.45;cursor:not-allowed}@media (max-width:420px){#actCalCard .ac-grid{gap:3px}#actCalCard .ac-d{min-height:44px}}#actCalCard .ac-legend{display:flex;align-items:center;gap:6px;margin:2px 0 4px;font-size:11px}#actCalCard .ac-legend span{margin-right:2px}#actCalCard .ac-legend .ac-d{width:14px;height:14px;min-height:0;aspect-ratio:auto;border-radius:4px;box-shadow:none;pointer-events:none;flex:0 0 auto}';document.head.appendChild(st);
   var acRove=0;
