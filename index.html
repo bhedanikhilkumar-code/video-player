@@ -4325,13 +4325,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (spills) toastEl.classList.add("vp-note-stack");
   }
   window.vpFitNote3392 = fitNote3392;
-  inlineToast3391.addEventListener("change", function () { if (toastEl && toastEl.classList.contains("show")) placeToast3391(false); });
+  // Round 3393: a note that was up while the phone turned kept the landscape stacking it
+  // was given, so in portrait its message stayed clamped to two lines and lost text.
+  inlineToast3391.addEventListener("change", function () { if (toastEl && toastEl.classList.contains("show")) { placeToast3391(false); fitNote3392(); } });
   // The main script runs in the head, so the dock does not exist yet; the meter above
   // defers the same way. Observing a missing node killed the whole app at startup.
   function watchDock3391() {
     var dock = $("playerDock");
     if (!dock) return false;
-    new MutationObserver(function () { if (toastEl && toastEl.classList.contains("show")) placeToast3391(false); })
+    new MutationObserver(function () { if (toastEl && toastEl.classList.contains("show")) { placeToast3391(false); fitNote3392(); } })
       .observe(dock, {attributes:true, attributeFilter:["class"]});
     return true;
   }
