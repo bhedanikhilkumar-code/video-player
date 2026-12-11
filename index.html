@@ -57301,11 +57301,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         return a.filter(function (x) { return x && typeof x.id === "string" && /^[A-Za-z0-9_-]{11}$/.test(x.id); }).slice(0, OFF_MAX);
       } catch (e) { return []; }
     }
-    function offWrite(a) { try { localStorage.setItem(OFF_KEY, JSON.stringify(a.slice(0, OFF_MAX))); } catch (e) {} }
+    // Round 7461: offWrite swallowed a refused write, so the Saved-while-offline inbox said a link was
+    // kept while the device had stored nothing, and its Queue all chip said the links joined the queue.
+    // The write reports itself now and the storage note speaks when it was refused.
+    function offWrite(a) { try { localStorage.setItem(OFF_KEY, JSON.stringify(a.slice(0, OFF_MAX))); return true; } catch (e) { if (typeof storageWarn === "function") storageWarn(); else if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); return false; } }
     function offAdd(id) {
       var a = offRead();
-      if (a.some(function (x) { return x.id === id; })) return false;
-      a.push({ id: id, at: Date.now() }); offWrite(a); return true;
+      if (a.some(function (x) { return x.id === id; })) return "dup";
+      a.push({ id: id, at: Date.now() }); return offWrite(a) ? "added" : "failed";
     }
     function offRemove(id) { offWrite(offRead().filter(function (x) { return x.id !== id; })); }
     var card470 = document.createElement("div");
@@ -57344,7 +57347,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           var items = offRead(), n484 = 0;
           items.forEach(function (item) { if (queueAdd("https://youtu.be/" + item.id)) n484++; });
           offWrite([]); paintOff470();
-          toast(n484 ? (n484 === 1 ? T("1 link added to the queue.") : T("{n} links added to the queue.").replace("{n}", n484)) : T("Already in the queue - nothing new was added."));
+          if (!n484) toast(T("Already in the queue - nothing new was added."));
+          else if (queueAddLastOk7455 !== false) toast(n484 === 1 ? T("1 link added to the queue.") : T("{n} links added to the queue.").replace("{n}", n484));
         });
         card470.appendChild(qa484);
       }
@@ -57374,7 +57378,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (navigator.onLine === false) {
         var id470 = parseVideoId(linkInput.value);
         if (id470) {
-          toast(offAdd(id470) ? T("Saved while offline - it will wait here for internet.") : T("This link was already saved."));
+          var add470 = offAdd(id470);
+          if (add470 === "added") toast(T("Saved while offline - it will wait here for internet."));
+          else if (add470 === "dup") toast(T("This link was already saved."));
           paintOff470();
         }
       }
