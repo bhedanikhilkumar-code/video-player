@@ -69107,6 +69107,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 7549: the count comes back with the loop. A row saved before this round has no count,
       // so it comes back as an endless loop instead of a broken one.
       lpLoopLimit = [0, 2, 3, 5, 10].indexOf(lm7547.n) >= 0 ? lm7547.n : 0;
+      lpLadder = [0, 5, 10, 20].indexOf(lm7547.l) >= 0 ? lm7547.l : 0;
+      lpLadderCap = [1.5, 2, 3].indexOf(lm7547.c) >= 0 ? lm7547.c : 2;
+      lpLadderBase = lpLadder ? (vid.playbackRate || 1) : null;
+      lpLadderPaint();
       loopText();
       // Round 7550: the typed loop fields showed nothing while the remembered loop ran, because only
       // the buttons ever filled them. They show the loop that came back now.
@@ -71026,6 +71030,33 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // The same chips now sit under the local loop, it stops on its own when the count runs
   // out, and the message shows the pass number while it runs.
   var loopA=null,loopB=null,lpLoopLimit=0,lpLoopCount=0;
+  // Round 7554: a practice ladder on the loop. A drill that repeats a passage can step the speed up on
+  // every pass, so the same bars get faster on their own. The step and its cap sit in the loop box, they
+  // ride the remembered loop, and the speed goes back to where the drill started when it ends, so a
+  // ladder never changes the speed the file opens at.
+  var lpLadder=0,lpLadderCap=2,lpLadderBase=null,lpLadderChips=[],lpLadderCapChips=[];
+  function lpLadderPaint(){
+    lpLadderChips.forEach(function(c){var on=Number(c.dataset.step)===lpLadder;c.classList.toggle("active",on);c.setAttribute("aria-pressed",String(on));});
+    lpLadderCapChips.forEach(function(c){var on=Number(c.dataset.cap)===lpLadderCap;c.classList.toggle("active",on);c.setAttribute("aria-pressed",String(on));});
+    var line=$("lpLadderLine7554"); if(!line)return;
+    line.textContent=lpLadder?(T("Ladder:")+" +"+lpLadder+"% "+T("a pass, up to")+" "+lpLadderCap+"x \u00b7 "+T("now")+" "+(Math.round((vid.playbackRate||1)*100)/100)+"x"):T("Ladder off: every pass keeps the same speed.");
+  }
+  function lpLadderStep(){ var v=vid.playbackRate||1; return Math.min(lpLadderCap, Math.round(v*(1+lpLadder/100)*100)/100); }
+  function lpLadderApply(r){
+    if(window.__vpSetRate3364) window.__vpSetRate3364(r); else vid.playbackRate=r;
+    if(window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(r);
+  }
+  function lpLadderTick(){
+    if(!lpLadder)return;
+    if(lpLadderBase===null)lpLadderBase=vid.playbackRate||1;
+    var next=lpLadderStep();
+    if(next-(vid.playbackRate||1)>0.004)lpLadderApply(next);
+    lpLadderPaint();
+  }
+  function lpLadderReset(){
+    if(lpLadder&&lpLadderBase!==null&&Math.abs((vid.playbackRate||1)-lpLadderBase)>0.004)lpLadderApply(lpLadderBase);
+    lpLadderBase=null; lpLadderPaint();
+  }
   var lpLoopChips=[];
   function lpLoopPaint(){lpLoopChips.forEach(function(c){c.classList.toggle("active",Number(c.dataset.n)===lpLoopLimit);c.setAttribute("aria-pressed",String(Number(c.dataset.n)===lpLoopLimit));});}
   function loopText(){
@@ -71055,6 +71086,26 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function labPaint(){lab.textContent=T("Repeat:");}
     (window.__relang=window.__relang||[]).push(labPaint);labPaint();
   })();
+  (function(){
+    var box=$("lpLoopBox");if(!box)return;
+    var row=document.createElement("div");row.className="row";row.id="lpLadderRow7554";row.style.marginTop="6px";
+    var lab=document.createElement("span");lab.className="hint";lab.id="lpLadderLab7554";lab.textContent=T("Practice ladder:");row.appendChild(lab);
+    row.setAttribute("role","group");row.setAttribute("aria-labelledby","lpLadderLab7554");
+    [0,5,10,20].forEach(function(n){
+      var c=document.createElement("button");c.type="button";c.className="chip";c.dataset.step=n;c.textContent=n===0?T("Off"):"+"+n+"%";
+      c.addEventListener("click",function(){lpLadder=n;lpLadderBase=n?(vid.playbackRate||1):null;lpLadderPaint();});
+      row.appendChild(c);lpLadderChips.push(c);
+    });
+    var capLab=document.createElement("span");capLab.className="hint";capLab.id="lpLadderCapLab7554";capLab.textContent=T("up to");row.appendChild(capLab);
+    [1.5,2,3].forEach(function(v){
+      var c=document.createElement("button");c.type="button";c.className="chip";c.dataset.cap=v;c.textContent=v+"x";
+      c.addEventListener("click",function(){lpLadderCap=v;lpLadderPaint();});
+      row.appendChild(c);lpLadderCapChips.push(c);
+    });
+    var line=document.createElement("p");line.className="hint";line.id="lpLadderLine7554";row.appendChild(line);
+    box.insertBefore(row,$("lpLoopMsg"));
+    (window.__relang=window.__relang||[]).push(lpLadderPaint);lpLadderPaint();
+  })();
   function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;loopText();}
   // Round 7547: the practice loop was forgotten the moment the file closed, so a passage you were
   // drilling had to be found again every time. "Remember this loop" keeps it per file - keyed by the
@@ -71076,7 +71127,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var k = lpLoopKey7547(); if (!k) return false;
     var o = lpLoops7547();
     delete o[k];
-    if (a != null && b != null) o[k] = { a: a, b: b, n: lpLoopLimit };
+    if (a != null && b != null) o[k] = { a: a, b: b, n: lpLoopLimit, l: lpLadder, c: lpLadderCap };
     var ks = Object.keys(o); while (ks.length > 25) delete o[ks.shift()];
     try { localStorage.setItem(LPLOOP7547, JSON.stringify(o)); return true; } catch (e) { return false; }
   }
@@ -71098,7 +71149,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   })();
   $("lpSetA").addEventListener("click",function(){if(!isFinite(vid.duration)||vid.duration<=0)return;loopA=vid.currentTime;loopB=null;lpLoopCount=0;loopText();});
   $("lpSetB").addEventListener("click",function(){if(loopA===null)return;if(vid.currentTime<loopA+.5){$("lpLoopMsg").textContent=T("Choose B after A.");return;}loopB=vid.currentTime;lpLoopCount=0;loopText();});
-  $("lpLoopClear").addEventListener("click",resetLocalLoop);
+  $("lpLoopClear").addEventListener("click",function(){lpLadderReset();resetLocalLoop();});
   // Typed loop ends: Set A / Set B only take the playhead, so an exact passage (1:23 to 1:41) meant scrubbing for it.
   (function(){
     var box=$("lpLoopBox");if(!box)return;
@@ -71121,11 +71172,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   })();
   vid.addEventListener("timeupdate",function(){
     if(loopA===null||loopB===null||vid.paused||vid.currentTime<loopB)return;
-    if(lpLoopLimit>0){lpLoopCount++;if(lpLoopCount>=lpLoopLimit){var n=lpLoopLimit;resetLocalLoop();toast(T("Practice loop finished: {n} passes.").replace("{n}",n));return;}}
+    lpLadderTick();
+    if(lpLoopLimit>0){lpLoopCount++;if(lpLoopCount>=lpLoopLimit){var n=lpLoopLimit;lpLadderReset();resetLocalLoop();toast(T("Practice loop finished: {n} passes.").replace("{n}",n));return;}}
     vid.currentTime=loopA;loopText();
   });
   vid.addEventListener("ended",function(){if(loopA!==null&&loopB!==null){
-    if(lpLoopLimit>0){lpLoopCount++;if(lpLoopCount>=lpLoopLimit){var n2=lpLoopLimit;resetLocalLoop();toast(T("Practice loop finished: {n} passes.").replace("{n}",n2));return;}}
+    lpLadderTick();
+    if(lpLoopLimit>0){lpLoopCount++;if(lpLoopCount>=lpLoopLimit){var n2=lpLoopLimit;lpLadderReset();resetLocalLoop();toast(T("Practice loop finished: {n} passes.").replace("{n}",n2));return;}}
     vid.currentTime=loopA;localPlay();}});
 
   // Round 278 new 4: File info for local files. Until now the app never said what a chosen
