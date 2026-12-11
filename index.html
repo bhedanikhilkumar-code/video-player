@@ -16737,14 +16737,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // which keeps the bold as the "active" look and leaves the row still.
     function reserveScopeWidths() {
       var chips = wrap.querySelectorAll("button[data-scope]");
-      Array.prototype.forEach.call(chips, function (x) { x.style.minWidth = ""; });
-      Array.prototype.forEach.call(chips, function (x) {
-        var was = x.style.fontWeight;
-        x.style.fontWeight = "700";
-        var bold = x.getBoundingClientRect().width;
-        x.style.fontWeight = was;
-        x.style.minWidth = Math.ceil(bold) + "px";
-      });
+      // Round 6070 fix (w2): this measured each chip on its own - bold it, read its width, unbold it,
+      // next chip - so every read forced a fresh layout of the page. Seven chips meant seven layouts
+      // per language switch, and in the heavy state (video playing, queue editor open) the first of
+      // them alone blocked the main thread for 123 ms. Bold them all first, then read them all in one
+      // pass, then put the weights back: one layout instead of seven.
+      var was = [], bold = [];
+      Array.prototype.forEach.call(chips, function (x, i) { was[i] = x.style.fontWeight; x.style.minWidth = ""; x.style.fontWeight = "700"; });
+      Array.prototype.forEach.call(chips, function (x, i) { bold[i] = x.getBoundingClientRect().width; });
+      Array.prototype.forEach.call(chips, function (x, i) { x.style.fontWeight = was[i]; x.style.minWidth = Math.ceil(bold[i]) + "px"; });
     }
     reserveScopeWidths();
     (window.__relang = window.__relang || []).push(reserveScopeWidths);
