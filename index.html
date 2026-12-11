@@ -41877,7 +41877,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       clearSave();var rA=tA,rB=tB,audioOnly=!!$('clipAudio277').checked;
       go.disabled=true;cancel.hidden=false;stopped7610=false;captured7610=0;if(stopK)stopK.hidden=false;
       state.textContent=T('Recording clip')+' \u00b7 '+ft(rA)+' \u2192 '+ft(rB);
-      recordRange(rA,rB,audioOnly,function(el,total){state.textContent=T('Recording clip')+' \u00b7 '+ft(el)+' / '+ft(total)+' ('+Math.min(99,Math.floor(el/total*100))+'%)';},clipFmt()).then(function(blob){
+      // Round 7611: the progress line said how far in it was but never how long was left, which is the
+      // number a person waits on. It reads elapsed / span (percent) and then the time left.
+      recordRange(rA,rB,audioOnly,function(el,total){state.textContent=T('Recording clip')+' \u00b7 '+ft(el)+' / '+ft(total)+' ('+Math.min(99,Math.floor(el/total*100))+'%)'+' \u00b7 '+T('{n} left').replace('{n}',ft(Math.max(0,total-el)));},clipFmt()).then(function(blob){
         go.disabled=false;cancel.hidden=true;
         url=URL.createObjectURL(blob);save.href=url;var base=clipBase();save.setAttribute('download',(base?base+'-':'')+(audioOnly?'clip-audio.':'clip.')+clipFmt());var cap=clipVtt(rA,rB);if(cap){capUrl=URL.createObjectURL(new Blob([cap],{type:'text/vtt'}));var cl2=$('clipCap277');cl2.href=capUrl;cl2.setAttribute('download',(base?base+'-':'')+'clip.vtt');cl2.hidden=false;}save.hidden=false;watchOne588=url;var wg588=$('clipWatchGo588');wg588.hidden=false;wg588.onclick=function(){clipWatch588(watchOne588);};if(stopK)stopK.hidden=true;state.textContent=(stopped7610?(T('Stopped early: kept {n} of the span.').replace('{n}',ft(Math.max(0,captured7610-rA))+' / '+ft(rB-rA))+' '):'')+T('Clip ready - save it with the button.');
       },function(err){
