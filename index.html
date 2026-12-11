@@ -2501,6 +2501,15 @@ summary { overflow-wrap: anywhere; }
 #dl-body .actions { flex-wrap: wrap; }
 #dl-body .actions > * { flex: 1 1 96px; min-width: 0; overflow-wrap: anywhere; padding-left: 8px; padding-right: 8px; }
 </style>
+<style id="round8318-card-fit-2">
+/* Round 8318 (worker 4): the same defect as 8316/8317 in the cards those rounds did not reach - a control wider
+   than the box it lives in, at 200% text zoom. Measured at a 160px viewport with the sweep that found the first
+   batch: 24 controls across twelve cards, from "Line up my evening" at 170px in a 108px card down to "Paste a
+   link" at 6px over. Same lever, and it is the one 8317 proved: max-width and min-width let the control shrink to
+   the card, and overflow-wrap: anywhere is what lets the word inside it break instead of holding the box open
+   (break-word leaves min-content alone - the failure 8315 measured). No card width changes and no breakpoint. */
+#ytTakeCard .chip, #ytTakeCard button, #ytTakeCard select, #laterPickRow .chip, #laterPickRow button, #laterPickRow select, #mixCard .chip, #mixCard button, #mixCard select, #duelCard .chip, #duelCard button, #duelCard select, #clipCut277 .chip, #clipCut277 button, #clipCut277 select, #queueList .chip, #queueList button, #queueList select, #remindCard517 .chip, #remindCard517 button, #remindCard517 select, #chanImportRow .chip, #chanImportRow button, #chanImportRow select, #pairStage446 .chip, #pairStage446 button, #pairStage446 select, #slRules478 .chip, #slRules478 button, #slRules478 select, #mediaCollectionForm349 .chip, #mediaCollectionForm349 button, #mediaCollectionForm349 select, #gsList .chip, #gsList button, #gsList select { max-width: 100%; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+</style>
 </head>
 <body>
 <a class="skip-link" id="skipLink" href="#player">Skip to the player</a>
