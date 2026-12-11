@@ -28820,13 +28820,18 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var sum = 0; all.forEach(function (r) { sum += r.s; });
     all.slice(0, 10).forEach(function (r) {
       var row = document.createElement("div"); row.className = "hint"; row.setAttribute("role", "listitem");
-      row.textContent = r.c + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + Math.round(r.s / sum * 100) + "%";
+      // Round 7517 fix: a channel with a whole minute of watching printed "0%" beside its own
+      // minute, because a share under half a percent rounds to zero and the row then contradicted
+      // the time next to it. The row says "<1%" now, so the share never reads as nothing.
+      var pct7517 = Math.round(r.s / sum * 100);
+      row.textContent = r.c + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + (pct7517 === 0 ? T("<1%") : pct7517 + "%");
       chanList3448.appendChild(row);
     });
     var note = document.createElement("div"); note.className = "hint"; note.textContent = T("of time on videos with a known channel");
     chanList3448.appendChild(note);
   }
   Object.assign(TR_MSG, {
+    "<1%": ["<1%", "<1%"],
     "Channel breakdown": ["\u091a\u0948\u0928\u0932 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0a9a\u0ac7\u0aa8\u0ab2 \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"],
     "Hide channel breakdown": ["\u091a\u0948\u0928\u0932 \u0938\u0942\u091a\u0940 \u091b\u093f\u092a\u093e\u090f\u0902", "\u0a9a\u0ac7\u0aa8\u0ab2 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9b\u0ac1\u0aaa\u0abe\u0ab5\u0acb"],
     "of time on videos with a known channel": ["\u091c\u093f\u0928 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u093e \u091a\u0948\u0928\u0932 \u092a\u0924\u093e \u0939\u0948 \u0909\u0928\u0915\u0947 \u0938\u092e\u092f \u092e\u0947\u0902 \u0938\u0947", "\u0a9c\u0ac7 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0a9a\u0ac7\u0aa8\u0ab2 \u0a96\u0aac\u0ab0 \u0a9b\u0ac7 \u0aa4\u0ac7\u0aa8\u0abe \u0ab8\u0aae\u0aaf\u0aae\u0abe\u0a82\u0aa5\u0ac0"]
