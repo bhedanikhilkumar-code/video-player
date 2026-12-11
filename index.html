@@ -20468,7 +20468,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // device keeps - not when the first day simply held less than a second.
       var sinceCut = dayKey(new Date(Date.now() - 100 * 86400000));
       var firstK = "", sinceN = 0;
-      Object.keys(stats.days).forEach(function (k) { var s5 = Math.floor(stats.days[k] || 0); if (s5 > 0 && k > sinceCut) { sinceN++; if (!firstK || k < firstK) firstK = k; } });
+      // Round 7591 fix: this counted the days after the cut while pruneDays() keeps the cut day
+      // itself, so the first day the device still holds was left out of the count - the CSV listed
+      // it and the since line did not, and a device whose only watched day was that one hid the
+      // line altogether while the rest of the panel had watching to show.
+      Object.keys(stats.days).forEach(function (k) { var s5 = Math.floor(stats.days[k] || 0); if (s5 > 0 && k >= sinceCut) { sinceN++; if (!firstK || k < firstK) firstK = k; } });
       sinceEl.hidden = !firstK;
       if (firstK) {
         var sLoc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
