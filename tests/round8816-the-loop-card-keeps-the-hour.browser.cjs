@@ -3,6 +3,8 @@
 // "A 1:00:00  / B 1:01:20 · 80s · Loop active" above boxes reading "60:00" and "61:20", and the two handles'
 // value text - what a screen reader says for the slider - read "60:00" and "61:20". The card line used lfmt; the
 // boxes and the handles each formatted their own m:ss.
+// Round 8817 corrected one expectation below: this test first pinned the typed box on whole seconds ("0:12" beside a
+// 0:12.5 handle), which was the same floor 8817 fixed. The box now reads 0:12.5, the value the loop actually holds.
 // Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round8816-the-loop-card-keeps-the-hour.browser.cjs
 const assert=require('node:assert/strict'),fs=require('fs'),os=require('os'),path=require('path'),cp=require('child_process');
 const run=require('./round445-harness.cjs');
