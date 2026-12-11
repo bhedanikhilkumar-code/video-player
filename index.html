@@ -4995,8 +4995,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (i < 0) return;
     lib.favs[i].pin = !lib.favs[i].pin;
     var nowPinned = lib.favs[i].pin;
-    saveLib(); renderLib();
-    toast(nowPinned ? T("Pinned to the top") : T("Pin removed"));
+    var okLib7432_1 = saveLib(); renderLib();
+    if (okLib7432_1 !== false) toast(nowPinned ? T("Pinned to the top") : T("Pin removed"));
   }
   // Pin in Watch later (round 130): the same pin favourites already had, now on
   // Watch later rows too - a small pin button on every row floats that video to
@@ -5015,8 +5015,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (i < 0) return;
     lib.later[i].pin = !lib.later[i].pin;
     var nowPinned = lib.later[i].pin;
-    saveLib(); renderLib();
-    toast(nowPinned ? T("Pinned to the top") : T("Pin removed"));
+    var okLib7432_1 = saveLib(); renderLib();
+    if (okLib7432_1 !== false) toast(nowPinned ? T("Pinned to the top") : T("Pin removed"));
   }
   function toggleLater(id) {
     var i = findIn(lib.later, id);
@@ -5477,8 +5477,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
     resetShuffle();
     queueForceNext465([item.id]);
-    saveLib(); renderLib();
-    toast(T("Will play next"));
+    var okLib7432_2 = saveLib(); renderLib();
+    if (okLib7432_2 !== false) toast(T("Will play next"));
   }
   // Queue total time (round 82): how long the whole queue runs, from the lengths the app
   // has learned for videos you played; unknown lengths are said so honestly.
@@ -5833,8 +5833,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     fillList(histList, histView(), histEmptyMsg5607(), T("☆ Save"), function (item) { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id); }, null, [{ label: function (item) { return item.keep320 === true ? "\u{1F4CC}" : "\u{1F4CD}"; }, aria: function (item) { return item.keep320 === true ? T("Kept in history - tap to stop keeping") : T("Keep this row in history - the tidy-up chips will not remove it"); }, cls: "pin-chip", on: function (item) { return item.keep320 === true; }, fn: function (item) {
       var hi320 = findIn(lib.hist, item.id); if (hi320 < 0) return;
       if (lib.hist[hi320].keep320 === true) delete lib.hist[hi320].keep320; else lib.hist[hi320].keep320 = true;
-      saveLib(); renderLib();
-      toast(lib.hist[hi320].keep320 === true ? T("Kept in history") : T("No longer kept"));
+      var okLib7432_9 = saveLib(); renderLib();
+      if (okLib7432_9 !== false) toast(lib.hist[hi320].keep320 === true ? T("Kept in history") : T("No longer kept"));
     } }, { label: T("Remove"), fn: function (item) {
       var i = findIn(lib.hist, item.id);
       if (i >= 0) { var snapH = lib.hist.slice(); lib.hist.splice(i, 1); saveLib(); renderLib(); if (typeof libSay === "function") libSay(T("Removed from history.")); toastUndo(T("Removed from history."), function () { lib.hist = snapH; saveLib(); renderLib(); }, T("History restored")); }
@@ -5926,8 +5926,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (item.pin === true) itQ7379.pin = true;
       if (typeof item.why === "string" && item.why.trim()) itQ7379.why = item.why;
       lib.queue.push(itQ7379);
-      resetShuffle(); saveLib(); renderLib();
-      toast(T("Added to queue"));
+      resetShuffle(); var okLib7432_3 = saveLib(); renderLib();
+      if (okLib7432_3 !== false) toast(T("Added to queue"));
     } };
   }
   function plRowAction() {
@@ -7293,8 +7293,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     lib.queue = lib.queue.slice(0, at).concat(items, lib.queue.slice(at));
     if (qPos < 0 && qAfter >= 0) qAfter = at;
     items.forEach(function (x) { if (!x.title) fetchTitle(x.id); });
-    resetShuffle(); queueForceNext465(items.map(function (x) { return x.id; })); saveLib(); renderLib(); linkInput.value = "";
-    toast(items.length === 1 ? T("Queued to play next") : items.length + " " + T("videos queued to play next"));
+    resetShuffle(); queueForceNext465(items.map(function (x) { return x.id; })); var okLib7432_4 = saveLib(); renderLib(); linkInput.value = "";
+    if (okLib7432_4 !== false) toast(items.length === 1 ? T("Queued to play next") : items.length + " " + T("videos queued to play next"));
     if (!iframe) playQueueAt(at);
     if (newIds.length > add.length) showLibErr(T("The queue holds up to 50 videos. Extra links were skipped."));
   });
@@ -36958,12 +36958,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         $("cbQ259").addEventListener("click", function () {
           hide(); if (findIn(lib.queue, bar.vid) >= 0) { toast(T("Already in the queue")); return; }
           if (lib.queue.length >= 50) { toast(T("The queue is full at 50 videos.")); return; }
-          lib.queue.push({ id: bar.vid, title: "" }); saveLib(); renderLib(); toast(T("Added to the queue"));
+          lib.queue.push({ id: bar.vid, title: "" }); var okLib7432_5 = saveLib(); renderLib(); if (okLib7432_5 !== false) toast(T("Added to the queue"));
         });
         $("cbL259").addEventListener("click", function () {
           hide(); if (findIn(lib.later, bar.vid) >= 0) { toast(T("Already in Watch later")); return; }
           if (lib.later.length >= 50) { toast(T("Watch later is full (50 videos).")); return; }
-          lib.later.unshift({ id: bar.vid, title: "" }); saveLib(); renderLib(); toast(T("Saved to Watch later"));
+          lib.later.unshift({ id: bar.vid, title: "" }); var okLib7432_6 = saveLib(); renderLib(); if (okLib7432_6 !== false) toast(T("Saved to Watch later"));
         });
         $("cbX259").addEventListener("click", hide);
       }
@@ -41984,8 +41984,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var at = (qPos >= 0 && qPos < lib.queue.length) ? qPos + 1 : (qPos < 0 && qAfter >= 0) ? Math.min(qAfter, lib.queue.length) : 0;
         lib.queue = lib.queue.slice(0, at).concat([{ id: id, title: titleFor(id) }], lib.queue.slice(at));
         if (qPos < 0 && qAfter >= 0) qAfter = at;
-        fetchTitle(id); resetShuffle(); saveLib(); renderLib();
-        toast(T("Queued to play next"));
+        fetchTitle(id); resetShuffle(); var okLib7432_7 = saveLib(); renderLib();
+        if (okLib7432_7 !== false) toast(T("Queued to play next"));
         if (!iframe) playQueueAt(at);
         return;
       }
@@ -41993,8 +41993,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         closeSheet();
         if (findIn(lib.queue, id) >= 0) { toast(T("That video is already in the queue.")); return; }
         if (lib.queue.length >= 50) { showLibErr(T("The queue holds up to 50 videos. Extra links were skipped.")); return; }
-        lib.queue.push({ id: id, title: titleFor(id) }); fetchTitle(id); saveLib(); renderLib();
-        toast(T("Added to queue"));
+        lib.queue.push({ id: id, title: titleFor(id) }); fetchTitle(id); var okLib7432_3 = saveLib(); renderLib();
+        if (okLib7432_3 !== false) toast(T("Added to queue"));
         return;
       }
       if (a === "later") { closeSheet(); toggleLater(id); return; }
@@ -45821,8 +45821,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function togglePinQueue297(id) {
     var i = findIn(lib.queue, id); if (i < 0) return;
     if (lib.queue[i].pin) delete lib.queue[i].pin; else lib.queue[i].pin = true;
-    saveLib(); renderLib();
-    toast(lib.queue[i].pin ? T("Pinned in the queue - clean-up chips keep it.") : T("Unpinned."));
+    var okLib7432_8 = saveLib(); renderLib();
+    if (okLib7432_8 !== false) toast(lib.queue[i].pin ? T("Pinned in the queue - clean-up chips keep it.") : T("Unpinned."));
   }
   // Video card (round 298 new 5): the moment card shares one saved second, but telling a
   // friend about the video itself - the song, the lecture, the recipe - had no picture,
