@@ -43558,14 +43558,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       return ids;
     }
     function forget(id) {
+      // Round 8241: every write here reported nothing, so "Forgotten." was said over a store that still held the
+      // memory - on a full device the video stayed remembered and the person was told it was gone.
+      var ok8241 = true;
       KEYS.forEach(function (k) {
         var m = read(k);
-        if (m[id] !== undefined) { delete m[id]; write(k, m); }
+        if (m[id] !== undefined) { delete m[id]; if (!write(k, m)) ok8241 = false; }
         try {
           var o = JSON.parse(localStorage.getItem(k + ".o") || "[]");
           if (Array.isArray(o) && o.indexOf(id) >= 0) localStorage.setItem(k + ".o", JSON.stringify(o.filter(function (x) { return x !== id; })));
-        } catch (e) {}
+        } catch (e) { ok8241 = false; }
       });
+      return ok8241;
     }
     function paint() {
       if ($("vmemH280")) $("vmemH280").textContent = T("Remembered videos");
@@ -43597,7 +43601,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         del.addEventListener("click", function () {
           var snap = {};
           KEYS.forEach(function (k) { snap[k] = localStorage.getItem(k); snap[k + ".o"] = localStorage.getItem(k + ".o"); });
-          forget(id); paint();
+          // Round 8241: say Forgotten. only when it was; a refused write leaves the memory in place and the one
+          // storage warning speaks for it instead.
+          var forgotOk8241 = forget(id); paint();
+          if (forgotOk8241 !== true) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW8241) {} return; }
           toastUndo(T("Forgotten."), function () {
             Object.keys(snap).forEach(function (k) { try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) {} });
             paint();
