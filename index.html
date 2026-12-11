@@ -2960,7 +2960,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <p class="hint" id="lpWarn" hidden>Above 200% the sound can distort. Protect your ears and speakers.</p>
         <p class="hint" id="lpFileErr" role="status" hidden></p>
         <div class="lib-head"><h3 id="lpSpeedH">Speed</h3></div>
-        <div class="row" id="lpSpeeds"></div>
+        <div class="row" id="lpSpeeds" role="group" aria-labelledby="lpSpeedH"></div>
         <div class="lib-head"><h3 id="lpSubH">Subtitles file</h3></div>
         <div class="row">
           <button class="chip" id="lpSubBtn" type="button">Load .srt / .vtt / .ass / .lrc file</button>
@@ -67639,8 +67639,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   pzRender302();
   }
   [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3].forEach(function (r) {
-    var b = document.createElement("button"); b.className = "chip" + (r === lp.rate ? " active" : ""); b.type = "button"; b.textContent = r + "x";
-    b.addEventListener("click", function () { vid.playbackRate = r; lp.rate = r; saveLp(); [].forEach.call(sp.children, function (c) { c.classList.toggle("active", c === b); }); if (window.__vpSpeedHud) window.__vpSpeedHud(r); });
+    // Round 3322 fix: the chips showed the chosen speed only as colour, so a screen reader user could not hear which
+    // speed was on. Each chip now carries aria-pressed, kept in step wherever the speed changes (here, on click, and
+    // when a file loads with the kept speed), like the YouTube speed chips and the pitch chips beside these.
+    var b = document.createElement("button"); b.className = "chip" + (r === lp.rate ? " active" : ""); b.type = "button"; b.textContent = r + "x"; b.setAttribute("aria-pressed", r === lp.rate ? "true" : "false");
+    b.addEventListener("click", function () { vid.playbackRate = r; lp.rate = r; saveLp(); [].forEach.call(sp.children, function (c) { c.classList.toggle("active", c === b); c.setAttribute("aria-pressed", c === b ? "true" : "false"); }); if (window.__vpSpeedHud) window.__vpSpeedHud(r); });
     sp.appendChild(b);
   });
   function show(url, local) {
@@ -67648,7 +67651,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (curUrl && curUrl.indexOf("blob:") === 0) URL.revokeObjectURL(curUrl);
     $("lpClose").disabled=false; curUrl = url; vid.src = url; vid.hidden = false; ctl.hidden = false; vid.playbackRate = lp.rate;
     if (typeof LP_DEF === "string" && sessionMsg) sessionMsg.textContent = T(LP_DEF); // round 303 fix 4: clear any earlier "could not be played" line now that a new file is loading
-    [].forEach.call(sp.children, function (c) { c.classList.toggle("active", c.textContent === lp.rate + "x"); });
+    [].forEach.call(sp.children, function (c) { c.classList.toggle("active", c.textContent === lp.rate + "x"); c.setAttribute("aria-pressed", c.textContent === lp.rate + "x" ? "true" : "false"); });
   }
   // Round 303 new 1 hook: the direct-link row lives in the main closure (where TR_MSG
   // is reachable); it plays through this one bridge so the real show() path is used.
