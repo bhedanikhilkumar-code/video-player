@@ -19894,7 +19894,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // numbers. The title clamps on its own now and the numbers sit beside it, always visible.
         var span = document.createElement("span"); span.className = "stats-li-text";
         var tSpan = document.createElement("span"); tSpan.className = "stats-li-title"; tSpan.textContent = v.title;
-        var nSpan = document.createElement("span"); nSpan.className = "stats-li-nums"; nSpan.textContent = fmtWatch(v.secs) + (v.plays ? " \u00b7 " + v.plays + " " + (v.plays === 1 ? T("play") : T("plays")) : ""); // Round 3442 fix: "2x" stayed Latin in Hindi and Gujarati; use the translated plays word like the total line.
+        // Round 3482 fix: a video that was opened but never watched sat in this list as "0 sec" - the
+        // wording the rest of the panel dropped in rounds 3445 and 3478. With no time and no plays it
+        // says "No watching"; a video with plays but no time shows just its plays, since "No watching"
+        // beside "3 plays" would contradict itself.
+        var nParts = [];
+        if (v.secs > 0) nParts.push(fmtWatch(v.secs));
+        if (v.plays > 0) nParts.push(v.plays + " " + (v.plays === 1 ? T("play") : T("plays")));
+        if (!nParts.length) nParts.push(T("No watching"));
+        var nSpan = document.createElement("span"); nSpan.className = "stats-li-nums"; nSpan.textContent = nParts.join(" \u00b7 "); // Round 3442 fix: "2x" stayed Latin in Hindi and Gujarati; use the translated plays word like the total line.
         span.appendChild(tSpan); span.appendChild(nSpan);
         open.appendChild(img); open.appendChild(span);
         open.addEventListener("click", function () { linkInput.value = "https://youtu.be/" + v.id; loadVideo(null, null, undefined, true); });
