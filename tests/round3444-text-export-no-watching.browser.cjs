@@ -5,7 +5,9 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.evaluate((s) => {
     localStorage.setItem('vp-stats.v1', JSON.stringify(s));
     localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
-  }, { total: 3600, plays: 2, videos: { a: { secs: 3600, plays: 2, title: 'Test video' } }, days, hours: { 21: 3600 } });
+  // Round 7581: the fixture tracks from seven days back, so every day the file lists is a day the
+  // app was counting - the empty ones are empty, not before tracking began.
+  }, { total: 3600, plays: 2, firstDay: dk(new Date(Date.now() - 7 * 86400000)), videos: { a: { secs: 3600, plays: 2, title: 'Test video' } }, days, hours: { 21: 3600 } });
   await boot();
   const text = await p.evaluate(() => {
     window.__blobText = null;

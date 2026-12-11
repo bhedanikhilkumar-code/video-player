@@ -20047,6 +20047,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   // play count (ties still fall to watch time), so both stories are one tap apart. The flip
   // is a view choice, not a stored setting, and the list keeps its five-row cap either way.
   // Hindi and Gujarati text, What's new (kept at 10) and feature finder included.
+  // Round 3476: what to say about a day - its time, "No watching" for an empty day, or "not tracked
+  // yet" for a day from before the first tracked day. Shared by the 7-day chart, the calendar and,
+  // since round 7581, the two saved files, so every surface describes the same day the same way.
+  // Round 7581 moved it out of renderStats to the module, where the save handlers can reach it.
+  function statsDayWords3476(key, secs) {
+    if (secs > 0) return fmtWatch(secs);
+    if (stats.firstDay && key < stats.firstDay) return T("not tracked yet");
+    return T("No watching");
+  }
   Object.assign(TR_MSG, {
     "Sort by plays": ["सबसे ज़्यादा चले पहले", "સૌથી વધુ ચલાવેલા પહેલા"],
     "Top 5 of {n} videos. The spreadsheet has all of them.": ["{n} में से टॉप 5 वीडियो. स्प्रेडशीट में सभी हैं.", "{n} માંથી ટોપ 5 વીડિયો. સ્પ્રેડશીટમાં બધા છે."],
@@ -20147,14 +20156,6 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         daysEl.setAttribute("role", "img");
         daysEl.setAttribute("aria-label", T("Watch time, last 7 days: ") + arr.map(function (x) { return x.full + " " + statsDayWords3476(x.key, x.secs); }).join(", "));
       }
-    }
-    // Round 3476: what to say about a day - its time, "No watching" for an empty day, or "not tracked
-    // yet" for a day from before the first tracked day. Shared by the 7-day chart and the calendar so
-    // the two charts describe the same day the same way.
-    function statsDayWords3476(key, secs) {
-      if (secs > 0) return fmtWatch(secs);
-      if (stats.firstDay && key < stats.firstDay) return T("not tracked yet");
-      return T("No watching");
     }
     var weekEl = $("statsWeek");
     if (weekEl) {
@@ -21094,7 +21095,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     for (var off = 6; off >= 0; off--) {
       var dt = new Date(Date.now() - off * 86400000);
       var dSecs = Math.floor(stats.days[dayKey(dt)] || 0);
-      lines.push(dt.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" }) + ": " + (dSecs > 0 ? fmtWatch(dSecs) : T("No watching")));
+      // Round 7581 fix: a day from before the first tracked day was written as "No watching", the
+      // words the app uses for a day it watched and saw nothing - while the chart and the calendar
+      // say "not tracked yet" about that same day (round 3476). The file asks the same helper they do.
+      lines.push(dt.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" }) + ": " + statsDayWords3476(dayKey(dt), dSecs));
     }
     // Round 3460 feature: the saved file listed the last seven days and the videos, but nothing
     // summed the months, which is the span a person looks back over. A "By month" section lists
@@ -21214,7 +21218,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       }
       lines.push("");
       lines.push(T("By day") + ":");
-      for (var d2 = 1; d2 <= last; d2++) lines.push(new Date(y, m, d2).toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" }) + ": " + (secs[d2 - 1] > 0 ? fmtWatch(secs[d2 - 1]) : T("No watching")));
+      // Round 7581 fix: same words as the saved file and the calendar - a day from before the first
+      // tracked day says "not tracked yet" instead of claiming nothing was watched (round 3476).
+      for (var d2 = 1; d2 <= last; d2++) lines.push(new Date(y, m, d2).toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" }) + ": " + statsDayWords3476(dayKey(new Date(y, m, d2)), secs[d2 - 1]));
       try {
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/plain" }));
         a.download = "video-player-month-report-" + dayKey(now).slice(0, 7) + ".txt";
