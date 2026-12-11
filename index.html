@@ -78833,14 +78833,25 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     return items.filter(function (it) { return it.key === k || (it.altKeys && it.altKeys.indexOf(k) >= 0); })[0];
   }
   function readRec() {
-    var out = [], legacy = false, keys = [];
+    var out = [], legacy = false, keys = [], dropped = false;
     readRecRaw().forEach(function (s) {
       var m = null;
-      if (/^(sec|act|feat):/.test(s)) m = byKey8402(s);
-      else { m = items.filter(function (it) { return it.label === s; })[0]; legacy = true; }
+      if (/^(sec|act|feat):/.test(s)) {
+        m = byKey8402(s);
+        // Round 8408: the same stored reference that only ever takes away, one group over. Five picks are
+        // remembered, so a key that resolves to no row at all still held a slot and showed nothing - the
+        // person got three recents instead of five and nothing said why. Such a key is dropped on read.
+        // The test is the catalogue, never the current list: a pick on a row that is merely hidden right
+        // now (Simple mode) is kept and comes back when the mode changes.
+        if (!m) {
+          if (catalogue8404[s] === 1) keys.push(s);
+          else dropped = true;
+          return;
+        }
+      } else { m = items.filter(function (it) { return it.label === s; })[0]; legacy = true; }
       if (m && out.indexOf(m) < 0) { out.push(m); keys.push(m.key || s); }
     });
-    if (legacy) { try { localStorage.setItem(RECKEY, JSON.stringify(keys.slice(0, 5))); } catch (e) {} }
+    if (legacy || dropped) { try { localStorage.setItem(RECKEY, JSON.stringify(keys.slice(0, 5))); } catch (e) {} }
     return out;
   }
   function writeRec(lab) {
@@ -78897,7 +78908,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     hidden8405 = [];
     document.querySelectorAll(".feat-nav a.feat").forEach(function (a) {
       var label = (a.textContent || "").replace(/\s+/g, " ").trim();
-      if (document.documentElement.classList.contains("simple-mode") && a.offsetParent === null) { if (label) hidden8405.push({ label: label, kw: label }); return; }
+      if (document.documentElement.classList.contains("simple-mode") && a.offsetParent === null) {
+        if (label) { hidden8405.push({ label: label, kw: label }); catalogue8404["sec:" + (a.getAttribute("href") || label)] = 1; }
+        return;
+      }
       if (label) out.push({ label: label, group: "Sections", key: "sec:" + (a.getAttribute("href") || label), run: function () { a.click(); } });
     });
     function click(id) { return function () { var b = document.getElementById(id); if (b) b.click(); }; }
