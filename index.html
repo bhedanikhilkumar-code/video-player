@@ -17502,12 +17502,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (ti === idx) { plSay(T("Pick a different playlist to merge into.")); return; }
         var tgt = playlists[ti];
         if (tgt.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.") + " (\"" + tgt.name + "\")"); return; }
-        var snap = tgt.items.slice(), n = 0;
-        pl.items.forEach(function (x) { if (findIn(tgt.items, x.id) < 0 && tgt.items.length < 50) { tgt.items.push({ id: x.id, title: x.title || "" }); n++; } });
+        var snap = tgt.items.slice(), n = 0, fullM7410 = 0;
+        // Round 7410: a merge into a nearly full playlist stopped at the 50-video cap and still said
+        // "Videos merged: 5" - the rest of the source list never landed and nothing said so. The rows
+        // the cap kept out are counted and named now.
+        pl.items.forEach(function (x) { if (findIn(tgt.items, x.id) >= 0) return; if (tgt.items.length >= 50) { fullM7410++; return; } tgt.items.push({ id: x.id, title: x.title || "" }); n++; });
         if (!n) { plSay(T("Nothing new to merge. Those videos are already there, or the playlist is full at 50.")); return; }
         savePlaylists(); renderPlaylists();
-        plSay(T("Videos merged:") + " " + n + " (\"" + pl.name + "\" > \"" + tgt.name + "\").");
-        toastUndo(T("Videos merged:") + " " + n + " > " + tgt.name, function () { tgt.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
+        var outM7410 = fullM7410 ? " " + fullM7410 + " " + T("left out - a playlist holds 50 videos.") : "";
+        plSay(T("Videos merged:") + " " + n + " (\"" + pl.name + "\" > \"" + tgt.name + "\")." + outM7410);
+        toastUndo(T("Videos merged:") + " " + n + " > " + tgt.name + outM7410, function () { tgt.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
       });
       btn(T("Split"), "", async function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
