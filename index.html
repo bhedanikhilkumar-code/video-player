@@ -73598,6 +73598,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // in the finder, so searching for it by name found nothing. Its name and both language rows
       // already exist from the feature itself, so this adds no new string.
       ["Month report", "month report stats summary text file this month weeks best day days watching totals calendar", "#statsMonthReportBtn"],
+      // Round 6000 new (w2): the whole subtitle timing row - the chips that shift a subtitle earlier or
+      // later, the readout, Reset and Save synced subtitles - was not in the finder. Searching "subtitle
+      // timing" or "out of sync" found nothing at all, though F6 to F9 do the same work from the
+      // keyboard. It reuses the row's own label, so no new string.
+      ["Subtitle sync (timing)", "subtitle timing sync shift earlier later offset align out of sync cues local video f6 f7 f8 f9", "#lpSubSync"],
       ["Subtitle background style", "subtitle background style box outline solid black readable cue shade captions local video", "#lpSubBgs"],
       ["Pause after an amount of video", "pause after plus minutes +5m timer stop video in minutes relative from now pause at", "#pauseAtInput"],
       ["Jump forward or back by an amount", "jump relative plus minus forward back skip amount +30 -1m from current time seek offset", "#jumpInput"],
