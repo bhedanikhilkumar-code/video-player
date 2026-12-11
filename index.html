@@ -16363,10 +16363,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       return n;
     }
     var plShown5641 = 0, archShown5641 = 0;
-    filt(queueList, lib.queue, "queue", "Queue");
-    filt(laterList, laterView(), "later", "Watch later");
-    filt(favList, favView(), "favs", "Favourites");
-    filt(histList, histView(), "hist", "History");
+    var queueShown5651 = filt(queueList, lib.queue, "queue", "Queue") || 0;
+    var laterShown5651 = filt(laterList, laterView(), "later", "Watch later") || 0;
+    var favsShown5651 = filt(favList, favView(), "favs", "Favourites") || 0;
+    var histShown5651 = filt(histList, histView(), "hist", "History") || 0;
     if (plList && typeof playlists !== "undefined" && playlists) {
       var scoped = inScope("playlists"), n = 0, plTotal5635 = 0;
       Array.prototype.forEach.call(plList.children, function (li) {
@@ -16513,6 +16513,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // count - "Saved playlists (2)" over the one playlist the search left, "Archived (2)" over
     // one row, while the summary above said Playlists 1. The count follows the search now and
     // goes back to the library's own total when the box is cleared.
+    // Round 5651 fix: round 5641 made the playlists and archived headings count what the search
+    // left, but these four kept the library's own count - "Watch later (2)" over the one row on
+    // screen. They follow the search too, and go back to the library's count when the box empties.
+    [["lhQueue", queueShown5651, lib.queue], ["lhLater", laterShown5651, lib.later], ["lhFavs", favsShown5651, lib.favs], ["lhHist", histShown5651, lib.hist]].forEach(function (x) {
+      var h = $(x[0]); if (!h || !h.parentNode) return;
+      var c = h.parentNode.querySelector(".lib-count"); if (!c) return;
+      var n = q ? x[1] : (x[2] ? x[2].length : 0);
+      c.textContent = n ? "(" + n + ")" : "";
+    });
     var lhPl5641 = $("lhPlaylists"), lhArch5641 = $("lhArch388");
     if (lhPl5641 && typeof playlists !== "undefined" && Array.isArray(playlists)) {
       var nPl5641 = q ? plShown5641 : playlists.length;
