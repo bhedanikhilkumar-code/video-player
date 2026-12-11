@@ -71863,6 +71863,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   function playLocalAt(i, auto) {
     if (i < 0 || i >= localFiles.length) return;
     saveLocalPositionNow(); localIndex = i; var f = localFiles[i];
+    // Round 8640: the "could not be played" line belonged to the file that failed and stayed up while the next
+    // file was loading, so a file a person had just picked was announced as damaged before it had a chance to
+    // play - while the row beside it was already clean, because the mark is kept per File object (8627). The
+    // line goes when the next file opens, here, the one place every door into the queue goes through.
+    showFileError3436(false);
     // Round 7543 fix: the resume point was keyed by the name and the byte size alone, so two different
     // videos that share both (a "video.mp4" downloaded twice, same length) shared one position and the
     // second opened where the first was left. The file's last-modified time is part of the key now, so a
