@@ -72618,11 +72618,28 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 
 
   var showBeforePrecise=show;show=function(url,local){$("lpJump").value="";window.lpSay3451("lpJumpMsg", "");showBeforePrecise(url,local);};
+  // Round 7607: the picker said 30 fps while the step was the file's own 12, so the one control that names a
+  // rate named the wrong one. Once the frame size is measured the picker carries the file's own rate as its
+  // first choice and sits on it until a reader picks a number instead; before that there is nothing measured to
+  // name, so the picker stays on its 30 fps default and the hint says the steps are approximate.
+  function syncRate7607(){
+    var sel=$("lpFps"), m=(window.__vpFrameMs7604&&window.__vpFrameMs7604.get())||0;
+    var opt=sel.querySelector('option[value="file"]');
+    if(m>0){
+      if(!opt){ opt=document.createElement("option"); opt.value="file"; sel.insertBefore(opt, sel.firstChild); }
+      opt.textContent="From this file ("+Math.round(1000/m)+" fps)";
+      if(!lpFpsPicked7604&&sel.value!=="file") sel.value="file";
+    } else {
+      if(opt&&sel.value==="file") sel.value="30";
+      if(opt) opt.remove();
+    }
+  }
   function preciseText(){
     [["lpPreciseH","Precision controls"],["lpJumpLab","Jump to time"],["lpJumpGo","Go"],["lpFrameBack","Step back"],["lpFrameNext","Step forward"],["lpFpsLab","Step size"],["lpFrameHint","Pauses the video. Frame steps are approximate; choose the video frame rate."]].forEach(function(p){$(p[0]).textContent=T(p[1]);});
     var m7604p=(window.__vpFrameMs7604&&window.__vpFrameMs7604.get())||0;
     $("lpFrameHint").textContent=(!lpFpsPicked7604&&m7604p)?T("Pauses the video. One step is this file's own frame, measured while it plays."):T("Pauses the video. Frame steps are approximate; choose the video frame rate.");
-    if(!window.__vpFpsChg7604){window.__vpFpsChg7604=1;$("lpFps").addEventListener("change",function(){lpFpsPicked7604=true;preciseText();});}
+    syncRate7607();
+    if(!window.__vpFpsChg7604){window.__vpFpsChg7604=1;$("lpFps").addEventListener("change",function(){lpFpsPicked7604=$("lpFps").value!=="file";preciseText();});}
     if(!window.__vpFrameEvt7604){window.__vpFrameEvt7604=1;document.addEventListener("vpframe7604",function(){preciseText();});}
   }
   $("lpJumpForm").addEventListener("submit",function(e){
@@ -72634,7 +72651,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     resetLocalLoop();vid.currentTime=t;window.lpSay3451("lpJumpMsg", null, lfmt(t));$("lpJump").setAttribute("aria-invalid","false");
   });
   var lpFpsPicked7604=false;
-  function frameStepSec7604(){ var m7604=(window.__vpFrameMs7604&&window.__vpFrameMs7604.get())||0; if(!lpFpsPicked7604&&m7604) return m7604/1000; return 1/Number($("lpFps").value); }
+  function frameStepSec7604(){ var m7604=(window.__vpFrameMs7604&&window.__vpFrameMs7604.get())||0; var r7607=Number($("lpFps").value); if(lpFpsPicked7604&&r7607>0) return 1/r7607; if(m7604) return m7604/1000; return r7607>0?1/r7607:1/30; }
   window.__vpFrameStep7604=frameStepSec7604;
   function frameStep(d){if(!isFinite(vid.duration)||!vid.duration||!vid.videoWidth)return;cancelSoft346();origPause283();resetLocalLoop();var s7604=frameStepSec7604();vid.currentTime=Math.max(0,Math.min(vid.duration,vid.currentTime+d*s7604));$("lpJumpMsg").textContent=vid.currentTime.toFixed(3)+" s";}
   $("lpFrameBack").addEventListener("click",function(){frameStep(-1);});$("lpFrameNext").addEventListener("click",function(){frameStep(1);});
