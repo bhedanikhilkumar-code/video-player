@@ -32658,6 +32658,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // Round 7655: five stores a real library builds up - the star ratings, the saved channels and their
       // volumes, the media shelf and the timestamped notes - were backed up and restored but had no name here,
       // so the card listed them as "Other data (vp-...)".
+      // Round 7656: the two biggest things a person can keep here - the photo they chose as the page backdrop
+      // (round 303) and the photo notes on videos - showed as raw keys at the top of this very list.
+      "vp-wallpaper.v1": "My wallpaper", "vp-vphotos.v1": "Photo notes",
       "vp-rate.v1": "Star ratings", "vp-chans.v1": "Channel list", "vp-chanvol.v1": "Channel volumes",
       "vp-media-shelf346.v1": "Media shelf", "vp-tnotes306.v1": "Timestamped notes",
       // Round 545 fix: keys that exist on real devices (Activity log, per-video memory, ...) showed as "Other data (vp-...)".
@@ -32693,7 +32696,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       "Channel list": ["\u091a\u0948\u0928\u0932 \u0938\u0942\u091a\u0940", "\u0a9a\u0ac7\u0aa8\u0ab2 \u0ab8\u0ac2\u0a9a\u0abf"],
       "Channel volumes": ["\u091a\u0948\u0928\u0932 \u0915\u0940 \u0906\u0935\u093e\u091c\u093c\u0947\u0902", "\u0a9a\u0ac7\u0aa8\u0ab2\u0aa8\u0abe \u0a85\u0ab5\u0abe\u0a9c"],
       "Media shelf": ["\u092e\u0940\u0921\u093f\u092f\u093e \u0936\u0947\u0932\u094d\u092b\u093c", "\u0aae\u0ac0\u0aa1\u0abf\u0aaf\u0abe \u0ab6\u0ac7\u0ab2\u0acd\u0aab"],
-      "Timestamped notes": ["\u091f\u093e\u0907\u092e \u0935\u093e\u0932\u0947 \u0928\u094b\u091f\u094d\u0938", "\u0ab8\u0aae\u0aaf \u0ab8\u0abe\u0aa5\u0ac7\u0aa8\u0ac0 \u0aa8\u0acb\u0a82\u0aa7\u0acb"]
+      "Timestamped notes": ["\u091f\u093e\u0907\u092e \u0935\u093e\u0932\u0947 \u0928\u094b\u091f\u094d\u0938", "\u0ab8\u0aae\u0aaf \u0ab8\u0abe\u0aa5\u0ac7\u0aa8\u0ac0 \u0aa8\u0acb\u0a82\u0aa7\u0acb"],
+      // Round 7656: "My wallpaper" is already translated above (round 303); the photo notes needed this entry.
+      "Photo notes": ["\u092b\u094b\u091f\u094b \u0928\u094b\u091f\u094d\u0938", "\u0aab\u0acb\u0a9f\u0acb \u0aa8\u0acb\u0a9f\u0acd\u0ab8"]
     });
     function measure() {
       var tot = 0, items = [];
