@@ -1,5 +1,5 @@
-// The main play/pause button toggled only its emoji and label; it now exposes
-// aria-pressed from the player's own state reports, like the mute chip beside it.
+// Round 3321: playBtn is an action button whose label names what a tap does ("Pause" while playing), so it must not also
+// carry aria-pressed: a screen reader read "Pause, pressed" and the two said opposite things. The label alone carries the state.
 require('./round445-harness.cjs')(async ({ p, c, errors }) => {
   await c.route('**youtube-nocookie.com/embed/**', route => route.fulfill({
     status: 200, contentType: 'text/html',
@@ -17,8 +17,8 @@ require('./round445-harness.cjs')(async ({ p, c, errors }) => {
     pressed: document.getElementById('playBtn').getAttribute('aria-pressed'),
     txt: document.getElementById('playBtn').textContent
   }));
-  if (st.pressed !== 'true') throw new Error('play button aria-pressed is ' + JSON.stringify(st.pressed) + ' while the player reports playing');
+  if (st.pressed !== null) throw new Error('playBtn still carries aria-pressed=' + JSON.stringify(st.pressed) + ' next to its action label');
   if (!/Pause/.test(st.txt)) throw new Error('play button label is "' + st.txt + '" while playing (expected Pause)');
   require('node:assert/strict').deepEqual(errors, []);
-  console.log('PASS play button exposes aria-pressed from player state');
+  console.log('PASS playBtn keeps an action label without aria-pressed');
 });

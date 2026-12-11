@@ -2332,7 +2332,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <div class="row" id="favCtlBar" role="group" aria-label="Often used controls" style="margin-bottom:8px" hidden><span class="label" id="favCtlLab">Often used</span><span class="chips" id="favCtlChips"></span></div>
         <div class="ctl-card wide transport" id="ctl-transport">
           <div class="row" id="fxRow">
-            <button class="btn" id="playBtn" disabled aria-pressed="false">▶ Play</button>
+            <button class="btn" id="playBtn" disabled>▶ Play</button>
             <span class="time" id="timeLabel">0:00 / 0:00</span> <span class="ends-at" id="endsAt" hidden></span>
             <button class="chip" id="fsBtn">⛶ Full screen</button> <button class="chip" id="cinemaBtn" type="button" aria-pressed="false">🎬 Cinema</button> <button class="chip" id="ambGlowBtn" type="button" aria-pressed="true">✨ Ambient light</button> <button class="chip" id="lockBtn" type="button" aria-pressed="false">🔒 Lock touch</button> <button class="chip" id="fsRotBtn" type="button" aria-pressed="true">🔄 Auto-rotate</button> <button class="chip" id="statsBtn" type="button" aria-pressed="false">📊 Stats</button> <button class="chip" id="clockOvBtn" type="button" aria-pressed="false">🕐 Clock</button> <button class="chip" id="mileBtn" type="button" aria-pressed="false">🏁 Milestones</button> <button class="chip" id="wmapBtn" type="button" aria-pressed="false">🗺 Watch map</button> <button class="chip" id="playFlashBtn" type="button" aria-pressed="false">⚡ Play flash</button> <button class="chip" id="tiltBtn" type="button" aria-pressed="false">🎥 Tilt</button> <button class="chip" id="progLineBtn" type="button" aria-pressed="false">📏 Progress line</button> <button class="chip" id="goalRingBtn" type="button" aria-pressed="false">🎯 Goal ring</button> <button class="chip" id="pauseClockBtn" type="button" aria-pressed="false">🕰 Paused clock</button> <button class="chip" id="skipRippleBtn" type="button" aria-pressed="false">⏪ Skip ripple</button> <button class="chip" id="filmBarsBtn" type="button" aria-pressed="false">🎞 Film bars</button> <button class="chip" id="curtainsBtn" type="button" aria-pressed="false">🎭 Curtains</button> <button class="chip" id="streaksBtn" type="button" aria-pressed="false">💨 Speed streaks</button> <button class="chip" id="liveFrameBtn" type="button" aria-pressed="false">🌈 Live frame</button> <button class="chip" id="sponBtn287" type="button" aria-pressed="false">🚫 Skip sponsors: off</button> <button class="chip" id="pipFloatBtn286" type="button" aria-pressed="false" hidden>🖼 Float</button>
       <button class="chip" id="calmMotionBtn" type="button" aria-pressed="false">Calm motion: off</button> <button class="chip" id="fsExitBtn" type="button" aria-pressed="false">Exit at end: off</button> <button class="chip" id="introBtn" type="button" aria-pressed="false">⏭ Skip intro</button> <button class="chip" id="outroBtn" type="button" aria-pressed="false">⏩ Skip outro</button>
@@ -2401,7 +2401,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <div class="ctl-card" id="ctl-sound">
           <h3>Sound</h3>
           <div class="row">
-            <button class="chip" id="muteBtn" aria-pressed="false">🔊 Mute</button>
+            <button class="chip" id="muteBtn">🔊 Mute</button>
             <label class="label" for="vol"><span id="volLabT">Volume: </span><span id="volLabel">80%</span></label>
           </div>
           <input class="slider" id="vol" type="range" min="0" max="100" step="1" value="80">
@@ -7971,7 +7971,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (!playing && statsDirty) { statsDirty = false; saveStats(); renderStats(); }
       if (tpPlayLast === null) tpPlayLast = playing;
       else if (tpPlayLast !== playing) { tpPlayLast = playing; tpPop(); }
-      playBtn.textContent = playing ? T("⏸ Pause") : T("▶ Play"); playBtn.setAttribute("aria-pressed", String(playing));
+      playBtn.textContent = playing ? T("⏸ Pause") : T("▶ Play");
       if (data.info === 1 && typeof endedCardHide === "function") endedCardHide();
       if (data.info === 0 && sleepPaused) return;
       if (data.info === 0 && sleepVids > 0) { sleepVids -= 1; if (sleepVids === 0) sleepAtEnd = true; sleepVidsRender(); }
@@ -8076,7 +8076,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (!fadeActive && !(prefs.nightVol > 0 && nightOn() && volIn <= prefs.nightVol && prefs.volume > prefs.nightVol) && !(window.__vpVolAutoT && Date.now() - window.__vpVolAutoT < 8000)) { prefs.volume = volIn; vol.value = volIn; }
         paintVolLabel();
       }
-      if (typeof i.muted === "boolean") { muted = i.muted; muteBtn.setAttribute("aria-pressed", String(muted)); muteBtn.textContent = muted ? T("🔇 Unmute") : T("🔊 Mute"); if (window.__ccMuteOn) window.__ccMuteOn(muted); if (window.__vpMutePop) window.__vpMutePop(muted); }
+      if (typeof i.muted === "boolean") { muted = i.muted; muteBtn.textContent = muted ? T("🔇 Unmute") : T("🔊 Mute"); if (window.__ccMuteOn) window.__ccMuteOn(muted); if (window.__vpMutePop) window.__vpMutePop(muted); }
       // A fresh embed's first report says currentTime=0 even when the video was cued to a
       // resume point; until it has actually played, ignore that zero so the saved spot survives.
       if (typeof i.currentTime === "number" && !(i.currentTime === 0 && !playedOnce && curTime >= 5)) {
