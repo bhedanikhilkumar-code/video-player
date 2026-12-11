@@ -4433,6 +4433,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     return true;
   }
   if (!watchDock3391()) document.addEventListener("DOMContentLoaded", watchDock3391);
+  // Round 3449 (worker 4): closing a note with its own \u2715 removed the note but left focus on that
+  // button, which is invisible once the note is gone - the next Tab started from a control nobody can
+  // see and a screen reader said nothing. The note remembers what had focus before it took over and
+  // hands it back on the way out, whether it is dismissed or times out.
+  function hideToast3449() {
+    clearTimeout(toastTimer);
+    if (!toastEl) return;
+    toastEl.classList.remove("show");
+    if (!toastEl.contains(document.activeElement)) return;
+    var back = toastEl._back3449;
+    if (back && back.isConnected && back.offsetParent !== null) { try { back.focus(); return; } catch (e) {} }
+    try { document.activeElement.blur(); } catch (e) {}
+  }
   function toast(msg, ms) {
     if (!msg) return;
     // Round 3332: the toast is fixed to the bottom edge, which is exactly where the
@@ -4458,7 +4471,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       toastEl.style.cursor = "pointer";
       toastEl.addEventListener("click", function (ev) {
         if (ev.target && ev.target.closest && ev.target.closest("button")) return;
-        clearTimeout(toastTimer); toastEl.classList.remove("show");
+        hideToast3449();
       });
       // Round 3379: the box itself is transparent to touches; this is the one control in it that
       // takes one, so tap-to-dismiss survives without eating taps meant for the page underneath.
@@ -4472,13 +4485,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       toastClose.textContent = "\u2715";
       toastClose.addEventListener("click", function (ev) {
         ev.stopPropagation();
-        clearTimeout(toastTimer); toastEl.classList.remove("show");
+        hideToast3449();
       });
       document.body.appendChild(toastEl);
       // Round 3363: the docked mini player's measured size keeps the toast above it in
       // portrait or beside it on a landscape phone; Round 3353 moved that measurement to
       // the start of this block so it no longer waits for the first toast.
     }
+    // Round 3449 (worker 4): remember what had focus before the note took over, so dismissing it can
+    // hand focus back instead of stranding it on a button that is about to disappear.
+    if (document.activeElement && document.activeElement !== document.body && !toastEl.contains(document.activeElement)) toastEl._back3449 = document.activeElement;
     // Round 165 fix: a fresh toast used to wipe a still-live Undo button with the
     // old text (textContent replaces every child), so an Undo that a follow-up note
     // replaced within a second - say Z's queue Undo replaced by the "Started 10
@@ -4517,7 +4533,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     clearTimeout(toastTimer);
     var showMs = ms || 2200;
     if (carry.length && showMs < 6000) showMs = 6000;
-    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, showMs);
+    toastTimer = setTimeout(hideToast3449, showMs);
   }
   window.toast = toast;
 
