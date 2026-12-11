@@ -58399,6 +58399,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 });
     TR_MSG["Passport caption language"] = ["पासपोर्ट की सबटाइटल भाषा", "પાસપોર્ટની સબટાઇટલ ભાષા"];
 TR_MSG["Could not play"] = ["नहीं चल सका", "ચાલી શક્યું નહીં"]
+TR_MSG["There is no error to copy."] = ["कॉपी करने के लिए कोई त्रुटि नहीं है।", "કૉપી કરવા માટે કોઈ ભૂલ નથી."];
 TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", "{name} ચાલી શક્યું નહીં"]
     Object.assign(TR_MSG, {
   "Reversible passport imports": [
@@ -72666,7 +72667,25 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // Round 340: the Copy network state button copies what the browser is doing with the media: Empty, Idle, Loading or No source.
   var lpCk340 = $("lpCopyNetBtn"); if (lpCk340) lpCk340.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = ["Empty","Idle","Loading","No source"][Math.max(0, Math.min(3, v.networkState | 0))]; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 341: the Copy error state button copies the media error as a label: None, Aborted, Network, Decode or Unsupported.
-  var lpCk341 = $("lpCopyErrBtn"); if (lpCk341) lpCk341.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = (v.error ? ({1:"Aborted",2:"Network",3:"Decode",4:"Unsupported"}[v.error.code] || "Unknown") : "None"); try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
+  // Round 7619: this chip copied one bare word - "Unsupported" - so a person handing a failure to someone
+  // else sent no file name and no detail, and the reply it invites is "what did it say?". It copies the file,
+  // the code word and its number, and the sentence the player already shows, so the message is usable as it
+  // stands. With no error it copies nothing and says so: "None" on a clipboard reads like an error code to
+  // whoever receives it. The code word stays English on purpose - it is a token the other end greps for.
+  var lpCk341 = $("lpCopyErrBtn"); if (lpCk341) lpCk341.addEventListener("click", function () {
+    var v = $("lpVideo"); if (!v) return;
+    if (!v.error) { toast(T("There is no error to copy."), 1800); return; }
+    var word341 = ({1:"Aborted",2:"Network",3:"Decode",4:"Unsupported"}[v.error.code] || "Unknown");
+    var name341 = "";
+    var row341 = document.querySelector("#lpQueue button[data-file-index].active .file-name");
+    if (row341) name341 = (row341.textContent || "").trim();
+    if (!name341 && v.currentSrc) { try { name341 = decodeURIComponent((v.currentSrc.split("/").pop() || "")).slice(0, 80); } catch (e) { name341 = ""; } }
+    if (!name341) name341 = "This file";
+    var said341 = ((document.getElementById("lpFileErr") || {}).textContent || "").trim();
+    var txt = name341 + " - " + word341 + " (media error " + v.error.code + ")" + (said341 ? " - " + said341 : "");
+    try { navigator.clipboard.writeText(txt); } catch (e) {}
+    toast(T("Copied") + ": " + name341 + " - " + word341, 1800);
+  });
   // Round 342: the Copy preload setting button copies the preload setting of the player: Auto, Metadata or None.
   var lpCk342 = $("lpCopyPreloadBtn"); if (lpCk342) lpCk342.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = ({auto:"Auto",metadata:"Metadata",none:"None"}[String(v.preload || "auto").toLowerCase()] || "Auto"); try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 343: the Copy repeat flag button copies whether the whole video repeats: On or Off.
