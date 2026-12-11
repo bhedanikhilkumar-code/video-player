@@ -29206,6 +29206,43 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (objLen(d.chanQuals)) parts.push(T("Channel qualities") + " " + objLen(d.chanQuals));
     if (objLen(d.chanVols)) parts.push(T("Channel volumes") + " " + objLen(d.chanVols));
     if (objLen(d.chanCcs)) parts.push(T("Channel captions") + " " + objLen(d.chanCcs));
+    // Round 7651: the checker named every section the export writes, then stopped at the stores added since -
+    // the per-video memory, chapters, per-file speed, volume and equalizer, tags, saved searches, the scratch
+    // pad, palette picks, restore points and the offline inbox. A file holding only those said "Looks good"
+    // without naming one of them. It names them now, in the words the export and restore lines use.
+    var incChk7651 = function (k) {
+      var v = null;
+      try {
+        if (d.settings && d.settings[k] !== undefined) v = d.settings[k];
+        else if (d.settings && d.settings.rawKeys && typeof d.settings.rawKeys[k] === "string") v = JSON.parse(d.settings.rawKeys[k]);
+      } catch (eChk7651) { v = null; }
+      if (!v) return 0;
+      if (Array.isArray(v)) return v.length;
+      return typeof v === "object" ? Object.keys(v).length : 0;
+    };
+    var nVmChk7651 = incChk7651("vmem");
+    if (nVmChk7651) parts.push(T("Per-file memories") + " " + nVmChk7651);
+    var nChChk7651 = incChk7651("vp-chapters.v1");
+    if (nChChk7651) parts.push(T("Chapters") + " " + nChChk7651);
+    var nSpChk7651 = incChk7651("vp-lpspeeds.v1");
+    if (nSpChk7651) parts.push(T("Speed per file") + " " + nSpChk7651);
+    var nVolChk7651 = incChk7651("vp-lpvols.v1");
+    if (nVolChk7651) parts.push(T("Volume per file") + " " + nVolChk7651);
+    var nEqChk7651 = incChk7651("vp-lpeqs.v1");
+    if (nEqChk7651) parts.push(T("Equalizer per file") + " " + nEqChk7651);
+    var nTagChk7651 = incChk7651("vp-tags.v1");
+    if (nTagChk7651) parts.push(T("Video tags") + " " + nTagChk7651);
+    var nSsChk7651 = incChk7651("vp-saved-searches.v1");
+    if (nSsChk7651) parts.push(T("Saved searches") + " " + nSsChk7651);
+    var nScrChk7651 = 0;
+    try { var scrChk7651 = d.settings && d.settings["vp-scratch.v1"]; if (typeof scrChk7651 === "string" && scrChk7651.trim()) nScrChk7651 = 1; } catch (eScrChk7651) {}
+    if (nScrChk7651) parts.push(T("Scratch pad") + " " + nScrChk7651);
+    var nPalChk7651 = incChk7651("vp-pal-recent.v1") + incChk7651("vp-pal-pins.v1");
+    if (nPalChk7651) parts.push(T("Palette picks") + " " + nPalChk7651);
+    var nRpChk7651 = incChk7651("vp-restorepoints.v1");
+    if (nRpChk7651) parts.push(T("Restore points") + " " + nRpChk7651);
+    var nOffChk7651 = incChk7651("vp-offline-links.v1");
+    if (nOffChk7651) parts.push(T("Links saved while offline") + " " + nOffChk7651);
     parts.push(T("Settings") + " " + (d.settings ? "✓" : "✗"));
     return "✅ " + T("Backup from") + " " + (when || T("date unknown")) + " - " + parts.join(" · ") + ". " + T("Looks good - Import backup above merges it into this device.");
   }
