@@ -2469,6 +2469,26 @@ html.high-contrast #lpViewWrap .lpMiniBar447 .chip{background:#000!important;col
    card widths are unchanged, and no card's first row leaves a 568px screen. */
 summary { overflow-wrap: anywhere; }
 </style>
+<style id="round8316-card-fit">
+/* Round 8316 (worker 4): controls wider than the card they live in, at 200% text zoom. The compare, frames,
+   timing and paired-capture cards are 82px wide with 12px padding, so their content box is 58px, while their
+   buttons were 70-98px: a button cannot shrink below its longest word plus 32px of padding, and the flex row it
+   sits in does not shrink it either, so its right edge landed 3-40px outside the card. A control whose edge is
+   outside its card is partly unreachable and visibly broken. Same fix shape as rounds 8314 and 8315 and for the
+   same reason: anywhere lowers min-content so the item can shrink to the card, break-word does not. Padding comes
+   down to 8px so the word has more room before it has to break. */
+#soundCompare448 button, #frameMatch446 button, #frameDiff446 button, #timingCalibration446 button,
+#pairedCapture446 button {
+  max-width: 100%; min-width: 0; overflow-wrap: anywhere; padding-left: 8px; padding-right: 8px;
+}
+/* #dlInfoBtn was flex: 1 1 0% in a row that refuses to wrap, so it was squeezed to 18px and its own overflow:hidden
+   cut "Get formats" to "Get format". It takes its own width now and the row wraps instead of squeezing it. */
+#dlInfoBtn { flex: 0 0 auto; max-width: 100%; min-width: 0; overflow-wrap: anywhere; padding-left: 8px; padding-right: 8px; }
+/* The downloader's action row is the same defect one level up: three chips needing 56+62+18px share a 108px row
+   that refuses to wrap, so the first one was squeezed to 18px and its own overflow:hidden cut the label to "Get
+   format". Wrapping the row costs a second line at 160px and nothing at 320px, where the three fit. */
+#actions { flex-wrap: wrap; }
+</style>
 </head>
 <body>
 <a class="skip-link" id="skipLink" href="#player">Skip to the player</a>
