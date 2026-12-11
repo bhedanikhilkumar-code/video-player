@@ -43841,7 +43841,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var a = prefs.alarm290 || {}, days = Array.isArray(a.days) ? a.days : [];
       order.forEach(function (i) { var on = days.indexOf(i) >= 0; chips[i].classList.toggle("active", on); chips[i].setAttribute("aria-pressed", String(on)); chips[i].textContent = T(names[i]); });
       qAll.textContent = T("Every day"); qWd.textContent = T("Weekdays"); qWe.textContent = T("Weekend");
+      // Weekdays and Weekend are quick fills too, so they have to say whether they are the pattern in
+      // force - only Every day reported its state, which left the other two silent.
+      var sameDays = function (x, y) { return x.length === y.length && x.every(function (v, i) { return v === y[i]; }); };
+      var wdDays = [1, 2, 3, 4, 5], weDays = [0, 6];
       qAll.classList.toggle("active", days.length === 0); qAll.setAttribute("aria-pressed", String(days.length === 0));
+      qWd.classList.toggle("active", sameDays(days, wdDays)); qWd.setAttribute("aria-pressed", String(sameDays(days, wdDays)));
+      qWe.classList.toggle("active", sameDays(days, weDays)); qWe.setAttribute("aria-pressed", String(sameDays(days, weDays)));
       hint.textContent = T("Pick the days the daily alarm rings; with no day picked it rings every day.");
     }
     (window.__relang = window.__relang || []).push(paint295d); paint295d();
