@@ -76177,6 +76177,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 </script>
 <style id="subtitle-search">
 #lpSubSearchQ{width:100%;min-height:44px;font-size:16px;box-sizing:border-box;padding:8px 12px;border-radius:12px;border:1px solid var(--hairline);background:var(--card);color:var(--ink);outline:none}
+/* Round 8303 (worker 4): this box set outline: none at ID specificity, so the app's 3px :focus-visible ring never
+   reached it and a keyboard user got a one-pixel teal border tint and the soft glow as the only sign of focus -
+   measured at 1 painted row per edge, and nothing at all in high contrast. It takes the app's standard ring now:
+   3px, 4px in high contrast, which needs !important here because the base rule sets outline-width that way. */
+#lpSubSearchQ:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; }
 #lpSubSearchQ:focus{border-color:var(--teal)}
 #lpSubSearchList{max-height:230px;overflow:auto}
 #lpSubSearchList:empty{display:none}
