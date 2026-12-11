@@ -2581,7 +2581,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <p class="hint" id="markPasteHint">One per line: time, then a name - for example 1:23 Chorus. They become tappable moments and seek-bar dots for this video.</p>
             <span class="hint" id="markPasteMsg" role="status"></span>
           </details>
-          <div class="goal-row" id="cardThemeRow"><span class="hint" id="cardThemeLab">Share card style:</span><span class="row" id="cardThemeChips"></span></div>
+          <div class="goal-row" id="cardThemeRow"><span class="hint" id="cardThemeLab">Share card style:</span><span class="row" id="cardThemeChips" role="group" aria-labelledby="cardThemeLab"></span></div>
           <div class="marks-list" id="markList"></div>
           <p class="hint" id="marksHint">Keep your favourite spots in this video. Tap one to jump to it. Saved on this device, for each video.</p>
           <p class="hint" id="marksTotal" role="status" hidden></p>
@@ -43570,7 +43570,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     document.head.appendChild(st);
     var row = document.createElement("div"); row.className = "row"; row.id = "speedCapRow294"; row.style.cssText = "margin-top:6px;flex-wrap:wrap;gap:8px;align-items:center";
     speedChips.parentNode.insertBefore(row, speedChips.nextSibling);
-    var lab = document.createElement("span"); lab.className = "label"; row.appendChild(lab);
+    var lab = document.createElement("span"); lab.className = "label"; lab.id = "speedCapLab294"; row.appendChild(lab);
+    row.setAttribute("role","group"); row.setAttribute("aria-labelledby","speedCapLab294");
     var caps = [0, 1.25, 1.5, 2], capBtns = [];
     caps.forEach(function (cv) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.cap = String(cv);
