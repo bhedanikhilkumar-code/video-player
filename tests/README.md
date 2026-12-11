@@ -9,6 +9,12 @@ And a patch script that writes `open(path,'w').write(apply(text))` truncates the
 file before `apply` can raise on a bad anchor: build the new text first, then
 replace the file, so a patch that cannot apply leaves the file as it was.
 
+**A reset destroys work that is already written.** `git reset --hard origin/main`
+reverts tracked test files too, so reset first and then edit the tests - or keep a
+copy of what you wrote outside the tree. Same failure as building the text before
+replacing the file, from the opposite end: one destroys work before the write, the
+other destroys work after it.
+
 **Run `node tests/round8513-inline-scripts-parse.test.cjs` first.** It parses every
 inline script block in `index.html` on its own and then loads the page to check
 its ready flags, so a file that cannot run is named by block and line instead of
