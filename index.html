@@ -78159,11 +78159,16 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   // language); a stored label from before this fix still matches in its own language
   // once and is rewritten as a key on the next read.
   function readRecRaw() { try { var r = JSON.parse(localStorage.getItem(RECKEY) || "[]"); return Array.isArray(r) ? r.filter(function (x) { return typeof x === "string"; }).slice(0, 5) : []; } catch (e) { return []; } }
+  // Round 8402: a row that stood down hands its stable key to the row that replaced it, so a pin or a
+  // recent pick recorded against the old key still resolves to that name.
+  function byKey8402(k) {
+    return items.filter(function (it) { return it.key === k || (it.altKeys && it.altKeys.indexOf(k) >= 0); })[0];
+  }
   function readRec() {
     var out = [], legacy = false, keys = [];
     readRecRaw().forEach(function (s) {
       var m = null;
-      if (/^(sec|act|feat):/.test(s)) m = items.filter(function (it) { return it.key === s; })[0];
+      if (/^(sec|act|feat):/.test(s)) m = byKey8402(s);
       else { m = items.filter(function (it) { return it.label === s; })[0]; legacy = true; }
       if (m && out.indexOf(m) < 0) { out.push(m); keys.push(m.key || s); }
     });
@@ -78195,10 +78200,20 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   var PINKEY = "vp-pal-pins.v1";
   function readPins() { try { var p = JSON.parse(localStorage.getItem(PINKEY) || "[]"); return Array.isArray(p) ? p.filter(function (x) { return typeof x === "string"; }).slice(0, 8) : []; } catch (e) { return []; } }
   function isPinnedKey(k) { return !!k && readPins().indexOf(k) >= 0; }
+  // Round 8402: one name can be one row carrying two keys (the row that acts, plus the key of the row it
+  // replaced). Pinned means any of them, and unpinning clears every one of them so a name cannot be left
+  // half pinned.
+  function rowKeys8402(it) { return it ? [it.key].concat(it.altKeys || []).filter(Boolean) : []; }
+  function rowPinned8402(it) {
+    var p = readPins();
+    return rowKeys8402(it).some(function (k) { return p.indexOf(k) >= 0; });
+  }
   function togglePin(it) {
     if (!it || !it.key) return;
-    var p = readPins(), i = p.indexOf(it.key);
-    if (i >= 0) { p.splice(i, 1); }
+    var keys8402 = rowKeys8402(it);
+    var pinned8402 = keys8402.filter(function (k) { return readPins().indexOf(k) >= 0; });
+    var p = readPins(), i = pinned8402.length ? p.indexOf(pinned8402[0]) : -1;
+    if (pinned8402.length) { p = p.filter(function (k) { return keys8402.indexOf(k) < 0; }); }
     else { if (p.length >= 8) { if (window.toast) window.toast(T("Up to 8 pinned actions.")); return; } p.push(it.key); }
     try { localStorage.setItem(PINKEY, JSON.stringify(p)); } catch (e) {}
     render();
@@ -80440,6 +80455,38 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       if (simpleOn) { var fel = null; try { fel = document.querySelector(f[2]); } catch (e) {} if (fel && fel.offsetParent === null) return; }
       out.push({ label: T(f[0]), en: f[0], kw: f[1] + (WORDS361[f[0]] ? " " + WORDS361[f[0]] : ""), group: "Features", key: "feat:" + f[2], run: jump(f[2]) });
     });
+    return dedupe8402(out);
+  }
+  // Round 8402: five names were listed twice - Music mode, Sleep timer and Lyrics as a Sections row and
+  // a Features row, Per-video volume and Fade in as a Player row and a Features row. For the last two the
+  // rows did different things: the Player row toggled the setting, the Features row only scrolled to the
+  // control, so which row a person landed on decided whether they changed something or were shown where
+  // it lives. One row per name now. The row that acts wins, then a Features row, which opens the section
+  // and lands on the control itself; a Sections row, which only scrolls to the section, stands down. The
+  // survivor carries every dropped row's search words and stable key, so a name is still found by the
+  // words that found it and a pin or a recent pick on a dropped key still resolves.
+  function dedupe8402(list) {
+    function rank8402(it) { return it.group === "Sections" ? 0 : (it.group === "Features" ? 1 : 2); }
+    var best = {};
+    list.forEach(function (it) {
+      var b = best[it.label];
+      if (!b || rank8402(it) > rank8402(b)) best[it.label] = it;
+    });
+    var out = [];
+    list.forEach(function (it) {
+      if (best[it.label] !== it) return;
+      var kw = it.kw || "", alts = (it.altKeys || []).slice();
+      list.forEach(function (o) {
+        if (o === it || o.label !== it.label) return;
+        if (o.kw) kw += (kw ? " " : "") + o.kw;
+        if (o.key) alts.push(o.key);
+      });
+      var row = {};
+      for (var k in it) if (Object.prototype.hasOwnProperty.call(it, k)) row[k] = it[k];
+      row.kw = kw;
+      if (alts.length) row.altKeys = alts;
+      out.push(row);
+    });
     return out;
   }
 
@@ -80530,7 +80577,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         var pb = document.createElement("span");
         pb.className = "vp-pal-pin";
         pb.setAttribute("aria-hidden", "true");
-        var pnon = isPinnedKey(it.key);
+        var pnon = rowPinned8402(it);
         pb.textContent = pnon ? "\uD83D\uDCCC" : "\u2606";
         pb.title = T(pnon ? "Unpin this action" : "Pin this action");
         pb.addEventListener("click", function (e) { e.stopPropagation(); togglePin(it); });
