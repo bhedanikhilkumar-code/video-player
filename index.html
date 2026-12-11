@@ -34924,7 +34924,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if(!t.length){var p=document.createElement('p');p.className='hint';p.textContent=T('Nothing played yet - your most played videos will show here.');L.appendChild(p);return;}
     t.forEach(function(x,i){var r=document.createElement('div');r.className='mp-r';
       var n=document.createElement('div');n.className='mp-t';n.textContent=(i+1)+'. '+x.title;r.appendChild(n);
-      var sEl=document.createElement('div');sEl.className='mp-s';sEl.textContent=(x.plays>1?T('{n} plays · {m}'):T('1 play · {m}')).replace('{n}',x.plays).replace('{m}',fmtWatch(x.secs));r.appendChild(sEl);
+      var sEl=document.createElement('div');sEl.className='mp-s';
+      // Round 7632 fix: a video started and closed straight away holds plays but no whole second,
+      // and this row wrote "3 plays · 0 sec" - the wording rounds 3445, 3478 and 3484 removed from
+      // every other surface, where a video or a day with nothing watched says "No watching".
+      var mpSecs7632 = Math.floor(x.secs || 0) > 0 ? fmtWatch(x.secs) : T('No watching');
+      sEl.textContent=(x.plays>1?T('{n} plays · {m}'):T('1 play · {m}')).replace('{n}',x.plays).replace('{m}',mpSecs7632);r.appendChild(sEl);
       var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+x.title);b.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=50){$('mpMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.title});}var qi=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(qi);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);L.appendChild(r);});
     var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue top five');A.appendChild(q);
     q.addEventListener('click',function(){var n=0;t.slice(0,5).forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push({id:x.id,title:x.title});n++;}});saveLib();renderLib();$('mpMsg').textContent=n?T('Top five queued:')+' '+n:T('Already in the queue, or the queue is full at 50.');});}
