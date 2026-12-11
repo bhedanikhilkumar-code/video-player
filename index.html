@@ -12049,7 +12049,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // Round 46: G focuses the jump-to-time box under the file player, as it does for a YouTube video.
       else if (k === "g" || k === "G") { var lpJ46 = $("lpJump"); if (lpJ46) { try { lpJ46.scrollIntoView({block: "center"}); } catch (err) {} lpJ46.focus(); lpJ46.select(); } else lpH = false; }
       // Round 47: R and S press the queue Repeat and Shuffle buttons under the file player, as R repeats a YouTube video.
-      else if (k === "r" || k === "R") { var lpR47 = $("lpRepeatBtn"); if (lpR47 && !lpR47.disabled) lpR47.click(); else lpH = false; }
+      // Round 7602: R pressed the queue's Repeat button under the file player, so with a file open the sheet's
+      // "Loop on / off" left the file playing through once and the chip beside it never changed. R repeats the
+      // file itself now - the same thing O does, and the same thing the file repeat chip does - so the key,
+      // the chip and the video agree. The queue's Repeat keeps its own button.
+      else if (k === "r" || k === "R") { var lpRf7602 = $("lpLoopFileBtn"); if (lpRf7602) lpRf7602.click(); else lpH = false; }
       else if (k === "s" || k === "S") { var lpS47 = $("lpShuffleBtn"); if (lpS47 && !lpS47.disabled) lpS47.click(); else lpH = false; }
       // Round 48: C shows or hides the loaded subtitle track under the file player, as it does for YouTube captions.
       // Round 5955 fix (w2): with a file open C flipped the subtitle track silently, so between two
