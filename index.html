@@ -17227,9 +17227,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           else if (!lib.hist[hi].done) { lib.hist[hi].done = true; lib.hist[hi].t = 0; nMW++; }
         });
         histCapNow();
+        // Round 7408: history keeps only the newest 20 videos by default, so marking a longer playlist watched had
+        // the oldest half of the batch trimmed straight back off - and the toast still counted every video. What
+        // actually stuck is counted now and the rest is named.
+        var markedMW = pl.items.filter(function (x) { var hiMW = findIn(lib.hist, x.id); return hiMW >= 0 && lib.hist[hiMW].done === true; }).length;
+        var shortMW = pl.items.length - markedMW;
         if (!nMW) { plSay(T("Everything in this playlist is watched.")); return; }
         saveLib(); renderLib(); updateWatchedBtn();
-        toastUndo(T("Marked as watched") + ": " + nMW + " " + (nMW === 1 ? T("video") : T("videos")) + " - \"" + pl.name + "\".", function () {
+        toastUndo((shortMW ? T("Marked as watched") + ": " + markedMW + "/" + pl.items.length + " " + (pl.items.length === 1 ? T("video") : T("videos")) + " - \"" + pl.name + "\"." : T("Marked as watched") + ": " + nMW + " " + (nMW === 1 ? T("video") : T("videos")) + " - \"" + pl.name + "\".") + (shortMW ? " " + T("{n} could not be marked: history keeps the newest {cap} videos.").replace("{n}", shortMW).replace("{cap}", histCapMax395()) : ""), function () {
           snapMW.forEach(function (sn) {
             var hi2 = findIn(lib.hist, sn.id);
             if (sn.missing) { if (hi2 >= 0 && lib.hist[hi2].done === true && !(lib.hist[hi2].t > 0)) lib.hist.splice(hi2, 1); }
@@ -17244,6 +17249,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         "Playlist sorted: most played first": ["\u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u0915\u094d\u0930\u092e\u093f\u0924: \u0938\u092c\u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u091a\u0932\u0947 \u092a\u0939\u0932\u0947", "\u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0a97\u0acb\u0aa5\u0ab5\u0abe\u0a88: \u0ab8\u0acc\u0aa5\u0ac0 \u0ab5\u0aa7\u0ac1 \u0ab5\u0a97\u0abe\u0aa1\u0ac7\u0ab2\u0abe \u0aaa\u0ab9\u0ac7\u0ab2\u0abe"],
         "Playlist sorted: least played first": ["\u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u0915\u094d\u0930\u092e\u093f\u0924: \u0938\u092c\u0938\u0947 \u0915\u092e \u091a\u0932\u0947 \u092a\u0939\u0932\u0947", "\u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0a97\u0acb\u0aa5\u0ab5\u0abe\u0a88: \u0ab8\u0acc\u0aa5\u0ac0 \u0a93\u0a9b\u0ac1\u0a82 \u0ab5\u0a97\u0abe\u0aa1\u0ac7\u0ab2\u0abe \u0aaa\u0ab9\u0ac7\u0ab2\u0abe"],
         "\u21ba Mark unwatched": ["\u21ba \u0905\u0928\u0926\u0947\u0916\u093e \u092e\u093e\u0930\u094d\u0915 \u0915\u0930\u0947\u0902", "\u21ba \u0aa8 \u0a9c\u0acb\u0aaf\u0ac7\u0ab2\u0ac1\u0a82 \u0aae\u0abe\u0ab0\u0acd\u0a95 \u0a95\u0ab0\u0acb"],
+        "{n} could not be marked: history keeps the newest {cap} videos.": ["{n} मार्क नहीं हो सके: हिस्ट्री नए {cap} वीडियो रखती है.", "{n} માર્ક ન થયા: હિસ્ટ્રી નવા {cap} વિડિયો રાખે છે."],
         "Marked as unwatched": ["\u0905\u0928\u0926\u0947\u0916\u093e \u092e\u093e\u0930\u094d\u0915 \u0915\u093f\u092f\u093e", "\u0aa8 \u0a9c\u0acb\u0aaf\u0ac7\u0ab2\u0ac1\u0a82 \u0aae\u0abe\u0ab0\u0acd\u0a95 \u0a95\u0ab0\u0acd\u0aaf\u0ac1\u0a82"],
         "Everything in this playlist is unwatched.": ["\u0907\u0938 \u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u092e\u0947\u0902 \u0938\u092c \u0915\u0941\u091b \u0905\u0928\u0926\u0947\u0916\u093e \u0939\u0948.", "\u0a86 \u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f\u0aae\u0abe\u0a82 \u0aac\u0aa7\u0ac1\u0a82 \u0aa8 \u0a9c\u0acb\u0aaf\u0ac7\u0ab2\u0ac1\u0a82 \u0a9b\u0ac7."]
       });
