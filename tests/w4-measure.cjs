@@ -156,4 +156,19 @@ function gainRuns(offImg, onImg, x, y0, y1) {
   return runs;
 }
 
-module.exports = { decodePNG, isTeal, settle, prepare, stableShot, ringRuns, edgeRuns, ringDiff, gainRuns };
+// Rows that changed at all between two shots of the same column, as runs. Used where the ring is not the app's
+// teal - in forced-colours mode the browser paints it in a system colour - so "gained teal" cannot see it.
+function changedRuns(offImg, onImg, x, y0, y1, delta = 30) {
+  const runs = [];
+  let start = null;
+  for (let y = Math.max(0, y0); y <= Math.min(onImg.h - 1, y1); y++) {
+    const a = offImg.px(x, y), b = onImg.px(x, y);
+    const changed = Math.abs(a[0] - b[0]) > delta || Math.abs(a[1] - b[1]) > delta || Math.abs(a[2] - b[2]) > delta;
+    if (changed && start === null) start = y;
+    if (!changed && start !== null) { runs.push({ y: start, len: y - start }); start = null; }
+  }
+  if (start !== null) runs.push({ y: start, len: Math.min(onImg.h - 1, y1) - start + 1 });
+  return runs;
+}
+
+module.exports = { decodePNG, isTeal, settle, prepare, stableShot, ringRuns, edgeRuns, ringDiff, gainRuns, changedRuns };
