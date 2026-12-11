@@ -46056,10 +46056,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // while the activity calendar's own streak, its shaded squares and the month report's "Days
       // with watching" all need a whole second. One 0.4 sec day made the card claim a day more than
       // the panel showed. The card counts whole seconds now, so the two agree.
-      var streak = 0, sd = new Date();
+      var streak = 0;
       var streakSecs3487 = function (d) { return Math.floor(stats.days[dayKey(d)] || 0); };
-      if (streakSecs3487(sd) <= 0) sd = new Date(sd.getTime() - 86400000);
-      while (streakSecs3487(sd) > 0) { streak++; sd = new Date(sd.getTime() - 86400000); if (streak > 3660) break; }
+      // Round 7641 fix: the run was stepped back 24 hours of milliseconds at a time, and on the
+      // 25 hour day a clock change makes, 24 hours back from 23:30 lands on the same calendar day
+      // again - the shared card claimed one day more than the app's own streak. The steps are
+      // calendar days now, the rule round 7622 put on the panel's day steps.
+      var startOff7641 = streakSecs3487(new Date()) > 0 ? 0 : 1;
+      for (var so7641 = startOff7641; so7641 <= startOff7641 + 3660; so7641++) {
+        if (!(streakSecs3487(dayAgo(so7641)) > 0)) break;
+        streak++;
+      }
       var th = theme294(), W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
       var c = cv.getContext("2d");
       var g = c.createLinearGradient(0, 0, W, H); th.stops.forEach(function (sp) { g.addColorStop(sp[0], sp[1]); });
@@ -80458,10 +80465,17 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     // Round 3487 fix: same as the month card - the week card counted a day as a streak day from a
     // fraction of a second, so a 0.4 sec day made the shared picture claim a streak one day longer
     // than the activity calendar's own streak. Whole seconds only, like the calendar.
-    var streak = 0, sd = new Date();
+    var streak = 0;
     var streakSecs3487b = function (d) { return Math.floor(st.days[dayKey(d)] || 0); };
-    if (streakSecs3487b(sd) <= 0) sd = new Date(sd.getTime() - 86400000);
-    while (streakSecs3487b(sd) > 0) { streak++; sd = new Date(sd.getTime() - 86400000); if (streak > 3660) break; }
+    // Round 7641 fix: same 24 hour step as the month card - on the 25 hour day a clock change makes
+    // it lands on the same calendar day again and the picture claimed a run one day longer than the
+    // app's streak. Calendar days here too.
+    var dayBack7641 = window.__vpDayAgo7622 || function (n) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
+    var startOff7641b = streakSecs3487b(new Date()) > 0 ? 0 : 1;
+    for (var so7641b = startOff7641b; so7641b <= startOff7641b + 3660; so7641b++) {
+      if (!(streakSecs3487b(dayBack7641(so7641b)) > 0)) break;
+      streak++;
+    }
     var top = null;
     // Round 7557 fix: a video that was started and closed straight away holds a play but no whole
     // second of watching, and it became the week card's "Most watched" - the picture named a video
