@@ -6861,8 +6861,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   clearHistBtn.addEventListener("click", function () {
     var snap = lib.hist.slice(), res = null;
     try { res = localStorage.getItem("vp-resume.v1"); } catch (e) {}
-    lib.hist = []; try { localStorage.removeItem("vp-resume.v1"); } catch(e) {} $("resumeBox").hidden = true; saveLib(); renderLib();
-    if (snap.length) toastUndo(T("History cleared"), function () {
+    // Round 7391 fix: this wiped a pinned (kept) history row too, while Clear this day, Remove older and Remove
+    // quick opens all leave one alone. Pinned rows stay and the toast says how many were kept.
+    var kept7391 = snap.filter(function (x) { return x && x.keep320 === true; });
+    if (snap.length && kept7391.length === snap.length) { toast(T("Every row in history is pinned - unpin one first.")); return; }
+    lib.hist = kept7391.slice(); try { localStorage.removeItem("vp-resume.v1"); } catch(e) {} $("resumeBox").hidden = true; saveLib(); renderLib();
+    if (snap.length) toastUndo(T("History cleared") + (kept7391.length ? " \u00b7 " + kept7391.length + " " + T("pinned videos were kept") : ""), function () {
       lib.hist = snap; saveLib();
       try { if (res != null) localStorage.setItem("vp-resume.v1", res); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
       renderLib();
