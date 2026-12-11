@@ -79671,6 +79671,11 @@ details.dl-more > summary::after,
 /* Round 6062 fix (w2): white on the app teal (#3a8a77) measured 4.13:1, under the 4.5:1 floor for
    this text size, so the one control that leaves the sheet was its hardest words to read. */
 #scHelpOverlay .sc-help-close { border-radius: 999px; padding: 9px 24px; background: #2f7a68; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px rgba(38,100,90,.28); transition: transform .2s ease; }
+/* Round 3497 (worker 4): the sheet lists 57 rows inside a card that scrolls, and its Close button was
+   the last thing in that scroll - about 2,600px below the fold on a phone, with no backdrop tap to fall
+   back on, so the only quick way out was a hardware Escape key. The button is pinned to the bottom edge
+   of the card and centred, so it is always one tap away and the list scrolls under it. */
+#scHelpOverlay .sc-help-close { position: sticky; bottom: 0; display: block; margin: 12px auto 0; z-index: 2; }
 #scHelpOverlay .sc-help-close:active { transform: scale(.95); }
 html.calm-motion #scHelpOverlay, html.calm-motion #scHelpOverlay .sc-help-card,
 html.low-fx #scHelpOverlay, html.low-fx #scHelpOverlay .sc-help-card { animation: none; }
