@@ -45255,14 +45255,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 3515 (worker 4): a phone held in landscape with the browser chrome up leaves this stage about
       // 240-280px tall, and the content needed more than that - at 480x240 the stage scrolled 44px and the exit
       // chip sat at 219-275, below the fold. The one screen that must never need scrolling needed it to leave.
-      // Short heights get a tighter layout: smaller controls that still clear the 44px tap target, a one-line
-      // title, and no margins between the rows.
+      // Short heights get a tighter layout: smaller controls that all still clear the 44px tap target - the
+      // volume slider included, at 44px - a one-line title, and no margins between the rows. The 8px under the
+      // docked video is the 6px the slider's grown box needs; it comes from space, not from a control.
       + "@media (max-height:320px){#vpCar287{justify-content:center;gap:6px;padding:8px 12px}"
       + "#vpCar287.car-with-video432{justify-content:flex-start}"
       + "#vpCar287 .car-title{font-size:14px;-webkit-line-clamp:1}"
       + "#vpCar287 .car-btn{min-width:48px;min-height:48px;font-size:20px}"
       + "#vpCar287 .car-play{min-width:64px;min-height:64px;font-size:28px}"
-      + "#vpCar287 .car-vol{height:30px}"
+      + "#vpCar287 .car-vol{height:44px}"
       + "#vpCar287 .car-exit{margin-top:0;padding:8px 18px;font-size:14px}"
       + "html.big-text #vpCar287 .car-title{font-size:16px}"
       + "html.big-text #vpCar287 .car-exit{font-size:15px}}"
@@ -45271,8 +45272,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // phone that is a 40px window, so Exit and the transport row were unreachable. On a short screen the video
       // now takes about a third of the height instead of 200px, and the controls get the rest.
       + "html.car-video432 #playerDock.is-mini.is-mini #frameBox{height:clamp(96px,30vh,140px)!important;min-height:0!important;aspect-ratio:auto!important}"
-      + "#vpCar287.car-with-video432.car-with-video432{padding:calc(30vh + 16px) 10px 0}"
-      + "#vpCar287.car-with-video432.car-with-video432 .car-content432{max-height:calc(100dvh - 30vh - 18px);gap:6px}"
+      + "#vpCar287.car-with-video432.car-with-video432{padding:calc(30vh + 8px) 10px 0}"
+      + "#vpCar287.car-with-video432.car-with-video432 .car-content432{max-height:calc(100dvh - 30vh - 10px);gap:6px}"
       + "#vpCar287.car-with-video432 .car-title{display:none}"
       + "#vpCar287.car-with-video432 .car-vol{height:32px;flex:0 0 auto}"
       + "#vpCar287.car-with-video432 .car-exit{margin-top:0;padding:8px 20px;font-size:15px}"
