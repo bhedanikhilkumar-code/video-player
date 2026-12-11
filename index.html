@@ -19848,7 +19848,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (k && k.indexOf("vp-") === 0) chars += k.length + String(localStorage.getItem(k) || "").length;
       }
     } catch (e) {}
-    var bytes = chars * 2;
+    // Round 7659: characters, like the Storage check and the quota they are measured against.
+    var bytes = chars;
     var size = bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + " KB";
     el.textContent = T("App data on this device: {size}").replace("{size}", size);
     el.setAttribute("aria-label", T("How much storage this app uses on this device"));
@@ -21544,7 +21545,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var out = $("storInfo"), btn = $("storBtn"); if (!out) return;
     if (btn) btn.textContent = T("Refresh");
     var n = 0;
-    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); n += (k.length + (localStorage.getItem(k) || "").length) * 2; } } catch (e) {}
+    // Round 7659: same double count the Storage check had - the browser's 5 MB is 5 MB of characters, so
+    // charging two per character made this line read double what the card reports for the same store.
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || "").length; } } catch (e) {}
     var base = T("Saved on this device:") + " " + storFmt(n) + " (" + T("settings, queue, playlists, history") + ")";
     out.textContent = base;
     if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (est) {
@@ -47899,7 +47902,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var card = $("storageCard298"), rows = $("storageRows298"), hint = $("storageHint298"), sum = $("storageSum298");
     if (!card || !rows) return;
     var arm298 = "";
-    function fmtB298(chars) { var bytes = chars * 2; return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + " KB"; }
+    // Round 7659: a photo note is stored as an ASCII data URL, so its length is its size; doubling it read as twice the photo.
+    function fmtB298(chars) { var bytes = chars; return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + " KB"; }
     function paint298s() {
       if (sum) sum.textContent = T("Manage app storage");
       if (hint) hint.textContent = T("The biggest entries, biggest first. Clearing is permanent - export a backup first.");
