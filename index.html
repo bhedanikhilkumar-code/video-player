@@ -44016,6 +44016,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!(await vpConfirm(T("Forget this video completely?") + " " + T("Its saved moments, note, resume position, per-video memories and history rows go. Favourite, Watch later, queue and playlist spots, the star rating and watch stats stay."), T("Forget everything")))) return;
       var id = curId;
       var snap = {};
+      // Round 8242: every store in this loop swallowed its own failure, so "Forgot everything about this video."
+      // could be said over a device that refused half the writes. One refusal is enough to withhold the claim.
+      var okAll8242 = true;
       STORES.forEach(function (k) { snap[k] = localStorage.getItem(k); snap[k + ".o"] = localStorage.getItem(k + ".o"); });
       var snapMarks = marks[id] ? marks[id].slice() : null;
       var snapNote = typeof notes[id] === "string" ? notes[id] : null;
@@ -44026,13 +44029,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           if (m && typeof m === "object" && !Array.isArray(m) && m[id] !== undefined) { delete m[id]; localStorage.setItem(k, JSON.stringify(m)); }
           var o = JSON.parse(localStorage.getItem(k + ".o") || "[]");
           if (Array.isArray(o) && o.indexOf(id) >= 0) localStorage.setItem(k + ".o", JSON.stringify(o.filter(function (x) { return x !== id; })));
-        } catch (e) {}
+        } catch (e) { okAll8242 = false; }
       });
       if (marks[id]) { delete marks[id]; marksSave(); renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks(); }
       if (snapNote !== null) { delete notes[id]; notesSave(); if (typeof renderNotes === "function") renderNotes(); }
       lib.hist = lib.hist.filter(function (h) { return h && h.id !== id; });
       var okLib7443_10 = saveLib(); renderLib();
-      if (okLib7443_10 !== false) toastUndo(T("Forgot everything about this video."), function () {
+      // Round 8242: and the same rule as round 8241 - say it only when every write landed.
+      if (okLib7443_10 !== false && okAll8242) toastUndo(T("Forgot everything about this video."), function () {
         STORES.forEach(function (k) {
           try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) {}
           try { if (snap[k + ".o"] === null) localStorage.removeItem(k + ".o"); else localStorage.setItem(k + ".o", snap[k + ".o"]); } catch (e) {}
@@ -44041,6 +44045,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (snapNote !== null) notes[id] = snapNote; notesSave(); if (typeof renderNotes === "function") renderNotes();
         lib.hist = snapHist; saveLib(); renderLib();
       }, T("Everything restored."));
+      // Round 8242: a refusal says so, through the one storage warning the rest of the app uses.
+      else if (!okAll8242) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW8242) {} }
     }
     function paint() { ensure(); if (btn) btn.textContent = "🧹 " + T("Forget the playing video"); }
     (window.__relang = window.__relang || []).push(paint);
