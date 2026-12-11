@@ -107,3 +107,28 @@ assert.ok(unguarded.length <= 120, 'round 7436: unguarded library toasts over th
   });
 });
 console.log('round 7436 ok: ' + unguarded.length + ' library toasts still unchecked (cap 120) and the pick-list/shuffle/snooze claims stay guarded');
+
+// Round 7437: the next-up chips, the queue move chips and the history/Continue watching clears.
+assert.ok(unguarded.length <= 108, 'round 7437: unguarded library toasts over the 108 cap: ' + unguarded.slice(0, 8).join(' | '));
+[
+  'toast(T("Next up from the channel")',
+  'toast(T("Next up from playlist")',
+  'toast(T("Next up from Favourites")',
+  'toast(T("Next up from Watch later")',
+  'toast(T("Next up from search")',
+  'toastUndo(T("Day removed from history.")',
+  'toastUndo(T("Moved to the top of the queue.")',
+  'toastUndo(T("Moved to the end of the queue.")',
+  'toastUndo(T("Kept only the picked videos")',
+  'toastUndo(T("Removed the finished video from the queue")',
+  'toastUndo(T("Continue watching cleared")',
+  'toastUndo(T("Playing Continue watching in shuffled order: ")',
+].forEach(function (claim) {
+  const hits = lines.filter(function (l) { return l.indexOf(claim) >= 0; });
+  assert.ok(hits.length, 'claim not found: ' + claim);
+  hits.forEach(function (line) {
+    const at = line.indexOf(claim);
+    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7437: claim lost its guard: ' + claim);
+  });
+});
+console.log('round 7437 ok: ' + unguarded.length + ' library toasts still unchecked (cap 108) and the next-up/move/clear claims stay guarded');
