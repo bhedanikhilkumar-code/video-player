@@ -16662,6 +16662,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // Round 5634: the way-out chip (round 5556) reads this to know the queue's own Filter box
   // is what hid the match, so its tap clears that box and nothing else.
   var qfHid5634Last = 0;
+  var qfHidAny5673Last = 0;
   function applyLibSearch() {
     if (!libSearch) return;
     var qNow = libSearch.value.trim();
@@ -16688,6 +16689,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // this box matched - the match was counted as "somewhere" and never shown, so the summary
     // said "Nothing matches. Try another word." about a word that does match a saved video.
     var qfHid5634 = 0;
+    // Round 5673: the queue's Filter box hides its rows whatever the scope picker says, but only the
+    // rows inside the current scope were counted, so a word whose only match sat in the queue while
+    // another scope was picked read "Nothing matches. Try another word." with no chip. This counts
+    // the queue rows that filter hides wherever they are, so the line can name the filter and the
+    // way-out chip can lead somewhere.
+    var qfHidAny5673 = 0;
     // Round 5555 fix: the summary listed the lists in the order this function happens to walk
     // them, so "Playlists" came fifth in the line while the page shows that list second, and
     // Archived came last while the shelf sits above Favourites. The counts could not be read
@@ -16719,7 +16726,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         // 5551 chip can lead to - pressing it would land on the same empty screen - so it is
         // not counted as a match somewhere, and it is counted as the queue filter's doing.
         var qfHidRow5634 = !!(hit5557 && q && ul === queueList && li.dataset && li.dataset.qfhide === "1");
-        if (hit5557 && q && !qfHidRow5634) anywhere5557++;
+        if (qfHidRow5634) qfHidAny5673++;
+        // Round 5673: an out-of-scope row the queue filter hides is still a match the way-out chip can
+        // lead to, because that chip clears this box before it widens the scope. In scope, round 5634
+        // still keeps it out of the count - there the filter chip is the one that clears the box.
+        if (hit5557 && q && (!qfHidRow5634 || !scoped)) anywhere5557++;
         var ok = scoped && hit5557;
         // Round 5541 fix: the Queue carries a second filter of its own (round 297), whose
         // pass runs after this one and used to clear the display of every row it saw, so a
@@ -16977,7 +16988,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // saved videos sat one chip away, and the way out stayed hidden. The chip covers them
     // now, names what is in the way, and appears only when turning those chips off would
     // actually show something (the round 5557 rule, which the length chips missed too).
-    var deadEnd5556 = !!q && !shown && (libLenFilterOn5556() || libRowFilterOn5626() || qfHid5634 > 0) && (libWouldMatch5626(q) || qfHid5634 > 0);
+    var deadEnd5556 = !!q && !shown && (libLenFilterOn5556() || libRowFilterOn5626() || qfHid5634 > 0 || qfHidAny5673 > 0) && (libWouldMatch5626(q) || qfHid5634 > 0);
+    // Round 5673: the way-out chip below only turns filters off inside the lists this scope shows, so a
+    // match the queue filter hides from another scope is answered by the "Search all lists" chip, whose
+    // tap clears that box; the line still stops blaming the word.
+    var qfElsewhere5673 = qfHidAny5673 > 0 && qfHid5634 === 0;
     if (lenOffBtn5556) {
       lenOffBtn5556.hidden = !deadEnd5556;
       lenOffBtn5556.style.display = deadEnd5556 ? "" : "none";
@@ -17011,8 +17026,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // the line says so and the chip says which one to turn off.
     var sq5636 = q ? sqParse259(q) : null;
     var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T(wordless5636 ? "Nothing matches these rules." : (deadEnd5556 ? "Nothing matches while these filters are on." : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : "Nothing matches. Try another word."))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
+    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T(wordless5636 ? "Nothing matches these rules." : ((deadEnd5556 || qfElsewhere5673) ? "Nothing matches while these filters are on." : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : "Nothing matches. Try another word."))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
     qfHid5634Last = qfHid5634;
+    qfHidAny5673Last = qfHidAny5673;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
   }
   if (libSearch) {
@@ -17563,6 +17579,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   (function () {
     var allBtn = $("libSearchAllBtn5551"); if (!allBtn) return;
     allBtn.addEventListener("click", function () {
+      // Round 5673: the match this chip promised can be a queue row the queue's own Filter box is
+      // hiding. Widening the scope alone would land on the same empty screen, so the box is cleared
+      // first - the same rule round 5634 gave the filter chip, applied to the promise this one makes.
+      if (qfHidAny5673Last > 0) {
+        var qf5673 = $("qFilter297");
+        if (qf5673 && String(qf5673.value || "").trim()) {
+          qf5673.value = "";
+          if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
+        }
+      }
       // The scope chips already own the state, the pressed look and the repaint, so the
       // chip presses All rather than repeating that work.
       var allChip = document.querySelector('#libScope button[data-scope="all"]');
