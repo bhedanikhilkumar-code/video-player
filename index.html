@@ -2457,6 +2457,18 @@ html.high-contrast #lpViewWrap .lpMiniBar447 .chip{background:#000!important;col
 #frameDiff446 .hint, #frameDiff446 label, #soundCompare448 .hint, #soundCompare448 label,
 #timingCalibration446 .hint, #galCompare492 .hint, #offlineShelf432 .hint { overflow-wrap: break-word; }
 </style>
+<style id="round8315-summary-break">
+/* Round 8315 (worker 4): sixteen accordion headers clipped one long word at 200% text zoom. The headers are not
+   cramped - at a 160px viewport they already wrap to two, four and six lines - so what overflows is a single word
+   wider than the column: "corresponding" in 56px, "calibration", "inspector", "collections". A taller header would
+   not help and a wrapping title already happens; the word has to be allowed to break. anywhere, not break-word,
+   and for the opposite reason to round 8314: these summaries are display:flex with a bare text node, so the text
+   becomes an anonymous flex item that cannot shrink below its widest word - break-word leaves the min-content
+   width alone and the word still overflows (measured: "Pointer rest player" still 80px in 74px). anywhere is the
+   one value that lowers min-content, which is what lets the flex item wrap. Measured after: no summary clips, the
+   card widths are unchanged, and no card's first row leaves a 568px screen. */
+summary { overflow-wrap: anywhere; }
+</style>
 </head>
 <body>
 <a class="skip-link" id="skipLink" href="#player">Skip to the player</a>
