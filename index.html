@@ -4612,17 +4612,39 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // close button, had the note disappear under their focus and was dropped back to the page mid-action.
     // The timer stops while the pointer or the focus is on the note and starts again when they leave.
     toastEl._ms3492 = showMs;
+    // Round 3493 (worker 4): the note carries a thin drain bar that runs for exactly as long as the
+    // note lives. Holding the note without holding the bar left the bar empty under a note that was
+    // still up, which says the opposite of what the note is doing. The bar is paused with the note
+    // and picks up where it stopped, and the restarted timer takes the bar's remaining time, so the
+    // two stay one thing.
+    var drain3492 = function () {
+      var all = toastEl.getAnimations ? toastEl.getAnimations({ subtree: true }) : [];
+      for (var i = 0; i < all.length; i++) { var ef = all[i].effect; if (ef && ef.pseudoElement && ef.target === toastEl) return all[i]; }
+      return null;
+    };
+    var hold3492 = function () {
+      clearTimeout(toastTimer);
+      var a = drain3492(); if (a && a.playState === 'running') a.pause();
+    };
     if (!toastEl._hold3492) {
       toastEl._hold3492 = 1;
       var release3492 = function (ev) {
         if (ev && ev.type === 'focusout' && toastEl.contains(ev.relatedTarget)) return;
         if (!toastEl.classList.contains('show')) return;
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(hideToast3449, toastEl._ms3492 || 2200);
+        var left = toastEl._ms3492 || 2200;
+        var a = drain3492();
+        if (a) {
+          var timing = a.effect.getTiming();
+          var dur = typeof timing.duration === 'number' ? timing.duration : left;
+          left = Math.max(700, dur - (a.currentTime || 0));
+          if (a.playState === 'paused') a.play();
+        }
+        toastTimer = setTimeout(hideToast3449, left);
       };
-      toastEl.addEventListener('pointerenter', function () { clearTimeout(toastTimer); });
+      toastEl.addEventListener('pointerenter', hold3492);
       toastEl.addEventListener('pointerleave', release3492);
-      toastEl.addEventListener('focusin', function () { clearTimeout(toastTimer); });
+      toastEl.addEventListener('focusin', hold3492);
       toastEl.addEventListener('focusout', release3492);
     }
   }
