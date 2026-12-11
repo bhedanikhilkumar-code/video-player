@@ -30158,15 +30158,18 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     btn.addEventListener("click", function () {
       var d0 = new Date(); d0.setHours(0, 0, 0, 0);
       var end = d0.getTime(), start = end - 86400000;
-      var snap = lib.queue.slice(), sp = qPos, add = [];
+      // Round 7403: the chip queued what fit under the 50-video cap and said "N videos added to the queue" as if
+      // that was all of yesterday - the rest vanished without a word. The ones left out are named now.
+      var snap = lib.queue.slice(), sp = qPos, add = [], full7403 = 0;
       lib.hist.filter(function (h) { return h && h.id && typeof h.ts === "number" && h.ts >= start && h.ts < end; }).sort(function (a, b) { return a.ts - b.ts; }).forEach(function (h) {
-        if (h.id === curId || findIn(lib.queue, h.id) >= 0 || lib.queue.length + add.length >= 50) return;
+        if (h.id === curId || findIn(lib.queue, h.id) >= 0) return;
+        if (lib.queue.length + add.length >= 50) { full7403++; return; }
         add.push({ id: h.id, title: h.title || titleFor(h.id) || "" });
       });
       if (!add.length) { toast(T("Nothing in history was last watched yesterday (or it is all queued already).")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
       saveLib(); renderLib();
-      toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7403 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7403) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
     });
   })();
 
