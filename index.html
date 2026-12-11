@@ -75767,6 +75767,11 @@ html.low-fx :focus-visible { box-shadow: none !important; }
     // when there are none, the same as the app's own watch-time line.
     return h ? h + " " + u463("hr") + (m > 0 ? " " + m + " " + u463("min") : "") : m + " " + u463("min");
   }
+  if (!document.getElementById("statsInsightCss")) {
+    var insCss = document.createElement("style"); insCss.id = "statsInsightCss";
+    insCss.textContent = "@media (max-width:420px){#statsInsight .vp-ins-piece{display:block}#statsInsight .vp-ins-sep{display:none}}";
+    document.head.appendChild(insCss);
+  }
   var el = document.createElement("p"); el.className = "hint"; el.id = "statsInsight"; el.setAttribute("role", "status"); el.hidden = true;
   var anchor = document.getElementById("statsDays"); if (!anchor || !anchor.parentNode) return;
   anchor.parentNode.insertBefore(el, anchor.nextSibling);
@@ -75801,7 +75806,15 @@ html.low-fx :focus-visible { box-shadow: none !important; }
         Object.keys(s.videos).forEach(function (id) { var v = s.videos[id]; if ((v.plays || 0) >= 2 && (!top || v.plays > top.plays)) top = { plays: v.plays, title: v.title || "" }; });
         if (top && top.title) parts.push(t("Most replayed") + ": " + (top.title.length > 36 ? top.title.slice(0, 35).trim() + "\u2026" : top.title) + " (" + top.plays + " " + (top.plays === 1 ? t("play") : t("plays")) + ")"); // Round 3441 fix: "(60x)" stayed Latin in Hindi and Gujarati while the total line said "60 वार"; use the same translated word.
       }
-      el.textContent = parts.join(" \u00b7 ");
+      // Round 3467 fix: at 320 wide the line broke inside a fact - "पूरा करने की दर: 33% ·" ended a
+      // line and its "3 शुरू किए गए" began the next, and the replayed video's count was cut from its
+      // title. On narrow screens each fact now sits on its own line, with the separator hidden, so
+      // no fact is split; wide screens keep the single sentence. The line's text is unchanged.
+      el.textContent = "";
+      parts.forEach(function (p, pi) {
+        if (pi) { var sep = document.createElement("span"); sep.className = "vp-ins-sep"; sep.textContent = " \u00b7 "; el.appendChild(sep); }
+        var piece = document.createElement("span"); piece.className = "vp-ins-piece"; piece.textContent = p; el.appendChild(piece);
+      });
       el.hidden = !parts.length;
     } catch (e) { el.hidden = true; }
     busy = false;
