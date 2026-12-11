@@ -43761,6 +43761,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + "#vpCar287 .car-row .car-play{flex:0 1 auto;min-width:58px;font-size:34px}}"
       + "#vpCar287 .car-btn{min-width:64px;min-height:64px;border-radius:20px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:26px;font-weight:700;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}"
       + "#vpCar287 .car-btn:active{transform:scale(.94)}"
+      // Round 3511 (worker 4): the page's focus ring is teal (58,138,119), which is made to sit on a light page.
+      // Over this stage's dark veil it measured 2.83:1 in light, 2.92:1 in dark, 2.96:1 in OLED and 2.47:1 in
+      // high contrast - under the 3:1 a focus indicator needs, and the high contrast theme was the worst of them.
+      + "#vpCar287 :focus-visible{outline-color:#8ff5e2}"
       + "#vpCar287 .car-play{min-width:96px;min-height:96px;border-radius:28px;font-size:40px}"
       + "#vpCar287 .car-vol{width:min(78vw,480px);height:44px;accent-color:var(--teal,#0a8)}"
       + "#vpCar287 .car-exit{margin-top:6px;padding:14px 28px;border-radius:999px;font-size:17px}"
