@@ -34090,6 +34090,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (window.__relang=window.__relang||[]).push(function(){var s=$('a11yTapT');if(s)s.textContent=T('Bigger tap targets (taller buttons and rows)');});
   var s0=$('a11yTapT');if(s0)s0.textContent=T('Bigger tap targets (taller buttons and rows)');
   })();
+  // Round 3443: closing the local card dropped focus onto <body>. Its close handler asks the
+  // hidden #lpFile input for focus, and a hidden input cannot take it, so the page restarted
+  // at the top for anyone on a keyboard. Land focus on the visible chip that opens the card
+  // instead, the way the install help hands focus back to its own button.
+  document.addEventListener("vp-local-closed", function () {
+    var pick = document.getElementById("lpPickBtn");
+    if (!pick) return;
+    var a = document.activeElement;
+    var inCard = !!(a && a.closest && a.closest("#lp"));
+    if (!a || a === document.body || inCard) { try { pick.focus(); } catch (e) {} }
+  });
   // Hold to rush at 2x (round 251 new 1): YouTube's own app lets you press-and-hold the
   // video to rush through a slow part at 2x and drop back to your speed the moment you let
   // go; a web page cannot catch touches on the YouTube iframe, so the same gesture lives on
