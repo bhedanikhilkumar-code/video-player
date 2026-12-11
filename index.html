@@ -2592,6 +2592,10 @@ setTimeout(done,3000);})();
    230). It was also 40px tall everywhere, under the 44px every other field in the app meets (the library
    search beside it measures 44). It fills its row now and meets the same floor. */
 #faqSearch{width:100%;min-width:0;max-width:100%;min-height:44px}
+/* Round 8711: the note is already in the top layer (placeToast3391 gives it popover="manual"), but it is
+   bottom-anchored against a dock that is 268 of the 284px screen, so at 200% zoom it sat at top -2. It is
+   pinned to the top edge instead, still above the dock, and still pointer-events:none. */
+@media (max-width:200px){body:has(#playerDock.is-mini) #vpToast[popover]{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px));max-width:calc(100vw - 16px)}}
 /* Round 8710: at 200% zoom the library search row is 108px and holds the field beside the voice button in a
    nowrap row, so the field got 56px - about three characters, and its "Search your videos" placeholder needs
    137px. Below 200px the row wraps and the field takes the whole line, which doubles it to 108px; the
@@ -49837,6 +49841,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 3390: a full-width Large dock has no side column on a short phone.
     var dock3390 = $("playerDock"), label3390 = $("sleepLabel");
     var short3390 = matchMedia("(orientation:landscape) and (max-height:520px)");
+    // Round 8711: at 200% zoom on a 320-wide phone the dock covers 268 of the 284px screen, so the
+    // floating sleep pill had no room above it and sat 34px off the top edge - and because the dock is a
+    // top-layer popover, the part that was on screen belonged to the dock anyway. Measured: hit-testing the
+    // pill's own visible area returned miniTap7636. Below 200px the timer moves into the chip that armed it.
+    var narrow3390 = matchMedia("(max-width:200px)");
     var style3390 = document.createElement("style");
     style3390.textContent = "body:has(#playerDock.is-mini.sleep-in-dock3390) #sleepPill{display:none}"
       + "#playerDock.sleep-in-dock3390 #miniSleepBtn304{order:-2;min-height:44px;font-variant-numeric:tabular-nums}"
@@ -49868,7 +49877,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     $("miniSleepMinus3390").onclick = function () { $("sleepShrink").click(); };
     $("miniSleepPlus3390").onclick = function () { $("sleepExtend").click(); };
     $("miniSleepOff3390").onclick = function () { sleepSet(0); };
-    function compact3390() { return short3390.matches && sleepEnd > Date.now() && dock3390.matches(".is-mini.mini-lg304"); }
+    function compact3390() {
+      if (!(sleepEnd > Date.now())) return false;
+      if (short3390.matches && dock3390.matches(".is-mini.mini-lg304")) return true;
+      return narrow3390.matches && dock3390.matches(".is-mini");
+    }
     function paint() {
       var m = left304();
       if (!m) lastArm304 = 0;
