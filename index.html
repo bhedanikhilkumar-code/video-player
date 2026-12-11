@@ -1391,6 +1391,11 @@ body:has(#playerDock.is-mini):has(.vp-lock-veil) #vpToast{
 body:has(#playerDock.is-mini) #sleepPill{bottom:max(calc(var(--vp-pill-kb,0px) + 8px),min(calc(38px + env(safe-area-inset-bottom,0px) + var(--vp-dock-h,0px) + var(--vp-pill-kb,0px)),calc(100dvh - 66px - var(--vp-pill-kb,0px))))}
 body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:min(calc(44px + env(safe-area-inset-bottom,0px) + var(--vp-pill-h,52px) + var(--vp-kb,0px) + var(--vp-dock-h,0px)),calc(100dvh - 64px))}
 body:has(#playerDock.is-mini) #vpToast{bottom:min(calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-dock-h,0px)),calc(100dvh - 64px))}
+/* Round 7541 (vp-note-follows-keyboard-7541): the keyboard wins over the dock. Adding the dock's
+   height on top of the keyboard's pushed a docked note off the top edge (top -2 on a 390x844 phone).
+   While a keyboard is open the note sits just above it, clearing the sleep pill when one is showing. */
+html.vp-kb-open body:has(#playerDock.is-mini) #vpToast{bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px))}
+html.vp-kb-open body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:calc(44px + env(safe-area-inset-bottom,0px) + var(--vp-pill-h,52px) + var(--vp-kb,0px))}
 @media (orientation:landscape) and (max-height:520px) and (prefers-reduced-motion:reduce){body:has(#playerDock.is-mini) #vpToast.show{animation-name:none}}
 @media (orientation:landscape) and (max-height:520px){
   /* Round 3375: on a landscape phone the dock sits beside the note, not under it, so the note
@@ -4456,6 +4461,24 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (back && back.isConnected && back.offsetParent !== null) { try { back.focus(); return; } catch (e) {} }
     try { document.activeElement.blur(); } catch (e) {}
   }
+  // Round 7541 (vp-note-follows-keyboard-7541): the note measured the keyboard once, when it appeared, and
+  // kept that height for its whole life - a note that was up when the keyboard closed stayed floating near the
+  // top of the screen until it timed out, and one fired while typing never learned the keyboard had gone.
+  // Follow the visual viewport instead, with the same 120px rule (a collapsing browser bar is not a keyboard),
+  // and mark the keyboard-open state the note's placement rules key off.
+  (function () {
+    var vv7541 = window.visualViewport;
+    if (!vv7541) return;
+    function kbFit7541() {
+      var kb = Math.max(0, window.innerHeight - (vv7541.height + vv7541.offsetTop));
+      if (kb < 120) kb = 0;
+      document.documentElement.style.setProperty("--vp-kb", kb + "px");
+      document.documentElement.classList.toggle("vp-kb-open", kb > 0);
+    }
+    vv7541.addEventListener("resize", kbFit7541);
+    vv7541.addEventListener("scroll", kbFit7541);
+    kbFit7541();
+  })();
   function toast(msg, ms) {
     if (!msg) return;
     // Round 3332: the toast is fixed to the bottom edge, which is exactly where the
