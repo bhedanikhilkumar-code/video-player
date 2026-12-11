@@ -310,6 +310,10 @@ html.big-text :is(#whatsNewH,#a11yH,#settingsH,#rpH){font-size:15px}
    interval trainer - are set at a fixed 16px, so with "Larger text" on the body text grows to 18px and
    every card title stays where it was, the only text on the page that ignores the setting. They follow it. */
 html.big-text .r239-card>summary{font-size:19px}
+/* Round 3427 (worker 4): the toast is the app's only confirmation channel - "Copied the link", "Queue
+   sorted", "Saved" - and it stayed at 14px with "Larger text" on while the page behind it grew. It is
+   transient, so a person who cannot read it has no second chance at the same message. It follows the mode. */
+html.big-text #vpToast{font-size:17px}
 /* Round 3424 (worker 4): the activity calendar's colour key ("Less" / "More") is set at 11px in its own
    style block, so it stayed 11px with "Larger text" on while the hints beside it grew to 16px - the key
    to the heat colours was the smallest text on the screen. It follows the setting, swatches included. */
