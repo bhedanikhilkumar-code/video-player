@@ -24,7 +24,9 @@ await setLang();
 await find('subtitle');
 const guRows=await vis();
 assert.ok(guRows.length>=2,'typing the English word finds the Gujarati rows, got: '+JSON.stringify(guRows.slice(0,3)));
-assert.ok(guRows.every(r=>/સબટાઇટલ/.test(r)),'the Gujarati rows found are the subtitle rows, got: '+JSON.stringify(guRows.slice(0,3)));
+// Round 6053 (w2): the Gujarati rows write the word two ways - સબટાઇટલ and સબટાઈટલ - and the
+// check below pinned the first spelling, so it went red once the Y row took the second one.
+assert.ok(guRows.every(r=>/સબટા[ઇઈ]ટલ/.test(r)),'the Gujarati rows found are the subtitle rows, got: '+JSON.stringify(guRows.slice(0,3)));
 await find('volume');
 assert.ok((await vis()).length>=1,'another English word works too');
 await find('zzzznothing');
