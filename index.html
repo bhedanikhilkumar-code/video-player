@@ -71126,6 +71126,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // to find the same correction every time. The shift is remembered per video file now, on this
   // device only, and comes back with the subtitle file.
   var SUBOFFKEY6006 = "vp-suboff.v1";
+  window.vpTrAdd({
+    "(Remembered for this file.)": ["(इस फ़ाइल के लिए याद रखा गया.)", "(આ ફાઈલ માટે યાદ રાખ્યું.)"]
+  });
   // Removing the subtitle file is a deliberate discard, so the remembered timing goes with it.
   // (This hangs off the Remove chip, not clearSub(): clearSub() also runs when the next video
   // starts, and forgetting every correction on a video change is the bug being fixed.)
@@ -71323,6 +71326,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (typeof kept6006 === "number" && isFinite(kept6006) && kept6006 && Math.abs(kept6006) <= 60) {
         offset = Math.round(kept6006 * 2) / 2;
         apply();
+        // Round 6014 (w2): a timing that comes back on its own needs to say so - the reader who
+        // loaded the file yesterday has no way to know why the row is not at zero.
+        say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOff() + "." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : "") + " " + T("(Remembered for this file.)"); });
       }
     }).catch(function () {});
   }
