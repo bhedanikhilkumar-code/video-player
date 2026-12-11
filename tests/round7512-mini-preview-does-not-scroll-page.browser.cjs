@@ -38,7 +38,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   const pd=await drag(preview[0],preview[1],-90);
   assert.equal(pd[1],pd[0],`a swipe on the mini player's preview leaves the page where it was (${pd[0]} -> ${pd[1]})`);
 
-  const bar=await pointIn('#miniProg280');
+  const bar=await pointIn('#miniBar');
   assert.ok(bar,'the mini dock shows its progress line');
   const bd=await drag(bar[0],bar[1],-90);
   assert.equal(bd[1],bd[0],`a swipe on the mini player's progress line leaves the page where it was (${bd[0]} -> ${bd[1]})`);

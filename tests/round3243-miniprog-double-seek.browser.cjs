@@ -17,7 +17,7 @@ require('./round445-harness.cjs')(async ({ p, c, errors }) => {
   await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, { timeout: 9000 });
   await p.waitForTimeout(1400);
   await p.evaluate(() => {
-    document.getElementById('miniProg280').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    document.getElementById('miniBar').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
   });
   const v = await p.evaluate(() => Number(document.getElementById('seek').value));
   if (v !== 20) throw new Error('mini bar arrow seek reached ' + v + ' (20 = one 10s step, 30 = double-seek leak to the global handler)');

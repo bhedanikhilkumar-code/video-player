@@ -2075,6 +2075,12 @@ html.mini-left #playerDock.is-mini { inset: auto auto calc(16px + env(safe-area-
 #playerDock.is-mini #miniBar i { position: absolute; top: 50%; transform: translateY(-50%); height: 5px; }
 #playerDock.is-mini #miniBar:active { height: 20px; }
 #playerDock.is-mini #miniBar:active::before, #playerDock.is-mini #miniBar:active i { height: 8px; }
+/* Round 3557 (worker 4): the dock carried two working progress sliders - #miniProg280 under the frame and
+   the bottom strip - both seeking, both painting progress, and the one carrying the ARIA was the invisible
+   one at 1.13:1. The bottom strip is the control now: it took 280's role, tabIndex, aria values, its
+   arrow-key seek and its 500ms repaint, and 280 is retired from the dock. Its element and handlers stay in
+   the source, unrendered, so nothing else that refers to them breaks. */
+#playerDock.is-mini #miniProg280 { display: none; }
 </style>
 <style id="r35-mini-fit">
 /* Mini player buttons stay on one line and fit small phones */
@@ -11641,6 +11647,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // like the full seek bar. Hidden while the player is full-size (display follows the
   // is-mini class), it pauses nothing and saves nothing. Keyboard users get a real
   // slider with arrow keys, translated label included.
+  // Round 280's slider moved into the bottom seek strip in round 3557 - it is the same control, with the
+  // same role, aria values and keys, on the strip a thumb can reach. This element is retired from the dock
+  // (hidden in CSS) and kept here only so the code that paints it has something to paint.
   var miniProg280 = document.createElement("div"); miniProg280.id = "miniProg280";
   miniProg280.setAttribute("role", "slider"); miniProg280.tabIndex = 0;
   miniProg280.setAttribute("aria-valuemin", "0"); miniProg280.setAttribute("aria-valuemax", "100"); miniProg280.setAttribute("aria-valuenow", "0");
@@ -11648,7 +11657,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // miniTools joins the dock just below this block, so insertBefore against it
   // threw NotFoundError and stopped the whole app setup (found testing live). A plain
   // append lands the bar between the frame and the chips, exactly where it belongs.
-  playerDock.appendChild(miniProg280);
+  // Round 3557: this element is no longer put in the dock. The bottom seek strip is the dock's slider now,
+  // carrying this one's role, aria values and keys; the element stays detached so the painting code below
+  // still has something to paint and nothing that refers to it breaks.
+  if (false) playerDock.appendChild(miniProg280);
   var mpSt280 = document.createElement("style");
   mpSt280.textContent = "#miniProg280{display:none;height:12px;margin:2px 8px 0;cursor:pointer;position:relative}"
     + "#playerDock.is-mini #miniProg280{display:block}"
@@ -11713,7 +11725,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // The What's new list is declared further down this same script, so registering
   // right here would throw and stop the setup below (the round 279 fix 1 class of
   // bug). The zero-timeout runs right after this script finishes, when it exists.
-  setTimeout(function () { WNEW.unshift(["Mini player progress bar", "#miniProg280"]); WNEW.length = Math.min(10, WNEW.length); wnewRender(); }, 0);
+  setTimeout(function () { WNEW.unshift(["Mini player progress bar", "#miniBar"]); WNEW.length = Math.min(10, WNEW.length); wnewRender(); }, 0);
   playerDock.appendChild(miniTools);
   (function () {
     var root = document.documentElement, side = $("miniSide");
@@ -11846,6 +11858,41 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     miniBar.addEventListener("pointermove", function (e) { if (drag) seekTo(e); });
     miniBar.addEventListener("pointerup", function () { drag = false; });
     miniBar.addEventListener("pointercancel", function () { drag = false; });
+  })();
+  // Round 3557 (worker 4): the bottom strip is the dock's one progress slider now. It carries what
+  // #miniProg280 carried - role, tabIndex, the three aria values plus aria-valuetext, the arrow-key
+  // seek with the same stopPropagation (so an arrow here does not also reach the global playback
+  // keys), and the 500ms repaint that keeps the aria values and the fill honest while the dock shows.
+  (function () {
+    var fill = miniBar.querySelector("i");
+    miniBar.setAttribute("role", "slider");
+    miniBar.tabIndex = 0;
+    miniBar.setAttribute("aria-valuemin", "0");
+    miniBar.setAttribute("aria-valuemax", "100");
+    miniBar.setAttribute("aria-valuenow", "0");
+    function paint() {
+      var pct = duration > 0 && curTime >= 0 ? Math.min(100, curTime / duration * 100) : 0;
+      if (fill) fill.style.width = pct.toFixed(1) + "%";
+      miniBar.setAttribute("aria-valuenow", String(Math.round(pct)));
+      miniBar.setAttribute("aria-valuetext", fmt(curTime) + " / " + fmt(duration));
+    }
+    function seek(frac) {
+      if (!(duration > 0)) return;
+      manualSeek(Math.max(0, Math.min(duration, frac * duration)), curTime);
+      paint();
+    }
+    miniBar.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") { e.stopPropagation(); e.stopImmediatePropagation(); }
+      if (!(duration > 0)) return;
+      var step = (typeof dtStep === "function" ? dtStep() : 5);
+      if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); seek((curTime - step) / duration); }
+      else if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); seek((curTime + step) / duration); }
+    });
+    miniBar.addEventListener("pointerdown", paint);
+    miniBar.addEventListener("pointerup", paint);
+    setInterval(function () { if (playerDock.classList.contains("is-mini")) paint(); }, 500);
+    (window.__relang = window.__relang || []).push(function () { miniBar.setAttribute("aria-label", T("Seek from the mini player")); });
+    miniBar.setAttribute("aria-label", T("Seek from the mini player"));
   })();
   $("miniPlay").addEventListener("click", function () { if (!playBtn.disabled) playBtn.click(); });
   // Mini player mute chip (round 218 new 5): the floating mini player could play, pause, hop
