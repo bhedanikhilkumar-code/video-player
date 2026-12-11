@@ -72479,6 +72479,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (off) o[nm] = off; else delete o[nm];
     // A correction saved by an older build sat under the bare file name; it is superseded now.
     var bare6006 = subOffBare6006(); if (bare6006 && bare6006 !== nm) delete o[bare6006];
+    // An entry filed for the same name and size under an older timestamp is the same video; drop it
+    // so one file keeps one entry, and so removing the subtitle really forgets the shift.
+    var pre6006s = bare6006 + "|" + (vid.dataset.fileSize5575 || "0") + "|";
+    Object.keys(o).forEach(function (k) { if (k !== nm && k.indexOf(pre6006s) === 0) delete o[k]; });
     var ks = Object.keys(o);
     while (ks.length > 60) { delete o[ks.shift()]; }
     try { localStorage.setItem(SUBOFFKEY6006, JSON.stringify(o)); } catch (e) {}
@@ -72663,6 +72667,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // One release of the name-only store may still hold this file's correction: read it, and the
       // next save moves it to the name+size+modified key.
       if (kept6006 === undefined) kept6006 = store6006[subOffBare6006()];
+      // Round 6075 fix (w2): a copy of the same video whose timestamp moved (re-downloaded, re-saved,
+      // or handed through a tool that stamps a new time) is still the same video, so when the exact
+      // key misses, a single stored entry for the same name and size is taken as this file's. Two
+      // different files of the same name have different sizes, and the exact key is tried first.
+      if (kept6006 === undefined) {
+        var pre6006 = subOffBare6006() + "|" + (vid.dataset.fileSize5575 || "0") + "|";
+        var hits6006 = Object.keys(store6006).filter(function (k) { return k.indexOf(pre6006) === 0; });
+        if (hits6006.length === 1) kept6006 = store6006[hits6006[0]];
+      }
       if (typeof kept6006 === "number" && isFinite(kept6006) && kept6006 && Math.abs(kept6006) <= 60) {
         offset = Math.round(kept6006 * 2) / 2;
         apply();
