@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
 // Round 3515: on a phone held in landscape with the browser's chrome up, the stage's own height is around
@@ -15,7 +16,7 @@ async function openAt(w, h, lang, bigText) {
   await p.goto('http://localhost:8538/?cb=r3515', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
-  await p.setInputFiles('#lpFile', '/tmp/sample.mp4');
+  await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));
   await p.waitForTimeout(1500);
   await p.evaluate(() => { const b = document.getElementById('carBtn287'); b.scrollIntoView({ block: 'center', behavior: 'instant' }); b.focus(); b.click(); });
   await p.waitForTimeout(700);

@@ -1,9 +1,10 @@
+const fx=require('./vp-fixtures.cjs');
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,open,errors})=>{
 // Round 3437: under "Big tap" every slider in the local card grows from 38px to 80px, but the seek bar - the
 // control that card exists for - stayed an 8px strip, so the mode that is meant to make things easy to hit
 // left the hardest one alone. It keeps its thin look at normal size and gets a real target in big tap.
 await p.setViewportSize({width:390,height:844});
-await p.setInputFiles('#lpFile','/tmp/long.mp4');
+await p.setInputFiles('#lpFile',fx.clip('long.mp4', 20));
 await p.waitForTimeout(1800);
 const m=()=>p.evaluate(()=>{
  const bar=document.getElementById('lpSeekBar'), gain=document.getElementById('lpGain');

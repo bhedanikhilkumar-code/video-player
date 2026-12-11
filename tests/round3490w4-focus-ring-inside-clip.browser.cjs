@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const zlib = require('zlib');
@@ -91,7 +92,7 @@ async function ringPaint(sel, side) {
 }
 
 await p.setViewportSize({ width: 390, height: 844 });
-await p.setInputFiles('#lpFile', '/tmp/sample.mp4');
+await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));
 await p.waitForTimeout(1500);
 // Focus must not be measured mid-animation: the app smooth-scrolls, so pin it for the measurement.
 await p.evaluate(() => {

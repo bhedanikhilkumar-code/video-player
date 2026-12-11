@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
 // Round 3508: the stage's accessible name said only "Car mode", so a screen reader user opening it was told
@@ -5,7 +6,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 // on. It is the stage's description now, so opening it announces "Car mode, dialog, <title>".
 
 await p.setViewportSize({ width: 844, height: 390 });
-await p.setInputFiles('#lpFile', '/tmp/sample.mp4');
+await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));
 await p.waitForTimeout(1800);
 
 await p.evaluate(() => {

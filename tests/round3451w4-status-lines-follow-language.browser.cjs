@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
 // Round 3451: the local card's two status lines were written once, in whatever language was live at that
 // moment, so switching language left them in the old one - including the line that explains why a file
@@ -11,7 +12,7 @@ const say=()=>p.evaluate(()=>{const g=id=>document.getElementById(id);
   err:g('lpFileErr')?(g('lpFileErr').textContent||'').trim():null,errHidden:g('lpFileErr')?g('lpFileErr').hidden:null,
   jump:g('lpJumpMsg')?(g('lpJumpMsg').textContent||'').trim():null};});
 const T=k=>p.evaluate(x=>window.T(x),k);
-await p.setInputFiles('#lpFile','/tmp/broken.mp4');
+await p.setInputFiles('#lpFile',fx.broken('broken.mp4'));
 await p.waitForTimeout(2000);
 let s=await say();
 assert.equal(s.errHidden,false,'the broken file shows the error line');
@@ -26,7 +27,7 @@ assert.equal(s.lang,'hi','the page switched to Hindi');
 assert.notEqual(s.err,ERR,'the error line is no longer the English original');
 assert.equal(s.err,await T(ERR),'the error line follows the page language');
 // the jump-to-time complaint has the same job
-await p.setInputFiles('#lpFile','/tmp/long.mp4');
+await p.setInputFiles('#lpFile',fx.clip('long.mp4', 20));
 await p.waitForTimeout(1600);
 await p.evaluate(()=>{const j=document.getElementById('lpJump');j.value='999:99';
  const f=document.getElementById('lpJumpForm');if(f&&f.requestSubmit)f.requestSubmit();

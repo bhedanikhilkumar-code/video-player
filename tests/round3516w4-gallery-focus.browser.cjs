@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
 // Round 3516: the saved-frame viewer opens as a modal dialog, but closing it - Escape, the Close button, or a
@@ -28,7 +29,7 @@ await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1'
 await p.goto('http://localhost:8538/?cb=r3516', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__vpMainOk325);
 await p.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
-await p.setInputFiles('#lpFile', '/tmp/sample.mp4');
+await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));
 await p.waitForTimeout(2000);
 await addFrame();
 // the card the frames live in, opened the way a reader opens it

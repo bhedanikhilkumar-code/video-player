@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
 // Round 3444: Home, End, PageUp and PageDown are seeked by the page-wide playback keys, not by the
 // seek bar, so the bar's preview bubble kept the time it had when the bar took focus. A focused
@@ -8,7 +9,7 @@ const state=()=>p.evaluate(()=>{const v=document.getElementById('lpVideo'),b=doc
  return {t:v.currentTime,vt:b.getAttribute('aria-valuetext'),
   bubble:document.getElementById('lpThumbT').textContent,bubbleHidden:document.getElementById('lpThumb').hidden};});
 await p.setViewportSize({width:390,height:844});
-await p.setInputFiles('#lpFile','/tmp/long.mp4');
+await p.setInputFiles('#lpFile',fx.clip('long.mp4', 20));
 await p.waitForTimeout(1600);
 await p.evaluate(()=>document.getElementById('lpSeekBar').focus());
 await p.waitForTimeout(250);

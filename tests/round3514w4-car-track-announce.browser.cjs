@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
 // Round 3514: the stage's title is its dialog description, which a screen reader reads once when the stage
@@ -10,7 +11,7 @@ await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1'
 await p.goto('http://localhost:8538/?cb=r3514', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__vpMainOk325);
 await p.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
-await p.setInputFiles('#lpFile', ['/tmp/sample.mp4', '/tmp/long.mp4', '/tmp/second-file.mp4']);
+await p.setInputFiles('#lpFile', [fx.clip('sample.mp4', 5), fx.clip('long.mp4', 20), fx.clip('second-file.mp4', 5)]);
 await p.waitForTimeout(2000);
 await p.evaluate(() => { const b = document.getElementById('carBtn287'); b.scrollIntoView({ block: 'center', behavior: 'instant' }); b.focus(); b.click(); });
 await p.waitForTimeout(900);

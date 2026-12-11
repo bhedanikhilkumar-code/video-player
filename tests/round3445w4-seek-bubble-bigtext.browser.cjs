@@ -1,9 +1,10 @@
+const fx=require('./vp-fixtures.cjs');
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
 // Round 3445: the seek bar's preview bubble is the only thing that names the time the pointer or the
 // keyboard has landed on, and it stayed at 11px with Larger text on while the slider labels next to it
 // grew to 17px.
 await p.setViewportSize({width:390,height:844});
-await p.setInputFiles('#lpFile','/tmp/long.mp4');
+await p.setInputFiles('#lpFile',fx.clip('long.mp4', 20));
 await p.waitForTimeout(1600);
 const m=()=>p.evaluate(()=>{const t=document.getElementById('lpThumbT'),th=document.getElementById('lpThumb');
  const card=document.getElementById('lp').getBoundingClientRect(),r=th.getBoundingClientRect();

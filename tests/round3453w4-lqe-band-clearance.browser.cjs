@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
 // Round 3453: the sticky feature band swallowed the tap meant for the queue editor's row buttons.
 // The band floats over the top of the page, and the global [id] clearance (scroll-margin-top:
@@ -7,7 +8,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
 // under the band, and the band's own chip took the click. Round 443's queue-editor test caught it as a
 // click timeout on "Move file earlier".
 await p.setViewportSize({width:390,height:844});
-await p.setInputFiles('#lpFile',['/tmp/sample.mp4','/tmp/second-file.mp4','/tmp/long.mp4']);
+await p.setInputFiles('#lpFile',[fx.clip('sample.mp4', 5),fx.clip('second-file.mp4', 5),fx.clip('long.mp4', 20)]);
 await p.waitForTimeout(1500);
 await p.evaluate(()=>{const d=document.getElementById('localQueueEditor443');if(d)d.open=true;});
 await p.waitForFunction(()=>document.querySelectorAll('#lqeList443 [data-lqe-action]').length>0);

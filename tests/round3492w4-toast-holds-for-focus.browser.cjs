@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
 // Round 3492: a note closes on a plain timer. A note that carries Undo is the one case where the
@@ -6,7 +7,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 // now stops while the pointer or the focus is on the note.
 
 await p.setViewportSize({ width: 390, height: 844 });
-await p.setInputFiles('#lpFile', '/tmp/sample.mp4');
+await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));
 await p.waitForTimeout(1600);
 
 const shown = () => p.evaluate(() => {

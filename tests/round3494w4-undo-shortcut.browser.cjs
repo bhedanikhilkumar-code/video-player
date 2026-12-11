@@ -1,3 +1,4 @@
+const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
 // Round 3494: the note is the last element in the body, so its Undo sat at focus stop 2820 of 2821 -
@@ -5,7 +6,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 // action the live note is offering, from wherever the focus is. The chip names the key.
 
 await p.setViewportSize({ width: 390, height: 844 });
-await p.setInputFiles('#lpFile', '/tmp/sample.mp4');
+await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));
 await p.waitForTimeout(1600);
 
 const shown = () => p.evaluate(() => {
