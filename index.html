@@ -30087,8 +30087,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var rows = Object.keys(byChan).map(function (c) { return { c: c, s: byChan[c] }; })
       .filter(function (r) { return r.s >= 60; })
       .sort(function (x, y) { return y.s - x.s; });
+    // Round 7645 fix: the shares under the breakdown divided by the time on the channels big enough
+    // to list, not by the time on known channels the note names - a channel left out for being under
+    // a minute pushed the listed ones up to a whole they did not hold (3600 of 5430 read "67%").
+    // The note's own total is passed in, the way the tag list already divides by every tagged second.
+    var chanSum7645 = 0;
+    Object.keys(byChan).forEach(function (c) { chanSum7645 += byChan[c]; });
     var allChanRows = rows; rows = rows.slice(0, 3);
-    if (!rows.length) { topChanEl.hidden = true; topChanEl.textContent = ""; chanBreakdownRender([]); return; }
+    if (!rows.length) { topChanEl.hidden = true; topChanEl.textContent = ""; chanBreakdownRender([], 0); return; }
     // Round 3470 fix: at 320 wide in Gujarati the line wrapped between channels and left its dot at
     // the end of a line ("... 13 મિ ·"). The label rides on the first channel now, so no piece is a
     // bare label, and the same narrow-screen rule as the weekend line gives each channel its own
@@ -30097,13 +30103,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     tcRows3470[0] = T("Top channels: ") + tcRows3470[0];
     statsItems3464(topChanEl, "", tcRows3470, " \u00b7 ");
     topChanEl.hidden = false;
-    chanBreakdownRender(allChanRows);
+    chanBreakdownRender(allChanRows, chanSum7645);
   }
   // Round 3448 feature: the "Top channels" line shows three names and stops. With two or more channels
   // a "Channel breakdown" button opens the full list (up to ten) with each channel's time and its share
   // of the watching on videos whose channel is known. Nothing new is stored; it reads the same numbers.
   var chanOpen3448 = false, chanBtn3448 = null, chanList3448 = null;
-  function chanBreakdownRender(all) {
+  function chanBreakdownRender(all, sumAll) {
     if (!topChanEl || !topChanEl.parentNode) return;
     if (!chanBtn3448) {
       chanBtn3448 = document.createElement("button"); chanBtn3448.type = "button"; chanBtn3448.className = "chip"; chanBtn3448.id = "statsChanBtn";
@@ -30120,6 +30126,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     chanList3448.hidden = !chanOpen3448; chanList3448.textContent = "";
     if (!chanOpen3448) return;
     var sum = 0; all.forEach(function (r) { sum += r.s; });
+    if (typeof sumAll === "number" && sumAll > 0) sum = sumAll;
     all.slice(0, 10).forEach(function (r) {
       var row = document.createElement("div"); row.className = "hint"; row.setAttribute("role", "listitem");
       // Round 7517 fix: a channel with a whole minute of watching printed "0%" beside its own
@@ -30222,7 +30229,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       rows.slice(0, 10).forEach(function (r) { var p = Math.round(r.s / sum * 100); out.push(r.name + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + (p === 0 ? T("<1%") : p + "%")); });
       out.push(T(note));
     };
-    if (cr.length >= 2) { var cs = 0; cr.forEach(function (r) { cs += r.s; }); section("Channel breakdown", cr, cs, "of time on videos with a known channel"); }
+    // Round 7645 fix: the file divided by the listed channels too, so it repeated the card's inflated
+    // share. It divides by every known channel's time, like the card.
+    if (cr.length >= 2) { var cs = 0; Object.keys(byChan).forEach(function (c) { cs += byChan[c]; }); section("Channel breakdown", cr, cs, "of time on videos with a known channel"); }
     var tg = tagRows3451();
     if (tg.rows.length) section("Tag breakdown", tg.rows, tg.taggedSecs, "of time on tagged videos. A video with several tags counts for each.");
     return out;
