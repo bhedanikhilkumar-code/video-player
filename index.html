@@ -39128,7 +39128,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var save = document.createElement("button"); save.type = "button"; save.className = "chip"; save.id = "snapSave269"; row.appendChild(save);
     var list = document.createElement("div"); list.id = "snapList269"; list.style.marginTop = "8px"; card.appendChild(list);
     function snaps() { return cleanR269(prefs.r269).snaps; }
-    function put(s) { prefs.r269 = cleanR269(prefs.r269); prefs.r269.snaps = s; savePrefs(); }
+    function put(s) { prefs.r269 = cleanR269(prefs.r269); prefs.r269.snaps = s; return savePrefs(); }
     function paint() {
       hint.textContent = T("Save the queue as it is now and bring it back later, after a clear, a shuffle or when you want another mood. The last 5 are kept. Restoring can be undone.");
       save.textContent = T("Save snapshot");
@@ -39157,7 +39157,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var r = snapAdd269(snaps(), lib.queue, Date.now());
       if (r.result === "empty") toast(T("The queue has nothing to save."));
       else if (r.result === "same") toast(T("That queue is already saved as the newest snapshot."));
-      else { put(r.snaps); toast(T("Snapshot saved.")); }
+      else { var before7446 = snaps(); var ok7446 = put(r.snaps); if (ok7446 !== false) toast(T("Snapshot saved.")); else { prefs.r269.snaps = before7446; paint(); } }
       paint();
     });
     (window.__relang = window.__relang || []).push(paint); paint();
