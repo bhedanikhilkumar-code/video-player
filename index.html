@@ -70818,6 +70818,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // lyrics show/hide choice as they were - all settings its own dialog covers, and all
     // stores the backup has carried since rounds 281-282. vp-vmem was already here; its
     // siblings were not. They are cleared with the rest now.
+    // Round 6013 fix (w2): the remembered subtitle timing (round 6006) is a per-video memory like
+    // the speed, rotation, picture look and A-B loop memories above, and Reset to default left it
+    // behind - a fresh start kept a correction the reader had made for a video they may not even
+    // remember. It goes with its siblings now.
+    "vp-suboff.v1",
     "vp-sections.v1", "vp-recent-hide.v1", "vp-chintro.v1", "vp-speedmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-abmem.v1", "vp-abmem.v1.o", "vp-zoommem.v1", "vp-zoommem.v1.o", "vp-rewback.v1", "vp-lyrics-ui.v1", "vp-stall295.v1",
     // Round 300 fix: the automatic backup toggle (vp-autobk.v1) and the per-file speed
     // memory (vp-lpspeeds.v1) are settings the backup carries but Reset all settings left
