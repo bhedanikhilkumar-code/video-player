@@ -79,10 +79,12 @@ jobs:
   browser:
     # The browser suite is 3,409 scripts and a 20-shard job already runs about 33 minutes of
     # its 40-minute limit, so the shard count follows the event: a pull request runs a
-    # deterministic 1-in-10 sample in 3 shards, a push to main runs no browser job at all
-    # (the merge queue cannot absorb 20 jobs per merge), and the nightly schedule and a manual
-    # dispatch run the whole suite in 20 shards. What each script does is unchanged.
-    name: Chrome browser regressions (${{ matrix.shard }}/${{ github.event_name == 'pull_request' && 3 || 20 }})
+    # deterministic 1-in-10 sample plus one script per topic family the stride misses (831
+    # scripts, every family represented) in 6 shards of about 139, roughly 27 minutes a job;
+    # a push to main runs no browser job at all (the merge queue cannot absorb 20 jobs per
+    # merge); the nightly schedule and a manual dispatch run the whole suite in 20 shards.
+    # What each script does is unchanged.
+    name: Chrome browser regressions (${{ matrix.shard }}/${{ github.event_name == 'pull_request' && 6 || 20 }})
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -90,7 +92,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        shard: ${{ fromJSON(github.event_name == 'pull_request' && '[0,1,2]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]') }}
+        shard: ${{ fromJSON(github.event_name == 'pull_request' && '[0,1,2,3,4,5]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]') }}
     env:
       NODE_PATH: /tmp/vp-test-tools/node_modules
       VP_VISUAL_MEDIA: /tmp/vp-ci-video.mp4
@@ -111,7 +113,7 @@ jobs:
           ffmpeg -hide_banner -loglevel error -f lavfi -i 'testsrc2=size=320x180:rate=15' -f lavfi -i 'sine=frequency=440' -t 20 -c:v libx264 -preset ultrafast -c:a aac -y "$VP_VISUAL_MEDIA"
       - name: Run each browser script sequentially within its isolated shard
         env:
-          SAMPLE: ${{ github.event_name == 'pull_request' && '--stride 10' || '' }}
+          SAMPLE: ${{ github.event_name == 'pull_request' && '--stride 10 --cover-families' || '' }}
         run: python3 scripts/ci-regressions.py browser --shard ${{ matrix.shard }} --shards ${{ strategy.job-total }} $SAMPLE
       - uses: actions/upload-artifact@v4
         if: always()
@@ -141,15 +143,22 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os
+          import subprocess
+          import sys
           from pathlib import Path
           event = os.environ['EVENT_NAME']
           node_scripts = sorted(Path('tests').glob('*.test.cjs'))
           browser_scripts = sorted(Path('tests').glob('*.browser.cjs'))
           # The browser job's inventory follows the event, so the coverage check does too: a
-          # pull request runs the same 1-in-10 sample the browser job runs, and a push to main
-          # runs no browser job, so no browser script is expected there.
+          # pull request runs the sample the browser job runs, and a push to main runs no
+          # browser job, so no browser script is expected there. The sample is asked of the
+          # runner itself, so the two can never drift apart.
           if event == 'pull_request':
-              browser_scripts = browser_scripts[::10]
+              listed = subprocess.run([sys.executable, 'scripts/ci-regressions.py', 'browser',
+                                       '--shard', '0', '--shards', '1', '--stride', '10',
+                                       '--cover-families', '--list'],
+                                      capture_output=True, text=True, check=True).stdout.split()
+              browser_scripts = [Path(line) for line in listed]
           elif event == 'push':
               browser_scripts = []
           expected = {str(p) for p in node_scripts} | {str(p) for p in browser_scripts}
