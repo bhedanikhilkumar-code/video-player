@@ -23,6 +23,7 @@ function bindingFor(key) {
   if (key === '0 - 9') return /\/\^\[0-9/.test(src) ? 'regex cluster on k' : null;
   if (key === 'Ctrl+V') return /addEventListener\("paste"/.test(src) ? 'paste listener' : null;
   if (key === 'Alt+Z') return /e\.altKey && key === "z"/.test(src) ? 'altKey && key === "z"' : null;
+  if (key === 'Esc') return /e\.key === "Escape"/.test(src) ? 'e.key === "Escape"' : null;
   if (key === 'Shift + Left' || key === 'Right') return /e\.shiftKey/.test(src) ? 'e.shiftKey in the arrow handlers' : null;
   if (key === 'Next end') return 'a control label, not a key';
   const name = NAMED[key] || key;
