@@ -84,16 +84,41 @@ async function prepare(page, id, tries = 20) {
 // A screenshot plus the box the control had before AND after it was taken. Layout can move a control between
 // the rect read and the shot with no scroll at all - a settings chip moved 19px between the two with scrollY
 // unchanged - so a rect that agrees with itself across the shot is the only box a pixel measurement can trust.
+// A decoded image whose px() still takes viewport coordinates even though the file only covers the box plus
+// SHOT_MARGIN. Reads outside the crop return white, which the band scans already treat as "nothing painted".
+// w/h stay the viewport's because gainRuns/changedRuns/ringRuns bound their row loops with img.h and pass viewport
+// rows; only the pixels are cropped, the coordinate space is not. Getting that wrong made every band scan loop zero
+// times and report "0 runs of ring" on a control that paints correctly.
+function withOrigin(img, ox, oy, vw, vh) {
+  const raw = img.px.bind(img);
+  const cw = img.w, ch = img.h;
+  img.originX = ox; img.originY = oy;
+  img.px = (x, y) => { const cx = x - ox, cy = y - oy; return (cx < 0 || cy < 0 || cx >= cw || cy >= ch) ? [255, 255, 255] : raw(cx, cy); };
+  img.w = vw; img.h = vh;
+  return img;
+}
+
+// Covers the 40px scan band every caller uses around a control, plus the ring and its offset.
+const SHOT_MARGIN = 48;
+
 async function stableShot(page, id, tries = 6) {
   const box = () => page.evaluate((elId) => {
     const e = document.getElementById(elId); if (!e) return null;
     const r = e.getBoundingClientRect();
     return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), fv: e.matches(':focus-visible'), ow: getComputedStyle(e).outlineWidth, oo: getComputedStyle(e).outlineOffset };
   }, id);
+  const vp = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
   for (let i = 0; i < tries; i++) {
     const a = await box();
     if (!a) return null;
-    const img = decodePNG(await page.screenshot());
+    // Crop the shot to the box just read, plus the margin the callers scan. A full-viewport capture of this app costs
+    // 54-193ms near the top and 1.75-7.8s when the control is deep down the 27,000px page (measured), and the JS
+    // decode of 390x844 RGBA is the other half of the cost; both scale with the area, and the measurement only ever
+    // reads a band around the control. clip is viewport-relative here (verified against a full shot at scrollY 3000),
+    // so it is built straight from the rect.
+    const vx = Math.max(0, a.x - SHOT_MARGIN), vy = Math.max(0, a.y - SHOT_MARGIN);
+    const clip = { x: vx, y: vy, width: Math.min(vp.w, a.x + a.w + SHOT_MARGIN) - vx, height: Math.min(vp.h, a.y + a.h + SHOT_MARGIN) - vy };
+    const img = withOrigin(decodePNG(await page.screenshot({ clip })), vx, vy, vp.w, vp.h);
     const b = await box();
     if (b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h) return { img, box: b, attempts: i + 1 };
     await page.waitForTimeout(150);
