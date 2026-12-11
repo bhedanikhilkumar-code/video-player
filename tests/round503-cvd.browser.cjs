@@ -58,13 +58,16 @@ require('./round445-harness.cjs')(async({p,pick,files,errors,origin})=>{
    };
    requestAnimationFrame(tick);
  }, '#cvdStr503 .chip[data-s="3"]'), '#cvdStr503 .chip[data-s="3"]', { timeout: 15000 });
- // Even after that, Playwright's own scroll-into-view parks the row under the sticky nav band
- // (#featBand, position:sticky at the top, z-index 30), so its hit test lands on the "Music mode"
- // link. The chip itself is clear at that moment - measured: elementFromPoint at its centre returns
- // the chip - so the interception is the band's parked geometry, not a covered control. The click is
- // dispatched on the element, and the assertion right after it (localStorage vp-cvd.v1 = deu-3)
- // still proves the handler ran.
- await p.evaluate(() => document.querySelector('#cvdStr503 .chip[data-s="3"]').click());
+ // Even after that, Playwright's own scroll-into-view parks the row flush against the top edge,
+ // under the sticky nav band (#featBand, position:sticky, 58px tall, z-index 30), and its hit test
+ // lands on the "Music mode" link. Whether the band covers the chip depends on where the row ends
+ // up: measured both ways - with the row mid-viewport elementFromPoint at the chip's centre returns
+ // the chip, with the row flush at the top it returns the band. So this does not click by
+ // coordinates at all: it focuses the chip and presses Enter, which is how a keyboard user reaches
+ // it, and the focus assertion proves the control is reachable without the pointer.
+ await p.evaluate(() => document.querySelector('#cvdStr503 .chip[data-s="3"]').focus());
+ assert.equal(await p.evaluate(() => document.activeElement && document.activeElement.dataset.s), '3', 'the strength chip takes focus');
+ await p.keyboard.press('Enter');
  assert.equal(await p.evaluate(()=>localStorage.getItem('vp-cvd.v1')),'deu-3');
  await p.reload();await p.waitForFunction(()=>window.__vpMainOk325);await pick(files.slice(0,1));assert.match(await p.evaluate(()=>getComputedStyle(document.querySelector('#lpVideo')).filter),/url/);
  assert.equal(await p.evaluate(()=>document.documentElement.style.getPropertyValue('--vp-cvd')),'url(#vpCvd503)');
