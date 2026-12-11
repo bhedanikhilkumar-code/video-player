@@ -35201,6 +35201,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Daily average": ["दैनिक औसत", "દૈનિક સરેરાશ"],
     "No watching": ["कुछ नहीं देखा", "કંઈ જોયું નથી"]
   });
+  // Round 7605: the trend card names its own rolling windows, so its summary and description say
+  // seven days rather than a week it does not count.
+  Object.assign(TR_MSG, {
+    "the 7 days before": ["उससे पिछले 7 दिन", "એ પહેલાના 7 દિવસ"],
+    "The last 14 days as bars, the average as a line, and how the last 7 days compare with the 7 before.": ["पिछले 14 दिन बार के रूप में, औसत एक लाइन के रूप में, और पिछले 7 दिन पहले के 7 दिनों से कैसे तुलना करते हैं.", "છેલ્લા 14 દિવસ બાર તરીકે, સરેરાશ એક લાઇન તરીકે, અને છેલ્લા 7 દિવસ પહેલાના 7 દિવસ સાથે કેવી સરખાય છે."]
+  });
   (function(){var host=$('statsBox');if(!host||!host.parentNode)return;
   var card=document.createElement('details');card.id='trendCard';card.className='r239-card';
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div id="trendBars"></div><p class="hint" id="trendSum" role="status"></p>';
@@ -35209,7 +35215,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function days14(){var out=[];var now=new Date();now.setHours(0,0,0,0);
     for(var i=13;i>=0;i--){var d=new Date(now);d.setDate(d.getDate()-i);var secs=Math.floor((stats&&stats.days&&stats.days[dayKey(d)])||0);out.push({d:d,secs:secs});}
     return out;}
-  function paint(){card.querySelector('summary').textContent=T('Two-week trend');card.querySelector('.r239-desc').textContent=T('The last 14 days as bars, the average as a line, and how this week compares with the one before.');
+  function paint(){card.querySelector('summary').textContent=T('Two-week trend');card.querySelector('.r239-desc').textContent=T('The last 14 days as bars, the average as a line, and how the last 7 days compare with the 7 before.');
     var box=$('trendBars'),sum=$('trendSum');box.innerHTML='';sum.textContent='';
     var rows=days14();var tot=rows.reduce(function(a,r){return a+r.secs;},0);
     var loc=prefs.lang==='hi'?'hi-IN':prefs.lang==='gu'?'gu-IN':'en-US';
@@ -35224,13 +35230,23 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       box.appendChild(c);});
     var avgLine=document.createElement('div');avgLine.className='tr-avg';avgLine.style.bottom=Math.max(4,Math.round(avg/max*56))+'px';avgLine.title=T('Daily average')+': '+fmtWatch(avg);box.appendChild(avgLine);
     var w2=rows.slice(7).reduce(function(a,r){return a+r.secs;},0),w1=rows.slice(0,7).reduce(function(a,r){return a+r.secs;},0);
-    var cmp=w1>0?Math.round((w2-w1)/w1*100):(w2>0?100:0);
+    // Round 7605 fix: the percentage counted raw seconds while the two totals it sits between are
+    // printed through the app's formatter, so 920 s against 899 s printed "15 min" on both sides
+    // beside a "+2%" - the gap round 7519 removed from the week line on the card above, still here.
+    // It compares the whole seconds the two figures print.
+    var w2p7515 = window.__vpFmtWatchSecs7515 ? window.__vpFmtWatchSecs7515(w2) : w2;
+    var w1p7515 = window.__vpFmtWatchSecs7515 ? window.__vpFmtWatchSecs7515(w1) : w1;
+    var cmp=w1p7515>0?Math.round((w2p7515-w1p7515)/w1p7515*100):(w2p7515>0?100:0);
     // Round 463 fix 2: an empty week read "last week: 0 sec" while the day bars and the
     // week-compare card both say "No watching" for zero - three answers for the same
     // nothing (seen live in Hindi: "last week: 0 seconds" beside "no stats from last
     // week yet"). A zero week now says "No watching" here too; the percentage compare
     // was already held back when last week is empty.
-    sum.textContent=T('This week:')+' '+(w2>0?fmtWatch(w2):T('No watching'))+' · '+T('last week:')+' '+(w1>0?fmtWatch(w1):T('No watching'))+(w1>0?' ('+(cmp>=0?'+':'')+cmp+'%)':'')+' · '+T('Daily average')+': '+fmtWatch(avg);}
+    // Round 7605 fix: the card summed a rolling seven days but called it "This week", while the
+    // stats line above it counts the calendar week (round 3433) - on a Monday the same panel showed
+    // "This week: 10 min" and "This week: 1 hr 10 min" for the same phone. The card's bars are a
+    // rolling fourteen days, so it names its own windows: the last seven days and the seven before.
+    sum.textContent=T('Last 7 days')+': '+(w2>0?fmtWatch(w2):T('No watching'))+' \u00b7 '+T('the 7 days before')+': '+(w1>0?fmtWatch(w1):T('No watching'))+(w1>0?' ('+(cmp>0?'+':'')+cmp+'%)':'')+' · '+T('Daily average')+': '+fmtWatch(avg);}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   (window.__relang=window.__relang||[]).push(paint);paint();
   })();
