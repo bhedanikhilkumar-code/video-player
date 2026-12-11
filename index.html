@@ -7010,8 +7010,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var histFinLine = $("histFinLine");
   function histFinRender() {
     if (!histFinLine) return;
-    var view = histView(), total = view.length, done = 0;
-    view.forEach(function (h) { if (h && h.done === true) done++; });
+    // Round 7570 fix: the count read the filtered view, so with "only unwatched" on it said
+    // "0 / 5 finished" - a line that can only ever be zero there, beside a history where five of
+    // ten were finished - and the hide-shorts and length filters changed the denominator without a
+    // word. It counts the history itself now, which is what "finished" is about, so the line says
+    // the same thing whatever the list is filtered to.
+    var total = lib.hist.length, done = 0;
+    lib.hist.forEach(function (h) { if (h && h.done === true) done++; });
     histFinLine.hidden = total < 2;
     histFinLine.textContent = total < 2 ? "" : done + " / " + total + " " + T("finished");
   }
