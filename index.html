@@ -82773,7 +82773,11 @@ summary{min-height:28px;box-sizing:border-box}
     }
     var t = walk(b).replace(/\s+/g, " ").trim();
     if (t.length < 2 || t.length > 60) return "";
-    return t.replace(/^[^\p{L}\p{M}\p{N}]+/u, "").replace(/[^\p{L}\p{M}\p{N}%+\-.]+$/u, "");
+    // Round 6112 fix (w2): a mark left at the start is invisible but not a letter, so an emoji that
+    // carries a variation selector (the ✂ and ⬆ chips) kept that selector and eight accessible names
+    // began with an invisible character - "\uFE0F Keep next 10 - Keep next 10 in the queue". A mark
+    // can never start a word, so the strip now takes it with the symbol it follows.
+    return t.replace(/^[^\p{L}\p{N}]+/u, "").replace(/[^\p{L}\p{M}\p{N}%+\-.]+$/u, "");
   }
   function fix(b) {
     var al = b.getAttribute("aria-label"); if (!al) return;
