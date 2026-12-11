@@ -76831,6 +76831,24 @@ html.low-fx #sleepPill .sp-dot{animation:none}
     var rr = pill.getBoundingClientRect();
     if (rr.height) document.documentElement.style.setProperty("--vp-pill-h", Math.round(rr.height) + "px");
   }).observe(pill);
+  // Round 7515 (vp-pill-focus-7515): the pill is where a keyboard user lands to read or stop the
+  // countdown, and when it went away - dismissed from its own X, or the timer running out - the
+  // pill turned inert with focus still inside it, so focus fell to the page body and the next Tab
+  // started at the top of the page. Remember what had focus before the pill took over and hand it
+  // back on the way out, the same way the shared status note does.
+  var pillBack = null, pillWasOn = false;
+  function pillHandBack(nextOn) {
+    if (nextOn === pillWasOn) return;
+    if (nextOn) {
+      var a = document.activeElement;
+      pillBack = (a && a !== document.body && !pill.contains(a)) ? a : null;
+    } else {
+      var b = document.activeElement, stranded = !b || b === document.body || pill.contains(b);
+      if (stranded && pillBack && pillBack.isConnected && pillBack.offsetParent !== null) { try { pillBack.focus(); } catch (e) {} }
+      pillBack = null;
+    }
+    pillWasOn = nextOn;
+  }
   function update() {
     var on = !extend.hidden && /:/.test(label.textContent || "");
     txt.textContent = on ? label.textContent : "";
@@ -76843,6 +76861,9 @@ html.low-fx #sleepPill .sp-dot{animation:none}
     plus.setAttribute("aria-label", (extend.textContent || "+10 min") + " - " + (label.textContent || ""));
     off.setAttribute("aria-label", T("Stop the sleep timer"));
     pill.classList.toggle("show", on);
+    // Hand focus back before the pill turns inert, while the control that had it is still the
+    // active element.
+    pillHandBack(on);
     // Round 207 fix: while no timer ran the pill was only transparent - its two buttons (one with no
     // name at all) stayed in the Tab order and the screen-reader tree as invisible stops.
     pill.inert = !on; pill.setAttribute("aria-hidden", on ? "false" : "true");
