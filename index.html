@@ -15494,11 +15494,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (typeof it.why === "string" && it.why.trim()) itL7407.why = it.why;
       lib.later.unshift(itL7407); added++;
     });
-    qPicked = []; saveLib(); renderLib();
+    qPicked = []; var okLib7456 = saveLib(); renderLib();
     // Round 258 fix: a full Watch later said "Already in Watch later." for videos that were not in it.
     var msgPL7409 = (added ? T("Saved to Watch later.") : noRoom ? "" : T("Already in Watch later.")) + (noRoom ? (added ? " " : "") + T("Watch later is full (50 videos). Remove one first.") : "");
-    if (added) toastUndo(msgPL7409, function () { lib.later = snapPL7409; saveLib(); renderLib(); }, T("Watch later restored"));
-    else toast(msgPL7409);
+    // Round 7456: saveLib() has reported a refused write since round 7424 (storageWarn says so on
+    // screen), but this chip toasted "Saved to Watch later." from the rows it had just put in memory,
+    // so a full device was promised a list that was gone at the next open. The toast waits for the write.
+    if (added && okLib7456 !== false) toastUndo(msgPL7409, function () { lib.later = snapPL7409; saveLib(); renderLib(); }, T("Watch later restored"));
+    else if (!added) toast(msgPL7409);
   });
   // Favourite picked (round 174): Pick many could already send picked videos to Watch
   // later, but a starred Favourites list needed one tap per row. This chip stars every
