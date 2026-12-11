@@ -51686,6 +51686,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Waiting for playable media...": ["चलाने योग्य मीडिया का इंतज़ार...", "ચાલી શકે એવા મીડિયાની રાહ જોઈએ છીએ..."],
     "Ready to play": ["चलाने के लिए तैयार", "ચલાવવા તૈયાર"],
     "Retry cancelled. The source stays paused.": ["कोशिश रद्द. स्रोत रुका रहेगा.", "પ્રયાસ રદ થયો. સ્રોત અટકેલો રહેશે."],
+    "This source still cannot play. Use Retry to reload it.": ["यह स्रोत अभी भी नहीं चल सकता. इसे फिर लोड करने के लिए Retry दबाएँ.", "આ સ્રોત હજી પણ ચાલી શકતો નથી. તેને ફરી લોડ કરવા Retry દબાવો."],
     // Round 359 fix 2: the recovery card's fallback source label T("Local file") had no
     // translation entry - a Hindi or Gujarati app read the English "Local file" there
     // (found by checking every literal T("...") call against TR_MSG). Same words the
@@ -51799,6 +51800,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       timer = setTimeout(function () { if (!pending) return; delete v.dataset.reload5587; resetPending(); status = "The source did not become ready. Check your connection or choose the file again."; setLine5571(status); paint(); }, 15000); clearInterval(tick5584); tick5584 = setInterval(function () { if (pending) paint(); }, 1000); paint();
     });
     cancel.addEventListener("click", function () { delete v.dataset.reload5587; resetPending(); status = "Retry cancelled. The source stays paused."; setLine5571(status); paint(); });
+    // Round 5597: a cancelled retry leaves the source unplayable, and pressing Play then did
+    // nothing at all - the element refuses - while both surfaces kept saying "Retry cancelled.
+    // The source stays paused.", which reads as the state the user chose. Say why nothing
+    // happened and where the way out is; the recovery card's Retry is the only way back.
+    ["lpPlayPauseBtn", "lpPlayStartBtn"].forEach(function (id) {
+      var b = $(id); if (!b) return;
+      b.addEventListener("click", function () {
+        if (!v.error) return;
+        status = "This source still cannot play. Use Retry to reload it.";
+        setLine5571(status); paint();
+      });
+    });
     ["timeupdate", "loadeddata", "loadstart", "emptied", "error", "waiting", "canplay"].forEach(function (ev) { v.addEventListener(ev, sync); });
     v.addEventListener("canplay", function () { finish(); sync(); });
     (window.__relang = window.__relang || []).push(paint); paint();
