@@ -46013,7 +46013,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!isFinite(r) || r < 0.0625 || r > 16) return;
       if (Math.abs((vid.playbackRate || 1) - r) < 0.001) return;
       vid.playbackRate = r;
-      [].forEach.call(sp.children, function (c) { c.classList.toggle("active", c.textContent === r + "x"); });
+      // Round 3324 fix: this path coloured the restored chip but left its aria-pressed on the speed of the file
+      // before it, so the row showed two different answers. Both follow the restored speed now.
+      [].forEach.call(sp.children, function (c) { c.classList.toggle("active", c.textContent === r + "x"); c.setAttribute("aria-pressed", c.textContent === r + "x" ? "true" : "false"); });
       toast(T("Speed for this file: {n}x").replace("{n}", r), 1500);
     });
     (window.__relang = window.__relang || []).push(paint299s); paint299s();
