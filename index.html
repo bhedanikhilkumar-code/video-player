@@ -23982,6 +23982,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "App color: pick your own": ["ऐप का रंग: अपना रंग चुनें", "એપનો રંગ: પોતાનો રંગ પસંદ કરો"],
     "App color: ": ["ऐप का रंग: ", "એપનો રંગ: "],
     "Subtitles 0.5 seconds earlier": ["उपशीर्षक 0.5 सेकंड पहले", "સબટાઇટલ 0.5 સેકંડ વહેલા"],
+    "Reset subtitle timing": ["उपशीर्षक समय रीसेट करें", "સબટાઇટલ સમય રીસેટ કરો"],
     "Subtitles 0.5 seconds later": ["उपशीर्षक 0.5 सेकंड बाद", "સબટાઇટલ 0.5 સેકંડ મોડા"],
     "Subtitles 5 seconds earlier": ["उपशीर्षक 5 सेकंड पहले", "સબટાઇટલ 5 સેકંડ પહેલાં"],
     "Subtitles 5 seconds later": ["उपशीर्षक 5 सेकंड बाद", "સબટાઇટલ 5 સેકંડ પછી"],
@@ -77313,6 +77314,10 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     // Round 5941 new (w2): the sync row has a Reset chip and this row did not, so putting a shifted
     // subtitle back where it started meant pressing the chips the same number of times again.
     reset314.hidden = !en; reset314.textContent = T("Reset");
+    // Round 3411: the chip resets the subtitle timing, but its name was the bare word "Reset" in a row
+    // of eleven chips. The visible text stays short; the accessible name says what it resets, in every
+    // language the app ships.
+    reset314.setAttribute("aria-label", T("Reset subtitle timing"));
     // Round 5942 fix (w2): at the one-minute ceiling the sync row marks its chips aria-disabled so a
     // screen reader knows they cannot go further; these chips kept reading as ready to move.
     var lim314 = en ? en.off : 0;
