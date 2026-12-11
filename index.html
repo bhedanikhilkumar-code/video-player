@@ -11799,6 +11799,27 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!slot.hasAttribute("tabindex")) slot.setAttribute("tabindex", "-1");
     try { slot.focus({ preventScroll: true }); } catch (e) { try { slot.focus(); } catch (x) {} }
   }
+  // Round 7557 (vp-dock-double-tap-7557): growing the docked player back to full meant finding a chip in a
+  // control row that scrolls. On a phone the natural gesture is a double tap on the video itself, so a second
+  // tap within 320ms and 36px of the first grows the dock back. A single tap on the dock preview has no action
+  // of its own, so nothing is displaced, and a tap that lands on a chip keeps the chip's own behaviour.
+  (function () {
+    var lastTap7557 = 0, lastX7557 = 0, lastY7557 = 0;
+    frameBox.addEventListener("click", function (e) {
+      if (!playerDock.classList.contains("is-mini")) return;
+      var t = e.target;
+      if (t && t.closest && t.closest("button,input,a,label,select,textarea")) return;
+      var now = Date.now();
+      if (now - lastTap7557 < 320 && Math.abs(e.clientX - lastX7557) < 36 && Math.abs(e.clientY - lastY7557) < 36) {
+        lastTap7557 = 0;
+        e.preventDefault(); e.stopPropagation();
+        var back = $("miniBack");
+        if (back) back.click();
+        return;
+      }
+      lastTap7557 = now; lastX7557 = e.clientX; lastY7557 = e.clientY;
+    }, true);
+  })();
   $("miniBack").addEventListener("click", function(e) { miniBackLock = true; setTimeout(function () { miniBackLock = false; updateMini(); }, 2500); setMini(false); if (e && e.detail === 0) dockFocusBack7516(); playerSlot.scrollIntoView({block:"center", behavior:"smooth"}); });
   $("miniClose").addEventListener("click", function(e) { miniDismissed = true; send("pauseVideo"); setMini(false); if (e && e.detail === 0) dockFocusBack7516(); });
   var miniRaf = 0;
