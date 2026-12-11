@@ -2518,7 +2518,8 @@ summary { overflow-wrap: anywhere; }
    link" at 6px over. Same lever, and it is the one 8317 proved: max-width and min-width let the control shrink to
    the card, and overflow-wrap: anywhere is what lets the word inside it break instead of holding the box open
    (break-word leaves min-content alone - the failure 8315 measured). No card width changes and no breakpoint. */
-#ytTakeCard .chip, #ytTakeCard button, #ytTakeCard select, #laterPickRow .chip, #laterPickRow button, #laterPickRow select, #mixCard .chip, #mixCard button, #mixCard select, #duelCard .chip, #duelCard button, #duelCard select, #clipCut277 .chip, #clipCut277 button, #clipCut277 select, #queueList .chip, #queueList button, #queueList select, #remindCard517 .chip, #remindCard517 button, #remindCard517 select, #chanImportRow .chip, #chanImportRow button, #chanImportRow select, #pairStage446 .chip, #pairStage446 button, #pairStage446 select, #slRules478 .chip, #slRules478 button, #slRules478 select, #mediaCollectionForm349 .chip, #mediaCollectionForm349 button, #mediaCollectionForm349 select, #gsList .chip, #gsList button, #gsList select { max-width: 100%; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+#ytTakeCard .chip, #ytTakeCard button, #ytTakeCard select, #laterPickRow .chip, #laterPickRow button, #laterPickRow select, #mixCard .chip, #mixCard button, #mixCard select, #duelCard .chip, #duelCard button, #duelCard select, #clipCut277 .chip, #clipCut277 button, #clipCut277 select, #queueList .chip, #queueList button, #queueList select, #remindCard517 .chip, #remindCard517 button, #remindCard517 select, #chanImportRow .chip, #chanImportRow button, #chanImportRow select, #pairStage446 .chip, #pairStage446 button, #pairStage446 select, #slRules478 .chip, #slRules478 button, #slRules478 select, #mediaCollectionForm349 .chip, #mediaCollectionForm349 button, #mediaCollectionForm349 select, #gsList .chip, #gsList button, #gsList select { max-width: 100%; min-width: 0; }
+#ytTakeCard .chip, #ytTakeCard button, #laterPickRow .chip, #laterPickRow button, #mixCard .chip, #mixCard button, #duelCard .chip, #duelCard button, #clipCut277 .chip, #clipCut277 button, #queueList .chip, #queueList button, #remindCard517 .chip, #remindCard517 button, #chanImportRow .chip, #chanImportRow button, #pairStage446 .chip, #pairStage446 button, #slRules478 .chip, #slRules478 button, #mediaCollectionForm349 .chip, #mediaCollectionForm349 button, #gsList .chip, #gsList button { overflow-wrap: anywhere; white-space: normal; }
 </style>
 <style id="round8319-calendar-columns">
 /* Round 8319 (worker 4): the activity calendar kept seven day columns at every card width. The grid is
@@ -2571,6 +2572,32 @@ summary { overflow-wrap: anywhere; }
   html body .row:has(> #offlineBundleExport437) > *, html body .row:has(> #offlineSavedSave435) > *,
   html body .row:has(> #offlineSessionOpen435) > *, html body .row:has(> #offlineSessionAll435) > *,
   html body .row:has(> #offlineSessionClear435) > *, html body #offlineBundleImport437 .row > * { flex: 1 1 100%; }
+}
+</style>
+<style id="round8324-card-controls">
+/* Round 8324 (worker 4): two things kept a select from fitting a 74px card at 200% text zoom.
+   1. The height. My own 8318 rule put `overflow-wrap: anywhere; white-space: normal` on twelve selects. A native
+      select never wraps: the UA gives it `text-wrap-mode: nowrap`. With wrapping re-enabled and a 14px content box the
+      option text broke one character per line - #duSrc measured 74x206 and #mxOrd 74x182 at a 160px viewport, eight
+      and seven painted lines in a control that should be one. 8318 needed `max-width/min-width` on those selects
+      (that is what lets them shrink to the card) and the text pair only on chips and buttons, so the pair is now
+      scoped to chips and buttons and the selects keep the width levers.
+   2. The gutter. The arrow rule is `:root select { padding-right: 44px !important }` with the chevron at
+      `right 15px center`. In a 74px control that leaves 72 - 44 - 14 = 14px for the text even once it stops wrapping:
+      one glyph. Below a 360px viewport the gutter is 22px and the chevron sits 6px from the edge, so a 74px select
+      has 72 - 22 - 6 = 44px of text and the chevron still clears it (it spans 6-18px from the right edge).
+      `:root:root` is there because the injected arrow rule is (0,1,1) with !important and `html.high-contrast select`
+      is (0,1,2) with !important. */
+@media (max-width: 359px) {
+  html:root:root select { padding-right: 22px !important; padding-left: 6px !important; background-position: right 6px center, 0 0 !important; }
+}
+/* Round 8324, same round: the duel and mix cards' label/field grids resolved to `62px 0px` - a zero-width column for
+   the field. The winning rules, read from CSS.getMatchedStylesForNode rather than guessed: `#duelCard .du-f
+   { grid-template-columns: auto minmax(0,1fr) }` and the same on `#mixCard .mx-fields`. The `auto` label column is
+   sized first and takes the whole 74px card (a label like "Source" is 62px), leaving the field track exactly 0. Below
+   a 360px viewport the label goes above its field. */
+@media (max-width: 359px) {
+  html body #duelCard .du-f, html body #mixCard .mx-fields { grid-template-columns: 1fr; }
 }
 </style>
 </head>
