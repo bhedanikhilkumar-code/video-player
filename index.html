@@ -4656,7 +4656,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // running, so its Undo button and its aria-label came out in English in a Hindi or Gujarati
   // app (seen live in both). The row belongs to the toast itself, so it lives here.
   Object.assign(TR_MSG, {
-    "Undo": ["पहले जैसा करें", "પાછું લાવો"]
+    "Undo": ["पहले जैसा करें", "પાછું લાવો"],
+    // Round 3494 (worker 4): the note is the last element in the body, so its Undo could not be
+    // reached with Tab from anywhere in the page. The chip now names the key that reaches it.
+    "Undo (Alt+Z)": ["पहले जैसा करें (Alt+Z)", "પાછું લાવો (Alt+Z)"]
   });
   // A toast with an Undo button for destructive clears; stays up longer so the button is reachable.
   function toastUndo(msg, undoFn, doneMsg) {
@@ -4670,10 +4673,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     Array.prototype.forEach.call(toastEl.querySelectorAll(".vp-undo"), function (old) { old.remove(); });
     var b = document.createElement("button");
     b.type = "button"; b.className = "chip vp-undo";
-    b.textContent = T("Undo");
+    b.textContent = T("Undo (Alt+Z)");
     // A carried Undo can share a toast with another, so each names what it undoes.
-    b.title = T("Undo") + ": " + msg;
-    b.setAttribute("aria-label", T("Undo") + ": " + msg);
+    b.title = T("Undo (Alt+Z)") + ": " + msg;
+    b.setAttribute("aria-label", T("Undo (Alt+Z)") + ": " + msg);
     b.addEventListener("click", function () {
       clearTimeout(toastTimer);
       if (toastEl) toastEl.classList.remove("show");
@@ -4688,6 +4691,22 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
   // Download controls live outside this closure and need the same Undo helper.
   window.vpToastUndo = toastUndo;
+  // Round 3494 (worker 4): the note is the last element in the body, so its Undo sat at focus stop
+  // 2820 of 2821 - a keyboard user could reach it only by wrapping round from the top of the page.
+  // Alt+Z undoes the action the live note is offering, from wherever the focus is. It does nothing
+  // when no undoable note is up, nothing while focus is in a field (Alt+Z types a character on some
+  // keyboard layouts), and it skips the offer chips, which borrow the class but are not undos.
+  document.addEventListener("keydown", function (e) {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return;
+    if (e.key !== "z" && e.key !== "Z") return;
+    var t = document.activeElement;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (!toastEl || !toastEl.classList.contains("show")) return;
+    var btn = toastEl.querySelector(".vp-undo:not(.vp-offer)");
+    if (!btn) return;
+    e.preventDefault();
+    btn.click();
+  }, true);
 
 
   // Toast timer line (round 173): every toast now carries a thin accent line
