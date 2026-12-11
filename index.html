@@ -3938,6 +3938,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Per-video memory is full at 60 videos - forgot the settings for {name} and {n} more.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} और {n} और की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} અને {n} વધુ ની સેટિંગ્સ ભૂલાઈ ગઈ."],
    "restored: ": ["वापस आए: ", "પાછા આવ્યા: "],
    "Scratch pad restored.": ["स्क्रैच पैड वापस आया.", "સ્ક્રૅચ પૅડ પાછું આવ્યું."],
+   "included: ": ["शामिल: ", "સામેલ: "],
+   "Per-file memories": ["प्रति-वीडियो यादें", "પ્રતિ-વિડિયો યાદો"],
+   "Scratch pad included.": ["स्क्रैच पैड शामिल है.", "સ્ક્રૅચ પૅડ સામેલ છે."],
    "Palette picks": ["पैलेट चुनाव", "પૅલેટ પસંદગી"],
    "Links saved while offline": ["ऑफलाइन सेव हुई लिंकें", "ઓફલાઇન સાચવાયેલી લિંક"],
    "The playlist list keeps 30 at most - {name} was left out of this save.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती हैं - {name} इस सेव में बाहर रह गई.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {name} આ સેવમાં બહાર રહી ગઈ."],
@@ -19247,6 +19250,43 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // read "Imported 0 queued, 0 favourites and 0 playlists." - the same gap round 526 closed
     // for Watch later.
     if (data.bin.length) libBackupMsg.textContent += " " + T("Recently removed included: ") + data.bin.length + ".";
+    // Round 7649: the export summary named the lists, notes, moments and the rest, but the per-video memory,
+    // chapters, per-file settings, tags, saved searches, the scratch pad, palette picks, restore points and the
+    // offline inbox went into the file without a word - the same half-promise the restore side closed in 7642 to
+    // 7648. Each is counted from the file itself, so the summary and the restore line name the same stores.
+    var incCount7649 = function (k) {
+      var v = null;
+      try {
+        if (data.settings && data.settings[k] !== undefined) v = data.settings[k];
+        else if (data.settings && data.settings.rawKeys && typeof data.settings.rawKeys[k] === "string") v = JSON.parse(data.settings.rawKeys[k]);
+      } catch (eInc7649) { v = null; }
+      if (!v) return 0;
+      if (Array.isArray(v)) return v.length;
+      return typeof v === "object" ? Object.keys(v).length : 0;
+    };
+    var nVm7649 = incCount7649("vmem");
+    if (nVm7649) libBackupMsg.textContent += " " + T("Per-file memories") + " " + T("included: ") + nVm7649 + ".";
+    var nCh7649 = incCount7649("vp-chapters.v1");
+    if (nCh7649) libBackupMsg.textContent += " " + T("Chapters") + " " + T("included: ") + nCh7649 + ".";
+    var nSp7649 = incCount7649("vp-lpspeeds.v1");
+    if (nSp7649) libBackupMsg.textContent += " " + T("Speed per file") + " " + T("included: ") + nSp7649 + ".";
+    var nVol7649 = incCount7649("vp-lpvols.v1");
+    if (nVol7649) libBackupMsg.textContent += " " + T("Volume per file") + " " + T("included: ") + nVol7649 + ".";
+    var nEq7649 = incCount7649("vp-lpeqs.v1");
+    if (nEq7649) libBackupMsg.textContent += " " + T("Equalizer per file") + " " + T("included: ") + nEq7649 + ".";
+    var nTag7649 = incCount7649("vp-tags.v1");
+    if (nTag7649) libBackupMsg.textContent += " " + T("Video tags") + " " + T("included: ") + nTag7649 + ".";
+    var nSs7649 = incCount7649("vp-saved-searches.v1");
+    if (nSs7649) libBackupMsg.textContent += " " + T("Saved searches") + " " + T("included: ") + nSs7649 + ".";
+    var nScr7649 = 0;
+    try { var scrRaw7649 = data.settings && data.settings["vp-scratch.v1"]; if (typeof scrRaw7649 === "string" && scrRaw7649.trim()) nScr7649 = 1; } catch (eScr7649) {}
+    if (nScr7649) libBackupMsg.textContent += " " + T("Scratch pad included.");
+    var nPal7649 = incCount7649("vp-pal-recent.v1") + incCount7649("vp-pal-pins.v1");
+    if (nPal7649) libBackupMsg.textContent += " " + T("Palette picks") + " " + T("included: ") + nPal7649 + ".";
+    var nRp7649 = incCount7649("vp-restorepoints.v1");
+    if (nRp7649) libBackupMsg.textContent += " " + T("Restore points") + " " + T("included: ") + nRp7649 + ".";
+    var nOff7649 = incCount7649("vp-offline-links.v1");
+    if (nOff7649) libBackupMsg.textContent += " " + T("Links saved while offline") + " " + T("included: ") + nOff7649 + ".";
     bkMark();
   }
   $("libExport").addEventListener("click", vpSaveBackup282);
