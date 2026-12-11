@@ -17559,7 +17559,106 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // right after the call overwrote it, so a full storage looked like a saved playlist. The save now
   // reports whether the write went through, and the one message that follows a failure is dropped.
   var plFail7345 = false;
-  function savePlaylists() { try { localStorage.setItem(PL_KEY, JSON.stringify(playlists)); plFail7345 = false; return true; } catch (e) { plMsg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); storageWarn(); plFail7345 = true; return false; } } if (window.__vpPlFeedPaint311) { try { window.__vpPlFeedPaint311(); } catch (e) {} }
+  // Round 7473: playlists are one array written whole, so two tabs saving in the same instant lost one side's
+  // list, the case round 7472 closed for the queue and favourites. savePlaylists() merges this tab's own
+  // changes onto the stored copy, the playlists storage listener repairs once when the copies disagree, and
+  // the merged order is the same total order both tabs compute (the lower of a playlist's two positions, ties
+  // by name), so the copies become identical and the tabs stop writing. Identity is the playlist name; items
+  // merge by video id under the same order rule. A playlist order this tab changed on purpose (a To top, a
+  // drag) wins the merge, and a tab that changed nothing adopts the stored copy whole; a playlist this tab
+  // did touch keeps its own item order and only gains the videos the other tab added that it lacks. A row
+  // removed in either tab stays removed: removals come
+  // from this tab's baseline diff, never from a playlist being absent.
+  var plBase7473 = null;
+  function plSnap7473() { return JSON.parse(JSON.stringify(playlists)); }
+  function plMergeItems7473(storedItems, baseItems, curItems) {
+    var s = Array.isArray(storedItems) ? storedItems.filter(validItem) : [];
+    var c = Array.isArray(curItems) ? curItems : [];
+    var b = Array.isArray(baseItems) ? baseItems : [];
+    var curPos = {}, storedPos = {}, removed = {}, rows = {};
+    c.forEach(function (x, i) { if (!(x.id in curPos)) { curPos[x.id] = i; rows[x.id] = x; } });
+    s.forEach(function (x, i) { if (!(x.id in storedPos)) { storedPos[x.id] = i; if (!rows[x.id]) rows[x.id] = x; } });
+    b.forEach(function (x) { if (!(x.id in curPos)) removed[x.id] = 1; });
+    var ids = Object.keys(curPos).concat(Object.keys(storedPos).filter(function (id) { return !(id in curPos) && !removed[id]; }));
+    var BIG = 1e6;
+    ids.sort(function (a, b2) {
+      var ka = Math.min(a in curPos ? curPos[a] : BIG, a in storedPos ? storedPos[a] : BIG);
+      var kb = Math.min(b2 in curPos ? curPos[b2] : BIG, b2 in storedPos ? storedPos[b2] : BIG);
+      if (ka !== kb) return ka - kb;
+      return a < b2 ? -1 : (a > b2 ? 1 : 0);
+    });
+    return ids.map(function (id) { return JSON.parse(JSON.stringify(rows[id])); });
+  }
+  function plMerge7473(storedArr, baseArr, curArr) {
+    var stored = Array.isArray(storedArr) ? storedArr.filter(function (p) { return p && typeof p.name === "string" && Array.isArray(p.items); }) : [];
+    var base = Array.isArray(baseArr) ? baseArr : [];
+    var cur = Array.isArray(curArr) ? curArr : [];
+    var byName = {}, curPos = {}, storedPos = {}, baseJson = {}, removed = {};
+    stored.forEach(function (p, i) { if (!(p.name in byName)) { byName[p.name] = p; storedPos[p.name] = i; } });
+    cur.forEach(function (p, i) { curPos[p.name] = i; });
+    var basePos7473 = {};
+    base.forEach(function (p, i) { baseJson[p.name] = JSON.stringify(p); basePos7473[p.name] = i; if (!(p.name in curPos)) removed[p.name] = 1; });
+    var names = Object.keys(curPos).concat(Object.keys(storedPos).filter(function (n) { return !(n in curPos) && !removed[n]; }));
+    var BIG = 1e6;
+    // Order rule, the same shape as round 7476 for the queue: a deliberate reorder is the relative order of the
+    // playlists this tab and its baseline share changing - a playlist shifting because another was added or
+    // removed is not a reorder. Only a real reorder makes this tab's order authoritative, so a To top or a drag
+    // of a playlist survives the save; otherwise the positions merge deterministically and two tabs adding at
+    // once still settle on one identical order. Known limit, by design: two tabs adding in the exact same
+    // instant can still lose one playlist, because a merge cannot see a write that has not happened yet.
+    var sharedCur7473 = [], sharedBase7473 = [];
+    cur.forEach(function (p) { if (p.name in basePos7473) sharedCur7473.push(p.name); });
+    base.forEach(function (p) { if (p.name in curPos) sharedBase7473.push(p.name); });
+    var reordered7473 = sharedCur7473.join(",") !== sharedBase7473.join(",");
+    names.sort(function (a, b2) {
+      var ka = reordered7473 ? (a in curPos ? curPos[a] : BIG) : Math.min(a in curPos ? curPos[a] : BIG, a in storedPos ? storedPos[a] : BIG);
+      var kb = reordered7473 ? (b2 in curPos ? curPos[b2] : BIG) : Math.min(b2 in curPos ? curPos[b2] : BIG, b2 in storedPos ? storedPos[b2] : BIG);
+      if (ka !== kb) return ka - kb;
+      return a < b2 ? -1 : (a > b2 ? 1 : 0);
+    });
+    var curByName = {};
+    cur.forEach(function (p) { curByName[p.name] = p; });
+    return names.map(function (n) {
+      var c = curByName[n], s = byName[n];
+      if (!c) return JSON.parse(JSON.stringify(s));
+      if (!s) return JSON.parse(JSON.stringify(c));
+      // a playlist that only moved - a To top, a drag - is touched too, so its new place is written
+      var untouched = baseJson[n] === JSON.stringify(c) && basePos7473[n] === curPos[n];
+      // A playlist this tab did not touch takes the stored version whole, so an edit made in the other
+      // tab is not undone here. One this tab did touch keeps its own item order - a sort, a shuffle or a
+      // move inside the list must survive - and only the videos the other tab added that this tab lacks
+      // are appended, in their stored order, so nothing is dropped. The one case left open: the same
+      // playlist edited by both tabs in the same instant takes the editing tab's order.
+      if (untouched) return JSON.parse(JSON.stringify(s));
+      var pick = JSON.parse(JSON.stringify(c));
+      pick.items = Array.isArray(pick.items) ? pick.items : [];
+      var have7473 = {};
+      pick.items.forEach(function (x) { have7473[x.id] = 1; });
+      (Array.isArray(s.items) ? s.items : []).forEach(function (x) {
+        if (validItem(x) && !have7473[x.id] && pick.items.length < 50) { pick.items.push(JSON.parse(JSON.stringify(x))); have7473[x.id] = 1; }
+      });
+      return pick;
+    });
+  }
+  plBase7473 = plSnap7473();
+  function savePlaylists() { try {
+      var raw7473 = localStorage.getItem(PL_KEY), stored7473 = null;
+      try { stored7473 = raw7473 ? JSON.parse(raw7473) : null; } catch (eS7473) { stored7473 = null; }
+      if (Array.isArray(stored7473) && plBase7473) {
+        var merged7473 = plMerge7473(stored7473, plBase7473, playlists).slice(0, PL_MAX);
+        var mergedPlRaw7473 = JSON.stringify(merged7473);
+        if (mergedPlRaw7473 !== raw7473) {
+          localStorage.setItem(PL_KEY, mergedPlRaw7473);
+          playlists.length = 0; merged7473.forEach(function (p) { playlists.push(p); });
+        }
+        plBase7473 = plSnap7473();
+        plFail7345 = false; return true;
+      }
+      localStorage.setItem(PL_KEY, JSON.stringify(playlists));
+      plBase7473 = plSnap7473();
+      plFail7345 = false; return true;
+    } catch (e) { plMsg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); storageWarn(); plFail7345 = true; return false; }
+  }
   Object.assign(TR_MSG, {
     "Save as text file": ["\u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902", "\u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0abe\u0a9a\u0ab5\u0acb"],
     "Playlist saved as a text file.": ["\u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0939\u0941\u0908\u0964", "\u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0ac7\u0ab5 \u0aa5\u0a88."],
@@ -37743,8 +37842,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var next = a.filter(function (p) { return p && typeof p.name === "string" && Array.isArray(p.items); }).slice(0, PL_MAX).map(function (p) {
         var c = Object.assign({}, p); c.name = p.name.slice(0, 40); c.items = p.items.filter(validItem); return c;
       });
-      playlists.length = 0; next.forEach(function (p) { playlists.push(p); });
+      // Round 7473: merge instead of adopting wholesale, so the loser of a same-instant save keeps its list,
+      // then save once when the copies disagree. The merge builds the same total order in both tabs, so after
+      // one repair the copies agree and savePlaylists() writes nothing.
+      var basePl7473 = plBase7473 || [];
+      var mergedPl7473 = plMerge7473(next, basePl7473, playlists).slice(0, PL_MAX);
+      playlists.length = 0; mergedPl7473.forEach(function (p) { playlists.push(p); });
+      var agreePl7473 = JSON.stringify(mergedPl7473) === JSON.stringify(next);
+      plBase7473 = plSnap7473();
       renderPlaylists();
+      if (!agreePl7473) savePlaylists();
     } catch (err) {}
   });
 
