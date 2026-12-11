@@ -20357,13 +20357,18 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // quiet first day divided by five. The span starts at the first tracked day, or at the first
       // day the device still keeps when older totals were pruned, so quiet days inside it count as
       // the zeros they are and the day count matches the days the sum can cover.
+      // Round 7580 fix: the sum here was the day totals still on the device while the span ran from
+      // the first tracked day, so the two halves of one division came from different windows. On a
+      // four month old install the card read "2 hr watched" at the top and "36 sec a day" below it -
+      // a hundred of those days is an hour, not two. stats.total is every second ever counted and is
+      // never pruned, so it is the figure that belongs over the first-day-to-today span, and the two
+      // numbers on the line multiply back to the total above.
       var aStart = stats.firstDay || aOldest;
-      var aCutKey = dayKey(new Date(Date.now() - 99 * 86400000));
-      if (!aStart || aStart < aCutKey) aStart = aCutKey;
       var aSpan = aStart ? Math.floor((Date.now() - new Date(aStart + "T00:00:00").getTime()) / 86400000) + 1 : 0;
       if (aSpan < aN) aSpan = aN;
+      var aTotal = (stats.firstDay && typeof stats.total === "number" && stats.total > 0) ? stats.total : aSum;
       avgEl.hidden = aN < 2 || aSpan < 1;
-      avgEl.textContent = aN < 2 ? "" : T("Daily average") + ": " + fmtWatch(Math.round(aSum / aSpan)) + " \u00b7 " + aSpan + " " + (aSpan === 1 ? T("day") : T("days"));
+      avgEl.textContent = aN < 2 ? "" : T("Daily average") + ": " + fmtWatch(Math.round(aTotal / aSpan)) + " \u00b7 " + aSpan + " " + (aSpan === 1 ? T("day") : T("days"));
     }
     // Weekend vs weekday in Watch stats (round 229 new 1): the card answers how much and
     // which single day was biggest, but not the shape of the habit - does watching pile up

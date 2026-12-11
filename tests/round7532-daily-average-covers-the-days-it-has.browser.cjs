@@ -19,15 +19,17 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   // Round 7532: the daily average divided the day totals it still had by every day since the first
   // tracked one, so an install past the 100 day cap read a fraction of its real daily average.
-  // Round 7535 tightened the span to the days the device actually keeps, so a quiet first day
-  // inside the window still counts as a zero and a pruned history divides by the 100 kept days.
+  // Round 7535 tightened the span to the days the device actually keeps, and round 7580 finished the
+  // job the other way round: the figure is stats.total, which is never pruned, over the first-day-to
+  // today span, so both halves of the division come from the same window and multiply back to the
+  // total line above.
   const old = await run(ago(200));
   const dayCount = Number((/·\s*(\d+)\s*days?/.exec(old) || [])[1]);
   assert.ok(dayCount > 0, 'the line names the days it divides by, got ' + JSON.stringify(old));
-  assert.equal(dayCount, 100, 'the day count is the window the device keeps, not 200 pruned days, got ' + JSON.stringify(old));
+  assert.equal(dayCount, 201, 'the day count runs from the first tracked day to today, got ' + JSON.stringify(old));
   const toMin = (t) => { const h = /(\d+)\s*hr/.exec(t), m = /(\d+)\s*min/.exec(t); return (h ? +h[1] * 60 : 0) + (m ? +m[1] : 0); };
   const mins = toMin(old);
-  assert.ok(mins >= 4 && mins <= 6, 'nine hours over the hundred days it keeps averages about five minutes a day, got ' + JSON.stringify(old));
+  assert.ok(mins >= 2 && mins <= 4, 'nine hours over 201 days averages about three minutes a day, got ' + JSON.stringify(old));
 
   // A fresh install keeps the old answer: the span still runs from the first tracked day.
   const fresh = await run(ago(8));
