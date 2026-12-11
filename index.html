@@ -19894,6 +19894,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   });
 
 
+  // Round 5998 fix (w2): "Every old row is pinned - unpin one first." was the one key in the app with
+  // no Hindi or Gujarati row - the key-coverage check was red on it, and the cleanup button answered a
+  // reader on either language in English. Its sibling line already had a row. This sits at load, next
+  // to the Month report strings, so the row is there before any toast asks for it.
+  window.vpTrAdd({
+    "Every old row is pinned - unpin one first.": ["हर पुरानी पंक्ति पिन की हुई है - पहले एक अनपिन करें.", "દરેક જૂની લાઇન પિન થયેલી છે - પહેલા એક અનપિન કરો."],
+    "Every row in history is pinned - unpin one first.": ["हिस्ट्री की हर पंक्ति पिन की हुई है - पहले एक अनपिन करें.", "હિસ્ટ્રીની દરેક લાઇન પિન થયેલી છે - પહેલા એક અનપિન કરો."]
+  });
   // Round 3449 feature: "Month report" saves a text file for the calendar month so far - the month's
   // total, how many days had watching, the best day, a subtotal for each calendar week (Monday to
   // Sunday, cut at the month's edges) and one line per day. It reads the same per-day numbers as the
