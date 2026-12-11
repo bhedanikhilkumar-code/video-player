@@ -9,11 +9,11 @@ require('./round445-harness.cjs')(async({p,pick,files})=>{
  await p.waitForFunction(()=>document.querySelector('#lpVideo track')?.track?.cues?.length===1);
  let wait=p.waitForEvent('download'); await p.locator('#lpSubSaveBtn').click();
  assert.equal((await wait).suggestedFilename(),'subtitles-synced.vtt','an unshifted save keeps the plain name');
- await p.locator('#lpSubSync button').nth(0).click();
- await p.locator('#lpSubSync button').nth(0).click();
+ await p.locator('#lpSubMinus05').click();
+ await p.locator('#lpSubMinus05').click();
  wait=p.waitForEvent('download'); await p.locator('#lpSubSaveBtn').click();
  assert.equal((await wait).suggestedFilename(),'subtitles-synced-minus-1.0s.vtt','the saved name carries the shift');
- await p.locator('#lpSubSync button').nth(1).click();
+ await p.locator('#lpSubPlus05').click();
  wait=p.waitForEvent('download'); await p.locator('#lpSubSaveBtn').click();
  assert.equal((await wait).suggestedFilename(),'subtitles-synced-minus-0.5s.vtt','a later shift gets its own name instead of replacing the earlier file');
  console.log('PASS subtitle sync saves each shift under its own file name');

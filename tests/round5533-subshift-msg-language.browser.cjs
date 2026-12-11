@@ -7,7 +7,7 @@ require('./round445-harness.cjs')(async({p,pick,files})=>{
  const sub='WEBVTT\n\n00:00:02.000 --> 00:00:04.000\nA line\n';
  await p.locator('#lpSubFile').setInputFiles({name:'cues.vtt',mimeType:'text/vtt',buffer:Buffer.from(sub)});
  await p.waitForFunction(()=>document.querySelector('#lpVideo track')?.track?.cues?.length===1);
- await p.locator('#lpSubSync button').nth(0).click();
+ await p.locator('#lpSubMinus05').click();
  const en=await p.locator('#lpSubSyncMsg').textContent();
  assert.match(en,/Subtitles shifted by -0\.5 s\./,'English status line, got: '+en);
  await p.locator('#langBtn').click();
