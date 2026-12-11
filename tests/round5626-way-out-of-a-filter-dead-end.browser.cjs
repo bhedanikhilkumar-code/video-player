@@ -32,7 +32,9 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   const vis = (sel) => p.evaluate((s) => {
     const ul = document.querySelector(s);
     if (!ul) return null;
-    return [...ul.children].filter(li => li.style.display !== 'none' && !li.querySelector('.lib-empty')).length;
+    // Round 5628: a day heading can stay on screen over its own matching rows now, so this
+    // counts video rows only - a heading is not a saved item.
+    return [...ul.children].filter(li => li.style.display !== 'none' && !li.classList.contains('hist-day') && !li.classList.contains('fav-fold-row') && !li.querySelector('.lib-empty')).length;
   }, sel);
 
   await p.fill('#libSearch', 'zebra');

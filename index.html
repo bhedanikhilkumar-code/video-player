@@ -15843,6 +15843,23 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (li.dataset) li.dataset.libhide = libOk ? "" : "1";
         if (ok) { shown++; n++; }
       });
+      // Round 5628 fix: a day heading hid the moment the box had any text, which was right
+      // when the word emptied a group and wrong when it did not - a search that left one row
+      // of Today on screen dropped the Today label, so the match sat between yesterday's rows
+      // and the next heading and read as if it belonged to the day before. A heading now hides
+      // only when every row in its own group is hidden, which still covers the empty case.
+      if (q && ul === histList) {
+        var hk5628 = ul.children, hKeep5628 = false;
+        for (var h5628 = hk5628.length - 1; h5628 >= 0; h5628--) {
+          var hli5628 = hk5628[h5628];
+          if (hli5628.classList && hli5628.classList.contains("hist-day")) {
+            hli5628.style.display = hKeep5628 ? "" : "none";
+            hKeep5628 = false;
+            continue;
+          }
+          if (hli5628.style.display !== "none" && !(hli5628.querySelector && hli5628.querySelector(".lib-empty"))) hKeep5628 = true;
+        }
+      }
       if (q && scoped && n) parts.push(part5555(ul, label, n));
     }
     filt(queueList, lib.queue, "queue", "Queue");
