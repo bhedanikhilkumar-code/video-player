@@ -21368,6 +21368,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     gringEl.addEventListener("click", function () { favCtlJump("#lhStats"); });
   }
   function gringGoalMin() { return [15, 30, 60].indexOf(prefs.goalMin) >= 0 ? prefs.goalMin : 0; }
+  // Round 7529 fix: what the ring shows for a day's watch time - the arc, the percentage and
+  // whether the goal counts as reached - from the seconds the card prints, not the raw ones.
+  function gringView7529(secs, goalMin) {
+    var need = goalMin * 60, shown = fmtWatchSeconds7515(secs);
+    var done = shown >= need;
+    return { p: done ? 1 : Math.max(0, Math.min(1, shown / need)), pct: Math.min(100, Math.round(shown / need * 100)), done: done };
+  }
+  window.__vpGring7529 = gringView7529;
   function gringTick() {
     if (!gringEl) return;
     var goal = gringGoalMin();
@@ -21376,12 +21384,19 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (!on) return;
     var secs = 0;
     try { secs = Math.floor(stats.days[dayKey(new Date())] || 0); } catch (e) {}
-    var p = Math.max(0, Math.min(1, secs / (goal * 60)));
-    gringFg.setAttribute("stroke-dashoffset", (GRING_C * (1 - p)).toFixed(2));
-    var done = p >= 1;
+    // Round 7529 fix: the ring counted the raw seconds of today against the goal while the card
+    // (7518), the calendar square (7526), the today strip (7527) and the celebration (7528) all
+    // count the seconds they print - 870 s of a 15 min goal already reads "15 min" and "Goal
+    // reached!". The ring sat at 96% beside a card saying the goal was reached, and its own
+    // "Daily goal reached!" toast waited for 900 raw seconds, a printed minute later. It also
+    // floored the percentage where the card rounds it, so the two read 98% and 99% for the same
+    // day. One view, built on the printed seconds, now feeds the arc, the percentage and the tick.
+    var gv = gringView7529(secs, goal);
+    gringFg.setAttribute("stroke-dashoffset", (GRING_C * (1 - gv.p)).toFixed(2));
+    var done = gv.done;
     gringEl.classList.toggle("gr-done", done);
-    gringPct.textContent = done ? "\u2713" : Math.floor(p * 100) + "%";
-    gringEl.setAttribute("aria-label", T("Today's watch goal") + ": " + Math.floor(p * 100) + "% - " + T("Show watch stats"));
+    gringPct.textContent = done ? "\u2713" : gv.pct + "%";
+    gringEl.setAttribute("aria-label", T("Today's watch goal") + ": " + gv.pct + "% - " + T("Show watch stats"));
     gringEl.title = T("Today's watch goal") + ": " + fmtWatch(secs) + " / " + goal + " " + T("min");
     if (done) {
       var dk = dayKey(new Date()), cheered = "";
