@@ -52586,7 +52586,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     anchor.after(box);
     var retry = $("recoveryRetry346"), cancel = $("recoveryCancel346"), current = "", good = 0, pending = null, timer = null, tick5584 = null, status = "", lateRestore5730 = -1, reloaded5733 = "";
     function source() { return v.getAttribute("src") ? v.currentSrc || v.src : ""; }
-    function resetPending() { clearTimeout(timer); clearInterval(tick5584); tick5584 = null; timer = null; pending = null; delete v.dataset.retry5571; }
+    // Round 7595: a retry can end in more than one place - this card's own countdown, its cancel button, a
+    // give-up, a source that finally plays - so the retry state is published on the player rather than left
+    // to whoever happens to be watching the card. "pending" while this card owns a retry, "none" otherwise,
+    // and the only writers are the two places pending itself changes.
+    function setRetryState(t) { var val = (t === "pending") ? "pending" : "none"; if (v.dataset.retrystate === val) return; v.dataset.retrystate = val; }
+    setRetryState("none");
+    function resetPending() { clearTimeout(timer); clearInterval(tick5584); tick5584 = null; timer = null; pending = null; delete v.dataset.retry5571; setRetryState("none"); }
     // Round 5571: the player's own status line kept saying "This link has not sent any media yet
     // ... retry this source" while the card under it was already retrying, so the two surfaces
     // disagreed and one of them told the user to press a button that was already pressed. The
@@ -52750,7 +52756,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     retry.addEventListener("click", function () {
       var src = source(); if (!src || pending) return;
-      pending = {src:src,time:good,rate:v.playbackRate,err:v.error,deadline:Date.now()+15000}; v.dataset.reload5587 = "1"; delete v.dataset.fail5594; status = "Reloading this source..."; v.dataset.retry5571 = "1"; setLine5571("Reloading this source...");
+      pending = {src:src,time:good,rate:v.playbackRate,err:v.error,deadline:Date.now()+15000}; v.dataset.reload5587 = "1"; delete v.dataset.fail5594; status = "Reloading this source..."; v.dataset.retry5571 = "1"; setRetryState("pending"); setLine5571("Reloading this source...");
       // A reload is explicitly paused, even when Soft pause is enabled.
       HTMLMediaElement.prototype.pause.call(v); v.load();
       timer = setTimeout(function () { if (!pending) return; var src5701 = pending.src || source(); lateRestore5730 = pending.time; delete v.dataset.reload5587; resetPending(); status = gaveUpLine5701(src5701); if (!box.open) box.open = true; setLine5571(status); paint(); }, 15000); clearInterval(tick5584); tick5584 = setInterval(function () { if (pending) paint(); }, 1000); paint();
