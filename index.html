@@ -16593,7 +16593,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var open = li.querySelector(".lib-open");
     if (open) open.appendChild(line); else li.appendChild(line);
   }
-  var LIB_LEN_KEYS5556 = ["vp-favlen.v1", "vp-histlen.v1", "vp-laterlen.v1", "vp-pllen.v1"];
+  // Round 5675: vp-pllen.v1 is the length filter inside an open playlist's videos box - it hides rows
+  // inside that box, never a row of the library lists this summary counts. Counting it made the way-out
+  // chip say "Turn off the filters" (plural) when a single other filter was what hid the match, and its
+  // tap reset the person's playlist videos-box choice, a filter that had hidden nothing.
+  var LIB_LEN_KEYS5556 = ["vp-favlen.v1", "vp-histlen.v1", "vp-laterlen.v1"];
   function libLenFilterOn5556() {
     try {
       for (var i = 0; i < LIB_LEN_KEYS5556.length; i++) {
