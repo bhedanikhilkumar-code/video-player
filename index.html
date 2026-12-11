@@ -3932,6 +3932,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "That file could not be read. Use a backup file made by this app.": ["वह फ़ाइल नहीं पढ़ी जा सकी. इसी ऐप की बनाई बैकअप फ़ाइल इस्तेमाल करें.", "તે ફાઇલ વાંચી ન શકાઈ. આ જ એપની બનાવેલી બેકઅપ ફાઇલ વાપરો."],
    "Notes included: ": ["नोट्स शामिल: ", "નોંધો સામેલ: "],
    "Notes restored: ": ["नोट्स वापस आए: ", "નોંધો પાછી આવી: "],
+   "Per-file memories restored: ": ["प्रति-वीडियो यादें वापस आईं: ", "પ્રતિ-વિડિયો યાદો પાછી આવી: "],
+   "Chapters restored: ": ["चैप્टर वापस आए: ", "ચેપ્ટર પાછા આવ્યા: "],
    "Lyrics": ["बोल", "બોલ"],
    "Lyrics on video": ["वीडियो पर बोल", "વિડિઓ પર બોલ"],
    "Auto-scroll": ["ऑटो-स्क्रॉल", "ઓટો-સ્ક્રોલ"],
@@ -19517,14 +19519,32 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
             if (!QUALITIES.some(function (q) { return q.value === prefs.quality; })) prefs.quality = "auto"; if ([17, 18, 19, 20, 21, 22].indexOf(prefs.nightFrom273) < 0) prefs.nightFrom273 = 19; if ([5, 6, 7, 8].indexOf(prefs.nightTo273) < 0) prefs.nightTo273 = 7;
             /* Round 7426: savePrefs() reports a refused write; keep it so the card never announces a settings restore the device did not store. */prefOk7426 = savePrefs() !== false; gotSettings = true; }
           if (s.queueModes && typeof s.queueModes === "object") { ["shuffle", "repeat", "auto"].forEach(function (k) { if (typeof s.queueModes[k] === "boolean") queueModes[k] = s.queueModes[k]; }); impSet3314("vp-queue-modes.v1", JSON.stringify(queueModes)); gotSettings = true; }
+          // Round 7642: the per-file memories and the chapters lists ride the backup and came back
+          // silently - the result named the lists, notes and moments and never said whether a video's
+          // remembered speed or its chapters made it. Both are counted from the stored copy after the
+          // write, so a refused write cannot claim them.
+          var vmN7642 = 0, chN7642 = 0, chBefore7642 = {};
           if (s.vmem && typeof s.vmem === "object" && !Array.isArray(s.vmem)) {
             // Round 3312 fix 2: validated like every other imported section (see cleanVmem3312).
-            Object.keys(s.vmem).forEach(function (k) { if (!/^[a-zA-Z0-9_-]{11}$/.test(k)) return; var ent = cleanVmem3312(s.vmem[k]); if (ent) vmem[k] = ent; });
+            var vmIds7642 = [];
+            Object.keys(s.vmem).forEach(function (k) { if (!/^[a-zA-Z0-9_-]{11}$/.test(k)) return; var ent = cleanVmem3312(s.vmem[k]); if (ent) { vmem[k] = ent; vmIds7642.push(k); } });
             vmemSave(); gotSettings = true;
+            var vmStored7642 = vmRead466();
+            vmN7642 = vmIds7642.filter(function (k) { return !!vmStored7642[k]; }).length;
           }
+          // Round 7642: remember what chapters the device held before the import, so the result counts only
+          // what this import actually stored.
+          try { var chB7642 = JSON.parse(localStorage.getItem("vp-chapters.v1") || "null"); if (chB7642 && typeof chB7642 === "object" && !Array.isArray(chB7642)) Object.keys(chB7642).forEach(function (k) { chBefore7642[k] = 1; }); } catch (eChB7642) {}
           ["vp-lp.v1", "vp-lp-pos.v1", "vp-lphist.v1", "vp-playback-cues.v1", "vp-ytcues.v1", "vp-lpview.v1", "vp-chapters.v1", "vp-suboff.v1", "vp-ctl-use.v1", "vp-search-hist.v1", "vp-chanmap.v1", "vp-focus.v1", "vp-scratch.v1", "vp-flip.v1", "vp-keymap.v1", "vp-tags.v1", "vp-plan.v1", "vp-review.v1", "vp-today.v1", "vp-saved-searches.v1", "vp-media-shelf346.v1", "vp-media-progress347.v1", "vp-media-collections349.v1", "vp-circuit-presets421.v1", "vp-interval-routines440.v1", "vp-offline-sessions435.v1", "vp-plresume.v1", "vp-recall.v1", "vp-activity.v1", "vp-smart.v1", "vp-profiles.v1", "vp-chintro.v1", "vp-abmem.v1", "vp-abmem.v1.o", "vp-speedmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-zoommem.v1.o", "vp-sections.v1", "vp-recent-hide.v1", "vp-resume.v1", "vp-lyrics-ui.v1", "vp-vnotes.v1", "vp-vphotos.v1", "vp-tnotes306.v1", "vp-archive388.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-pal-recent.v1", "vp-pal-pins.v1", "vp-remind517.v1", "vp-hsort5654.v1", "vp-lensort5645.v1", "vp-qsort5648.v1", "vp-sortaz5646.v1", "vp-favdir5655.v1", "vp-qdir5655.v1", "vp-ldir5655.v1"].forEach(function (k) {
             if (s[k] !== undefined) { try { if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-hsort5654.v1"||k==="vp-lensort5645.v1"||k==="vp-qsort5648.v1"||k==="vp-sortaz5646.v1"||k==="vp-favdir5655.v1"||k==="vp-qdir5655.v1"||k==="vp-ldir5655.v1")s[k]=cleanSortModes7460(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-media-shelf346.v1")s[k]=cleanMediaShelf346(s[k]); if(k==="vp-media-progress347.v1")s[k]=cleanMediaProgress347(s[k]); if(k==="vp-media-collections349.v1")s[k]=cleanMediaCollections349(s[k]); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]); if (!impSet3314(k, JSON.stringify(s[k]))) return; if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
           });
+          try {
+            var chAfter7642 = JSON.parse(localStorage.getItem("vp-chapters.v1") || "null");
+            var chFile7642 = s["vp-chapters.v1"];
+            if (chAfter7642 && typeof chAfter7642 === "object" && !Array.isArray(chAfter7642) && chFile7642 && typeof chFile7642 === "object" && !Array.isArray(chFile7642)) {
+              Object.keys(chAfter7642).forEach(function (k) { if (!chBefore7642[k] && Object.prototype.hasOwnProperty.call(chFile7642, k)) chN7642++; });
+            }
+          } catch (eChA7642) {}
           // Round 7459: the remembered practice loops per device file come back with the rest of the backup,
           // cleaned by the same function the export uses.
           if (s["vp-lploops.v1"] !== undefined) { try { if (impSet3314("vp-lploops.v1", JSON.stringify(cleanLpLoops7459(s["vp-lploops.v1"])))) gotSettings = true; } catch (e) {} }
@@ -19578,6 +19598,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (dn) libBackupMsg.textContent += " " + T("Downloads restored: ") + dn + ".";
         if (binN3316) libBackupMsg.textContent += " " + T("Recently removed restored: ") + binN3316 + ".";
         if (binDrop7332) libBackupMsg.textContent += " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", 20) + binDrop7332 + ".";
+        if (vmN7642) libBackupMsg.textContent += " " + T("Per-file memories restored: ") + vmN7642 + ".";
+        if (chN7642) libBackupMsg.textContent += " " + T("Chapters restored: ") + chN7642 + ".";
         if (pnLoops3317) libBackupMsg.textContent += " " + T("Practice loops restored: ") + pnLoops3317 + ".";
         if (gotSettings) { if (!prefOk7426) { libBackupMsg.textContent += " " + T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); } else { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026"); setTimeout(function () { location.reload(); }, 1200); } }
       } catch (e) { libBackupMsg.textContent = T("That file could not be read. Use a backup file made by this app."); }
