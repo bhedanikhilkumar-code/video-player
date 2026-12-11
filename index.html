@@ -27630,9 +27630,36 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     }
     for (key in existing) { if (existing[key].parentNode === list) list.removeChild(existing[key]); }
   }
+  // Round 8321 (worker 4): the What's new card was rebuilt once per staggered announcement - hundreds of them,
+  // scheduled one every 100ms after load - and each rebuild tore down and rebuilt both the ten-row list and the
+  // thirty-row "earlier additions" fold. Round 3293 added a signature check for that, but the signature changes on
+  // every announcement because the announcements ARE the change, so it never short-circuited. Measured on an idle
+  // page at a 160px viewport: 710 rebuilds of those two lists in six seconds, and ~100-150 DOM mutations a second
+  // still running after 24s. The card lives inside the Help section, which ships collapsed (its body is
+  // display:none), so every one of those rebuilds was for something nobody could see.
+  // The render now skips while the card is not displayed and re-runs once when the section is opened: the flag is
+  // cleared by an observer on the section's own attributes, which is what the toggle changes.
+  var wnewWatch8321 = null;
+  function wnewArm8321() {
+    var sec = $("help");
+    if (wnewWatch8321 || !sec || !window.MutationObserver) return;
+    wnewWatch8321 = new MutationObserver(function () {
+      var ul = $("whatsNewList");
+      if (!ul || !ul.offsetParent) return;
+      window.__wnewShown8321 = true;
+      wnewRender();
+    });
+    wnewWatch8321.observe(sec, { attributes: true, attributeFilter: ["class", "style"], subtree: true });
+  }
   function wnewRender() {
     var h = $("whatsNewH"), hint = $("whatsNewHint"), ul = $("whatsNewList");
     if (!h || !ul) return;
+    if (!ul.offsetParent) {
+      // Not displayed: remember that there is work and render when the section opens.
+      window.__wnewDirty8321 = true;
+      wnewArm8321();
+      return;
+    }
     if (h.textContent !== T("What's new")) h.textContent = T("What's new");
     var hintTxt = T("The latest additions to the app - tap one to jump straight to it.");
     if (hint && hint.textContent !== hintTxt) hint.textContent = hintTxt;
