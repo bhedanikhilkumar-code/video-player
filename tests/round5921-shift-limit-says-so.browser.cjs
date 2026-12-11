@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  const plus=()=>p.evaluate(()=>{Array.prototype.filter.call(document.querySelectorAll('#lpSubSync button'),x=>x.textContent.trim()==='+0.5 s')[0].click();});
  await p.evaluate(()=>{document.getElementById('controls').hidden=false;document.querySelectorAll('details').forEach(d=>d.open=true);});
  await p.waitForTimeout(400);
- assert.equal(await val(),'+0.0 s','the shift starts at zero');
+ assert.equal(await val(),'0.0 s','the shift starts at zero, written the way the row writes zero');
  await p.evaluate(()=>{const b=Array.prototype.filter.call(document.querySelectorAll('#lpSubSync button'),x=>x.textContent.trim()==='+0.5 s')[0];for(let i=0;i<120;i++)b.click();});
  await p.waitForTimeout(300);
  assert.equal(await val(),'+60.0 s','the shift reaches its one-minute ceiling');
