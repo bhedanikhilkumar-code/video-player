@@ -117,4 +117,19 @@ function ringDiff(offImg, onImg, box, band = 30) {
   return { top: count(box.y - band, box.y + band), bottom: count(box.y + box.h - band, box.y + box.h + band), x };
 }
 
-module.exports = { decodePNG, isTeal, settle, prepare, ringRuns, edgeRuns, ringDiff };
+// The rows that gained teal when the control took focus, as runs. Two runs of the ring's width, separated by
+// about the control's height, is a complete ring; anything else is a different ring, a glow, or a partial
+// paint. This is what the ring test asserts, so it never has to know where the paint sits relative to the rect.
+function gainRuns(offImg, onImg, x, y0, y1) {
+  const runs = [];
+  let start = null;
+  for (let y = Math.max(0, y0); y <= Math.min(onImg.h - 1, y1); y++) {
+    const gained = isTeal(onImg.px(x, y)) && !isTeal(offImg.px(x, y));
+    if (gained && start === null) start = y;
+    if (!gained && start !== null) { runs.push({ y: start, len: y - start }); start = null; }
+  }
+  if (start !== null) runs.push({ y: start, len: Math.min(onImg.h - 1, y1) - start + 1 });
+  return runs;
+}
+
+module.exports = { decodePNG, isTeal, settle, prepare, ringRuns, edgeRuns, ringDiff, gainRuns };

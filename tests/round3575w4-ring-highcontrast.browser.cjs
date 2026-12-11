@@ -10,10 +10,14 @@
    an earlier version of this file sampled pixels at a rect read mid-fold and reported a settings chip with no
    focus indicator at all.
 
-   The settings-body chip that started this is NOT covered here: its own focus glow animates, so a difference
-   against its unfocused self counts the glow as ring and reports 8 rows where the ring is 4. It needs the glow
-   suppressed or a sibling comparison. Left out on purpose rather than measured wrongly. */
-const { decodePNG, settle, prepare, ringDiff } = require('./w4-measure.cjs');
+   The app's own low-fx switch is on for the whole run: it turns off the animated focus glow, which is what made
+   an earlier version of this diff count glow rows as ring rows, and leaves the outline being measured untouched.
+
+   The settings-body chip that started all this is still NOT covered: with the glow suppressed it reads a full
+   ring in dark (two runs of 3, 45px apart on a 48px control) but only one edge in light, because one of its
+   edge rows is already teal-ish when unfocused, so "rows that gained teal" cannot see it. That needs a different
+   instrument than a difference, not a wider tolerance, so it stays out until it has one. */
+const { decodePNG, settle, prepare, gainRuns } = require('./w4-measure.cjs');
 const fx = require('./vp-fixtures.cjs');
 
 require('./round538-harness.cjs')(async ({ p }) => {
@@ -34,8 +38,11 @@ require('./round538-harness.cjs')(async ({ p }) => {
     await settle(p, id);   // settle only: prepare would blur it again
     const g = await boxOf(id);
     const onImg = decodePNG(await p.screenshot());
-    const e = ringDiff(offImg, onImg, g);
-    out.push({ mode, id, fv: g.fv, ow: g.ow, top: e.top, bottom: e.bottom, moved: g.x !== before.x || g.y !== before.y });
+    // Every row that gained teal across a window wider than the control, as runs: a complete ring is two runs of
+    // the ring's width separated by about the control's height, wherever the paint sits relative to the rect.
+    const x = g.x + Math.round(g.w / 2);
+    const runs = gainRuns(offImg, onImg, x, g.y - 40, g.y + g.h + 40);
+    out.push({ mode, id, fv: g.fv, ow: g.ow, runs: runs.map(r => r.len), gap: runs.length === 2 ? runs[1].y - runs[0].y : null, h: g.h, moved: g.x !== before.x || g.y !== before.y });
   };
 
   const boot = async (theme, tag) => {
@@ -46,7 +53,14 @@ require('./round538-harness.cjs')(async ({ p }) => {
     await p.waitForTimeout(500);
     await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));
     await p.waitForTimeout(1400);
-    await p.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelectorAll('details').forEach(d => { d.open = true; }); });
+    await p.evaluate(() => {
+      document.documentElement.style.scrollBehavior = 'auto';
+      // low-fx is the app's own switch for turning its animations off. The focus glow is animated, and a diff
+      // taken while it is arriving counts glow rows as ring rows; the ring itself is an outline, so suppressing
+      // the animation leaves the thing being measured untouched.
+      document.documentElement.classList.add('low-fx');
+      document.querySelectorAll('details').forEach(d => { d.open = true; });
+    });
     await p.waitForTimeout(400);
   };
 
@@ -74,8 +88,10 @@ require('./round538-harness.cjs')(async ({ p }) => {
     if (!r.fv) problems.push(r.mode + '/' + r.id + ': not keyboard-focused');
     if (r.ow !== want) problems.push(r.mode + '/' + r.id + ': computed width ' + r.ow + ', expected ' + want);
     const wantPx = want === '4px' ? 4 : 3;
-    if (r.top !== wantPx || r.bottom !== wantPx) problems.push(r.mode + '/' + r.id + ': painted ring ' + r.top + '/' + r.bottom + ' rows, expected ' + wantPx + ' on both edges');
+    if (!r.runs || r.runs.length !== 2) { problems.push(r.mode + '/' + r.id + ': ' + (r.runs ? r.runs.length : 0) + ' runs of ring found, expected 2 (one per edge): ' + JSON.stringify(r.runs)); continue; }
+    if (r.runs[0] !== wantPx || r.runs[1] !== wantPx) problems.push(r.mode + '/' + r.id + ': painted ring ' + r.runs.join('/') + ' rows, expected ' + wantPx + ' on both edges');
+    if (r.gap < r.h - 10 || r.gap > r.h + 10) problems.push(r.mode + '/' + r.id + ': the two edges are ' + r.gap + 'px apart on a ' + r.h + 'px control, so they are not its two edges');
   }
   if (problems.length) { problems.forEach(x => console.log('FAIL ' + x)); process.exitCode = 1; return; }
-  console.log('PASS 3575: the ring paints 3px normally and 4px in high contrast, in-app and from the OS alike');
+  console.log('PASS 3575: the ring paints 3px normally and 4px in high contrast, in-app and from the OS alike, in the file player and in a settings section');
 });
