@@ -986,6 +986,10 @@ html.big-text .chip, html.big-text .btn { font-size:17px; }
    text alone (15px against 17px) on any surface without a more specific rule. Tap size is not
    text size: with both on, the text size wins. */
 html.big-text.big-tap .chip, html.big-text.big-tap .btn { font-size:17px; }
+/* Round 3547 (worker 4): compact lists sets chips to 13px from a rule that loads later, so with
+   both it and big text on the words shrank from 17px to 13px - smaller than the default 14px.
+   Density is not size: with both on, the text size wins. */
+html.big-text.compact-lists .chip, html.big-text.compact-lists .btn { font-size:17px; }
 /* Round 3546 (worker 4): the subtitle sync chips size themselves in em, so the generic big-text
    rule never reached them and they stayed the smallest control text on screen with the mode on. */
 html.big-text :is(#lpSubMinus5,#lpSubMinus05,#lpSubPlus05,#lpSubPlus5,#lpSubSyncReset,#lpSubSaveBtn){font-size:17px}
