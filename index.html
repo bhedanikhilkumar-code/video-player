@@ -12068,7 +12068,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       lastTap7557 = now; lastX7557 = e.clientX; lastY7557 = e.clientY;
     }, true);
   })();
-  $("miniBack").addEventListener("click", function(e) { miniBackLock = true; setTimeout(function () { miniBackLock = false; updateMini(); }, 2500); setMini(false); if (e && e.detail === 0) dockFocusBack7516(); playerSlot.scrollIntoView({block:"center", behavior:"smooth"}); });
+  $("miniBack").addEventListener("click", function(e) { miniBackLock = true; setTimeout(function () { miniBackLock = false; updateMini(); }, 2500); setMini(false); if (e && e.detail === 0) dockFocusBack7516(); playerSlot.scrollIntoView({block:"center", behavior:window.vpReducedMotion()?"auto":"smooth"}); });
   $("miniClose").addEventListener("click", function(e) { miniDismissed = true; send("pauseVideo"); setMini(false); if (e && e.detail === 0) dockFocusBack7516(); });
   var miniRaf = 0;
   window.addEventListener("scroll", function() { if (!miniRaf) miniRaf = requestAnimationFrame(function() { miniRaf = 0; updateMini(); }); }, {passive:true});
@@ -12524,11 +12524,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!row || !row.classList || !row.classList.contains("lib-item") || (curId && lib.queue[qPos] && lib.queue[qPos].id !== curId)) {
       row = null;
       var head = $("lhQueue");
-      if (head) { try { head.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (err) { head.scrollIntoView(); } }
+      if (head) { try { head.scrollIntoView({ block: "start", behavior: window.vpReducedMotion() ? "auto" : "smooth" }); } catch (err) { head.scrollIntoView(); } }
       toast(T("Not playing from the queue - here it is."));
       return;
     }
-    try { row.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (err) { row.scrollIntoView(); }
+    try { row.scrollIntoView({ block: "center", behavior: window.vpReducedMotion() ? "auto" : "smooth" }); } catch (err) { row.scrollIntoView(); }
     row.classList.remove("q-found"); void row.offsetWidth; row.classList.add("q-found");
     setTimeout(function () { row.classList.remove("q-found"); }, 1500);
     toast((qPos + 1) + " / " + lib.queue.length);
@@ -18941,7 +18941,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     lib.queue = pl.items.map(function(x){return {id:x.id,title:x.title};}); qPos=-1; qAfter=-1; resetShuffle();
     toastUndo(T("Playing Music. Your saved list is now in the queue."), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored"));
     saveLib(); renderLib(); setMusicMode(true); playQueueAt(0);
-    plSay(T("Playing Music. Your saved list is now in the queue.")); $("musicBar").scrollIntoView({block:"start",behavior:"smooth"});
+    plSay(T("Playing Music. Your saved list is now in the queue.")); $("musicBar").scrollIntoView({block:"start",behavior:window.vpReducedMotion()?"auto":"smooth"});
   }
   $("playMusicBtn").addEventListener("click",function(){var i=plFind("Music");playMusicList(i>=0?playlists[i]:null);});
   $("saveMusicBtn").addEventListener("click",async function(){
@@ -38008,7 +38008,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var el = document.querySelector(sel); if (!el) return;
       var sec = el.closest("section.sec-collapsed"); if (sec && window.vpExpandSection) window.vpExpandSection(sec.id);
       var det = el.closest("details:not([open])"); if (det) det.open = true;
-      setTimeout(function () { try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { el.scrollIntoView(); } el.classList.remove("vp-find-flash"); void el.offsetWidth; el.classList.add("vp-find-flash"); setTimeout(function () { el.classList.remove("vp-find-flash"); }, 2400); }, 80);
+      setTimeout(function () { try { el.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); } catch (e) { el.scrollIntoView(); } el.classList.remove("vp-find-flash"); void el.offsetWidth; el.classList.add("vp-find-flash"); setTimeout(function () { el.classList.remove("vp-find-flash"); }, 2400); }, 80);
     }
     function paint() {
       card.querySelector("summary").textContent = T("Getting started");
@@ -57345,7 +57345,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         back.addEventListener("click", function () {
           backLock448 = true;
           undock447();
-          var view = wrap447(); if (view) view.scrollIntoView({ block: "center", behavior: "smooth" });
+          var view = wrap447(); if (view) view.scrollIntoView({ block: "center", behavior: window.vpReducedMotion() ? "auto" : "smooth" });
           setTimeout(function () { backLock448 = false; update447(); }, 2500);
         });
         close.addEventListener("click", function () {
