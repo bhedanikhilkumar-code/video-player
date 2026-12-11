@@ -9,8 +9,13 @@ const html = fs.readFileSync('index.html', 'utf8');
 
 // --- watch reminder wiring ---
 assert.ok(/var KEY517 = "vp-remind517\.v1", MAX517 = 5;/.test(html), 'reminder key and 5-reminder cap');
-const backupArrays = html.match(/\["vp-lp\.v1"[\s\S]*?"vp-remind517\.v1"\]/g) || [];
-assert.equal(backupArrays.length, 2, 'vp-remind517.v1 rides both the export and the import settings key lists');
+// The two backup lists are found by their first and last members rather than by where the reminder
+// key happens to sit: this assertion used to require the list to END with "vp-remind517.v1", which
+// was true when the key was appended last and stopped being true as the list grew. It had been red on
+// main ever since, reading as a product failure when it was a stale expectation about ordering.
+const backupArrays = html.match(/\[\s*"vp-lp\.v1"[\s\S]{0,3000}?"vp-ldir5655\.v1"\s*\]/g) || [];
+assert.equal(backupArrays.length, 2, 'the export and the import each carry the settings key list');
+backupArrays.forEach(function (a) { assert.ok(a.indexOf('"vp-remind517.v1"') >= 0, 'vp-remind517.v1 rides both the export and the import settings key lists'); });
 assert.ok(backupArrays[0].indexOf('"vp-ytcues.v1"') >= 0, 'vp-ytcues.v1 rides the same backup lists');
 assert.ok(/if\(k==="vp-remind517\.v1"\)s\[k\]=window\.__vpCleanRemind517\(s\[k\]\)/.test(html), 'import validates reminders through the live cleaner');
 assert.ok(/if\(k==="vp-remind517\.v1"\)document\.dispatchEvent\(new Event\("vp-remind517-change"\)\)/.test(html), 'a restored reminder repaints the card');

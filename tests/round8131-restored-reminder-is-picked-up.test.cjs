@@ -1,8 +1,12 @@
-/* Round 8131 (w2): a restore writes the reminder store straight to localStorage, and the reminder card
-   is driven by a poll rather than by that write - reconcile518 runs from the card's own save path and
-   from the storage event, and an import in the same tab raises neither. So the question was whether a
-   reminder that comes back from a backup ever fires without a reload, or sits in the store until the
-   next load.
+/* Round 8131 (w2): does a reminder that arrives by restore ever fire, or does it sit in the store until
+   the next load? The answer is that it fires, and the mechanism is worth stating correctly, because
+   this file first stated it wrongly.
+   The import path dispatches a "vp-remind517-change" event after writing the store, which reconcile518
+   listens for, so a restored reminder is reconciled and shown on the spot. What this test covers is
+   the case where nothing raises that event at all - a write straight into the store, as a future code
+   path or a restore whose dispatch fails could do - and it shows the card still catches it: check517
+   re-reads the store every 30 seconds and on a visibility change, so the poll is the safety net under
+   the event rather than the only path.
    Answer, driven here: it fires. check517 re-reads the store every 30 seconds (and on a visibility
    change), so a reminder written behind the card's back is picked up by the next poll - no reload and
    no reconcile needed. The test writes a reminder the way an import does, waits for the poll, and
