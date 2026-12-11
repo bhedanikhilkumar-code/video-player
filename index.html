@@ -77298,6 +77298,12 @@ html.high-contrast :focus-visible { outline-width: 4px; box-shadow: 0 0 0 7px rg
 @media (forced-colors: active) { :focus-visible { outline: 3px solid Highlight; box-shadow: none !important; } }
 @media (prefers-reduced-motion: reduce) { :focus-visible { transition: none; } }
 html.low-fx :focus-visible { box-shadow: none !important; }
+/* Round 3490 (worker 4): every collapsible section body clips what it holds (.sec-body-in{overflow:hidden}),
+   which is what the collapse animation needs. A control sitting flush on that clip edge drew its keyboard
+   focus ring 2px outside its own edge, so the outer side of the ring was cut away and a keyboard reader saw
+   an open ring on the left or the right. Inside a section body the ring is drawn just inside the control's
+   own edge, where the clip cannot reach it; controls outside a section body keep the outward ring. */
+.sec-body-in :focus-visible { outline-offset: -3px !important; }
 </style>
 
 <style id="tap-feedback">
