@@ -39378,13 +39378,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   }
   Object.assign(TR_MSG, {
     "Volume ceiling": ["अधिकतम आवाज़", "મહત્તમ અવાજ"],
-    "The YouTube volume never goes above this level, day or night. Your slider setting stays saved.": ["YouTube की आवाज़ दिन-रात इस स्तर से ऊपर नहीं जाएगी. आपकी स्लाइडर सेटिंग सेव रहती है.", "YouTube નો અવાજ દિવસ-રાત આ સ્તરથી ઉપર નહીં જાય. તમારી સ્લાઇડર સેટિંગ સાચવેલી રહે છે."],
+   "The YouTube volume never goes above this level, day or night. Your slider setting stays saved. The daily alarm rings at its own volume, above this ceiling.": ["YouTube की आवाज़ दिन हो या रात, इस स्तर से ऊपर कभी नहीं जाती. आपकी स्लाइडर सेटिंग सेव रहती है. रोज़ का अलार्म अपनी आवाज़ में बजता है, इस सीमा से ऊपर भी.", "YouTube નો અવાજ દિવસે કે રાત્રે આ સ્તરથી ઉપર કદી જતો નથી. તમારી સ્લાઇડર સેટિંગ સચવાયેલી રહે છે. રોજનો અલાર્મ પોતાના અવાજમાં વાગે છે, આ મર્યાદાથી ઉપર પણ."],
     "Volume ceiling is {n}% - sound will not go louder.": ["अधिकतम आवाज़ {n}% - इससे तेज़ नहीं होगी.", "મહત્તમ અવાજ {n}% - તેનાથી મોટો નહીં થાય."],
     "Volume ceiling is off.": ["अधिकतम आवाज़ बंद.", "મહત્તમ અવાજ બંધ."]
   });
-  chipRow267("volCeilRow267", "Volume ceiling", "The YouTube volume never goes above this level, day or night. Your slider setting stays saved.",
+  chipRow267("volCeilRow267", "Volume ceiling", "The YouTube volume never goes above this level, day or night. Your slider setting stays saved. The daily alarm rings at its own volume, above this ceiling.",
     [[100, "Off"], [85, "85%"], [70, "70%"], [50, "50%"]], function () { return [50, 70, 85].indexOf(prefs.volCeil) >= 0 ? prefs.volCeil : 100; },
-    function (v) { prefs.volCeil = v; if (ready && iframe) send("setVolume", [effVol()]); toast(v < 100 ? T("Volume ceiling is {n}% - sound will not go louder.").replace("{n}", v) : T("Volume ceiling is off.")); }, "startSoundHint");
+    function (v) { prefs.volCeil = v; if (ready && iframe) send("setVolume", [effVol()]); if (typeof window.__vpAlarmVolPaint295 === "function") window.__vpAlarmVolPaint295(); toast(v < 100 ? T("Volume ceiling is {n}% - sound will not go louder.").replace("{n}", v) : T("Volume ceiling is off.")); }, "startSoundHint");
 
   WNEW.unshift(["Volume ceiling","#volCeilRow267"]);WNEW.length=Math.min(10,WNEW.length);wnewRender();
 
@@ -46773,7 +46773,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   Object.assign(TR_MSG, {
     "Alarm volume": ["अलार्म की आवाज़", "અલાર્મનો અવાજ"],
     "As-is": ["जैसी है", "જેમ છે એમ"],
-    "Ring louder than the current volume, then put the volume back.": ["मौजूदा आवाज़ से ऊँची आवाज़ में बजे, फिर आवाज़ वापस कर दे.", "હાલના અવાજ કરતાં વધુ અવાજે વાગે, પછી અવાજ પાછો મૂકે."],
+    "Ring louder than the current volume, then put the volume back. It rings at this level even above the playback volume ceiling.": ["मौजूदा आवाज़ से ऊँची आवाज़ में बजे, फिर आवाज़ वापस कर दे. अलार्म इसी आवाज़ में बजता है, प्लेबैक की अधिकतम आवाज़ से ऊपर भी.", "હાલના અવાજથી ઊંચા અવાજમાં વાગે, પછી અવાજ પાછો કરે. અલાર્મ આ જ અવાજમાં વાગે છે, પ્લેબેકની મહત્તમ અવાજની મર્યાદાથી ઉપર પણ."],
+    "Your playback ceiling is {n}%, so the alarm rings quieter than that.": ["आपकी प्लेबैक सीमा {n}% है, इसलिए अलार्म उससे धीमी आवाज़ में बजेगा.", "તમારી પ્લેબેક મર્યાદા {n}% છે, તેથી અલાર્મ તેનાથી ધીમા અવાજમાં વાગશે."],
     "Alarm volume set to {n}%.": ["अलार्म की आवाज़ {n}% तय हुई.", "અલાર્મનો અવાજ {n}% થયો."],
     "Alarm volume follows the current volume.": ["अलार्म मौजूदा आवाज़ में बजेगा.", "અલાર્મ હાલના અવાજમાં વાગશે."]
   });
@@ -46800,8 +46801,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         b.textContent = vals[ix] === 0 ? T("As-is") : vals[ix] + "%";
         b.classList.toggle("active", cv === vals[ix]); b.setAttribute("aria-pressed", String(cv === vals[ix]));
       });
-      hint.textContent = T("Ring louder than the current volume, then put the volume back.");
+      hint.textContent = T("Ring louder than the current volume, then put the volume back. It rings at this level even above the playback volume ceiling.");
+      // Round 6113 fix (w2): the alarm is exempt from the playback ceiling by design, but the two rows
+      // never said so, and the ceiling's own hint claimed the app never went above it. The ceiling hint
+      // now names the exception, this hint says it rings above the ceiling, and when the ring volume is
+      // LOWER than the ceiling - the case where someone is surprised by a quiet alarm - it says that too.
+      if (cv > 0 && prefs.volCeil > 0 && prefs.volCeil < 100 && cv < prefs.volCeil) {
+        hint.textContent += " " + T("Your playback ceiling is {n}%, so the alarm rings quieter than that.").replace("{n}", prefs.volCeil);
+      }
     }
+    window.__vpAlarmVolPaint295 = paint295v;
     var savedV295 = null, savedM295 = false, restoreAt295 = 0;
     window.__vpAlarmVol295 = function () {
       var a = prefs.alarm290; if (!a || !(a.vol > 0)) return;
