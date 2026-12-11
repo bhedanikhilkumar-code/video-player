@@ -20444,7 +20444,6 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // (the dates already followed the app language). All labels now go through T().
     Object.assign(TR_MSG, {
       "HD Video Player - Watch stats": ["HD Video Player - \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0906\u0902\u0915\u0921\u093c\u0947", "HD Video Player - \u0a9c\u0acb\u0ab5\u0abe\u0aa8\u0abe \u0a86\u0a82\u0a95\u0aa1\u0abe"],
-      "Total watched": ["\u0915\u0941\u0932 \u0926\u0947\u0916\u093e", "\u0a95\u0ac1\u0ab2 \u0a9c\u0acb\u0aaf\u0ac1\u0a82"],
       "Last 7 days": ["\u092a\u093f\u091b\u0932\u0947 7 \u0926\u093f\u0928", "\u0a9b\u0ac7\u0ab2\u0acd\u0ab2\u0abe 7 \u0aa6\u0abf\u0ab5\u0ab8"],
       "Most watched": ["\u0938\u092c\u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0926\u0947\u0916\u0947", "\u0ab8\u0acc\u0aa5\u0ac0 \u0ab5\u0aa7\u0ac1 \u0a9c\u0acb\u0aaf\u0ac7\u0ab2\u0abe"],
       "top 10": ["\u091f\u0949\u092a 10", "\u0a9f\u0acb\u0aaa 10"],
@@ -32554,7 +32553,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // current streak and the longest streak. Watch seconds are only kept for the last 100 days, so
   // older months are empty and say so. Tap a day to read its minutes. Nothing is stored.
   Object.assign(TR_MSG, {
-    "Activity calendar": ["एक्टिविटी कैलेंडर", "એક્ટિવિટી કેલેન્ડર"],
+    "Activity calendar": ["गतिविधि कैलेंडर", "પ્રવૃત્તિ કેલેન્ડર"],
     "Each day you watched is shaded by how long. Kept for the last 100 days.": ["जिस दिन देखा वह कितनी देर देखा उसके हिसाब से रंगा है. पिछले 100 दिन रखे जाते हैं.", "જે દિવસે જોયું તે કેટલું જોયું તે મુજબ રંગાયેલ છે. છેલ્લા 100 દિવસ રખાય છે."],
     "Active days this month:": ["इस महीने सक्रिय दिन:", "આ મહિને સક્રિય દિવસ:"],
     "Current streak:": ["मौजूदा लगातार दिन:", "હાલના સતત દિવસ:"],
@@ -32566,7 +32565,6 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Older than the 100 days kept on this device.": ["यह डिवाइस पर रखे 100 दिनों से पुराना.", "આ ડિવાઇસ પર રખાયેલા 100 દિવસથી જૂનું."]
   });
   (function(){var host=$('plList');if(!host)return;
-  Object.assign(TR_MSG, {"Activity calendar": ["गतिविधि कैलेंडर", "પ્રવૃત્તિ કેલેન્ડર"]});
   var card=document.createElement('details');card.id='actCalCard';card.className='r239-card';
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div class="ac-nav"><button type="button" class="chip" id="acPrev"></button><b id="acTitle" role="status"></b><button type="button" class="chip" id="acNext"></button></div><div class="ac-grid" id="acGrid" role="group"></div><p class="hint ac-legend"><span id="acLess"></span><i class="ac-d" data-l="0"></i><i class="ac-d" data-l="1"></i><i class="ac-d" data-l="2"></i><i class="ac-d" data-l="3"></i><span id="acMore"></span></p><p class="hint" id="acSum"></p><p class="hint" id="acDay" role="status"></p>';
   host.parentNode.insertBefore(card,host);
@@ -32666,7 +32664,6 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // sort flip and Clear - fold into one "More actions" control, so Copy my stats and Compact view
   // stay in reach and the numbers start sooner. Wide screens keep the full row. Nothing is removed:
   // the same buttons keep the same ids and the same handlers.
-  Object.assign(TR_MSG, { "More actions": ["\u0914\u0930 \u0935\u093f\u0915\u0932\u094d\u092a", "\u0ab5\u0aa7\u0ac1 \u0ab5\u0abf\u0a95\u0ab2\u0acd\u0aaa\u0acb"] });
   (function () {
     var head = $("lhStats") && $("lhStats").parentElement; if (!head || !head.appendChild) return;
     var ids = ["weekCardBtn", "monthCardBtn294", "statsPlaysBtn", "statsTxtBtn", "statsCsvBtn", "statsMonthReportBtn", "statsPngBtn", "statsClear"];
