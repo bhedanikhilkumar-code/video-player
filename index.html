@@ -3236,7 +3236,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
 .stats-hours-lab{margin:0 0 6px;font-weight:600}
 /* Round 3469 fix: on a narrow screen the weekend-vs-weekday line wraps between its items, which left
    the dot at the end of a line. Each item takes its own line there and the dots step aside. */
-@media (max-width:420px){#statsWend .vp-piece3469,#statsTopChan .vp-piece3469{display:block}#statsWend .vp-sep3469,#statsTopChan .vp-sep3469{display:none}}
+@media (max-width:420px){#statsWend .vp-piece3469,#statsTopChan .vp-piece3469,#statsWeek .vp-piece3469{display:block}#statsWend .vp-sep3469,#statsTopChan .vp-sep3469,#statsWeek .vp-sep3469{display:none}}
 /* Round 3468 fix: the "When you watch" card repeated its own name right under the section header
    that already says it, so the panel read the same title twice and lost ~34px at 320 wide. The
    header is the one that names the section and holds the collapse toggle, so the inner label stays
@@ -19326,7 +19326,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         else if (twSecs <= 0) cmp = T("nothing to compare yet"); // Round 3446 fix: an empty week read "No watching \u00b7 100% less than last week" - a percentage of nothing. It says there is nothing to compare yet.
         else if (Math.abs(twSecs - lwSecs) < 60) cmp = T("same as last week");
         else cmp = Math.abs(Math.round((twSecs - lwSecs) / lwSecs * 100)) + "% " + T(twSecs > lwSecs ? "more than last week" : "less than last week");
-        weekEl.textContent = T("This week") + ": " + (twSecs > 0 ? fmtWatch(twSecs) : T("No watching")) + " \u00b7 " + cmp; // Round 3445 fix: a week with nothing watched read "0 sec" where the Today line and the charts say "No watching".
+        // Round 3471 fix: at 320 wide the comparison broke inside itself ("18% less than last" then
+        // "week"), so the sentence lost its meaning. The total and the comparison are separate
+        // unbreakable items now, and a narrow screen gives each its own line with the dot hidden.
+        // Round 3445 fix: a week with nothing watched read "0 sec" where the Today line and the charts say "No watching".
+        statsItems3464(weekEl, "", [T("This week") + ": " + (twSecs > 0 ? fmtWatch(twSecs) : T("No watching")), cmp], " \u00b7 ");
       }
     }
     // This month in Watch stats (round 222 new 6): the week line compares seven days with
