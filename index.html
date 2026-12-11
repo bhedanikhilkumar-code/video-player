@@ -76089,6 +76089,17 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (!window.__vpSubOff314) return null;
     try { return window.__vpSubOff314(mode, d); } catch (e) { return null; }
   }
+  // Round 8116 fix (w2): with a local file carrying a subtitle file on both paths - the own-subtitle
+  // overlay and the native <track> - bump() took the track branch and never touched the own store, so
+  // one chip moved one surface: the readout said "+5.0 s", the track moved, the overlay kept painting
+  // the file's original cues. The own row's chips push their number here, and this row pushes its own
+  // into that store, so whichever chip is pressed both surfaces move together.
+  window.__vpSubSyncApplyFrom314 = function (off) {
+    if (!track() || typeof off !== "number") return;
+    var next814 = Math.max(-60, Math.min(60, Math.round(off * 2) / 2));
+    if (next814 === offset) return;
+    offset = next814; apply(); subOffSave6006(offset);
+  };
   window.__vpSubSync314Mirror = function (off) {
     if (track() || typeof off !== "number") return;
     val.textContent = fmtOffN(off);
@@ -76117,6 +76128,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var next = Math.max(-60, Math.min(60, Math.round((offset + d) * 2) / 2));
     if (next === offset) { say5533Set(function () { msg.textContent = T("The subtitle timing is already at its limit.") + " (" + fmtOff() + ")"; }); return; }
     offset = next; apply(); subOffSave6006(offset);
+    if (window.__vpSubOff314) window.__vpSubOff314("abs", next);
   }
   function marks(at) { var o = typeof at === "number" ? at : offset; [minus, minus5].forEach(function (b) { b.setAttribute("aria-disabled", o <= -60 ? "true" : "false"); }); [plus, plus5].forEach(function (b) { b.setAttribute("aria-disabled", o >= 60 ? "true" : "false"); }); }
   minus.addEventListener("click", function () { bump(-0.5); });
@@ -76140,6 +76152,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return;
     }
     offset = 0; apply(); subOffSave6006(0);
+    if (window.__vpSubOff314) window.__vpSubOff314("abs", 0);
   });
   // Round 203: keep the corrected timing - download the shifted subtitles as a .vtt file.
   saveSub.addEventListener("click", function () {
@@ -83405,7 +83418,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     var before = en.off;
     if (mode === "rel") en.off = Math.max(-60, Math.min(60, Math.round((en.off + d) * 10) / 10));
     else if (mode === "abs") en.off = Math.max(-60, Math.min(60, Math.round(d * 10) / 10));
-    if (en.off !== before) { paint(); subOffKeep314(en.off); }
+    if (en.off !== before) { paint(); subOffKeep314(en.off); repaint314(); }
     return { off: en.off, moved: en.off !== before };
   };
   // Round 8104 new (w2): the Save synced subtitles chip in the other row reads the <track> a local
@@ -83424,11 +83437,21 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     };
     return "WEBVTT\n\n" + en.cues.map(function (c) { return stamp(c.s + en.off) + " --> " + stamp(c.e + en.off) + "\n" + c.t; }).join("\n\n") + "\n";
   };
+  var lastT314 = 0, lastDur314 = 0;
+  // Round 8115 fix (w2): tick() runs only on timeupdate, seeked and loadedmetadata, so a correction
+  // applied while the file was parked left the old line on screen until the next seek or play. The
+  // offset change repaints now, using the last clock this tick saw.
+  function repaint314() { if (curVid) tick(lastT314, lastDur314, curVid); }
   function tick(t, dur, id) {
+    lastT314 = t; lastDur314 = dur;
     if (id !== curVid) { curVid = id; paint(); }
     var en = entry();
     if (!en || !shown) { if (!ov.hidden) { ov.hidden = true; lastLine = ""; } return; }
-    var tt = t + en.off, line = "";
+    // Round 8115 fix (w2): positive meant later everywhere else in this module - the WebVTT export
+    // (c.s + en.off), the .srt save, both download names ("plus-5.0s"), the sync row's chip labels and
+    // readout, and the native <track> path's apply() - but `t + en.off` here pulled the overlay's cues
+    // EARLIER, so at +5.0 s the overlay ran 5 s early while the track ran 5 s late for the same file.
+    var tt = t - en.off, line = "";
     for (var i = 0; i < en.cues.length; i++) { var c = en.cues[i]; if (c.s > tt) break; if (tt < c.e) line = c.t; }
     if (line !== lastLine) { lastLine = line; ov.textContent = line; ov.hidden = line === ""; }
   }
@@ -83544,13 +83567,17 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; }
     var next = Math.max(-60, Math.min(60, Math.round((en.off + d) * 10) / 10));
     if (next === en.off) { toast(T("The subtitle timing is already at its limit.") + " (" + en.off.toFixed(1) + " s)"); return; }
-    en.off = next; paint(); subOffKeep314(en.off); toast(T("Timing shifted by {n}s").replace("{n}", en.off.toFixed(1)));
+    en.off = next; paint(); subOffKeep314(en.off); repaint314();
+    if (window.__vpSubSyncApplyFrom314) window.__vpSubSyncApplyFrom314(en.off);
+    toast(T("Timing shifted by {n}s").replace("{n}", en.off.toFixed(1)));
   }
   back.addEventListener("click", function () { shift314(-0.5); });
   fwd.addEventListener("click", function () { shift314(0.5); });
   back5.addEventListener("click", function () { shift314(-5); });
   fwd5.addEventListener("click", function () { shift314(5); });
-  reset314.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = 0; paint(); subOffKeep314(0); toast(T("Timing shifted by {n}s").replace("{n}", "0.0")); });
+  reset314.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = 0; paint(); subOffKeep314(0); repaint314();
+    if (window.__vpSubSyncApplyFrom314) window.__vpSubSyncApplyFrom314(0);
+    toast(T("Timing shifted by {n}s").replace("{n}", "0.0")); });
   offBtn.addEventListener("click", function () { shown = !shown; if (!shown) { ov.hidden = true; lastLine = ""; } paint(); toast(T(shown ? "Own subtitles: on" : "Own subtitles: off")); });
   (window.__relang = window.__relang || []).push(function () { msg.dataset.for = ""; msg.textContent = ""; paint(); });
   (window.__relang = window.__relang || []).push(function () {
