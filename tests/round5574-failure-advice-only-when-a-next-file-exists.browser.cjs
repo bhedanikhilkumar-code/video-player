@@ -7,7 +7,9 @@ require('./round538-harness.cjs')(async({p,errors})=>{
 // when a next file really exists. Round 5574.
 const WITH_NEXT='This file could not be played. Try a format your browser supports or choose Next file.';
 const NO_NEXT='This file could not be played. Try a format your browser supports.';
-const junk=()=>new Uint8Array([1,2,3,4,5,6,7,8,9,10,11,12]);
+// round 5593 sniffs the first bytes: an mp4 ftyp box keeps this media that will not decode,
+// which is the case this test is about.
+const junk=()=>new Uint8Array([0,0,0,0x18,0x66,0x74,0x79,0x70,0x6d,0x70,0x34,0x32,0,0,0,0,1,2,3,4,5,6,7,8,9,10,11,12]);
 function wav(ms){const n=Math.round(8*ms),b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(36+n*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(16000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);return b;}
 const msg=()=>p.locator('#lpSessionMsg').evaluate(e=>(e.textContent||'').trim());
 const T=k=>p.evaluate(k=>T(k),k);
