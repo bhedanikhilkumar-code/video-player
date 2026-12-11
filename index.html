@@ -80166,8 +80166,11 @@ details.dl-more > summary::after,
    back on, so the only quick way out was a hardware Escape key. The button is pinned to the bottom edge
    of the card and centred, so it is always one tap away and the list scrolls under it. */
 #scHelpOverlay .sc-help-foot { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: center; padding: 10px 22px 20px; margin: 6px -22px -20px;
-  background: linear-gradient(160deg, #fdfefe, #f4f9f7); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
-:root[data-theme="dark"] #scHelpOverlay .sc-help-foot { background: linear-gradient(160deg, #262226, #1c181b); }
+  background: var(--card, #fff); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
+/* Round 3502 (worker 4): the bar carried hand-picked light and dark colours, which matched the two themes they
+   were picked from and nothing else - on the OLED theme the card is near black and the bar came out lighter
+   than it. It takes the card's own colour, so every theme and every future one follows. */
+#scHelpOverlay .sc-help-foot { background: var(--card, #fff); }
 /* Round 3501 (worker 4): the footer stopped at the card's padding, so a 21px strip along the bottom edge
    still showed the next row sliding under it. It reaches the card's own edges now, and in high contrast it
    takes the card's flat colours instead of glass, with a line across the top so the edge reads as a bar. */
