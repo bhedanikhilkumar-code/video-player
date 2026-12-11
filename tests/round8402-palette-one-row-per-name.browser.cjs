@@ -49,7 +49,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.evaluate(() => localStorage.removeItem('vp-pal-pins.v1'));
   const unpinned = await openPal('');
   const groupOf = (rows, label) => { for (const g of rows) if (g.items.some((i) => i.label === label)) return g.group; return null; };
-  assert.equal(groupOf(unpinned, 'Per-video volume'), 'Player', 'Per-video volume keeps the row that toggles it (' + groupOf(unpinned, 'Per-video volume') + ')');
+  // Round 8407: the acting row now states the setting's state, so its label is "Per-video volume: off"
+  // with the default prefs this test seeds.
+  assert.equal(groupOf(unpinned, 'Per-video volume: off'), 'Player', 'Per-video volume keeps the row that toggles it (' + groupOf(unpinned, 'Per-video volume: off') + ')');
   assert.equal(groupOf(unpinned, 'Fade in'), 'Player', 'Fade in keeps the row that toggles it (' + groupOf(unpinned, 'Fade in') + ')');
   assert.equal(groupOf(unpinned, 'Music mode'), 'Features', 'Music mode keeps the row that opens its control (' + groupOf(unpinned, 'Music mode') + ')');
   assert.equal(groupOf(unpinned, 'Sleep timer'), 'Features', 'Sleep timer keeps the row that opens its control (' + groupOf(unpinned, 'Sleep timer') + ')');
@@ -57,7 +59,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await closePal();
 
   // 3. Every one of them is still found by the words that found it before the merge.
-  for (const [q, label] of [['karaoke', 'Lyrics'], ['gentle', 'Fade in'], ['loud', 'Per-video volume'], ['auto stop', 'Sleep timer'], ['audio songs', 'Music mode']]) {
+  for (const [q, label] of [['karaoke', 'Lyrics'], ['gentle', 'Fade in'], ['loud', 'Per-video volume: off'], ['auto stop', 'Sleep timer'], ['audio songs', 'Music mode']]) {
     const rows = await openPal(q);
     const flat = rows.reduce((a, g) => a.concat(g.items.map((i) => i.label)), []);
     assert.ok(flat.indexOf(label) >= 0, '"' + q + '" still finds ' + label + ' (' + JSON.stringify(flat.slice(0, 6)) + ')');
@@ -67,7 +69,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // 4. A pin recorded against the key of the row that stood down still shows as pinned.
   await p.evaluate(() => localStorage.setItem('vp-pal-pins.v1', JSON.stringify(['feat:#pvVolBtn'])));
   const rows = await openPal('Per-video volume');
-  const hit = rows.reduce((a, g) => a.concat(g.items.filter((i) => i.label === 'Per-video volume')), []);
+  const hit = rows.reduce((a, g) => a.concat(g.items.filter((i) => i.label === 'Per-video volume: off')), []);
   assert.equal(hit.length, 1, 'one Per-video volume row (' + JSON.stringify(hit) + ')');
   assert.ok(hit[0].pinned, 'and it is the pinned one, through the key it inherited (' + JSON.stringify(hit) + ')');
   await closePal();

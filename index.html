@@ -78854,12 +78854,24 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       if (label) out.push({ label: label, group: "Sections", key: "sec:" + (a.getAttribute("href") || label), run: function () { a.click(); } });
     });
     function click(id) { return function () { var b = document.getElementById(id); if (b) b.click(); }; }
+    // Round 8407: a setting's state lives in its chip, in the person's language, already translated. The
+    // row reads it there rather than keeping a second copy that could disagree with the chip.
+    function chipState8407(id, fallback) {
+      var b = document.getElementById(id);
+      var t = b && b.textContent ? b.textContent.replace(/\s+/g, " ").trim() : "";
+      return t || T(fallback);
+    }
     out.push({ label: T("Change theme"), kw: "theme dark light \u0930\u0902\u0917 \u0ab0\u0a82\u0a97 theme rang andhera roshni", group: "Actions", key: "act:themeBtn", run: click("themeBtn") });
     out.push({ label: T("Switch language"), kw: "language hindi gujarati english \u092d\u093e\u0937\u093e \u0aad\u0abe\u0ab7\u0abe bhasha", group: "Actions", key: "act:langBtn", run: click("langBtn") });
     out.push({ label: T("Cinema mode on / off"), group: "Actions", key: "act:cinemaBtn", run: click("cinemaBtn") });
     out.push({ label: T("Night volume"), group: "Player", key: "feat:#nightVolRow", run: jump("#nightVolRow") });
-    out.push({ label: T("Leave full screen when the video ends"), group: "Player", key: "act:fsExitBtn", run: click("fsExitBtn") });
-    out.push({ label: T("Per-video volume"), group: "Player", key: "act:pvVolBtn", run: click("pvVolBtn") });
+    // Round 8407: these two rows name a setting but their pick toggles it, so with the setting already on
+    // the same words promised the opposite of what the pick did. Each row now reads the words its own chip
+    // is showing - the chip is the state - so the row and the chip agree and the pick reads as flipping a
+    // known state. The row keeps its name for merging with the Features row that shares it, and the
+    // descriptive words move to the keywords so "leave full screen" still finds it.
+    out.push({ label: chipState8407("fsExitBtn", "Exit at end: off"), name: T("Leave full screen when the video ends"), kw: "leave full screen when the video ends exit at end fullscreen end of video finish", group: "Player", key: "act:fsExitBtn", run: click("fsExitBtn") });
+    out.push({ label: chipState8407("pvVolBtn", "Per-video volume: off"), name: T("Per-video volume"), kw: "per video volume remember own loud quiet", group: "Player", key: "act:pvVolBtn", run: click("pvVolBtn") });
     out.push({ label: T("Fade in"), group: "Player", key: "feat:#fadeInRow", run: jump("#fadeInRow") });
     out.push({ label: T("Collapse or expand all sections"), group: "Actions", key: "act:secAllBtn", run: click("secAllBtn") });
     var inst = document.getElementById("installBtn");
@@ -81124,17 +81136,20 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   // words that found it and a pin or a recent pick on a dropped key still resolves.
   function dedupe8402(list) {
     function rank8402(it) { return it.group === "Sections" ? 0 : (it.group === "Features" ? 1 : 2); }
+    // Round 8407: a row can carry its state in the label ("Per-video volume: off") and still be the same
+    // name as the Features row that shares it, so the merge key is the name when there is one.
+    function name8407(it) { return it.name || it.label; }
     var best = {};
     list.forEach(function (it) {
-      var b = best[it.label];
-      if (!b || rank8402(it) > rank8402(b)) best[it.label] = it;
+      var b = best[name8407(it)];
+      if (!b || rank8402(it) > rank8402(b)) best[name8407(it)] = it;
     });
     var out = [];
     list.forEach(function (it) {
-      if (best[it.label] !== it) return;
+      if (best[name8407(it)] !== it) return;
       var kw = it.kw || "", alts = (it.altKeys || []).slice();
       list.forEach(function (o) {
-        if (o === it || o.label !== it.label) return;
+        if (o === it || name8407(o) !== name8407(it)) return;
         if (o.kw) kw += (kw ? " " : "") + o.kw;
         if (o.key) alts.push(o.key);
       });
