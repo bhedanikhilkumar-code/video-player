@@ -115,3 +115,13 @@ sha before pushing and refuse to push when it equals the fetched main; read a
 three-dot diff of "0 added, 0 removed" as a failed round, not a clean one; and
 check the three-dot diff against the merge base, not the two-dot one, because a
 two-dot diff only says the base has moved.
+
+**Before reporting "no effect", check the instrument.** Three probes in one night
+reported that a control did nothing when the probe was the problem: a synthetic
+touch event that cannot engage `:active`, a control inside a closed `<details>`
+that cannot take focus at all, and a key measured against `#subFile314` when the
+handler clicks `#lpSubBtn` / `#lpChAdd` / `#lpPickBtn`. Each read exactly like a
+defect. Before writing "the key does nothing", confirm the probe is looking at
+the element the code actually touches, and that the thing it measures can
+register the effect - find the observable by doing the action by hand and
+reading the DOM, rather than assuming the id or the shape.
