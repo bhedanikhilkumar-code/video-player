@@ -2600,7 +2600,27 @@ summary { overflow-wrap: anywhere; }
   html body #duelCard .du-f, html body #mixCard .mx-fields { grid-template-columns: 1fr; }
 }
 </style>
+<style id="round8325-row-packing">
+/* Round 8325 (worker 4): eighteen selects were packed into 30-53px of a 74px row at 200% text zoom - narrower than
+   their own chevron. Measured at a 160px viewport: thirteen selects with `flex: 1 1 0%` sharing a 74px nowrap flex row
+   with a button (#wpSel0-6 in `#wpDays .wp-d`, #ytSrc in `#ytTakeCard .wv-r`, #wvSel0-2 and #wvPer in
+   `#weaveCard .wv-r`) came out 30px wide
+   with a 0px text box; #edCue262 and #czCue262 sat at their intrinsic 30px in a block card; #remVid517 (30px),
+   #switchRate431 and #dwellTime432 (53px) were `flex: 0 1 auto` in wrapping rows. With the 22px arrow gutter and 6px
+   left padding from round 8324, a 30px control has nothing left for its text and a 53px one shows two glyphs.
+   This is a packing problem, not a type-size one: below a 360px viewport each of these selects takes the whole line
+   instead of a share of it, and the rows that packed them are allowed to wrap. The chevron and the text both fit at
+   74px (46px of text); the cards get taller, which is the trade the targets-over-compact ruling already makes. */
+@media (max-width: 359px) {
+  html body #wpDays .wp-d, html body #ytTakeCard .wv-r, html body #weaveCard .wv-r { flex-wrap: wrap; }
+  html body #wpDays .wp-d > select, html body #ytTakeCard .wv-r > select, html body #weaveCard .wv-r > select,
+  html body #remindCard517 .row > select, html body #switchCard431 .row > select,
+  html body #dwellCard432 .row > select { flex: 1 1 100%; min-width: 0; }
+  html body #subtitleEdit262 > select, html body #cloze262 > select { width: 100%; }
+}
+</style>
 </head>
+
 <body>
 <a class="skip-link" id="skipLink" href="#player">Skip to the player</a>
 <style id="launch-splash">
