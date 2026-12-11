@@ -23,14 +23,18 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       window.__texts = [];
       P.fillText = function (t) { window.__texts.push(String(t)); return of.apply(this, arguments); };
       const b = document.getElementById(btn); if (b) b.click();
-      const line = window.__texts.find((t) => /day streak/.test(t));
+      const line = window.__texts.find((t) => /days in a row/.test(t));
       drawn[btn] = line || '';
       P.fillText = of;
     }
     return { sum, calendarStreak: m ? Number(m[1]) : null, week: drawn.weekCardBtn, month: drawn.monthCardBtn294 };
   });
   assert.equal(out.calendarStreak, 2, 'the calendar counts two days in a row, got "' + out.sum + '"');
-  assert.match(out.week, /^2 day streak$/, 'the week card says the same streak as the calendar, got "' + out.week + '"');
-  assert.match(out.month, /^2 day streak$/, 'so does the month card, got "' + out.month + '"');
+  // Round 7536: this test followed round 7530's new wording on the cards; it was left red when
+  // 7530 landed and the suite caught it.
+  // Round 7530 named the run the cards count ("2 days in a row") so it cannot be read as the goal
+  // streak; the count itself must still be the calendar's own streak.
+  assert.match(out.week, /^2 days in a row$/, 'the week card says the same run as the calendar, got "' + out.week + '"');
+  assert.match(out.month, /^2 days in a row$/, 'so does the month card, got "' + out.month + '"');
   console.log('PASS both cards show the calendar streak: ' + out.week);
 });
