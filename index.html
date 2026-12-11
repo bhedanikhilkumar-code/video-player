@@ -19755,6 +19755,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (hcapN3319) libBackupMsg.textContent += " " + T("Not added because history is full at {n}: ").replace("{n}", histCapMax395()) + hcapN3319 + ".";
         if (pcapN3320) libBackupMsg.textContent += " " + T("Not added because the playlist list is full at {n}: ").replace("{n}", PL_MAX) + pcapN3320 + ".";
         if (ncapN3323) libBackupMsg.textContent += " " + T("Not added because the notes list is full at {n}: ").replace("{n}", 200) + ncapN3323 + ".";
+        // Round 7661: the recently removed list holds 20, and an import that overflowed it dropped the rest in
+        // silence - the count existed (binDrop7332) but was only ever printed on the "nothing new to import"
+        // path, so a backup with 25 removed items landed 20 and said nothing about the 5 that did not fit.
+        if (binDrop7332) libBackupMsg.textContent += " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", 20) + binDrop7332 + ".";
         if (ccapN3324) libBackupMsg.textContent += " " + T("Not added because the channel list is full at {n}: ").replace("{n}", 30) + ccapN3324 + ".";
         if (lcapN3325) libBackupMsg.textContent += " " + T("Not added because the lyrics list is full at {n}: ").replace("{n}", 100) + lcapN3325 + ".";
         if (mcapN3325) libBackupMsg.textContent += " " + T("Not added because the moment lists are full: ") + mcapN3325 + ".";
