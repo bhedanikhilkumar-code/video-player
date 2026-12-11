@@ -3977,6 +3977,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Removed from history.": ["इतिहास से हटाया गया.", "ઇતિહાસમાંથી કાઢ્યું."],
    " of ": [" / ", " / "],
    " saved items.": [" सेव आइटम.", " સેવ આઇટમ."],
+   "Nothing matches while these filters are on.": ["\u092b\u093c\u093f\u0932\u094d\u091f\u0930 \u091a\u093e\u0932\u0942 \u0939\u094b\u0928\u0947 \u0938\u0947 \u0915\u0941\u091b \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u093e.", "\u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0 \u0a9a\u0abe\u0ab2\u0ac1 \u0ab9\u0acb\u0ab5\u0abe\u0aa5\u0ac0 \u0a95\u0a82\u0a88 \u0aae\u0ab3\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82."],
    "Nothing matches. Try another word.": ["कुछ नहीं मिला. दूसरा शब्द आज़माएं.", "કંઈ મળ્યું નહીં. બીજો શબ્દ અજમાવો."],
    "Nothing matches. Include notes is off, so your notes were not searched.": ["कुछ नहीं मिला. नोट्स खोज बंद है, इसलिए आपके नोट्स नहीं खोजे गए.", "કં\u0a88 મ\u0ab3્યું નહીં. નોંધ શોધ બંધ છે, તેથી તમારી નોંધ શોધાઈ નથી."],
    "sec": ["सेकंड", "સેકંડ"],
@@ -16792,9 +16793,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // and the operator help sits right under the box. A query with no plain word of its own now
     // says the rules are what found nothing. Round 5633's empty-library line still wins, because
     // an empty library is the more useful thing to hear.
+    // Round 5665: with a length or row filter hiding the only match, the line still said "Nothing
+    // matches. Try another word." about a word that does match, while the chip beside it named the
+    // filter - the sentence and the chip disagreed. When the filters are what emptied the screen,
+    // the line says so and the chip says which one to turn off.
     var sq5636 = q ? sqParse259(q) : null;
     var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T(wordless5636 ? "Nothing matches these rules." : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : "Nothing matches. Try another word.")) : T("Nothing saved yet to search. Play or save a video first."))) : "";
+    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T(wordless5636 ? "Nothing matches these rules." : (deadEnd5556 ? "Nothing matches while these filters are on." : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : "Nothing matches. Try another word."))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
     qfHid5634Last = qfHid5634;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
   }

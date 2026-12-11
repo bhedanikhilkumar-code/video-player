@@ -3,7 +3,7 @@
 // match sat in a length bucket that was switched off ended at "Nothing matches. Try another
 // word." - the word was right and the length filter was the reason, with no way out from that
 // screen. In that state a chip now turns the length filters off and the real match shows.
-// Round 5556.
+// Round 5556. Round 5665 changed the sentence that sits above the chip: it names the filters now.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.evaluate(() => {
@@ -56,7 +56,8 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.waitForTimeout(500);
   const dead = await state();
   assert.equal(dead.lenBtn, 'Length: under 10 min', 'the favourites length filter is on (' + dead.lenBtn + ')');
-  assert.match(dead.msg, /^Nothing matches\. Try another word\.$/, 'the box still blames the word (' + dead.msg + ')');
+  // Round 5665: the line names the filters now, so it no longer blames a word that does match.
+  assert.equal(dead.msg, 'Nothing matches while these filters are on.', 'the box names the filters, not the word (' + dead.msg + ')');
   assert.deepEqual(dead.favs, ['H:Other shortL'], 'and the long favourite is hidden by the filter (' + dead.favs.join(',') + ')');
   assert.equal(dead.chipShown, true, 'the way out is offered');
   assert.equal(dead.chipText, 'Turn off length filters', 'and it says what it does');
