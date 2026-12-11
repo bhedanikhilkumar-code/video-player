@@ -69419,6 +69419,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     vid.dataset.linkwait5560 = v;
   }
   setLinkWaitState5560("none");
+  // Round 7596: a mid-playback drop and a file that never decoded both arrive as MediaError 4, so a card
+  // that only sees the error cannot tell them apart. The player now says whether this source ever produced
+  // a frame: "yes" once playback has actually started, "no" for a fresh source and for one that never
+  // played. A later error does not clear it - that is the fact worth knowing.
+  function setHasPlayed7596(yes) { var val = yes ? "yes" : "no"; if (vid.dataset.hasplayed === val) return; vid.dataset.hasplayed = val; }
+  setHasPlayed7596(false);
+  vid.addEventListener("playing", function () { setHasPlayed7596(true); });
+  ["loadstart", "emptied"].forEach(function (ev) { vid.addEventListener(ev, function () { setHasPlayed7596(false); }); });
   function clearLinkWait5560() { if (linkWait5560) { clearTimeout(linkWait5560); linkWait5560 = null; } setLinkWaitState5560("none"); }
   function armLinkWait5560() {
     clearLinkWait5560();
