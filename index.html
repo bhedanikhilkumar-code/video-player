@@ -83036,6 +83036,38 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   ov.id = "subOv314"; ov.hidden = true; ov.setAttribute("aria-hidden", "true");
   fsHost314.appendChild(ov);
   var store = {}, order = [], curVid = null, shown = true, lastLine = "";
+  // Round 8108 new (w2): round 6006 remembers a subtitle's timing per video file, but only on the
+  // <track> path - which a local file never has - so a local file's correction lived in this tab's
+  // store and died with the page, while the What's new card promises the timing is remembered per
+  // file. It is kept on this device under the file's name and size, the same pair round 6075 uses
+  // as its fallback when a file's timestamp moves.
+  var SUBOFF314 = "vp-suboff314.v1";
+  function subOffKey314() {
+    try {
+      var api = window.__vpLocalQueue443;
+      var id = api && api.fileIdentity509 && api.fileIdentity509();
+      if (id && typeof id === "object" && id.name) return id.name + "|" + (id.size || 0);
+    } catch (e) {}
+    return "";
+  }
+  function subOffRead314() {
+    try { var m = JSON.parse(localStorage.getItem(SUBOFF314) || "{}"); return m && typeof m === "object" ? m : {}; } catch (e) { return {}; }
+  }
+  function subOffSaved314() {
+    var k = subOffKey314();
+    if (!k) return 0;
+    var v = subOffRead314()[k];
+    return typeof v === "number" && isFinite(v) && Math.abs(v) <= 60 ? Math.round(v * 10) / 10 : 0;
+  }
+  function subOffKeep314(off) {
+    var k = subOffKey314();
+    if (!k) return;
+    try {
+      var m = subOffRead314();
+      if (off) m[k] = Math.round(off * 10) / 10; else delete m[k];
+      localStorage.setItem(SUBOFF314, JSON.stringify(m));
+    } catch (e) {}
+  }
   // Decode like every other subtitle reader in the app (rounds 203, 586): UTF-16 BOM first,
   // strict UTF-8, then windows-1252. A plain UTF-8 read turned older Windows files into mojibake here.
   function decode314(buf) {
@@ -83139,7 +83171,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     var before = en.off;
     if (mode === "rel") en.off = Math.max(-60, Math.min(60, Math.round((en.off + d) * 10) / 10));
     else if (mode === "abs") en.off = Math.max(-60, Math.min(60, Math.round(d * 10) / 10));
-    if (en.off !== before) paint();
+    if (en.off !== before) { paint(); subOffKeep314(en.off); }
     return { off: en.off, moved: en.off !== before };
   };
   // Round 8104 new (w2): the Save synced subtitles chip in the other row reads the <track> a local
@@ -83225,7 +83257,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       if (!cues.length && /^\s*\[\d+:\d+(?:[.:]\d+)?\]/m.test(text314)) cues = parseLrc314(text314);
       if (!cues.length) { toast(T("No subtitle lines found in that file.")); return; }
       if (order.indexOf(curVid) < 0) { order.push(curVid); if (order.length > 5) { var drop = order.shift(); if (drop !== curVid) delete store[drop]; } }
-      store[curVid] = { cues: cues, off: 0, name: f.name.length > 40 ? f.name.slice(0, 37) + "…" : f.name };
+      store[curVid] = { cues: cues, off: subOffSaved314(), name: f.name.length > 40 ? f.name.slice(0, 37) + "…" : f.name };
       shown = true; msg.dataset.for = ""; paint();
       toast(T("Subtitles loaded: {name} ({n} lines)").replace("{name}", store[curVid].name).replace("{n}", cues.length));
     };
@@ -83273,13 +83305,13 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; }
     var next = Math.max(-60, Math.min(60, Math.round((en.off + d) * 10) / 10));
     if (next === en.off) { toast(T("The subtitle timing is already at its limit.") + " (" + en.off.toFixed(1) + " s)"); return; }
-    en.off = next; paint(); toast(T("Timing shifted by {n}s").replace("{n}", en.off.toFixed(1)));
+    en.off = next; paint(); subOffKeep314(en.off); toast(T("Timing shifted by {n}s").replace("{n}", en.off.toFixed(1)));
   }
   back.addEventListener("click", function () { shift314(-0.5); });
   fwd.addEventListener("click", function () { shift314(0.5); });
   back5.addEventListener("click", function () { shift314(-5); });
   fwd5.addEventListener("click", function () { shift314(5); });
-  reset314.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = 0; paint(); toast(T("Timing shifted by {n}s").replace("{n}", "0.0")); });
+  reset314.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = 0; paint(); subOffKeep314(0); toast(T("Timing shifted by {n}s").replace("{n}", "0.0")); });
   offBtn.addEventListener("click", function () { shown = !shown; if (!shown) { ov.hidden = true; lastLine = ""; } paint(); toast(T(shown ? "Own subtitles: on" : "Own subtitles: off")); });
   (window.__relang = window.__relang || []).push(function () { msg.dataset.for = ""; msg.textContent = ""; paint(); });
   (window.__relang = window.__relang || []).push(function () {
