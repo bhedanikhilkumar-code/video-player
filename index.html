@@ -19380,7 +19380,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // gap the two figures show, and an even split says "about the same" instead of "+0%".
         var wdA = Math.round(wdSum / wdN / 60) * 60, weA = Math.round(weSum / weN / 60) * 60;
         var wpct = wdA > 0 ? Math.round((weA - wdA) / wdA * 100) : 0;
-        wendEl.textContent = T("Weekend vs weekday") + ": " + (wpct === 0 ? T("about the same") : (wpct > 0 ? "+" : "") + wpct + "%") + " · " + T("weekends") + " " + fmtWatch(weA) + "/" + T("day") + " (" + weN + ") · " + T("weekdays") + " " + fmtWatch(wdA) + "/" + T("day") + " (" + wdN + ")";
+        // Round 3459 fix: the day counts printed as bare numbers in brackets ("weekends 25 min/day (2)"),
+        // so nothing said what the 2 counted. Each count carries its word now, singular or plural.
+        var weWord = " (" + weN + " " + (weN === 1 ? T("day") : T("days")) + ")", wdWord = " (" + wdN + " " + (wdN === 1 ? T("day") : T("days")) + ")";
+        wendEl.textContent = T("Weekend vs weekday") + ": " + (wpct === 0 ? T("about the same") : (wpct > 0 ? "+" : "") + wpct + "%") + " · " + T("weekends") + " " + fmtWatch(weA) + "/" + T("day") + weWord + " · " + T("weekdays") + " " + fmtWatch(wdA) + "/" + T("day") + wdWord;
       } else wendEl.textContent = "";
     }
     // Watching since in Watch stats (round 229 new 2): the totals grow forever, but the
