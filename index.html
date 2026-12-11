@@ -71495,17 +71495,27 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     find6061.setAttribute("placeholder", T("Find a shortcut"));
     find6061.setAttribute("aria-label", T("Find a shortcut"));
     none6061.textContent = T("No shortcut matches that.");
+    // Round 6065 fix (w2): the panel counts each key the reader bound; the sheet counted its one
+    // "Your own keys" line as a single shortcut, so the same list read 59 of 59 in the panel and
+    // 58 of 58 in the sheet. Both count the reader's keys now, and the line hides when none match.
+    var ownRow6061 = ov.querySelector("#scOwnKeys5915");
+    var mine6061 = function () { var m = document.getElementById("xkList280"); return m ? [].slice.call(m.children) : []; };
+    var appRows6061 = function () { return [].slice.call(list6061.children).filter(function (li) { return li !== ownRow6061; }); };
     var apply6061 = function () {
       var q = (find6061.value || "").trim().toLowerCase(), shown = 0;
-      [].forEach.call(list6061.children, function (li) {
+      appRows6061().forEach(function (li) {
         var hit = !q || (li.textContent || "").toLowerCase().indexOf(q) >= 0
           || (li.getAttribute("data-en5975") || "").toLowerCase().indexOf(q) >= 0;
         li.hidden = !hit;
         if (hit) shown++;
       });
+      var ownHits = 0;
+      mine6061().forEach(function (c) { if (!q || (c.textContent || "").toLowerCase().indexOf(q) >= 0) ownHits++; });
+      if (ownRow6061) ownRow6061.hidden = !ownHits;
+      shown += ownHits;
       none6061.hidden = !q || shown > 0;
       count6061.hidden = !q;
-      if (q) count6061.textContent = T("Showing {n} of {t} shortcuts.").replace("{n}", String(shown)).replace("{t}", String(list6061.children.length));
+      if (q) count6061.textContent = T("Showing {n} of {t} shortcuts.").replace("{n}", String(shown)).replace("{t}", String(appRows6061().length + mine6061().length));
       if (card6061) card6061.scrollTop = 0;
     };
     find6061.addEventListener("input", apply6061);
