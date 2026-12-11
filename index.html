@@ -2510,6 +2510,23 @@ summary { overflow-wrap: anywhere; }
    (break-word leaves min-content alone - the failure 8315 measured). No card width changes and no breakpoint. */
 #ytTakeCard .chip, #ytTakeCard button, #ytTakeCard select, #laterPickRow .chip, #laterPickRow button, #laterPickRow select, #mixCard .chip, #mixCard button, #mixCard select, #duelCard .chip, #duelCard button, #duelCard select, #clipCut277 .chip, #clipCut277 button, #clipCut277 select, #queueList .chip, #queueList button, #queueList select, #remindCard517 .chip, #remindCard517 button, #remindCard517 select, #chanImportRow .chip, #chanImportRow button, #chanImportRow select, #pairStage446 .chip, #pairStage446 button, #pairStage446 select, #slRules478 .chip, #slRules478 button, #slRules478 select, #mediaCollectionForm349 .chip, #mediaCollectionForm349 button, #mediaCollectionForm349 select, #gsList .chip, #gsList button, #gsList select { max-width: 100%; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
 </style>
+<style id="round8319-calendar-columns">
+/* Round 8319 (worker 4): the activity calendar kept seven day columns at every card width. The grid is
+   repeat(7, minmax(0,1fr)) and the day cells carry a 44px minimum, so in a 74px card at 200% text zoom each column
+   was about 6px and the cells ran 3-36px past the card - and a day you cannot tap is worse than a calendar that
+   wraps. Ruled shape: fewer columns per row, never a smaller cell. auto-fit with a 44px floor does that by container
+   width: one column in a 74px card, five in a 268px phone card, seven when there is room. No breakpoint. */
+/* Specificity note, learned the hard way twice tonight: the card's own rule is `#actCalCard .ac-grid` (1,1,0),
+   injected at runtime after this block, so an equal-specificity override loses on source order and measures as "no
+   change". This selector is (2,1,0) so it wins on specificity instead of on being written later.
+   The narrow-width block is deliberate and it is a proxy: seven 44px columns need 326px with their gaps, so below a
+   360px viewport they cannot fit whatever the card's own padding does, and the calendar shows as many as fit. Above
+   it nothing changes - an uncapped auto-fit was tried first and gave a 640px card five columns, which is a
+   regression dressed as a fix. */
+@media (max-width: 359px) {
+  #actCalCard #acGrid.ac-grid { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
+}
+</style>
 </head>
 <body>
 <a class="skip-link" id="skipLink" href="#player">Skip to the player</a>
