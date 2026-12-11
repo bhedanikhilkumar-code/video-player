@@ -9,6 +9,14 @@ And a patch script that writes `open(path,'w').write(apply(text))` truncates the
 file before `apply` can raise on a bad anchor: build the new text first, then
 replace the file, so a patch that cannot apply leaves the file as it was.
 
+**A mechanical sweep that rewrites a shared file must exclude that file by
+name, not by luck.** A find-and-replace of the harness's own default origin
+turned it into a self-reference and killed every test that loaded it.
+
+**Concurrency manufactures its own timeouts.** At concurrency 3, six files that
+each pass alone in about 38 seconds hit 8-second boot timeouts. Prove a parallel
+fix at a concurrency the machine can actually hold, and say which.
+
 **Before reporting a measurement as a property of main, confirm the tree you
 measured contains the other lane's merge**: `git merge-base --is-ancestor <sha>
 HEAD`, or measure on `origin/main` after a fetch. A worktree you reset forty
