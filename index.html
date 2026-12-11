@@ -76828,6 +76828,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (hudFrame) return;
     hudFrame = requestAnimationFrame(function () { hudFrame = 0; show(); });
   }
+  // Round 3457: the pill kept the position it had when it appeared, so scrolling the band into or out of
+  // its sticky spot while the pill was on screen left it sitting in the wrong place. While it is visible
+  // it now follows the band through the same one-pass-per-frame queue; while it is hidden the queue
+  // returns before it touches the layout, so a scroll costs nothing.
+  function queuePlace() {
+    if (!hud.classList.contains("on") || hudFrame) return;
+    hudFrame = requestAnimationFrame(function () {
+      hudFrame = 0;
+      if (hud.classList.contains("on")) placeHud();
+    });
+  }
+  window.addEventListener("scroll", queuePlace, { passive: true });
+  window.addEventListener("resize", queuePlace, { passive: true });
   if (window.MutationObserver) {
     new MutationObserver(queueShow).observe(volLabel, { childList: true, characterData: true, subtree: true });
     new MutationObserver(queueShow).observe(muteBtn, { childList: true, characterData: true, subtree: true });
