@@ -72384,12 +72384,23 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var rm6006 = document.getElementById("lpSubRm5958");
     if (rm6006) rm6006.addEventListener("click", function () { subOffSave6006(0); });
   })();
-  function subOffName6006() { return (vid.dataset && vid.dataset.fileName276) || ""; }
+  function subOffName6006() {
+    var nm = (vid.dataset && vid.dataset.fileName276) || "";
+    if (!nm) return "";
+    // Round 6074 fix (w2): the store was keyed by the file name alone, so two different videos that
+    // happen to share a name shared one subtitle correction - loading the second one brought the
+    // first one's shift with it. The playback lane already identifies a file by name + size +
+    // last-modified (posKey); the subtitle shift now uses the same identity.
+    return nm + "|" + (vid.dataset.fileSize5575 || "0") + "|" + (vid.dataset.fileModified7544 || "0");
+  }
+  function subOffBare6006() { return (vid.dataset && vid.dataset.fileName276) || ""; }
   function subOffLoad6006() { try { var o = JSON.parse(localStorage.getItem(SUBOFFKEY6006) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
   function subOffSave6006(off) {
     var nm = subOffName6006(); if (!nm) return;
     var o = subOffLoad6006();
     if (off) o[nm] = off; else delete o[nm];
+    // A correction saved by an older build sat under the bare file name; it is superseded now.
+    var bare6006 = subOffBare6006(); if (bare6006 && bare6006 !== nm) delete o[bare6006];
     var ks = Object.keys(o);
     while (ks.length > 60) { delete o[ks.shift()]; }
     try { localStorage.setItem(SUBOFFKEY6006, JSON.stringify(o)); } catch (e) {}
@@ -72570,7 +72581,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     fetch(tr.src).then(function (r) { return r.text(); }).then(function (t) {
       if (track() !== tr) return;
       subText = t; offset = 0; val.textContent = fmtOff(); say5533Clear();
-      var kept6006 = subOffLoad6006()[subOffName6006()];
+      var store6006 = subOffLoad6006(), kept6006 = store6006[subOffName6006()];
+      // One release of the name-only store may still hold this file's correction: read it, and the
+      // next save moves it to the name+size+modified key.
+      if (kept6006 === undefined) kept6006 = store6006[subOffBare6006()];
       if (typeof kept6006 === "number" && isFinite(kept6006) && kept6006 && Math.abs(kept6006) <= 60) {
         offset = Math.round(kept6006 * 2) / 2;
         apply();
