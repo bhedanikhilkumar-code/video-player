@@ -70495,6 +70495,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // that only sees the error cannot tell them apart. The player now says whether this source ever produced
   // a frame: "yes" once playback has actually started, "no" for a fresh source and for one that never
   // played. A later error does not clear it - that is the fact worth knowing.
+  // Round 5792: the contract, in one place. data-hasplayed is "yes" from the moment this source produces
+  // its first frame, and it is cleared only when a DIFFERENT source starts (or when the source is emptied
+  // out entirely). Reloading the same source - the recovery card's Retry, a re-open of the same URL, a
+  // re-seek after an error - keeps it: reloading has not changed the fact that this source has played, and
+  // a file that played four seconds of itself must not be described as a format that never decoded.
   function setHasPlayed7596(yes) { var val = yes ? "yes" : "no"; if (vid.dataset.hasplayed === val) return; vid.dataset.hasplayed = val; }
   setHasPlayed7596(false);
   vid.addEventListener("playing", function () { setHasPlayed7596(true); playedSrc7596 = vid.getAttribute("src") || ""; });
