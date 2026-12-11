@@ -2426,6 +2426,16 @@ html.high-contrast .lpMiniBar447{background:#000}
    matching it, the dock's white labels disappear on its forced white buttons. */
 html.high-contrast #lpViewWrap .lpMiniBar447 .chip{background:#000!important;color:#fff!important;border-color:#fff!important}
 </style>
+<style id="round8314-word-break">
+/* Round 8314 (worker 4): at 200% text zoom these hint sentences and field labels wrap correctly but still clip,
+   because one word in each is wider than the box it sits in - "differences" in a 56px label, "adjustments" in a
+   56px status line, the "?url=LINK&from=" token in the link hint. The box width is right; the word had nowhere to
+   break. break-word rather than anywhere on purpose: anywhere also changes intrinsic (min-content) sizing, which
+   would re-flow the grids these labels sit in; break-word only breaks a word that would otherwise overflow. */
+#tipsP2, #remDateHint518, #acStatus448, #fdStatus446, #tcStatus446,
+#frameDiff446 .hint, #frameDiff446 label, #soundCompare448 .hint, #soundCompare448 label,
+#timingCalibration446 .hint, #galCompare492 .hint, #offlineShelf432 .hint { overflow-wrap: break-word; }
+</style>
 </head>
 <body>
 <a class="skip-link" id="skipLink" href="#player">Skip to the player</a>
