@@ -11137,7 +11137,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     grip302.type = "button"; grip302.className = "chip"; grip302.id = "miniGrip302"; grip302.textContent = "\u2725";
     grip302.setAttribute("aria-label", T("Drag to move the mini player"));
     var side302 = $("miniSide");
-    tools302.insertBefore(grip302, side302 ? side302.nextSibling : null);
+    // Round 3394: the grip was inserted mid-row, so on a phone it wrapped onto a second line
+    // the control row clips - the drag handle was invisible and untouchable until the row was
+    // scrolled. It goes first, where it is always on screen.
+    tools302.insertBefore(grip302, tools302.firstChild);
     var CORNERS302 = ["br", "bl", "tr", "tl"];
     function cornerApply302(c) {
       CORNERS302.forEach(function (x) { root302.classList.remove("mini-c-" + x); });
