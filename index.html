@@ -53926,6 +53926,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // press Play while the video was already playing. Say what is actually happening.
       var key5583 = !v.paused ? "Source reloaded. Playing this source." : ((t > 0.5 && Math.abs(v.currentTime - t) > 1) ? "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready." : "Source reloaded. Press Play when ready.");
       reloaded5733 = source(); status = key5583; paint();
+      if (window.__vpQueueClearFailure5802) window.__vpQueueClearFailure5802();
       // Round 5564: a retry that worked left the old failure line standing in the player's own
       // status line - "check the connection and retry this source" - while the card right below
       // it said the source had been reloaded. The retry had just succeeded, so that line was
@@ -54143,6 +54144,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // address" is advice they cannot act on. The player's failure line asks this before it
     // decides what to say about a link that just failed.
     window.__vpQueueLink349=function(){return !!(active&&src()===active.url);};
+    // Round 5802: a retry of the queued link reloads the same source instead of opening the next
+    // row, so the queue's own failure line stayed up while the link was loaded and ready. When the
+    // recovery card reports a reload that worked, the queue drops that line.
+    window.__vpQueueClearFailure5802=function(){if(status&&/could not play/.test(status)){status="";paint();}};
     window.__vpMediaQueue349={read:function(){return queue.map(function(x){return {url:x.url,name:x.name};});},replace:function(items){cancelRecovery349();queue=cleanMediaQueue349(items);active=null;auto=false;counts=null;status="Collection loaded. Pick a queued link to play.";paint();},append:function(items){return add(items);}};
     function add(items){var added=0,skipped=0;(Array.isArray(items)?items:[]).forEach(function(item){var clean=cleanMediaShelf346([item]);if(!clean.length){skipped++;return;}item=clean[0];if(queue.length>=50||queue.some(function(x){return x.url===item.url;})){skipped++;return;}queue.push({url:item.url,name:item.name});added++;});status="";counts={added:added,skipped:skipped};paint();return {added:added,skipped:skipped};}
     $("mediaQueueAdd347").onclick=function(){var a=cleanMediaShelf346([{url:$("lpLinkIn303").value.trim()}]);if(!a.length){counts=null;status="Use a direct http or https media link without a username or password. YouTube links belong in the main player.";paint();return;}add(a);};
