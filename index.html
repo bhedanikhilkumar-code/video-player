@@ -70763,6 +70763,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     row.appendChild(go); box.appendChild(row);
     var hint = document.createElement("p"); hint.className = "hint"; hint.id = "lpChPasteHint"; box.appendChild(hint);
     var msg = document.createElement("span"); msg.className = "hint"; msg.id = "lpChPasteMsg"; msg.setAttribute("role", "status"); box.appendChild(msg);
+    if (window.vpTrAdd) window.vpTrAdd({
+      "skipped: too close to a chapter you already have.": ["\u091b\u094b\u0921\u093c\u093e: \u092a\u0939\u0932\u0947 \u0938\u0947 \u092e\u094c\u091c\u0942\u0926 \u0905\u0927\u094d\u092f\u093e\u092f \u0915\u0947 \u092c\u0939\u0941\u0924 \u092a\u093e\u0938 \u0939\u0948.", "\u0a9b\u0acb\u0aa1\u0acd\u0aaf\u0ac1\u0a82: \u0aaa\u0ab9\u0ac7\u0ab2\u0ac7\u0aa5\u0ac0 \u0ab9\u0abe\u0a9c\u0ab0 \u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0\u0aa8\u0ac0 \u0aac\u0ab9\u0ac1 \u0aa8\u0a9c\u0ac0\u0a95 \u0a9b\u0ac7."]
+    });
     ul.parentNode.insertBefore(box, ul);
     function paint() {
       sum.textContent = T("Add chapters from a typed list");
@@ -70774,7 +70777,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     go.addEventListener("click", function () {
       var list = chCur();
       if (!list) { msg.textContent = T("Choose a local file first, then add chapters."); return; }
-      var added = 0, pastEnd = 0, full = 0;
+      // Round 6082 fix (w2): a line within two seconds of a chapter the file already had was
+      // dropped without a word, so a pasted list of ten could land six chapters and say "Added 6"
+      // as if the other four had never been there. Those lines are counted and reported now.
+      var added = 0, pastEnd = 0, full = 0, near = 0;
       ta.value.split(/\r?\n/).forEach(function (ln) {
         var m = ln.match(/^\s*[\[(\u25B6\u25BA\u2022*\-]*\s*(\d{1,3}:[0-5]\d(?::[0-5]\d)?)\s*[\])]?\s*[-\u2013\u2014|:.]?\s*(.*)$/);
         if (!m) return;
@@ -70782,7 +70788,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (!isFinite(sec)) return;
         var name = (m[2] || "").trim().slice(0, 40);
         if (isFinite(vid.duration) && vid.duration > 0 && sec > vid.duration) { pastEnd++; return; }
-        if (list.some(function (x) { return Math.abs(x.t - sec) < 2; })) return;
+        if (list.some(function (x) { return Math.abs(x.t - sec) < 2; })) { near++; return; }
         if (list.length >= 20) { full++; return; }
         list.push({ t: sec, n: name }); added++;
       });
@@ -70790,6 +70796,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       msg.textContent = added ? (T("Added ") + added + (added === 1 ? T(" chapter.") : T(" chapters."))) : T("No new times found - write lines like 1:23 Chorus.");
       if (pastEnd) msg.textContent += " " + pastEnd + " " + T("skipped: past the end of the video.");
       if (full) msg.textContent += " " + full + " " + T("skipped: a file keeps up to 20 chapters.");
+      if (near) msg.textContent += " " + near + " " + T("skipped: too close to a chapter you already have.");
     });
     if (window.__vpWnew283) window.__vpWnew283("Chapters from a typed list", "#lpChPasteBox");
   })();
