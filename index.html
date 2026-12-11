@@ -68191,6 +68191,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     lpSeekBar.addEventListener("pointerleave", function () { if (!lpScrub) lpThumb.hidden = true; });
     lpSeekBar.addEventListener("keydown", function (e) {
       if (!(vid.duration > 0)) return;
+      // Round 3444: Home, End, PageUp and PageDown are seeked by the page-wide playback keys
+      // rather than by this bar, so the bubble kept the time it had when the bar took focus: a
+      // focused slider read "0:00" with the playhead already at the end. The bar sees the key
+      // first, so refresh on the next frame, once the page-wide handler has moved the playhead.
+      if (e.key === "Home" || e.key === "End" || e.key === "PageUp" || e.key === "PageDown") {
+        requestAnimationFrame(function () { lpPreviewShow586(vid.currentTime); });
+        return;
+      }
       // A slider's vertical arrows are its horizontal ones (ARIA): without them a
       // press fell through to the document-level volume keys, so aiming at the
       // position changed the volume instead.
