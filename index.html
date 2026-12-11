@@ -4183,6 +4183,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "That format is not available. Pick another one.": ["वह फ़ॉर्मेट उपलब्ध नहीं है. दूसरा चुनें.", "તે ફોર્મેટ ઉપલબ્ધ નથી. બીજું પસંદ કરો."],
    "That request is not supported.": ["वह अनुरोध समर्थित नहीं है.", "તે વિનંતી સપોર્ટેડ નથી."],
    "Still waking the free server - trying again automatically...": ["फ्री सर्वर अभी भी जाग रहा है - अपने आप फिर कोशिश हो रही है...", "ફ્રી સર્વર હજી જાગી રહ્યો છે - આપોઆપ ફરી પ્રયાસ થાય છે..."],
+   "Still waking the free server for {host} - trying again automatically...": ["{host} के लिए फ्री सर्वर अभी भी जाग रहा है - अपने आप फिर कोशिश हो रही है...", "{host} માટે ફ્રી સર્વર હજી જાગી રહ્યો છે - આપોઆપ ફરી પ્રયાસ થાય છે..."],
    "This site blocked the free server (common with Vimeo and Facebook). Try another site.": ["इस साइट ने फ्री सर्वर को रोक दिया (Vimeo और Facebook में आम). दूसरी साइट आज़माएं.", "આ સાઇટે ફ્રી સર્વરને રોક્યો (Vimeo અને Facebookમાં સામાન્ય). બીજી સાઇટ અજમાવો."],
    "This site or link is not supported.": ["यह साइट या लिंक समर्थित नहीं है.", "આ સાઇટ કે લિંક સપોર્ટેડ નથી."],
    "The video is too long.": ["वीडियो बहुत लंबा है.", "વીડિયો બહુ લાંબો છે."],
@@ -70102,8 +70103,15 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       });
     });
   }
-  function dlWakeMsg(el, isText) {
-    var m = T("Still waking the free server - trying again automatically...");
+  // Round 7623: while a lookup is retrying, the person can clear the link box - and then the line says a
+  // server is being woken without saying for which link, which is the one moment the card is doing something
+  // they cannot identify. When the box no longer shows the link the attempt is about, the line names its host.
+  // While the box still shows it the line stays exactly as it was: naming it there would be repeating back
+  // what is on screen two lines above.
+  function dlWakeMsg(el, isText, host7623) {
+    var m = host7623
+      ? T("Still waking the free server for {host} - trying again automatically...").replace("{host}", host7623)
+      : T("Still waking the free server - trying again automatically...");
     if (isText) el.textContent = m; else el.innerHTML = '<span class="dl-spin"></span>' + m;
   }
   function fail(e) {
@@ -70136,7 +70144,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     setBusy(true, "Looking up formats...");
     var wake = setTimeout(function () { if (busy) statusEl.innerHTML = '<span class="dl-spin"></span>' + T("Waking up the free server. This can take up to a minute, please wait."); }, 6000);
     var clearWake = function () { clearTimeout(wake); };
-    runTask({ type: "info", url: u }, null, function () { dlWakeMsg(statusEl); }).then(function (s) {
+    var wake7623 = function () {
+      var cur = urlIn.value.trim(), same = (cur === u || "https://" + cur === u), host = "";
+      if (!same) { try { host = new URL(u).hostname.replace(/^www\./i, ""); } catch (e) { host = ""; } }
+      dlWakeMsg(statusEl, false, host);
+    };
+    runTask({ type: "info", url: u }, null, wake7623).then(function (s) {
       clearWake(); info = s.result; info.url = u; render(); setBusy(false, "Ready. Pick a format and download.");
     }).catch(function (e) { clearWake(); fail(e); });
   });
