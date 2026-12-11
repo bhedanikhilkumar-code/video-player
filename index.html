@@ -15197,6 +15197,24 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var arr398 = tagsMapCache389b[id];
     return Array.isArray(arr398) && arr398.length > 0;
   }
+  // Round 5625 fix: a saved reason lives on the row it was typed on, but rows move -
+  // queueing a favourite or Watch later video copies its reason onto the queue row (round
+  // 7381), and archiving a Watch later row copies the whole row onto the shelf (round 388).
+  // has:reason only read favourites and Watch later, so a queue or archived row showing its
+  // reason line was hidden by has:reason and kept by -has:reason. Every row that can carry
+  // the line is read now.
+  function whyOf5625(id) {
+    var lists5625 = [lib.favs, lib.later, lib.queue];
+    for (var wi = 0; wi < lists5625.length; wi++) {
+      var arr5625 = lists5625[wi] || [], wj = findIn(arr5625, id);
+      if (wj >= 0 && typeof arr5625[wj].why === "string" && arr5625[wj].why.trim() !== "") return true;
+    }
+    if (typeof archIdx388 === "function" && Array.isArray(archData388)) {
+      var ai5625 = archIdx388(id);
+      if (ai5625 >= 0 && archData388[ai5625] && typeof archData388[ai5625].why === "string" && archData388[ai5625].why.trim() !== "") return true;
+    }
+    return false;
+  }
   function sqOps259(id, ops) {
     for (var i = 0; i < ops.length; i++) {
       var o = ops[i], ok, neg = o.charAt(0) === "-"; if (neg) o = o.slice(1);
@@ -15214,7 +15232,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // Round 5622: queue rows can be pinned too (round 297), so a pinned queue row was
       // pinned for the clean-up chips but invisible to is:pinned and kept by -is:pinned.
       else if (o === "is:pinned") { var pq5622 = findIn(lib.queue, id), pf364 = findIn(lib.favs, id), pl364 = findIn(lib.later, id); ok = (pq5622 >= 0 && lib.queue[pq5622].pin === true) || (pf364 >= 0 && lib.favs[pf364].pin === true) || (pl364 >= 0 && lib.later[pl364].pin === true); }
-      else if (o === "has:reason") { var rf364 = findIn(lib.favs, id), rl364 = findIn(lib.later, id); ok = (rf364 >= 0 && typeof lib.favs[rf364].why === "string" && lib.favs[rf364].why.trim() !== "") || (rl364 >= 0 && typeof lib.later[rl364].why === "string" && lib.later[rl364].why.trim() !== ""); }
+      else if (o === "has:reason") ok = whyOf5625(id);
       // Round 366 new 1: has:loop finds rows this device holds a saved practice loop for.
       // The Loop library lists every saved loop across videos, but from a long Watch later
       // backlog there was no way to pull just the songs you are drilling into one search.
