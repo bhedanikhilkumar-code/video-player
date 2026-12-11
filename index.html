@@ -31834,8 +31834,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       if (arr.some(function (x) { return Math.abs(x.t - tA) < 0.2; })) { toast(T("A moment at this time already exists.")); return; }
       if (arr.length >= 30) { toast(T("This video already has 30 moments. Remove one first.")); return; }
       arr.push({ t: tA, name: ("Loop " + fmt(abA) + " - " + fmt(abB)).slice(0, 40) });
-      marksSave(); renderMarks();
-      toast(T("Loop saved as a moment:") + " " + fmt(abA));
+      /* Round 7428: the fourth moment writer - marksSave() reports a refused write, so the chip must not claim the moment landed. */var loopOk7428 = marksSave(); renderMarks();
+      if (loopOk7428 !== false) toast(T("Loop saved as a moment:") + " " + fmt(abA));
     });
   })();
 
