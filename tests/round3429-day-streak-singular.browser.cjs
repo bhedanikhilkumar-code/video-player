@@ -11,7 +11,11 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     await boot();
   };
 
+  // Round 7536: this test followed round 7530's new wording on the cards; it was left red when
+  // 7530 landed and the suite caught it.
   // The on-screen goal line names one streak, so a 26 day run is "26 day streak", not "26 day streaks".
+  // Round 7530 gave the share cards their own words for the run of days they count ("26 days in a
+  // row"), so the card checks below follow that line while the goal line keeps its own wording.
   await seed('en');
   const goalText = await p.evaluate(() => (document.getElementById('goalStatus') || {}).textContent || '');
   assert.match(goalText, /26 day streak(?!s)/, 'the goal line says "26 day streak", got "' + goalText + '"');
@@ -36,17 +40,17 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const en = await cards();
   for (const [name, lines] of [['month card', en.month], ['week card', en.week]]) {
     assert.ok(lines && lines.length, 'the ' + name + ' drew text');
-    const streak = lines.filter((l) => /day streak/.test(l));
-    assert.equal(streak.length, 1, 'the ' + name + ' draws one streak line, got ' + JSON.stringify(streak));
-    assert.equal(streak[0], '26 day streak', 'the ' + name + ' says "26 day streak" for one 26-day run, got "' + streak[0] + '"');
+    const streak = lines.filter((l) => /days in a row/.test(l));
+    assert.equal(streak.length, 1, 'the ' + name + ' draws one run-of-days line, got ' + JSON.stringify(streak));
+    assert.equal(streak[0], '26 days in a row', 'the ' + name + ' says "26 days in a row" for one 26-day run, got "' + streak[0] + '"');
   }
 
   // Hindi keeps its own wording, which is already correct for any count.
   await seed('hi');
   const hi = await cards();
-  const hiStreak = (hi.month || []).filter((l) => /स्ट्रीक/.test(l));
-  assert.equal(hiStreak.length, 1, 'the Hindi month card draws one streak line, got ' + JSON.stringify(hiStreak));
-  assert.equal(hiStreak[0], '26 दिन की स्ट्रीक', 'the Hindi month card keeps "26 दिन की स्ट्रीक", got "' + hiStreak[0] + '"');
+  const hiStreak = (hi.month || []).filter((l) => /दिन लगातार/.test(l));
+  assert.equal(hiStreak.length, 1, 'the Hindi month card draws one run-of-days line, got ' + JSON.stringify(hiStreak));
+  assert.equal(hiStreak[0], '26 दिन लगातार', 'the Hindi month card says "26 दिन लगातार", got "' + hiStreak[0] + '"');
 
-  console.log('PASS streak lines read "26 day streak" in English and keep the Hindi wording');
+  console.log('PASS the cards read "26 days in a row" in English and "26 दिन लगातार" in Hindi, the goal line keeps "26 day streak"');
 });
