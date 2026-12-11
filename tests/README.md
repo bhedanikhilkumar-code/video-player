@@ -50,3 +50,11 @@ work - so the guard ends up told to expect exactly the removals it exists to
 catch. Derive the expected removals from the patch you applied, and refuse when
 the branch is missing a line your patch uploads, so a patch that did not apply
 cannot pass by having nothing to compare.
+
+**Apply your patch with a script that asserts its exact old text first.** Write
+the change as a script that checks the text it is replacing appears exactly once
+(`assert s.count(old) == 1`) before it writes anything. A patch that cannot apply
+is a patch that fails loudly, and a diff check can only tell you afterwards - so
+this is the recommended form for every change to index.html, ahead of every
+check listed above, because a stale base breaks here, at the patch step, which
+is the point where corruption would otherwise enter the file.
