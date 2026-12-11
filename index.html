@@ -53744,6 +53744,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     anchor.after(box);
     var css = document.createElement("style"); css.textContent = '#mediaImport347,#mediaLinkQueue347{padding:14px;margin:12px 0;border:1px solid var(--hairline);border-radius:20px;background:var(--soft)}#mediaImport347 label[for]{display:block;margin-top:12px}#mediaImportText347{width:100%;box-sizing:border-box;border-radius:14px;padding:10px;border:1px solid var(--hairline);color:var(--ink);background:var(--card);font:inherit;min-width:0;resize:vertical}#mediaImportRows347,#mediaLinkQueueRows347{list-style:none;padding:0;display:grid;gap:10px;max-height:380px;overflow:auto}#mediaImportRows347 label{display:flex;align-items:flex-start;gap:10px;padding:10px;border:1px solid var(--hairline);border-radius:14px;background:var(--card);overflow-wrap:anywhere}#mediaImportRows347 span{min-width:0}#mediaImport347 .row,#mediaLinkQueue347 .row{flex-wrap:wrap;gap:8px}html.vp-private #mediaImport347,html.vp-private #mediaLinkQueue347{display:none!important}'; document.head.appendChild(css);
     var text = $("mediaImportText347"), input = $("mediaImportFile347"), rows = [], skipped = 0, state = "", result = null, request = 0;
+    // Round 3527 (worker 4): every preview re-ticked every link, so a reader who left a link out and then
+    // previewed again - after fixing one line of the text - got the exclusion back and could add a link they
+    // had deliberately excluded. Exclusions follow the link now, not the preview run, and Discard clears them.
+    var excluded347 = Object.create(null);
     function readShelf() { try { return cleanMediaShelf346(JSON.parse(localStorage.getItem("vp-media-shelf346.v1") || "[]")); } catch(e) { return []; } }
     function paint() {
       box.querySelector("summary").textContent = T("Import direct-media playlists");
@@ -53754,17 +53758,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       $("mediaImportAdd347").disabled = $("mediaImportQueue349").disabled = !rows.some(function(x){return x.picked;});
       $("mediaImportMsg347").textContent = (result ? T(result.queue?"Queue additions":"Links added") + ": " + result.added + " · " + T(result.queue?"Skipped duplicates or full queue":"Already saved or no room") + ": " + result.ignored : T(state || "No playlist preview yet.")) + (rows.length || skipped ? " · " + T("Preview links") + ": " + rows.length + " · " + T("Skipped lines") + ": " + skipped : "");
       var ul = $("mediaImportRows347"); ul.textContent = "";
-      rows.forEach(function(item){var li=document.createElement("li"),label=document.createElement("label"),check=document.createElement("input"),span=document.createElement("span"),name=document.createElement("strong"),url=document.createElement("small");check.type="checkbox";check.checked=item.picked;name.textContent=item.name;url.textContent=item.url;url.style.display="block";span.append(name,url);label.append(check,span);li.append(label);ul.append(li);check.addEventListener("change",function(){item.picked=check.checked;$("mediaImportAdd347").disabled=$("mediaImportQueue349").disabled=!rows.some(function(x){return x.picked;});});});
+      rows.forEach(function(item){var li=document.createElement("li"),label=document.createElement("label"),check=document.createElement("input"),span=document.createElement("span"),name=document.createElement("strong"),url=document.createElement("small");check.type="checkbox";check.checked=item.picked;name.textContent=item.name;url.textContent=item.url;url.style.display="block";span.append(name,url);label.append(check,span);li.append(label);ul.append(li);check.addEventListener("change",function(){item.picked=check.checked;if(check.checked)delete excluded347[item.url];else excluded347[item.url]=1;$("mediaImportAdd347").disabled=$("mediaImportQueue349").disabled=!rows.some(function(x){return x.picked;});});});
     }
     function preview(value) {
       result = null;
       if (new Blob([value]).size > 262144) { rows=[]; skipped=0; state="Choose a file or paste text under 256 KB."; paint(); return; }
-      var parsed=parseMediaImport347(value); rows=parsed.items.map(function(x){return {url:x.url,name:x.name,picked:true};}); skipped=parsed.skipped;
+      var parsed=parseMediaImport347(value); rows=parsed.items.map(function(x){return {url:x.url,name:x.name,picked:!excluded347[x.url]};}); skipped=parsed.skipped;
       state=rows.length?"Only a preview is loaded. Nothing has been saved yet.":"No usable direct-media links found.";paint();
     }
     text.addEventListener("input", function () { request++; rows=[]; skipped=0; result=null; state=text.value?"Playlist text changed. Preview again before adding.":""; paint(); });
     $("mediaImportPreview347").onclick=function(){request++;preview(text.value);};
-    $("mediaImportDiscard347").onclick=function(){request++;rows=[];skipped=0;state="";result=null;text.value="";input.value="";paint();};
+    $("mediaImportDiscard347").onclick=function(){request++;rows=[];skipped=0;state="";result=null;text.value="";input.value="";excluded347=Object.create(null);paint();};
     $("mediaImportFileBtn347").onclick=function(){input.click();};
     input.addEventListener("change",async function(){var f=input.files[0],id=++request;input.value="";if(!f)return;rows=[];skipped=0;result=null;text.value="";state="Reading playlist file...";paint();if(f.size>262144){rows=[];skipped=0;state="Choose a file or paste text under 256 KB.";paint();return;}try{var raw=await f.text();if(id!==request)return;text.value=raw;preview(raw);}catch(e){if(id!==request)return;rows=[];skipped=0;state="Could not read this playlist file.";paint();}});
     $("mediaImportQueue349").onclick=function(){if(!window.__vpMediaQueue349)return;var chosen=rows.filter(function(x){return x.picked;}),out=window.__vpMediaQueue349.append(chosen),queued=window.__vpMediaQueue349.read();rows.forEach(function(x){if(queued.some(function(y){return x.url===y.url;}))x.picked=false;});state="";result={queue:true,added:out.added,ignored:out.skipped};paint();};
