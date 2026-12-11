@@ -58534,6 +58534,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     TR_MSG["Passport caption language"] = ["पासपोर्ट की सबटाइटल भाषा", "પાસપોર્ટની સબટાઇટલ ભાષા"];
 TR_MSG["Could not play"] = ["नहीं चल सका", "ચાલી શક્યું નહીં"]
 TR_MSG["Finished - press play to watch again."] = ["खत्म - दोबारा देखने के लिए प्ले दबाएं.", "ખતમ - ફરી જોવા માટે પ્લે દબાવો."]
+TR_MSG["The length is not known yet - play a moment, then set B."] = ["फ़ाइल की लंबाई अभी पता नहीं है - थोड़ा चलाकर फिर B तय करें.", "ફાઇલની લંબાઈ હજી ખબર નથી - થોડું ચલાવીને પછી B નક્કી કરો."]
 TR_MSG["There is no error to copy."] = ["कॉपी करने के लिए कोई त्रुटि नहीं है।", "કૉપી કરવા માટે કોઈ ભૂલ નથી."];
 TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", "{name} ચાલી શક્યું નહીં"]
     Object.assign(TR_MSG, {
@@ -72007,10 +72008,15 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // with no length, and after switching files the bar still read the last file's numbers. One paint, run
     // whenever the length or the position becomes known, not only while the file plays.
     function paintSeekBar3366() {
-      if (!(vid.duration > 0)) {
+      // Round 8802: a file whose length the element does not know (Infinity) has no fraction to report, and
+      // the old arithmetic made one anyway - currentTime / Infinity is 0 for ever, so the bar said the
+      // playhead was at the start while the file played. It carries the elapsed time instead and draws no
+      // fill, because a fill is a proportion and there is none; the bar still seeks, which is all it promises.
+      if (!isFinite(vid.duration) || vid.duration <= 0) {
         lpSeekFill.style.width = "0%";
-        lpSeekBar.setAttribute("aria-valuenow", "0");
-        lpSeekBar.removeAttribute("aria-valuetext");
+        lpSeekBar.removeAttribute("aria-valuenow");
+        if (vid.currentTime > 0) lpSeekBar.setAttribute("aria-valuetext", lfmt(vid.currentTime));
+        else lpSeekBar.removeAttribute("aria-valuetext");
         return;
       }
       var pct = vid.currentTime / vid.duration * 100;
@@ -74401,8 +74407,15 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     (window.__relang = window.__relang || []).push(paint7547); paint7547();
     window.__vpLoopMemPaint7547 = paint7547;
   })();
-  $("lpSetA").addEventListener("click",function(){loopUndoClose7568();if(!isFinite(vid.duration)||vid.duration<=0)return;loopA=vid.currentTime;loopB=null;lpLoopCount=0;loopText();});
-  $("lpSetB").addEventListener("click",function(){if(loopA===null)return;if(vid.currentTime<loopA+.5){$("lpLoopMsg").textContent=T("Choose B after A.");return;}loopB=vid.currentTime;lpLoopCount=0;lpDrillStart=vid.playbackRate||1;lpDrillLast7563="";loopText();});
+  // Round 8802: setting A only records the playhead, and the playhead is known even when the file's length is
+  // not - a MediaRecorder webm, or anything still being written, reports Infinity. The guard that refused it
+  // silently is gone: pressing a control and having the card behave as if you had not is the worst of the three
+  // ways to say no, and there was nothing to say no to.
+  $("lpSetA").addEventListener("click",function(){loopUndoClose7568();if(isFinite(vid.duration)&&vid.duration<=0)return;loopA=vid.currentTime;loopB=null;lpLoopCount=0;loopText();});
+  // Round 8802: B is the end of the passage, so it is placed against the file's length - and while that length
+  // is not known the card says so instead of arming a loop it cannot place. The sentence carries the way
+  // forward, because a refusal without one reads as a bug in a card that has already explained how to set a loop.
+  $("lpSetB").addEventListener("click",function(){if(loopA===null)return;if(!isFinite(vid.duration)||vid.duration<=0){$("lpLoopMsg").textContent=T("The length is not known yet - play a moment, then set B.");return;}if(vid.currentTime<loopA+.5){$("lpLoopMsg").textContent=T("Choose B after A.");return;}loopB=vid.currentTime;lpLoopCount=0;lpDrillStart=vid.playbackRate||1;lpDrillLast7563="";loopText();});
   $("lpLoopClear").addEventListener("click",function(){
     var snap7568=(loopA===null)?null:{a:loopA,b:loopB,count:lpLoopCount,limit:lpLoopLimit,ladder:lpLadder,cap:lpLadderCap,hold:lpLadderHold};
     lpLadderReset(); resetLocalLoop();
