@@ -51549,6 +51549,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // inside a 16px handle would be too small to read or would crowd the target.
     var hA = mk("lpLoopAHandle7587", T("Loop start handle"));
     var hB = mk("lpLoopBHandle7587", T("Loop end handle"));
+    // Round 6131 (w2): the two handles are announced by their aria-label, which was set once when the
+    // panel was built - in English, because that is the language at load. Switching to Hindi or
+    // Gujarati left a screen reader saying "Loop start handle" over a translated panel.
+    (window.__relang = window.__relang || []).push(function () {
+      hA.setAttribute("aria-label", T("Loop start handle"));
+      hB.setAttribute("aria-label", T("Loop end handle"));
+    });
     function geom() { var br = bar.getBoundingClientRect(), wr = wrap.getBoundingClientRect(); return { left: br.left - wr.left, top: br.top - wr.top, width: br.width, height: br.height }; }
     function cl(f) { return Math.min(1, Math.max(0, f)); }
     function paint() {
@@ -73566,13 +73573,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     function stop7558(){ if(hold7558!==null){clearInterval(hold7558);hold7558=null;} }
     function start7558(d){ stop7558(); step7558(d); hold7558=setInterval(function(){step7558(d);},200); }
-    [["a-",T("Loop start earlier")],["a+",T("Loop start later")],["b-",T("Loop end earlier")],["b+",T("Loop end later")]].forEach(function(pair){
+    // Round 6131 (w2): these chips and the step chips below carry their words in aria-label only, and
+    // those were set once at build time - so a language switch left English labels on a translated
+    // row. Both lists remember their English key and repaint on a language change.
+    var trimChips7569 = [];
+    [["a-",T("Loop start earlier"),"Loop start earlier"],["a+",T("Loop start later"),"Loop start later"],["b-",T("Loop end earlier"),"Loop end earlier"],["b+",T("Loop end later"),"Loop end later"]].forEach(function(pair){
       var c=document.createElement("button");c.type="button";c.className="chip";c.dataset.trim=pair[0];c.disabled=true;
       c.setAttribute("aria-label",pair[1]);
       c.textContent=pair[0]==="a-"?"A \u2212":pair[0]==="a+"?"A +":pair[0]==="b-"?"B \u2212":"B +";
       c.addEventListener("pointerdown",function(e){ if(e.button&&e.button!==0)return; start7558(pair[0]); });
       ["pointerup","pointercancel","pointerleave"].forEach(function(ev){c.addEventListener(ev,stop7558);});
       c.addEventListener("click",function(e){ if(e.detail===0)step7558(pair[0]); });
+      c.dataset.label=pair[2]||"";
+      trimChips7569.push([c,pair[2]]);
       row.appendChild(c);
     });
     // Round 7569: the step switch sits on its own row under the trim chips, and the chip that is in force
@@ -73581,10 +73594,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var stepLab=document.createElement("span");stepLab.className="hint";stepLab.id="lpTrimStepLab7569";stepLab.textContent=T("Trim step:");stepRow.appendChild(stepLab);
     stepRow.setAttribute("role","group");stepRow.setAttribute("aria-labelledby","lpTrimStepLab7569");
     var stepChips7569=[];
-    [["fine",0.25,"\u00bc s",T("Trim step: a quarter second")],["coarse",1,"1 s",T("Trim step: one second")]].forEach(function(t){
+    [["fine",0.25,"\u00bc s",T("Trim step: a quarter second"),"Trim step: a quarter second"],["coarse",1,"1 s",T("Trim step: one second"),"Trim step: one second"]].forEach(function(t){
       var c=document.createElement("button");c.type="button";c.className="chip";c.disabled=true;
       c.id=(t[0]==="fine"?"lpTrimStepFine7569":"lpTrimStepCoarse7569");
-      c.dataset.trimstep=t[0];c.textContent=t[2];c.setAttribute("aria-label",t[3]);
+      c.dataset.trimstep=t[0];c.textContent=t[2];c.setAttribute("aria-label",t[3]);c.dataset.label=t[4]||"";
       c.addEventListener("click",function(){ stop7558(); trimStep7569=t[1]; stepPaint7569(); });
       stepChips7569.push(c);stepRow.appendChild(c);
     });
@@ -73593,7 +73606,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var on=(c.dataset.trimstep==="fine")?(trimStep7569===0.25):(trimStep7569===1);
         c.setAttribute("aria-pressed",on?"true":"false");
         c.classList.toggle("active",on);
+        c.setAttribute("aria-label", c.textContent + " - " + T(c.dataset.label||""));
       });
+      trimChips7569.forEach(function(p){ p[0].setAttribute("aria-label", p[0].textContent + " - " + T(p[1])); });
       stepLab.textContent=T("Trim step:");
     }
     (window.__relang=window.__relang||[]).push(stepPaint7569);
