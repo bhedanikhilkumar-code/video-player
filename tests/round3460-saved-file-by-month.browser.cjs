@@ -27,7 +27,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const en = (await run('en')).split('\n');
   const i = en.indexOf('By month:');
   assert.ok(i > 0, 'the file has a By month section, got ' + JSON.stringify(en.slice(0, 30)));
-  assert.equal(en[i + 1], name(m0) + ': 30 min \u00b7 2 days');
+  assert.equal(en[i + 1], name(m0) + ': 30 min \u00b7 2 days (so far)', 'the month still in progress says so, got "' + en[i + 1] + '"');
   assert.equal(en[i + 2], name(m1) + ': 1 hr \u00b7 1 day');
   const oldest = en[i + 3];
   assert.ok(oldest.startsWith(name(m2) + ': 30 min \u00b7 1 day'), 'the oldest month row, got "' + oldest + '"');
@@ -36,7 +36,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const hiLine = hi.find((l) => l.indexOf(': ') > 0 && /कुल|^\S/.test(l) && hi.indexOf(l) > hi.indexOf('महीने के हिसाब से:'));
   assert.ok(hi.indexOf('महीने के हिसाब से:') > 0, 'Hindi heading, got ' + JSON.stringify(hi.slice(0, 30)));
   const hiRows = hi.slice(hi.indexOf('महीने के हिसाब से:') + 1, hi.indexOf('महीने के हिसाब से:') + 4);
-  assert.ok(hiRows.every((l) => /(दिन|से\))$/.test(l.trim())), 'Hindi rows are localized, got ' + JSON.stringify(hiRows));
+  assert.ok(hiRows.every((l) => /(दिन|से\)|\(अब तक\))$/.test(l.trim())), 'Hindi rows are localized, got ' + JSON.stringify(hiRows));
   const gu = (await run('gu')).split('\n');
   assert.ok(gu.indexOf('મહિના પ્રમાણે:') > 0, 'Gujarati heading, got ' + JSON.stringify(gu.slice(0, 30)));
 });
