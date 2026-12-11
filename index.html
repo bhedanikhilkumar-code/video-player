@@ -4300,6 +4300,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Selected files": ["चुनी गई फ़ाइलें", "પસંદ કરેલી ફાઇલો"],
    "Current file": ["अभी की फ़ाइल", "હાલની ફાઇલ"],
    "Files stay on this device. Pick files again after a reload.": ["फ़ाइलें इसी डिवाइस पर रहती हैं. रीलोड के बाद फिर चुनें.", "ફાઇલો આ ઉપકરણ પર જ રહે છે. રીલોડ પછી ફરી પસંદ કરો."],
+    "Remove {name} from the selection": ["{name} को चयन से हटाएँ", "{name} ને પસંદગીમાંથી દૂર કરો"],
+    "Removed {name} from the selection while it was playing. Playback stopped.": ["{name} चलते हुए चयन से हट गई. प्लेबैक रुक गया.", "{name} ચાલતી વખતે પસંદગીમાંથી દૂર થઈ. પ્લેબેક થંભી ગયું."],
    "Set A": ["A तय करें", "A નક્કી કરો"],
    "Set B": ["B तय करें", "B નક્કી કરો"],
    "Clear loop": ["लूप हटाएं", "લૂપ દૂર કરો"],
@@ -70683,6 +70685,40 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     line.setAttribute("aria-label", T("Total size of picked files"));
   }
   (window.__relang = window.__relang || []).push(lpTotalPaint);
+  // Round 5844: a selection with no way to drop one file meant re-picking every other file to lose one.
+  // Each row now carries its own Remove beside the Play button (a button cannot nest in a button), named
+  // per file so seven "Remove" buttons are not seven identical announcements. Removing the file that is
+  // playing stops playback rather than keeping a source the list no longer holds - a local file cannot be
+  // re-fetched, so the queue's "the player still holds it" would be a promise this list cannot keep.
+  function stopLocalPlayback5844() {
+    saveLocalPositionNow(); vid.pause();
+    if (document.pictureInPictureElement === vid && document.exitPictureInPicture) document.exitPictureInPicture().catch(function () {});
+    thumbVid.pause(); thumbVid.removeAttribute("src"); thumbVid.load(); thumbOk = false; lpThumb.hidden = true; lpSeekWrap.hidden = true;
+    delete vid.dataset.fileName276; vid.removeAttribute("src"); vid.load();
+    if (curUrl && curUrl.indexOf("blob:") === 0) URL.revokeObjectURL(curUrl);
+    curUrl = null; vid.hidden = true; ctl.hidden = true;
+    var cb = $("lpClose"); if (cb) cb.disabled = true;
+    resetLocalLoop();
+  }
+  function removeLocalFile5844(i) {
+    if (i < 0 || i >= localFiles.length) return;
+    var wasPlaying = i === localIndex, name = localFiles[i].name;
+    localFiles.splice(i, 1);
+    if (wasPlaying) { localIndex = -1; stopLocalPlayback5844(); setStickyMsg5570(function () { return T("Removed {name} from the selection while it was playing. Playback stopped.").replace("{name}", name); }); }
+    else if (i < localIndex) localIndex--;
+    // Round 5844: removing a row above the playing one moves it up the list, so the "File 2 of 3" line has
+    // to be rebuilt from where the file now sits rather than left describing the list as it was.
+    if (!wasPlaying && localIndex >= 0 && localFiles[localIndex]) setFileLine5555(localIndex, localFiles[localIndex].name);
+    lpPickCount = localFiles.length; lpPickPaint(); renderLocalQueue(); lpTotalPaint();
+    if (typeof updateLocalButtons === "function") updateLocalButtons();
+    var list = $("lpQueue"), target = null;
+    if (localFiles.length && list) { var btns = list.querySelectorAll('button[data-file-index]'); target = btns[Math.min(i, localFiles.length - 1)]; }
+    // Round 5844: when the last file goes the list itself is hidden (the wrap hides on an empty selection),
+    // and a heading inside a hidden container cannot take focus - so the pick button, which is what the
+    // person needs next, is where focus lands.
+    else { var pb = $("lpPickBtn"), h = $("lpQueueH"); if (h) h.tabIndex = -1; target = (pb && !pb.disabled) ? pb : h; }
+    if (target) target.focus();
+  }
   function renderLocalQueue() {
     var wrap = $("lpQueueWrap"), list = $("lpQueue"), focused445 = document.activeElement;
     var focusedFile445 = list.contains(focused445) ? focused445.__vpQueueFile445 : null, restore445 = null;
@@ -70696,7 +70732,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       b.type="button"; b.className="chip"+(i===localIndex?" active":""); b.dataset.fileIndex=i; b.__vpQueueFile445=f;if(f===focusedFile445)restore445=b;
       if(i===localIndex) b.setAttribute("aria-current","true");
       number.className="file-number";number.textContent=String(i+1).padStart(2,"0");name.className="file-name";name.textContent=f.name;
-      b.appendChild(number);b.appendChild(name);b.addEventListener("click",function(){playLocalAt(i,true);});li.appendChild(b);list.appendChild(li);
+      b.appendChild(number);b.appendChild(name);b.addEventListener("click",function(){playLocalAt(i,true);});
+      var rm5844=document.createElement("button");rm5844.type="button";rm5844.className="chip";rm5844.dataset.fileRemove=String(i);rm5844.textContent=T("Remove");rm5844.setAttribute("aria-label",T("Remove {name} from the selection").replace("{name}",f.name));rm5844.addEventListener("click",function(){removeLocalFile5844(i);});
+      var rowWrap5844=document.createElement("div");rowWrap5844.className="row";rowWrap5844.appendChild(b);rowWrap5844.appendChild(rm5844);li.appendChild(rowWrap5844);list.appendChild(li);
     });
     if(restore445)restore445.focus({preventScroll:true});
   }
