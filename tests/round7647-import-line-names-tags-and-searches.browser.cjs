@@ -31,9 +31,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.evaluate(() => { localStorage.removeItem('vp-tags.v1'); localStorage.removeItem('vp-saved-searches.v1'); localStorage.removeItem('vp-scratch.v1'); });
   await boot();
   const one = await importFile();
-  assert.match(one, /Video tags restored: 2/, 'the result names the tagged videos; it said ' + JSON.stringify(one));
-  assert.match(one, /Saved searches restored: 2/, 'and the saved searches; it said ' + JSON.stringify(one));
-  assert.match(one, /Scratch pad restored\./, 'and the scratch pad; it said ' + JSON.stringify(one));
+  assert.match(one, /Video tags restored: 2/, 'the tags are named in the line; it said ' + JSON.stringify(one));
+  assert.match(one, /2 more kinds of saved data restored\./, 'the saved searches and the scratch pad are counted; it said ' + JSON.stringify(one));
+  const ledger = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');
+  assert.match(ledger, /Saved searches restored: 2/, 'the ledger names the saved searches; it holds ' + JSON.stringify(ledger));
+  assert.match(ledger, /Scratch pad restored\./, 'and the scratch pad; it holds ' + JSON.stringify(ledger));
   // 2. the speed write is refused: its line must not appear, the other two must
   await p.evaluate(() => { localStorage.removeItem('vp-tags.v1'); localStorage.removeItem('vp-saved-searches.v1'); localStorage.removeItem('vp-scratch.v1'); });
   await boot();
@@ -43,8 +45,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   });
   const two = await importFile();
   assert.ok(!/Video tags restored/.test(two), 'a refused tags write must not be announced; it said ' + JSON.stringify(two));
-  assert.match(two, /Saved searches restored: 2/, 'the searches that did land are still named; it said ' + JSON.stringify(two));
-  assert.match(two, /Scratch pad restored\./, 'and the scratch pad; it said ' + JSON.stringify(two));
+  assert.match(two, /2 more kinds of saved data restored\./, 'the searches and the scratch pad are still counted; it said ' + JSON.stringify(two));
+  const ledger2 = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');
+  assert.ok(!/Video tags restored/.test(ledger2), 'a refused tags write must not be claimed; the ledger holds ' + JSON.stringify(ledger2));
+  assert.match(ledger2, /Saved searches restored: 2/, 'the searches that did land are named; it holds ' + JSON.stringify(ledger2));
+  assert.match(ledger2, /Scratch pad restored\./, 'and the scratch pad; it holds ' + JSON.stringify(ledger2));
   assert.deepEqual(errors, []);
-  console.log('PASS the restore names the tags, saved searches and scratch pad it stored, and not the one it could not');
+  console.log('PASS the restore names the tags in the line, counts the searches and scratch pad, and drops the refused tags');
 }).catch(e => { console.error(e); process.exitCode = 1; });
