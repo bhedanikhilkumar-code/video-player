@@ -60995,6 +60995,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var fileIn = document.getElementById("lpFile"); if (!fileIn) return;
     var HK = "vp-lphist.v1", PK2 = "vp-lp-pos.v1";
     var box = document.createElement("div"); box.id = "lpRecs505";
+    // Round 8208: the shelf follows the history it reads, in this tab and from another one.
+    document.addEventListener("vp-lphist505-change", render);
+    window.addEventListener("storage", function (e) { if (!e.key || e.key === "vp-lphist.v1") render(); });
+
     box.innerHTML = '<h3 id="lpRecsH505"></h3><p class="hint" id="lpRecsHint505"></p><p class="hint" id="lpRecsEmpty505" hidden></p><ul class="lib-list" id="lpRecsList505"></ul><p class="hint" id="lpRecsMsg505" role="status"></p>';
     var st = document.createElement("style"); st.id = "lpRecsStyle505";
     st.textContent = "#lpRecs505{margin-top:12px}#lpRecs505 .rec-sub{display:block;font-size:12px;opacity:.72;margin-top:2px}#lpRecs505 .rec-bar{display:block;height:4px;border-radius:99px;background:rgba(120,140,150,.28);margin-top:6px;overflow:hidden}#lpRecs505 .rec-fill{display:block;height:100%;border-radius:99px;background:var(--accent,#3a8a77)}";
@@ -69593,7 +69597,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       m[name] = e;
       var ks = Object.keys(m).sort(function (a, b) { return (m[a].t || 0) - (m[b].t || 0); });
       while (ks.length > 40) delete m[ks.shift()];
-      try { localStorage.setItem(HK, JSON.stringify(m)); } catch (e) { if (window.vpStorageWarning276) window.vpStorageWarning276(); }
+      try { localStorage.setItem(HK, JSON.stringify(m)); /* Round 8208: the Recommended shelf rendered once at boot, so a file opened in this session was recorded and not shown until a reload. */ document.dispatchEvent(new Event("vp-lphist505-change")); } catch (e) { if (window.vpStorageWarning276) window.vpStorageWarning276(); }
     };
     var vid505 = document.getElementById("lpVideo");
     if (vid505) vid505.addEventListener("loadedmetadata", function () {
