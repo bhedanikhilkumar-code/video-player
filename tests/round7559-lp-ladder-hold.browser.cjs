@@ -28,11 +28,11 @@ run(async({p,boot,errors,bytes})=>{
   await p.evaluate(()=>document.querySelector('#lpLoopCountRow278 .chip[data-n="5"]').click());
   await p.evaluate(()=>document.querySelector('#lpLadderRow7554 .chip[data-step="20"]').click());
   await p.evaluate(()=>document.querySelector('#lpLadderRow7554 .chip[data-cap="2"]').click());
-  await p.evaluate(()=>document.querySelector('#lpLadderRow7554 .chip[data-hold="2"]').click());
+  await p.evaluate(()=>document.querySelector('#lpLadderHoldRow7561 .chip[data-hold="2"]').click());
   await p.waitForTimeout(300);
   const chosen=await line();
   assert.match(chosen,/every 2 passes/,'the ladder line says the speed holds for two passes: '+chosen);
-  assert.equal(await p.evaluate(()=>document.querySelector('#lpLadderRow7554 .chip[data-hold="2"]').getAttribute('aria-pressed')),'true','and the 2 chip is the chosen one');
+  assert.equal(await p.evaluate(()=>document.querySelector('#lpLadderHoldRow7561 .chip[data-hold="2"]').getAttribute('aria-pressed')),'true','and the 2 chip is the chosen one');
   await p.evaluate(()=>document.querySelector('#lpLoopMem7547').click()); await p.waitForTimeout(300);
   await p.evaluate(()=>{document.querySelector('#lpVideo').currentTime=4.9;});
   await p.evaluate(()=>document.querySelector('#lpVideo').play());
@@ -50,7 +50,7 @@ run(async({p,boot,errors,bytes})=>{
   await pickAs('B.mp4',OTHER);
   await pickAs('A.mp4',SAME);
   await p.waitForTimeout(1000);
-  assert.equal(await p.evaluate(()=>document.querySelector('#lpLadderRow7554 .chip[data-hold="2"]').getAttribute('aria-pressed')),'true','the hold comes back with the remembered loop');
+  assert.equal(await p.evaluate(()=>document.querySelector('#lpLadderHoldRow7561 .chip[data-hold="2"]').getAttribute('aria-pressed')),'true','the hold comes back with the remembered loop');
   assert.match(await line(),/every 2 passes/,'and the line says so on the reopened file');
   assert.deepEqual(errors,[]);
   console.log('PASS: a ladder holds each speed for the chosen number of passes and remembers the hold');

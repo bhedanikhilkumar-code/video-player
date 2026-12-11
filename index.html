@@ -71190,16 +71190,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       c.addEventListener("click",function(){lpLadderCap=v;lpLadderPaint();});
       row.appendChild(c);lpLadderCapChips.push(c);
     });
-    var holdLab=document.createElement("span");holdLab.className="hint";holdLab.id="lpLadderHoldLab7559";holdLab.textContent=T("Step up every");row.appendChild(holdLab);
+    // Round 7561: with the hold chips in the same row, the ladder row wrapped mid-group and its own line
+    // flowed inline after the chips, reading as part of the chip list. The hold gets its own row and the
+    // ladder line a full row under it.
+    var hrow=document.createElement("div");hrow.className="row";hrow.id="lpLadderHoldRow7561";hrow.style.marginTop="4px";
+    var holdLab=document.createElement("span");holdLab.className="hint";holdLab.id="lpLadderHoldLab7559";holdLab.textContent=T("Step up every");hrow.appendChild(holdLab);
     [1,2,3].forEach(function(n){
       var c=document.createElement("button");c.type="button";c.className="chip";c.dataset.hold=n;c.textContent=String(n);
       c.setAttribute("aria-label",T("Step up every")+" "+n+" "+T("passes"));
       c.addEventListener("click",function(){lpLadderHold=n;lpLadderPass=0;lpLadderPaint();});
-      row.appendChild(c);lpLadderHoldChips.push(c);
+      hrow.appendChild(c);lpLadderHoldChips.push(c);
     });
-    var passLab=document.createElement("span");passLab.className="hint";passLab.id="lpLadderPassLab7559";passLab.textContent=T("passes");row.appendChild(passLab);
-    var line=document.createElement("p");line.className="hint";line.id="lpLadderLine7554";row.appendChild(line);
-    box.insertBefore(row,$("lpLoopMsg"));
+    var passLab=document.createElement("span");passLab.className="hint";passLab.id="lpLadderPassLab7559";passLab.textContent=T("passes");hrow.appendChild(passLab);
+    var line=document.createElement("p");line.className="hint";line.id="lpLadderLine7554";line.style.flexBasis="100%";line.style.margin="4px 0 0";hrow.appendChild(line);
+    box.insertBefore(row,$("lpLoopMsg"));box.insertBefore(hrow,$("lpLoopMsg"));
     (window.__relang=window.__relang||[]).push(lpLadderPaint);lpLadderPaint();
   })();
   (function(){
