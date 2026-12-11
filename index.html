@@ -39069,7 +39069,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   }
   Object.assign(TR_MSG, {
     "Start speed": ["शुरुआती रफ़्तार", "શરૂઆતની ઝડપ"],
-    "Every new video starts at this speed. Remember keeps the last speed you used.": ["हर नया वीडियो इसी रफ़्तार पर शुरू होता है. \"याद रखें\" आपकी पिछली रफ़्तार रखता है.", "દરેક નવો વીડિયો આ ઝડપે શરૂ થાય છે. \"યાદ રાખો\" તમારી છેલ્લી ઝડપ રાખે છે."],
+    // Round 6109 fix (w2): this said every new video starts at the chosen speed, but the row only
+    // applies when a link video loads (the YouTube player's ready event) - a file opened from the
+    // device starts at its own rate, so the hint promised something it does not do.
+    "Every new video from a link starts at this speed. Remember keeps the last speed you used.": ["हर नया लिंक वीडियो इसी रफ़्तार पर शुरू होता है. \"याद रखें\" आपकी पिछली रफ़्तार रखता है.", "દરેક નવો લિંક વીડિયો આ ઝડપે શરૂ થાય છે. \"યાદ રાખો\" તમારી છેલ્લી ઝડપ રાખે છે."],
     "Start speed: {m}": ["शुरुआती रफ़्तार: {m}", "શરૂઆતની ઝડપ: {m}"]
   });
   (function () {
@@ -39087,7 +39090,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     function paintStartSpeed() {
       lab.textContent = T("Start speed");
-      hint.textContent = T("Every new video starts at this speed. Remember keeps the last speed you used.");
+      hint.textContent = T("Every new video from a link starts at this speed. Remember keeps the last speed you used.");
       var cur = prefs.startSpeed || "";
       Array.prototype.forEach.call(chips.children, function (c) {
         var v = c.dataset.value; c.textContent = v === "" ? T("Remember") : v + "x";
