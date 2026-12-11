@@ -43478,6 +43478,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     document.head.appendChild(st);
     // Keep the original YouTube iframe visible above Car mode without reparenting or
     // recreating it. The dock already supports the browser top layer.
+    // Round 7559 (vp-car-video-notch-7566): the docked video in car mode is placed 12px from the top, which on
+    // a notched phone is under the camera housing - measured top 12 with a 47px inset, so the top 35px of the
+    // picture was hidden. It clears the top safe area now, and the overlay's measured padding follows it.
+    st.textContent += "html.car-video432 #playerDock.is-mini.is-mini{inset:calc(12px + env(safe-area-inset-top,0px)) auto auto 50%!important}";
     st.textContent += '#vpCar287 .car-content432{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}#vpCar287.car-with-video432{padding:264px 16px 12px;justify-content:flex-start}#vpCar287.car-with-video432 .car-content432{max-height:calc(100dvh - 280px);overflow:auto;padding:4px;box-sizing:border-box;gap:12px}html.car-video432 #playerDock.is-mini{inset:12px auto auto 50%!important;transform:translateX(-50%)!important;width:min(440px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important}html.car-video432 #playerDock.is-mini>:not(#frameBox){display:none!important}html.car-video432 #playerDock.is-mini #frameBox{min-height:200px!important;margin:0!important}@media(max-width:480px){#vpCar287.car-with-video432{padding-top:228px}#vpCar287.car-with-video432 .car-content432{max-height:calc(100dvh - 244px)}}';
     window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Car mode keeps YouTube visible","#carBtn287");},3920);});
     var carVideo432 = false, carMiniWas432 = false;
