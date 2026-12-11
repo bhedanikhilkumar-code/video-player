@@ -1479,6 +1479,7 @@ body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,
    two seconds it stayed up - a real touch on the sleep pill's +10 hit the note and the timer kept
    counting. The note itself is transparent to touches now; only its own buttons take them. */
 #vpToast button{pointer-events:auto}
+#vpToastClose.vp-toast-x3503::before{content:"\2715";}
 /* Round 3379: the note is transparent to touches so the page under it stays usable, but that took
    tap-to-dismiss away with it. A finger-sized dismiss button brings it back. It is a flex item, not
    an absolutely positioned child: the note's width depends on its text, and an absolute child hung
@@ -4567,7 +4568,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // after a language switch - a screen reader still said "Dismiss". It is set through
       // T() here and the I18N_ARIA row repaints it, because the toast is built on first use.
       toastClose.setAttribute("aria-label", T("Dismiss"));
-      toastClose.textContent = "\u2715";
+      // Round 3503 (worker 4): the glyph was the button's text, so it landed inside the note's own text
+      // content - a screen reader read "Muted" and then the glyph, and anything reading the note's words got
+      // a stray character glued to them. It is drawn by CSS now and the button keeps its "Dismiss" name.
+      toastClose.classList.add("vp-toast-x3503");
       toastClose.addEventListener("click", function (ev) {
         ev.stopPropagation();
         hideToast3449();
