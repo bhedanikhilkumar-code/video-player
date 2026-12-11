@@ -12969,8 +12969,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "[":[53,0], "]":[53,1], "pageup":[54,0], "pagedown":[54,1],
     "arrowup":[4,0], "arrowdown":[4,0], "+":[55,0], "=":[55,0], "-":[55,1], "_":[55,1], "\\":[56,0],
     "m":[5,0], "f":[5,1], "r":[5,2], "n":[5,3],
-    "c":[7,0], "a":[9,0], "b":[9,1], "x":[9,2],
-    "t":[10,0], "s":[11,0], ",":[12,0], ".":[12,1],
+    // Round 6125 (w2): A, B, X, "," and "." are named in two rows - the app-wide one (sc9, sc12)
+    // and the file-player one (sc30, "practice loop points and frame steps"). The echo lit only the
+    // first, so the row a reader looks at while a file is open never answered the key it names.
+    // Same fault round 6056 fixed for V, W and Y: a key holds every row that names it.
+    "c":[7,0], "a":[[9,0],[30,0]], "b":[[9,1],[30,1]], "x":[[9,2],[30,2]],
+    "t":[10,0], "s":[11,0], ",":[[12,0],[30,3]], ".":[[12,1],[30,4]],
     "<":[14,0], ">":[14,1], "p":[15,0],
     // Round 6056 fix (w2): V, W and Y are named in two rows - the app-wide one and the row for
     // file players - and the echo lit one of them. V was missing from the map entirely, so
