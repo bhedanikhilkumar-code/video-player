@@ -53007,6 +53007,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Ready to play": ["चलाने के लिए तैयार", "ચલાવવા તૈયાર"],
     "Playing this source.": ["यह स्रोत चल रहा है.", "આ સ્રોત ચાલી રહ્યો છે."],
     "Retry cancelled. The source stays paused.": ["कोशिश रद्द. स्रोत रुका रहेगा.", "પ્રયાસ રદ થયો. સ્રોત અટકેલો રહેશે."],
+    "Retry cancelled, and the source has since loaded. Press Play when ready.": ["फिर से कोशिश रद्द हुई, और स्रोत अब लोड हो चुका है. तैयार होने पर Play दबाएँ.", "ફરી પ્રયાસ રદ થયો, અને સ્રોત હવે લોડ થઈ ગયો છે. તૈયાર થાય ત્યારે Play દબાવો."],
     "This source still cannot play. Use Retry to reload it.": ["यह स्रोत अभी भी नहीं चल सकता. इसे फिर लोड करने के लिए Retry दबाएँ.", "આ સ્રોત હજી પણ ચાલી શકતો નથી. તેને ફરી લોડ કરવા Retry દબાવો."],
     // Round 359 fix 2: the recovery card's fallback source label T("Local file") had no
     // translation entry - a Hindi or Gujarati app read the English "Local file" there
@@ -53071,6 +53072,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // copy can still finish on disk), but a failed reload must not replace the "choose a media
       // file" advice with "The reload failed", which says nothing about what to do.
       retry.textContent = T("Retry this source"); cancel.textContent = T("Cancel"); retry.disabled = !src || !!pending || empty5576; cancel.hidden = !pending;
+      // Round 5776: cancelling a retry does not abort the request, so the media can still arrive
+      // afterwards - and then "The source stays paused" is a false claim about the source on
+      // screen. Say both, in the order they happened.
+      if (status === "Retry cancelled. The source stays paused." && v.readyState >= 2 && !v.error) { status = "Retry cancelled, and the source has since loaded. Press Play when ready."; setLine5571(status); }
       var text = status;
       if (v.dataset.notMedia5737 === "1" && v.error) text = "This file is not a video or audio file. Choose a media file.";
       // Round 5756: the player's link-wait watchdog is the truth about a link that has sent nothing,
