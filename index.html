@@ -19674,7 +19674,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
             // Round 3321 fix 1: dn counted every row pushed, but only ten are kept, so a phone
             // that already held eight downloads was told five came back when fewer did. Count
             // what survived the ten-row window.
-            dn = keptD3321.filter(function (x) { return impD3321[x.url + "|" + (x.kind === "mp3" ? "mp3" : "video")]; }).length;
+            dn = keptD3321.filter(function (x) { return impD3321[x.url + "|" + x.kind]; }).length; /* Round 8212: this counted survivors under the mp3-or-video key while the import above keys on the row's own kind, so an audio row was restored and not counted - and the line only names downloads when the count is not zero. */
             if (!impSet3314("vp-dl-hist", JSON.stringify(keptD3321))) dn = 0;
             if (typeof window.__dlHistRender === "function") window.__dlHistRender();
           }
