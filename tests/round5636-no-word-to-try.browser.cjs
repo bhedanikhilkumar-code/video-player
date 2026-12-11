@@ -48,7 +48,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   // Rules that do match still show the count, untouched.
   await p.fill('#libSearch', 'is:long');
   await p.waitForTimeout(600);
-  assert.equal(await msg(), 'Showing 2 of 2 saved items. \u00b7 Queue 1 \u00b7 Favourites 1', 'a matching rule still counts (' + await msg() + ')');
+  assert.equal(await msg(), 'Showing 2 of 2 matching rows. \u00b7 Queue 1 \u00b7 Favourites 1', 'a matching rule still counts (' + await msg() + ')');
 
   // An empty library is the more useful thing to hear, rules or not.
   await seed({});

@@ -52,7 +52,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   assert.equal(await hidden('#laterList'), true, 'the plain Watch later list does not come back under the group box while searching');
   assert.equal(await hidden('#favList'), true, 'nor does the plain Favourites list');
   const msg = await p.evaluate(() => document.getElementById('libSearchMsg').textContent);
-  assert.ok(/Showing 3 of 6 saved items/.test(msg), 'the summary counts the same three matches (' + msg + ')');
+  assert.ok(/Showing 3 of 6 matching rows/.test(msg), 'the summary counts the same three matches (' + msg + ')');
   assert.deepEqual(await heads('#laterGroup281'), ['Other channel · 1 video'], 'a heading only stays with a match under it');
   const mark = await p.evaluate(() => { const m = document.querySelector('#laterGroup281 li .lshl5558'); return m ? m.textContent : ''; });
   assert.equal(mark, 'Zebra', 'the grouped row marks the matched word like a plain row');

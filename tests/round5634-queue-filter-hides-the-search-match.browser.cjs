@@ -65,7 +65,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   s = await state();
   assert.equal(s.qfBox, '', 'the tap clears the queue Filter box (' + s.qfBox + ')');
   assert.equal(s.qf, '', 'and its own line goes quiet (' + s.qf + ')');
-  assert.equal(s.msg, 'Showing 1 of 3 saved items. \u00b7 Queue 1', 'the match is shown and counted (' + s.msg + ')');
+  assert.equal(s.msg, 'Showing 1 of 3 matching rows. \u00b7 Queue 1', 'the match is shown and counted (' + s.msg + ')');
   assert.equal(s.rows.some((r) => r.indexOf('Piano lesson') === 0), true, 'the matching queue row is back on screen (' + JSON.stringify(s.rows) + ')');
   assert.equal(s.chip, false, 'and the chip goes away with the dead end');
 
@@ -86,7 +86,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.fill('#libSearch', 'jazz');
   await p.waitForTimeout(700);
   s = await state();
-  assert.equal(s.msg, 'Showing 1 of 3 saved items. \u00b7 Queue 1', 'a match both boxes agree on shows (' + s.msg + ')');
+  assert.equal(s.msg, 'Showing 1 of 3 matching rows. \u00b7 Queue 1', 'a match both boxes agree on shows (' + s.msg + ')');
   assert.equal(s.chip, false, 'and no way-out chip appears');
   assert.equal(s.qfBox, 'jazz', 'the queue filter keeps the text the user typed (' + s.qfBox + ')');
 

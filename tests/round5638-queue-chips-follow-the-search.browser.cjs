@@ -1,5 +1,5 @@
 // The queue chips that sweep a card walked the raw list (or the chip view), so with a search on
-// the summary said "Showing 3 of 5 saved items" and "Queue favourites" put all three favourites
+// the summary said "Showing 3 of 5 matching rows" and "Queue favourites" put all three favourites
 // in the queue, the hidden one included. They now take the rows the card is drawing.
 // Round 5638.
 const assert = require('node:assert/strict');

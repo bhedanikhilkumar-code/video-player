@@ -40,7 +40,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
     }).filter(Boolean).filter(x => x.shown).sort((a, b) => a.top - b.top).map(x => x.name);
     return { msg, parts, page };
   });
-  assert.match(out.msg, /^Showing \d+ of \d+ saved items\./, 'the summary is there (' + out.msg + ')');
+  assert.match(out.msg, /^Showing \d+ of \d+ matching rows\./, 'the summary is there (' + out.msg + ')');
   assert.equal(out.parts.length, 6, 'all six lists with a match are counted (' + out.msg + ')');
   assert.equal(out.page.length, 6, 'and all six of those lists are on the page (' + out.page.join(', ') + ')');
   assert.deepEqual(out.parts, out.page, 'the counts follow the page top to bottom (' + out.msg + ')');
@@ -56,7 +56,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   // and a single-list search is untouched
   await p.fill('#libSearch', 'parked');
   await p.waitForTimeout(400);
-  assert.match(await p.evaluate(() => document.getElementById('libSearchMsg').textContent.trim()), /^Showing 1 of \d+ saved items\. \u00b7 Archived 1$/, 'a one-list search reads as before');
+  assert.match(await p.evaluate(() => document.getElementById('libSearchMsg').textContent.trim()), /^Showing 1 of \d+ matching rows\. \u00b7 Archived 1$/, 'a one-list search reads as before');
 
   assert.deepEqual(errors, []);
   console.log('PASS the search summary lists the counts in page order');

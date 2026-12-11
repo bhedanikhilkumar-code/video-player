@@ -53,7 +53,7 @@ require('./round538-harness.cjs')(async ({ p, c, errors, boot }) => {
   // a voice search that finds something keeps its summary
   let s = await voice('zebra');
   assert.equal(s.value, 'zebra', 'the heard words fill the search box');
-  assert.match(s.msg, /^Showing \d+ of \d+ saved items/, 'the summary line survives the voice search (' + s.msg + ')');
+  assert.match(s.msg, /^Showing \d+ of \d+ matching rows/, 'the summary line survives the voice search (' + s.msg + ')');
   assert.ok(!/^Heard:/.test(s.msg), 'the heard note is not written over the summary');
   assert.match(s.toast, /zebra/, 'the heard note is shown as a toast instead (' + s.toast + ')');
 

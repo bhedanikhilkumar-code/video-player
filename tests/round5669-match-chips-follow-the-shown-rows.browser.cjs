@@ -34,7 +34,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   let st = await state();
   assert.match(st.len, /under 10 min/, 'the length chip is on (' + st.len + ')');
   assert.equal(st.shown, 2, 'two rows are on screen (' + st.shown + ')');
-  assert.equal(st.msg, 'Showing 2 of 2 saved items. \u00b7 Favourites 2', 'and the summary counts two (' + st.msg + ')');
+  assert.equal(st.msg, 'Showing 2 of 2 matching rows. \u00b7 Favourites 2', 'and the summary counts two (' + st.msg + ')');
 
   await p.evaluate(() => document.getElementById('libQueueMatchBtn').click());
   await p.waitForTimeout(700);

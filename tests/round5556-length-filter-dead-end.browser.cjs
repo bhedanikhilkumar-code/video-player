@@ -75,7 +75,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.waitForTimeout(600);
   const after = await state();
   assert.equal(after.lenBtn, 'Length: All', 'the length filter is off (' + after.lenBtn + ')');
-  assert.match(after.msg, /^Showing 1 of \d+ saved items\. \u00b7 Favourites 1$/, 'the match is counted (' + after.msg + ')');
+  assert.match(after.msg, /^Showing 1 of \d+ matching rows\. \u00b7 Favourites 1$/, 'the match is counted (' + after.msg + ')');
   assert.ok(after.favs.some(x => x.startsWith('V:Zebra long')), 'and it is on screen (' + after.favs.join(',') + ')');
   assert.equal(after.chipShown, false, 'the chip goes away once the match shows');
 

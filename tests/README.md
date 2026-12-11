@@ -17,8 +17,18 @@ against the commit before the fix when there is one.
 saw everything correct both report success. Print the count, the sample or the
 list, so the two look different in the log.
 
+**Adding a filter to a list.** A list with its own filter must write the per-row verdict (`data-libhide`)
+on its rows, or the explanation machinery cannot see it: the search summary and the way-out chip read that
+verdict to know which filter hid the match. The shared list filter writes it for the queue, Watch later,
+Favourites, Recently watched and the Archived shelf; a list that filters itself must do the same. This bit
+twice in one night - the playlists find box read a verdict nothing wrote, so its "both boxes" sentence could
+never appear (round 5674), and a filter that cannot hide a library row was counted as one, so a way-out chip
+reset a playlist videos-box choice that had hidden nothing (round 5675). A test that sets two filters must
+set them in both orders, because one order can hide the gap.
+
 **Take your round number from your own block.** Each lane owns a range and never
-leaves it - worker 2: 81xx, worker 3: 82xx, worker 4: 83xx, worker 5: 84xx,
+leaves it - worker 2: 81xx, worker 3: 82xx, worker 4: 83xx, worker 5: 84xx (its
+earlier 56xx rounds stand as landed and are not renumbered),
 worker 6: 85xx, worker 7: 86xx, worker 8: 87xx. Take the next free number inside
 your block and increment it. Numbers already used stay as they are; nothing gets
 renumbered. Eight lanes checking main for a free number still collide, because

@@ -48,7 +48,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
 
   await p.fill('#libSearch', 'guitar');
   await p.waitForTimeout(600);
-  assert.match(await msg(), /^Showing 1 of 1 saved items\. \u00b7 Favourites 1$/, 'and a match still reads as before (' + await msg() + ')');
+  assert.match(await msg(), /^Showing 1 of 1 matching rows\. \u00b7 Favourites 1$/, 'and a match still reads as before (' + await msg() + ')');
 
   // a scope whose own list is empty keeps the "Nothing matches" line while other lists hold videos
   await p.fill('#libSearch', 'zebra');
