@@ -15579,7 +15579,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // the matched run marked. Rows whose title already shows the match get no note line.
   function libNoteLine5559(li, titleEl, terms) {
     if (!libSearchNotes202 || !terms || !terms.length) return;
-    var note = libNote5559(li.dataset ? li.dataset.vid : "");
+    // Round 5629: the Continue watching card carries the id as data-libvid (see renderContinue).
+    var note = libNote5559(li.dataset ? (li.dataset.vid || li.dataset.libvid || "") : "");
     if (!note) return;
     var lowNote = note.toLowerCase();
     var lowTitle = (titleEl ? titleEl.textContent : "").toLowerCase();
@@ -15711,7 +15712,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var hasTag = parsed.ops.indexOf("has:tag") >= 0;
     // Round 5611: each positive query term may match a different tag on the same video.
     if (!want.length && !hasTag) return;
-    var tags = libTags5560(li.dataset ? li.dataset.vid : "");
+    // Round 5629: same id lookup as the note line, so the card's tag line works too.
+    var tags = libTags5560(li.dataset ? (li.dataset.vid || li.dataset.libvid || "") : "");
     var shown = tags.filter(function (tag) {
       var low = String(tag).toLowerCase();
       if (!want.length) return true; // has:tag on its own: every tag the row carries
@@ -22639,6 +22641,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     wrap.hidden = false; var ce = $("continueEmpty"); if (ce) ce.hidden = items.length > 0; ul.hidden = !items.length;
     items.forEach(function (item) {
       var li = document.createElement("li"); li.className = "lib-item";
+      // Round 5629 fix: the search's note and tag lines find the video they explain through
+      // data-vid, and these card rows were the one kind that did not carry it, so a row found
+      // only through its note was counted in the summary and then said nothing about why it
+      // was there. They carry it under their own name: the long-press quick actions sheet
+      // looks for .lib-item[data-vid] rows and this card is not one of the lists it acts on.
+      li.setAttribute("data-libvid", item.id);
       var open = document.createElement("button"); open.className = "lib-open"; open.type = "button";
       var img = document.createElement("img"); img.alt = ""; img.loading = "lazy";
       thumbSet(img, item.id, "default.jpg");
