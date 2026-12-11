@@ -48218,6 +48218,23 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     sheet3390.innerHTML = '<form method="dialog"><h2 id="miniSleepTitle3390"></h2><p id="miniSleepRemaining3390"></p><div class="row"><button type="button" class="chip" id="miniSleepMinus3390"></button><button type="button" class="chip" id="miniSleepPlus3390"></button><button type="button" class="chip" id="miniSleepOff3390"></button><button class="chip" id="miniSleepClose3390"></button></div></form>';
     sheet3390.setAttribute("aria-labelledby", "miniSleepTitle3390");
     document.body.appendChild(sheet3390);
+    // Round 3519 (worker 4): a native modal keeps the page inert, but Chrome still moves focus to the document
+    // body for one Tab press past the last control. The focus ring vanishes for that press and the dialog reads
+    // as left behind, even though nothing behind it can be reached. One helper keeps Tab inside a dialog, and
+    // both dialogs that had the problem use it.
+    function tabTrap3519(dlg) {
+      if (!dlg || dlg._tabTrap3519) return; dlg._tabTrap3519 = 1;
+      dlg.addEventListener("keydown", function (e) {
+        if (e.key !== "Tab") return;
+        var f = [].slice.call(dlg.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')).filter(function (el) { return el.offsetParent !== null || el === document.activeElement; });
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1], cur = document.activeElement;
+        if (e.shiftKey && (cur === first || !dlg.contains(cur))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (cur === last || !dlg.contains(cur))) { e.preventDefault(); first.focus(); }
+      });
+    }
+    window.vpTabTrap3519 = tabTrap3519;
+    tabTrap3519(sheet3390);
     $("miniSleepMinus3390").onclick = function () { $("sleepShrink").click(); };
     $("miniSleepPlus3390").onclick = function () { $("sleepExtend").click(); };
     $("miniSleepOff3390").onclick = function () { sleepSet(0); };
@@ -57197,6 +57214,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           finish453(selected);
         });
         (window.__relang = window.__relang || []).push(paint453); paint453(); document.body.appendChild(dlg);
+        if (window.vpTabTrap3519) window.vpTabTrap3519(dlg);
         dlg.showModal(); cancel.focus();
       });
     }
