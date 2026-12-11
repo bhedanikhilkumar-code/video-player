@@ -330,6 +330,10 @@ html.big-tap .chip{min-width:44px}
    setting a person turns on because small text is hard to read. They follow it now, icon included. */
 html.big-text .badge-chip{font-size:16px}
 html.big-text .badge-chip .bi{font-size:18px}
+/* Round 3533 (worker 4): the floating sleep pill was the one surface the text-size mode missed.
+   Its countdown, +10 and stop glyph stayed at 12-13px while every chip in the app went to 17px,
+   and the pill sits on top of the player, where a thumb has to read and hit it. */
+html.big-text :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){font-size:17px}
 /* Round 3420 (worker 4): 21 of the 68 checkboxes keep their 30px row with "Bigger tap targets" on, because
    only the downloader's .dl-chk labels were ever raised. Every checkbox label now holds the 44px line, so
    the row you tap is the row that grows. */
