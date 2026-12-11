@@ -1,12 +1,17 @@
-/* Round 8176 (w2): two Gujarati lines said "કરવાં કંઈ નથી" - "there is nothing to do" - with the wrong
-   infinitive. Before "કંઈ નથી" the infinitive is "કરવા"; "કરવાં" is the form that belongs with a plural
-   subject. The lines were the empty-queue save ("કતાર ખાલી છે, એટલે સેવ કરવાં કંઈ નથી.") and the import with
-   nothing in it ("ઇમ્પોર્ટ કરવાં કંઈ નવું નથી"), both of which tell a Gujarati reader there is nothing to do.
-   This is a source check over the app's own text, and its scope is stated because a source check is easy to
-   over-trust: it proves no Gujarati string in index.html writes "કરવાં", which is the wrong form before "કંઈ".
-   It says nothing about rendering, and it is not a grammar checker - if a future line ever needs "કરવાં" with
-   a plural subject, this check will fail and that line's reason belongs in this header.
-   Not covered: the other Gujarati grammar the reading has not reached. */
+/* Round 8176 (w2), extended in round 8177: one guard over the app's own Gujarati text for word forms that do
+   not fit their context. Each rule below is a form that is wrong wherever it appears, so the guard is general
+   and a future row cannot reintroduce one - a check on the rows fixed so far would have let the next one
+   through. The rows it has already caught:
+     - "કરવાં કંઈ નથી" ("there is nothing to do"): before "કંઈ નથી" the infinitive is "કરવા"; "કરવાં" belongs
+       with a plural subject. Caught the empty-queue save and the import with nothing in it (round 8176).
+     - "હતીને" and "હતીઓ" where the word for a list row belongs, plus "ચિત્તુકડી" for the tidy-up chips: the
+       history-pin line and the "that day only has kept rows" line were unreadable (round 8177). The word the
+       rest of the app uses for a row is "પંક્તિ" / "પંક્તિઓ".
+   Scope, because a source check is easy to over-trust: this proves no Gujarati string in index.html uses these
+   forms. It does not prove rendering, and it is not a grammar checker - a wrong form that is not in this table
+   passes. New rules belong in the table with their reason, not in a second check.
+   The rows these rules fixed must still exist and still be reachable: a string that is fixed and then orphaned
+   passes a text check and helps nobody, so each key is required to appear in the table and again outside it. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -15,8 +20,66 @@ const file = process.env.VP_T_SCAN_FILE || path.join(__dirname, '..', 'index.htm
 const src = fs.readFileSync(file, 'utf8');
 const lineOf = (i) => src.slice(0, i).split('\n').length;
 
-const hits = [];
-for (let m, re = /કરવાં/g; (m = re.exec(src));) hits.push('index.html:' + lineOf(m.index));
-assert.deepEqual(hits, [], 'Gujarati text writes "કરવાં" where "કરવા" belongs (before "કંઈ"): ' + hits.join(', '));
+const RULES = [
+  {
+    name: 'nothing-to-do infinitive',
+    bad: /કરવાં/g,
+    why: 'before "કંઈ નથી" the infinitive is "કરવા"; "કરવાં" belongs with a plural subject',
+  },
+  {
+    name: 'word for a list row',
+    bad: /હતીને|હતીઓ/g,
+    why: 'the word for a list row is "પંક્તિ" / "પંક્તિઓ"; "હતી" is the past of "to be" and "હતીઓ" is not a word',
+  },
+  {
+    name: 'tidy-up chips',
+    bad: /ચિત્તુકડી/g,
+    why: '"ચિત્તુકડી" is not a word for a chip; the chips that tidy history are "સફાઈ કરતી ચિપ્સ"',
+  },
+];
 
-console.log('Round 8176: no Gujarati string in the app writes "કરવાં"');
+// The Gujarati text is not always literal in the source: some rows are written with \u escapes, so a scan of
+// the raw file reads right past them. Every Gujarati value is decoded first, and the hit is reported by the
+// key it belongs to, which is what a reader can act on.
+const GUJARATI = /[\u0A80-\u0AFF]/;
+const entries = [];
+const pairRe = /^\s*"((?:[^"\\]|\\.)*)":\s*\["((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)"\],?\s*$/gm;
+for (let m; (m = pairRe.exec(src));) {
+  entries.push({ key: m[1], line: lineOf(m.index), gu: decode(m[3]) });
+}
+const sheetRe = /^\s*"(#[A-Za-z0-9_\-]+)":\s*"((?:[^"\\]|\\.)*)",?\s*$/gm;
+for (let m; (m = sheetRe.exec(src));) {
+  entries.push({ key: m[1], line: lineOf(m.index), gu: decode(m[2]) });
+}
+
+function decode(text) {
+  if (text.indexOf('\\u') < 0) return text;
+  return text.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+}
+
+const guCount = entries.filter((e) => GUJARATI.test(e.gu)).length;
+assert.ok(guCount > 3000, 'the guard is reading Gujarati text at all: ' + guCount + ' values');
+
+for (const rule of RULES) {
+  const hits = [];
+  for (const e of entries) {
+    if (rule.bad.test(e.gu)) hits.push(e.key.slice(0, 60) + ' (index.html:' + e.line + ')');
+    rule.bad.lastIndex = 0;
+  }
+  assert.deepEqual(hits, [], 'Gujarati text uses the wrong form for the ' + rule.name + ' (' + rule.why + '): ' + hits.join(', '));
+}
+
+// Fixed rows must still be there, and still be used.
+const KEYS = [
+  'The queue is empty, so there is nothing to save.',
+  'Nothing new to import - use a backup file made by this app.',
+  'Keep this row in history - the tidy-up chips will not remove it',
+  'That day only has kept rows - unpin them first.',
+];
+for (const key of KEYS) {
+  const at = src.indexOf('"' + key + '"');
+  assert.ok(at > 0, 'the fixed line still exists: ' + key);
+  assert.ok(src.indexOf('"' + key + '"', at + 1) > 0, 'and is still used somewhere outside its own table row: ' + key);
+}
+
+console.log('Round 8176: ' + guCount + ' Gujarati values read, none using a wrong form for the ' + RULES.length + ' rules, and the ' + KEYS.length + ' lines they fixed are still there and still used');
