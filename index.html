@@ -2592,6 +2592,12 @@ setTimeout(done,3000);})();
    230). It was also 40px tall everywhere, under the 44px every other field in the app meets (the library
    search beside it measures 44). It fills its row now and meets the same floor. */
 #faqSearch{width:100%;min-width:0;max-width:100%;min-height:44px}
+/* Round 8710: at 200% zoom the library search row is 108px and holds the field beside the voice button in a
+   nowrap row, so the field got 56px - about three characters, and its "Search your videos" placeholder needs
+   137px. Below 200px the row wraps and the field takes the whole line, which doubles it to 108px; the
+   placeholder is still longer than the screen at this width, and that is the physical limit rather than a
+   defect - the field is usable for a short query and the label is not. */
+@media (max-width:200px){.vs-row{flex-wrap:wrap}#libSearch{flex:1 1 100%;min-width:0}}
 /* Round 8706: below 200px the car stage's floor is 44, not 48. 44 is the standard touch minimum and 48 is
    the app's own preference above it, so the one width where space is scarcest is where the preference yields:
    at 48 the transport row needed three lines (176px) and pushed the exit chip 23px below the fold at 200%
