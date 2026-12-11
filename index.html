@@ -81949,9 +81949,9 @@ section.collapsible .note>:first-child{padding-right:42px}
       exit = document.createElement("button");
       exit.id = "landExit7578";
       exit.type = "button";
-      exit.addEventListener("click", function () { leave(); });
+      exit.addEventListener("click", function () { dismissed = true; leave(); });
     }
-    document.body.appendChild(exit);
+    if (exit.parentNode !== document.body) document.body.appendChild(exit);
     paintExit();
   }
   function leave() {
@@ -81963,7 +81963,12 @@ section.collapsible .note>:first-child{padding-right:42px}
     if (window.__vpBuzz) window.__vpBuzz(6);
     try { window.scrollTo(0, savedY); } catch (e) {}
   }
+  // Round 7597: once a person has dropped out by the chip or the swipe, the stage stays away until the phone
+  // comes back upright - otherwise the re-check that brings it back after car mode would also undo the dismiss.
+  var dismissed = false;
   function check() {
+    if (innerWidth <= innerHeight) dismissed = false;
+    if (dismissed) return;
     if (!pref || !coarse() || innerWidth <= innerHeight || busy()) { leave(); return; }
     var surface = lpLive() ? "lp" : (ytLive() ? "yt" : "");
     if (!surface) {
@@ -81998,6 +82003,7 @@ section.collapsible .note>:first-child{padding-right:42px}
     var s = swipe; swipe = null;
     var dx = e.clientX - s.x, dy = e.clientY - s.y;
     if (dy < 90 || Math.abs(dx) > Math.abs(dy)) return;
+    dismissed = true;
     leave();
   }
   document.addEventListener("touchstart", function (e) {
@@ -82011,6 +82017,20 @@ section.collapsible .note>:first-child{padding-right:42px}
     onUp({ clientX: t.clientX, clientY: t.clientY, pointerId: t.identifier });
   }, { passive: true });
   document.addEventListener("touchcancel", function () { swipe = null; }, { passive: true });
+  // Round 7597 (vp-land-recheck-7597): the stage only looked again on a resize, a visibility change or a
+  // play/pause. Opening car mode over a playing video in landscape suppressed the stage, and closing car mode
+  // then left the person on the page sideways with nothing to bring the picture back. The stage now also looks
+  // again whenever the page's own classes or the overlays on the body change, so leaving car mode or the mini
+  // player puts the picture back the way turning the phone would.
+  var recheck = null;
+  function scheduleCheck() {
+    if (recheck) return;
+    recheck = setTimeout(function () { recheck = null; check(); }, 60);
+  }
+  try {
+    new MutationObserver(scheduleCheck).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(scheduleCheck).observe(document.body, { childList: true });
+  } catch (e) {}
   window.addEventListener("resize", check, { passive: true });
   window.addEventListener("orientationchange", function () { setTimeout(check, 140); });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") check(); });
