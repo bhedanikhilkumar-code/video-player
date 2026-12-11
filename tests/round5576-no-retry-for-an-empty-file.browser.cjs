@@ -17,7 +17,8 @@ assert.equal(await p.locator('#recoveryMsg346').evaluate(e=>(e.textContent||'').
 // 2. A file with bytes but no playable media: a reload can still succeed (a half-written copy
 //    can finish on disk), so Retry stays offered.
 await p.locator('#lpFile').setInputFiles({name:'junk5576.mp4',mimeType:'video/mp4',buffer:Buffer.from(new Uint8Array([1,2,3,4,5,6,7,8]))});
-await p.waitForFunction(()=>/could not be played/i.test(document.getElementById('lpSessionMsg').textContent));
+// round 5593: a file whose bytes are not media now says so instead of the generic line.
+await p.waitForFunction(()=>/not a video or audio file/i.test(document.getElementById('lpSessionMsg').textContent));
 assert.equal(await retryDisabled(),false,'a file with bytes still offers Retry');
 
 // 3. A good file offers Retry, and pressing it still starts a retry the user can cancel.
