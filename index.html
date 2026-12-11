@@ -33270,7 +33270,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // Gujarati labels, repaints with every stats tick through the shared render.
   Object.assign(TR_MSG, {
     "Watch time by weekday": ["हफ़्ते के दिन अनुसार देखने का समय", "અઠવાડિયાના દિવસ પ્રમાણે જોવાનો સમય"],
-    "average each day name": ["हर दिन का औसत", "દરેક દિવસની સરેરાશ"]
+    // Round 8506 fix: the key itself was the English text, so every English install read the heading
+    // "Watch time by weekday (average each day name)" - a phrase that names nothing. The key is the
+    // words a reader should see now; the Hindi and Gujarati rows are the ones it already carried.
+    "average per day": ["हर दिन का औसत", "દરેક દિવસની સરેરાશ"]
   });
   (function () {
     var anchor = $("statsDays"); if (!anchor || !anchor.parentNode) return;
@@ -33293,7 +33296,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var avg = sum.map(function (s, i) { return cnt[i] ? s / cnt[i] : 0; });
       var maxA = Math.max.apply(null, avg.concat([1]));
       var todayWd = (new Date().getDay() + 6) % 7;
-      lab.textContent = T("Watch time by weekday") + " (" + T("average each day name") + ")";
+      lab.textContent = T("Watch time by weekday") + " (" + T("average per day") + ")";
       box.innerHTML = "";
       var aria = [];
       for (var i = 0; i < 7; i++) {
