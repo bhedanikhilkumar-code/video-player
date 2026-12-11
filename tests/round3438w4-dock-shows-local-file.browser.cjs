@@ -89,6 +89,22 @@ const hand=await p.evaluate(()=>({ph:document.getElementById('phText').textConte
  info:document.getElementById('infoTitle').textContent}));
 assert.ok(hand.ph.indexOf('Some video')===0,'a line the video path already wrote is left alone ('+hand.ph+')');
 assert.equal(hand.info,'','and the local now-playing title is still dropped there');
+// Switching language while a file plays: the line comes back in the new language's page, and clearing the file
+// must put that language's prompt back, not an English one under a Hindi page.
+await p.evaluate(()=>{const s=document.getElementById('seek');s.max='1';document.getElementById('lpVideo').dispatchEvent(new Event('timeupdate'));});
+await p.waitForTimeout(300);
+await p.locator('#langBtn').click();
+await p.waitForTimeout(1600);
+const hiLine=await p.evaluate(()=>document.getElementById('phText').textContent);
+assert.ok(hiLine.indexOf('second-file.mp4')===0,'the line still names the file after a language switch ('+hiLine+')');
+await p.locator('#lpClose').click();
+await p.waitForTimeout(900);
+const hiPrompt=await p.evaluate(()=>document.getElementById('phText').textContent);
+assert.equal(hiPrompt,'\u090a\u092a\u0930 \u0932\u093f\u0902\u0915 \u0921\u093e\u0932\u0947\u0902 \u0914\u0930 \u0935\u0940\u0921\u093f\u092f\u094b \u092f\u0939\u093e\u0902 \u091a\u0932\u093e\u090f\u0902','the prompt comes back in the language the page is in ('+hiPrompt+')');
+await p.locator('#langBtn').click();await p.waitForTimeout(700);
+await p.locator('#langBtn').click();await p.waitForTimeout(700);
+const enPrompt=await p.evaluate(()=>document.getElementById('phText').textContent);
+assert.equal(enPrompt,'Enter a link above to play a video here','and back in English when the page is back in English ('+enPrompt+')');
 assert.deepEqual(errors,[]);
 console.log('PASS The dock now says "'+playing.ph+'" instead of the link prompt, titles the mini player, follows playback, and restores the prompt when the file is cleared');
 });
