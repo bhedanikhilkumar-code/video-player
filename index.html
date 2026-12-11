@@ -4848,7 +4848,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // Round 138: a Watch later video parked with its snooze chip stays dimmed at the
   // bottom of the list until its wake-up time passes.
   function laterSnoozed(x) { return !!(x && typeof x.snoozeUntil === "number" && x.snoozeUntil > Date.now()); }
-  function saveLib() { try { lib.qcur = (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos] && typeof lib.queue[qPos].id === "string") ? lib.queue[qPos].id : null; localStorage.setItem(LIB_KEY, JSON.stringify(lib)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
+  function saveLib() { try { lib.qcur = (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos] && typeof lib.queue[qPos].id === "string") ? lib.queue[qPos].id : null; localStorage.setItem(LIB_KEY, JSON.stringify(lib)); return true; } catch (e) { if (typeof storageWarn === "function") storageWarn(); return false; } }
   function findIn(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return i; return -1; }
   function titleFor(id) {
     var cnT480 = customName480(id); if (cnT480) return cnT480;
@@ -18736,7 +18736,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           }
         }
         if (!qn && !fn && !pn && !ln && !mn && !nn && !nl && !nSyn && !cn && !csn && !cqn && !cvn && !rtn && !dn && !hn && !sn && !gotSettings) { libBackupMsg.textContent = T("Nothing new to import - use a backup file made by this app.") + (capN ? " " + T("Not added because the list holds 50 at most: ") + capN + "." : "") + (binDrop7332 ? " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", 20) + binDrop7332 + "." : ""); return; }
-        saveLib(); renderLib(); if (pn) { savePlaylists(); renderPlaylists(); }
+        // Round 7424: the import counted and announced queue, favourites and playlists even when
+        // the device refused to store them. Round 3314 routed every one-word setting through a
+        // writer that reports a failed write, but the lists themselves were still written by bare
+        // saveLib() and savePlaylists() calls whose result nobody read, so on a full device the
+        // card said "Imported 2 queued, 1 favourite and 1 playlist." while nothing was saved and
+        // the lists were gone at the next open. A refused write now says so instead of counting,
+        // and the backup reminder is not marked for an import that did not land.
+        var impLibOk7424 = saveLib() !== false, impPlOk7424 = pn ? savePlaylists() !== false : true;
+        renderLib(); if (pn) renderPlaylists();
+        if (!impLibOk7424 || !impPlOk7424) { libBackupMsg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); return; }
         bkMark();
         if (typeof window.__vpImportSnap === "function") window.__vpImportSnap(impSnap);
         libBackupMsg.textContent = T("Imported ") + qn + T(" queued, ") + fn + " " + (fn === 1 ? T("favourite") : T("favourites")) + T(" and ") + pn + " " + (pn === 1 ? T("playlist") : T("playlists")) + ".";
