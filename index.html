@@ -15068,7 +15068,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     qPicked.forEach(function (it) {
       if (findIn(lib.later, it.id) >= 0) return;
       if (lib.later.length >= 50) { noRoom++; return; }
-      lib.later.unshift({ id: it.id, title: it.title || titleFor(it.id), ts: Date.now() }); added++;
+      // Round 7407: the picked row was rebuilt as {id, title, ts}, so a pinned queue row lost its pin and note on the
+      // way into Watch later (and Favourites below). The row's own fields travel with it now.
+      var itL7407 = { id: it.id, title: it.title || titleFor(it.id), ts: Date.now() };
+      if (it.pin === true) itL7407.pin = true;
+      if (typeof it.why === "string" && it.why.trim()) itL7407.why = it.why;
+      lib.later.unshift(itL7407); added++;
     });
     qPicked = []; saveLib(); renderLib();
     // Round 258 fix: a full Watch later said "Already in Watch later." for videos that were not in it.
@@ -15091,7 +15096,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var addedIds = [];
     lib.queue.filter(function (it) { return qPicked.indexOf(it) >= 0; }).reverse().forEach(function (it) {
       if (findIn(lib.favs, it.id) >= 0) return;
-      lib.favs.unshift({ id: it.id, title: it.title || titleFor(it.id) }); addedIds.push(it.id);
+      var itF7407 = { id: it.id, title: it.title || titleFor(it.id) };
+      if (it.pin === true) itF7407.pin = true;
+      if (typeof it.why === "string" && it.why.trim()) itF7407.why = it.why;
+      lib.favs.unshift(itF7407); addedIds.push(it.id);
     });
     if (!addedIds.length) { toast(T("Already all in favourites.")); return; }
     saveLib(); renderLib(); vpPop($("qPickFavBtn"));
