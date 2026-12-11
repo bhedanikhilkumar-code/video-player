@@ -32814,7 +32814,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // 7627 put on the week recap; below the cap it reads exactly as before.
       var atCap7628 = lib.hist.length >= (typeof histCapMax395 === "function" ? histCapMax395() : 20);
       var vids7628 = (atCap7628 ? T("at least") + " " : "") + rows.length + " " + T(rows.length === 1 ? "video" : "videos");
-      var out = [T("Today") + " - " + new Date().toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" }), T("Watched") + ": " + dur(secs) + ", " + vids7628, ""];
+      // Round 7648 fix: the header printed "0 sec" beside the one video it lists when the day held
+      // only a fraction of a second, and ", 0 videos" on a day of watching whose rows sit under an
+      // older day - the wording rounds 3445, 3478 and 3482 took off the panel and round 7620 took
+      // off the week recap's day lines. Each half of the line appears only when it has something.
+      var todayParts7648 = [];
+      if (secs > 0) todayParts7648.push(dur(secs));
+      if (rows.length) todayParts7648.push(vids7628);
+      var out = [T("Today") + " - " + new Date().toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" }), T("Watched") + ": " + todayParts7648.join(", "), ""];
       rows.slice(0, 15).forEach(function (x, i) { out.push((i + 1) + ". " + (x.title || x.id) + " - https://youtu.be/" + x.id); });
       if (rows.length > 15) out.push("+" + (rows.length - 15));
       return out.join("\n");
@@ -32884,11 +32891,18 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // per video under the day it was last played - so a day whose videos were played again later
         // read "Monday, May 10 - 15 min, 0 videos", a day of watching reported as nothing watched.
         // A day with time but no rows to list shows its time alone.
-        lines.push(new Date(dayStart).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "short" }) + " - " + fmtWatch(secs) + (rows.length ? ", " + vidsWord7627(rows.length) : ""));
+        // Round 7648 fix: a day held only by a fraction of a second printed "0 sec" beside the video
+        // it lists; with no whole second the line names the video alone, as the panel's video rows do.
+        var dayHead7648 = new Date(dayStart).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "short" }) + " - ";
+        lines.push(dayHead7648 + (secs > 0 ? fmtWatch(secs) + (rows.length ? ", " + vidsWord7627(rows.length) : "") : vidsWord7627(rows.length)));
         rows.forEach(function (x) { lines.push("- " + (x.title || x.id) + " - https://youtu.be/" + x.id); });
       }
       if (!lines.length) return T("Nothing watched in the last 7 days.");
-      var out = [T("This week (last 7 days)"), T("Watched") + ": " + fmtWatch(totSecs) + ", " + vidsWord7627(totVids), ""].concat(lines);
+      // Round 7648 fix: same rule on the week header - no "0 sec" and no ", 0 videos".
+      var weekParts7648 = [];
+      if (totSecs > 0) weekParts7648.push(fmtWatch(totSecs));
+      if (totVids > 0) weekParts7648.push(vidsWord7627(totVids));
+      var out = [T("This week (last 7 days)"), T("Watched") + ": " + weekParts7648.join(", "), ""].concat(lines);
       if (out.length > 34) { out = out.slice(0, 34); out.push("..."); }
       return out.join("\n");
     }
