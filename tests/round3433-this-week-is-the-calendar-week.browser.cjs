@@ -33,7 +33,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.match(t.week, new RegExp('\\b' + pct + '% more than last week'), 'last week is compared over the same weekdays, so ' + pct + '% more, got "' + t.week + '"');
   const wpct = Math.round(weekTotal / 18000 * 100);
   assert.match(t.wgoal, new RegExp('This week: ' + fmt(weekTotal).replace(' ', '\\s') + ' / 5 hr \\(', 'i') , 'the weekly goal counts the same calendar week, got "' + t.wgoal + '"');
-  assert.match(t.wgoal, new RegExp('\\(' + wpct + '%\\)'), 'the weekly goal percentage matches the calendar week, got "' + t.wgoal + '"');
+  // Round 8509: this line expected the raw 120%, which round 3420 had already replaced with a
+  // percentage that stops at 100 - the same rule the daily goal line follows - so the test has been
+  // red on main since then and nobody read it. The percentage is the capped one now, and the time
+  // beside it is still the whole calendar week, which is what the line above pins.
+  const wpctShown = Math.min(100, wpct);
+  assert.match(t.wgoal, new RegExp('\\(' + wpctShown + '%\\)'), 'the weekly goal percentage stops at 100 while the time keeps the whole week, got "' + t.wgoal + '"');
+  assert.ok(wpct > 100, 'this seed is over the goal, so the cap is what is being tested, got ' + wpct);
 
   console.log('PASS This week means Monday up to today, compared with the same days last week');
 });
