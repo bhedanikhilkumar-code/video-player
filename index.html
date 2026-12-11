@@ -75123,7 +75123,14 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // Round 7560: trimming an end a quarter second at a time is shaping the length of the passage, so the
     // loop line says that length instead of leaving it to be worked out in your head.
     var len7560=(loopA!==null&&loopB!==null)?((Math.round((loopB-loopA)*10)/10)+"s"):"";
-    $("lpLoopMsg").textContent=(loopA!==null?"A "+lfmt(loopA)+" ":"")+(loopB!==null?" / B "+lfmt(loopB)+(len7560?" · "+len7560:"")+" · "+T("Loop active")+cnt:T("Set A, then set B at least 0.5 seconds later."));
+    // Round 8817: the card prints its own arithmetic - two ends and the length between them - so all three views of
+    // the loop say the same time. lfmt floored, and every trim chip moves an end by a quarter second (7558), so two
+    // presses of B+ left the line reading "A 0:05  / B 0:12 · 7.5s": a loop starting at five seconds, seven and a
+    // half long, ending at 0:12, above boxes reading 0:12 while the handles said 0:12.5. Worse, the box is the
+    // editable record of the loop, so Enter in it after a trim put the end back to 0:12 and lost the trim (7624's
+    // concern). The ends now carry the length's precision, in the line and in the boxes. Whole seconds are unchanged.
+    var end8817=function(x){return (typeof window.__vpClock8816==="function")?window.__vpClock8816(x,true):lfmt(x);};
+    $("lpLoopMsg").textContent=(loopA!==null?"A "+end8817(loopA)+" ":"")+(loopB!==null?" / B "+end8817(loopB)+(len7560?" · "+len7560:"")+" · "+T("Loop active")+cnt:T("Set A, then set B at least 0.5 seconds later."));
     if($("lpTrimStepRow7569"))[].forEach.call($("lpTrimStepRow7569").querySelectorAll(".chip"),function(c){c.disabled=(loopA===null&&loopB===null);});
     if(window.__vpLoopHandles7587)window.__vpLoopHandles7587(loopA,loopB);
     if(window.__vpStripLoop7600)window.__vpStripLoop7600(loopA,loopB);
@@ -75542,7 +75549,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // Round 7550: the typed loop fields live in this closure, so the code that brings a remembered
     // loop back needs a way to fill them; without it the boxes stayed blank beside a running loop.
     window.__vpLoopTypedSync7550 = sync;
-    function ts(x){return typeof window.__vpClock8816==="function"?window.__vpClock8816(x,false):fmt(Math.floor(x));}
+    function ts(x){return typeof window.__vpClock8816==="function"?window.__vpClock8816(x,true):fmt(Math.floor(x));}
     function sync(){ia.value=loopA!==null?ts(loopA):"";ib.value=loopB!==null?ts(loopB):"";}
     ["lpSetA","lpSetB","lpLoopClear"].forEach(function(id){$(id).addEventListener("click",function(){setTimeout(sync,0);});});
     function parse(el){var t=typeof window.vpParseTime==="function"?window.vpParseTime(el.value):NaN;var pl8813=loopLen8813();if(!isFinite(t)||t<0||!pl8813||(t>pl8813&&elementKnowsLen8813())){$("lpLoopMsg").textContent=T("Type a time like 1:23, inside the file.");sync();return null;}return t;}

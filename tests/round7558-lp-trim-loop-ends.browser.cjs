@@ -36,9 +36,9 @@ run(async({p,boot,errors,bytes})=>{
   await click('a-'); await click('a-');
   await click('b+'); await click('b+');
   const moved=await box();
-  assert.equal(moved.a,'0:04','A moved a quarter second earlier twice, to 0:04');
-  assert.equal(moved.b,'0:06','B moved a quarter second later twice, to 0:06');
-  assert.match(moved.msg,/A 0:04\s+\/ B 0:06/,'and the loop line follows: '+moved.msg);
+  assert.equal(moved.a,'0:04.5','A moved a quarter second earlier twice, to 0:04.5 - the box shows the loop it holds (8817)');
+  assert.equal(moved.b,'0:06.5','B moved a quarter second later twice, to 0:06.5');
+  assert.match(moved.msg,/A 0:04\.5\s+\/ B 0:06\.5/,'and the loop line follows: '+moved.msg);
   assert.equal(moved.row,rowBefore,'trimming does not rewrite the remembered row');
   for(let i=0;i<12;i++) await click('b-');
   const tight=await box();
