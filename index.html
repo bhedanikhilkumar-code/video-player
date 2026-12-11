@@ -17490,8 +17490,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (!pl.items.length) return;
         var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
         lib.queue = pl.items.map(function (x) { return { id: x.id, title: x.title }; }); qPos = -1; qAfter = -1;
-        toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored"));
-        saveLib(); renderLib(); showLibErr(""); plHookPlay246(pl); plSay(T("Playing") + " \"" + pl.name + "\". " + T("The queue now holds its") + " " + pl.items.length + " " + T(pl.items.length === 1 ? "video" : "videos") + "."); // round 258 fix: one video read "1 videos"
+        var okPl7441a = saveLib(); renderLib(); showLibErr("");
+        if (okPl7441a !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored")); plHookPlay246(pl); if (okPl7441a !== false) plSay(T("Playing") + " \"" + pl.name + "\". " + T("The queue now holds its") + " " + pl.items.length + " " + T(pl.items.length === 1 ? "video" : "videos") + "."); // round 258 fix: one video read "1 videos"
         playQueueAt(0);
         if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       }
@@ -17557,8 +17557,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       if (rs260) btn(rs260.label, "", function () {
         var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
         lib.queue = pl.items.map(function (x) { return { id: x.id, title: x.title }; }); qPos = -1; qAfter = -1;
-        toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored"));
-        saveLib(); renderLib(); showLibErr(""); plHookPlay246(pl); plSay(rs260.msg);
+        var okPl7441b = saveLib(); renderLib(); showLibErr("");
+        if (okPl7441b !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored")); plHookPlay246(pl); if (okPl7441b !== false) plSay(rs260.msg);
         playQueueAt(rs260.index);
         if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       });
@@ -28563,9 +28563,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           if (!pl.items.length) return;
           var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
           lib.queue = pl.items.map(function (y) { return { id: y.id, title: y.title }; }); qPos = -1; qAfter = -1;
-          toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored"));
-          saveLib(); renderLib(); showLibErr(""); plHookPlay246(pl);
-          plSay(T("Playing") + " \"" + pl.name + "\" (" + (i + 1) + "/" + pl.items.length + ").");
+          var okPl7441c = saveLib(); renderLib(); showLibErr("");
+          if (okPl7441c !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored")); plHookPlay246(pl);
+          if (okPl7441c !== false) plSay(T("Playing") + " \"" + pl.name + "\" (" + (i + 1) + "/" + pl.items.length + ").");
           playQueueAt(i);
           if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
         });
