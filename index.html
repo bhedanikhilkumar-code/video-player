@@ -269,6 +269,10 @@ html .accent-row{gap:18px 14px;padding:0 9px;margin:6px -9px 2px}
    option on - the one mode a person turns on precisely because small controls are hard to hit.
    Those fields grow with it now, and the mode leaves checkboxes and colour pickers alone. */
 html.big-tap :is(select,textarea,input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="hidden"])){min-height:52px}
+/* Round 3398 (worker 4): "Easier reading" widens letter spacing through the page wrapper, but the
+   headings set their own negative tracking, so the biggest text on the screen kept the tightest
+   spacing in the very mode meant to loosen it. Headings follow the mode now. */
+html.easy-read :is(h1,h2,h3,h4,h5,h6){letter-spacing:.02em}
 .accent-hit{position:absolute;inset:-9px;border-radius:50%;background:transparent}
   .lib-head .chip { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
