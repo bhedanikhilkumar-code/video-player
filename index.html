@@ -16916,9 +16916,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   if ($("qPickSearchBtn")) $("qPickSearchBtn").addEventListener("click", function () {
     var q = libSearch ? libSearch.value.trim().toLowerCase() : "";
     if (!qPickOn() || !q || (libScope !== "all" && libScope !== "queue")) return;
-    qPicked = lib.queue.filter(function (it) { return libSearchHit202(it, q); });
+    // Round 5670: this chip read the whole queue, so with the queue's own Filter box open it picked
+    // rows the screen was hiding - the count said three over one row. It picks the rows the search
+    // leaves on screen now, the rule round 5669 gave the match chips, and names the filters when
+    // they are what emptied the pick.
+    var pickHit5670 = function (it) { return it && it.id && libSearchHit202(it, q); };
+    var pickWant5670 = { queue: 1 };
+    qPicked = libMatchRows5669(q, pickHit5670, pickWant5670);
     renderLib();
-    if (!qPicked.length) toast(T("No queue videos match this search."));
+    if (!qPicked.length) toast(libMatchHidden5669(q, pickHit5670, pickWant5670) ? T("These filters are hiding every match.") : T("No queue videos match this search."));
   });
   (window.__relang = window.__relang || []).push(qPickSearchPaint);
   qPickSearchPaint();
@@ -16946,7 +16952,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var seen = {}, out = [];
     function add(it) { if (!it || !it.id || seen[it.id] || !hit(it)) return; seen[it.id] = 1; out.push(it); }
     var qhide5669 = {};
-    try { Array.prototype.forEach.call(queueList.children, function (li) { if (li.dataset && li.dataset.qi != null && li.dataset.qfhide === "1") qhide5669[li.dataset.qi] = 1; }); } catch (e) {}
+    // Round 5670: this map was keyed by the row's index (data-qi) and read back by video id, so it
+    // never matched and the queue's own Filter box was invisible here - the pick chip counted rows
+    // the screen was hiding. The row carries its video id in data-vid, which is the key used below.
+    try { Array.prototype.forEach.call(queueList.children, function (li) { if (li.dataset && li.dataset.qfhide === "1") { var vid5669 = li.dataset.vid || li.dataset.libvid; if (vid5669) qhide5669[vid5669] = 1; } }); } catch (e) {}
     if (want.queue && (libScope === "all" || libScope === "queue")) (lib.queue || []).forEach(function (it) { if (!qhide5669[it.id]) add(it); });
     if (want.favs && (libScope === "all" || libScope === "favs")) (typeof favView === "function" ? favView() : lib.favs).forEach(add);
     if (want.later && (libScope === "all" || libScope === "later")) (typeof laterView === "function" ? laterView() : lib.later).forEach(add);
