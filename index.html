@@ -50447,7 +50447,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       $("tnoteLibHint382").textContent = T("Every video with a note at a time on this device. Tap one to open the video at its first note.");
       var box382 = $("tnoteLibList382"); box382.textContent = "";
       var all382 = readAll382();
-      var ids382 = Object.keys(all382).filter(function (id) { return Array.isArray(all382[id]) && all382[id].some(function (n) { return n && typeof n === "object"; }); });
+      var ids382 = Object.keys(all382).filter(function (id) { return Array.isArray(all382[id]) && all382[id].some(window.__vpNoteUsable8217); }); /* Round 8221: the same rule the player list, the find card and the search card use. */
       if (!ids382.length) { var p382 = document.createElement("p"); p382.className = "hint"; p382.textContent = T("No notes at a time yet. Add one while a video plays."); box382.appendChild(p382); return; }
       ids382.sort(function (a, b) {
         var wa = all382[a].reduce(function (m, n) { return Math.max(m, Number(n && n.w) || 0); }, 0);
@@ -50455,11 +50455,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         return wb - wa;
       });
       ids382.slice(0, 40).forEach(function (id) {
-        var arr382 = all382[id].filter(function (n) { return n && typeof n === "object"; }).sort(function (a, b) { return (Number(a && a.t) || 0) - (Number(b && b.t) || 0); });
+        var arr382 = all382[id].filter(window.__vpNoteUsable8217).sort(function (a, b) { return (Number(a && a.t) || 0) - (Number(b && b.t) || 0); });
         var first382 = arr382[0];
         var r382 = document.createElement("div"); r382.className = "row"; r382.style.marginTop = "8px";
         var b382 = document.createElement("button"); b382.type = "button"; b382.className = "chip"; b382.style.textAlign = "left";
-        b382.textContent = "\uD83D\uDCDD " + (titleFor(id) || id) + " - " + fmt(Math.max(0, Number(first382.t) || 0)) + " (" + arr382.length + " " + T("notes") + ")";
+        b382.textContent = "\uD83D\uDCDD " + (titleFor(id) || id) + " - " + fmt(first382.t) + " (" + arr382.length + " " + T("notes") + ")";
         b382.setAttribute("aria-label", T("Open this video at its first note") + ": " + (titleFor(id) || id));
         b382.addEventListener("click", function () {
           var t382 = Math.max(0, Math.floor(Number(first382.t) || 0));
