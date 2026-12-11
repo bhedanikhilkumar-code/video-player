@@ -16176,7 +16176,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         }
       }
       if (q && scoped && n) parts.push(part5555(ul, label, n));
+      return n;
     }
+    var plShown5641 = 0, archShown5641 = 0;
     filt(queueList, lib.queue, "queue", "Queue");
     filt(laterList, laterView(), "later", "Watch later");
     filt(favList, favView(), "favs", "Favourites");
@@ -16228,6 +16230,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         plEmpty5635.style.display = "none";
       }
       if (q && scoped && n) parts.push(part5555(plList, "Playlists", n));
+      plShown5641 = n;
     }
     var contUl = $("continueList");
     if (contUl && typeof continueItems !== "undefined" && continueItems) {
@@ -16275,7 +16278,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (q && !archScoped393 && archData388.some(function (x) { return libSearchHit202(x, q); })) anywhere5557++;
       if (archH393) archH393.style.display = archScoped393 ? "" : "none";
       archUl393.style.display = archScoped393 ? "" : "none";
-      if (archOpen388 && archScoped393) filt(archUl393, archData388, archScoped393, "Archived");
+      if (archOpen388 && archScoped393) archShown5641 = filt(archUl393, archData388, archScoped393, "Archived") || 0;
       // Round 5552 fix: the shelf opened itself for a matching query (round 393) and then
       // stayed open with its heading over an empty list once the query stopped matching
       // anything parked - "Archived" over nothing, while every other list keeps its own
@@ -16321,6 +16324,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var tools = document.querySelector('.lib-listtools[data-for="' + s[1] + '"]');
       if (tools) tools.style.display = on ? "" : "none";
     });
+    // Round 5641 fix: the playlists card keeps its heading while the box has text (round 5631
+    // spared the card) and the archived shelf keeps its own (round 5552), but both kept their raw
+    // count - "Saved playlists (2)" over the one playlist the search left, "Archived (2)" over
+    // one row, while the summary above said Playlists 1. The count follows the search now and
+    // goes back to the library's own total when the box is cleared.
+    var lhPl5641 = $("lhPlaylists"), lhArch5641 = $("lhArch388");
+    if (lhPl5641 && typeof playlists !== "undefined" && Array.isArray(playlists)) {
+      var nPl5641 = q ? plShown5641 : playlists.length;
+      lhPl5641.textContent = T("Saved playlists") + (nPl5641 ? " (" + nPl5641 + ")" : "");
+    }
+    if (lhArch5641 && typeof archData388 !== "undefined" && Array.isArray(archData388)) {
+      var nArch5641 = q ? archShown5641 : archData388.length;
+      lhArch5641.textContent = T("Archived") + (nArch5641 ? " (" + nArch5641 + ")" : "");
+    }
     // Round 5623: the pass above hands every list its plain rows back, but a list folded
     // into channel groups keeps that plain list hidden and shows the group box instead -
     // with a scope picked the page showed both at once. Each grouping repaints itself here
