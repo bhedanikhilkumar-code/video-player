@@ -277,6 +277,10 @@ html.easy-read :is(h1,h2,h3,h4,h5,h6){letter-spacing:.02em}
    to earn it - but they sit at 36px, so "Bigger tap targets" left all thirteen of them below the
    app's own 44px line while every other chip in the row grew. */
 html.big-tap .badge-chip{min-height:44px}
+/* Round 3400 (worker 4): the two month arrows in the stats card are single-glyph chips, so their text
+   width leaves them 39px wide - the only two of 710 chips still under the 44px line with "Bigger tap
+   targets" on. Every chip in the mode now holds that width. */
+html.big-tap .chip{min-width:44px}
 .accent-hit{position:absolute;inset:-9px;border-radius:50%;background:transparent}
   .lib-head .chip { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
