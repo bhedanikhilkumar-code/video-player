@@ -12653,9 +12653,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (sc2) sc2.innerHTML = "<b>Left / Right</b>: " + st + " " + T("seconds back / forward");
     // Round 212 new 4: Shift+Arrow seeks a single second, so the list row follows the language.
     var sc28 = $("sc28");
-    if (sc28) sc28.innerHTML = "<b>Shift + Left / Right</b>: " + T("back / forward 1 second");
+    if (sc28) { sc28.innerHTML = "<b>Shift + Left / Right</b>: " + T("back / forward 1 second"); sc28.setAttribute("data-en5975", "<b>Shift + Left / Right</b>: back / forward 1 second"); }
     var sc29 = $("sc29");
-    if (sc29) sc29.innerHTML = "<b>/</b>: " + T("focus the library search");
+    if (sc29) { sc29.innerHTML = "<b>/</b>: " + T("focus the library search"); sc29.setAttribute("data-en5975", "<b>/</b>: focus the library search"); }
   }
   var dtChips = $("dtSeekChips");
   if (dtChips) [5, 10, 15, 30].forEach(function (v) {
@@ -22012,7 +22012,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var jobs439 = [];
     I18N.forEach(function (row) { jobs439.push(function () { var el = document.querySelector(row[0]); if (el) el.textContent = pick(row, I18N_GU); }); });
     I18N_PH.forEach(function (row) { jobs439.push(function () { var el = document.querySelector(row[0]); if (el) el.setAttribute("placeholder", pick(row, I18N_GU_PH)); }); });
-    I18N_HTML.forEach(function (row) { jobs439.push(function () { var el = document.querySelector(row[0]); if (el) el.innerHTML = pick(row, I18N_GU_HTML); }); });
+    I18N_HTML.forEach(function (row) { jobs439.push(function () { var el = document.querySelector(row[0]); if (el) { el.innerHTML = pick(row, I18N_GU_HTML);
+      // Round 5975 fix (w2): the shortcut finder matched only the words on screen, so a reader on
+      // Hindi or Gujarati who typed an English key name ("subtitle", "volume") was told nothing
+      // matched while the row sat right there in translation. Each row remembers its English words.
+      if (el.closest && el.closest("#scBox")) el.setAttribute("data-en5975", row[1]); } }); });
     I18N_ARIA.forEach(function (row) { jobs439.push(function () { var el = document.querySelector(row[0]); if (el) el.setAttribute("aria-label", lg === "hi" ? row[2] : (lg === "gu" ? row[3] : row[1])); }); });
     (window.__relang || []).slice().forEach(function (f) { jobs439.push(function () { try { f(); } catch (e) {} }); });
     if (deferred439 !== true) { jobs439.forEach(function (f) { f(); }); try { window.dispatchEvent(new Event("vp-lang-done441")); } catch (e) {} return; }
@@ -70249,7 +70253,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function paint() {
     var q = (input.value || "").trim().toLowerCase(), shown = 0;
     rows().forEach(function (li) {
-      var hit = !q || (li.textContent || "").toLowerCase().indexOf(q) >= 0;
+      var hit = !q || (li.textContent || "").toLowerCase().indexOf(q) >= 0
+        || (li.getAttribute("data-en5975") || "").toLowerCase().indexOf(q) >= 0;
       li.hidden = !hit;
       if (hit) shown++;
     });
