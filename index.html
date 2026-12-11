@@ -79280,19 +79280,19 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     out.push({ label: T("Change theme"), kw: "theme dark light \u0930\u0902\u0917 \u0ab0\u0a82\u0a97 theme rang andhera roshni", group: "Actions", key: "act:themeBtn", run: click("themeBtn") });
     out.push({ label: T("Switch language"), kw: "language hindi gujarati english \u092d\u093e\u0937\u093e \u0aad\u0abe\u0ab7\u0abe bhasha", group: "Actions", key: "act:langBtn", run: click("langBtn") });
     out.push({ label: T("Cinema mode on / off"), group: "Actions", key: "act:cinemaBtn", run: click("cinemaBtn") });
-    out.push({ label: T("Night volume"), group: "Player", key: "feat:#nightVolRow", run: jump("#nightVolRow") });
     // Round 8407: these two rows name a setting but their pick toggles it, so with the setting already on
     // the same words promised the opposite of what the pick did. Each row now reads the words its own chip
     // is showing - the chip is the state - so the row and the chip agree and the pick reads as flipping a
     // known state. The row keeps its name for merging with the Features row that shares it, and the
     // descriptive words move to the keywords so "leave full screen" still finds it.
-    out.push({ label: chipState8407("fsExitBtn", "Exit at end: off"), name: T("Leave full screen when the video ends"), kw: "leave full screen when the video ends exit at end fullscreen end of video finish", group: "Player", key: "act:fsExitBtn", run: click("fsExitBtn") });
-    out.push({ label: chipState8407("pvVolBtn", "Per-video volume: off"), name: T("Per-video volume"), kw: "per video volume remember own loud quiet", group: "Player", key: "act:pvVolBtn", run: click("pvVolBtn") });
-    out.push({ label: T("Fade in"), group: "Player", key: "feat:#fadeInRow", run: jump("#fadeInRow") });
     out.push({ label: T("Collapse or expand all sections"), group: "Actions", key: "act:secAllBtn", run: click("secAllBtn") });
     var inst = document.getElementById("installBtn");
     if (inst && !inst.hidden) out.push({ label: T("Install app"), group: "Actions", key: "act:installBtn", run: click("installBtn") });
     out.push({ label: T("Back to top"), group: "Actions", key: "act:backTop", run: function () { window.scrollTo({ top: 0, behavior: window.vpReducedMotion() ? "auto" : "smooth" }); } });
+    // Round 8411: the two Player rows that act were pushed between the Actions rows, so the list carried two
+    // separate "Actions" captions with "Player" sitting between them. Each group is one run of rows now.
+    out.push({ label: chipState8407("fsExitBtn", "Exit at end: off"), name: T("Leave full screen when the video ends"), kw: "leave full screen when the video ends exit at end fullscreen end of video finish", group: "Player", key: "act:fsExitBtn", run: click("fsExitBtn") });
+    out.push({ label: chipState8407("pvVolBtn", "Per-video volume: off"), name: T("Per-video volume"), kw: "per video volume remember own loud quiet", group: "Player", key: "act:pvVolBtn", run: click("pvVolBtn") });
     // Feature finder (round 52): jump straight to a control anywhere on this long page.
     // Picking one opens its folded section if needed, scrolls it into view and flashes it.
     function jump(sel) {
@@ -81523,6 +81523,13 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       if (simpleOn) { var fel = null; try { fel = document.querySelector(f[2]); } catch (e) {} if (fel && fel.offsetParent === null) { hidden8405.push({ label: T(f[0]), kw: f[1] + (WORDS361[f[0]] ? " " + WORDS361[f[0]] : "") }); return; } }
       out.push({ label: T(f[0]), en: f[0], kw: f[1] + (WORDS361[f[0]] ? " " + WORDS361[f[0]] : ""), group: "Features", key: "feat:" + f[2], run: jump(f[2]) });
     });
+    // Round 8411: the Player group mixed two kinds of row with nothing to tell them apart - "Exit at end" and
+    // "Per-video volume" change the setting on the spot, while "Night volume" and "Fade in" only take you to
+    // the control. Every other group is one kind: Actions act, Sections and Features find. These two are
+    // finders, so they are listed with the finders, where the group's behaviour is the signal. They are
+    // pushed here, after the feature rows, so the Features group stays one run instead of being split.
+    out.push({ label: T("Night volume"), group: "Features", key: "feat:#nightVolRow", run: jump("#nightVolRow") });
+    out.push({ label: T("Fade in"), group: "Features", key: "feat:#fadeInRow", run: jump("#fadeInRow") });
     var deduped8404 = dedupe8402(out);
     deduped8404.forEach(function (it) { if (it.key) catalogue8404[it.key] = 1; (it.altKeys || []).forEach(function (k) { catalogue8404[k] = 1; }); });
     return deduped8404;

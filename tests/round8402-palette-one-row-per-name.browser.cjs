@@ -52,7 +52,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // Round 8407: the acting row now states the setting's state, so its label is "Per-video volume: off"
   // with the default prefs this test seeds.
   assert.equal(groupOf(unpinned, 'Per-video volume: off'), 'Player', 'Per-video volume keeps the row that toggles it (' + groupOf(unpinned, 'Per-video volume: off') + ')');
-  assert.equal(groupOf(unpinned, 'Fade in'), 'Player', 'Fade in keeps the row that toggles it (' + groupOf(unpinned, 'Fade in') + ')');
+  // Round 8411: Fade in was a Player row that only took you to the control, so it now lives with the other
+  // finders. It is still one row, and still the one that was kept when the two shared the name.
+  assert.equal(groupOf(unpinned, 'Fade in'), 'Features', 'Fade in keeps its one row, among the finders (' + groupOf(unpinned, 'Fade in') + ')');
   assert.equal(groupOf(unpinned, 'Music mode'), 'Features', 'Music mode keeps the row that opens its control (' + groupOf(unpinned, 'Music mode') + ')');
   assert.equal(groupOf(unpinned, 'Sleep timer'), 'Features', 'Sleep timer keeps the row that opens its control (' + groupOf(unpinned, 'Sleep timer') + ')');
   assert.equal(groupOf(unpinned, 'Lyrics'), 'Features', 'Lyrics keeps the row that opens its control (' + groupOf(unpinned, 'Lyrics') + ')');
