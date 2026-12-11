@@ -20137,8 +20137,17 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // and it printed the same number as the insights line's "Average per active day". It divides
       // by every day the totals span now, from the first tracked day up to today, so the two lines
       // answer two different questions.
-      if (stats.firstDay && (!aFirst || stats.firstDay < aFirst)) aFirst = stats.firstDay;
-      var aSpan = aFirst ? Math.floor((Date.now() - new Date(aFirst + "T00:00:00").getTime()) / 86400000) + 1 : 0;
+      // Round 7532 fix: pruneDays() drops day totals older than 100 days but keeps stats.firstDay,
+      // so after four months the line divided the last 100 days of watching by every day since the
+      // first one - a 200 day span holding 100 days of data read "18 sec" a day beside a total of
+      // hours, and the day count printed next to it named days the sum could not cover. The span
+      // starts at the oldest day still on the device (or the first day, when that is later), so the
+      // figure and the day count beside it cover the same days.
+      var aOldest = "";
+      Object.keys(stats.days).forEach(function (k) { if (!aOldest || k < aOldest) aOldest = k; });
+      var aStart = aOldest || "";
+      if (stats.firstDay && (!aStart || stats.firstDay > aStart)) aStart = stats.firstDay;
+      var aSpan = aStart ? Math.floor((Date.now() - new Date(aStart + "T00:00:00").getTime()) / 86400000) + 1 : 0;
       if (aSpan < aN) aSpan = aN;
       avgEl.hidden = aN < 2 || aSpan < 1;
       avgEl.textContent = aN < 2 ? "" : T("Daily average") + ": " + fmtWatch(Math.round(aSum / aSpan)) + " \u00b7 " + aSpan + " " + (aSpan === 1 ? T("day") : T("days"));
