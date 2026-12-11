@@ -52326,6 +52326,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "This source or format is not supported here.": ["यह स्रोत या फ़ॉर्मेट यहाँ नहीं चलता.", "આ સ્રોત કે ફૉર્મેટ અહીં ચાલતું નથી."],
     "Waiting for playable media...": ["चलाने योग्य मीडिया का इंतज़ार...", "ચાલી શકે એવા મીડિયાની રાહ જોઈએ છીએ..."],
     "Ready to play": ["चलाने के लिए तैयार", "ચલાવવા તૈયાર"],
+    "Playing this source.": ["यह स्रोत चल रहा है.", "આ સ્રોત ચાલી રહ્યો છે."],
     "Retry cancelled. The source stays paused.": ["कोशिश रद्द. स्रोत रुका रहेगा.", "પ્રયાસ રદ થયો. સ્રોત અટકેલો રહેશે."],
     "This source still cannot play. Use Retry to reload it.": ["यह स्रोत अभी भी नहीं चल सकता. इसे फिर लोड करने के लिए Retry दबाएँ.", "આ સ્રોત હજી પણ ચાલી શકતો નથી. તેને ફરી લોડ કરવા Retry દબાવો."],
     // Round 359 fix 2: the recovery card's fallback source label T("Local file") had no
@@ -52397,7 +52398,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var empty5575 = empty5576 && !!v.error;
       if (!text && empty5575) text = "This file is empty (0 bytes). Choose another file.";
       if (!text && v.error && !empty5575) text = v.error.code === 2 ? "The connection failed. Check the connection and retry this source." : v.error.code === 3 ? (v.currentTime > 0.5 ? (/^https?:/i.test(src) ? "This source stopped partway. The transfer ended before the file did. Check the connection, then retry this source." : "This source stopped partway. The file looks damaged or incomplete, so try another copy.") : "This source could not be decoded. Try another format or another copy of the file.") : (/^https?:/i.test(src) ? "This source or format is not supported here. The host may also block playback on other sites." : "This source or format is not supported here.");
-      if (!text) text = !src ? "Choose a file or open a direct link first." : v.readyState < 2 ? "Waiting for playable media..." : "Ready to play";
+      // Round 5748: the card said "Ready to play" while the video was playing, a state that reads
+      // as "nothing has started yet" and is false once playback begins.
+      if (!text) text = !src ? "Choose a file or open a direct link first." : v.readyState < 2 ? "Waiting for playable media..." : (!v.paused && !v.ended ? "Playing this source." : "Ready to play");
       // Round 5584: a reload can sit for 15 seconds before the card gives up, and the card said
       // only "Reloading this source..." the whole time, so a stuck reload looked like a hang.
       // The seconds left are shown next to it; the number is the same in every language.
