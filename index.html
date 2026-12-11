@@ -18260,7 +18260,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 7417: same hole as Duplicate - the copy kept the note, group and speed but not the saved volume.
         if (typeof pl.vol === "number" && [25, 50, 75, 100].indexOf(pl.vol) >= 0) cp.vol = pl.vol;
         playlists.splice(idx + 1, 0, cp);
-        savePlaylists(); renderPlaylists();
+        var okP17467 = savePlaylists(); renderPlaylists(); if (okP17467 === false) return;
         toastUndo(T("Copy made:") + " \"" + nm + "\"", function () {
           var ci = playlists.indexOf(cp); if (ci >= 0) playlists.splice(ci, 1);
           savePlaylists(); renderPlaylists();
@@ -18654,10 +18654,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var nm = cleanName(base), root = nm, k = 2; while (plFind(nm) >= 0) { nm = root.slice(0, 34) + " (" + k + ")"; k++; }
     var items = list.slice(0, 50).map(function (x) { return { id: x.id, title: x.title || "" }; });
     var pl = { name: nm, items: items };
-    playlists.push(pl); savePlaylists(); renderPlaylists();
+    playlists.push(pl); var okP37467 = savePlaylists(); renderPlaylists(); if (okP37467 === false) return;
     var extra = list.length > 50 ? " " + T("Only the first 50 were saved.") : "";
     plSay(T("Saved as playlist:") + " \"" + nm + "\" (" + items.length + ")." + extra);
-    toastUndo(T("Saved as playlist:") + " " + nm + extra, function () { var at = playlists.indexOf(pl); if (at >= 0) { playlists.splice(at, 1); savePlaylists(); renderPlaylists(); } }, T("Playlist removed"));
+    toastUndo(T("Saved as playlist:") + " " + nm + extra, function () { var at = playlists.indexOf(pl); if (at >= 0) { playlists.splice(at, 1); var okP37467 = savePlaylists(); renderPlaylists(); } }, T("Playlist removed")); if (okP37467 === false) return;
   }
   var favPlBtn = $("favPlBtn");
   function favPlPaint() { if (favPlBtn) favPlBtn.textContent = T("Save as playlist"); }
@@ -28965,7 +28965,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         rm.addEventListener("click", function () {
           if (pl.lock === true) { toast(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist."), 2200); return; }
           var gone = pl.items.splice(i, 1)[0];
-          savePlaylists(); renderPlaylists();
+          var okP27467 = savePlaylists(); renderPlaylists(); if (okP27467 === false) return;
           toastUndo(T("Removed from the playlist."), function () {
             var at = Math.min(i, pl.items.length);
             pl.items.splice(at, 0, gone);
@@ -52085,7 +52085,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         g.pl.items = g.pl.items.filter(function (x) { return g.ids.indexOf(x.id) < 0; });
         gone += g.snap.length - g.pl.items.length;
       });
-      plPicked333 = []; savePlaylists(); renderPlaylists();
+      plPicked333 = []; var okP47467 = savePlaylists(); renderPlaylists(); if (okP47467 === false) return;
       toastUndo(T("Removed from the playlists.") + (gone ? " (" + gone + ")" : ""), function () {
         byPl.forEach(function (g) { g.pl.items = g.snap; });
         savePlaylists(); renderPlaylists();
