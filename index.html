@@ -4941,6 +4941,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     });
   }
   window.vpCopySay = vpCopySay;
+  // Round 8420: two sentences for two meanings, and the difference is whether the text is on screen.
+  // Where a box, list or dialog already shows the text, a refusal says "Could not copy - select the text
+  // and copy it by hand." - that is advice the person can act on. Where the text was only ever in the
+  // clipboard (a chip copying a computed value), the same words send them looking for something that is
+  // not there, so those say "Could not copy. Try again." Do not flatten the two: a copy path that claims
+  // selectable text must have that text on screen when the copy fails.
   Object.assign(TR_MSG, { "Video - ": ["\u0935\u0940\u0921\u093f\u092f\u094b - ", "\u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb - "],
    "Clear finished": ["पूरे हुए हटाएँ", "પૂરા થયેલા હટાવો"],
    "No finished downloads to clear.": ["हटाने के लिए कोई पूरा डाउनलोड नहीं।", "હટાવવા માટે કોઈ પૂરા થયેલા ડાઉનલોડ નથી."],
@@ -57059,7 +57065,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     sh410.addEventListener("click", function () {
       var r = chapCur410(); if (!r || !curId) return;
       var link = location.origin + location.pathname + "?v=" + curId + "&from=" + Math.max(0, Math.floor(r.a));
-      vpCopySafe(link, function (ok) { toast(ok ? T("Chapter link copied - it opens at the start of this chapter.") : T("Could not copy - select the text and copy it by hand.")); });
+      vpCopySafe(link, function (ok) {
+        toast(ok ? T("Chapter link copied - it opens at the start of this chapter.") : T("Could not copy - select the text and copy it by hand."));
+        // Round 8420: the refusal tells the person to select the text, so the text has to be on screen.
+        // This chip kept the link in the clipboard alone, so the advice pointed at nothing. On a refusal
+        // it now shows the link in the same read-only dialog the handoff chip uses.
+        if (!ok && typeof window.vpAsk === "function") window.vpAsk(T("Copy this link"), link, { readonly: true, okLabel: T("Done") });
+      });
     });
     (window.__relang = window.__relang || []).push(paintShare410);
     var lastKey = "";
