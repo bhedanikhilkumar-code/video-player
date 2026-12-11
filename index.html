@@ -18756,6 +18756,28 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   VP_RAW_KEYS["vp-lpvols.v1"] = /^\{[\s\S]{0,4000}\}$/;
   VP_RAW_KEYS["vp-lpeqs.v1"] = /^\{[\s\S]{0,4000}\}$/;
   VP_RAW_KEYS["vp-lphist.v1"] = /^\{[\s\S]{0,8000}\}$/;
+  // Round 7459: the remembered practice loop per device file (round 7547, kept under vp-lploops.v1 with the
+  // repeat count from round 7549) rode no backup - the export list and the import list both missed it, so a
+  // restore on a new phone forgot every passage that had been drilled and kept, while the storage panel names
+  // that store as your saved data. The same cleaner is used on the way out and on the way in.
+  function cleanLpLoops7459(v) {
+    var o = {}, ks, i, k, e, a, b;
+    if (!v || typeof v !== "object" || Array.isArray(v)) return o;
+    ks = Object.keys(v);
+    for (i = 0; i < ks.length && Object.keys(o).length < 25; i++) {
+      k = ks[i]; e = v[k];
+      if (typeof k !== "string" || !k || k.length > 400 || !e || typeof e !== "object" || Array.isArray(e)) continue;
+      a = Number(e.a); b = Number(e.b);
+      if (!isFinite(a) || !isFinite(b) || a < 0 || b <= a) continue;
+      var row = { a: a, b: b, n: 0, l: 0, c: 2, h: 1 };
+      if (isFinite(Number(e.n))) row.n = Number(e.n);
+      if (isFinite(Number(e.l))) row.l = Number(e.l);
+      if (isFinite(Number(e.c))) row.c = Number(e.c);
+      if (isFinite(Number(e.h))) row.h = Number(e.h);
+      o[k] = row;
+    }
+    return o;
+  }
   function vpBuildBackup282() {
     if (typeof noteFlush === "function") noteFlush();
     if (typeof lyricsFlush === "function") lyricsFlush();
@@ -18833,6 +18855,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // Pause at moments, Watch later auto-remove and length filter, fade lengths, mini player
     // side, Music mode) were not in the backup, so a restore on a new phone reset them. They
     // now ride along as validated plain strings.
+    // Round 7459: the remembered practice loops per device file go into the backup with the other per-file
+    // memories, cleaned first so a corrupt store cannot leave the device.
+    try { var lpExp7459 = localStorage.getItem("vp-lploops.v1"); if (lpExp7459 !== null) data.settings["vp-lploops.v1"] = cleanLpLoops7459(JSON.parse(lpExp7459)); } catch (e) {}
     data.settings.rawKeys = {};
     Object.keys(VP_RAW_KEYS).forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null && VP_RAW_KEYS[k].test(v)) data.settings.rawKeys[k] = v; } catch (e) {} });
     return data;
@@ -19230,6 +19255,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           ["vp-lp.v1", "vp-lp-pos.v1", "vp-lphist.v1", "vp-playback-cues.v1", "vp-ytcues.v1", "vp-lpview.v1", "vp-chapters.v1", "vp-suboff.v1", "vp-ctl-use.v1", "vp-search-hist.v1", "vp-chanmap.v1", "vp-focus.v1", "vp-scratch.v1", "vp-flip.v1", "vp-keymap.v1", "vp-tags.v1", "vp-plan.v1", "vp-review.v1", "vp-today.v1", "vp-saved-searches.v1", "vp-media-shelf346.v1", "vp-media-progress347.v1", "vp-media-collections349.v1", "vp-circuit-presets421.v1", "vp-interval-routines440.v1", "vp-offline-sessions435.v1", "vp-plresume.v1", "vp-recall.v1", "vp-activity.v1", "vp-smart.v1", "vp-profiles.v1", "vp-chintro.v1", "vp-abmem.v1", "vp-abmem.v1.o", "vp-speedmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-zoommem.v1.o", "vp-sections.v1", "vp-recent-hide.v1", "vp-resume.v1", "vp-lyrics-ui.v1", "vp-vnotes.v1", "vp-vphotos.v1", "vp-tnotes306.v1", "vp-archive388.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-pal-recent.v1", "vp-pal-pins.v1", "vp-remind517.v1"].forEach(function (k) {
             if (s[k] !== undefined) { try { if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-media-shelf346.v1")s[k]=cleanMediaShelf346(s[k]); if(k==="vp-media-progress347.v1")s[k]=cleanMediaProgress347(s[k]); if(k==="vp-media-collections349.v1")s[k]=cleanMediaCollections349(s[k]); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]); if (!impSet3314(k, JSON.stringify(s[k]))) return; if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
           });
+          // Round 7459: the remembered practice loops per device file come back with the rest of the backup,
+          // cleaned by the same function the export uses.
+          if (s["vp-lploops.v1"] !== undefined) { try { if (impSet3314("vp-lploops.v1", JSON.stringify(cleanLpLoops7459(s["vp-lploops.v1"])))) gotSettings = true; } catch (e) {} }
           if (s.rawKeys && typeof s.rawKeys === "object" && !Array.isArray(s.rawKeys)) {
             Object.keys(VP_RAW_KEYS).forEach(function (k) {
               var v = s.rawKeys[k];
