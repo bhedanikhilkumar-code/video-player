@@ -1,6 +1,9 @@
 // A row with no stable key - one of your own videos - cannot be pinned and carries no pin glyph, but
 // Shift+Enter is the documented pin shortcut and pressing it there did nothing at all: no toast, no word in
 // the live region, nothing. The refusal says so now, in the same words in both places.
+// The store this seeds is vp-library.v1 - not vp-lib.v1, which is the key an earlier probe guessed and read
+// back as an empty group that looked exactly like a broken feature. History rows need an 11-character id or
+// the library drops them at load.
 // Round 8413.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
