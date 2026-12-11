@@ -27,6 +27,21 @@ budget manufactures failures and a 55-second one manufactures more. Run those
 solo with a 90-second budget, and when a batch run reports them red, re-run them
 alone before believing it.
 
+**A window shorter than the file needs reports as a browser crash.** The ring
+set costs far more than the zoom set: 8306 and 8309 finish in about 15 seconds
+each, 8307 needs about 160, 8308 about 290, and 3575w4 about 370 - it boots four
+theme modes and each shot is a cold-tile capture at depth. Kill node at 110
+seconds and Playwright closes the browser under the in-flight `page.evaluate`,
+which surfaces as "Target page, context or browser has been closed" with an
+empty log. That line reads exactly like a page that died and it is not: an
+instrumented run of 8307 with the browser's own stderr, its exit code, a page
+crash listener and chrome RSS sampled every two seconds showed no crash event,
+no signal, no disconnect before the harness's own close, and a peak of 646 MB
+of the box's 1993. Give these files 400 seconds and read the line they print.
+Any timeout under about 400 seconds is a known-insufficient window, not a
+verdict, and no file should be called cannot-complete-here until it has had one
+run at 400 seconds or more.
+
 **Slice source text by function boundaries, and assert what you got.** Two node
 tests read functions out of `index.html` by position and both had been reporting
 nothing for months: one sliced from a function to a marker and swallowed a later
