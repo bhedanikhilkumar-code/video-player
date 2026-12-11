@@ -34,7 +34,9 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await click('.vp-undo');
   const undone = await state();
   assert.deepEqual(undone.order, ['Ll short', 'Ll longA'], 'Undo puts the order back (' + JSON.stringify(undone) + ')');
-  assert.equal(undone.label, 'Sort: longest first', 'and the button now offers the direction that would change it');
+  // Round 5645: the chip names the order on screen now (not the next direction), so after Undo it
+  // reads shortest first again - the property this test guards is the next tap below.
+  assert.equal(undone.label, 'Sort: shortest first', 'and the button names the order Undo put back');
 
   await click('#laterSortLenBtn');
   const after = await state();
