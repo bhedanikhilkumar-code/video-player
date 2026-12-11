@@ -73448,7 +73448,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var opt=sel.querySelector('option[value="file"]');
     if(m>0){
       if(!opt){ opt=document.createElement("option"); opt.value="file"; sel.insertBefore(opt, sel.firstChild); }
-      opt.textContent="From this file ("+Math.round(1000/m)+" fps)";
+      opt.textContent=T("From this file")+" ("+Math.round(1000/m)+" fps)";
       if(!lpFpsPicked7604&&sel.value!=="file") sel.value="file";
     } else {
       if(opt&&sel.value==="file") sel.value="30";
