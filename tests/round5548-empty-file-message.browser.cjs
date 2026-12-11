@@ -26,7 +26,9 @@ assert.ok(!/format your browser supports/i.test(out.after),'the message does not
 const other=await p.evaluate(async()=>{
  const input=document.getElementById('lpFile'), msg=document.getElementById('lpSessionMsg');
  const dt=new DataTransfer();
- dt.items.add(new File([new Uint8Array([1,2,3,4,5,6,7,8])], 'junk5548.mp4', {type:'video/mp4'}));
+ // round 5593 sniffs the first bytes: an mp4 ftyp box makes this media that will not decode, so
+ // the general message is the one that lands and the test does not race the sniff.
+ dt.items.add(new File([new Uint8Array([0,0,0,0x18,0x66,0x74,0x79,0x70,0x6d,0x70,0x34,0x32,0,0,0,0,1,2,3,4,5,6,7,8])], 'junk5548.mp4', {type:'video/mp4'}));
  input.files=dt.files; input.dispatchEvent(new Event('change',{bubbles:true}));
  const started=Date.now();
  while(Date.now()-started<6000){
