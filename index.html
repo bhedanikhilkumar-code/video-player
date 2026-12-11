@@ -3936,6 +3936,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Chapters restored: ": ["चैप્टर वापस आए: ", "ચેપ્ટર પાછા આવ્યા: "],
    "Per-video memory is full at 60 videos - forgot the settings for {name}.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} ની સેટિંગ્સ ભૂલાઈ ગઈ."],
    "Per-video memory is full at 60 videos - forgot the settings for {name} and {n} more.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} और {n} और की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} અને {n} વધુ ની સેટિંગ્સ ભૂલાઈ ગઈ."],
+   "restored: ": ["वापस आए: ", "પાછા આવ્યા: "],
    "The playlist list keeps 30 at most - {name} was left out of this save.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती हैं - {name} इस सेव में बाहर रह गई.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {name} આ સેવમાં બહાર રહી ગઈ."],
    "The playlist list keeps 30 at most - {n} playlists were left out of this save.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती हैं - {n} प्लेलिस्ट इस सेव में बाहर रह गईं.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {n} પ્લેલિસ્ટ આ સેવમાં બહાર રહી ગઈ."],
    "Lyrics": ["बोल", "બોલ"],
@@ -19600,10 +19601,20 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // Round 7459: the remembered practice loops per device file come back with the rest of the backup,
           // cleaned by the same function the export uses.
           if (s["vp-lploops.v1"] !== undefined) { try { if (impSet3314("vp-lploops.v1", JSON.stringify(cleanLpLoops7459(s["vp-lploops.v1"])))) gotSettings = true; } catch (e) {} }
+          // Round 7646: the per-file speed, volume and equalizer stores ride the backup as raw keys and came
+          // back silently. Count what this import actually wrote, so the result names only the ones that landed.
+          var pvNew7646 = {};
+          function pvCount7646(k, raw) {
+            if (["vp-lpspeeds.v1", "vp-lpvols.v1", "vp-lpeqs.v1", "vp-lpview.v1"].indexOf(k) < 0) return;
+            var back = null;
+            try { back = JSON.parse(localStorage.getItem(k) || "null"); } catch (eBack7646) { back = null; }
+            if (!back || typeof back !== "object") return;
+            pvNew7646[k] = Array.isArray(back) ? back.length : Object.keys(back).length;
+          }
           if (s.rawKeys && typeof s.rawKeys === "object" && !Array.isArray(s.rawKeys)) {
             Object.keys(VP_RAW_KEYS).forEach(function (k) {
               var v = s.rawKeys[k];
-              if (typeof v === "string" && VP_RAW_KEYS[k].test(v)) { if (impSet3314(k, v)) gotSettings = true; }
+              if (typeof v === "string" && VP_RAW_KEYS[k].test(v)) { if (impSet3314(k, v)) { gotSettings = true; pvCount7646(k, v); } }
             });
           }
         }
@@ -19652,6 +19663,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (binDrop7332) libBackupMsg.textContent += " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", 20) + binDrop7332 + ".";
         if (vmN7642) libBackupMsg.textContent += " " + T("Per-file memories restored: ") + vmN7642 + ".";
         if (chN7642) libBackupMsg.textContent += " " + T("Chapters restored: ") + chN7642 + ".";
+        if (pvNew7646["vp-lpspeeds.v1"]) libBackupMsg.textContent += " " + T("Speed per file") + " " + T("restored: ") + pvNew7646["vp-lpspeeds.v1"] + ".";
+        if (pvNew7646["vp-lpvols.v1"]) libBackupMsg.textContent += " " + T("Volume per file") + " " + T("restored: ") + pvNew7646["vp-lpvols.v1"] + ".";
+        if (pvNew7646["vp-lpeqs.v1"]) libBackupMsg.textContent += " " + T("Equalizer per file") + " " + T("restored: ") + pvNew7646["vp-lpeqs.v1"] + ".";
+        if (pvNew7646["vp-lpview.v1"]) libBackupMsg.textContent += " " + T("Player view") + " " + T("restored: ") + pvNew7646["vp-lpview.v1"] + ".";
         if (pnLoops3317) libBackupMsg.textContent += " " + T("Practice loops restored: ") + pnLoops3317 + ".";
         if (gotSettings) { if (!prefOk7426) { libBackupMsg.textContent += " " + T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); } else { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026"); setTimeout(function () { location.reload(); }, 1200); } }
       } catch (e) { libBackupMsg.textContent = T("That file could not be read. Use a backup file made by this app."); }
