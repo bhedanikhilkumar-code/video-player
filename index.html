@@ -50507,6 +50507,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Retry this source": ["यही स्रोत फिर खोलें", "આ જ સ્રોત ફરી ખોલો"],
     "Last good position": ["पिछली सही जगह", "છેલ્લી સારી જગ્યા"],
     "Choose a file or open a direct link first.": ["पहले फ़ाइल चुनें या सीधा लिंक खोलें.", "પહેલાં ફાઇલ પસંદ કરો કે સીધી લિંક ખોલો."],
+    "sec left": ["सेकंड बचे", "સેકન્ડ બાકી"],
     "Reloading this source...": ["यही स्रोत फिर लोड हो रहा है...", "આ જ સ્રોત ફરી લોડ થાય છે..."],
     "Chapter loop off.": ["चैप्टर लूप बंद.", "ચેપ્ટર લૂપ બંધ."],
     "Finished playing this link.": ["यह लिंक चल कर पूरा हुआ.", "આ લિંક ચાલીને પૂરી થઈ."],
@@ -50539,9 +50540,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var box = document.createElement("details"); box.id = "localRecovery346"; box.className = "faq";
     box.innerHTML = '<summary></summary><p class="hint"></p><p id="recoverySource346" style="overflow-wrap:anywhere"></p><p id="recoveryPosition346" class="hint"></p><div class="row"><button id="recoveryRetry346" type="button" class="chip"></button><button id="recoveryCancel346" type="button" class="chip" hidden></button></div><p id="recoveryMsg346" class="hint" role="status"></p>';
     anchor.after(box);
-    var retry = $("recoveryRetry346"), cancel = $("recoveryCancel346"), current = "", good = 0, pending = null, timer = null, status = "";
+    var retry = $("recoveryRetry346"), cancel = $("recoveryCancel346"), current = "", good = 0, pending = null, timer = null, tick5584 = null, status = "";
     function source() { return v.getAttribute("src") ? v.currentSrc || v.src : ""; }
-    function resetPending() { clearTimeout(timer); timer = null; pending = null; delete v.dataset.retry5571; }
+    function resetPending() { clearTimeout(timer); clearInterval(tick5584); tick5584 = null; timer = null; pending = null; delete v.dataset.retry5571; }
     // Round 5571: the player's own status line kept saying "This link has not sent any media yet
     // ... retry this source" while the card under it was already retrying, so the two surfaces
     // disagreed and one of them told the user to press a button that was already pressed. The
@@ -50574,7 +50575,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!text && empty5575) text = "This file is empty (0 bytes). Choose another file.";
       if (!text && v.error && !empty5575) text = v.error.code === 2 ? "The connection failed. Check the connection and retry this source." : v.error.code === 3 ? (v.currentTime > 0.5 ? (/^https?:/i.test(src) ? "This source stopped partway. The transfer ended before the file did. Check the connection, then retry this source." : "This source stopped partway. The file looks damaged or incomplete, so try another copy.") : "This source could not be decoded. Try another format or another copy of the file.") : (/^https?:/i.test(src) ? "This source or format is not supported here. The host may also block playback on other sites." : "This source or format is not supported here.");
       if (!text) text = !src ? "Choose a file or open a direct link first." : v.readyState < 2 ? "Waiting for playable media..." : "Ready to play";
-      $("recoveryMsg346").textContent = T(text);
+      // Round 5584: a reload can sit for 15 seconds before the card gives up, and the card said
+      // only "Reloading this source..." the whole time, so a stuck reload looked like a hang.
+      // The seconds left are shown next to it; the number is the same in every language.
+      var left5584 = pending && pending.deadline && text === "Reloading this source..." ? Math.max(0, Math.ceil((pending.deadline - Date.now()) / 1000)) : -1;
+      $("recoveryMsg346").textContent = T(text) + (left5584 >= 0 ? " (" + left5584 + " " + T("sec left") + ")" : "");
     }
     function sync() {
       var src = source();
@@ -50611,10 +50616,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     v.addEventListener("play", function () { if (status === "Source reloaded. Press Play when ready." || status === "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready.") { status = ""; paint(); } });
     retry.addEventListener("click", function () {
       var src = source(); if (!src || pending) return;
-      pending = {src:src,time:good,rate:v.playbackRate,err:v.error}; status = "Reloading this source..."; v.dataset.retry5571 = "1"; setLine5571("Reloading this source...");
+      pending = {src:src,time:good,rate:v.playbackRate,err:v.error,deadline:Date.now()+15000}; status = "Reloading this source..."; v.dataset.retry5571 = "1"; setLine5571("Reloading this source...");
       // A reload is explicitly paused, even when Soft pause is enabled.
       HTMLMediaElement.prototype.pause.call(v); v.load();
-      timer = setTimeout(function () { if (!pending) return; resetPending(); status = "The source did not become ready. Check your connection or choose the file again."; setLine5571(status); paint(); }, 15000); paint();
+      timer = setTimeout(function () { if (!pending) return; resetPending(); status = "The source did not become ready. Check your connection or choose the file again."; setLine5571(status); paint(); }, 15000); clearInterval(tick5584); tick5584 = setInterval(function () { if (pending) paint(); }, 1000); paint();
     });
     cancel.addEventListener("click", function () { resetPending(); status = "Retry cancelled. The source stays paused."; setLine5571(status); paint(); });
     ["timeupdate", "loadeddata", "loadstart", "emptied", "error", "waiting", "canplay"].forEach(function (ev) { v.addEventListener(ev, sync); });
