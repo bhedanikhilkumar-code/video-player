@@ -11641,7 +11641,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // like the full seek bar. Hidden while the player is full-size (display follows the
   // is-mini class), it pauses nothing and saves nothing. Keyboard users get a real
   // slider with arrow keys, translated label included.
-  // Round 3557 (worker 4): round 280's slider is the bottom seek strip now - the same control, with the same
+  // Round 3557: round 280's slider is the bottom seek strip now - the same control, with the same
   // role, aria values and keys, on the strip a thumb can reach. Its element, its painters and its handlers are
   // deleted rather than left behind a call that never runs. The translation rows below stay: the strip uses
   // that same label.
@@ -11781,6 +11781,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var r = miniBar.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
       var t = duration * f; manualSeek(t, dragOrigin);
     }
+    // Round 3326: the bar seeked on pointerdown only, so on a phone a tap jumped to that second but sliding
+    // along the bar did nothing. That drag lives on this strip now, which is where round 3557 moved the slider.
     miniBar.addEventListener("pointerdown", function (e) { dragOrigin = curTime; drag = true; try { miniBar.setPointerCapture(e.pointerId); } catch (x) {} seekTo(e); });
     miniBar.addEventListener("pointermove", function (e) { if (drag) seekTo(e); });
     miniBar.addEventListener("pointerup", function () { drag = false; });
