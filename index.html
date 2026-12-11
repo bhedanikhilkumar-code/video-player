@@ -71725,6 +71725,29 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   });
   // Round 5798: named so the queue can ask for the line to be worked out again after it changes
   // what the source is - see __vpFailLineRefresh5798 below.
+  // Round 8625: one answer to "what is true about this source right now", read only from the marks the app
+  // already keeps on the element - the error code, hasplayed, notMedia5737, empty8608, linkwait5560 and
+  // retry5571 - so the player line, the recovery card and the queue can be held to one state instead of three
+  // chains deciding separately. It changes no wording and no behaviour: every surface still maps the state to
+  // its own words, and the queue keeps its own advice for the same state.
+  function failState8625() {
+    var src = vid.getAttribute("src") || "";
+    if (!src) return "idle";
+    if (vid.dataset.retry5571) return "reloading";
+    if (vid.dataset.linkwait5560 === "no-media") return "waiting";
+    if (vid.error) {
+      if (vid.dataset.empty8608 === "1" && /^https?:/i.test(src)) return "empty";
+      if (vid.dataset.notMedia5737 === "1") return "notmedia";
+      if (vid.error.code === 2) return "connection";
+      if (vid.dataset.hasplayed === "yes") return "stopped";
+      if (vid.error.code === 3) return "stopped";
+      if (vid.error.code === 4) return "unsupported";
+      return "failed";
+    }
+    if (vid.readyState >= 1) return "ready";
+    return "loading";
+  }
+  window.__vpFailState8625 = failState8625;
   function failLine5570(){
     // Round 5548: a zero-byte file is not an unsupported format, but this said it was, which
     // sends the user off to transcode a file that has nothing in it. Name the real problem.
