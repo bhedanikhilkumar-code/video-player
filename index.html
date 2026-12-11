@@ -78378,7 +78378,9 @@ details.dl-more > summary::after,
 #scHelpOverlay { background: rgba(8,10,18,.42); -webkit-backdrop-filter: blur(10px) saturate(140%); backdrop-filter: blur(10px) saturate(140%); animation: r179SheetScrim .25s ease both; }
 #scHelpOverlay .sc-help-card { background: linear-gradient(160deg, rgba(255,255,255,.86), rgba(255,255,255,.7)); border: 1px solid rgba(255,255,255,.65); box-shadow: 0 24px 70px rgba(10,20,40,.34), inset 0 1px 0 rgba(255,255,255,.9); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); border-radius: 22px; animation: r179SheetIn .46s cubic-bezier(.2,.9,.3,1.14) both; transform-origin: bottom center; }
 :root[data-theme="dark"] #scHelpOverlay .sc-help-card { background: linear-gradient(160deg, rgba(44,48,56,.82), rgba(24,26,32,.72)); border-color: rgba(255,255,255,.14); box-shadow: 0 24px 70px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14); }
-#scHelpOverlay .sc-help-close { border-radius: 999px; padding: 9px 24px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px rgba(38,100,90,.28); transition: transform .2s ease; }
+/* Round 6062 fix (w2): white on the app teal (#3a8a77) measured 4.13:1, under the 4.5:1 floor for
+   this text size, so the one control that leaves the sheet was its hardest words to read. */
+#scHelpOverlay .sc-help-close { border-radius: 999px; padding: 9px 24px; background: #2f7a68; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px rgba(38,100,90,.28); transition: transform .2s ease; }
 #scHelpOverlay .sc-help-close:active { transform: scale(.95); }
 html.calm-motion #scHelpOverlay, html.calm-motion #scHelpOverlay .sc-help-card,
 html.low-fx #scHelpOverlay, html.low-fx #scHelpOverlay .sc-help-card { animation: none; }
