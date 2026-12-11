@@ -6221,7 +6221,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
   var laterShufBtn = $("laterShufBtn");
   if (laterShufBtn) laterShufBtn.addEventListener("click", function () {
-    var pool = lib.later.filter(function (it) { return !laterSnoozed(it); });
+    // Round 7389 fix: this read the raw stored list, so with Hide shorts, Only unwatched or a length filter on it
+    // queued videos the card was hiding. The card's own chips act on what the card shows.
+    var pool = laterView().filter(function (it) { return !laterSnoozed(it); });
     if (!pool.length) { showLibErr(T("Nothing active in Watch later to shuffle.")); return; }
     // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
@@ -6247,7 +6249,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
   var favShufBtn = $("favShufBtn");
   if (favShufBtn) favShufBtn.addEventListener("click", function () {
-    var pool = lib.favs.filter(function (it) { return it && typeof it.id === "string"; });
+    // Round 7389 fix: same raw-store read as the Watch later chip - the favourites shuffle follows the card now.
+    var pool = favView().filter(function (it) { return it && typeof it.id === "string"; });
     if (!pool.length) { showLibErr(T("No favourites to shuffle.")); return; }
     // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
