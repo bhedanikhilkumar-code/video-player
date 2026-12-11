@@ -72004,7 +72004,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     playLocalAt(0, false);
   });
   // Round 274: one door for "open these files" used by the drop zone (and Open with).
-  // Round 8642: the rule the drop zone has applied since 5577 - a file labelled video or audio is accepted, a
+  // Round 5577's rule - one implementation since 8644: a file labelled video or audio is accepted, a
   // file with no type and no media extension is accepted (a recording the system hands over unlabelled), and only
   // a file that is positively something else is refused - lived only inside the drop handler. The door 274 built
   // for "Open with" had no rule, so a text file or a photo became a queue row that existed only to fail. The same
@@ -81929,17 +81929,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
  window.addEventListener("dragover",function(e){if(files(e)){e.preventDefault();e.dataTransfer.dropEffect="copy";}});
  window.addEventListener("dragleave",function(e){if(files(e)){depth=Math.max(0,depth-1);if(!depth)hide();}});
  window.addEventListener("blur",hide);window.addEventListener("keydown",function(e){if(e.key==="Escape")hide();});
- window.addEventListener("drop",function(e){if(!files(e))return;e.preventDefault();hide();var all=[].slice.call(e.dataTransfer.files||[]);var ok=all.filter(function(f){var t=(f.type||"").toLowerCase(),ext=(f.name.split(".").pop()||"").toLowerCase(),hasExt=/\.[A-Za-z0-9]{1,6}$/.test(f.name);
-   // Round 5577: a dropped file was refused with "That file cannot be played here." unless its
-   // name ended in one of a short list of extensions or the browser had already labelled it as
-   // media. A recording saved without an extension, or one the system hands over with no type,
-   // was turned away even though it plays fine - and the user got a claim about a file the app
-   // never opened. Only a file that clearly is not media is refused now; anything else goes to
-   // the player, which says what really happened if it cannot be decoded.
-   if(/^(video|audio)\//.test(t))return true;
-   if(t&&t!=="application/octet-stream")return false;
-   if(!hasExt)return true;
-   return ["mp4","webm","mkv","mov","m4v","mp3","m4a","aac","ogg","oga","opus","weba","wav","flac"].indexOf(ext)>=0;});if(!ok.length){window.toast(T("That file cannot be played here."));return;}
+ window.addEventListener("drop",function(e){if(!files(e))return;e.preventDefault();hide();var all=[].slice.call(e.dataTransfer.files||[]);var ok=all.filter(window.__vpFilePlayable5577);if(!ok.length){window.toast(T("That file cannot be played here."));return;}
    // Round 5578: when a drop mixed playable files with ones that are not media, the refused
    // files vanished without a word - the user believed everything they dropped had been opened.
    // The app now says how many it left out.
