@@ -33030,6 +33030,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       cb.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); }); cr.appendChild(cb); panel.appendChild(cr);
     }
     (window.__relang = window.__relang || []).push(paint); paint();
+    // Round 8201: the panel measured the device once, when it was opened. Clearing a list while it was open left
+    // the old sizes on screen, so it re-measures on the same library change the reminder follows, and on another tab.
+    document.addEventListener("vp-lib-change", function () { if (!panel.hidden) paint(); });
+    window.addEventListener("storage", function () { if (!panel.hidden) paint(); });
     btn.addEventListener("click", function () { panel.hidden = !panel.hidden; btn.setAttribute("aria-expanded", String(!panel.hidden)); paint(); if (!panel.hidden && window.vpExpandSection) window.vpExpandSection("library"); });
   })();
 
