@@ -12,13 +12,13 @@ const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 // the import summary reports every merged list: queue, favourites, playlists, later,
 // history, stats, moments, notes, lyrics, lyric sync, channels and channel choices,
 // ratings, downloads and settings
-assert.ok(html.includes('if (ln) libBackupMsg.textContent += " " + T("Watch later restored: ") + ln + ".";'),
-  'import summary must report the Watch later count');
+assert.ok(html.includes('add7650(T("Watch later restored: ") + ln + ".", true)'),
+  'import summary must report the Watch later count (round 7650 keeps it in the line, not the ledger)');
 assert.ok(html.includes('T("Watch later restored: ")'), 'Watch later restored line exists');
 assert.ok(html.includes('"Watch later restored: "'), 'Watch later restored key registered');
 // it sits with the other restored-count lines, inside the import handler
-const hnAt = html.indexOf('if (hn) libBackupMsg.textContent += " " + T("History restored: ")');
-const lnAt = html.indexOf('if (ln) libBackupMsg.textContent += " " + T("Watch later restored: ")');
+const hnAt = html.indexOf('if (hn) add7650(T("History restored: ")');
+const lnAt = html.indexOf('if (ln) add7650(T("Watch later restored: ")');
 assert.ok(lnAt >= 0 && hnAt >= 0 && Math.abs(lnAt - hnAt) < 400, 'later count sits with history count in the import summary');
 // the export summary counts Watch later like queue, favourites and history
 assert.ok(html.includes('T("Watch later included: ")'), 'export summary reports Watch later');
