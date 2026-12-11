@@ -66836,8 +66836,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         return;
       }
       var d = isFinite(vid.duration) ? vid.duration : 0;
-      var line = d > 0 ? nm + " \u00b7 " + fmtSec3438(vid.currentTime) + " / " + fmtSec3438(d) : nm;
-      if (line !== lastLine) { phText.textContent = line; lastLine = line; }
+      // A 60-character file name wrapped to three lines at 18px and pushed the frame's waveform row out of the
+      // box, so the name is shortened in the middle - both ends still identify the file - and the full name
+      // stays on the line as its title. The time always keeps its place at the end.
+      var shown = nm.length > 40 ? nm.slice(0, 24) + "\u2026" + nm.slice(-14) : nm;
+      var line = d > 0 ? shown + " \u00b7 " + fmtSec3438(vid.currentTime) + " / " + fmtSec3438(d) : shown;
+      if (line !== lastLine) { phText.textContent = line; phText.title = nm; lastLine = line; }
       if (info && info.textContent !== nm) info.textContent = nm;
       wrote = nm;
     }

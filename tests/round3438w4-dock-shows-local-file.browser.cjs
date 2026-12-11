@@ -41,6 +41,22 @@ await p.waitForTimeout(900);
 const cleared=await snap();
 assert.equal(cleared.ph,'Enter a link above to play a video here','clearing the file puts the prompt back');
 assert.equal(cleared.info,'','and drops the now-playing title');
+// A long file name must not push the frame's own decoration out of the box at the biggest text size.
+await p.setViewportSize({width:320,height:568});
+await p.evaluate(()=>{const e=document.querySelector('#a11yBig');if(!e.checked)e.click();});
+await p.setInputFiles('#lpFile','/tmp/lecture-on-linear-algebra-part-three-final-version-2026-edited.mp4');
+await p.waitForTimeout(1800);
+const long=await p.evaluate(()=>{
+ const ph=document.getElementById('placeholder'), t=document.getElementById('phText');
+ const pb=ph.getBoundingClientRect(), tb=t.getBoundingClientRect();
+ const wave=ph.children[2]?ph.children[2].getBoundingClientRect():null;
+ return {textH:Math.round(tb.height),title:t.title,line:t.textContent,
+  waveInside:wave?((wave.y+wave.height)<=pb.y+pb.height+1):null,
+  full:'lecture-on-linear-algebra-part-three-final-version-2026-edited.mp4'};});
+assert.ok(long.textH<=60,'a long name stays within two lines at the biggest size ('+long.textH+'px)');
+assert.equal(long.waveInside,true,'the frame decoration is not pushed out of the box');
+assert.equal(long.title,long.full,'the whole file name is still available on the line ('+long.title.slice(0,20)+'...)');
+assert.ok(/0:2\d$/.test(long.line),'and the time still ends the line: '+long.line);
 assert.deepEqual(errors,[]);
 console.log('PASS The dock now says "'+playing.ph+'" instead of the link prompt, titles the mini player, follows playback, and restores the prompt when the file is cleared');
 });
