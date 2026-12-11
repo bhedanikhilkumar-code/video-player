@@ -49280,6 +49280,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           return;
         }
       }
+      // Round 7621 new: a YouTube playlist, channel, search page or the YouTube home page fell through to
+      // the link player, which pointed the video element at a page it can never play and reported the
+      // failure as "the site may not allow playing on other pages" - a policy that has nothing to do with
+      // it. Those URLs carry no video, so nothing is loaded and the line names what the thing is. The
+      // cross-site sentence below is kept for the pages where it is true.
+      if (/^(www\.|m\.)?youtube\.com(\/|$)/i.test(uHost304) || /^(www\.)?youtu\.be(\/|$)/i.test(uHost304)) {
+        message("That is a YouTube page, not a video. Open the video itself and copy its link.");
+        return;
+      }
       if (!window.__lpShowUrl303 || !window.__lpShowUrl303(u)) { message("The link player is not ready yet - pick a file once, then try the link."); return; }
       message("Opening the link…");
       watching = true; expected347 = new URL(u).href;
@@ -49302,6 +49311,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   })();
 
   TR_MSG["Direct-link status follows the language"] = ["सीधे लिंक की स्थिति चुनी भाषा में", "સીધી લિંકની સ્થિતિ પસંદ કરેલી ભાષામાં"];
+  TR_MSG["That is a YouTube page, not a video. Open the video itself and copy its link."] = ["यह YouTube का पेज है, वीडियो नहीं। वीडियो खोलकर उसका लिंक कॉपी करें।", "આ YouTubeનું પેજ છે, વીડિયો નથી. વીડિયો ખોલીને તેની લિંક કૉપી કરો."];
   window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Direct-link status follows the language", "#lpLinkRow303"); }, 1200); });
 
   TR_MSG["Close files clears the picked-file name"] = ["फ़ाइलें बंद करने पर चुना नाम भी हटता है", "ફાઇલો બંધ કરતાં પસંદ કરેલું નામ પણ દૂર થાય છે"];
