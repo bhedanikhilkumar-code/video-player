@@ -3,6 +3,10 @@
 // window. A row from two months ago, or a row with no video, made the check promise more of the bin than could
 // arrive. The test checks a file with two usable rows and two the merge refuses, then imports it and counts what
 // the bin actually holds.
+// Note on the 30-day window: it is the only rule in this sentence that depends on today rather than on the file, so
+// this count changes with the calendar where the others do not. That is correct - the import refuses an old row and
+// the check must say what the import would do - and the check runs on the device that would do the import, which is
+// the only place that answer exists.
 const assert = require('node:assert/strict'), fs = require('node:fs');
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot();
