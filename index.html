@@ -19440,6 +19440,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     n.hidden = false;
   }
   (window.__relang = window.__relang || []).push(updateNpWatched);
+  // Round 3488: the activity calendar writes a day's time too, and it had its own minute-only
+  // formatter ("720 min" for twelve hours, "1 min" for 45 seconds). It uses these words now, so
+  // one day is described the same way on every surface.
+  window.__vpFmtWatch3488 = fmtWatch;
   function fmtWatch(s) {
     s = Math.floor(s);
     if (s < 60) return s + " " + T("sec");
@@ -32503,7 +32507,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function streaks(){var cur=0,best=0,run=0,today=new Date();today.setHours(12,0,0,0);for(var i=100;i>=0;i--){var d=new Date(today.getTime()-i*86400000);if(secs(d)>=1){run++;if(run>best)best=run;}else run=0;}
     var d0=new Date(today);if(secs(d0)<1)d0=new Date(today.getTime()-86400000);while(secs(d0)>=1){cur++;d0=new Date(d0.getTime()-86400000);}return {cur:cur,best:best};}
   function level(s){return s<=0?0:s<900?1:s<3600?2:3;}
-  function mins(s){return Math.max(1,Math.round(s/60));}
+  // Round 3488 fix: this card described a day in whole minutes only, so a tap on a day with twelve
+  // hours behind it read "720 min watched" while every other line on the panel said "12 hr", and a
+  // 45 second day read "1 min" where the day rows say "45 sec". It uses the panel's own words now
+  // (exposed as __vpFmtWatch3488), with the old minute form kept as a fallback.
+  function calWords3488(s){return typeof window.__vpFmtWatch3488 === 'function' ? window.__vpFmtWatch3488(s) : Math.max(1,Math.round(s/60))+' '+T('min');}
   function paint(){card.querySelector('summary').textContent=T('Activity calendar');card.querySelector('.r239-desc').textContent=T('Each day you watched is shaded by how long. Kept for the last 100 days.');
     $('acPrev').textContent='‹';$('acPrev').setAttribute('aria-label',T('Previous month'));$('acNext').textContent='›';$('acNext').setAttribute('aria-label',T('Next month'));
     $('acTitle').textContent=mon.toLocaleDateString(loc(),{month:'long',year:'numeric'});$('acLess').textContent=T('Less');$('acMore').textContent=T('More');
@@ -32514,8 +32522,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var dim=new Date(mon.getFullYear(),mon.getMonth()+1,0).getDate(),act=0,todayK=key(new Date());
     for(var n=1;n<=dim;n++){var d=new Date(mon.getFullYear(),mon.getMonth(),n,12);var s=secs(d);if(s>=1)act++;
       var b=document.createElement('button');b.type='button';b.className='ac-d'+(key(d)===todayK?' today':'');b.dataset.l=String(level(s));b.textContent=String(n);
-      b.setAttribute('aria-label',(key(d)===todayK?T('Today')+', ':'')+d.toLocaleDateString(loc(),{day:'numeric',month:'long'})+': '+(s>=1?mins(s)+' '+T('min'):T('No watching recorded')));
-      (function(d,s,b){b.addEventListener('click',function(){var old=d.getTime()<Date.now()-100*86400000&&s<1;$('acDay').textContent=d.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})+' - '+(s>=1?mins(s)+' '+T('min')+' '+T('watched'):(old?T('Older than the 100 days kept on this device.'):T('No watching recorded')));});})(d,s,b);
+      b.setAttribute('aria-label',(key(d)===todayK?T('Today')+', ':'')+d.toLocaleDateString(loc(),{day:'numeric',month:'long'})+': '+(s>=1?calWords3488(s):T('No watching recorded')));
+      (function(d,s,b){b.addEventListener('click',function(){var old=d.getTime()<Date.now()-100*86400000&&s<1;$('acDay').textContent=d.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})+' - '+(s>=1?calWords3488(s)+' '+T('watched'):(old?T('Older than the 100 days kept on this device.'):T('No watching recorded')));});})(d,s,b);
       g.appendChild(b);}
     if(!g.__acKeys){g.__acKeys=1;g.__acApply=function(){var bs=[].slice.call(g.querySelectorAll('.ac-d'));if(!bs.length)return;if(acRove<0||acRove>=bs.length)acRove=0;for(var q=0;q<bs.length;q++)bs[q].tabIndex=(q===acRove?0:-1);};
       g.addEventListener('focusin',function(ev){var bs=[].slice.call(g.querySelectorAll('.ac-d'));var i=bs.indexOf(ev.target);if(i>=0){acRove=i;g.__acApply();}});
