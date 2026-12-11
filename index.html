@@ -2062,11 +2062,16 @@ html.mini-left #playerDock.is-mini { inset: auto auto calc(16px + env(safe-area-
    area reached up into the control row, which deliberately takes its own touches, and the dock ended
    1px below the line, so a finger aiming at the line hit the controls above or nothing below - measured
    by walking elementFromPoint down the centre in 1px steps, only a 5px band hit the line. The line has
-   its own strip now: the bar box is 22px tall with the 5px line drawn down its middle, so the whole
-   strip seeks. The dock grows 17px, paid for with 2px of the row's top padding (6 -> 4) and its own
-   space, and no control loses any of its 44px. The frame is untouched. */
+   its own strip now: the bar box is 20px tall with the 5px line drawn down its middle, so the whole
+   strip seeks. The dock grows 15px, which is the whole of its budget, and nothing else moves: no
+   control loses any of its 44px and the frame keeps its height. */
 #playerDock.is-mini #miniBar { height: 20px; background: transparent; }
-#playerDock.is-mini #miniBar::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); height: 5px; border-radius: 3px; background: var(--soft); }
+/* Round 3554 (worker 4): the track was the soft surface colour - measured from the dock's own pixels it
+   sat at 1.09:1 in the light theme and 1.10:1 in the dark one, so the seek control had no visible extent
+   until something had been played into it. WCAG 1.4.11 asks 3:1 for the parts needed to see a control.
+   The track takes half the dock's own ink, which lands at 4.0:1 light and 5.2:1 dark and follows every
+   theme, including ones added later. The old colour stays first as a fallback. */
+#playerDock.is-mini #miniBar::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); height: 5px; border-radius: 3px; background: var(--soft); background: color-mix(in srgb, currentColor 50%, transparent); }
 #playerDock.is-mini #miniBar i { position: absolute; top: 50%; transform: translateY(-50%); height: 5px; }
 #playerDock.is-mini #miniBar:active { height: 20px; }
 #playerDock.is-mini #miniBar:active::before, #playerDock.is-mini #miniBar:active i { height: 8px; }
