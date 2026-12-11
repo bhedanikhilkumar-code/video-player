@@ -71167,6 +71167,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // With Count in on, Restart waits three beats - and any adjustment, Escape or a tap cancels it, so a pass
   // can never start while the user is still changing the loop.
   var lpCountIn7566=false,lpCountTimer7566=null,lpCountLeft7566=0;
+  // Round 7567: checking a passage is a different job from drilling it. Play once runs from A to B and stops
+  // there - no repeat, no pass counted - so a passage can be heard before a drill is set on it.
+  var lpOnce7567=false;
+  function lpOncePaint7567(){ var b=$("lpPlayOnce7567"); if(!b)return; b.setAttribute("aria-pressed",String(lpOnce7567)); b.classList.toggle("active",lpOnce7567); }
+  function lpOnceStop7567(){ if(!lpOnce7567)return; lpOnce7567=false; lpOncePaint7567(); }
   function countInStop7566(){ if(lpCountTimer7566!==null){clearInterval(lpCountTimer7566);lpCountTimer7566=null;} lpCountLeft7566=0; var m=$("lpCountInMsg7566"); if(m){m.hidden=true;m.textContent="";} }
   function countInStart7566(){
     if(loopA===null||!lpCountIn7566)return;
@@ -71204,6 +71209,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 7556: one tap starts the drill over - playhead on A, pass count back to the first pass, and
     // the speed back to where the ladder began - instead of three separate fixes by hand.
     if($("lpRestartDrill7556")){$("lpRestartDrill7556").textContent=T("Restart drill");$("lpRestartDrill7556").disabled=loopA===null;}
+    if($("lpPlayOnce7567")){$("lpPlayOnce7567").textContent=T("Play once");$("lpPlayOnce7567").disabled=(loopA===null||loopB===null);}
     // Round 7558: framing a passage to the note usually needs one end moved a fraction of a second, which
     // used to mean setting both ends again. These move one end by a quarter second, held to repeat.
     if($("lpTrimLab7558"))$("lpTrimLab7558").textContent=T("Trim:");
@@ -71296,6 +71302,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       try{var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
     });
     host.appendChild(b);
+    var once=document.createElement("button");once.type="button";once.className="chip";once.id="lpPlayOnce7567";once.disabled=true;
+    once.setAttribute("aria-pressed","false");
+    once.addEventListener("click",function(){
+      if(loopA===null||loopB===null)return;
+      countInStop7566();
+      lpOnce7567=true; lpOncePaint7567();
+      try{vid.currentTime=Math.max(0,Math.min(loopA,(vid.duration||loopA)));}catch(e){}
+      try{var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
+    });
+    host.appendChild(once);
     loopText();
   })();
   (function(){
@@ -71464,6 +71480,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   })();
   vid.addEventListener("timeupdate",function(){
     if(loopA===null||loopB===null||vid.paused||vid.currentTime<loopB)return;
+    if(lpOnce7567){ lpOnce7567=false; lpOncePaint7567(); try{vid.pause();}catch(e){} loopText(); return; }
     lpLadderTick();
     if(lpLoopLimit>0){lpLoopCount++;if(lpLoopCount>=lpLoopLimit){var n=lpLoopLimit;var msg557=lpDrillDone(n);lpLadderReset();resetLocalLoop();toast(msg557);return;}}
     vid.currentTime=loopA;loopText();
@@ -71507,7 +71524,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     (window.__relang = window.__relang || []).push(paintBtn); paintBtn();
   })();
   // A practice range belongs to this open file, never the next file.
-  var showBeforeLoop=show;show=function(url,local){resetLocalLoop();lpDrillLast7563="";countInStop7566();showBeforeLoop(url,local);};
+  var showBeforeLoop=show;show=function(url,local){resetLocalLoop();lpDrillLast7563="";countInStop7566();lpOnceStop7567();showBeforeLoop(url,local);};
   (window.__relang=window.__relang||[]).push(loopText);loopText();
 
 
