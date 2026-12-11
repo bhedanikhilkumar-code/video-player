@@ -12786,7 +12786,6 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     else if (k === "h" || k === "H") { var fvB = $("favBtn"); if (fvB && curId) fvB.click(); else handled = false; }
     else if (k === "g" || k === "G") { var gjI = $("jumpInput"); if (gjI && curId) { try { gjI.scrollIntoView({block: "center"}); } catch (err) {} gjI.focus(); gjI.select(); toast(T("Type a time like 1:23, then press Enter")); } else handled = false; }
     else if (k === "u" || k === "U") usUndoSeek();
-    else if (k === "d" || k === "D") dkThemeToggle();
     else if (k === "q" || k === "Q") qFindPlaying();
     else if (k === "i" || k === "I") iCopyTitle();
     else if (k === "z" || k === "Z") zSkipRemove();
@@ -12948,6 +12947,21 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     savePrefs(); applyTheme();
     toast(darkNow ? T("Theme: Light") : T("Theme: Dark"));
   }
+  // Round 8416: the shortcut sheet names D with no condition - "switch between dark and light theme" - but
+  // the key only reached a handler while a link video was loaded: the local-file handler let D through on
+  // purpose as an app-wide key, the link handler answered it after a guard that returned with no link, and
+  // nothing answered it with no video at all. Driven: nothing happened in either state. It has its own
+  // listener now, outside every player's branch, quiet while a text box has focus as the sheet's own note
+  // requires. dkThemeToggle already flips to the opposite of the theme in effect, so from Auto it always
+  // does what its words say, and it toasts the new theme with the strings the theme button uses.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "d" && e.key !== "D") return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var el = e.target;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    e.preventDefault();
+    dkThemeToggle();
+  });
 
   // Q to find it in the queue (round 162): in a long queue the video that is playing can sit
   // far off-screen. Press Q and the page scrolls the Up next list to that row and rings it
