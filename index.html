@@ -29220,7 +29220,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var when = "";
     if (d.exportedAt) { var dt = new Date(d.exportedAt); if (!isNaN(dt.getTime())) { var locB = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US"; when = dt.toLocaleDateString(locB, { day: "numeric", month: "short", year: "numeric" }); } }
     var cnt = function (a) { return Array.isArray(a) ? a.length : 0; };
-    var nMom = d.moments && typeof d.moments === "object" && !Array.isArray(d.moments) ? Object.keys(d.moments).length : 0;
+    // Round 7663: this counted videos that have moments, while the export line and the restore line count the
+    // moments themselves - the same file read "Moments included: 4" on export and "Moments 2" here.
+    var nMom = 0;
+    if (d.moments && typeof d.moments === "object" && !Array.isArray(d.moments)) Object.keys(d.moments).forEach(function (k) { if (Array.isArray(d.moments[k])) nMom += d.moments[k].length; });
     var nNotes = d.notes && typeof d.notes === "object" && !Array.isArray(d.notes) ? Object.keys(d.notes).length : 0;
     var parts = [T("Queue") + " " + cnt(d.queue), T("Favourites") + " " + cnt(d.favourites || d.favs), T("Watch later") + " " + cnt(d.later), T("Playlists") + " " + cnt(d.playlists)];
     if (nMom) parts.push(T("Moments") + " " + nMom);
@@ -29237,7 +29240,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (cnt(d.channels)) parts.push(T("Channels") + " " + cnt(d.channels));
     if (objLen(d.ratings)) parts.push(T("Ratings") + " " + objLen(d.ratings));
     if (objLen(d.lyrics)) parts.push(T("Lyrics") + " " + objLen(d.lyrics));
-    if (objLen(d.practiceLoops)) parts.push(T("Practice loops") + " " + objLen(d.practiceLoops));
+    // Round 7663: loops, not the videos that hold them - the export and the restore line both count loops.
+    var nLoopsChk7663 = 0;
+    if (d.practiceLoops && typeof d.practiceLoops === "object" && !Array.isArray(d.practiceLoops)) Object.keys(d.practiceLoops).forEach(function (k) { if (Array.isArray(d.practiceLoops[k])) nLoopsChk7663 += d.practiceLoops[k].length; });
+    if (nLoopsChk7663) parts.push(T("Practice loops") + " " + nLoopsChk7663);
     if (cnt(d.dlHistory)) parts.push(T("Downloads") + " " + cnt(d.dlHistory));
     // Round 7335 fix: the checker stopped at downloads, so a backup whose only saved content was
     // the Recently removed bin, the lyrics sync or a per-channel speed, quality, volume or caption
