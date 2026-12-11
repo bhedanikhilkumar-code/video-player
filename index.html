@@ -9239,6 +9239,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Stats copied": ["आंकड़े कॉपी हुए", "આંકડા કૉપી થયા"],
     "Could not copy. Try again.": ["कॉपी नहीं हो सका. फिर कोशिश करें.", "કૉપી થઈ શક્યું નહીં. ફરી પ્રયાસ કરો."]
   });
+  // Round 3458 fix: the copy chip and the saved text file listed the card's lines in a fixed order of
+  // their own, which drifted from the card as lines were added (the two month comparison lines sat
+  // above the per-play line, the hour lines above the insights line). Both now read the lines in the
+  // order they appear on the card, so a paste or a file reads in the same order as the screen.
+  window.__vpStatsLineOrder3458 = function (ids) {
+    var els = [];
+    ids.forEach(function (id) { var el = $(id); if (el) els.push(el); });
+    return els.sort(function (a, b) { return (a.compareDocumentPosition(b) & 4) ? -1 : 1; });
+  };
   var statsCopyBtn = $("statsCopyBtn");
   if (statsCopyBtn) {
     statsCopyBtn.addEventListener("click", function () {
@@ -9251,7 +9260,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       renderStats();
       var lines = [];
       // Round 3454 fix: the copy chip skipped the insights line and the weekly goal line the card shows.
-      ["statsTotal", "statsToday", "statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsLastMonth", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsPeakHour", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"].forEach(function (id) { var el = $(id); if (el && !el.hidden && el.textContent.trim()) lines.push(el.textContent.trim()); });
+      window.__vpStatsLineOrder3458(["statsTotal", "statsToday", "statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsLastMonth", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsPeakHour", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"]).forEach(function (el) { if (!el.hidden && el.textContent.trim()) lines.push(el.textContent.trim()); });
       if (!lines.length) { toast(T("Watch some videos first, then copy your stats.")); return; }
       var text = "📊 " + T("My watch stats") + "\n" + lines.join("\n");
       function done(ok) { toast(ok ? T("Stats copied") : T("Could not copy. Try again.")); }
@@ -19929,8 +19938,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // Round 3422 fix: the saved file skipped the two goal lines, so the daily and weekly goal
     // progress and the streak the card shows were missing from the file saved to compare later.
     // Both are copied from the card like the other lines, so they cannot drift apart.
-    ["statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsLastMonth", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsPeakHour", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"].forEach(function (id) { // Round 3452 fix: the Top channels line on the card was missing from the saved file. // Round 3443 fix: the insights line (average per active day, finish rate, most replayed) was on the card but missing from the saved file.
-      var lineEl = $(id); if (lineEl && !lineEl.hidden && lineEl.textContent) lines.push(lineEl.textContent);
+    window.__vpStatsLineOrder3458(["statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsLastMonth", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsPeakHour", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"]).forEach(function (id) { // Round 3452 fix: the Top channels line on the card was missing from the saved file. // Round 3443 fix: the insights line (average per active day, finish rate, most replayed) was on the card but missing from the saved file.
+      if (!id.hidden && id.textContent) lines.push(id.textContent);
     });
     lines.push("");
     lines.push(T("Last 7 days") + ":");
