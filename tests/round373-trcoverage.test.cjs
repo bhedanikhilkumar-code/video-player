@@ -39,6 +39,23 @@ for (const vn of guardVars) {
 for (const m of all.matchAll(/vpTrAdd\(\s*(\{(?:[^{}]|\{[^{}]*\})*?\})\s*\)/g)) {
   try { const o = eval("(" + m[1] + ")"); Object.keys(o).forEach((k) => keys.add(k)); } catch (e) {}
 }
+// Round 6120 (w2): two rows are built on a local object and merged in one call - `var tr = {};
+// tr["Key"] = [...]; window.vpTrAdd(tr);` - and the same with a declared literal passed to
+// vpTrAdd. The audit saw neither shape, so a row written that way looked missing and the gate
+// would fail on a key that does have a row. Checked with a scratch probe before changing this:
+// an inline vpTrAdd({...}) row passed, both variable shapes failed, and after this change both
+// pass while a key with no row at all still fails.
+const mergedVars = new Set();
+for (const m of all.matchAll(/vpTrAdd\s*\(\s*([A-Za-z_$][\w$]*)\s*\)/g)) mergedVars.add(m[1]);
+for (const m of all.matchAll(/Object\.assign\(\s*TR_MSG\s*,\s*([A-Za-z_$][\w$]*)\s*\)/g)) mergedVars.add(m[1]);
+for (const vn of mergedVars) {
+  const esc = vn.replace(/\$/g, "\\$");
+  for (const m of all.matchAll(new RegExp(esc + "\\[\\s*\"((?:\\\\.|[^\"])*)\"\\s*\\]\\s*=\\s*\\[", "g"))) { const k = unescD(m[1]); if (k !== null) keys.add(k); }
+  for (const m of all.matchAll(new RegExp(esc + "\\[\\s*'((?:\\\\.|[^'])*)'\\s*\\]\\s*=\\s*\\[", "g"))) keys.add(unescS(m[1]));
+  for (const m of all.matchAll(new RegExp(esc + "\\.([A-Za-z_$][\\w$]*)\\s*=\\s*\\[", "g"))) keys.add(m[1]);
+  const declRe = new RegExp("var\\s+" + esc + "\\s*=\\s*(\\{(?:[^{}]|\\{[^{}]*\\})*?\\});", "g");
+  for (const dm of all.matchAll(declRe)) { try { const o = eval("(" + dm[1] + ")"); Object.keys(o).forEach((k) => keys.add(k)); } catch (e) {} }
+}
 const li = all.indexOf("TR_MSG = {");
 if (li >= 0) {
   let depth = 0, j = all.indexOf("{", li); const start = j;
