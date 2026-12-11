@@ -19956,6 +19956,33 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var dSecs = Math.floor(stats.days[dayKey(dt)] || 0);
       lines.push(dt.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" }) + ": " + (dSecs > 0 ? fmtWatch(dSecs) : T("No watching")));
     }
+    // Round 3460 feature: the saved file listed the last seven days and the videos, but nothing
+    // summed the months, which is the span a person looks back over. A "By month" section lists
+    // every month still on the device with its total and its days that had watching. A month the
+    // device only holds part of - because the 100-day window cut it or tracking began inside it -
+    // says where it starts, so a part month is never read as a full one.
+    if (typeof TR_MSG === "object") Object.assign(TR_MSG, { "By month": ["\u092e\u0939\u0940\u0928\u0947 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0aae\u0ab9\u0abf\u0aa8\u0abe \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"], "(from {date})": ["({date} \u0938\u0947)", "({date} \u0aa5\u0ac0)"] });
+    var byMon = {}, monCut = dayKey(new Date(Date.now() - 100 * 86400000)), monFirst = stats.firstDay || "";
+    Object.keys(stats.days).forEach(function (k) {
+      var v = Math.floor(stats.days[k] || 0); if (v <= 0) return;
+      var mp = k.slice(0, 7);
+      if (!byMon[mp]) byMon[mp] = { s: 0, n: 0 };
+      byMon[mp].s += v; byMon[mp].n++;
+    });
+    var monKeys = Object.keys(byMon).sort().reverse();
+    if (monKeys.length) {
+      lines.push("");
+      lines.push(T("By month") + ":");
+      monKeys.forEach(function (mp) {
+        var y2 = parseInt(mp.slice(0, 4), 10), m2 = parseInt(mp.slice(5, 7), 10) - 1;
+        var mStart = dayKey(new Date(y2, m2, 1));
+        var from = mStart;
+        if (monCut > from) from = monCut;
+        if (monFirst && monFirst > from) from = monFirst;
+        var tail = from > mStart ? " " + T("(from {date})").replace("{date}", new Date(from + "T00:00:00").toLocaleDateString(loc, { day: "numeric", month: "short" })) : "";
+        lines.push(new Date(y2, m2, 1).toLocaleDateString(loc, { month: "long", year: "numeric" }) + ": " + fmtWatch(byMon[mp].s) + " \u00b7 " + byMon[mp].n + " " + T(byMon[mp].n === 1 ? "day" : "days") + tail);
+      });
+    }
     // Round 3453 feature: channel and tag lists, as the panel's breakdown buttons show them.
     if (typeof window.__vpBreakdownLines3453 === "function") { try { window.__vpBreakdownLines3453().forEach(function (l) { lines.push(l); }); } catch (e) {} }
     var tops = ids0.map(function (id) { var v = stats.videos[id]; return { id: id, secs: v.secs || 0, plays: v.plays || 0, title: v.title || titleFor(id) || (T("Video ") + id) }; }).sort(function (a, b) { return b.secs - a.secs; }).slice(0, 10);
