@@ -67,17 +67,22 @@ check('speed', handlers('lpSpd', /playbackRate\s*=\s*(-?[\d.]+)/), (n) => n, 55)
 // element. The two numbers are the same value and nothing makes them stay equal, so a helper that
 // rounds one of them is a chip that behaves differently depending on whether the helper loaded.
 const speedById = new Map(handlers('lpSpd', /playbackRate\s*=\s*(-?[\d.]+)/).map((c) => [c.id, c.value]));
+let speedWithHelper = 0;
 for (const line of lines) {
   const id = line.match(/\$\("(lpSpd[A-Za-z0-9]*Btn)"\)/);
   if (!id) continue;
   const viaHelper = line.match(/__vpSetRate3364\(([\d.]+)\)/);
-  if (!viaHelper) continue;
+  // Both paths have to exist. Deleting one leaves a chip that sets the speed one way only, and this
+  // checks presence rather than order - which path runs first is not something a text check can know.
+  if (!viaHelper) { failures.push(id[1] + ': no longer sets the speed through the shared helper'); continue; }
+  speedWithHelper++;
   const viaElement = speedById.get(id[1]);
   if (viaElement === undefined) { failures.push(id[1] + ': sets the speed through the helper but has no fallback'); continue; }
   if (Math.abs(Number(viaHelper[1]) - viaElement) > 1e-9) {
     failures.push(id[1] + ': the helper is asked for ' + viaHelper[1] + ' but the fallback sets ' + viaElement);
   }
 }
+assert.equal(speedWithHelper, counts.speed, 'every speed chip sets the rate through the helper as well as on the element: ' + speedWithHelper + ' of ' + counts.speed);
 
 // Seconds: "Back 15 seconds" and the 15 inside Math.max(0, (t||0) - 15).
 check('back', handlers('lpBack', /-\s*([\d.]+)\)/), (n) => n, 55);
