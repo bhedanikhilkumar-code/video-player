@@ -46070,13 +46070,6 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "more entries": ["\u0914\u0930 \u090f\u0902\u091f\u094d\u0930\u0940", "\u0ab5\u0aa7\u0ac1 \u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0"],
     "Nothing stored yet.": ["\u0905\u092d\u0940 \u0915\u0941\u091b \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u0948.", "\u0ab9\u0a9c\u0ac0 \u0a95\u0a82\u0a88 \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0ac1\u0a82 \u0aa8\u0aa5\u0ac0."]
   });
-  // Round 6078 (w2): two keys reached T() with no row, so they stayed English in Hindi and
-  // Gujarati - the Playlist name fallback and the second sentence of the lock card hint.
-  // Found by diffing every T("...") literal in the app against the table.
-  Object.assign(TR_MSG, {
-    "Playlist": ["\u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f", "\u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f"],
-    "Locking pauses playback. Unlock, then press Play to continue.": ["\u0932\u0949\u0915 \u0915\u0930\u0928\u0947 \u0938\u0947 \u092a\u094d\u0932\u0947\u092c\u0948\u0915 \u0930\u0941\u0915 \u091c\u093e\u0924\u093e \u0939\u0948\u0964 \u0905\u0928\u0932\u0949\u0915 \u0915\u0930\u0947\u0902, \u092b\u093f\u0930 \u091c\u093e\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u091a\u0932\u093e\u090f\u0901 \u0926\u092c\u093e\u090f\u0901\u0964", "\u0ab2\u0ac9\u0a95 \u0a95\u0ab0\u0ab5\u0abe\u0aa5\u0ac0 \u0aaa\u0acd\u0ab2\u0ac7\u0aac\u0ac7\u0a95 \u0a85\u0a9f\u0a95\u0ac7 \u0a9b\u0ac7. \u0a85\u0aa8\u0ab2\u0ac9\u0a95 \u0a95\u0ab0\u0acb, \u0aaa\u0a9b\u0ac0 \u0a9a\u0abe\u0ab2\u0ac1 \u0ab0\u0abe\u0a96\u0ab5\u0abe \u0a9a\u0ab2\u0abe\u0ab5\u0acb \u0aa6\u0aac\u0abe\u0ab5\u0acb."]
-  });
   (function () {
     var card = $("storageCard298"), rows = $("storageRows298"), hint = $("storageHint298"), sum = $("storageSum298");
     if (!card || !rows) return;
@@ -52001,7 +51994,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       pending = {src:src,time:good,rate:v.playbackRate,err:v.error,deadline:Date.now()+15000}; v.dataset.reload5587 = "1"; delete v.dataset.fail5594; status = "Reloading this source..."; v.dataset.retry5571 = "1"; setLine5571("Reloading this source...");
       // A reload is explicitly paused, even when Soft pause is enabled.
       HTMLMediaElement.prototype.pause.call(v); v.load();
-      timer = setTimeout(function () { if (!pending) return; delete v.dataset.reload5587; resetPending(); var src5701 = pending.src || source(); delete v.dataset.reload5587; resetPending(); status = gaveUpLine5701(src5701); setLine5571(status); paint(); }, 15000); clearInterval(tick5584); tick5584 = setInterval(function () { if (pending) paint(); }, 1000); paint();
+      timer = setTimeout(function () { if (!pending) return; var src5701 = pending.src || source(); delete v.dataset.reload5587; resetPending(); status = gaveUpLine5701(src5701); setLine5571(status); paint(); }, 15000); clearInterval(tick5584); tick5584 = setInterval(function () { if (pending) paint(); }, 1000); paint();
     });
     cancel.addEventListener("click", function () { delete v.dataset.reload5587; resetPending(); status = "Retry cancelled. The source stays paused."; setLine5571(status); paint(); });
     // Round 5597: a cancelled retry leaves the source unplayable, and pressing Play then did
@@ -68717,11 +68710,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   vid.addEventListener("loadedmetadata", function () {
     var lk7547 = lpLoopKey7547(), lm7547 = lk7547 ? lpLoops7547()[lk7547] : null;
     if (lm7547 && typeof lm7547.a === "number" && typeof lm7547.b === "number" && vid.duration > 0 && lm7547.b <= vid.duration + 0.5) {
-      loopA = lm7547.a; loopB = lm7547.b; lpLoopCount = 0;
-      // Round 7549: the count comes back with the loop. A row saved before this round has no count,
-      // so it comes back as an endless loop instead of a broken one.
-      lpLoopLimit = [0, 2, 3, 5, 10].indexOf(lm7547.n) >= 0 ? lm7547.n : 0;
-      loopText();
+      loopA = lm7547.a; loopB = lm7547.b; lpLoopCount = 0; loopText();
       toast(T("Remembered loop back: ") + lfmt(lm7547.a) + " - " + lfmt(lm7547.b));
     }
     // the chip reads the key of the file that just opened, so it repaints with every file
@@ -70646,13 +70635,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     row.setAttribute("role","group");row.setAttribute("aria-labelledby","lpLoopCountLab278");
     [0,2,3,5,10].forEach(function(n){
       var c=document.createElement("button");c.type="button";c.className="chip";c.dataset.n=n;c.textContent=n===0?"∞":n+"×";
-      c.addEventListener("click",function(){
-        lpLoopLimit=n;lpLoopCount=0;loopText();
-        // Round 7549: changing the count while this file's loop is remembered updates the stored row,
-        // so the next open brings back the count you last chose rather than the one saved earlier.
-        var kk7549=lpLoopKey7547();
-        if(kk7549&&lpLoops7547()[kk7549]&&loopA!==null&&loopB!==null)lpLoopSave7547(loopA,loopB);
-      });
+      c.addEventListener("click",function(){lpLoopLimit=n;lpLoopCount=0;loopText();});
       row.appendChild(c);lpLoopChips.push(c);
     });
     box.insertBefore(row,$("lpLoopMsg"));
@@ -70674,13 +70657,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var c = 0; for (var i = 0; i < localFiles.length; i++) { if (localFiles[i] && localFiles[i].name === nm) c++; }
     return c > 1;
   };
-  // Round 7549: the repeat count belongs to the remembered loop. A passage drilled ten times came back
-  // as an endless loop because only A and B were stored, so the row now carries the count as well.
   function lpLoopSave7547(a, b) {
     var k = lpLoopKey7547(); if (!k) return false;
     var o = lpLoops7547();
     delete o[k];
-    if (a != null && b != null) o[k] = { a: a, b: b, n: lpLoopLimit };
+    if (a != null && b != null) o[k] = { a: a, b: b };
     var ks = Object.keys(o); while (ks.length > 25) delete o[ks.shift()];
     try { localStorage.setItem(LPLOOP7547, JSON.stringify(o)); return true; } catch (e) { return false; }
   }

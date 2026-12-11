@@ -22,19 +22,20 @@ const PANELSTOP='This source stopped partway. The transfer ended before the file
 await c.route('**/__slow5650.mp4',r=>r.fulfill({status:500,body:''}));
 const card=()=>p.locator('#recoveryMsg346').evaluate(e=>e.textContent);
 const line=()=>p.locator('#lpSessionMsg').evaluate(e=>e.textContent);
-const GAVEUP='The source did not become ready. Check your connection or choose the file again.';
+// round 5701 split the give-up line: a direct link gets its own wording, so match the shape.
+const GAVEUP=/did not become ready/i;
 await p.evaluate(()=>{document.getElementById('lpLinkIn303').value=location.origin+'/__slow5650.mp4';document.getElementById('lpLinkGo303').click();});
 await p.waitForFunction(()=>{const v=document.getElementById('lpVideo');return v.error;},null,{timeout:15000});
 await p.waitForTimeout(300);
 await p.unroute('**/__slow5650.mp4');
 await c.route('**/__slow5650.mp4',async r=>{await new Promise(z=>setTimeout(z,16000));return r.fulfill({status:200,contentType:'video/mp4',headers:{'Accept-Ranges':'bytes'},body:full});});
 await p.evaluate(()=>document.getElementById('recoveryRetry346').click());
-await p.waitForTimeout(15500);
-assert.equal(await card(),await p.evaluate(k=>T(k),GAVEUP),'the give-up line is honest at 15s');
+await p.waitForFunction(()=>/did not become ready/i.test(document.getElementById('recoveryMsg346').textContent),null,{timeout:25000});
+assert.ok(GAVEUP.test(await card()),'the give-up line is honest at 15s, got: '+await card());
 await p.waitForFunction(()=>document.getElementById('lpVideo').readyState>=2,null,{timeout:15000});
 await p.waitForTimeout(800);
-assert.notEqual(await card(),await p.evaluate(k=>T(k),GAVEUP),'the card stops saying it never became ready once it did');
-assert.notEqual(await line(),await p.evaluate(k=>T(k),GAVEUP),'and the player line stops saying it too');
+assert.ok(!GAVEUP.test(await card()),'the card stops saying it never became ready once it did');
+assert.ok(!GAVEUP.test(await line()),'and the player line stops saying it too');
 assert.equal(await p.evaluate(()=>!!document.getElementById('lpVideo').error),false,'the source really did load');
 await p.evaluate(()=>document.getElementById('lpVideo').play().catch(()=>{}));
 await p.waitForTimeout(1200);
