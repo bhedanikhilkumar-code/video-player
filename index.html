@@ -29026,7 +29026,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (!tagOpen3451) return;
     rows.slice(0, 10).forEach(function (r) {
       var row = document.createElement("div"); row.className = "hint"; row.setAttribute("role", "listitem");
-      row.textContent = r.name + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + Math.round(r.s / taggedSecs * 100) + "%";
+      // Round 7524 fix: the tag rows printed a share that rounds to nothing as "0%" beside a tag
+      // with a whole minute of watching, the same contradiction round 7517 removed from the
+      // channel rows. A tag under a percent says "<1%" now.
+      var pct7524 = Math.round(r.s / taggedSecs * 100);
+      row.textContent = r.name + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + (pct7524 === 0 ? T("<1%") : pct7524 + "%");
       tagList3451.appendChild(row);
     });
     var note = document.createElement("div"); note.className = "hint"; note.textContent = T("of time on tagged videos. A video with several tags counts for each.");
@@ -29044,7 +29048,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var cr = Object.keys(byChan).map(function (c) { return { name: c, s: byChan[c] }; }).filter(function (r) { return r.s >= 60; }).sort(function (x, y) { return y.s - x.s; });
     var section = function (title, rows, sum, note) {
       out.push(""); out.push(T(title) + ":");
-      rows.slice(0, 10).forEach(function (r) { out.push(r.name + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + Math.round(r.s / sum * 100) + "%"); });
+      // Round 7524 fix: the saved file kept the old rounded share, so a channel or tag the card
+      // shows as "<1%" was written into the file as "0%" - the file no longer matches the card.
+      rows.slice(0, 10).forEach(function (r) { var p = Math.round(r.s / sum * 100); out.push(r.name + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + (p === 0 ? T("<1%") : p + "%")); });
       out.push(T(note));
     };
     if (cr.length >= 2) { var cs = 0; cr.forEach(function (r) { cs += r.s; }); section("Channel breakdown", cr, cs, "of time on videos with a known channel"); }
