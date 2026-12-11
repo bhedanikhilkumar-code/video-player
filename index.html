@@ -19853,9 +19853,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // text, What's new and feature finder included.
     var ppEl = $("statsPerPlay");
     if (ppEl) {
-      var ppOk = hasAny && stats.plays >= 3 && stats.total > 0;
+      // Round 7516 fix: with three plays and less than three seconds in total the line read
+      // "Average per play: 0 sec" while the totals line directly above it refuses to print a zero
+      // second (round 3485) and the saved file and the copy both follow that line. The average now
+      // needs a whole second to show, the same rule, and the copy and the file drop it with it.
+      var ppSecs7516 = Math.floor(stats.total / stats.plays);
+      var ppOk = hasAny && stats.plays >= 3 && ppSecs7516 > 0;
       ppEl.hidden = !ppOk;
-      ppEl.textContent = !ppOk ? "" : T("Average per play") + ": " + fmtWatch(Math.floor(stats.total / stats.plays)) + " \u00b7 " + stats.plays + " " + (stats.plays === 1 ? T("play") : T("plays"));
+      ppEl.textContent = !ppOk ? "" : T("Average per play") + ": " + fmtWatch(ppSecs7516) + " \u00b7 " + stats.plays + " " + (stats.plays === 1 ? T("play") : T("plays"));
     }
     // Best day in Watch stats (round 221 new 5): the week comparison says how this week is
     // going and the calendar shows the shape, but neither answers the simple question - what
