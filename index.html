@@ -50192,11 +50192,25 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   });
   (function () {
     var anchor = $("vphotoRow298") || $("vnoteRow294"); if (!anchor || !anchor.parentNode) return;
+    // Round 8217: three readers of vp-tnotes306.v1 each carried their own idea of a usable timed note. The
+    // player's own list demanded a finite numeric time and deleted anything else from the store; the find
+    // card accepted any row with text; the search card turned a missing time into 0:00 and offered it as a
+    // jump. One rule now, and it reads a time stated as a digits-only string the way the download store
+    // does, so a note written by another build is not thrown away over its JSON type.
+    window.__vpNoteUsable8217 = function (n) {
+      if (!n || typeof n !== "object" || Array.isArray(n)) return null;
+      if (typeof n.x !== "string") return null;
+      var t = n.t;
+      if (typeof t === "string" && /^[0-9]+$/.test(t)) { var k = Number(t); if (isFinite(k) && k <= 9007199254740991) t = k; }
+      if (typeof t !== "number" || !isFinite(t)) return null;
+      n.t = Math.floor(t);
+      return n;
+    };
     var TN_KEY = "vp-tnotes306.v1", tnotes = {}, openBox = false, lastVid = "";
     try { var tnIn = JSON.parse(localStorage.getItem(TN_KEY) || "null"); if (tnIn && typeof tnIn === "object" && !Array.isArray(tnIn)) tnotes = tnIn; } catch (e) {}
     // Round 457 fix 1 (cont.): the library card (round 382) and the other readers of this store read
     // localStorage on their own, so damaged entries are also cleaned out of the stored copy once here.
-    (function () { var dirty = false; Object.keys(tnotes).forEach(function (k) { var a = tnotes[k]; if (!Array.isArray(a)) { delete tnotes[k]; dirty = true; return; } var ok = a.filter(function (n) { return n && typeof n === "object" && typeof n.t === "number" && isFinite(n.t) && typeof n.x === "string"; }); if (ok.length !== a.length) { dirty = true; if (ok.length) tnotes[k] = ok; else delete tnotes[k]; } }); if (dirty) { try { localStorage.setItem(TN_KEY, JSON.stringify(tnotes)); } catch (e) {} } })();
+    (function () { var dirty = false; Object.keys(tnotes).forEach(function (k) { var a = tnotes[k]; if (!Array.isArray(a)) { delete tnotes[k]; dirty = true; return; } var ok = a.filter(window.__vpNoteUsable8217); if (ok.length !== a.length) { dirty = true; if (ok.length) tnotes[k] = ok; else delete tnotes[k]; } }); if (dirty) { try { localStorage.setItem(TN_KEY, JSON.stringify(tnotes)); } catch (e) {} } })();
     // Round 466 fix 3: the timestamp notes had the same two-tab flaw as voice and photo notes (fixes 1
     // and 2) - written whole from this tab's memory, so the tab that saved last wiped (or brought back)
     // the other tab's notes. A save now merges only the videos this tab changed into what is stored, and
@@ -50226,7 +50240,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // cleared by hand. Unusable entries are now dropped when a video's notes are read; good notes stay.
     function notesFor(id) {
       var a = tnotes[id]; if (!Array.isArray(a)) return [];
-      var ok = a.filter(function (n) { return n && typeof n === "object" && typeof n.t === "number" && isFinite(n.t) && typeof n.x === "string"; });
+      var ok = a.filter(window.__vpNoteUsable8217);
       if (ok.length === a.length) return a;
       if (ok.length) tnotes[id] = ok; else delete tnotes[id];
       return ok;
@@ -50391,12 +50405,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var arr = allF383[id]; if (!Array.isArray(arr)) return;
         var vt = (titleFor(id) || "").toLowerCase();
         arr.forEach(function (n) {
-          if (!n || typeof n.x !== "string") return;
+          if (!window.__vpNoteUsable8217(n)) return;
           if (n.x.toLowerCase().indexOf(q) < 0 && vt.indexOf(q) < 0) return;
           total++;
           if (hits >= 8) return;
           hits++;
-          var tF = Math.max(0, Math.floor(Number(n.t) || 0));
+          var tF = n.t;
           var txt = n.x.length > 40 ? n.x.slice(0, 40) + "\u2026" : n.x;
           var go = document.createElement("button"); go.type = "button"; go.className = "chip";
           go.textContent = "\u25b6 " + (titleFor(id) || (T("Video ") + id)) + " - " + fmt(tF) + " " + txt;
@@ -50495,13 +50509,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (!okId388(id) || !Array.isArray(tn[id])) return;
         var vt = title388(id).toLowerCase();
         tn[id].forEach(function (n) {
-          if (!n || typeof n.x !== "string") return;
+          if (!window.__vpNoteUsable8217(n)) return;
           if (n.x.toLowerCase().indexOf(q) < 0 && vt.indexOf(q) < 0) return;
           total++;
           if (g2 >= perStore || shown >= cap) return;
           if (!g2) addGroup388("Timed notes");
           g2++; shown++;
-          var tF = Math.max(0, Math.floor(Number(n.t) || 0));
+          var tF = n.t;
           addHit388("\u25b6 " + title388(id) + " - " + fmt(tF) + " " + clip388(n.x, 30), T("Timed notes") + " " + fmt(tF), function () { goAt388(id, tF); });
         });
       });
