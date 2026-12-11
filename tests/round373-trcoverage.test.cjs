@@ -64,6 +64,63 @@ if (li >= 0) {
 }
 if (keys.size < 4000) { console.error("FAIL: key extraction looks broken, only " + keys.size + " keys"); process.exit(1); }
 
+// Round 6121 (w2): one key, two rows, and the last row silently wins for every caller. That is how
+// the colour-vision strength chip came to read the theme's word for Light instead of its own: its
+// row was written later in the file but lost to the older theme row, and nothing said so. The
+// global table now has one row per key, and this guard keeps it that way. Only the GLOBAL table
+// counts: a card's own local table is allowed its own words for the same English key, so the scan
+// is limited to the objects that merge into TR_MSG.
+const spanOf = (body, braceAt) => {
+  let depth = 0;
+  for (let i = braceAt; i < body.length; i++) {
+    if (body[i] === "{") depth++;
+    else if (body[i] === "}") { depth--; if (!depth) return [i - (i - braceAt), i + 1]; }
+  }
+  return null;
+};
+const rowsByKey = new Map();
+const scanBody = (body) => {
+  const gSpans = [];
+  const pushObj = (at) => {
+    const j = body.indexOf("{", at);
+    if (j < 0) return;
+    let depth = 0;
+    for (let i = j; i < body.length; i++) {
+      if (body[i] === "{") depth++;
+      else if (body[i] === "}") { depth--; if (!depth) { gSpans.push([j, i + 1]); return; } }
+    }
+  };
+  for (const m of body.matchAll(/Object\.assign\(\s*TR_MSG\s*,\s*\{/g)) pushObj(m.index);
+  for (const m of body.matchAll(/vpTrAdd\s*\(\s*\{/g)) pushObj(m.index);
+  const gvars = new Set();
+  for (const gm of body.matchAll(/Object\.keys\(\s*([A-Za-z_$][\w$]*)\s*\)\.forEach\(\s*function\s*\([^)]*\)\s*\{[^}]*?TR_MSG\[[^\]]*\]\s*=\s*[A-Za-z_$][\w$]*\[[^\]]*\]/g)) gvars.add(gm[1]);
+  for (const m of body.matchAll(/vpTrAdd\s*\(\s*([A-Za-z_$][\w$]*)\s*\)/g)) gvars.add(m[1]);
+  for (const m of body.matchAll(/Object\.assign\(\s*TR_MSG\s*,\s*([A-Za-z_$][\w$]*)\s*\)/g)) gvars.add(m[1]);
+  for (const vn of gvars) {
+    const esc = vn.replace(/\$/g, "\\$");
+    for (const dm of body.matchAll(new RegExp("var\\s+" + esc + "\\s*=\\s*\\{", "g"))) pushObj(dm.index);
+  }
+  const li = body.indexOf("TR_MSG = {");
+  if (li >= 0) pushObj(li);
+  // Offsets are per script block, so a span only ever matches rows in its own block.
+  const rowRe = /"((?:[^"\\]|\\.){2,400})":\s*\[\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\]/g;
+  for (const m of body.matchAll(rowRe)) {
+    if (!gSpans.some(([s, e]) => s <= m.index && m.index < e)) continue;
+    const key = unescD(m[1]); if (key === null) continue;
+    const hi = unescD(m[2]), gu = unescD(m[3]);
+    if (hi === null || gu === null) continue;
+    if (!rowsByKey.has(key)) rowsByKey.set(key, []);
+    rowsByKey.get(key).push(hi + "\u0000" + gu);
+  }
+};
+blocks.forEach(scanBody);
+const conflicting = [...rowsByKey.entries()].filter(([, v]) => new Set(v).size > 1).map(([k]) => k).sort();
+if (conflicting.length) {
+  console.error("FAIL: " + conflicting.length + " keys have two global rows with different words (the last one silently wins):");
+  conflicting.forEach((k) => console.error(" - " + JSON.stringify(k)));
+  process.exit(1);
+}
+
 // collect literal T("...") / T('...') calls
 const used = new Set();
 for (const m of all.matchAll(/[^A-Za-z0-9_.]T\(\s*"((?:\\.|[^"]){2,120})"\s*\)/g)) { const k = unescD(m[1]); if (k !== null) used.add(k); }
