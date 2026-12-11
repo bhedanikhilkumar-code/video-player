@@ -56416,7 +56416,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // same actions queue rows have.
         ul.appendChild(buildItem(item, T("\u2606 Save"), function () { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id); }, null, false, [
           { label: T("Play next"), fn: function (it) { queuePlayNext(it); } },
-          { label: "+ " + T("Queue"), aria: T("Add to queue"), fn: function (it) { var n = queueAdd(it.id); toast(n > 0 ? T("Added to queue") : T("Nothing new to add: those videos are already in your queue.")); } }
+          { label: "+ " + T("Queue"), aria: T("Add to queue"), fn: function (it) { var n = queueAdd(it.id); toast(n > 0 ? T("Added to queue") : (queueAddLastFull ? T("The queue is full at 50 videos.") : T("Nothing new to add: those videos are already in your queue."))); } }
         ]));
       });
       list478.appendChild(ul);
