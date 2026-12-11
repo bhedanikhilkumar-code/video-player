@@ -81725,6 +81725,12 @@ section.collapsible .note>:first-child{padding-right:42px}
   var st = document.createElement("style");
   st.textContent = "html.vp-land-on body{overflow:hidden}"
     + "#landExit7578{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));z-index:76;min-height:44px;min-width:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(12,16,24,.74);color:#fff;font-size:15px;font-weight:700;touch-action:manipulation}"
+    // Round 7582 (vp-land-no-chrome-7582): the stage is a video and nothing else. The sleep pill sat behind it
+    // and the toast floated over it, so a message about something else covered the picture the person had just
+    // made full-screen. Both stay out of the way while the stage is up; a toast still on its timer comes back
+    // when the stage gives the page back, and the timer keeps running whether its pill is on screen or not.
+    + "html.vp-land-on #vpToast{display:none!important}"
+    + "html.vp-land-on #sleepPill{visibility:hidden!important}"
     + "html.vp-land-lp #lp{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;z-index:75!important;display:block!important;overflow:hidden!important;content-visibility:visible!important;contain:none!important;transform:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}"
     + "html.vp-land-lp #lp *:not(#lpVideo){visibility:hidden!important}"
     + "html.vp-land-lp #lpVideo{visibility:visible!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:100%!important;margin:0!important;border-radius:0!important;background:#000!important;object-fit:contain!important;z-index:1!important}"
