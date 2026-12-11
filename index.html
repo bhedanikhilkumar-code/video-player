@@ -75082,18 +75082,34 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var img = document.createElement("img"); img.alt = "";
         var u = URL.createObjectURL(row.blob); urls285.push(u); img.src = u;
         b.appendChild(img);var caption=document.createElement('span');caption.className='lp-gal-caption492';b.appendChild(caption);labelThumb285(b,row,index);
-        b.addEventListener("click", function () { open285(row); });
+        b.addEventListener("click", function () { open285(row, b); });
         grid.appendChild(b);
       });
     }).catch(function () {if(generation494!==renderGeneration494)return;galleryReadError494=true;galleryRetry494.hidden=false;cmpReset492();refreshCompare492([]);if(slide494.open)slideClose494();slideLabels494();say('Saved frames could not be read. Check browser storage access, then retry.');});
   }
-  function open285(row) {
+  // Round 3516 (worker 4): the viewer is a modal, but closing it left focus on the page body, so a keyboard user
+  // who opened a frame lost their place in the grid. It remembers what opened it and gives focus back; when that
+  // frame is gone (deleted while open, and the grid rebuilt without it) it falls back to the gallery's header,
+  // which is always on screen.
+  var returnFocus285 = null;
+  function open285(row, fromBtn285) {
     if(viewImg.src)URL.revokeObjectURL(viewImg.src);
     cur285 = row;viewImg.alt=row.name||T("Saved frames");nameInput492.value=row.name||'';nameNotice492('');nameTitle492.textContent=row.name||T('Saved frames');
     viewImg.src = URL.createObjectURL(row.blob);
+    returnFocus285 = fromBtn285 || document.activeElement;
     view.hidden = false;view.showModal();window.dispatchEvent(new Event("resize"));$("lpGalClose285").focus();
   }
-  function close285() { if(view.open)view.close();view.hidden = true; if (viewImg.src) URL.revokeObjectURL(viewImg.src); viewImg.removeAttribute("src"); cur285 = null;window.dispatchEvent(new Event("resize")); }
+  function close285() {
+    if(view.open)view.close();view.hidden = true; if (viewImg.src) URL.revokeObjectURL(viewImg.src); viewImg.removeAttribute("src"); cur285 = null;window.dispatchEvent(new Event("resize"));
+    var back285 = returnFocus285; returnFocus285 = null;
+    // A modal dialog hands focus back on its own when it closes, and it does that after this handler returns, so
+    // the restore waits a turn. The frame it came from may also be gone (deleted while open) or hidden behind a
+    // closed gallery card - either way the header takes the focus, because it is always on screen.
+    setTimeout(function () {
+      var target285 = (back285 && back285.focus && document.body.contains(back285) && back285.getClientRects().length) ? back285 : $("lpGalSum285");
+      if (target285 && target285.focus) { try { target285.focus(); } catch (e) {} }
+    }, 0);
+  }
   view.addEventListener("cancel",function(e){e.preventDefault();close285();});
   view.addEventListener("keydown",function(e){if(e.key!=="Tab")return;var buttons=Array.from(view.querySelectorAll("button:not([disabled]),input:not([disabled])")),first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
   nameRow492.addEventListener('submit',function(e){e.preventDefault();if(!cur285||nameSave492.disabled)return;var id=cur285.id,name=nameInput492.value.trim().slice(0,80);nameSave492.disabled=true;tx('readwrite',function(s){var r=s.get(id);r.onsuccess=function(){var row=r.result;if(row){if(name)row.name=name;else delete row.name;s.put(row);}};return r;}).then(function(row){if(!cur285||cur285.id!==id)return;if(!row){nameNotice492('This saved frame no longer exists.');return;}cur285.name=name;viewImg.alt=name||T('Saved frames');nameTitle492.textContent=name||T('Saved frames');grid.querySelectorAll('button').forEach(function(btn){if(btn._frame285&&btn._frame285.id===id){btn._frame285.name=name;labelThumb285(btn,btn._frame285,btn._index285);}});refreshCompare492(compareRows492);nameNotice492('Name saved on this device. Frames and their names are not in the app backup.');},function(){if(cur285&&cur285.id===id)nameNotice492('Frame name could not be saved. Try again.');}).finally(function(){nameSave492.disabled=false;});});
