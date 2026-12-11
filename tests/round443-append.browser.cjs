@@ -1,4 +1,4 @@
-const __vpListenAuto=(srv,port)=>new Promise((res,rej)=>{const bad=e=>{if(e&&e.code==='EADDRINUSE'){srv.removeListener('error',bad);srv.listen(0,res);}else rej(e);};srv.once('error',bad);srv.listen(port,()=>{srv.removeListener('error',bad);res();});});
+const __vpListenAuto=(srv,port)=>new Promise((res,rej)=>{const bad=e=>{if(e&&e.code==='EADDRINUSE'){srv.removeListener('error',bad);srv.listen(0,'127.0.0.1',res);}else rej(e);};srv.once('error',bad);srv.listen(port,'127.0.0.1',()=>{srv.removeListener('error',bad);res();});});
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),assert=require('node:assert/strict');
 let origin=process.env.VP_TEST_ORIGIN||'';
 const root=path.resolve(__dirname,'..'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'vp443-media-')),demo=path.join(dir,'demo.mp4');
