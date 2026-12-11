@@ -4361,8 +4361,36 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // Undo could not share a line - the text collapsed to a 53px ribbon and the Undo chip hung
   // outside the card. Short notes keep their single line; only a note that overflows stacks
   // its message above its buttons.
+  function fitNoteLines3392() {
+    // Round 7513 (vp-note-lines-7513): on a small phone the room above the dock is shorter
+    // than a long note, and the note grew off the top of the screen - the start of the message
+    // was cut off, and a passive note cannot be scrolled back. Cap the message to the lines
+    // that fit and leave its buttons whole; a note that already fits is untouched.
+    var txt = toastEl.querySelector(".vp-toast-text3391");
+    if (!txt) return;
+    txt.style.display = ""; txt.style.webkitBoxOrient = ""; txt.style.webkitLineClamp = ""; txt.style.overflow = "";
+    if (toastEl.classList.contains("vp-note-indock")) return;
+    // Measure the room from the note's own bottom offset, not from its box: the entrance
+    // animation slides the note up 16px, so a box measured at show time sits too low.
+    var box = toastEl.getBoundingClientRect();
+    var room = (window.innerHeight || 0) - (parseFloat(getComputedStyle(toastEl).bottom) || 0) - 8;
+    if (box.height <= room) return;
+    var lh = parseFloat(getComputedStyle(txt).lineHeight) || 19;
+    var chrome = box.height - txt.getBoundingClientRect().height;
+    var lines = Math.max(1, Math.floor((room - chrome) / lh));
+    txt.style.display = "-webkit-box";
+    txt.style.webkitBoxOrient = "vertical";
+    txt.style.overflow = "hidden";
+    for (var i = 0; i < 8; i++) {
+      txt.style.webkitLineClamp = String(lines);
+      if (toastEl.getBoundingClientRect().height <= room) break;
+      if (lines <= 1) break;
+      lines -= 1;
+    }
+  }
   function fitNote3392() {
     if (!toastEl) return;
+    fitNoteLines3392();
     toastEl.classList.remove("vp-note-stack");
     if (!inlineToast3391.matches || toastEl.classList.contains("vp-note-indock")) return;
     if (!document.querySelector("#playerDock.is-mini")) return;
