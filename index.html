@@ -19866,6 +19866,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // Round 207 fix: importing the same backup twice used to add every playlist again as "Name (2)", "Name (3)".
           // A playlist with the same name and the same videos in the same order is already here - skip it.
           if (playlists.some(function (q) { return q.name === nm && q.items.length === items.length && q.items.every(function (it, ix) { return it.id === items[ix].id; }); })) return;
+          // Round 8234: nothing readable in it means nothing to add - an empty playlist named after a list the
+          // person cannot fill is work they have to notice and delete.
+          if (!items.length) return;
           if (playlists.length >= PL_MAX) { pcapN3320++; return; }
           if (uniqPl7340.length > 50) plItemDrop8228 += uniqPl7340.length - 50;
           var base = nm, k = 2; while (plFind(nm) >= 0) { nm = (base.slice(0, 34) + " (" + k + ")"); k++; }
@@ -34546,7 +34549,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
     rd.onload=function(){var d=null;try{d=parseBackupSecurity(rd.result);}catch(er){libBackupMsg.textContent=T('That file could not be read. Use a backup file made by this app.');return;}
       if(!d||typeof d!=='object'||typeof window.vpConfirm!=='function'){go();return;}
       var fv=Array.isArray(d.favourites)?d.favourites:d.favs;
-      var pn=0;(Array.isArray(d.playlists)?d.playlists:[]).forEach(function(p){if(!p||typeof p.name!=='string'||!Array.isArray(p.items))return;var items=p.items.filter(validItem);var same=playlists.some(function(q){return q.name===p.name&&q.items.length===items.length&&q.items.every(function(it,ix){return it.id===items[ix].id;});});if(!same&&playlists.length+pn<PL_MAX)pn++;});
+      var pn=0;(Array.isArray(d.playlists)?d.playlists:[]).forEach(function(p){if(!p||typeof p.name!=='string'||!Array.isArray(p.items))return;var items=p.items.filter(validItem);/* Round 8234: a playlist with nothing readable in it is not added, so it is not promised either. */if(!items.length)return;var same=playlists.some(function(q){return q.name===p.name&&q.items.length===items.length&&q.items.every(function(it,ix){return it.id===items[ix].id;});});if(!same&&playlists.length+pn<PL_MAX)pn++;});
       // Round 8233: a history row marked keep goes past the cap in the import, so the preview must count it apart
       // from the rows the cap can refuse - otherwise a device at its cap is told "History +0" and then receives them,
       // and the refused count claims rows that are not refused at all.
