@@ -72648,6 +72648,14 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var rec = parseFloat(vid.dataset.lenKnown8812);
     return (isFinite(rec) && rec > 0) ? rec : null;
   }
+  // Round 8813: the loop card and the file-info panel kept their own copy of the question "how long is this file",
+  // so on a file whose length only the offscreen learner knew, the bar read "0:13 / 0:39" while Set B said "The
+  // length is not known yet". Every length read in that card asks this one function now.
+  function elementKnowsLen8813() { return isFinite(vid.duration) && vid.duration > 0; }
+  function loopLen8813() {
+    if (typeof knownLen8812 === "function") return knownLen8812();
+    return (isFinite(vid.duration) && vid.duration > 0) ? vid.duration : null;
+  }
   function recordLen8812(d) {
     if (!vid || !(isFinite(d) && d > 0)) return;
     if (isFinite(vid.duration) && vid.duration > 0) return;          // the element wins over anything recorded
@@ -74893,7 +74901,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       if(target===null||target===undefined)return false;
       var s=snap7615(target);
       try{vid.pause();}catch(e){}
-      try{vid.currentTime=Math.max(0,Math.min(s.t,(vid.duration||s.t)));}catch(e){}
+      try{vid.currentTime=Math.max(0,Math.min(s.t,(loopLen8813()||s.t)));}catch(e){}
       loopText();
       var msg=$("lpLoopMsg");
       if(msg) msg.textContent = s.frame===null
@@ -74931,7 +74939,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     b.addEventListener("click",function(){
       if(loopA===null)return;
       lpLadderReset(); lpLoopCount=0; lpDrillStart=vid.playbackRate||1;
-      try{vid.currentTime=Math.max(0,Math.min(loopA,(vid.duration||loopA)));}catch(e){}
+      try{vid.currentTime=Math.max(0,Math.min(loopA,(loopLen8813()||loopA)));}catch(e){}
       loopText();
       if(lpCountIn7566){countInStart7566();return;}
       try{var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
@@ -74942,7 +74950,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     once.addEventListener("click",function(){
       if(loopA===null||loopB===null)return;
       lpOnce7567=true; lpOnceKey7575=lpOnceKeyNow7575(); lpOncePaint7567();
-      try{vid.currentTime=Math.max(0,Math.min(loopA,(vid.duration||loopA)));}catch(e){}
+      try{vid.currentTime=Math.max(0,Math.min(loopA,(loopLen8813()||loopA)));}catch(e){}
       // Round 7573: with Count in on, Play once started the pass straight away - the one place in the loop
       // box that ignored the count the user had turned on. It waits for the count like Restart drill does,
       // and the single pass still stops at B.
@@ -74982,7 +74990,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       if(d==="a-"){ if(loopA===null)return; loopA=Math.max(0,rnd7558(loopA-trimStep7569)); }
       else if(d==="a+"){ if(loopA===null||loopB===null)return; if(loopA+trimStep7569>loopB-GAP7558)return; loopA=rnd7558(loopA+trimStep7569); }
       else if(d==="b-"){ if(loopA===null||loopB===null)return; if(loopB-trimStep7569<loopA+GAP7558)return; loopB=rnd7558(loopB-trimStep7569); }
-      else { if(loopB===null)return; var lim=Math.max(0,(vid.duration||loopB)-0.05); if(loopA!==null&&loopB+trimStep7569>lim)return; loopB=rnd7558(Math.min(lim,loopB+trimStep7569)); }
+      else { if(loopB===null)return; var lim=Math.max(0,(loopLen8813()||loopB)-0.05); if(loopA!==null&&loopB+trimStep7569>lim)return; loopB=rnd7558(Math.min(lim,loopB+trimStep7569)); }
       paint7558();
     }
     function stop7558(){ if(hold7558!==null){clearInterval(hold7558);hold7558=null;} }
@@ -75053,7 +75061,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     function sizeHere7565(){
       if(lpCountTimer7566!==null)countInStop7566();
       if(loopA===null||loopB===null)return;
-      var dur=vid.duration||0, t=vid.currentTime||0, len=loopB-loopA, c=(loopA+loopB)/2;
+      var dur=loopLen8813()||0, t=vid.currentTime||0, len=loopB-loopA, c=(loopA+loopB)/2;
       if(!(len>0)||!(dur>0))return;
       // Round 7576: Halve here with the playhead outside the loop did nothing and said nothing, which
       // reads as a broken chip. It now says where the playhead has to be, like the shift-drag hint does.
@@ -75068,7 +75076,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     function size7562(factor){
       if(lpCountTimer7566!==null)countInStop7566();
       if(loopA===null||loopB===null)return;
-      var dur=vid.duration||0, len=loopB-loopA, c=(loopA+loopB)/2, next=len*factor;
+      var dur=loopLen8813()||0, len=loopB-loopA, c=(loopA+loopB)/2, next=len*factor;
       if(!(len>0)||!(dur>0))return;
       if(next<GAP7562){ tooSmall7577(); return; }
       if(next>dur-0.1)next=dur-0.1;
@@ -75112,7 +75120,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       loopA=lpRerun7579.a; loopB=lpRerun7579.b; lpLoopLimit=lpRerun7579.limit;
       lpLadder=lpRerun7579.ladder; lpLadderCap=lpRerun7579.cap; lpLadderHold=lpRerun7579.hold;
       lpLoopCount=0; lpLadderPass=0; lpLadderBase=lpLadder?(vid.playbackRate||1):null;
-      try{vid.currentTime=Math.max(0,Math.min(loopA,(vid.duration||loopA)));}catch(e){}
+      try{vid.currentTime=Math.max(0,Math.min(loopA,(loopLen8813()||loopA)));}catch(e){}
       loopText(); lpLadderPaint(); if(window.__vpLoopTypedSync7550)window.__vpLoopTypedSync7550();
       if(lpCountIn7566){ countInStart7566(); return; }
       try{var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
@@ -75184,11 +75192,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // not - a MediaRecorder webm, or anything still being written, reports Infinity. The guard that refused it
   // silently is gone: pressing a control and having the card behave as if you had not is the worst of the three
   // ways to say no, and there was nothing to say no to.
-  $("lpSetA").addEventListener("click",function(){loopUndoClose7568();if(isFinite(vid.duration)&&vid.duration<=0)return;loopA=vid.currentTime;loopB=null;lpLoopCount=0;loopText();});
+  $("lpSetA").addEventListener("click",function(){loopUndoClose7568();var la8813=loopLen8813();if(la8813&&la8813<=0)return;loopA=vid.currentTime;loopB=null;lpLoopCount=0;loopText();});
   // Round 8802: B is the end of the passage, so it is placed against the file's length - and while that length
   // is not known the card says so instead of arming a loop it cannot place. The sentence carries the way
   // forward, because a refusal without one reads as a bug in a card that has already explained how to set a loop.
-  $("lpSetB").addEventListener("click",function(){if(loopA===null)return;if(!isFinite(vid.duration)||vid.duration<=0){$("lpLoopMsg").textContent=T("The length is not known yet - play a moment, then set B.");return;}if(vid.currentTime<loopA+.5){$("lpLoopMsg").textContent=T("Choose B after A.");return;}loopB=vid.currentTime;lpLoopCount=0;lpDrillStart=vid.playbackRate||1;lpDrillLast7563="";loopText();});
+  $("lpSetB").addEventListener("click",function(){if(loopA===null)return;var lb8813=loopLen8813();if(!lb8813){$("lpLoopMsg").textContent=T("The length is not known yet - play a moment, then set B.");return;}if(vid.currentTime<loopA+.5){$("lpLoopMsg").textContent=T("Choose B after A.");return;}loopB=vid.currentTime;lpLoopCount=0;lpDrillStart=vid.playbackRate||1;lpDrillLast7563="";loopText();});
   $("lpLoopClear").addEventListener("click",function(){
     var snap7568=(loopA===null)?null:{a:loopA,b:loopB,count:lpLoopCount,limit:lpLoopLimit,ladder:lpLadder,cap:lpLadderCap,hold:lpLadderHold};
     lpLadderReset(); resetLocalLoop();
@@ -75219,9 +75227,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     function ts(x){return typeof fmt==="function"?fmt(Math.floor(x)):Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");}
     function sync(){ia.value=loopA!==null?ts(loopA):"";ib.value=loopB!==null?ts(loopB):"";}
     ["lpSetA","lpSetB","lpLoopClear"].forEach(function(id){$(id).addEventListener("click",function(){setTimeout(sync,0);});});
-    function parse(el){var t=typeof window.vpParseTime==="function"?window.vpParseTime(el.value):NaN;if(!isFinite(t)||t<0||!isFinite(vid.duration)||t>vid.duration){$("lpLoopMsg").textContent=T("Type a time like 1:23, inside the file.");sync();return null;}return t;}
-    ia.addEventListener("change",function(){if(!ia.value.trim()){resetLocalLoop();sync();return;}var t=parse(ia);if(t===null)return;loopA=t;loopB=null;lpLoopCount=0;loopText();sync();});
-    ib.addEventListener("change",function(){if(!ib.value.trim()){loopB=null;loopText();sync();return;}if(loopA===null){$("lpLoopMsg").textContent=T("Set the loop start first.");sync();return;}var t=parse(ib);if(t===null)return;if(t<loopA+.5){$("lpLoopMsg").textContent=T("Choose B after A.");sync();return;}loopB=t;lpLoopCount=0;loopText();sync();});
+    function parse(el){var t=typeof window.vpParseTime==="function"?window.vpParseTime(el.value):NaN;var pl8813=loopLen8813();if(!isFinite(t)||t<0||!pl8813||(t>pl8813&&elementKnowsLen8813())){$("lpLoopMsg").textContent=T("Type a time like 1:23, inside the file.");sync();return null;}return t;}
+    ia.addEventListener("change",function(){if(!ia.value.trim()){resetLocalLoop();sync();return;}var t=parse(ia);if(t===null)return;var ca8813=loopLen8813();if(ca8813&&t>ca8813)t=ca8813;loopA=t;loopB=null;lpLoopCount=0;loopText();sync();});
+    ib.addEventListener("change",function(){if(!ib.value.trim()){loopB=null;loopText();sync();return;}if(loopA===null){$("lpLoopMsg").textContent=T("Set the loop start first.");sync();return;}var t=parse(ib);if(t===null)return;var cb8813=loopLen8813();if(cb8813&&t>cb8813)t=cb8813;if(t<loopA+.5){$("lpLoopMsg").textContent=T("Choose B after A.");sync();return;}loopB=t;lpLoopCount=0;loopText();sync();});
   })();
   vid.addEventListener("timeupdate",function(){
     if(window.__vpLoopHold7609)return;
@@ -75253,9 +75261,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       var lines = [T("Name") + ": " + (f.name || "-")];
       if (Number.isSafeInteger(f.size) && f.size >= 0) { var unit = f.size >= 1073741824 ? "GiB" : f.size >= 1048576 ? "MiB" : f.size >= 1024 ? "KiB" : "B", divisor = unit === "GiB" ? 1073741824 : unit === "MiB" ? 1048576 : unit === "KiB" ? 1024 : 1; lines.push(T("Size") + ": " + (unit === "B" ? String(f.size) + " B" : (f.size / divisor).toFixed(1) + " " + unit + " (" + f.size + " B)")); }
       if (f.type) lines.push(T("Type") + ": " + f.type);
-      if (isFinite(vid.duration) && vid.duration > 0) {
-        lines.push(T("Length") + ": " + lfmt(vid.duration));
-        if (f.size) lines.push(T("Bitrate") + ": ~" + Math.round(f.size * 8 / vid.duration / 1000) + " kbps");
+      var infoLen8813 = loopLen8813();
+      if (infoLen8813) {
+        lines.push(T("Length") + ": " + lfmt(infoLen8813));
+        if (f.size) lines.push(T("Bitrate") + ": ~" + Math.round(f.size * 8 / infoLen8813 / 1000) + " kbps");
       }
       if (vid.videoWidth) lines.push(T("Picture") + ": " + vid.videoWidth + " × " + vid.videoHeight + " px");
       panel.textContent = lines.join("\n");
@@ -75306,9 +75315,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   $("lpJumpForm").addEventListener("submit",function(e){
     e.preventDefault();var raw=$("lpJump").value.trim(), parts=raw.split(":"), t=0;
     var rel=/^[+-]/.test(raw)?(raw.charAt(0)==="-"?-1:1):0;t=window.vpParseTime?window.vpParseTime(rel?raw.slice(1):raw):NaN;
-    if(rel&&isFinite(t)&&isFinite(vid.duration)){t=Math.max(0,vid.currentTime+rel*t);if(t>=vid.duration)t=Math.max(0,vid.duration-1);}
+    var jl8813=loopLen8813();if(rel&&isFinite(t)&&jl8813){t=Math.max(0,vid.currentTime+rel*t);if(t>=jl8813)t=Math.max(0,jl8813-1);}
     if(!isFinite(t)){ window.lpSay3451("lpJumpMsg", "Use m:ss or h:mm:ss within this file.");return; }
-    if(!isFinite(vid.duration)||t>=vid.duration){window.lpSay3451("lpJumpMsg", "Use m:ss or h:mm:ss within this file.");return;}
+    if(!jl8813||t>=jl8813){window.lpSay3451("lpJumpMsg", "Use m:ss or h:mm:ss within this file.");return;}
     resetLocalLoop();vid.currentTime=t;window.lpSay3451("lpJumpMsg", null, lfmt(t));$("lpJump").setAttribute("aria-invalid","false");
   });
   var lpFpsPicked7604=false;
