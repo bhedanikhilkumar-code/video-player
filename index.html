@@ -73594,8 +73594,15 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   var lpMd92 = $("lpMidBtn"); if (lpMd92) lpMd92.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 2; toast(T("Jump to the middle"), 1000); });
   // Round 93: the Jump near the end button moves the open file to one second before its end.
   var lpEn93 = $("lpEndBtn"); if (lpEn93) lpEn93.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!isFinite(v.duration) || v.duration <= 0) return; v.currentTime = Math.max(0, v.duration - 1); toast(T("Jump near the end"), 1000); });
+  // Round 8815: one clock for the copy chips. Round 94 formatted the length with the hour in it and round 123's
+  // total-length chip formatted its own m:ss, so on a 1:01:40 file that chip copied "30:50 / 61:40" while the
+  // length chip, the position chip and the bar on the same screen all said 1:01:40. Both chips ask this now.
+  function lpClock8815(x) {
+    var n = Math.max(0, Math.floor(x || 0)), h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60), ss = n % 60;
+    return (h ? h + ":" + (m < 10 ? "0" : "") + m : m) + ":" + (ss < 10 ? "0" : "") + ss;
+  }
   // Round 94: the Copy video length button copies how long the open file is.
-  var lpCl94 = $("lpCopyLenBtn"); if (lpCl94) lpCl94.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!isFinite(v.duration) || v.duration <= 0) return; var n = Math.floor(v.duration), hh = Math.floor(n / 3600), mm = Math.floor(n % 3600 / 60), ss = n % 60, txt = (hh ? hh + ":" + (mm < 10 ? "0" : "") + mm : mm) + ":" + (ss < 10 ? "0" : "") + ss; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
+  var lpCl94 = $("lpCopyLenBtn"); if (lpCl94) lpCl94.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!isFinite(v.duration) || v.duration <= 0) return; var txt = lpClock8815(v.duration); try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 95: the Play from the start button restarts the open file and plays it.
   var lpPs95 = $("lpPlayStartBtn"); if (lpPs95) lpPs95.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   // Round 96: the Play or pause button switches the open file between playing and paused.
@@ -73662,7 +73669,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // Round 122: the Mute and go to start button silences the open file and returns to its start.
   var lpMs122 = $("lpMuteStartBtn"); if (lpMs122) lpMs122.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = true; v.currentTime = 0; toast(T("Muted"), 1000); });
   // Round 123: the Copy total length with time button copies the current time and the total length together.
-  var lpCe123 = $("lpCopyEndBtn"); if (lpCe123) lpCe123.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration)) return; var f = function (x) { var n = Math.max(0, Math.floor(x || 0)), m = Math.floor(n / 60), s = n % 60; return m + ":" + (s < 10 ? "0" : "") + s; }; var txt = f(v.currentTime) + " / " + f(v.duration); try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
+  var lpCe123 = $("lpCopyEndBtn"); if (lpCe123) lpCe123.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration)) return; var txt = lpClock8815(v.currentTime) + " / " + lpClock8815(v.duration); try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 124: the Copy percent left button copies how much of the open file is still to play, as a percent.
   var lpCq124 = $("lpCopyLeftPctBtn"); if (lpCq124) lpCq124.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; var txt = (100 - Math.round((v.currentTime || 0) / v.duration * 100)) + "%"; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 327: the Copy video size button copies the pixel size of the open video, like 1280x720.
