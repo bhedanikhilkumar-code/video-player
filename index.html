@@ -2329,6 +2329,10 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(null); }
         else if (e.key === "Enter" && (!opts.withInput || e.target === input)) { e.preventDefault(); e.stopPropagation(); done(opts.withInput ? input.value : true); }
         else if (e.key === "Tab") { e.preventDefault(); e.stopPropagation(); var els = opts.withInput ? [input, cancel, ok] : [cancel, ok]; var i = els.indexOf(document.activeElement); var n = els[(i + (e.shiftKey ? els.length - 1 : 1)) % els.length]; if (n) n.focus(); }
+        // Round 6060 fix (w2): while a question is up, the player's keys must not reach the page
+        // behind it - M muted the video and the arrows seeked under the box, with nothing on screen
+        // to show it. Keys typed into a field still arrive.
+        else { var t60 = e.target, tag60 = t60 && t60.tagName; if (!(t60 && (t60.isContentEditable || tag60 === "INPUT" || tag60 === "TEXTAREA" || tag60 === "SELECT"))) e.stopPropagation(); }
       }
       bg.__vpCancel = function () { done(null); };
       cancel.addEventListener("click", function () { done(null); });
