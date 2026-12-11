@@ -321,6 +321,10 @@ html.big-text #playerDock.is-mini #miniTools .chip{font-size:16px}
 /* Round 3429 (worker 4): the video placeholder is the one line that tells you what to do before a video
    loads, and it stayed at 15px with "Larger text" on while the page around it grew to 18px. */
 html.big-text .placeholder{font-size:18px}
+/* Round 3430 (worker 4): the keyboard shortcut list names each action at a fixed 14px, so with "Larger
+   text" on the names stayed put while the page grew to 18px - the one place where a person checks what a
+   key does. They follow the mode. */
+html.big-text .km-grid .km-name{font-size:17px}
 /* Round 3424 (worker 4): the activity calendar's colour key ("Less" / "More") is set at 11px in its own
    style block, so it stayed 11px with "Larger text" on while the hints beside it grew to 16px - the key
    to the heat colours was the smallest text on the screen. It follows the setting, swatches included. */
