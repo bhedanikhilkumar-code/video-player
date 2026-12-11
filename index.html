@@ -71287,6 +71287,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Both chips keep the centre of the loop where it is, never let an end pass the other, and never go
     // past the file. Like the trim chips this is a session change: the ladder, the count and the remembered
     // row are left alone.
+    // Round 7565: the half a drill actually wants is the one you are standing in. When a mistake is heard at
+    // 0:08 inside a 0:05-0:13 loop, Halve here narrows to 0:05-0:09 instead of the centre of the passage.
+    function sizeHere7565(){
+      if(loopA===null||loopB===null)return;
+      var dur=vid.duration||0, t=vid.currentTime||0, len=loopB-loopA, c=(loopA+loopB)/2;
+      if(!(len>0)||!(dur>0))return;
+      if(t<loopA||t>loopB)return;
+      var half=len/2;
+      if(half<GAP7562)return;
+      var a=t<=c?loopA:c, b=t<=c?c:loopB;
+      if(b-a<GAP7562)return;
+      loopA=rnd7562(a); loopB=rnd7562(b); lpLoopCount=0;
+      loopText(); if(window.__vpLoopTypedSync7550)window.__vpLoopTypedSync7550();
+    }
     function size7562(factor){
       if(loopA===null||loopB===null)return;
       var dur=vid.duration||0, len=loopB-loopA, c=(loopA+loopB)/2, next=len*factor;
@@ -71298,9 +71312,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       loopA=a; loopB=b; lpLoopCount=0;
       loopText(); if(window.__vpLoopTypedSync7550)window.__vpLoopTypedSync7550();
     }
-    [["half",T("Halve the loop"),function(){size7562(0.5);}],["double",T("Double the loop"),function(){size7562(2);}]].forEach(function(pair){
+[["here",T("Halve at the playhead"),sizeHere7565],["half",T("Halve the loop"),function(){size7562(0.5);}],["double",T("Double the loop"),function(){size7562(2);}]].forEach(function(pair){
       var c=document.createElement("button");c.type="button";c.className="chip";c.dataset.size=pair[0];c.disabled=true;
-      c.setAttribute("aria-label",pair[1]);c.textContent=pair[0]==="half"?T("Halve"):T("Double");
+      c.setAttribute("aria-label",pair[1]);c.textContent=pair[0]==="here"?T("Halve here"):pair[0]==="half"?T("Halve"):T("Double");
       c.addEventListener("click",pair[2]);
       row.appendChild(c);
     });
