@@ -34351,7 +34351,13 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
       var parts=[],a=news(lib.queue,d.queue,50),b=news(lib.favs,fv),c=news(lib.later,d.later,50),h2=news(lib.hist,d.history,histCapMax395());/* Round 7336 fix: the preview trimmed the queue and Watch later counts to their 50-row caps but counted every history row, so a backup promised "History +3" on a device whose history was already at its cap and the import then dropped all three. The history count follows the cap now, like the import does. */
       if(a)parts.push(T('Queue')+' +'+a);if(b)parts.push(T('Favourites')+' +'+b);if(c)parts.push(T('Watch later')+' +'+c);if(pn)parts.push(T('Playlists')+' +'+pn);if(h2)parts.push(T('History')+' +'+h2);
       if(!parts.length){go();return;}
-      window.vpConfirm(T('This backup file would add')+': '+parts.join(', ')+'. '+T('Nothing changes until you confirm.'),T('Import')).then(function(ok){
+      // Round 8224: the sentence that asks for the decision now carries the count the restore line reports after
+      // it - what the file would add, and what it would have to leave out.
+      var badPre8224 = 0;
+      [d.queue, fv, d.later, d.history].forEach(function (arr) { (Array.isArray(arr) ? arr : []).forEach(function (x) { if (!validItem(x)) badPre8224++; }); });
+      var preText8224 = T('This backup file would add') + ': ' + parts.join(', ') + '.';
+      if (badPre8224) preText8224 += ' ' + T("Left out saved rows it could not read: ") + badPre8224 + '.';
+      window.vpConfirm(preText8224 + ' ' + T('Nothing changes until you confirm.'), T('Import')).then(function(ok){
         if(ok){go();}else{var m=$('libBackupMsg');if(m)m.textContent=T('Import cancelled - nothing changed.');}
       });};
     rd.onerror=function(){go();};rd.readAsText(f);
