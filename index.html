@@ -314,6 +314,10 @@ html.big-text .r239-card>summary{font-size:19px}
    sorted", "Saved" - and it stayed at 14px with "Larger text" on while the page behind it grew. It is
    transient, so a person who cannot read it has no second chance at the same message. It follows the mode. */
 html.big-text #vpToast{font-size:17px}
+/* Round 3428 (worker 4): the mini player's controls are pinned at 13px, so with "Larger text" on the bar
+   you use while scrolling the page kept the smallest labels in the app. The bar wraps its controls, so
+   they grow onto a second row instead of crowding. */
+html.big-text #playerDock.is-mini #miniTools .chip{font-size:16px}
 /* Round 3424 (worker 4): the activity calendar's colour key ("Less" / "More") is set at 11px in its own
    style block, so it stayed 11px with "Larger text" on while the hints beside it grew to 16px - the key
    to the heat colours was the smallest text on the screen. It follows the setting, swatches included. */
