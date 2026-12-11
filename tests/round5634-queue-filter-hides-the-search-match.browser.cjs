@@ -4,7 +4,7 @@
 // built for the length and row filters (rounds 5556, 5626) stayed hidden, so the only advice
 // on screen was to try another word. The way-out chip now covers that box, names it, and its
 // tap clears it.
-// Round 5634.
+// Round 5634. Round 5665 changed the sentence above the chip: it names the filters now.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.evaluate(() => {
@@ -51,7 +51,9 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.fill('#libSearch', 'piano');
   await p.waitForTimeout(700);
   s = await state();
-  assert.equal(s.msg, 'Nothing matches. Try another word.', 'the summary still says nothing matches (' + s.msg + ')');
+  // Round 5665 changed the sentence: when a filter is what hid the match, the line names the filters
+  // instead of blaming a word that does match.
+  assert.equal(s.msg, 'Nothing matches while these filters are on.', 'the summary names the filters (' + s.msg + ')');
   assert.equal(s.chip, true, 'the way-out chip appears when the queue filter hid the only match');
   assert.equal(s.chipText, 'Clear the queue filter', 'and it names the queue filter as the reason (' + s.chipText + ')');
   assert.equal(s.chipLabel.endsWith("Clear the queue's Filter box so every match can show"), true, 'the chip says what its tap does (' + s.chipLabel + ')');
@@ -74,7 +76,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.evaluate(() => { const b = document.querySelector('#libScope button[data-scope="queue"]'); if (b) b.click(); });
   await p.waitForTimeout(600);
   s = await state();
-  assert.equal(s.msg, 'Nothing matches. Try another word.', 'scoped to the queue it still says nothing matches (' + s.msg + ')');
+  assert.equal(s.msg, 'Nothing matches while these filters are on.', 'scoped to the queue the line still names the queue filter (' + s.msg + ')');
   assert.equal(s.all, false, 'and offers no chip that leads back to the same screen');
   assert.equal(s.chip, true, 'the queue-filter chip is the way out (' + s.chipText + ')');
   await p.evaluate(() => { const b = document.querySelector('#libScope button[data-scope="all"]'); if (b) b.click(); });
