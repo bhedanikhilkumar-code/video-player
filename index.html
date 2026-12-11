@@ -10939,7 +10939,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var root = document.documentElement, side = $("miniSide");
     try { if (localStorage.getItem("vp-mini-side.v1") === "left") root.classList.add("mini-left"); } catch (e) {}
     side.addEventListener("click", function () {
-      var left = root.classList.toggle("mini-left");
+      // Round 3389: an explicit drag corner takes precedence over the saved side.
+      var cornerLeft = root.classList.contains("mini-c-tl") || root.classList.contains("mini-c-bl");
+      var cornerRight = root.classList.contains("mini-c-tr") || root.classList.contains("mini-c-br");
+      var left = cornerRight || (!cornerLeft && !root.classList.contains("mini-left"));
+      root.classList.toggle("mini-left", left);
       try { vpSafeSet475("vp-mini-side.v1", left ? "left" : "right"); } catch (e) {}
     });
     (window.__relang = window.__relang || []).push(function () { side.setAttribute("aria-label", T("Move mini player to the other side")); });
