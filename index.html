@@ -30072,7 +30072,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var dropped = 0, qAfterNew = qAfter;
       var keep = lib.queue.filter(function (x, i) {
         if (i < start) return true;
-        var hi = findIn(lib.hist, x.id), d = (infoCache[x.id] && infoCache[x.id].dur) || (hi >= 0 && lib.hist[hi].dur) || 0;
+        // Round 5619: the lookup stopped at the player cache and a history row, so a row
+        // that carries its own length was never trimmed, and when it was the only match the
+        // chip said no such video was there over it. The shared lookup reads the row's own
+        // length too.
+        var d = queueRowDur(x.id);
         // Round 3269 fix: dropping the pointer's own row left qAfter glued to the index,
         // so Next could restart the video already playing (when a later row shared its
         // id) instead of seeing the queue as over. Keep next 10 (round 296 fix 4) clears
@@ -33581,7 +33585,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var start = qPos + 1, n = 0, snap = lib.queue.slice(), sp = qPos, sa = qAfter, qAfterNew = qAfter;
       var keep = lib.queue.filter(function (x, i) {
         if (i < start) return true;
-        var hi = findIn(lib.hist, x.id), d = (infoCache[x.id] && infoCache[x.id].dur) || (hi >= 0 && lib.hist[hi].dur) || 0;
+        // Round 5619: the lookup stopped at the player cache and a history row, so a row
+        // that carries its own length was never trimmed, and when it was the only match the
+        // chip said no such video was there over it. The shared lookup reads the row's own
+        // length too.
+        var d = queueRowDur(x.id);
         // Round 3270 fix: dropping the pointer's own row left qAfter glued to the index -
         // the same hole round 3269 closed in Drop 30+ min. The pointer now clears when
         // its row is dropped, so Next sees the queue as over instead of replaying a row.
