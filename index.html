@@ -54553,7 +54553,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Media recovery cancelled. The source will not change.": ["मीडिया रिकवरी रोकी. स्रोत नहीं बदलेगा.", "મીડિયા રિકવરી રોકી. સ્રોત બદલાશે નહીં."],
     "No following media link. Choose a link to continue.": ["कोई अगला मीडिया लिंक नहीं. जारी रखने के लिए लिंक चुनें.", "આગળ કોઈ મીડિયા લિંક નથી. ચાલુ રાખવા લિંક પસંદ કરો."],
     "This link finished. Press Next for the next queued link.": ["यह लिंक पूरा हुआ. कतार की अगली लिंक के लिए अगला दबाएँ.", "આ લિંક પૂરી થઈ. કતારની આગળની લિંક માટે આગળ દબાવો."],
-    "This media link could not play. Choose another link or use Media queue recovery.": ["यह मीडिया लिंक नहीं चला. दूसरा लिंक चुनें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક ચાલી નહીં. બીજી લિંક પસંદ કરો કે મીડિયા કતારની રિકવરી વાપરો."]
+    "This media link could not play. Choose another link or use Media queue recovery.": ["यह मीडिया लिंक नहीं चला. दूसरा लिंक चुनें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક ચાલી નહીં. બીજી લિંક પસંદ કરો કે મીડિયા કતારની રિકવરી વાપરો."],
+    "This media link stopped partway. Choose another link or use Media queue recovery.": ["यह मीडिया लिंक बीच में रुक गया. दूसरा लिंक चुनें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક વચ્ચે અટકી ગઈ. બીજી લિંક પસંદ કરો કે મીડિયા કતારની રિકવરી વાપરો."],
+    "This media link stopped partway. Add another link or use Media queue recovery.": ["यह मीडिया लिंक बीच में रुक गया. नया लिंक जोड़ें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક વચ્ચે અટકી ગઈ. નવી લિંક ઉમેરો કે મીડિયા કતારની રિકવરી વાપરો."]
   });
   (function () {
     var v=$("lpVideo"),anchor=$("mediaImport347");if(!v||!anchor)return;
@@ -54593,7 +54595,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // last row the Next button is disabled and there is nothing to choose. Round 5574 fixed the
     // same over-promise for files.
     var i5770=ix(),hasNext5770=i5770>=0&&i5770<queue.length-1;
-    status=hasNext5770?"This media link could not play. Choose another link or use Media queue recovery.":"This media link could not play. Add another link or use Media queue recovery.";paint();if(!auto||!skipFailed||document.hidden||playbackCovered345()||prefs.privateView||window.__vpSleepStopped300)return;if(ix()>=queue.length-1){cancelRecovery349("No following media link. Choose a link to continue.");return;}cancelRecovery349();var d5817=(detour5817&&detour5817.src===src())?detour5817:null;skipItem=active;skipSource=src();armSkip5817(d5817?d5817.due:Date.now()+8000);recoveryPaint349();}
+    // Round 8605: a transfer that ends before the file does is not a link that could not play - it played and
+    // then stopped, which round 5562 already says on the player's line. This card said "could not play" over a
+    // link that had been playing for five seconds, so the two surfaces described one event two ways.
+    var played8605 = v.dataset.hasplayed === "yes";
+    status = played8605
+      ? (hasNext5770 ? "This media link stopped partway. Choose another link or use Media queue recovery." : "This media link stopped partway. Add another link or use Media queue recovery.")
+      : (hasNext5770 ? "This media link could not play. Choose another link or use Media queue recovery." : "This media link could not play. Add another link or use Media queue recovery.");
+    paint();if(!auto||!skipFailed||document.hidden||playbackCovered345()||prefs.privateView||window.__vpSleepStopped300)return;if(ix()>=queue.length-1){cancelRecovery349("No following media link. Choose a link to continue.");return;}cancelRecovery349();var d5817=(detour5817&&detour5817.src===src())?detour5817:null;skipItem=active;skipSource=src();armSkip5817(d5817?d5817.due:Date.now()+8000);recoveryPaint349();}
     $("mediaQueueSkip349").onchange=function(){skipFailed=this.checked;if(!skipFailed){detour5817=null;cancelRecovery349("Media recovery cancelled. The source will not change.");}else recoveryPaint349();};$("mediaQueueStay349").onclick=function(){detour5817=null;cancelRecovery349("Media recovery cancelled. The source will not change.");};
     (function(){var rt=$("recoveryRetry346"),cx=$("recoveryCancel346");if(rt)rt.addEventListener("click",function(){detour5817=(skipItem&&skipDue)?{due:skipDue,item:skipItem,src:skipSource}:null;});if(cx)cx.addEventListener("click",function(){var d=detour5817;if(!d)return;if(!auto||!skipFailed||document.hidden||playbackCovered345()||prefs.privateView||window.__vpSleepStopped300)return;if(active!==d.item||src()!==d.src||ix()<0||ix()>=queue.length-1)return;skipItem=d.item;skipSource=d.src;clearInterval(skipTimer);armSkip5817(d.due);recoveryPaint349();recoveryTick349();});})();
     v.addEventListener("error",recoverError349);v.addEventListener("loadstart",function(){cancelRecovery349();});v.addEventListener("play",function(){detour5817=null;cancelRecovery349();});document.addEventListener("visibilitychange",function(){if(document.hidden&&skipItem){detour5817=null;cancelRecovery349("Media recovery cancelled. The source will not change.");}});
@@ -71321,7 +71330,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // correction for files.
     var queuedNoNext5770 = false;
     if (queued5588) { try { var nb5770 = document.getElementById("mediaQueueNext347"); queuedNoNext5770 = !!(nb5770 && nb5770.disabled); } catch (e) {} }
-    if (/^https?:/i.test(src5551)) { setFailMsg5553(queued5588?(queuedNoNext5770?"This media link could not play. Add another link or use Media queue recovery.":"This media link could not play. Choose another link or use Media queue recovery."):stopped5562?"This link stopped partway. The transfer ended before the file did, so check the connection and retry this source.":"This link could not be played. Check the address or try another link."); return; }
+    // Round 8605: the queued-link wording was asked first, so a queued link that played and then lost its
+    // transfer was told it "could not play" - the opposite of what happened, and of what the recovery card
+    // beside it said. The transfer fact comes first; only a link that never played is a link that could not.
+    if (/^https?:/i.test(src5551)) { setFailMsg5553(stopped5562?"This link stopped partway. The transfer ended before the file did, so check the connection and retry this source.":(queued5588?(queuedNoNext5770?"This media link could not play. Add another link or use Media queue recovery.":"This media link could not play. Choose another link or use Media queue recovery."):"This link could not be played. Check the address or try another link.")); return; }
     var f5548=localFiles[localIndex],empty5548=!!(f5548&&f5548.size===0&&/^blob:/i.test(src5551));
     // Round 5574: "or choose Next file" was offered even when this was the only file picked,
     // where Next is greyed out - advice the user cannot follow. Offer it only when a next file
