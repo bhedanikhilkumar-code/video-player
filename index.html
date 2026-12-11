@@ -2081,6 +2081,11 @@ html.mini-left #playerDock.is-mini { inset: auto auto calc(16px + env(safe-area-
    sides and no bottom, which reads as a smear rather than a focus indicator. Drawn inside the bar box now
    (-4px offset fits both the 3px ring and the 4px one high contrast uses), so all four edges survive. */
 #playerDock.is-mini #miniBar:focus-visible { outline-offset: -4px; }
+/* Round 3561 (worker 4): the strip is the dock's seek control and the app holds 24px as its smallest pointer
+   target - bigger tap targets takes chips to 52 - but the strip stayed 20px in every mode, so the setting
+   built to enlarge targets did not touch the newest control in the dock. It reaches 24px in that mode and
+   costs the dock 4px; every other mode leaves it at 20. */
+html.big-tap #playerDock.is-mini #miniBar, html.big-tap #playerDock.is-mini #miniBar:active { height: 24px; }
 </style>
 <style id="r35-mini-fit">
 /* Mini player buttons stay on one line and fit small phones */
