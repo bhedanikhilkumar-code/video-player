@@ -54449,16 +54449,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 347: a reviewed M3U/text import for direct-media links, separate from the
   // YouTube playlist importer. Parsing never fetches the pasted URLs.
   function parseMediaImport347(text) {
-    var items = [], seen = Object.create(null), skipped = 0, title = "";
+    var items = [], seen = Object.create(null), skipped = 0, over = 0, title = "";
     String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/).forEach(function (line) {
       line = line.trim(); if (!line) return;
       if (/^#EXTINF:/i.test(line)) { var comma = line.indexOf(","); title = comma < 0 ? "" : line.slice(comma + 1).trim(); return; }
       if (line.charAt(0) === "#") return;
       var clean = cleanMediaShelf346([{ url: line, name: title }]); title = "";
-      if (!clean.length || seen[clean[0].url] || items.length >= 100) { skipped++; return; }
+      if (items.length >= 100) { over++; return; }
+      if (!clean.length || seen[clean[0].url]) { skipped++; return; }
       seen[clean[0].url] = true; items.push(clean[0]);
     });
-    return { items: items, skipped: skipped };
+    return { items: items, skipped: skipped, over: over };
   }
   Object.assign(TR_MSG, {
     "Import direct-media playlists": ["सीधे मीडिया की प्लेलिस्ट आयात करें", "સીધા મીડિયાની પ્લેલિસ્ટ આયાત કરો"],
@@ -54471,6 +54472,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "No playlist preview yet.": ["अभी प्लेलिस्ट का पूर्वावलोकन नहीं है.", "હજુ પ્લેલિસ્ટનું પૂર્વદર્શન નથી."],
     "No usable direct-media links found.": ["चलने लायक सीधा मीडिया लिंक नहीं मिला.", "ઉપયોગી સીધી મીડિયા લિંક મળી નથી."],
     "Preview links": ["पूर्वावलोकन लिंक", "પૂર્વદર્શન લિંક"],
+    "Over the 100-link preview limit": ["100 लिंक की पूर्वावलोकन सीमा से ज़्यादा", "100 લિંકની પૂર્વદર્શન મર્યાદાથી વધુ"],
     "Skipped lines": ["छोड़ी गई पंक्तियाँ", "છોડેલી લીટીઓ"],
     "Links added": ["जोड़े गए लिंक", "ઉમેરેલી લિંક"],
     "Already saved or no room": ["पहले से सेव या जगह नहीं", "પહેલેથી સાચવેલી કે જગ્યા નથી"],
@@ -54484,7 +54486,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     box.innerHTML = '<summary></summary><p class="hint"></p><button type="button" class="chip" id="mediaImportFileBtn347"></button><input type="file" id="mediaImportFile347" accept=".m3u,.m3u8,.txt,text/plain,audio/x-mpegurl" hidden><label for="mediaImportText347"></label><textarea id="mediaImportText347" rows="4" maxlength="262144" spellcheck="false"></textarea><div class="row"><button type="button" class="chip" id="mediaImportPreview347"></button><button type="button" class="chip" id="mediaImportDiscard347"></button></div><p id="mediaImportMsg347" class="hint" role="status"></p><ul id="mediaImportRows347"></ul><div class="row"><button type="button" class="chip" id="mediaImportAdd347"></button><button type="button" class="chip" id="mediaImportQueue349"></button></div>';
     anchor.after(box);
     var css = document.createElement("style"); css.textContent = '#mediaImport347,#mediaLinkQueue347{padding:14px;margin:12px 0;border:1px solid var(--hairline);border-radius:20px;background:var(--soft)}#mediaImport347 label[for]{display:block;margin-top:12px}#mediaImportText347{width:100%;box-sizing:border-box;border-radius:14px;padding:10px;border:1px solid var(--hairline);color:var(--ink);background:var(--card);font:inherit;min-width:0;resize:vertical}#mediaImportRows347,#mediaLinkQueueRows347{list-style:none;padding:0;display:grid;gap:10px;max-height:380px;overflow:auto}#mediaImportRows347 label{display:flex;align-items:flex-start;gap:10px;padding:10px;border:1px solid var(--hairline);border-radius:14px;background:var(--card);overflow-wrap:anywhere}#mediaImportRows347 span{min-width:0}#mediaImport347 .row,#mediaLinkQueue347 .row{flex-wrap:wrap;gap:8px}html.vp-private #mediaImport347,html.vp-private #mediaLinkQueue347{display:none!important}'; document.head.appendChild(css);
-    var text = $("mediaImportText347"), input = $("mediaImportFile347"), rows = [], skipped = 0, state = "", result = null, request = 0;
+    var text = $("mediaImportText347"), input = $("mediaImportFile347"), rows = [], skipped = 0, over347 = 0, state = "", result = null, request = 0;
     // Round 3527 (worker 4): every preview re-ticked every link, so a reader who left a link out and then
     // previewed again - after fixing one line of the text - got the exclusion back and could add a link they
     // had deliberately excluded. Exclusions follow the link now, not the preview run, and Discard clears them.
@@ -54497,14 +54499,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       [["mediaImportFileBtn347","Choose playlist file"],["mediaImportPreview347","Preview media links"],["mediaImportDiscard347","Discard preview"],["mediaImportAdd347","Add selected to saved links"],["mediaImportQueue349","Queue selected media links"]].forEach(function(x){$(x[0]).textContent=T(x[1]);});
       $("mediaImportDiscard347").disabled = !rows.length && !text.value;
       $("mediaImportAdd347").disabled = $("mediaImportQueue349").disabled = !rows.some(function(x){return x.picked;});
-      $("mediaImportMsg347").textContent = (result ? T(result.queue?"Queue additions":"Links added") + ": " + result.added + " · " + T(result.queue?"Skipped duplicates or full queue":"Already saved or no room") + ": " + result.ignored : T(state || "No playlist preview yet.")) + (rows.length || skipped ? " · " + T("Preview links") + ": " + rows.length + " · " + T("Skipped lines") + ": " + skipped : "");
+      $("mediaImportMsg347").textContent = (result ? T(result.queue?"Queue additions":"Links added") + ": " + result.added + " · " + T(result.queue?"Skipped duplicates or full queue":"Already saved or no room") + ": " + result.ignored : T(state || "No playlist preview yet.")) + (rows.length || skipped ? " · " + T("Preview links") + ": " + rows.length + " · " + T("Skipped lines") + ": " + skipped + (over347 ? " · " + T("Over the 100-link preview limit") + ": " + over347 : "") : "");
       var ul = $("mediaImportRows347"); ul.textContent = "";
       rows.forEach(function(item){var li=document.createElement("li"),label=document.createElement("label"),check=document.createElement("input"),span=document.createElement("span"),name=document.createElement("strong"),url=document.createElement("small");check.type="checkbox";check.checked=item.picked;name.textContent=item.name;url.textContent=item.url;url.style.display="block";span.append(name,url);label.append(check,span);li.append(label);ul.append(li);check.addEventListener("change",function(){item.picked=check.checked;if(check.checked)delete excluded347[item.url];else excluded347[item.url]=1;$("mediaImportAdd347").disabled=$("mediaImportQueue349").disabled=!rows.some(function(x){return x.picked;});});});
     }
     function preview(value) {
       result = null;
       if (new Blob([value]).size > 262144) { rows=[]; skipped=0; state="Choose a file or paste text under 256 KB."; paint(); return; }
-      var parsed=parseMediaImport347(value); rows=parsed.items.map(function(x){return {url:x.url,name:x.name,picked:!excluded347[x.url]};}); skipped=parsed.skipped;
+      var parsed=parseMediaImport347(value); rows=parsed.items.map(function(x){return {url:x.url,name:x.name,picked:!excluded347[x.url]};}); skipped=parsed.skipped; over347=parsed.over||0;
       state=rows.length?"Only a preview is loaded. Nothing has been saved yet.":"No usable direct-media links found.";paint();
     }
     text.addEventListener("input", function () { request++; rows=[]; skipped=0; result=null; state=text.value?"Playlist text changed. Preview again before adding.":""; paint(); });
