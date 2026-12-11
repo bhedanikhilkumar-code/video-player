@@ -74867,8 +74867,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   }
 
   function render() {
-    var q = (input.value || "").trim().toLowerCase();
-    shown = items.filter(function (it) { return !q || it.label.toLowerCase().indexOf(q) >= 0 || (it.kw && it.kw.indexOf(q) >= 0); });
+    // Round 6009 fix (w2): Hindi and Gujarati are written with or without the chandrabindu and
+    // the nukta - "आँकड़े" and "आंकड़े" are the same word to a reader - and the filter compared
+    // the raw text, so one spelling of a word found nothing while the other found fourteen rows.
+    // Both sides are folded before the comparison, so either spelling finds the same rows.
+    function fold6009(t) { return String(t || "").toLowerCase().replace(/[\u0901\u0902\u093C\u0A81\u0A82\u0ABC\u200C\u200D]/g, ""); }
+    var q = fold6009((input.value || "").trim());
+    shown = items.filter(function (it) { return !q || fold6009(it.label).indexOf(q) >= 0 || (it.kw && fold6009(it.kw).indexOf(q) >= 0); });
     // Round 508 new 1: your own videos join the results (see the main closure block).
     var vids508 = [];
     if (q && window.__vpPalVideos508) { try { vids508 = window.__vpPalVideos508(q); } catch (e) { vids508 = []; } }
