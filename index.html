@@ -54361,7 +54361,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     function sync() {
       var src = source();
-      if (src !== current) { var changed = !!pending; resetPending(); current = src; good = 0; reloaded5733 = ""; delete v.dataset.notMedia5737; delete v.dataset.reload5587; status = changed ? "Retry stopped because the source changed." : ""; }
+      if (src !== current) { var changed = !!pending; resetPending(); current = src; good = 0; reloaded5733 = ""; delete v.dataset.notMedia5737; delete v.dataset.reload5587; delete v.dataset.empty8608; status = changed ? "Retry stopped because the source changed." : ""; }
       // Round 5552: the error the user is retrying away from is still set on the element
       // while the reload starts, so this line used to end the pending retry the moment it
       // began - Cancel never showed, Retry stayed enabled and the 15s message never fired.
@@ -54577,7 +54577,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "This link finished. Press Next for the next queued link.": ["यह लिंक पूरा हुआ. कतार की अगली लिंक के लिए अगला दबाएँ.", "આ લિંક પૂરી થઈ. કતારની આગળની લિંક માટે આગળ દબાવો."],
     "This media link could not play. Choose another link or use Media queue recovery.": ["यह मीडिया लिंक नहीं चला. दूसरा लिंक चुनें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક ચાલી નહીં. બીજી લિંક પસંદ કરો કે મીડિયા કતારની રિકવરી વાપરો."],
     "This media link stopped partway. Choose another link or use Media queue recovery.": ["यह मीडिया लिंक बीच में रुक गया. दूसरा लिंक चुनें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક વચ્ચે અટકી ગઈ. બીજી લિંક પસંદ કરો કે મીડિયા કતારની રિકવરી વાપરો."],
-    "This media link stopped partway. Add another link or use Media queue recovery.": ["यह मीडिया लिंक बीच में रुक गया. नया लिंक जोड़ें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક વચ્ચે અટકી ગઈ. નવી લિંક ઉમેરો કે મીડિયા કતારની રિકવરી વાપરો."]
+    "This media link stopped partway. Add another link or use Media queue recovery.": ["यह मीडिया लिंक बीच में रुक गया. नया लिंक जोड़ें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક વચ્ચે અટકી ગઈ. નવી લિંક ઉમેરો કે મીડિયા કતારની રિકવરી વાપરો."],
+    "This media link came back empty (0 bytes). Try another link or use Media queue recovery.": ["यह मीडिया लिंक खाली आया (0 बाइट). दूसरा लिंक आज़माएँ या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક ખાલી આવી (0 બાઇટ). બીજી લિંક વાપરો કે મીડિયા કતારની રિકવરી વાપરો."],
+    "This link came back empty (0 bytes). Check the address or try another link.": ["यह लिंक खाली आया (0 बाइट). पता जाँचें या दूसरा लिंक आज़माएँ.", "આ લિંક ખાલી આવી (0 બાઇટ). સરનામું તપાસો કે બીજી લિંક વાપરો."]
   });
   (function () {
     var v=$("lpVideo"),anchor=$("mediaImport347");if(!v||!anchor)return;
@@ -54664,6 +54666,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 5802: a retry of the queued link reloads the same source instead of opening the next
     // row, so the queue's own failure line stayed up while the link was loaded and ready. When the
     // recovery card reports a reload that worked, the queue drops that line.
+    // Round 8608: the player's sniff is what knows a link came back with no bytes; this card has to say the same
+    // thing in its own terms rather than go on describing a link that could not play.
+    window.__vpQueueEmpty8608=function(){if(!active||src()!==active.url||!v.error)return;status="This media link came back empty (0 bytes). Try another link or use Media queue recovery.";paint();};
     window.__vpQueueClearFailure5802=function(){if(status&&/could not play/.test(status)){status="";paint();}};
     // Round 7676: replace() reports whether it stopped a queue-owned playback, so the collections card - the one the
     // reader clicked - says the playback stopped too, instead of leaving that to the queue card behind it.
@@ -71367,6 +71372,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // part, and then it has never played - yet it was reported as having stopped partway, one line
     // under "This source has not played yet". The player records whether the source has played
     // (round 7596), so both surfaces ask that instead of reading the clock, which a seek moves.
+    // Round 8608: a response with no bytes in it is neither a format problem nor a bad address - the host sent
+    // nothing. Name that and stop there: why a host returns nothing is not something this app knows.
+    if (vid.dataset.empty8608 === "1" && /^https?:/i.test(vid.getAttribute("src") || "")) { setFailMsg5553("This link came back empty (0 bytes). Check the address or try another link."); return; }
     var src5551=vid.getAttribute("src")||"",stopped5562=vid.dataset.hasplayed==="yes";
     // Round 5588: a queued link that fails was answered with "Check the address or try another
     // link" - an address the user never typed, while the queue box below already said what to
@@ -74961,8 +74969,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var src = vid.currentSrc || vid.getAttribute("src") || "";
     if (!src || !vid.error || (vid.error.code !== 3 && vid.error.code !== 4)) return;
     try {
-      var info = await window.vpSniffMedia(await (await fetch(src)).blob());
+      // Round 8608: a zero-byte response is not a link that "could not play" - there was nothing to play, which
+      // is a different fact and the one the person can act on. The body is fetched here anyway to sniff it, so
+      // the size costs nothing; both surfaces are told, because one saying "empty" while the other says "could
+      // not play" is the disagreement round 8605 fixed.
+      // An error status is its own fact and the bigger one - a 500 with no body is a server that failed, not a
+      // host that sent nothing - so only a successful response with no bytes in it is called empty.
+      var resp8608 = await fetch(src), blob8608 = await resp8608.blob();
       if ((vid.currentSrc || vid.getAttribute("src") || "") !== src) return;
+      if (blob8608 && blob8608.size === 0 && resp8608.ok) {
+        vid.dataset.empty8608 = "1";
+        if (typeof window.__vpFailLineRefresh5798 === "function") window.__vpFailLineRefresh5798();
+        if (typeof window.__vpQueueEmpty8608 === "function") window.__vpQueueEmpty8608();
+        return;
+      }
+      delete vid.dataset.empty8608;
+      var info = await window.vpSniffMedia(blob8608);
       var hevcOk = !!(vid.canPlayType && vid.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"'));
       if (info.hevc && !hevcOk) say5573(HEVC);
       else if (info.kind === "MKV" || info.kind === "AVI") say5573(KIND, { kind: info.kind });

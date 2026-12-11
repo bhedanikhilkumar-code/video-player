@@ -31,7 +31,7 @@ const fail=async(name)=>{
   await p.waitForTimeout(400);
   return read();
 };
-for(const name of ['gone.mp4','page.mp4','nothing.mp4']){
+for(const name of ['gone.mp4','page.mp4']){
   const s=await fail(name);
   assert.equal(s.played,'no',name+' never played');
   assert.match(s.queue,/could not play/,'the queue card says a link that never played could not play ('+name+': '+s.queue+')');
@@ -39,6 +39,14 @@ for(const name of ['gone.mp4','page.mp4','nothing.mp4']){
   assert.doesNotMatch(s.queue,/stopped partway/,'neither surface claims it stopped partway ('+name+')');
   assert.equal(s.fileErr,true,'and no file-format line is put under a link ('+name+')');
 }
+// A zero-byte response is the one never-played failure that is not "could not play": round 8608 gives it
+// its own wording on both surfaces, because an empty source is not a format problem or a wrong address.
+const nothing=await fail('nothing.mp4');
+assert.equal(nothing.played,'no','the empty link never played');
+assert.match(nothing.queue,/came back empty \(0 bytes\)/,'the queue card says it came back empty ('+nothing.queue+')');
+assert.match(nothing.line,/came back empty \(0 bytes\)/,'and so does the player line ('+nothing.line+')');
+assert.doesNotMatch(nothing.queue,/could not play/,'neither calls an empty response a link that could not play');
+assert.equal(nothing.fileErr,true,'and no file-format line is put under it');
 const cut=await fail('cut.mp4');
 assert.equal(cut.played,'yes','the cut link played before it failed');
 assert.match(cut.queue,/stopped partway/,'the queue card says it stopped partway ('+cut.queue+')');
