@@ -32712,7 +32712,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       try {
         for (var i = 0; i < localStorage.length; i++) {
           var k = localStorage.key(i); if (!k || k.indexOf("vp-") !== 0) continue;
-          var v = localStorage.getItem(k) || ""; var n = (k.length + v.length) * 2; tot += n;
+          // Round 7658: every character was charged twice here, but the browser's 5 MB is 5 MB of characters
+          // (measured at 5,238,886 on this build), so a store that was half full already read 100% and the card
+          // told the person to trim notes and history while there was still room. Count characters, like the quota.
+          var v = localStorage.getItem(k) || ""; var n = k.length + v.length; tot += n;
           items.push({ k: k, n: n });
         }
       } catch (e) {}
