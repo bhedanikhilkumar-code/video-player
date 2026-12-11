@@ -83259,7 +83259,12 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       if (order.indexOf(curVid) < 0) { order.push(curVid); if (order.length > 5) { var drop = order.shift(); if (drop !== curVid) delete store[drop]; } }
       store[curVid] = { cues: cues, off: subOffSaved314(), name: f.name.length > 40 ? f.name.slice(0, 37) + "…" : f.name };
       shown = true; msg.dataset.for = ""; paint();
-      toast(T("Subtitles loaded: {name} ({n} lines)").replace("{name}", store[curVid].name).replace("{n}", cues.length));
+      // Round 8109 fix (w2): a correction that comes back with the file arrived silently - the row
+      // read "+1.0 s" with nothing saying why, while the <track> path's own wording is "Subtitles
+      // shifted by +1.0 s. (Remembered for this file.)". It says so here too.
+      var rem8109 = store[curVid].off ? " " + T("(Remembered for this file.)") : "";
+      if (rem8109) { msg.dataset.for = curVid; msg.textContent = T("Subtitles loaded: {name} ({n} lines)").replace("{name}", store[curVid].name).replace("{n}", cues.length) + rem8109; }
+      toast(T("Subtitles loaded: {name} ({n} lines)").replace("{name}", store[curVid].name).replace("{n}", cues.length) + rem8109);
     };
     rd.onerror = function () { toast(T("File could not be read.")); };
     rd.readAsArrayBuffer(f);
