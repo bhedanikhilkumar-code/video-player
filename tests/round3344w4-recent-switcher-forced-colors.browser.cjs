@@ -1,7 +1,10 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const root='/tmp/vp-d4';let PORT=8799;
+// Round 8515: this served the app from a copy in /tmp/vp-d4 that nothing in the repo creates, so on
+// any other machine every request 404s and the test cannot start. It modifies nothing, so it serves
+// the repo itself.
+const root=path.join(__dirname,'..');let PORT=8799;
 const MIME=f=>f.endsWith('.html')?'text/html':'application/octet-stream';
 (async()=>{
  const s=http.createServer((q,r)=>{try{const f=path.join(root,(new URL(q.url,'http://l').pathname.replace(/^\//,'')||'index.html'));r.setHeader('Content-Type',MIME(f));r.end(fs.readFileSync(f));}catch(e){r.writeHead(404);r.end();}});
