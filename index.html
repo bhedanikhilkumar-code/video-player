@@ -75483,7 +75483,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         qb.addEventListener("click", function () {
           var qpi = li.dataset && li.dataset.playlistIndex != null ? +li.dataset.playlistIndex : i;
           var qpls = readPls(), qpl = qpls[qpi]; if (!qpl) return;
-          plQrShow(encodePl(qpl), qpl.name);
+          plQrShow(encodePl(qpl), qpl.name, qb);
         });
         menu.appendChild(qb);
       }
@@ -75491,7 +75491,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   }
 
   var plQrDlg = null;
-  function plQrShow(link, name) {
+  function plQrShow(link, name, from3521) {
     if (plQrDlg) { plQrDlg.remove(); plQrDlg = null; }
     var img = null;
     try {
@@ -75501,8 +75501,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     } catch (e) { img = null; }
     var dlg = document.createElement("dialog");
     dlg.style.cssText = "background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);border-radius:18px;padding:18px;max-width:92vw;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)";
-    var h = document.createElement("div"); h.style.cssText = "font-weight:700;margin-bottom:8px";
+    // Round 3521 (worker 4): the title was a plain div, so the dialog had no accessible name at all and a
+    // screen reader announced "dialog" and nothing else. The title names it now.
+    var h = document.createElement("div"); h.id = "plQrTitle3521"; h.style.cssText = "font-weight:700;margin-bottom:8px";
     h.textContent = T("Scan to open this playlist"); dlg.appendChild(h);
+    dlg.setAttribute("aria-labelledby", h.id);
     if (name) { var nn = document.createElement("div"); nn.className = "vp-qrname3393"; nn.textContent = name; dlg.appendChild(nn); }
     if (img) { var im = document.createElement("img"); im.src = img; im.alt = T("QR code"); im.style.cssText = "width:240px;max-width:70vw;border-radius:12px;background:#fff;padding:6px"; dlg.appendChild(im); }
     else { var warn = document.createElement("p"); warn.textContent = T("QR code could not be drawn - the link below still works."); dlg.appendChild(warn); }
@@ -75514,7 +75517,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     cb.addEventListener("click", function () { copyText(link, function (ok) { toast(ok ? T("Link copied") : T("Could not copy - copy it by hand.")); }); });
     var xb = document.createElement("button"); xb.type = "button"; xb.className = "chip"; xb.textContent = T("Close");
     xb.addEventListener("click", function () { dlg.close(); });
-    dlg.addEventListener("close", function () { if (plQrDlg === dlg) plQrDlg = null; dlg.remove(); });
+    // Round 3521 (worker 4): Tab past the last button landed on the page body, and closing dropped focus there
+    // too. The dialog keeps Tab inside and hands focus back to the row the QR came from, once the dialog's own
+    // hand-back has run.
+    var qrBack3521 = from3521 || document.activeElement;
+    if (window.vpTabTrap3519) window.vpTabTrap3519(dlg);
+    dlg.addEventListener("close", function () {
+      if (plQrDlg === dlg) plQrDlg = null; dlg.remove();
+      var back = (qrBack3521 && qrBack3521 !== document.body && qrBack3521 !== document.documentElement) ? qrBack3521 : null; qrBack3521 = null;
+      setTimeout(function () {
+        var t = (back && back.focus && document.body.contains(back) && back.getClientRects().length) ? back
+          : (document.querySelector(".pl-item .pl-share") || document.querySelector(".pl-item summary"));
+        if (t && t.focus) { try { t.focus(); } catch (e) {} }
+      }, 0);
+    });
     dlg.addEventListener("click", function (ev) { if (ev.target === dlg) dlg.close(); });
     rr.appendChild(cb); rr.appendChild(xb); dlg.appendChild(rr);
     document.body.appendChild(dlg); plQrDlg = dlg; dlg.showModal();
