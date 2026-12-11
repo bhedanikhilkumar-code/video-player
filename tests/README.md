@@ -9,6 +9,12 @@ And a patch script that writes `open(path,'w').write(apply(text))` truncates the
 file before `apply` can raise on a bad anchor: build the new text first, then
 replace the file, so a patch that cannot apply leaves the file as it was.
 
+**To find what widens a document, geometric scans do not work.** 61 elements whose
+right edge passed the viewport were all inside a clipping ancestor and none
+explained the width. Hide body children one at a time and watch
+`document.scrollWidth` drop, then descend the same way - a clipping ancestor hides
+an overflow from every rect-based scan.
+
 **A sentence builder that reads and assigns in the same expression is where an
 assignment typo hides best.** `T(name = n)` assigns to the global while it reads
 it, and the sentence still reads correctly, so no test catches it. Write `T(n)`.
