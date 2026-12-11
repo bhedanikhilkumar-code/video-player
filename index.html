@@ -17699,6 +17699,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (typeof pl.note === "string" && pl.note) dup247.note = pl.note;
         if (typeof pl.group === "string" && pl.group) dup247.group = pl.group;
         if (typeof pl.speed === "number") dup247.speed = pl.speed;
+        // Round 7417: the copy carried the note, group and speed but not the playlist's saved volume, so it played
+        // at the app volume instead of the one the original was set to.
+        if (typeof pl.vol === "number" && [25, 50, 75, 100].indexOf(pl.vol) >= 0) dup247.vol = pl.vol;
         playlists.splice(idx + 1, 0, dup247);
         savePlaylists(); renderPlaylists(); plSay(T("Duplicated as") + " \"" + nm.slice(0, 40) + "\".");
       });
@@ -17734,6 +17737,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (typeof pl.note === "string" && pl.note) cp.note = pl.note;
         if (typeof pl.group === "string" && pl.group) cp.group = pl.group;
         if (typeof pl.speed === "number" && pl.speed >= 0.25 && pl.speed <= 3) cp.speed = pl.speed;
+        // Round 7417: same hole as Duplicate - the copy kept the note, group and speed but not the saved volume.
+        if (typeof pl.vol === "number" && [25, 50, 75, 100].indexOf(pl.vol) >= 0) cp.vol = pl.vol;
         playlists.splice(idx + 1, 0, cp);
         savePlaylists(); renderPlaylists();
         toastUndo(T("Copy made:") + " \"" + nm + "\"", function () {
