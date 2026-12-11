@@ -19385,6 +19385,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var n = 0;
     var lists = [d && d.queue, d && (Array.isArray(d.favourites) ? d.favourites : d && d.favs), d && d.later, d && d.history];
     lists.forEach(function (arr) { (Array.isArray(arr) ? arr : []).forEach(function (x) { if (!validItem(x)) n++; }); });
+    // Round 8227: the rows inside a playlist are id rows too, and the import drops an unreadable one the same way
+    // it drops one from a list. A playlist that lost rows to a bad id is part of the same count.
+    (Array.isArray(d && d.playlists) ? d.playlists : []).forEach(function (pl) {
+      if (!pl || typeof pl.name !== "string" || !Array.isArray(pl.items)) return;
+      pl.items.forEach(function (x) { if (!validItem(x)) n++; });
+    });
     return n;
   }
   // Round 229 fix: the downloader's MP3-only choice (vp-dl-mp3, one word like the keys
