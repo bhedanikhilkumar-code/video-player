@@ -71334,9 +71334,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     once.setAttribute("aria-pressed","false");
     once.addEventListener("click",function(){
       if(loopA===null||loopB===null)return;
-      countInStop7566();
       lpOnce7567=true; lpOncePaint7567();
       try{vid.currentTime=Math.max(0,Math.min(loopA,(vid.duration||loopA)));}catch(e){}
+      // Round 7573: with Count in on, Play once started the pass straight away - the one place in the loop
+      // box that ignored the count the user had turned on. It waits for the count like Restart drill does,
+      // and the single pass still stops at B.
+      if(lpCountIn7566){ countInStart7566(); return; }
+      countInStop7566();
       try{var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
     });
     host.appendChild(once);
