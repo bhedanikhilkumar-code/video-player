@@ -43912,6 +43912,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       showCarVideo432(!v && !!iframe && !controls.hidden);
       var t = v ? (v.dataset.fileName276 || "") : (infoTitle && infoTitle.textContent) || "";
       ov.querySelector(".car-title").textContent = t || T("Nothing is playing yet - start a video first.");
+      // Round 3514 (worker 4): the title is the dialog's description, so a screen reader hears it once when the
+      // stage opens. Next and previous change that title without reopening the dialog, so a screen reader user
+      // moved through a queue with no idea which file was playing. The stage says the new title through a polite
+      // status region - and only on a change, so opening the stage is still announced once.
+      var now287 = ov.querySelector("#carNow287");
+      if (now287) {
+        var shown287 = ov.querySelector(".car-title").textContent;
+        if (now287.getAttribute("data-last287") === null) now287.setAttribute("data-last287", shown287);
+        else if (now287.getAttribute("data-last287") !== shown287) {
+          now287.setAttribute("data-last287", shown287);
+          now287.textContent = T("Now playing: {t}").replace("{t}", shown287);
+        }
+      }
       ov.querySelector(".car-play").textContent = isPlaying() ? "⏸" : "▶";
       // Round 3507 (worker 4): the play control only said "Play or pause", so a screen reader user had no way
       // to know whether the video was running - the state lived in the glyph alone. It names the action it will
@@ -43945,7 +43958,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         + '<button type="button" class="car-btn car-next" aria-label="' + T("Next video in queue") + '">⏭</button></div>'
         + '<input type="range" class="car-vol" min="0" max="100" step="1" aria-label="' + T("Volume") + '">'
         + '<p class="car-hint">' + T("Big controls for the road. Escape or the button below closes.") + '</p>'
-        + '<button type="button" class="car-btn car-exit">' + T("Exit car mode") + '</button></div>';
+        + '<button type="button" class="car-btn car-exit">' + T("Exit car mode") + '</button>'
+        + '<p class="sr-only" id="carNow287" role="status" aria-live="polite"></p></div>';
       document.body.appendChild(ov);
       ov.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
       ov.showModal(); ov.querySelector(".car-play").focus();
