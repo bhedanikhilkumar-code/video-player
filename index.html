@@ -5303,6 +5303,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // counted anywhere, so callers reported them as invalid links or skipped duplicates - or said
   // nothing. They are counted here in queueAddLastFull and every caller names them honestly.
   var queueAddLastSkipped = 0, queueAddLastFull = 0;
+  var queueAddLastOk7455 = true;
   function queueAdd(text) {
     var tokens = text.split(/[\s,]+/).filter(Boolean), added = 0, seen = {};
     queueAddLastSkipped = 0; queueAddLastFull = 0;
@@ -5313,7 +5314,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (lib.queue.length >= 50) { queueAddLastFull++; return; }
       seen[id] = 1; lib.queue.push({ id: id, title: titleFor(id) }); added++; fetchTitle(id);
     });
-    saveLib(); renderLib();
+    queueAddLastOk7455 = saveLib(); renderLib();
     return added;
   }
   var queueModes = { shuffle: false, repeat: false, auto: true }, shuffleBag = [], queueSignature = "", shuffleFinished = false, failedQueueCount = 0;
@@ -57168,7 +57169,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         q.addEventListener("click", function () {
           offRemove(item.id); paintOff470();
           var added = queueAdd("https://youtu.be/" + item.id);
-          toast(added ? T("Added to the queue.") : T("Already in the queue - nothing new was added."));
+          if (!(added && queueAddLastOk7455 === false)) toast(added ? T("Added to the queue.") : T("Already in the queue - nothing new was added."));
         });
         var x = document.createElement("button"); x.className = "chip"; x.type = "button"; x.textContent = "\u2715"; x.setAttribute("aria-label", T("Remove"));
         x.addEventListener("click", function () { offRemove(item.id); paintOff470(); });
