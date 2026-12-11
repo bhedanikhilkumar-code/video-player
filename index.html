@@ -75827,7 +75827,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   if (scUl) {
     var li = document.createElement("li");
     scUl.appendChild(li);
-    var paintLi = function () { li.innerHTML = "<b>Ctrl+K</b>: " + T("search everything"); };
+    // Round 6053 fix (w2): this row is built here, after the language pass has given every other
+    // shortcut row its English words for the finder (round 5975), so it was the one row that could
+    // not be found by them - in Hindi or Gujarati, "search everything" answered "No shortcut
+    // matches that" while the row sat in the list. It carries its English words too now.
+    var paintLi = function () { li.innerHTML = "<b>Ctrl+K</b>: " + T("search everything"); li.setAttribute("data-en5975", "<b>Ctrl+K</b>: search everything"); };
     (window.__relang = window.__relang || []).push(paintLi);
     paintLi();
   }
