@@ -1320,6 +1320,13 @@ body:has(#a2hs.show) #vpToast{bottom:calc(24px + env(safe-area-inset-bottom,0px)
    the toast that says "hold the lock to unlock" was landing on top of it and swallowing the
    press. It sits above the pill instead. */
 body:has(.vp-lock-veil) #vpToast{bottom:calc(96px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px))}
+/* Round 3396: while the player was locked the note had no side column to live in, so the dock's
+   width rule took its max-width negative and it collapsed to a 34px sliver; the veil's z-index
+   also painted over its buttons, so the confirmation could be neither read nor tapped. */
+body:has(.vp-lock-veil) #vpToast{z-index:100000;animation-name:vpToastInLeft}
+body:has(#playerDock.is-mini):has(.vp-lock-veil) #vpToast{
+  left:12px;right:12px;width:auto;max-width:none;transform:none;
+}
 /* Round 3363: the docked mini player is a popover, so it paints over the toast and the
    toast's Undo button could not be tapped while a video sat in the dock - measured on a
    390x844 and an 844x390 phone, the undo point hit the dock's bar. The toast now sits
