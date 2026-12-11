@@ -23,3 +23,22 @@ worker 6: 85xx, worker 7: 86xx, worker 8: 87xx. Take the next free number inside
 your block and increment it. Numbers already used stay as they are; nothing gets
 renumbered. Eight lanes checking main for a free number still collide, because
 two can open a pull request in the same minute.
+**Before you open the pull request, diff your branch against current main and
+require the diff to be exactly your own hunks.** Eight lanes edit index.html at
+once, and a commit built on a base that has moved uploads the whole file: it
+does not fail, it deletes the other lanes' work and goes green. The base check
+on its own is not enough, because it can be satisfied while comparing the wrong
+pair. If the diff shows a removal you did not make, the base is stale - rebuild
+on current main, re-run, re-push.
+
+Two traps in that check, both of which make it pass while the problem is still
+there:
+
+- A branch re-pushed from a different base needs `+refs/heads/<branch>` in the
+  fetch refspec (`git fetch origin +refs/heads/<branch>:refs/remotes/origin/<name>`).
+  Without the `+` the fetch is a non-fast-forward and is rejected, the old
+  remote ref survives, and the diff quietly shows the previous push.
+- `FETCH_HEAD` is overwritten by the next fetch. Fetching the branch and then
+  main, then diffing against `FETCH_HEAD`, compares main with itself and prints
+  an empty diff - which reads as "nothing to check" when it means the opposite.
+  Diff against a named ref, never `FETCH_HEAD`.
