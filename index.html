@@ -59229,6 +59229,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 TR_MSG["Could not play"] = ["नहीं चल सका", "ચાલી શક્યું નહીં"]
 TR_MSG["Finished - press play to watch again."] = ["खत्म - दोबारा देखने के लिए प्ले दबाएं.", "ખતમ - ફરી જોવા માટે પ્લે દબાવો."]
 TR_MSG["The length is not known yet - play a moment, then set B."] = ["फ़ाइल की लंबाई अभी पता नहीं है - थोड़ा चलाकर फिर B तय करें.", "ફાઇલની લંબાઈ હજી ખબર નથી - થોડું ચલાવીને પછી B નક્કી કરો."]
+TR_MSG["Drill ended - the ladder is off and the speed went back to {n}x."] = ["अभ्यास खत्म - लैडर बंद है और गति {n}x पर लौट आई है।", "અભ્યાસ પૂરો - લેડર બંધ છે અને ઝડપ {n}x પર પાછી આવી છે."]
 TR_MSG["Already at the start."] = ["पहले से शुरुआत पर है.", "પહેલેથી શરૂઆતમાં છે."]
 TR_MSG["Already at the end."] = ["पहले से अंत पर है.", "પહેલેથી અંતમાં છે."]
 TR_MSG["The length is not known yet - play a moment, then try again."] = ["फ़ाइल की लंबाई अभी पता नहीं है - थोड़ा चलाकर फिर कोशिश करें.", "ફાઇલની લંબાઈ હજી ખબર નથી - થોડું ચલાવીને પછી ફરી પ્રયાસ કરો."]
@@ -75650,7 +75651,18 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     (window.__relang = window.__relang || []).push(paintBtn); paintBtn();
   })();
   // A practice range belongs to this open file, never the next file.
-  var showBeforeLoop=show;show=function(url,local){loopUndoClose7568();resetLocalLoop();lpDrillLast7563="";countInStop7566();lpOnceStop7567();showBeforeLoop(url,local);};
+  // Round 8818: a drill is practice on one passage of one file, and it now ends with that file. The loop already
+  // went with it (7624); the ladder and the speed it had climbed did not - measured, one pass at +10% left the speed
+  // at 1.21x, and the next file opened at 1.21x with the ladder still armed and still climbing (1.61x after its own
+  // first pass). A speed the user chose still carries across files as it always has; only a drill's climb is undone,
+  // and only when a drill was actually running, so an ordinary file change is untouched.
+  var showBeforeLoop=show;show=function(url,local){
+    if(local&&typeof lpLadderReset==="function"&&(lpLadder||lpLadderBase!==null)){
+      var base8818=(lpLadderBase!==null&&lpLadderBase!==undefined)?lpLadderBase:(vid.playbackRate||1), was8818=!!lpLadder;
+      lpLadderReset();lpLadder=0;if(typeof lpLadderPaint==="function")lpLadderPaint();
+      if(was8818)toast(T("Drill ended - the ladder is off and the speed went back to {n}x.").replace("{n}",String(Math.round(base8818*100)/100)));
+    }
+    loopUndoClose7568();resetLocalLoop();lpDrillLast7563="";countInStop7566();lpOnceStop7567();showBeforeLoop(url,local);};
   (window.__relang=window.__relang||[]).push(loopText);loopText();
 
 
