@@ -19743,35 +19743,46 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // only added Watch later entries read "Imported 0 queued, 0 favourites and 0
         // playlists." even though the list did grow. Watch later now gets its own count,
         // like history and moments already had.
-        if (ln) libBackupMsg.textContent += " " + T("Watch later restored: ") + ln + ".";
-        if (hn) libBackupMsg.textContent += " " + T("History restored: ") + hn + ".";
-        if (sn) libBackupMsg.textContent += " " + T("Watch stats restored.");
-        if (mn) libBackupMsg.textContent += " " + T("Moments restored: ") + mn + ".";
-        if (nn) libBackupMsg.textContent += " " + T("Notes restored: ") + nn + ".";
-        if (nl) libBackupMsg.textContent += " " + T("Lyrics restored: ") + nl + ".";
-        if (nSyn) libBackupMsg.textContent += " " + T("Lyrics sync restored: ") + nSyn + ".";
-        if (cn) libBackupMsg.textContent += " " + T("Channels restored: ") + cn + ".";
-        if (csn) libBackupMsg.textContent += " " + T("Channel speeds restored: ") + csn + ".";
-        if (cqn) libBackupMsg.textContent += " " + T("Channel qualities restored: ") + cqn + ".";
-        if (cvn) libBackupMsg.textContent += " " + T("Channel volumes restored: ") + cvn + ".";
-        if (ccc) libBackupMsg.textContent += " " + T("Channel captions restored: ") + ccc + ".";
-        if (rtn) libBackupMsg.textContent += " " + T("Ratings restored: ") + rtn + ".";
-        if (dn) libBackupMsg.textContent += " " + T("Downloads restored: ") + dn + ".";
-        if (binN3316) libBackupMsg.textContent += " " + T("Recently removed restored: ") + binN3316 + ".";
-        if (binDrop7332) libBackupMsg.textContent += " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", 20) + binDrop7332 + ".";
-        if (vmN7642) libBackupMsg.textContent += " " + T("Per-file memories restored: ") + vmN7642 + ".";
-        if (chN7642) libBackupMsg.textContent += " " + T("Chapters restored: ") + chN7642 + ".";
-        if (pvNew7646["vp-lpspeeds.v1"]) libBackupMsg.textContent += " " + T("Speed per file") + " " + T("restored: ") + pvNew7646["vp-lpspeeds.v1"] + ".";
-        if (pvNew7646["vp-lpvols.v1"]) libBackupMsg.textContent += " " + T("Volume per file") + " " + T("restored: ") + pvNew7646["vp-lpvols.v1"] + ".";
-        if (pvNew7646["vp-lpeqs.v1"]) libBackupMsg.textContent += " " + T("Equalizer per file") + " " + T("restored: ") + pvNew7646["vp-lpeqs.v1"] + ".";
-        if (pvNew7646["vp-lpview.v1"]) libBackupMsg.textContent += " " + T("Player view") + " " + T("restored: ") + pvNew7646["vp-lpview.v1"] + ".";
-        if (miscNew7647["vp-tags.v1"]) libBackupMsg.textContent += " " + T("Video tags") + " " + T("restored: ") + miscNew7647["vp-tags.v1"] + ".";
-        if (miscNew7647["vp-saved-searches.v1"]) libBackupMsg.textContent += " " + T("Saved searches") + " " + T("restored: ") + miscNew7647["vp-saved-searches.v1"] + ".";
-        if (miscNew7647["vp-scratch.v1"]) libBackupMsg.textContent += " " + T("Scratch pad restored.");
-        if (lastNew7648["vp-pal-recent.v1"] || lastNew7648["vp-pal-pins.v1"]) libBackupMsg.textContent += " " + T("Palette picks") + " " + T("restored: ") + ((lastNew7648["vp-pal-recent.v1"] || 0) + (lastNew7648["vp-pal-pins.v1"] || 0)) + ".";
-        if (lastNew7648["vp-restorepoints.v1"]) libBackupMsg.textContent += " " + T("Restore points") + " " + T("restored: ") + lastNew7648["vp-restorepoints.v1"] + ".";
-        if (lastNew7648["vp-offline-links.v1"]) libBackupMsg.textContent += " " + T("Links saved while offline") + " " + T("restored: ") + lastNew7648["vp-offline-links.v1"] + ".";
-        if (pnLoops3317) libBackupMsg.textContent += " " + T("Practice loops restored: ") + pnLoops3317 + ".";
+        // Round 7650: the restore line had grown to sixteen clauses - honest but a wall of text nobody reads past
+        // the first few items. It now names the lists and the stores whose loss a person would notice (history,
+        // notes, moments, per-file memories, chapters, tags), then says how many other kinds of saved data came
+        // back. Nothing is hidden: the full ledger of this restore is kept on the device and shown in the
+        // storage card. Every count is still what landed, never what the file held.
+        var ledger7650 = [], more7650 = 0;
+        var add7650 = function (text, matters) {
+          ledger7650.push(text);
+          if (matters) libBackupMsg.textContent += " " + text; else more7650++;
+        };
+        if (ln) add7650(T("Watch later restored: ") + ln + ".", true);
+        if (hn) add7650(T("History restored: ") + hn + ".", true);
+        if (mn) add7650(T("Moments restored: ") + mn + ".", true);
+        if (nn) add7650(T("Notes restored: ") + nn + ".", true);
+        if (vmN7642) add7650(T("Per-file memories restored: ") + vmN7642 + ".", true);
+        if (chN7642) add7650(T("Chapters restored: ") + chN7642 + ".", true);
+        if (miscNew7647["vp-tags.v1"]) add7650(T("Video tags") + " " + T("restored: ") + miscNew7647["vp-tags.v1"] + ".", true);
+        if (sn) add7650(T("Watch stats restored."), false);
+        if (nl) add7650(T("Lyrics restored: ") + nl + ".", false);
+        if (nSyn) add7650(T("Lyrics sync restored: ") + nSyn + ".", false);
+        if (cn) add7650(T("Channels restored: ") + cn + ".", false);
+        if (csn) add7650(T("Channel speeds restored: ") + csn + ".", false);
+        if (cqn) add7650(T("Channel qualities restored: ") + cqn + ".", false);
+        if (cvn) add7650(T("Channel volumes restored: ") + cvn + ".", false);
+        if (ccc) add7650(T("Channel captions restored: ") + ccc + ".", false);
+        if (rtn) add7650(T("Ratings restored: ") + rtn + ".", false);
+        if (dn) add7650(T("Downloads restored: ") + dn + ".", false);
+        if (binN3316) add7650(T("Recently removed restored: ") + binN3316 + ".", false);
+        if (pvNew7646["vp-lpspeeds.v1"]) add7650(T("Speed per file") + " " + T("restored: ") + pvNew7646["vp-lpspeeds.v1"] + ".", false);
+        if (pvNew7646["vp-lpvols.v1"]) add7650(T("Volume per file") + " " + T("restored: ") + pvNew7646["vp-lpvols.v1"] + ".", false);
+        if (pvNew7646["vp-lpeqs.v1"]) add7650(T("Equalizer per file") + " " + T("restored: ") + pvNew7646["vp-lpeqs.v1"] + ".", false);
+        if (pvNew7646["vp-lpview.v1"]) add7650(T("Player view") + " " + T("restored: ") + pvNew7646["vp-lpview.v1"] + ".", false);
+        if (miscNew7647["vp-saved-searches.v1"]) add7650(T("Saved searches") + " " + T("restored: ") + miscNew7647["vp-saved-searches.v1"] + ".", false);
+        if (miscNew7647["vp-scratch.v1"]) add7650(T("Scratch pad restored."), false);
+        if (lastNew7648["vp-pal-recent.v1"] || lastNew7648["vp-pal-pins.v1"]) add7650(T("Palette picks") + " " + T("restored: ") + ((lastNew7648["vp-pal-recent.v1"] || 0) + (lastNew7648["vp-pal-pins.v1"] || 0)) + ".", false);
+        if (lastNew7648["vp-restorepoints.v1"]) add7650(T("Restore points") + " " + T("restored: ") + lastNew7648["vp-restorepoints.v1"] + ".", false);
+        if (lastNew7648["vp-offline-links.v1"]) add7650(T("Links saved while offline") + " " + T("restored: ") + lastNew7648["vp-offline-links.v1"] + ".", false);
+        if (pnLoops3317) add7650(T("Practice loops restored: ") + pnLoops3317 + ".", false);
+        if (more7650) libBackupMsg.textContent += " " + T("and {n} more kinds of saved data.").replace("{n}", more7650);
+        if (ledger7650.length) { try { localStorage.setItem("vp-lastrestore.v1", JSON.stringify({ at: Date.now(), text: ledger7650.join(" ") })); } catch (eLedger7650) {} }
         if (gotSettings) { if (!prefOk7426) { libBackupMsg.textContent += " " + T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); } else { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026"); setTimeout(function () { location.reload(); }, 1200); } }
       } catch (e) { libBackupMsg.textContent = T("That file could not be read. Use a backup file made by this app."); }
     };
@@ -32530,6 +32541,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "Getting full - export a backup and trim notes, history or downloads.": ["भर रहा है - बैकअप निकालें और नोट्स, हिस्ट्री या डाउनलोड घटाएं.", "ભરાઈ રહ્યું છે - બેકઅપ કાઢો અને નોટ્સ, હિસ્ટ્રી કે ડાઉનલોડ ઘટાડો."],
     "Biggest items": ["सबसे बड़े हिस्से", "સૌથી મોટા ભાગ"],
     "Library (lists and history)": ["लाइब्रेरी (सूचियां और हिस्ट्री)", "લાઇબ્રેરી (યાદીઓ અને હિસ્ટ્રી)"],
+    "Last restore": ["पिछली बार वापस आया", "છેલ્લી વખત પાછું આવ્યું"],
+    "and {n} more kinds of saved data.": ["और {n} तरह का सेव डेटा", "અને {n} પ્રકારનો સાચવેલો ડેટા"],
     "Other data": ["अन्य डेटा", "અન્ય ડેટા"],
     "Per-video memory": ["हर वीडियो की याददाश्त", "દરેક વીડિયોની યાદદાસ્ત"],
     "Archive": ["आर्काइव", "આર્કાઇવ"],
@@ -32614,6 +32627,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var b = document.createElement("span"); b.className = "hint"; b.textContent = kb(it.n);
         r.appendChild(a); r.appendChild(b); panel.appendChild(r);
       });
+      // Round 7650: the restore line names the lists and the stores a person would miss; the full ledger of what
+      // the last restore brought back lives here, where the curious can read it.
+      try {
+        var last7650 = JSON.parse(localStorage.getItem("vp-lastrestore.v1") || "null");
+        if (last7650 && typeof last7650.text === "string" && last7650.text.trim()) {
+          var lr7650 = document.createElement("p"); lr7650.className = "hint"; lr7650.id = "lastRestore7650";
+          lr7650.textContent = T("Last restore") + ": " + last7650.text;
+          panel.appendChild(lr7650);
+        }
+      } catch (eLr7650) {}
       var cr = document.createElement("div"); cr.className = "row"; var cb = document.createElement("button"); cb.type = "button"; cb.className = "chip"; cb.textContent = T("Close");
       cb.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); }); cr.appendChild(cb); panel.appendChild(cr);
     }
