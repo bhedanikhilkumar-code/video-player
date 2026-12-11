@@ -1,11 +1,16 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const root='/tmp/vp-d4',PORT=8829;
+const root='/tmp/vp-d4';let PORT=8829;
 const MIME=f=>f.endsWith('.html')?'text/html':'application/octet-stream';
 (async()=>{
  const s=http.createServer((q,r)=>{try{const f=path.join(root,(new URL(q.url,'http://l').pathname.replace(/^\//,'')||'index.html'));r.setHeader('Content-Type',MIME(f));r.end(fs.readFileSync(f));}catch(e){r.writeHead(404);r.end();}});
- await new Promise(r=>s.listen(PORT,r));
+ // Two lanes running browser tests at the same time used to collide on this fixed port and the
+ // second run died with listen EADDRINUSE, which looked like a batch of red tests. Take the
+ // preferred port when it is free, otherwise ask the kernel for one and route on whatever we got.
+ await new Promise((res,rej)=>{const bad=e=>{if(e&&e.code==='EADDRINUSE'){s.removeListener('error',bad);s.listen(0,res);}else rej(e);};
+  s.once('error',bad);s.listen(PORT,()=>{s.removeListener('error',bad);res();});});
+ PORT=s.address().port;
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-gpu']});
  const c=await b.newContext({serviceWorkers:'block',viewport:{width:1280,height:900},forcedColors:'active'});
  const p=await c.newPage();
