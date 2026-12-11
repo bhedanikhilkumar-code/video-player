@@ -71198,7 +71198,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     document.body.appendChild(ov);
     // The floating mini player lives in the top layer, so the sheet joins it (shown later = on top).
     if (typeof ov.showPopover === "function") { try { ov.setAttribute("popover", "manual"); ov.showPopover(); } catch (e) { ov.removeAttribute("popover"); } }
-    btn.focus();
+    // Round 6057 fix (w2): the Close button sits after the list inside the scrolling card, so
+    // focusing it scrolled the card to its end and the sheet opened on the last rows - Space,
+    // the arrows and J/L were above the fold. The card takes the focus now, which leaves the
+    // card at its top, and one Tab still reaches Close.
+    var card6057 = ov.querySelector(".sc-help-card");
+    if (card6057) { card6057.setAttribute("tabindex", "-1"); }
+    if (card6057 && card6057.focus) { try { card6057.focus(); } catch (e) { btn.focus(); } } else { btn.focus(); }
   }
   function close() {
     if (!ov) return;
