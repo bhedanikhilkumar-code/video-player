@@ -69205,7 +69205,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     sync3323();
   })();
   // Round 88: the Loop this file button repeats the open file, like the O key.
-  var lpLf88 = $("lpLoopFileBtn"); if (lpLf88) lpLf88.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.loop = !v.loop; lpLf88.setAttribute("aria-pressed", v.loop ? "true" : "false"); toast(T(v.loop ? "Repeat file: on" : "Repeat file: off"), 1200); });
+  // Round 3362 fix: the button was the only thing that painted the loop state, so the o key and a
+  // key the reader bound to the loop action (both flip video.loop on the element itself) left it
+  // saying "not pressed" while the file went on repeating. One helper paints the button from the
+  // real state, and an attribute watcher repaints it whenever anything else flips loop.
+  var lpLf88 = $("lpLoopFileBtn");
+  window.__vpSyncLoopFile3362 = function () { var v = $("lpVideo"), b = $("lpLoopFileBtn"); if (!v || !b) return; b.setAttribute("aria-pressed", v.loop ? "true" : "false"); };
+  if (lpLf88) lpLf88.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.loop = !v.loop; window.__vpSyncLoopFile3362(); toast(T(v.loop ? "Repeat file: on" : "Repeat file: off"), 1200); });
+  (function () { var v = $("lpVideo"); if (!v) return; window.__vpSyncLoopFile3362(); try { new MutationObserver(function () { window.__vpSyncLoopFile3362(); }).observe(v, { attributes: true, attributeFilter: ["loop"] }); } catch (e) {} })();
   // Round 89: the Copy file name button copies the name of the open file.
   var lpCn89 = $("lpCopyNameBtn"); if (lpCn89) lpCn89.addEventListener("click", function () { var f = (typeof localFiles !== "undefined" && localIndex >= 0) ? localFiles[localIndex] : null; if (!f || !f.name) return; try { navigator.clipboard.writeText(f.name); } catch (e) {} toast(T("Copied") + ": " + f.name, 1500); });
   // Round 90: the Back 10 seconds button jumps the open file back, stopping at the start.
