@@ -20264,7 +20264,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // same day of the month as today (clamped to its length), so the percentage compares
       // like with like, and the label shows the days it covers (e.g. October 1-13).
       var cutDay = Math.min(nowD.getDate(), new Date(nowD.getFullYear(), nowD.getMonth(), 0).getDate());
-      Object.keys(stats.days).forEach(function (k) { var p = k.slice(0, 7); if (p === curP) curS += Math.floor(stats.days[k] || 0); else if (p === prevP && parseInt(k.slice(8, 10), 10) <= cutDay) prevS += Math.floor(stats.days[k] || 0); });
+      // Round 7594 fix: when tracking began inside last month the sum could only start at the first
+      // tracked day, while the label still named last month's 1st - "April 1-15" over a total that
+      // held only April 10-15. The compared range starts where the data starts now, and the label
+      // says so, the way the By month rows name a part month with "(from ...)".
+      var cmpFromDay = 1;
+      if (stats.firstDay && stats.firstDay.slice(0, 7) === prevP) cmpFromDay = Math.max(1, parseInt(stats.firstDay.slice(8, 10), 10) || 1);
+      Object.keys(stats.days).forEach(function (k) { var p = k.slice(0, 7); if (p === curP) curS += Math.floor(stats.days[k] || 0); else if (p === prevP && parseInt(k.slice(8, 10), 10) <= cutDay && parseInt(k.slice(8, 10), 10) >= cmpFromDay) prevS += Math.floor(stats.days[k] || 0); });
       // Round 3424 fix: on the first day or two of a month the line compared a single day with a
       // single day and printed a percentage from it ("November 1-1"), which is noise. It waits
       // until the month has at least three days to compare.
@@ -20283,7 +20289,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 3472 fix: same treatment as the Yesterday line - the percentage, the days it covers and
         // the time are separate unbreakable items, stacked one per line on a narrow screen with the dot
         // hidden, so a figure never leaves the words that explain it. The text is unchanged.
-        statsItems3464(mcmpEl, "", [T("Vs last month") + ": " + (pct > 0 ? "+" : "") + pct + "%", prevD.toLocaleDateString(mLoc2, { month: "long" }) + " 1-" + cutDay, fmtWatch(prevS)], " \u00b7 ");
+        statsItems3464(mcmpEl, "", [T("Vs last month") + ": " + (pct > 0 ? "+" : "") + pct + "%", prevD.toLocaleDateString(mLoc2, { month: "long" }) + " " + cmpFromDay + "-" + cutDay, fmtWatch(prevS)], " \u00b7 ");
       }
     }
     // Round 3455 feature: the "Vs last month" line compares only the same days, so last month's own total
