@@ -306,6 +306,11 @@ html.big-text .wnew-badge{font-size:13px;padding:3px 9px}
    "Settings", "Report a problem", "What's new") keep their own 12px size, so with "Larger text" on the
    body text grows to 18px and these stay the smallest words on the page. They follow the setting. */
 html.big-text :is(#whatsNewH,#a11yH,#settingsH,#rpH){font-size:15px}
+/* Round 3424 (worker 4): the activity calendar's colour key ("Less" / "More") is set at 11px in its own
+   style block, so it stayed 11px with "Larger text" on while the hints beside it grew to 16px - the key
+   to the heat colours was the smallest text on the screen. It follows the setting, swatches included. */
+html.big-text #actCalCard .ac-legend{font-size:15px}
+html.big-text #actCalCard .ac-legend .ac-d{width:18px;height:18px}
 .accent-hit{position:absolute;inset:-9px;border-radius:50%;background:transparent}
   .lib-head .chip { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
