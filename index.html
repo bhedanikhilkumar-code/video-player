@@ -1528,6 +1528,9 @@ body:has(#playerDock.is-mini) #vpToast.vp-note-stack button{flex:none;min-width:
 /* Saved moments: the viewer's marked times for the current video, shown as tappable chips. */
 #library .pl-paste{margin:8px 0 0;}
 #library .pl-paste .note-box,#ctl-notes .note-box,#ctl-marks .note-box,#ctl-lyrics .note-box{width:100%;box-sizing:border-box;min-height:96px;resize:vertical;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;margin-top:10px;border-radius:14px;border:1px solid var(--hairline,#e6e2e3);background:rgba(255,255,255,.35);color:inherit;outline:none;}
+/* Round 3535 (worker 4): the typed loop A/B fields set their height inline, which beat the
+   bigger-tap rule for every other text input. Size them from the sheet instead. */
+.lp-loop-type{min-height:40px}
 #ctl-notes .note-box:focus,#ctl-marks .note-box:focus,#ctl-lyrics .note-box:focus{border-color:var(--teal,#3a8a77);}
 #ctl-marks .mark-paste{margin-top:10px;}
 #ctl-marks .mark-paste summary{cursor:pointer;font-size:14px;font-weight:600;}
@@ -73347,7 +73350,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var box=$("lpLoopBox");if(!box)return;
     if(window.vpTrAdd)window.vpTrAdd({"Loop start time":["लूप शुरू होने का समय","લૂપ શરૂ થવાનો સમય"],"Loop end time":["लूप खत्म होने का समय","લૂપ પૂરો થવાનો સમય"],"Set the loop start first.":["पहले लूप की शुरुआत तय करें.","પહેલા લૂપની શરૂઆત નક્કી કરો."],"Type a time like 1:23, inside the file.":["1:23 जैसा समय लिखें, फ़ाइल के अंदर का.","1:23 જેવો સમય લખો, ફાઇલની અંદરનો."]});
     var row=document.createElement("div");row.className="row";row.id="lpLoopTypeRow";row.style.marginTop="6px";
-    function mk(id,ph){var e=document.createElement("input");e.type="text";e.id=id;e.className="note-box";e.size=7;e.placeholder=ph;e.style.cssText="min-height:40px;width:7em";row.appendChild(e);return e;}
+    function mk(id,ph){var e=document.createElement("input");e.type="text";e.id=id;e.className="note-box lp-loop-type";e.size=7;e.placeholder=ph;e.style.cssText="width:7em";row.appendChild(e);return e;}
     var ia=mk("lpLoopAT","0:00"),ib=mk("lpLoopBT","0:30");
     box.insertBefore(row,$("lpLoopMsg"));
     function lab(){ia.setAttribute("aria-label",T("Loop start time"));ib.setAttribute("aria-label",T("Loop end time"));}
