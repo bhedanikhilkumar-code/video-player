@@ -71250,6 +71250,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // loop line says that length instead of leaving it to be worked out in your head.
     var len7560=(loopA!==null&&loopB!==null)?((Math.round((loopB-loopA)*10)/10)+"s"):"";
     $("lpLoopMsg").textContent=(loopA!==null?"A "+lfmt(loopA)+" ":"")+(loopB!==null?" / B "+lfmt(loopB)+(len7560?" · "+len7560:"")+" · "+T("Loop active")+cnt:T("Set A, then set B at least 0.5 seconds later."));
+    if($("lpTrimStepRow7569"))[].forEach.call($("lpTrimStepRow7569").querySelectorAll(".chip"),function(c){c.disabled=(loopA===null&&loopB===null);});
     var last7563=$("lpDrillLast7563"); if(last7563){last7563.hidden=!lpDrillLast7563;last7563.textContent=lpDrillLast7563;}
     lpLoopPaint();
   }
@@ -71347,16 +71348,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var lab=document.createElement("span");lab.className="hint";lab.id="lpTrimLab7558";lab.textContent=T("Trim:");row.appendChild(lab);
     row.setAttribute("role","group");row.setAttribute("aria-labelledby","lpTrimLab7558");
     var STEP7558=0.25, GAP7558=0.5, hold7558=null;
+    // Round 7569: a quarter second is right for framing a note and slow for cutting a long passage down.
+    // The trim chips read the step from here, so the switch and the hold-to-repeat move by the same amount.
+    var trimStep7569=STEP7558;
     function paint7558(){ loopText(); if(window.__vpLoopTypedSync7550)window.__vpLoopTypedSync7550(); }
     function rnd7558(v){return Math.round(v*100)/100;}
     // one end moves; it can never reach the other, and the ladder, the pass count and the remembered row
     // are left alone - trimming is the same session-only change as setting A or B by hand.
     function step7558(d){
       if(lpCountTimer7566!==null)countInStop7566();
-      if(d==="a-"){ if(loopA===null)return; loopA=Math.max(0,rnd7558(loopA-STEP7558)); }
-      else if(d==="a+"){ if(loopA===null||loopB===null)return; if(loopA+STEP7558>loopB-GAP7558)return; loopA=rnd7558(loopA+STEP7558); }
-      else if(d==="b-"){ if(loopA===null||loopB===null)return; if(loopB-STEP7558<loopA+GAP7558)return; loopB=rnd7558(loopB-STEP7558); }
-      else { if(loopB===null)return; var lim=Math.max(0,(vid.duration||loopB)-0.05); if(loopA!==null&&loopB+STEP7558>lim)return; loopB=rnd7558(Math.min(lim,loopB+STEP7558)); }
+      if(d==="a-"){ if(loopA===null)return; loopA=Math.max(0,rnd7558(loopA-trimStep7569)); }
+      else if(d==="a+"){ if(loopA===null||loopB===null)return; if(loopA+trimStep7569>loopB-GAP7558)return; loopA=rnd7558(loopA+trimStep7569); }
+      else if(d==="b-"){ if(loopA===null||loopB===null)return; if(loopB-trimStep7569<loopA+GAP7558)return; loopB=rnd7558(loopB-trimStep7569); }
+      else { if(loopB===null)return; var lim=Math.max(0,(vid.duration||loopB)-0.05); if(loopA!==null&&loopB+trimStep7569>lim)return; loopB=rnd7558(Math.min(lim,loopB+trimStep7569)); }
       paint7558();
     }
     function stop7558(){ if(hold7558!==null){clearInterval(hold7558);hold7558=null;} }
@@ -71370,6 +71374,29 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       c.addEventListener("click",function(e){ if(e.detail===0)step7558(pair[0]); });
       row.appendChild(c);
     });
+    // Round 7569: the step switch sits on its own row under the trim chips, and the chip that is in force
+    // says so - pressed and highlighted - so the coarse step is never a hidden mode.
+    var stepRow=document.createElement("div");stepRow.className="row";stepRow.id="lpTrimStepRow7569";stepRow.style.marginTop="6px";
+    var stepLab=document.createElement("span");stepLab.className="hint";stepLab.id="lpTrimStepLab7569";stepLab.textContent=T("Trim step:");stepRow.appendChild(stepLab);
+    stepRow.setAttribute("role","group");stepRow.setAttribute("aria-labelledby","lpTrimStepLab7569");
+    var stepChips7569=[];
+    [["fine",0.25,"\u00bc s",T("Trim step: a quarter second")],["coarse",1,"1 s",T("Trim step: one second")]].forEach(function(t){
+      var c=document.createElement("button");c.type="button";c.className="chip";c.disabled=true;
+      c.id=(t[0]==="fine"?"lpTrimStepFine7569":"lpTrimStepCoarse7569");
+      c.dataset.trimstep=t[0];c.textContent=t[2];c.setAttribute("aria-label",t[3]);
+      c.addEventListener("click",function(){ stop7558(); trimStep7569=t[1]; stepPaint7569(); });
+      stepChips7569.push(c);stepRow.appendChild(c);
+    });
+    function stepPaint7569(){
+      stepChips7569.forEach(function(c){
+        var on=(c.dataset.trimstep==="fine")?(trimStep7569===0.25):(trimStep7569===1);
+        c.setAttribute("aria-pressed",on?"true":"false");
+      });
+      stepLab.textContent=T("Trim step:");
+    }
+    (window.__relang=window.__relang||[]).push(stepPaint7569);
+    box.insertBefore(stepRow,$("lpLoopMsg"));
+    stepPaint7569();
     window.addEventListener("blur",stop7558);
     box.insertBefore(row,$("lpLoopMsg"));
     loopText();
