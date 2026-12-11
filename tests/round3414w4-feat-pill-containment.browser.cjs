@@ -9,7 +9,12 @@ await p.setViewportSize({width:1280,height:720});
 await p.reload({waitUntil:'load'});await p.waitForTimeout(1500);
 try{await open();}catch(e){}
 await p.waitForFunction(()=>document.getElementById('featBand')&&document.getElementById('featBand').classList.contains('nav-float'),null,{timeout:8000}).catch(()=>{});
+// Round 3453: the pill slides to its chip over 480ms (transition: transform .48s, width .48s), and the
+// active chip can move late, so a flat wait caught it mid-slide 5px short of the chip. Wait until the
+// pill has actually stopped moving, then measure; the alignment assertions below are unchanged.
+const atRest=async()=>{let prev='';for(let i=0;i<20;i++){const now=await p.evaluate(()=>{const pill=document.getElementById('featBand').querySelector('.fx-nav-pill');if(!pill)return '';const r=pill.getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.width);});if(now&&now===prev)return;prev=now;await p.waitForTimeout(150);}};
 await p.waitForTimeout(700);
+await atRest();
 const read=()=>p.evaluate(()=>{
  const nav=document.getElementById('featBand'),band=nav.querySelector('.feat-scroll'),pill=nav.querySelector('.fx-nav-pill');
  const act=nav.querySelector('.feat.active')||nav.querySelector('.feat');
