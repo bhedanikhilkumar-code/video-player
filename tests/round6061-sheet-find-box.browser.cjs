@@ -12,15 +12,19 @@ const rows=()=>p.evaluate(()=>{const l=[...document.querySelectorAll('#scHelpOve
 await p.evaluate(()=>{document.getElementById('help').classList.remove('sec-collapsed');const i=document.getElementById('scFind');i.value='mute';i.dispatchEvent(new Event('input',{bubbles:true}));});
 await open();
 const all=await rows();
-assert.equal(all.total,57,'the sheet lists every row');
-assert.equal(all.shown,57,'the sheet opens on the whole list, not the panel filter, got '+all.shown);
+// Round 3495 follow-up (worker 4): this counted a hard-coded 57 rows, so adding the Alt+Z row to the
+// list turned it red on main. It counts the rows the list actually has, so a new shortcut row cannot
+// fail a test about the sheet's own filter.
+const listed=await p.evaluate(()=>document.querySelectorAll('#scBox ul li').length);
+assert.equal(all.total,listed,'the sheet lists every row ('+all.total+' of '+listed+')');
+assert.equal(all.shown,listed,'the sheet opens on the whole list, not the panel filter, got '+all.shown+' of '+listed);
 assert.equal(await p.evaluate(()=>!!document.querySelector('#scHelpOverlay #scSheetFind')),true,'the sheet has its own find box');
 // typing in the sheet's box narrows its list
 await p.evaluate(()=>{const i=document.getElementById('scSheetFind');i.value='mute';i.dispatchEvent(new Event('input',{bubbles:true}));});
 await p.waitForTimeout(200);
 const f=await rows();
 assert.ok(f.shown>0&&f.shown<10,'"mute" narrows the sheet to a few rows, got '+f.shown);
-assert.match(await p.evaluate(()=>document.getElementById('scSheetFindCount').textContent),/^Showing \d+ of 57 shortcuts\.$/,'the count says how many of the 57 are left');
+assert.match(await p.evaluate(()=>document.getElementById('scSheetFindCount').textContent),new RegExp('^Showing \\d+ of '+listed+' shortcuts\\.$'),'the count says how many of the '+listed+' are left');
 assert.equal(await p.evaluate(()=>document.getElementById('scSheetFindNone').hidden),true,'no empty note while rows match');
 // no match says so
 await p.evaluate(()=>{const i=document.getElementById('scSheetFind');i.value='zzzz';i.dispatchEvent(new Event('input',{bubbles:true}));});
@@ -32,7 +36,7 @@ await p.evaluate(()=>document.getElementById('scSheetFind').focus());
 await p.keyboard.press('Escape');
 await p.waitForTimeout(250);
 assert.equal(await p.evaluate(()=>document.getElementById('scSheetFind').value),'','Escape clears the word');
-assert.equal((await rows()).shown,57,'and the whole list comes back');
+assert.equal((await rows()).shown,listed,'and the whole list comes back');
 assert.equal(await p.evaluate(()=>!!document.getElementById('scHelpOverlay')),true,'the sheet stays open');
 await p.keyboard.press('Escape');
 await p.waitForTimeout(250);
