@@ -71979,10 +71979,31 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     playLocalAt(0, false);
   });
   // Round 274: one door for "open these files" used by the drop zone (and Open with).
+  // Round 8642: the rule the drop zone has applied since 5577 - a file labelled video or audio is accepted, a
+  // file with no type and no media extension is accepted (a recording the system hands over unlabelled), and only
+  // a file that is positively something else is refused - lived only inside the drop handler. The door 274 built
+  // for "Open with" had no rule, so a text file or a photo became a queue row that existed only to fail. The same
+  // rule now has a name the other doors can call. The drop zone's own copy is left exactly as 5577 wrote it.
+  window.__vpFilePlayable5577 = function (f) {
+    var t = ((f && f.type) || "").toLowerCase(), name = (f && f.name) || "";
+    var ext = (name.split(".").pop() || "").toLowerCase(), hasExt = /\.[A-Za-z0-9]{1,6}$/.test(name);
+    if (/^(video|audio)\//.test(t)) return true;
+    if (t && t !== "application/octet-stream") return false;
+    if (!hasExt) return true;
+    return ["mp4", "webm", "mkv", "mov", "m4v", "mp3", "m4a", "aac", "ogg", "oga", "opus", "weba", "wav", "flac"].indexOf(ext) >= 0;
+  };
   window.vpOpenFiles = function (list) {
     var a = Array.prototype.slice.call(list || []);
     if (!a.length) return false;
     a = dedupePicked8627(a);
+    // Round 8642: the app already knows a text file or a photo cannot play, so this door does not hand one to the
+    // queue to fail there - it refuses it in the drop zone's own words, and says how many it left out of a mixed
+    // list (5578). A file that might play - a video the picker does not list, an unlabelled recording - still comes
+    // through, which is what round 274 built this door for.
+    var kept8642 = a.filter(window.__vpFilePlayable5577);
+    if (!kept8642.length) { toast(T("That file cannot be played here.")); return false; }
+    if (kept8642.length < a.length) toast(T("Skipped files that cannot be played here: {n}.").replace("{n}", a.length - kept8642.length));
+    a = kept8642;
     localFiles = a; lpPickCount = a.length; lpPickPaint();
     playLocalAt(0, false);
     return true;
