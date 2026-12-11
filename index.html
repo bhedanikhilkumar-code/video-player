@@ -84940,7 +84940,12 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     // compared - the same defect round 5532 fixed for the .vtt save chip, missed here.
     a.download = "subtitles-corrected" + (en.off ? "-" + (en.off > 0 ? "plus" : "minus") + "-" + Math.abs(en.off).toFixed(1) + "s" : "") + ".srt"; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-    toast(T("Corrected subtitles saved."));
+    // Round 8155 fix (w2): this chip writes the cues at their shift and leaves out any cue the shift pushed
+    // before the start, but its note said only "Corrected subtitles saved." - the file name carries the shift,
+    // the file itself may have lost a cue, and the sync row's save beside it says both. It says both here too,
+    // and says nothing extra when there is no shift and nothing was lost.
+    var off8155 = en.off, gone8155 = window.__vpSubGone314 ? window.__vpSubGone314() : 0;
+    toast(T("Corrected subtitles saved.") + (off8155 ? " (" + (off8155 > 0 ? "+" : "") + off8155.toFixed(1) + " s)" : "") + (gone8155 ? " " + T("Cues removed before the start:") + " " + gone8155 : ""));
   });
   // Round 316 new 5: copy the spoken line - a film quote worth keeping meant typing it out
   // by hand, and with subtitles off the line was not even selectable. The 📋 Copy line chip
