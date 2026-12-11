@@ -253,6 +253,13 @@ html.big-text .lib-empty{font-size:17px}
    disabled, but it measured exactly like the live one - same colour, border, full opacity, pointer cursor -
    so a tap did nothing and said nothing. A disabled control in the card now reads as disabled. */
 #lp button:disabled{opacity:.45;cursor:not-allowed}
+/* Round 3442 (worker 4): the waveform's injected rule switches the played-portion fill to position:relative
+   without a height, so the fill collapsed to 0px - the bar painted the same picture at 10% as at 90% and the
+   local player had no visible position at all. Anchoring it again (and winning over that later rule) puts the
+   fill back over the full height of the bar, above the waveform. In high contrast the waveform is hidden and
+   the teal sat 1.1:1 against the track, so the fill takes the text colour there. */
+html #lpSeekBar .lp-seekfill{position:absolute;left:0;top:0;bottom:0}
+html.high-contrast #lpSeekBar .lp-seekfill{background:currentColor}
 html.big-text .listen-eyebrow{font-size:14px}
 html.big-text footer{font-size:16px}
 .vp-key3391{font-size:12px;overflow-wrap:anywhere}
