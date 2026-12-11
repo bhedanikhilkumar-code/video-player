@@ -43784,6 +43784,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + "#vpCar287 .car-play{min-width:96px;min-height:96px;border-radius:28px;font-size:40px}"
       + "#vpCar287 .car-vol{width:min(78vw,480px);height:44px;accent-color:var(--teal,#0a8)}"
       + "#vpCar287 .car-exit{margin-top:6px;padding:14px 28px;border-radius:999px;font-size:17px}"
+      // Round 3512 (worker 4): the app ships a Larger text setting and 53 rules carry it into its panels, but none
+      // of them reached this stage - its title, hint and exit label were fixed at 18, 14 and 17px, so the one
+      // place a user reads while driving ignored the setting they turned on.
+      + "html.big-text #vpCar287 .car-title{font-size:clamp(20px,5vw,30px)}"
+      + "html.big-text #vpCar287 .car-hint{font-size:16px}"
+      + "html.big-text #vpCar287 .car-exit{font-size:19px}"
+      + "@media (max-height:400px){html.big-text #vpCar287 .car-title{font-size:18px}"
+      + "html.big-text #vpCar287 .car-exit{font-size:17px}}"
       // Round 7551 (vp-car-fits-short-7551): the overlay centres a fixed-size column, so on a 568x320
       // landscape phone the Exit button ran 13px past the bottom edge - the one control a driver needs,
       // half off the screen, with Escape unavailable on a phone. A short-viewport block tightens the
