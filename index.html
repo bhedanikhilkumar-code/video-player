@@ -34890,6 +34890,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Tap again to replace your 1 saved video": ["अपना 1 सेव वीडियो बदलने के लिए फिर टैप करें", "તમારો 1 સાચવેલો વીડિયો બદલવા ફરી ટૅપ કરો"],
     "Tap again to replace your 1 queued video": ["अपना 1 कतार वाला वीडियो बदलने के लिए फिर टैप करें", "તમારો કતારનો 1 વીડિયો બદલવા ફરી ટૅપ કરો"],
     "{n} not added: Watch later is full at 50 videos.": ["{n} नहीं जुड़े: बाद में देखें 50 वीडियो पर भर गया है.", "{n} ઉમેરાયા નથી: પછી જુઓ 50 વીડિયો પર ભરાઈ ગયું છે."],
+    "{n} not added: the queue is full at 50 videos.": ["{n} नहीं जुड़े: कतार 50 वीडियो पर भर गई है.", "{n} ઉમેરાયા નથી: કતાર 50 વિડિયો પર ભરાઈ ગઈ છે."],
     "Tap again to replace your {n} queued videos": ["अपने {n} कतार वाले वीडियो बदलने के लिए फिर टैप करें", "તમારા કતારના {n} વીડિયો બદલવા ફરી ટૅપ કરો"],
     "Tap again to replace your {n} saved videos": ["अपने {n} सेव वीडियो बदलने के लिए फिर टैप करें", "તમારા {n} સાચવેલા વીડિયો બદલવા ફરી ટૅપ કરો"],
     "Break tracker": ["ब्रेक ट्रैकर", "બ્રેક ટ્રેકર"],
@@ -72282,7 +72283,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (addedNote) {
       sessionStorage.removeItem("vp-qshare-added");
       // After page parse a language re-apply refreshes this line, so set the note just after.
-      setTimeout(function () { var m2 = document.getElementById("queueModeMsg"); if (m2) m2.textContent = addedNote; }, 0);
+      // Round 7398: the queue-mode line is painted again after this note, so the note was wiped before it could be
+      // read. It goes to the toast as well, which nothing repaints.
+      setTimeout(function () { var m2 = document.getElementById("queueModeMsg"); if (m2) m2.textContent = addedNote; if (window.toast) window.toast(addedNote); }, 0);
     }
   } catch (e) {}
   var raw = null;
@@ -72309,15 +72312,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function take(replace) {
       var l = readLib(); if (!Array.isArray(l.queue)) l.queue = [];
       var q = replace ? [] : l.queue;
-      var n = 0;
+      var n = 0, full7398 = 0;
       items2.forEach(function (x) {
         var dup = q.some(function (y) { return y && y.id === x.id; });
-        if (!dup && q.length < 50) { q.push({ id: x.id, title: x.title }); n++; }
+        if (dup) return;
+        if (q.length >= 50) { full7398++; return; }
+        q.push({ id: x.id, title: x.title }); n++;
       });
       l.queue = q;
       try {
         localStorage.setItem(LIB_KEY, JSON.stringify(l));
-        sessionStorage.setItem("vp-qshare-added", n === 0 ? T("Nothing new to add: those videos are already in your queue.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link."));
+        // Round 7398: the videos past the 50-video cap vanished from a shared queue link while the note said
+        // "Added N videos" as if every one had landed. The ones that did not fit are named now.
+        sessionStorage.setItem("vp-qshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your queue.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link.")) + (full7398 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7398) : ""));
         location.replace(location.pathname);
       } catch (e) { p.textContent = T("Could not save: browser storage is full or blocked."); }
     }
