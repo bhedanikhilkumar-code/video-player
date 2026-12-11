@@ -2898,6 +2898,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <label class="dl-lab" for="lpGain"><span id="lpGainLab">Volume boost: </span><b id="lpGainVal">100%</b></label>
         <input id="lpGain" type="range" min="100" max="300" step="10" value="100" style="width:100%">
         <p class="hint" id="lpWarn" hidden>Above 200% the sound can distort. Protect your ears and speakers.</p>
+        <p class="hint" id="lpFileErr" role="status" hidden></p>
         <div class="lib-head"><h3 id="lpSpeedH">Speed</h3></div>
         <div class="row" id="lpSpeeds"></div>
         <div class="lib-head"><h3 id="lpSubH">Subtitles file</h3></div>
@@ -39093,6 +39094,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Skip silence": ["सन्नाटा छोड़ें", "શાંત ભાગ છોડો"],
     "⏭ Skip silence: off": ["⏭ सन्नाटा छोड़ें: बंद", "⏭ શાંત ભાગ છોડો: બંધ"],
     "⏭ Skip silence: on": ["⏭ सन्नाटा छोड़ें: चालू", "⏭ શાંત ભાગ છોડો: ચાલુ"],
+    "This file could not be played. It may be damaged, or in a format this browser cannot open.": ["यह फ़ाइल चल नहीं सकी. हो सकता है यह खराब हो या इस ब्राउज़र में खुलने वाले फ़ॉर्मैट में न हो.", "આ ફાઇલ ચાલી શકી નહીં. કદાચ તે બગડેલી છે અથવા આ બ્રાઉઝર ખોલી શકે તેવા ફોર્મેટમાં નથી."],
     "Quiet stretches of 1.5 seconds or more in a local file are skipped on their own - long pauses in lectures and voice notes fly by. Works on files you open here, not on YouTube videos.": ["लोकल फ़ाइल में 1.5 सेकंड या उससे लंबे सन्नाटे अपने आप छूट जाते हैं - लेक्चर और वॉइस नोट के लंबे ठहराव जल्दी निकल जाते हैं. यहां खोली गई फ़ाइलों पर काम करता है, YouTube वीडियो पर नहीं.", "લોકલ ફાઇલમાં 1.5 સેકંડ કે વધુ લાંબા શાંત ભાગ આપમેળે છૂટી જાય છે - લેક્ચર અને વોઇસ નોટના લાંબા થોભાં જલ્દી પસાર થાય. અહીં ખોલેલી ફાઇલો પર કામ કરે છે, YouTube વીડિયો પર નહીં."]
   });
   (function () {
@@ -66741,6 +66743,21 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var $ = function (id) { return document.getElementById(id); };
     function decodeAudioSafe345(dc, data, success, failure) { try { var pending = dc.decodeAudioData(data, success, failure); if (pending && typeof pending.catch === "function") pending.catch(function () {}); } catch (e) { failure(e); } }
   var file = $("lpFile"), vid = $("lpVideo"), ctl = $("lpCtl"), gain = $("lpGain"), gv = $("lpGainVal"), warn = $("lpWarn"), sp = $("lpSpeeds");
+  // Round 3436 (worker 4): a file this browser cannot decode was accepted silently - the name appeared in the
+  // card, the frame stayed blank and nothing told the person the file would never play. The failure is now
+  // said out loud, in a status region so it is announced as well as shown, and it clears on the next file
+  // that does load.
+  var FILE_ERR_3436 = "This file could not be played. It may be damaged, or in a format this browser cannot open.";
+  function showFileError3436(show) {
+    var el = $("lpFileErr"); if (!el) return;
+    el.textContent = show ? (typeof window.T === "function" ? window.T(FILE_ERR_3436) : FILE_ERR_3436) : "";
+    el.hidden = !show;
+  }
+  if (vid) {
+    vid.addEventListener("error", function () { if (vid.currentSrc) showFileError3436(true); });
+    vid.addEventListener("loadeddata", function () { showFileError3436(false); });
+    vid.addEventListener("emptied", function () { showFileError3436(false); });
+  }
   var ctx = null, node = null, curUrl = null, eqNodes = null, nightNode = null, panNode = null, monoNode = null, hallConv285 = null, hallWet285 = null, wideSplit287 = null, wideMerger287 = null, wideWet287 = null, vcutSplit300 = null, vcutMatrix300 = null, dbSplit302 = null, dbMatrix302 = null;
   var channelRouter543 = null, routeCompare543 = false, peakSoftener547 = null, soundCompare547 = null, crossfeed554 = null, crossfeedMode554 = "off", lowCut557 = null, lowCutMode557 = "off", polarity559 = null, polarityMode559 = "off", notch561 = null, notchMode561 = "off", highCut562 = null, highCutMode562 = "off", channelOffset567 = null, offsetMode567 = "off", bandAudition570 = null, bandMode570 = "off";
   function ensureAudio() {
