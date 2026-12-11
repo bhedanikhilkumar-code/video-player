@@ -30,7 +30,9 @@ assert(/[\u0A80-\u0AFF]/.test(tr[2]), 'net_slow Gujarati row');
 // --- Round 534 new 1: automatic wake-retry ---
 assert(html.includes('function runTask(body, onProg, onWake)'), 'runTask takes onWake');
 assert(html.includes('if (++tries > 3) throw e;'), 'bounded start-request retries');
-assert(html.includes('function dlWakeMsg(el, isText)'), 'wake message helper');
+// Round 7623 added the host argument: while the link box no longer shows the link an attempt is about, the
+// waking line names its host. The helper still writes the plain line when no host is passed.
+assert(html.includes('function dlWakeMsg(el, isText, host7623)'), 'wake message helper');
 assert((html.match(/dlWakeMsg\(/g) || []).length >= 4, 'wake message used at all call sites');
 assert(html.includes('"Still waking the free server - trying again automatically..."'), 'wake string present');
 
