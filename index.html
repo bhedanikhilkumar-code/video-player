@@ -15393,6 +15393,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Turn off the filters": ["फ़िल्टर बंद करें", "ફિલ્ટર બંધ કરો"],
     "Clear the queue filter": ["कतार फ़िल्टर साफ़़ करें", "કતાર ફિલ્ટર સાફ કરો"],
     "Clear the queue's Filter box so every match can show": ["कतार का फ़िल्टर बॉक्स साफ़़ करें ताकि हर मैच दिख सके", "કતારનું ફિલ્ટર બોક્સ સાફ કરો જેથી દરેક મેલ દેખાય"],
+    "Nothing matches these rules.": ["इन नियमों से कुछ नहीं मिला.", "આ નિયમો સાથે કંઈ મળ્યું નથી."],
     "No playlist matches this search.": ["इस खोज से कोई प्लेलिस्ट नहीं मिली.", "આ શોધ સાથે કોઈ પ્લેલિસ્ટ મળી નથી."],
     "Turn off every filter so every match can show": ["हर फ़िल्टर बंद करें ताकि हर मैच दिख सके", "બધા ફિલ્ટર બંધ કરો જેથી દરેક મેલ દેખાય"],
     "Turn off Hide shorts, Only unwatched and Only rated so every match can show": ["हाइड शॉर्ट्स, सिर्फ अनदेखे और सिर्फ रेटेड बंद करें ताकि हर मैच दिख सके", "હાઇડ શોર્ટ્સ, ફક્ત ન જોયેલા અને ફક્ત રેટ કરેલા બંધ કરો જેથી દરેક મેળ દેખાય"],
@@ -16286,7 +16287,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         });
       });
     }
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T("Nothing matches. Try another word.") : T("Nothing saved yet to search. Play or save a video first."))) : "";
+    // Round 5636 fix: "Nothing matches. Try another word." was also said for a search made only
+    // of rules - is:short, tag:exam, has:note, -word -word - where there is no word to change,
+    // and the operator help sits right under the box. A query with no plain word of its own now
+    // says the rules are what found nothing. Round 5633's empty-library line still wins, because
+    // an empty library is the more useful thing to hear.
+    var sq5636 = q ? sqParse259(q) : null;
+    var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
+    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T(wordless5636 ? "Nothing matches these rules." : "Nothing matches. Try another word.") : T("Nothing saved yet to search. Play or save a video first."))) : "";
     qfHid5634Last = qfHid5634;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
   }
