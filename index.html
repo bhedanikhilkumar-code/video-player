@@ -21380,7 +21380,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // words for a week that was watched and had nothing in it, while the day rows below say
         // "not tracked yet" about the same days. A week that ends before the first tracked day now
         // says the same, reusing round 3476's wording.
-        lines.push(dl(start) + (end > start ? " - " + dl(end) : "") + ": " + (sub > 0 ? fmtWatch(sub) : (stats.firstDay && dayKey(new Date(y, m, end)) < stats.firstDay ? T("not tracked yet") : T("No watching"))));
+        // Round 7621 fix: a week that began before tracking started named days the sum could not
+        // cover - "May 10 - May 15" over the three days from the 13th - while the day rows under it
+        // said "not tracked yet" about those same days. The week starts where the data starts, the
+        // way round 7594 made the Vs last month range do.
+        var wStart7621 = start;
+        if (stats.firstDay && stats.firstDay.slice(0, 7) === monKey7586) {
+          var fd7621 = parseInt(stats.firstDay.slice(8, 10), 10) || 1;
+          if (fd7621 > start && fd7621 <= end) wStart7621 = fd7621;
+        }
+        lines.push(dl(wStart7621) + (end > wStart7621 ? " - " + dl(end) : "") + ": " + (sub > 0 ? fmtWatch(sub) : (stats.firstDay && dayKey(new Date(y, m, end)) < stats.firstDay ? T("not tracked yet") : T("No watching"))));
         start = end + 1;
       }
       lines.push("");
