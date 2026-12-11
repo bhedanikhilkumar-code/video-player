@@ -76790,20 +76790,32 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   }
   function show() {
     if (!armed) return;
-    placeHud();
+    // Round 3456: this used to call placeHud() before looking at the value, so every mutation the page
+    // made to #volLabel or #muteBtn - and a language repaint makes thousands - forced a fresh layout of
+    // the whole document just to re-read the band's box, 76ms and 214-245ms a call in the round 443
+    // heavy state. Read the value first and leave early when nothing changed, so a redundant mutation
+    // costs no layout at all.
     var v = Math.round(Number(volEl && volEl.value) || 0);
     var muted = (muteBtn.textContent || "").indexOf("\uD83D\uDD07") >= 0;
     var key = (muted ? "m" : "v") + v;
     if (key === lastKey) return; lastKey = key;
+    placeHud();
     ico.textContent = (muted || v === 0) ? "\uD83D\uDD07" : (v < 50 ? "\uD83D\uDD09" : "\uD83D\uDD0A");
     fill.style.width = (muted ? 0 : v) + "%";
     pct.textContent = muted ? (window.T ? window.T("Muted") : "Muted") : v + "%";
     hud.classList.add("on");
     clearTimeout(hideT); hideT = setTimeout(function () { hud.classList.remove("on"); }, 1100);
   }
+  // Round 3456: mutations arrive in batches spread over many frames during a repaint, so one pass per
+  // frame is enough to catch them all; the queue keeps a burst from stacking up work.
+  var hudFrame = 0;
+  function queueShow() {
+    if (hudFrame) return;
+    hudFrame = requestAnimationFrame(function () { hudFrame = 0; show(); });
+  }
   if (window.MutationObserver) {
-    new MutationObserver(show).observe(volLabel, { childList: true, characterData: true, subtree: true });
-    new MutationObserver(show).observe(muteBtn, { childList: true, characterData: true, subtree: true });
+    new MutationObserver(queueShow).observe(volLabel, { childList: true, characterData: true, subtree: true });
+    new MutationObserver(queueShow).observe(muteBtn, { childList: true, characterData: true, subtree: true });
   }
   // Speed: the same pill confirms a playback-rate change (speed chips, custom speed, Fit-time,
   // hold-for-2x and the local file speed chips all route here). The bar shows the rate on a
