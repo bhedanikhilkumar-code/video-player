@@ -2548,6 +2548,30 @@ summary { overflow-wrap: anywhere; }
    which is overflow-x: auto, so they are reachable by swiping that row - the same ruling as the feature band and the
    dock. Measured before adding a wrap rule here, and left alone. */
 </style>
+<style id="round8323-tall-controls">
+/* Round 8323 (worker 4): nineteen interactive controls were taller than 120px at a 160px viewport, each taller than
+   the card that clips it - the worst a 33px-wide, 413px-tall button. Grouped by cause, measured:
+   - #dwell-grid432 is a two-column grid whose columns resolve to 33px inside a 74px card, so every label wraps to
+     ten lines and grid's default stretch makes its neighbour match: eight buttons at 255-413px.
+   - #mediaCollectionForm349 (74px), #du-f (62px 0px) and #mx-fields (62px 0px) are the same shape for a select.
+   - the offline rows are flex rows with align-items:center holding 48px-wide buttons, so a two-word label is 194-306px
+     tall.
+   One cause, one lever, and it is the lever rounds 8313, 8316, 8318 and 8319 used: when the card is too narrow for
+   the columns it declares, the row shows fewer columns and the control takes the card's width. No max-height, no
+   clipping - the height comes from the container, so the fix is at the container. */
+/* Specificity: the app's own grid rules for these containers are written later in the document at the same
+   specificity, so an equal selector loses on source order and measures as no change (round 8319's lesson). The
+   html body prefix makes these win on specificity instead. */
+@media (max-width: 359px) {
+  html body #dwellCard432 .dwell-grid432, html body #mediaCollectionForm349, html body .du-f, html body .mx-fields { grid-template-columns: 1fr; }
+  html body .row:has(> #offlineBundleExport437), html body .row:has(> #offlineSavedSave435),
+  html body .row:has(> #offlineSessionOpen435), html body .row:has(> #offlineSessionAll435),
+  html body .row:has(> #offlineSessionClear435), html body #offlineBundleImport437 .row { flex-wrap: wrap; }
+  html body .row:has(> #offlineBundleExport437) > *, html body .row:has(> #offlineSavedSave435) > *,
+  html body .row:has(> #offlineSessionOpen435) > *, html body .row:has(> #offlineSessionAll435) > *,
+  html body .row:has(> #offlineSessionClear435) > *, html body #offlineBundleImport437 .row > * { flex: 1 1 100%; }
+}
+</style>
 </head>
 <body>
 <a class="skip-link" id="skipLink" href="#player">Skip to the player</a>
