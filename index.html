@@ -35057,11 +35057,21 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       });
     }
     function add(items) {
-      var snap = lib.queue.slice(), sp = qPos, n = 0;
-      items.forEach(function (x) { if (lib.queue.length < 50 && findIn(lib.queue, x.id) < 0) { lib.queue.push({ id: x.id, title: x.title || titleFor(x.id) || "" }); n++; } });
+      // Round 7400: the card queued what fit under the 50-video cap and said "N favourites added to the queue" as
+      // if every one had landed - the rest vanished without a word. The ones left out are named now, and a
+      // favourite that is pinned arrives pinned, with its note, like every other path into the queue.
+      var snap = lib.queue.slice(), sp = qPos, n = 0, full7400 = 0;
+      items.forEach(function (x) {
+        if (findIn(lib.queue, x.id) >= 0) return;
+        if (lib.queue.length >= 50) { full7400++; return; }
+        var r = { id: x.id, title: x.title || titleFor(x.id) || "" };
+        if (x.pin === true) r.pin = true;
+        if (typeof x.why === "string" && x.why.trim()) r.why = x.why;
+        lib.queue.push(r); n++;
+      });
       if (!n) { toast(T("The queue is full at 50 videos. Remove some first.")); return; }
       saveLib(); renderLib(); paint();
-      toastUndo(n === 1 ? T("1 video added to the queue") : T("{n} favourites added to the queue").replace("{n}", n), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); paint(); }, T("Queue restored"));
+      toastUndo((n === 1 ? T("1 video added to the queue") : T("{n} favourites added to the queue").replace("{n}", n)) + (full7400 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7400) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); paint(); }, T("Queue restored"));
     }
     $("dustAll").addEventListener("click", function () { add(pick()); });
     (window.__libPaint = window.__libPaint || []).push(function () { if (card.open) paint(); });
