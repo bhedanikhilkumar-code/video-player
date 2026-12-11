@@ -71647,6 +71647,14 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // a builder instead of a finished string, so any message can be rebuilt from its parts.
   var failMsg5553 = null;
   function setStickyMsg5570(build, id) { failMsg5553 = { id: id || null, build: build, text: build() }; sessionMsg.textContent = failMsg5553.text; }
+  // Round 8803: closing the files is a message about the line, not an empty line - it says the chapters and the
+  // saved progress survived. It was written straight into the element with no record of owning it, so the
+  // language pass could not rebuild it and, because no file is loaded afterwards, put the bare-page hint there
+  // instead: the one sentence a person wants to read after closing was the one a language switch deleted.
+  function setClosedLine8803() {
+    fileLine5555 = null;
+    setStickyMsg5570(function () { return T("Files closed. Your chapters and saved progress are kept."); }, "Files closed. Your chapters and saved progress are kept.");
+  }
   function setFailMsg5553(key) { setStickyMsg5570(function () { return T(key); }, key); }
   // Round 5564: the recovery card lives in its own closure and owns the retry, so it needs a
   // way to take over this sticky line when a retry works. It may only replace the line while
@@ -74680,7 +74688,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     $("lpJump").value="";window.lpSay3451("lpJumpMsg", "");$("lpClose").disabled=true;
     if(ctx&&ctx.state==="running")ctx.suspend();
     if(session){session.metadata=null;session.playbackState="none";["play","pause","previoustrack","nexttrack","seekbackward","seekforward","seekto"].forEach(function(n){mediaAction(n,null);});}
-    document.dispatchEvent(new Event("vp-local-closed"));sessionMsg.textContent=T("Files closed. Your chapters and saved progress are kept.");file.focus();
+    document.dispatchEvent(new Event("vp-local-closed"));setClosedLine8803();file.focus();
   });
   (window.__relang=window.__relang||[]).push(function(){$("lpClose").textContent=T("Close files");});$("lpClose").textContent=T("Close files");
 
@@ -74724,7 +74732,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     };
     document.dispatchEvent(new Event("vp-local-queue443"));
   })();
-  var lpRelang = function () { if (!curUrl) sessionMsg.textContent = T(LP_DEF); subChipText(); eqPresetText(); chRender(); renderLocalQueue(); };
+  var lpRelang = function () { if (!curUrl && !(failMsg5553 && sessionMsg.textContent === failMsg5553.text)) sessionMsg.textContent = T(LP_DEF); subChipText(); eqPresetText(); chRender(); renderLocalQueue(); };
   (window.__relang = window.__relang || []).push(lpRelang);
   lpRelang();
   // Save just the sound (round 288 new 1): a song or a clip you opened here sometimes
