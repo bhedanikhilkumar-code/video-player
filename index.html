@@ -10968,14 +10968,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // The screen edges are not all usable: a notched phone keeps its camera housing and its
     // home-indicator swipe strip inside them, so the drag keeps an 8px margin plus whatever
     // the device reports as a safe-area inset.
-    var ins302 = null;
     function safeInsets302() {
-      if (ins302) return ins302;
+      // Measure once per drag: rotation can move or change the safe area.
       var probe = document.createElement("div");
       probe.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
       document.body.appendChild(probe);
       var cs = getComputedStyle(probe);
-      ins302 = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
+      var ins302 = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
       probe.remove();
       return ins302;
     }
