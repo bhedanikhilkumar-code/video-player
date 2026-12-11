@@ -39,7 +39,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
       assert.equal(await p.locator('#sleepPill').isVisible(),false,'no duplicate floating pill');
       const clears = await p.evaluate(() => {
         const timer = document.getElementById('miniSleepBtn304').getBoundingClientRect();
-        return ['miniTitle','miniProg280','miniBar'].every(id => {
+        return ['miniTitle','miniBar'].every(id => {
           const r = document.getElementById(id).getBoundingClientRect();
           return !r.width || !r.height || timer.bottom <= r.top || timer.top >= r.bottom || timer.right <= r.left || timer.left >= r.right;
         });

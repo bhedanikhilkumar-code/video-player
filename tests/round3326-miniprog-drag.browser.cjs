@@ -24,10 +24,10 @@ require('./round445-harness.cjs')(async ({ p, c, errors }) => {
   await p.waitForTimeout(400);
   const docked = await p.evaluate(() => document.getElementById('playerDock').classList.contains('is-mini'));
   assert.equal(docked, true, 'scrolling away docks the player into the mini player');
-  const box = await p.evaluate(() => { const r = document.getElementById('miniProg280').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+  const box = await p.evaluate(() => { const r = document.getElementById('miniBar').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
   assert.ok(box.w > 50, 'the mini progress bar is laid out (' + JSON.stringify(box) + ')');
   const send = (type, x) => p.evaluate(([type, x, y]) => {
-    document.getElementById('miniProg280').dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 3, pointerType: 'touch', isPrimary: true }));
+    document.getElementById('miniBar').dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 3, pointerType: 'touch', isPrimary: true }));
   }, [type, x, box.y + box.h / 2]);
   await send('pointerdown', box.x + box.w * 0.2);
   await p.waitForTimeout(150);

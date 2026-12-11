@@ -70,9 +70,9 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   const beforeBar7557 = await backs();
   // the grow path briefly un-docks and re-docks; wait for the bar to be back at full width
   await p.evaluate(() => { window.__vpCarVideo432 = true; dispatchEvent(new Event('scroll')); });
-  await p.waitForFunction(() => { const e = document.getElementById('miniProg280'); return e && e.getBoundingClientRect().width > 100; }, null, { timeout: 6000 }).catch(() => {});
+  await p.waitForFunction(() => { const e = document.getElementById('miniBar'); return e && e.getBoundingClientRect().width > 100; }, null, { timeout: 6000 }).catch(() => {});
   await p.waitForTimeout(300);
-  const bar7557 = await p.evaluate(() => { const e = document.getElementById('miniProg280'); const r = e.getBoundingClientRect();
+  const bar7557 = await p.evaluate(() => { const e = document.getElementById('miniBar'); const r = e.getBoundingClientRect();
     return { x: Math.round(r.left + r.width * 0.3), y: Math.round(r.top + r.height / 2), w: Math.round(r.width) }; });
   assert.ok(bar7557.w > 100, 'the dock has a progress bar to tap (' + bar7557.w + 'px)');
   await tap(bar7557.x, bar7557.y);
