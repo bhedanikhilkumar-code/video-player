@@ -75925,6 +75925,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (track() || typeof off !== "number") return;
     val.textContent = fmtOffN(off);
     marks(off);
+    // Round 8110 fix (w2): the own-subtitle row says a restored correction was remembered, and this
+    // row showed the same number with nothing under it - two rows describing one state differently.
+    // It says the same thing here, in its own words, and only while the line is still empty, so an
+    // action's message is never overwritten by it.
+    if (off && !msg.textContent) say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOffN(off) + ". " + T("(Remembered for this file.)"); });
   };
   function bump(d) {
     // Round 6080 fix (w2): with no subtitle file loaded the row still moved and the correction was
