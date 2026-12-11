@@ -10,13 +10,13 @@ require('./round538-harness.cjs')(async({p})=>{
   await p.evaluate(()=>document.getElementById('clipGo277').click());
   await p.waitForFunction(()=>!document.getElementById('clipSave277').hidden,null,{timeout:15000});
   const r=await p.evaluate(async()=>{const a=document.getElementById('clipSave277');const u=new Uint8Array(await (await fetch(a.href)).arrayBuffer());return {name:a.getAttribute('download'),magic:String.fromCharCode(u[4],u[5],u[6],u[7])};});
-  assert.equal(r.name,'song-clip.mp4');
+  assert.equal(r.name,'song-clip-0m02s-to-0m03s.mp4');
   assert.equal(r.magic,'ftyp','MP4 container: '+r.magic);
   await set('clipFmt586','webm');
   await p.evaluate(()=>document.getElementById('clipGo277').click());
   await p.waitForFunction(()=>!document.getElementById('clipSave277').hidden&&document.getElementById('clipSave277').getAttribute('download').endsWith('.webm'),null,{timeout:15000});
   const r2=await p.evaluate(async()=>{const a=document.getElementById('clipSave277');const u=new Uint8Array(await (await fetch(a.href)).arrayBuffer());return {name:a.getAttribute('download'),magic:[u[0],u[1],u[2],u[3]].map(b=>b.toString(16).padStart(2,'0')).join('')};});
-  assert.equal(r2.name,'song-clip.webm');
+  assert.equal(r2.name,'song-clip-0m02s-to-0m03s.webm');
   assert.equal(r2.magic,'1a45dfa3','WebM EBML magic: '+r2.magic);
   console.log('PASS clip format choice: MP4 records a real MP4, WebM stays the default');
 }).catch(e=>{console.error(e);process.exitCode=1});

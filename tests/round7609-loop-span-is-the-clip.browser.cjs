@@ -50,7 +50,7 @@ run(async({p,boot,bytes,errors})=>{
     name:document.querySelector('#clipSave277').getAttribute('download'),
     href:(document.querySelector('#clipSave277').href||'').slice(0,5)}));
   assert.equal(done.href,'blob:','a real file is offered for download');
-  assert.ok(/^A-clip\./.test(done.name),'named after the source: '+done.name);
+  assert.ok(/^A-clip-0m02s-to-0m04s\.webm$/.test(done.name),'named after the source and the span: '+done.name);
 
   assert.deepEqual(errors,[]);
   console.log('PASS: the loop card saves its own A-B span ('+started.a+' to '+started.b+') as '+done.name+', with the real-time note shown before the press');
