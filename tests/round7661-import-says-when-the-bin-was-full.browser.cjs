@@ -26,12 +26,13 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.setInputFiles('#libImportFile', file);
   await p.waitForTimeout(900);
   for (let i = 0; i < 20; i++) {
-    const hit = await p.evaluate(() => {
+    let hit = false;
+    try { hit = await p.evaluate(() => {
       const bg = document.getElementById('vpAskBg'); if (!bg) return false;
       const btns = Array.prototype.slice.call(bg.querySelectorAll('button'));
       const ok = btns.filter(b => (b.textContent || '').trim() === 'Import')[0] || btns[btns.length - 1];
       if (ok) { ok.click(); return true; } return false;
-    });
+    }); } catch (e) { break; }  // the page reloads once settings land, so the dialog loop must not outlive it
     if (hit) break;
     await p.waitForTimeout(150);
   }
