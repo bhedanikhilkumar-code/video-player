@@ -2075,6 +2075,12 @@ html.mini-left #playerDock.is-mini { inset: auto auto calc(16px + env(safe-area-
 #playerDock.is-mini #miniBar i { position: absolute; top: 50%; transform: translateY(-50%); height: 5px; }
 #playerDock.is-mini #miniBar:active { height: 20px; }
 #playerDock.is-mini #miniBar:active::before, #playerDock.is-mini #miniBar:active i { height: 8px; }
+/* Round 3560 (worker 4): the strip can be reached by keyboard, and the page's focus ring is drawn 3px wide
+   2px OUTSIDE the element. The strip sits 1px from the dock's bottom edge and the dock clips its overflow,
+   so only the top edge of the ring was painted - measured from pixels, a 5px strip above the bar with no
+   sides and no bottom, which reads as a smear rather than a focus indicator. Drawn inside the bar box now
+   (-4px offset fits both the 3px ring and the 4px one high contrast uses), so all four edges survive. */
+#playerDock.is-mini #miniBar:focus-visible { outline-offset: -4px; }
 </style>
 <style id="r35-mini-fit">
 /* Mini player buttons stay on one line and fit small phones */
