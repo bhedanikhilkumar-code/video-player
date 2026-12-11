@@ -70245,6 +70245,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var box = document.getElementById("scBox"), input = document.getElementById("scFind"), empty = document.getElementById("scFindEmpty");
   if (!box || !input || !empty) return;
   window.vpTrAdd({
+    "Subtitles on or off": ["सबटाइटल चालू या बंद", "સબટાઇટલ ચાલુ કે બંધ"],
     "Showing {n} of {t} shortcuts.": ["{t} में से {n} शॉर्टकट दिख रहे हैं.", "{t} માંથી {n} શોર્ટકટ દેખાય છે."],
     "Copy the matching rows": ["मिलती पंक्तियां कॉपी करें", "મળતી લાઇન કૉપી કરો"]
   });
@@ -73559,6 +73560,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ["Play a local file, volume boost", "local file boost 300 play", "#lp"],
       ["Equalizer", "equalizer eq bass treble", "#lpEqH"],
       ["Local file subtitles", "srt sub file local", "#lpSubH"],
+      // Round 5980 new (w2): the Subtitles row gained two controls that the finder never learned
+      // about - the chip that hides and brings back the loaded captions (round 5957) and the chip
+      // that throws the file away (round 5958). Neither could be searched for by name.
+      ["Subtitles on or off", "subtitles captions turn on off hide show toggle mute local video cues", "#lpSubOff"],
+      ["Remove subtitle file", "remove subtitle file captions clear delete unload discard local video cues", "#lpSubRm5958"],
       ["Search subtitles", "search find subtitle srt vtt word line jump text", "#lpSubSearchQ"],
       ["Frame step and jump to time", "frame step precise jump", "#lpPrecise"],
       ["Local practice loop", "practice loop local ab", "#lpLoopBox"],
