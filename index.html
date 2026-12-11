@@ -50199,6 +50199,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Frame saved.": ["फ़्रेम सेव हुआ.", "ફ્રેમ સેવ થઈ."],
     "Open a video first, then save a frame.": ["पहले कोई वीडियो खोलें, फिर फ़्रेम सेव करें.", "પહેલા કોઈ વીડિયો ખોલો, પછી ફ્રેમ સેવ કરો."],
     "Wait for the picture to load, then save a frame.": ["तस्वीर लोड होने दें, फिर फ़्रेम सेव करें.", "ચિત્ર લોડ થવા દો, પછી ફ્રેમ સેવ કરો."],
+    "Save strip": ["स्ट्रिप सेव करें", "સ્ટ્રિપ સેવ કરો"],
+    "Capturing frames...": ["फ़्रेम पकड़े जा रहे हैं...", "ફ્રેમ પકડાઈ રહી છે..."],
+    "Frame {i} of {n} could not be captured. Nothing was saved.": ["फ़्रेम {i} / {n} नहीं पकड़ा जा सका. कुछ भी सेव नहीं हुआ.", "ફ્રેમ {i} / {n} પકડાઈ શકી નહીં. કંઈ પણ સેવ થયું નથી."],
     "This source does not allow its picture to be saved.": ["यह स्रोत अपनी तस्वीर सेव करने नहीं देता.", "આ સ્રોત તેનું ચિત્ર સેવ કરવા દેતું નથી."]
   });
   (function () {
@@ -71810,8 +71813,95 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         }, "image/png");
       } catch (e) { toast(T(TAINT)); }
     });
+    // Round 7600: a loop is a passage, and reviewing a passage one still at a time means eight presses and
+    // eight files. A strip chip beside the single frame saves evenly spaced frames across the loop as one
+    // PNG. It is only offered while a loop is set - without a loop the single frame is the whole story - and
+    // if any frame cannot be captured it names that frame and writes nothing, rather than saving a strip with
+    // a hole in it.
+    var sb = document.createElement("button");
+    sb.type = "button"; sb.className = "chip"; sb.id = "lpSaveStrip7600"; sb.hidden = true;
+    var STRIP_N7600 = 8, curA7600 = null, curB7600 = null;
+    function stripPaint7600() { sb.textContent = T("Save strip"); sb.hidden = !(curA7600 !== null && curB7600 !== null); }
+    (window.__relang = window.__relang || []).push(stripPaint7600);
+    window.__vpStripLoop7600 = function (a, b) {
+      curA7600 = (typeof a === "number") ? a : null;
+      curB7600 = (typeof b === "number") ? b : null;
+      stripPaint7600();
+    };
+    function seekTo7600(t) {
+      return new Promise(function (resolve) {
+        var done = false;
+        function fin(ok) { if (done) return; done = true; try { v.removeEventListener("seeked", on); } catch (e) {} resolve(ok); }
+        function on() { fin(true); }
+        try { v.addEventListener("seeked", on); v.currentTime = t; } catch (e) { fin(false); return; }
+        setTimeout(function () { fin(false); }, 2500);
+      });
+    }
+    function grab7600(t) {
+      return seekTo7600(t).then(function (ok) {
+        if (!ok) return null;
+        var cv = document.createElement("canvas");
+        cv.width = v.videoWidth; cv.height = v.videoHeight;
+        var ctx = cv.getContext("2d");
+        if (!ctx) return null;
+        ctx.drawImage(v, 0, 0, cv.width, cv.height);
+        return cv;
+      });
+    }
+    function compose7600(tiles, times) {
+      var n = tiles.length;
+      var tileW = 240, tileH = Math.round(tileW * (tiles[0].height / tiles[0].width)), pad = 4, labelH = 18;
+      var out = document.createElement("canvas");
+      out.width = n * tileW + (n + 1) * pad; out.height = tileH + labelH + pad * 2;
+      var ctx = out.getContext("2d");
+      ctx.fillStyle = "#101314"; ctx.fillRect(0, 0, out.width, out.height);
+      for (var i = 0; i < n; i++) {
+        var x = pad + i * (tileW + pad);
+        ctx.drawImage(tiles[i], x, pad, tileW, tileH);
+        ctx.fillStyle = "#e6f2ef"; ctx.font = "12px system-ui, sans-serif";
+        ctx.fillText(stamp7598(times[i]), x + 2, pad + tileH + 13);
+      }
+      return out;
+    }
+    function fail7600(i) { toast(T("Frame {i} of {n} could not be captured. Nothing was saved.").replace("{i}", i).replace("{n}", STRIP_N7600)); }
+    sb.addEventListener("click", function () {
+      if (curA7600 === null || curB7600 === null) return;
+      if (!(v.videoWidth > 0) || v.readyState < 2) { toast(T("Wait for the picture to load, then save a frame.")); return; }
+      var a = curA7600, b = curB7600, len = b - a;
+      if (!(len > 0)) { toast(T("The loop is already as small as it can get.")); return; }
+      var wasAt = v.currentTime, wasPaused = v.paused;
+      var times = [];
+      for (var i = 0; i < STRIP_N7600; i++) {
+        var t = a + (len * i) / (STRIP_N7600 - 1);
+        times.push(Math.min(Math.max(a, t), Math.max(a, b - 0.05)));
+      }
+      sb.disabled = true; sb.textContent = T("Capturing frames...");
+      var tiles = [], failed = 0, chain = Promise.resolve();
+      times.forEach(function (t, idx) {
+        chain = chain.then(function () {
+          if (failed) return null;
+          return grab7600(t).then(function (cv) { if (!cv) { failed = idx + 1; return null; } tiles.push(cv); return null; })
+            .catch(function () { failed = idx + 1; return null; });
+        });
+      });
+      chain.then(function () {
+        try { v.currentTime = wasAt; if (!wasPaused) v.play(); } catch (e) {}
+        if (failed) { sb.disabled = false; stripPaint7600(); fail7600(failed); return; }
+        var out;
+        try { out = compose7600(tiles, times); } catch (e) { sb.disabled = false; stripPaint7600(); fail7600(1); return; }
+        var name = baseName7598() + "-" + stamp7598(a) + "-" + stamp7598(b) + "-strip.png";
+        try {
+          out.toBlob(function (blob) {
+            sb.disabled = false; stripPaint7600();
+            if (!blob) { fail7600(1); return; }
+            save7598(blob, name);
+          }, "image/png");
+        } catch (e) { sb.disabled = false; stripPaint7600(); fail7600(1); }
+      });
+    });
     host.parentNode.appendChild(b);
-    paint7598();
+    host.parentNode.appendChild(sb);
+    paint7598(); stripPaint7600();
   })();
   function loopText(){
     if(lpOnce7567&&lpOnceKey7575!==lpOnceKeyNow7575())lpOnceStop7567();
@@ -71840,6 +71930,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     $("lpLoopMsg").textContent=(loopA!==null?"A "+lfmt(loopA)+" ":"")+(loopB!==null?" / B "+lfmt(loopB)+(len7560?" · "+len7560:"")+" · "+T("Loop active")+cnt:T("Set A, then set B at least 0.5 seconds later."));
     if($("lpTrimStepRow7569"))[].forEach.call($("lpTrimStepRow7569").querySelectorAll(".chip"),function(c){c.disabled=(loopA===null&&loopB===null);});
     if(window.__vpLoopHandles7587)window.__vpLoopHandles7587(loopA,loopB);
+    if(window.__vpStripLoop7600)window.__vpStripLoop7600(loopA,loopB);
     var rrRow7579=$("lpRerunRow7579"); if(rrRow7579)rrRow7579.hidden=!(lpRerun7579&&lpRerun7579.a===loopA&&lpRerun7579.b===loopB);
     var last7563=$("lpDrillLast7563"); if(last7563){last7563.hidden=!lpDrillLast7563;last7563.textContent=lpDrillLast7563;}
     lpLoopPaint();
