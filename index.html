@@ -67163,14 +67163,25 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 3450 (worker 4): the message was written while the line was still hidden, so the text landed
     // outside the accessibility tree and a status region that is not live yet announces nothing. Show the
     // line first, then write into it.
-    if (show) {
-      el.hidden = false;
-      el.textContent = typeof window.T === "function" ? window.T(FILE_ERR_3436) : FILE_ERR_3436;
-    } else {
-      el.textContent = "";
-      el.hidden = true;
-    }
+    if (show) { el.hidden = false; window.lpSay3451("lpFileErr", FILE_ERR_3436); }
+    else { window.lpSay3451("lpFileErr", ""); el.hidden = true; }
   }
+  // Round 3451 (worker 4): the local card's status lines were written once, in whatever language was live at
+  // that moment, so switching language left them in the old one - including the line that explains why a file
+  // would not play and the jump-to-time complaint. Each line remembers the English key it is showing, and one
+  // repaint hook rewrites whichever of them is up when the language changes.
+  window.lpSay3451 = function (id, key, literal) {
+    var el = document.getElementById(id); if (!el) return;
+    if (literal != null) { el._k3451 = ""; el.textContent = literal; return; }
+    if (key) { el._k3451 = key; el.textContent = typeof window.T === "function" ? window.T(key) : key; return; }
+    el._k3451 = ""; el.textContent = "";
+  };
+  (window.__relang = window.__relang || []).push(function () {
+    ["lpFileErr", "lpJumpMsg"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el._k3451) el.textContent = typeof window.T === "function" ? window.T(el._k3451) : el._k3451;
+    });
+  });
   if (vid) {
     vid.addEventListener("error", function () { if (vid.currentSrc) showFileError3436(true); });
     vid.addEventListener("loadeddata", function () { showFileError3436(false); });
@@ -70166,7 +70177,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (window.__relang=window.__relang||[]).push(loopText);loopText();
 
 
-  var showBeforePrecise=show;show=function(url,local){$("lpJump").value="";$("lpJumpMsg").textContent="";showBeforePrecise(url,local);};
+  var showBeforePrecise=show;show=function(url,local){$("lpJump").value="";window.lpSay3451("lpJumpMsg", "");showBeforePrecise(url,local);};
   function preciseText(){
     [["lpPreciseH","Precision controls"],["lpJumpLab","Jump to time"],["lpJumpGo","Go"],["lpFrameBack","Step back"],["lpFrameNext","Step forward"],["lpFpsLab","Step size"],["lpFrameHint","Pauses the video. Frame steps are approximate; choose the video frame rate."]].forEach(function(p){$(p[0]).textContent=T(p[1]);});
   }
@@ -70174,9 +70185,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     e.preventDefault();var raw=$("lpJump").value.trim(), parts=raw.split(":"), t=0;
     var rel=/^[+-]/.test(raw)?(raw.charAt(0)==="-"?-1:1):0;t=window.vpParseTime?window.vpParseTime(rel?raw.slice(1):raw):NaN;
     if(rel&&isFinite(t)&&isFinite(vid.duration)){t=Math.max(0,vid.currentTime+rel*t);if(t>=vid.duration)t=Math.max(0,vid.duration-1);}
-    if(!isFinite(t)){ $("lpJumpMsg").textContent=T("Use m:ss or h:mm:ss within this file.");return; }
-    if(!isFinite(vid.duration)||t>=vid.duration){$("lpJumpMsg").textContent=T("Use m:ss or h:mm:ss within this file.");return;}
-    resetLocalLoop();vid.currentTime=t;$("lpJumpMsg").textContent=lfmt(t);$("lpJump").setAttribute("aria-invalid","false");
+    if(!isFinite(t)){ window.lpSay3451("lpJumpMsg", "Use m:ss or h:mm:ss within this file.");return; }
+    if(!isFinite(vid.duration)||t>=vid.duration){window.lpSay3451("lpJumpMsg", "Use m:ss or h:mm:ss within this file.");return;}
+    resetLocalLoop();vid.currentTime=t;window.lpSay3451("lpJumpMsg", null, lfmt(t));$("lpJump").setAttribute("aria-invalid","false");
   });
   function frameStep(d){if(!isFinite(vid.duration)||!vid.duration||!vid.videoWidth)return;cancelSoft346();origPause283();resetLocalLoop();vid.currentTime=Math.max(0,Math.min(vid.duration,vid.currentTime+d/Number($("lpFps").value)));$("lpJumpMsg").textContent=vid.currentTime.toFixed(3)+" s";}
   $("lpFrameBack").addEventListener("click",function(){frameStep(-1);});$("lpFrameNext").addEventListener("click",function(){frameStep(1);});
@@ -70205,7 +70216,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     thumbVid.pause();thumbVid.removeAttribute("src");thumbVid.load();thumbOk=false;lpThumb.hidden=true;lpSeekWrap.hidden=true;
     delete vid.dataset.fileName276;vid.removeAttribute("src");vid.load();if(curUrl&&curUrl.indexOf("blob:")===0)URL.revokeObjectURL(curUrl);curUrl=null;
     localFiles=[];localIndex=-1;posKey=null;file.value="";lpPickCount=0;lpPickPaint();vid.hidden=true;ctl.hidden=true;updateLocalButtons();chRender();resetLocalLoop();
-    $("lpJump").value="";$("lpJumpMsg").textContent="";$("lpClose").disabled=true;
+    $("lpJump").value="";window.lpSay3451("lpJumpMsg", "");$("lpClose").disabled=true;
     if(ctx&&ctx.state==="running")ctx.suspend();
     if(session){session.metadata=null;session.playbackState="none";["play","pause","previoustrack","nexttrack","seekbackward","seekforward","seekto"].forEach(function(n){mediaAction(n,null);});}
     document.dispatchEvent(new Event("vp-local-closed"));sessionMsg.textContent=T("Files closed. Your chapters and saved progress are kept.");file.focus();
