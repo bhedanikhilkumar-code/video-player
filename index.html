@@ -11230,6 +11230,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
     grip302.addEventListener("pointerup", dgEnd);
     grip302.addEventListener("pointercancel", dgEnd);
+    // Round 3397: the dock's own padding is not a scroll surface, but a swipe on it scrolled the
+    // page behind - the dock looked like it was dragging the whole page with it. Only a touch on
+    // the bare dock element is caught; its chips, its control row and its grip keep their gestures.
+    dock302.addEventListener("touchstart", function (e) {
+      if (e.target === dock302) e.preventDefault();
+    }, {passive:false});
     // The side chip means "back down to a bottom corner": clear a saved corner when it is used.
     if (side302) side302.addEventListener("click", function () {
       cornerApply302(null);
