@@ -45316,6 +45316,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Short heights get a tighter layout: smaller controls that all still clear the 44px tap target - the
       // volume slider included, at 44px - a one-line title, and no margins between the rows. The 8px under the
       // docked video is the 6px the slider's grown box needs; it comes from space, not from a control.
+      // Round 8704: the 6px that was still missing came from the gap between the rows, not from the padding
+      // chain - measured at 480x240, the content box was 235px in a 240px stage with 8px of padding and an
+      // 18px gap between four children. The gap is 12px here: enough for the 6px and no less, because the gap
+      // is what makes the transport buttons read as separate controls rather than one long bar.
       + "@media (max-height:320px){#vpCar287{justify-content:center;gap:6px;padding:8px 12px}"
       + "#vpCar287.car-with-video432{justify-content:flex-start}"
       + "#vpCar287 .car-title{font-size:14px;-webkit-line-clamp:1}"
@@ -45335,7 +45339,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + "#vpCar287.car-with-video432 .car-title{display:none}"
       + "#vpCar287.car-with-video432 .car-vol{height:32px;flex:0 0 auto}"
       + "#vpCar287.car-with-video432 .car-exit{margin-top:0;padding:8px 20px;font-size:15px}"
-      + "#vpCar287 .car-content432.car-content432{flex:0 0 auto}}"
+      + "#vpCar287 .car-content432.car-content432{flex:0 0 auto;gap:12px}}"
       + "#vpCar287 .car-hint{opacity:.75;font-size:14px;margin:0}"
       + "#vpCar287{touch-action:none}"
       + "@media (prefers-reduced-motion:reduce){#vpCar287 .car-btn:active{transform:none}}";

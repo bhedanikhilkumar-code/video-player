@@ -62,7 +62,9 @@ require('./round538-harness.cjs')(async ({p,c,errors}) => {
     // chip must still be reachable by scrolling the stage - a mode you cannot leave is worse than a slider
     // you have to aim at.
     if (h <= 240) {
-      assert.ok(m.stageScroll <= 8, w + 'x' + h + ': the stage scrolls no more than the documented 8px (' + m.stageScroll + 'px)');
+      // Round 8704 took the 6px from the gap between the rows rather than from a control, so the allowance
+      // this test used to carry is gone: the stage does not scroll at 480x240 any more.
+      assert.equal(m.stageScroll, 0, w + 'x' + h + ': the stage does not need scrolling (' + m.stageScroll + 'px)');
       const reach = await p.evaluate(() => {
         const ov = document.getElementById('vpCar287'); ov.scrollTop = ov.scrollHeight;
         const b = ov.querySelector('.car-exit').getBoundingClientRect();
