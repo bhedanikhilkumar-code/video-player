@@ -42643,7 +42643,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
       lastFocus = null;
     }
-    function onKey(e) { if (e.key === "Escape") { e.preventDefault(); closeSheet(); } }
+    // Round 3517 (worker 4): the sheet says it is a modal dialog, but Tab walked out of it after six presses
+    // onto the page it covers, so a keyboard user could not stay in the sheet they had opened. It keeps Tab
+    // inside now, the way the car stage and the shortcut sheet do.
+    function onKey(e) {
+      if (e.key === "Escape") { e.preventDefault(); closeSheet(); return; }
+      if (e.key === "Tab" && sheet) {
+        var f317 = [].slice.call(sheet.querySelectorAll("button:not([disabled])"));
+        if (!f317.length) return;
+        var first317 = f317[0], last317 = f317[f317.length - 1], cur317 = document.activeElement;
+        if (e.shiftKey && (cur317 === first317 || !sheet.contains(cur317))) { e.preventDefault(); last317.focus(); }
+        else if (!e.shiftKey && (cur317 === last317 || !sheet.contains(cur317))) { e.preventDefault(); first317.focus(); }
+      }
+    }
     function paintSheet() {
       if (!sheet) return;
       sheet.querySelector(".lpa-title").textContent = sheet._title || "";
