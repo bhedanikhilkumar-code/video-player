@@ -97,7 +97,13 @@ function slice(from, to) { const a = html.indexOf(from); assert.ok(a >= 0, from 
 // Fix 1: a library item whose title is not text no longer survives validation as-is.
 {
   const ctx = vm.createContext({});
-  vm.runInContext(slice('function validItem(', '  // Queue remembers its place'), ctx);
+  // Round 8523: this slice used to run everything between validItem and the queue marker. Round 7472
+  // added libSnap7472 in that gap, and it reads `lib` - the app's own store, which lives in the closure
+  // this vm context does not have - so the test died with a ReferenceError before asserting anything
+  // about validItem. The slice ends at the next function now, and asserts that is all it got.
+  const validItemSrc = slice('function validItem(', '  function libSnap7472');
+  assert.ok(/function validItem\(/.test(validItemSrc) && !/libSnap7472/.test(validItemSrc), 'the slice is validItem and nothing after it');
+  vm.runInContext(validItemSrc, ctx);
   const a = { id: 'dQw4w9WgXcQ', title: { a: 1 } }, b = { id: 'dQw4w9WgXcQ', title: 'ok' }, c = { id: 'dQw4w9WgXcQ' };
   assert.equal(ctx.validItem(a), true); assert.equal(a.title, '');
   assert.equal(ctx.validItem(b), true); assert.equal(b.title, 'ok');
