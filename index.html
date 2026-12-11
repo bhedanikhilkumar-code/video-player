@@ -3465,6 +3465,25 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var qPos = -1, qPlaceRestored = false;
   var favList = $("favList"), histList = $("histList"), clearHistBtn = $("clearHistBtn"), favBtn = $("favBtn");
   var curTime = 0, curId = null, abA = null, abB = null, abEnabled = true;
+  // Round 7548: the per-file memories used to be keyed by the file name alone (position, speed, boost,
+  // EQ), so the rows an older build saved sit under the bare name and never match the new key. When a
+  // file opens and no exact row exists, a single legacy row for that name is adopted: it is moved to the
+  // new key and the bare row is dropped, so one file keeps one row. An exact row always wins, and once
+  // any file with that name has a row of its own the name is ambiguous, so nothing is adopted.
+  window.__vpAdoptLegacy7548 = function (storeKey, newKey, bareName) {
+    if (!storeKey || !newKey || !bareName || newKey === bareName) return null;
+    var o; try { o = JSON.parse(localStorage.getItem(storeKey) || "{}"); } catch (e) { return null; }
+    if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+    if (Object.prototype.hasOwnProperty.call(o, newKey)) return null;
+    if (!Object.prototype.hasOwnProperty.call(o, bareName)) return null;
+    if (window.__vpNameAmbiguous7548 && window.__vpNameAmbiguous7548(bareName)) return null;
+    var other = Object.keys(o).filter(function (k) { return k !== bareName && k.indexOf(bareName + "|") === 0; });
+    if (other.length) return null;
+    var v = o[bareName];
+    delete o[bareName]; o[newKey] = v;
+    try { localStorage.setItem(storeKey, JSON.stringify(o)); } catch (e) { return null; }
+    return v;
+  };
   var iframe = null, ready = false, playing = false, duration = 0, muted = false, seeking = false, playedOnce = false;
   var prefs = { statsCompact: false, mediaResume347: false, dlAlert355: false, qEndAlert355: false, lockIdle345: 0, lockAway345: -1, r311: { plFeed: "", fsLand: 0 }, r269: { escHide: 0, shake: 0, snaps: [] }, r271: { block: [], words: [], favFeed: false, feedMax: 0 }, skipShort268: 0, skipLong268: 0, ranges268: {}, eyeRest: 0, announce: false, previewSec: 0, padBright: false, startAt: 0, volCeil: 100, reduceMotion: false, volume: 80, speed: 1, loop: false, theme: "auto", cc: false, ccLang: "auto", accent: "default", accentCustom: "#3a8a77", lang: "en", seekStep: 10, dataSaver: false, battSaver: false, autoPause: false, autoResume: false, bgMotion: false, timeLeft: false, ambGlow: true, nightVol: 0, fsExitEnd: false, pvVol: false, rot: 0, rwPause: 0, rampMin: 0, rampMax: 1.5, clipLink: false, cardTheme: "midnight", simpleMode: false, sleepPicFade: false, pauseUnplug: false, laterUnwatched: false, milestones: false, lyricsBig: false, vinyl: false, watchMap: false, playFlash: false, tilt: false, nightWarm: false, progLine: false, dailyLimit: 0, queueSkipWatched: false, queueSkipShorts: false, battGuard: 0, favUnwatched: false, favRated: false, favHideShorts: false, histUnwatched: false, histHideShorts: false, ccMute: false, goalRing: false, pauseClock: false, badges: {}, badgesSeed: false, skipRipple: false, filmBars: false, curtains: false, speedStreaks: false, qPick: false, liveFrame: false, stars: false, snow: false, refl: false, ffly: false, tapRip: false, reveal: false, fin: false, settle: false, wave: false, titleCard: false, react: false, rainGlass: false, dreamOrbs: false, auroraGlow: false, volWaves: false, seekComet: false, skipSeen: false, tabTime: false, queueConsume: false, laterFeed: false, searchFeed471: false, autoQ273: false, nightFrom273: 19, nightTo273: 7, qualityLock: false, privateView: false, quality: "auto", lowFxHinted: false, dsHinted: false, battHinted: false, badgeLater: false, weekGoalMin: 0, bigText: false, highContrast: false, lowFx: false, easyRead: false, bigTap: false, compactLists: false, lowTrans: false, lowTransTouched333: false, contSort: "recent", windDown: 0, windLast: "", goalMin: 0, upnextSecs: 5, bestStreak: {}, rushSpeed: 2, autoCont: false, crossPause: false, lpPitch: "natural", startSound: "", backNav: false, startSpeed: "", smartPrev: false, finishAt: "", spoiler285: false, autoDim285: 0, picBright: 100, picContrast: 100, picSat: 100, picX: 50, picY: 50, picturePresets: [], swipeStep: 30, pad274: true, delayMs276: 0, sil275: false, loud275: false, xkeys280: {}, notePop: false, hideCur286: true, sponsor287: false, gal288: false, wake289: false, ryd289: false, autoFs289: false, r290: { on: false, allow: [] }, alarm290: { on: false, hh: 6, mm: 30, last: "", src: "", skip: "", days: [], vol: 0 }, tidy290: [], rydSkip291: false, liveCatch291: false, autoMom291: 0, quiet293: { on: false, from: 22, to: 6 }, speedCap294: 0, cbSafe296: false, tempoAB297: 0, volStep297: 5, abRest299: 0, pvQual299: false, lpSpdMem299: false, sleepAfter300: "", lpVolMem301: false, lpEqMem302: false, looks301: [], leftHand303: false, sponIntro306: false, sponMore308: false, sponMusic309: false, sponMute309: false, ccSize307: 0, warnClose312: false, speedSug314: true, noteSeek315: false, never316: [], qLoop317: false, sleepArm318: { on: false, at: 23, last: "" }, startView318: "", chanFeed320: false, dataBudget320: 0, dataBudgetDay320: "", favGroup324: false, laterFold324: false, histGroup327: false, histDay478: false, smartList478: null, customNames480: {}, dimWatched481: false, favPick328: false, subTop329: false, subSize329: 1, laterHideShorts330: false, laterMany332: false, histMany332: false, plMany333: false, contMany333: false, laterRated333: false, histRated333: false, autoFav338: 0, abCountIn338: 0, uiFont359: "", langPick360: false, archMany392: false, histCap395: 20, oneTab449: true, notePause485: false, palette534: "", autoPip539: false };
   try {
@@ -46342,7 +46361,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     vid.addEventListener("loadedmetadata", function () {
       if (!prefs.lpSpdMem299) return;
-      var nm = fname(); if (!nm || typeof mem[nm] !== "number") return;
+      var nm = fname(); if (!nm) return;
+      if (typeof mem[nm] !== "number" && window.__vpAdoptLegacy7548) {
+        var ad299 = window.__vpAdoptLegacy7548("vp-lpspeeds.v1", nm, (vid.dataset && vid.dataset.fileName276) || "");
+        if (typeof ad299 === "number") mem[nm] = ad299;
+      }
+      if (typeof mem[nm] !== "number") return;
       var r = mem[nm];
       // Round 3298: a stored speed outside what the browser can play (0, negative, above 16) made the
       // assignment throw NotSupportedError, or froze the file at 0x. Such a value is ignored.
@@ -46417,7 +46441,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     vid301.addEventListener("loadedmetadata", function () {
       if (!prefs.lpVolMem301) return;
-      var nm = fname301(); if (!nm || typeof vmem301[nm] !== "number") return;
+      var nm = fname301(); if (!nm) return;
+      if (typeof vmem301[nm] !== "number" && window.__vpAdoptLegacy7548) {
+        var ad301 = window.__vpAdoptLegacy7548(LPV_KEY, nm, (vid301.dataset && vid301.dataset.fileName276) || "");
+        if (typeof ad301 === "number") vmem301[nm] = ad301;
+      }
+      if (typeof vmem301[nm] !== "number") return;
       var g = Math.max(100, Math.min(300, Math.round(vmem301[nm])));
       if (Math.round(Number(gain301.value)) === g) return;
       gain301.value = g; gain301.dispatchEvent(new Event("input", { bubbles: true }));
@@ -46489,6 +46518,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     vid302.addEventListener("loadedmetadata", function () {
       if (!prefs.lpEqMem302) return;
       var nm = fname302(); if (!nm) return;
+      if (!eqmem302[nm] && window.__vpAdoptLegacy7548) {
+        var ad302 = window.__vpAdoptLegacy7548(LPEQ_KEY, nm, (vid302.dataset && vid302.dataset.fileName276) || "");
+        if (ad302) eqmem302[nm] = ad302;
+      }
       var v = eqmem302[nm];
       if (!Array.isArray(v) || v.length !== 3 || v.some(function (x) { return typeof x !== "number" || !isFinite(x) || x < -12 || x > 12; })) return;
       if (Math.round(Number(eqB302.value)) === v[0] && Math.round(Number(eqM302.value)) === v[1] && Math.round(Number(eqT302.value)) === v[2]) return;
@@ -68653,6 +68686,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // the chip reads the key of the file that just opened, so it repaints with every file
     if (window.__vpLoopMemPaint7547) window.__vpLoopMemPaint7547();
     if (!posKey) return;
+    if (posKey && window.__vpAdoptLegacy7548) { var barePos7548 = (vid.dataset && vid.dataset.fileName276) || ""; if (barePos7548) window.__vpAdoptLegacy7548(PK, posKey, barePos7548); }
     try { var m = JSON.parse(localStorage.getItem(PK) || "{}"), t = m[posKey]; if (t > 5 && t < vid.duration - 10) vid.currentTime = t; } catch (e) {}
   });
   vid.addEventListener("timeupdate", function () {
@@ -70586,6 +70620,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var LPLOOP7547 = "vp-lploops.v1";
   function lpLoops7547() { try { var o = JSON.parse(localStorage.getItem(LPLOOP7547) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
   function lpLoopKey7547() { var d = (vid && vid.dataset) || {}; if (!d.fileName276) return ""; return d.fileName276 + "|" + (d.fileSize5575 || "") + "|" + (d.fileModified7544 || ""); }
+  // Round 7548: two picked files that share a name make that name ambiguous, so neither adopts a row
+  // saved by an older build under the bare name.
+  window.__vpNameAmbiguous7548 = function (nm) {
+    if (!nm) return false;
+    var c = 0; for (var i = 0; i < localFiles.length; i++) { if (localFiles[i] && localFiles[i].name === nm) c++; }
+    return c > 1;
+  };
   function lpLoopSave7547(a, b) {
     var k = lpLoopKey7547(); if (!k) return false;
     var o = lpLoops7547();
