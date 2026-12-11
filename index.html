@@ -30389,12 +30389,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     function paint() { btn.textContent = T("\uD83D\uDCE6 Oldest 5"); btn.setAttribute("aria-label", T("Queue the 5 Watch later videos that have waited longest")); }
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
-      var snap = lib.queue.slice(), sp = qPos, add = [];
+      var snap = lib.queue.slice(), sp = qPos, add = [], fullO7418 = 0;
       lib.later.slice().sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }).forEach(function (x) {
         if (add.length >= 5 || !x || !x.id || x.id === curId || laterSnoozed(x)) return;
         var hi = findIn(lib.hist, x.id);
         if (hi >= 0 && lib.hist[hi].done) return;
-        if (findIn(lib.queue, x.id) >= 0 || lib.queue.length + add.length >= 50) return;
+        if (findIn(lib.queue, x.id) >= 0) return;
+        // Round 7418: the queue cap cut this add short with no word, and a full queue was reported as
+        // "snoozed, watched or already queued". Both are counted and named now.
+        if (lib.queue.length + add.length >= 50) { fullO7418++; return; }
         // Round 7384 fix: the parked row was rebuilt as {id, title}, so a pinned Watch later row (and its saved note)
         // arrived in the queue unpinned, and the queue's clean-up chips could then drop it.
         var itO7384 = { id: x.id, title: x.title || titleFor(x.id) || "" };
@@ -30402,10 +30405,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (typeof x.why === "string" && x.why.trim()) itO7384.why = x.why;
         add.push(itO7384);
       });
-      if (!add.length) { toast(T("Nothing old to queue: every Watch later video is snoozed, watched or already queued.")); return; }
+      if (!add.length) { toast(fullO7418 ? T("The queue is full at 50 videos.") : T("Nothing old to queue: every Watch later video is snoozed, watched or already queued.")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
       saveLib(); renderLib();
-      toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (fullO7418 ? " " + fullO7418 + " " + T("left out - the queue holds 50 videos.") : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
     });
   })();
 
