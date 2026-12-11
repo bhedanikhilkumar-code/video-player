@@ -11,9 +11,15 @@ require('./round538-harness.cjs')(async({p,c,errors})=>{
 // The table driven here, each a real failure: 404, a page served as a video, a zero-byte body, a transfer cut
 // at 55% after playing, a host that never answers, and a retry in flight. Each row asserts the resolver's state
 // and that both surfaces map to that same state - not to the same sentence.
-// Not in the table, and reported rather than invented: a reload that fails again. The fact "this failure is the
-// reload's" lives only in the card's status sentence, not in any mark on the element, so naming that state here
-// would mean adding a flag inside a refactor. That is a decision for the owner, not a quiet addition.
+// Not in the table, by ruling rather than by omission: a reload that fails again. The fact "this failure is the
+// reload's" lives only in the card's status sentence, and it stays the card's business. The resolver answers what
+// is true about the source, from marks on the element; whether this failure came from a reload is a fact about
+// what the app just did - same element, same error code, different history - and putting it on the element would
+// make the resolver's answer depend on the app's own past actions. That is the state that starts as one
+// assignment and ends with two surfaces disagreeing about whether a retry happened. The condition that would
+// change it: if a second surface ever has to say it - the player line or the queue, not only the card - then it
+// stops being the card's private knowledge and needs a mark. Today only the card shows retry state, so there is
+// nothing that could disagree.
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vp-8625-'));
 const f=path.join(dir,'long.mp4');
 cp.execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','testsrc2=size=160x90:rate=15','-t','10','-f','lavfi','-i','sine=frequency=440','-t','10','-c:v','libx264','-preset','ultrafast','-crf','40','-c:a','aac','-movflags','+faststart','-y',f]);
