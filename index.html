@@ -68620,6 +68620,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   });
   document.addEventListener("vp-youtube-selected",function(){localSessionOwned443=false;vid.pause(); if(session) {session.metadata=null;session.playbackState="none";["play","pause","previoustrack","nexttrack","seekbackward","seekforward","seekto"].forEach(function(n){mediaAction(n,null);});}});
   vid.addEventListener("loadedmetadata", function () {
+    var lk7547 = lpLoopKey7547(), lm7547 = lk7547 ? lpLoops7547()[lk7547] : null;
+    if (lm7547 && typeof lm7547.a === "number" && typeof lm7547.b === "number" && vid.duration > 0 && lm7547.b <= vid.duration + 0.5) {
+      loopA = lm7547.a; loopB = lm7547.b; lpLoopCount = 0; loopText();
+      toast(T("Remembered loop back: ") + lfmt(lm7547.a) + " - " + lfmt(lm7547.b));
+    }
+    // the chip reads the key of the file that just opened, so it repaints with every file
+    if (window.__vpLoopMemPaint7547) window.__vpLoopMemPaint7547();
     if (!posKey) return;
     try { var m = JSON.parse(localStorage.getItem(PK) || "{}"), t = m[posKey]; if (t > 5 && t < vid.duration - 10) vid.currentTime = t; } catch (e) {}
   });
@@ -70547,6 +70554,37 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     (window.__relang=window.__relang||[]).push(labPaint);labPaint();
   })();
   function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;loopText();}
+  // Round 7547: the practice loop was forgotten the moment the file closed, so a passage you were
+  // drilling had to be found again every time. "Remember this loop" keeps it per file - keyed by the
+  // name, the byte size and the last-modified time like the other per-file memories - up to 25 files,
+  // oldest forgotten, and brings it back when that file opens again.
+  var LPLOOP7547 = "vp-lploops.v1";
+  function lpLoops7547() { try { var o = JSON.parse(localStorage.getItem(LPLOOP7547) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function lpLoopKey7547() { var d = (vid && vid.dataset) || {}; if (!d.fileName276) return ""; return d.fileName276 + "|" + (d.fileSize5575 || "") + "|" + (d.fileModified7544 || ""); }
+  function lpLoopSave7547(a, b) {
+    var k = lpLoopKey7547(); if (!k) return false;
+    var o = lpLoops7547();
+    delete o[k];
+    if (a != null && b != null) o[k] = { a: a, b: b };
+    var ks = Object.keys(o); while (ks.length > 25) delete o[ks.shift()];
+    try { localStorage.setItem(LPLOOP7547, JSON.stringify(o)); return true; } catch (e) { return false; }
+  }
+  (function () {
+    var box = $("lpLoopBox"), msgEl = $("lpLoopMsg"); if (!box || !msgEl) return;
+    var row = document.createElement("div"); row.className = "row"; row.id = "lpLoopMemRow7547";
+    var chip = document.createElement("button"); chip.type = "button"; chip.className = "chip"; chip.id = "lpLoopMem7547"; chip.setAttribute("aria-pressed", "false");
+    row.appendChild(chip); box.insertBefore(row, msgEl);
+    function on7547() { var k = lpLoopKey7547(); return !!(k && lpLoops7547()[k]); }
+    function paint7547() { chip.textContent = "\uD83D\uDCCC " + T("Remember this loop") + ": " + (on7547() ? T("on") : T("off")); chip.setAttribute("aria-pressed", String(on7547())); }
+    chip.addEventListener("click", function () {
+      if (on7547()) { lpLoopSave7547(null, null); paint7547(); toast(T("Loop memory removed for this video.")); return; }
+      if (loopA == null || loopB == null) { toast(T("Set A and B first to remember them.")); return; }
+      if (!lpLoopSave7547(loopA, loopB)) { toast(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
+      toast(T("Loop remembered - it comes back when this video loads again.")); paint7547();
+    });
+    (window.__relang = window.__relang || []).push(paint7547); paint7547();
+    window.__vpLoopMemPaint7547 = paint7547;
+  })();
   $("lpSetA").addEventListener("click",function(){if(!isFinite(vid.duration)||vid.duration<=0)return;loopA=vid.currentTime;loopB=null;lpLoopCount=0;loopText();});
   $("lpSetB").addEventListener("click",function(){if(loopA===null)return;if(vid.currentTime<loopA+.5){$("lpLoopMsg").textContent=T("Choose B after A.");return;}loopB=vid.currentTime;lpLoopCount=0;loopText();});
   $("lpLoopClear").addEventListener("click",resetLocalLoop);
