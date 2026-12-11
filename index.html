@@ -45414,11 +45414,21 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       });
       carScreenOn7574();
       wakeWanted754 = true; takeWake754(); document.addEventListener("visibilitychange", onVis754);
-      ov.querySelector(".car-prev").addEventListener("click", function () { var b = $(localVid() ? "lpPrev" : "prevQueueBtn"); if (b && !b.disabled) b.click(); });
-      ov.querySelector(".car-next").addEventListener("click", function () { var b = $(localVid() ? "lpNext" : "nextBtn"); if (b && !b.disabled) b.click(); });
-      ov.querySelector(".car-back").addEventListener("click", function () { seekBy(-(prefs.seekStep || 10)); });
-      ov.querySelector(".car-fwd").addEventListener("click", function () { seekBy(prefs.seekStep || 10); });
-      ov.querySelector(".car-play").addEventListener("click", playPause);
+      // Round 8702: with nothing loaded the stage's five big controls were silent no-ops - measured, every
+      // press left the hint line, the live region and the video untouched. On a car mount a driver cannot tell
+      // a dead control from a slow one, so a press with nothing playing now says the sentence the stage's own
+      // title already says, and keeps it up for long enough to read at a glance.
+      function idle8702() { var el = localVid() || document.querySelector("video"); return !el || !el.currentSrc; }
+      function sayIdle8702() {
+        var msg = T("Nothing is playing yet - start a video first.");
+        say553(msg, 2600);
+        var now = ov.querySelector("#carNow287"); if (now) now.textContent = msg;
+      }
+      ov.querySelector(".car-prev").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } var b = $(localVid() ? "lpPrev" : "prevQueueBtn"); if (b && !b.disabled) b.click(); });
+      ov.querySelector(".car-next").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } var b = $(localVid() ? "lpNext" : "nextBtn"); if (b && !b.disabled) b.click(); });
+      ov.querySelector(".car-back").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } seekBy(-(prefs.seekStep || 10)); });
+      ov.querySelector(".car-fwd").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } seekBy(prefs.seekStep || 10); });
+      ov.querySelector(".car-play").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } playPause(); });
       ov.querySelector(".car-exit").addEventListener("click", close);
       // Round 7553 (vp-car-swipe-7553): a car screen is glanced at, not aimed at. Swiping the overlay's own
       // background now goes to the previous or next video, and up or down changes the volume, with the hint
@@ -45426,11 +45436,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // left entirely alone, so the big targets keep behaving exactly as they did.
       var swipe553 = null, hintTimer553 = 0;
       var hintEl553 = ov.querySelector(".car-hint"), hintDefault553 = hintEl553 ? hintEl553.textContent : "";
-      function say553(msg) {
+      function say553(msg, ms) {
         if (!hintEl553) return;
         hintEl553.textContent = msg;
         if (hintTimer553) clearTimeout(hintTimer553);
-        hintTimer553 = setTimeout(function () { if (hintEl553) hintEl553.textContent = hintDefault553; }, 1400);
+        hintTimer553 = setTimeout(function () { if (hintEl553) hintEl553.textContent = hintDefault553; }, ms || 1400);
       }
       function bumpVol553(d) {
         var vol = ov.querySelector(".car-vol"); if (!vol) return;
