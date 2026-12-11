@@ -18054,8 +18054,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // one confirm, and the old list was gone for good - the sharpest of the row's
         // actions, and the only one without Undo. One Undo toast now restores the old list.
         var snap = pl.items.slice();
-        pl.items = lib.queue.map(function (x) { return { id: x.id, title: x.title || "" }; }); savePlaylists(); renderPlaylists(); plSay(T("Updated") + " \"" + pl.name + "\".");
-        toastUndo(T("Updated") + " " + pl.name, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
+        pl.items = lib.queue.map(function (x) { return { id: x.id, title: x.title || "" }; }); var okQ17469 = savePlaylists(); renderPlaylists(); if (okQ17469 === false) return; plSay(T("Updated") + " \"" + pl.name + "\".");
+        toastUndo(T("Updated") + " " + pl.name, function () { pl.items = snap; var okQ17469 = savePlaylists(); renderPlaylists(); if (okQ17469 === false) return; }, T("Playlist restored"));
       });
       btn(T("Add queue"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -18130,10 +18130,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // the cap kept out are counted and named now.
         pl.items.forEach(function (x) { if (findIn(tgt.items, x.id) >= 0) return; if (tgt.items.length >= 50) { fullM7410++; return; } tgt.items.push({ id: x.id, title: x.title || "" }); n++; });
         if (!n) { plSay(T("Nothing new to merge. Those videos are already there, or the playlist is full at 50.")); return; }
-        savePlaylists(); renderPlaylists();
+        var okQ27469 = savePlaylists(); renderPlaylists(); if (okQ27469 === false) return;
         var outM7410 = fullM7410 ? " " + fullM7410 + " " + T("left out - a playlist holds 50 videos.") : "";
         plSay(T("Videos merged:") + " " + n + " (\"" + pl.name + "\" > \"" + tgt.name + "\")." + outM7410);
-        toastUndo(T("Videos merged:") + " " + n + " > " + tgt.name + outM7410, function () { tgt.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
+        toastUndo(T("Videos merged:") + " " + n + " > " + tgt.name + outM7410, function () { tgt.items = snap; var okQ27469 = savePlaylists(); renderPlaylists(); if (okQ27469 === false) return; }, T("Playlist restored"));
       });
       btn(T("Split"), "", async function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -18151,9 +18151,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var np = { name: nm, items: snap.slice(keepN).map(function (x) { return { id: x.id, title: x.title || "" }; }) };
         pl.items = snap.slice(0, keepN);
         playlists.splice(idx + 1, 0, np);
-        savePlaylists(); renderPlaylists();
+        var okQ37469 = savePlaylists(); renderPlaylists(); if (okQ37469 === false) return;
         plSay(T("Playlist split:") + " \"" + pl.name + "\" " + keepN + " + \"" + nm + "\" " + np.items.length + ".");
-        toastUndo(T("Playlist split:") + " " + pl.name, function () { var at = playlists.indexOf(np); if (at >= 0) playlists.splice(at, 1); pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
+        toastUndo(T("Playlist split:") + " " + pl.name, function () { var at = playlists.indexOf(np); if (at >= 0) playlists.splice(at, 1); pl.items = snap; var okQ37469 = savePlaylists(); renderPlaylists(); if (okQ37469 === false) return; }, T("Playlist restored"));
       });
       btn(T("Keep first"), "", async function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -18245,9 +18245,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (disp.indexOf(idx) <= reach) { plSay(T("This playlist is already first.")); return; }
         var oldAt = idx;
         playlists.splice(idx, 1); playlists.unshift(pl);
-        savePlaylists(); renderPlaylists();
+        var okQ47469 = savePlaylists(); renderPlaylists(); if (okQ47469 === false) return;
         plSay(T("Moved to the top:") + " \"" + pl.name + "\"." + (plSortAZ ? " " + T("Sort is A to Z, so the new order shows when you switch Sort back to Newest.") : ""));
-        toastUndo(T("Moved to the top:") + " " + pl.name, function () { var at = playlists.indexOf(pl); if (at >= 0) { playlists.splice(at, 1); playlists.splice(Math.min(oldAt, playlists.length), 0, pl); savePlaylists(); renderPlaylists(); } }, T("Playlist order restored"));
+        toastUndo(T("Moved to the top:") + " " + pl.name, function () { var at = playlists.indexOf(pl); if (at >= 0) { playlists.splice(at, 1); playlists.splice(Math.min(oldAt, playlists.length), 0, pl); var okQ47469 = savePlaylists(); renderPlaylists(); if (okQ47469 === false) return; } }, T("Playlist order restored"));
       });
       btn(T("Rename"), "", async function () {
         if (pl.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); return; }
@@ -18294,9 +18294,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var snap254 = pl.items.slice();
         rated254.sort(function (a, b) { return vpRateOf(b.id) - vpRateOf(a.id); });
         pl.items = rated254.concat(unrated254);
-        savePlaylists(); renderPlaylists();
+        var okQ57469 = savePlaylists(); renderPlaylists(); if (okQ57469 === false) return;
         plSay(T("Playlist sorted: best rated first") + " \"" + pl.name + "\".");
-        toastUndo(T("Playlist sorted: best rated first") + " " + pl.name, function () { pl.items = snap254; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
+        toastUndo(T("Playlist sorted: best rated first") + " " + pl.name, function () { pl.items = snap254; var okQ57469 = savePlaylists(); renderPlaylists(); if (okQ57469 === false) return; }, T("Playlist restored"));
       });
       btn(T("Export"), "", function () {
         var data = { app: "hd-video-player", type: "playlist", version: 1, exportedAt: new Date().toISOString(),
@@ -18380,7 +18380,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // old place (skipped when a playlist with that name exists meanwhile, or the
         // list is full).
         var gone = playlists.splice(idx, 1)[0];
-        savePlaylists(); renderPlaylists(); plSay(T("Deleted."));
+        var okQ67469 = savePlaylists(); renderPlaylists(); if (okQ67469 === false) return; plSay(T("Deleted."));
         // Round 7360: when the name was taken again (or the list was full) this undo returned without a word
         // and the toast still said "Playlist restored", so the button promised a restore it did not make.
         toastUndo(T("Playlist deleted:") + " " + gone.name, function () {
