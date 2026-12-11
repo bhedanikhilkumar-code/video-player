@@ -82466,6 +82466,12 @@ section.collapsible .note>:first-child{padding-right:42px}
   } catch (e) {}
   window.addEventListener("resize", check, { passive: true });
   window.addEventListener("orientationchange", function () { setTimeout(check, 140); });
+  // Round 7602 (vp-land-fullscreen-7602): real fullscreen and the stage both want the screen, and nothing
+  // told the stage that fullscreen had started - measured: entering fullscreen with the stage up left both on
+  // at once, the stage's chip floating over the fullscreen video. Fullscreen now makes the stage stand down,
+  // and its end brings the stage back the way turning the phone would.
+  document.addEventListener("fullscreenchange", function () { setTimeout(check, 120); });
+  document.addEventListener("webkitfullscreenchange", function () { setTimeout(check, 120); });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") check(); });
   document.addEventListener("play", check, true);
   document.addEventListener("pause", check, true);
