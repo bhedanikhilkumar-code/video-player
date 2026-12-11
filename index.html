@@ -981,6 +981,10 @@ html.big-text .wrap { font-size:18px; }
 html.big-text .brand h1 { font-size:24px; }
 html.big-text h2 { font-size:20px; }
 html.big-text .chip, html.big-text .btn { font-size:17px; }
+/* Round 3546 (worker 4): the subtitle sync chips size themselves in em, so the generic big-text
+   rule never reached them and they stayed the smallest control text on screen with the mode on.
+   Restored in round 3550 after a merge dropped the line. */
+html.big-text :is(#lpSubMinus5,#lpSubMinus05,#lpSubPlus05,#lpSubPlus5,#lpSubSyncReset,#lpSubSaveBtn){font-size:17px}
 /* Round 3549 (worker 4): with compact lists and bigger tap targets both on, compact's 34px row
    height beat the target mode's 52px, so the person asking for reachable controls got smaller
    ones than the 44px default. Targets win height: chip rows do not compact while tap targets
