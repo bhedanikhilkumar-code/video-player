@@ -20004,7 +20004,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // "48 min/day" on both sides and still claimed "-1%" between them. The averages are
         // rounded to whole minutes before the comparison, so the percentage can only describe a
         // gap the two figures show, and an even split says "about the same" instead of "+0%".
-        var wdA = Math.round(wdSum / wdN / 60) * 60, weA = Math.round(weSum / weN / 60) * 60;
+        // Round 7523 fix: the two averages were rounded to whole minutes before the comparison, so
+        // a weekday average of 20 s and a weekend average of 40 s both printed "0 sec/day" and the
+        // line called them "about the same" - two days of watching reported as none. The whole
+        // seconds the sides print (round 7515) leave whole minutes exactly as they were and keep
+        // the seconds under a minute.
+        var wdA = fmtWatchSeconds7515(wdSum / wdN), weA = fmtWatchSeconds7515(weSum / weN);
         var wpct = wdA > 0 ? Math.round((weA - wdA) / wdA * 100) : 0;
         // Round 3459 fix: the day counts printed as bare numbers in brackets ("weekends 25 min/day (2)"),
         // so nothing said what the 2 counted. Each count carries its word now, singular or plural.
