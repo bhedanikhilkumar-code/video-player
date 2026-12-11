@@ -66818,6 +66818,36 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     vid.addEventListener("loadeddata", function () { showFileError3436(false); });
     vid.addEventListener("emptied", function () { showFileError3436(false); });
   }
+  // Round 3438 (worker 4): with a local file playing, the dock's frame still said "Enter a link above to play
+  // a video here" and the mini player had no title at all, so the one place that shows what is playing told the
+  // person something untrue. Only that line and the now-playing title are touched; the dock's layout, the time
+  // pill and everything the YouTube path owns are left exactly as they were.
+  (function () {
+    var phText = $("phText"), info = $("infoTitle");
+    if (!vid || !phText) return;
+    var basePh = phText.textContent, wrote = null, lastLine = "";
+    function fmtSec3438(x) { x = Math.max(0, Math.floor(x || 0)); var m = Math.floor(x / 60), sec = x % 60; return m + ":" + (sec < 10 ? "0" : "") + sec; }
+    function fileName3438() { var f = $("lpFile"); return (f && f.files && f.files.length) ? f.files[0].name : ""; }
+    function paintLocalDock3438() {
+      var nm = fileName3438();
+      var filesLeft = (function () { var f = $("lpFile"); return !!(f && f.files && f.files.length); })();
+      if (!filesLeft || !nm) {
+        if (wrote !== null) { phText.textContent = basePh; if (info && info.textContent === wrote) info.textContent = ""; wrote = null; lastLine = ""; }
+        return;
+      }
+      var d = isFinite(vid.duration) ? vid.duration : 0;
+      var line = d > 0 ? nm + " \u00b7 " + fmtSec3438(vid.currentTime) + " / " + fmtSec3438(d) : nm;
+      if (line !== lastLine) { phText.textContent = line; lastLine = line; }
+      if (info && info.textContent !== nm) info.textContent = nm;
+      wrote = nm;
+    }
+    vid.addEventListener("loadedmetadata", paintLocalDock3438);
+    vid.addEventListener("timeupdate", paintLocalDock3438);
+    vid.addEventListener("play", paintLocalDock3438);
+    vid.addEventListener("emptied", paintLocalDock3438);
+    vid.addEventListener("error", paintLocalDock3438);
+    paintLocalDock3438();
+  })();
   var ctx = null, node = null, curUrl = null, eqNodes = null, nightNode = null, panNode = null, monoNode = null, hallConv285 = null, hallWet285 = null, wideSplit287 = null, wideMerger287 = null, wideWet287 = null, vcutSplit300 = null, vcutMatrix300 = null, dbSplit302 = null, dbMatrix302 = null;
   var channelRouter543 = null, routeCompare543 = false, peakSoftener547 = null, soundCompare547 = null, crossfeed554 = null, crossfeedMode554 = "off", lowCut557 = null, lowCutMode557 = "off", polarity559 = null, polarityMode559 = "off", notch561 = null, notchMode561 = "off", highCut562 = null, highCutMode562 = "off", channelOffset567 = null, offsetMode567 = "off", bandAudition570 = null, bandMode570 = "off";
   function ensureAudio() {
