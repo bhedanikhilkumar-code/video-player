@@ -32122,7 +32122,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var secs = Math.floor((stats && stats.days && stats.days[dayKey(new Date())]) || 0);
       if (!rows.length && !secs) return T("Nothing watched yet today.");
       var loc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
-      var out = [T("Today") + " - " + new Date().toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" }), T("Watched") + ": " + dur(secs) + ", " + rows.length + " " + T(rows.length === 1 ? "video" : "videos"), ""];
+      // Round 7628 fix: the day total counted the rows Recently watched still holds, and that list
+      // has a cap - a day of 24 videos against a 20-row history read "4 hr, 20 videos" as if that
+      // were the whole day. At the cap the count is a lower bound and says so, the same rule round
+      // 7627 put on the week recap; below the cap it reads exactly as before.
+      var atCap7628 = lib.hist.length >= (typeof histCapMax395 === "function" ? histCapMax395() : 20);
+      var vids7628 = (atCap7628 ? T("at least") + " " : "") + rows.length + " " + T(rows.length === 1 ? "video" : "videos");
+      var out = [T("Today") + " - " + new Date().toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" }), T("Watched") + ": " + dur(secs) + ", " + vids7628, ""];
       rows.slice(0, 15).forEach(function (x, i) { out.push((i + 1) + ". " + (x.title || x.id) + " - https://youtu.be/" + x.id); });
       if (rows.length > 15) out.push("+" + (rows.length - 15));
       return out.join("\n");
