@@ -43659,7 +43659,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var ids = allIds(); if (!ids.length) return;
       var snap = {};
       KEYS.forEach(function (k) { snap[k] = localStorage.getItem(k); snap[k + ".o"] = localStorage.getItem(k + ".o"); });
-      ids.forEach(forget); paint();
+      // Round 8243: the card-level clear said "Forgot {n} videos." over whatever the stores took, and forget() now
+      // reports each one. One refusal withholds the count and the one storage warning speaks instead.
+      var okClear8243 = true;
+      ids.forEach(function (vid) { if (forget(vid) !== true) okClear8243 = false; }); paint();
+      if (!okClear8243) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW8243) {} return; }
       toastUndo(T("Forgot {n} videos.").replace("{n}", ids.length), function () {
         Object.keys(snap).forEach(function (k) { try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) {} });
         paint();
