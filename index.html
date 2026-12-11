@@ -37754,7 +37754,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (o.escHide === 1) out.escHide = 1; if (o.shake === 1 || o.shake === 2) out.shake = o.shake;
     if (Array.isArray(o.snaps)) o.snaps.forEach(function (s) {
       if (out.snaps.length >= 5 || !s || !Array.isArray(s.q) || !(+s.t > 0)) return;
-      var q = []; s.q.forEach(function (x) { if (q.length < 50 && x && typeof x.id === "string" && /^[A-Za-z0-9_-]{11}$/.test(x.id)) q.push({ id: x.id, title: String(x.title || "").slice(0, 120) }); });
+      var q = []; s.q.forEach(function (x) { if (q.length >= 50 || !x || typeof x.id !== "string" || !/^[A-Za-z0-9_-]{11}$/.test(x.id)) return; var r = { id: x.id, title: String(x.title || "").slice(0, 120) }; if (x.pin === true) r.pin = true; if (typeof x.why === "string" && x.why.trim()) r.why = String(x.why).slice(0, 200); q.push(r); });
       if (q.length) out.snaps.push({ t: +s.t, q: q });
     });
     return out;
@@ -37900,7 +37900,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function snapKey269(q) { return (q || []).map(function (x) { return x.id; }).join(","); }
   function snapAdd269(snaps, q, now) {
     var items = [];
-    (q || []).forEach(function (x) { if (items.length < 50 && x && typeof x.id === "string" && /^[A-Za-z0-9_-]{11}$/.test(x.id)) items.push({ id: x.id, title: String(x.title || "").slice(0, 120) }); });
+    // Round 7397: a snapshot kept only {id, title}, so restoring one brought a pinned row back unpinned and without
+    // its note - and the queue's clean-up chips could then drop it. The row's own pin and why ride in the snapshot now.
+    (q || []).forEach(function (x) {
+      if (items.length >= 50 || !x || typeof x.id !== "string" || !/^[A-Za-z0-9_-]{11}$/.test(x.id)) return;
+      var r = { id: x.id, title: String(x.title || "").slice(0, 120) };
+      if (x.pin === true) r.pin = true;
+      if (typeof x.why === "string" && x.why.trim()) r.why = String(x.why).slice(0, 200);
+      items.push(r);
+    });
     if (!items.length) return { snaps: snaps, result: "empty" };
     if (snaps.length && snapKey269(snaps[0].q) === snapKey269(items)) return { snaps: snaps, result: "same" };
     return { snaps: [{ t: now, q: items }].concat(snaps).slice(0, 5), result: "added" };
@@ -37946,7 +37954,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function restore(i) {
       var sn = snaps()[i]; if (!sn) return;
       var prevQ = lib.queue.slice(), prevPos = qPos;
-      lib.queue = sn.q.map(function (x) { return { id: x.id, title: x.title }; });
+      lib.queue = sn.q.map(function (x) { var r = { id: x.id, title: x.title }; if (x.pin === true) r.pin = true; if (typeof x.why === "string" && x.why.trim()) r.why = x.why; return r; });
       qPos = curId ? findIn(lib.queue, curId) : -1; qAfter = -1;
       resetShuffle(); saveLib(); renderLib();
       toastUndo(T("Queue restored from the snapshot."), function () { lib.queue = prevQ; qPos = prevPos; qAfter = -1; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
