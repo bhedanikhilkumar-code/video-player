@@ -6,6 +6,12 @@ require('./round538-harness.cjs')(async({p,c,errors})=>{
 // missing bytes showed "Last good position: 0:24" although nothing ever played there. The card should name the last
 // place it played (6), and say nothing when nothing played at all. The failure sentence stays as it is - that one is
 // about the file and it is true.
+// Two ways to tell "played" from "broke" were tried and both failed, which is why the rule looks the way it does:
+//   - a step size between samples re-baselines itself after a jump, so the sample after the jump looks like normal
+//     playback and the break is accepted a moment later;
+//   - the browser's played range alone is not enough either: a seek CREATES a range at its target (24 to 24.2), so
+//     the end of the last range is the break, not a place that played.
+// What holds is a range that either joins the last accepted position or spans at least a second of real playback.
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vp-8654-'));
 const full=path.join(dir,'full.mp4'), cut=path.join(dir,'cut40.mp4');
 cp.execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','testsrc2=size=160x90:rate=15:duration=40','-f','lavfi','-i','sine=frequency=440:duration=40','-c:v','libx264','-preset','ultrafast','-crf','40','-c:a','aac','-movflags','+faststart','-y',full]);
