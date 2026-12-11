@@ -43484,6 +43484,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + "#vpCar287 .car-hint{opacity:.75;font-size:14px;margin:0}"
       + "#vpCar287{touch-action:none}"
       + "@media (prefers-reduced-motion:reduce){#vpCar287 .car-btn:active{transform:none}}";
+    // Round 7569 (vp-car-video-compact-7569): with the video up on a 320x568 phone the transport row wrapped to
+    // two rows (174px), the Hindi title and hint each took two lines and the volume slider was squashed to 16px,
+    // which pushed Exit 12px past the bottom edge (516..580 of 568). With a video up above 400px tall: one line
+    // of title and hint, a volume that keeps its height, and a transport row that stays on one line when narrow.
+    var st7569 = document.createElement("style");
+    st7569.textContent = "@media (min-height:401px){#vpCar287.car-with-video432.car-with-video432 .car-title{display:-webkit-box;-webkit-line-clamp:1}"
+      + "#vpCar287.car-with-video432.car-with-video432 .car-hint{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}"
+      + "#vpCar287.car-with-video432.car-with-video432 .car-vol{height:44px;flex:0 0 auto}"
+      + "@media (max-width:340px){#vpCar287 .car-row{gap:8px}#vpCar287 .car-btn{min-width:48px;min-height:48px;font-size:22px}#vpCar287 .car-play{min-width:64px;min-height:64px;font-size:30px}}}";
+    document.head.appendChild(st7569);
     document.head.appendChild(st);
     // Keep the original YouTube iframe visible above Car mode without reparenting or
     // recreating it. The dock already supports the browser top layer.
