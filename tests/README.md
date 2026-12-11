@@ -250,6 +250,16 @@ three-dot diff of "0 added, 0 removed" as a failed round, not a clean one; and
 check the three-dot diff against the merge base, not the two-dot one, because a
 two-dot diff only says the base has moved.
 
+**A pin that reads the last toast can be masked by a later one.** On the Watch
+later clear, the app's storage warning arrives about a second after the clear's
+own note, so a pin reading the toast at 1.5s passed even with the guard mutated
+out. Record every toast in the window and assert on the set, not the last one.
+
+**The import's undo snapshot is not covered by the storage warning.** A failed
+save is caught by `__vpImportSnap`, which removes the key and repaints silently,
+so someone who expected an Undo simply does not see one. This is a known gap,
+recorded so it is not rediscovered as a new finding.
+
 **Before reporting "no effect", check the instrument.** Three probes in one night
 reported that a control did nothing when the probe was the problem: a synthetic
 touch event that cannot engage `:active`, a control inside a closed `<details>`
