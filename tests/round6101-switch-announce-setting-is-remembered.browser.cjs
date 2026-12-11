@@ -14,7 +14,12 @@ assert.equal(await pref(),true,'the choice is saved, not just held in the box');
 await p.reload({waitUntil:'load'}); await p.waitForTimeout(1400);
 assert.equal(await pref(),true);
 assert.equal(await box(),true,'it is still on after a reload');
-await p.setInputFiles('#lpFile','/tmp/fix6099.mp4'); await p.waitForTimeout(1700);
+// Round 8516: the clip came from another lane's /tmp, so this could not run anywhere else. It makes
+// its own, the way 5737 and 6103 do.
+const cp=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const clip6101=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'r6101-')),'clip.mp4');
+cp.execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','testsrc2=size=320x180:rate=30:duration=6','-c:v','libx264','-preset','ultrafast','-crf','40','-movflags','+faststart','-y',clip6101]);
+await p.setInputFiles('#lpFile',clip6101); await p.waitForTimeout(1700);
 await p.evaluate(()=>{const c=document.getElementById('switchCard431');if(c&&!c.open)c.open=true;});
 await p.waitForTimeout(400);
 await p.evaluate(()=>document.getElementById('switchStart431').click());
