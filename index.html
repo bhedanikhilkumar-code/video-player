@@ -311,6 +311,10 @@ html.big-text :is(#whatsNewH,#a11yH,#settingsH,#rpH){font-size:15px}
    to the heat colours was the smallest text on the screen. It follows the setting, swatches included. */
 html.big-text #actCalCard .ac-legend{font-size:15px}
 html.big-text #actCalCard .ac-legend .ac-d{width:18px;height:18px}
+/* Round 3425 (worker 4): the sleep pill's two buttons - "+10 min" and the dismiss - keep their own
+   padding, so "Bigger tap targets" left them 30px and 26px tall, the smallest live controls on the
+   screen during playback. They hold the 44px line in that mode now. */
+html.big-tap :is(#sleepPillPlus,#sleepPillOff){min-height:44px;min-width:44px}
 .accent-hit{position:absolute;inset:-9px;border-radius:50%;background:transparent}
   .lib-head .chip { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
