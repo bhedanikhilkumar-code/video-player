@@ -52165,6 +52165,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       b.addEventListener("click", function () {
         if (!v.error) return;
         status = "This source still cannot play. Use Retry to reload it.";
+        // Round 5736: that line names Retry, which lives in the card, so the card has to be on
+        // screen - the same trap round 5589 fixed for the failure line itself.
+        if (!box.open) box.open = true;
         setLine5571(status); paint();
       });
     });
