@@ -18071,9 +18071,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (!gone) { plSay(T("No watched videos in this playlist.")); return; }
         if (gone === snap.length) { plSay(T("Everything here is watched, so nothing was removed. Delete the playlist instead if you are done with it.")); return; }
         pl.items = snap.filter(function (x) { return !isDone(x); });
-        savePlaylists(); renderPlaylists();
-        plSay(T("Removed watched videos:") + " " + gone + " (\"" + pl.name + "\").");
-        toastUndo(T("Removed watched videos:") + " " + gone, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
+        var okPl17465 = savePlaylists(); renderPlaylists();
+        if (okPl17465 !== false) { plSay(T("Removed watched videos:") + " " + gone + " (\"" + pl.name + "\")."); toastUndo(T("Removed watched videos:") + " " + gone, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored")); }
       });
       btn(T("Remove duplicates"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -18084,9 +18083,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var gone = snap.length - keep.length;
         if (!gone) { plSay(T("No duplicate videos in this playlist.")); return; }
         pl.items = keep;
-        savePlaylists(); renderPlaylists();
-        plSay(T("Duplicates removed:") + " " + gone + " (\"" + pl.name + "\").");
-        toastUndo(T("Duplicates removed:") + " " + gone, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
+        var okPl27465 = savePlaylists(); renderPlaylists();
+        if (okPl27465 !== false) { plSay(T("Duplicates removed:") + " " + gone + " (\"" + pl.name + "\")."); toastUndo(T("Duplicates removed:") + " " + gone, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored")); }
       });
       btn(T("Reverse order"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -18095,9 +18093,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (pl.items.length < 2) { plSay(T("A playlist with one video has no order to reverse.")); return; }
         var snap = pl.items.slice();
         pl.items = snap.slice().reverse();
-        savePlaylists(); renderPlaylists();
-        plSay(T("Playlist order reversed:") + " \"" + pl.name + "\".");
-        toastUndo(T("Playlist order reversed:") + " " + pl.name, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
+        var okPl37465 = savePlaylists(); renderPlaylists();
+        if (okPl37465 !== false) { plSay(T("Playlist order reversed:") + " \"" + pl.name + "\"."); toastUndo(T("Playlist order reversed:") + " " + pl.name, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored")); }
       });
       btn(T("Shuffle order"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -18110,9 +18107,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           tries++;
         } while (tries < 5 && mix.every(function (x, i) { return x === snap[i]; }));
         pl.items = mix;
-        savePlaylists(); renderPlaylists();
-        plSay(T("Playlist order shuffled:") + " \"" + pl.name + "\".");
-        toastUndo(T("Playlist order shuffled:") + " " + pl.name, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
+        var okPl47465 = savePlaylists(); renderPlaylists();
+        if (okPl47465 !== false) { plSay(T("Playlist order shuffled:") + " \"" + pl.name + "\"."); toastUndo(T("Playlist order shuffled:") + " " + pl.name, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored")); }
       });
       btn(T("Merge into"), "", async function () {
         if (playlists.length < 2) { plSay(T("You need a second playlist to merge into.")); return; }
@@ -18165,9 +18161,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (!isFinite(keepN) || Math.floor(keepN) !== keepN || keepN < 1 || keepN > pl.items.length - 1) { plSay(T("Type a whole number smaller than the number of videos, at least 1.")); return; }
         var snap = pl.items.slice(), gone = snap.length - keepN;
         pl.items = snap.slice(0, keepN);
-        savePlaylists(); renderPlaylists();
-        plSay(T("Kept the first videos:") + " " + keepN + ", " + gone + " " + T("removed") + " (\"" + pl.name + "\").");
-        toastUndo(T("Kept the first videos:") + " " + keepN + " (" + pl.name + ")", function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
+        var okPl57465 = savePlaylists(); renderPlaylists();
+        if (okPl57465 !== false) { plSay(T("Kept the first videos:") + " " + keepN + ", " + gone + " " + T("removed") + " (\"" + pl.name + "\")."); toastUndo(T("Kept the first videos:") + " " + keepN + " (" + pl.name + ")", function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored")); }
       });
       btn(T("By length"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -18212,9 +18207,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         }).map(function (o) { return o.x; });
         if (srt.every(function (x, i) { return x === snap[i]; })) { plSay(T("This playlist is already in A to Z order.")); return; }
         pl.items = srt;
-        savePlaylists(); renderPlaylists();
-        plSay(T("Playlist sorted A to Z:") + " \"" + pl.name + "\".");
-        toastUndo(T("Playlist sorted A to Z:") + " " + pl.name, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
+        var okPl67465 = savePlaylists(); renderPlaylists();
+        if (okPl67465 !== false) { plSay(T("Playlist sorted A to Z:") + " \"" + pl.name + "\"."); toastUndo(T("Playlist sorted A to Z:") + " " + pl.name, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored")); }
       });
       btn(T("Duplicate"), "", function () {
         if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
