@@ -1367,6 +1367,12 @@ html.cinema-on #player{position:relative;z-index:65;}
 html.cinema-on .frame{box-shadow:0 24px 90px rgba(0,0,0,.6);}
 @media (prefers-reduced-motion:reduce){#cinemaVeil{transition:none;}}
 #vpToastUndo,.vp-undo{margin-left:10px;}
+/* Round 3505 (worker 4): round 3494 put the key in the Undo chip's label, and the chip is a flex item that
+   may shrink - at 320px "Undo (Alt+Z)" broke over two lines inside a 72px box, and the Hindi label the same.
+   The chip keeps one line and the note's own message gives up the width instead. The message could not shrink
+   below its longest word, which is what pushed the chip past the note's edge in Hindi, so it can break now. */
+#vpToast .vp-undo{flex:0 0 auto;white-space:nowrap;}
+#vpToast .vp-toast-text3391{min-width:0;overflow-wrap:anywhere;}
 #vpToast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));transform:translate(-50%,16px);/* Round 3366: without a width this fixed box shrinks to fit the space left of its 50% offset - half the viewport - so a long note on a phone collapsed to a 160px column 9 lines tall. max-content lets the max-width do the clamping. */width:max-content;max-width:min(92vw,420px);padding:10px 16px;border-radius:14px;border:1px solid var(--hairline);background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14px;line-height:1.35;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:9500;}
 /* Round 3328: while a sleep timer runs the pill owns the bottom centre (14px up, about 52px
    tall), so every toast landed on it and hid the countdown and its buttons. The toast now
