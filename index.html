@@ -11170,7 +11170,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       "html.mini-c-bl #playerDock.is-mini{inset:auto auto calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}" +
       "html.mini-c-br #playerDock.is-mini{inset:auto calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) auto}" +
       "@media(max-width:480px){html.mini-c-tr #playerDock.is-mini{inset:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) auto auto}html.mini-c-tl #playerDock.is-mini{inset:calc(8px + env(safe-area-inset-top,0px)) auto auto calc(8px + env(safe-area-inset-left,0px))}html.mini-c-bl #playerDock.is-mini{inset:auto auto calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px))}html.mini-c-br #playerDock.is-mini{inset:auto calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) auto}}" +
-      "#miniGrip302{touch-action:none;cursor:grab;min-width:40px}";
+      // Round 7512 (vp-mini-preview-pan-7512): the dock's own surface no longer scrolls the page,
+      // but the preview, the progress line and the title inside it still did - a finger that
+      // dragged on the video scrolled the page behind it, so the mini player looked like it was
+      // pulling the page with it. touch-action leaves taps (play, pause, seek) exactly as they
+      // were and only stops the browser from panning the page from those spots.
+      "#playerDock.is-mini :is(#frameBox,#miniProg280,#miniTitle,#miniUpNext,#miniUpNext291){touch-action:none}"
+      + "#miniGrip302{touch-action:none;cursor:grab;min-width:40px}";
     document.head.appendChild(st302);
     var grip302 = document.createElement("button");
     grip302.type = "button"; grip302.className = "chip"; grip302.id = "miniGrip302"; grip302.textContent = "\u2725";
