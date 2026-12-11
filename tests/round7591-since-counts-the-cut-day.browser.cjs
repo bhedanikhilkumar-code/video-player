@@ -1,11 +1,14 @@
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   // The device keeps the last 100 days of day totals, and pruneDays() drops only the days before
-  // that cut - so the cut day itself is still on the device and appears in the CSV. The since line
-  // counted only the days after it.
+  // that window - so the oldest day it keeps is still on the device and appears in the CSV. The since
+  // line counted only the days after it.
+  // Round 8510: the window is exactly 100 days now (today back to 99 days ago), so the boundary day
+  // this fixture pins moved from 4 February to 5 February. The test's point is unchanged: the oldest
+  // day the device keeps is counted, and a device whose only watched day is that one still says so.
   await p.clock.install({ time: new Date('2027-05-15T12:00:00') });
-  const cut = '2027-02-04';
-  const days = { '2027-02-04': 600, '2027-05-14': 300 };
+  const cut = '2027-02-05';
+  const days = { '2027-02-05': 600, '2027-05-14': 300 };
   const seed = (d, firstDay) => p.evaluate((s) => {
     localStorage.setItem('vp-stats.v1', JSON.stringify({ total: s.total, plays: 2, firstDay: s.firstDay, videos: { aaaaaaaaaaa: { secs: s.total, plays: 2, title: 'A' } }, days: s.days, hours: { 20: s.total } }));
     localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true, badgesSeed: true, badges: {} }));
@@ -36,7 +39,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(!/in the last 100 days/.test(out.since), 'and the whole kept history is inside the window, got ' + JSON.stringify(out.since));
 
   // A device whose only watched day is the cut day still has watching to report.
-  await seed({ '2027-02-04': 600 }, cut);
+  await seed({ '2027-02-05': 600 }, cut);
   const one = await read();
   assert.ok(one.since !== '(hidden)', 'the since line is shown when the cut day is the only watched day');
   assert.match(one.since, /1 day with watching/, 'and it counts that day, got ' + JSON.stringify(one.since));

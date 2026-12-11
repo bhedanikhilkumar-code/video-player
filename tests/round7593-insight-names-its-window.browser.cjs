@@ -4,7 +4,9 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // insights average is taken over the days still on the device while the total above it is every
   // second ever counted.
   await p.clock.install({ time: new Date('2027-05-15T12:00:00') });
-  const days = { '2027-02-04': 600, '2027-03-10': 3600, '2027-04-20': 1200, '2027-05-13': 1800, '2027-05-15': 600 };
+  // Round 8510: the kept window is exactly 100 days (today back to 99 days ago), so the boundary day
+  // this fixture seeds moved from 4 February to 5 February. Five days with watching, 26 min average.
+  const days = { '2027-02-05': 600, '2027-03-10': 3600, '2027-04-20': 1200, '2027-05-13': 1800, '2027-05-15': 600 };
   const seed = (d, firstDay, total) => p.evaluate((s) => {
     localStorage.setItem('vp-stats.v1', JSON.stringify({ total: s.total, plays: 12, firstDay: s.firstDay, videos: { aaaaaaaaaaa: { secs: s.total, plays: 12, title: 'A' } }, days: s.days, hours: { 20: s.total } }));
     localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true, badgesSeed: true, badges: {} }));
