@@ -1866,6 +1866,7 @@ details.faq[open] > p, details.tips[open] > p, details.shortcuts[open] > ul { an
 .lp-filequeue{list-style:none;padding:0;max-height:240px;overflow:auto;overscroll-behavior:contain;display:grid;gap:8px}
 .lp-filequeue .chip{width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:48px}
 .lp-filequeue .file-name{min-width:0;flex:1;overflow-wrap:anywhere}.lp-filequeue .file-number{font-variant-numeric:tabular-nums;opacity:.7}
+.lp-filequeue .file-fail{margin-left:6px;font-size:11px;font-weight:700;opacity:.75;white-space:nowrap}
 .lp-workbench{padding:12px;border:1px solid var(--hairline);border-radius:16px;margin:12px 0;background:var(--card)}
 .lp-workbench h3{margin:0 0 10px}.lp-workbench .row{flex-wrap:wrap}.lp-workbench input{width:120px;min-width:0;max-width:100%;min-height:44px;padding:8px 12px;font:inherit;font-size:16px;border:1px solid var(--hairline);border-radius:12px;background:var(--chipbg);color:var(--ink)}.lp-workbench button{min-height:44px}
 </style><style id="round276-workspaces">
@@ -58309,6 +58310,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   ]
 });
     TR_MSG["Passport caption language"] = ["पासपोर्ट की सबटाइटल भाषा", "પાસપોર્ટની સબટાઇટલ ભાષા"];
+TR_MSG["Could not play"] = ["नहीं चल सका", "ચાલી શક્યું નહીં"]
+TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", "{name} ચાલી શક્યું નહીં"]
     Object.assign(TR_MSG, {
   "Reversible passport imports": [
     "पासपोर्ट आयात वापस लें",
@@ -70253,6 +70256,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // line first, then write into it.
     if (show) { el.hidden = false; window.lpSay3451("lpFileErr", FILE_ERR_3436); }
     else { window.lpSay3451("lpFileErr", ""); el.hidden = true; }
+    if (window.__vpQueueFailMark7617) window.__vpQueueFailMark7617(!!show);
   }
   // Round 3451 (worker 4): the local card's status lines were written once, in whatever language was live at
   // that moment, so switching language left them in the old one - including the line that explains why a file
@@ -70935,6 +70939,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     else { var pb = $("lpPickBtn"), h = $("lpQueueH"); if (h) h.tabIndex = -1; target = (pb && !pb.disabled) ? pb : h; }
     if (target) target.focus();
   }
+  // Round 7617 new: the row for a file the player just refused looked exactly like the rows for files that
+  // play, and stayed marked active - so the list claimed the broken file was the one playing while the
+  // player said it could not play it. The row carries the failure now, and it is driven from
+  // showFileError3436(), the one function that writes the error line, so the two cannot drift. It is a
+  // statement about the current attempt: the next file that loads wipes it.
+  var fail7617 = false;
+  window.__vpQueueFailMark7617 = function (on) { on = !!on; if (fail7617 === on) return; fail7617 = on; renderLocalQueue(); };
   function renderLocalQueue() {
     var wrap = $("lpQueueWrap"), list = $("lpQueue"), focused445 = document.activeElement;
     var focusedFile445 = list.contains(focused445) ? focused445.__vpQueueFile445 : null, restore445 = null;
@@ -70948,7 +70959,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       b.type="button"; b.className="chip"+(i===localIndex?" active":""); b.dataset.fileIndex=i; b.__vpQueueFile445=f;if(f===focusedFile445)restore445=b;
       if(i===localIndex) b.setAttribute("aria-current","true");
       number.className="file-number";number.textContent=String(i+1).padStart(2,"0");name.className="file-name";name.textContent=f.name;
-      b.appendChild(number);b.appendChild(name);b.addEventListener("click",function(){playLocalAt(i,true);});
+      b.appendChild(number);b.appendChild(name);
+      if (fail7617 && i === localIndex) { var bad7617 = document.createElement("span"); bad7617.className = "file-fail"; bad7617.textContent = "⚠ " + T("Could not play"); b.appendChild(bad7617); b.setAttribute("aria-label", T("{name} could not be played").replace("{name}", f.name)); }
+      b.addEventListener("click",function(){playLocalAt(i,true);});
       var rm5844=document.createElement("button");rm5844.type="button";rm5844.className="chip";rm5844.dataset.fileRemove=String(i);rm5844.textContent=T("Remove");rm5844.setAttribute("aria-label",T("Remove {name} from the selection").replace("{name}",f.name));rm5844.addEventListener("click",function(){removeLocalFile5844(i);});
       var rowWrap5844=document.createElement("div");rowWrap5844.className="row";rowWrap5844.appendChild(b);rowWrap5844.appendChild(rm5844);li.appendChild(rowWrap5844);list.appendChild(li);
     });
