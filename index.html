@@ -19634,7 +19634,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           var cd = new Date(calStart.getTime() + ci2 * 86400000);
           if (cd > calToday) break;
           var cSecs = Math.floor(stats.days[dayKey(cd)] || 0);
-          var lv = cSecs <= 0 ? 0 : Math.max(1, Math.min(4, Math.ceil(cSecs / calScale * 4)));
+          // Round 3475 fix: with a daily goal set, the levels scaled straight onto four squares, so a day
+          // at 76% of the goal drew the same full square as a day that met it, while the legend says a
+          // full square is the goal. Below-goal days share three levels now and the full square is only
+          // for a day that reached the goal. Without a goal the four levels still scale to the best day.
+          var lv = 0;
+          if (cSecs > 0) {
+            lv = calGoal > 0
+              ? (cSecs >= calGoal ? 4 : Math.max(1, Math.min(3, Math.ceil(cSecs / calGoal * 3))))
+              : Math.max(1, Math.min(4, Math.ceil(cSecs / calScale * 4)));
+          }
           var cell = document.createElement("i");
           var cls = lv ? "l" + lv : ""; if (dayKey(cd) === calTodayKey) cls = (cls + " today").trim();
           if (cls) cell.className = cls;
