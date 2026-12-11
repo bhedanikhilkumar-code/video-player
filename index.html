@@ -32151,6 +32151,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   Object.assign(TR_MSG, {
     "This week's recap": ["इस हफ़्ते का सार", "આ અઠવાડિયાનો સાર"],
     "This week (last 7 days)": ["इस हफ़्ते (पिछले 7 दिन)", "આ અઠવાડિયું (છેલ્લા 7 દિવસ)"],
+    // Round 7627: a count from a history that is already at its cap can only be a lower bound.
+    "at least": ["\u0915\u092e \u0938\u0947 \u0915\u092e", "\u0a93\u0a9b\u0abe\u0aae\u0abe\u0a82 \u0a93\u0a9b\u0abe"],
     "Nothing watched in the last 7 days.": ["पिछले 7 दिनों में कुछ नहीं देखा.", "છેલ્લા 7 દિવસમાં કંઈ જોયું નથી."]
   });
   (function () {
@@ -32168,6 +32170,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var DAY = 86400000;
       var start = new Date(); start.setHours(0, 0, 0, 0);
       var loc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
+      // Round 7627 fix: the day lists and the week total count the rows Recently watched still
+      // holds, and that list has a cap - so on a busy week the recap read "4 hr, 20 videos" and
+      // "1 hr, 2 videos" for a day six videos were watched, as if nothing had been dropped. When the
+      // history is at its cap the counts are a lower bound and say so; below the cap they read
+      // exactly as before. The app knows whether it trimmed, so this is a condition, not a guess.
+      var histAtCap7627 = lib.hist.length >= (typeof histCapMax395 === "function" ? histCapMax395() : 20);
+      var vidsWord7627 = function (n) { return (histAtCap7627 ? T("at least") + " " : "") + n + " " + T(n === 1 ? "video" : "videos"); };
       var totSecs = 0, totVids = 0, lines = [];
       for (var i = 0; i < 7; i++) {
         // Local calendar days can be 23 or 25 hours at a daylight-saving change.
@@ -32183,11 +32192,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // per video under the day it was last played - so a day whose videos were played again later
         // read "Monday, May 10 - 15 min, 0 videos", a day of watching reported as nothing watched.
         // A day with time but no rows to list shows its time alone.
-        lines.push(new Date(dayStart).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "short" }) + " - " + fmtWatch(secs) + (rows.length ? ", " + rows.length + " " + T(rows.length === 1 ? "video" : "videos") : ""));
+        lines.push(new Date(dayStart).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "short" }) + " - " + fmtWatch(secs) + (rows.length ? ", " + vidsWord7627(rows.length) : ""));
         rows.forEach(function (x) { lines.push("- " + (x.title || x.id) + " - https://youtu.be/" + x.id); });
       }
       if (!lines.length) return T("Nothing watched in the last 7 days.");
-      var out = [T("This week (last 7 days)"), T("Watched") + ": " + fmtWatch(totSecs) + ", " + totVids + " " + T(totVids === 1 ? "video" : "videos"), ""].concat(lines);
+      var out = [T("This week (last 7 days)"), T("Watched") + ": " + fmtWatch(totSecs) + ", " + vidsWord7627(totVids), ""].concat(lines);
       if (out.length > 34) { out = out.slice(0, 34); out.push("..."); }
       return out.join("\n");
     }
