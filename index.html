@@ -78968,7 +78968,11 @@ html.low-fx :focus-visible { box-shadow: none !important; }
           // reconciled with. When the first tracked day is older than the kept window the average
           // says which days it covers, the same note rounds 3409, 7532 and 7534 put on the since,
           // daily average and best day lines.
-          var insCutD = new Date(Date.now() - 100 * 86400000);
+          // Round 7625 fix: this block keeps its own copy of the 100-day cut and built it with a
+          // 24-hour step, so in a zone that had just changed its clocks the cut landed a day early
+          // and the note vanished for a device tracking one day past the window - while the since
+          // line, which steps calendar days (round 7622), still carried it.
+          var insCutD = (window.__vpDayAgo7622 || function (n) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return d; })(100);
           var insCut = insCutD.getFullYear() + "-" + String(insCutD.getMonth() + 1).padStart(2, "0") + "-" + String(insCutD.getDate()).padStart(2, "0");
           var insNote = (s.firstDay && s.firstDay < insCut) ? " " + (typeof window.T === "function" ? window.T("in the last 100 days") : "in the last 100 days") : "";
           // Round 3436 fix: this line named the best day as well, so the panel said it twice with
