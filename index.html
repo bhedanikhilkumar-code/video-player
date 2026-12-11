@@ -3121,7 +3121,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <p class="hint" id="finishAtHint"></p>
         <div class="row" id="startViewRow318" style="margin:6px 0"><span class="label" id="startViewLab318">When the app opens:</span><span class="chips" id="startViewChips318"></span></div>
         <label class="dl-chk"><input type="checkbox" id="privChk"> <span id="privT">Private viewing (do not record what I watch)</span></label>
-        <p class="hint" id="privHint" hidden>Private viewing is on: videos you open are not added to Recently watched, Continue watching or Watch stats until you turn it off. Favourites, queue and Watch later still work.</p>
+        <p class="hint" id="privHint" hidden>Private viewing is on: videos you open are not added to Recently watched, Continue watching or Watch stats until you turn it off. Favourites, queue and Watch later still work. A file you open here does not remember where you stopped.</p>
         <div class="row" id="guestRow339" style="margin-top:6px"><span class="label" id="guestLab339">Guest session</span><button class="chip" id="guestBtn339" type="button" aria-pressed="false">👤 Start guest session</button></div>
         <p class="hint" id="guestHint339" hidden>Guest session is on: history and stats pause (like Private viewing) and your lists stay hidden until you end it. Reloading the page also ends it.</p>
         <label class="dl-chk"><input type="checkbox" id="autoResumeChk"> <span id="autoResumeT">Resume when I come back</span></label>
@@ -26410,7 +26410,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   Object.assign(TR_MSG, {"too close to the one before were left out.": ["पिछले से 10 सेकंड से कम दूरी पर थे, छोड़ दिए.", "પાછલા કરતાં 10 સેકંડથી ઓછા અંતરે હતા, છોડી દીધા."]});
   Object.assign(TR_MSG, {"Private viewing": ["निजी देखना", "ખાનગી જોવું"]});
   Object.assign(TR_MSG, {"Private viewing (do not record what I watch)": ["निजी देखना (मैं जो देखूं उसे रिकॉर्ड न करें)", "ખાનગી જોવું (હું જે જોઉં તે રેકોર્ડ ન કરો)"]});
-  Object.assign(TR_MSG, {"Private viewing is on: videos you open are not added to Recently watched, Continue watching or Watch stats until you turn it off. Favourites, queue and Watch later still work.": ["निजी देखना चालू है: आप जो वीडियो खोलते हैं वे हाल ही में देखे, देखना जारी रखें या देखने के आंकड़े में तब तक नहीं जुड़ते जब तक आप इसे बंद न करें. पसंदीदा, कतार और बाद में देखें फिर भी काम करते हैं.", "ખાનગી જોવું ચાલુ છે: તમે ખોલેલા વીડિયો તમે બંધ ન કરો ત્યાં સુધી તાજેતરમાં જોયેલા, જોવાનું ચાલુ રાખો કે જોવાના આંકડામાં ઉમેરાતા નથી. મનપસંદ, કતાર અને પછી જુઓ હજુ કામ કરે છે."]});
+  Object.assign(TR_MSG, {"Private viewing is on: videos you open are not added to Recently watched, Continue watching or Watch stats until you turn it off. Favourites, queue and Watch later still work. A file you open here does not remember where you stopped.": ["निजी देखना चालू है: आप जो वीडियो खोलते हैं वे हाल ही में देखे, देखना जारी रखें या देखने के आंकड़े में तब तक नहीं जुड़ते जब तक आप इसे बंद न करें. पसंदीदा, कतार और बाद में देखें फिर भी काम करते हैं. यहाँ खोली गई फ़ाइल यह नहीं याद रखती कि आप कहाँ रुके थे.", "ખાનગી જોવું ચાલુ છે: તમે ખોલેલા વીડિયો તમે બંધ ન કરો ત્યાં સુધી તાજેતરમાં જોયેલા, જોવાનું ચાલુ રાખો કે જોવાના આંકડામાં ઉમેરાતા નથી. મનપસંદ, કતાર અને પછી જુઓ હજુ કામ કરે છે. અહીં ખોલેલી ફાઇલ યાદ રાખતી નથી કે તમે ક્યાં અટક્યા હતા."]});
   Object.assign(TR_MSG, {"Private viewing on": ["निजी देखना चालू", "ખાનગી જોવું ચાલુ"]});
   Object.assign(TR_MSG, {"Private viewing off": ["निजी देखना बंद", "ખાનગી જોવું બંધ"]});
   Object.assign(TR_MSG, {"Copy embed code": ["एम्बेड कोड कॉपी करें", "એમ્બેડ કોડ કૉપી કરો"]});
@@ -30620,7 +30620,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     function r() {
       c.checked = !!prefs.privateView;
       if (t) t.textContent = T("Private viewing (do not record what I watch)");
-      if (h) { h.textContent = T("Private viewing is on: videos you open are not added to Recently watched, Continue watching or Watch stats until you turn it off. Favourites, queue and Watch later still work."); h.hidden = !prefs.privateView; }
+      if (h) { h.textContent = T("Private viewing is on: videos you open are not added to Recently watched, Continue watching or Watch stats until you turn it off. Favourites, queue and Watch later still work. A file you open here does not remember where you stopped."); h.hidden = !prefs.privateView; }
       document.documentElement.classList.toggle("vp-private", !!prefs.privateView);
     }
     c.addEventListener("change", function () {
@@ -72952,6 +72952,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 
 
   function saveLocalPositionNow(){
+    // Round 6103 fix (w2): a saved "3:12 of 10:00" is itself a record that the file was watched, and it
+    // sits on the recent-files row where anyone using the device sees it. A private session keeps no
+    // place now, the same way it keeps no history row: losing your place is the cost of private viewing.
+    if (document.documentElement.classList.contains("vp-private")) return;
     if(!posKey||!isFinite(vid.duration)||vid.duration<=0)return;
     try {
       var m = JSON.parse(localStorage.getItem(PK) || "{}");
@@ -73158,6 +73162,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       draw();
     });
     function save() {
+      // Round 6103 fix (w2): the replay map is a record of where this file was watched, and it is shown
+      // back as a heat bar with "jump to your most replayed moment". A private session keeps none.
+      if (document.documentElement.classList.contains("vp-private")) return;
       if (!heatKey || !heat) return;
       var m = readAll(); delete m[heatKey]; m[heatKey] = { b: heat.b }; writeAll(m);
     }
