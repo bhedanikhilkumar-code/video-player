@@ -73933,7 +73933,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       localStorage.setItem(CH_KEY, JSON.stringify(latest)); chStore = latest; chBase466 = chSnap466(chStore);
       if (chDropped466.length === 1) { try { toast(T("Chapter lists are full at 50 files. The chapters saved for \"{f}\" were dropped.").replace("{f}", chDropped466[0].slice(0, 40))); } catch (eT) {} }
       else if (chDropped466.length > 1) { try { toast(T("Chapter lists are full at 50 files. Chapter lists for {n} files were dropped.").replace("{n}", chDropped466.length)); } catch (eT) {} }
-    } catch (e) {}
+    } catch (e) {
+      // Round 8231: a refused write left the chapter on screen and gone at the next open, with no warning at all.
+      try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW) {}
+    }
   }
   window.addEventListener("storage", function (e) {
     if (e.key !== CH_KEY && e.key !== null) return;
