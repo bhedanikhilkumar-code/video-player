@@ -68298,7 +68298,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   }
   function playLocalAt(i, auto) {
     if (i < 0 || i >= localFiles.length) return;
-    saveLocalPositionNow(); localIndex = i; var f = localFiles[i]; posKey = f.name + "|" + f.size;
+    saveLocalPositionNow(); localIndex = i; var f = localFiles[i];
+    // Round 3373 fix: the resume point was keyed by the name and the byte size alone, so two different
+    // videos that share both (a "video.mp4" downloaded twice, same length) shared one position and the
+    // second opened where the first was left. The file's last-modified time is part of the key now, so a
+    // file resumes where it was and a different file with the same name and size starts at the beginning.
+    posKey = f.name + "|" + f.size + "|" + (f.lastModified || 0);
     show(URL.createObjectURL(f), true); vid.dataset.fileName276 = f.name; vid.dataset.fileSize5575 = String(f.size); updateLocalButtons();
     setFileLine5555(i, f.name);
     if (auto) localPlay();
