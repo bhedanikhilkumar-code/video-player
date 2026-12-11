@@ -976,7 +976,10 @@ html.high-contrast .fx-nav-pill, html.high-contrast .fx-progress, html.high-cont
    mode), which left the current section marked only by a slightly darker, slightly bolder label. The
    active chip now carries a solid inset ring instead, drawn inside its own rounded box so it cannot
    overlap a neighbour, and the label keeps its usual size so nothing shifts. */
-html.high-contrast .feat-nav.fx-nav-ready .feat.active { box-shadow: inset 0 0 0 2px var(--ink); }
+html.high-contrast .feat-nav.fx-nav-ready .feat.active { box-shadow: inset 0 0 0 2px var(--ink) !important; }
+/* The dark theme styles the active chip at a higher specificity (:root[data-theme="dark"] plus the
+   three classes), so the ring above needs !important to survive there - without it the ring appeared
+   in the light theme only, which is exactly what the first version of this fix did. */
 html.high-contrast :focus-visible { outline:4px solid var(--teal); }
 </style>
 <style id="vp-v5">

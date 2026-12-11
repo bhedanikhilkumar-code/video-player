@@ -20,11 +20,12 @@ const read=()=>p.evaluate(()=>{
   act:[Math.round(ar.left),Math.round(ar.top),Math.round(ar.width),Math.round(ar.height)],
   other:[Math.round(orr.left),Math.round(orr.top),Math.round(orr.width),Math.round(orr.height)],
   actTxt:act.textContent.trim().slice(0,10),otherTxt:other.textContent.trim().slice(0,10)};});
-await p.evaluate(()=>document.documentElement.classList.add('high-contrast'));
-await p.waitForTimeout(500);
+for(const theme of ['light','dark']){
+await p.evaluate(t=>{document.documentElement.dataset.theme=t;document.documentElement.classList.add('high-contrast');},theme);
+await p.waitForTimeout(600);
 const withRing=await read();
 assert.equal(withRing.pill,'none','the mode still hides the decorative glass pill');
-assert.equal(withRing.actRing,true,'the active chip ('+withRing.actTxt+') carries no ring in high contrast: box-shadow is '+withRing.actShadow);
+assert.equal(withRing.actRing,true,theme+' theme: the active chip ('+withRing.actTxt+') carries no ring in high contrast: box-shadow is '+withRing.actShadow);
 assert.ok(/inset/.test(withRing.actShadow),'the ring is drawn inside the chip so it cannot overlap a neighbour: '+withRing.actShadow);
 assert.equal(withRing.otherRing,false,'a neighbouring chip ('+withRing.otherTxt+') must not look active: '+withRing.otherShadow);
 // Same page, ring switched off: the ring must not have moved or resized anything.
@@ -35,6 +36,7 @@ assert.equal(noRing.actRing,false,'the counter-rule removed the ring for the com
 assert.deepEqual(withRing.act,noRing.act,'the ring changes the active chip box ('+withRing.act+' against '+noRing.act+')');
 assert.deepEqual(withRing.other,noRing.other,'the ring changes its neighbour box');
 await tag.evaluate(e=>e.remove());
+}
 assert.deepEqual(errors,[]);
-console.log('PASS: with the glass pill hidden in high contrast the active chip ('+withRing.actTxt+') carries a solid inset ring, its neighbours do not, and the ring adds no layout ('+withRing.act[2]+'x'+withRing.act[3]+' either way).');
+console.log('PASS: with the glass pill hidden in high contrast the active chip carries a solid inset ring in both the light and the dark theme, its neighbours do not, and the ring adds no layout.');
 });
