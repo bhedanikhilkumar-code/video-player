@@ -42,3 +42,11 @@ there:
   main, then diffing against `FETCH_HEAD`, compares main with itself and prints
   an empty diff - which reads as "nothing to check" when it means the opposite.
   Diff against a named ref, never `FETCH_HEAD`.
+
+**Your allowed-removals list comes from your own patch, never from a git diff.**
+A list generated with `git diff origin/main -- index.html` on a stale tree
+describes whatever that tree happened to contain - including another lane's
+work - so the guard ends up told to expect exactly the removals it exists to
+catch. Derive the expected removals from the patch you applied, and refuse when
+the branch is missing a line your patch uploads, so a patch that did not apply
+cannot pass by having nothing to compare.
