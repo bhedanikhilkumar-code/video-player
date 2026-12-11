@@ -33303,7 +33303,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var avg = sum.map(function (s, i) { return cnt[i] ? s / cnt[i] : 0; });
       var maxA = Math.max.apply(null, avg.concat([1]));
       var todayWd = (new Date().getDay() + 6) % 7;
-      lab.textContent = T("Watch time by weekday") + " (" + T("average per day") + ")";
+      // Round 8507 fix: this chart averages the day totals the device still keeps, and pruneDays()
+      // drops anything older than 100 days - so past that point every bar covers a window the heading
+      // never named, while the daily average, best day, weekend line and insights line beside it all
+      // say "in the last 100 days". It says it too, in the same words, and only when days were dropped.
+      var wdayNote8507 = (stats.firstDay && stats.firstDay < dayKey(dayAgo(100))) ? " \u00b7 " + T("in the last 100 days") : "";
+      lab.textContent = T("Watch time by weekday") + " (" + T("average per day") + ")" + wdayNote8507;
       box.innerHTML = "";
       var aria = [];
       for (var i = 0; i < 7; i++) {
