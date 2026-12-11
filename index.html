@@ -20958,6 +20958,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // clipboard as a numbered list (title, MP3 marker, link), through the same hang-safe copy
   // helper as every other copy button.
   Object.assign(TR_MSG, {
+    "Could not clear that entry - it is still stored.": ["\u0935\u0939 \u092a\u094d\u0930\u0935\u093f\u0937\u094d\u091f\u093f \u0938\u093e\u092b\u093c \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u0940 - \u0935\u0939 \u0905\u092d\u0940 \u092d\u0940 \u0938\u0947\u0935 \u0939\u0948\u0964", "\u0a8f \u0aa8\u0acb\u0a82\u0aa7 \u0ab8\u0abe\u0aab \u0aa5\u0a88 \u0ab6\u0a95\u0ac0 \u0aa8\u0aa5\u0ac0 - \u0aa4\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0ab8\u0ac7\u0ab5 \u0a9b\u0ac7."],
     "Download list copied.": ["\u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0938\u0942\u091a\u0940 \u0915\u0949\u092a\u0940 \u0939\u094b \u0917\u0908\u0964", "\u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aaf\u0abe\u0aa6\u0ac0 \u0a95\u0ac9\u0aaa\u0ac0 \u0aa5\u0a88."],
     "Nothing to copy yet.": ["\u0905\u092d\u0940 \u0915\u0949\u092a\u0940 \u0915\u0930\u0928\u0947 \u0915\u094b \u0915\u0941\u091b \u0928\u0939\u0940\u0902 \u0939\u0948\u0964", "\u0ab9\u0a9c\u0ac0 \u0a95\u0ac9\u0aaa\u0ac0 \u0a95\u0ab0\u0ab5\u0abe \u0a95\u0a82\u0a88 \u0aa8\u0aa5\u0ac0."],
     "Copy the recent downloads list": ["\u0939\u093e\u0932 \u0915\u0947 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u0940 \u0938\u0942\u091a\u0940 \u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902", "\u0aa4\u0abe\u0a9c\u0ac7\u0aa4\u0ab0\u0aa8\u0abe \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1\u0aa8\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0 \u0a95\u0ac9\u0aaa\u0ac0 \u0a95\u0ab0\u0acb"],
@@ -49081,7 +49082,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         cl.addEventListener("click", function () {
           if (arm298 !== it[0]) { arm298 = it[0]; paint298s(); return; }
           arm298 = "";
-          try { localStorage.removeItem(it[0]); } catch (e) {}
+          // Round 8244: the clear said "Cleared" and reloaded whatever happened - a refused removal left the entry
+          // in place, the page reloaded, and the entry was still there with the card claiming it was gone. The
+          // removal is now checked before anything is claimed, and a failure keeps the page where it is.
+          var cleared8244 = false;
+          try { localStorage.removeItem(it[0]); cleared8244 = localStorage.getItem(it[0]) === null; } catch (eC8244) { cleared8244 = false; }
+          if (!cleared8244) { toast(T("Could not clear that entry - it is still stored.")); paint298s(); return; }
           toast(T("Cleared - reloading\u2026"));
           setTimeout(function () { location.reload(); }, 700);
         });
