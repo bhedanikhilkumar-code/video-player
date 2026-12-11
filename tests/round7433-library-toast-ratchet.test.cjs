@@ -230,3 +230,34 @@ assert.ok(unguarded.length <= 54, 'round 7442: unguarded library toasts over the
   });
 });
 console.log('round 7442 ok: ' + unguarded.length + ' library toasts still unchecked (cap 54) and the pick-list/restore claims stay guarded');
+
+// Round 7443: the queue card, bin and snooze chips.
+assert.ok(unguarded.length <= 34, 'round 7443: unguarded library toasts over the 34 cap: ' + unguarded.slice(0, 8).join(' | '));
+[
+  'toastUndo(T("Queue replaced with the shuffled playlist")',
+  'toast(T("Back in Watch later"));',
+  'toast(step === 1 ? T("Snoozed for a day")',
+  'toast(woken === 1 ? T("A snoozed video is back in Watch later")',
+  'toastUndo(T("Queue restored from the snapshot.")',
+  'toastUndo((snap.length - lib.queue.length) === 1 ? T("1 video removed from the queue.")',
+  'toastUndo(T("Queue cleared.")',
+  'toastUndo(T("Forgot everything about this video.")',
+  'toastUndo(T("Removed."), function () { lib.queue = snapQ281',
+  'toastUndo(T("Removed."), function () { src.list.splice',
+  'toastUndo(nextAz ? T("Queue sorted by channel, A to Z")',
+  'toastUndo(T("Removed everywhere")',
+  'toastUndo(T("Removed from favourites"), function () { lib.favs = snapF; saveLib()',
+  'toastUndo(T("Removed from Watch later"), function () { lib.later = snapL; saveLib()',
+  'toastUndo(T("Removed from history"), function () { lib.hist = snapH; saveLib()',
+  'toastUndo(T("Added to queue"), function () { var qi2',
+  'toastUndo(T("Playing the smart list shuffled.")',
+  'toastUndo(T("Upcoming queue spread across channels")',
+].forEach(function (claim) {
+  const hits = lines.filter(function (l) { return l.indexOf(claim) >= 0; });
+  assert.ok(hits.length, 'claim not found: ' + claim);
+  hits.forEach(function (line) {
+    const at = line.indexOf(claim);
+    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7443: claim lost its guard: ' + claim);
+  });
+});
+console.log('round 7443 ok: ' + unguarded.length + ' library toasts still unchecked (cap 34) and the queue/bin/snooze claims stay guarded');
