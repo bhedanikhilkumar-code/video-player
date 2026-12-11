@@ -15360,6 +15360,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Turn off length filters": ["लंबाई फ़िल्टर बंद करें", "લંબાઈ ફિલ્ટર બંધ કરો"],
     "Turn off the list filters": ["सूची फ़िल्टर बंद करें", "યાદી ફિલ્ટર બંધ કરો"],
     "Turn off the filters": ["फ़िल्टर बंद करें", "ફિલ્ટર બંધ કરો"],
+    "Clear the queue filter": ["कतार फ़िल्टर साफ़़ करें", "કતાર ફિલ્ટર સાફ કરો"],
+    "Clear the queue's Filter box so every match can show": ["कतार का फ़िल्टर बॉक्स साफ़़ करें ताकि हर मैच दिख सके", "કતારનું ફિલ્ટર બોક્સ સાફ કરો જેથી દરેક મેલ દેખાય"],
+    "Turn off every filter so every match can show": ["हर फ़िल्टर बंद करें ताकि हर मैच दिख सके", "બધા ફિલ્ટર બંધ કરો જેથી દરેક મેલ દેખાય"],
     "Turn off Hide shorts, Only unwatched and Only rated so every match can show": ["हाइड शॉर्ट्स, सिर्फ अनदेखे और सिर्फ रेटेड बंद करें ताकि हर मैच दिख सके", "હાઇડ શોર્ટ્સ, ફક્ત ન જોયેલા અને ફક્ત રેટ કરેલા બંધ કરો જેથી દરેક મેળ દેખાય"],
     "Turn off the length filters so every match can show": ["लंबाई के फ़िल्टर बंद करें ताकि हर मैच दिख सके", "લંબાઈના ફિલ્ટર બંધ કરો જેથી દરેક મેચ દેખાય"],
     "Clear the scope and search every list": ["सीमा हटाकर हर सूची में खोजें", "સીમા હટાવી ને બધी યાદીમાં શોધો"],
@@ -15933,11 +15936,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
     return false;
   }
+  // Round 5634: the queue's Filter box (round 297) hides the only match the way the length and
+  // row chips do, so the same way-out chip names it and clears it.
+  function libQueueFilterOn5634() {
+    var qi5634 = $("qFilter297");
+    return !!(qi5634 && String(qi5634.value || "").trim());
+  }
   function libFilterOffPaint5626() {
     var b5626 = $("libSearchLenOffBtn5556"); if (!b5626) return;
-    var lenOn5626 = libLenFilterOn5556(), rowOn5626 = libRowFilterOn5626();
-    b5626.textContent = T(rowOn5626 ? (lenOn5626 ? "Turn off the filters" : "Turn off the list filters") : "Turn off length filters");
-    b5626.setAttribute("aria-label", T(rowOn5626 ? "Turn off Hide shorts, Only unwatched and Only rated so every match can show" : "Turn off the length filters so every match can show"));
+    var lenOn5626 = libLenFilterOn5556(), rowOn5626 = libRowFilterOn5626(), qfOn5634 = libQueueFilterOn5634();
+    var on5634 = (lenOn5626 ? 1 : 0) + (rowOn5626 ? 1 : 0) + (qfOn5634 ? 1 : 0);
+    b5626.textContent = T(on5634 === 1 ? (qfOn5634 ? "Clear the queue filter" : rowOn5626 ? "Turn off the list filters" : "Turn off length filters") : on5634 === 0 ? "Turn off length filters" : "Turn off the filters");
+    b5626.setAttribute("aria-label", T(on5634 > 1 ? "Turn off every filter so every match can show" : qfOn5634 ? "Clear the queue's Filter box so every match can show" : rowOn5626 ? "Turn off Hide shorts, Only unwatched and Only rated so every match can show" : "Turn off the length filters so every match can show"));
   }
   function libSearchTerm5623() {
     return libSearch ? String(libSearch.value || "").trim().toLowerCase() : "";
@@ -15952,6 +15962,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     libPlMatchLine5562(li, terms5623, parsed5623);
     libChanMark5564(li, parsed5623);
   }
+  // Round 5634: the way-out chip (round 5556) reads this to know the queue's own Filter box
+  // is what hid the match, so its tap clears that box and nothing else.
+  var qfHid5634Last = 0;
   function applyLibSearch() {
     if (!libSearch) return;
     var qNow = libSearch.value.trim();
@@ -15974,6 +15987,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // promised a match one tap away and the tap led to the same "Nothing matches" screen.
     // This counts the rows that match the word at all, whatever the scope.
     var anywhere5557 = 0;
+    // Round 5634: the queue's own Filter box (round 297) sits above the queue and hides rows
+    // this box matched - the match was counted as "somewhere" and never shown, so the summary
+    // said "Nothing matches. Try another word." about a word that does match a saved video.
+    var qfHid5634 = 0;
     // Round 5555 fix: the summary listed the lists in the order this function happens to walk
     // them, so "Playlists" came fifth in the line while the page shows that list second, and
     // Archived came last while the shelf sits above Favourites. The counts could not be read
@@ -16001,7 +16018,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (!it) return;
         if (scoped) total++;
         var hit5557 = !q || libSearchHit202(it, q);
-        if (hit5557 && q) anywhere5557++;
+        // Round 5634: a queue row the queue's Filter box is hiding is not a place the round
+        // 5551 chip can lead to - pressing it would land on the same empty screen - so it is
+        // not counted as a match somewhere, and it is counted as the queue filter's doing.
+        var qfHidRow5634 = !!(hit5557 && q && ul === queueList && li.dataset && li.dataset.qfhide === "1");
+        if (hit5557 && q && !qfHidRow5634) anywhere5557++;
         var ok = scoped && hit5557;
         // Round 5541 fix: the Queue carries a second filter of its own (round 297), whose
         // pass runs after this one and used to clear the display of every row it saw, so a
@@ -16009,7 +16030,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         // Favourites, removing one, adding to the queue) while the summary still counted it.
         // Each filter now records its verdict on the row and both respect the other's.
         var libOk = ok;
-        if (ok && ul === queueList && li.dataset && li.dataset.qfhide === "1") ok = false;
+        if (ok && qfHidRow5634) { ok = false; qfHid5634++; }
         li.style.display = ok ? "" : "none";
         // Only this box's own verdict is recorded, so clearing the queue Filter brings back
         // the rows this search matched instead of leaving them marked hidden.
@@ -16182,7 +16203,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // saved videos sat one chip away, and the way out stayed hidden. The chip covers them
     // now, names what is in the way, and appears only when turning those chips off would
     // actually show something (the round 5557 rule, which the length chips missed too).
-    var deadEnd5556 = !!q && !shown && (libLenFilterOn5556() || libRowFilterOn5626()) && libWouldMatch5626(q);
+    var deadEnd5556 = !!q && !shown && (libLenFilterOn5556() || libRowFilterOn5626() || qfHid5634 > 0) && (libWouldMatch5626(q) || qfHid5634 > 0);
     if (lenOffBtn5556) {
       lenOffBtn5556.hidden = !deadEnd5556;
       lenOffBtn5556.style.display = deadEnd5556 ? "" : "none";
@@ -16206,6 +16227,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       });
     }
     libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T("Nothing matches. Try another word.") : T("Nothing saved yet to search. Play or save a video first."))) : "";
+    qfHid5634Last = qfHid5634;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
   }
   if (libSearch) {
@@ -16717,6 +16739,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // off by clicking the ones that are on - the same path a tap takes, saved choice and
     // all - and the length keys are cleared the way they always were.
     lenBtn.addEventListener("click", function () {
+      // Round 5634: when the queue's Filter box is what hid the match, the tap clears that box
+      // the way the label promises. It is only cleared when it actually hid a match, so a
+      // filter that hides nothing keeps its text.
+      if (qfHid5634Last > 0) {
+        var qi5634 = $("qFilter297");
+        if (qi5634) {
+          qi5634.value = "";
+          if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
+        }
+      }
       ROW_FILTER_CHIPS5626.forEach(function (id) {
         var b = $(id);
         if (b && b.getAttribute("aria-pressed") === "true") b.click();
