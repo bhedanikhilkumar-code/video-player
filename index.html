@@ -16815,7 +16815,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function rsRemember(q) {
     q = (q || "").trim(); if (q.length < 2) return;
     q = q.slice(0, 40);
-    rsList = [q].concat(rsList.filter(function (x) { return x.toLowerCase() !== q.toLowerCase(); })).slice(0, 6);
+    // Round 5644 fix: the box remembers what you typed 1.2 seconds after you stop typing, so
+    // "jazz" typed at a normal pace was stored as "ja", "jaz" and "jazz" - three recent searches
+    // for one search, half the row spent on prefixes of it. A query that simply continues the
+    // newest entry replaces it instead of adding another chip.
+    var low = q.toLowerCase(), prev = rsList.length ? String(rsList[0]).toLowerCase() : "";
+    if (prev && low.indexOf(prev) === 0) rsList = rsList.slice(1);
+    rsList = [q].concat(rsList.filter(function (x) { return x.toLowerCase() !== low; })).slice(0, 6);
     rsSave(); rsRender();
   }
   var rsDeb = null;
