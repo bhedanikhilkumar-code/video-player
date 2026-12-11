@@ -70773,7 +70773,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (!q) { msg.textContent = ""; return; }
     for (var j = 0; j < cues.length; j++) { if (cues[j].text.toLowerCase().indexOf(q) >= 0) navHits.push(cues[j]); }
     var total = navHits.length;
-    msg.textContent = total ? matches5535(total) + " - " + T("Enter jumps to the next one") : T("No matches.");
+    // Round 6004 fix (w2): searching while the captions are hidden jumped to the match and said
+    // "1 / 1 match" while the screen stayed empty - the reader had no way to tell a jump to a blank
+    // moment from a broken search. The line says the captions are off, so the jump and the empty
+    // screen add up. The words are the chip's own, so nothing new to translate.
+    msg.textContent = (total ? matches5535(total) + " - " + T("Enter jumps to the next one") : T("No matches."))
+      + ((window.__vpSubHidden5957 && window.__vpSubHidden5957()) ? " \u00b7 " + T("Subtitles off") : "");
     // Round 5542 fix: the list showed the first 12 matches only, and Enter could walk past
     // match 12 - from there no row carried the ch-nav mark and none scrolled into view, so
     // "13 / 40 matches" named a place the list never showed. renderRows() now starts the
