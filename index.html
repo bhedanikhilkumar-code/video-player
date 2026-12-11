@@ -38652,19 +38652,31 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var hint2 = document.createElement("p"); hint2.className = "hint"; hint2.id = "rushSpeedHint";
     row.appendChild(lab); row.appendChild(chips);
     hint.parentNode.insertBefore(hint2, hint.nextSibling); hint.parentNode.insertBefore(row, hint2);
+    // Round 6108 fix (w2): the Speed ceiling caps the rush when it runs (rushRate passes it
+    // through), but this row ignored it - with the ceiling at 1.5x, tapping 3x still answered
+    // "Rush speed set to 3x." while holding rushed at 1.5x. The speed chips beside it already
+    // turn themselves off above the ceiling and say why, so this row does the same.
+    var st6108 = document.createElement("style"); st6108.id = "r6108-rush-cap-css";
+    st6108.textContent = "#rushSpeedChips .chip:disabled{opacity:.35;pointer-events:none}";
+    document.head.appendChild(st6108);
     [1.5, 2, 3].forEach(function (v) {
       var c = document.createElement("button"); c.type = "button"; c.className = "chip"; c.dataset.value = String(v); c.textContent = v + "x";
-      c.addEventListener("click", function () { prefs.rushSpeed = v; savePrefs(); paintRush(); toast(T("Rush speed set to {n}x.").replace("{n}", v)); });
+      c.addEventListener("click", function () {
+        if (vpCapSpeed294(v) !== v) { toast(T("Speed ceiling is {n}x - faster chips stay off.").replace("{n}", prefs.speedCap294)); return; }
+        prefs.rushSpeed = v; savePrefs(); paintRush(); toast(T("Rush speed set to {n}x.").replace("{n}", v));
+      });
       chips.appendChild(c);
     });
     function paintRush() {
       lab.textContent = T("Rush speed");
       hint2.textContent = T("Rush speed: how fast Hold to rush plays.");
-      Array.prototype.forEach.call(chips.children, function (c) { var on = Number(c.dataset.value) === rushRate(); c.classList.toggle("active", on); c.setAttribute("aria-pressed", on ? "true" : "false"); });
+      Array.prototype.forEach.call(chips.children, function (c) { var on = Number(c.dataset.value) === rushRate(); c.classList.toggle("active", on); c.setAttribute("aria-pressed", on ? "true" : "false"); c.disabled = prefs.speedCap294 > 0 && Number(c.dataset.value) > prefs.speedCap294; });
       var hb = $("hold2xBtn"); if (hb) hb.textContent = "\u25B8\u25B8 " + T("Hold") + ": " + rushRate() + "x";
     }
     (window.__relang = window.__relang || []).push(paintRush);
     paintRush();
+    // the ceiling is chosen in another card, so its change has to reach these chips
+    window.__vpRushPaint264 = paintRush;
   })();
   WNEW.unshift(["Rush speed choice", "#ctl-speed"]); WNEW.length = Math.min(10, WNEW.length); wnewRender();
 
@@ -46419,6 +46431,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.cap = String(cv);
       b.addEventListener("click", function () {
         prefs.speedCap294 = cv; savePrefs(); paint294();
+        if (typeof window.__vpRushPaint264 === "function") window.__vpRushPaint264();
         if (cv > 0) {
           toast(T("Top speed capped at {n}x.").replace("{n}", cv));
           if (prefs.speed > cv) { prefs.speed = cv; savePrefs(); send("setPlaybackRate", [cv]); markActive(speedChips, String(cv)); }
