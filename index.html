@@ -15125,7 +15125,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var hi = findIn(lib.hist, id);
       lib.queue.push({ id: id, title: (hi >= 0 && lib.hist[hi].title) || titleFor(id) }); added++;
     });
-    if (added) { resetShuffle(); saveLib(); renderLib(); }
+    if (added) { resetShuffle(); var okDay7454 = saveLib(); renderLib(); if (okDay7454 === false) return; }
     toast(added ? (added === 1 ? T("1 video added to queue") : added + " " + T("videos added to queue")) + (full7414 ? " - " + full7414 + " " + T("left out - the queue holds 50 videos.") : "") + (skipped ? " - " + skipped + " " + T("skipped") : "") : (full7414 ? T("The queue is full at 50 videos.") : T("Already in the queue, or the queue is full at 50.")));
   }
   // Clear this day (round 211 new 5): a binge day or a borrowed-phone day can leave a whole
