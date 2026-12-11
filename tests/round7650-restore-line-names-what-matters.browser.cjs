@@ -49,7 +49,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.match(said, /Chapters restored: 1/, 'chapters are named; it said ' + JSON.stringify(said));
   assert.match(said, /Video tags restored: 1/, 'tags are named; it said ' + JSON.stringify(said));
   // the rest is one clause with a count: speed per file and the bin came back, so two kinds
-  assert.match(said, /and 2 more kinds of saved data\./, 'the rest is one clause with a count; it said ' + JSON.stringify(said));
+  assert.match(said, /2 more kinds of saved data restored\./, 'the rest is one clause with a count; it said ' + JSON.stringify(said));
   assert.ok(!/Speed per file restored/.test(said), 'the per-file speed is not spelled out; it said ' + JSON.stringify(said));
   assert.ok(!/Recently removed restored/.test(said), 'nor the bin; it said ' + JSON.stringify(said));
   // the full ledger is kept and the storage card shows it

@@ -32,9 +32,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.evaluate(() => { ['vp-pal-recent.v1', 'vp-pal-pins.v1', 'vp-restorepoints.v1', 'vp-offline-links.v1'].forEach(k => localStorage.removeItem(k)); });
   await boot();
   const one = await importFile();
-  assert.match(one, /Palette picks restored: 3/, 'the result names the palette picks (two recent plus one pinned); it said ' + JSON.stringify(one));
-  assert.match(one, /Restore points restored: 1/, 'and the restore point; it said ' + JSON.stringify(one));
-  assert.match(one, /Links saved while offline restored: 1/, 'and the offline link; it said ' + JSON.stringify(one));
+  assert.match(one, /3 more kinds of saved data restored\./, 'the three stores are counted in one clause; it said ' + JSON.stringify(one));
+  const ledger = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');
+  assert.match(ledger, /Palette picks restored: 3/, 'the ledger names the palette picks (two recent plus one pinned); it holds ' + JSON.stringify(ledger));
+  assert.match(ledger, /Restore points restored: 1/, 'and the restore point; it holds ' + JSON.stringify(ledger));
+  assert.match(ledger, /Links saved while offline restored: 1/, 'and the offline link; it holds ' + JSON.stringify(ledger));
   // 2. the speed write is refused: its line must not appear, the other two must
   await p.evaluate(() => { ['vp-pal-recent.v1', 'vp-pal-pins.v1', 'vp-restorepoints.v1', 'vp-offline-links.v1'].forEach(k => localStorage.removeItem(k)); });
   await boot();
@@ -43,9 +45,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     Storage.prototype.setItem = function (k, v) { if (k === 'vp-restorepoints.v1') throw new Error('QuotaExceededError'); return orig.call(this, k, v); };
   });
   const two = await importFile();
-  assert.ok(!/Restore points restored/.test(two), 'a refused restore-point write must not be announced; it said ' + JSON.stringify(two));
-  assert.match(two, /Palette picks restored: 3/, 'the palette picks that did land are still named; it said ' + JSON.stringify(two));
-  assert.match(two, /Links saved while offline restored: 1/, 'and the offline link; it said ' + JSON.stringify(two));
+  assert.match(two, /2 more kinds of saved data restored\./, 'a refused write drops the count by one; it said ' + JSON.stringify(two));
+  const ledger2 = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');
+  assert.ok(!/Restore points restored/.test(ledger2), 'a refused restore-point write must not be claimed; the ledger holds ' + JSON.stringify(ledger2));
+  assert.match(ledger2, /Palette picks restored: 3/, 'the palette picks that did land are still named; it holds ' + JSON.stringify(ledger2));
+  assert.match(ledger2, /Links saved while offline restored: 1/, 'and the offline link; it holds ' + JSON.stringify(ledger2));
   assert.deepEqual(errors, []);
-  console.log('PASS the restore names the palette picks, restore points and offline links it stored, and not the one it could not');
+  console.log('PASS the restore counts the palette picks, restore points and offline links, names them in the ledger, and drops the refused one');
 }).catch(e => { console.error(e); process.exitCode = 1; });

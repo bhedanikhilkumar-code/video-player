@@ -31,9 +31,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.evaluate(() => { localStorage.removeItem('vp-lpspeeds.v1'); localStorage.removeItem('vp-lpvols.v1'); localStorage.removeItem('vp-lpeqs.v1'); });
   await boot();
   const one = await importFile();
-  assert.match(one, /Speed per file restored: 2/, 'the result names the per-file speeds; it said ' + JSON.stringify(one));
-  assert.match(one, /Volume per file restored: 1/, 'and the per-file volume; it said ' + JSON.stringify(one));
-  assert.match(one, /Equalizer per file restored: 1/, 'and the per-file equalizer; it said ' + JSON.stringify(one));
+  assert.match(one, /3 more kinds of saved data restored\./, 'the three stores are counted in one clause; it said ' + JSON.stringify(one));
+  const ledger = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');
+  assert.match(ledger, /Speed per file restored: 2/, 'the ledger names the per-file speeds; it holds ' + JSON.stringify(ledger));
+  assert.match(ledger, /Volume per file restored: 1/, 'and the per-file volume; it holds ' + JSON.stringify(ledger));
+  assert.match(ledger, /Equalizer per file restored: 1/, 'and the per-file equalizer; it holds ' + JSON.stringify(ledger));
   // 2. the speed write is refused: its line must not appear, the other two must
   await p.evaluate(() => { localStorage.removeItem('vp-lpspeeds.v1'); localStorage.removeItem('vp-lpvols.v1'); localStorage.removeItem('vp-lpeqs.v1'); });
   await boot();
@@ -42,9 +44,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     Storage.prototype.setItem = function (k, v) { if (k === 'vp-lpspeeds.v1') throw new Error('QuotaExceededError'); return orig.call(this, k, v); };
   });
   const two = await importFile();
-  assert.ok(!/Speed per file restored/.test(two), 'a refused speed write must not be announced; it said ' + JSON.stringify(two));
-  assert.match(two, /Volume per file restored: 1/, 'the volume that did land is still named; it said ' + JSON.stringify(two));
-  assert.match(two, /Equalizer per file restored: 1/, 'and the equalizer; it said ' + JSON.stringify(two));
+  assert.match(two, /2 more kinds of saved data restored\./, 'a refused write drops the count by one; it said ' + JSON.stringify(two));
+  const ledger2 = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');
+  assert.ok(!/Speed per file restored/.test(ledger2), 'a refused speed write must not be claimed; the ledger holds ' + JSON.stringify(ledger2));
+  assert.match(ledger2, /Volume per file restored: 1/, 'the volume that did land is still named; it holds ' + JSON.stringify(ledger2));
+  assert.match(ledger2, /Equalizer per file restored: 1/, 'and the equalizer; it holds ' + JSON.stringify(ledger2));
   assert.deepEqual(errors, []);
-  console.log('PASS the restore names the per-file speed, volume and equalizer it stored, and not the one it could not');
+  console.log('PASS the restore counts the per-file speed, volume and equalizer it stored, names them in the ledger, and drops the refused one');
 }).catch(e => { console.error(e); process.exitCode = 1; });
