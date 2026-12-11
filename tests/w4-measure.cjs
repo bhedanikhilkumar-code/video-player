@@ -53,7 +53,11 @@ async function settle(page, id, tries = 20) {
       if (!e) return 'missing';
       const b = e.getBoundingClientRect();
       const running = document.getAnimations().filter(a => a.playState === 'running').length;
-      return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)].join(',') + '|' + running;
+      // scrollY belongs in the signature: the app scrolls smoothly to a control that takes focus, so two equal
+      // rects 200ms apart can still be two frames of a scroll that has not moved the control yet. A rect read
+      // mid-scroll disagrees with the pixels by about 20px, which is what made a settings chip look like it had
+      // no ring and then like its ring was 19px away from its box.
+      return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)].join(',') + '|' + running + '|' + Math.round(scrollY);
     }, id);
     if (now === prev) return now;
     prev = now;
@@ -75,6 +79,26 @@ async function prepare(page, id, tries = 20) {
     e.scrollIntoView({ block: 'center' });
   }, id);
   return settle(page, id, tries);
+}
+
+// A screenshot plus the box the control had before AND after it was taken. Layout can move a control between
+// the rect read and the shot with no scroll at all - a settings chip moved 19px between the two with scrollY
+// unchanged - so a rect that agrees with itself across the shot is the only box a pixel measurement can trust.
+async function stableShot(page, id, tries = 6) {
+  const box = () => page.evaluate((elId) => {
+    const e = document.getElementById(elId); if (!e) return null;
+    const r = e.getBoundingClientRect();
+    return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), fv: e.matches(':focus-visible'), ow: getComputedStyle(e).outlineWidth, oo: getComputedStyle(e).outlineOffset };
+  }, id);
+  for (let i = 0; i < tries; i++) {
+    const a = await box();
+    if (!a) return null;
+    const img = decodePNG(await page.screenshot());
+    const b = await box();
+    if (b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h) return { img, box: b, attempts: i + 1 };
+    await page.waitForTimeout(150);
+  }
+  return null;
 }
 
 // Every run of consecutive teal rows in a column, between two page rows. Coordinates come from the caller's
@@ -132,4 +156,4 @@ function gainRuns(offImg, onImg, x, y0, y1) {
   return runs;
 }
 
-module.exports = { decodePNG, isTeal, settle, prepare, ringRuns, edgeRuns, ringDiff, gainRuns };
+module.exports = { decodePNG, isTeal, settle, prepare, stableShot, ringRuns, edgeRuns, ringDiff, gainRuns };

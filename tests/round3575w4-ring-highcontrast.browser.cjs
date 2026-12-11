@@ -13,36 +13,35 @@
    The app's own low-fx switch is on for the whole run: it turns off the animated focus glow, which is what made
    an earlier version of this diff count glow rows as ring rows, and leaves the outline being measured untouched.
 
-   The settings-body chip that started all this is still NOT covered: with the glow suppressed it reads a full
-   ring in dark (two runs of 3, 45px apart on a 48px control) but only one edge in light, because one of its
-   edge rows is already teal-ish when unfocused, so "rows that gained teal" cannot see it. That needs a different
-   instrument than a difference, not a wider tolerance, so it stays out until it has one. */
-const { decodePNG, settle, prepare, gainRuns } = require('./w4-measure.cjs');
+   What made the settings-body chip unmeasurable was never the chip: its box moves 19px between a rect read and
+   a screenshot with scrollY unchanged, so its ring was always compared against the wrong rows. stableShot() in
+   the helper now only accepts a screenshot whose box agreed with itself across the shot. The chip is still not
+   asserted here - with a stable box it shows no gained ring at all, which is a paint question of its own and not
+   a measurement one - and it gets its own round rather than a wider tolerance. */
+const { settle, prepare, stableShot, gainRuns } = require('./w4-measure.cjs');
 const fx = require('./vp-fixtures.cjs');
 
 require('./round538-harness.cjs')(async ({ p }) => {
   const out = [];
 
-  const boxOf = (id) => p.evaluate((elId) => {
-    const e = document.getElementById(elId); const r = e.getBoundingClientRect();
-    return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), fv: e.matches(':focus-visible'), ow: getComputedStyle(e).outlineWidth };
-  }, id);
-
   const measure = async (mode, id) => {
     if ((await prepare(p, id)) === 'missing') { out.push({ mode, id, missing: true }); return; }
-    const before = await boxOf(id);
-    if (before.w === 0 || before.h === 0) { out.push({ mode, id, invisible: true }); return; }
-    const offImg = decodePNG(await p.screenshot());
+    const off = await stableShot(p, id);
+    if (!off) { out.push({ mode, id, unstable: true }); return; }
+    if (off.box.w === 0 || off.box.h === 0) { out.push({ mode, id, invisible: true }); return; }
+    // focus without letting the browser scroll: the control is already centred by prepare()
     await p.evaluate((elId) => document.getElementById(elId).focus({ preventScroll: true }), id);
     await p.keyboard.press('Shift');
-    await settle(p, id);   // settle only: prepare would blur it again
-    const g = await boxOf(id);
-    const onImg = decodePNG(await p.screenshot());
+    await settle(p, id);
+    const on = await stableShot(p, id);
+    if (!on) { out.push({ mode, id, unstable: true }); return; }
+    const g = on.box;
     // Every row that gained teal across a window wider than the control, as runs: a complete ring is two runs of
     // the ring's width separated by about the control's height, wherever the paint sits relative to the rect.
     const x = g.x + Math.round(g.w / 2);
-    const runs = gainRuns(offImg, onImg, x, g.y - 40, g.y + g.h + 40);
-    out.push({ mode, id, fv: g.fv, ow: g.ow, runs: runs.map(r => r.len), gap: runs.length === 2 ? runs[1].y - runs[0].y : null, h: g.h, moved: g.x !== before.x || g.y !== before.y });
+    const runs = gainRuns(off.img, on.img, x, g.y - 40, g.y + g.h + 40);
+    out.push({ mode, id, fv: g.fv, ow: g.ow, oo: g.oo, runs: runs.map(r => r.len), gap: runs.length === 2 ? runs[1].y - runs[0].y : null, h: g.h,
+               moved: g.x !== off.box.x || g.y !== off.box.y });
   };
 
   const boot = async (theme, tag) => {
@@ -83,6 +82,7 @@ require('./round538-harness.cjs')(async ({ p }) => {
   for (const r of out) {
     if (r.missing) { problems.push(r.mode + '/' + r.id + ': missing'); continue; }
     if (r.invisible) { problems.push(r.mode + '/' + r.id + ': measured nothing - control is not visible'); continue; }
+    if (r.unstable) { problems.push(r.mode + '/' + r.id + ': the box would not hold still long enough to photograph it'); continue; }
     if (r.moved) problems.push(r.mode + '/' + r.id + ': the box moved when it took focus, so the two shots are not comparable');
     const want = /hc|os-contrast/.test(r.mode) ? '4px' : '3px';
     if (!r.fv) problems.push(r.mode + '/' + r.id + ': not keyboard-focused');
