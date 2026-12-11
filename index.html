@@ -51792,6 +51792,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Source reloaded. Press Play when ready.": ["स्रोत फिर लोड हुआ. तैयार हों तो चलाएं दबाएँ.", "સ્રોત ફરી લોડ થયો. તૈયાર થાઓ ત્યારે ચલાવો દબાવો."],
     "Retry stopped because the source changed.": ["स्रोत बदल गया इसलिए कोशिश रुकी.", "સ્રોત બદલાયો એટલે પ્રયાસ અટક્યો."],
     "The source did not become ready. Check your connection or choose the file again.": ["स्रोत तैयार नहीं हुआ. कनेक्शन जाँचें या फ़ाइल फिर चुनें.", "સ્રોત તૈયાર ન થયો. કનેક્શન તપાસો કે ફાઇલ ફરી પસંદ કરો."],
+    "The link did not become ready. Check the connection and retry it.": ["लिंक समय पर तैयार नहीं हुआ. कनेक्शन जाँचें और इसे फिर लोड करें.", "લિંક સમયસર તૈયાર ન થયું. કનેક્શન તપાસો અને તેને ફરી લોડ કરો."],
     "This link stopped partway. The transfer ended before the file did, so check the connection and retry this source.": ["यह लिंक बीच में रुक गया. फ़ाइल पूरी होने से पहले ट्रांसफ़र खत्म हो गया, इसलिए कनेक्शन जाँचें और यही स्रोत फिर खोलें.", "આ લિંક વચ્ચે અટકી ગઈ. ફાઇલ પૂરી થાય તે પહેલાં ટ્રાન્સફર પૂરું થઈ ગયું, એટલે કનેક્શન તપાસો અને આ જ સ્રોત ફરી ખોલો."],
     "This source stopped partway. The file looks damaged or incomplete, so try another copy.": ["यह स्रोत बीच में रुक गया. फ़ाइल टूटी या अधूरी लगती है, इसलिए दूसरी कॉपी चुनें.", "આ સ્રોત વચ્ચે અટકી ગયો. ફાઇલ તૂટેલી કે અધૂરી લાગે છે, એટલે બીજી નકલ પસંદ કરો."],
     "This file stopped partway. It looks damaged or incomplete, so try another copy.": ["यह फ़ाइल बीच में रुक गई. यह टूटी या अधूरी लगती है, इसलिए दूसरी कॉपी चुनें.", "આ ફાઇલ વચ્ચે અટકી ગઈ. તે તૂટેલી કે અધૂરી લાગે છે, એટલે બીજી નકલ પસંદ કરો."],
@@ -51825,6 +51826,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // disagreed and one of them told the user to press a button that was already pressed. The
     // card now takes that line for the length of the retry and gives it back with what happened.
     function setLine5571(key) { var sm = $("lpSessionMsg"); if (sm && window.__vpStickyReplace5553) return window.__vpStickyReplace5553(sm, key); return false; }
+    // Round 5701: the 15 second give-up told a direct-link user to "choose the file again", but
+    // they pasted a link and never chose a file - the same mistake round 5587 fixed on the
+    // player's own status line. A link gets its own line; a picked file keeps the file line.
+    var GAVEUP_LINK5701 = "The link did not become ready. Check the connection and retry it.";
+    var GAVEUP_FILE5701 = "The source did not become ready. Check your connection or choose the file again.";
+    function gaveUpLine5701(src) { return /^https?:/i.test(src || "") ? GAVEUP_LINK5701 : GAVEUP_FILE5701; }
+    function isGaveUp5701(t) { return t === GAVEUP_LINK5701 || t === GAVEUP_FILE5701; }
     // Round 5593: the file's own bytes can say it is not media at all, which the media error
     // cannot. The failure block works that out and hands the verdict here so both surfaces
     // say the same thing.
@@ -51893,7 +51901,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // that. The source then arrived and played while both surfaces went on saying it never
       // became ready, which told the user the reload had failed when it had worked. Take the
       // give-up line back when the media turns up.
-      if (!pending && !v.error && v.readyState >= 1 && status === "The source did not become ready. Check your connection or choose the file again.") {
+      if (!pending && !v.error && v.readyState >= 1 && isGaveUp5701(status)) {
         status = "Source reloaded. Press Play when ready."; setLine5571(status);
       }
       paint();
@@ -51923,7 +51931,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       pending = {src:src,time:good,rate:v.playbackRate,err:v.error,deadline:Date.now()+15000}; v.dataset.reload5587 = "1"; delete v.dataset.fail5594; status = "Reloading this source..."; v.dataset.retry5571 = "1"; setLine5571("Reloading this source...");
       // A reload is explicitly paused, even when Soft pause is enabled.
       HTMLMediaElement.prototype.pause.call(v); v.load();
-      timer = setTimeout(function () { if (!pending) return; delete v.dataset.reload5587; resetPending(); status = "The source did not become ready. Check your connection or choose the file again."; setLine5571(status); paint(); }, 15000); clearInterval(tick5584); tick5584 = setInterval(function () { if (pending) paint(); }, 1000); paint();
+      timer = setTimeout(function () { if (!pending) return; delete v.dataset.reload5587; resetPending(); var src5701 = pending.src || source(); delete v.dataset.reload5587; resetPending(); status = gaveUpLine5701(src5701); setLine5571(status); paint(); }, 15000); clearInterval(tick5584); tick5584 = setInterval(function () { if (pending) paint(); }, 1000); paint();
     });
     cancel.addEventListener("click", function () { delete v.dataset.reload5587; resetPending(); status = "Retry cancelled. The source stays paused."; setLine5571(status); paint(); });
     // Round 5597: a cancelled retry leaves the source unplayable, and pressing Play then did
