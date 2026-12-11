@@ -18896,8 +18896,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     var w;
     try { w = JSON.parse(text); } catch (e) { return Promise.reject(new Error("not-json")); }
     if (!w || w.vpLocked322 !== 1 || typeof w.salt !== "string" || typeof w.iv !== "string" || typeof w.data !== "string" || typeof w.iter !== "number") return Promise.reject(new Error("not-locked"));
+    // Round 7422: the file's own iteration count went straight into PBKDF2, so a hand-made or
+    // corrupt locked file (the card takes one from anywhere) could ask for hundreds of millions
+    // of rounds and freeze the tab for minutes with the buttons disabled and "Unlocking..." on
+    // screen. A file this app writes says 250000; anything outside a sane range is refused at
+    // once, like a file that is not locked at all. The salt and IV are checked the same way:
+    // both are fixed sizes here (16 and 12 bytes), and a shorter one could only be junk.
+    if (!isFinite(w.iter) || Math.floor(w.iter) !== w.iter || w.iter < 10000 || w.iter > 1000000) return Promise.reject(new Error("not-locked"));
     var salt, iv, data;
     try { salt = vpLockB64d322(w.salt); iv = vpLockB64d322(w.iv); data = vpLockB64d322(w.data); } catch (e) { return Promise.reject(new Error("not-locked")); }
+    if (salt.length !== 16 || iv.length !== 12) return Promise.reject(new Error("not-locked"));
     return vpLockDerive322(pass, salt, w.iter).then(function (key) {
       return crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, data).then(function (plain) {
         var text2 = new TextDecoder().decode(plain), d2;
