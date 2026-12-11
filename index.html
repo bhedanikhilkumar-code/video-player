@@ -2487,12 +2487,12 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         </div>
 
         <div class="ctl-card" id="ctl-subs">
-          <h3>Subtitles</h3>
+          <h3 id="subsH3">Subtitles</h3>
           <div class="row"><button class="chip" id="ccBtn" type="button" aria-pressed="false">CC off</button> <button class="chip" id="ccMuteBtn" type="button" aria-pressed="false">💬 CC when muted: off</button></div>
           <span class="label" id="ccLangLab">Language shortcut</span>
           <div class="chips" id="ccLangChips"></div>
           <p class="hint">Subtitles show only when the video has them. If the language is missing, YouTube uses the video's default.</p>
-          <div class="row" id="sub314Row" style="margin-top:8px">
+          <div class="row" id="sub314Row" role="group" aria-labelledby="subsH3" style="margin-top:8px">
             <button class="chip" id="subUpBtn314" type="button">📄 Own subtitle file</button>
             <button class="chip" id="subBack5" type="button" hidden aria-label="Subtitles 5 seconds earlier">−5s</button>
             <button class="chip" id="subBack314" type="button" hidden>−0.5s</button>
@@ -77264,6 +77264,10 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     [fwd, fwd5].forEach(function (b) { b.setAttribute("aria-disabled", en && lim314 >= 60 ? "true" : "false"); });
     back5.setAttribute("aria-label", T("Subtitles 5 seconds earlier"));
     fwd5.setAttribute("aria-label", T("Subtitles 5 seconds later"));
+    // Round 3409: the half-second chips next to them were the only two in the row with no name of their
+    // own, so they read as bare "−0.5s" and "+0.5s" - numbers with nothing saying what they move.
+    back.setAttribute("aria-label", T("Subtitles 0.5 seconds earlier"));
+    fwd.setAttribute("aria-label", T("Subtitles 0.5 seconds later"));
     if (lineBtn316) lineBtn316.hidden = !en;
     if (saveBtn316) saveBtn316.hidden = !en;
     offBtn.textContent = T(shown ? "Own subtitles: on" : "Own subtitles: off");
