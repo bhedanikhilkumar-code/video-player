@@ -19441,6 +19441,28 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   // list back with its sort chip reset. They ride it now, cleaned by one function on both sides: a flat
   // object of up to 8 short keys and short lowercase values, which is all these stores hold (each reader
   // already falls back when a value is not one of its own).
+  // Round 8133 (w2): six stores in the backup are reshaped by a cleaner on the way in, and a row the
+  // cleaner refused simply vanished - the restore line named what came back and never what did not.
+  // Driven store by store on this tree before writing any of this: cue sheets lose every row they
+  // cannot read and the line still says "Settings restored"; sort orders drop a bad key in silence;
+  // restore points, offline links and palette picks each drop a row under a count that only says "one
+  // more kind of saved data restored". One reporter for all of them, because six sentences would be
+  // six chances to word the same fact differently and six places to forget when a store is added.
+  window.__vpDropReport8133 = function (rawMap, cleanedMap) {
+    var NAME = {
+      "vp-playback-cues.v1": "Saved cue sheets", "vp-hsort5654.v1": "Sort orders", "vp-lensort5645.v1": "Sort orders",
+      "vp-qsort5648.v1": "Sort orders", "vp-sortaz5646.v1": "Sort orders", "vp-favdir5655.v1": "Sort orders",
+      "vp-qdir5655.v1": "Sort orders", "vp-ldir5655.v1": "Sort orders", "vp-restorepoints.v1": "Restore points",
+      "vp-offline-links.v1": "Links saved while offline", "vp-pal-pins.v1": "Palette picks", "vp-pal-recent.v1": "Palette picks"
+    };
+    var count = function (v) { return Array.isArray(v) ? v.length : (v && typeof v === "object" ? Object.keys(v).length : 0); };
+    var byName = {}, order = [];
+    Object.keys(rawMap || {}).forEach(function (k) {
+      var name = NAME[k] || k, lost = count(rawMap[k]) - count(cleanedMap && cleanedMap[k]);
+      if (lost > 0) { if (!(name in byName)) { byName[name] = 0; order.push(name); } byName[name] += lost; }
+    });
+    return order.map(function (n) { return T(n) + " " + byName[n]; });
+  };
   function cleanSortModes7460(v) {
     var o = {}, ks, i, k, x;
     if (!v || typeof v !== "object" || Array.isArray(v)) return o;
@@ -20003,6 +20025,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           ["vp-pal-recent.v1", "vp-pal-pins.v1", "vp-restorepoints.v1", "vp-offline-links.v1"].forEach(function (k) { try { lastPre7648[k] = JSON.parse(localStorage.getItem(k) || "null"); } catch (ePre7648) {} });
           var miscPre7647 = {};
           ["vp-tags.v1", "vp-saved-searches.v1", "vp-scratch.v1"].forEach(function (k) { try { miscPre7647[k] = JSON.parse(localStorage.getItem(k) || "null"); } catch (ePre7647) {} });
+          // Round 8133 (w2): the raw rows of every store this import reshapes, captured before the
+          // cleaners run, so one reporter can say once what the file held and what the device kept.
+          var dropRaw8133 = {}; try { ["vp-playback-cues.v1", "vp-hsort5654.v1", "vp-lensort5645.v1", "vp-qsort5648.v1", "vp-sortaz5646.v1", "vp-favdir5655.v1", "vp-qdir5655.v1", "vp-ldir5655.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-pal-pins.v1", "vp-pal-recent.v1"].forEach(function (k) { if (s && s[k] !== undefined) dropRaw8133[k] = s[k]; }); } catch (eD8133) {}
           ["vp-lp.v1", "vp-lp-pos.v1", "vp-lphist.v1", "vp-playback-cues.v1", "vp-ytcues.v1", "vp-lpview.v1", "vp-chapters.v1", "vp-suboff.v1", "vp-ctl-use.v1", "vp-search-hist.v1", "vp-chanmap.v1", "vp-focus.v1", "vp-scratch.v1", "vp-flip.v1", "vp-keymap.v1", "vp-tags.v1", "vp-plan.v1", "vp-review.v1", "vp-today.v1", "vp-saved-searches.v1", "vp-media-shelf346.v1", "vp-media-progress347.v1", "vp-media-collections349.v1", "vp-circuit-presets421.v1", "vp-interval-routines440.v1", "vp-offline-sessions435.v1", "vp-plresume.v1", "vp-recall.v1", "vp-activity.v1", "vp-smart.v1", "vp-profiles.v1", "vp-chintro.v1", "vp-abmem.v1", "vp-abmem.v1.o", "vp-speedmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-zoommem.v1.o", "vp-sections.v1", "vp-recent-hide.v1", "vp-resume.v1", "vp-lyrics-ui.v1", "vp-vnotes.v1", "vp-vphotos.v1", "vp-tnotes306.v1", "vp-archive388.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-pal-recent.v1", "vp-pal-pins.v1", "vp-remind517.v1", "vp-hsort5654.v1", "vp-lensort5645.v1", "vp-qsort5648.v1", "vp-sortaz5646.v1", "vp-favdir5655.v1", "vp-qdir5655.v1", "vp-ldir5655.v1"].forEach(function (k) {
             if (s[k] !== undefined) { try { if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-hsort5654.v1"||k==="vp-lensort5645.v1"||k==="vp-qsort5648.v1"||k==="vp-sortaz5646.v1"||k==="vp-favdir5655.v1"||k==="vp-qdir5655.v1"||k==="vp-ldir5655.v1")s[k]=cleanSortModes7460(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-media-shelf346.v1")s[k]=cleanMediaShelf346(s[k]); if(k==="vp-media-progress347.v1")s[k]=cleanMediaProgress347(s[k]); if(k==="vp-media-collections349.v1")s[k]=cleanMediaCollections349(s[k]); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]); if (!impSet3314(k, JSON.stringify(s[k]))) return; if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
           });
@@ -20120,6 +20145,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (mn) add7650(T("Moments restored: ") + mn + ".", true);
         if (nn) add7650(T("Notes restored: ") + nn + ".", true);
         if (vmN7642) add7650(T("Per-file memories restored: ") + vmN7642 + ".", true);
+        // Round 8133 (w2): the stores a cleaner reshaped, named once with what did not come back.
+        try { var drops8133 = window.__vpDropReport8133 ? window.__vpDropReport8133(dropRaw8133, s) : []; if (drops8133.length) add7650(T("Not restored from the file: ") + drops8133.join(", ") + ".", true); } catch (eRpt8133) {}
         // Round 8132 (w2): say how many reminders came back and, when some did not, why - the reason is
         // the part a person can act on. Over the limit is not a loss: those rows stay in the file.
         if (remindRaw517 && typeof window.__vpRemindReport517 === "function") {
@@ -20247,6 +20274,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   }
   Object.assign(TR_MSG, { "offline app and pictures: {size}": ["\u0911\u092b\u093c\u0932\u093e\u0907\u0928 \u0910\u092a \u0914\u0930 \u091a\u093f\u0924\u094d\u0930: {size}", "\u0a91\u0aab\u0ab2\u0abe\u0a87\u0aa8 \u0a8f\u0aaa \u0a85\u0aa8\u0ac7 \u0a9a\u0abf\u0aa4\u0acd\u0ab0\u0acb: {size}"] });
   Object.assign(TR_MSG, { "saved files and frames: {size}": ["सेव की फ़ाइलें और फ़्रेम: {size}", "સાચવેલી ફાઇલો અને ફ્રેમ: {size}"] });
+  Object.assign(TR_MSG, {
+    "Not restored from the file: ": ["\u092b\u093c\u093e\u0907\u0932 \u0938\u0947 \u092c\u0939\u093e\u0932 \u0928\u0939\u0940\u0902: ", "\u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0aaa\u0ac1\u0aa8\u0ab0\u0acd\u0ab8\u0acd\u0aa5\u0abe\u0aaa\u0abf\u0aa4 \u0aa8\u0aa5\u0ac0: "],
+    "Sort orders": ["\u0915\u094d\u0930\u092e \u0935\u094d\u092f\u0935\u0938\u094d\u0925\u093e", "\u0a95\u0acd\u0ab0\u0aae\u0ab5\u0acd\u0aaf\u0ab5\u0ab8\u0acd\u0aa5\u0abe"]
+  });
   Object.assign(TR_MSG, {
     "Reminders restored: ": ["\u092f\u093e\u0926 \u0926\u093f\u0932\u093e\u0928\u0947 \u092c\u0939\u093e\u0932: ", "\u0aaf\u0abe\u0aa6 \u0a95\u0ab0\u0abe\u0ab5\u0aa8\u0ac0 \u0aaa\u0ac1\u0aa8\u0ab0\u0acd\u0ab8\u0acd\u0aa5\u0abe\u0aaa\u0abf\u0aa4: "],
     "Not restored: ": ["\u092c\u0939\u093e\u0932 \u0928\u0939\u0940\u0902: ", "\u0aaa\u0ac1\u0aa8\u0ab0\u0acd\u0ab8\u0acd\u0aa5\u0abe\u0aaa\u0abf\u0aa4 \u0aa8\u0aa5\u0ac0: "],
@@ -33276,7 +33307,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       "vp-rate.v1": "Star ratings", "vp-chans.v1": "Channel list", "vp-chanvol.v1": "Channel volumes",
       "vp-media-shelf346.v1": "Media shelf", "vp-tnotes306.v1": "Timestamped notes",
       // Round 545 fix: keys that exist on real devices (Activity log, per-video memory, ...) showed as "Other data (vp-...)".
-      "vp-activity.v1": "Activity log", "vp-vmem.v1": "Per-video memory", "vp-archive388.v1": "Archive", "vp-chanmap.v1": "Channel names", "vp-errlog.v1": "Error log", "vp-bin.v1": "Recycle bin", "vp-frames.v1": "Saved frames", "vp-saved-searches.v1": "Saved searches", "vp-search-hist.v1": "Search history", "vp-lphist.v1": "Local file history", "vp-vnotes.v1": "Video notes", "vp-marks.v1": "Saved moments", "vp-chapters.v1": "Chapters", "vp-profiles.v1": "Setting profiles" };
+      "vp-activity.v1": "Activity log", "vp-vmem.v1": "Per-video memory", "vp-archive388.v1": "Archive", "vp-chanmap.v1": "Channel names", "vp-errlog.v1": "Error log", "vp-bin.v1": "Recycle bin", "vp-frames.v1": "Saved frames", "vp-saved-searches.v1": "Saved searches", "vp-search-hist.v1": "Search history", "vp-lphist.v1": "Local file history", "vp-vnotes.v1": "Video notes", "vp-marks.v1": "Saved moments", "vp-profiles.v1": "Setting profiles" };
     // Round 6084 fix (w2): the subtitle timing store listed in this panel as "Other data
     // (vp-suboff.v1)" - a key with no name of its own, next to Settings and Notes. It has one now.
     if (window.vpTrAdd) window.vpTrAdd({
