@@ -76842,7 +76842,8 @@ html.low-fx :focus-visible { box-shadow: none !important; }
     "play": ["बार", "વાર"], "plays": ["बार", "વાર"],
     "Last 14 days": ["पिछले 14 दिन", "છેલ્લા 14 દિવસ"],
     "Finish rate": ["पूरा करने की दर", "પૂરા કરવાનો દર"],
-    "started": ["शुरू किए गए", "શરૂ કરેલા"]
+    "started": ["शुरू किए गए", "શરૂ કરેલા"],
+    "<1%": ["<1%", "<1%"],
   };
   function t(s) { var l = document.documentElement.lang, r = TR[s]; return (r && (l === "hi" || l === "gu")) ? r[l === "hi" ? 0 : 1] : s; }
   // Round 463 fix 1: the durations here read "27 m" / "46 m" in Hindi and Gujarati while
@@ -76890,7 +76891,15 @@ html.low-fx :focus-visible { box-shadow: none !important; }
           var dn = libD.hist.filter(function (x) { return x && x.done; }).length;
           // Round 3414 fix: the line read "Finish rate: 1/4 started (25%)", which says one video
           // was started when four were and one was finished. It now reads "25% · 4 started".
-          if (dn > 0) parts.push(t("Finish rate") + ": " + Math.round(dn / libD.hist.length * 100) + "% \u00b7 " + libD.hist.length + " " + t("started"));
+          // Round 7521 fix: the finish rate is a rounded percentage of the videos started, so 200
+          // done of 201 read "100%" with a video still unfinished, and 1 done of 300 read "0%"
+          // with one finished. It says 100% only when every started video is done, and "<1%"
+          // (round 7517) when a finished video rounds to nothing.
+          if (dn > 0) {
+            var pct7521 = Math.round(dn / libD.hist.length * 100);
+            if (dn < libD.hist.length && pct7521 >= 100) pct7521 = 99;
+            parts.push(t("Finish rate") + ": " + (pct7521 === 0 ? t("<1%") : pct7521 + "%") + " \u00b7 " + libD.hist.length + " " + t("started"));
+          }
         }
       } catch (e2) {}
       if (s && s.videos) {
