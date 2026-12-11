@@ -6346,13 +6346,21 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Watch later sorted: Z to A": ["बाद में देखें क्रमित: Z से A", "પછી જુઓ ગોઠવાયું: Z થી A"],
     "Need at least 2 videos with known titles in Watch later to sort.": ["क्रम के लिए बाद में देखें में कम से कम 2 ज्ञात शीर्षकों वाले वीडियो चाहिए.", "ગોઠવવા પછી જુઓમાં ઓછામાં ઓછા 2 જાણીતા શીષ્ષકવાળા વીડિયો જોઈએ."]
   });
-  var laterSortAzBtn = $("laterSortAzBtn"), laterSortAzNext = true;
-  function laterSortAzPaint() { if (laterSortAzBtn) { laterSortAzBtn.textContent = laterSortAzNext ? T("Sort A to Z") : T("Sort: Z to A"); laterSortAzBtn.setAttribute("aria-label", T("Sort Watch later A to Z")); } }
+  // Round 5646: the A-Z chips had the bug round 5645 fixed on the length chips - they named the
+  // next direction, so the chip read "Sort: Z to A" over an A-to-Z list, and a reload forgot the
+  // chip entirely while the list stayed sorted. They name the order they applied now, remembered
+  // in their own key like the other sort modes.
+  var azSort5646 = {};
+  try { var azRaw5646 = JSON.parse(localStorage.getItem("vp-sortaz5646.v1") || "null"); if (azRaw5646 && typeof azRaw5646 === "object") azSort5646 = azRaw5646; } catch (e) {}
+  function azSortSave5646() { try { var v = JSON.stringify(azSort5646); if (typeof vpSafeSet475 === "function") vpSafeSet475("vp-sortaz5646.v1", v); else localStorage.setItem("vp-sortaz5646.v1", v); } catch (e) {} }
+  var laterSortAzBtn = $("laterSortAzBtn"), laterSortAzNext = true, laterAzMode5646 = azSort5646.later === "az" ? "az" : (azSort5646.later === "za" ? "za" : "");
+  function laterSortAzPaint() { if (laterSortAzBtn) { laterSortAzBtn.textContent = laterAzMode5646 === "az" ? T("Sort: A to Z") : laterAzMode5646 === "za" ? T("Sort: Z to A") : T("Sort A to Z"); laterSortAzBtn.setAttribute("aria-label", T("Sort Watch later A to Z")); } }
   if (laterSortAzBtn) laterSortAzBtn.addEventListener("click", function () {
     var named = [], unnamed = [];
     lib.later.forEach(function (x) { if (sortAzTitle(x)) named.push(x); else unnamed.push(x); });
     if (named.length < 2) { toast(T("Need at least 2 videos with known titles in Watch later to sort.")); return; }
-    var snap = lib.later.slice(), dir = laterSortAzNext ? 1 : -1;
+    var nextAzL5646 = laterAzMode5646 !== "az", prevAzL5646 = laterAzMode5646;
+    var snap = lib.later.slice(), dir = nextAzL5646 ? 1 : -1;
     var coll = (typeof Intl !== "undefined" && Intl.Collator) ? new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }) : null;
     named.sort(function (x, y) { var a = sortAzTitle(x), b = sortAzTitle(y); return dir * (coll ? coll.compare(a, b) : (a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0)); });
     // Round 228 fix: same conflict the favourites chip had - while the view-sort chip
@@ -6361,7 +6369,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // manual order first; pinned and snoozed rows still float and sink as the card rules say.
     if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new");
     lib.later = named.concat(unnamed); var okLib7435_3 = saveLib(); renderLib();
-    if (okLib7435_3 !== false) toastUndo(dir === 1 ? T("Watch later sorted: A to Z") : T("Watch later sorted: Z to A"), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later list restored"));
+    if (okLib7435_3 !== false) toastUndo(dir === 1 ? T("Watch later sorted: A to Z") : T("Watch later sorted: Z to A"), function () { lib.later = snap; saveLib(); renderLib(); laterAzMode5646 = prevAzL5646; if (prevAzL5646) azSort5646.later = prevAzL5646; else delete azSort5646.later; azSortSave5646(); laterSortAzPaint(); }, T("Watch later list restored"));
+    laterAzMode5646 = nextAzL5646 ? "az" : "za"; azSort5646.later = laterAzMode5646; azSortSave5646();
     laterSortAzNext = !laterSortAzNext; laterSortAzPaint();
   });
   (window.__relang = window.__relang || []).push(laterSortAzPaint);
@@ -6819,13 +6828,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Favourites sorted: Z to A": ["पसंदीदा क्रमित: Z से A", "મનપસંદ ગોઠવાયા: Z થી A"],
     "Need at least 2 favourites with known titles to sort.": ["क्रम के लिए कम से कम 2 ज्ञात शीर्षकों वाले पसंदीदा चाहिए.", "ગોઠવવા ઓછામાં ઓછા 2 જાણીતા શીષ્ષકવાળા મનપસંદ જોઈએ."]
   });
-  var favSortAzBtn = $("favSortAzBtn"), favSortAzNext = true;
-  function favSortAzPaint() { if (favSortAzBtn) { favSortAzBtn.textContent = favSortAzNext ? T("Sort A to Z") : T("Sort: Z to A"); favSortAzBtn.setAttribute("aria-label", T("Sort favourites A to Z")); } }
+  var favSortAzBtn = $("favSortAzBtn"), favSortAzNext = true, favAzMode5646 = azSort5646.fav === "az" ? "az" : (azSort5646.fav === "za" ? "za" : "");
+  function favSortAzPaint() { if (favSortAzBtn) { favSortAzBtn.textContent = favAzMode5646 === "az" ? T("Sort: A to Z") : favAzMode5646 === "za" ? T("Sort: Z to A") : T("Sort A to Z"); favSortAzBtn.setAttribute("aria-label", T("Sort favourites A to Z")); } }
   if (favSortAzBtn) favSortAzBtn.addEventListener("click", function () {
     var named = [], unnamed = [];
     lib.favs.forEach(function (x) { if (sortAzTitle(x)) named.push(x); else unnamed.push(x); });
     if (named.length < 2) { toast(T("Need at least 2 favourites with known titles to sort.")); return; }
-    var snap = lib.favs.slice(), dir = favSortAzNext ? 1 : -1;
+    var nextAz5646 = favAzMode5646 !== "az", prevAz5646 = favAzMode5646;
+    var snap = lib.favs.slice(), dir = nextAz5646 ? 1 : -1;
     var coll = (typeof Intl !== "undefined" && Intl.Collator) ? new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }) : null;
     named.sort(function (x, y) { var a = sortAzTitle(x), b = sortAzTitle(y); return dir * (coll ? coll.compare(a, b) : (a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0)); });
     // Round 228 fix: while the older view-sort chip (Sort: Top rated / Shortest / A to Z view)
@@ -6834,7 +6844,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // the manual order first, so the sorted list is the one on screen.
     if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} }
     lib.favs = named.concat(unnamed); var okLib7435_4 = saveLib(); renderLib();
-    if (okLib7435_4 !== false) toastUndo(dir === 1 ? T("Favourites sorted: A to Z") : T("Favourites sorted: Z to A"), function () { lib.favs = snap; saveLib(); renderLib(); }, T("Favourites restored"));
+    if (okLib7435_4 !== false) toastUndo(dir === 1 ? T("Favourites sorted: A to Z") : T("Favourites sorted: Z to A"), function () { lib.favs = snap; saveLib(); renderLib(); favAzMode5646 = prevAz5646; if (prevAz5646) azSort5646.fav = prevAz5646; else delete azSort5646.fav; azSortSave5646(); favSortAzPaint(); }, T("Favourites restored"));
+    favAzMode5646 = nextAz5646 ? "az" : "za"; azSort5646.fav = favAzMode5646; azSortSave5646();
     favSortAzNext = !favSortAzNext; favSortAzPaint();
   });
   (window.__relang = window.__relang || []).push(favSortAzPaint);
@@ -7684,6 +7695,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   Object.assign(TR_MSG, {
     "Sort A to Z": ["A से Z क्रम", "A થી Z ક્રમ"],
     "Sort: Z to A": ["क्रम: Z से A", "ક્રમ: Z થી A"],
+   "Sort: A to Z": ["\u0915\u094d\u0930\u092e: A \u0938\u0947 Z", "\u0a95\u0acd\u0ab0\u0aae: A \u0aa5\u0ac0 Z"],
     "Queue sorted: A to Z": ["कतार क्रमित: A से Z", "કતાર ગોઠવાઈ: A થી Z"],
     "Queue sorted: Z to A": ["कतार क्रमित: Z से A", "કતાર ગોઠવાઈ: Z થી A"],
     "Need at least 2 videos with known titles after the current one to sort.": ["सॉर्ट के लिए मौजूदा के बाद कम से कम 2 ज्ञात शीर्षक वाले वीडियो चाहिए.", "સૉર્ટ માટે હાલના પછી ઓછામાં ઓછા 2 જાણીતા શીર્ષકવાળા વીડિયો જોઈએ."],
