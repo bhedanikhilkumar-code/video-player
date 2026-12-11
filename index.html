@@ -49,15 +49,24 @@
 // counted: the chapters list showed nothing for that file and the restore line said chapters came back. A
 // stated time given as a digits-only string is read rather than thrown away, like the download store (8214)
 // and the timed notes (8217).
+// Round 8222: what a saved row means by a time, in one place. Three rounds tonight taught three stores to read a
+// time stated as a digits-only string (downloads 8214, timed notes 8217, chapters 8220) and each carried its own
+// copy of the rule; the moments store still dropped such a row, because its reader and its restore validated
+// inline. Digits only, finite, inside the safe integer range - a word, an exponent, a sign or a number past the
+// safe range is not a time, and the number is taken as given with no seconds-versus-milliseconds guess.
+window.__vpStatedTime = function (v) {
+  if (typeof v === "number") return isFinite(v) ? v : null;
+  if (typeof v === "string" && /^[0-9]+$/.test(v)) { var n = Number(v); if (isFinite(n) && n <= 9007199254740991) return n; }
+  return null;
+};
 window.__vpCleanChapters3301 = function (m) {
   var out = {};
   if (!m || typeof m !== "object" || Array.isArray(m)) return out;
   Object.keys(m).forEach(function (k) {
     if (!Array.isArray(m[k])) return;
     var rows = m[k].filter(function (c) { return c && typeof c === "object" && !Array.isArray(c); }).map(function (c) {
-      var t = c.t;
-      if (typeof t === "string" && /^[0-9]+$/.test(t)) { var n = Number(t); if (isFinite(n) && n <= 9007199254740991) t = n; }
-      if (typeof t !== "number" || !isFinite(t) || t < 0) return null;
+      var t = window.__vpStatedTime(c.t);
+      if (t === null || t < 0) return null;
       c.t = t; return c;
     }).filter(Boolean);
     if (rows.length) out[k] = rows;
@@ -19825,9 +19834,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
             if (!marks[id] && Object.keys(marks).length >= 200) { mcapN3325 += d.moments[id].length; return; }
             var arr = marks[id] = marks[id] || [];
             d.moments[id].forEach(function (m) {
-              if (!m || typeof m.t !== "number" || !isFinite(m.t) || m.t < 0) return;
+              var mtI = m ? window.__vpStatedTime(m.t) : null;
+              if (mtI === null || mtI < 0) return;
               if (arr.length >= 30) { mcapN3325++; return; }
-              var tt = Math.floor(m.t);
+              var tt = Math.floor(mtI);
               if (arr.some(function (x) { return x.t === tt; })) return;
               arr.push({ t: tt, name: typeof m.name === "string" ? m.name.slice(0, 40) : "" }); mn++;
             });
@@ -25016,14 +25026,16 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || !Array.isArray(input[id])) return;
       var seen = Object.create(null), a = [];
       input[id].forEach(function (m) {
-        if (!m || typeof m.t !== "number" || !Number.isFinite(m.t) || m.t < 0 || seen[Math.floor(m.t)] || a.length >= 30) return;
-        var t = Math.floor(m.t); seen[t] = true; a.push({t:t, name:typeof m.name === "string" ? m.name.slice(0,40) : ""});
+        var mt = m ? window.__vpStatedTime(m.t) : null;
+        if (mt === null || mt < 0 || seen[Math.floor(mt)] || a.length >= 30) return;
+        var t = Math.floor(mt); seen[t] = true; a.push({t:t, name:typeof m.name === "string" ? m.name.slice(0,40) : ""});
       });
       if (a.length) out[id] = a.sort(function(a,b){return a.t-b.t;});
     });
     return out;
   }
   try { marks = cleanMarks261(JSON.parse(localStorage.getItem(MARKS_KEY) || "null")); } catch (e) {}
+  window.__vpCleanMarks261 = cleanMarks261; /* Round 8222: the reader cleaner, reachable so the restore and the tests use the same rule. */
   // Merge only this tab's timestamp-level edits into the latest stored collection.
   var marksBaseline261 = JSON.parse(JSON.stringify(marks));
   function marksSave() {
@@ -50338,9 +50350,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     window.__vpNoteUsable8217 = function (n) {
       if (!n || typeof n !== "object" || Array.isArray(n)) return null;
       if (typeof n.x !== "string") return null;
-      var t = n.t;
-      if (typeof t === "string" && /^[0-9]+$/.test(t)) { var k = Number(t); if (isFinite(k) && k <= 9007199254740991) t = k; }
-      if (typeof t !== "number" || !isFinite(t)) return null;
+      var t = window.__vpStatedTime(n.t);
+      if (t === null) return null;
       n.t = Math.floor(t);
       return n;
     };
@@ -70135,9 +70146,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       x = v[i];
       if (!x || typeof x !== "object" || Array.isArray(x)) continue;
       if (typeof x.url !== "string" || !x.url || x.url.length > 2000) continue;
-      var t = 0;
-      if (typeof x.t === "number") { if (isFinite(x.t)) t = x.t; }
-      else if (typeof x.t === "string" && /^[0-9]+$/.test(x.t)) { var n = Number(x.t); if (isFinite(n) && n <= 9007199254740991) t = n; }
+      var t = window.__vpStatedTime(x.t); if (t === null) t = 0;
       out.push({ url: x.url, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", kind: x.kind === "mp3" ? "mp3" : x.kind === "audio" ? "audio" : "video", t: t });
     }
     return out;
