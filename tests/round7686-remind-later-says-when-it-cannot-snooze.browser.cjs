@@ -1,5 +1,5 @@
-// Run: node tests/round7685-remind-later-says-when-it-cannot-snooze.browser.cjs
-// Round 7685: "Remind me later" swallowed a refused write and re-rendered, so on a full or blocked device the click did
+// Run: node tests/round7686-remind-later-says-when-it-cannot-snooze.browser.cjs
+// Round 7686: "Remind me later" swallowed a refused write and re-rendered, so on a full or blocked device the click did
 // nothing at all and the reminder stayed without a word. It now says the snooze could not be saved, and only when the
 // store really refused it.
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {

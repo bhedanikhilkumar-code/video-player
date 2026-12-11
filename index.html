@@ -20014,7 +20014,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   (window.__relang = window.__relang || []).push(dataSizePaint);
   dataSizePaint();
   if ($("backupNowBtn")) $("backupNowBtn").addEventListener("click", function () { $("libExport").click(); });
-if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function () { var okBK = true; try { localStorage.setItem(BK_SNOOZE, String(Date.now() + 3 * 864e5)); } catch (e) { okBK = false; }/* Round 7685: a refused snooze was swallowed and the card simply re-rendered, so the click did nothing at all on a full device. */bkNote = okBK ? "" : "Could not snooze this reminder: browser storage is full or blocked. Export a backup to free the space."; bkRender(); });
+if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function () { var okBK = true; try { localStorage.setItem(BK_SNOOZE, String(Date.now() + 3 * 864e5)); } catch (e) { okBK = false; }/* Round 7686: a refused snooze was swallowed and the card simply re-rendered, so the click did nothing at all on a full device. */bkNote = okBK ? "" : "Could not snooze this reminder: browser storage is full or blocked. Export a backup to free the space."; bkRender(); });
   (window.__relang = window.__relang || []).push(bkRender);
   bkRender();
 
