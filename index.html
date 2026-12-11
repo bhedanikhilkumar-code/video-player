@@ -21644,6 +21644,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "Big planner": ["बड़ा प्लानर", "મોટો પ્લાનર"],
     "Keep 5 videos in Watch later": ["बाद में देखें में 5 वीडियो रखें", "પછી જુઓમાં 5 વીડિયો રાખો"],
     "earned!": ["कमाया!", "મેળવ્યું!"],
+    // Round 8505: how many of the badges are earned, on the row's own line.
+    "{n} of {total} earned": ["{total} में से {n} मिले", "{total} માંથી {n} મળ્યા"],
     "locked": ["बंद है", "બંધ છે"],
     "Badge unlocked": ["बैज खुला", "બૅજ ખુલ્યો"],
     "Badges unlocked": ["बैज खुले", "બૅજ ખુલ્યા"]
@@ -21704,7 +21706,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       savePrefs();
       toast("\uD83C\uDFC6 " + T(fresh.length === 1 ? "Badge unlocked" : "Badges unlocked") + ": " + fresh.map(function (b) { return T(b.label); }).join(", "), 4000);
     }
-    if (lab) lab.textContent = T("Badges") + " \u00b7 " + T("tap one to see how to earn it");
+    // Round 8505 feature: the row said how to read a badge but never how many of them were earned -
+    // thirteen chips whose earned ones are told apart by colour alone, so "how far along am I" took
+    // counting them by eye. The line names the count, in the app's language.
+    var earnedN8505 = 0;
+    BADGES.forEach(function (b) { if (prefs.badges[b.id]) earnedN8505++; });
+    if (lab) lab.textContent = T("Badges") + " \u00b7 " + T("{n} of {total} earned").replace("{n}", earnedN8505).replace("{total}", BADGES.length) + " \u00b7 " + T("tap one to see how to earn it");
     box.innerHTML = "";
     // Round 7650 feature: a badge was an opaque trophy - the rule that earns it appeared only in a
     // toast that faded, so a locked badge told you nothing you could read twice. One line under the
