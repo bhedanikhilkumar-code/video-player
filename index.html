@@ -2619,6 +2619,18 @@ summary { overflow-wrap: anywhere; }
   html body #subtitleEdit262 > select, html body #cloze262 > select { width: 100%; }
 }
 </style>
+<style id="round8326-focus-ring-single">
+/* Round 8326 (worker 4): the subtitle search box painted two teal lines per edge, so its focus ring measured as four
+   runs instead of two. Cause, read off the pixels and CSS.getMatchedStylesForNode rather than guessed: the 3px teal
+   outline sits at `outline-offset: 2px` (a 2px gap outside the border box), and `#lpSubSearchQ:focus{border-color:
+   var(--teal)}` tinted the control's own 1px border teal as well. Ring and border tint are separated by the offset
+   gap, so a scan down the centre line finds [3px ring, 1px border, 1px border, 3px ring] - runs [3,1,1,3] at
+   [-4,1,44,47] in light and dark. High contrast was clean ([4,4]) because its border rule paints the border in ink,
+   not teal, which is the clue that named the tint rather than the ring.
+   The app's keyboard indicator is the ring alone; the tint is the pointer-focus cue. It now applies only when the
+   control is focused but not focus-visible, so keyboard focus paints exactly one 3px ring (4px in high contrast) like
+   every other control, and clicking into the box still tints its border. The ring is not made thicker. */
+</style>
 </head>
 
 <body>
@@ -77695,7 +77707,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
    3px, 4px in high contrast, which needs !important here because the base rule sets outline-width that way. */
 #lpSubSearchQ:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; }
-#lpSubSearchQ:focus{border-color:var(--teal)}
+#lpSubSearchQ:focus:not(:focus-visible){border-color:var(--teal)}
 #lpSubSearchList{max-height:230px;overflow:auto}
 #lpSubSearchList:empty{display:none}
 #lpSubSearchList .ch-go{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
