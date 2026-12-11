@@ -52083,8 +52083,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // "Last good position: 0:00" for one, which reads as a place it can go back to. Say it has
       // not played instead.
       $("recoveryPosition346").textContent = src ? (good > 0.5 ? T("Last good position") + ": " + fmt(good) : T("This source has not played yet")) : "";
+      // Round 5737: a file whose own bytes are not media keeps its Retry (round 5576: a half-written
+      // copy can still finish on disk), but a failed reload must not replace the "choose a media
+      // file" advice with "The reload failed", which says nothing about what to do.
       retry.textContent = T("Retry this source"); cancel.textContent = T("Cancel"); retry.disabled = !src || !!pending || empty5576; cancel.hidden = !pending;
       var text = status;
+      if (v.dataset.notMedia5737 === "1" && v.error) text = "This file is not a video or audio file. Choose a media file.";
       // Round 5549: the host clause only makes sense for a direct link. For a file picked off
       // the device there is no host and no other site to be blocked on, so the panel used to
       // blame a server for a local file that simply could not be decoded.
@@ -52120,7 +52124,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     function sync() {
       var src = source();
-      if (src !== current) { var changed = !!pending; resetPending(); current = src; good = 0; reloaded5733 = ""; status = changed ? "Retry stopped because the source changed." : ""; }
+      if (src !== current) { var changed = !!pending; resetPending(); current = src; good = 0; reloaded5733 = ""; delete v.dataset.notMedia5737; status = changed ? "Retry stopped because the source changed." : ""; }
       // Round 5552: the error the user is retrying away from is still set on the element
       // while the reload starts, so this line used to end the pending retry the moment it
       // began - Cancel never showed, Retry stayed enabled and the 15s message never fired.
@@ -68899,6 +68903,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
             (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0);
           if (isMedia) return;
           setFailMsg5553("This file is not a video or audio file. Choose a media file.");
+          vid.dataset.notMedia5737 = "1";
           if (window.__vpCardNote5593) window.__vpCardNote5593("This file is not a video or audio file. Choose a media file.");
         });
       } catch (e) {}
