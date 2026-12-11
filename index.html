@@ -71272,6 +71272,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 7563: the finish line was a toast, so the one thing a drill produced - how many passes and what
   // speed it reached - was gone a few seconds later. The loop box keeps it until the next drill starts.
   var lpDrillStart=null,lpDrillLast7563="";
+  // Round 7579: the framing the user did by hand is the valuable part, so finishing a counted drill keeps
+  // A, B and the ladder and stops the drill instead of throwing the loop away. "Run it again" re-arms the
+  // same drill in one press.
+  var lpRerun7579=null;
   // Round 7566: a drill that starts the instant you press Restart gives no time to get the instrument up.
   // With Count in on, Restart waits three beats - and any adjustment, Escape or a tap cancels it, so a pass
   // can never start while the user is still changing the loop.
@@ -71314,6 +71318,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     lpDrillLast7563=base+" "+T("Speed")+" "+start+"x "+T("to")+" "+end+"x";
     return lpDrillLast7563;
   }
+  function lpDrillFinish7579(){
+    lpRerun7579={a:loopA,b:loopB,limit:lpLoopLimit,ladder:lpLadder,cap:lpLadderCap,hold:lpLadderHold};
+    lpLadderReset();
+    lpLoopCount=0;
+    // the drill is over, so the player stops on B rather than looping a passage nobody is drilling
+    try{vid.pause();}catch(e){}
+    loopText(); lpLadderPaint();
+  }
   function lpLadderReset(){
     if(lpLadder&&lpLadderBase!==null&&Math.abs((vid.playbackRate||1)-lpLadderBase)>0.004)lpLadderApply(lpLadderBase);
     lpLadderBase=null; lpLadderPass=0; lpLadderPaint();
@@ -71346,6 +71358,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var len7560=(loopA!==null&&loopB!==null)?((Math.round((loopB-loopA)*10)/10)+"s"):"";
     $("lpLoopMsg").textContent=(loopA!==null?"A "+lfmt(loopA)+" ":"")+(loopB!==null?" / B "+lfmt(loopB)+(len7560?" · "+len7560:"")+" · "+T("Loop active")+cnt:T("Set A, then set B at least 0.5 seconds later."));
     if($("lpTrimStepRow7569"))[].forEach.call($("lpTrimStepRow7569").querySelectorAll(".chip"),function(c){c.disabled=(loopA===null&&loopB===null);});
+    var rrRow7579=$("lpRerunRow7579"); if(rrRow7579)rrRow7579.hidden=!(lpRerun7579&&lpRerun7579.a===loopA&&lpRerun7579.b===loopB);
     var last7563=$("lpDrillLast7563"); if(last7563){last7563.hidden=!lpDrillLast7563;last7563.textContent=lpDrillLast7563;}
     lpLoopPaint();
   }
@@ -71559,6 +71572,25 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var box=$("lpLoopBox");if(!box)return;
     var p=document.createElement("p");p.className="hint";p.id="lpDrillLast7563";p.hidden=true;
     box.insertBefore(p,$("lpLoopMsg").nextSibling);
+    // Round 7579: one press re-arms the drill that just finished - same passage, same pass count, same ladder.
+    var rrRow=document.createElement("div");rrRow.className="row";rrRow.id="lpRerunRow7579";rrRow.style.marginTop="6px";rrRow.hidden=true;
+    var rr=document.createElement("button");rr.type="button";rr.className="chip";rr.id="lpRerun7579";
+    function rrPaint7579(){ rr.textContent=T("Run it again"); }
+    rr.addEventListener("click",function(){
+      if(!lpRerun7579)return;
+      if(lpRerun7579.a!==loopA||lpRerun7579.b!==loopB)return;
+      countInStop7566();
+      loopA=lpRerun7579.a; loopB=lpRerun7579.b; lpLoopLimit=lpRerun7579.limit;
+      lpLadder=lpRerun7579.ladder; lpLadderCap=lpRerun7579.cap; lpLadderHold=lpRerun7579.hold;
+      lpLoopCount=0; lpLadderPass=0; lpLadderBase=lpLadder?(vid.playbackRate||1):null;
+      try{vid.currentTime=Math.max(0,Math.min(loopA,(vid.duration||loopA)));}catch(e){}
+      loopText(); lpLadderPaint(); if(window.__vpLoopTypedSync7550)window.__vpLoopTypedSync7550();
+      if(lpCountIn7566){ countInStart7566(); return; }
+      try{var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
+    });
+    rrRow.appendChild(rr);
+    box.insertBefore(rrRow,p.nextSibling);
+    (window.__relang=window.__relang||[]).push(rrPaint7579);rrPaint7579();
   })();
   (function(){
     var box=$("lpLoopBox");if(!box)return;
@@ -71578,7 +71610,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 7574: Play once was armed for a loop and stayed armed when that loop was cleared, so the next
   // loop played one pass and stopped as if Play once had been pressed for it. Every path that drops the
   // loop drops the armed pass with it.
-  function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;if(typeof lpOnceStop7567==="function")lpOnceStop7567();loopText();}
+  function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;lpRerun7579=null;if(typeof lpOnceStop7567==="function")lpOnceStop7567();loopText();}
   // Round 7547: the practice loop was forgotten the moment the file closed, so a passage you were
   // drilling had to be found again every time. "Remember this loop" keeps it per file - keyed by the
   // name, the byte size and the last-modified time like the other per-file memories - up to 25 files,
@@ -71659,12 +71691,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if(loopA===null||loopB===null||vid.paused||vid.currentTime<loopB)return;
     if(lpOnce7567){ lpOnce7567=false; lpOncePaint7567(); try{vid.pause();}catch(e){} loopText(); return; }
     lpLadderTick();
-    if(lpLoopLimit>0){lpLoopCount++;if(lpLoopCount>=lpLoopLimit){var n=lpLoopLimit;var msg557=lpDrillDone(n);lpLadderReset();resetLocalLoop();toast(msg557);return;}}
+    if(lpLoopLimit>0){lpLoopCount++;if(lpLoopCount>=lpLoopLimit){var n=lpLoopLimit;var msg557=lpDrillDone(n);lpDrillFinish7579();toast(msg557);return;}}
     vid.currentTime=loopA;loopText();
   });
   vid.addEventListener("ended",function(){if(loopA!==null&&loopB!==null){
     lpLadderTick();
-    if(lpLoopLimit>0){lpLoopCount++;if(lpLoopCount>=lpLoopLimit){var n2=lpLoopLimit;var msg557=lpDrillDone(n2);lpLadderReset();resetLocalLoop();toast(msg557);return;}}
+    if(lpLoopLimit>0){lpLoopCount++;if(lpLoopCount>=lpLoopLimit){var n2=lpLoopLimit;var msg557=lpDrillDone(n2);lpDrillFinish7579();toast(msg557);return;}}
     vid.currentTime=loopA;localPlay();}});
 
   // Round 278 new 4: File info for local files. Until now the app never said what a chosen

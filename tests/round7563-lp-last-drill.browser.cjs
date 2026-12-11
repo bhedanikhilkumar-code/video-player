@@ -32,7 +32,8 @@ run(async({p,boot,errors,bytes})=>{
   await p.waitForTimeout(200);
   await p.evaluate(()=>{document.querySelector('#lpVideo').currentTime=4.9;});
   await p.evaluate(()=>document.querySelector('#lpVideo').play());
-  for(let i=0;i<60;i++){ await p.waitForTimeout(100); const m=await msg(); if(!/Loop active/.test(m)) break; }
+  // Round 7579: the drill now ends with the loop still in place, so the result line is what says it finished.
+  for(let i=0;i<120;i++){ await p.waitForTimeout(100); if(!(await p.evaluate(()=>document.querySelector('#lpDrillLast7563').hidden))) break; }
   await p.waitForTimeout(300);
   const after=await last();
   assert.equal(after.hidden,false,'the result stays on screen after the drill ends');
@@ -45,7 +46,8 @@ run(async({p,boot,errors,bytes})=>{
   assert.equal((await last()).hidden,true,'setting a new drill clears the last result');
   await p.evaluate(()=>{document.querySelector('#lpVideo').currentTime=4.9;});
   await p.evaluate(()=>document.querySelector('#lpVideo').play());
-  for(let i=0;i<60;i++){ await p.waitForTimeout(100); const m=await msg(); if(!/Loop active/.test(m)) break; }
+  // Round 7579: the drill now ends with the loop still in place, so the result line is what says it finished.
+  for(let i=0;i<120;i++){ await p.waitForTimeout(100); if(!(await p.evaluate(()=>document.querySelector('#lpDrillLast7563').hidden))) break; }
   await p.waitForTimeout(300);
   assert.equal((await last()).hidden,false,'a second drill leaves its own result');
   await pickAs('B.mp4',OTHER);
