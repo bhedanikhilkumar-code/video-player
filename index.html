@@ -1434,7 +1434,9 @@ html.vp-kb-open body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bott
   body:has(#playerDock.is-mini) #sleepPill{
     left:calc(12px + env(safe-area-inset-left,0px));right:auto;
     max-width:calc(100vw - var(--vp-dock-w,360px) - 44px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
-    bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(0,8px);flex-wrap:wrap;
+    /* Round 7549 (vp-pill-landscape-keyboard-7549): the landscape pill keeps its bottom-left place but
+       lifts above the on-screen keyboard, the same way the portrait rule does. */
+    bottom:max(calc(var(--vp-pill-kb,0px) + 8px),calc(14px + env(safe-area-inset-bottom,0px)));transform:translate(0,8px);flex-wrap:wrap;
   }
   body:has(#playerDock.is-mini) #sleepPillGo{min-width:0;max-width:100%;text-align:left}
   html:is(.mini-c-tl,.mini-c-bl,.mini-left:not(.mini-c-tr,.mini-c-br)) body:has(#playerDock.is-mini) #sleepPill{
