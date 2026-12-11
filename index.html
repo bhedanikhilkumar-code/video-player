@@ -2844,8 +2844,8 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           <summary id="scSum">Keyboard shortcuts</summary>
           <p class="hint" id="scNote">These keys stay quiet while you are typing in a text box.</p>
           <input class="chip" id="scFind" type="search" placeholder="Find a shortcut" style="width:100%;box-sizing:border-box;margin:6px 0 8px">
-          <p class="hint" id="scFindEmpty" hidden>No shortcut matches that.</p>
-          <p class="hint" id="scFindCount" hidden></p>
+          <p class="hint" id="scFindEmpty" role="status" aria-live="polite" hidden>No shortcut matches that.</p>
+          <p class="hint" id="scFindCount" role="status" aria-live="polite" hidden></p>
           <ul>
             <li id="sc1"><b>Space</b> or <b>K</b>: play / pause</li>
             <li id="sc2"><b>Left / Right</b>: back / forward 5 seconds</li>
@@ -72613,8 +72613,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     ov.setAttribute("aria-labelledby", "scHelpTitle");
     ov.innerHTML = '<div class="sc-help-card"><h2 id="scHelpTitle"></h2>'
       + '<input type="search" id="scSheetFind" class="chip" style="width:100%;box-sizing:border-box;margin:8px 0 6px">'
-      + '<p class="hint" id="scSheetFindNone" hidden></p>'
-      + '<p class="hint" id="scSheetFindCount" hidden></p>'
+      + '<p class="hint" id="scSheetFindNone" role="status" aria-live="polite" hidden></p>'
+      + '<p class="hint" id="scSheetFindCount" role="status" aria-live="polite" hidden></p>'
       + '<ul class="sc-help-list">' + (ul ? ul.innerHTML : "") + '</ul>'
       + '<button type="button" id="scHelpClose" class="sc-help-close"></button></div>';
     // Round 5915 fix (w2): the sheet lists the app's own keys and said nothing about the keys
