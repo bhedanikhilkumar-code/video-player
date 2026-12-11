@@ -93,5 +93,5 @@ require('./round538-harness.cjs')(async ({ p }) => {
     if (r.gap < r.h - 10 || r.gap > r.h + 10) problems.push(r.mode + '/' + r.id + ': the two edges are ' + r.gap + 'px apart on a ' + r.h + 'px control, so they are not its two edges');
   }
   if (problems.length) { problems.forEach(x => console.log('FAIL ' + x)); process.exitCode = 1; return; }
-  console.log('PASS 3575: the ring paints 3px normally and 4px in high contrast, in-app and from the OS alike, in the file player and in a settings section');
+  console.log('PASS 3575: the ring paints 3px normally and 4px in high contrast, in-app and from the OS alike, on three controls across two sections');
 });
