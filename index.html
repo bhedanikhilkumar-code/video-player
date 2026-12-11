@@ -71666,7 +71666,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function lpLadderPaint(){
     lpLadderChips.forEach(function(c){var on=Number(c.dataset.step)===lpLadder;c.classList.toggle("active",on);c.setAttribute("aria-pressed",String(on));});
     lpLadderCapChips.forEach(function(c){var on=Number(c.dataset.cap)===lpLadderCap;c.classList.toggle("active",on);c.setAttribute("aria-pressed",String(on));});
-    lpLadderHoldChips.forEach(function(c){var on=Number(c.dataset.hold)===lpLadderHold;c.classList.toggle("active",on);c.setAttribute("aria-pressed",String(on));});
+    lpLadderHoldChips.forEach(function(c){var on=Number(c.dataset.hold)===lpLadderHold;c.classList.toggle("active",on);c.setAttribute("aria-pressed",String(on));
+      // Round 6098 fix (w2): round 7599 hooked this card up to the relang job but left three things
+      // written once at build time - the "Step up every" and "passes" labels beside the hold chips, and
+      // each hold chip's accessible name. They are painted here now, which the relang job already calls.
+      c.setAttribute("aria-label",T("Step up every")+" "+c.dataset.hold+" "+T("passes"));});
+    if($("lpLadderHoldLab7559"))$("lpLadderHoldLab7559").textContent=T("Step up every");
+    if($("lpLadderPassLab7559"))$("lpLadderPassLab7559").textContent=T("passes");
     var line=$("lpLadderLine7554"); if(!line)return;
     var every7559=lpLadderHold>1?(T("every")+" "+lpLadderHold+" "+T("passes")):T("a pass");
     line.textContent=lpLadder?(T("Ladder:")+" +"+lpLadder+"% "+every7559+", "+T("up to")+" "+lpLadderCap+"x \u00b7 "+T("now")+" "+(Math.round((vid.playbackRate||1)*100)/100)+"x"):T("Ladder off: every pass keeps the same speed.");
@@ -72052,6 +72058,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       c.addEventListener("click",pair[2]);
       row.appendChild(c);
     });
+    // Round 6098 fix (w2): the halve and double chips were labelled at build time too, so they kept
+    // "Halve here", "Halve" and "Double" - visible text and accessible name - after a language switch.
+    function sizePaint7562(){
+      [].forEach.call(row.querySelectorAll(".chip"),function(c){
+        var k=c.dataset.size;
+        c.setAttribute("aria-label", k==="here"?T("Halve at the playhead"):k==="half"?T("Halve the loop"):T("Double the loop"));
+        c.textContent = k==="here"?T("Halve here"):k==="half"?T("Halve"):T("Double");
+      });
+    }
+    (window.__relang=window.__relang||[]).push(sizePaint7562);
+    sizePaint7562();
     box.insertBefore(row,$("lpLoopMsg"));
     loopText();
   })();
