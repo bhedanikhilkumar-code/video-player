@@ -19,11 +19,12 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const emoji = /[\u2190-\u21FF\u2300-\u27BF\u2B00-\u2BFF\uFE0F\u{1F000}-\u{1FAFF}]/u;
   const bad = texts.filter((t) => emoji.test(t));
   assert.deepEqual(bad, [], 'no font-dependent emoji glyph is drawn on the card');
-  const streakLine = texts.find((t) => /streak/i.test(t));
+  const streakLine = texts.find((t) => /days in a row/.test(t));
   assert.ok(streakLine, 'the streak line is drawn');
-  // Round 3429 settled the wording as "30 day streak" (one run); this test is about the
-  // line being plain text, not about the plural, so it accepts either word.
-  assert.match(streakLine, /^\d+ day streaks?$/, 'the streak line reads as plain text, got "' + streakLine + '"');
+  // Round 3429 settled the wording as "30 day streak" (one run); round 7530 renamed it "30 days
+  // in a row" so the picture no longer borrows the app's goal streak words. This test is about
+  // the line being plain text, not about the wording.
+  assert.match(streakLine, /^\d+ days in a row$/, 'the streak line reads as plain text, got "' + streakLine + '"');
   assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(streakLine), 'and carries no emoji glyph, got "' + streakLine + '"');
   console.log('PASS the week card streak line is plain text: ' + streakLine);
 });
