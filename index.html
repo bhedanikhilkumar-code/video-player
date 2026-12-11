@@ -3114,9 +3114,9 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <label class="dl-chk"><input type="checkbox" id="autoPauseChk"> <span id="autoPauseT">Pause when I leave this tab</span></label>
         <label class="dl-chk"><input type="checkbox" id="crossPauseChk"> <span id="crossPauseT">Pause when another tab plays</span></label>
         <label class="dl-chk"><input type="checkbox" id="warnCloseChk312"> <span id="warnCloseT312">Warn before closing while a video plays</span></label>
-        <label class="dl-chk"><input type="checkbox" id="backNavChk"> <span id="backNavT">Back button returns to the previous video</span></label>
+        <label class="dl-chk"><input type="checkbox" id="backNavChk"> <span id="backNavT">Back button returns to the previous video (with a link open)</span></label>
         <div class="row" id="tipOnRow" style="margin-top:6px"><button class="chip" id="tipOnBtn" type="button" hidden>Show tips again</button></div>
-        <label class="dl-chk"><input type="checkbox" id="smartPrevChk"> <span id="smartPrevT">Previous restarts the video first</span></label>
+        <label class="dl-chk"><input type="checkbox" id="smartPrevChk"> <span id="smartPrevT">Previous restarts the video first (with a link open)</span></label>
         <div class="row" id="finishAtRow" style="margin:6px 0"><span class="label" id="finishAtLab">Count as finished at</span><span class="chips" id="finishAtChips"></span></div>
         <p class="hint" id="finishAtHint"></p>
         <div class="row" id="startViewRow318" style="margin:6px 0"><span class="label" id="startViewLab318">When the app opens:</span><span class="chips" id="startViewChips318"></span></div>
@@ -38675,7 +38675,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // adding one, so a long queue is not a long way back. Off by default; remembered in prefs
   // and riding the backup. Hindi and Gujarati text, What's new and feature finder included.
   Object.assign(TR_MSG, {
-    "Back button returns to the previous video": ["बैक बटन पिछले वीडियो पर लौटाए", "બેક બટન પાછલા વીડિયો પર લઈ જાય"],
+    "Back button returns to the previous video (with a link open)": ["बैक बटन पिछले वीडियो पर ले जाए (लिंक खुला होने पर)", "બેક બટન પાછલા વીડિયો પર લઈ જાય (લિંક ખુલ્લી હોય ત્યારે)"],
     "Back goes to the previous video you opened, instead of leaving the app.": ["बैक दबाने पर ऐप छोड़ने की बजाय आपका पिछला खोला हुआ वीडियो चलता है.", "બેક દબાવતાં એપ છોડવાને બદલે તમે ખોલેલો પાછલો વીડિયો ચાલે છે."],
     "Back to the previous video.": ["पिछले वीडियो पर लौटे.", "પાછલા વીડિયો પર પાછા ફર્યા."],
     "Back button on: Back returns to the previous video.": ["बैक बटन चालू: बैक पिछले वीडियो पर ले जाएगा.", "બેક બટન ચાલુ: બેક પાછલા વીડિયો પર લઈ જશે."],
@@ -38685,7 +38685,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var chk = $("backNavChk"); if (!chk || !window.history || !history.pushState) return;
     var navId = null, busy = false;
     function paint() {
-      var t = $("backNavT"); if (t) t.textContent = T("Back button returns to the previous video");
+      var t = $("backNavT"); if (t) t.textContent = T("Back button returns to the previous video (with a link open)");
       chk.setAttribute("aria-label", T("Back goes to the previous video you opened, instead of leaving the app."));
     }
     chk.checked = prefs.backNav === true;
@@ -38775,17 +38775,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // like a music player. Off by default; remembered in prefs and riding the backup. Hindi and
   // Gujarati text, What's new and feature finder included.
   Object.assign(TR_MSG, {
-    "Previous restarts the video first": ["पिछला पहले वीडियो को शुरू से चलाए", "પાછલું પહેલા વીડિયો શરૂથી ચલાવે"],
+    "Previous restarts the video first (with a link open)": ["पिछला पहले वीडियो को शुरू से चलाए (लिंक खुला होने पर)", "પાછલું પહેલા વીડિયો શરૂથી ચલાવે (લિંક ખુલ્લી હોય ત્યારે)"],
     "Press Previous again to go to the previous video.": ["पिछले वीडियो पर जाने के लिए \"पिछला\" फिर दबाएं.", "પાછલા વીડિયો પર જવા \"પાછલું\" ફરી દબાવો."],
-    "Previous restarts the video first. After 5 seconds of play, one press restarts it and a second press goes back.": ["5 सेकंड से ज़्यादा चलने के बाद एक बार दबाने पर वीडियो शुरू से चलता है, दूसरी बार दबाने पर पिछला वीडियो.", "5 સેકંડથી વધુ ચાલ્યા પછી એક વાર દબાવતાં વીડિયો શરૂથી ચાલે છે, બીજી વાર દબાવતાં પાછલો વીડિયો."],
+    "Previous restarts the video first (with a link open). After 5 seconds of play, one press restarts it and a second press goes back.": ["पिछला पहले वीडियो को शुरू से चलाए (लिंक खुला होने पर). 5 सेकंड से ज़्यादा चलने के बाद एक बार दबाने पर वीडियो शुरू से चलता है और दोबारा दबाने पर पिछले वीडियो पर जाता है.", "પાછલું પહેલા વીડિયો શરૂથી ચલાવે (લિંક ખુલ્લી હોય ત્યારે). 5 સેકન્ડથી વધુ ચાલ્યા પછી એક વાર દબાવો તો વીડિયો શરૂથી ચાલે છે અને ફરી દબાવો તો પાછલા વીડિયો પર જાય છે."],
     "Smart Previous on.": ["स्मार्ट पिछला चालू.", "સ્માર્ટ પાછલું ચાલુ."],
     "Smart Previous off.": ["स्मार्ट पिछला बंद.", "સ્માર્ટ પાછલું બંધ."]
   });
   (function () {
     var chk = $("smartPrevChk"); if (!chk) return;
     function paint() {
-      var t = $("smartPrevT"); if (t) t.textContent = T("Previous restarts the video first");
-      chk.setAttribute("aria-label", T("Previous restarts the video first. After 5 seconds of play, one press restarts it and a second press goes back."));
+      var t = $("smartPrevT"); if (t) t.textContent = T("Previous restarts the video first (with a link open)");
+      chk.setAttribute("aria-label", T("Previous restarts the video first (with a link open). After 5 seconds of play, one press restarts it and a second press goes back."));
     }
     chk.checked = prefs.smartPrev === true;
     chk.addEventListener("change", function () { prefs.smartPrev = chk.checked; savePrefs(); toast(T(chk.checked ? "Smart Previous on." : "Smart Previous off.")); });
