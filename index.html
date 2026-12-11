@@ -84857,7 +84857,13 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     if (next === en.off) { toast(T("The subtitle timing is already at its limit.") + " (" + en.off.toFixed(1) + " s)"); return; }
     en.off = next; paint(); subOffKeep314(en.off); repaint314();
     if (window.__vpSubSyncApplyFrom314) window.__vpSubSyncApplyFrom314(en.off);
-    toast(T("Timing shifted by {n}s").replace("{n}", en.off.toFixed(1)));
+    // Round 8151 fix (w2): a shift far enough earlier takes cues out of the video entirely, and the sync
+    // row beside this one says how many ("Cues removed before the start: 3") while this row's toast said
+    // only "Timing shifted by -5.0s" - two rows describing one shift, one of them leaving out what was
+    // lost. Both surfaces count from the same cues and say the same words.
+    var gone8151 = 0;
+    en.cues.forEach(function (c) { if (!(c.e + en.off > 0)) gone8151++; });
+    toast(T("Timing shifted by {n}s").replace("{n}", en.off.toFixed(1)) + (gone8151 ? " " + T("Cues removed before the start:") + " " + gone8151 : ""));
   }
   back.addEventListener("click", function () { shift314(-0.5); });
   fwd.addEventListener("click", function () { shift314(0.5); });
