@@ -72635,7 +72635,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   minus5.addEventListener("click", function () { bump(-5); });
   plus5.addEventListener("click", function () { bump(5); });
   marks();
-  reset.addEventListener("click", function () { offset = 0; apply(); subOffSave6006(0); });
+  // Round 6081 fix (w2): with no subtitle file loaded, Reset wiped the shift saved for this video
+  // and still said "Load a subtitle file first" - the user was told nothing happened while the
+  // correction they had made earlier was thrown away. It now leaves the offset and the store alone
+  // and gives the same answer as the other chips.
+  reset.addEventListener("click", function () {
+    if (!subText || !track()) { say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return; }
+    offset = 0; apply(); subOffSave6006(0);
+  });
   // Round 203: keep the corrected timing - download the shifted subtitles as a .vtt file.
   saveSub.addEventListener("click", function () {
     if (!subText || !track()) { say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return; }
