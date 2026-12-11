@@ -9,13 +9,18 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process');
 require('./round538-harness.cjs')(async({p,errors})=>{
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vp-priv6103-'));
-const clipFile=(name)=>{const f=path.join(dir,name);cp.execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','testsrc2=size=160x90:rate=10:duration=1','-c:v','libx264','-preset','ultrafast','-crf','45','-movflags','+faststart','-y',f]);return f;};
-const privateClip=clipFile('fix6103.mp4');
+const clipFile=(name)=>{const f=path.join(dir,name);cp.execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','testsrc2=size=160x90:rate=10:duration=20','-c:v','libx264','-preset','ultrafast','-crf','45','-movflags','+faststart','-y',f]);return f;};
+const privateClip=clipFile('fix6103.mp4'), publicClip=clipFile('fix6104.mp4');
 const store=k=>p.evaluate(key=>localStorage.getItem(key)||'',k);
 const setPrivate=async on=>{ await p.evaluate(v=>{const b=document.getElementById('privChk'); if(b&&b.checked!==v) b.click();},on); await p.waitForTimeout(250); };
 const play=async file=>{ await p.setInputFiles('#lpFile',file); await p.waitForTimeout(1500);
   await p.evaluate(()=>{const v=document.getElementById('lpVideo');const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});});
   await p.waitForTimeout(1200);
+  // Round 8216: a position under five seconds is not stored any more (round 8215), so the clip is long and
+  // the play head is moved past the floor - otherwise this test would prove nothing about the remembered
+  // place, only that a one-second position is refused.
+  await p.evaluate(()=>{const v=document.getElementById('lpVideo'); if (v && isFinite(v.duration) && v.duration > 16) v.currentTime = 6;});
+  await p.waitForTimeout(500);
   await p.evaluate(()=>document.getElementById('lpVideo').pause()); await p.waitForTimeout(600); };
 await setPrivate(true);
 await play(privateClip);
@@ -30,7 +35,7 @@ assert.match(hi,/यहाँ खोली गई फ़ाइल यह नह�
 const gu=await p.evaluate(k=>{window.__vpSetLangOnce('gu');return window.T(k);},key);
 assert.match(gu,/અહીં ખોલેલી ફાઇલ યાદ રાખતી નથી/,'the Gujarati hint carries the same clause: '+gu.slice(-60));
 await setPrivate(false);
-await play('/tmp/fix6104.mp4');
+await play(publicClip);
 const pos=await store('vp-lp-pos.v1');
 assert.ok(pos.indexOf('fix6104.mp4')>=0,'with private viewing off the place is still remembered: '+pos);
 assert.deepEqual(errors,[]);
