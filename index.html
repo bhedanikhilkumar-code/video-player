@@ -34657,8 +34657,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var base = T("Top rated"), nm = base, n = 2;
       while (plFind(nm) >= 0) nm = base + " (" + (n++) + ")";
       var items = pool.slice(0, 50).map(function (x) { return { id: x.id, title: x.title }; });
+      // Round 7395 fix: the best 50 rated videos went in and the rest were dropped without a word, while every other
+      // 50-cap path in the app names its left-out count.
+      var over255 = pool.length - items.length;
       playlists.push({ name: nm.slice(0, 40), items: items }); savePlaylists(); renderPlaylists();
-      toast(T("Saved the playlist") + ": " + nm);
+      toast(T("Saved the playlist") + ": " + nm + (over255 ? " \u00b7 " + T("A playlist holds up to 50 videos - the other ") + over255 + " " + T("were left out.") : ""));
     });
   })();
 
