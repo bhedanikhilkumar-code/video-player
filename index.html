@@ -72839,7 +72839,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + '<p class="hint" id="scSheetFindNone" role="status" aria-live="polite" hidden></p>'
       + '<p class="hint" id="scSheetFindCount" role="status" aria-live="polite" hidden></p>'
       + '<ul class="sc-help-list">' + (ul ? ul.innerHTML : "") + '</ul>'
-      + '<button type="button" id="scHelpClose" class="sc-help-close"></button></div>';
+      + '<div class="sc-help-foot"><button type="button" id="scHelpClose" class="sc-help-close"></button></div></div>';
     // Round 5915 fix (w2): the sheet lists the app's own keys and said nothing about the keys
     // the reader added, so the one place to look up a shortcut was the one place their own
     // keys were missing. The list of them goes at the end of the sheet.
@@ -80056,7 +80056,13 @@ details.dl-more > summary::after,
    the last thing in that scroll - about 2,600px below the fold on a phone, with no backdrop tap to fall
    back on, so the only quick way out was a hardware Escape key. The button is pinned to the bottom edge
    of the card and centred, so it is always one tap away and the list scrolls under it. */
-#scHelpOverlay .sc-help-close { position: sticky; bottom: 0; display: block; margin: 12px auto 0; z-index: 2; }
+#scHelpOverlay .sc-help-foot { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: center; padding: 10px 0 2px; margin-top: 6px;
+  background: linear-gradient(160deg, rgba(255,255,255,.86), rgba(255,255,255,.66)); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
+:root[data-theme="dark"] #scHelpOverlay .sc-help-foot { background: linear-gradient(160deg, rgba(38,34,38,.92), rgba(28,24,27,.84)); }
+/* Round 3500 (worker 4): round 3497 pinned Close to the bottom of the scrolling card, which left the row behind it split
+   either side of the floating pill - the words ran to the pill, stopped, and carried on past it. The pill sits in a footer
+   bar now, with the card's own glass behind it, so the list ends at one clean edge. */
+#scHelpOverlay .sc-help-close { margin: 0; }
 /* Round 3499 (worker 4): the sheet's Close is the one way out of a modal on a touch screen, and it
    measured 41px tall - under the 44px line every other control in the app holds. It holds it too. */
 #scHelpOverlay .sc-help-close { min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
