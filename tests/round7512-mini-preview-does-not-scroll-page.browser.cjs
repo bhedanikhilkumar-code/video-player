@@ -53,6 +53,10 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   await tap(preview[0],preview[1]);
   const clicks=await p.evaluate(()=>window.__clicks7512);
   assert.ok(clicks.length>=1,`a tap on the preview still fires a click (got ${JSON.stringify(clicks)})`);
+  // Round 7636: a tap on the preview now grows the player back, and that grow scrolls the player into
+  // view - the tap is no longer inert. Put the page back where this test put it before the next swipe.
+  await p.evaluate(()=>window.scrollTo(0,300));
+  await p.waitForTimeout(700);
 
   // the control row still scrolls under a finger, and a chip still answers a tap
   const row=await p.evaluate(()=>{const t=document.getElementById('miniTools');const r=t.getBoundingClientRect();return {box:[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)],scrollTop:t.scrollTop};});

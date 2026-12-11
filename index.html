@@ -528,6 +528,16 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
 #miniTools { display:none; padding:8px; background:var(--bg); gap:8px; justify-content:flex-end; }
 #playerDock.is-mini { position:fixed; inset:auto calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) auto; margin:0; padding:0; border:0; width:min(360px, calc(100vw - 32px)); z-index:80; border-radius:16px; background:var(--bg); box-shadow:0 8px 40px #0005; overflow:hidden; }
 #playerDock.is-mini #frameBox { margin:0; border-radius:0; min-height:200px; }
+/* Round 7636 (vp-dock-tap-7636): a tap on the docked preview grows the player back. The preview is a
+   YouTube iframe, and a tap inside a cross-origin frame never reaches this document, so the round-7557
+   double tap on #frameBox could not fire for a real finger - measured at 320px, the iframe and the frame
+   box are the same rect and every point in the preview resolves to IFRAME. A transparent layer over the
+   preview takes the tap and hands it to the "Back to player" chip's own path. Car mode and the two
+   dock-filling cards keep the iframe itself: there the dock is the video surface, not a preview. */
+#playerDock.is-mini #frameBox{position:relative}
+#miniTap7636{position:absolute;inset:0;z-index:6;display:none;background:transparent;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#playerDock.is-mini #miniTap7636{display:block}
+html.car-video432 #playerDock.is-mini #miniTap7636,html.switch-open431 #playerDock.is-mini #miniTap7636,html.dwell-open432 #playerDock.is-mini #miniTap7636{display:none}
 #playerDock.is-mini #miniTools { display:flex; }
 @media(max-width:480px) { #playerDock.is-mini { right:calc(8px + env(safe-area-inset-right,0px)); bottom:calc(8px + env(safe-area-inset-bottom,0px)); width:min(320px,calc(100vw - 16px)); } }
 /* Round 3344: on a phone held sideways the mini player is taller than the screen, so its
@@ -12091,6 +12101,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       }
       lastTap7557 = now; lastX7557 = e.clientX; lastY7557 = e.clientY;
     }, true);
+    // Round 7636: the layer that a real thumb can actually hit. It sits over the preview only while the
+    // player is docked, so a single tap grows the player back; a tap on a chip is still the chip's, and the
+    // double tap above keeps working where the frame box itself is reachable (a device file's own video).
+    var tapOv7636 = document.createElement("div");
+    tapOv7636.id = "miniTap7636";
+    tapOv7636.setAttribute("aria-hidden", "true");
+    frameBox.appendChild(tapOv7636);
+    tapOv7636.addEventListener("click", function () {
+      if (!playerDock.classList.contains("is-mini")) return;
+      var back7636 = $("miniBack");
+      if (back7636) back7636.click();
+    });
   })();
   $("miniBack").addEventListener("click", function(e) { miniBackLock = true; setTimeout(function () { miniBackLock = false; updateMini(); }, 2500); setMini(false); if (e && e.detail === 0) dockFocusBack7516(); playerSlot.scrollIntoView({block:"center", behavior:window.vpReducedMotion()?"auto":"smooth"}); });
   $("miniClose").addEventListener("click", function(e) { miniDismissed = true; send("pauseVideo"); setMini(false); if (e && e.detail === 0) dockFocusBack7516(); });

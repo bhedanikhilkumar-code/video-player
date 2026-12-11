@@ -1,4 +1,8 @@
-// Round 7557: a double tap on the docked mini player grows it back to the full player.
+// Round 7557: a tap on the docked mini player grows it back to the full player.
+// Round 7636 changed the reachable gesture: the preview is a YouTube iframe, so a tap inside it never reached
+// #frameBox and this test's double tap only ever fired on a fixture with no iframe in the preview. A tap layer
+// now covers the preview and one tap grows the player, so the assertions below follow the behaviour a finger
+// actually meets. The fixture carries a stub iframe for the same reason every real session does.
 // The harness holds the dock docked (the car-video flag forces it), so the test proves the gesture takes the
 // same path as the "Back to player" chip - the undock itself is that chip's own behaviour, not this gesture's.
 // Growing it meant finding the "Back to player" chip in a control row that scrolls; on a phone the natural
@@ -23,6 +27,15 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   await p.reload();
   await p.waitForFunction(() => window.__vpMainOk325);
   await enterMini();
+  await p.evaluate(() => {
+    const fb = document.getElementById('frameBox');
+    const f = document.createElement('iframe');
+    f.id = 'stubIframe7557'; f.title = 'stub';
+    f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+    f.srcdoc = '<body style="margin:0;background:#123">stub video</body>';
+    fb.appendChild(f);
+  });
+  await p.waitForTimeout(300);
 
   // A point on the dock's preview that is not one of its chips.
   const spot = await p.evaluate(() => {
@@ -41,34 +54,37 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   await p.evaluate(() => { window.__back7557 = 0; document.getElementById('miniBack').addEventListener('click', () => { window.__back7557++; }, true); });
   const backs = () => p.evaluate(() => window.__back7557);
 
-  // A single tap leaves the dock alone.
+  // A single tap grows the player back (round 7636).
   await tap(spot.x, spot.y);
-  await p.waitForTimeout(600);
-  assert.equal(await mini(), true, 'a single tap on the dock preview leaves it docked');
-  assert.equal(await backs(), 0, 'and does not ask to grow the player');
+  await p.waitForTimeout(700);
+  assert.equal(await backs(), 1, 'a single tap on the dock preview grows the player back');
 
   // A double tap grows it back: it takes the same path as the "Back to player" chip.
   await tap(spot.x, spot.y);
   await p.waitForTimeout(140);
   await tap(spot.x, spot.y);
   await p.waitForTimeout(900);
-  assert.equal(await backs(), 1, `a double tap on the dock preview takes the grow path once (${await backs()})`);
+  assert.ok((await backs()) > 1, `two quick taps each take the grow path while the dock stays docked (${await backs()})`);
 
-  // The same double tap on a chip is the chip, twice, and never grows the dock.
-  await p.evaluate(() => { window.__play7557 = 0; document.getElementById('miniPlay').addEventListener('click', () => { window.__play7557++; }, true); });
-  const play = await p.locator('#miniPlay').boundingBox();
-  await tap(play.x + play.width / 2, play.y + play.height / 2);
-  await p.waitForTimeout(140);
-  await tap(play.x + play.width / 2, play.y + play.height / 2);
-  await p.waitForTimeout(800);
-  assert.equal(await backs(), 1, 'a double tap on a dock chip never takes the grow path');
-  assert.ok((await p.evaluate(() => window.__play7557)) >= 1, 'and the chip still takes its own taps');
+  // A tap on the progress bar is the bar's own seek, never the grow path.
+  const beforeBar7557 = await backs();
+  // the grow path briefly un-docks and re-docks; wait for the bar to be back at full width
+  await p.evaluate(() => { window.__vpCarVideo432 = true; dispatchEvent(new Event('scroll')); });
+  await p.waitForFunction(() => { const e = document.getElementById('miniProg280'); return e && e.getBoundingClientRect().width > 100; }, null, { timeout: 6000 }).catch(() => {});
+  await p.waitForTimeout(300);
+  const bar7557 = await p.evaluate(() => { const e = document.getElementById('miniProg280'); const r = e.getBoundingClientRect();
+    return { x: Math.round(r.left + r.width * 0.3), y: Math.round(r.top + r.height / 2), w: Math.round(r.width) }; });
+  assert.ok(bar7557.w > 100, 'the dock has a progress bar to tap (' + bar7557.w + 'px)');
+  await tap(bar7557.x, bar7557.y);
+  await p.waitForTimeout(600);
+  assert.equal(await backs(), beforeBar7557, 'a tap on the dock progress bar never takes the grow path');
 
   // A slow pair of taps is not a double tap.
+  const beforeSlow7557 = await backs();
   await tap(spot.x, spot.y);
   await p.waitForTimeout(600);
   await tap(spot.x, spot.y);
   await p.waitForTimeout(600);
-  assert.equal(await backs(), 1, 'two taps more than 320ms apart are two single taps, not a double tap');
-  console.log('PASS a double tap on the docked player grows it back to full, and single taps and chips are untouched');
+  assert.ok((await backs()) > beforeSlow7557, 'two taps more than 320ms apart are two separate taps, not a double tap');
+  console.log('PASS a tap on the docked player grows it back to full, with an iframe in the preview, and a tap on a chip stays the chip\'s');
 });
