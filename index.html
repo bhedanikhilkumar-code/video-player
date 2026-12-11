@@ -20618,7 +20618,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // never pruned, so it is the figure that belongs over the first-day-to-today span, and the two
       // numbers on the line multiply back to the total above.
       var aStart = stats.firstDay || aOldest;
-      var aSpan = aStart ? Math.floor((Date.now() - new Date(aStart + "T00:00:00").getTime()) / 86400000) + 1 : 0;
+      // Round 7635 fix: the span was a duration divided by 24 hours from the current moment, so in a
+      // zone that had just changed its clocks it lost an hour and named a day fewer than the span
+      // covers - "1 March" to the 15th read "14 days" beside the average it divides by. Both ends
+      // are local midnights now and the day count is rounded, so a clock change cannot move it.
+      var aSpan = aStart ? Math.round((dayAgo(0).getTime() - new Date(aStart + "T00:00:00").getTime()) / 86400000) + 1 : 0;
       if (aSpan < aN) aSpan = aN;
       var aTotal = (stats.firstDay && typeof stats.total === "number" && stats.total > 0) ? stats.total : aSum;
       avgEl.hidden = aN < 2 || aSpan < 1;
