@@ -64,6 +64,10 @@ time produced "rgb(198,198,236) is 1.65:1" for a badge-contrast test that passes
 alone in 38 seconds - a plausible number, and exactly the kind of red someone
 spends a round chasing. A false red costs work and teaches people to distrust
 the whole sweep, which is the same damage a permanently-red test does from the
-other side. Text assertions can be parallelised; anything that measures pixels,
-geometry, timing or contrast runs by itself, and no red counts as a defect until
-it fails alone.
+other side. So: measuring and timing-sensitive tests run alone; text assertions
+may share a process only where it has been shown to hold for that group; and no
+red counts as a defect until it fails alone. Two at a time was still too many
+for one timing test that passes in 33 seconds by itself - a page heavy enough to
+distort a timing test at two boots is heavy enough to distort a text test that
+waits on rendering. The cost of being strict is wall-clock time; the cost of
+being permissive is a red somebody chases.
