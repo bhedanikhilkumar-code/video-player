@@ -66842,7 +66842,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (!vid || !phText) return;
     var basePh = phText.textContent, wrote = null, lastLine = "";
     function fmtSec3438(x) { x = Math.max(0, Math.floor(x || 0)); var m = Math.floor(x / 60), sec = x % 60; return m + ":" + (sec < 10 ? "0" : "") + sec; }
-    function fileName3438() { var f = $("lpFile"); return (f && f.files && f.files.length) ? f.files[0].name : ""; }
+    // With more than one file chosen, the app plays whichever row is active in its own queue, so the name has
+    // to come from that row - reading the first file in the input named the wrong file after Next.
+    function fileName3438() {
+      var act = document.querySelector("#lpQueue button.chip.active");
+      if (act && act.__vpQueueFile445) return act.__vpQueueFile445.name;
+      var f = $("lpFile"); return (f && f.files && f.files.length) ? f.files[0].name : "";
+    }
     function paintLocalDock3438() {
       var nm = fileName3438();
       var filesLeft = (function () { var f = $("lpFile"); return !!(f && f.files && f.files.length); })();
@@ -66865,6 +66871,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     vid.addEventListener("play", paintLocalDock3438);
     vid.addEventListener("emptied", paintLocalDock3438);
     vid.addEventListener("error", paintLocalDock3438);
+    document.addEventListener("vp-local-queue443", paintLocalDock3438);
     paintLocalDock3438();
   })();
   var ctx = null, node = null, curUrl = null, eqNodes = null, nightNode = null, panNode = null, monoNode = null, hallConv285 = null, hallWet285 = null, wideSplit287 = null, wideMerger287 = null, wideWet287 = null, vcutSplit300 = null, vcutMatrix300 = null, dbSplit302 = null, dbMatrix302 = null;
