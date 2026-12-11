@@ -19439,6 +19439,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   var libBackupMsg = $("libBackupMsg");
   // Round 8225: rows a restore has to leave out - an id that is not an 11-character id - counted once, for the
   // question before an import and the line after it. The ledger the storage card keeps is fed by the same value.
+  // Round 8235: "is this playlist already here" - one comparison, asked by the question before an import, by the
+  // import's own push path, and by the count of videos the cap would drop. It answers only that question: the name
+  // and the row ids are what the caller has already worked out.
+  function plAlreadyHere8235(name, ids, playlists) {
+    return (Array.isArray(playlists) ? playlists : []).some(function (q) {
+      return q && q.name === name && q.items.length === ids.length && q.items.every(function (it, ix) { return it.id === ids[ix]; });
+    });
+  }
   function leftOutRows8225(d) {
     var n = 0;
     var lists = [d && d.queue, d && (Array.isArray(d.favourites) ? d.favourites : d && d.favs), d && d.later, d && d.history];
@@ -19865,7 +19873,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           var items = uniqPl7340.slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; });
           // Round 207 fix: importing the same backup twice used to add every playlist again as "Name (2)", "Name (3)".
           // A playlist with the same name and the same videos in the same order is already here - skip it.
-          if (playlists.some(function (q) { return q.name === nm && q.items.length === items.length && q.items.every(function (it, ix) { return it.id === items[ix].id; }); })) return;
+          if (plAlreadyHere8235(nm, items.map(function (it) { return it.id; }), playlists)) return;
           // Round 8234: nothing readable in it means nothing to add - an empty playlist named after a list the
           // person cannot fill is work they have to notice and delete.
           if (!items.length) return;
@@ -34549,7 +34557,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
     rd.onload=function(){var d=null;try{d=parseBackupSecurity(rd.result);}catch(er){libBackupMsg.textContent=T('That file could not be read. Use a backup file made by this app.');return;}
       if(!d||typeof d!=='object'||typeof window.vpConfirm!=='function'){go();return;}
       var fv=Array.isArray(d.favourites)?d.favourites:d.favs;
-      var pn=0;(Array.isArray(d.playlists)?d.playlists:[]).forEach(function(p){if(!p||typeof p.name!=='string'||!Array.isArray(p.items))return;var items=p.items.filter(validItem);/* Round 8234: a playlist with nothing readable in it is not added, so it is not promised either. */if(!items.length)return;var same=playlists.some(function(q){return q.name===p.name&&q.items.length===items.length&&q.items.every(function(it,ix){return it.id===items[ix].id;});});if(!same&&playlists.length+pn<PL_MAX)pn++;});
+      var pn=0;(Array.isArray(d.playlists)?d.playlists:[]).forEach(function(p){if(!p||typeof p.name!=='string'||!Array.isArray(p.items))return;var items=p.items.filter(validItem);/* Round 8234: a playlist with nothing readable in it is not added, so it is not promised either. */if(!items.length)return;/* Round 8235: the same comparison the import asks. */var same=plAlreadyHere8235(p.name,items.map(function(it){return it.id;}),playlists);if(!same&&playlists.length+pn<PL_MAX)pn++;});
       // Round 8233: a history row marked keep goes past the cap in the import, so the preview must count it apart
       // from the rows the cap can refuse - otherwise a device at its cap is told "History +0" and then receives them,
       // and the refused count claims rows that are not refused at all.
@@ -34578,8 +34586,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
         var seen8230 = {}, ids8230 = [];
         p.items.forEach(function (x) { if (!validItem(x) || seen8230[x.id]) return; seen8230[x.id] = 1; ids8230.push(x.id); });
         var kept8230 = ids8230.slice(0, 50);
-        var here8230 = playlists.some(function (q) { return q.name === p.name && q.items.length === kept8230.length && q.items.every(function (it, ix) { return it.id === kept8230[ix]; }); });
-        if (here8230) return;
+        if (plAlreadyHere8235(p.name, kept8230, playlists)) return;
         if (ids8230.length > 50) plDrop8230 += ids8230.length - 50;
       });
       var preText8224 = parts.length ? T('This backup file would add') + ': ' + parts.join(', ') + '.' : '';
