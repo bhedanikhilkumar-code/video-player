@@ -20758,6 +20758,20 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       if (earliest) stats.firstDay = earliest;
     }
   }
+  // Round 7652 note (no behaviour change): two clock-skew edges in these stored day keys are known and
+  // deliberately left. Both need a deliberate clock change - the device set forward, something watched,
+  // then set back - so neither is reachable by ordinary use.
+  // 1. A day stamped after today. Its time counts in "This month" and in the saved file's By month row,
+  //    because both sum every stored day of the month, but it has no square in the watch calendar (which
+  //    stops at today) and no row in the month report's By day list (which runs 1..today) - so that
+  //    report's total can exceed the sum of its own day rows.
+  // 2. A firstDay after today, stamped by the same forward clock and then left behind by the rollback.
+  //    "Watching since" prints that future date.
+  // Why they are left alone: clamping the future day out of the month total would make "This month"
+  // disagree with the saved file and the month report instead - trading a rare wrong figure for a common
+  // one - and the day is real watching on a device whose clock was wrong, so dropping it invents a
+  // different wrong answer. If either is ever worth fixing, fix it where the day is stamped (refuse a
+  // day after today), not in the totals that already hold it.
   var lastStatId = null, lastStatT = -1, lastPlayId = null, lastStatSave = 0, statsDirty = false;
   function saveStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
   function statsRec(id) {
