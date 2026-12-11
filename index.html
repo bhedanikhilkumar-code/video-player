@@ -7795,8 +7795,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!lib.queue.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
     // Round 7351: the cap skip was silent here, and when nothing fitted the message claimed everything
     // was already saved. Both are counted now, so a full list is named instead of misreported.
+    // Round 5650: like Copy list (round 5649), Save all walked the stored queue - with a search on
+    // it saved the rows the card was hiding.
+    var qRows5650 = libSearchNarrow5638(lib.queue, queueList);
+    if (!qRows5650.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
     var snap = lib.later.slice(), added = 0, full7351 = 0;
-    lib.queue.forEach(function (q) {
+    qRows5650.forEach(function (q) {
       if (findIn(lib.later, q.id) >= 0) return;
       if (lib.later.length >= 50) { full7351++; return; }
       // Round 7371 fix: the saved row was rebuilt as {id, title, ts}, so a pinned queue row (a pin the queue's
@@ -7822,8 +7826,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var queueToFavBtn = $("queueToFavBtn");
   if (queueToFavBtn) queueToFavBtn.addEventListener("click", function () {
     if (!lib.queue.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
+    // Round 5650: same for favourites - the rows on screen, not the stored queue.
+    var qRows5650 = libSearchNarrow5638(lib.queue, queueList);
+    if (!qRows5650.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
     var snapF = lib.favs.slice(), fresh = [], seenF = {};
-    lib.queue.forEach(function (q) {
+    qRows5650.forEach(function (q) {
       if (findIn(lib.favs, q.id) >= 0 || seenF[q.id]) return;
       seenF[q.id] = 1;
       // Round 7371 fix: same rebuild as the Watch later save - a pinned queue row keeps its pin in favourites.
