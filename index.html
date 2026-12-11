@@ -2508,7 +2508,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           <div class="row"><button class="chip" id="loopBtn">🔁 Loop off</button></div>
           <div class="row" id="vidRepRow" style="margin-top:8px"><span class="label" id="vidRepLab">Repeat this video:</span><span class="chips" id="vidRepChips"></span></div>
           <span class="label" id="abSecLab">Repeat a section (A-B loop)</span>
-          <div class="row">
+          <div class="row" id="abSecRow" role="group" aria-labelledby="abSecLab">
             <button class="chip" id="aBtn">Set A</button>
             <button class="chip" id="bBtn">Set B</button>
             <button class="chip" id="abClearBtn">Clear</button><button class="chip" id="abLast10Btn" type="button">⏪ Last 10s</button><button class="chip" id="abBEndBtn" type="button">B = end</button><button class="chip" id="abMarkBtn" type="button">🔖 Loop to moment</button><button class="chip" id="abLinkBtn298" type="button">🔗 Copy loop link</button>
