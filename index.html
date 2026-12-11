@@ -47179,8 +47179,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       btn.classList.toggle("active", prefs.lpSpdMem299 === true);
     }
     btn.addEventListener("click", function () {
-      prefs.lpSpdMem299 = !prefs.lpSpdMem299; savePrefs(); paint299s();
-      toast(prefs.lpSpdMem299 ? T("Each file keeps the speed you last set for it.") : T("Per-file speed memory off."));
+      prefs.lpSpdMem299 = !prefs.lpSpdMem299; var okSpd7464 = savePrefs(); paint299s();
+      if (okSpd7464 !== false) toast(prefs.lpSpdMem299 ? T("Each file keeps the speed you last set for it.") : T("Per-file speed memory off."));
     });
     sp.addEventListener("click", function (e) {
       var c = e.target && e.target.closest ? e.target.closest(".chip") : null;
@@ -47260,8 +47260,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       btn301.classList.toggle("active", prefs.lpVolMem301 === true);
     }
     btn301.addEventListener("click", function () {
-      prefs.lpVolMem301 = !prefs.lpVolMem301; savePrefs(); paint301v();
-      toast(prefs.lpVolMem301 ? T("Each file keeps the volume you last set for it.") : T("Per-file volume memory off."));
+      prefs.lpVolMem301 = !prefs.lpVolMem301; var okVol7464 = savePrefs(); paint301v();
+      if (okVol7464 !== false) toast(prefs.lpVolMem301 ? T("Each file keeps the volume you last set for it.") : T("Per-file volume memory off."));
     });
     gain301.addEventListener("input", function () {
       if (!prefs.lpVolMem301) return;
@@ -47336,8 +47336,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       eqBtn302.classList.toggle("active", prefs.lpEqMem302 === true);
     }
     eqBtn302.addEventListener("click", function () {
-      prefs.lpEqMem302 = !prefs.lpEqMem302; savePrefs(); paint302e();
-      toast(prefs.lpEqMem302 ? T("Each file keeps the bass, middle and treble you last set for it.") : T("Per-file EQ memory off."));
+      prefs.lpEqMem302 = !prefs.lpEqMem302; var okEq7464 = savePrefs(); paint302e();
+      if (okEq7464 !== false) toast(prefs.lpEqMem302 ? T("Each file keeps the bass, middle and treble you last set for it.") : T("Per-file EQ memory off."));
     });
     function eqmemNote302() {
       if (!prefs.lpEqMem302) return;
