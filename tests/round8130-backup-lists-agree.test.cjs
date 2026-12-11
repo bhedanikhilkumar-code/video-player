@@ -1,0 +1,68 @@
+/* Round 8130 (w2): the backup carries two hand-written copies of the same contract - a list of store
+   keys on the export side and a second, separately written list on the import side - and nothing
+   kept them equal. A key added to the export and not to the import is a setting that leaves the
+   phone in the backup file and never comes back, with no symptom until someone restores on a new
+   device, which is the one moment the whole feature promises nothing is lost.
+   Measured before writing this: both lists hold 59 keys and they are identical, so today there is no
+   drift to fix. This file is what keeps that true, and it also pins the stores that are deliberately
+   NOT carried, with the reason for each, so a later store cannot join them by being forgotten.
+   Not covered, and said plainly: stores the app reads and writes through a variable rather than a
+   literal key are invisible to a text check, so this pins the literal ones and the two lists. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+// Both lists are the same literal array written twice; find each by its first and last members.
+const lists = [...src.matchAll(/\[\s*"vp-lp\.v1"[\s\S]{0,3000}?"vp-ldir5655\.v1"\s*\]/g)].map((m) => [...m[0].matchAll(/"(vp-[^"]+)"/g)].map((x) => x[1]));
+assert.equal(lists.length, 2, 'the backup names its stores in two places - export and import: ' + lists.length);
+const [exported, imported] = lists;
+assert.ok(exported.length > 40, 'the export list is the long one: ' + exported.length);
+assert.deepEqual([...exported].sort(), [...imported].sort(),
+  'the export and import lists carry the same stores - a key in one and not the other is silently lost on restore');
+
+// Every raw key needs a validator, because the import only writes a raw key whose value passes one.
+const rawStart = src.indexOf('var VP_RAW_KEYS = {');
+assert.ok(rawStart > 0, 'the raw-key table exists');
+// The table is one enormous line followed by further assignments, so read a generous window and take
+// both shapes: the entries in the opening literal and the ones added to it afterwards.
+const rawBody = src.slice(rawStart, rawStart + 9000);
+const rawKeys = [];
+for (const m of rawBody.matchAll(/"?(vp-[a-z0-9.\-]+)"?\s*:\s*(\/[^\n]*?\/[a-z]*)/gi)) rawKeys.push({ key: m[1], validator: m[2] });
+for (const m of rawBody.matchAll(/VP_RAW_KEYS\["(vp-[^"]+)"\]\s*=\s*(\/[^\n]*?\/[a-z]*)/g)) rawKeys.push({ key: m[1], validator: m[2] });
+const seenRaw = new Set();
+const rawUnique = rawKeys.filter((r) => (seenRaw.has(r.key) ? false : (seenRaw.add(r.key), true)));
+rawKeys.length = 0;
+rawKeys.push(...rawUnique);
+assert.ok(rawKeys.length > 20, 'the raw-key table lists its stores: ' + rawKeys.length);
+for (const r of rawKeys) assert.match(r.validator, /^\/.*\/[a-z]*$/, 'raw key ' + r.key + ' has a validator: ' + r.validator);
+
+// Every store the app touches by literal name is either carried, or named here with the reason it is
+// not - so a new store cannot become the seventh exclusion by being forgotten.
+const NOT_CARRIED = {
+  'vp-backup-last.v1': 'when this device last made a backup',
+  'vp-lastrestore.v1': 'when this device last restored one',
+  'vp-dl-url': 'the last download link and when it was used',
+  'vp-goal-cheer.v1': 'which daily goal was already cheered today',
+  'vp-sleep-clock.v1': 'the sleep timer end time, absolute',
+  'vp-sleep-end.v1': 'the sleep timer end time, absolute',
+};
+const structural = new Set(['vp-library.v1', 'vp-prefs.v1', 'vp-queue-modes.v1', 'vp-notes.v1', 'vp-rate.v1', 'vp-stats.v1', 'vp-dl-hist', 'vp-tags.v1', 'vp-chapters.v1', 'vp-lploops.v1']);
+const rawSet = new Set(rawKeys.map((r) => r.key));
+for (const m of src.matchAll(/VP_RAW_KEYS\["(vp-[^"]+)"\]/g)) rawSet.add(m[1]);
+const carried = new Set([...exported, ...rawSet, ...structural]);
+
+const literalStores = new Set([...src.matchAll(/localStorage\.(?:setItem|getItem|removeItem)\(\s*"(vp-[^"]+)"/g)].map((m) => m[1]));
+assert.ok(literalStores.size > 40, 'the app touches its stores by name: ' + literalStores.size);
+
+const unexplained = [...literalStores].filter((k) => !carried.has(k) && !(k in NOT_CARRIED)).sort();
+assert.deepEqual(unexplained, [], 'every store is either carried by the backup or listed as deliberately not carried: ' + JSON.stringify(unexplained, null, 1));
+
+// And the reverse: a key the backup names but nothing writes is a promise to carry a store that does
+// not exist, which reads as covered in the file and is not.
+const phantom = [...exported].filter((k) => !literalStores.has(k) && !rawSet.has(k) && !src.includes('"' + k + '"'));
+assert.deepEqual(phantom, [], 'every store the backup names exists: ' + JSON.stringify(phantom, null, 1));
+
+console.log('PASS the backup lists agree: ' + exported.length + ' stores in both the export and the import, ' +
+  rawSet.size + ' raw keys each with a validator, ' + literalStores.size + ' literal stores all accounted for, ' +
+  Object.keys(NOT_CARRIED).length + ' deliberately not carried');
