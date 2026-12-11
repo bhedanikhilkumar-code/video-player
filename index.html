@@ -21553,20 +21553,37 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "Badges unlocked": ["बैज खुले", "બૅજ ખુલ્યા"]
   });
   var BADGES = [
-    { id: "first", icon: "\uD83C\uDFAC", label: "First watch", hint: "Play your first video", test: function () { return stats.plays >= 1; } },
-    { id: "ten", icon: "\uD83D\uDD1F", label: "10 plays", hint: "Play 10 videos", test: function () { return stats.plays >= 10; } },
-    { id: "cent", icon: "\uD83D\uDCAF", label: "100 plays", hint: "Play 100 videos", test: function () { return stats.plays >= 100; } },
-    { id: "hour1", icon: "\u23F1\uFE0F", label: "One hour", hint: "Watch 1 hour in total", test: function () { return fmtWatchSeconds7515(stats.total) >= 3600; } },
-    { id: "hour10", icon: "\uD83C\uDFD4\uFE0F", label: "Ten hours", hint: "Watch 10 hours in total", test: function () { return fmtWatchSeconds7515(stats.total) >= 36000; } },
-    { id: "early", icon: "\uD83C\uDF05", label: "Early bird", hint: "Watch something between 5 and 9 in the morning", test: function () { var n = 0, h; for (h = 5; h < 9; h++) n += Math.floor((stats.hours && stats.hours[h]) || 0); return n > 0; } /* Round 3489 fix: a fraction of a second in the morning earned this badge while the hours line above called that hour empty. */ },
-    { id: "owl", icon: "\uD83E\uDD89", label: "Night owl", hint: "Watch something between 10 at night and 4 in the morning", test: function () { var n = 0, h; for (h = 22; h < 24; h++) n += Math.floor((stats.hours && stats.hours[h]) || 0); for (h = 0; h < 4; h++) n += Math.floor((stats.hours && stats.hours[h]) || 0); return n > 0; } /* Round 3489 fix: same as the early bird badge - whole seconds only. */ },
-    { id: "streak3", icon: "\uD83D\uDD25", label: "3-day streak", hint: "Watch on 3 days in a row", test: function () { return badgeWatchStreak() >= 3; } },
-    { id: "streak7", icon: "\uD83D\uDCC5", label: "7-day streak", hint: "Watch on 7 days in a row", test: function () { return badgeWatchStreak() >= 7; } },
-    { id: "marathon", icon: "\uD83C\uDFC6", label: "Marathon day", hint: "Watch 3 hours on one day", test: function () { var m = 0; if (stats.days) Object.keys(stats.days).forEach(function (k) { m = Math.max(m, fmtWatchSeconds7515(stats.days[k] || 0)); }); return m >= 10800; } },
-    { id: "star5", icon: "\u2B50", label: "Collector", hint: "Save 5 favourites", test: function () { return lib.favs.length >= 5; } },
-    { id: "fan3", icon: "\uD83D\uDCFA", label: "Channel fan", hint: "Save 3 channels with the star", test: function () { return typeof vpChans !== "undefined" && !!vpChans && vpChans.length >= 3; } },
-    { id: "plan5", icon: "\uD83D\uDCDA", label: "Big planner", hint: "Keep 5 videos in Watch later", test: function () { return lib.later.length >= 5; } }
+    { id: "first", icon: "\uD83C\uDFAC", label: "First watch", rule: "Earned at your first play", test: function () { return stats.plays >= 1; } },
+    { id: "ten", icon: "\uD83D\uDD1F", label: "10 plays", rule: "Earned at your tenth play", test: function () { return stats.plays >= 10; } },
+    { id: "cent", icon: "\uD83D\uDCAF", label: "100 plays", rule: "Earned at your hundredth play", test: function () { return stats.plays >= 100; } },
+    { id: "hour1", icon: "\u23F1\uFE0F", label: "One hour", rule: "Earned at 1 hour watched in total", test: function () { return fmtWatchSeconds7515(stats.total) >= 3600; } },
+    { id: "hour10", icon: "\uD83C\uDFD4\uFE0F", label: "Ten hours", rule: "Earned at 10 hours watched in total", test: function () { return fmtWatchSeconds7515(stats.total) >= 36000; } },
+    { id: "early", icon: "\uD83C\uDF05", label: "Early bird", rule: "Earned at a second watched between 5 and 9 in the morning", test: function () { var n = 0, h; for (h = 5; h < 9; h++) n += Math.floor((stats.hours && stats.hours[h]) || 0); return n > 0; } /* Round 3489 fix: a fraction of a second in the morning earned this badge while the hours line above called that hour empty. */ },
+    { id: "owl", icon: "\uD83E\uDD89", label: "Night owl", rule: "Earned at a second watched between 10 at night and 4 in the morning", test: function () { var n = 0, h; for (h = 22; h < 24; h++) n += Math.floor((stats.hours && stats.hours[h]) || 0); for (h = 0; h < 4; h++) n += Math.floor((stats.hours && stats.hours[h]) || 0); return n > 0; } /* Round 3489 fix: same as the early bird badge - whole seconds only. */ },
+    { id: "streak3", icon: "\uD83D\uDD25", label: "3-day streak", rule: "Earned on 3 days in a row with watching", test: function () { return badgeWatchStreak() >= 3; } },
+    { id: "streak7", icon: "\uD83D\uDCC5", label: "7-day streak", rule: "Earned on 7 days in a row with watching", test: function () { return badgeWatchStreak() >= 7; } },
+    { id: "marathon", icon: "\uD83C\uDFC6", label: "Marathon day", rule: "Earned at 3 hours watched on one day", test: function () { var m = 0; if (stats.days) Object.keys(stats.days).forEach(function (k) { m = Math.max(m, fmtWatchSeconds7515(stats.days[k] || 0)); }); return m >= 10800; } },
+    { id: "star5", icon: "\u2B50", label: "Collector", rule: "Earned at 5 favourites saved", test: function () { return lib.favs.length >= 5; } },
+    { id: "fan3", icon: "\uD83D\uDCFA", label: "Channel fan", rule: "Earned at 3 channels saved with the star", test: function () { return typeof vpChans !== "undefined" && !!vpChans && vpChans.length >= 3; } },
+    { id: "plan5", icon: "\uD83D\uDCDA", label: "Big planner", rule: "Earned at 5 videos in Watch later", test: function () { return lib.later.length >= 5; } }
   ];
+  // Round 7650 feature: the rule that earns each badge, in the app's three languages. Each line is the
+  // badge's own threshold and nothing else - the same printed whole seconds the badge itself tests.
+  Object.assign(TR_MSG, {
+    "Earned at your first play": ["पहला वीडियो चलाने पर मिलता है", "પહેલું વીડિયો ચલાવવાથી મળે છે"],
+    "Earned at your tenth play": ["आपके दसवें प्ले पर मिलता है", "તમારા દસમા પ્લે પર મળે છે"],
+    "Earned at your hundredth play": ["आपके सौवें प्ले पर मिलता है", "તમારા સોમા પ્લે પર મળે છે"],
+    "Earned at 1 hour watched in total": ["कुल 1 घंटा देखने पर मिलता है", "કુલ 1 કલાક જોવાથી મળે છે"],
+    "Earned at 10 hours watched in total": ["कुल 10 घंटे देखने पर मिलता है", "કુલ 10 કલાક જોવાથી મળે છે"],
+    "Earned at a second watched between 5 and 9 in the morning": ["सुबह 5 से 9 के बीच एक सेकंड देखने पर मिलता है", "સવારે 5 થી 9 વચ્ચે એક સેકન્ડ જોવાથી મળે છે"],
+    "Earned at a second watched between 10 at night and 4 in the morning": ["रात 10 से सुबह 4 के बीच एक सेकंड देखने पर मिलता है", "રાત્રે 10 થી સવારે 4 વચ્ચે એક સેકન્ડ જોવાથી મળે છે"],
+    "Earned on 3 days in a row with watching": ["लगातार 3 दिन देखने पर मिलता है", "સળંગ 3 દિવસ જોવાથી મળે છે"],
+    "Earned on 7 days in a row with watching": ["लगातार 7 दिन देखने पर मिलता है", "સળંગ 7 દિવસ જોવાથી મળે છે"],
+    "Earned at 3 hours watched on one day": ["एक दिन में 3 घंटे देखने पर मिलता है", "એક દિવસમાં 3 કલાક જોવાથી મળે છે"],
+    "Earned at 5 favourites saved": ["5 पसंदीदा सेव करने पर मिलता है", "5 પસંદીદા સેવ કરવાથી મળે છે"],
+    "Earned at 3 channels saved with the star": ["स्टार से 3 चैनल सेव करने पर मिलता है", "સ્ટારથી 3 ચેનલ સેવ કરવાથી મળે છે"],
+    "Earned at 5 videos in Watch later": ["बाद में देखें में 5 वीडियो रखने पर मिलता है", "પછી જુઓમાં 5 વીડિયો રાખવાથી મળે છે"]
+  });
   function badgeWatchStreak() {
     // Round 3489 fix: a day counted toward the streak from a fraction of a second, so the
     // "3-day streak" badge could unlock on days the activity calendar calls "No watching" and its
@@ -21593,6 +21610,21 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     }
     if (lab) lab.textContent = T("Badges") + " \u00b7 " + T("tap one to see how to earn it");
     box.innerHTML = "";
+    // Round 7650 feature: a badge was an opaque trophy - the rule that earns it appeared only in a
+    // toast that faded, so a locked badge told you nothing you could read twice. One line under the
+    // row states the rule of the badge you tap, in the words of its own threshold, and it stays there.
+    var ruleEl = $("badgesRule");
+    if (!ruleEl && box.parentNode) {
+      ruleEl = document.createElement("p"); ruleEl.className = "hint"; ruleEl.id = "badgesRule";
+      ruleEl.setAttribute("role", "status"); ruleEl.hidden = true;
+      box.parentNode.insertBefore(ruleEl, box.nextSibling);
+    }
+    var showBadgeRule = function (b) {
+      if (!ruleEl) return;
+      ruleEl.__badge7650 = b; ruleEl.hidden = false;
+      ruleEl.textContent = T(b.label) + " \u00b7 " + T(b.rule);
+    };
+    if (ruleEl && !ruleEl.hidden && ruleEl.__badge7650) showBadgeRule(ruleEl.__badge7650);
     BADGES.forEach(function (b) {
       var on = !!prefs.badges[b.id];
       var c = document.createElement("button");
@@ -21604,9 +21636,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var ic = document.createElement("span"); ic.className = "bi"; ic.textContent = b.icon; ic.setAttribute("aria-hidden", "true");
       var tx = document.createElement("span"); tx.textContent = T(b.label);
       c.appendChild(ic); c.appendChild(tx);
-      c.title = on ? T(b.label) + " - " + T("earned!") : T(b.label) + " - " + T(b.hint);
-      c.setAttribute("aria-label", on ? T(b.label) + " - " + T("earned!") : T(b.label) + " - " + T("locked") + ": " + T(b.hint));
-      c.addEventListener("click", function () { toast(on ? "\uD83C\uDFC6 " + T(b.label) + " - " + T("earned!") : "\uD83D\uDD12 " + T(b.hint)); });
+      c.title = T(b.label) + " - " + T(b.rule);
+      // Round 7650: a locked chip still says how to earn it, in the badge's own threshold words
+      // (round 3440 asks for the rule here and for the name to be read once, so no rule repeats its label).
+      c.setAttribute("aria-label", on ? T(b.label) + " - " + T("earned!") : T(b.label) + " - " + T("locked") + ": " + T(b.rule));
+      c.addEventListener("click", function () { showBadgeRule(b); });
       box.appendChild(c);
     });
     wrap.hidden = false;
