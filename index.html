@@ -50782,9 +50782,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (lib.queue.length >= 50) { fullQ7412++; return; }
         lib.queue.push({ id: id, title: titleFor(id) }); added++;
       });
-      saveLib(); renderLib();
+      var okPick7453_1 = saveLib(); renderLib();
       var outQ7412 = fullQ7412 ? " " + fullQ7412 + " " + T("left out - the queue holds 50 videos.") : "";
-      if (added) toastUndo(T("Added to the queue") + " (" + added + ")" + outQ7412, function () { lib.queue = snapQ; saveLib(); renderLib(); }, T("Queue restored"));
+      if (added) { if (okPick7453_1 !== false) toastUndo(T("Added to the queue") + " (" + added + ")" + outQ7412, function () { lib.queue = snapQ; saveLib(); renderLib(); }, T("Queue restored")); }
       else toast(fullQ7412 ? T("The queue is full at 50 videos.") : T("Already in the queue, or the queue is full at 50."));
     });
     bPl.addEventListener("click", function () {
@@ -51319,9 +51319,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (lib.queue.length >= 50) { fullQ7412++; return; }
         lib.queue.push({ id: id, title: titleFor(id) }); added++;
       });
-      saveLib(); renderLib();
+      var okPick7453_2 = saveLib(); renderLib();
       var outQ7412 = fullQ7412 ? " " + fullQ7412 + " " + T("left out - the queue holds 50 videos.") : "";
-      if (added) toastUndo(T("Added to the queue") + " (" + added + ")" + outQ7412, function () { lib.queue = snapQ; saveLib(); renderLib(); }, T("Queue restored"));
+      if (added) { if (okPick7453_2 !== false) toastUndo(T("Added to the queue") + " (" + added + ")" + outQ7412, function () { lib.queue = snapQ; saveLib(); renderLib(); }, T("Queue restored")); }
       else toast(fullQ7412 ? T("The queue is full at 50 videos.") : T("Already in the queue, or the queue is full at 50."));
     });
     bPl.addEventListener("click", function () {
@@ -51471,9 +51471,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (lib.queue.length >= 50) { fullQ7412++; return; }
         lib.queue.push({ id: id, title: titleFor(id) }); added++;
       });
-      saveLib(); renderLib();
+      var okPick7453_3 = saveLib(); renderLib();
       var outQ7412 = fullQ7412 ? " " + fullQ7412 + " " + T("left out - the queue holds 50 videos.") : "";
-      if (added) toastUndo(T("Added to the queue") + " (" + added + ")" + outQ7412, function () { lib.queue = snapQ; saveLib(); renderLib(); }, T("Queue restored"));
+      if (added) { if (okPick7453_3 !== false) toastUndo(T("Added to the queue") + " (" + added + ")" + outQ7412, function () { lib.queue = snapQ; saveLib(); renderLib(); }, T("Queue restored")); }
       else toast(fullQ7412 ? T("The queue is full at 50 videos.") : T("Already in the queue, or the queue is full at 50."));
     });
     bPl.addEventListener("click", function () {
@@ -51606,9 +51606,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (lib.queue.length >= 50) { fullQ7411++; return; }
         lib.queue.push({ id: p.id, title: titleFor(p.id) }); added++;
       });
-      saveLib(); renderLib();
+      var okPick7453_4 = saveLib(); renderLib();
       var outQ7411 = fullQ7411 ? " " + fullQ7411 + " " + T("left out - the queue holds 50 videos.") : "";
-      if (added) toastUndo(T("Added to the queue") + " (" + added + ")" + outQ7411, function () { lib.queue = snapQ; saveLib(); renderLib(); }, T("Queue restored"));
+      if (added) { if (okPick7453_4 !== false) toastUndo(T("Added to the queue") + " (" + added + ")" + outQ7411, function () { lib.queue = snapQ; saveLib(); renderLib(); }, T("Queue restored")); }
       else toast(T("Already in the queue, or the queue is full at 50."));
     });
     bPl.addEventListener("click", function () {
@@ -51742,8 +51742,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (findIn(lib.queue, id) >= 0 || lib.queue.length >= 50) return;
         lib.queue.push({ id: id, title: titleFor(id) }); added++;
       });
-      saveLib(); renderLib();
-      if (added) toastUndo(T("Added to the queue") + " (" + added + ")", function () { lib.queue = snapQ; saveLib(); renderLib(); }, T("Queue restored"));
+      var okPick7453_5 = saveLib(); renderLib();
+      if (added) { if (okPick7453_5 !== false) toastUndo(T("Added to the queue") + " (" + added + ")", function () { lib.queue = snapQ; saveLib(); renderLib(); }, T("Queue restored")); }
       else toast(T("Already in the queue, or the queue is full at 50."));
     });
     bPl.addEventListener("click", function () {

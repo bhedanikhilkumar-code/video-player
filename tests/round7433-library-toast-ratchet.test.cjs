@@ -305,3 +305,8 @@ assert.ok(unguarded.length <= 17, 'round 7445: unguarded library toasts over the
   });
 });
 console.log('round 7445 ok: ' + unguarded.length + ' library toasts still unchecked (cap 17), all of them failure or duplicate messages');
+
+// Round 7453: the five pick-bar "Added to the queue (n)" success branches are guarded now, so the
+// cap tightens by five.
+assert.ok(unguarded.length <= 12, 'round 7453: unguarded library toasts over the 12 cap: ' + unguarded.slice(0, 8).join(' | '));
+console.log('round 7453 ok: ' + unguarded.length + ' library toasts still unchecked (cap 12), all of them failure or duplicate messages');
