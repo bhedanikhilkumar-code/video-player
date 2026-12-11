@@ -8,15 +8,18 @@ const MIME=f=>f.endsWith('.html')?'text/html':'application/octet-stream';
  // Two lanes running browser tests at the same time used to collide on this fixed port and the
  // second run died with listen EADDRINUSE, which looked like a batch of red tests. Take the
  // preferred port when it is free, otherwise ask the kernel for one and route on whatever we got.
- await new Promise((res,rej)=>{const bad=e=>{if(e&&e.code==='EADDRINUSE'){s.removeListener('error',bad);s.listen(0,res);}else rej(e);};
-  s.once('error',bad);s.listen(PORT,()=>{s.removeListener('error',bad);res();});});
+ // Round 3453: both listens are pinned to 127.0.0.1 and the browser talks to 127.0.0.1, because a
+ // wildcard listen on the fallback can silently bind IPv4 while the first server holds IPv6, and then
+ // localhost resolves to the other lane's server and the test hangs on boot instead of failing.
+ await new Promise((res,rej)=>{const bad=e=>{if(e&&e.code==='EADDRINUSE'){s.removeListener('error',bad);s.listen(0,'127.0.0.1',res);}else rej(e);};
+  s.once('error',bad);s.listen(PORT,'127.0.0.1',()=>{s.removeListener('error',bad);res();});});
  PORT=s.address().port;
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-gpu']});
  const c=await b.newContext({serviceWorkers:'block',viewport:{width:1280,height:900},forcedColors:'active'});
  const p=await c.newPage();
  const errors=[];p.on('pageerror',e=>errors.push(String(e)));
- await c.route('**/*',r=>r.request().url().startsWith('http://localhost:'+PORT)?r.continue():r.abort());
- const boot=async()=>{await p.goto('http://localhost:'+PORT+'/?cb=vh',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__vpMainOk325);};
+ await c.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:'+PORT)?r.continue():r.abort());
+ const boot=async()=>{await p.goto('http://127.0.0.1:'+PORT+'/?cb=vh',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__vpMainOk325);};
  await boot();
  await p.evaluate(()=>{localStorage.clear();localStorage.setItem('vp-tour.v1','1');
   localStorage.setItem('vp-prefs.v1',JSON.stringify({lang:'en',theme:'dark',langPick360:true,lowFxHinted:true,volume:60}));});
