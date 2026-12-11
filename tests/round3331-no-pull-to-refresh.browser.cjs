@@ -15,13 +15,22 @@ const root = path.resolve(__dirname, '..');
       r.end(fs.readFileSync(f));
     } catch (e) { r.writeHead(404); r.end(); }
   });
-  await new Promise(r => s.listen(8543, r));
+  // Two lanes can run this test at the same time: the server is pinned to IPv4 loopback, it
+  // takes the fixed port when that is free and otherwise asks the kernel for one, and the test
+  // routes on the port actually bound - a parallel run is then never a false red on EADDRINUSE
+  // (vp-free-port).
+  const origin = await new Promise((res, rej) => {
+    const done = () => res('http://127.0.0.1:' + s.address().port);
+    const bad = e => { if (e && e.code === 'EADDRINUSE') { s.removeListener('error', bad); s.listen(0, '127.0.0.1', done); } else rej(e); };
+    s.once('error', bad);
+    s.listen(8543, '127.0.0.1', () => { s.removeListener('error', bad); done(); });
+  });
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'] });
   try {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     const p = await c.newPage(), errors = [];
     p.on('pageerror', e => errors.push(e.message));
-    await p.goto('http://localhost:8543/?cb=3331', { waitUntil: 'domcontentloaded' });
+    await p.goto(origin + '/?cb=3331', { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     const res = await p.evaluate(() => {
       const rootCs = getComputedStyle(document.documentElement);
