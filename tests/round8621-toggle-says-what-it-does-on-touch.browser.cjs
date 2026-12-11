@@ -42,6 +42,13 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   assert.equal(touchTip.content, TIP, 'and the second line renders that sentence');
   assert.ok(touchTip.h > 48, 'the chip grows to hold the second line (' + touchTip.h + 'px tall)');
 
+  // ---- a phone held sideways is wider than the 560px breakpoint and still a finger: the line stays ----
+  await p.setViewportSize({ width: 844, height: 390 });
+  await p.waitForTimeout(500);
+  const wide = await tipOf('cinemaBtn');
+  assert.equal(wide.content, TIP, 'a phone in landscape still gets the line (' + JSON.stringify(wide) + ')');
+  assert.equal(await p.evaluate(() => document.documentElement.classList.contains('tipcap8621')), true, 'the touch layout stays on when a phone is sideways');
+
   // ---- a mouse: no second line, and the tooltip still says the same thing ----
   await p.setViewportSize({ width: 1280, height: 900 });
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
