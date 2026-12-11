@@ -5921,7 +5921,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     toggleLater(curId);
     shareMsg.textContent = findIn(lib.later, curId) >= 0 ? T("Saved to Watch later.") : T("Removed from Watch later.");
   });
-  if (laterClearBtn) laterClearBtn.addEventListener("click", function () { var snap = lib.later.slice(); lib.later = []; saveLib(); renderLib(); if (snap.length) toastUndo(T("Watch later list cleared"), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later list restored")); });
+  // Round 7392 fix: same for Watch later - the Clear wiped a pinned parked row silently; the toast names it now.
+  if (laterClearBtn) laterClearBtn.addEventListener("click", function () { var snap = lib.later.slice(); var pinL7392 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.later = []; saveLib(); renderLib(); if (snap.length) toastUndo(T("Watch later list cleared") + (pinL7392 ? " \u00b7 " + pinL7392 + " " + T(pinL7392 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later list restored")); });
   // Sort Watch later A to Z (round 227 new 5): the backlog parks videos in the order they
   // were saved, which is right for "what did I park first" but wrong for "where is that one
   // lecture" in a forty-video pile; the queue, playlists and favourites can already be
@@ -6379,8 +6380,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   if (favClearBtn) favClearBtn.addEventListener("click", function () {
     if (!lib.favs.length) { toast(T("No favourites yet. Load a video and tap Add to favourites.")); return; }
     var snapF = lib.favs.slice();
+    // Round 7392 fix: a pinned favourite went with the Clear too, without a word, while every other bulk clean-up in
+    // the app protects a pin. The wipe stays (Clear means clear); the toast names the pinned rows that went.
+    var pinF7392 = snapF.filter(function (x) { return x && x.pin === true; }).length;
     lib.favs = []; saveLib(); renderLib();
-    toastUndo(T("Favourites cleared"), function () { lib.favs = snapF; saveLib(); renderLib(); }, T("Favourites restored"));
+    toastUndo(T("Favourites cleared") + (pinF7392 ? " \u00b7 " + pinF7392 + " " + T(pinF7392 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { lib.favs = snapF; saveLib(); renderLib(); }, T("Favourites restored"));
   });
   (window.__relang = window.__relang || []).push(function () { if (favClearBtn) { favClearBtn.textContent = T("Clear"); favClearBtn.setAttribute("aria-label", T("Clear all favourites")); } });
   if (favClearBtn) favClearBtn.setAttribute("aria-label", T("Clear all favourites"));
