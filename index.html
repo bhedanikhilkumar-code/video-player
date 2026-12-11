@@ -21896,7 +21896,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
 
   // Watch stats: Save as text file - totals, the last 7 days and most-watched videos, made on the device.
   // Round 203: watch stats as a .csv for a spreadsheet - one row per day and one per video, on this device only.
-  Object.assign(TR_MSG, {"Save as spreadsheet (.csv)": ["स्प्रेडशीट में सेव करें (.csv)", "સ્પ્રેડશીટમાં સાચવો (.csv)"], "Watch stats saved as a spreadsheet file": ["देखने के आंकड़े स्प्रेडशीट फ़ाइल में सेव हुए", "જોવાના આંકડા સ્પ્રેડશીટ ફાઇલમાં સાચવ્યા"]});
+  Object.assign(TR_MSG, {"Save as spreadsheet (.csv)": ["स्प्रेडशीट में सेव करें (.csv)", "સ્પ્રેડશીટમાં સાચવો (.csv)"], "Watch stats saved as a spreadsheet file": ["देखने के आंकड़े स्प्रेडशीट फ़ाइल में सेव हुए", "જોવાના આંકડા સ્પ્રેડશીટ ફાઇલમાં સાચવ્યા"],
+    // Round 8504: the total row says where the day rows start, in the app's language like every other
+    // date the exports write.
+    "day rows from {date}": ["{date} से दिन की पंक्तियाँ", "{date} થી દિવસની લાઇનો"]});
   function statsCsvPaint() { var b = $("statsCsvBtn"); if (b) b.textContent = T("Save as spreadsheet (.csv)"); }
   (function () {
     var b = $("statsCsvBtn"); if (!b) return;
@@ -21905,6 +21908,14 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var ids = Object.keys(stats.videos);
       if (!stats.plays && !ids.length) { toast(T("No watch stats yet.")); return; }
       var rows = [["type", "date_or_video_id", "title", "seconds_watched", "plays", "link"]];
+      // Round 8504 fix: the file carried no row for the total the card prints, and its day rows cover
+      // only the days the device still keeps - pruneDays() drops anything older than 100 days - so a
+      // spreadsheet that added the day rows up came to less than the app's own total with nothing in
+      // the file to say why. One row carries the card's total, and names the day the day rows start so
+      // the gap is stated rather than left to the reader.
+      var csvLoc8504 = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
+      var csvDayKeys8504 = Object.keys(stats.days || {}).filter(function (d) { return Math.floor(stats.days[d] || 0) > 0; }).sort();
+      rows.push(["total", "", csvDayKeys8504.length ? T("day rows from {date}").replace("{date}", new Date(csvDayKeys8504[0] + "T00:00:00").toLocaleDateString(csvLoc8504, { day: "numeric", month: "short" })) : "", Math.floor(stats.total), stats.plays, ""]);
       // Round 3483 fix: each day, hour and video row rounded its seconds to the nearest whole
       // number, while every figure on the card drops the fraction (fmtWatch floors). A day of
       // 29.6 sec was written as 30 in the spreadsheet but read "29 sec" on the card, and a month
