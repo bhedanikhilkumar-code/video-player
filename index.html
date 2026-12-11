@@ -55069,6 +55069,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     function posKnown8620(src) { return (src && Object.prototype.hasOwnProperty.call(posBy8620, src)) ? posBy8620[src] : 0; }
     var retry = $("recoveryRetry346"), cancel = $("recoveryCancel346"), current = "", good = 0, pending = null, timer = null, tick5584 = null, status = "", lateRestore5730 = -1, reloaded5733 = "";
+    var lastGoodSample8654 = 0;
     function source() { return v.getAttribute("src") ? v.currentSrc || v.src : ""; }
     // Round 7595: a retry can end in more than one place - this card's own countdown, its cancel button, a
     // give-up, a source that finally plays - so the retry state is published on the player rather than left
@@ -55242,7 +55243,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // failed. Chrome makes a new MediaError object for each failure, so the object
       // identity tells the old error apart from the reload's own.
       if (pending && v.error && v.error !== pending.err) { var rf5739 = source(); resetPending(); status = reloadFailLine5739(rf5739); }
-      if (!pending && !v.error && v.readyState >= 2 && Number.isFinite(v.currentTime)) { good = v.currentTime; if (current && good > 0.5) rememberPos8620(current, good); }
+      // Round 8654: "Last good position" is a claim about where playback happened, and a jump into bytes that are not
+      // there moves currentTime by seconds in one sample - the card then named the break ("0:24") as a good position.
+      // A seek also creates a played range at its target (24 to 24.2), so the range's end alone would name the break;
+      // what counts is a range that joins the last accepted position or holds at least a second of real playback.
+      if (!pending && !v.error && v.readyState >= 2 && Number.isFinite(v.currentTime)) {
+        var pl8654 = v.played, pn8654 = pl8654 ? pl8654.length : 0, end8654 = 0, joined8654 = false;
+        if (pn8654) { end8654 = pl8654.end(pn8654 - 1); var st8654 = pl8654.start(pn8654 - 1); joined8654 = (st8654 <= lastGoodSample8654 + 3) || (end8654 - st8654 >= 1); }
+        if (!v.seeking && joined8654 && end8654 > 0.5) { good = Math.min(v.currentTime, end8654); lastGoodSample8654 = good; if (current) rememberPos8620(current, good); }
+      }
       // Round 5650: the reload gives up after 15 seconds, but a slow host can still deliver after
       // that. The source then arrived and played while both surfaces went on saying it never
       // became ready, which told the user the reload had failed when it had worked. Take the
