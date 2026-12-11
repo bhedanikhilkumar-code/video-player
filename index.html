@@ -5030,10 +5030,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // back. The merged order is a total order both tabs compute the same way: the lower of a row's two
   // positions, ties broken by id, so two tabs holding the same copies always build the identical list
   // and stop writing once they agree (a same-instant double add is ordered by that tiebreak, not by
-  // who touched it last - no row is ever lost). A row removed in either tab stays removed: removals
-  // come from this tab's baseline diff (base ids minus current ids), never from a row merely being
-  // absent, so a merge cannot resurrect a row this tab deleted on purpose. A save whose union equals
-  // the stored copy writes nothing.
+  // who touched it last - no row is lost under that rule except the same-instant case stated in the
+  // listener). A row removed in either tab stays removed: removals come from this tab's baseline diff
+  // (base ids minus current ids), never from a row merely being absent, so a merge cannot resurrect a
+  // row this tab deleted on purpose. A save whose union equals the stored copy writes nothing.
   var libBase7472 = null;
   function validItem(x) {
     if (!(x && typeof x.id === "string" && /^[a-zA-Z0-9_-]{11}$/.test(x.id))) return false;
@@ -31602,8 +31602,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       renderLib();
       // Round 7476: no repair write here. A save that re-saved after adopting the other tab's copy could not
       // agree on an order with the tab that was still adding in the same instant, and the two rewrote each
-      // other; merging on save covers the stale-copy case (a tab that has been sitting open), and the two
-      // tabs adding in the very same instant stay a known limit until an order rule both can compute exists.
+      // other; merging on save covers the stale-copy case (a tab that has been sitting open). The accepted
+      // trade, in those words: a long-open tab no longer wipes the other tab's rows, and two tabs adding in
+      // the exact same instant can still lose one row.
     } catch (err) {}
   });
 
