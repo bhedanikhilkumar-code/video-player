@@ -30,11 +30,10 @@ require('./round538-harness.cjs')(async ({ p }) => {
     if (r.count < 50) { problems.push(label + ': only ' + r.count + ' chips to measure'); continue; }
     const wantFs = r.bigText ? 17 : 14;
     if (Math.abs(r.fs - wantFs) > 0.6) problems.push(label + ': chip text is ' + r.fs + 'px, expected ' + wantFs + 'px (only the text-size mode may set it)');
-    // target height is unambiguous while compact lists is off; with both on, compact lists still
-    // wins the height and that is reported rather than asserted (it is a design decision)
-    if (r.bigTap && !r.compactLists && r.h < 52) problems.push(label + ': chips are ' + r.h + 'px tall with bigger tap targets on');
+    // targets win height: with both on, chips stay 52px and chip rows simply do not compact
+    if (r.bigTap && r.h < 52) problems.push(label + ': chips are ' + r.h + 'px tall with bigger tap targets on');
     if (!r.bigTap && r.h >= 52) problems.push(label + ': chips are ' + r.h + 'px tall without bigger tap targets on');
-    if (r.bigTap && r.compactLists && r.h < 52) console.log('OPEN ' + label + ': chips are ' + r.h + 'px tall - compact lists still wins the height over bigger tap targets');
+    if (!r.bigTap && r.compactLists && r.h > 40) problems.push(label + ': compact lists no longer tightens rows (' + r.h + 'px)');
   }
   if (problems.length) { problems.forEach((x) => console.log('FAIL ' + x)); process.exitCode = 1; return; }
   console.log('PASS 3548: chip text depends only on big text, and chip height only on the target and density modes');
