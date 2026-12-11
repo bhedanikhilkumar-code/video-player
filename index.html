@@ -71252,6 +71252,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     chRow.parentNode.insertBefore(row, chRow.nextSibling);
     (window.__relang = window.__relang || []).push(labPaint); labPaint();
+    // Round 6095 fix (w2): the split named the parts in the language that was active when the chip
+    // was pressed, so switching language left "भाग 1" sitting beside "ઓટો પ્રકરણો:". A name that
+    // still looks exactly like a generated one ("Part 1", "भाग 1", "ભાગ 1" and so on, numbered in
+    // order) is renamed in the language now in use; a name the reader typed is left alone.
+    (window.__relang = window.__relang || []).push(function () {
+      var l = chCur(); if (!l || !l.length) return;
+      var cur = T("Part"), re = /^(Part|\u092d\u093e\u0917|\u0aad\u0abe\u0a97) (\d+)$/, changed = false;
+      l.forEach(function (ch, i) {
+        var m = re.exec(ch.n || "");
+        if (m && +m[2] === i + 1 && ch.n !== cur + " " + (i + 1)) { ch.n = cur + " " + (i + 1); changed = true; }
+      });
+      if (changed) { chSave(); chRender(); }
+    });
   })();
 
   // Chapter previous/next (round 283 new 3): with chapters marked on a long file,
