@@ -43459,6 +43459,44 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         }).catch(function () {});
       } catch (e) {}
     }
+    // Round 7574 (vp-car-landscape-7574): a phone on a dashboard mount is held sideways, and the browser's
+    // own chrome plus a screen that rotates is what takes the controls away mid-drive. Car mode now takes the
+    // whole screen and asks the browser to hold landscape, and gives both back when it closes. iPhone Safari
+    // has no page fullscreen and Chrome only allows an orientation lock inside fullscreen, so where either is
+    // missing or refused nothing happens at all: no error, no toast, nothing for a driver to dismiss. A fine
+    // pointer (a desktop) is not this behaviour.
+    var fsMine7574 = false;
+    function coarse7574() {
+      try { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); } catch (e) { return false; }
+    }
+    function lock7574() {
+      if (!coarse7574()) return;
+      try {
+        if (!(screen.orientation && screen.orientation.lock)) return;
+        var pr = screen.orientation.lock("landscape");
+        if (pr && pr.catch) pr.catch(function () {});
+      } catch (e) {}
+    }
+    function carScreenOn7574() {
+      if (!coarse7574()) return;
+      var el = document.documentElement;
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!req) { lock7574(); return; }
+      try {
+        var pr = req.call(el);
+        if (pr && pr.then) pr.then(function () { fsMine7574 = true; lock7574(); }).catch(function () {});
+        else { fsMine7574 = true; lock7574(); }
+      } catch (e) {}
+    }
+    function carScreenOff7574() {
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+      if (!fsMine7574) return;
+      fsMine7574 = false;
+      try {
+        var p = document.exitFullscreen ? document.exitFullscreen() : (document.webkitExitFullscreen ? document.webkitExitFullscreen() : null);
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    }
     function onVis754() { if (document.visibilityState === "visible") takeWake754(); }
     var st = document.createElement("style");
     st.textContent = "#vpCar287{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:rgba(12,16,24,.72);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);color:#fff;text-align:center}"
@@ -43590,6 +43628,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       document.body.appendChild(ov);
       ov.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
       ov.showModal(); ov.querySelector(".car-play").focus();
+      carScreenOn7574();
       wakeWanted754 = true; takeWake754(); document.addEventListener("visibilitychange", onVis754);
       ov.querySelector(".car-prev").addEventListener("click", function () { var b = $(localVid() ? "lpPrev" : "prevQueueBtn"); if (b && !b.disabled) b.click(); });
       ov.querySelector(".car-next").addEventListener("click", function () { var b = $(localVid() ? "lpNext" : "nextBtn"); if (b && !b.disabled) b.click(); });
@@ -43658,6 +43697,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       document.removeEventListener("keydown", escClose, true);
       if (ov) { ov.close(); ov.remove(); ov = null; }
       document.removeEventListener("visibilitychange", onVis754); releaseWake754();
+      carScreenOff7574();
       if (returnFocus431 && returnFocus431.isConnected) returnFocus431.focus();
       returnFocus431 = null;
       btn.textContent = T("🚗 Car mode: off"); btn.setAttribute("aria-pressed", "false"); btn.classList.remove("active");
