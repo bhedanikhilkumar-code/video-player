@@ -1,0 +1,120 @@
+/* Shared measurement helpers for this lane (worker 4: visual design and accessibility).
+ *
+ * Two failures produced this file, both mine, both the same shape: a rect read while the layout was still
+ * moving, then pixels sampled at that stale rect, reported as "no ring" or "ring is 2px".
+ *   - the sections fold with a 350ms grid-template-rows transition, and a rect read mid-fold disagreed with
+ *     the paint by 20px, which read as a settings chip with no focus indicator at all;
+ *   - a webfont swap and a focus-triggered scroll can move a control between the rect read and the shot.
+ * So: settle() waits until two rect reads 200ms apart agree with no animation running, and ringRuns() finds
+ * the ring by colour in a band around the expected edge instead of trusting one row index. Use both together
+ * in any test that reads a rect and then reads pixels.
+ */
+const zlib = require('zlib');
+
+function decodePNG(buf) {
+  let pos = 8, w = 0, h = 0, ct = 6; const idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos);
+    const t = buf.toString('ascii', pos + 4, pos + 8);
+    const d = buf.slice(pos + 8, pos + 8 + len);
+    if (t === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); ct = d[9]; }
+    else if (t === 'IDAT') idat.push(d);
+    else if (t === 'IEND') break;
+    pos += 12 + len;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const bpp = ct === 6 ? 4 : 3, stride = w * bpp, out = Buffer.alloc(h * stride);
+  let p = 0;
+  for (let y = 0; y < h; y++) {
+    const f = raw[p++], row = raw.slice(p, p + stride); p += stride;
+    const prev = y > 0 ? out.slice((y - 1) * stride, y * stride) : Buffer.alloc(stride);
+    const cur = out.slice(y * stride, (y + 1) * stride);
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? cur[x - bpp] : 0, b = prev[x], c = x >= bpp ? prev[x - bpp] : 0;
+      let v = row[x];
+      if (f === 1) v = (v + a) & 255;
+      else if (f === 2) v = (v + b) & 255;
+      else if (f === 3) v = (v + ((a + b) >> 1)) & 255;
+      else if (f === 4) { const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c); v = (v + (pa <= pb && pa <= pc ? a : (pb <= pc ? b : c))) & 255; }
+      cur[x] = v;
+    }
+  }
+  return { w, h, px: (x, y) => { const i = y * stride + x * bpp; return [out[i], out[i + 1], out[i + 2]]; } };
+}
+
+const isTeal = (c) => Math.abs(c[0] - 58) <= 18 && Math.abs(c[1] - 138) <= 18 && Math.abs(c[2] - 119) <= 18;
+
+// Wait until a control's box has stopped moving. Returns the settled box as "l,t,w,h|animations".
+async function settle(page, id, tries = 20) {
+  let prev = null;
+  for (let i = 0; i < tries; i++) {
+    const now = await page.evaluate((elId) => {
+      const e = document.getElementById(elId);
+      if (!e) return 'missing';
+      const b = e.getBoundingClientRect();
+      const running = document.getAnimations().filter(a => a.playState === 'running').length;
+      return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)].join(',') + '|' + running;
+    }, id);
+    if (now === prev) return now;
+    prev = now;
+    await page.waitForTimeout(200);
+  }
+  return prev;
+}
+
+// Put a control in a known, still state: unfocused, scrolled into view, and settled. Order matters - blur
+// first, then scroll, then settle. Doing it the other way round reads the rect before the scroll has taken
+// effect (a settings chip reported y=26534, the top of a very long page, then y=400 once focus scrolled it),
+// and a diff between two shots taken at different scroll positions is noise.
+async function prepare(page, id, tries = 20) {
+  await page.evaluate((elId) => {
+    const e = document.getElementById(elId);
+    if (!e) return;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    e.blur();
+    e.scrollIntoView({ block: 'center' });
+  }, id);
+  return settle(page, id, tries);
+}
+
+// Every run of consecutive teal rows in a column, between two page rows. Coordinates come from the caller's
+// own rect but the search band absorbs a layout shift, which is the point: a ring found 20px from where the
+// rect said it should be is still the ring, and its thickness is still honest.
+function ringRuns(img, x, y0, y1) {
+  const runs = [];
+  let start = null;
+  for (let y = Math.max(0, y0); y <= Math.min(img.h - 1, y1); y++) {
+    const t = isTeal(img.px(x, y));
+    if (t && start === null) start = y;
+    if (!t && start !== null) { runs.push({ y: start, len: y - start }); start = null; }
+  }
+  if (start !== null) runs.push({ y: start, len: Math.min(img.h - 1, y1) - start + 1 });
+  return runs;
+}
+
+// The two edges of a control's ring: the thickest teal run in the band around its top edge and around its
+// bottom edge. Separated by at least half the control's height, so an internal teal line cannot stand in for
+// an edge.
+function edgeRuns(img, box, band = 26) {
+  const x = box.x + Math.round(box.w / 2);
+  const top = ringRuns(img, x, box.y - band, box.y + band).sort((a, b) => b.len - a.len)[0] || { y: 0, len: 0 };
+  const bottom = ringRuns(img, x, box.y + box.h - band, box.y + box.h + band).sort((a, b) => b.len - a.len)[0] || { y: 0, len: 0 };
+  return { top: top.len, bottom: bottom.len, topY: top.y, bottomY: bottom.y, x };
+}
+
+// The ring measured as a difference: rows that are teal in the focused shot and were not teal in the same
+// rows of the unfocused shot. This is location-independent, which is the only honest way to measure a control
+// whose paint and rect can disagree - an absolute row index cannot tell a ring from a neighbour's colour.
+function ringDiff(offImg, onImg, box, band = 30) {
+  const x = box.x + Math.round(box.w / 2);
+  const count = (y0, y1) => {
+    let n = 0;
+    for (let y = Math.max(0, y0); y <= Math.min(onImg.h - 1, y1); y++) {
+      if (isTeal(onImg.px(x, y)) && !isTeal(offImg.px(x, y))) n++;
+    }
+    return n;
+  };
+  return { top: count(box.y - band, box.y + band), bottom: count(box.y + box.h - band, box.y + box.h + band), x };
+}
+
+module.exports = { decodePNG, isTeal, settle, prepare, ringRuns, edgeRuns, ringDiff };
