@@ -43353,6 +43353,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + "#vpCar287 .car-play{min-width:96px;min-height:96px;border-radius:28px;font-size:40px}"
       + "#vpCar287 .car-vol{width:min(78vw,480px);height:44px;accent-color:var(--teal,#0a8)}"
       + "#vpCar287 .car-exit{margin-top:6px;padding:14px 28px;border-radius:999px;font-size:17px}"
+      // Round 7551 (vp-car-fits-short-7551): the overlay centres a fixed-size column, so on a 568x320
+      // landscape phone the Exit button ran 13px past the bottom edge - the one control a driver needs,
+      // half off the screen, with Escape unavailable on a phone. A short-viewport block tightens the
+      // column enough to fit, and the overlay can scroll as a last resort on anything shorter.
+      + "#vpCar287{overflow-y:auto}"
+      + "@media (max-height:400px){#vpCar287{justify-content:flex-start;gap:10px;padding:12px 16px}"
+      + "#vpCar287 .car-title{font-size:16px;-webkit-line-clamp:1}"
+      + "#vpCar287 .car-btn{min-width:56px;min-height:56px;font-size:22px}"
+      + "#vpCar287 .car-play{min-width:76px;min-height:76px;font-size:32px}"
+      + "#vpCar287 .car-vol{height:44px}"
+      + "#vpCar287 .car-exit{margin-top:2px;padding:10px 22px;font-size:15px}"
+      + "#vpCar287 .car-hint{display:none}}"
       + "#vpCar287 .car-hint{opacity:.75;font-size:14px;margin:0}"
       + "@media (prefers-reduced-motion:reduce){#vpCar287 .car-btn:active{transform:none}}";
     document.head.appendChild(st);
