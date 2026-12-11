@@ -69936,6 +69936,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   ["loadedmetadata", "canplay", "error", "emptied", "abort"].forEach(function (ev) { vid.addEventListener(ev, clearLinkWait5560); });
   vid.addEventListener("loadedmetadata", function () {
     if (failMsg5553 && (failMsg5553.id === LINKWAIT5560 || failMsg5553.id === QUEUEDWAIT5766)) { failMsg5553 = null; sessionMsg.textContent = T(LP_DEF); }
+    // Round 5778: a file picked while a link warning was up kept the generic "Select one or more
+    // local files" hint - the warning had replaced the file's own line and clearing the warning
+    // restored the default instead of the file. The file line names the file and its place in the
+    // batch, so it comes back when that file is the source again.
+    var f5778 = localFiles[localIndex];
+    if (f5778 && /^blob:/i.test(vid.getAttribute("src") || "") && !failMsg5553) setFileLine5555(localIndex, f5778.name);
   });
   (window.__relang = window.__relang || []).push(function () {
     if (fileLine5555 && sessionMsg.textContent === fileLine5555.text) { fileLine5555.text = fileLineText5555(); sessionMsg.textContent = fileLine5555.text; }
