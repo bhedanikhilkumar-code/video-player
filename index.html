@@ -43755,7 +43755,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function open() {
       if (on) return; on = true; returnFocus431 = document.activeElement;
       ov = document.createElement("dialog"); ov.id = "vpCar287"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", T("Car mode"));
-      ov.innerHTML = '<div class="car-content432"><div class="car-title"></div>'
+      // Round 3508 (worker 4): the stage's name said only "Car mode", so a screen reader user opening it was
+      // told the stage had arrived but not what was on it - the video's name sat inside as text to be found by
+      // reading on. It is the stage's description now, so the announcement is "Car mode, dialog, <title>".
+      ov.setAttribute("aria-describedby", "carTitle287");
+      ov.innerHTML = '<div class="car-content432"><div class="car-title" id="carTitle287"></div>'
         + '<div class="car-row"><button type="button" class="car-btn car-prev" aria-label="' + T("Previous video in queue") + '">⏮</button>'
         + '<button type="button" class="car-btn car-back" aria-label="' + T("Back {n} seconds").replace("{n}", 10) + '">⏪</button>'
         + '<button type="button" class="car-btn car-play" aria-label="' + T("Play or pause") + '">▶</button>'
