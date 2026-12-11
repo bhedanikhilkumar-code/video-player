@@ -12996,6 +12996,24 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // listener now, outside every player's branch, quiet while a text box has focus as the sheet's own note
   // requires. dkThemeToggle already flips to the opposite of the theme in effect, so from Auto it always
   // does what its words say, and it toasts the new theme with the strings the theme button uses.
+  // Round 8417: S is documented as "with a link open: save this moment", and the sentence for the case where
+  // there is nothing to save from - "Load a video first, then save a moment." - already existed but could
+  // never be shown: the key is answered inside the player branches, and with nothing open every branch
+  // returns before reaching it. Measured first, because the answer decides the wording: with a local file
+  // open S toggles Shuffle (a different, real action), so that state must not be told to load a video. This
+  // listener speaks only when nothing at all is open - no link video and no picked file.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "s" && e.key !== "S") return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var el = e.target;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    var lv = document.getElementById("lpVideo");
+    if (lv && lv.src) return;                        // a picked file is open: S shuffles there
+    var ctl = document.getElementById("controls");
+    if (document.querySelector("iframe") && !(ctl && ctl.hidden)) return;  // a link video is open: S saves a moment
+    e.preventDefault();
+    toast(T("Load a video first, then save a moment."));
+  });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "d" && e.key !== "D") return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
