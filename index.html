@@ -43813,7 +43813,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var srcRow = $("alarmSrcRow292"); if (!srcRow || !srcRow.parentNode) return;
     var row = document.createElement("div"); row.className = "row"; row.id = "alarmDaysRow295"; row.style.cssText = "margin-top:6px;flex-wrap:wrap;gap:6px;align-items:center";
     srcRow.parentNode.insertBefore(row, srcRow.nextSibling);
-    var lab = document.createElement("span"); lab.className = "label"; row.appendChild(lab);
+    var lab = document.createElement("span"); lab.className = "label"; lab.id = "alarmDaysLab295"; row.appendChild(lab);
+    // "Su", "Mo" and the rest say nothing about what they set, so the row is a group named by its
+    // own visible label ("Alarm rings:") rather than ten loose chips.
+    row.setAttribute("role", "group"); row.setAttribute("aria-labelledby", "alarmDaysLab295");
     var names = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"], order = [1, 2, 3, 4, 5, 6, 0], chips = [];
     order.forEach(function (i) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.day = String(i);
