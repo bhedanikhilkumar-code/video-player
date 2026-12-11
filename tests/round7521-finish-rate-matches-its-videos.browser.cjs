@@ -19,12 +19,17 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // Round 7521: the finish rate is a rounded percentage of the videos started, so 200 finished of
   // 201 read "100%" with a video still open, and one finished of 300 read "0%" with one finished.
   // A rate may not claim more or less than the counts beside it show.
+  // Round 8511: both fixtures here start more videos than the saved history keeps (the cap is 20, and
+  // round 7629 put "at least" in front of a count at the cap), so the count beside the rate reads
+  // "at least 300 started" and "at least 201 started". The point of the assertions is unchanged - a
+  // rate may not claim more or less than the counts beside it show - and the count still names the
+  // number the fixture seeded.
   const oneOfMany = await run(300, 1);
-  assert.match(oneOfMany, /Finish rate: <1% \u00b7 300 started/, 'one finished of 300 is under a percent, not none, got ' + JSON.stringify(oneOfMany));
+  assert.match(oneOfMany, /Finish rate: <1% \u00b7 at least 300 started/, 'one finished of 300 is under a percent, not none, got ' + JSON.stringify(oneOfMany));
   assert.doesNotMatch(oneOfMany, /Finish rate: 0%/, 'got ' + JSON.stringify(oneOfMany));
 
   const almostAll = await run(201, 200);
-  assert.match(almostAll, /Finish rate: 99% \u00b7 201 started/, '200 finished of 201 is not all of them, got ' + JSON.stringify(almostAll));
+  assert.match(almostAll, /Finish rate: 99% \u00b7 at least 201 started/, '200 finished of 201 is not all of them, got ' + JSON.stringify(almostAll));
   assert.doesNotMatch(almostAll, /Finish rate: 100%/, 'got ' + JSON.stringify(almostAll));
 
   // The honest ends of the scale keep saying what they always said.
