@@ -82975,6 +82975,25 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     if (line !== lastLine) { lastLine = line; ov.textContent = line; ov.hidden = line === ""; }
   }
   window.__vpSubTick314 = tick;
+  // Round 6136 (w2): the overlay was driven only by the YouTube player's own time loop, so with a
+  // local file open the subtitle picker accepted a file and then did nothing at all - no line, no
+  // chip, no message - because the module's curVid was never set and its tick never ran. The local
+  // video drives it now, keyed by the file's own identity so each file keeps its own cues.
+  (function () {
+    var lpv = document.getElementById("lpVideo");
+    if (!lpv) return;
+    var localId = function () {
+      try { var api = window.__vpLocalQueue443; if (api && api.fileIdentity509) { var id = api.fileIdentity509(); if (id) return "local:" + id; } } catch (e) {}
+      return "local:" + (lpv.currentSrc || lpv.src || "");
+    };
+    var drive = function () {
+      if (lpv.hidden || !lpv.src) return;
+      tick(lpv.currentTime || 0, lpv.duration || 0, localId());
+    };
+    lpv.addEventListener("timeupdate", drive);
+    lpv.addEventListener("seeked", drive);
+    lpv.addEventListener("loadedmetadata", drive);
+  })();
   // The YouTube tick rests while a local file plays; make sure the bar never lingers over it.
   setInterval(function () {
     var v = document.getElementById("lpVideo");
