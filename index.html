@@ -71642,7 +71642,15 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   vid.addEventListener("loadstart", armLinkWait5560);
   ["loadedmetadata", "canplay", "error", "emptied", "abort"].forEach(function (ev) { vid.addEventListener(ev, clearLinkWait5560); });
   vid.addEventListener("loadedmetadata", function () {
-    if (failMsg5553 && (failMsg5553.id === LINKWAIT5560 || failMsg5553.id === QUEUEDWAIT5766)) { failMsg5553 = null; sessionMsg.textContent = T(LP_DEF); }
+    if (failMsg5553 && (failMsg5553.id === LINKWAIT5560 || failMsg5553.id === QUEUEDWAIT5766)) {
+      failMsg5553 = null;
+      // Round 8623: taking the warning back restored the default local-file hint, so a direct link that
+      // answered after ten seconds sat ready under "Select one or more local files..." - advice about files
+      // for a link - while the recovery card above it said "Ready to play". A link gets the link's own line
+      // back, and which one depends on whether it is already playing.
+      if (/^https?:/i.test(vid.getAttribute("src") || "")) setFailMsg5553(vid.paused ? "Ready to play" : "Playing this link.");
+      else sessionMsg.textContent = T(LP_DEF);
+    }
     // Round 5778: a file picked while a link warning was up kept the generic "Select one or more
     // local files" hint - the warning had replaced the file's own line and clearing the warning
     // restored the default instead of the file. The file line names the file and its place in the
