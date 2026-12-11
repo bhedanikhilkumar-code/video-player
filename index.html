@@ -338,6 +338,11 @@ html.big-text .smart-form262 label span{font-size:17px}
    under "Larger text", while the label itself stayed at 14px - the only text that says what the select
    chooses. It follows the mode now. */
 html.big-text #bmDestLab{font-size:17px}
+/* Round 3434 (worker 4): the "Good to know" note card is the one block that ignored "Larger text" entirely -
+   its title and its body both stayed at 14px while every hint around them grew to 16px. It follows the mode. */
+html.big-text .note,
+html.big-text .note strong,
+html.big-text .note div{font-size:17px}
 /* Round 3424 (worker 4): the activity calendar's colour key ("Less" / "More") is set at 11px in its own
    style block, so it stayed 11px with "Larger text" on while the hints beside it grew to 16px - the key
    to the heat colours was the smallest text on the screen. It follows the setting, swatches included. */
