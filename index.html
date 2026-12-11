@@ -2085,6 +2085,11 @@ html .shortcuts, html .note, html .faq, html .help-card, html .pl-item, html .mu
 html.simple-mode .simple-banner { display: flex; }
 html.simple-mode .layout { grid-template-columns: minmax(0, 1fr); }
 html.simple-mode .side { display: none; }
+/* Round 6054 fix (w2): the Study workspace card and its nav chip were added after this list and
+   stayed on the page in Simple mode, which promises only the link box, the player with everyday
+   controls and Help. The switch and dwell cards stay on purpose: they are how a reader who
+   cannot use a mouse plays. */
+html.simple-mode #study261,
 html.simple-mode #backgroundHelp, html.simple-mode #dl, html.simple-mode #lp, html.simple-mode #musicBar,
 html.simple-mode #ctl-gestures, html.simple-mode #ctl-saver, html.simple-mode #ctl-subs,
 html.simple-mode #ctl-repeat, html.simple-mode #ctl-marks, html.simple-mode #ctl-notes, html.simple-mode #ctl-lyrics,
@@ -2094,7 +2099,7 @@ html.simple-mode #jumpForm, html.simple-mode #jumpMsg,
 html.simple-mode #ambGlowBtn, html.simple-mode #lockBtn, html.simple-mode #fsRotBtn, html.simple-mode #statsBtn,
 html.simple-mode #clockOvBtn, html.simple-mode #mileBtn, html.simple-mode #wmapBtn, html.simple-mode #playFlashBtn, html.simple-mode #tiltBtn, html.simple-mode #progLineBtn, html.simple-mode #goalRingBtn, html.simple-mode #pauseClockBtn, html.simple-mode #skipRippleBtn, html.simple-mode #filmBarsBtn, html.simple-mode #curtainsBtn, html.simple-mode #streaksBtn, html.simple-mode #liveFrameBtn, html.simple-mode #calmMotionBtn, html.simple-mode #fsExitBtn,
 html.simple-mode #introBtn, html.simple-mode #outroBtn { display: none !important; }
-html.simple-mode .feat-nav a[href="#musicBar"], html.simple-mode .feat-nav a[href="#ctl-gestures"],
+html.simple-mode .feat-nav a[href="#study261"], html.simple-mode .feat-nav a[href="#musicBar"], html.simple-mode .feat-nav a[href="#ctl-gestures"],
 html.simple-mode .feat-nav a[href="#ctl-saver"], html.simple-mode .feat-nav a[href="#ctl-repeat"],
 html.simple-mode .feat-nav a[href="#backgroundHelp"], html.simple-mode .feat-nav a[href="#ctl-marks"],
 html.simple-mode .feat-nav a[href="#ctl-notes"], html.simple-mode .feat-nav a[href="#ctl-lyrics"], html.simple-mode .feat-nav a[href="#dl"],
