@@ -20185,8 +20185,17 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   Object.assign(TR_MSG, { "offline app and pictures: {size}": ["\u0911\u092b\u093c\u0932\u093e\u0907\u0928 \u0910\u092a \u0914\u0930 \u091a\u093f\u0924\u094d\u0930: {size}", "\u0a91\u0aab\u0ab2\u0abe\u0a87\u0aa8 \u0a8f\u0aaa \u0a85\u0aa8\u0ac7 \u0a9a\u0abf\u0aa4\u0acd\u0ab0\u0acb: {size}"] });
   Object.assign(TR_MSG, { "saved files and frames: {size}": ["सेव की फ़ाइलें और फ़्रेम: {size}", "સાચવેલી ફાઇલો અને ફ્રેમ: {size}"] });
   Object.assign(TR_MSG, { "Saved files and frames are removed in the Offline file shelf and the frame gallery, not here.": ["सेव की गई फ़ाइलें और फ़्रेम ऑफ़लाइन फ़ाइल शेल्फ और फ़्रेम गैलरी में हटाए जाते हैं, यहाँ नहीं.", "સાચવેલી ફાઇલો અને ફ્રેમ ઑફલાઇન ફાઇલ શેલ્ફ અને ફ્રેમ ગેલરીમાં દૂર થાય છે, અહીં નહિં."] });
+  Object.assign(TR_MSG, {
+    "Remove all offline copies": ["सभी ऑफ़लाइन कॉपी हटाएं", "બધી ઑફલાઇન કોપી દૂર કરો"],
+    "Remove all {n} offline copies ({size} MB)? The original files stay on your device.": ["सभी {n} ऑफ़लाइन कॉपी ({size} MB) हटाएं? मूल फ़ाइलें आपके डिवाइस पर रहती हैं.", "બધી {n} ઑફલાઇન કોપી ({size} MB) દૂર કરવી છે? મૂળ ફાઇલો તમારા ડિવાઇસ પર રહે છે."],
+    "All offline copies removed. The original files are still on your device.": ["सभी ऑफ़लाइन कॉपी हट गईं. मूल फ़ाइलें अभी भी आपके डिवाइस पर हैं.", "બધી ઑફલાઇન કોપી દૂર થઈ ગઈ. મૂળ ફાઇલો હજી પણ તમારા ડિવાઇસ પર છે."],
+    "The offline copies could not be removed. Try again, or remove them one at a time.": ["ऑफ़लाइन कॉपी हटाई नहीं जा सकीं. फिर कोशिश करें, या एक-एक करके हटाएं.", "ઑફલાઇન કોપી દૂર થઈ શકી નહીં. ફરી પ્રયત્ન કરો, અથવા એક એક કરીને દૂર કરો."]
+  });
   Object.assign(TR_MSG, { "Could not snooze this reminder: browser storage is full or blocked. Export a backup to free the space.": ["यह याद दिलाना टाला नहीं जा सका: ब्राउज़र में जगह भरी या बंद है. जगह खाली करने के लिए बैकअप निकालें.", "આ યાદ ટાળી શકાઈ નહીં: બ્રાઉઝરમાં જગ્યા ભરાયેલી કે બ્લોક છે. જગ્યા ખાલી કરવા બૅકઅપ નિકાસ કરો."] });
   (window.__relang = window.__relang || []).push(dataSizePaint);
+  // Round 8129 (w2): the shelf's clear-all has to repaint this line after it removes the bytes, and
+  // this closure is the only place that can. Exposed rather than duplicated - one painter, one truth.
+  window.__vpDataSizePaint8129 = dataSizePaint;
   dataSizePaint();
   if ($("backupNowBtn")) $("backupNowBtn").addEventListener("click", function () { $("libExport").click(); });
 if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function () { var okBK = true; try { localStorage.setItem(BK_SNOOZE, String(Date.now() + 3 * 864e5)); } catch (e) { okBK = false; }/* Round 7686: a refused snooze was swallowed and the card simply re-rendered, so the click did nothing at all on a full device. */bkNote = okBK ? "" : "Could not snooze this reminder: browser storage is full or blocked. Export a backup to free the space."; bkRender(); });
@@ -57421,7 +57430,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "The offline copy could not be removed. Try again; nothing was reported as deleted.": ["ऑफ़लाइन कॉपी नहीं हट सकी. फिर कोशिश करें; हटाने की पुष्टि नहीं हुई.", "ઑફલાઇન નકલ દૂર થઈ નહીં. ફરી પ્રયાસ કરો; દૂર થયાની પુષ્ટિ નથી."],
     });
     var card=document.createElement('details');card.id='offlineShelf432';card.className='faq offline-shelf432';
-    card.innerHTML='<summary></summary><p class="hint offline-intro432"></p><button class="chip" type="button" id="offlinePick432"></button><input id="offlineFiles432" type="file" accept="audio/*,video/*" multiple hidden><p class="hint" id="offlineCount432"></p><div id="offlineRows432"></div><p class="hint offline-warning432"></p><p id="offlineStatus432" class="hint" role="status"></p>';
+    card.innerHTML='<summary></summary><p class="hint offline-intro432"></p><button class="chip" type="button" id="offlinePick432"></button><input id="offlineFiles432" type="file" accept="audio/*,video/*" multiple hidden><p class="hint" id="offlineCount432"></p><button class="chip" type="button" id="offlineClearAll8129" hidden></button><div id="offlineRows432"></div><p class="hint offline-warning432"></p><p id="offlineStatus432" class="hint" role="status"></p>';
     playerInput.parentNode.appendChild(card);
     var css=document.createElement('style');css.textContent='#offlineShelf432{padding:16px;border:1px solid var(--hairline);border-radius:22px;background:var(--card);margin:14px 0;color:var(--ink);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}#offlineShelf432 .hint{color:var(--ink2);opacity:1}#offlineShelf432 .offline-row432,#offlineShelf432 .offline-panel435{padding:12px;margin:8px 0;border:1px solid var(--hairline);border-radius:16px;background:var(--soft);overflow-wrap:anywhere}#offlineShelf432 .offline-row432 strong,#offlineShelf432 .offline-panel435 strong{display:block;margin-bottom:6px}#offlineShelf432 .row{flex-wrap:wrap;gap:8px}#offlineShelf432 .chip{white-space:normal;overflow-wrap:anywhere;max-width:100%}#offlineShelf432 [hidden]{display:none!important}html.high-contrast #offlineShelf432,html.low-fx #offlineShelf432,html.calm-motion #offlineShelf432{backdrop-filter:none;-webkit-backdrop-filter:none}';document.head.appendChild(css);
     var session435=[],rows=[],busy=false,dbp=null,statusKey='',statusArgs=null,statusExtra='',revision=0;
@@ -57709,6 +57718,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       paintBundle437();
       pick.textContent=T("Save device files offline");input.setAttribute('aria-label',T("Save device files offline"));pick.disabled=busy||!window.indexedDB;
       $("offlineCount432").textContent=rows.length?T("Offline files: {n} · {size} MB of 250 MB").replace('{n}',rows.length).replace('{size}',(rows.reduce(function(n,x){return n+x.size;},0)/1048576).toFixed(1)):T("No offline files yet. Choose files you own from this device.");
+      // Round 8129 (w2): removing copies was one at a time, each behind its own confirm, so a shelf at
+      // its own limit of 20 files took twenty confirms to empty. One button, one confirm, and the
+      // confirm says how many and how much - "Are you sure?" tells a person nothing to be sure about.
+      var clearAll8129 = $("offlineClearAll8129");
+      if (clearAll8129) { clearAll8129.hidden = !rows.length; clearAll8129.disabled = busy || !rows.length; clearAll8129.textContent = T("Remove all offline copies"); clearAll8129.setAttribute("aria-label", T("Remove all offline copies")); }
       list.textContent='';rows.forEach(function(row){
         var article=document.createElement('article');article.className='offline-row432';var name=document.createElement('strong');name.textContent=row.name;
         var size=document.createElement('p');size.className='hint';size.textContent=(row.size/1048576).toFixed(1)+' MB';var actions=document.createElement('div');actions.className='row';
@@ -57732,6 +57746,24 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     input.addEventListener('change',async function(){if(busy)return;var chosen=Array.from(input.files||[]);input.value='';if(!chosen.length)return;busy=true;status("Saving offline copies...");paint();var counts={saved:0,same:0,failed:Math.max(0,chosen.length-20)};
       for(var i=0;i<Math.min(chosen.length,20);i++){try{counts[await save(chosen[i])]++;}catch(e){counts.failed++;}}
       busy=false;status("Saved: {saved}. Already saved: {same}. Not saved: {failed}.",counts);await refresh();if(counts.failed){statusExtra="Choose audio or video files within the shelf limits. If storage is full or unavailable, remove a copy and try again. Originals are unchanged.";paintStatus();}
+    });
+    var clearAllBtn8129=$("offlineClearAll8129");
+    if(clearAllBtn8129)clearAllBtn8129.addEventListener('click',async function(){
+      if(busy||!rows.length)return;
+      var n8129=rows.length,mb8129=(rows.reduce(function(a,x){return a+x.size;},0)/1048576).toFixed(1);
+      if(!window.vpConfirm||!await window.vpConfirm(T("Remove all {n} offline copies ({size} MB)? The original files stay on your device.").replace("{n}",n8129).replace("{size}",mb8129),T("Remove all offline copies")))return;
+      if(busy)return;busy=true;paint();
+      try{
+        var d8129=await db();
+        await new Promise(function(resolve,reject){var tx=d8129.transaction(['meta','files'],'readwrite');tx.objectStore('meta').clear();tx.objectStore('files').clear();tx.oncomplete=function(){resolve();};tx.onerror=tx.onabort=function(){reject(tx.error||Error('clear'));};});
+        session435=[];
+        status("All offline copies removed. The original files are still on your device.");
+        await refresh();
+        // The storage card counts these bytes now, so it has to be told they are gone rather than left
+        // showing a figure that no longer exists - the defect round 8127 was about, wearing a new hat.
+        if(window.__vpDataSizePaint8129)window.__vpDataSizePaint8129();
+      }catch(e){status("The offline copies could not be removed. Try again, or remove them one at a time.");}
+      busy=false;paint();
     });
     card.addEventListener('toggle',function(){if(card.open&&!busy)refresh();});
     (window.__relang=window.__relang||[]).push(paint);paint();
