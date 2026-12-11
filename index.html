@@ -76239,6 +76239,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // before the reader scrolls to it).
   window.vpTrAdd({
     "Save the subtitles as a .vtt file with the timing shift applied.": ["सबटाइटल को टाइमिंग बदलाव के साथ .vtt फ़ाइल के रूप में सेव करें.", "સબટાઇટલને ટાઇમિંગ ફેરફાર સાથે .vtt ફાઇલ તરીકે સેવ કરો."],
+    "Both save chips write the same cues with the same timing - the own subtitle row as .srt, the sync row as .vtt.": ["दोनों सेव चिप एक ही क्यू और एक ही टाइमिंग लिखते हैं - अपनी सबटाइटल पंक्ति .srt के रूप में, सिंक पंक्ति .vtt के रूप में.", "બંને સેવ ચિપ એક જ ક્યૂ અને એક જ ટાઇમિંગ લખે છે - પોતાની સબટાઇટલ લાઇન .srt તરીકે, સિંક લાઇન .vtt તરીકે."],
+    "Both save chips write the same cues with the same timing - the own subtitle row as .srt, the sync row as .vtt.": ["दोनों सेव चिप एक ही क्यू और एक ही टाइमिंग लिखते हैं - अपनी सबटाइटल पंक्ति .srt के रूप में, सिंक पंक्ति .vtt के रूप में.", "બંને સેવ ચિપ એક જ ક્યૂ અને એક જ ટાઇમિંગ લખે છે - પોતાની સબટાઇટલ લાઇન .srt તરીકે, સિંક લાઇન .vtt તરીકે."],
     "Save the subtitles as a .srt file with the timing shift applied.": ["सबटाइटल को टाइमिंग बदलाव के साथ .srt फ़ाइल के रूप में सेव करें.", "સબટાઇટલને ટાઇમિંગ ફેરફાર સાથે .srt ફાઇલ તરીકે સેવ કરો."]
   });
   window.vpTrAdd({
@@ -83098,6 +83100,24 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   var ov = document.createElement("div");
   ov.id = "subOv314"; ov.hidden = true; ov.setAttribute("aria-hidden", "true");
   fsHost314.appendChild(ov);
+  // Round 8111 new (w2): two chips save the same cues at the same timing in two formats - this row
+  // writes .srt, the Subtitle sync row writes .vtt - and nothing on the panel said so, so a person
+  // choosing between them had to guess or save both. One line under this row states the fact, and
+  // only while both chips are on screen.
+  var sameHint316 = document.createElement("p");
+  sameHint316.className = "hint"; sameHint316.id = "subSaveSame316"; sameHint316.hidden = true;
+  sameHint316.textContent = T("Both save chips write the same cues with the same timing - the own subtitle row as .srt, the sync row as .vtt.");
+  var rowHost316 = document.getElementById("sub314Row");
+  if (rowHost316 && rowHost316.parentNode) rowHost316.parentNode.insertBefore(sameHint316, rowHost316.nextSibling);
+  // Round 8111 new (w2): two chips save the same cues at the same timing in two formats - this row
+  // writes .srt, the Subtitle sync row writes .vtt - and nothing on the panel said so, so a person
+  // choosing between them had to guess or save both. One line under this row states the fact, and
+  // only while both chips are on screen.
+  var sameHint316 = document.createElement("p");
+  sameHint316.className = "hint"; sameHint316.id = "subSaveSame316"; sameHint316.hidden = true;
+  sameHint316.textContent = T("Both save chips write the same cues with the same timing - the own subtitle row as .srt, the sync row as .vtt.");
+  var rowHost316 = document.getElementById("sub314Row");
+  if (rowHost316 && rowHost316.parentNode) rowHost316.parentNode.insertBefore(sameHint316, rowHost316.nextSibling);
   var store = {}, order = [], curVid = null, shown = true, lastLine = "";
   // Round 8108 new (w2): round 6006 remembers a subtitle's timing per video file, but only on the
   // <track> path - which a local file never has - so a local file's correction lived in this tab's
@@ -83219,6 +83239,8 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     fwd.setAttribute("aria-label", T("Subtitles 0.5 seconds later"));
     if (lineBtn316) lineBtn316.hidden = !en;
     if (saveBtn316) saveBtn316.hidden = !en;
+    if (sameHint316) sameHint316.hidden = !en;
+    if (sameHint316) sameHint316.hidden = !en;
     offBtn.textContent = T(shown ? "Own subtitles: on" : "Own subtitles: off");
     offBtn.setAttribute("aria-pressed", shown ? "true" : "false");
     if (window.__vpSubSync314Mirror) window.__vpSubSync314Mirror(en ? en.off : null);
@@ -83383,6 +83405,8 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   offBtn.addEventListener("click", function () { shown = !shown; if (!shown) { ov.hidden = true; lastLine = ""; } paint(); toast(T(shown ? "Own subtitles: on" : "Own subtitles: off")); });
   (window.__relang = window.__relang || []).push(function () { msg.dataset.for = ""; msg.textContent = ""; paint(); });
   (window.__relang = window.__relang || []).push(function () {
+    if (sameHint316) sameHint316.textContent = T("Both save chips write the same cues with the same timing - the own subtitle row as .srt, the sync row as .vtt.");
+    if (sameHint316) sameHint316.textContent = T("Both save chips write the same cues with the same timing - the own subtitle row as .srt, the sync row as .vtt.");
     if (lineBtn316) { lineBtn316.textContent = T("📋 Copy line"); lineBtn316.setAttribute("aria-label", T("Copy the subtitle line on screen")); }
     if (saveBtn316) { saveBtn316.textContent = T("💾 Save as .srt"); saveBtn316.setAttribute("aria-label", T("Save the subtitles as a .srt file with the timing shift applied.")); saveBtn316.title = T("Save the subtitles as a .srt file with the timing shift applied."); }
   });
