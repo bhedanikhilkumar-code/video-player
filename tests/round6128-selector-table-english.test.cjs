@@ -4,7 +4,16 @@
    two sleep-fade labels were reworded in the markup while the table kept the older sentence. The
    table is what a reader sees after switching language and back, so the drift is visible.
    One entry is exempt: the queue mode message is built from the queue's own state, so a fixed
-   sentence cannot match it. That entry is asserted below so it cannot grow. */
+   sentence cannot match it. That entry is asserted below so it cannot grow.
+
+   Two notes for whoever extends this:
+   - The comparison is asymmetric on purpose. The table stores markup ("<b>Left / Right</b>") and an
+     element's textContent never does, so tags come off the table side only. Stripping tags from both
+     sides looks harmless and is not: once "&lt; / &gt;" is decoded it reads as a tag, the sc14 row
+     loses its "< / >" and the row fails as a false positive. Decode after stripping, table side only.
+   - window.__vpSetLangOnce('en') is a no-op - it returns early when the code is not one of the
+     non-English languages - so it cannot be used to switch back in a test. Read the English before
+     the switch, or reload. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
