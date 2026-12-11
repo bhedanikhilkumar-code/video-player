@@ -12684,7 +12684,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var id = curId;
     lib.queue.push({ id: id, title: titleFor(id) });
     var okLib7433_2 = saveLib(); renderLib();
-    if (okLib7433_2 !== false) toastUndo(T("Added to the queue") + " (" + lib.queue.length + ")", function () {
+    // Round 7665: "(N)" here was the size of the whole queue, while the same shape of message elsewhere
+    // ("Added to the queue (2)") means two videos were added - one video queued into a queue of 12 read
+    // "Added to the queue (13)". The queue size is now spelled out instead of reusing the added count.
+    if (okLib7433_2 !== false) toastUndo(T("Added to the queue") + " \u00b7 " + T("{n} in the queue").replace("{n}", lib.queue.length), function () {
       var ix = findIn(lib.queue, id);
       if (ix >= 0) { lib.queue.splice(ix, 1); if (qPos > ix) qPos--; saveLib(); renderLib(); }
     }, T("Queue restored"));
@@ -32717,6 +32720,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "Library (lists and history)": ["लाइब्रेरी (सूचियां और हिस्ट्री)", "લાઇબ્રેરી (યાદીઓ અને હિસ્ટ્રી)"],
     "Last restore": ["पिछली बार वापस आया", "છેલ્લી વખત પાછું આવ્યું"],
     "{n} more kinds of saved data restored.": ["और {n} तरह का सेव डेटा", "અને {n} પ્રકારનો સાચવેલો ડેટા"],
+    "{n} in the queue": ["कतार में {n}", "કતારમાં {n}"],
     "One more kind of saved data restored.": ["और एक तरह का सेव डेटा", "અને એક પ્રકારનો સાચવેલો ડેટા"],
     "and {n} more kinds of saved data": ["और {n} तरह का सेव डेटा", "અને {n} પ્રકારનો સાચવેલો ડેટા"],
     "Other data": ["अन्य डेटा", "અન્ય ડેટા"],
