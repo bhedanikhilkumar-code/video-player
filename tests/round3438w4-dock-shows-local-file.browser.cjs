@@ -57,6 +57,19 @@ assert.ok(long.textH<=60,'a long name stays within two lines at the biggest size
 assert.equal(long.waveInside,true,'the frame decoration is not pushed out of the box');
 assert.equal(long.title,long.full,'the whole file name is still available on the line ('+long.title.slice(0,20)+'...)');
 assert.ok(/0:2\d$/.test(long.line),'and the time still ends the line: '+long.line);
+// Two files chosen: the line has to follow the file the app is actually playing, not the first one picked.
+await p.setViewportSize({width:390,height:844});
+await p.evaluate(()=>{const e=document.querySelector('#a11yBig');if(e.checked)e.click();});
+await p.setInputFiles('#lpFile',['/tmp/long.mp4','/tmp/second-file.mp4']);
+await p.waitForTimeout(2000);
+const first=await p.evaluate(()=>document.getElementById('phText').textContent.slice(0,20));
+assert.ok(first.indexOf('long.mp4')===0,'the first file is named: '+first);
+await p.locator('#lpNext').click();
+await p.waitForTimeout(1600);
+const second=await p.evaluate(()=>({line:document.getElementById('phText').textContent.slice(0,30),
+ info:document.getElementById('infoTitle').textContent}));
+assert.ok(second.line.indexOf('second-file.mp4')===0,'after Next the line names the file now playing: '+second.line);
+assert.equal(second.info,'second-file.mp4','and the now-playing title follows it too');
 assert.deepEqual(errors,[]);
 console.log('PASS The dock now says "'+playing.ph+'" instead of the link prompt, titles the mini player, follows playback, and restores the prompt when the file is cleared');
 });
