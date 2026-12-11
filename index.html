@@ -69010,7 +69010,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 86: the Copy current time button copies the current time of the open file, like 1:05, to the clipboard.
   var lpCt86 = $("lpCopyTimeBtn"); if (lpCt86) lpCt86.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var n = Math.max(0, Math.floor(v.currentTime || 0)), hh = Math.floor(n / 3600), mm = Math.floor(n % 3600 / 60), ss = n % 60, txt = (hh ? hh + ":" + (mm < 10 ? "0" : "") + mm : mm) + ":" + (ss < 10 ? "0" : "") + ss; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 87: the Mute or unmute button switches the sound of the open file off and on.
-  var lpMu87 = $("lpMuteBtn"); if (lpMu87) lpMu87.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = !v.muted; lpMu87.setAttribute("aria-pressed", v.muted ? "true" : "false"); toast(T(v.muted ? "Muted" : "Sound on"), 1200); });
+  var lpMu87 = $("lpMuteBtn"); if (lpMu87) lpMu87.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = !v.muted; toast(T(v.muted ? "Muted" : "Sound on"), 1200); });
+  // Round 3323 fix: the Mute button wrote its pressed state only in its own click handler, so "Mute and go to start",
+  // the M key, and loading a new file while muted (the browser keeps the element muted, so the next file played
+  // silently) all left it claiming sound was on. It now follows the video's own mute state wherever that changes.
+  (function () {
+    var b3323 = $("lpMuteBtn"), v3323 = $("lpVideo"); if (!b3323 || !v3323) return;
+    function sync3323() { b3323.setAttribute("aria-pressed", v3323.muted ? "true" : "false"); }
+    v3323.addEventListener("volumechange", sync3323);
+    v3323.addEventListener("loadstart", sync3323);
+    sync3323();
+  })();
   // Round 88: the Loop this file button repeats the open file, like the O key.
   var lpLf88 = $("lpLoopFileBtn"); if (lpLf88) lpLf88.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.loop = !v.loop; lpLf88.setAttribute("aria-pressed", v.loop ? "true" : "false"); toast(T(v.loop ? "Repeat file: on" : "Repeat file: off"), 1200); });
   // Round 89: the Copy file name button copies the name of the open file.
