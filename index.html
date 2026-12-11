@@ -27523,14 +27523,27 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     });
     return { left: Math.round(left), known: known };
   }
+  // Round 5668: the window stepped back 24 hours at a time, so the morning after a clock change a
+  // calendar day went missing from it (a 23-hour day) or came round twice (a 25-hour one) and the
+  // average was built on the wrong days - the same 24-hour grid round 7622 fixed in the stats
+  // panel. It walks whole calendar days through the round 7622 helper now, from local midnight.
+  // The floor is gone on purpose: a day counts when any whole second was watched, which is the rule
+  // the Watch stats panel already uses for its active days, so the panel's "active days" and this
+  // line's average are made of the same days. A few seconds in the average cannot promise a list
+  // years away; a hidden 30-second rule could, by disagreeing with the number above it.
   function watchPaceSecs() {
-    var now = Date.now(), sum = 0, n = 0;
+    var sum = 0, n = 0;
+    var paceDay5668 = function (back) {
+      if (typeof dayAgo === "function") return dayAgo(back);
+      if (typeof window.__vpDayAgo7622 === "function") return window.__vpDayAgo7622(back);
+      var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - back); return d;
+    };
     for (var off = 0; off < 14; off++) {
-      var s = stats.days[dayKey(new Date(now - off * 86400000))] || 0;
-      if (s >= 30) { sum += s; n++; }
+      var s = stats.days[dayKey(paceDay5668(off))] || 0;
+      if (s > 0) { sum += s; n++; }
     }
     if (n) return sum / n;
-    var keys = Object.keys(stats.days).filter(function (k) { return stats.days[k] >= 30; });
+    var keys = Object.keys(stats.days).filter(function (k) { return stats.days[k] > 0; });
     if (!keys.length) return 0;
     var sum2 = 0; keys.forEach(function (k) { sum2 += stats.days[k]; });
     return sum2 / keys.length;
