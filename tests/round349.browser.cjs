@@ -1,4 +1,4 @@
-const __vpListenAuto=(srv,port)=>new Promise((res,rej)=>{const bad=e=>{if(e&&e.code==='EADDRINUSE'){srv.removeListener('error',bad);srv.listen(0,res);}else rej(e);};srv.once('error',bad);srv.listen(port,()=>{srv.removeListener('error',bad);res();});});
+const __vpListenAuto=(srv,port)=>new Promise((res,rej)=>{const bad=e=>{if(e&&e.code==='EADDRINUSE'){srv.removeListener('error',bad);srv.listen(0,'127.0.0.1',res);}else rej(e);};srv.once('error',bad);srv.listen(port,'127.0.0.1',()=>{srv.removeListener('error',bad);res();});});
 // Browser regression test. Requires Playwright and Chrome: npm install --no-save playwright; node tests/round349.browser.cjs
 const {chromium}=require('playwright'); const fs=require('fs'),http=require('http');
 const root=require('node:path').resolve(__dirname,'..');const server=http.createServer((q,r)=>{let f=root+new URL(q.url,'http://local').pathname;if(f.endsWith('/'))f+='index.html';try{r.setHeader('Content-Type',f.endsWith('.html')?'text/html':f.endsWith('.mp4')?'video/mp4':f.endsWith('.js')?'application/javascript':'application/octet-stream');r.end(fs.readFileSync(f));}catch{r.statusCode=404;r.end();}});
