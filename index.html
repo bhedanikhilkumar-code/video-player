@@ -70130,7 +70130,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
   });
   if (vid) {
-    vid.addEventListener("error", function () { if (vid.currentSrc) showFileError3436(true); });
+    // Round 8604: this region's sentence is about a file's format ("damaged, or in a format this browser
+    // cannot open") - advice for a file the person chose. Round 5551 gave the status line link advice because
+    // someone who opened a link did not encode it and cannot re-encode it, and this region went on saying the
+    // file sentence underneath, so a link that played and then lost its transfer was told it could not be
+    // played at all. A link's failure is said on the status line; a file keeps the advice it can act on.
+    vid.addEventListener("error", function () {
+      if (!vid.currentSrc) return;
+      if (/^https?:/i.test(vid.currentSrc)) { showFileError3436(false); return; }
+      showFileError3436(true);
+    });
     vid.addEventListener("loadeddata", function () { showFileError3436(false); });
     vid.addEventListener("emptied", function () { showFileError3436(false); });
   }
