@@ -72,7 +72,7 @@ const geo = await p.evaluate(() => {
     card: { left: Math.round(cb.left), right: Math.round(cb.right), top: Math.round(cb.top), bottom: Math.round(cb.bottom) },
     foot: { left: Math.round(fb.left), right: Math.round(fb.right), top: Math.round(fb.top), bottom: Math.round(fb.bottom), h: Math.round(fb.height) },
     close: { left: Math.round(xb.left), right: Math.round(xb.right), top: Math.round(xb.top), bottom: Math.round(xb.bottom), h: Math.round(xb.height) },
-    bg: cs.backgroundImage, filter: cs.backdropFilter || cs.webkitBackdropFilter,
+    bg: cs.backgroundImage, bgColor: cs.backgroundColor, filter: cs.backdropFilter || cs.webkitBackdropFilter,
   };
 });
 assert.ok(!geo.missing, 'the sheet has no footer bar around its Close button');
@@ -83,7 +83,7 @@ assert.ok(geo.foot.right - geo.foot.left >= (geo.card.right - geo.card.left) - 4
   'the footer bar is narrower than the card (' + (geo.foot.right - geo.foot.left) + ' vs ' + (geo.card.right - geo.card.left) + ')');
 assert.ok(Math.abs(geo.foot.bottom - geo.card.bottom) <= 3,
   'the footer stops ' + (geo.card.bottom - geo.foot.bottom) + 'px above the card\'s bottom edge');
-assert.ok(/gradient/.test(geo.bg), 'the footer bar has no background of its own: ' + geo.bg);
+assert.ok((geo.bg && geo.bg !== 'none') || (geo.bgColor && !/rgba\(0, 0, 0, 0\)/.test(geo.bgColor)), 'the footer bar has no background of its own: ' + geo.bg + ' / ' + geo.bgColor);
 assert.ok(/blur/.test(geo.filter || ''), 'the footer bar has no glass behind it: ' + geo.filter);
 assert.ok(geo.close.h >= 44, 'the Close button fell under 44px (' + geo.close.h + ')');
 
@@ -112,6 +112,31 @@ for (let y = y0; y < y1; y++) {
 }
 const frac = glyph / counted;
 assert.ok(frac < 0.02, 'the row behind the footer still shows beside the Close pill (' + (frac * 100).toFixed(1) + '% of the bar outside the pill is not background)');
+
+// Round 3502 (worker 4): the bar has to match the card in every theme, not just the two its colours were
+// picked from. On the OLED theme the card is near black and the bar came out lighter than the card.
+// Compared by pixels, so a gradient and a plain colour are judged the same way.
+const patch = { x: geo.foot.left + 6, y: geo.foot.top + Math.round(geo.foot.h / 2) - 3, width: 6, height: 6 };
+for (const [name, theme, oled] of [['light', null, false], ['dark', 'dark', false], ['oled', 'dark', true], ['midnight', 'midnight', false]]) {
+  await p.evaluate(([t, o]) => {
+    const r = document.documentElement;
+    r.removeAttribute('data-theme'); r.classList.remove('oled');
+    if (t) r.setAttribute('data-theme', t);
+    if (o) r.classList.add('oled');
+  }, [theme, oled]);
+  await p.waitForTimeout(220);
+  const want = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--card').trim());
+  const hex = want.replace('#', '');
+  assert.ok(/^[0-9a-fA-F]{6}$/.test(hex), name + ': the theme has no plain --card colour (' + want + ')');
+  await p.screenshot({ path: '/tmp/w4-3502-' + name + '.png', clip: patch });
+  const im = decodePNG('/tmp/w4-3502-' + name + '.png');
+  const px = im.at(3, 3);
+  const exp = [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
+  const d = Math.abs(px[0] - exp[0]) + Math.abs(px[1] - exp[1]) + Math.abs(px[2] - exp[2]);
+  assert.ok(d <= 24, name + ': the footer bar paints rgb(' + px.join(',') + ') but the card colour is ' + want);
+}
+await p.evaluate(() => { const r = document.documentElement; r.removeAttribute('data-theme'); r.classList.remove('oled'); });
+await p.waitForTimeout(200);
 
 // And it still closes the sheet from there.
 const pt = await p.evaluate(() => { const b = document.getElementById('scHelpClose').getBoundingClientRect(); return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) }; });
