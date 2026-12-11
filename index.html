@@ -31826,6 +31826,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     binPrev = binSnap();
     if (typeof window.__vpBinPaint === "function") window.__vpBinPaint();
   });
+  // Known limit, in the same words as the queue's merge: a long-open tab no longer wipes the other tab's
+  // removals - the listener above takes the other tab's bin when its event arrives - and two tabs removing in
+  // the exact same instant can still lose one bin row, because a write cannot see a write that has not
+  // happened yet. No recheck is done after a write: a repair on the storage event is how ping-pong starts.
   function binSave() { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); binBaseline407 = JSON.stringify(binItems); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
   function binSnap() { return { favs: lib.favs.slice(), later: lib.later.slice() }; }
   function binTrack() {
