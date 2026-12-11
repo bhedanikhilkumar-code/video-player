@@ -23,7 +23,7 @@ await setLang('en');
 assert.equal(await msg(),en,'switching back rebuilds the English line');
 // A failure on the same file takes the line over and must not be replaced by a stale rebuild.
 await p.locator('#lpFile').setInputFiles({name:'broken5555.mp4',mimeType:'video/mp4',buffer:Buffer.from('not a video'.repeat(200))});
-await p.waitForFunction(()=>/could not be played/i.test(document.getElementById('lpSessionMsg').textContent));
+await p.waitForFunction(()=>/This file is not a video or audio file/.test(document.getElementById('lpSessionMsg').textContent));
 await setLang('hi');
 const after=await msg();
 assert.ok(!/File 1 of 1/.test(after),'the file line does not rebuild over a failure message ('+JSON.stringify(after)+')');
