@@ -43,6 +43,27 @@
 })();
 </script>
 <script>
+// Round 8220: one cleaner for the chapters store, defined here so the restore can use it (the region that
+// owns the chapters card runs later in the page). The restore used to write vp-chapters.v1 raw while every
+// reader cleans it, so a backup row the app cannot show sat in the store, was dropped on read and was still
+// counted: the chapters list showed nothing for that file and the restore line said chapters came back. A
+// stated time given as a digits-only string is read rather than thrown away, like the download store (8214)
+// and the timed notes (8217).
+window.__vpCleanChapters3301 = function (m) {
+  var out = {};
+  if (!m || typeof m !== "object" || Array.isArray(m)) return out;
+  Object.keys(m).forEach(function (k) {
+    if (!Array.isArray(m[k])) return;
+    var rows = m[k].filter(function (c) { return c && typeof c === "object" && !Array.isArray(c); }).map(function (c) {
+      var t = c.t;
+      if (typeof t === "string" && /^[0-9]+$/.test(t)) { var n = Number(t); if (isFinite(n) && n <= 9007199254740991) t = n; }
+      if (typeof t !== "number" || !isFinite(t) || t < 0) return null;
+      c.t = t; return c;
+    }).filter(Boolean);
+    if (rows.length) out[k] = rows;
+  });
+  return out;
+};
 window.vpReducedMotion = function () {
   return document.documentElement.classList.contains("calm-motion") || !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 };
@@ -19854,7 +19875,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // line reads them whether or not the file has a settings section - a backup with only lists (no
         // settings at all) threw on the first read and said "That file could not be read". They start empty here.
         var pvNew7646 = {}, miscNew7647 = {}, lastNew7648 = {};
-        var s = d.settings && typeof d.settings === "object" ? d.settings : null, gotSettings = false, prefOk7426 = true;
+        var s = d.settings && typeof d.settings === "object" ? d.settings : null, gotSettings = false, prefOk7426 = true; /* Round 8220: clean the chapters store once, at the source, so both places that write raw keys below write what the readers can show and the count follows it. */ if (s && s["vp-chapters.v1"] !== undefined) s["vp-chapters.v1"] = window.__vpCleanChapters3301(s["vp-chapters.v1"]);
         var binN3316 = 0;
         var binDrop7332 = 0;
         if (Array.isArray(d.bin) && typeof window.__vpBinMerge === "function") { binN3316 = window.__vpBinMerge(d.bin) || 0; binDrop7332 = window.__vpBinMerge.lastDropped || 0; if (binN3316) gotSettings = true; }
@@ -19911,7 +19932,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           });
           try {
             var chAfter7642 = JSON.parse(localStorage.getItem("vp-chapters.v1") || "null");
-            var chFile7642 = s["vp-chapters.v1"];
+            var chFile7642 = window.__vpCleanChapters3301(s["vp-chapters.v1"]); /* Round 8220: count the file chapters this cleaner accepts, not the raw file, so a file whose rows cannot be shown is not counted as restored. */
             if (chAfter7642 && typeof chAfter7642 === "object" && !Array.isArray(chAfter7642) && chFile7642 && typeof chFile7642 === "object" && !Array.isArray(chFile7642)) {
               Object.keys(chAfter7642).forEach(function (k) { if (!chBefore7642[k] && Object.prototype.hasOwnProperty.call(chFile7642, k)) chN7642++; });
             }
@@ -73376,16 +73397,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   var chStore = {};
   // Round 3301: only a list of {t, n} rows is a chapter list. A damaged entry (a string, an object) made
   // the chapter list throw "list.sort is not a function" every time that file opened.
-  function chClean3301(m) {
-    var out = {};
-    if (!m || typeof m !== "object" || Array.isArray(m)) return out;
-    Object.keys(m).forEach(function (k) {
-      if (!Array.isArray(m[k])) return;
-      var rows = m[k].filter(function (c) { return c && typeof c === "object" && typeof c.t === "number" && isFinite(c.t) && c.t >= 0; });
-      if (rows.length) out[k] = rows;
-    });
-    return out;
-  }
+  // Round 8220: the cleaner moved to the app's main script (window.__vpCleanChapters3301), because the
+  // restore runs before this region does and used to write the chapters store raw. One implementation, used
+  // by the import and by every reader here.
+  var chClean3301 = window.__vpCleanChapters3301;
   try { chStore = chClean3301(JSON.parse(localStorage.getItem(CH_KEY) || "null")); } catch (e) {}
   // Round 466 fix 5: chapters you add to your own files were written whole from this tab's memory, so
   // with the app open in two tabs the tab that saved last wiped the chapters the other tab had made for
