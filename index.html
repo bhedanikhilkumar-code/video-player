@@ -51640,7 +51640,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 5589: the failure line above tells the user to retry this source, but the Retry
       // button lives in this card and the card starts closed, so the advice pointed at a control
       // the user had to find first. A source that has failed opens the card.
-      if (v.error && src && !box.open) box.open = true;
+      // Round 5594: that is one failure, not a standing state. This test ran on every paint, so
+      // a repaint - a language switch, the retry countdown ticking - put the card back the moment
+      // the user closed it, and closing it did nothing while the error stayed. Open it when the
+      // failure happens, once per failed load; the mark is dropped when the source is reloaded,
+      // so a second failure opens the card again.
+      var failKey5594 = v.error ? (v.currentSrc || src) + "#" + v.error.code : "";
+      if (failKey5594 !== (v.dataset.fail5594 || "")) {
+        v.dataset.fail5594 = failKey5594;
+        if (failKey5594 && !box.open) box.open = true;
+      }
       $("recoveryMsg346").textContent = T(text) + (left5584 >= 0 ? " (" + left5584 + " " + T("sec left") + ")" : "");
     }
     function sync() {
@@ -51678,7 +51687,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     v.addEventListener("play", function () { if (status === "Source reloaded. Press Play when ready." || status === "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready.") { status = ""; paint(); } });
     retry.addEventListener("click", function () {
       var src = source(); if (!src || pending) return;
-      pending = {src:src,time:good,rate:v.playbackRate,err:v.error,deadline:Date.now()+15000}; v.dataset.reload5587 = "1"; status = "Reloading this source..."; v.dataset.retry5571 = "1"; setLine5571("Reloading this source...");
+      pending = {src:src,time:good,rate:v.playbackRate,err:v.error,deadline:Date.now()+15000}; v.dataset.reload5587 = "1"; delete v.dataset.fail5594; status = "Reloading this source..."; v.dataset.retry5571 = "1"; setLine5571("Reloading this source...");
       // A reload is explicitly paused, even when Soft pause is enabled.
       HTMLMediaElement.prototype.pause.call(v); v.load();
       timer = setTimeout(function () { if (!pending) return; delete v.dataset.reload5587; resetPending(); status = "The source did not become ready. Check your connection or choose the file again."; setLine5571(status); paint(); }, 15000); clearInterval(tick5584); tick5584 = setInterval(function () { if (pending) paint(); }, 1000); paint();
