@@ -30101,10 +30101,19 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var pool = lib.favs.filter(function (x) { return x && x.id && x.id !== curId && findIn(lib.queue, x.id) < 0; });
       if (!pool.length) { toast(T("Every favourite is already queued or playing.")); return; }
       for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
-      var snap = lib.queue.slice(), sp = qPos, add = pool.slice(0, Math.min(5, 50 - lib.queue.length));
-      add.forEach(function (x) { lib.queue.push({ id: x.id, title: x.title || titleFor(x.id) || "" }); });
+      // Round 7402: each picked favourite was pushed as {id, title}, so a pinned favourite arrived in the queue
+      // unpinned and without its note, and when the queue had room for fewer than five the rest were dropped
+      // without a word. The pin and note travel now, and the videos that did not fit are named.
+      var want7402 = Math.min(5, pool.length);
+      var snap = lib.queue.slice(), sp = qPos, add = pool.slice(0, Math.min(want7402, 50 - lib.queue.length)), left7402 = want7402 - add.length;
+      add.forEach(function (x) {
+        var r = { id: x.id, title: x.title || titleFor(x.id) || "" };
+        if (x.pin === true) r.pin = true;
+        if (typeof x.why === "string" && x.why.trim()) r.why = x.why;
+        lib.queue.push(r);
+      });
       saveLib(); renderLib();
-      toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (left7402 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", left7402) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
     });
   })();
 
