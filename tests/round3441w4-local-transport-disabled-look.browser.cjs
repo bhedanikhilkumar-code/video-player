@@ -1,4 +1,7 @@
-const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
+const assert=require('node:assert/strict');const fx=require('./vp-fixtures.cjs');
+// The two files are built here rather than read from /tmp, so this test runs on a clean checkout.
+const firstFile=fx.clip('sample.mp4',5),secondFile=fx.clip('long.mp4',20);
+require('./round538-harness.cjs')(async({p,errors})=>{
 // Round 3441: with two files queued, Previous is disabled on the first file and Next on the last, but both
 // measured exactly like the live button (same colour, border, opacity 1, pointer cursor), so a tap did
 // nothing and the card gave no sign the control was unavailable.
@@ -8,7 +11,7 @@ const look=()=>p.evaluate(()=>{
    w:Math.round(r.width),h:Math.round(r.height),vis:r.width>0&&r.height>0};};
  return {prev:g('lpPrev'),next:g('lpNext')};});
 await p.setViewportSize({width:390,height:844});
-await p.setInputFiles('#lpFile',['/tmp/sample.mp4','/tmp/long.mp4']);
+await p.setInputFiles('#lpFile',[firstFile,secondFile]);
 await p.waitForTimeout(1600);
 const first=await look();
 assert.equal(first.prev.disabled,true,'on the first file Previous is disabled');
