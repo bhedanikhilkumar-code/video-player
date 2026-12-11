@@ -3584,6 +3584,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Made on this device": ["इसी डिवाइस पर बना", "આ ડિવાઇસ પર બન્યું"],
    "MY WEEK": ["मेरा हफ़्ता", "મારો અઠવાડિયું"],
    "watched this week": ["इस हफ़्ते देखा", "આ અઠવાડિયે જોયું"],
+   // Round 7531: the week card's own window, named the way the month card names its 30 days.
+   "watched in the last 7 days": ["पिछले 7 दिनों में देखा गया", "છેલ્લા 7 દિવસમાં જોયું"],
    "Best day:": ["सबसे अच्छा दिन:", "શ્રેષ્ઠ દિવસ:"],
    "Most watched:": ["सबसे ज़्यादा देखा:", "સૌથી વધુ જોયું:"],
    "Watch a little first - your week card appears once you have watched something.": ["पहले थोड़ा देखें - कुछ देखने के बाद आपका हफ़्ता कार्ड बनेगा.", "પહેલા થોડું જુઓ - કંઈક જોયા પછી તમારો અઠવાડિયાનો કાર્ડ બનશે."],
@@ -78236,7 +78238,13 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     var d1 = days[6].date.toLocaleDateString(loc, { day: "numeric", month: "short" });
     c.fillStyle = "rgba(255,255,255,.75)"; c.font = "500 36px " + FF; c.fillText(d0 + " - " + d1, 130, 382);
     c.fillStyle = "#fff"; c.font = "800 120px " + FF; c.fillText(fmtW(total), 130, 520);
-    c.fillStyle = "rgba(255,255,255,.8)"; c.font = "500 40px " + FF; c.fillText(T("watched this week"), 130, 580);
+    // Round 7531 fix: the line under the big number said "watched this week" over a rolling seven
+    // days, while the app's own "This week" line, the weekly goal and the week comparison all count
+    // the calendar week from Monday - on a Friday the picture could add last weekend and read higher
+    // than the card beside it. The month card already names its window ("watched in the last 30
+    // days"); the week card names its own now, so no two figures in the app share the words "this
+    // week" while covering different days.
+    c.fillStyle = "rgba(255,255,255,.8)"; c.font = "500 40px " + FF; c.fillText(T("watched in the last 7 days"), 130, 580);
     // 7-day bar chart
     var maxS = Math.max.apply(null, days.map(function (d) { return d.secs; }).concat([1]));
     var bx = 130, bw = (W - 260 - 6 * 28) / 7, base = 920, bh = 260;
