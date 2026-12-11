@@ -1,5 +1,5 @@
-// Run: node tests/round7680-removing-a-row-drops-the-stale-counts.browser.cjs
-// Round 7680: after an import the queue box showed "Queue additions: 3 - Skipped duplicates or full queue: 0". Removing a
+// Run: node tests/round7681-removing-a-row-drops-the-stale-counts.browser.cjs
+// Round 7681: after an import the queue box showed "Queue additions: 3 - Skipped duplicates or full queue: 0". Removing a
 // row that was not playing left that line up, so the card kept reporting the counts of an import that no longer
 // described the queue it was sitting on. Removing any row now drops them.
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
