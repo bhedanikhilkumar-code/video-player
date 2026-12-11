@@ -20137,6 +20137,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (bVal > 0) {
           var bLoc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
           bestEl.textContent = T("Best day") + ": " + new Date(bKey + "T00:00:00").toLocaleDateString(bLoc, { weekday: "short", day: "numeric", month: "short" }) + " \u00b7 " + fmtWatch(bVal);
+          // Round 7534 fix: pruneDays() drops day totals older than 100 days, so a device past that
+          // point claims "Best day" about the days it still holds while the real best day may be gone
+          // - the same window round 3409 named on "Watching since" and round 7532 fixed on the daily
+          // average. When the first tracked day is older than the kept window the line says which
+          // window it means, so the superlative is not a claim about days the device no longer has.
+          if (stats.firstDay && stats.firstDay < dayKey(new Date(Date.now() - 100 * 86400000))) bestEl.textContent += " \u00b7 " + T("in the last 100 days");
         } else bestEl.hidden = true;
       }
     }
