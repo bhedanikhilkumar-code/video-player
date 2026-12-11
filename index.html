@@ -7181,6 +7181,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
   Object.assign(TR_MSG, {
     "Watching since": ["देखना शुरू:", "જોવાનું શરૂ:"],
+    // Round 7535: the since line's count says what it holds - days with watching, not days tracked.
+    "{n} days with watching": ["\u0926\u0947\u0916\u0928\u0947 \u0935\u093e\u0932\u0947 {n} \u0926\u093f\u0928", "\u0a9c\u0acb\u0ab5\u0abe\u0aa8\u0abe {n} \u0aa6\u0abf\u0ab5\u0ab8"],
+    "{n} day with watching": ["\u0926\u0947\u0916\u0928\u0947 \u0935\u093e\u0932\u093e {n} \u0926\u093f\u0928", "\u0a9c\u0acb\u0ab5\u0abe\u0aa8\u0acb {n} \u0aa6\u0abf\u0ab5\u0ab8"],
     "in the last 100 days": ["पिछले 100 दिनों में", "છેલ્લા 100 દિવસોમાં"],
     "tracked": ["ट्रैक किए", "ટ્રૅક થયેલા"],
     // Round 3473 fix: "1 day tracked" printed the plural Hindi and Gujarati verb, so a brand-new
@@ -20186,8 +20189,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // figure and the day count beside it cover the same days.
       var aOldest = "";
       Object.keys(stats.days).forEach(function (k) { if (!aOldest || k < aOldest) aOldest = k; });
-      var aStart = aOldest || "";
-      if (stats.firstDay && (!aStart || stats.firstDay > aStart)) aStart = stats.firstDay;
+      // Round 7535 fix: round 7532 started the span at the oldest day that still had watching, which
+      // shortened it whenever the first tracked day simply held nothing - a six day history with a
+      // quiet first day divided by five. The span starts at the first tracked day, or at the first
+      // day the device still keeps when older totals were pruned, so quiet days inside it count as
+      // the zeros they are and the day count matches the days the sum can cover.
+      var aStart = stats.firstDay || aOldest;
+      var aCutKey = dayKey(new Date(Date.now() - 99 * 86400000));
+      if (!aStart || aStart < aCutKey) aStart = aCutKey;
       var aSpan = aStart ? Math.floor((Date.now() - new Date(aStart + "T00:00:00").getTime()) / 86400000) + 1 : 0;
       if (aSpan < aN) aSpan = aN;
       avgEl.hidden = aN < 2 || aSpan < 1;
@@ -20266,8 +20275,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 3481 fix: round 3473 sent the one-day case to a key that only carries Hindi and Gujarati
         // words, and T() falls back to the key itself in English - so an English install read
         // "1 day tracked one". English keeps its own word; Hindi and Gujarati get the singular.
-        var trackedWord = sinceN === 1 && prefs.lang !== "en" ? T("tracked one") : T("tracked");
-        var sinceTail = sinceN + " " + (sinceN === 1 ? T("day") : T("days")) + " " + trackedWord;
+        // Round 7535 fix: the line said "N days tracked" while the daily average two lines below
+        // names the days it divides by ("\u00b7 6 days"). Both counts were right but both said "days",
+        // and a reader could take the first as how long the app had been counting. It says what the
+        // count holds now - days with watching - so neither figure can be read as the other. The
+        // number goes into the phrase, so one row serves a single day and a run of days.
+        var sinceWord = T(sinceN === 1 ? "{n} day with watching" : "{n} days with watching").replace("{n}", sinceN);
+        var sinceTail = sinceWord;
         if (sinceFirst < sinceCut) sinceTail += " " + T("in the last 100 days");
         sinceEl.textContent = T("Watching since") + " " + new Date(sinceFirst + "T00:00:00").toLocaleDateString(sLoc, { day: "numeric", month: "short", year: "numeric" }) + " · " + sinceTail;
       } else sinceEl.textContent = "";
