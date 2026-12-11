@@ -70416,6 +70416,56 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
 
 
 </script>
+<script id="round8322-attr-guard">
+/* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
+   controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
+   timer, whether or not the value changed. Measured with a stack-capturing wrapper over setAttribute at a 160px
+   viewport, six seconds after load: vpLpStatsOv352 aria-hidden x5, chapBtn306 aria-label x4, tnoteAdd306
+   aria-expanded, tnoteTa306 aria-label, chapPauseBtn307 aria-pressed, chapShare410 aria-label, noteSeekBtn315,
+   miniAb324, finishTime269, qFinishTime292 - every target hidden, every write unconditional.
+   Setting an attribute to the value it already has changes nothing a person can see and nothing the app reads, so
+   the write is skipped. This is not hiding mutations from an observer: a value that actually changes still writes. */
+(function () {
+  if (window.__vpAttrGuard8322) return;
+  window.__vpAttrGuard8322 = true;
+  var setAttr = Element.prototype.setAttribute;
+  Element.prototype.setAttribute = function (name, value) {
+    try { if (this.getAttribute(name) === String(value)) return; } catch (e) {}
+    return setAttr.call(this, name, value);
+  };
+  // The IDL setters do not go through setAttribute, so `el.hidden = true` on a control that is already hidden and
+  // `el.textContent = "Clear link"` on a node that already says that both still rewrote the DOM every tick. Measured
+  // on the idle page: #clearLinkBtn took three attribute writes and three text rewrites in three seconds from one
+  // setInterval(paintClr, 800) whose values never changed. Both setters now skip an identical write.
+  function guardAccessor(proto, prop) {
+    var d = Object.getOwnPropertyDescriptor(proto, prop);
+    if (!d || !d.set || !d.get) return;
+    Object.defineProperty(proto, prop, {
+      configurable: true,
+      enumerable: d.enumerable,
+      get: d.get,
+      set: function (v) {
+        try {
+          var now = d.get.call(this);
+          if (prop === 'hidden') { if (!!now === !!v) return; }
+          else if (now === v) return;
+        } catch (e) {}
+        return d.set.call(this, v);
+      }
+    });
+  }
+  guardAccessor(HTMLElement.prototype, 'hidden');
+  guardAccessor(Node.prototype, 'textContent');
+  // The same no-op writes arrive through the other reflected IDL properties: measured after the first two guards,
+  // #chapBtn306 rewrote `disabled` six times in six seconds, #tnoteTa306 rewrote `placeholder` four times with the
+  // identical sentence, #hiBtn306 and #hiLoopBtn308 the same, #miniAb324 `title`, all with values that never changed.
+  ['disabled', 'placeholder', 'title', 'ariaLabel', 'ariaPressed', 'ariaExpanded'].forEach(function (prop) {
+    [HTMLElement.prototype, HTMLInputElement.prototype, HTMLTextAreaElement.prototype, HTMLButtonElement.prototype, HTMLSelectElement.prototype].forEach(function (proto) {
+      try { guardAccessor(proto, prop); } catch (e) {}
+    });
+  });
+})();
+</script>
 <script id="boot-check-325">
 // Startup self-check (round 325 new 1), partner of the flag at the end of the main script
 // above. This script is separate and tiny on purpose: it must still run when the main
