@@ -54960,6 +54960,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // pushed the first out and the card then called a link that had stopped at 0:04 "not played yet" - a false
     // statement about the source on screen. The position is kept per source now, up to the last eight, oldest
     // dropped first.
+    // Round 8650: the card carries its own copy of the queued-or-direct choice (5560's wait line and the error line
+    // below), and it asked the queue the same way the session line did - so after a row was removed the line and the
+    // card disagreed about one event, the card sending the person to an address they never typed. The card asks this
+    // instead: the fact 8648 remembered against the source, and only when there is none, the queue.
+    window.__vpQueuedSrc8650 = function (s) {
+      var d = v.dataset || {};
+      if (d.queued8648 === "1" && d.queued8648src === s) return true;
+      return typeof window.__vpQueueLink349 === "function" && window.__vpQueueLink349();
+    };
     var posBy8620 = {}, posOrder8620 = [];
     function rememberPos8620(src, t) {
       if (!src || !(t > 0.5)) return;
@@ -55070,7 +55079,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // state the player has moved past.
       // Round 5766: a queued link that never answers is the queue's problem, not an address the
       // user typed, so the card says what the queue box offers instead.
-      if (v.dataset.linkwait5560 === "no-media") text = typeof window.__vpQueueLink349 === "function" && window.__vpQueueLink349() ? "This queued link has not sent any media yet. The host may be slow or blocking it. Choose another link or use Media queue recovery." : "This link has not sent any media yet. The host may be slow or blocking it. Check the address, then retry this source.";
+      if (v.dataset.linkwait5560 === "no-media") text = window.__vpQueuedSrc8650(v.currentSrc || v.getAttribute("src") || "") ? "This queued link has not sent any media yet. The host may be slow or blocking it. Choose another link or use Media queue recovery." : "This link has not sent any media yet. The host may be slow or blocking it. Check the address, then retry this source.";
       // Round 5549: the host clause only makes sense for a direct link. For a file picked off
       // the device there is no host and no other site to be blocked on, so the panel used to
       // blame a server for a local file that simply could not be decoded.
@@ -55094,7 +55103,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // and the host's other-site rules and told the person to retry - two surfaces describing one failure
       // differently, and the lower one advising the request that already came back empty.
       if (!text && empty8608) text = "This link came back empty (0 bytes). Check the address or try another link.";
-      if (!text && v.error && v.error.code === 4 && !empty5575 && /^https?:/i.test(src || "")) text = typeof window.__vpQueueLink349 === "function" && window.__vpQueueLink349() ? (function () { var nb = $("mediaQueueNext347"); return nb && nb.disabled ? "This queued link could not be played. Add another link or use Media queue recovery." : "This queued link could not be played. Choose another link or use Media queue recovery."; })() : "This link could not be played. The host may also block playback on other sites. Check the address, then retry this source.";
+      if (!text && v.error && v.error.code === 4 && !empty5575 && /^https?:/i.test(src || "")) text = window.__vpQueuedSrc8650(v.currentSrc || v.getAttribute("src") || "") ? (function () { var nb = $("mediaQueueNext347"); return nb && nb.disabled ? "This queued link could not be played. Add another link or use Media queue recovery." : "This queued link could not be played. Choose another link or use Media queue recovery."; })() : "This link could not be played. The host may also block playback on other sites. Check the address, then retry this source.";
       if (!text && v.error && !empty5575) text = v.error.code === 2 ? "The connection failed. Check the connection and retry this source." : v.error.code === 3 ? (v.dataset.hasplayed === "yes" ? (/^https?:/i.test(src) ? "This source stopped partway. The transfer ended before the file did. Check the connection, then retry this source." : "This source stopped partway. The file looks damaged or incomplete, so try another copy.") : "This source could not be decoded. Try another format or another copy of the file.") : (/^https?:/i.test(src) ? "This source or format is not supported here. The host may also block playback on other sites." : "This source or format is not supported here.");
       // Round 5748: the card said "Ready to play" while the video was playing, a state that reads
       // as "nothing has started yet" and is false once playback begins.
