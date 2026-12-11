@@ -50043,7 +50043,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     st.textContent = "#lpLoopBand7587{position:absolute;z-index:1;pointer-events:none;border-left:2px solid #ffb524;border-right:2px solid #ffb524;border-radius:3px;background-color:rgba(255,181,36,.16);background-image:repeating-linear-gradient(45deg,rgba(255,181,36,.62) 0 5px,rgba(255,181,36,.10) 5px 11px);box-shadow:inset 0 1px 0 rgba(255,181,36,.55),inset 0 -1px 0 rgba(255,181,36,.55)}" +
       "#lpLoopBand7587[hidden]{display:none}" +
       ".lp-loop-handle{position:absolute;width:16px;height:26px;margin:-13px 0 0 -8px;padding:0;border:0;border-radius:8px;background:#ffb524;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:ew-resize;z-index:3;touch-action:none}" +
-      ".lp-loop-handle::after{content:'';position:absolute;left:6px;top:5px;width:2px;height:16px;background:rgba(0,0,0,.35);border-radius:1px;box-shadow:4px 0 0 rgba(0,0,0,.35)}" +
+      ".lp-loop-handle::after{content:'';position:absolute;top:6px;width:2px;height:14px;background:rgba(0,0,0,.42);border-radius:1px}#lpLoopAHandle7587::after{left:5px}#lpLoopBHandle7587::after{left:9px;box-shadow:-4px 0 0 rgba(0,0,0,.42)}" +
       ".lp-loop-handle[hidden]{display:none}" +
       ".lp-loop-handle:focus-visible{outline:2px solid Highlight;outline-offset:2px}";
     document.head.appendChild(st);
@@ -50060,6 +50060,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     var curA = null, curB = null;
     function fmt7587(v) { var m = Math.floor(v / 60), sec = v - m * 60; return m + ":" + (sec < 10 ? "0" : "") + (Math.round(sec * 100) / 100); }
+    // Round 7592: the two handles were identical, so at a glance neither said which end it was. The start
+    // handle carries one grip line, the end handle two - a shape that reads at any size, where a letter
+    // inside a 16px handle would be too small to read or would crowd the target.
     var hA = mk("lpLoopAHandle7587", T("Loop start handle"));
     var hB = mk("lpLoopBHandle7587", T("Loop end handle"));
     function geom() { var br = bar.getBoundingClientRect(), wr = wrap.getBoundingClientRect(); return { left: br.left - wr.left, top: br.top - wr.top, width: br.width, height: br.height }; }
