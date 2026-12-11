@@ -46341,7 +46341,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var btn301 = document.createElement("button"); btn301.type = "button"; btn301.className = "chip"; btn301.id = "lpVolMemBtn301"; btn301.setAttribute("aria-pressed", "false");
     row301.appendChild(btn301);
     gain301.parentNode.insertBefore(row301, gain301.nextSibling);
-    function fname301() { return (vid301.dataset && vid301.dataset.fileName276) || ""; }
+    // Round 3375 fix: the boost was keyed by the file's name alone, so a second video with the same name
+    // opened with the first one's boost. The size and the last-modified time are part of the key now, the
+    // way the speed (round 3374) and the resume position (round 3373) are.
+    function fname301() {
+      var d = (vid301 && vid301.dataset) || {};
+      if (!d.fileName276) return "";
+      return d.fileName276 + "|" + (d.fileSize5575 || "") + "|" + (d.fileModified3374 || "");
+    }
     function paint301v() {
       btn301.textContent = "\uD83C\uDF9A " + T(prefs.lpVolMem301 ? "Remember volume per file: on" : "Remember volume per file: off");
       btn301.setAttribute("aria-pressed", String(prefs.lpVolMem301 === true));
