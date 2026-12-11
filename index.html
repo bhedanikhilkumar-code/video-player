@@ -18024,7 +18024,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
       playlists.push({ name: name, items: lib.queue.map(function (x) { return { id: x.id, title: x.title || "" }; }) });
     }
-    savePlaylists(); renderPlaylists(); plName.value = ""; toast(T("Playlist saved")); plSay(T("Saved") + " \"" + name + "\"" + T(" with ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".");
+    /* Round 7425: savePlaylists() reports a refused write (round 7345); only claim the save when it went through. */var qSaveOk7425 = savePlaylists(); renderPlaylists(); plName.value = ""; if (qSaveOk7425 !== false) toast(T("Playlist saved")); plSay(T("Saved") + " \"" + name + "\"" + T(" with ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".");
   });
   plName.addEventListener("keydown", function (e) { if (e.key === "Enter") $("plSaveBtn").click(); });
   /* Import one playlist from a file made by the Export button (per-playlist, lighter than a full backup). */
@@ -18064,9 +18064,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
             if (!mName) mName = cleanName((f.name || "").replace(/\.m3u8?$/i, ""));
             if (!mName) mName = T("Imported playlist");
             var mBase = mName, mk = 2; while (plFind(mName) >= 0) { mName = (mBase.slice(0, 34) + " (" + mk + ")"); mk++; }
-            playlists.push({ name: mName, items: mItems }); savePlaylists(); renderPlaylists();
+            playlists.push({ name: mName, items: mItems }); var mSaveOk7425 = savePlaylists(); renderPlaylists();
             plSay(T("Imported playlist") + " \"" + mName + "\"" + T(" with ") + mItems.length + " " + (mItems.length === 1 ? T("video") : T("videos")) + "." + (mOver489 ? " " + T("A playlist holds up to 50 videos - the other ") + mOver489 + T(" were left out.") : "") + (mSkip ? " " + mSkip + " " + T("lines were not YouTube links - skipped.") : ""));
-            toast(T("Playlist saved"));
+            if (mSaveOk7425 !== false) toast(T("Playlist saved"));
             return;
           }
           var d = JSON.parse(rd.result);
@@ -18083,9 +18083,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           if (!nm || !items.length) { plSay(T("That file did not have a playlist.")); return; }
           if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
           var base = nm, k = 2; while (plFind(nm) >= 0) { nm = (base.slice(0, 34) + " (" + k + ")"); k++; }
-          playlists.push({ name: nm, items: items }); savePlaylists(); renderPlaylists();
+          playlists.push({ name: nm, items: items }); var jSaveOk7425 = savePlaylists(); renderPlaylists();
           plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + skip489 + " " + T("rows were not videos or were repeats - skipped.") : ""));
-          toast(T("Playlist saved"));
+          if (jSaveOk7425 !== false) toast(T("Playlist saved"));
         } catch (e) { plSay(T("That file could not be read. Use a backup file made by this app.")); }
       };
       rd.readAsText(f);
