@@ -52735,7 +52735,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // picked-file case - the same mistake rounds 5548 and 5562 fixed on the other surfaces. A
       // link leads with the link and the host, the way its own status line does.
       if (!text && v.error && v.error.code === 4 && !empty5575 && /^https?:/i.test(src || "")) text = "This link could not be played. The host may also block playback on other sites. Check the address, then retry this source.";
-      if (!text && v.error && !empty5575) text = v.error.code === 2 ? "The connection failed. Check the connection and retry this source." : v.error.code === 3 ? (v.currentTime > 0.5 ? (/^https?:/i.test(src) ? "This source stopped partway. The transfer ended before the file did. Check the connection, then retry this source." : "This source stopped partway. The file looks damaged or incomplete, so try another copy.") : "This source could not be decoded. Try another format or another copy of the file.") : (/^https?:/i.test(src) ? "This source or format is not supported here. The host may also block playback on other sites." : "This source or format is not supported here.");
+      if (!text && v.error && !empty5575) text = v.error.code === 2 ? "The connection failed. Check the connection and retry this source." : v.error.code === 3 ? (v.dataset.hasplayed === "yes" ? (/^https?:/i.test(src) ? "This source stopped partway. The transfer ended before the file did. Check the connection, then retry this source." : "This source stopped partway. The file looks damaged or incomplete, so try another copy.") : "This source could not be decoded. Try another format or another copy of the file.") : (/^https?:/i.test(src) ? "This source or format is not supported here. The host may also block playback on other sites." : "This source or format is not supported here.");
       // Round 5748: the card said "Ready to play" while the video was playing, a state that reads
       // as "nothing has started yet" and is false once playback begins.
       if (!text) text = !src ? "Choose a file or open a direct link first." : v.readyState < 2 ? "Waiting for playable media..." : (!v.paused && !v.ended ? "Playing this source." : "Ready to play");
@@ -69551,7 +69551,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // the card below said the reload failed. A reload that fails says so on both surfaces.
     var reloadFailed5587 = vid.dataset.reload5587 === "1"; if (reloadFailed5587) delete vid.dataset.reload5587;
     if (reloadFailed5587) { setFailMsg5553(/^https?:/i.test(vid.getAttribute("src") || "") ? "The reload failed. This source is still not playable." : "The reload failed. This source is still not playable. Choose the file again once the copy has finished writing."); return; }
-    var src5551=vid.getAttribute("src")||"",stopped5562=vid.currentTime>0.5;
+    // Round 5763: a file whose tail is missing can be opened by seeking straight into the missing
+    // part, and then it has never played - yet it was reported as having stopped partway, one line
+    // under "This source has not played yet". The player records whether the source has played
+    // (round 7596), so both surfaces ask that instead of reading the clock, which a seek moves.
+    var src5551=vid.getAttribute("src")||"",stopped5562=vid.dataset.hasplayed==="yes";
     // Round 5588: a queued link that fails was answered with "Check the address or try another
     // link" - an address the user never typed, while the queue box below already said what to
     // do. A queued link now gets the queue's own advice.
