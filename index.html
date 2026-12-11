@@ -20394,7 +20394,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     btn.addEventListener("click", function () {
       var h = []; try { h = window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist"))); } catch (e) { h = []; }
       if (!h.length) { toast(T("Nothing to copy yet.")); return; }
-      var text = h.map(function (x, i) { return (i + 1) + ". " + (x.title ? String(x.title) + (x.kind === "mp3" ? " (MP3)" : "") + " - " : (x.kind === "mp3" ? "(MP3) " : "")) + x.url; }).join("\n");
+      var text = h.map(function (x, i) { return (i + 1) + ". " + (x.title ? String(x.title) + (x.kind === "mp3" ? " (MP3)" : x.kind === "audio" ? " (audio)" : "") + " - " : (x.kind === "mp3" ? "(MP3) " : x.kind === "audio" ? "(audio) " : "")) + x.url; }).join("\n");
       window.vpCopySafe(text, function (ok) { toast(ok ? T("Download list copied.") : T("Could not copy. Try again.")); });
     });
     (window.__relang = window.__relang || []).push(function () {
@@ -20417,7 +20417,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     btn.addEventListener("click", function () {
       var h = []; try { h = window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist"))); } catch (e) { h = []; }
       if (!h.length) { toast(T("Nothing to copy yet.")); return; }
-      var text = h.map(function (x, i) { return (i + 1) + ". " + (x.title ? String(x.title) + (x.kind === "mp3" ? " (MP3)" : "") + " - " : (x.kind === "mp3" ? "(MP3) " : "")) + x.url; }).join("\n") + "\n";
+      var text = h.map(function (x, i) { return (i + 1) + ". " + (x.title ? String(x.title) + (x.kind === "mp3" ? " (MP3)" : x.kind === "audio" ? " (audio)" : "") + " - " : (x.kind === "mp3" ? "(MP3) " : x.kind === "audio" ? "(audio) " : "")) + x.url; }).join("\n") + "\n";
       try {
         var a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
@@ -69764,7 +69764,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       x = v[i];
       if (!x || typeof x !== "object" || Array.isArray(x)) continue;
       if (typeof x.url !== "string" || !x.url || x.url.length > 2000) continue;
-      out.push({ url: x.url, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", kind: x.kind === "mp3" ? "mp3" : "video", t: typeof x.t === "number" && isFinite(x.t) ? x.t : 0 });
+      out.push({ url: x.url, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", kind: x.kind === "mp3" ? "mp3" : x.kind === "audio" ? "audio" : "video", t: typeof x.t === "number" && isFinite(x.t) ? x.t : 0 });
     }
     return out;
   };
@@ -69775,7 +69775,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     h.forEach(function (it) {
       var li = document.createElement("li"), b = document.createElement("button");
       b.className = "chip"; b.type = "button"; b.style.textAlign = "left";
-      b.textContent = (it.kind === "mp3" ? "MP3 - " : T("Video - ")) + (it.title || it.url);
+      b.textContent = (it.kind === "mp3" ? "MP3 - " : it.kind === "audio" ? T("Audio - ") : T("Video - ")) + (it.title || it.url); /* Round 8211: the downloader writes a third kind - the "Audio file (no conversion)" button saves kind "audio" - and the queue card already names it. This card called every audio download a video. */
       b.title = it.url; b.addEventListener("click", function () { urlIn.value = it.url; infoBtn.click(); });
       li.appendChild(b); histEl.appendChild(li);
     });
