@@ -981,6 +981,11 @@ html.big-text .wrap { font-size:18px; }
 html.big-text .brand h1 { font-size:24px; }
 html.big-text h2 { font-size:20px; }
 html.big-text .chip, html.big-text .btn { font-size:17px; }
+/* Round 3545 (worker 4): the tap-target mode sets chips to 15px from a stylesheet that loads
+   later than this one, so with both accessibility modes on the text got SMALLER than with big
+   text alone (15px against 17px) on any surface without a more specific rule. Tap size is not
+   text size: with both on, the text size wins. */
+html.big-text.big-tap .chip, html.big-text.big-tap .btn { font-size:17px; }
 html.big-text input, html.big-text .label, html.big-text .hint, html.big-text .time, html.big-text .faq p, html.big-text .faq summary, html.big-text .lib-open { font-size:16px; }
 html.big-text .feat { font-size:15px; }
 /* Round 3386: the workspace caption row was the smallest text on the page (10px label, 11px hint) and its
