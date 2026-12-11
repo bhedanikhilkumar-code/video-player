@@ -70803,7 +70803,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 5587: when a retry fails, the one thing that is not wrong is the address - the
     // source played from it a moment earlier. The line told the user to check it anyway, while
     // the card below said the reload failed. A reload that fails says so on both surfaces.
-    var reloadFailed5587 = vid.dataset.reload5587 === "1"; if (reloadFailed5587) delete vid.dataset.reload5587;
+    // Round 5803: the mark is read, not consumed. Round 5798 made this handler re-runnable (the
+    // queue asks for the line again when it changes), and consuming the mark meant the second run
+    // dropped the reload fact and fell back to the plain failure wording - so the line and the card
+    // disagreed about the same source. The mark is still cleared when the source changes or a retry
+    // succeeds, which is where it stops being true.
+    var reloadFailed5587 = vid.dataset.reload5587 === "1";
     if (reloadFailed5587) { setFailMsg5553(/^https?:/i.test(vid.getAttribute("src") || "") ? "The reload failed. This source is still not playable." : "The reload failed. This source is still not playable. Choose the file again once the copy has finished writing."); return; }
     // Round 5763: a file whose tail is missing can be opened by seeking straight into the missing
     // part, and then it has never played - yet it was reported as having stopped partway, one line
