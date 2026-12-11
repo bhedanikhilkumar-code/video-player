@@ -2881,6 +2881,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <li id="sc7"><b>C</b>: subtitles on / off</li>
             <li id="sc8"><b>?</b>: show or hide this list (with no video open)</li>
             <li id="sc9"><b>A</b> / <b>B</b>: set loop points A and B, <b>X</b>: clear the A-B loop</li>
+            <li id="sc7616"><b>Next end</b>: jumps between the loop's two ends, pausing on each. It is a button in the loop box and has no key of its own.</li>
             <li id="sc10"><b>T</b> with a link open: cinema mode on / off</li>
             <li id="sc11"><b>S</b> with a link open: save this moment</li>
             <li id="sc12"><b>,</b> / <b>.</b> with a link open: previous / next saved moment</li>
@@ -4410,6 +4411,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Halve the loop": ["लूप आधा करें", "લૂપ અડધું કરો"],
     "Jump to A": ["A पर जाएं", "A પર જાઓ"],
     "Jump to B": ["B पर जाएं", "B પર જાઓ"],
+    "Next end": ["अगला सिरा", "આગળનો છેડો"],
     "At A": ["A पर", "A પર"],
     "At B": ["B पर", "B પર"],
     "At A, frame {n}": ["A पर, फ़्रेम {n}", "A પર, ફ્રેમ {n}"],
@@ -23938,6 +23940,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     ["#sc7", "<b>C</b>: subtitles on / off", "<b>C</b>: सबटाइटल चालू / बंद"],
     ["#sc8", "<b>?</b>: show or hide this list (with no video open)", "<b>?</b>: यह सूची दिखाएं / छिपाएं (कोई वीडियो खुला न हो तब)"],
     ["#sc9", "<b>A</b> / <b>B</b>: set loop points A and B, <b>X</b>: clear the A-B loop", "<b>A</b> / <b>B</b>: लूप पॉइंट A और B लगाएं, <b>X</b>: A-B लूप हटाएं"],
+    ["#sc7616", "<b>Next end</b>: jumps between the loop's two ends, pausing on each. It is a button in the loop box and has no key of its own.", "<b>अगला सिरा</b>: लूप के दोनों सिरों के बीच जाएं, हर बार वीडियो रुकता है. यह लूप बॉक्स में एक बटन है और इसकी अपनी कोई कुंजी नहीं है."],
     ["#sc10", "<b>T</b> with a link open: cinema mode on / off", "<b>T</b> लिंक खुला होने पर: सिनेमा मोड चालू / बंद"],
     ["#sc11", "<b>S</b> with a link open: save this moment", "<b>S</b> लिंक खुला होने पर: यह पल सेव करें"],
     ["#sc12", "<b>,</b> / <b>.</b> with a link open: previous / next saved moment", "<b>,</b> / <b>.</b> लिंक खुला होने पर: पिछला / अगला सेव पल"],
@@ -24037,6 +24040,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
  "#sc7": "<b>C</b>: સબટાઇટલ ચાલુ / બંધ",
  "#sc8": "<b>?</b>: આ યાદી બતાવો / છુપાવો (કોઈ વીડિયો ખુલ્લો ન હોય ત્યારે)",
  "#sc9": "<b>A</b> / <b>B</b>: લૂપ પોઈન્ટ A અને B લગાવો, <b>X</b>: A-B લૂપ હટાવો",
+ "#sc7616": "<b>આગળનો છેડો</b>: લૂપના બંને છેડા વચ્ચે જાઓ, દરેક વખતે વિડિયો થોભે છે. આ લૂપ બોક્સમાં એક બટન છે અને તેની પોતાની કોઈ કી નથી.",
  "#sc10": "<b>T</b> લિંક ખુલ્લી હોય ત્યારે: સિનેમા મોડ ચાલુ / બંધ",
  "#sc11": "<b>S</b> લિંક ખુલ્લી હોય ત્યારે: આ ક્ષણ સેવ કરો",
  "#faq7a": "સરળ પગલાં અને સ્ક્રીન બંધ રાખવાની મર્યાદા માટે પ્લેયર નીચે <a href=\"#backgroundHelp\">સાંભળવાની મદદ</a> કાર્ડ જુઓ."
@@ -73188,6 +73192,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if($("lpPlayOnce7567")){$("lpPlayOnce7567").textContent=T("Play once");$("lpPlayOnce7567").disabled=(loopA===null||loopB===null);}
     if($("lpLoopClip7609")){$("lpLoopClip7609").textContent=T("Save this loop as a clip");$("lpLoopClip7609").disabled=(loopA===null||loopB===null);}
     if($("lpJumpWhy7615"))$("lpJumpWhy7615").textContent=(loopA===null||loopB===null)?T("Set both ends to jump between them."):"";
+    if($("lpNextEnd7616")){$("lpNextEnd7616").textContent=T("Next end");$("lpNextEnd7616").disabled=(loopA===null||loopB===null);}
     if($("lpLoopClipHint7609"))$("lpLoopClipHint7609").textContent=T("Recording runs in real time: a 40 second loop takes 40 seconds. Local files only.");
     // Round 7558: framing a passage to the note usually needs one end moved a fraction of a second, which
     // used to mean setting both ends again. These move one end by a quarter second, held to repeat.
@@ -73303,7 +73308,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     a.addEventListener("click",function(){ jumpEnd7615("A"); });
     var b=document.createElement("button");b.type="button";b.className="chip";b.id="lpJumpB7555";b.disabled=true;
     b.addEventListener("click",function(){ jumpEnd7615("B"); });
-    row.appendChild(a);row.appendChild(b);
+    // Round 7616: one control that walks A, then B, then A again, for comparing the two ends by eye. It is a
+    // plain button that keeps its focus, so a keyboard reader Tabs to it once and presses Enter or Space
+    // to keep cycling - the keyboard half of the key that was asked for, without taking a key that the
+    // rest of the page already uses (every letter and nearly every punctuation key is bound).
+    var next=document.createElement("button");next.type="button";next.className="chip";next.id="lpNextEnd7616";next.disabled=true;
+    next.addEventListener("click",function(){
+      if(loopA===null||loopB===null)return;
+      var st=(window.__vpFrameStep7604&&window.__vpFrameStep7604())||0;
+      var aT=st>0?Math.floor(loopA/st+1e-6)*st:loopA;
+      var atA=Math.abs(vid.currentTime-aT)<(st>0?st/2:0.05);
+      jumpEnd7615(atA?"B":"A");
+    });
+    row.appendChild(a);row.appendChild(b);row.appendChild(next);
     var why=document.createElement("span");why.className="hint";why.id="lpJumpWhy7615";
     row.appendChild(why);
     box.insertBefore(row,$("lpLoopMsg"));
