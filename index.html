@@ -270,6 +270,14 @@ html.high-contrast #lpSeekBar .lp-seekfill{background:currentColor}
    shows where playback has reached. A slightly brighter teal in the dark themes clears the floor; the
    track keeps the shared hairline colour, and high contrast keeps its currentColor fill. */
 html[data-theme="dark"] #lpSeekFill{background:#4a9c89}
+/* Round 3447 (worker 4): in forced-colors mode (Windows high contrast) the browser paints author colours
+   as Canvas, so the played portion of the local seek bar came out the same white as its track and the only
+   thing showing where playback had reached disappeared. The volume HUD's level bar already takes the system
+   Highlight colour there; the seek bar does too now, with a CanvasText edge so the bar's extent stays visible. */
+@media (forced-colors: active){
+  #lpSeekBar{border:1px solid CanvasText}
+  #lpSeekBar #lpSeekFill{background:Highlight}
+}
 html.big-text .listen-eyebrow{font-size:14px}
 html.big-text footer{font-size:16px}
 .vp-key3391{font-size:12px;overflow-wrap:anywhere}
