@@ -84576,13 +84576,26 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   // file. It is kept on this device under the file's name and size, the same pair round 6075 uses
   // as its fallback when a file's timestamp moves.
   var SUBOFF314 = "vp-suboff314.v1";
-  function subOffKey314() {
+  // Round 8153 fix (w2): the saved timing was keyed by the file's name and size alone, while everything else
+  // in this tab keys a file by name, size and last-modified. Two different videos that happen to share a name
+  // and a size therefore shared one correction: open the second and the row said "(Remembered for this file.)"
+  // about a file it had never seen, with the subtitle already shifted. The key carries the timestamp now, and a
+  // timing saved under the old key is still read once, so a correction someone already made is not lost.
+  function subOffId314() {
     try {
       var api = window.__vpLocalQueue443;
       var id = api && api.fileIdentity509 && api.fileIdentity509();
-      if (id && typeof id === "object" && id.name) return id.name + "|" + (id.size || 0);
+      if (id && typeof id === "object" && id.name) return id;
     } catch (e) {}
-    return "";
+    return null;
+  }
+  function subOffKey314() {
+    var id = subOffId314();
+    return id ? id.name + "|" + (id.size || 0) + "|" + (id.lastModified || 0) : "";
+  }
+  function subOffKeyOld314() {
+    var id = subOffId314();
+    return id ? id.name + "|" + (id.size || 0) : "";
   }
   function subOffRead314() {
     try { var m = JSON.parse(localStorage.getItem(SUBOFF314) || "{}"); return m && typeof m === "object" ? m : {}; } catch (e) { return {}; }
@@ -84590,7 +84603,8 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   function subOffSaved314() {
     var k = subOffKey314();
     if (!k) return 0;
-    var v = subOffRead314()[k];
+    var m = subOffRead314(), v = m[k];
+    if (typeof v !== "number" || !isFinite(v) || Math.abs(v) > 60) v = m[subOffKeyOld314()];
     return typeof v === "number" && isFinite(v) && Math.abs(v) <= 60 ? Math.round(v * 10) / 10 : 0;
   }
   function subOffKeep314(off) {
@@ -84599,6 +84613,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     try {
       var m = subOffRead314();
       if (off) m[k] = Math.round(off * 10) / 10; else delete m[k];
+      delete m[subOffKeyOld314()];
       localStorage.setItem(SUBOFF314, JSON.stringify(m));
     } catch (e) {}
   }
