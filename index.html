@@ -5938,7 +5938,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (okLib7432_9 !== false) toast(lib.hist[hi320].keep320 === true ? T("Kept in history") : T("No longer kept"));
     } }, { label: T("Remove"), fn: function (item) {
       var i = findIn(lib.hist, item.id);
-      if (i >= 0) { var snapH = lib.hist.slice(); lib.hist.splice(i, 1); saveLib(); renderLib(); if (typeof libSay === "function") libSay(T("Removed from history.")); toastUndo(T("Removed from history."), function () { lib.hist = snapH; saveLib(); renderLib(); }, T("History restored")); }
+      // Round 7457: this row chip said "Removed from history." from the row it had just taken out of
+      // memory, whatever saveLib() returned, so on a full device the row was back at the next open and
+      // the spoken status had claimed it was gone. Both the spoken status and the toast wait for the write.
+      if (i >= 0) { var snapH = lib.hist.slice(); lib.hist.splice(i, 1); var okLib7457 = saveLib(); renderLib(); if (okLib7457 !== false) { if (typeof libSay === "function") libSay(T("Removed from history.")); toastUndo(T("Removed from history."), function () { lib.hist = snapH; saveLib(); renderLib(); }, T("History restored")); } }
     } }, plRowAction(), queueRowAction(), markUpToAction473("hist")], "hist");
     updateFavBtn(); updateLaterBtn();
     updateQueueTime();
