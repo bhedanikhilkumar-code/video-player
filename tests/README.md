@@ -9,6 +9,13 @@ And a patch script that writes `open(path,'w').write(apply(text))` truncates the
 file before `apply` can raise on a bad anchor: build the new text first, then
 replace the file, so a patch that cannot apply leaves the file as it was.
 
+**Before claiming a stored value is lost, prove the store can hold that value for
+the fixture you built.** A position store that only saves when `t > 5` and
+`t < duration - 10` can never hold anything for a six-second clip, so "the
+position was lost" was an artefact of the fixture, not a defect. A void half in a
+finding is worse than a missed one, because it spends attention the real defect
+needed.
+
 **A mechanical sweep that rewrites a shared file must exclude that file by
 name, not by luck.** A find-and-replace of the harness's own default origin
 turned it into a self-reference and killed every test that loaded it.
