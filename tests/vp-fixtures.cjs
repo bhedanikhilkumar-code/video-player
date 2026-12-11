@@ -35,4 +35,18 @@ function broken(name) {
   }
   return built.get('broken');
 }
-module.exports = { clip, broken };
+// srt('cues.srt') -> a three-cue subtitle file, for the tests that used to open one another lane had
+// left in /tmp. Round 8517: same reason as clip() - a file that exists on one machine is not a fixture.
+function srt(name) {
+  const key = 'srt|' + name;
+  if (built.has(key)) return built.get(key);
+  const file = path.join(workdir(), name);
+  fs.writeFileSync(file, [
+    '1', '00:00:00,000 --> 00:00:02,000', 'First caption line', '',
+    '2', '00:00:02,000 --> 00:00:04,000', 'Second caption line', '',
+    '3', '00:00:04,000 --> 00:00:05,000', 'Third caption line', ''
+  ].join('\n'));
+  built.set(key, file);
+  return file;
+}
+module.exports = { clip, broken, srt };

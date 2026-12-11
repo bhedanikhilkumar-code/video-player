@@ -9,6 +9,15 @@ And a patch script that writes `open(path,'w').write(apply(text))` truncates the
 file before `apply` can raise on a bad anchor: build the new text first, then
 replace the file, so a patch that cannot apply leaves the file as it was.
 
+**A sentence builder that reads and assigns in the same expression is where an
+assignment typo hides best.** `T(name = n)` assigns to the global while it reads
+it, and the sentence still reads correctly, so no test catches it. Write `T(n)`.
+
+**A change that moves nothing at all - numbers identical to the byte - means
+suspect the code is not live before suspecting specificity.** Read
+`document.styleSheets` for the rule you just edited; a rule block assembled in
+script that never reaches the document makes every rule in it dead code.
+
 **`overflow-wrap: anywhere` is a no-op on a nowrap control.** With `white-space:
 nowrap` there is no wrapping to apply, so the label stays past its box and the rule
 looks exactly like one that lost on specificity. Turn nowrap off first, then wrap.

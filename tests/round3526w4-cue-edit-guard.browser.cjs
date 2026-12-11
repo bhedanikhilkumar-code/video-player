@@ -13,7 +13,8 @@ await p.waitForFunction(() => window.__vpMainOk325);
 await p.waitForTimeout(700);
 await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));
 await p.waitForTimeout(1600);
-await p.setInputFiles('#trFile261', '/tmp/w4-cues.srt');
+// Round 8517: the cue file came from another lane's /tmp, so this could not run anywhere else.
+await p.setInputFiles('#trFile261', fx.srt('cues.srt'));
 await p.waitForTimeout(1800);
 const ready = await p.evaluate(() => {
   const c = document.getElementById('subtitleEdit262');

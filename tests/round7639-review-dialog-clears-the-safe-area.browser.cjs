@@ -6,6 +6,7 @@
 // The assertion is a margin, not "not overlapping": 4px of clearance passes a naive test and still fails on a
 // device whose indicator is taller.
 const assert = require('node:assert/strict');
+const fx = require('./vp-fixtures.cjs');
 const fs = require('node:fs');
 const INDICATOR = 34, MARGIN = 6;
 const INSETS = ':root{--vp-safe-t:0px;--vp-safe-r:44px;--vp-safe-b:34px;--vp-safe-l:44px}';
@@ -15,7 +16,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
     await p.setViewportSize({ width: w, height: h });
     await p.reload(); await p.waitForFunction(() => window.__vpMainOk325);
     await p.addStyleTag({ content: INSETS });
-    await p.locator('#lpFile').setInputFiles({ name:'clip.webm', mimeType:'video/webm', buffer: fs.readFileSync('/tmp/media/clip.webm') });
+    await p.locator('#lpFile').setInputFiles({ name:'clip.mp4', mimeType:'video/mp4', buffer: fs.readFileSync(fx.clip('clip.mp4', 5)) });
     await p.waitForTimeout(1100);
     await p.evaluate(async () => {
       const db = await new Promise((res,rej) => { const r = indexedDB.open('vp-frames.v1',1);
@@ -29,7 +30,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
     });
     await p.reload(); await p.waitForFunction(() => window.__vpMainOk325);
     await p.addStyleTag({ content: INSETS });
-    await p.locator('#lpFile').setInputFiles({ name:'clip.webm', mimeType:'video/webm', buffer: fs.readFileSync('/tmp/media/clip.webm') });
+    await p.locator('#lpFile').setInputFiles({ name:'clip.mp4', mimeType:'video/mp4', buffer: fs.readFileSync(fx.clip('clip.mp4', 5)) });
     await p.waitForTimeout(1100);
     await p.evaluate(() => { const g = document.getElementById('lpGalGrid285'); const b = g && g.querySelector('button'); if (b) b.click(); });
     await p.waitForTimeout(500);
