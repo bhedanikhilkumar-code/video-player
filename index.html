@@ -70099,12 +70099,26 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     navFrame=0;var current=nav.querySelector('.feat.active') || (scrollY < 100 ? nav.querySelector('.feat') : null);
     pill.style.opacity=current?'1':'0';
     nav.querySelectorAll('.feat').forEach(function(a){if(a===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
-    if(current){pill.style.width=current.offsetWidth+'px';pill.style.transform='translateX('+current.offsetLeft+'px)';}
+    if(current){
+      // offsetLeft is measured in the band's scrolled content space, so subtract the band's own scroll
+      // and clamp to the visible width. A raw offsetLeft translated the pill hundreds of pixels past the
+      // band once the active chip (Help) had been scrolled out of view, which painted a stray pill in
+      // empty space and gave the whole page a horizontal scrollbar.
+      // Measure both boxes on screen: offsetLeft is in the band's scrolled content space, so it has to
+      // be corrected for the band's scroll and drifts while the band is still settling.
+      var nb=nav.getBoundingClientRect(), cb=current.getBoundingClientRect();
+      var bandBox=(nav.querySelector('.feat-scroll')||nav).getBoundingClientRect();
+      var x=cb.left-nb.left-nav.clientLeft;
+      x=Math.max(0,Math.min(x,Math.max(0,bandBox.right-nb.left-nav.clientLeft-current.offsetWidth)));
+      pill.style.width=current.offsetWidth+'px';pill.style.transform='translateX('+x+'px)';
+    }
   }
   function queuePill(){if(!navFrame)navFrame=requestAnimationFrame(movePill);}
   if(nav){
     pill=document.createElement('span');pill.className='fx-nav-pill';pill.setAttribute('aria-hidden','true');nav.prepend(pill);nav.classList.add('fx-nav-ready');
     new MutationObserver(queuePill).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
+    var bandScroll=nav.querySelector('.feat-scroll');
+    if(bandScroll) bandScroll.addEventListener('scroll',queuePill,{passive:true});
     window.addEventListener('resize',queuePill,{passive:true});
     if(document.fonts) document.fonts.ready.then(queuePill);queuePill();
   }
