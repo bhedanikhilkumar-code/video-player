@@ -406,6 +406,25 @@ html.big-text #roughTitle490 input{font-size:18px!important}
    bar - the control that card is used for - stayed an 8px strip, so the mode that exists to make things easy to
    hit left the hardest one alone. The bar keeps its thin look at normal size and gets a real target here. */
 html.big-tap #lpSeekBar{height:24px}
+/* Round 3571 (worker 4): the file player's seek bar had a 2px focus ring drawn INSIDE an 8px bar, on top of a
+   waveform that is itself teal - a ring the colour of what is behind it is not an indicator. Drawn outside it
+   lands on the video above (measured: ring, companion and background all 251,0,0 at the columns sampled), so
+   the bar grows instead and the ring goes inside its own background: 16px = 3px ring + 1px companion in the
+   opposite ink + 8px waveform + 1px companion + 3px ring, 18px in high contrast where the ring is 4px, and the
+   waveform keeps its 8px in every mode rather than paying for the ring. The fill and the waveform are inset to
+   the ring, so neither the ring nor the companion ever sits on the waveform. */
+#lpSeekBar { height: 16px; position: relative; z-index: 7; }
+#lpSeekBar #lpWaveCvs287 { top: 4px !important; bottom: auto !important; height: 8px !important; }
+html #lpSeekBar .lp-seekfill { top: 4px !important; bottom: 4px !important; }
+html.high-contrast #lpSeekBar { height: 18px; }
+html.high-contrast #lpSeekBar #lpWaveCvs287 { top: 5px !important; bottom: auto !important; height: 8px !important; }
+html.high-contrast #lpSeekBar .lp-seekfill { top: 5px !important; bottom: 5px !important; }
+html.big-tap #lpSeekBar { height: 24px; }
+html.big-tap #lpSeekBar #lpWaveCvs287 { top: 8px !important; bottom: auto !important; height: 8px !important; }
+html.big-tap #lpSeekBar .lp-seekfill { top: 8px !important; bottom: 8px !important; }
+#lpSeekBar:focus-visible { outline: none !important; box-shadow: inset 0 0 0 3px var(--teal, #3a8a77), inset 0 0 0 4px var(--ink, #111) !important; }
+html.high-contrast #lpSeekBar:focus-visible { box-shadow: inset 0 0 0 4px var(--teal, #3a8a77), inset 0 0 0 5px var(--ink, #111) !important; }
+
 /* Round 3568 (worker 4): bigger tap targets is turned on when thumbs need more room, and it was making two
    switches in the download panel SMALLER - 46x28 became 24x24 - because the rule that sizes real checkboxes
    for that mode also caught these two, which are switches with their own shape. They keep their size here;
