@@ -27,6 +27,15 @@ budget manufactures failures and a 55-second one manufactures more. Run those
 solo with a 90-second budget, and when a batch run reports them red, re-run them
 alone before believing it.
 
+**Slice source text by function boundaries, and assert what you got.** Two node
+tests read functions out of `index.html` by position and both had been reporting
+nothing for months: one sliced from a function to a marker and swallowed a later
+function that read the app's closure (`lib is not defined`), the other sliced to
+the end of the first line and cut an eleven-line function in half (`Unexpected end
+of input`). Neither was wrong about the app - they never ran. End a slice at the
+next declaration at the same indent, assert the slice contains what you meant and
+nothing after it, and never assume a function is one line.
+
 **Know the box.** This machine is one CPU and about 2 GB of RAM (`nproc` = 1,
 `free -m` total 1993). Two browser tests at once is two renderers on one core, and
 a killed run leaves its Chrome processes behind: after one abandoned batch, 507 MB
