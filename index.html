@@ -6789,9 +6789,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
   var histSurpriseBtn = $("histSurpriseBtn");
   if (histSurpriseBtn) histSurpriseBtn.addEventListener("click", function () {
-    if (!lib.hist.length) { toast(T("Nothing in Recently watched yet.")); return; }
-    var pool = lib.hist.filter(function (x) { return x && x.id && x.id !== curId && !x.done && !neverHas316(x.id); });
-    if (!pool.length) pool = lib.hist.filter(function (x) { return x && x.id && x.id !== curId && !neverHas316(x.id); });
+    // Round 7388 fix: same raw-store read as the shuffle chip next to it - Surprise me now picks from the card.
+    if (!histView().length) { toast(histEmptyMsg5607()); return; }
+    var pool = histView().filter(function (x) { return x && x.id && x.id !== curId && !x.done && !neverHas316(x.id); });
+    if (!pool.length) pool = histView().filter(function (x) { return x && x.id && x.id !== curId && !neverHas316(x.id); });
     if (!pool.length) { toast(T("Load a different video first - every saved one is already playing.")); return; }
     var pick = pool[Math.floor(Math.random() * pool.length)];
     linkInput.value = "https://youtu.be/" + pick.id; loadBtn.click();
@@ -22285,12 +22286,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   });
   var histShufBtn = $("histShufBtn");
   if (histShufBtn) histShufBtn.addEventListener("click", function () {
+    // Round 7388 fix: this read the raw stored history, so with Hide shorts, Only unwatched or a length filter on it
+    // queued videos the card was hiding. The card's own chips act on what the card shows.
     var pool = [];
-    lib.hist.forEach(function (h) {
+    histView().forEach(function (h) {
       if (!h || !h.id) return;
       pool.push({ id: h.id, title: h.title || "" });
     });
-    if (!pool.length) { toast(T("No history videos to shuffle yet.")); return; }
+    if (!pool.length) { toast(histEmptyMsg5607()); return; }
     // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
     lib.queue = plShuffled(pool);
