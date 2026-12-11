@@ -4,6 +4,11 @@
 // readout and both save chips ran them late. Nothing compared the two, so the picture could disagree with the
 // words on the button that was just pressed. This pins them to the same cue at several playhead positions, at
 // two playback rates, at three corrections - and immediately after a correction, with no seek in between.
+// Recorded, not pinned: the overlay's cue window is end-exclusive while the browser's own track still reports a
+// cue at exactly its end time, so at 13.0 s after +5.0 s the overlay is empty and the track says "second cue".
+// Both are right. The assertions sit off exact ends (12.5, 14.0, 16.5) on purpose: pinning that difference would
+// pin a browser behaviour, and a future Chromium change would fail this test for a reason that is not ours. If you
+// see the two disagree at exactly a cue's end time, that is this, not a regression.
 // Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7618-subtitle-paths-agree.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 const VTT='WEBVTT\n\n00:00:02.000 --> 00:00:04.000\nfirst cue\n\n00:00:06.000 --> 00:00:08.000\nsecond cue\n\n00:00:10.000 --> 00:00:12.000\nthird cue\n';
