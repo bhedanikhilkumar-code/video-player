@@ -32118,6 +32118,36 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     apply(); paintChip();
   })();
+  // Round 3466 feature: at 320 wide the card head stacked ten chips into a 400px wall before the
+  // first number. On narrow screens the secondary actions - the two share cards, the exports, the
+  // sort flip and Clear - fold into one "More actions" control, so Copy my stats and Compact view
+  // stay in reach and the numbers start sooner. Wide screens keep the full row. Nothing is removed:
+  // the same buttons keep the same ids and the same handlers.
+  Object.assign(TR_MSG, { "More actions": ["\u0914\u0930 \u0935\u093f\u0915\u0932\u094d\u092a", "\u0ab5\u0aa7\u0ac1 \u0ab5\u0abf\u0a95\u0ab2\u0acd\u0aaa\u0acb"] });
+  (function () {
+    var head = $("lhStats") && $("lhStats").parentElement; if (!head || !head.appendChild) return;
+    var ids = ["weekCardBtn", "monthCardBtn294", "statsPlaysBtn", "statsTxtBtn", "statsCsvBtn", "statsMonthReportBtn", "statsPngBtn", "statsClear"];
+    var more = document.createElement("details"); more.id = "statsMoreActs"; more.className = "stats-more";
+    var sm = document.createElement("summary"); sm.textContent = T("More actions"); more.appendChild(sm);
+    var st = document.createElement("style");
+    st.textContent = "#statsMoreActs{margin:4px 0}#statsMoreActs>summary{cursor:pointer;font-weight:600;padding:4px 0}#statsMoreActs[hidden]{display:none}#statsMoreActs>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}";
+    document.head.appendChild(st);
+    head.appendChild(more);
+    function place() {
+      var narrow = window.matchMedia("(max-width: 420px)").matches;
+      more.hidden = !narrow;
+      ids.forEach(function (id) {
+        var b = $(id); if (!b) return;
+        if (narrow) { if (b.parentNode !== more) more.appendChild(b); }
+        else if (b.parentNode === more) head.insertBefore(b, more);
+      });
+      if (!narrow) more.open = false;
+    }
+    (window.__relang = window.__relang || []).push(function () { sm.textContent = T("More actions"); });
+    window.addEventListener("resize", place);
+    try { new MutationObserver(function () { place(); }).observe(head, { childList: true }); } catch (e) {}
+    place();
+  })();
   // Video tags (round 245 new 2): lists hold videos but nothing lets you group them by your own words
   // ("workout", "exam", "mom") across Favourites, the queue and Watch later. This card tags any saved
   // video (or the one playing) with short words (20 characters, 8 per video, 40 different tags in
