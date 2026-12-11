@@ -11,6 +11,15 @@
 // because the header's title div could not shrink), and grids with more columns than the card (.ar-b 134px of columns
 // in 74px, pushing its "0" cells 43px out).
 //
+// Two measurement notes, both learned the hard way in this round and worth keeping next to the assertions:
+// - `overflow-wrap: break-word` measures as no change on an element that is a flex container. Its text sits in an
+//   anonymous flex item, break-word leaves that item's min-content alone, so the item never shrinks below the word and
+//   the paint still overflows. `anywhere` is the value that lowers min-content. #dlHeading was exactly that case:
+//   break-word, no change; anywhere, fixed.
+// - A rule at ID specificity beats a class-level or element-heavy override no matter how many elements are stacked in
+//   the selector (#aroundCard .ar-b is (1,1,0); html body .ar-b is (0,1,3) and loses). Two rules below carry an id or
+//   !important for that reason and the CSS comment names the rule each one is overriding.
+//
 // One offender is out of this round's lane and stays: #sleepPillOff, 4px past the body edge inside the floating sleep
 // pill, whose anchor worker 8 owns. It is excluded by id and named in the run line, not silenced.
 const assert = require('node:assert');
