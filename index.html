@@ -20209,8 +20209,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     { id: "cent", icon: "\uD83D\uDCAF", label: "100 plays", hint: "Play 100 videos", test: function () { return stats.plays >= 100; } },
     { id: "hour1", icon: "\u23F1\uFE0F", label: "One hour", hint: "Watch 1 hour in total", test: function () { return stats.total >= 3600; } },
     { id: "hour10", icon: "\uD83C\uDFD4\uFE0F", label: "Ten hours", hint: "Watch 10 hours in total", test: function () { return stats.total >= 36000; } },
-    { id: "early", icon: "\uD83C\uDF05", label: "Early bird", hint: "Watch something between 5 and 9 in the morning", test: function () { var n = 0, h; for (h = 5; h < 9; h++) n += (stats.hours && stats.hours[h]) || 0; return n > 0; } },
-    { id: "owl", icon: "\uD83E\uDD89", label: "Night owl", hint: "Watch something between 10 at night and 4 in the morning", test: function () { var n = 0, h; for (h = 22; h < 24; h++) n += (stats.hours && stats.hours[h]) || 0; for (h = 0; h < 4; h++) n += (stats.hours && stats.hours[h]) || 0; return n > 0; } },
+    { id: "early", icon: "\uD83C\uDF05", label: "Early bird", hint: "Watch something between 5 and 9 in the morning", test: function () { var n = 0, h; for (h = 5; h < 9; h++) n += Math.floor((stats.hours && stats.hours[h]) || 0); return n > 0; } /* Round 3489 fix: a fraction of a second in the morning earned this badge while the hours line above called that hour empty. */ },
+    { id: "owl", icon: "\uD83E\uDD89", label: "Night owl", hint: "Watch something between 10 at night and 4 in the morning", test: function () { var n = 0, h; for (h = 22; h < 24; h++) n += Math.floor((stats.hours && stats.hours[h]) || 0); for (h = 0; h < 4; h++) n += Math.floor((stats.hours && stats.hours[h]) || 0); return n > 0; } /* Round 3489 fix: same as the early bird badge - whole seconds only. */ },
     { id: "streak3", icon: "\uD83D\uDD25", label: "3-day streak", hint: "Watch on 3 days in a row", test: function () { return badgeWatchStreak() >= 3; } },
     { id: "streak7", icon: "\uD83D\uDCC5", label: "7-day streak", hint: "Watch on 7 days in a row", test: function () { return badgeWatchStreak() >= 7; } },
     { id: "marathon", icon: "\uD83C\uDFC6", label: "Marathon day", hint: "Watch 3 hours on one day", test: function () { var m = 0; if (stats.days) Object.keys(stats.days).forEach(function (k) { m = Math.max(m, stats.days[k] || 0); }); return m >= 10800; } },
@@ -20219,9 +20219,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     { id: "plan5", icon: "\uD83D\uDCDA", label: "Big planner", hint: "Keep 5 videos in Watch later", test: function () { return lib.later.length >= 5; } }
   ];
   function badgeWatchStreak() {
+    // Round 3489 fix: a day counted toward the streak from a fraction of a second, so the
+    // "3-day streak" badge could unlock on days the activity calendar calls "No watching" and its
+    // own streak leaves out. Whole seconds only, the same rule the calendar uses.
     var d = new Date(), n = 0;
-    if (!((stats.days || {})[dayKey(d)] > 0)) d = new Date(d.getTime() - 86400000);
-    while ((stats.days || {})[dayKey(d)] > 0) { n++; d = new Date(d.getTime() - 86400000); if (n > 3660) break; }
+    var daySecs3489 = function (x) { return Math.floor((stats.days || {})[dayKey(x)] || 0); };
+    if (!(daySecs3489(d) > 0)) d = new Date(d.getTime() - 86400000);
+    while (daySecs3489(d) > 0) { n++; d = new Date(d.getTime() - 86400000); if (n > 3660) break; }
     return n;
   }
   function badgesRender() {
