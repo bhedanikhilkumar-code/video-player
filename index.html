@@ -21412,8 +21412,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   }
   if ($("statsClear")) $("statsClear").addEventListener("click", function () {
     var snap = JSON.parse(JSON.stringify(stats));
-    stats = { total: 0, plays: 0, videos: {}, days: {}, hours: {} }; saveStats(); renderStats();
-    if (snap.plays || snap.total) toastUndo(T("Watch stats cleared"), function () { stats = snap; saveStats(); renderStats(); }, T("Watch stats restored"));
+    // Round 7640 fix: Clear emptied the stats the best-streak record was earned from, but the record
+    // itself lives in prefs, so a cleared panel read "Today: No watching / 15 min (0%) . Best: 12 days"
+    // - a best streak standing over data that no longer exists, with no control anywhere to reset it.
+    // Clear takes the record with it and Undo puts it back, the same way it restores the stats.
+    var snapBest7640 = JSON.parse(JSON.stringify(prefs.bestStreak || {}));
+    stats = { total: 0, plays: 0, videos: {}, days: {}, hours: {} };
+    prefs.bestStreak = {}; savePrefs(); saveStats(); renderStats();
+    if (snap.plays || snap.total || Object.keys(snapBest7640).length) toastUndo(T("Watch stats cleared"), function () { stats = snap; prefs.bestStreak = snapBest7640; savePrefs(); saveStats(); renderStats(); }, T("Watch stats restored"));
   });
   // Round 272 fix 2: with the app open twice (installed app plus a browser tab), the tab that was
   // idle kept the stats it read at start-up and wrote them back when it closed or next saved, wiping
