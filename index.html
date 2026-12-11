@@ -19350,6 +19350,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
 
   // ---- Library backup: export and import queue + favourites as a file ----
   var libBackupMsg = $("libBackupMsg");
+  // Round 8225: rows a restore has to leave out - an id that is not an 11-character id - counted once, for the
+  // question before an import and the line after it. The ledger the storage card keeps is fed by the same value.
+  function leftOutRows8225(d) {
+    var n = 0;
+    var lists = [d && d.queue, d && (Array.isArray(d.favourites) ? d.favourites : d && d.favs), d && d.later, d && d.history];
+    lists.forEach(function (arr) { (Array.isArray(arr) ? arr : []).forEach(function (x) { if (!validItem(x)) n++; }); });
+    return n;
+  }
   // Round 229 fix: the downloader's MP3-only choice (vp-dl-mp3, one word like the keys
   // below) rode no backup - the Reset-all dialog counts it as a setting, but a restore on
   // a new phone silently turned bulk MP3 back off (the same class round 223 fix 2 closed
@@ -19717,8 +19725,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 8223: the merges below skip a row whose id is not an 11-character id, which is the one rule every
         // reader of this store shares - but they skipped it in silence, so a damaged backup restored "Queue +2"
         // and never said that a third row was refused. Counted here, without changing what any merge does.
-        var badRows8223 = 0;
-        [q, fv, d.later, d.history].forEach(function (arr) { (Array.isArray(arr) ? arr : []).forEach(function (x) { if (!validItem(x)) badRows8223++; }); });
+        var badRows8223 = leftOutRows8225(d);
         var qn = 0, fn = 0, capN = 0;
         // Round 3319 fix 1: a backup history rows beyond this device cap were dropped in
         // silence (the queue and Watch later have reported their 50-cap drops for years).
@@ -34371,8 +34378,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
       if(!parts.length){go();return;}
       // Round 8224: the sentence that asks for the decision now carries the count the restore line reports after
       // it - what the file would add, and what it would have to leave out.
-      var badPre8224 = 0;
-      [d.queue, fv, d.later, d.history].forEach(function (arr) { (Array.isArray(arr) ? arr : []).forEach(function (x) { if (!validItem(x)) badPre8224++; }); });
+      var badPre8224 = leftOutRows8225(d);
       var preText8224 = T('This backup file would add') + ': ' + parts.join(', ') + '.';
       if (badPre8224) preText8224 += ' ' + T("Left out saved rows it could not read: ") + badPre8224 + '.';
       window.vpConfirm(preText8224 + ' ' + T('Nothing changes until you confirm.'), T('Import')).then(function(ok){
