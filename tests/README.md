@@ -71,3 +71,16 @@ for one timing test that passes in 33 seconds by itself - a page heavy enough to
 distort a timing test at two boots is heavy enough to distort a text test that
 waits on rendering. The cost of being strict is wall-clock time; the cost of
 being permissive is a red somebody chases.
+
+**A rebuilt patch is not the patch you tested.** When main moves and you re-apply
+your hunks onto the new base, run the full family for your change before pushing,
+not just the round's own test. Two rounds lost a line this way in one night: one
+left a call out of the re-applied hunk and only the parked-frame assertion of a
+neighbour caught it, and one had a `git add` fail as a whole after a reset, so
+the commit was a no-op and the push reported a forced update to plain main.
+
+The rules that come with it: add and commit as separate commands; print the new
+sha before pushing and refuse to push when it equals the fetched main; read a
+three-dot diff of "0 added, 0 removed" as a failed round, not a clean one; and
+check the three-dot diff against the merge base, not the two-dot one, because a
+two-dot diff only says the base has moved.
