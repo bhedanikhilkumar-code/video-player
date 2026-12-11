@@ -18,7 +18,22 @@ require('./round538-harness.cjs')(async ({p,c}) => {
     const sec0=await secs();
     await p.evaluate(()=>window.vpToastUndo(window.T('Saved to your library').repeat(12),()=>window.undo3391=true));
     await note.waitFor();
-    await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    // The note animates in and its width settles over a few frames; measuring on the next frame sometimes saw
+    // a note whose text had not overflowed yet and reported clipped:false. Wait for its animations to finish and
+    // for its width and scroll width to hold still across frames.
+    const settled=await p.evaluate(async()=>{
+      const n=document.getElementById('vpToast'), inner=n.firstElementChild;
+      const deadline=performance.now()+5000; let last=null, still=0;
+      // The note carries its own looping decoration, so "no animations running" never becomes true here. Its
+      // box and text width do settle, so hold those still across four frames instead.
+      while(performance.now()<deadline){
+        const sig=inner.scrollWidth+'/'+inner.clientWidth+'/'+Math.round(n.getBoundingClientRect().width);
+        if(sig===last){ if(++still>=4) return true; } else still=0;
+        last=sig;
+        await new Promise(r=>requestAnimationFrame(r));
+      }
+      return false;});
+    assert.equal(settled,true,'the note settled before it is measured');
     assert.equal(await timer.isVisible(),false,'the timer yields its slot');
     const points=await p.evaluate(()=>{
       const note=document.getElementById('vpToast'), controls=[...document.querySelectorAll('#miniTools > button')];

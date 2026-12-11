@@ -52,8 +52,28 @@ async function run(vw, vh, port, label) {
     await p.evaluate(() => { const l = document.getElementById('linkInput'); if (l) l.value = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'; document.getElementById('loadBtn').click(); });
     await p.waitForTimeout(2400);
     await p.evaluate(() => { document.getElementById('lhStats').scrollIntoView({ block: 'start', behavior: 'instant' }); });
-    // the dock slides in with a 0.5s animation; measure once it has settled
-    await p.waitForTimeout(1400);
+    // The dock slides in with a scale animation. A fixed wait once measured every chip at 41x41 - the 0.93
+    // scale still running - which is a timing artefact, not a small target. Wait for the dock's animations to
+    // finish and for its transform to be identity before measuring anything.
+    const settled = await p.evaluate(async () => {
+      const d = document.getElementById('playerDock');
+      // The dock carries a looping decoration, so "no animations running" never becomes true here. Its scale
+      // does settle, so hold the measured chip boxes still across frames instead.
+      const sig = () => Array.from(d.querySelectorAll('#miniTools .chip, #miniTools button'))
+        .map(e => { const r = e.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); })
+        .join(',');
+      const deadline = performance.now() + 5000;
+      let last = null, still = 0;
+      while (performance.now() < deadline) {
+        const now = sig();
+        if (now === last && now) { if (++still >= 4) return true; } else still = 0;
+        last = now;
+        await new Promise(r => requestAnimationFrame(r));
+      }
+      return false;
+    });
+    assert.equal(settled, true, label + ': the dock animation settled before measuring');
+    await p.waitForTimeout(150);
     const dock = await p.evaluate(() => {
       const d = document.getElementById('playerDock');
       const r = d.getBoundingClientRect();
