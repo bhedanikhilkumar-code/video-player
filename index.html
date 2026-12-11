@@ -52362,7 +52362,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       wrap.appendChild(h); return h;
     }
     var curA = null, curB = null;
-    function fmt7587(v) { var m = Math.floor(v / 60), sec = v - m * 60; return m + ":" + (sec < 10 ? "0" : "") + (Math.round(sec * 100) / 100); }
+    // Round 8816: one clock for the loop card's own surfaces. The card line has used lfmt (hour-aware) since 7555,
+    // but the typed boxes and these handles each formatted m:ss, so a loop at the hour mark of a 1:01:40 file read
+    // "A 1:00:00" in the line above boxes saying "60:00", and a screen reader heard "60:00" from the handle.
+    // frac keeps the hundredths the handles have always shown; the boxes take whole seconds as they always have.
+    window.__vpClock8816 = function (s, frac) {
+      if (!isFinite(s) || s < 0) return frac ? "0:00" : "0:00";
+      var n = Math.floor(s), h = Math.floor(n / 3600), m = Math.floor(n / 60) % 60, ss = n % 60;
+      var out = (h ? h + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(ss).padStart(2, "0");
+      if (frac) { var fr = Math.round((s - n) * 100) / 100; if (fr > 0) out += String(fr).replace(/^0/, ""); }
+      return out;
+    };
+    function fmt7587(v) { return window.__vpClock8816(v, true); }
     // Round 7592: the two handles were identical, so at a glance neither said which end it was. The start
     // handle carries one grip line, the end handle two - a shape that reads at any size, where a letter
     // inside a 16px handle would be too small to read or would crowd the target.
@@ -75353,7 +75364,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // Round 7550: the typed loop fields live in this closure, so the code that brings a remembered
     // loop back needs a way to fill them; without it the boxes stayed blank beside a running loop.
     window.__vpLoopTypedSync7550 = sync;
-    function ts(x){return typeof fmt==="function"?fmt(Math.floor(x)):Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");}
+    function ts(x){return typeof window.__vpClock8816==="function"?window.__vpClock8816(x,false):fmt(Math.floor(x));}
     function sync(){ia.value=loopA!==null?ts(loopA):"";ib.value=loopB!==null?ts(loopB):"";}
     ["lpSetA","lpSetB","lpLoopClear"].forEach(function(id){$(id).addEventListener("click",function(){setTimeout(sync,0);});});
     function parse(el){var t=typeof window.vpParseTime==="function"?window.vpParseTime(el.value):NaN;var pl8813=loopLen8813();if(!isFinite(t)||t<0||!pl8813||(t>pl8813&&elementKnowsLen8813())){$("lpLoopMsg").textContent=T("Type a time like 1:23, inside the file.");sync();return null;}return t;}
