@@ -7225,7 +7225,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
   var sortAzQueueBtn = $("sortAzQueueBtn"), sortAzNextAz = true;
   function sortAzPaint() { if (sortAzQueueBtn) { sortAzQueueBtn.textContent = sortAzNextAz ? T("Sort A to Z") : T("Sort: Z to A"); sortAzQueueBtn.setAttribute("aria-label", T("Sort queue A to Z")); } }
-  function sortAzTitle(x) { var t = (x.title || "").trim(); if (!t && typeof titleFor === "function") t = (titleFor(x.id) || "").trim(); return t; }
+  // Round 5620: A-Z read the saved YouTube title, but a renamed row shows your own name, so
+  // the order could read wrong for words that are not on screen. The name the row shows comes
+  // first, the way the rows themselves pick it.
+  // Round 5620: the view sorts below compare rows by this key, so they follow the shown name too.
+  function sortAzKey5620(x) { return (sortAzTitle(x) || "~").toLowerCase(); }
+  function sortAzTitle(x) {
+    var t = (typeof customName480 === "function" ? customName480(x.id) : "") || "";
+    t = t.trim();
+    if (!t) t = (x.title || "").trim();
+    if (!t && typeof titleFor === "function") t = (titleFor(x.id) || "").trim();
+    return t;
+  }
   if (sortAzQueueBtn) sortAzQueueBtn.addEventListener("click", function () {
     // Round 406 fix 1: adopt the playing row first, or qPos = -1 sorts the playing row too.
     qAdoptPlaying292();
@@ -7374,20 +7385,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   try { var fm = localStorage.getItem("vp-favsort.v1"); favSortMode = (fm === "az" || fm === "rate" || fm === "short" || fm === "long") ? fm : "new"; } catch (e) {}
   function favView() {
     var v;
-    if (favSortMode === "az") v = lib.favs.slice().sort(function (a, b) { return String(a.title || "~").toLowerCase().localeCompare(String(b.title || "~").toLowerCase(), undefined, { numeric: true }); });
+    if (favSortMode === "az") v = lib.favs.slice().sort(function (a, b) { return sortAzKey5620(a).localeCompare(sortAzKey5620(b), undefined, { numeric: true }); });
     else if (favSortMode === "rate") v = lib.favs.slice().sort(function (a, b) { return vpRateOf(b.id) - vpRateOf(a.id); });
     // Round 5599: use the same saved-duration lookup as the dedicated length sort.
     else if (favSortMode === "short") v = lib.favs.slice().sort(function (a, b) {
       var da = queueRowDur(a.id), db = queueRowDur(b.id);
       var ka = (typeof da === "number" && da > 0) ? da : Infinity, kb = (typeof db === "number" && db > 0) ? db : Infinity;
       if (ka !== kb) return ka - kb;
-      return String(a.title || "~").toLowerCase().localeCompare(String(b.title || "~").toLowerCase(), undefined, { numeric: true });
+      return sortAzKey5620(a).localeCompare(sortAzKey5620(b), undefined, { numeric: true });
     });
     else if (favSortMode === "long") v = lib.favs.slice().sort(function (a, b) {
       var da = queueRowDur(a.id), db = queueRowDur(b.id);
       var ka = (typeof da === "number" && da > 0) ? da : -1, kb = (typeof db === "number" && db > 0) ? db : -1;
       if (ka !== kb) return kb - ka;
-      return String(a.title || "~").toLowerCase().localeCompare(String(b.title || "~").toLowerCase(), undefined, { numeric: true });
+      return sortAzKey5620(a).localeCompare(sortAzKey5620(b), undefined, { numeric: true });
     });
     else v = lib.favs.slice();
     // Round 242 new 4: Hide shorts in favourites - Recently watched had the filter but
@@ -7443,13 +7454,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         // carry a saved time (history: when watched, Watch later: when parked); rows with no
         // saved time (older backups) sink to the end instead of pretending to be old.
         if (mode === "old") return items.slice().sort(function (a, b) { var ta = a && a.ts > 0 ? a.ts : 9e15, tb = b && b.ts > 0 ? b.ts : 9e15; return ta - tb; });
-        if (mode === "az") return items.slice().sort(function (a, b) { return String(a.title || "~").toLowerCase().localeCompare(String(b.title || "~").toLowerCase(), undefined, { numeric: true }); });
+        if (mode === "az") return items.slice().sort(function (a, b) { return sortAzKey5620(a).localeCompare(sortAzKey5620(b), undefined, { numeric: true }); });
         // Round 5600: sort by the duration already saved in history or on the list row.
         if (mode === "short") return items.slice().sort(function (a, b) {
           var da = queueRowDur(a.id), db = queueRowDur(b.id);
           var ka = (typeof da === "number" && da > 0) ? da : Infinity, kb = (typeof db === "number" && db > 0) ? db : Infinity;
           if (ka !== kb) return ka - kb;
-          return String(a.title || "~").toLowerCase().localeCompare(String(b.title || "~").toLowerCase(), undefined, { numeric: true });
+          return sortAzKey5620(a).localeCompare(sortAzKey5620(b), undefined, { numeric: true });
         });
         // Round 249 new 3: Longest first - the cycle had Shortest but not its mirror, so
         // lining up a long documentary (or finding what eats the evening) took scanning.
@@ -7458,7 +7469,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           var da = queueRowDur(a.id), db = queueRowDur(b.id);
           var ka = (typeof da === "number" && da > 0) ? da : -1, kb = (typeof db === "number" && db > 0) ? db : -1;
           if (ka !== kb) return kb - ka;
-          return String(a.title || "~").toLowerCase().localeCompare(String(b.title || "~").toLowerCase(), undefined, { numeric: true });
+          return sortAzKey5620(a).localeCompare(sortAzKey5620(b), undefined, { numeric: true });
         });
         return items.slice().sort(function (a, b) { return vpRateOf(b.id) - vpRateOf(a.id); });
       }
