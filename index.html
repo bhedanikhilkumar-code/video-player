@@ -81724,7 +81724,14 @@ section.collapsible .note>:first-child{padding-right:42px}
   function enter(surface) {
     var cls = surface === "lp" ? "vp-land-lp" : "vp-land-yt";
     var fresh = !inLand;
-    if (fresh) { savedY = window.scrollY || 0; inLand = true; }
+    if (fresh) {
+      savedY = window.scrollY || 0;
+      inLand = true;
+      // Round 7584 (vp-land-tick-7584): the stage takes the whole screen from a turn of the phone, with nothing
+      // else to confirm it landed. One short tick says it did, through the app's own buzz helper, so it stays
+      // silent in Low-end mode, under reduced motion, and where there is no vibrate API.
+      if (window.__vpBuzz) window.__vpBuzz(8);
+    }
     if (!root.classList.contains(cls)) {
       root.classList.remove("vp-land-lp", "vp-land-yt");
       root.classList.add("vp-land-on", cls);
@@ -81748,6 +81755,7 @@ section.collapsible .note>:first-child{padding-right:42px}
     root.classList.remove("vp-land-on", "vp-land-lp", "vp-land-yt");
     restoreAncestors();
     if (exit && exit.parentNode) exit.parentNode.removeChild(exit);
+    if (window.__vpBuzz) window.__vpBuzz(6);
     try { window.scrollTo(0, savedY); } catch (e) {}
   }
   function check() {
