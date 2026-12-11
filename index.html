@@ -52689,7 +52689,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 5584: a reload can sit for 15 seconds before the card gives up, and the card said
       // only "Reloading this source..." the whole time, so a stuck reload looked like a hang.
       // The seconds left are shown next to it; the number is the same in every language.
-      var left5584 = pending && pending.deadline && text === "Reloading this source..." ? Math.max(0, Math.ceil((pending.deadline - Date.now()) / 1000)) : -1;
+      // Round 5759: the countdown is the player's retry, not this card's private timer. If anything
+      // else ends the retry, the attribute goes back to "none" and the card stops counting instead
+      // of ticking down to a give-up for a retry that no longer exists.
+      if (v.dataset.retrystate !== "pending" && pending) { var wasReloading5759 = status === "Reloading this source..."; resetPending(); if (wasReloading5759) status = ""; text = status; }
+      var left5584 = v.dataset.retrystate === "pending" && pending && pending.deadline && text === "Reloading this source..." ? Math.max(0, Math.ceil((pending.deadline - Date.now()) / 1000)) : -1;
       // Round 5589: the failure line above tells the user to retry this source, but the Retry
       // button lives in this card and the card starts closed, so the advice pointed at a control
       // the user had to find first. A source that has failed opens the card.
