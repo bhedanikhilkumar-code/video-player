@@ -43712,6 +43712,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var st = document.createElement("style");
     st.textContent = "#vpCar287{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:rgba(12,16,24,.72);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);color:#fff;text-align:center}"
       + "html.high-contrast #vpCar287{background:#000;backdrop-filter:none;-webkit-backdrop-filter:none}"
+      // Round 3509 (worker 4): the stage's backdrop is 72% dark, which reads well over a dark page and not over
+      // the light theme's white one - the exit chip's 15px label measured 4.27:1 there, under the 4.5 floor for
+      // text that size. The light theme gets a darker stage, so every label on it clears the floor.
+      + ":root:not([data-theme=\"dark\"]):not([data-theme=\"midnight\"]) #vpCar287{background:rgba(12,16,24,.9)}"
       + "#vpCar287 .car-title{font-size:clamp(18px,4.5vw,28px);font-weight:700;max-width:92vw;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}"
       + "#vpCar287 .car-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}"
       + "#vpCar287 .car-btn{min-width:64px;min-height:64px;border-radius:20px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:26px;font-weight:700;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}"
