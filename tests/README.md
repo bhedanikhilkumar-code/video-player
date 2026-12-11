@@ -9,6 +9,12 @@ And a patch script that writes `open(path,'w').write(apply(text))` truncates the
 file before `apply` can raise on a bad anchor: build the new text first, then
 replace the file, so a patch that cannot apply leaves the file as it was.
 
+**Before reporting a measurement as a property of main, confirm the tree you
+measured contains the other lane's merge**: `git merge-base --is-ancestor <sha>
+HEAD`, or measure on `origin/main` after a fetch. A worktree you reset forty
+seconds ago is not main, and an overflow reported from it will send another lane
+chasing a defect that is already fixed.
+
 **To find what widens a document, geometric scans do not work.** 61 elements whose
 right edge passed the viewport were all inside a clipping ancestor and none
 explained the width. Hide body children one at a time and watch

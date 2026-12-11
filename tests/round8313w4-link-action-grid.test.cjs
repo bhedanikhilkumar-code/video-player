@@ -14,10 +14,14 @@ const fx = require('./vp-fixtures.cjs');
 
 const IDS = ['#plBtn', '#ytSearchBtn', '#queueNextBtn'];
 
-require('./round538-harness.cjs')(async ({ p }) => {
+// Round 8520: the page URL was hardcoded to the harness's preferred port. When another lane's test
+// holds 8538 the harness serves on a kernel-chosen port instead, and this navigated to the other
+// lane's server - net::ERR_FAILED, which reads as a broken page rather than a busy port. It uses the
+// origin the harness hands it.
+require('./round538-harness.cjs')(async ({ p, origin }) => {
   await p.setViewportSize({ width: 160, height: 800 });
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
-  await p.goto('http://localhost:8538/?cb=r8313', { waitUntil: 'domcontentloaded' });
+  await p.goto(origin + '/?cb=r8313', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.waitForTimeout(800);
 
