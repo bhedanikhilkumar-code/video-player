@@ -58972,6 +58972,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
 TR_MSG["Could not play"] = ["नहीं चल सका", "ચાલી શક્યું નહીં"]
 TR_MSG["Finished - press play to watch again."] = ["खत्म - दोबारा देखने के लिए प्ले दबाएं.", "ખતમ - ફરી જોવા માટે પ્લે દબાવો."]
 TR_MSG["The length is not known yet - play a moment, then set B."] = ["फ़ाइल की लंबाई अभी पता नहीं है - थोड़ा चलाकर फिर B तय करें.", "ફાઇલની લંબાઈ હજી ખબર નથી - થોડું ચલાવીને પછી B નક્કી કરો."]
+TR_MSG["Already at the start."] = ["पहले से शुरुआत पर है.", "પહેલેથી શરૂઆતમાં છે."]
+TR_MSG["Already at the end."] = ["पहले से अंत पर है.", "પહેલેથી અંતમાં છે."]
 TR_MSG["The length is not known yet - play a moment, then try again."] = ["फ़ाइल की लंबाई अभी पता नहीं है - थोड़ा चलाकर फिर कोशिश करें.", "ફાઇલની લંબાઈ હજી ખબર નથી - થોડું ચલાવીને પછી ફરી પ્રયાસ કરો."]
 TR_MSG["There is no error to copy."] = ["कॉपी करने के लिए कोई त्रुटि नहीं है।", "કૉપી કરવા માટે કોઈ ભૂલ નથી."];
 TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", "{name} ચાલી શક્યું નહીં"]
@@ -72114,6 +72116,31 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // durationchange, with a fallback that says so instead of leaving the press unanswered. 400ms is not a measured
   // requirement - the measured resolve is 22ms - it is headroom for a slower machine, and firing early costs only
   // a sentence, since nothing has moved yet.
+  // Round 8814: Back and Forward toast a fixed distance whatever happened - measured on a 35s clip, Back 10 from
+  // 0:00 moved nothing and still said "Back 10 seconds", and Forward 30 from the end moved nothing and said
+  // "Forward 30 seconds". At an end that is a claim about an action that did not happen, so those two states say
+  // where the playhead already is. Every move that does happen keeps the distance sentence it always had, and no
+  // chip's clamping changes: only what is said at the boundary.
+  (function () {
+    var step8814 = /^lp(Back|Fwd)\d+Btn$/;
+    document.addEventListener("click", function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+      if (!el || !step8814.test(el.id)) return;
+      var v = vid;
+      if (!v) return;
+      var back = el.id.indexOf("lpBack") === 0;
+      if (back) {
+        if (v.currentTime > 0.01) return;                       // it will move: the chip says its own distance
+        ev.stopPropagation(); ev.preventDefault();
+        toast(T("Already at the start."));
+        return;
+      }
+      var len = (typeof knownLen8812 === "function") ? knownLen8812() : ((isFinite(v.duration) && v.duration > 0) ? v.duration : null);
+      if (!len || v.currentTime < len - 0.05) return;           // it will move, or the length is not known
+      ev.stopPropagation(); ev.preventDefault();
+      toast(T("Already at the end."));
+    }, true);
+  })();
   (function () {
     var jump8805 = ["lpMidBtn", "lpEndBtn", "lpQuarterBtn", "lpThreeQBtn", "lpHalfBtn", "lpJump20Btn", "lpJump95Btn", "lpTenPctBtn", "lpNinetyPctBtn", "lpPlayMidBtn", "lpPlayLastBtn", "lpPauseMidBtn", "lpPauseEndBtn"];
     document.addEventListener("click", function (ev) {

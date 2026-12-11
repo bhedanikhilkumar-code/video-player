@@ -1,0 +1,60 @@
+// Round 8814: Back and Forward say where the playhead already is when the step cannot move it.
+// Measured before this on a 35s clip: Back 10 from 0:00 moved 0.00s and toasted "Back 10 seconds"; Forward 30 from
+// the end moved 0.00s and toasted "Forward 30 seconds". At an end the card claimed an action that did not happen.
+// Every move that does happen keeps its distance sentence, and no chip's clamping changes - only what is said at
+// the boundary. Round 7577 set the same pattern for Halve at the loop floor.
+// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round8814-steps-at-the-ends.browser.cjs
+const assert=require('node:assert/strict');
+const run=require('./round445-harness.cjs');
+run(async({p,boot,pick,files,errors})=>{
+  const st=()=>p.evaluate(()=>{
+    const v=document.querySelector('#lpVideo'),t=document.getElementById('vpToast');
+    return {t:+v.currentTime.toFixed(2),dur:+v.duration.toFixed(2),
+      toast:(t?t.textContent.replace(/\s+/g,' ').trim():''),
+      role:t?t.getAttribute('role'):null,live:t?t.getAttribute('aria-live'):null};
+  });
+  const at=async(x)=>{await p.evaluate(v=>{document.querySelector('#lpVideo').currentTime=v;},x);await p.waitForTimeout(250);};
+  const press=async(id)=>{await p.evaluate(i=>document.getElementById(i).click(),id);await p.waitForTimeout(400);return st();};
+
+  await boot(); await pick([files[0]]); await p.waitForTimeout(700);
+
+  // 1. at the start: nothing moves, and the card says where the playhead is
+  await at(0);
+  let s=await press('lpBack10Btn');
+  assert.equal(s.t,0,'Back 10 at the start moves nothing ('+s.t+')');
+  assert.equal(s.toast,'Already at the start.','and says where the playhead already is: "'+s.toast+'"');
+  assert.equal(s.role,'status','the sentence is in the live region the toast owns (role='+s.role+')');
+  assert.equal(s.live,'polite','which is a polite live region (aria-live='+s.live+')');
+
+  // 2. the same for another chip in the family, so this is the rule rather than one chip
+  s=await press('lpBack5Btn');
+  assert.equal(s.t,0,'Back 5 at the start moves nothing ('+s.t+')');
+  assert.equal(s.toast,'Already at the start.','and says the same thing: "'+s.toast+'"');
+
+  // 3. at the end: nothing moves, and the card says so
+  await at(s.dur);
+  s=await press('lpFwd30Btn');
+  assert.ok(Math.abs(s.t-s.dur)<0.05,'Forward 30 at the end moves nothing ('+s.t+' of '+s.dur+')');
+  assert.equal(s.toast,'Already at the end.','and says where the playhead already is: "'+s.toast+'"');
+  s=await press('lpFwd10Btn');
+  assert.equal(s.toast,'Already at the end.','the same for another forward chip: "'+s.toast+'"');
+
+  // 4. a move that does happen keeps its own distance sentence, and still clamps at the end
+  await at(15);
+  s=await press('lpBack10Btn');
+  assert.ok(Math.abs(s.t-5)<0.2,'Back 10 from 0:15 moves ten seconds ('+s.t+')');
+  assert.equal(s.toast,'Back 10 seconds','and still says the distance: "'+s.toast+'"');
+  await at(s.dur-2);
+  s=await press('lpFwd30Btn');
+  assert.ok(Math.abs(s.t-s.dur)<0.05,'Forward 30 near the end still clamps to the end ('+s.t+' of '+s.dur+')');
+  assert.equal(s.toast,'Forward 30 seconds','and says the distance it was asked for, because something happened: "'+s.toast+'"');
+
+  // 5. one more move in the middle, so the round cannot pass by going quiet everywhere
+  await at(20);
+  s=await press('lpFwd5Btn');
+  assert.ok(Math.abs(s.t-25)<0.2,'Forward 5 from 0:20 moves five seconds ('+s.t+')');
+  assert.equal(s.toast,'Forward 5 seconds','with its distance: "'+s.toast+'"');
+
+  assert.deepEqual(errors,[]);
+  console.log('PASS Back and Forward say "Already at the start." and "Already at the end." when the step cannot move, in the live region, and keep their distance sentence for every move that happens');
+});
