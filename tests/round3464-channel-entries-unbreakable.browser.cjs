@@ -28,7 +28,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(en.text, 'Top channels: Lo-fi Beats 2 hr 30 min \u00b7 Cooking Shows 2 hr 13 min \u00b7 Tech Talks 1 hr 57 min', 'the line reads the same as before, got "' + en.text + '"');
   assert.equal(en.spans, 3, 'each channel is its own piece, got ' + en.spans);
   assert.ok(en.nowrap, 'each piece cannot be broken in the middle');
-  assert.deepEqual(en.entries, ['Lo-fi Beats 2 hr 30 min', 'Cooking Shows 2 hr 13 min', 'Tech Talks 1 hr 57 min']);
+  assert.deepEqual(en.entries, ['Top channels: Lo-fi Beats 2 hr 30 min', 'Cooking Shows 2 hr 13 min', 'Tech Talks 1 hr 57 min'], 'the label rides on the first channel, got ' + JSON.stringify(en.entries));
   const hi = await run('hi');
   assert.ok(/^टॉप चैनल: /.test(hi.text), 'Hindi label, got "' + hi.text + '"');
   assert.equal(hi.spans, 3);
