@@ -69800,7 +69800,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       x = v[i];
       if (!x || typeof x !== "object" || Array.isArray(x)) continue;
       if (typeof x.url !== "string" || !x.url || x.url.length > 2000) continue;
-      out.push({ url: x.url, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", kind: x.kind === "mp3" ? "mp3" : x.kind === "audio" ? "audio" : "video", t: typeof x.t === "number" && isFinite(x.t) ? x.t : 0 });
+      var t = 0;
+      if (typeof x.t === "number") { if (isFinite(x.t)) t = x.t; }
+      else if (typeof x.t === "string" && /^[0-9]+$/.test(x.t)) { var n = Number(x.t); if (isFinite(n) && n <= 9007199254740991) t = n; }
+      out.push({ url: x.url, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", kind: x.kind === "mp3" ? "mp3" : x.kind === "audio" ? "audio" : "video", t: t });
     }
     return out;
   };
