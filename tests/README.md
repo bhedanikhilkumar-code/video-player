@@ -33,6 +33,10 @@ a killed run leaves its Chrome processes behind: after one abandoned batch, 507 
 was still held by stray renderers and every later run failed with "Target page,
 context or browser has been closed" or an 8-second screenshot timeout. Kill them
 (`pkill -f chrome`) before believing a red, and run one browser test at a time.
+Check before a long run rather than after a mysterious failure: `ps aux | grep
+-c '[c]hrome'` should be 0 or 1 and `free -m` should show the `available` column
+in four figures - if it shows a few hundred, the last run's renderers are still
+there and the next red is yours, not the app's.
 A test that decodes many full-page screenshots in a loop can exhaust what is left
 on its own - clip the shot to the control's box, or decode one at a time.
 
