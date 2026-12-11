@@ -3934,6 +3934,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Notes restored: ": ["नोट्स वापस आए: ", "નોંધો પાછી આવી: "],
    "Per-file memories restored: ": ["प्रति-वीडियो यादें वापस आईं: ", "પ્રતિ-વિડિયો યાદો પાછી આવી: "],
    "Chapters restored: ": ["चैप્टर वापस आए: ", "ચેપ્ટર પાછા આવ્યા: "],
+   "Per-video memory is full at 60 videos - forgot the settings for {name}.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} ની સેટિંગ્સ ભૂલાઈ ગઈ."],
+   "Per-video memory is full at 60 videos - forgot the settings for {name} and {n} more.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} और {n} और की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} અને {n} વધુ ની સેટિંગ્સ ભૂલાઈ ગઈ."],
    "Lyrics": ["बोल", "બોલ"],
    "Lyrics on video": ["वीडियो पर बोल", "વિડિઓ પર બોલ"],
    "Auto-scroll": ["ऑटो-स्क्रॉल", "ઓટો-સ્ક્રોલ"],
@@ -8884,7 +8886,23 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (vmem[id]) latest[id] = vmem[id]; else delete latest[id];
       });
       var ks = Object.keys(latest);
-      if (ks.length > 60) { ks.sort(function (a, b) { return ((latest[a] && latest[a].ts) || 0) - ((latest[b] && latest[b].ts) || 0); }); ks.slice(0, ks.length - 60).forEach(function (k) { delete latest[k]; }); }
+      if (ks.length > 60) {
+        ks.sort(function (a, b) { return ((latest[a] && latest[a].ts) || 0) - ((latest[b] && latest[b].ts) || 0); });
+        // Round 7643: the 60-video cap dropped the oldest videos' remembered speed and volume with no word,
+        // so a video watched last month came back at the default speed as if the app had never remembered it.
+        // It says which one went, by name where it has one, instead of forgetting in silence.
+        var gone7643 = ks.slice(0, ks.length - 60);
+        gone7643.forEach(function (k) { delete latest[k]; });
+        if (gone7643.length) {
+          var nm7643 = gone7643[0];
+          try { var tf7643 = titleFor(gone7643[0]); if (typeof tf7643 === "string" && tf7643.trim()) nm7643 = tf7643; } catch (eTf7643) {}
+          try {
+            toast(gone7643.length > 1
+              ? T("Per-video memory is full at 60 videos - forgot the settings for {name} and {n} more.").replace("{name}", nm7643).replace("{n}", gone7643.length - 1)
+              : T("Per-video memory is full at 60 videos - forgot the settings for {name}.").replace("{name}", nm7643));
+          } catch (eTo7643) {}
+        }
+      }
       vpSafeSet475(VM_KEY, JSON.stringify(latest)); vmem = latest; vmBase466 = vmSnap466(vmem);
     } catch (e) {}
   }
