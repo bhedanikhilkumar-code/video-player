@@ -985,7 +985,6 @@ html.big-text .chip, html.big-text .btn { font-size:17px; }
    later than this one, so with both accessibility modes on the text got SMALLER than with big
    text alone (15px against 17px) on any surface without a more specific rule. Tap size is not
    text size: with both on, the text size wins. */
-html.big-text.big-tap .chip, html.big-text.big-tap .btn { font-size:17px; }
 html.big-text input, html.big-text .label, html.big-text .hint, html.big-text .time, html.big-text .faq p, html.big-text .faq summary, html.big-text .lib-open { font-size:16px; }
 html.big-text .feat { font-size:15px; }
 /* Round 3386: the workspace caption row was the smallest text on the page (10px label, 11px hint) and its
@@ -35893,7 +35892,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function(){var anchor=$('a11yEasy');if(!anchor||!anchor.closest('label')||!anchor.closest('label').parentNode)return;
   var lab=document.createElement('label');lab.className='dl-chk';lab.innerHTML='<input type="checkbox" id="a11yTap"> <span id="a11yTapT"></span>';
   anchor.closest('label').parentNode.insertBefore(lab,anchor.closest('label').nextSibling);
-  var stT=document.createElement('style');stT.textContent='html.big-tap .chip{min-height:52px;padding:10px 16px;font-size:15px}html.big-tap .lib-item .chip{min-height:52px}html.big-tap input[type="checkbox"]{width:22px;height:22px}html.big-tap select.chip,html.big-tap input.chip{min-height:52px}html.big-tap .dl-chk{min-height:44px;display:flex;align-items:center;gap:8px}html.big-tap .r239-card>summary{padding:10px 0}';document.head.appendChild(stT);
+  var stT=document.createElement('style');stT.textContent='html.big-tap .chip{min-height:52px;padding:10px 16px}html.big-tap .lib-item .chip{min-height:52px}html.big-tap input[type="checkbox"]{width:22px;height:22px}html.big-tap select.chip,html.big-tap input.chip{min-height:52px}html.big-tap .dl-chk{min-height:44px;display:flex;align-items:center;gap:8px}html.big-tap .r239-card>summary{padding:10px 0}';document.head.appendChild(stT);
   var box=$('a11yTap');if(!box)return;
   box.checked=prefs.bigTap===true;
   box.addEventListener('change',function(){prefs.bigTap=box.checked===true;savePrefs();applyA11y();});
@@ -36217,7 +36216,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function(){var anchorEl=$('a11yTap');if(!anchorEl||!anchorEl.closest('label')||!anchorEl.closest('label').parentNode)return;
   var lab=document.createElement('label');lab.className='dl-chk';lab.innerHTML='<input type="checkbox" id="a11yCompact"> <span id="a11yCompactT"></span>';
   anchorEl.closest('label').parentNode.insertBefore(lab,anchorEl.closest('label').nextSibling);
-  var stC=document.createElement('style');stC.textContent='html.compact-lists .lib-item{gap:5px;margin:2px 0}html.compact-lists .lib-open{padding:4px 6px;gap:6px}html.compact-lists .lib-open img{width:56px;height:32px}html.compact-lists .lib-item .chip{min-height:34px;padding:3px 9px;font-size:13px}html.compact-lists .chip{min-height:34px;padding:4px 10px;font-size:13px}html.compact-lists .later-age{margin-top:0}html.compact-lists .r239-card>summary{padding:2px 0}html.compact-lists .lib-list{gap:2px}';document.head.appendChild(stC);
+  var stC=document.createElement('style');stC.textContent='html.compact-lists .lib-item{gap:5px;margin:2px 0}html.compact-lists .lib-open{padding:4px 6px;gap:6px}html.compact-lists .lib-open img{width:56px;height:32px}html.compact-lists .lib-item .chip{min-height:34px;padding:3px 9px}html.compact-lists .chip{min-height:34px;padding:4px 10px}html.compact-lists .later-age{margin-top:0}html.compact-lists .r239-card>summary{padding:2px 0}html.compact-lists .lib-list{gap:2px}';document.head.appendChild(stC);
   var boxC=$('a11yCompact');if(!boxC)return;
   boxC.checked=prefs.compactLists===true;
   boxC.addEventListener('change',function(){prefs.compactLists=boxC.checked===true;savePrefs();applyA11y();});
