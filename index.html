@@ -33543,12 +33543,23 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       "vp-media-progress347.v1": "Media positions", "vp-media-collections349.v1": "Media collections",
       "vp-rate.v1": "Star ratings", "vp-chans.v1": "Channel list", "vp-chanvol.v1": "Channel volumes",
       "vp-media-shelf346.v1": "Media shelf", "vp-tnotes306.v1": "Timestamped notes",
+      // Round 8157 (w2): the chapter lists (up to 50 files of them), the interval routines and the circuit
+      // presets are things a person made and can grow, and all three still showed as "Other data (vp-...)" in
+      // this list - the same gap rounds 6084 to 6087 and 7654 to 7657 closed for the other stores people build
+      // up. The small flags and single numbers around them stay as they are: a raw key for a one-word choice is
+      // not worth a name, and a name for every key would bury the ones that matter.
+      "vp-chapters.v1": "Chapters", "vp-interval-routines440.v1": "Interval routines", "vp-circuit-presets421.v1": "Circuit presets",
       // Round 545 fix: keys that exist on real devices (Activity log, per-video memory, ...) showed as "Other data (vp-...)".
       "vp-activity.v1": "Activity log", "vp-vmem.v1": "Per-video memory", "vp-archive388.v1": "Archive", "vp-chanmap.v1": "Channel names", "vp-errlog.v1": "Error log", "vp-bin.v1": "Recycle bin", "vp-frames.v1": "Saved frames", "vp-saved-searches.v1": "Saved searches", "vp-search-hist.v1": "Search history", "vp-lphist.v1": "Local file history", "vp-vnotes.v1": "Video notes", "vp-marks.v1": "Saved moments", "vp-profiles.v1": "Setting profiles" };
     // Round 6084 fix (w2): the subtitle timing store listed in this panel as "Other data
     // (vp-suboff.v1)" - a key with no name of its own, next to Settings and Notes. It has one now.
     if (window.vpTrAdd) window.vpTrAdd({
       "Subtitle timing": ["\u0938\u092c\u091f\u093e\u0907\u091f\u0932 \u091f\u093e\u0907\u092e\u093f\u0902\u0917", "\u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2 \u0a9f\u0abe\u0a87\u0aae\u0abf\u0a82\u0a97"],
+      // Round 8157 (w2): "Chapters" already has a row in the app's own table (the chapter card's heading), so the
+      // panel reuses those words rather than adding a second pair that disagrees with them - the coverage gate
+      // fails on two rows for one key precisely because the last one silently wins. The other two are new names.
+      "Interval routines": ["\u0907\u0902\u091f\u0930\u0935\u0932 \u0930\u0942\u091f\u093f\u0928", "\u0a86\u0a82\u0aa4\u0ab0\u0ab5\u0ab3 \u0ab0\u0ac1\u0a9f\u0abf\u0aa8"],
+      "Circuit presets": ["\u0938\u0930\u094d\u0915\u093f\u091f \u092a\u094d\u0930\u0940\u0938\u0947\u091f", "\u0ab8\u0ab0\u0acd\u0a95\u0abf\u0a9f \u0aaa\u0acd\u0ab0\u0ac0\u0ab8\u0ac7\u0a9f"],
       // Round 6085 (w2): the four biggest stores the app keeps showed as "Other data (vp-...)"
       // in this list too - the player's own controls, where each file was left, the saved cue
       // sheets and today's goal - so the list named Settings and Notes and then went quiet on
