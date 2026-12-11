@@ -71499,6 +71499,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // "Your own keys" line as a single shortcut, so the same list read 59 of 59 in the panel and
     // 58 of 58 in the sheet. Both count the reader's keys now, and the line hides when none match.
     var ownRow6061 = ov.querySelector("#scOwnKeys5915");
+    var ownFull6061 = ownRow6061 ? ownRow6061.textContent : "";
     var mine6061 = function () { var m = document.getElementById("xkList280"); return m ? [].slice.call(m.children) : []; };
     var appRows6061 = function () { return [].slice.call(list6061.children).filter(function (li) { return li !== ownRow6061; }); };
     var apply6061 = function () {
@@ -71509,9 +71510,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         li.hidden = !hit;
         if (hit) shown++;
       });
-      var ownHits = 0;
-      mine6061().forEach(function (c) { if (!q || (c.textContent || "").toLowerCase().indexOf(q) >= 0) ownHits++; });
-      if (ownRow6061) ownRow6061.hidden = !ownHits;
+      var ownHits = 0, ownWords = [];
+      mine6061().forEach(function (c) {
+        if (!q || (c.textContent || "").toLowerCase().indexOf(q) >= 0) { ownHits++; ownWords.push(c.textContent.replace("\u00d7", "").replace(/\s+/g, " ").trim()); }
+      });
+      // Round 6066 fix (w2): the panel hides the key chips the word filtered out; this line kept
+      // listing every key, so a search for "!" showed the reader a key that did not match. The line
+      // now lists the keys the word matches, and shows them all again when the box is empty.
+      if (ownRow6061) {
+        ownRow6061.hidden = !ownHits;
+        ownRow6061.textContent = q && ownHits ? T("Your own keys") + ": " + ownWords.join(", ") : ownFull6061;
+      }
       shown += ownHits;
       none6061.hidden = !q || shown > 0;
       count6061.hidden = !q;
