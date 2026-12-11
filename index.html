@@ -306,6 +306,10 @@ html.big-text .wnew-badge{font-size:13px;padding:3px 9px}
    "Settings", "Report a problem", "What's new") keep their own 12px size, so with "Larger text" on the
    body text grows to 18px and these stay the smallest words on the page. They follow the setting. */
 html.big-text :is(#whatsNewH,#a11yH,#settingsH,#rpH){font-size:15px}
+/* Round 3426 (worker 4): the card titles of the whole r239 family - 71 of them, from "Repeat" to the
+   interval trainer - are set at a fixed 16px, so with "Larger text" on the body text grows to 18px and
+   every card title stays where it was, the only text on the page that ignores the setting. They follow it. */
+html.big-text .r239-card>summary{font-size:19px}
 /* Round 3424 (worker 4): the activity calendar's colour key ("Less" / "More") is set at 11px in its own
    style block, so it stayed 11px with "Larger text" on while the hints beside it grew to 16px - the key
    to the heat colours was the smallest text on the screen. It follows the setting, swatches included. */
