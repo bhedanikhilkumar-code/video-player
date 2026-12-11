@@ -2197,6 +2197,15 @@ html.big-tap #playerDock.is-mini #miniBar, html.big-tap #playerDock.is-mini #min
 #playerDock.is-mini #miniTools:has(#miniPrev:not([hidden])) #miniBack, #playerDock.is-mini #miniTools:has(#miniPrev:not([hidden])) #miniClose { font-size: 0; min-width: 44px; padding-left: 6px; padding-right: 6px; }
 #playerDock.is-mini #miniTools:has(#miniPrev:not([hidden])) #miniBack::after { content: "\2934"; font-size: 15px; }
 #playerDock.is-mini #miniTools:has(#miniPrev:not([hidden])) #miniClose::after { content: "\2715"; font-size: 15px; }
+/* Round 8708: at 200% zoom on a 320-wide phone the dock is 144px wide and its chips were held to
+   white-space:nowrap, so a label longer than its chip spilled out of it - measured at 160x284 with big text,
+   five of them did: Mini: standard (120px of text in a 126px chip is fine, but Stop at end of video was 162px
+   in 126, Open on YouTube 145, Copy summary 129, Mark as watched 139). The chips wrap their text now and grow
+   downwards instead, which the tools row can take because it is already a vertical scroller. The 44px floor
+   stays: a wrapped chip is taller, never narrower. */
+@media (max-width:200px){
+  #playerDock.is-mini #miniTools .chip { white-space: normal; overflow-wrap: anywhere; height: auto; min-height: 44px; min-width: 44px; flex: 0 0 auto; text-align: center; line-height: 1.2; }
+}
 </style>
 <style id="r34-mini">
 /* Mini player: glass bar with a play/pause button and a thin progress line */
