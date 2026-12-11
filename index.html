@@ -16523,6 +16523,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var n = q ? x[1] : (x[2] ? x[2].length : 0);
       c.textContent = n ? "(" + n + ")" : "";
     });
+    // Round 5652: the heading beside these now counts what the search shows (round 5651), so the
+    // whole-list stat badges ("2 unwatched · 25 min") and the playlists glance line read as if the
+    // list were still whole. They describe the library, not the search, so they step aside while
+    // the box has text and come back with their own words when it is cleared.
+    ["unwLater280", "unwFav280"].forEach(function (id) {
+      var el = $(id); if (!el) return;
+      el.hidden = q ? true : !String(el.textContent || "").trim();
+    });
+    var ptl5652 = $("plTotalLine");
+    if (ptl5652) ptl5652.hidden = q ? true : !String(ptl5652.textContent || "").trim();
     var lhPl5641 = $("lhPlaylists"), lhArch5641 = $("lhArch388");
     if (lhPl5641 && typeof playlists !== "undefined" && Array.isArray(playlists)) {
       var nPl5641 = q ? plShown5641 : playlists.length;
