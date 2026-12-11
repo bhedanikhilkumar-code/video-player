@@ -58426,7 +58426,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     function dayLabel478(ts) {
       if (!(typeof ts === "number") || ts <= 0) return T("Older");
-      var dk = dayKey(new Date(ts)), today = dayKey(new Date()), yest = dayKey(new Date(Date.now() - 86400000));
+      // Round 5672: "yesterday" was the clock minus 86400000, a fixed 24-hour grid. On the morning after a
+      // clock change that is not the day before: on the 23-hour day it lands on the day before yesterday,
+      // so the video watched yesterday was grouped under its date and the one before it was called
+      // "Yesterday". It steps one calendar day back from local midnight, like the pace line's window.
+      var yestD5672 = new Date(); yestD5672.setHours(0, 0, 0, 0); yestD5672.setDate(yestD5672.getDate() - 1);
+      var dk = dayKey(new Date(ts)), today = dayKey(new Date()), yest = dayKey(yestD5672);
       if (dk === today) return T("Today");
       if (dk === yest) return T("Yesterday");
       var days = Math.round((new Date(today) - new Date(dk)) / 86400000);
