@@ -6763,12 +6763,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 
   favBtn.addEventListener("click", function () { if (curId) toggleFav(curId); });
   // Open the current video on YouTube itself, at the current time, in a new tab.
+  // Round 8143 (w2): the URL was built inline in the click handler, so nothing could check the one rule
+  // it has - when to add a time and how to round it - without opening a tab. It is a pure function of the
+  // id and the position, so it is one now: below one second there is no time parameter at all, and from
+  // one second on the position is floored, because "at the same second" means the second the playhead is
+  // in, not the one it is nearest to.
+  window.__vpYtUrl8143 = function (id, t) {
+    var u = "https://www.youtube.com/watch?v=" + id;
+    if (t >= 1) u += "&t=" + Math.floor(t) + "s";
+    return u;
+  };
   var ytOpenBtn = $("ytOpenBtn");
   if (ytOpenBtn) ytOpenBtn.addEventListener("click", function () {
     if (!curId) { shareMsg.textContent = T("Load a video first, then open it on YouTube."); return; }
-    var u = "https://www.youtube.com/watch?v=" + curId;
-    if (curTime >= 1) u += "&t=" + Math.floor(curTime) + "s";
-    window.open(u, "_blank", "noopener");
+    window.open(window.__vpYtUrl8143(curId, curTime), "_blank", "noopener");
   });
   (window.__relang = window.__relang || []).push(function () { if (ytOpenBtn) ytOpenBtn.textContent = T("Open in YouTube"); });
   if (ytOpenBtn) ytOpenBtn.textContent = T("Open in YouTube");
