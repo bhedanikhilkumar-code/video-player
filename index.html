@@ -1731,6 +1731,13 @@ html.low-fx .fx-bars, html.low-fx .fx-sheen, html.low-fx .fx-progress { display:
 .dl-chk input[type="checkbox"]:active::before { width: 26px; }
 .dl-chk input[type="checkbox"]:checked:active::before { transform: translateX(14px); }
 .dl-chk input[type="checkbox"]:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+/* Round 8307 (worker 4): the switch above asks for its ring 2px OUTSIDE, and that is the only offset that paints
+   at all on a 46x28 pill - measured, the ring is absent entirely when the section-body rule's -3px offset wins,
+   which is what happens inside any section body because that rule is !important. So a keyboard user tabbing to a
+   switch got no indicator at all. The switch's own offset is !important now, which is more specific than the
+   section-body rule and so wins there; the 3px width and the 4px high-contrast width still come from the base
+   rules, and the row is 44px tall around a 28px switch, so the ring has room without touching the layout. */
+.dl-chk input[type="checkbox"]:focus-visible { outline-offset: 2px !important; }
 .dl-chk input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 :root[data-theme="dark"] .dl-chk input[type="checkbox"] {
   background: linear-gradient(180deg, rgba(95,95,112,.55), rgba(70,70,86,.45));
