@@ -7231,8 +7231,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // quick opens all leave one alone. Pinned rows stay and the toast says how many were kept.
     var kept7391 = snap.filter(function (x) { return x && x.keep320 === true; });
     if (snap.length && kept7391.length === snap.length) { toast(T("Every row in history is pinned - unpin one first.")); return; }
-    lib.hist = kept7391.slice(); try { localStorage.removeItem("vp-resume.v1"); } catch(e) {} $("resumeBox").hidden = true; saveLib(); renderLib();
-    if (snap.length) toastUndo(T("History cleared") + (kept7391.length ? " \u00b7 " + kept7391.length + " " + T("pinned videos were kept") : ""), function () {
+    lib.hist = kept7391.slice(); try { localStorage.removeItem("vp-resume.v1"); } catch(e) {} $("resumeBox").hidden = true; var okLib7433_4 = saveLib(); renderLib();
+    if (snap.length) if (okLib7433_4 !== false) toastUndo(T("History cleared") + (kept7391.length ? " \u00b7 " + kept7391.length + " " + T("pinned videos were kept") : ""), function () {
       lib.hist = snap; saveLib();
       try { if (res != null) localStorage.setItem("vp-resume.v1", res); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
       renderLib();
@@ -12205,8 +12205,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (lib.queue.length >= 50) { toast(T("The queue is full (50 videos).")); return; }
     var id = curId;
     lib.queue.push({ id: id, title: titleFor(id) });
-    saveLib(); renderLib();
-    toastUndo(T("Added to the queue") + " (" + lib.queue.length + ")", function () {
+    var okLib7433_2 = saveLib(); renderLib();
+    if (okLib7433_2 !== false) toastUndo(T("Added to the queue") + " (" + lib.queue.length + ")", function () {
       var ix = findIn(lib.queue, id);
       if (ix >= 0) { lib.queue.splice(ix, 1); if (qPos > ix) qPos--; saveLib(); renderLib(); }
     }, T("Queue restored"));
@@ -15316,8 +15316,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       lib.favs.unshift(itF7407); addedIds.push(it.id);
     });
     if (!addedIds.length) { toast(T("Already all in favourites.")); return; }
-    saveLib(); renderLib(); vpPop($("qPickFavBtn"));
-    toastUndo(T("Added picked to favourites") + " (+" + addedIds.length + ")", function () {
+    var okLib7433_3 = saveLib(); renderLib(); vpPop($("qPickFavBtn"));
+    if (okLib7433_3 !== false) toastUndo(T("Added picked to favourites") + " (+" + addedIds.length + ")", function () {
       lib.favs = lib.favs.filter(function (f) { return addedIds.indexOf(f.id) < 0; });
       saveLib(); renderLib();
     }, T("Favourites restored"));
@@ -23122,8 +23122,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // offers Undo. One accidental tap lost your place for good. It now offers the
       // same Undo toast, restoring the exact saved second.
       act.addEventListener("click", function () {
-        var had = item.t; item.t = 0; saveLib(); renderLib();
-        toastUndo(T("Removed from Continue watching"), function () { item.t = had; saveLib(); renderLib(); }, T("Position restored"));
+        var had = item.t; item.t = 0; var okLib7433_6 = saveLib(); renderLib();
+        if (okLib7433_6 !== false) toastUndo(T("Removed from Continue watching"), function () { item.t = had; saveLib(); renderLib(); }, T("Position restored"));
       });
       // Round 452 new 1: Start over and Queue on every Continue watching row. A row
       // only had Open and Remove, so rewatching a half-finished video from the top
@@ -35296,8 +35296,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var goneIds = {}; gone.forEach(function (h) { goneIds[h.id] = true; });
       try { var rk0 = JSON.parse(res || "null"); if (rk0 && rk0.id && goneIds[rk0.id]) { localStorage.removeItem("vp-resume.v1"); resGone = true; var rb = $("resumeBox"); if (rb) rb.hidden = true; } } catch (e) {}
       lib.hist = lib.hist.filter(function (h) { return !(h && typeof h.ts === "number" && h.ts >= start); });
-      saveLib(); renderLib();
-      toastUndo(gone.length === 1 ? T("1 video removed") : gone.length + " " + T("videos removed"), function () {
+      var okLib7433_5 = saveLib(); renderLib();
+      if (okLib7433_5 !== false) toastUndo(gone.length === 1 ? T("1 video removed") : gone.length + " " + T("videos removed"), function () {
         lib.hist = snap; saveLib();
         if (resGone) { try { if (res != null) localStorage.setItem("vp-resume.v1", res); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
         renderLib();
@@ -51208,8 +51208,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var hi = findIn(lib.hist, id);
         if (hi >= 0) { snap.push({ id: id, t: lib.hist[hi].t }); lib.hist[hi].t = 0; }
       });
-      contPicked333 = []; saveLib(); renderLib();
-      toastUndo(T("Removed from Continue watching") + (snap.length ? " (" + snap.length + ")" : ""), function () {
+      contPicked333 = []; var okLib7433_1 = saveLib(); renderLib();
+      if (okLib7433_1 !== false) toastUndo(T("Removed from Continue watching") + (snap.length ? " (" + snap.length + ")" : ""), function () {
         snap.forEach(function (s) { var hi = findIn(lib.hist, s.id); if (hi >= 0) lib.hist[hi].t = s.t; });
         saveLib(); renderLib();
       }, T("Positions restored."));
