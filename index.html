@@ -43735,6 +43735,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var t = v ? (v.dataset.fileName276 || "") : (infoTitle && infoTitle.textContent) || "";
       ov.querySelector(".car-title").textContent = t || T("Nothing is playing yet - start a video first.");
       ov.querySelector(".car-play").textContent = isPlaying() ? "⏸" : "▶";
+      // Round 3507 (worker 4): the play control only said "Play or pause", so a screen reader user had no way
+      // to know whether the video was running - the state lived in the glyph alone. It names the action it will
+      // take now, the way the player's own button does.
+      ov.querySelector(".car-play").setAttribute("aria-label", isPlaying() ? T("Pause") : T("Play"));
       var step421 = prefs.seekStep || 10, back421 = ov.querySelector(".car-back"), forward421 = ov.querySelector(".car-fwd");
       back421.textContent = "−" + step421; forward421.textContent = "+" + step421;
       back421.setAttribute("aria-label", T("Back {n} seconds").replace("{n}", step421));
