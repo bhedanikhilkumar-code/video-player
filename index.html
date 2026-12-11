@@ -29961,7 +29961,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var nLoopsChk7663 = 0;
     if (d.practiceLoops && typeof d.practiceLoops === "object" && !Array.isArray(d.practiceLoops)) Object.keys(d.practiceLoops).forEach(function (k) { if (Array.isArray(d.practiceLoops[k])) nLoopsChk7663 += d.practiceLoops[k].length; });
     if (nLoopsChk7663) parts.push(T("Practice loops") + " " + nLoopsChk7663);
-    if (cnt(d.dlHistory)) parts.push(T("Downloads") + " " + cnt(d.dlHistory));
+    // Round 8237: the import cleans a download row before it takes it, so the check counts what survives that
+    // cleaner rather than the raw rows in the file.
+    var dlChk8237 = (typeof window.__dlHistClean === "function" ? window.__dlHistClean(d.dlHistory) : (Array.isArray(d.dlHistory) ? d.dlHistory : []));
+    if (dlChk8237.length) parts.push(T("Downloads") + " " + dlChk8237.length);
     // Round 7335 fix: the checker stopped at downloads, so a backup whose only saved content was
     // the Recently removed bin, the lyrics sync or a per-channel speed, quality, volume or caption
     // choice showed none of them - and it still said "Looks good". The export summary names every
