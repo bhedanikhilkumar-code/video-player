@@ -6326,7 +6326,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     shareMsg.textContent = findIn(lib.later, curId) >= 0 ? T("Saved to Watch later.") : T("Removed from Watch later.");
   });
   // Round 7392 fix: same for Watch later - the Clear wiped a pinned parked row silently; the toast names it now.
-  if (laterClearBtn) laterClearBtn.addEventListener("click", function () { var snap = lib.later.slice(); var pinL7392 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.later = []; saveLib(); renderLib(); if (snap.length) toastUndo(T("Watch later list cleared") + (pinL7392 ? " \u00b7 " + pinL7392 + " " + T(pinL7392 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later list restored")); });
+  if (laterClearBtn) laterClearBtn.addEventListener("click", function () { var snap = lib.later.slice(); var pinL7392 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.later = []; var okLib7445_1 = saveLib(); renderLib(); if (snap.length) if (okLib7445_1 !== false) toastUndo(T("Watch later list cleared") + (pinL7392 ? " \u00b7 " + pinL7392 + " " + T(pinL7392 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later list restored")); });
   // Sort Watch later A to Z (round 227 new 5): the backlog parks videos in the order they
   // were saved, which is right for "what did I park first" but wrong for "where is that one
   // lecture" in a forty-video pile; the queue, playlists and favourites can already be
@@ -6857,8 +6857,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var snap = arr.slice(), dir = dirShort ? 1 : -1;
     known.sort(function (a, b) { return dir * (queueRowDur(a.id) - queueRowDur(b.id)); });
     resetView();
-    setArr(known.concat(unknown)); saveLib(); renderLib();
-    toastUndo(T(doneMsg), function () { setArr(snap); saveLib(); renderLib(); if (typeof onUndo === "function") onUndo(); }, T(restored));
+    setArr(known.concat(unknown)); var okLib7445_4 = saveLib(); renderLib();
+    if (okLib7445_4 !== false) toastUndo(T(doneMsg), function () { setArr(snap); saveLib(); renderLib(); if (typeof onUndo === "function") onUndo(); }, T(restored));
     return true;
   }
   var laterSortLenBtn = $("laterSortLenBtn"), laterSortLenShort = true;
@@ -7542,7 +7542,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // Round 7393 fix: this wiped a pinned queue row without a word, while Drop 30+ min, Remove duplicates, Clear
   // watched and Keep next 10 all leave a pinned row alone. The wipe stays (Clear means clear, Undo restores it) and
   // the toast names the pinned rows that went with it.
-  clearQueueBtn.addEventListener("click", function () { var snap = lib.queue.slice(), sp = qPos, sa = qAfter; var pinQ7393 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.queue = []; qPos = -1; qAfter = -1; showLibErr(""); saveLib(); renderLib(); if (snap.length) toastUndo(T("Queue cleared") + (pinQ7393 ? " \u00b7 " + pinQ7393 + " " + T(pinQ7393 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored")); });
+  clearQueueBtn.addEventListener("click", function () { var snap = lib.queue.slice(), sp = qPos, sa = qAfter; var pinQ7393 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.queue = []; qPos = -1; qAfter = -1; showLibErr(""); var okLib7445_2 = saveLib(); renderLib(); if (snap.length) if (okLib7445_2 !== false) toastUndo(T("Queue cleared") + (pinQ7393 ? " \u00b7 " + pinQ7393 + " " + T(pinQ7393 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored")); });
   var dedupeQueueBtn = $("dedupeQueueBtn");
   if (dedupeQueueBtn) dedupeQueueBtn.addEventListener("click", function () {
     // Round 292 fix 5: rows before the qAfter removal pointer shifting down never moved
@@ -8610,7 +8610,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (finished && typeof updateWatchedBtn === "function") updateWatchedBtn();
       if (finished && typeof laterAuto !== "undefined" && laterAuto) {
         var laIdx = findIn(lib.later, curId);
-        if (laIdx >= 0) { var laItem = lib.later.splice(laIdx, 1)[0]; saveLib(); renderLib(); toastUndo(T("Removed from Watch later - you finished it"), function () { lib.later.splice(Math.min(laIdx, lib.later.length), 0, laItem); saveLib(); renderLib(); }, T("Watch later restored")); }
+        if (laIdx >= 0) { var laItem = lib.later.splice(laIdx, 1)[0]; var okLib7445_3 = saveLib(); renderLib(); if (okLib7445_3 !== false) toastUndo(T("Removed from Watch later - you finished it"), function () { lib.later.splice(Math.min(laIdx, lib.later.length), 0, laItem); saveLib(); renderLib(); }, T("Watch later restored")); }
       }
       if (finished) { localStorage.removeItem(RK); return; }
       if (curTime >= 5) vpSafeSet475(RK, JSON.stringify({ id: curId, t: Math.floor(curTime), title: infoTitle.textContent || "", ts: now }));
@@ -12397,9 +12397,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var hasNext = lib.queue.length > 0 && (queueModes.shuffle || idx < lib.queue.length || queueModes.repeat);
     resetShuffle();
     qPos = (queueModes.shuffle || !hasNext) ? -1 : idx - 1;
-    saveLib(); renderLib();
+    var okLib7445_5 = saveLib(); renderLib();
     var msg = hasNext ? T("Skipped and removed from the queue") : T("Removed from the queue - it was the last video");
-    toastUndo(msg, function () {
+    if (okLib7445_5 !== false) toastUndo(msg, function () {
       lib.queue = snapQ; qPos = -1;
       for (var i = 0; i < lib.queue.length; i++) if (lib.queue[i].id === curId) { qPos = i; break; }
       resetShuffle(); saveLib(); renderLib();
@@ -24401,7 +24401,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (!id || seen[id] || lib.queue.length >= 50) { skipped++; return; }
         seen[id] = 1; lib.queue.push({ id: id, title: titleFor(id) }); added++; fetchTitle(id);
       });
-      if (added) { saveLib(); renderLib(); box.value = left.join("\n"); toast(T("Added ") + added + T(" to the queue.")); }
+      if (added) { var okLib7445_7 = saveLib(); renderLib(); box.value = left.join("\n"); if (okLib7445_7 !== false) toast(T("Added ") + added + T(" to the queue.")); }
       msg.textContent = T("Added ") + added + T(" to the queue.") + (skipped ? " " + skipped + T(" skipped (not a YouTube link, already queued, or queue full).") : "") + (left.length && added ? " " + left.length + " " + T("links kept in the box - make room in the queue and add again.") : "");
     });
     // Same list, but read from a .txt file picked on this device (nothing is uploaded).
@@ -31574,9 +31574,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       });
       lib.queue = lib.queue.slice(0, start).concat(kept);
       if (sa >= 0) qAfter = afterGone ? -1 : Math.max(0, sa - goneBeforeAfter);
-      resetShuffle(); saveLib(); renderLib(); showLibErr("");
+      resetShuffle(); var okLib7445_6 = saveLib(); renderLib(); showLibErr("");
       var msg = T("Parked in Watch later") + " " + moved + (kept.length ? " - " + kept.length + " " + T("left in the queue (Watch later is full)") : "");
-      toastUndo(msg, function () { lib.queue = snapQ; lib.later = snapL; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue and Watch later restored"));
+      if (okLib7445_6 !== false) toastUndo(msg, function () { lib.queue = snapQ; lib.later = snapL; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue and Watch later restored"));
     });
   })();
 
@@ -37283,8 +37283,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var snap = lib.later.slice(), dir = nextMost ? -1 : 1;
       played.sort(function (a, b) { return dir * (playsOf(a.id) - playsOf(b.id)); });
       if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new");
-      lib.later = played.concat(fresh); saveLib(); renderLib();
-      toastUndo(dir === -1 ? T("Watch later sorted: most played first") : T("Watch later sorted: least played first"), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later restored"));
+      lib.later = played.concat(fresh); var okLib7445_8 = saveLib(); renderLib();
+      if (okLib7445_8 !== false) toastUndo(dir === -1 ? T("Watch later sorted: most played first") : T("Watch later sorted: least played first"), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later restored"));
       nextMost = !nextMost; paint();
     });
   })();
@@ -37317,8 +37317,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var snap = lib.hist.slice(), dir = nextMost ? -1 : 1;
       played.sort(function (a, b) { return dir * (playsOf(a.id) - playsOf(b.id)); });
       if (typeof histSort !== "undefined" && histSort && histSort.mode() !== "new") histSort.set("new");
-      lib.hist = played.concat(fresh); saveLib(); renderLib();
-      toastUndo(dir === -1 ? T("Recently watched sorted: most played first") : T("Recently watched sorted: least played first"), function () { lib.hist = snap; saveLib(); renderLib(); }, T("Recently watched restored"));
+      lib.hist = played.concat(fresh); var okLib7445_9 = saveLib(); renderLib();
+      if (okLib7445_9 !== false) toastUndo(dir === -1 ? T("Recently watched sorted: most played first") : T("Recently watched sorted: least played first"), function () { lib.hist = snap; saveLib(); renderLib(); }, T("Recently watched restored"));
       nextMost = !nextMost; paint();
     });
   })();
