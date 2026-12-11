@@ -41943,6 +41943,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       row.setAttribute("aria-label", T("Split into even parts"));
     }
     (window.__relang = window.__relang || []).push(paint);
+    // Round 6096 fix (w2): the same freeze round 6095 fixed for chapters, one card over - the
+    // split wrote "Part 2" in whatever language was active at the press, so a later language
+    // switch left "भाग 2" moments under a Gujarati "ભાગમાં વહેંચો:" row. Generated part names
+    // (Part/भाग/ભાગ and one digit) follow the language now; any other moment name is left alone.
+    (window.__relang = window.__relang || []).push(function () {
+      var cur = T("Part"), re = /^(Part|\u092d\u093e\u0917|\u0aad\u0abe\u0a97) (\d)$/, changed = false;
+      Object.keys(marks).forEach(function (id) {
+        (marks[id] || []).forEach(function (m) {
+          var mm = re.exec(m.name || "");
+          if (mm && m.name !== cur + " " + mm[2]) { m.name = cur + " " + mm[2]; changed = true; }
+        });
+      });
+      if (changed) { marksSave(); renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks(); }
+    });
     paint();
     WNEW.unshift(["Split into even parts", "#splitRow281"]); WNEW.length = Math.min(10, WNEW.length); wnewRender();
   })();
