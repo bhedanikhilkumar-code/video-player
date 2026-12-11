@@ -40,7 +40,9 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(weeks.some((l) => /^May 1 - May 2: not tracked yet$/.test(l)), 'a week before tracking says so, got ' + JSON.stringify(weeks));
   assert.ok(weeks.some((l) => /^May 3 - May 9: not tracked yet$/.test(l)), 'the same for the next one, got ' + JSON.stringify(weeks));
   assert.ok(!weeks.some((l) => /^May 1 - May 2: No watching$/.test(l)), 'and does not claim nothing was watched on it, got ' + JSON.stringify(weeks));
-  assert.ok(weeks.some((l) => /^May 10 - May 15: 55 min$/.test(l)), 'the week with watching keeps its time, got ' + JSON.stringify(weeks));
+  // Round 7621 narrowed the week's own range to the tracked days, so the watched week now starts
+  // on the 13th; its time is what this test pins.
+  assert.ok(weeks.some((l) => /^May 13 - May 15: 55 min$/.test(l)), 'the week with watching keeps its time, got ' + JSON.stringify(weeks));
 
   // A device that has been tracking since January has no untracked days this month, so the "of"
   // figure stays every day so far and no start is named.
