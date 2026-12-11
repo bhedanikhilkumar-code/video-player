@@ -67781,6 +67781,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var cur = (lp.ccFont === "serif" || lp.ccFont === "round" || lp.ccFont === "mono") ? lp.ccFont : "";
     var lab = document.createElement("div"); lab.className = "label"; lab.id = "lpSubFontLab356";
     var row = document.createElement("div"); row.id = "lpSubFont356"; row.className = "row";
+    // Round 5984 fix (w2): four font chips with "Subtitle font" above them read as "Default font",
+    // "Serif", "Rounded", "Monospace" to a screen reader, with nothing saying what they change. The
+    // row is a group named by that label now, the same shape the picture look rows already use.
+    row.setAttribute("role", "group"); row.setAttribute("aria-labelledby", "lpSubFontLab356");
     function paint() {
       var root = document.documentElement;
       root.classList.remove("lp-ff-serif", "lp-ff-round", "lp-ff-mono");
@@ -67809,6 +67813,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var cur = (lp.ccPos === "up" || lp.ccPos === "top") ? lp.ccPos : "";
     var lab = document.createElement("div"); lab.className = "label"; lab.id = "lpSubPosLab356";
     var row = document.createElement("div"); row.id = "lpSubPos356"; row.className = "row";
+    // Round 5984 fix (w2): same gap as the font row above - the position chips had no group name.
+    row.setAttribute("role", "group"); row.setAttribute("aria-labelledby", "lpSubPosLab356");
     function applyCues() {
       var tr = subTrack && subTrack.track;
       if (!tr) return;
