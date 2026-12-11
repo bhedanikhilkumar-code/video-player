@@ -71131,6 +71131,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 7556: one tap starts the drill over - playhead on A, pass count back to the first pass, and
     // the speed back to where the ladder began - instead of three separate fixes by hand.
     if($("lpRestartDrill7556")){$("lpRestartDrill7556").textContent=T("Restart drill");$("lpRestartDrill7556").disabled=loopA===null;}
+    // Round 7558: framing a passage to the note usually needs one end moved a fraction of a second, which
+    // used to mean setting both ends again. These move one end by a quarter second, held to repeat.
+    if($("lpTrimLab7558"))$("lpTrimLab7558").textContent=T("Trim:");
+    if($("lpTrimRow7558"))[].forEach.call($("lpTrimRow7558").querySelectorAll(".chip"),function(c){
+      var d=c.dataset.trim;c.disabled=(d.charAt(0)==="a")?loopA===null:loopB===null;
+    });
     var cnt=(lpLoopLimit>0&&loopB!==null)?" · "+T("Pass {a} of {b}").replace("{a}",Math.min(lpLoopCount+1,lpLoopLimit)).replace("{b}",lpLoopLimit):"";
     $("lpLoopMsg").textContent=(loopA!==null?"A "+lfmt(loopA)+" ":"")+(loopB!==null?" / B "+lfmt(loopB)+" · "+T("Loop active")+cnt:T("Set A, then set B at least 0.5 seconds later."));
     lpLoopPaint();
@@ -71198,6 +71204,38 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       try{var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
     });
     host.appendChild(b);
+    loopText();
+  })();
+  (function(){
+    var box=$("lpLoopBox");if(!box)return;
+    var row=document.createElement("div");row.className="row";row.id="lpTrimRow7558";row.style.marginTop="6px";
+    var lab=document.createElement("span");lab.className="hint";lab.id="lpTrimLab7558";lab.textContent=T("Trim:");row.appendChild(lab);
+    row.setAttribute("role","group");row.setAttribute("aria-labelledby","lpTrimLab7558");
+    var STEP7558=0.25, GAP7558=0.5, hold7558=null;
+    function paint7558(){ loopText(); if(window.__vpLoopTypedSync7550)window.__vpLoopTypedSync7550(); }
+    function rnd7558(v){return Math.round(v*100)/100;}
+    // one end moves; it can never reach the other, and the ladder, the pass count and the remembered row
+    // are left alone - trimming is the same session-only change as setting A or B by hand.
+    function step7558(d){
+      if(d==="a-"){ if(loopA===null)return; loopA=Math.max(0,rnd7558(loopA-STEP7558)); }
+      else if(d==="a+"){ if(loopA===null||loopB===null)return; if(loopA+STEP7558>loopB-GAP7558)return; loopA=rnd7558(loopA+STEP7558); }
+      else if(d==="b-"){ if(loopA===null||loopB===null)return; if(loopB-STEP7558<loopA+GAP7558)return; loopB=rnd7558(loopB-STEP7558); }
+      else { if(loopB===null)return; var lim=Math.max(0,(vid.duration||loopB)-0.05); if(loopA!==null&&loopB+STEP7558>lim)return; loopB=rnd7558(Math.min(lim,loopB+STEP7558)); }
+      paint7558();
+    }
+    function stop7558(){ if(hold7558!==null){clearInterval(hold7558);hold7558=null;} }
+    function start7558(d){ stop7558(); step7558(d); hold7558=setInterval(function(){step7558(d);},200); }
+    [["a-",T("Loop start earlier")],["a+",T("Loop start later")],["b-",T("Loop end earlier")],["b+",T("Loop end later")]].forEach(function(pair){
+      var c=document.createElement("button");c.type="button";c.className="chip";c.dataset.trim=pair[0];c.disabled=true;
+      c.setAttribute("aria-label",pair[1]);
+      c.textContent=pair[0]==="a-"?"A \u2212":pair[0]==="a+"?"A +":pair[0]==="b-"?"B \u2212":"B +";
+      c.addEventListener("pointerdown",function(e){ if(e.button&&e.button!==0)return; start7558(pair[0]); });
+      ["pointerup","pointercancel","pointerleave"].forEach(function(ev){c.addEventListener(ev,stop7558);});
+      c.addEventListener("click",function(e){ if(e.detail===0)step7558(pair[0]); });
+      row.appendChild(c);
+    });
+    window.addEventListener("blur",stop7558);
+    box.insertBefore(row,$("lpLoopMsg"));
     loopText();
   })();
   function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;loopText();}
