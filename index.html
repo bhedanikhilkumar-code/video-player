@@ -4185,6 +4185,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Add all to the queue": ["सब कतार में जोड़ें", "બધું કતારમાં ઉમેરો"],
    "Sort: Newest": ["क्रम: नया पहले", "ક્રમ: નવું પહેલા"],
    "Sort: A to Z": ["क्रम: A से Z", "ક્રમ: A થી Z"],
+    "Sort: A to Z \u00b7 after current": ["\u0915\u094d\u0930\u092e: A \u0938\u0947 Z \u00b7 \u092e\u094c\u091c\u0942\u0926\u093e \u0915\u0947 \u092c\u093e\u0926", "\u0a95\u0acd\u0ab0\u0aae: A \u0aa5\u0ac0 Z \u00b7 \u0ab9\u0abe\u0ab2\u0aa8\u0ac0 \u0aaa\u0a9b\u0ac0"],
+    "Sort: Z to A \u00b7 after current": ["\u0915\u094d\u0930\u092e: Z \u0938\u0947 A \u00b7 \u092e\u094c\u091c\u0942\u0926\u093e \u0915\u0947 \u092c\u093e\u0926", "\u0a95\u0acd\u0ab0\u0aae: Z \u0aa5\u0ac0 A \u00b7 \u0ab9\u0abe\u0ab2\u0aa8\u0ac0 \u0aaa\u0a9b\u0ac0"],
+    "Sort: shortest first \u00b7 after current": ["\u0915\u094d\u0930\u092e: \u0938\u092c\u0938\u0947 \u091b\u094b\u091f\u0940 \u092a\u0939\u0932\u0947 \u00b7 \u092e\u094c\u091c\u0942\u0926\u093e \u0915\u0947 \u092c\u093e\u0926", "\u0a95\u0acd\u0ab0\u0aae: \u0aa8\u0abe\u0aa8\u0ac0 \u0aaa\u0ab9\u0ac7\u0ab2\u0abe \u00b7 \u0ab9\u0abe\u0ab2\u0aa8\u0ac0 \u0aaa\u0a9b\u0ac0"],
+    "Sort: longest first \u00b7 after current": ["\u0915\u094d\u0930\u092e: \u0938\u092c\u0938\u0947 \u0932\u0902\u092c\u0940 \u092a\u0939\u0932\u0947 \u00b7 \u092e\u094c\u091c\u0942\u0926\u093e \u0915\u0947 \u092c\u093e\u0926", "\u0a95\u0acd\u0ab0\u0aae: \u0ab2\u0abe\u0a82\u0aac\u0ac0 \u0aaa\u0ab9\u0ac7\u0ab2\u0abe \u00b7 \u0ab9\u0abe\u0ab2\u0aa8\u0ac0 \u0aaa\u0a9b\u0ac0"],
    "Sort: Top rated": ["क्रम: टॉप रेटेड", "ક્રમ: ટોપ રેટેડ"],
    "Sort: Shortest": ["क्रम: सबसे छोटा", "ક્રમ: સૌથી ટૂંકું"],
    "Sort: Longest": ["क्रम: सबसे लंबा", "ક્રમ: સૌથી લાંબું"],
@@ -7662,8 +7666,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // stays put, videos with an unknown length keep their relative order at the
   // end (lengths are learned once a video plays here), and every sort offers
   // Undo, like Mix order and Reverse order. Nothing new is saved.
-  var sortLenQueueBtn = $("sortLenQueueBtn"), sortLenNextShort = true;
-  function sortLenPaint() { if (sortLenQueueBtn) { sortLenQueueBtn.textContent = sortLenNextShort ? T("Sort by length") : T("Sort: longest first"); sortLenQueueBtn.setAttribute("aria-label", T("Sort queue by length")); } }
+  // Round 5648: the queue's two sort chips named the next direction, so a chip read "Sort: Z to A"
+  // over an A-to-Z queue, and a reload forgot it while the queue stayed sorted. They name what they
+  // sorted now - and say "after current", because round 406 keeps the playing row where it is -
+  // remembered in vp-qsort5648.v1 like the cards' own chips.
+  var qSort5648 = {};
+  try { var qSortRaw5648 = JSON.parse(localStorage.getItem("vp-qsort5648.v1") || "null"); if (qSortRaw5648 && typeof qSortRaw5648 === "object") qSort5648 = qSortRaw5648; } catch (e) {}
+  function qSortSave5648() { try { var v = JSON.stringify(qSort5648); if (typeof vpSafeSet475 === "function") vpSafeSet475("vp-qsort5648.v1", v); else localStorage.setItem("vp-qsort5648.v1", v); } catch (e) {} }
+  var sortLenQueueBtn = $("sortLenQueueBtn"), sortLenNextShort = true, qLenMode5648 = qSort5648.len === "short" ? "short" : (qSort5648.len === "long" ? "long" : "");
+  function sortLenPaint() { if (sortLenQueueBtn) { sortLenQueueBtn.textContent = qLenMode5648 === "short" ? T("Sort: shortest first \u00b7 after current") : qLenMode5648 === "long" ? T("Sort: longest first \u00b7 after current") : T("Sort by length"); sortLenQueueBtn.setAttribute("aria-label", T("Sort queue by length")); } }
   if (sortLenQueueBtn) sortLenQueueBtn.addEventListener("click", function () {
     // Round 406 fix 1: adopt the playing row first, or qPos = -1 sorts the playing row too.
     qAdoptPlaying292();
@@ -7682,14 +7693,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // landed there and skipped the remembered one. The pointer now follows its row
     // across the reorder, and Undo restores it (like the Pick many buttons, round 3274).
     var wasShort585 = sortLenNextShort;
-    var snap = lib.queue.slice(), sp = qPos, sa = qAfter, dir = sortLenNextShort ? 1 : -1;
+    var nextQLen5648 = qLenMode5648 !== "short", prevQLen5648 = qLenMode5648;
+    var snap = lib.queue.slice(), sp = qPos, sa = qAfter, dir = nextQLen5648 ? 1 : -1;
     var afterRow = (qPos < 0 && sa >= 0 && sa < lib.queue.length) ? lib.queue[sa] : null;
     known.sort(function (a, b) { return dir * (queueRowDur(a.id) - queueRowDur(b.id)); });
     lib.queue = lib.queue.slice(0, start).concat(known, unknown);
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     resetShuffle(); var okLib7435_9 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7435_9 !== false) toastUndo(dir === 1 ? T("Queue sorted: shortest first") : T("Queue sorted: longest first"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); sortLenNextShort = wasShort585; sortLenPaint(); }, T("Queue restored"));
+    if (okLib7435_9 !== false) toastUndo(dir === 1 ? T("Queue sorted: shortest first") : T("Queue sorted: longest first"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); sortLenNextShort = wasShort585; qLenMode5648 = prevQLen5648; if (prevQLen5648) qSort5648.len = prevQLen5648; else delete qSort5648.len; qSortSave5648(); sortLenPaint(); }, T("Queue restored"));
     if (unknown.length) showLibErr(unknown.length === 1 ? T("1 video with unknown length stayed at the end") : unknown.length + " " + T("videos with unknown length stayed at the end"));
+    qLenMode5648 = nextQLen5648 ? "short" : "long"; qSort5648.len = qLenMode5648; qSortSave5648();
     sortLenNextShort = !sortLenNextShort; sortLenPaint();
   });
   (window.__relang = window.__relang || []).push(sortLenPaint);
@@ -7708,8 +7721,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "videos with no title yet stayed at the end": ["वीडियो जिनका शीर्षक अभी नहीं मिला, अंत में रहे", "વીડિયો જેમનું શીર્ષક હજી નથી, અંતે રહ્યા"],
     "1 video with no title yet stayed at the end": ["1 वीडियो जिसका शीर्षक अभी नहीं मिला, अंत में रहा", "1 વીડિયો જેનું શીર્ષક હજી નથી, અંતે રહ્યો"]
   });
-  var sortAzQueueBtn = $("sortAzQueueBtn"), sortAzNextAz = true;
-  function sortAzPaint() { if (sortAzQueueBtn) { sortAzQueueBtn.textContent = sortAzNextAz ? T("Sort A to Z") : T("Sort: Z to A"); sortAzQueueBtn.setAttribute("aria-label", T("Sort queue A to Z")); } }
+  var sortAzQueueBtn = $("sortAzQueueBtn"), sortAzNextAz = true, qAzMode5648 = qSort5648.az === "az" ? "az" : (qSort5648.az === "za" ? "za" : "");
+  function sortAzPaint() { if (sortAzQueueBtn) { sortAzQueueBtn.textContent = qAzMode5648 === "az" ? T("Sort: A to Z \u00b7 after current") : qAzMode5648 === "za" ? T("Sort: Z to A \u00b7 after current") : T("Sort A to Z"); sortAzQueueBtn.setAttribute("aria-label", T("Sort queue A to Z")); } }
   // Round 5620: A-Z read the saved YouTube title, but a renamed row shows your own name, so
   // the order could read wrong for words that are not on screen. The name the row shows comes
   // first, the way the rows themselves pick it.
@@ -7734,17 +7747,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // row 0 and left the pointer aimed at its old index - Next played whatever row
     // landed there and skipped the remembered one. The pointer now follows its row
     // across the reorder, and Undo restores it (like the Pick many buttons, round 3274).
-    var snap = lib.queue.slice(), sp = qPos, sa = qAfter, dir = sortAzNextAz ? 1 : -1;
+    var nextQAz5648 = qAzMode5648 !== "az", prevQAz5648 = qAzMode5648;
+    var snap = lib.queue.slice(), sp = qPos, sa = qAfter, dir = nextQAz5648 ? 1 : -1;
     var afterRow = (qPos < 0 && sa >= 0 && sa < lib.queue.length) ? lib.queue[sa] : null;
     var coll = (typeof Intl !== "undefined" && Intl.Collator) ? new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }) : null;
     named.sort(function (a, b) { var x = sortAzTitle(a), y = sortAzTitle(b); return dir * (coll ? coll.compare(x, y) : (x.toLowerCase() < y.toLowerCase() ? -1 : x.toLowerCase() > y.toLowerCase() ? 1 : 0)); });
     lib.queue = lib.queue.slice(0, start).concat(named, unnamed);
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     resetShuffle(); var okLib7435_10 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7435_10 !== false) toastUndo(dir === 1 ? T("Queue sorted: A to Z") : T("Queue sorted: Z to A"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7435_10 !== false) toastUndo(dir === 1 ? T("Queue sorted: A to Z") : T("Queue sorted: Z to A"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); qAzMode5648 = prevQAz5648; if (prevQAz5648) qSort5648.az = prevQAz5648; else delete qSort5648.az; qSortSave5648(); sortAzPaint(); }, T("Queue restored"));
     // Round 228 fix: one untitled video read "1 videos with no title yet stayed at the end" -
     // the length sort next to it has always had the singular form; this one was missed.
     if (unnamed.length) showLibErr(unnamed.length === 1 ? T("1 video with no title yet stayed at the end") : unnamed.length + " " + T("videos with no title yet stayed at the end"));
+    qAzMode5648 = nextQAz5648 ? "az" : "za"; qSort5648.az = qAzMode5648; qSortSave5648();
     sortAzNextAz = !sortAzNextAz; sortAzPaint();
   });
   (window.__relang = window.__relang || []).push(sortAzPaint);
