@@ -19702,8 +19702,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // glance; it stays hidden on a brand-new install with nothing watched.
     var sinceEl = $("statsSince");
     if (sinceEl) {
+      // Round 3480 fix: the count covered every stored day, while the sentence named a 100-day window, so a
+      // device with a long history read "101 days tracked in the last 100 days". The count covers the window
+      // it names now, and the window note appears only when the first day really is older than what the
+      // device keeps - not when the first day simply held less than a second.
+      var sinceCut = dayKey(new Date(Date.now() - 100 * 86400000));
       var firstK = "", sinceN = 0;
-      Object.keys(stats.days).forEach(function (k) { var s5 = Math.floor(stats.days[k] || 0); if (s5 > 0) { sinceN++; if (!firstK || k < firstK) firstK = k; } });
+      Object.keys(stats.days).forEach(function (k) { var s5 = Math.floor(stats.days[k] || 0); if (s5 > 0 && k > sinceCut) { sinceN++; if (!firstK || k < firstK) firstK = k; } });
       sinceEl.hidden = !firstK;
       if (firstK) {
         var sLoc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
@@ -19717,7 +19722,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // read "1 दिन ट्रैक किए" in Hindi and the Gujarati form was plural too. One day takes
         // its own wording; the English line is unchanged.
         var sinceTail = sinceN + " " + (sinceN === 1 ? T("day") : T("days")) + " " + T(sinceN === 1 ? "tracked one" : "tracked");
-        if (firstK > sinceFirst) sinceTail += " " + T("in the last 100 days");
+        if (sinceFirst < sinceCut) sinceTail += " " + T("in the last 100 days");
         sinceEl.textContent = T("Watching since") + " " + new Date(sinceFirst + "T00:00:00").toLocaleDateString(sLoc, { day: "numeric", month: "short", year: "numeric" }) + " · " + sinceTail;
       } else sinceEl.textContent = "";
     }
