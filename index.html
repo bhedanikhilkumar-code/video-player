@@ -21540,6 +21540,15 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   window.__vpBadgesTick = badgesRender;
   (window.__relang = window.__relang || []).push(badgesRender);
   // Storage meter: how much this app keeps on this device.
+  //
+  // Round 7660 - the unit rule for every size this app reports, written here because four places got it wrong
+  // on the same night (the Storage check, this meter, the backup card's "App data on this device" line and
+  // the photo note's size row). Anything counted from localStorage characters is measured in CHARACTERS:
+  // the browser's 5 MB is 5 MB of characters, measured on this build at 5,238,886 with a binary search on a
+  // single value, so the divisor for a percentage is 5 * 1048576 and one character counts once. Anything the
+  // platform reports - a File.size, navigator.storage.estimate(), the Cache API - is BYTES and stays bytes.
+  // Do not multiply a character count by 2 to "get bytes": that reads double against the quota, which is how
+  // the meter came to tell people to delete their notes with half the store empty.
   function storFmt(n) { return n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB"; }
   function storRender() {
     var out = $("storInfo"), btn = $("storBtn"); if (!out) return;
