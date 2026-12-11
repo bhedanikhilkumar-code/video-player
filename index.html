@@ -281,6 +281,11 @@ html.big-tap .badge-chip{min-height:44px}
    width leaves them 39px wide - the only two of 710 chips still under the 44px line with "Bigger tap
    targets" on. Every chip in the mode now holds that width. */
 html.big-tap .chip{min-width:44px}
+/* Round 3401 (worker 4): the achievement badges carry their own 12px size instead of the chip class, so
+   "Larger text" raised every other label on the screen and left these thirteen at 12px - the one
+   setting a person turns on because small text is hard to read. They follow it now, icon included. */
+html.big-text .badge-chip{font-size:16px}
+html.big-text .badge-chip .bi{font-size:18px}
 .accent-hit{position:absolute;inset:-9px;border-radius:50%;background:transparent}
   .lib-head .chip { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
