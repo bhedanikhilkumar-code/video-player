@@ -22829,7 +22829,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   var LANG_BTN = { en: "हिंदी", hi: "ગુજરાતી", gu: "EN" };
   var LANG_ARIA = { en: "Switch language to Hindi", hi: "गुजराती में बदलें", gu: "અંગ્રેજીમાં બદલો" };
   // Round 439 fix: keep startup/API repaints synchronous, but let interactive
-  // language changes yield between small groups of rows and dynamic renderers.
+  // language changes yield between groups of rows and dynamic renderers.
   // A newer choice cancels the old pass, including its captured static strings.
   var langPass439 = 0, langTimer439 = 0;
   function applyLang(deferred439) {
@@ -22857,9 +22857,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       if (pass439 !== langPass439) return;
       var began439 = performance.now(), count439 = 0;
       // A renderer is atomic; preserve registration order and isolate its errors.
-      // The count cap also yields on fast devices, not just slow phones.
+      // Round 6067 fix (w2): each yield made the browser re-lay out the whole page, and on a
+      // page this size one re-layout costs about as much as the rows in the group - a switch in
+      // 24-row groups took 2.3 s here and about 11 s with a video and the queue editor open,
+      // against 1 s for the same work in one go. The group is now large (a few groups per
+      // switch); the time cap stays only as a safety valve for a slow phone, not as the rule.
       do { jobs439[at439++](); count439++; }
-      while (at439 < jobs439.length && count439 < 24 && performance.now() - began439 < 6 && pass439 === langPass439);
+      while (at439 < jobs439.length && count439 < 400 && performance.now() - began439 < 200 && pass439 === langPass439);
       if (pass439 !== langPass439) return;
       if (at439 < jobs439.length) langTimer439 = setTimeout(step439, 0);
       else { if (lb) lb.setAttribute("aria-busy", "false"); try { window.dispatchEvent(new Event("vp-lang-done441")); } catch (e) {} }
