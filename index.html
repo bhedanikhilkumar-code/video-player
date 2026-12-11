@@ -80643,10 +80643,27 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     };
     var simpleOn = document.documentElement.classList.contains("simple-mode");
     FEATS.forEach(function (f) {
+      // Round 8404: every feature is recorded in the catalogue before the simple-mode filter runs, because
+      // the prune below may only drop a pin whose row does not exist anywhere - a pin on a feature that is
+      // hidden right now (simple mode, a setting, a filtered query) is a real pin whose row is off screen.
+      catalogue8404["feat:" + f[2]] = 1;
       if (simpleOn) { var fel = null; try { fel = document.querySelector(f[2]); } catch (e) {} if (fel && fel.offsetParent === null) return; }
       out.push({ label: T(f[0]), en: f[0], kw: f[1] + (WORDS361[f[0]] ? " " + WORDS361[f[0]] : ""), group: "Features", key: "feat:" + f[2], run: jump(f[2]) });
     });
-    return dedupe8402(out);
+    var deduped8404 = dedupe8402(out);
+    deduped8404.forEach(function (it) { if (it.key) catalogue8404[it.key] = 1; (it.altKeys || []).forEach(function (k) { catalogue8404[k] = 1; }); });
+    return deduped8404;
+  }
+  // Round 8404: a pin whose row exists nowhere refused a real pin while showing nothing, and there was no
+  // row anywhere to unpin it from - a stored reference that only ever took away. Such a key is dropped when
+  // the palette builds its list, so the eight-pin cap counts what a person can actually see. A key that is
+  // merely not on screen right now is kept: only the catalogue decides, never the current list.
+  var catalogue8404 = {};
+  function prunePins8404() {
+    var pins = readPins();
+    var keep = pins.filter(function (k) { return catalogue8404[k] === 1; });
+    if (keep.length === pins.length) return;
+    try { localStorage.setItem(PINKEY, JSON.stringify(keep)); } catch (e) {}
   }
   // Round 8402: five names were listed twice - Music mode, Sleep timer and Lyrics as a Sections row and
   // a Features row, Per-video volume and Fade in as a Player row and a Features row. For the last two the
@@ -80718,7 +80735,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     if (!q) {
       var pitems = [];
       readPins().forEach(function (k) {
-        var m = items.filter(function (it) { return it.key === k; })[0];
+        // Round 8404: this read the primary key only, so a pin on a key round 8402 had handed to the row
+        // that replaced it was missing from Pinned while the same row showed as pinned when found by
+        // search. The row glyph, the unpin path and this group read the same helper now.
+        var m = byKey8402(k);
         if (m && pitems.indexOf(m) < 0) pitems.push({ label: m.label, group: "Pinned", run: m.run, key: m.key });
       });
       var ritems = [];
@@ -80839,6 +80859,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     input = ov.querySelector("#vpPalIn");
     list = ov.querySelector("#vpPalList");
     items = buildItems();
+    prunePins8404();
     act = 0;
     relabel();
     render();

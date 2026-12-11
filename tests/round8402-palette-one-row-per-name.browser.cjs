@@ -42,12 +42,18 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.deepEqual(dupes, [], 'no name is listed twice (' + JSON.stringify(dupes.map((l) => l + ' in ' + seen[l].join('+')) ) + ')');
 
   // 2. The acting row survives where a toggle and a jump shared a name.
+  // Round 8404: a pin on a key the merge inherited now resolves, so the pinned row is lifted to the top
+  // under Pinned and is no longer in its own group - which is where the group check below wants to look.
+  // The pin comes off for this check and goes back on for check 4.
+  await closePal();
+  await p.evaluate(() => localStorage.removeItem('vp-pal-pins.v1'));
+  const unpinned = await openPal('');
   const groupOf = (rows, label) => { for (const g of rows) if (g.items.some((i) => i.label === label)) return g.group; return null; };
-  assert.equal(groupOf(all, 'Per-video volume'), 'Player', 'Per-video volume keeps the row that toggles it (' + groupOf(all, 'Per-video volume') + ')');
-  assert.equal(groupOf(all, 'Fade in'), 'Player', 'Fade in keeps the row that toggles it (' + groupOf(all, 'Fade in') + ')');
-  assert.equal(groupOf(all, 'Music mode'), 'Features', 'Music mode keeps the row that opens its control (' + groupOf(all, 'Music mode') + ')');
-  assert.equal(groupOf(all, 'Sleep timer'), 'Features', 'Sleep timer keeps the row that opens its control (' + groupOf(all, 'Sleep timer') + ')');
-  assert.equal(groupOf(all, 'Lyrics'), 'Features', 'Lyrics keeps the row that opens its control (' + groupOf(all, 'Lyrics') + ')');
+  assert.equal(groupOf(unpinned, 'Per-video volume'), 'Player', 'Per-video volume keeps the row that toggles it (' + groupOf(unpinned, 'Per-video volume') + ')');
+  assert.equal(groupOf(unpinned, 'Fade in'), 'Player', 'Fade in keeps the row that toggles it (' + groupOf(unpinned, 'Fade in') + ')');
+  assert.equal(groupOf(unpinned, 'Music mode'), 'Features', 'Music mode keeps the row that opens its control (' + groupOf(unpinned, 'Music mode') + ')');
+  assert.equal(groupOf(unpinned, 'Sleep timer'), 'Features', 'Sleep timer keeps the row that opens its control (' + groupOf(unpinned, 'Sleep timer') + ')');
+  assert.equal(groupOf(unpinned, 'Lyrics'), 'Features', 'Lyrics keeps the row that opens its control (' + groupOf(unpinned, 'Lyrics') + ')');
   await closePal();
 
   // 3. Every one of them is still found by the words that found it before the merge.
@@ -59,6 +65,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   }
 
   // 4. A pin recorded against the key of the row that stood down still shows as pinned.
+  await p.evaluate(() => localStorage.setItem('vp-pal-pins.v1', JSON.stringify(['feat:#pvVolBtn'])));
   const rows = await openPal('Per-video volume');
   const hit = rows.reduce((a, g) => a.concat(g.items.filter((i) => i.label === 'Per-video volume')), []);
   assert.equal(hit.length, 1, 'one Per-video volume row (' + JSON.stringify(hit) + ')');

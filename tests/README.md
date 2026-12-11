@@ -149,3 +149,13 @@ defect. Before writing "the key does nothing", confirm the probe is looking at
 the element the code actually touches, and that the thing it measures can
 register the effect - find the observable by doing the action by hand and
 reading the DOM, rather than assuming the id or the shape.
+
+**Name the store exactly.** The palette keeps recents in `vp-pal-recent.v1`
+(singular) and pins in `vp-pal-pins.v1`. A probe that reads `vp-pal-recents.v1`
+gets an empty list that reads exactly like a defect - an instrument failure, not
+a finding. Copy the key out of `index.html` rather than typing it.
+
+**The palette's late script block cannot see `TR_MSG`.** It runs outside the main
+closure where `TR_MSG` lives, so `Object.assign(TR_MSG, ...)` there throws
+"TR_MSG is not defined" three times at load and breaks the palette open path.
+Translations added in that block go through `window.vpTrAdd`.
