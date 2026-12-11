@@ -83098,9 +83098,16 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     lpv.addEventListener("loadedmetadata", drive);
   })();
   // The YouTube tick rests while a local file plays; make sure the bar never lingers over it.
+  // Round 8103 fix (w2): this watchdog was written before round 6136, when only the YouTube tick
+  // drove this bar, so it hid the bar whenever the local player was visible - that kept the YouTube
+  // line off a local file. The local file drives this overlay itself now, so the watchdog was hiding
+  // the file's own line every 800 ms and only the next timeupdate brought it back: a paused video
+  // sitting on a cue showed nothing at all. It hides only a bar that is not the local file's.
   setInterval(function () {
     var v = document.getElementById("lpVideo");
-    if (v && !v.hidden && !ov.hidden) { ov.hidden = true; lastLine = ""; }
+    if (!v || v.hidden || !v.src) return;
+    if (curVid && curVid.indexOf("local:") === 0) return;
+    if (!ov.hidden) { ov.hidden = true; lastLine = ""; }
   }, 800);
   up.addEventListener("click", function () {
     if (!curVid) { toast(T("Load a video first, then add its subtitle file.")); return; }
