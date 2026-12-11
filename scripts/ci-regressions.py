@@ -13,10 +13,19 @@ p = argparse.ArgumentParser()
 p.add_argument('kind', choices=['node', 'browser'])
 p.add_argument('--shard', type=int, default=0)
 p.add_argument('--shards', type=int, default=1)
+p.add_argument('--stride', type=int, default=1, help='run every Nth script of the sorted list, for a smaller PR sample')
 a = p.parse_args()
 if not 0 <= a.shard < a.shards:
     p.error('shard must be between zero and shards - 1')
-files = sorted(Path('tests').glob('*.test.cjs' if a.kind == 'node' else '*.browser.cjs'))[a.shard::a.shards]
+if a.stride < 1:
+    p.error('stride must be 1 or more')
+inventory = sorted(Path('tests').glob('*.test.cjs' if a.kind == 'node' else '*.browser.cjs'))
+# A stride below the whole inventory takes a deterministic sample in sorted (round) order, then
+# shards that sample, so a pull request can run a fixed fraction of the suite across fewer jobs
+# and still touch the whole timeline rather than only the newest scripts.
+if a.stride > 1:
+    inventory = inventory[::a.stride]
+files = inventory[a.shard::a.shards]
 if not files:
     sys.exit('No tests selected')
 out = Path('test-results') / f'{a.kind}-{a.shard}'
