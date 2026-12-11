@@ -35846,7 +35846,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div id="mpList"></div><div class="row" id="mpAct" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div><p class="hint" id="mpMsg" role="status"></p>';
   host.parentNode.insertBefore(card,host);
   var stP=document.createElement('style');stP.textContent='#mostPlayedCard .mp-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}#mostPlayedCard .mp-t{flex:1 1 100%;font-size:14px;overflow-wrap:anywhere}#mostPlayedCard .mp-s{font-size:12px;opacity:.75}';document.head.appendChild(stP);
-  function top(){var o=[];if(typeof stats==='undefined'||!stats||!stats.videos)return o;Object.keys(stats.videos).forEach(function(id){var v=stats.videos[id];if(/^[\w-]{11}$/.test(id)&&v&&v.plays>0)o.push({id:id,plays:v.plays,secs:typeof v.secs==='number'?v.secs:0,title:v.title||titleFor(id)||id});});
+  // Round 7685 fix: a video with no stored title was named by its bare id here ("1. dQw4w9WgXcQ"),
+  // which reads as a broken title, while every other stats surface names it "Video <id>" - the top
+  // videos list (3435), the spreadsheet (7649), the saved text file and the insights line (7680).
+  // This card is the same ranking read by plays, so it uses that fallback too.
+  function top(){var o=[];if(typeof stats==='undefined'||!stats||!stats.videos)return o;Object.keys(stats.videos).forEach(function(id){var v=stats.videos[id];if(/^[\w-]{11}$/.test(id)&&v&&v.plays>0)o.push({id:id,plays:v.plays,secs:typeof v.secs==='number'?v.secs:0,title:v.title||titleFor(id)||(T('Video ')+id)});});
     o.sort(function(a,b){return b.plays-a.plays||b.secs-a.secs;});return o.slice(0,10);}
   function paint(){card.querySelector('summary').textContent=T('Most played');card.querySelector('.r239-desc').textContent=T('Your ten most played videos, from the stats on this device, with play counts and minutes.');
     var L=$('mpList'),A=$('mpAct');L.textContent='';A.textContent='';$('mpMsg').textContent='';
