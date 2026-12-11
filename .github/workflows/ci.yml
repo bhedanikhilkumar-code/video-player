@@ -4,10 +4,16 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # One full run a night: pull requests sample the browser suite and main pushes run none, so
+  # this is where the whole browser suite actually runs every day.
+  schedule:
+    - cron: '0 20 * * *'
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # The nightly gets its own group: it shares refs/heads/main with ordinary pushes, and
+  # cancel-in-progress would otherwise let the next merge kill the only full run of the day.
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
   cancel-in-progress: true
 jobs:
   node:
@@ -71,14 +77,20 @@ jobs:
           git archive HEAD | tar -x -C /tmp/vp-secret-scan
           docker run --rm -v /tmp/vp-secret-scan:/scan:ro ghcr.io/gitleaks/gitleaks:v8.24.3 dir /scan --config /scan/.gitleaks.toml --redact --no-banner --verbose
   browser:
-    name: Chrome browser regressions (${{ matrix.shard }}/20)
+    # The browser suite is 3,409 scripts and a 20-shard job already runs about 33 minutes of
+    # its 40-minute limit, so the shard count follows the event: a pull request runs a
+    # deterministic 1-in-10 sample in 3 shards, a push to main runs no browser job at all
+    # (the merge queue cannot absorb 20 jobs per merge), and the nightly schedule and a manual
+    # dispatch run the whole suite in 20 shards. What each script does is unchanged.
+    name: Chrome browser regressions (${{ matrix.shard }}/${{ github.event_name == 'pull_request' && 3 || 20 }})
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       max-parallel: 12
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+        shard: ${{ fromJSON(github.event_name == 'pull_request' && '[0,1,2]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]') }}
     env:
       NODE_PATH: /tmp/vp-test-tools/node_modules
       VP_VISUAL_MEDIA: /tmp/vp-ci-video.mp4
@@ -98,7 +110,9 @@ jobs:
           mkdir -p /tmp/r453
           ffmpeg -hide_banner -loglevel error -f lavfi -i 'testsrc2=size=320x180:rate=15' -f lavfi -i 'sine=frequency=440' -t 20 -c:v libx264 -preset ultrafast -c:a aac -y "$VP_VISUAL_MEDIA"
       - name: Run each browser script sequentially within its isolated shard
-        run: python3 scripts/ci-regressions.py browser --shard ${{ matrix.shard }} --shards 20
+        env:
+          SAMPLE: ${{ github.event_name == 'pull_request' && '--stride 10' || '' }}
+        run: python3 scripts/ci-regressions.py browser --shard ${{ matrix.shard }} --shards ${{ strategy.job-total }} $SAMPLE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -123,11 +137,22 @@ jobs:
       - name: Report every executed script and enforce complete coverage
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           python3 - <<'PY'
           import json, os
           from pathlib import Path
-          expected = {str(p) for pattern in ('*.test.cjs', '*.browser.cjs') for p in Path('tests').glob(pattern)}
+          event = os.environ['EVENT_NAME']
+          node_scripts = sorted(Path('tests').glob('*.test.cjs'))
+          browser_scripts = sorted(Path('tests').glob('*.browser.cjs'))
+          # The browser job's inventory follows the event, so the coverage check does too: a
+          # pull request runs the same 1-in-10 sample the browser job runs, and a push to main
+          # runs no browser job, so no browser script is expected there.
+          if event == 'pull_request':
+              browser_scripts = browser_scripts[::10]
+          elif event == 'push':
+              browser_scripts = []
+          expected = {str(p) for p in node_scripts} | {str(p) for p in browser_scripts}
           results = [r for p in Path('collected-results').rglob('results.json') for r in json.loads(p.read_text())]
           actual = {r['file'] for r in results}
           passed = sum(r['exit_code'] == 0 for r in results)
@@ -141,6 +166,11 @@ jobs:
           print(text)
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f: f.write(text)
           jobs = json.loads(os.environ['JOB_RESULTS'])
-          if failed or missing or len(results) != len(expected) or any(v['result'] != 'success' for v in jobs.values()):
+          # A skipped browser job is expected on a push to main; any other non-success is not.
+          failing = {k: v['result'] for k, v in jobs.items() if v['result'] != 'success' and not (k == 'browser' and v['result'] == 'skipped')}
+          if failing:
+              text += '\nFailing jobs: ' + json.dumps(failing)
+              print(text)
+          if failed or missing or len(results) != len(expected) or failing:
               raise SystemExit(1)
           PY
