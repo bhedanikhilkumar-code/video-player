@@ -3904,8 +3904,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Landscape player on": ["\u0932\u0948\u0902\u0921\u0938\u094d\u0915\u0947\u092a \u092a\u094d\u0932\u0947\u092f\u0930 \u091a\u093e\u0932\u0942", "\u0ab2\u0ac7\u0aa8\u0acd\u0aa1\u0ab8\u0acd\u0a95\u0ac7\u0aaa \u0aaa\u0acd\u0ab2\u0ac7\u0aaf\u0ab0 \u0a9a\u0abe\u0ab2\u0ac1"],
     "Landscape player off": ["\u0932\u0948\u0902\u0921\u0938\u094d\u0915\u0947\u092a \u092a\u094d\u0932\u0947\u092f\u0930 \u092c\u0902\u0926", "\u0ab2\u0ac7\u0aa8\u0acd\u0aa1\u0ab8\u0acd\u0a95\u0ac7\u0aaa \u0aaa\u0acd\u0ab2\u0ac7\u0aaf\u0ab0 \u0aac\u0a82\u0aa7"],
     "Retry failed": ["\u092b\u093f\u0930 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902", "\u0aab\u0ac7\u0ab0\u0ac0 \u0aaa\u0acd\u0ab0\u0aaf\u0abe\u0ab8 \u0a95\u0ab0\u0acb"],
-    "Retrying ": ["\u0926\u094b\u092c\u093e\u0930\u093e \u0915\u094b\u0936\u093f\u0936: ", "\u0aab\u0ac7\u0ab0\u0ac0 \u0aaa\u0acd\u0ab0\u0aaf\u0abe\u0ab8: "],
-    "failed downloads.": ["\u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092b\u093f\u0930 \u0915\u0940 \u091c\u093e \u0930\u0939\u0947 \u0939\u0948\u0902.", "\u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aab\u0ac7\u0ab0\u0ac0 \u0aa5\u0a88 \u0ab0\u0ab9\u0acd\u0aaf\u0abe \u0a9b\u0ac7."],
+    // Round 8166 (w2): the download status was two fragment rows glued around a number - a "retrying" piece and
+    // a "failed downloads" piece - which read in Hindi as "दोबारा कोशिश: 3 डाउनलोड फिर की जा रहे हैं." with "again"
+    // said twice, and doubles "ફેરી" in Gujarati the same way. One row with the number in it now, so each
+    // language puts the number where its own grammar wants it.
+    "Retrying {n} failed downloads.": ["{n} \u0905\u0938\u092b\u0932 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092b\u093f\u0930 \u0938\u0947 \u0906\u091c\u093c\u092e\u093e\u090f \u091c\u093e \u0930\u0939\u0947 \u0939\u0948\u0902.", "{n} \u0aa8\u0abf\u0ab7\u0acd\u0aab\u0ab3 \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aab\u0ab0\u0ac0 \u0a85\u0a9c\u0aae\u0abe\u0ab5\u0abe\u0a88 \u0ab0\u0ab9\u0acd\u0aaf\u0abe \u0a9b\u0ac7."],
     "Jump to start or end": ["शुरुआत या अंत पर जाएं", "શરૂઆત કે અંતે જાઓ"],
     "Watch from ": ["यहाँ से देखें ", "અહીંથી જુઓ "],
     "Opening WhatsApp with this video at ": ["इस समय से वीडियो के साथ व्हाट्सऐप खुल रहा है ", "આ સમયથી વીડિયો સાથે WhatsApp ખુલી રહ્યું છે "],
@@ -71118,7 +71121,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var n = 0;
     Q.forEach(function (q) { if (q.status === "error") { q.status = "waiting"; q.err = ""; q.progress = 0; n++; } });
     qRender();
-    if (n) { statusEl.textContent = T("Retrying ") + n + " " + T("failed downloads."); qNext(); }
+    if (n) { statusEl.textContent = T("Retrying {n} failed downloads.").replace("{n}", n); qNext(); }
   });
   (window.__relang = window.__relang || []).push(qRetryRender);
   $("dlQClear").addEventListener("click", function () {
