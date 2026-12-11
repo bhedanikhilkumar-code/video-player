@@ -2536,6 +2536,18 @@ summary { overflow-wrap: anywhere; }
   #actCalCard #acGrid.ac-grid { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
 }
 </style>
+<style id="round8320-no-horizontal-overflow">
+/* Round 8320 (worker 4): at a 160px viewport the document was 230px wide against a 160px client, so 70px of content
+   sat beyond the right edge, reachable only by scrolling sideways. Found by hiding body children one at a time until
+   the document width dropped, then descending the same way: the culprit is the .nav-caption row in #wrap, a flex row
+   of three labels ("YOUR WORKSPACE", "Collapse all", "Swipe to explore") that is 214px of content in a 128px box and
+   does not wrap. The big-text variant of this same row already wraps, so this is the same rule reaching the case it
+   was written for. */
+.nav-caption { flex-wrap: wrap; row-gap: 4px; }
+/* The header controls that sit beyond the right edge at 160px are NOT this defect: they live in .row.head-actions,
+   which is overflow-x: auto, so they are reachable by swiping that row - the same ruling as the feature band and the
+   dock. Measured before adding a wrap rule here, and left alone. */
+</style>
 </head>
 <body>
 <a class="skip-link" id="skipLink" href="#player">Skip to the player</a>
