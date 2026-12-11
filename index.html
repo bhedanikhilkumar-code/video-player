@@ -84419,15 +84419,9 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   // writes .srt, the Subtitle sync row writes .vtt - and nothing on the panel said so, so a person
   // choosing between them had to guess or save both. One line under this row states the fact, and
   // only while both chips are on screen.
-  var sameHint316 = document.createElement("p");
-  sameHint316.className = "hint"; sameHint316.id = "subSaveSame316"; sameHint316.hidden = true;
-  sameHint316.textContent = T("Both save chips write the same cues with the same timing - the own subtitle row as .srt, the sync row as .vtt.");
-  var rowHost316 = document.getElementById("sub314Row");
-  if (rowHost316 && rowHost316.parentNode) rowHost316.parentNode.insertBefore(sameHint316, rowHost316.nextSibling);
-  // Round 8111 new (w2): two chips save the same cues at the same timing in two formats - this row
-  // writes .srt, the Subtitle sync row writes .vtt - and nothing on the panel said so, so a person
-  // choosing between them had to guess or save both. One line under this row states the fact, and
-  // only while both chips are on screen.
+  // Round 8146 (w2): this block was written twice - a second element with the same id, a second hidden
+  // flag and a second translate line - so the page carried two nodes called subSaveSame316 and
+  // getElementById answered with the dead one, which nothing ever showed. One node, one id.
   var sameHint316 = document.createElement("p");
   sameHint316.className = "hint"; sameHint316.id = "subSaveSame316"; sameHint316.hidden = true;
   sameHint316.textContent = T("Both save chips write the same cues with the same timing - the own subtitle row as .srt, the sync row as .vtt.");
@@ -84554,7 +84548,6 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     fwd.setAttribute("aria-label", T("Subtitles 0.5 seconds later"));
     if (lineBtn316) lineBtn316.hidden = !en;
     if (saveBtn316) saveBtn316.hidden = !en;
-    if (sameHint316) sameHint316.hidden = !en;
     if (sameHint316) sameHint316.hidden = !en;
     offBtn.textContent = T(shown ? "Own subtitles: on" : "Own subtitles: off");
     offBtn.setAttribute("aria-pressed", shown ? "true" : "false");
@@ -84746,7 +84739,6 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   offBtn.addEventListener("click", function () { shown = !shown; if (!shown) { ov.hidden = true; lastLine = ""; } paint(); if (shown) repaint314(); /* Round 8141 (w2): turning them back on left the line hidden until the next timeupdate, so a paused file showed nothing and the chip said "on" */ toast(T(shown ? "Own subtitles: on" : "Own subtitles: off")); });
   (window.__relang = window.__relang || []).push(function () { msg.dataset.for = ""; msg.textContent = ""; paint(); });
   (window.__relang = window.__relang || []).push(function () {
-    if (sameHint316) sameHint316.textContent = T("Both save chips write the same cues with the same timing - the own subtitle row as .srt, the sync row as .vtt.");
     if (sameHint316) sameHint316.textContent = T("Both save chips write the same cues with the same timing - the own subtitle row as .srt, the sync row as .vtt.");
     if (lineBtn316) { lineBtn316.textContent = T("📋 Copy line"); lineBtn316.setAttribute("aria-label", T("Copy the subtitle line on screen")); }
     if (saveBtn316) { saveBtn316.textContent = T("💾 Save as .srt"); saveBtn316.setAttribute("aria-label", T("Save the subtitles as a .srt file with the timing shift applied.")); saveBtn316.title = T("Save the subtitles as a .srt file with the timing shift applied."); }
