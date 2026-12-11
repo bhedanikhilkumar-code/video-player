@@ -62241,7 +62241,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // Prefer an exact title, then a title prefix, without changing ties' library order.
     function rank508(x508) { var t508 = x508.title.toLowerCase(); return t508 === q508 ? 0 : t508.indexOf(q508) === 0 ? 1 : 2; }
     out508.sort(function (a508, b508) { return rank508(a508) - rank508(b508); });
-    return out508.slice(0, 6);
+    // Round 8414: six is the most this group shows, and the slice said nothing about the rest - a person
+    // whose video was the seventh match saw five others and no word that theirs had matched too. The count
+    // travels with the list so the group can say how many it left in the library.
+    var picked508 = out508.slice(0, 6);
+    picked508.total = out508.length;
+    return picked508;
   };
   window.__vpPalPlay508 = function (id508) {
     if (!/^[A-Za-z0-9_-]{11}$/.test(String(id508 || ""))) return;
@@ -81720,6 +81725,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   if (window.vpTrAdd) window.vpTrAdd({
     "1 result": ["1 \u092a\u0930\u093f\u0923\u093e\u092e", "1 \u0aaa\u0ab0\u0abf\u0aa3\u0abe\u0aae"],
     "{n} results": ["{n} \u092a\u0930\u093f\u0923\u093e\u092e", "{n} \u0aaa\u0ab0\u0abf\u0aa3\u0abe\u0aae"],
+    "{shown} of {total} match - the rest are in the library.": ["{total} \u092e\u0947\u0902 \u0938\u0947 {shown} \u092e\u093f\u0932\u0947 - \u092c\u093e\u0915\u0940 \u0932\u093e\u0907\u092c\u094d\u0930\u0947\u0930\u0940 \u092e\u0947\u0902 \u0939\u0948\u0902.", "{total} \u0aae\u0abe\u0a82\u0aa5\u0ac0 {shown} \u0aae\u0ab3\u0acd\u0aaf\u0abe - \u0aac\u0abe\u0a95\u0ac0 \u0ab2\u0abe\u0a87\u0aac\u0acd\u0ab0\u0ac7\u0ab0\u0ac0\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
     "This row cannot be pinned.": ["\u092f\u0939 \u0930\u094b \u092a\u093f\u0928 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u0924\u0940.", "\u0a86 \u0ab0\u0acb \u0aaa\u0abf\u0aa8 \u0aa5\u0a88 \u0ab6\u0a95\u0abe\u0aaf \u0aa8\u0939\u0ac0\u0a82."],
     "Takes you to the control.": ["\u0906\u092a\u0915\u094b \u0915\u0902\u091f\u094d\u0930\u094b\u0932 \u0924\u0915 \u0932\u0947 \u091c\u093e\u0924\u093e \u0939\u0948.", "\u0aa4\u0aae\u0aa8\u0ac7 \u0a95\u0a82\u0a9f\u0acd\u0ab0\u0acb\u0ab2 \u0ab8\u0ac1\u0aa7\u0ac0 \u0ab2\u0a88 \u0a9c\u0abe\u0aaf \u0a9b\u0ac7."],
     "Pin not added - 8 is the most. Unpin one to make room.": ["\u092a\u093f\u0928 \u0928\u0939\u0940\u0902 \u0932\u0917\u093e - \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e 8 \u0939\u0940. \u091c\u0917\u0939 \u092c\u0928\u093e\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0915\u094b\u0908 \u090f\u0915 \u0905\u0928\u092a\u093f\u0928 \u0915\u0930\u0947\u0902.", "\u0aaa\u0abf\u0aa8 \u0a89\u0aae\u0ac7\u0ab0\u0acd\u0aaf\u0acb \u0aa8\u0ab9\u0ac0\u0a82 - \u0ab5\u0aa7\u0ac1\u0aae\u0abe\u0a82\u0ab9\u0ac0 8 \u0a9c. \u0a9c\u0a97\u0acd\u0aaf\u0abe \u0aac\u0aa8\u0abe\u0ab5\u0ab5\u0abe \u0a8f\u0a95 \u0a85\u0aa8\u0aaa\u0abf\u0aa8 \u0a95\u0ab0\u0acb."],
@@ -81777,6 +81783,9 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       if (ritems.length) shown = ritems.concat(shown);
       if (pitems.length) shown = pitems.concat(shown);
     }
+    var vidsNote8414 = (vids508 && vids508.total > vids508.length)
+      ? T("{shown} of {total} match - the rest are in the library.").replace("{shown}", String(vids508.length)).replace("{total}", String(vids508.total))
+      : "";
     if (vids508.length) {
       shown = vids508.map(function (v508) {
         return { label: v508.title + " · " + T(v508.list), group: "Your videos", noRec: true, run: function () { if (window.__vpPalPlay508) window.__vpPalPlay508(v508.id); } };
@@ -81828,6 +81837,11 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
           sub.className = "vp-pal-grpsub";
           sub.textContent = T("Takes you to the control.");
           g.appendChild(sub);
+        } else if (it.group === "Your videos" && vidsNote8414) {
+          var subV = document.createElement("span");
+          subV.className = "vp-pal-grpsub";
+          subV.textContent = vidsNote8414;
+          g.appendChild(subV);
         }
         gwrap.appendChild(g);
         list.appendChild(gwrap);
