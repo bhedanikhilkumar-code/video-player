@@ -2333,6 +2333,14 @@ html.calm-motion #miniTitle.long #miniTitleTxt { white-space: nowrap; }
 .wnew-badge { flex: none; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; color: #fff; background: linear-gradient(120deg, #226b5b, #4a3ecc); background: linear-gradient(120deg, color-mix(in srgb, var(--teal, #0a8) 72%, #04241d), color-mix(in srgb, #6a5cff 78%, #1b1140)); box-shadow: 0 2px 8px rgba(60,120,255,.35); }
 .wnew-name { flex: 1; min-width: 0; }
 .wnew-go { flex: none; opacity: .55; transition: transform .18s ease, opacity .18s ease; }
+/* Round 8621 (vp-tipcap-8621): fifteen toggles in the controls panel explain themselves in a tooltip that only
+   a mouse can see - the tip table is bound only under (hover:hover) and (pointer:fine), so on a phone the
+   sentence is nowhere in the app. Each of those chips now carries its sentence as its own small second line
+   wherever a finger is the pointer or the screen is narrow, taken from the same table the desktop tooltip
+   reads, so what a toggle does is one edit in one place. */
+.chip[data-tip8621]::after { content: attr(data-tip8621); display: block; margin-top: 2px; font-size: 12px; line-height: 1.25; font-weight: 500; opacity: .82; white-space: normal; max-width: 24ch; text-align: left; }
+html.tipcap8621 .chip[data-tip8621] { height: auto; min-height: 44px; padding-top: 8px; padding-bottom: 8px; align-items: center; text-align: left; }
+@media (hover: hover) and (pointer: fine) and (min-width: 561px) { .chip[data-tip8621]::after { content: none; } html.tipcap8621 .chip[data-tip8621] { height: auto; } }
 .wnew-item:hover .wnew-go { transform: translateX(3px); opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .wnew-item, .wnew-item:hover, .wnew-item:active, .wnew-go, .wnew-item:hover .wnew-go { transition: none; transform: none; } }
 /* Watch later: small added-when line under the title (round 93). */
@@ -30730,6 +30738,30 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     tipEl.style.top = top + "px";
     tipEl.style.visibility = "";
   }
+  // Round 8621: the same sentences, on the chip itself, wherever the pointer is a finger or the screen is
+  // narrow. The table above stays the only source; the desktop tooltip keeps reading it too.
+  (function () {
+    var narrow = window.matchMedia ? window.matchMedia("(max-width: 560px)") : null;
+    var coarse = window.matchMedia ? window.matchMedia("(hover: none)") : null;
+    function tipCapPaint8621() {
+      var on = !!(narrow && narrow.matches) || !!(coarse && coarse.matches);
+      document.documentElement.classList.toggle("tipcap8621", on);
+      if (!on) return;
+      Object.keys(tipText).forEach(function (id) {
+        var b = $(id);
+        if (b && !b.hasAttribute("data-tip8621")) b.setAttribute("data-tip8621", T(tipText[id]));
+      });
+    }
+    tipCapPaint8621();
+    if (narrow) narrow.addEventListener("change", tipCapPaint8621);
+    if (coarse) coarse.addEventListener("change", tipCapPaint8621);
+    (window.__relang = window.__relang || []).push(function () {
+      Object.keys(tipText).forEach(function (id) {
+        var b = $(id);
+        if (b && b.hasAttribute("data-tip8621")) b.setAttribute("data-tip8621", T(tipText[id]));
+      });
+    });
+  })();
   var tipHoverOk = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
   if (tipHoverOk) {
     Object.keys(tipText).forEach(function (id) {
