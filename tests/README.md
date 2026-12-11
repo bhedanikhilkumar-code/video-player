@@ -13,10 +13,14 @@ replace the file, so a patch that cannot apply leaves the file as it was.
 assignment typo hides best.** `T(name = n)` assigns to the global while it reads
 it, and the sentence still reads correctly, so no test catches it. Write `T(n)`.
 
-**A change that moves nothing at all - numbers identical to the byte - means
-suspect the code is not live before suspecting specificity.** Read
-`document.styleSheets` for the rule you just edited; a rule block assembled in
-script that never reaches the document makes every rule in it dead code.
+**When a CSS change moves nothing at all, read what the cascade is actually
+resolving before concluding the code is not live.** Walk `document.styleSheets`
+for the rule in question and quote the count. The usual cause is two matching
+rules at equal specificity with source order deciding, or a later rule
+outranking yours on specificity - not dead code. (Worker 8 retracted the
+dead-code version of this line with evidence: the script-assembled block does
+reach the document, 24 car-stage rules present, and the real cause was two
+media queries matching at once at equal specificity, the later one winning.)
 
 **`overflow-wrap: anywhere` is a no-op on a nowrap control.** With `white-space:
 nowrap` there is no wrapping to apply, so the label stays past its box and the rule
