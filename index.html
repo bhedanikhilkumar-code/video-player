@@ -5703,8 +5703,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       lib.queue.splice(idx, 1);
       if (idx < qPos) qPos--; else if (idx === qPos) { qPos = -1; qAfter = idx; }
       else if (idx < qAfter) qAfter--; else if (idx === qAfter) qAfter = -1;
-      saveLib(); renderLib();
-      toastUndo(T("Removed from queue"), function () { lib.queue = snapQ; qPos = snapP; qAfter = snapA; saveLib(); renderLib(); }, T("Queue restored"));
+      var okLib7435_1 = saveLib(); renderLib();
+      if (okLib7435_1 !== false) toastUndo(T("Removed from queue"), function () { lib.queue = snapQ; qPos = snapP; qAfter = snapA; saveLib(); renderLib(); }, T("Queue restored"));
     }, function (item, idx) { playQueueAt(idx); }, [{ label: "\uD83D\uDCCC", aria: function (item) { return item.pin ? T("Pinned - clean-up chips keep it") : T("Pin in the queue"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinQueue297(item.id); } }, { label: T("Play next"), fn: function (item) { queuePlayNext(item); } }, favRowAction()], "queue", [
       { label: T("Paste a link"), fn: function () { var lb = $("pasteLinkBtn"); if (lb) lb.click(); var li2 = $("link"); if (li2) li2.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); var inp = $("linkInput"); if (inp) setTimeout(function () { inp.focus(); }, 350); } },
       { label: T("Import playlist"), fn: function () { var pb = $("plImportBtn"); if (pb) pb.click(); } }
@@ -6292,8 +6292,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // physical one, so the sort the toast announced never showed. Reset the view sort to the
     // manual order first; pinned and snoozed rows still float and sink as the card rules say.
     if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new");
-    lib.later = named.concat(unnamed); saveLib(); renderLib();
-    toastUndo(dir === 1 ? T("Watch later sorted: A to Z") : T("Watch later sorted: Z to A"), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later list restored"));
+    lib.later = named.concat(unnamed); var okLib7435_3 = saveLib(); renderLib();
+    if (okLib7435_3 !== false) toastUndo(dir === 1 ? T("Watch later sorted: A to Z") : T("Watch later sorted: Z to A"), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later list restored"));
     laterSortAzNext = !laterSortAzNext; laterSortAzPaint();
   });
   (window.__relang = window.__relang || []).push(laterSortAzPaint);
@@ -6763,8 +6763,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // a sort you never saw and the manual order silently changed. Drop the view sort back to
     // the manual order first, so the sorted list is the one on screen.
     if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} }
-    lib.favs = named.concat(unnamed); saveLib(); renderLib();
-    toastUndo(dir === 1 ? T("Favourites sorted: A to Z") : T("Favourites sorted: Z to A"), function () { lib.favs = snap; saveLib(); renderLib(); }, T("Favourites restored"));
+    lib.favs = named.concat(unnamed); var okLib7435_4 = saveLib(); renderLib();
+    if (okLib7435_4 !== false) toastUndo(dir === 1 ? T("Favourites sorted: A to Z") : T("Favourites sorted: Z to A"), function () { lib.favs = snap; saveLib(); renderLib(); }, T("Favourites restored"));
     favSortAzNext = !favSortAzNext; favSortAzPaint();
   });
   (window.__relang = window.__relang || []).push(favSortAzPaint);
@@ -7465,8 +7465,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (sa >= base && qAfterNew === sa) qAfterNew = -1;
     lib.queue = lib.queue.slice(0, base).concat(kept);
     qAfter = qAfterNew;
-    saveLib(); renderLib();
-    toastUndo(T("Upcoming queue cleared") + " (" + dropped + ")", function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
+    var okLib7435_5 = saveLib(); renderLib();
+    if (okLib7435_5 !== false) toastUndo(T("Upcoming queue cleared") + " (" + dropped + ")", function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
   });
   // Round 292 fix 4: clearing the queue forgot to clear qAfter, the "removed row took
   // this place" pointer. Remove the video that is playing (qAfter = its old row), clear
@@ -7494,8 +7494,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       nq.push(it);
     });
     if (!removed) { showLibErr(T("No duplicates in the queue.")); return; }
-    lib.queue = nq; qPos = nqPos; qAfter = qAfterNew; saveLib(); renderLib(); showLibErr("");
-    toastUndo(removed === 1 ? T("1 duplicate removed") : removed + " " + T("duplicates removed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
+    lib.queue = nq; qPos = nqPos; qAfter = qAfterNew; var okLib7435_6 = saveLib(); renderLib(); showLibErr("");
+    if (okLib7435_6 !== false) toastUndo(removed === 1 ? T("1 duplicate removed") : removed + " " + T("duplicates removed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
   });
   var clearPlayedBtn = $("clearPlayedBtn");
   if (clearPlayedBtn) clearPlayedBtn.addEventListener("click", function () {
@@ -7531,8 +7531,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     for (var i = tail.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = tail[i]; tail[i] = tail[j]; tail[j] = t; }
     lib.queue = lib.queue.slice(0, start).concat(tail);
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
-    saveLib(); renderLib(); showLibErr("");
-    toastUndo(T("Queue order mixed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
+    var okLib7435_7 = saveLib(); renderLib(); showLibErr("");
+    if (okLib7435_7 !== false) toastUndo(T("Queue order mixed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
   });
   // Reverse the videos after the current one (what is playing stays put), with undo.
   var reverseQueueBtn = $("reverseQueueBtn");
@@ -7552,8 +7552,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos after the current one to reverse.")); return; }
     lib.queue = lib.queue.slice(0, start).concat(lib.queue.slice(start).reverse());
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
-    resetShuffle(); saveLib(); renderLib(); showLibErr("");
-    toastUndo(T("Queue order reversed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
+    resetShuffle(); var okLib7435_8 = saveLib(); renderLib(); showLibErr("");
+    if (okLib7435_8 !== false) toastUndo(T("Queue order reversed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
   });
   // Sort by length (round 158): order the videos after the current one by the
   // lengths the app has learned - shortest first, tap again for longest first -
@@ -7586,8 +7586,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     known.sort(function (a, b) { return dir * (queueRowDur(a.id) - queueRowDur(b.id)); });
     lib.queue = lib.queue.slice(0, start).concat(known, unknown);
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
-    resetShuffle(); saveLib(); renderLib(); showLibErr("");
-    toastUndo(dir === 1 ? T("Queue sorted: shortest first") : T("Queue sorted: longest first"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); sortLenNextShort = wasShort585; sortLenPaint(); }, T("Queue restored"));
+    resetShuffle(); var okLib7435_9 = saveLib(); renderLib(); showLibErr("");
+    if (okLib7435_9 !== false) toastUndo(dir === 1 ? T("Queue sorted: shortest first") : T("Queue sorted: longest first"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); sortLenNextShort = wasShort585; sortLenPaint(); }, T("Queue restored"));
     if (unknown.length) showLibErr(unknown.length === 1 ? T("1 video with unknown length stayed at the end") : unknown.length + " " + T("videos with unknown length stayed at the end"));
     sortLenNextShort = !sortLenNextShort; sortLenPaint();
   });
@@ -7638,8 +7638,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     named.sort(function (a, b) { var x = sortAzTitle(a), y = sortAzTitle(b); return dir * (coll ? coll.compare(x, y) : (x.toLowerCase() < y.toLowerCase() ? -1 : x.toLowerCase() > y.toLowerCase() ? 1 : 0)); });
     lib.queue = lib.queue.slice(0, start).concat(named, unnamed);
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
-    resetShuffle(); saveLib(); renderLib(); showLibErr("");
-    toastUndo(dir === 1 ? T("Queue sorted: A to Z") : T("Queue sorted: Z to A"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
+    resetShuffle(); var okLib7435_10 = saveLib(); renderLib(); showLibErr("");
+    if (okLib7435_10 !== false) toastUndo(dir === 1 ? T("Queue sorted: A to Z") : T("Queue sorted: Z to A"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
     // Round 228 fix: one untitled video read "1 videos with no title yet stayed at the end" -
     // the length sort next to it has always had the singular form; this one was missed.
     if (unnamed.length) showLibErr(unnamed.length === 1 ? T("1 video with no title yet stayed at the end") : unnamed.length + " " + T("videos with no title yet stayed at the end"));
@@ -7741,8 +7741,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!src.length) { libSay(T("Nothing here to play yet.")); return; }
     var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
     lib.queue = src.slice(0, 50).map(qRow7382); qPos = -1; qAfter = -1;
-    saveLib(); renderLib(); showLibErr("");
-    toastUndo(T("Queue replaced and playing. Items:") + " " + lib.queue.length, function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored"));
+    var okLib7435_11 = saveLib(); renderLib(); showLibErr("");
+    if (okLib7435_11 !== false) toastUndo(T("Queue replaced and playing. Items:") + " " + lib.queue.length, function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored"));
     libSay(T("Queue replaced and playing. Items:") + " " + lib.queue.length + (src.length > 50 ? ". " + T("Only the first 50 were used.") : ""));
     playQueueAt(0);
     if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
@@ -15360,8 +15360,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     lib.queue = lib.queue.filter(function (it) { return qPicked.indexOf(it) < 0; });
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0) qAfter = cur ? Math.max(0, snapP - goneBeforeCur) : Math.max(-1, sa - goneBeforeAfter);
-    qPicked = []; resetShuffle(); saveLib(); renderLib();
-    toastUndo(T("Removed from queue"), function () { lib.queue = snapQ; qPos = snapP; qAfter = sa; qPicked = snapSel; saveLib(); renderLib(); }, T("Queue restored"));
+    qPicked = []; resetShuffle(); var okLib7435_2 = saveLib(); renderLib();
+    if (okLib7435_2 !== false) toastUndo(T("Removed from queue"), function () { lib.queue = snapQ; qPos = snapP; qAfter = sa; qPicked = snapSel; saveLib(); renderLib(); }, T("Queue restored"));
   });
   // Keep only picked (round 292 new 2): the pick bar could drop the picked rows, but
   // cleaning a long queue down to the few videos you actually chose meant picking

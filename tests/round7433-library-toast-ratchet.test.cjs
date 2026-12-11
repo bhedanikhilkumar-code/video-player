@@ -63,3 +63,26 @@ assert.ok(unguarded.length <= 148, 'round 7434: unguarded library toasts over th
   });
 });
 console.log('round 7434 ok: ' + unguarded.length + ' library toasts still unchecked (cap 148) and the six new claims stay guarded');
+
+// Round 7435: the queue chips and the sort chips. Same ratchet, one batch further.
+assert.ok(unguarded.length <= 137, 'round 7435: unguarded library toasts over the 137 cap: ' + unguarded.slice(0, 8).join(' | '));
+[
+  'toastUndo(T("Removed from queue"), function () { lib.queue = snapQ;',
+  'toastUndo(dir === 1 ? T("Watch later sorted: A to Z")',
+  'toastUndo(dir === 1 ? T("Favourites sorted: A to Z")',
+  'toastUndo(T("Upcoming queue cleared")',
+  'toastUndo(removed === 1 ? T("1 duplicate removed")',
+  'toastUndo(T("Queue order mixed")',
+  'toastUndo(T("Queue order reversed")',
+  'toastUndo(dir === 1 ? T("Queue sorted: shortest first")',
+  'toastUndo(dir === 1 ? T("Queue sorted: A to Z")',
+  'toastUndo(T("Queue replaced and playing. Items:")',
+].forEach(function (claim) {
+  const hits = lines.filter(function (l) { return l.indexOf(claim) >= 0; });
+  assert.ok(hits.length, 'claim not found: ' + claim);
+  hits.forEach(function (line) {
+    const at = line.indexOf(claim);
+    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7435: claim lost its guard: ' + claim);
+  });
+});
+console.log('round 7435 ok: ' + unguarded.length + ' library toasts still unchecked (cap 137) and the ten queue/sort claims stay guarded');
