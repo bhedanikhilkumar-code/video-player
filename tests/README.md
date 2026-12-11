@@ -58,3 +58,12 @@ is a patch that fails loudly, and a diff check can only tell you afterwards - so
 this is the recommended form for every change to index.html, ahead of every
 check listed above, because a stale base breaks here, at the patch step, which
 is the point where corruption would otherwise enter the file.
+
+**Run the measuring tests alone, and re-run every red on its own.** Three at a
+time produced "rgb(198,198,236) is 1.65:1" for a badge-contrast test that passes
+alone in 38 seconds - a plausible number, and exactly the kind of red someone
+spends a round chasing. A false red costs work and teaches people to distrust
+the whole sweep, which is the same damage a permanently-red test does from the
+other side. Text assertions can be parallelised; anything that measures pixels,
+geometry, timing or contrast runs by itself, and no red counts as a defect until
+it fails alone.
