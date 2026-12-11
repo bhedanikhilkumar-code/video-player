@@ -16,7 +16,8 @@ try{
     v.src='http://localhost:8680/missing5551.mp4'; v.load();
     const link=await wait(/could not be played|link/i,6000);
     const dt=new DataTransfer();
-    dt.items.add(new File([new Uint8Array([1,2,3,4,5,6,7,8])],'junk5551.mp4',{type:'video/mp4'}));
+    // round 5593 sniffs the first bytes: an mp4 ftyp box keeps this media that will not decode.
+    dt.items.add(new File([new Uint8Array([0,0,0,0x18,0x66,0x74,0x79,0x70,0x6d,0x70,0x34,0x32,0,0,0,0,1,2,3,4,5,6,7,8])],'junk5551.mp4',{type:'video/mp4'}));
     const input=document.getElementById('lpFile'); input.files=dt.files;
     input.dispatchEvent(new Event('change',{bubbles:true}));
     const file=await wait(/could not be played|is empty/i,6000);
