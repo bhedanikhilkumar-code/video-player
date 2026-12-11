@@ -78953,6 +78953,16 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     else { if (p.length >= 8) { if (window.toast) window.toast(T("Up to 8 pinned actions.")); return; } p.push(it.key); }
     try { localStorage.setItem(PINKEY, JSON.stringify(p)); } catch (e) {}
     render();
+    // Round 8409: pinning lifts the row into the Pinned group at the top, and the highlight stayed on the
+    // same index - so it landed on whichever row slid under it. A keyboard user pinning with Shift+Enter
+    // then pinned a different command on the next press, and could not unpin the row they had just pinned
+    // without hunting for it. The highlight now follows the row the person acted on, wherever the
+    // re-render put it, and the live region and the highlight agree about which row that is.
+    var follow8409 = rowKeys8402(it), fi8409 = -1;
+    for (var j8409 = 0; j8409 < shown.length; j8409++) {
+      if (shown[j8409].key && follow8409.indexOf(shown[j8409].key) >= 0) { fi8409 = j8409; break; }
+    }
+    if (fi8409 >= 0 && fi8409 !== act) { act = fi8409; paint(); }
     // The pin is a pointer affordance on the row and the row's own name carries the
     // state, but a keyboard user's focus stays in the filter box, so nothing told them
     // the pin changed. This status region says which row and which way.
