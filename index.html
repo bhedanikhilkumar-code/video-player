@@ -73448,6 +73448,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // rate named the wrong one. Once the frame size is measured the picker carries the file's own rate as its
   // first choice and sits on it until a reader picks a number instead; before that there is nothing measured to
   // name, so the picker stays on its 30 fps default and the hint says the steps are approximate.
+  // Round 6114 (w2): the frame-rate picker's first choice named the measured rate in English in every
+  // language - "From this file (12 fps)" sat in a Hindi or Gujarati picker. The words are translated and
+  // the rate stays digits plus "fps" outside the key, like the "24 fps" choices beside it.
+  window.vpTrAdd({"From this file": ["इस फ़ाइल से", "આ ફાઇલમાંથી"]});
   function syncRate7607(){
     var sel=$("lpFps"), m=(window.__vpFrameMs7604&&window.__vpFrameMs7604.get())||0;
     var opt=sel.querySelector('option[value="file"]');
