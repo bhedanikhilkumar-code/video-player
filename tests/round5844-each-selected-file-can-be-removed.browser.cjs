@@ -40,7 +40,7 @@ assert.equal(await p.evaluate(()=>document.getElementById('lpVideo').dataset.fil
 await p.evaluate(()=>document.querySelector('#lpQueue button[data-file-remove="0"]').click());
 await p.waitForTimeout(500);
 assert.deepEqual(await rows(),['notes.mp4'],'only the other file is left');
-assert.match(await line(),/Removed third\.mp4 from the selection while it was playing\. Playback stopped\./,'it says what happened ('+await line()+')');
+assert.match(await line(),/Removed third\.mp4 from the selection while it was open\. Playback stopped\./,'it says what happened ('+await line()+')');
 assert.equal(await p.evaluate(()=>document.getElementById('lpVideo').paused),true,'playback stopped');
 assert.equal(await p.evaluate(()=>document.getElementById('lpVideo').hasAttribute('src')),false,'and the player is not holding the removed file');
 const frame=await p.evaluate(()=>({ph:document.getElementById('phText').textContent.trim(),vidHidden:document.getElementById('lpVideo').hidden}));
