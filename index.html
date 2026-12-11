@@ -19329,7 +19329,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // 228 even added a text-file save because there was no other way to keep it). The
       // export now carries it (validated like the other sections) and the import merges
       // it, an entry already on this device winning on the same url+kind.
-      dlHistory: (function () { try { return window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist") || "[]")).slice(0, 10); } catch (e) { return []; } })(),
+      dlHistory: (function () { try { return window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist") || "[]")).sort(function (a, b) { return (b.t || 0) - (a.t || 0); }).slice(0, 10); } catch (e) { return []; } })(), /* Round 8213: this took the first ten in stored order while the restore takes the ten newest by t, so a store holding more than ten rows exported a different ten than it would restore - on a twelve-row store the newest row was the one left out. */
       // Round 236 fix 1: the Recently removed bin rode no backup - a restore on a new phone started with an empty bin.
       bin: typeof window.__vpBinExport === "function" ? window.__vpBinExport() : [],
       settings: { prefs: prefs, queueModes: queueModes, vmem: vmem } };
