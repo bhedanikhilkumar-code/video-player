@@ -51901,7 +51901,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var box = document.createElement("details"); box.id = "localRecovery346"; box.className = "faq";
     box.innerHTML = '<summary></summary><p class="hint"></p><p id="recoverySource346" style="overflow-wrap:anywhere"></p><p id="recoveryPosition346" class="hint"></p><div class="row"><button id="recoveryRetry346" type="button" class="chip"></button><button id="recoveryCancel346" type="button" class="chip" hidden></button></div><p id="recoveryMsg346" class="hint" role="status"></p>';
     anchor.after(box);
-    var retry = $("recoveryRetry346"), cancel = $("recoveryCancel346"), current = "", good = 0, pending = null, timer = null, tick5584 = null, status = "";
+    var retry = $("recoveryRetry346"), cancel = $("recoveryCancel346"), current = "", good = 0, pending = null, timer = null, tick5584 = null, status = "", lateRestore5730 = -1;
     function source() { return v.getAttribute("src") ? v.currentSrc || v.src : ""; }
     function resetPending() { clearTimeout(timer); clearInterval(tick5584); tick5584 = null; timer = null; pending = null; delete v.dataset.retry5571; }
     // Round 5571: the player's own status line kept saying "This link has not sent any media yet
@@ -51985,7 +51985,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // became ready, which told the user the reload had failed when it had worked. Take the
       // give-up line back when the media turns up.
       if (!pending && !v.error && v.readyState >= 1 && isGaveUp5701(status)) {
-        status = "Source reloaded. Press Play when ready."; setLine5571(status);
+        // Round 5730: this arrival came after the give-up, so the restore step never ran and the
+        // player sat at 0:00 while the card said the source had reloaded and the position line
+        // still showed where the user had been. Put the position back, and say so the same way
+        // round 5583 does when the jump does not hold.
+        var back5730 = lateRestore5730 > 0.5 ? lateRestore5730 : good;
+        if (back5730 > 0.5) { try { v.currentTime = Number.isFinite(v.duration) ? Math.max(0, Math.min(back5730, Math.max(0, v.duration - 0.1))) : back5730; } catch (e) {} }
+        status = (back5730 > 0.5 && Math.abs(v.currentTime - back5730) > 1) ? "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready." : "Source reloaded. Press Play when ready.";
+        lateRestore5730 = -1;
+        setLine5571(status);
       }
       paint();
     }
@@ -52014,7 +52022,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       pending = {src:src,time:good,rate:v.playbackRate,err:v.error,deadline:Date.now()+15000}; v.dataset.reload5587 = "1"; delete v.dataset.fail5594; status = "Reloading this source..."; v.dataset.retry5571 = "1"; setLine5571("Reloading this source...");
       // A reload is explicitly paused, even when Soft pause is enabled.
       HTMLMediaElement.prototype.pause.call(v); v.load();
-      timer = setTimeout(function () { if (!pending) return; var src5701 = pending.src || source(); delete v.dataset.reload5587; resetPending(); status = gaveUpLine5701(src5701); setLine5571(status); paint(); }, 15000); clearInterval(tick5584); tick5584 = setInterval(function () { if (pending) paint(); }, 1000); paint();
+      timer = setTimeout(function () { if (!pending) return; var src5701 = pending.src || source(); lateRestore5730 = pending.time; delete v.dataset.reload5587; resetPending(); status = gaveUpLine5701(src5701); setLine5571(status); paint(); }, 15000); clearInterval(tick5584); tick5584 = setInterval(function () { if (pending) paint(); }, 1000); paint();
     });
     cancel.addEventListener("click", function () { delete v.dataset.reload5587; resetPending(); status = "Retry cancelled. The source stays paused."; setLine5571(status); paint(); });
     // Round 5597: a cancelled retry leaves the source unplayable, and pressing Play then did
