@@ -71925,7 +71925,16 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   window.vpRestoreLocalPlan276 = function (files,index,position) {
     if(!files.length)return;localFiles=files.slice();lpPickCount=files.length;lpPickPaint();
     playLocalAt(Math.max(0,Math.min(files.length-1,index)),false);var source=curUrl;
-    vid.addEventListener('loadedmetadata',function restore(){vid.removeEventListener('loadedmetadata',restore);if(curUrl===source&&isFinite(vid.duration))vid.currentTime=Math.max(0,Math.min(position,Math.max(0,vid.duration-0.1)));},{once:true});
+    // Round 8812: this gave up when the element did not know the length at loadedmetadata, so a headerless file
+    // never resumed where it was left. It asks the one function instead, and if the length is still not known it
+    // waits for it: the offscreen learner calls back into this once it has the number.
+    vid.addEventListener('loadedmetadata',function restore(){
+      vid.removeEventListener('loadedmetadata',restore);
+      if(curUrl!==source)return;
+      var knownR = (typeof knownLen8812 === "function") ? knownLen8812() : ((isFinite(vid.duration) && vid.duration > 0) ? vid.duration : null);
+      if (knownR) { try { vid.currentTime=Math.max(0,Math.min(position,Math.max(0,knownR-0.1))); } catch (err) {} return; }
+      if (typeof position === "number" && isFinite(position) && position > 0) vid.dataset.pendingRestore8812 = String(position);
+    },{once:true});
   };
   function mediaAction(name, fn) { if (session) try { session.setActionHandler(name, fn); } catch(e) {} }
   var lastPosState = 0;
@@ -72094,8 +72103,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     setTimeout(function () {
       delete v.dataset.lenPending8808;
       if (v.dataset.lenProbe8806) return;
-      if (v.dataset.lenPlayed8808) return;                     // played at some point: leave it alone
-      if (!v.paused) return;
+      // Round 8812: a file that has been played must not have its playhead seeked (8808), so its length is
+      // learned offscreen instead of on the visible element - measured: 24ms, no frame from the end presented.
+      if (v.dataset.lenPlayed8808 || !v.paused) { if (typeof learnLenDetached8812 === "function") learnLenDetached8812(); return; }
       if (v.duration !== Infinity || v.readyState < 2) return;
       probeNow8808();
     }, 300);
@@ -72129,12 +72139,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // headerless file loaded after the first was never probed - measured: file A resolved to 5.917 and marked
   // "done", then file B loaded with duration Infinity and stayed there, because the mark from A still said done.
   // A new resource starts with no mark.
-  function clearLengthMark8807() { try { delete vid.dataset.lenProbe8806; delete vid.dataset.lenPlayed8808; delete vid.dataset.lenPending8808; delete vid.dataset.lenResolve8810; } catch (e) { vid.dataset.lenProbe8806 = ""; } }
+  function clearLengthMark8807() { try { delete vid.dataset.lenProbe8806; delete vid.dataset.lenPlayed8808; delete vid.dataset.lenPending8808; delete vid.dataset.lenResolve8810; delete vid.dataset.lenKnown8812; delete vid.dataset.lenDetached8812; delete vid.dataset.pendingRestore8812; } catch (e) { vid.dataset.lenProbe8806 = ""; } }
   vid.addEventListener("play", function () { vid.dataset.lenPlayed8808 = "1"; });
   vid.addEventListener("loadstart", clearLengthMark8807);
   vid.addEventListener("emptied", clearLengthMark8807);
   vid.addEventListener("loadeddata", resolveLengthAtLoad8806);
   vid.addEventListener("canplay", resolveLengthAtLoad8806);
+
   function setClosedLine8803() {
     fileLine5555 = null;
     setStickyMsg5570(function () { return T("Files closed. Your chapters and saved progress are kept."); }, "Files closed. Your chapters and saved progress are kept.");
@@ -72397,7 +72408,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (window.__vpLoopMemPaint7547) window.__vpLoopMemPaint7547();
     if (!posKey) return;
     if (posKey && window.__vpAdoptLegacy7548) { var barePos7548 = (vid.dataset && vid.dataset.fileName276) || ""; if (barePos7548) window.__vpAdoptLegacy7548(PK, posKey, barePos7548); }
-    try { var m = JSON.parse(localStorage.getItem(PK) || "{}"), t = m[posKey]; if (window.__vpPosUsable8215(t, vid.duration)) vid.currentTime = t; } catch (e) {}
+    try {
+      var m = JSON.parse(localStorage.getItem(PK) || "{}"), t = m[posKey];
+      var lenR8812 = (typeof knownLen8812 === "function") ? knownLen8812() : ((isFinite(vid.duration) && vid.duration > 0) ? vid.duration : null);
+      if (lenR8812 && window.__vpPosUsable8215(t, lenR8812)) vid.currentTime = t;
+      else if (!lenR8812 && typeof t === "number" && isFinite(t) && t > 0) vid.dataset.pendingRestore8812 = String(t);
+    } catch (e) {}
   });
   vid.addEventListener("timeupdate", function () {
     if (!posKey || Date.now() - lastPos < 5000) return; lastPos = Date.now();
@@ -72556,12 +72572,63 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // the end. So there is one choke point now, one pending fraction in one slot, and one place that learns the
   // length and applies it. A press while a resolve is running updates the slot; it never starts a second resolve.
   var pendingFrac8810 = null;
+  // Round 8812: a file whose length the element does not know was only ever fixed while it sat paused at load. A
+  // headerless file that starts PLAYING - the queue's Next/Prev, or a person pressing play inside the 300ms wait -
+  // is deliberately never probed by 8808, so its bar never reported a fraction and its remembered position was
+  // lost: the restore runs on loadedmetadata, gives up when the length is not finite, and by then the file is
+  // already playing from the start. Measured on a two-file queue: back on the headerless file the probe mark was
+  // null, duration still Infinity two seconds later, and it played from 0 while the mp4 beside it resumed at 13.
+  // The length is learned instead from a detached element - measured: 24ms, no frame presented, the visible player
+  // untouched - and recorded on the element. One function answers "how long is this file": the element's own
+  // duration when it is finite, the recorded length when it is not, and nothing else asks the element directly.
+  function knownLen8812() {
+    if (!vid) return null;
+    if (isFinite(vid.duration) && vid.duration > 0) return vid.duration;
+    var rec = parseFloat(vid.dataset.lenKnown8812);
+    return (isFinite(rec) && rec > 0) ? rec : null;
+  }
+  function recordLen8812(d) {
+    if (!vid || !(isFinite(d) && d > 0)) return;
+    if (isFinite(vid.duration) && vid.duration > 0) return;          // the element wins over anything recorded
+    vid.dataset.lenKnown8812 = String(d);
+    if (typeof lenKnown8810 === "function") lenKnown8810();
+    if (typeof applyPendingRestore8812 === "function") applyPendingRestore8812();          // a bar press waiting for the length
+    if (typeof paintSeekBar3366 === "function") paintSeekBar3366();
+  }
+  function applyPendingRestore8812() {
+    if (!vid) return;
+    var pending = parseFloat(vid.dataset.pendingRestore8812);
+    if (!(isFinite(pending) && pending > 0)) return;
+    var known = knownLen8812();
+    if (!known) return;
+    delete vid.dataset.pendingRestore8812;
+    try { vid.currentTime = Math.max(0, Math.min(pending, Math.max(0, known - 0.1))); } catch (err) {}
+  }
+  ["loadedmetadata", "loadeddata", "canplay", "durationchange"].forEach(function (ev) {
+    vid.addEventListener(ev, function () { if (typeof applyPendingRestore8812 === "function") applyPendingRestore8812(); });
+  });
+  function learnLenDetached8812() {
+    if (!vid || !vid.getAttribute("src")) return;
+    if (vid.dataset.lenDetached8812) return;
+    if (isFinite(vid.duration) && vid.duration > 0) return;          // nothing to learn
+    if (vid.duration !== Infinity) return;
+    vid.dataset.lenDetached8812 = "running";
+    var probe = document.createElement("video");
+    probe.preload = "metadata"; probe.muted = true;
+    probe.addEventListener("loadedmetadata", function () { try { probe.currentTime = 1e101; } catch (err) {} });
+    probe.addEventListener("durationchange", function () {
+      if (isFinite(probe.duration) && probe.duration > 0) { recordLen8812(probe.duration); vid.dataset.lenDetached8812 = "done"; }
+    });
+    setTimeout(function () { if (vid.dataset.lenDetached8812 === "running") vid.dataset.lenDetached8812 = "gaveup"; }, 3000);
+    try { probe.src = vid.getAttribute("src"); } catch (err) { vid.dataset.lenDetached8812 = "gaveup"; }
+  }
   function seekToFrac8810(frac) {
     if (!vid) return;
     frac = isFinite(frac) ? Math.min(1, Math.max(0, frac)) : 0;
-    if (isFinite(vid.duration) && vid.duration > 0) {
+    var known = (typeof knownLen8812 === "function") ? knownLen8812() : null;
+    if (known) {
       pendingFrac8810 = null;
-      try { vid.currentTime = frac * vid.duration; } catch (err) {}
+      try { vid.currentTime = frac * known; } catch (err) {}
       return;
     }
     pendingFrac8810 = frac;
@@ -72571,12 +72638,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     try { vid.currentTime = 1e101; } catch (err) {}
   }
   function lenKnown8810() {
-    if (!vid || !(isFinite(vid.duration) && vid.duration > 0)) return;
+    var known = (typeof knownLen8812 === "function") ? knownLen8812() : null;
+    if (!known) return;
     vid.removeEventListener("durationchange", lenKnown8810);
     vid.dataset.lenResolve8810 = "done";
     var f = pendingFrac8810;
     pendingFrac8810 = null;
-    if (f !== null) { try { vid.currentTime = f * vid.duration; } catch (err) {} }
+    if (f !== null) { try { vid.currentTime = f * known; } catch (err) {} }
   }
   function lpPreviewAt(e, commit) {
     if (!(vid.duration > 0)) return;
@@ -72641,17 +72709,20 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       // the old arithmetic made one anyway - currentTime / Infinity is 0 for ever, so the bar said the
       // playhead was at the start while the file played. It carries the elapsed time instead and draws no
       // fill, because a fill is a proportion and there is none; the bar still seeks, which is all it promises.
-      if (!isFinite(vid.duration) || vid.duration <= 0) {
+      // Round 8812: the fraction is painted from the one answer to "how long is this file", so a length learned
+      // from a detached probe counts here too, and a file the element never measures is not stuck without a bar.
+      var len3366 = (typeof knownLen8812 === "function") ? knownLen8812() : ((isFinite(vid.duration) && vid.duration > 0) ? vid.duration : null);
+      if (!len3366) {
         lpSeekFill.style.width = "0%";
         lpSeekBar.removeAttribute("aria-valuenow");
         if (vid.currentTime > 0) lpSeekBar.setAttribute("aria-valuetext", lfmt(vid.currentTime));
         else lpSeekBar.removeAttribute("aria-valuetext");
         return;
       }
-      var pct = vid.currentTime / vid.duration * 100;
+      var pct = vid.currentTime / len3366 * 100;
       lpSeekFill.style.width = pct + "%";
       lpSeekBar.setAttribute("aria-valuenow", String(Math.round(pct)));
-      lpSeekBar.setAttribute("aria-valuetext", lfmt(vid.currentTime) + " / " + lfmt(vid.duration));
+      lpSeekBar.setAttribute("aria-valuetext", lfmt(vid.currentTime) + " / " + lfmt(len3366));
     }
     ["timeupdate", "loadedmetadata", "durationchange", "seeked", "emptied", "loadstart"].forEach(function (ev) { vid.addEventListener(ev, paintSeekBar3366); });
     paintSeekBar3366();
@@ -75194,14 +75265,15 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // sits on the recent-files row where anyone using the device sees it. A private session keeps no
     // place now, the same way it keeps no history row: losing your place is the cost of private viewing.
     if (document.documentElement.classList.contains("vp-private")) return;
-    if(!posKey||!isFinite(vid.duration)||vid.duration<=0)return;
+    var saveLen8812 = (typeof knownLen8812 === "function") ? knownLen8812() : ((isFinite(vid.duration) && vid.duration > 0) ? vid.duration : null);
+    if(!posKey||!saveLen8812)return;
     try {
       var m = JSON.parse(localStorage.getItem(PK) || "{}");
       if (!m || typeof m !== "object" || Array.isArray(m)) return;
       // Refresh insertion order so the least recently saved file leaves first.
       delete m[posKey];
       var pos8215 = Math.floor(vid.currentTime);
-      if (window.__vpPosUsable8215(pos8215, vid.duration)) m[posKey] = pos8215;
+      if (window.__vpPosUsable8215(pos8215, saveLen8812)) m[posKey] = pos8215;
       var keys = Object.keys(m); while (keys.length > 30) delete m[keys.shift()];
       localStorage.setItem(PK, JSON.stringify(m));
     } catch (e) { /* Round 7450: a refused resume write used to vanish; the local player now shows the same storage note the other stores do. */ if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); }
