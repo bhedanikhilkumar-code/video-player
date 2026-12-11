@@ -30063,7 +30063,14 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // the Recently removed bin, the lyrics sync or a per-channel speed, quality, volume or caption
     // choice showed none of them - and it still said "Looks good". The export summary names every
     // one of these, so the checker does now too.
-    if (cnt(d.bin)) parts.push(T("Recently removed") + " " + cnt(d.bin));
+    // Round 8239: the same rules the bin's own merge applies on the way in, so the check and the import agree.
+    var binChk8239 = 0, binNow8239 = Date.now();
+    (Array.isArray(d.bin) ? d.bin : []).forEach(function (b) {
+      if (!b || !validItem(b.item) || (b.list !== "favs" && b.list !== "later") || typeof b.at !== "number") return;
+      if (binNow8239 - b.at > 30 * 86400000) return;
+      binChk8239++;
+    });
+    if (binChk8239) parts.push(T("Recently removed") + " " + binChk8239);
     if (objLen(d.lyricSync)) parts.push(T("Lyrics sync") + " " + objLen(d.lyricSync));
     if (objLen(d.chanSpeeds)) parts.push(T("Channel speeds") + " " + objLen(d.chanSpeeds));
     if (objLen(d.chanQuals)) parts.push(T("Channel qualities") + " " + objLen(d.chanQuals));
