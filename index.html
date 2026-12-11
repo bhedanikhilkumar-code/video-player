@@ -35859,7 +35859,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         }
         if (i % 6 === 0) {
           g.fillStyle = "#a7a7b2"; g.font = "400 13px system-ui, sans-serif"; g.textAlign = "center";
-          g.fillText(new Date(2000, 0, 1, i).toLocaleTimeString(loc, { hour: "numeric" }), pad + i * slot + slot / 2, base + 26);
+          // Round 7644 fix: the saved image took its hour labels from the system locale, so a Hindi
+          // or Gujarati phone saved a chart with English day words in it ("12 am", "6 pm") - the
+          // defect round 3427 removed from the chart on screen. The image uses the app's own
+          // day-part words, chosen the same way and by the same hours, so the picture and the card
+          // name the same part of the day.
+          var pngLab7644 = new Date(2000, 0, 1, i).toLocaleTimeString(loc, { hour: "numeric" });
+          if (loc !== "en-US") {
+            var pngWords7644 = prefs.lang === "gu" ? ["\u0ab8\u0ab5\u0abe\u0ab0\u0ac7", "\u0aac\u0aaa\u0acb\u0ab0\u0ac7", "\u0ab8\u0abe\u0a82\u0a9c\u0ac7", "\u0ab0\u0abe\u0aa4\u0ac7"] : ["\u0938\u0941\u092c\u0939", "\u0926\u094b\u092a\u0939\u0930", "\u0936\u093e\u092e", "\u0930\u093e\u0924"];
+            var pngBk7644 = (i >= 5 && i < 12) ? 0 : (i >= 12 && i < 17) ? 1 : (i >= 17 && i < 22) ? 2 : 3;
+            pngLab7644 = new Intl.DateTimeFormat(loc, { hour: "numeric", dayPeriod: "long" }).formatToParts(new Date(2000, 0, 1, i)).map(function (pt) { return pt.type === "dayPeriod" ? pngWords7644[pngBk7644] : pt.value; }).join("");
+          }
+          g.fillText(pngLab7644, pad + i * slot + slot / 2, base + 26);
           g.textAlign = "left";
         }
       }
