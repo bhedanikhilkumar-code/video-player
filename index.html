@@ -22729,17 +22729,19 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   (window.__relang = window.__relang || []).push(contQueuePaint);
   contQueuePaint();
   if (contQueueBtn) contQueueBtn.addEventListener("click", function () {
-    var snap = lib.queue.slice(), sp = qPos, add = [];
+    // Round 7404: the chip added what fit under the 50-video cap and said "N videos added to the queue" as if
+    // that were every half-watched video on the card - the rest vanished without a word.
+    var snap = lib.queue.slice(), sp = qPos, add = [], full7404 = 0;
     contVisible().forEach(function (h) {
       if (!continueEligible266(h)) return;
       if (findIn(lib.queue, h.id) >= 0) return;
-      if (lib.queue.length + add.length >= 50) return;
+      if (lib.queue.length + add.length >= 50) { full7404++; return; }
       add.push({ id: h.id, title: h.title || "" });
     });
     if (!add.length) { toast(T("No continue watching videos to add - they are all queued (or the queue is full).")); return; }
     add.forEach(function (x) { lib.queue.push(x); });
     saveLib(); renderLib();
-    toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7404 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7404) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
   });
 
   // Shuffle play Continue watching (round 221 new 2): the card could line every unfinished
