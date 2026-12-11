@@ -54397,7 +54397,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // source has not played yet", contradicting the sentence above it and throwing away the position that
       // sentence was built from. A position already known for this source is still the last good position; the
       // "has not played yet" wording is for a source with no position at all.
-      var posShow346 = good > 0.5 ? good : ((src && src === lastSrc346) ? lastGood346 : 0);
+      // Round 8619: the position is remembered against the address, not the bytes behind it, and a host can
+      // serve a shorter file at the same address - the card then read "Last good position: 0:04" for a 3 second
+      // file, naming a place that does not exist in what is playing. The remembered position is only shown
+      // while it is still a place in the file the element has.
+      var pastEnd8619 = Number.isFinite(v.duration) && v.duration > 0 && lastGood346 >= v.duration - 0.5;
+      var posShow346 = good > 0.5 ? good : ((src && src === lastSrc346 && !pastEnd8619) ? lastGood346 : 0);
       $("recoveryPosition346").textContent = src ? (posShow346 > 0.5 ? T("Last good position") + ": " + fmt(posShow346) : T("This source has not played yet")) : "";
       // Round 5737: a file whose own bytes are not media keeps its Retry (round 5576: a half-written
       // copy can still finish on disk), but a failed reload must not replace the "choose a media
