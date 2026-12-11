@@ -21911,6 +21911,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       send("loadModule", ["captions"]);
       if (prefs.ccLang === "auto") send("setOption", ["captions", "track", {}]);
       else send("setOption", ["captions", "track", { languageCode: prefs.ccLang }]);
+      // Round 6110 fix (w2): turning captions on loaded the module but never re-applied the chosen
+      // caption size, so a size picked while CC was off - the chip says it will apply to the
+      // captions - only showed up after a reload or a new video. The same two beats the chip uses.
+      if (typeof window.__vpCcSizeApply307 === "function" && prefs.ccSize307 > 0) { setTimeout(window.__vpCcSizeApply307, 800); setTimeout(window.__vpCcSizeApply307, 1800); }
     } else send("unloadModule", ["captions"]);
   }
   function ccRender() {
@@ -50356,6 +50360,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       else if (!id) lastId307 = "";
     }, 1500);
     (window.__relang = window.__relang || []).push(paint); paint();
+    // Round 6110 fix (w2): so turning captions on can re-apply the size straight away.
+    window.__vpCcSizeApply307 = apply307;
   })();
 
   // Skip reminders and recaps (round 308 new 1): Skip sponsors (287) and Skip
