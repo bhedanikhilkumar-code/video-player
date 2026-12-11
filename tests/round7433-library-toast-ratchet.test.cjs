@@ -86,3 +86,24 @@ assert.ok(unguarded.length <= 137, 'round 7435: unguarded library toasts over th
   });
 });
 console.log('round 7435 ok: ' + unguarded.length + ' library toasts still unchecked (cap 137) and the ten queue/sort claims stay guarded');
+
+// Round 7436: the pick-list add chips, the shuffle chips and the snooze chips.
+assert.ok(unguarded.length <= 120, 'round 7436: unguarded library toasts over the 120 cap: ' + unguarded.slice(0, 8).join(' | '));
+[
+  'toastUndo(add.length === 1 ? T("1 video added to the queue")',
+  'toastUndo(T("Playing Watch later in shuffled order: ")',
+  'toastUndo(T("Playing favourites in shuffled order: ")',
+  'toastUndo(T("Favourites cleared")',
+  'toastUndo(T("Snoozed videos woken: ")',
+  'toastUndo(T("Snoozed {n} videos for a day")',
+  'toastUndo((added === 1 ? T("1 video saved to Watch later")',
+  'toastUndo(fresh.length === 1 ? T("1 video saved to favourites")',
+].forEach(function (claim) {
+  const hits = lines.filter(function (l) { return l.indexOf(claim) >= 0; });
+  assert.ok(hits.length, 'claim not found: ' + claim);
+  hits.forEach(function (line) {
+    const at = line.indexOf(claim);
+    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7436: claim lost its guard: ' + claim);
+  });
+});
+console.log('round 7436 ok: ' + unguarded.length + ' library toasts still unchecked (cap 120) and the pick-list/shuffle/snooze claims stay guarded');
