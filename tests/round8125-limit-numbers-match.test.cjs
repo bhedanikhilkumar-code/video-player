@@ -1,0 +1,68 @@
+/* Round 8125 (w2): every limit the app states in words has a number in it, and that number lives
+   twice - once in the sentence a person reads, once in the check that enforces it. Round 8124 found
+   the shape in the shortcut sheet (a row said 10 seconds while the keys moved 5); this is the same
+   shape in the limit sentences, which is worse, because a limit is the thing a person acts on: trim
+   the file to what the app says is allowed, and it is still refused.
+   Measured on the tree before the fix: 7 of these 8 limits agreed with the code, and one did not -
+   "That file is too big. Use a text file under 200 KB." was enforced as 200000 bytes, which is
+   195.3 KB, so a file between 195.3 KB and 200 KB was refused by a message that said it was fine.
+   Each case below reads the number out of the sentence, reads the number out of the check, converts
+   both to the same unit, and fails when they disagree - so changing one side alone goes red. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const lines = src.split('\n');
+
+const KB = 1024, MB = 1024 * 1024, DAY = 864e5;
+
+// sentence: the words a person reads. check: the expression that enforces the limit, matched on the
+// same line when both sit in one statement, or anywhere when the two live apart. unit/checkUnit turn
+// each side's number into the same unit so the comparison is between limits, not between literals.
+const cases = [
+  { label: 'text file import size', sentence: 'That file is too big. Use a text file under 200 KB.',
+    check: /f\.size > ([\d\s*]+)\)/, unit: KB, checkUnit: 1, sameLine: true },
+  { label: 'subtitle size (own subtitles)', sentence: 'That file is too large for subtitles (600 KB max).',
+    check: /f\.size > ([\d\s*]+)\)/, unit: KB, checkUnit: 1, sameLine: true },
+  { label: 'subtitle size (loaded subtitles)', sentence: 'That subtitle file is too large (over 2 MB).',
+    check: /f\.size > ([\d\s*]+)\)/, unit: MB, checkUnit: 1, sameLine: true },
+  { label: 'chapters in one file', sentence: 'A file can hold up to 20 chapters. Delete one first.',
+    check: /list\.length >= (\d+)\)/, unit: 1, checkUnit: 1, sameLine: true },
+  { label: 'chapter lists kept', sentence: 'Chapter lists are full at 50 files. The chapters saved for',
+    check: /while \(ks\.length > (\d+)\) \{ var dk466/, unit: 1, checkUnit: 1 },
+  { label: 'watch later size', sentence: 'Watch later is full (50 videos). Remove one first.',
+    check: /lib\.later\.length >= (\d+)\)/, unit: 1, checkUnit: 1, sameLine: true },
+  { label: 'undo window', sentence: 'Available for 12 seconds',
+    check: /setTimeout\(clearUndoSeek, (\d+)\)/, unit: 1000, checkUnit: 1 },
+  { label: 'parked rows trimmed after', sentence: 'Nothing parked over 30 days.',
+    check: /var cutoff = Date\.now\(\) - (\d+) \* 864e5/, unit: DAY, checkUnit: DAY },
+];
+
+const failures = [];
+for (const c of cases) {
+  // The sentence appears twice: once in the code that shows it and once in the translation table.
+  // The code line is the one that also carries the check, so look for that pair first.
+  const paired = c.sameLine ? lines.find((l) => l.includes(c.sentence) && c.check.test(l)) : null;
+  const m = paired ? paired.match(c.check) : (c.sameLine ? null : src.match(c.check));
+  if (!m) {
+    failures.push(c.label + (src.includes(c.sentence)
+      ? ': the sentence is there but the check that enforces it is not beside it any more'
+      : ': the sentence is not in the app any more'));
+    continue;
+  }
+  const stated = Number(c.sentence.match(/(\d+(?:\.\d+)?)/)[1]) * c.unit;
+  const enforced = Function('return ' + m[1])() * c.checkUnit;
+  if (enforced !== stated) {
+    failures.push(c.label + ': the sentence says ' + stated + ' but the code enforces ' + enforced +
+      ' (' + m[0].trim() + ')');
+  }
+}
+assert.deepEqual(failures, [], 'every stated limit matches the code that enforces it: ' + JSON.stringify(failures, null, 1));
+
+// The paste box caps what it will take, and the sentence above names the same cap in characters.
+const cap = src.match(/id="plPasteBox"[^>]*maxlength="(\d+)"/);
+assert.ok(cap, 'the paste box states its cap');
+assert.ok(src.includes('Only the first ' + cap[1] + ' characters of that file were read'),
+  'the sentence names the same cap the box enforces: ' + cap[1]);
+
+console.log('PASS round8125: ' + cases.length + ' stated limits match the code, and the paste box cap names itself');
