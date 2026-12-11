@@ -32655,6 +32655,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // Round 7654: the restore ledger kept on the device (round 7650) had no name here, so the storage card
       // listed it as "Other data (vp-lastrestore.v1)" - the one place the card shows a raw key to a person.
       "vp-lastrestore.v1": "Last restore",
+      // Round 7655: five stores a real library builds up - the star ratings, the saved channels and their
+      // volumes, the media shelf and the timestamped notes - were backed up and restored but had no name here,
+      // so the card listed them as "Other data (vp-...)".
+      "vp-rate.v1": "Star ratings", "vp-chans.v1": "Channel list", "vp-chanvol.v1": "Channel volumes",
+      "vp-media-shelf346.v1": "Media shelf", "vp-tnotes306.v1": "Timestamped notes",
       // Round 545 fix: keys that exist on real devices (Activity log, per-video memory, ...) showed as "Other data (vp-...)".
       "vp-activity.v1": "Activity log", "vp-vmem.v1": "Per-video memory", "vp-archive388.v1": "Archive", "vp-chanmap.v1": "Channel names", "vp-errlog.v1": "Error log", "vp-bin.v1": "Recycle bin", "vp-frames.v1": "Saved frames", "vp-saved-searches.v1": "Saved searches", "vp-search-hist.v1": "Search history", "vp-lphist.v1": "Local file history", "vp-vnotes.v1": "Video notes", "vp-marks.v1": "Saved moments", "vp-chapters.v1": "Chapters", "vp-profiles.v1": "Setting profiles" };
     // Round 6084 fix (w2): the subtitle timing store listed in this panel as "Other data
@@ -32682,7 +32687,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       "Volume per file": ["\u0939\u0930 \u092b\u093c\u093e\u0907\u0932 \u0915\u0940 \u0935\u0949\u0932\u094d\u092f\u0942\u092e", "\u0aa6\u0ab0\u0ac7\u0a95 \u0aab\u0abe\u0a87\u0ab2\u0aa8\u0acb \u0ab5\u0acb\u0ab2\u0acd\u0aaf\u0ac1\u0aae"],
       "Equalizer per file": ["\u0939\u0930 \u092b\u093c\u093e\u0907\u0932 \u0915\u093e \u0907\u0915\u094d\u0935\u0932\u093e\u0907\u091c\u093c\u0930", "\u0aa6\u0ab0\u0ac7\u0a95 \u0aab\u0abe\u0a87\u0ab2\u0aa8\u0ac1\u0a82 \u0a87\u0a95\u0acd\u0ab5\u0ab2\u0abe\u0a87\u0a9d\u0ab0"],
       "Practice loops per file": ["\u0939\u0930 \u092b\u093c\u093e\u0907\u0932 \u0915\u0947 \u0905\u092d\u094d\u092f\u093e\u0938 \u0932\u0942\u092a", "\u0aa6\u0ab0\u0ac7\u0a95 \u0aab\u0abe\u0a87\u0ab2\u0aa8\u0abe \u0aaa\u0acd\u0ab0\u0ac7\u0a95\u0acd\u0a9f\u0abf\u0ab8 \u0ab2\u0ac2\u0aaa"],
-      "Player view": ["\u092a\u094d\u0932\u0947\u092f\u0930 \u0926\u0943\u0936\u094d\u092f", "\u0aaa\u0acd\u0ab2\u0ac7\u0aaf\u0ab0 \u0aa6\u0ac3\u0ab6\u0acd\u0aaf"]
+      "Player view": ["\u092a\u094d\u0932\u0947\u092f\u0930 \u0926\u0943\u0936\u094d\u092f", "\u0aaa\u0acd\u0ab2\u0ac7\u0aaf\u0ab0 \u0aa6\u0ac3\u0ab6\u0acd\u0aaf"],
+      // Round 7655: the five names added above, so the list stays in the page's language.
+      "Star ratings": ["\u0938\u094d\u091f\u093e\u0930 \u0930\u0947\u091f\u093f\u0902\u0917", "\u0ab8\u0acd\u0a9f\u0abe\u0ab0 \u0ab0\u0ac7\u0a9f\u0abf\u0a82\u0a97"],
+      "Channel list": ["\u091a\u0948\u0928\u0932 \u0938\u0942\u091a\u0940", "\u0a9a\u0ac7\u0aa8\u0ab2 \u0ab8\u0ac2\u0a9a\u0abf"],
+      "Channel volumes": ["\u091a\u0948\u0928\u0932 \u0915\u0940 \u0906\u0935\u093e\u091c\u093c\u0947\u0902", "\u0a9a\u0ac7\u0aa8\u0ab2\u0aa8\u0abe \u0a85\u0ab5\u0abe\u0a9c"],
+      "Media shelf": ["\u092e\u0940\u0921\u093f\u092f\u093e \u0936\u0947\u0932\u094d\u092b\u093c", "\u0aae\u0ac0\u0aa1\u0abf\u0aaf\u0abe \u0ab6\u0ac7\u0ab2\u0acd\u0aab"],
+      "Timestamped notes": ["\u091f\u093e\u0907\u092e \u0935\u093e\u0932\u0947 \u0928\u094b\u091f\u094d\u0938", "\u0ab8\u0aae\u0aaf \u0ab8\u0abe\u0aa5\u0ac7\u0aa8\u0ac0 \u0aa8\u0acb\u0a82\u0aa7\u0acb"]
     });
     function measure() {
       var tot = 0, items = [];
