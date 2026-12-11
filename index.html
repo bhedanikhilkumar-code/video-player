@@ -47146,7 +47146,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var ks = Object.keys(mem);
         while (ks.length > 30) delete mem[ks.shift()];
         localStorage.setItem(LPS_KEY, JSON.stringify(mem));
-      } catch (e) {}
+      } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
     }
     var row = document.createElement("div"); row.className = "row"; row.id = "lpSpdMemRow299"; row.style.marginTop = "8px";
     var btn = document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "lpSpdMemBtn299"; btn.setAttribute("aria-pressed", "false");
@@ -47236,7 +47236,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var ks = Object.keys(vmem301);
         while (ks.length > 30) delete vmem301[ks.shift()];
         localStorage.setItem(LPV_KEY, JSON.stringify(vmem301));
-      } catch (e) {}
+      } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
     }
     var row301 = document.createElement("div"); row301.className = "row"; row301.id = "lpVolMemRow301"; row301.style.marginTop = "8px";
     var btn301 = document.createElement("button"); btn301.type = "button"; btn301.className = "chip"; btn301.id = "lpVolMemBtn301"; btn301.setAttribute("aria-pressed", "false");
@@ -47312,7 +47312,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var ks = Object.keys(eqmem302);
         while (ks.length > 30) delete eqmem302[ks.shift()];
         localStorage.setItem(LPEQ_KEY, JSON.stringify(eqmem302));
-      } catch (e) {}
+      } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
     }
     // Round 7546 fix: the tone was keyed by the file's name alone, so a second video with the same name
     // opened with the first one's bass, middle and treble. The size and the last-modified time are part of
