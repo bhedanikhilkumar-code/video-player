@@ -70,6 +70,25 @@ const second=await p.evaluate(()=>({line:document.getElementById('phText').textC
  info:document.getElementById('infoTitle').textContent}));
 assert.ok(second.line.indexOf('second-file.mp4')===0,'after Next the line names the file now playing: '+second.line);
 assert.equal(second.info,'second-file.mp4','and the now-playing title follows it too');
+// A YouTube video takes the dock back: the local file must stop writing its name there.
+await p.evaluate(()=>{const s=document.getElementById('seek');s.max='100';s.value='0';});
+await p.evaluate(()=>{const v=document.getElementById('lpVideo');v.dispatchEvent(new Event('timeupdate'));});
+await p.waitForTimeout(400);
+const yt=await p.evaluate(()=>({ph:document.getElementById('phText').textContent,
+ info:document.getElementById('infoTitle').textContent}));
+assert.equal(yt.info,'','a YouTube video loaded means the dock title is not the local file ('+yt.info+')');
+assert.equal(yt.ph,'Enter a link above to play a video here','and the frame line goes back to its prompt');
+// The other order: the video path has already written its own line there, and the local file must not wipe it.
+await p.evaluate(()=>{const s=document.getElementById('seek');s.max='1';document.getElementById('lpVideo').dispatchEvent(new Event('timeupdate'));});
+await p.waitForTimeout(300);
+await p.evaluate(()=>{const s=document.getElementById('seek');s.max='100';
+ document.getElementById('phText').textContent='Some video \u00b7 0:12 / 3:40';
+ document.getElementById('lpVideo').dispatchEvent(new Event('timeupdate'));});
+await p.waitForTimeout(300);
+const hand=await p.evaluate(()=>({ph:document.getElementById('phText').textContent,
+ info:document.getElementById('infoTitle').textContent}));
+assert.ok(hand.ph.indexOf('Some video')===0,'a line the video path already wrote is left alone ('+hand.ph+')');
+assert.equal(hand.info,'','and the local now-playing title is still dropped there');
 assert.deepEqual(errors,[]);
 console.log('PASS The dock now says "'+playing.ph+'" instead of the link prompt, titles the mini player, follows playback, and restores the prompt when the file is cleared');
 });

@@ -66894,7 +66894,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     var phText = $("phText"), info = $("infoTitle");
     if (!vid || !phText) return;
-    var basePh = phText.textContent, wrote = null, lastLine = "";
+    var basePh = null, wrote = null, lastLine = "";
     function fmtSec3438(x) { x = Math.max(0, Math.floor(x || 0)); var m = Math.floor(x / 60), sec = x % 60; return m + ":" + (sec < 10 ? "0" : "") + sec; }
     // With more than one file chosen, the app plays whichever row is active in its own queue, so the name has
     // to come from that row - reading the first file in the input named the wrong file after Next.
@@ -66906,8 +66906,21 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function paintLocalDock3438() {
       var nm = fileName3438();
       var filesLeft = (function () { var f = $("lpFile"); return !!(f && f.files && f.files.length); })();
-      if (!filesLeft || !nm) {
-        if (wrote !== null) { phText.textContent = basePh; if (info && info.textContent === wrote) info.textContent = ""; wrote = null; lastLine = ""; }
+      // A YouTube video can be loaded while a local file is still open. The dock belongs to that video then, so
+      // the local file stops writing to it - the same `seek.max > 1` test the dock's own time pill uses to know
+      // a real video is loaded.
+      var ytBusy = (function () { var s = $("seek"); return !!(s && Number(s.max) > 1); })();
+      if (!filesLeft || !nm || ytBusy) {
+        if (wrote !== null) {
+          // The prompt is also written by the i18n pass, so it is read back through the same translator: a
+          // language change while a file plays must not leave an English prompt under a Hindi page. basePh is
+          // captured on the first write, not at load, for the same reason.
+          // Only text this line itself wrote is put back: if the video path has already written its own line
+          // there, wiping it would be the same lie in the other direction.
+          if (lastLine && phText.textContent === lastLine) phText.textContent = (typeof window.T === "function" ? window.T(basePh) : "") || basePh;
+          if (info && info.textContent === wrote) info.textContent = "";
+          wrote = null; lastLine = "";
+        }
         return;
       }
       var d = isFinite(vid.duration) ? vid.duration : 0;
@@ -66916,6 +66929,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // stays on the line as its title. The time always keeps its place at the end.
       var shown = nm.length > 40 ? nm.slice(0, 24) + "\u2026" + nm.slice(-14) : nm;
       var line = d > 0 ? shown + " \u00b7 " + fmtSec3438(vid.currentTime) + " / " + fmtSec3438(d) : shown;
+      if (wrote === null) basePh = phText.textContent;
       if (line !== lastLine) { phText.textContent = line; phText.title = nm; lastLine = line; }
       if (info && info.textContent !== nm) info.textContent = nm;
       wrote = nm;
