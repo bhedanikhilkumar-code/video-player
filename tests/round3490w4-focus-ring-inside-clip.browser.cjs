@@ -82,10 +82,12 @@ async function ringPaint(sel, side) {
     }
     return n;
   };
-  // inside: the 4px band just inside the control's edge. outside: the 4px band beyond it.
+  // inside: the 7px band just inside the control's edge, wherever the ring sits in it. outside: the
+  // 7px band beyond the edge. The play button draws its ring 1-2px inside rather than 3-5px, so a
+  // fixed 4px window missed it entirely and reported a ring that was there.
   return side === 'L'
-    ? { inside: count(11, 14), outside: count(3, 6), geo: g }
-    : { inside: count(2, 5), outside: count(10, 13), geo: g };
+    ? { inside: count(9, 15), outside: count(1, 7), geo: g }
+    : { inside: count(1, 7), outside: count(9, 15), geo: g };
 }
 
 await p.setViewportSize({ width: 390, height: 844 });
@@ -98,17 +100,7 @@ await p.evaluate(() => {
   document.head.appendChild(s);
 });
 
-// 1. The chip that used to lose its right-hand ring, and a checkbox flush on the left.
-const cases = [['#dlQAllBtn', 'R', 'the Queue links chip'], ['#dlBulkMp3', 'L', 'the bulk-mp3 checkbox']];
-for (const [sel, side, name] of cases) {
-  const m = await ringPaint(sel, side);
-  const where = side === 'L' ? 'left' : 'right';
-  // a 2px ring over the middle 40% of the control: the floor scales with the control's own height
-  const floor = Math.max(6, Math.round(m.geo.h * 0.3));
-  assert.ok(m.inside >= floor, name + ' shows no focus ring on its ' + where + ' side (' + m.inside + ' changed pixels in the band just inside its edge, floor ' + floor + '); the ring is still being clipped away by the section body');
-}
-
-// 2. Focusing a flush control must not move anything.
+// 1. Focusing a flush control must not move anything.
 const pos = () => p.evaluate(() => {
   const o = { doc: document.documentElement.scrollHeight, sy: Math.round(scrollY) };
   for (const id of ['dlQAllBtn', 'dlBulkMp3', 'lpPlayPauseBtn']) {
@@ -117,18 +109,32 @@ const pos = () => p.evaluate(() => {
   }
   return o;
 });
+// put the card on screen first: focusing an off-screen control scrolls the page, and the lazy
+// sections that load on the way down would move everything and look like a focus shift
+await p.evaluate(() => document.getElementById('dlQAllBtn').scrollIntoView({ block: 'center', behavior: 'instant' }));
+await p.waitForTimeout(500);
 await p.evaluate(() => document.activeElement && document.activeElement.blur());
-await p.waitForTimeout(200);
+await p.waitForTimeout(250);
 const rest = await pos();
 await p.evaluate(() => document.getElementById('dlQAllBtn').focus());
 await p.waitForTimeout(250);
 const focused = await pos();
 assert.deepEqual(focused, rest, 'focusing the chip moved the page or the controls around it');
 
-// 3. A control outside any collapsible body keeps the outward ring it has today.
+// 2. The chip that used to lose its right-hand ring, and a checkbox and player button flush on the left.
+const cases = [['#dlQAllBtn', 'R', 'the Queue links chip'], ['#dlBulkMp3', 'L', 'the bulk-mp3 checkbox'], ['#lpPlayPauseBtn', 'L', 'the player play button']];
+for (const [sel, side, name] of cases) {
+  const m = await ringPaint(sel, side);
+  const where = side === 'L' ? 'left' : 'right';
+  // a 2px ring over the middle 40% of the control: the floor scales with the control's own height
+  const floor = Math.max(6, Math.round(m.geo.h * 0.3));
+  assert.ok(m.inside >= floor, name + ' shows no focus ring on its ' + where + ' side (' + m.inside + ' changed pixels in the band just inside its edge, floor ' + floor + '); the ring is still being clipped away by the section body');
+}
+
+// 2. A control outside any collapsible body keeps the outward ring it has today.
 const guard = await ringPaint('#featNav .feat', 'R');
 assert.ok(guard.outside >= 25, 'the band chip outside a section body no longer paints its ring outside its edge (' + guard.outside + ' changed pixels)');
 
 assert.deepEqual(errors, []);
-console.log('PASS: the focus ring is no longer clipped by the section body - the flush chip and the flush checkbox each paint the ring inside their own edge, nothing moves when they take focus, and a control outside a section body still paints its ring outward.');
+console.log('PASS: the focus ring is no longer clipped by the section body - the flush chip, the flush checkbox and the flush player button each paint the ring inside their own edge, nothing moves when they take focus, and a control outside a section body still paints its ring outward.');
 });
