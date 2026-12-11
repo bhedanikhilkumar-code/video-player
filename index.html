@@ -249,6 +249,10 @@ html.big-text #lpCtl .dl-lab b{font-size:17px}
    with Larger text on. Each one is the only thing that says why a shelf is empty and what to do about it,
    so they follow the setting now. */
 html.big-text .lib-empty{font-size:17px}
+/* Round 3441 (worker 4): at the first or last file in the queue the local card's Previous / Next button is
+   disabled, but it measured exactly like the live one - same colour, border, full opacity, pointer cursor -
+   so a tap did nothing and said nothing. A disabled control in the card now reads as disabled. */
+#lp button:disabled{opacity:.45;cursor:not-allowed}
 html.big-text .listen-eyebrow{font-size:14px}
 html.big-text footer{font-size:16px}
 .vp-key3391{font-size:12px;overflow-wrap:anywhere}
