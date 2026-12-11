@@ -20447,7 +20447,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         secs.push(sv); total += sv; if (sv > 0) watched++;
         if (sv > 0 && (bestI < 0 || sv > secs[bestI])) bestI = k - 1;
       }
-      if (total <= 0) { toast(T("No watch stats yet.")); return; }
+      // Round 3486 fix: the report covers this month only, but an empty month was answered with
+      // "No watch stats yet." - the sentence the whole-panel exports use when the device has
+      // nothing at all. A phone with months of history behind it read that as its stats being gone.
+      // It now uses the month's own words, the same ones the month card shows.
+      if (total <= 0) { toast(T("No watching this month yet.")); return; }
       var dl = function (k) { return new Date(y, m, k).toLocaleDateString(loc, { day: "numeric", month: "short" }); };
       var lines = [];
       lines.push(T("Month report") + " - " + new Date(y, m, 1).toLocaleDateString(loc, { month: "long", year: "numeric" }));
