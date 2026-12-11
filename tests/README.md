@@ -69,6 +69,17 @@ this is the recommended form for every change to index.html, ahead of every
 check listed above, because a stale base breaks here, at the patch step, which
 is the point where corruption would otherwise enter the file.
 
+**A re-apply is a second attempt at writing the patch, not a repeat of it.** When
+a round is rebuilt on current main, every file the round touches has to be
+written again - not just `index.html`. A reset to current main restores the old
+contents of every tracked file, including a test the round edited, so a re-apply
+that rebuilds `index.html` alone ships the product change with the old
+expectation beside it and goes red on the behaviour it was meant to pin. Two
+re-applies lost a piece this way in one night: an edited test expectation, and a
+call left out of a re-applied hunk. Both were caught by a neighbour test, not by
+the re-apply, so run the full neighbour set before the push and treat a red
+there as a missing piece of the patch rather than a stale test.
+
 **Run the measuring tests alone, and re-run every red on its own.** Three at a
 time produced "rgb(198,198,236) is 1.65:1" for a badge-contrast test that passes
 alone in 38 seconds - a plausible number, and exactly the kind of red someone
