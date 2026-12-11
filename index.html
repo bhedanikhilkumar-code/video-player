@@ -34535,13 +34535,23 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
       if(!d||typeof d!=='object'||typeof window.vpConfirm!=='function'){go();return;}
       var fv=Array.isArray(d.favourites)?d.favourites:d.favs;
       var pn=0;(Array.isArray(d.playlists)?d.playlists:[]).forEach(function(p){if(!p||typeof p.name!=='string'||!Array.isArray(p.items))return;var items=p.items.filter(validItem);var same=playlists.some(function(q){return q.name===p.name&&q.items.length===items.length&&q.items.every(function(it,ix){return it.id===items[ix].id;});});if(!same&&playlists.length+pn<PL_MAX)pn++;});
-      var parts=[],a=news(lib.queue,d.queue,50),b=news(lib.favs,fv),c=news(lib.later,d.later,50),h2=news(lib.hist,d.history,histCapMax395());/* Round 7336 fix: the preview trimmed the queue and Watch later counts to their 50-row caps but counted every history row, so a backup promised "History +3" on a device whose history was already at its cap and the import then dropped all three. The history count follows the cap now, like the import does. */
+      // Round 8233: a history row marked keep goes past the cap in the import, so the preview must count it apart
+      // from the rows the cap can refuse - otherwise a device at its cap is told "History +0" and then receives them,
+      // and the refused count claims rows that are not refused at all.
+      var histPlain8233 = 0, histKept8233 = 0, seenH8233 = {};
+      (Array.isArray(d.history) ? d.history : []).forEach(function (x) {
+        if (!validItem(x) || seenH8233[x.id] || findIn(lib.hist, x.id) >= 0) return;
+        seenH8233[x.id] = 1;
+        if (x.keep320 === true) histKept8233++; else histPlain8233++;
+      });
+      var histFits8233 = Math.max(0, histCapMax395() - lib.hist.length);
+      var parts=[],a=news(lib.queue,d.queue,50),b=news(lib.favs,fv),c=news(lib.later,d.later,50),h2=histKept8233 + Math.min(histPlain8233, histFits8233);/* Round 7336 fix: the preview trimmed the queue and Watch later counts to their 50-row caps but counted every history row, so a backup promised "History +3" on a device whose history was already at its cap and the import then dropped all three. The history count follows the cap now, like the import does. Round 8233: and a kept row is counted as one that arrives, because the import lets it past the cap. */
       if(a)parts.push(T('Queue')+' +'+a);if(b)parts.push(T('Favourites')+' +'+b);if(c)parts.push(T('Watch later')+' +'+c);if(pn)parts.push(T('Playlists')+' +'+pn);if(h2)parts.push(T('History')+' +'+h2);
       // Round 8232: rows this device cannot take because a list is already full. news() trims to the cap, so the
       // difference between the trimmed and the untrimmed count is what the cap would refuse.
       var dropQ8232 = news(lib.queue, d.queue) - news(lib.queue, d.queue, 50);
       var dropL8232 = news(lib.later, d.later) - news(lib.later, d.later, 50);
-      var dropH8232 = news(lib.hist, d.history) - news(lib.hist, d.history, histCapMax395());
+      var dropH8232 = Math.max(0, histPlain8233 - histFits8233);
       if(!parts.length && !(dropQ8232 + dropL8232 + dropH8232)){go();return;}
       // Round 8224: the sentence that asks for the decision now carries the count the restore line reports after
       // it - what the file would add, and what it would have to leave out.
