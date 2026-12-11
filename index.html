@@ -16039,10 +16039,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (plFind(nm) >= 0) { plSay(T("A playlist with that name already exists.")); toast(T("A playlist with that name already exists.")); return; }
     if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); toast(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
     var items233 = pool.slice(0, 50).map(function (x) { return { id: x.id, title: x.title || titleFor(x.id) || "" }; });
+    // Round 7394 fix: a search that matched more than 50 videos made a 50-video playlist and said nothing about the
+    // rest, while the .m3u and JSON playlist imports next door have always named their cap drops.
+    var over233 = pool.length - items233.length;
+    var overMsg233 = over233 ? " " + T("A playlist holds up to 50 videos - the other ") + over233 + " " + T("were left out.") : "";
     playlists.push({ name: nm, items: items233 });
     savePlaylists(); renderPlaylists();
-    toast(T("Playlist saved"));
-    plSay(T("Saved") + " \"" + nm + "\"" + T(" with ") + items233.length + " " + (items233.length === 1 ? T("video") : T("videos")) + ".");
+    toast(T("Playlist saved") + overMsg233);
+    plSay(T("Saved") + " \"" + nm + "\"" + T(" with ") + items233.length + " " + (items233.length === 1 ? T("video") : T("videos")) + "." + overMsg233);
   });
 
   // Recent searches (round 140): the library search box remembers the last few searches on
