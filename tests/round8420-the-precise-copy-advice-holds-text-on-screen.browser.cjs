@@ -3,6 +3,16 @@
 // other sentence ("Could not copy. Try again.") because nothing of theirs is on screen. This test drives each
 // of the nine, refuses the clipboard on both routes, and asserts the claim it makes: a holder on screen, and
 // the text it names inside it. Round 8420.
+//
+// Which half is which. Eight of the nine are driven here end to end: the four recap boxes, the session run
+// sheet's list, the handoff dialog, the QR dialog and the chapter list. The ninth, share from this chapter,
+// is read from source instead. Its rows come from the chapter fetch and it needs the loaded player's
+// duration, both of which the harness refuses, so the chip never paints and its handler returns before it
+// copies. What that leaves unproven is the call itself, not the dialog: the dialog is the same vpAsk the
+// handoff chip calls, and the handoff chip is driven above with that dialog on screen and the link inside it.
+// The options it passes are compared with the handoff chip's, so the only gap left is the one line joining
+// the chapter chip to that call. A stub player would close none of it - it would prove the stub's duration,
+// not the app's - and it would add a second thing that can drift from the real player.
 const assert = require('node:assert/strict');
 const PRECISE = /select the text and copy it by hand/;
 const VIDEO = 'dQw4w9WgXcQ';
@@ -111,6 +121,15 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   assert.match(chapShare, /Could not copy - select the text and copy it by hand/, 'the chapter-link refusal keeps the precise sentence');
   assert.match(chapShare, /if \(!ok && typeof window\.vpAsk === "function"\) window\.vpAsk\(T\("Copy this link"\), link, \{ readonly: true, okLabel: T\("Done"\) \}\)/,
     'and shows the link it names, so the advice can be followed: ' + JSON.stringify(chapShare.slice(0, 200)));
+  // The other half: the dialog it calls is the one the handoff chip calls, and that one is driven above.
+  const handoffSrc = src.slice(src.indexOf('vpCopySafe(link,function(ok){'), src.indexOf('vpCopySafe(link,function(ok){') + 400);
+  const opts = (t) => (/\(([^)]*readonly[^)]*)\)/.exec(t) || [])[1];
+  assert.equal(opts(chapShare), opts(handoffSrc),
+    'the chapter chip opens the same read-only dialog with the same button as the handoff chip: ' + JSON.stringify([opts(chapShare), opts(handoffSrc)]));
+  assert.equal(typeof (await p.evaluate(() => typeof window.vpAsk)), 'string', 'vpAsk is a live global, not a name in a comment');
+  const handoffHeld = results.find((r) => r.name === 'handoff link');
+  assert.ok(handoffHeld && handoffHeld.held && handoffHeld.held.onScreen && handoffHeld.held.len > 0,
+    'the dialog the chapter chip calls was shown on screen with the link inside it by the driven handoff path: ' + JSON.stringify(handoffHeld && handoffHeld.held));
   results.push({ name: 'share from this chapter', mounted: 'source-checked', sourceOnly: true });
 
   // Copy the chapter list of a local file. The list is on screen as li.ch-item rows beside the chip,
