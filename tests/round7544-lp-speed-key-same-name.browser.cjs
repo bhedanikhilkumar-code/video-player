@@ -1,7 +1,7 @@
-// Round 3374: "Remember speed per file" keyed the speed by the file's name alone, so a second video
+// Round 7544: "Remember speed per file" keyed the speed by the file's name alone, so a second video
 // that happens to share the name (a "video.mp4" from another folder) opened at the first one's speed
 // instead of the speed the player was at. The key carries the size and the last-modified time too.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round3374-lp-speed-key-same-name.browser.cjs
+// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7544-lp-speed-key-same-name.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,pick,errors,bytes})=>{
   await boot();

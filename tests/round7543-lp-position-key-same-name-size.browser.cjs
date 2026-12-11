@@ -1,8 +1,8 @@
-// Round 3373: the local resume position was keyed by the file's name and byte size only, so two
+// Round 7543: the local resume position was keyed by the file's name and byte size only, so two
 // different videos that happen to share both (a "video.mp4" downloaded twice, same length) shared
 // one resume point: opening the second jumped to where the first was left. The key carries the
 // file's last-modified time too, so the same file still resumes and a different file does not.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round3373-lp-position-key-same-name-size.browser.cjs
+// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7543-lp-position-key-same-name-size.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,pick,errors,bytes})=>{
   await boot();

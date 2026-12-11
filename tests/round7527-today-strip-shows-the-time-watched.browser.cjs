@@ -1,0 +1,38 @@
+const assert = require('node:assert/strict');
+require('./round538-harness.cjs')(async ({ p, boot }) => {
+  const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const today = dk(new Date());
+  const run = async (secs) => {
+    await p.evaluate((s) => {
+      localStorage.setItem('vp-stats.v1', JSON.stringify({ total: s.secs, plays: 1, firstDay: s.today, videos: { aaa: { secs: s.secs, plays: 1, title: 'A' } }, days: { [s.today]: s.secs }, hours: { 21: s.secs } }));
+      localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true, badgesSeed: true, badges: {}, goalMin: 15 }));
+    }, { secs, today });
+    await p.setViewportSize({ width: 390, height: 1200 });
+    await boot();
+    await p.evaluate(() => { const b = document.getElementById('statsBtn'); if (b) b.click(); document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
+    await p.waitForTimeout(350);
+    return p.evaluate(() => ({
+      card: (document.getElementById('goalStatus') || {}).textContent.replace(/\s+/g, ' ').trim(),
+      strip: (document.getElementById('todayStripTx') || {}).textContent.replace(/\s+/g, ' ').trim(),
+    }));
+  };
+
+  // Round 7527: the strip under the player repeats the card's daily goal line (round 7518) but capped
+  // the watched time at the goal, so a day of 30 min against a 15 min goal read "Today: 15 min / 15
+  // min" on the strip and "30 min / 15 min" on the card. That is the capped figure round 3420 took off
+  // the card. The strip shows the time actually watched now.
+  const over = await run(1800);
+  assert.match(over.card, /Today: 30 min \/ 15 min/, 'sanity: the card shows the time watched, got ' + JSON.stringify(over.card));
+  assert.match(over.strip, /Today: 30 min \/ 15 min/, 'the strip says the same as the card, got ' + JSON.stringify(over.strip));
+  assert.match(over.strip, /\(100%\)/, 'and the percentage still stops at 100%, got ' + JSON.stringify(over.strip));
+
+  const aBitOver = await run(950);
+  assert.match(aBitOver.strip, /Today: 16 min \/ 15 min/, 'got ' + JSON.stringify(aBitOver.strip));
+
+  // At and under the goal nothing changes.
+  const exact = await run(900);
+  assert.match(exact.strip, /Today: 15 min \/ 15 min \(100%\)/, 'got ' + JSON.stringify(exact.strip));
+  const under = await run(600);
+  assert.match(under.strip, /Today: 10 min \/ 15 min \(67%\)/, 'got ' + JSON.stringify(under.strip));
+  assert.doesNotMatch(under.strip, /Goal reached!/, 'got ' + JSON.stringify(under.strip));
+});

@@ -1,7 +1,7 @@
-// Round 3376: "Remember EQ per file" keyed the bass/middle/treble by the file's name alone, so a second
+// Round 7546: "Remember EQ per file" keyed the bass/middle/treble by the file's name alone, so a second
 // video that happens to share the name opened with the first one's tone instead of the tone the player
 // was set to. The key carries the size and the last-modified time too, like the speed, volume and resume keys.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round3376-lp-eq-key-same-name.browser.cjs
+// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7546-lp-eq-key-same-name.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,pick,errors,bytes})=>{
   await boot();
