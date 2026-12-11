@@ -77,8 +77,12 @@ const geo = await p.evaluate(() => {
 });
 assert.ok(!geo.missing, 'the sheet has no footer bar around its Close button');
 assert.ok(geo.foot.h > 20, 'the footer bar has no height (' + geo.foot.h + ')');
-assert.ok(geo.foot.right - geo.foot.left >= geo.contentWidth - 6,
-  'the footer bar is narrower than the card\'s text column (' + (geo.foot.right - geo.foot.left) + ' vs ' + geo.contentWidth + ')');
+// Round 3501 (worker 4): the bar has to reach the card's own edges, or a strip along the bottom shows the
+// next row sliding under it.
+assert.ok(geo.foot.right - geo.foot.left >= (geo.card.right - geo.card.left) - 4,
+  'the footer bar is narrower than the card (' + (geo.foot.right - geo.foot.left) + ' vs ' + (geo.card.right - geo.card.left) + ')');
+assert.ok(Math.abs(geo.foot.bottom - geo.card.bottom) <= 3,
+  'the footer stops ' + (geo.card.bottom - geo.foot.bottom) + 'px above the card\'s bottom edge');
 assert.ok(/gradient/.test(geo.bg), 'the footer bar has no background of its own: ' + geo.bg);
 assert.ok(/blur/.test(geo.filter || ''), 'the footer bar has no glass behind it: ' + geo.filter);
 assert.ok(geo.close.h >= 44, 'the Close button fell under 44px (' + geo.close.h + ')');
@@ -93,13 +97,17 @@ for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) ls.push
 ls.sort((a, b) => a - b);
 const median = ls[Math.floor(ls.length / 2)];
 let glyph = 0, counted = 0;
-for (let y = 0; y < img.height; y++) {
+// sample the middle band only: the card's rounded corners are outside the bar's paint and would read as
+// "not background" for a reason that has nothing to do with the row behind the bar
+const y0 = Math.round(img.height * 0.25), y1 = Math.round(img.height * 0.75);
+for (let y = y0; y < y1; y++) {
   for (let x = 0; x < img.width; x++) {
     const px = geo.foot.left + x, py = geo.foot.top + y;
     // skip the pill itself: it is allowed to be a different colour
-    if (px >= geo.close.left - 2 && px <= geo.close.right + 2 && py >= geo.close.top - 2 && py <= geo.close.bottom + 2) continue;
+    // skip the pill and the reach of its shadow, so the metric is about the bar, not the button
+    if (px >= geo.close.left - 18 && px <= geo.close.right + 18 && py >= geo.close.top - 10 && py <= geo.close.bottom + 10) continue;
     counted++;
-    if (Math.abs(lum(img.at(x, y)) - median) > 0.12) glyph++;
+    if (Math.abs(lum(img.at(x, y)) - median) > 0.05) glyph++;
   }
 }
 const frac = glyph / counted;
