@@ -19,11 +19,10 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.evaluate(() => { window.vpConfirm = null; });
   const loaded = p.waitForEvent('load').catch(() => {});
   await p.locator('#libImportFile').setInputFiles({ name: 'dl.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
-  const msg = await p.evaluate(() => new Promise(resolve => {
-    const el = document.getElementById('libBackupMsg'), seen = [];
-    new MutationObserver(() => { seen.push(el.textContent); if (/Downloads restored/.test(el.textContent)) resolve(el.textContent); }).observe(el, { childList: true, characterData: true, subtree: true });
-    setTimeout(() => resolve(seen.join(' | ')), 1800);
-  }));
+  // Round 7650: the restore line names what a person would miss and counts the rest, so this store is named
+  // in the ledger kept on the device rather than in the line itself.
+  await p.waitForTimeout(2200);
+  const msg = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');
   assert.match(msg, /Downloads restored: 3/, 'the count follows the ten kept rows: ' + msg);
   await loaded; await p.waitForFunction(() => window.__vpMainOk325);
   const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('vp-dl-hist') || '[]'));

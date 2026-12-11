@@ -16,12 +16,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const loaded = p.waitForEvent('load');
   await p.locator('#libImportFile').setInputFiles({ name: 'bin.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   // A bin-only backup imports straight away and then reloads to apply, so read the result first.
-  const msg = await p.evaluate(() => new Promise(resolve => {
-    const el = document.getElementById('libBackupMsg'), seen = [];
-    new MutationObserver(() => { seen.push(el.textContent); if (/Recently removed restored/.test(el.textContent)) resolve(el.textContent); }).observe(el, { childList: true, characterData: true, subtree: true });
-    setTimeout(() => resolve(seen.join(' | ')), 1800);
-  }));
-  assert.match(msg, /Recently removed restored: 1/, 'the import result names the bin rows: ' + msg);
+  await p.waitForTimeout(2200);
+  // Round 7650: the restore line names what a person would miss and counts the rest, so the bin row is named in
+  // the ledger kept on the device rather than in the line itself.
+  const msg = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');
+  assert.match(msg, /Recently removed restored: 1/, 'the restore ledger names the bin rows: ' + msg);
   await loaded; await p.waitForFunction(() => window.__vpMainOk325);
   assert.deepEqual(errors, []);
   console.log('PASS the bin rows are named in the export summary and in the import result');

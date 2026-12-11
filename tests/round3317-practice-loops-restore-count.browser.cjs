@@ -17,11 +17,10 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot();
   const loaded = p.waitForEvent('load').catch(() => {});
   await p.locator('#libImportFile').setInputFiles({ name: 'loops.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
-  const msg = await p.evaluate(() => new Promise(resolve => {
-    const el = document.getElementById('libBackupMsg'), seen = [];
-    new MutationObserver(() => { seen.push(el.textContent); if (/Practice loops restored/.test(el.textContent)) resolve(el.textContent); }).observe(el, { childList: true, characterData: true, subtree: true });
-    setTimeout(() => resolve(seen.join(' | ')), 1800);
-  }));
+  // Round 7650: the restore line names what a person would miss and counts the rest, so this store is named
+  // in the ledger kept on the device rather than in the line itself.
+  await p.waitForTimeout(2200);
+  const msg = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');
   assert.match(msg, /Practice loops restored: 1/, 'the import result names the practice loops: ' + msg);
   await loaded; await p.waitForFunction(() => window.__vpMainOk325);
   const back = await p.evaluate(() => localStorage.getItem('vp-practice-loops.v1') || '');
