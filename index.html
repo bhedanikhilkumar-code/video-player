@@ -16792,6 +16792,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (plHidRow5658) plHid5658++;
         var ok = scoped && hit5557 && !plHidRow5658;
         li.style.display = ok ? "" : "none";
+        // Round 5674: the other lists record this box's verdict on the row; playlists did not, so the
+        // card's find box counted a card the search had hidden as visible and its "both boxes" line
+        // could never appear from the search side.
+        if (li.dataset) li.dataset.libhide = hit5557 ? "" : "1";
         if (ok) { shown++; n++; }
       });
       // Round 5635 fix: the playlists card keeps its heading and its tools while the search box
@@ -16824,6 +16828,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       }
       if (q && scoped && n) parts.push(part5555(plList, "Playlists", n));
       plShown5641 = n;
+      // Round 5674: the card's find box kept its "both boxes" line from the last time it was typed in,
+      // so a search typed afterwards left the card with no explanation at all while the summary above
+      // blamed the word. It is recomputed here, from the state this pass has just written.
+      if (typeof window.__plFilterMsgRefresh5658 === "function") window.__plFilterMsgRefresh5658();
     }
     var contUl = $("continueList");
     if (contUl && typeof continueItems !== "undefined" && continueItems) {
@@ -16993,6 +17001,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // match the queue filter hides from another scope is answered by the "Search all lists" chip, whose
     // tap clears that box; the line still stops blaming the word.
     var qfElsewhere5673 = qfHidAny5673 > 0 && qfHid5634 === 0;
+    // Round 5674: the playlists card has a find box of its own, and when that box is what hides the
+    // only match the card says so while the line above said "Nothing matches. Try another word."
+    // about a word that does match - two surfaces describing one empty state, the louder one naming
+    // the wrong cause. The line names the filters now, and the card names which one.
+    var plHidElse5674 = plHid5658 > 0;
     if (lenOffBtn5556) {
       lenOffBtn5556.hidden = !deadEnd5556;
       lenOffBtn5556.style.display = deadEnd5556 ? "" : "none";
@@ -17026,7 +17039,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // the line says so and the chip says which one to turn off.
     var sq5636 = q ? sqParse259(q) : null;
     var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T(wordless5636 ? "Nothing matches these rules." : ((deadEnd5556 || qfElsewhere5673) ? "Nothing matches while these filters are on." : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : "Nothing matches. Try another word."))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
+    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T(wordless5636 ? "Nothing matches these rules." : ((deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? "Nothing matches while these filters are on." : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : "Nothing matches. Try another word."))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
     qfHid5634Last = qfHid5634;
     qfHidAny5673Last = qfHidAny5673;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
@@ -36915,9 +36928,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // attribute, so rows the filter marked hidden stayed on screen. Force it.
       + "#plList .pl-item[hidden]{display:none!important}";
     document.head.appendChild(stF);
-    function plFApply() {
+    // Round 5674: the counting and the line live here so the library search can ask for them again
+    // after it has written its own verdict on the rows - this reads the state, it never repaints, so
+    // there is no loop back into the search.
+    function plFMsg() {
       var q = (inp.value || "").trim().toLowerCase();
-      inp.hidden = !(typeof playlists !== "undefined" && playlists && playlists.length >= 4) && !q;
       // Round 5658: this box used to count its own matches, so it could say nothing over an
       // empty card when the library search was the one hiding its match, and the search could
       // count a playlist this box was hiding. Each box now records its verdict on the row and
@@ -36925,16 +36940,28 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var shown = 0, visible = 0, total = 0;
       Array.prototype.forEach.call(list.children, function (li) {
         var ix = li.getAttribute("data-playlist-index");
-        if (ix == null) { li.hidden = false; return; }
-        var pl = playlists[Number(ix)]; if (!pl) { li.hidden = false; return; }
+        if (ix == null) return;
+        var pl = playlists[Number(ix)]; if (!pl) return;
         total++;
-        var show = !q || (pl.name || "").toLowerCase().indexOf(q) >= 0;
-        li.hidden = !show; if (show) shown++;
-        if (li.dataset) li.dataset.plfhide = show ? "" : "1";
-        if (show && !(li.dataset && li.dataset.libhide === "1")) visible++;
+        if (!li.hidden) shown++;
+        if (!li.hidden && !(li.dataset && li.dataset.libhide === "1")) visible++;
       });
       msg.hidden = !(q && total > 0 && shown === 0) && !(q && total > 0 && shown > 0 && visible === 0);
       if (!msg.hidden) msg.textContent = shown === 0 ? T("No playlist matches.") : T("No playlist matches both the search and the find box.");
+    }
+    window.__plFilterMsgRefresh5658 = plFMsg;
+    function plFApply() {
+      var q = (inp.value || "").trim().toLowerCase();
+      inp.hidden = !(typeof playlists !== "undefined" && playlists && playlists.length >= 4) && !q;
+      Array.prototype.forEach.call(list.children, function (li) {
+        var ix = li.getAttribute("data-playlist-index");
+        if (ix == null) { li.hidden = false; return; }
+        var pl = playlists[Number(ix)]; if (!pl) { li.hidden = false; return; }
+        var show = !q || (pl.name || "").toLowerCase().indexOf(q) >= 0;
+        li.hidden = !show;
+        if (li.dataset) li.dataset.plfhide = show ? "" : "1";
+      });
+      plFMsg();
       if (typeof applyLibSearch === "function") { try { applyLibSearch(); } catch (e) {} }
     }
     inp.addEventListener("input", plFApply);
