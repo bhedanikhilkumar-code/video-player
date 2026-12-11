@@ -71275,7 +71275,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     ov.setAttribute("role", "dialog");
     ov.setAttribute("aria-modal", "true");
     ov.setAttribute("aria-labelledby", "scHelpTitle");
-    ov.innerHTML = '<div class="sc-help-card"><h2 id="scHelpTitle"></h2><ul class="sc-help-list">' + (ul ? ul.innerHTML : "") + '</ul><button type="button" id="scHelpClose" class="sc-help-close"></button></div>';
+    ov.innerHTML = '<div class="sc-help-card"><h2 id="scHelpTitle"></h2>'
+      + '<input type="search" id="scSheetFind" class="chip" style="width:100%;box-sizing:border-box;margin:8px 0 6px">'
+      + '<p class="hint" id="scSheetFindNone" hidden></p>'
+      + '<p class="hint" id="scSheetFindCount" hidden></p>'
+      + '<ul class="sc-help-list">' + (ul ? ul.innerHTML : "") + '</ul>'
+      + '<button type="button" id="scHelpClose" class="sc-help-close"></button></div>';
     // Round 5915 fix (w2): the sheet lists the app's own keys and said nothing about the keys
     // the reader added, so the one place to look up a shortcut was the one place their own
     // keys were missing. The list of them goes at the end of the sheet.
@@ -71288,6 +71293,40 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       }).join(", ");
       ov.querySelector(".sc-help-list").appendChild(ownLi5915);
     }
+    // Round 6061 new (w2): the sheet is 57 rows in a modal, and the box that filters it lives in the
+    // Settings panel behind the sheet, where the modal keeps the focus out. The sheet gets its own
+    // box, and its list starts whole: opening the sheet while the panel's box had a word in it used
+    // to copy that word's hidden rows into the sheet, leaving a one-row list with no way to widen it.
+    // The panel's empty note is translated through its own selector table, not through T(), so the
+    // sheet's note needs its words here or it stays English in Hindi and Gujarati.
+    window.vpTrAdd({
+      "No shortcut matches that.": ["इससे मिलता कोई शॉर्टकट नहीं.", "એનાથી મળતું કોઈ શોર્ટકટ નથી."]
+    });
+    var find6061 = ov.querySelector("#scSheetFind"), none6061 = ov.querySelector("#scSheetFindNone"),
+      count6061 = ov.querySelector("#scSheetFindCount"), list6061 = ov.querySelector(".sc-help-list"),
+      card6061 = ov.querySelector(".sc-help-card");
+    [].forEach.call(list6061.children, function (li) { li.hidden = false; });
+    find6061.setAttribute("placeholder", T("Find a shortcut"));
+    find6061.setAttribute("aria-label", T("Find a shortcut"));
+    none6061.textContent = T("No shortcut matches that.");
+    var apply6061 = function () {
+      var q = (find6061.value || "").trim().toLowerCase(), shown = 0;
+      [].forEach.call(list6061.children, function (li) {
+        var hit = !q || (li.textContent || "").toLowerCase().indexOf(q) >= 0
+          || (li.getAttribute("data-en5975") || "").toLowerCase().indexOf(q) >= 0;
+        li.hidden = !hit;
+        if (hit) shown++;
+      });
+      none6061.hidden = !q || shown > 0;
+      count6061.hidden = !q;
+      if (q) count6061.textContent = T("Showing {n} of {t} shortcuts.").replace("{n}", String(shown)).replace("{t}", String(list6061.children.length));
+      if (card6061) card6061.scrollTop = 0;
+    };
+    find6061.addEventListener("input", apply6061);
+    // A word in the box is cleared first, as in the panel's box; an empty box lets Escape close.
+    find6061.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && find6061.value) { e.stopPropagation(); find6061.value = ""; apply6061(); }
+    });
     ov.querySelector("#scHelpTitle").textContent = T("Keyboard shortcuts");
     var btn = ov.querySelector("#scHelpClose");
     btn.textContent = T("Close");

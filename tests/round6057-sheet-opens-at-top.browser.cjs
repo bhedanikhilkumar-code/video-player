@@ -20,7 +20,9 @@ assert.equal(s.scrollTop,0,'the sheet opens at the top, got scrollTop '+s.scroll
 assert.equal(s.firstVisible,true,'the first row is on screen when the sheet opens');
 assert.equal(s.activeIn,true,'the focus lands inside the sheet');
 await p.keyboard.press('Tab');
-assert.equal(await p.evaluate(()=>document.activeElement&&document.activeElement.id),'scHelpClose','one Tab reaches Close');
+assert.equal(await p.evaluate(()=>document.activeElement&&document.activeElement.id),'scSheetFind','one Tab reaches the sheet find box (added in round 6061)');
+await p.keyboard.press('Tab');
+assert.equal(await p.evaluate(()=>document.activeElement&&document.activeElement.id),'scHelpClose','and one more reaches Close');
 await p.keyboard.press('Enter');
 await p.waitForTimeout(300);
 assert.equal(await p.evaluate(()=>!!document.getElementById('scHelpOverlay')),false,'Enter on Close closes the sheet');
