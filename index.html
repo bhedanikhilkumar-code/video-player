@@ -15385,6 +15385,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Turn off the filters": ["फ़िल्टर बंद करें", "ફિલ્ટર બંધ કરો"],
     "Clear the queue filter": ["कतार फ़िल्टर साफ़़ करें", "કતાર ફિલ્ટર સાફ કરો"],
     "Clear the queue's Filter box so every match can show": ["कतार का फ़िल्टर बॉक्स साफ़़ करें ताकि हर मैच दिख सके", "કતારનું ફિલ્ટર બોક્સ સાફ કરો જેથી દરેક મેલ દેખાય"],
+    "No playlist matches this search.": ["इस खोज से कोई प्लेलिस्ट नहीं मिली.", "આ શોધ સાથે કોઈ પ્લેલિસ્ટ મળી નથી."],
     "Turn off every filter so every match can show": ["हर फ़िल्टर बंद करें ताकि हर मैच दिख सके", "બધા ફિલ્ટર બંધ કરો જેથી દરેક મેલ દેખાય"],
     "Turn off Hide shorts, Only unwatched and Only rated so every match can show": ["हाइड शॉर्ट्स, सिर्फ अनदेखे और सिर्फ रेटेड बंद करें ताकि हर मैच दिख सके", "હાઇડ શોર્ટ્સ, ફક્ત ન જોયેલા અને ફક્ત રેટ કરેલા બંધ કરો જેથી દરેક મેળ દેખાય"],
     "Turn off the length filters so every match can show": ["लंबाई के फ़िल्टर बंद करें ताकि हर मैच दिख सके", "લંબાઈના ફિલ્ટર બંધ કરો જેથી દરેક મેચ દેખાય"],
@@ -16084,13 +16085,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     filt(favList, favView(), "favs", "Favourites");
     filt(histList, histView(), "hist", "History");
     if (plList && typeof playlists !== "undefined" && playlists) {
-      var scoped = inScope("playlists"), n = 0;
+      var scoped = inScope("playlists"), n = 0, plTotal5635 = 0;
       Array.prototype.forEach.call(plList.children, function (li) {
         if (li.querySelector && li.querySelector(".lib-empty")) return;
         var plIndex = Number(li.dataset.playlistIndex);
         var pl = Number.isInteger(plIndex) ? playlists[plIndex] : null;
         if (!pl) return;
-        if (scoped) total++;
+        if (scoped) { total++; plTotal5635++; }
         var hay = pl.name.toLowerCase();
         pl.items.forEach(function (x) { hay += " " + (x.title || "").toLowerCase() + " " + x.id + " " + customName480(x.id).toLowerCase(); if (libSearchNotes202 && typeof notes !== "undefined" && notes && typeof notes[x.id] === "string") hay += " " + notes[x.id].toLowerCase(); });
         var sp259 = q ? sqParse259(q) : null;
@@ -16101,6 +16102,34 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         li.style.display = ok ? "" : "none";
         if (ok) { shown++; n++; }
       });
+      // Round 5635 fix: the playlists card keeps its heading and its tools while the search box
+      // has text (round 5631), so a search that matched no playlist left "Saved playlists (1)"
+      // over an empty space with nothing saying why, while the summary above listed no
+      // playlists at all and the page disagreed with itself. The card now says the search is
+      // what emptied it, and drops the line again the moment a playlist matches or the box is
+      // cleared. It sits between the heading and the list, not in the list, so the rows and
+      // cards other features add to that list are left alone and the line still reads as the
+      // card's own empty state.
+      var plEmpty5635 = $("plNomatch5635");
+      if (q && scoped && !n && plTotal5635) {
+        if (!plEmpty5635) {
+          plEmpty5635 = document.createElement("p");
+          plEmpty5635.id = "plNomatch5635";
+          plEmpty5635.className = "hint pl-nomatch5635";
+          plEmpty5635.setAttribute("role", "status");
+          // The heading's own wrapper when there is one, so the line reads directly under
+          // "Saved playlists" instead of under the stack of cards other features insert above
+          // the list; the list itself is the fallback.
+          var plHead5635 = $("lhPlaylists");
+          var plWrap5635 = plHead5635 && plHead5635.parentNode && plHead5635.parentNode.classList && plHead5635.parentNode.classList.contains("lib-head") ? plHead5635.parentNode : null;
+          if (plWrap5635 && plWrap5635.parentNode) plWrap5635.parentNode.insertBefore(plEmpty5635, plWrap5635.nextSibling);
+          else plList.parentNode.insertBefore(plEmpty5635, plList);
+        }
+        plEmpty5635.textContent = T("No playlist matches this search.");
+        plEmpty5635.style.display = "";
+      } else if (plEmpty5635) {
+        plEmpty5635.style.display = "none";
+      }
       if (q && scoped && n) parts.push(part5555(plList, "Playlists", n));
     }
     var contUl = $("continueList");
