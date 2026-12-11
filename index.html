@@ -20099,14 +20099,26 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // app shell and saved library pictures quietly held 44 MB in the Cache API (measured
     // live) - exactly the number someone checks before trusting this device with no backup.
     // The browser's own estimate adds the cached part after the lists size.
+    // Round 8127 (w2): this line counted the vp- lists and, since round 460, the cached shell - and
+    // nothing else. The three biggest things the app can hold are in IndexedDB: the offline file shelf
+    // (20 files, 250 MB by its own limit), the frame gallery and the remembered-file handles. So a
+    // device holding two megabytes of saved offline files still read "App data on this device: 3.9 KB",
+    // out by more than a thousand times in the one place a person looks before clearing something.
+    // IndexedDB is its own part of the line now, beside the caches, and the parts are joined so the
+    // line stays one sentence whichever of them this browser reports.
+    function fmt8127(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
     if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (est) {
-      var extra = est && est.usageDetails && Number(est.usageDetails.caches);
-      if (!(extra > 0)) return;
-      var csize = extra >= 1048576 ? (extra / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(extra / 1024)) + " KB";
-      el.textContent = T("App data on this device: {size}").replace("{size}", size) + " \u00b7 " + T("offline app and pictures: {size}").replace("{size}", csize);
+      var d = (est && est.usageDetails) || {}, parts = [];
+      var cached = Number(d.caches);
+      if (cached > 0) parts.push(T("offline app and pictures: {size}").replace("{size}", fmt8127(cached)));
+      var idb = Number(d.indexedDB);
+      if (idb > 0) parts.push(T("saved files and frames: {size}").replace("{size}", fmt8127(idb)));
+      if (!parts.length) return;
+      el.textContent = T("App data on this device: {size}").replace("{size}", size) + " \u00b7 " + parts.join(" \u00b7 ");
     }).catch(function () {});
   }
   Object.assign(TR_MSG, { "offline app and pictures: {size}": ["\u0911\u092b\u093c\u0932\u093e\u0907\u0928 \u0910\u092a \u0914\u0930 \u091a\u093f\u0924\u094d\u0930: {size}", "\u0a91\u0aab\u0ab2\u0abe\u0a87\u0aa8 \u0a8f\u0aaa \u0a85\u0aa8\u0ac7 \u0a9a\u0abf\u0aa4\u0acd\u0ab0\u0acb: {size}"] });
+  Object.assign(TR_MSG, { "saved files and frames: {size}": ["सेव की फ़ाइलें और फ़्रेम: {size}", "સાચવેલી ફાઇલો અને ફ્રેમ: {size}"] });
   Object.assign(TR_MSG, { "Could not snooze this reminder: browser storage is full or blocked. Export a backup to free the space.": ["यह याद दिलाना टाला नहीं जा सका: ब्राउज़र में जगह भरी या बंद है. जगह खाली करने के लिए बैकअप निकालें.", "આ યાદ ટાળી શકાઈ નહીં: બ્રાઉઝરમાં જગ્યા ભરાયેલી કે બ્લોક છે. જગ્યા ખાલી કરવા બૅકઅપ નિકાસ કરો."] });
   (window.__relang = window.__relang || []).push(dataSizePaint);
   dataSizePaint();
