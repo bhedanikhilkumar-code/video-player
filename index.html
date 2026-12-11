@@ -70754,6 +70754,165 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     while (ks.length > 60) { delete o[ks.shift()]; }
     try { localStorage.setItem(SUBOFFKEY6006, JSON.stringify(o)); } catch (e) {}
   }
+  // Round 6008 fix (w2): a runtime sweep of every literal T("...") key in both languages found 38
+  // strings that fell back to English in Hindi and Gujarati - the playlist lock, mark-unwatched,
+  // playlist sort, playlist note, playlist restore and the watch-stats card. T() falls back to the
+  // key, so nothing threw; the reader just saw English mid-sentence. BPM and RMS (dBFS) are left
+  // alone on purpose: they are units, not words.
+  window.vpTrAdd({
+  "Playback hiccup - trying the video again once...": [
+    "प्लेबैक में रुकावट - वीडियो एक बार फिर आज़मा रहे हैं...",
+    "પ્લેબેકમાં અડચણ - વિડિયો ફરી એક વાર પ્રયત્ન કરી રહ્યા છીએ..."
+  ],
+  "🔒 Locked": [
+    "🔒 लॉक है",
+    "🔒 લૉક છે"
+  ],
+  "🔓 Lock": [
+    "🔓 लॉक करें",
+    "🔓 લૉક કરો"
+  ],
+  "Locked:": [
+    "लॉक है:",
+    "લૉક છે:"
+  ],
+  "Rename, Delete and removing videos need Unlock first.": [
+    "नाम बदलने, हटाने और वीडियो निकालने के लिए पहले अनलॉक करें.",
+    "નામ બદલવા, કાઢી નાખવા અને વિડિયો દૂર કરવા માટે પહેલાં અનલૉક કરો."
+  ],
+  "Unlocked:": [
+    "अनलॉक हुआ:",
+    "અનલૉક થયું:"
+  ],
+  "Queue replaced with the shuffled playlist": [
+    "कतार को शफल प्लेलिस्ट से बदल दिया",
+    "કતારને શફલ પ્લેલિસ્ટથી બદલી દીધી"
+  ],
+  "↺ Mark unwatched": [
+    "↺ बिना देखा हुआ मार्क करें",
+    "↺ ન જોયું એમ માર્ક કરો"
+  ],
+  "Everything in this playlist is unwatched.": [
+    "इस प्लेलिस्ट में सब कुछ बिना देखा है.",
+    "આ પ્લેલિસ્ટમાં બધું ન જોયું છે."
+  ],
+  "Marked as unwatched": [
+    "बिना देखा हुआ मार्क किया",
+    "ન જોયું એમ માર્ક કર્યું"
+  ],
+  "Play some videos in this playlist first - at least 2 with a play count are needed to sort.": [
+    "पहले इस प्लेलिस्ट में कुछ वीडियो चलाएं - सॉर्ट करने के लिए कम से कम 2 ऐसे वीडियो चाहिए जिनकी गिनती हो.",
+    "પહેલાં આ પ્લેલિસ્ટમાં થોડા વિડિયો ચલાવો - ગોઠવવા માટે ઓછામાં ઓછા 2 વિડિયો જેની ગણતરી હોય એ જરૂરી છે."
+  ],
+  "Playlist sorted: most played first": [
+    "प्लेलिस्ट सॉर्ट हुई: सबसे ज़्यादा चले पहले",
+    "પ્લેલિસ્ટ ગોઠવાઈ: સૌથી વધુ ચાલેલા પહેલા"
+  ],
+  "Playlist sorted: least played first": [
+    "प्लेलिस्ट सॉर्ट हुई: सबसे कम चले पहले",
+    "પ્લેલિસ્ટ ગોઠવાઈ: સૌથી ઓછા ચાલેલા પહેલા"
+  ],
+  "➕ Queue playlist unwatched": [
+    "➕ प्लेलिस्ट के बिना देखे वीडियो कतार में डालें",
+    "➕ પ્લેલિસ્ટના ન જોયેલા વિડિયો કતારમાં ઉમેરો"
+  ],
+  "Everything in this playlist is watched or already queued.": [
+    "इस प्लेलिस्ट में सब कुछ देखा जा चुका है या पहले से कतार में है.",
+    "આ પ્લેલિસ્ટમાં બધું જોઈ લીધું છે અથવા પહેલેથી કતારમાં છે."
+  ],
+  "Queue the unwatched videos of this playlist after the playing queue": [
+    "इस प्लेलिस्ट के बिना देखे वीडियो चल रही कतार के बाद कतार में डालें",
+    "આ પ્લેલિસ્ટના ન જોયેલા વિડિયો ચાલતી કતાર પછી કતારમાં ઉમેરો"
+  ],
+  "⭐ Queue playlist top rated": [
+    "⭐ प्लेलिस्ट के टॉप रेटेड कतार में डालें",
+    "⭐ પ્લેલિસ્ટના ટોપ રેટેડ કતારમાં ઉમેરો"
+  ],
+  "No videos in this playlist rated 4 or 5 stars to add.": [
+    "इस प्लेलिस्ट में 4 या 5 स्टार वाला कोई वीडियो नहीं है.",
+    "આ પ્લેલિસ્ટમાં 4 કે 5 સ્ટારવાળો કોઈ વિડિયો નથી."
+  ],
+  "Queue this playlist's videos rated 4 or 5 stars, best first": [
+    "इस प्लेलिस्ट के 4 या 5 स्टार वाले वीडियो कतार में डालें, सबसे अच्छे पहले",
+    "આ પ્લેલિસ્ટના 4 કે 5 સ્ટારવાળા વિડિયો કતારમાં ઉમેરો, સૌથી સારા પહેલા"
+  ],
+  "📝 Note": [
+    "📝 नोट",
+    "📝 નોંધ"
+  ],
+  "A short note for this playlist (what it is for, who it is for)": [
+    "इस प्लेलिस्ट के लिए छोटा नोट (किसके लिए है, क्या है)",
+    "આ પ્લેલિસ્ટ માટે ટૂંકી નોંધ (શેના માટે છે, કોના માટે છે)"
+  ],
+  "Note saved.": [
+    "नोट सेव हुआ.",
+    "નોંધ સચવાઈ."
+  ],
+  "Note removed.": [
+    "नोट हटाया गया.",
+    "નોંધ કાઢી નાખી."
+  ],
+  "This playlist is locked.": [
+    "यह प्लेलिस्ट लॉक है.",
+    "આ પ્લેલિસ્ટ લૉક છે."
+  ],
+  "Unlock it with the Lock chip on the playlist.": [
+    "प्लेलिस्ट पर लॉक चिप से इसे अनलॉक करें.",
+    "પ્લેલિસ્ટ પર લૉક ચિપથી તેને અનલૉક કરો."
+  ],
+  "By rating": [
+    "रेटिंग से",
+    "રેટિંગથી"
+  ],
+  "Add at least 2 videos to this playlist first.": [
+    "पहले इस प्लेलिस्ट में कम से कम 2 वीडियो जोड़ें.",
+    "પહેલાં આ પ્લેલિસ્ટમાં ઓછામાં ઓછા 2 વિડિયો ઉમેરો."
+  ],
+  "Rate at least 2 videos in this playlist first.": [
+    "पहले इस प्लेलिस्ट में कम से कम 2 वीडियो को रेट करें.",
+    "પહેલાં આ પ્લેલિસ્ટમાં ઓછામાં ઓછા 2 વિડિયોને રેટ કરો."
+  ],
+  "Playlist sorted: best rated first": [
+    "प्लेलिस्ट सॉर्ट हुई: सबसे अच्छी रेटिंग पहले",
+    "પ્લેલિસ્ટ ગોઠવાઈ: સૌથી સારું રેટિંગ પહેલા"
+  ],
+  "Playlist saved as an .m3u file.": [
+    "प्लेलिस्ट .m3u फ़ाइल में सेव हुई.",
+    "પ્લેલિસ્ટ .m3u ફાઇલમાં સચવાઈ."
+  ],
+  "Playlist deleted:": [
+    "प्लेलिस्ट हटाई गई:",
+    "પ્લેલિસ્ટ કાઢી નાખી:"
+  ],
+  "Could not restore it: a playlist with that name exists now.": [
+    "वापस नहीं लाया जा सका: इस नाम की प्लेलिस्ट अब मौजूद है.",
+    "પાછું લાવી શકાયું નહીં: આ નામની પ્લેલિસ્ટ હવે છે."
+  ],
+  "Could not restore it: the playlist list is full at 30.": [
+    "वापस नहीं लाया जा सका: प्लेलिस्ट की लिस्ट 30 पर भर गई है.",
+    "પાછું લાવી શકાયું નહીં: પ્લેલિસ્ટની યાદી 30 પર ભરાઈ ગઈ છે."
+  ],
+  "Peak hour": [
+    "सबसे व्यस्त घंटा",
+    "સૌથી વ્યસ્ત કલાક"
+  ],
+  "HD Video Player - Watch stats": [
+    "HD वीडियो प्लेयर - देखने के आँकड़े",
+    "HD વિડિયો પ્લેયર - જોવાના આંકડા"
+  ],
+  "Last 7 days": [
+    "पिछले 7 दिन",
+    "છેલ્લા 7 દિવસ"
+  ],
+  "Most watched": [
+    "सबसे ज़्यादा देखे गए",
+    "સૌથી વધુ જોયેલા"
+  ],
+  "top 10": [
+    "टॉप 10",
+    "ટોપ 10"
+  ]
+});
   // Round 6007 new (w2): the remembered timing is a visible new behaviour, so the What's new
   // card names it like the other subtitle rows, with its Hindi and Gujarati text. Announced in
   // the last stagger slot (the card keeps the ten newest rows, so an early row rotates out
