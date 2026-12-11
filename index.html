@@ -30359,6 +30359,18 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // a "Channel breakdown" button opens the full list (up to ten) with each channel's time and its share
   // of the watching on videos whose channel is known. Nothing new is stored; it reads the same numbers.
   var chanOpen3448 = false, chanBtn3448 = null, chanList3448 = null;
+  // Round 7686 fix: the two breakdown lists printed a share rounded to a whole percent, so a channel
+  // or a tag holding 99.5% of the watching read "100%" in a list that also held another one's own
+  // minute - the row claimed the whole the page is visibly showing it does not hold, the same
+  // contradiction round 7521 took off the finish rate. One rule for the card and for the saved
+  // file's two lists: a row that does not hold everything never rounds up to 100%, and a row that
+  // does hold all of it still reads 100%, because then it is true. Rounds 7517 and 7524 recorded
+  // the old policy in their own assertions; their expectations move with this decision.
+  function sharePct7686(secs, sum) {
+    var p = sum > 0 ? Math.round(secs / sum * 100) : 0;
+    if (p >= 100 && secs < sum) p = 99;
+    return p;
+  }
   function chanBreakdownRender(all, sumAll) {
     if (!topChanEl || !topChanEl.parentNode) return;
     if (!chanBtn3448) {
@@ -30382,7 +30394,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // Round 7517 fix: a channel with a whole minute of watching printed "0%" beside its own
       // minute, because a share under half a percent rounds to zero and the row then contradicted
       // the time next to it. The row says "<1%" now, so the share never reads as nothing.
-      var pct7517 = Math.round(r.s / sum * 100);
+      // Round 7686 fix: the share stops at 99% unless this channel holds all of the time.
+      var pct7517 = sharePct7686(r.s, sum);
       row.textContent = r.c + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + (pct7517 === 0 ? T("<1%") : pct7517 + "%");
       chanList3448.appendChild(row);
     });
@@ -30455,7 +30468,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // Round 7524 fix: the tag rows printed a share that rounds to nothing as "0%" beside a tag
       // with a whole minute of watching, the same contradiction round 7517 removed from the
       // channel rows. A tag under a percent says "<1%" now.
-      var pct7524 = Math.round(r.s / taggedSecs * 100);
+      // Round 7686 fix: same rule as the channel rows - a tag holding 99.5% of the tagged watching
+      // does not read "100%" beside another tag's minute.
+      var pct7524 = sharePct7686(r.s, taggedSecs);
       row.textContent = r.name + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + (pct7524 === 0 ? T("<1%") : pct7524 + "%");
       tagList3451.appendChild(row);
     });
@@ -30476,7 +30491,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       out.push(""); out.push(T(title) + ":");
       // Round 7524 fix: the saved file kept the old rounded share, so a channel or tag the card
       // shows as "<1%" was written into the file as "0%" - the file no longer matches the card.
-      rows.slice(0, 10).forEach(function (r) { var p = Math.round(r.s / sum * 100); out.push(r.name + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + (p === 0 ? T("<1%") : p + "%")); });
+      // Round 7686 fix: the file kept the rounded share, so the channel and tag rows it writes say
+      // the same 99% the card shows instead of a "100%" the row does not hold.
+      rows.slice(0, 10).forEach(function (r) { var p = sharePct7686(r.s, sum); out.push(r.name + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + (p === 0 ? T("<1%") : p + "%")); });
       out.push(T(note));
     };
     // Round 7645 fix: the file divided by the listed channels too, so it repeated the card's inflated
