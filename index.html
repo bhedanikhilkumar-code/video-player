@@ -46253,7 +46253,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // assignment throw NotSupportedError, or froze the file at 0x. Such a value is ignored.
       if (!isFinite(r) || r < 0.0625 || r > 16) return;
       if (Math.abs((vid.playbackRate || 1) - r) < 0.001) return;
-      vid.playbackRate = r;
+      // Round 3372 fix: this set the video's rate straight, so the player's own saved speed stayed at
+      // whatever the file before it left behind. The remembered speed is the player's speed now: the
+      // same setter the chips and the preset buttons use keeps the video, the saved rate, the chip row
+      // and the speed pill in step, and the next file with no memory of its own opens at it.
+      if (window.__vpSetRate3364) window.__vpSetRate3364(r); else vid.playbackRate = r;
       // Round 3324 fix: this path coloured the restored chip but left its aria-pressed on the speed of the file
       // before it, so the row showed two different answers. Both follow the restored speed now.
       if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(r);
