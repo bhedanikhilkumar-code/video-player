@@ -12281,9 +12281,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "[":[53,0], "]":[53,1], "pageup":[54,0], "pagedown":[54,1],
     "arrowup":[4,0], "arrowdown":[4,0], "+":[55,0], "=":[55,0], "-":[55,1], "_":[55,1], "\\":[56,0],
     "m":[5,0], "f":[5,1], "r":[5,2], "n":[5,3],
-    "c":[7,0], "?":[8,0], "a":[9,0], "b":[9,1], "x":[9,2],
+    "c":[7,0], "a":[9,0], "b":[9,1], "x":[9,2],
     "t":[10,0], "s":[11,0], ",":[12,0], ".":[12,1],
-    "<":[14,0], ">":[14,1], "p":[15,0], "w":[16,0], "y":[17,0],
+    "<":[14,0], ">":[14,1], "p":[15,0],
+    // Round 6056 fix (w2): V, W and Y are named in two rows - the app-wide one and the row for
+    // file players - and the echo lit one of them. V was missing from the map entirely, so
+    // pressing it lit nothing. A key holds every row that names it now.
+    "w":[[16,0],[33,1]], "y":[[17,0],[33,2]], "v":[[31,0],[33,0]],
     "g":[18,0], "h":[19,0], "u":[20,0], "d":[21,0], "q":[22,0],
     "i":[23,0], "z":[24,0], "e":[25,0], "/":[29,0],
     // Round 64: the four file-player keys light their caps in the sc32 row.
@@ -12299,7 +12303,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "~":[42,0],
     ":":[43,0],
     "\"":[44,0],
-    "?":[45,0],
+    "?":[[8,0],[45,0]],
     "insert":[46,0],
     "f2":[47,0],
     "f3":[48,0], "f4":[48,1],
@@ -12319,14 +12323,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (/^[0-9]$/.test(key)) hit = [6,0];
     if (e.ctrlKey || e.metaKey) { if (key === "v") hit = [13,0]; else return; }
     if (!hit) return;
+    // Round 6056 fix (w2): a key can be named in more than one row, so the map holds a list of
+    // rows per key and every cap for the pressed key lights, not just the first one found.
+    var hits6056 = Array.isArray(hit[0]) ? hit : [hit];
     requestAnimationFrame(function () {
-      document.querySelectorAll('#scBox [id="sc' + hit[0] + '"], #scHelpOverlay [id="sc' + hit[0] + '"]').forEach(function (row) {
-        var cap = row.querySelectorAll("b")[hit[1]];
+      hits6056.forEach(function (h) {
+      document.querySelectorAll('#scBox [id="sc' + h[0] + '"], #scHelpOverlay [id="sc' + h[0] + '"]').forEach(function (row) {
+        var cap = row.querySelectorAll("b")[h[1]];
         if (!cap) return;
         clearTimeout(cap._keyEchoTimer);
         cap.classList.remove("key-echo"); void cap.offsetWidth;
         cap.classList.add("key-echo");
         cap._keyEchoTimer = setTimeout(function () { cap.classList.remove("key-echo"); }, 700);
+      });
       });
     });
   });
