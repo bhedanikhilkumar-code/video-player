@@ -19995,6 +19995,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var impSnap = null; try { impSnap = {}; for (var si = 0; si < localStorage.length; si++) { var sk = localStorage.key(si); impSnap[sk] = localStorage.getItem(sk); } } catch (e) { impSnap = null; }
       try {
         var d = parseBackupSecurity(rd.result);
+        // Round 8246: a single-playlist export is not a backup, and importing one here said "Nothing new to import" -
+        // as if the file held nothing - while the Check backup chip beside it already names exactly what it is.
+        if (d && d.type === "playlist") { libBackupMsg.textContent = T("That file is one exported playlist, not a full backup - import it with Import playlist in the queue card."); return; }
         var q = Array.isArray(d.queue) ? d.queue : [];
         var fv = Array.isArray(d.favourites) ? d.favourites : (Array.isArray(d.favs) ? d.favs : []);
         // Round 3317 fix 1: the export summary names the practice loops ("Practice loops
