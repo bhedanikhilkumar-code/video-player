@@ -72581,6 +72581,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // like a stuck button. The row now says the timing is at its limit, and the chip that cannot
   // go further marks itself aria-disabled.
   function bump(d) {
+    // Round 6080 fix (w2): with no subtitle file loaded the row still moved and the correction was
+    // saved for this video, while the line under it said to load a file first - a shift the user
+    // could not see, waiting to land on subtitles they had not chosen yet. Nothing moves now.
+    if (!subText || !track()) { say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return; }
     var next = Math.max(-60, Math.min(60, Math.round((offset + d) * 2) / 2));
     if (next === offset) { say5533Set(function () { msg.textContent = T("The subtitle timing is already at its limit.") + " (" + fmtOff() + ")"; }); return; }
     offset = next; apply(); subOffSave6006(offset);
