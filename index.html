@@ -20819,7 +20819,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function dayAgo(n) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return d; }
   window.__vpDayAgo7622 = dayAgo;
   function pruneDays() {
-    var cut = dayKey(dayAgo(100));
+    // Round 8510 fix: the kept window was the cut day plus the 100 days after it - 101 calendar days -
+    // while every line that names it says "the last 100 days". A long history read "101 days with
+    // watching in the last 100 days" on the since line, and round 3480 had pinned that count to the
+    // window it names. The trim keeps exactly the last 100 days now, today included, so the count,
+    // the average and the sentence all cover the same days.
+    var cut = dayKey(dayAgo(99));
     Object.keys(stats.days).forEach(function (k) { if (k < cut) delete stats.days[k]; });
     // Round 3409 fix 2: an install that already had history has no first day recorded, and the
     // first tick after this change would have stamped today as the start of watching. The
