@@ -22556,6 +22556,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   // unwatched then Undo keeps t) was offered there - the app said "watched" and "continue" about the
   // same video at once. A row marked watched is not something to continue.
   function continueEligible266(h) { var end = h && (prefs.finishAt === "90" || prefs.finishAt === "95") ? Math.min(h.dur - 5, h.dur * Number(prefs.finishAt) / 100) : h && h.dur - 5; return !!(h && h.done !== true && h.id && h.t >= 10 && h.dur > 0 && h.t < end); }
+  // Round 5627 fix: the card below rebuilds itself from a dozen places (its own sort chip, the
+  // Pick many toggle, the finished-at choice, the history trims), and each rebuild put every row
+  // back on screen while the search box still counted "Continue watching 1" - the search only
+  // ever ran again on a full renderLib. This guard stops the refresh at the end of the card
+  // from looping back through renderLib into the card again.
+  var contSearchGuard5627 = false;
   function renderContinue() {
     var wrap = $("continueWrap"); if (!wrap) return;
     var ul = $("continueList"); ul.innerHTML = "";
@@ -22648,6 +22654,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         ctTxt += " \u00b7 " + T("done by") + " " + doneByClock(ctD);
       }
       ctEl.textContent = ctTxt;
+    }
+    // Round 5627 fix: every row just built takes the library search's verdict at once, so a
+    // sort or a Pick many tap cannot put the filtered-out videos back on screen. Costs nothing
+    // while the box is empty, and the guard keeps applyLibSearch's own renders from recursing.
+    if (!contSearchGuard5627 && typeof libSearch !== "undefined" && libSearch && String(libSearch.value || "").trim()) {
+      contSearchGuard5627 = true;
+      try { applyLibSearch(); } catch (e) {}
+      contSearchGuard5627 = false;
     }
   }
   renderContinue();
