@@ -40,7 +40,10 @@ assert(html.includes('$("clCount422").textContent = all.length ? T("Circuits fou
 // --- Round 528 fix 5: no Last-good-position line without a loaded source --------------
 // The Local playback recovery card showed 'Last good position: 0:00' with no file or
 // link loaded at all. The position line now needs a loaded source.
-assert(html.includes('T("Last good position") + ": " + fmt(good) : ""'),
+// round 5595 wrapped this in a "not played yet" branch; the guard is that the whole line is
+// still gated on a loaded source, whatever it says inside.
+assert(html.includes('recoveryPosition346").textContent = src ?') &&
+  html.includes('T("This source has not played yet")) : ""'),
   'recovery position line only appears when a source is loaded');
 
 console.log('Round 528 regression wiring OK (' + blocks + ' script blocks parse)');
