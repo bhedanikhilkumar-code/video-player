@@ -2483,8 +2483,8 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         </div>
 
         <div class="ctl-card wide" id="ctl-quality">
-          <h3>Quality</h3>
-          <div class="chips" id="qualityChips"></div>
+          <h3 id="ctlQualityH">Quality</h3>
+          <div class="chips" id="qualityChips" role="group" aria-labelledby="ctlQualityH"></div>
           <div class="row" style="margin-top:10px"><button class="chip" id="qLockBtn" type="button" aria-pressed="false">🔒 Quality lock: off</button></div>
           <div class="row" style="margin-top:10px"><button class="chip" id="chQualBtn" type="button" aria-pressed="false">🎞 Channel quality: off</button> <button class="chip" id="pvQualBtn299" type="button" aria-pressed="false">🎬 Per-video quality: off</button> <button class="chip" id="chQualClearBtn" type="button" hidden>Forget every channel quality</button></div>
           <p class="hint" id="chQualHint">Remember a quality for this channel and it applies by itself when one of its videos plays. Data saver still wins while it is on.</p>
