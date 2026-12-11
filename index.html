@@ -70975,11 +70975,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 329: the Copy buffered time button copies how many seconds of the open video are loaded so far.
   var lpCf329 = $("lpCopyBufBtn"); if (lpCf329) lpCf329.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = (v.buffered && v.buffered.length ? Math.round(v.buffered.end(v.buffered.length - 1)) : 0) + "s"; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 330: the Copy frame number button copies the approximate frame number at the current time, using the chosen frame rate.
-  // Round 7605: the frame number was the time multiplied by the chosen rate, so on a file that is not that
+  // Round 7606: the frame number was the time multiplied by the chosen rate, so on a file that is not that
   // rate it counted frames the file does not have - 45 where the file calls that moment frame 18. It divides
   // by the same step the Step back / Step forward buttons use, so the number on the clipboard is the frame
   // the picture is really on.
-  var lpCm330 = $("lpCopyFrameBtn"); if (lpCm330) lpCm330.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var fs7605 = (typeof window.__vpFrameStep7604 === "function") ? window.__vpFrameStep7604() : 1 / Number(($("lpFps") || {}).value || 30); if (!(fs7605 > 0)) fs7605 = 1 / 30; var txt = String(Math.round((v.currentTime || 0) / fs7605)); try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
+  var lpCm330 = $("lpCopyFrameBtn"); if (lpCm330) lpCm330.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var fs7606 = (typeof window.__vpFrameStep7604 === "function") ? window.__vpFrameStep7604() : 1 / Number(($("lpFps") || {}).value || 30); if (!(fs7606 > 0)) fs7606 = 1 / 30; var txt = String(Math.round((v.currentTime || 0) / fs7606)); try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 331: the Copy sound state button copies whether the open video is muted or has sound on, with the volume.
   var lpCx331 = $("lpCopyMuteBtn"); if (lpCx331) lpCx331.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = (v.muted || v.volume === 0) ? "Muted" : "Sound on (" + Math.round(v.volume * 100) + "%)"; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 332: the Copy quality label button copies a quality label for the open video such as 720p, from its picture height.
