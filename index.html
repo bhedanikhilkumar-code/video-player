@@ -71144,6 +71144,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 7558: framing a passage to the note usually needs one end moved a fraction of a second, which
     // used to mean setting both ends again. These move one end by a quarter second, held to repeat.
     if($("lpTrimLab7558"))$("lpTrimLab7558").textContent=T("Trim:");
+    if($("lpLoopSizeRow7562")){$("lpLoopSizeLab7562").textContent=T("Loop size:");
+      [].forEach.call($("lpLoopSizeRow7562").querySelectorAll(".chip"),function(c){c.disabled=(loopA===null||loopB===null);});}
     if($("lpTrimRow7558"))[].forEach.call($("lpTrimRow7558").querySelectorAll(".chip"),function(c){
       var d=c.dataset.trim;c.disabled=(d.charAt(0)==="a")?loopA===null:loopB===null;
     });
@@ -71260,6 +71262,37 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       row.appendChild(c);
     });
     window.addEventListener("blur",stop7558);
+    box.insertBefore(row,$("lpLoopMsg"));
+    loopText();
+  })();
+  (function(){
+    var box=$("lpLoopBox");if(!box)return;
+    var row=document.createElement("div");row.className="row";row.id="lpLoopSizeRow7562";row.style.marginTop="6px";
+    var lab=document.createElement("span");lab.className="hint";lab.id="lpLoopSizeLab7562";lab.textContent=T("Loop size:");row.appendChild(lab);
+    row.setAttribute("role","group");row.setAttribute("aria-labelledby","lpLoopSizeLab7562");
+    var GAP7562=0.5;
+    function rnd7562(v){return Math.round(v*100)/100;}
+    // Round 7562: drilling a trouble spot means making the loop smaller and smaller around the same place.
+    // Both chips keep the centre of the loop where it is, never let an end pass the other, and never go
+    // past the file. Like the trim chips this is a session change: the ladder, the count and the remembered
+    // row are left alone.
+    function size7562(factor){
+      if(loopA===null||loopB===null)return;
+      var dur=vid.duration||0, len=loopB-loopA, c=(loopA+loopB)/2, next=len*factor;
+      if(!(len>0)||!(dur>0))return;
+      if(next<GAP7562)return;
+      if(next>dur-0.1)next=dur-0.1;
+      var a=Math.max(0,rnd7562(c-next/2)), b=Math.min(rnd7562(dur-0.05),rnd7562(c+next/2));
+      if(b-a<GAP7562)return;
+      loopA=a; loopB=b; lpLoopCount=0;
+      loopText(); if(window.__vpLoopTypedSync7550)window.__vpLoopTypedSync7550();
+    }
+    [["half",T("Halve the loop"),function(){size7562(0.5);}],["double",T("Double the loop"),function(){size7562(2);}]].forEach(function(pair){
+      var c=document.createElement("button");c.type="button";c.className="chip";c.dataset.size=pair[0];c.disabled=true;
+      c.setAttribute("aria-label",pair[1]);c.textContent=pair[0]==="half"?T("Halve"):T("Double");
+      c.addEventListener("click",pair[2]);
+      row.appendChild(c);
+    });
     box.insertBefore(row,$("lpLoopMsg"));
     loopText();
   })();
