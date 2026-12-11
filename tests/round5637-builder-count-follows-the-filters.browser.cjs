@@ -58,7 +58,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   // The library summary keeps its own wording: "of 3" says a match is there but a chip hides it,
   // which is the useful thing to hear once the search is on. The builder counts the rows it will
   // draw, so the two agree on what appears (2) without either number contradicting the list.
-  assert.equal(await msg(), 'Showing 2 of 3 saved items. \u00b7 Queue 1 \u00b7 Favourites 1', 'applying shows the two the builder promised (' + await msg() + ')');
+  assert.equal(await msg(), 'Showing 2 of 3 matching rows. \u00b7 Queue 1 \u00b7 Favourites 1', 'applying shows the two the builder promised (' + await msg() + ')');
   assert.deepEqual(await visibleFavs(), ['Fav long jazz set'], 'and the one visible favourite is the long one (' + JSON.stringify(await visibleFavs()) + ')');
 
   // The queue's own Filter box hides a row too, and the builder used to count it anyway.

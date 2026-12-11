@@ -34,7 +34,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.evaluate(() => document.getElementById('libNotesBtn').click());
   await p.waitForTimeout(800);
   assert.equal(await plRows(), 1, 'the playlist row appears once notes are searched (' + await plRows() + ')');
-  assert.equal(await msg(), 'Showing 1 of 2 saved items. \u00b7 Playlists 1', 'and the summary counts it (' + await msg() + ')');
+  assert.equal(await msg(), 'Showing 1 of 2 matching rows. \u00b7 Playlists 1', 'and the summary counts it (' + await msg() + ')');
   await p.evaluate(() => document.getElementById('libNotesBtn').click());
 
   // A note on an archived video is the same promise.
@@ -50,7 +50,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   assert.equal(await msg(), word, 'a word that is nowhere keeps the plain advice (' + await msg() + ')');
   await p.fill('#libSearch', 'jazz');
   await p.waitForTimeout(700);
-  assert.equal(await msg(), 'Showing 1 of 2 saved items. \u00b7 Favourites 1', 'a title match is untouched (' + await msg() + ')');
+  assert.equal(await msg(), 'Showing 1 of 2 matching rows. \u00b7 Favourites 1', 'a title match is untouched (' + await msg() + ')');
 
   assert.deepEqual(errors, []);
   console.log('PASS the notes line sees playlists and the archive');

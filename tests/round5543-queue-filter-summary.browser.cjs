@@ -1,6 +1,6 @@
 // The queue's own Filter box (round 297) hid queue rows without telling the library
 // summary, so the line kept counting a queue match that was no longer on screen
-// ("Showing 2 of 3 saved items. Queue 1" over an empty queue). The box now refreshes
+// ("Showing 2 of 3 matching rows. Queue 1" over an empty queue). The box now refreshes
 // the summary through a hook instead of a full re-render on every keystroke.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors, boot }) => {

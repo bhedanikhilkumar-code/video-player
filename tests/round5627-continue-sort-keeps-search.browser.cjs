@@ -48,7 +48,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   assert.deepEqual(await rows(), ['Alpha morning talk'],
     'the search still holds the card to its match after the sort (' + JSON.stringify(await rows()) + ')');
   assert.match(await msg(), /Continue watching 1/, 'and the count still says one (' + await msg() + ')');
-  assert.match(await msg(), /Showing 2 of 8 saved items/, 'with the overall count unchanged (' + await msg() + ')');
+  assert.match(await msg(), /Showing 2 of 8 matching rows/, 'with the overall count unchanged (' + await msg() + ')');
 
   const marks = await p.evaluate(() => {
     const li = [...document.querySelectorAll('#continueList li')].find(x => x.style.display !== 'none');

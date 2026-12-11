@@ -32,7 +32,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.fill('#libSearch', 'bravo');
   await p.waitForTimeout(500);
   st = await look();
-  assert.equal(st.msg, 'Showing 1 of 2 saved items. \u00b7 Favourites 1', 'the match shows while no filter is on (' + st.msg + ')');
+  assert.equal(st.msg, 'Showing 1 of 2 matching rows. \u00b7 Favourites 1', 'the match shows while no filter is on (' + st.msg + ')');
   await p.evaluate(() => { const b = document.getElementById('favLenBtn304'); b.click(); b.click(); b.click(); });
   await p.waitForTimeout(700);
   st = await look();
@@ -46,7 +46,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.waitForTimeout(700);
   st = await look();
   assert.equal(st.rows, 1, 'turning the filter off shows the match again (' + st.rows + ')');
-  assert.match(st.msg, /Showing 1 of 2 saved items/, 'and the line counts it (' + st.msg + ')');
+  assert.match(st.msg, /Showing 1 of 2 matching rows/, 'and the line counts it (' + st.msg + ')');
 
   assert.deepEqual(errors, []);
   console.log('PASS the search line names the filters when they hid the match');

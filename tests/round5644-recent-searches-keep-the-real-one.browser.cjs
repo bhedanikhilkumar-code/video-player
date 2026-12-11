@@ -39,7 +39,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.evaluate(() => { const bs = [...document.querySelectorAll('#rsChips .chip')]; const b = bs.find((x) => x.textContent.trim() === 'jazz'); if (b) b.click(); });
   await p.waitForTimeout(700);
   assert.equal(await p.evaluate(() => document.getElementById('libSearch').value), 'jazz', 'the chip runs its own search');
-  assert.equal(await p.evaluate(() => document.getElementById('libSearchMsg').textContent.trim()), 'Showing 1 of 2 saved items. \u00b7 Favourites 1', 'and the search really applies (' + await p.evaluate(() => document.getElementById('libSearchMsg').textContent.trim()) + ')');
+  assert.equal(await p.evaluate(() => document.getElementById('libSearchMsg').textContent.trim()), 'Showing 1 of 2 matching rows. \u00b7 Favourites 1', 'and the search really applies (' + await p.evaluate(() => document.getElementById('libSearchMsg').textContent.trim()) + ')');
   await clearBox();
   assert.deepEqual(await chips(), ['jazz', 'piano lesson'], 'pressing it moves it to the front without duplicating (' + JSON.stringify(await chips()) + ')');
 

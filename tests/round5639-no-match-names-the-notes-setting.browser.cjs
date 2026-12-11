@@ -33,7 +33,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.evaluate(() => document.getElementById('libNotesBtn').click());
   await p.waitForTimeout(700);
   assert.equal(await rows(), 1, 'the note row appears once notes are searched (' + await rows() + ')');
-  assert.equal(await msg(), 'Showing 1 of 2 saved items. \u00b7 Favourites 1', 'the count comes back (' + await msg() + ')');
+  assert.equal(await msg(), 'Showing 1 of 2 matching rows. \u00b7 Favourites 1', 'the count comes back (' + await msg() + ')');
 
   // Notes off again: a word that is nowhere still gets the old advice.
   await p.evaluate(() => document.getElementById('libNotesBtn').click());
@@ -49,7 +49,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   // A word the row's own title holds keeps counting even with notes off.
   await p.fill('#libSearch', 'jazz');
   await p.waitForTimeout(700);
-  assert.equal(await msg(), 'Showing 1 of 2 saved items. \u00b7 Favourites 1', 'a title match is untouched (' + await msg() + ')');
+  assert.equal(await msg(), 'Showing 1 of 2 matching rows. \u00b7 Favourites 1', 'a title match is untouched (' + await msg() + ')');
 
   assert.deepEqual(errors, []);
   console.log('PASS the empty line names the notes setting');

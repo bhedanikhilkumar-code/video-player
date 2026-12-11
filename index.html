@@ -4119,7 +4119,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Imported playlist": ["प्लेलिस्ट इम्पोर्ट हुई", "પ્લેલિસ્ટ ઇમ્પોર્ટ થઈ"],
    "Removed from history.": ["इतिहास से हटाया गया.", "ઇતિહાસમાંથી કાઢ્યું."],
    " of ": [" / ", " / "],
-   " saved items.": [" सेव आइटम.", " સેવ આઇટમ."],
+   " matching rows.": [" मिलती पंक्तियाँ.", " મળતી પંક્તિઓ."],
    "Nothing matches while these filters are on.": ["\u092b\u093c\u093f\u0932\u094d\u091f\u0930 \u091a\u093e\u0932\u0942 \u0939\u094b\u0928\u0947 \u0938\u0947 \u0915\u0941\u091b \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u093e.", "\u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0 \u0a9a\u0abe\u0ab2\u0ac1 \u0ab9\u0acb\u0ab5\u0abe\u0aa5\u0ac0 \u0a95\u0a82\u0a88 \u0aae\u0ab3\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82."],
    "Nothing matches. Try another word.": ["कुछ नहीं मिला. दूसरा शब्द आज़माएं.", "કંઈ મળ્યું નહીં. બીજો શબ્દ અજમાવો."],
    "Nothing matches. Include notes is off, so your notes were not searched.": ["कुछ नहीं मिला. नोट्स खोज बंद है, इसलिए आपके नोट्स नहीं खोजे गए.", "કં\u0a88 મ\u0ab3્યું નહીં. નોંધ શોધ બંધ છે, તેથી તમારી નોંધ શોધાઈ નથી."],
@@ -17046,7 +17046,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // the line says so and the chip says which one to turn off.
     var sq5636 = q ? sqParse259(q) : null;
     var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" saved items.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T(wordless5636 ? "Nothing matches these rules." : ((deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? "Nothing matches while these filters are on." : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : "Nothing matches. Try another word."))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
+    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" matching rows.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T(wordless5636 ? "Nothing matches these rules." : ((deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? "Nothing matches while these filters are on." : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : "Nothing matches. Try another word."))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
     qfHid5634Last = qfHid5634;
     qfHidAny5673Last = qfHidAny5673;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();

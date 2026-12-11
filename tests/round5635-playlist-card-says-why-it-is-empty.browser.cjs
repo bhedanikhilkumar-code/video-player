@@ -51,7 +51,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   assert.equal(s.vis, true, 'the card says why it is empty');
   assert.equal(s.text, 'No playlist matches this search.', 'with the words that explain it (' + s.text + ')');
   assert.equal(s.head, true, 'and the heading stays, as round 5631 decided (' + s.head + ')');
-  assert.equal(s.msg, 'Showing 1 of 2 saved items. \u00b7 Queue 1', 'the summary lists only the list with the match (' + s.msg + ')');
+  assert.equal(s.msg, 'Showing 1 of 2 matching rows. \u00b7 Queue 1', 'the summary lists only the list with the match (' + s.msg + ')');
 
   // A search that does match the playlist takes the line away again.
   await p.fill('#libSearch', 'cooking');
@@ -59,7 +59,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   s = await state();
   assert.equal(s.rows, 1, 'the matching playlist is back (' + s.rows + ')');
   assert.equal(s.vis, false, 'and the empty line is gone');
-  assert.equal(s.msg, 'Showing 1 of 2 saved items. \u00b7 Playlists 1', 'the summary counts the playlist (' + s.msg + ')');
+  assert.equal(s.msg, 'Showing 1 of 2 matching rows. \u00b7 Playlists 1', 'the summary counts the playlist (' + s.msg + ')');
 
   // Clearing the box leaves the card as it was.
   await p.fill('#libSearch', '');
