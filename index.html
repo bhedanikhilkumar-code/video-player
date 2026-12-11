@@ -23637,7 +23637,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var nm = await vpAsk(T("Rename this moment"), m.name || fmt(m.t));
         if (nm === null) return;
         m.name = nm.trim().slice(0, 40);
-        marksSave(); renderMarks(); toast(T("Moment renamed"));
+        /* Round 7429: the moment writers rounds 7427-7428 missed - marksSave() reports a refused write, so no success line unless the moment was stored. */var renameOk7429 = marksSave(); renderMarks(); if (renameOk7429 !== false) toast(T("Moment renamed"));
       });
       list.appendChild(go); list.appendChild(lp); list.appendChild(sh); list.appendChild(cardB); list.appendChild(rn); list.appendChild(del);
     });
@@ -46191,7 +46191,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (arr299.length >= 30) return;
         arr299.push({ t: t, name: "" }); added299++;
       });
-      if (added299) { marksSave(); renderMarks(); toast(T("Moments added from the link: {n}").replace("{n}", added299)); }
+      if (added299) { var linkOk7429 = marksSave(); renderMarks(); if (linkOk7429 !== false) toast(T("Moments added from the link: {n}").replace("{n}", added299)); }
     }
   })();
   // Per-video quality memory (round 299 new 4): the phone already remembered a quality per
@@ -48389,7 +48389,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         arr.push({ t: t, name: (r.name || "").slice(0, 40) }); added++;
       });
       if (!arr.length) delete marks[curId];
-      if (added) { marksSave(); renderMarks(); toast(added + T(" chapters saved as moments.")); }
+      if (added) { var chapOk7429 = marksSave(); renderMarks(); if (chapOk7429 !== false) toast(added + T(" chapters saved as moments.")); }
       else toast(T("All chapters are already saved as moments."));
     });
     (window.__relang = window.__relang || []).push(paintMom307); paintMom307();
@@ -49895,7 +49895,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (arr.some(function (x) { return x.t === t; })) { toast(T("This video already has that moment.")); return; }
       if (arr.length >= 30) { toast(T("Moment list is full (30).")); return; }
       arr.push({ t: t, name: line.slice(0, 40) });
-      marksSave(); renderMarks(); toast(T("Moment saved with the spoken line."));
+      var spokenOk7429 = marksSave(); renderMarks(); if (spokenOk7429 !== false) toast(T("Moment saved with the spoken line."));
       if (window.__vpMarkComet) setTimeout(function () { window.__vpMarkComet(t); }, 60);
     });
     (window.__relang = window.__relang || []).push(paint315d); paint315d();
