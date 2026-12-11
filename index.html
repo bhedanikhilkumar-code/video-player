@@ -16524,7 +16524,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var favsShown5651 = filt(favList, favView(), "favs", "Favourites") || 0;
     var histShown5651 = filt(histList, histView(), "hist", "History") || 0;
     if (plList && typeof playlists !== "undefined" && playlists) {
-      var scoped = inScope("playlists"), n = 0, plTotal5635 = 0;
+      var scoped = inScope("playlists"), n = 0, plTotal5635 = 0, plHid5658 = 0;
       Array.prototype.forEach.call(plList.children, function (li) {
         if (li.querySelector && li.querySelector(".lib-empty")) return;
         var plIndex = Number(li.dataset.playlistIndex);
@@ -16536,8 +16536,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var sp259 = q ? sqParse259(q) : null;
         var itemFilters5609 = sp259 && (sp259.ops.length || (sp259.tags && sp259.tags.length) || (sp259.chans && sp259.chans.length));
         var hit5557 = !q || (sqText259(hay, sp259) && (!itemFilters5609 || pl.items.some(function (x) { return libItemFilters5609(x, sp259); })));
-        if (hit5557 && q) anywhere5557++;
-        var ok = scoped && hit5557;
+        // Round 5658: the card's own find box hides playlist rows too, and each filter used to
+        // count only its own verdict - the summary could read "Playlists 1" with nothing on
+        // screen, and neither box said the other was the reason. A row hidden by the find box
+        // is not a place this search can lead to, and it is counted as the find box's doing.
+        var plHidRow5658 = !!(hit5557 && q && li.dataset && li.dataset.plfhide === "1");
+        if (hit5557 && q && !plHidRow5658) anywhere5557++;
+        if (plHidRow5658) plHid5658++;
+        var ok = scoped && hit5557 && !plHidRow5658;
         li.style.display = ok ? "" : "none";
         if (ok) { shown++; n++; }
       });
@@ -16564,7 +16570,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           if (plWrap5635 && plWrap5635.parentNode) plWrap5635.parentNode.insertBefore(plEmpty5635, plWrap5635.nextSibling);
           else plList.parentNode.insertBefore(plEmpty5635, plList);
         }
-        plEmpty5635.textContent = T("No playlist matches this search.");
+        plEmpty5635.textContent = plHid5658 ? T("No playlist matches both the search and the find box.") : T("No playlist matches this search.");
         plEmpty5635.style.display = "";
       } else if (plEmpty5635) {
         plEmpty5635.style.display = "none";
@@ -35891,6 +35897,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Hindi and Gujarati text, What's new and feature finder included.
   Object.assign(TR_MSG, {
     "Find a playlist...": ["प्लेलिस्ट खोजें...", "પ્લેલિસ્ટ શોધો..."],
+    "No playlist matches both the search and the find box.": ["\u0916\u094b\u091c \u0914\u0930 \u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u0916\u094b\u091c \u092c\u0949\u0915\u094d\u0938, \u0926\u094b\u0928\u094b\u0902 \u0938\u0947 \u0915\u094b\u0908 \u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940.", "\u0ab6\u0acb\u0aa7 \u0a85\u0aa8\u0ac7 \u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0ab6\u0acb\u0aa7 \u0aac\u0acb\u0a95\u0acd\u0ab8, \u0aac\u0a82\u0aa8\u0ac7 \u0ab8\u0abe\u0aa5\u0ac7 \u0a95\u0acb\u0a88 \u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0aae\u0ab3\u0ac0 \u0aa8\u0ab9\u0ac0\u0a82."],
     "No playlist matches.": ["कोई प्लेलिस्ट नहीं मिली.", "કોઈ પ્લેલિસ્ટ મળી નહીં."],
     "Find a playlist": ["प्लेलिस्ट खोजें", "પ્લેલિસ્ટ શોધો"]
   });
@@ -35912,7 +35919,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function plFApply() {
       var q = (inp.value || "").trim().toLowerCase();
       inp.hidden = !(typeof playlists !== "undefined" && playlists && playlists.length >= 4) && !q;
-      var shown = 0, total = 0;
+      // Round 5658: this box used to count its own matches, so it could say nothing over an
+      // empty card when the library search was the one hiding its match, and the search could
+      // count a playlist this box was hiding. Each box now records its verdict on the row and
+      // counts only what both leave visible.
+      var shown = 0, visible = 0, total = 0;
       Array.prototype.forEach.call(list.children, function (li) {
         var ix = li.getAttribute("data-playlist-index");
         if (ix == null) { li.hidden = false; return; }
@@ -35920,9 +35931,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         total++;
         var show = !q || (pl.name || "").toLowerCase().indexOf(q) >= 0;
         li.hidden = !show; if (show) shown++;
+        if (li.dataset) li.dataset.plfhide = show ? "" : "1";
+        if (show && !(li.dataset && li.dataset.libhide === "1")) visible++;
       });
-      msg.hidden = !(q && total > 0 && shown === 0);
-      if (!msg.hidden) msg.textContent = T("No playlist matches.");
+      msg.hidden = !(q && total > 0 && shown === 0) && !(q && total > 0 && shown > 0 && visible === 0);
+      if (!msg.hidden) msg.textContent = shown === 0 ? T("No playlist matches.") : T("No playlist matches both the search and the find box.");
+      if (typeof applyLibSearch === "function") { try { applyLibSearch(); } catch (e) {} }
     }
     inp.addEventListener("input", plFApply);
     var _plRender253 = renderPlaylists;
