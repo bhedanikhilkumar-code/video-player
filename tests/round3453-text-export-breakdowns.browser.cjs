@@ -32,7 +32,9 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(en[ti + 1], 'Workout \u00b7 1 hr 30 min \u00b7 90%');
   assert.equal(en[ti + 2], 'music \u00b7 1 hr \u00b7 60%');
   assert.equal(en[ti + 3], 'Cooking \u00b7 10 min \u00b7 10%');
-  assert.equal(en[ti + 4], 'of time on tagged videos. A video with several tags counts for each.');
+  // Round 8502: the saved file's tag note carries the newer sentence (the shares can add up past
+  // 100%); this line recorded the older one.
+  assert.equal(en[ti + 4], 'of time on tagged videos. A video with several tags counts in each of them, so these shares can add up to more than 100%.');
   assert.ok(en.indexOf('Last 7 days:') > 0 && en.indexOf('Most watched:') > ti, 'the other sections stay in place');
   // One channel needs no section; no tags needs none.
   const lean = await run('en', { aaaaaaaaaaa: 'Alpha', ccccccccccc: 'Alpha' }, {});

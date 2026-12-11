@@ -28,12 +28,18 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.evaluate(() => document.getElementById('statsTagBtn').click());
   const s1 = await st();
   assert.equal(s1.exp, 'true'); assert.equal(s1.btn, 'Hide tag breakdown');
-  // Tagged time: A 3600 + B 1800 + C 600 + D 30 = 6030. Workout = A + B = 5400 (90%), music = A = 3600 (60%), Cooking 600 (10%).
-  assert.equal(s1.rows[0], 'Workout \u00b7 1 hr 30 min \u00b7 90%', JSON.stringify(s1.rows));
+  // Tagged time: A 3600 + B 1800 + C 600 + D 30 = 6030. Workout = A + B = 5400 (89.55%), music = A = 3600 (59.70%), Cooking 600 (9.95%).
+  // Round 8501 supersedes the 90% this line used to expect: the column is apportioned as a whole now,
+  // so its rows add up to the rounded 159% they hold rather than the 160% that rounding each row on
+  // its own produced. Workout keeps 89% because the two leftover points belong to the two rows with
+  // the largest fractions (Cooking .95, music .70) - every other assertion in this test is unchanged.
+  assert.equal(s1.rows[0], 'Workout \u00b7 1 hr 30 min \u00b7 89%', JSON.stringify(s1.rows));
   assert.equal(s1.rows[1], 'music \u00b7 1 hr \u00b7 60%', JSON.stringify(s1.rows));
   assert.equal(s1.rows[2], 'Cooking \u00b7 10 min \u00b7 10%', JSON.stringify(s1.rows));
   assert.ok(!s1.rows.some((r) => /tiny/.test(r)), 'a tag under a minute is left out');
-  assert.equal(s1.rows[3], 'of time on tagged videos. A video with several tags counts for each.', JSON.stringify(s1.rows));
+  // Round 8502: the note now says the shares can add up past 100% as well as why - the rows under it
+  // are counted once per tag. This line recorded the older sentence; the reason is in round 8502.
+  assert.equal(s1.rows[3], 'of time on tagged videos. A video with several tags counts in each of them, so these shares can add up to more than 100%.', JSON.stringify(s1.rows));
   await p.evaluate(() => document.getElementById('statsTagBtn').click());
   const s2 = await st(); assert.ok(s2.listHidden && s2.exp === 'false', 'the button closes it again');
   await seed('en', {});

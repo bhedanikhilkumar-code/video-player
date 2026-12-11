@@ -30450,7 +30450,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   Object.assign(TR_MSG, {
     "Tag breakdown": ["\u091f\u0948\u0917 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0a9f\u0ac7\u0a97 \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"],
     "Hide tag breakdown": ["\u091f\u0948\u0917 \u0938\u0942\u091a\u0940 \u091b\u093f\u092a\u093e\u090f\u0902", "\u0a9f\u0ac7\u0a97 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9b\u0ac1\u0aaa\u0abe\u0ab5\u0acb"],
-    "of time on tagged videos. A video with several tags counts for each.": ["\u091f\u0948\u0917 \u0935\u093e\u0932\u0947 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0947 \u0938\u092e\u092f \u092e\u0947\u0902 \u0938\u0947\u0964 \u0915\u0908 \u091f\u0948\u0917 \u0935\u093e\u0932\u093e \u0935\u0940\u0921\u093f\u092f\u094b \u0939\u0930 \u091f\u0948\u0917 \u092e\u0947\u0902 \u0917\u093f\u0928\u093e \u091c\u093e\u0924\u093e \u0939\u0948\u0964", "\u0a9f\u0ac7\u0a97 \u0a95\u0ab0\u0ac7\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0abe \u0ab8\u0aae\u0aaf\u0aae\u0abe\u0a82\u0aa5\u0ac0. \u0a8f\u0a95\u0aa5\u0ac0 \u0ab5\u0aa7\u0ac1 \u0a9f\u0ac7\u0a97\u0ab5\u0abe\u0ab3\u0acb \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aa6\u0ab0\u0ac7\u0a95 \u0a9f\u0ac7\u0a97\u0aae\u0abe\u0a82 \u0a97\u0aa3\u0abe\u0aaf \u0a9b\u0ac7."]
+    "of time on tagged videos. A video with several tags counts in each of them, so these shares can add up to more than 100%.": ["टैग वाले वीडियो के समय में से। कई टैग वाला वीडियो हर टैग में गिना जाता है, इसलिए ये हिस्से 100% से ज़्यादा जुड़ सकते हैं।", "ટૅગ કરેલા વીડિયોના સમયમાંથી. એકથી વધુ ટૅગવાળો વીડિયો દરેકમાં ગણાય છે, તેથી આ ભાગ 100% થી વધુ થઈ શકે છે."]
   });
   function tagRows3451() {
     var tmap = {}, rows = [];
@@ -30500,7 +30500,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       row.textContent = r.name + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + shareTxt8501(tgCol8501, ri);
       tagList3451.appendChild(row);
     });
-    var note = document.createElement("div"); note.className = "hint"; note.textContent = T("of time on tagged videos. A video with several tags counts for each.");
+    var note = document.createElement("div"); note.className = "hint"; note.textContent = T("of time on tagged videos. A video with several tags counts in each of them, so these shares can add up to more than 100%.");
     tagList3451.appendChild(note);
   }
   renderStats = (function (orig) { return function () { var r = orig.apply(this, arguments); try { tagBreakdownRender(); } catch (e) {} return r; }; })(renderStats);
@@ -30529,7 +30529,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // share. It divides by every known channel's time, like the card.
     if (cr.length >= 2) { var cs = 0; Object.keys(byChan).forEach(function (c) { cs += byChan[c]; }); section("Channel breakdown", cr, cs, "of time on videos with a known channel"); }
     var tg = tagRows3451();
-    if (tg.rows.length) section("Tag breakdown", tg.rows, tg.taggedSecs, "of time on tagged videos. A video with several tags counts for each.");
+    if (tg.rows.length) section("Tag breakdown", tg.rows, tg.taggedSecs, "of time on tagged videos. A video with several tags counts in each of them, so these shares can add up to more than 100%.");
     return out;
   };
 
