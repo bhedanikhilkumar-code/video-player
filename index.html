@@ -51518,7 +51518,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function finish() {
       if (!pending || v.readyState < 1) return;
       if (source() !== pending.src) { sync(); return; }
-      var t = pending.time, rate = pending.rate; resetPending();
+      var t = pending.time, rate = pending.rate; resetPending(); delete v.dataset.reload5587;
       try { v.currentTime = Number.isFinite(v.duration) ? Math.max(0, Math.min(t, Math.max(0,v.duration - 0.1))) : t; v.playbackRate = rate; } catch(e) {}
       // Round 5583: the card promises to reload "at its last good position", but a host that
       // does not allow seeking (no range requests) clamps the jump back to 0:00. The line still
@@ -51537,12 +51537,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     v.addEventListener("play", function () { if (status === "Source reloaded. Press Play when ready." || status === "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready.") { status = ""; paint(); } });
     retry.addEventListener("click", function () {
       var src = source(); if (!src || pending) return;
-      pending = {src:src,time:good,rate:v.playbackRate,err:v.error,deadline:Date.now()+15000}; status = "Reloading this source..."; v.dataset.retry5571 = "1"; setLine5571("Reloading this source...");
+      pending = {src:src,time:good,rate:v.playbackRate,err:v.error,deadline:Date.now()+15000}; v.dataset.reload5587 = "1"; status = "Reloading this source..."; v.dataset.retry5571 = "1"; setLine5571("Reloading this source...");
       // A reload is explicitly paused, even when Soft pause is enabled.
       HTMLMediaElement.prototype.pause.call(v); v.load();
-      timer = setTimeout(function () { if (!pending) return; resetPending(); status = "The source did not become ready. Check your connection or choose the file again."; setLine5571(status); paint(); }, 15000); clearInterval(tick5584); tick5584 = setInterval(function () { if (pending) paint(); }, 1000); paint();
+      timer = setTimeout(function () { if (!pending) return; delete v.dataset.reload5587; resetPending(); status = "The source did not become ready. Check your connection or choose the file again."; setLine5571(status); paint(); }, 15000); clearInterval(tick5584); tick5584 = setInterval(function () { if (pending) paint(); }, 1000); paint();
     });
-    cancel.addEventListener("click", function () { resetPending(); status = "Retry cancelled. The source stays paused."; setLine5571(status); paint(); });
+    cancel.addEventListener("click", function () { delete v.dataset.reload5587; resetPending(); status = "Retry cancelled. The source stays paused."; setLine5571(status); paint(); });
     ["timeupdate", "loadeddata", "loadstart", "emptied", "error", "waiting", "canplay"].forEach(function (ev) { v.addEventListener(ev, sync); });
     v.addEventListener("canplay", function () { finish(); sync(); });
     (window.__relang = window.__relang || []).push(paint); paint();
@@ -68102,6 +68102,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // bad address. The video played and then stopped, so "could not be played" and "try another
     // format" both send the user to the wrong place. If frames were already playing, say it
     // stopped partway instead.
+    // Round 5587: when a retry fails, the one thing that is not wrong is the address - the
+    // source played from it a moment earlier. The line told the user to check it anyway, while
+    // the card below said the reload failed. A reload that fails says so on both surfaces.
+    var reloadFailed5587 = vid.dataset.reload5587 === "1"; if (reloadFailed5587) delete vid.dataset.reload5587;
+    if (reloadFailed5587) { setFailMsg5553("The reload failed. This source is still not playable."); return; }
     var src5551=vid.getAttribute("src")||"",stopped5562=vid.currentTime>0.5;
     if (/^https?:/i.test(src5551)) { setFailMsg5553(stopped5562?"This link stopped partway. The transfer ended before the file did, so check the connection and retry this source.":"This link could not be played. Check the address or try another link."); return; }
     var f5548=localFiles[localIndex],empty5548=!!(f5548&&f5548.size===0&&/^blob:/i.test(src5551));
