@@ -72026,7 +72026,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // headerless file loaded after the first was never probed - measured: file A resolved to 5.917 and marked
   // "done", then file B loaded with duration Infinity and stayed there, because the mark from A still said done.
   // A new resource starts with no mark.
-  function clearLengthMark8807() { try { delete vid.dataset.lenProbe8806; delete vid.dataset.lenPlayed8808; delete vid.dataset.lenPending8808; } catch (e) { vid.dataset.lenProbe8806 = ""; } }
+  function clearLengthMark8807() { try { delete vid.dataset.lenProbe8806; delete vid.dataset.lenPlayed8808; delete vid.dataset.lenPending8808; delete vid.dataset.lenResolve8810; } catch (e) { vid.dataset.lenProbe8806 = ""; } }
   vid.addEventListener("play", function () { vid.dataset.lenPlayed8808 = "1"; });
   vid.addEventListener("loadstart", clearLengthMark8807);
   vid.addEventListener("emptied", clearLengthMark8807);
@@ -72445,9 +72445,42 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       try { thumbVid.currentTime = t; } catch (err2) {}
     }
   }
+  // Round 8810: one function owns "seek to a fraction of the file". On a file whose length the element does not
+  // know, the bar used to compute frac * Infinity and write currentTime = Infinity, which the element silently
+  // ignores - measured: a click at the middle logged "Infinity" and the playhead stayed at 0. Four attempts to
+  // patch that with a per-press resolve all lost, because more than one writer could resolve and seek at once: a
+  // second press started a second seek past the end, which landed after the fraction and put the playhead back at
+  // the end. So there is one choke point now, one pending fraction in one slot, and one place that learns the
+  // length and applies it. A press while a resolve is running updates the slot; it never starts a second resolve.
+  var pendingFrac8810 = null;
+  function seekToFrac8810(frac) {
+    if (!vid) return;
+    frac = isFinite(frac) ? Math.min(1, Math.max(0, frac)) : 0;
+    if (isFinite(vid.duration) && vid.duration > 0) {
+      pendingFrac8810 = null;
+      try { vid.currentTime = frac * vid.duration; } catch (err) {}
+      return;
+    }
+    pendingFrac8810 = frac;
+    if (vid.dataset.lenResolve8810 === "running") return;
+    vid.dataset.lenResolve8810 = "running";
+    vid.addEventListener("durationchange", lenKnown8810);
+    try { vid.currentTime = 1e101; } catch (err) {}
+  }
+  function lenKnown8810() {
+    if (!vid || !(isFinite(vid.duration) && vid.duration > 0)) return;
+    vid.removeEventListener("durationchange", lenKnown8810);
+    vid.dataset.lenResolve8810 = "done";
+    var f = pendingFrac8810;
+    pendingFrac8810 = null;
+    if (f !== null) { try { vid.currentTime = f * vid.duration; } catch (err) {} }
+  }
   function lpPreviewAt(e, commit) {
     if (!(vid.duration > 0)) return;
-    var frac = lpSeekFrac(e), t = frac * vid.duration;
+    var frac = lpSeekFrac(e);
+    if (commit) seekToFrac8810(frac);
+    if (!isFinite(vid.duration)) return;
+    var t = frac * vid.duration;
     var r = lpSeekBar.getBoundingClientRect();
     if (commit) { try { vid.currentTime = t; } catch (err) {} }
     if (thumbOk && thumbVid.src) {
