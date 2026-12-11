@@ -71062,6 +71062,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function loopText(){
     $("lpLoopH").textContent=T("Local practice loop");$("lpSetA").textContent=T("Set A");$("lpSetB").textContent=T("Set B");$("lpLoopClear").textContent=T("Clear loop");
     $("lpSetB").disabled=loopA===null;$("lpLoopClear").disabled=loopA===null;
+    // Round 7555: two chips that put the playhead exactly on a loop boundary. With a ladder pushing the
+    // speed up, restarting a drill meant hunting the playhead back to A by hand.
+    if($("lpJumpA7555")){$("lpJumpA7555").textContent=T("Jump to A");$("lpJumpA7555").disabled=loopA===null;}
+    if($("lpJumpB7555")){$("lpJumpB7555").textContent=T("Jump to B");$("lpJumpB7555").disabled=loopB===null;}
     var cnt=(lpLoopLimit>0&&loopB!==null)?" · "+T("Pass {a} of {b}").replace("{a}",Math.min(lpLoopCount+1,lpLoopLimit)).replace("{b}",lpLoopLimit):"";
     $("lpLoopMsg").textContent=(loopA!==null?"A "+lfmt(loopA)+" ":"")+(loopB!==null?" / B "+lfmt(loopB)+" · "+T("Loop active")+cnt:T("Set A, then set B at least 0.5 seconds later."));
     lpLoopPaint();
@@ -71105,6 +71109,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var line=document.createElement("p");line.className="hint";line.id="lpLadderLine7554";row.appendChild(line);
     box.insertBefore(row,$("lpLoopMsg"));
     (window.__relang=window.__relang||[]).push(lpLadderPaint);lpLadderPaint();
+  })();
+  (function(){
+    var box=$("lpLoopBox");if(!box)return;
+    var row=document.createElement("div");row.className="row";row.id="lpJumpRow7555";row.style.marginTop="6px";
+    var a=document.createElement("button");a.type="button";a.className="chip";a.id="lpJumpA7555";a.disabled=true;
+    a.addEventListener("click",function(){ if(loopA===null)return; try{vid.currentTime=Math.max(0,Math.min(loopA,(vid.duration||loopA)));}catch(e){} loopText(); });
+    var b=document.createElement("button");b.type="button";b.className="chip";b.id="lpJumpB7555";b.disabled=true;
+    b.addEventListener("click",function(){ if(loopB===null)return; try{vid.currentTime=Math.max(0,Math.min(loopB,Math.max(0,(vid.duration||loopB)-0.05)));}catch(e){} loopText(); });
+    row.appendChild(a);row.appendChild(b);
+    box.insertBefore(row,$("lpLoopMsg"));
+    loopText();
   })();
   function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;loopText();}
   // Round 7547: the practice loop was forgotten the moment the file closed, so a passage you were
