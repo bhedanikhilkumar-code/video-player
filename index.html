@@ -52488,7 +52488,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     var host = $("ctl-sound"); if (!host) return;
     var card = document.createElement("details"); card.id = "intervalCard419"; card.className = "r239-card";
-    card.innerHTML = '<summary></summary><p class="hint r239-desc"></p><div class="interval-grid419">'
+    card.innerHTML = '<summary id="ivSum419"></summary><p class="hint r239-desc"></p><div class="interval-grid419">'
       + '<label><span data-iv419="Exercise seconds"></span><input class="chip" id="ivWork419" type="number" min="5" max="3600" step="1" value="30" inputmode="numeric"></label>'
       + '<label><span data-iv419="Rest seconds"></span><input class="chip" id="ivRest419" type="number" min="0" max="3600" step="1" value="15" inputmode="numeric"></label>'
       + '<label><span data-iv419="Prepare seconds"></span><input class="chip" id="ivPrepare419" type="number" min="0" max="60" step="1" value="5" inputmode="numeric"></label>'
@@ -52497,7 +52497,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + '<p id="ivStage419" role="status" style="text-align:center;font-weight:750"></p>'
       + '<div id="ivFace419" role="timer" aria-live="off" style="font-size:2.5rem;font-weight:800;font-variant-numeric:tabular-nums;text-align:center">00:00</div>'
       + '<progress id="ivProgress419" max="1" value="0" style="width:100%;accent-color:var(--teal)"></progress>'
-      + '<div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" class="chip" id="ivGo419"></button><button type="button" class="chip" id="ivSkip419" disabled></button><button type="button" class="chip" id="ivReset419" disabled></button></div>'
+      + '<div class="row" role="group" aria-labelledby="ivSum419" style="justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" class="chip" id="ivGo419"></button><button type="button" class="chip" id="ivSkip419" disabled></button><button type="button" class="chip" id="ivReset419" disabled></button></div>'
       + '<p id="ivError419" role="alert" class="hint"></p>';
     host.appendChild(card);
     var style = document.createElement("style"); style.textContent = '.interval-grid419{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.interval-grid419 label{display:grid;gap:5px;min-width:0;font-size:.85rem}.interval-grid419 input{width:100%;min-width:0}#ivError419:empty{display:none}/* Round 3383: the caption is .85rem and the card input rule makes the field inherit it, so these four inputs sat at 13.6px and the Larger text setting never reached them - the class raised every other input to 16px and this card rule won. With the setting on they follow it, captions included. */html.big-text #intervalCard419 .interval-grid419 label{font-size:1rem}html.big-text #intervalCard419 .interval-grid419 input{font-size:16px}'; document.head.appendChild(style);
