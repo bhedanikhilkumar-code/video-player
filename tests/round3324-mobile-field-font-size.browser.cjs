@@ -39,9 +39,13 @@ const root = path.resolve(__dirname, '..');
       const skip = ['checkbox', 'radio', 'range', 'file', 'color', 'button', 'submit', 'reset', 'hidden', 'image'];
       const small = [];
       let checked = 0;
-      document.querySelectorAll('input,textarea').forEach(el => {
+      // Round 7550: selects were never swept. iOS magnifies the page for a focused form control
+      // under 16px whether it opens the keyboard or a picker wheel, and the app's selects sat at
+      // 13.3-15px - so opening any of them left the phone looking at a zoomed app, exactly the
+      // damage this test exists to prevent. Every select on a phone is 16px too.
+      document.querySelectorAll('input,textarea,select').forEach(el => {
         const t = (el.type || 'text').toLowerCase();
-        if (skip.indexOf(t) >= 0) return;
+        if (el.tagName !== 'SELECT' && skip.indexOf(t) >= 0) return;
         checked++;
         const fs = parseFloat(getComputedStyle(el).fontSize);
         if (!(fs >= 16)) small.push((el.id || String(el.className).slice(0, 18) || el.tagName.toLowerCase()) + ':' + fs);
@@ -50,8 +54,8 @@ const root = path.resolve(__dirname, '..');
     });
     assert.equal(res.coarse, true, 'the test runs on a coarse-pointer phone screen');
     assert.ok(res.checked > 100, 'the page really has the text fields (' + res.checked + ')');
-    assert.deepEqual(res.small, [], 'every field that opens the keyboard is 16px or more, so iOS does not zoom the page on focus (found ' + res.small.length + ' smaller: ' + res.small.slice(0, 12).join(', ') + ')');
+    assert.deepEqual(res.small, [], 'every field that opens the keyboard or a picker is 16px or more, so iOS does not zoom the page on focus (found ' + res.small.length + ' smaller: ' + res.small.slice(0, 12).join(', ') + ')');
     assert.deepEqual(errors, []);
-    console.log('PASS every text field on a phone is 16px or more');
+    console.log('PASS every text field and select on a phone is 16px or more');
   } finally { await b.close(); await new Promise(r => s.close(r)); }
 })();

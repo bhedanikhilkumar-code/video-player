@@ -80282,7 +80282,10 @@ if (window.__vpApplyLang) window.__vpApplyLang();
    focus, and it never zooms back out when the keyboard closes - typing in any panel
    search box, a date or time picker, the lock password or the local link box left the
    phone looking at a zoomed app. Every field the keyboard can open is 16px on touch. */
-@media (pointer:coarse),(max-width:520px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=hidden]),textarea{font-size:16px!important}}
+@media (pointer:coarse),(max-width:520px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=hidden]),textarea,select{font-size:16px!important}}
+/* Round 7550 (vp-select-16px-7550): the rule above swept inputs and textareas but not selects, so the
+   app's selects stayed at 13.3-15px and opening one on iOS magnified the page for good - the same
+   damage that rule was written to stop. Selects get the same 16px floor on touch screens. */
 /* Link card on phones: Load video fills the row, the other actions sit in an even two-column grid instead of wrapping raggedly. */
 @media (max-width:520px){.actions:has(>#loadBtn){display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions:has(>#loadBtn)>*{min-width:0;margin:0}.actions:has(>#loadBtn)>#loadBtn,.actions:has(>#loadBtn)>#pasteLinkBtn{grid-column:1/-1}.pl-row:has(>#plBtn){display:grid;grid-template-columns:1fr 1fr;gap:8px}.pl-row:has(>#plBtn)>*{min-width:0;margin:0}.pl-row:has(>#plBtn)>.pl-status{grid-column:1/-1}.pl-row:has(>#plBtn)>.pl-status:empty{display:none}}
 /* The collapse toggle only sits beside a note's first line, so reserve its room there instead of squeezing every line. */
