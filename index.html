@@ -71017,10 +71017,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // in Hindi. The input is now hidden and a translated chip opens it, with a translated
   // status line that follows the choice (the lpSubFile picker already used this pattern).
   var lpPickBtn = $("lpPickBtn"), lpPickName = $("lpPickName"), lpPickCount = 0;
+  // Round 8602: this line names what the picker holds, and only that. Removing the file that was open clears
+  // the input, because the source it pointed at is gone - and the line went on naming a file the input no
+  // longer had, the same lie as a frame labelled with a clip it is not showing. With the input empty the line
+  // goes back to the prompt it shows at boot; the files that will play are named where they are, in the list
+  // above and in the "File n of m" line.
   function lpPickPaint() {
     if (!lpPickBtn || !lpPickName) return;
     lpPickBtn.textContent = T("📁 Choose files");
-    lpPickName.textContent = lpPickCount === 0 ? T("No file chosen") : (lpPickCount === 1 && localFiles[0] ? localFiles[0].name : T("{n} files chosen").replace("{n}", lpPickCount));
+    var held8602 = (function () { var f = $("lpFile"); return (f && f.files) ? f.files.length : 0; })();
+    lpPickName.textContent = (lpPickCount === 0 || !held8602) ? T("No file chosen") : (lpPickCount === 1 && localFiles[0] ? localFiles[0].name : T("{n} files chosen").replace("{n}", lpPickCount));
   }
   if (lpPickBtn) lpPickBtn.addEventListener("click", function () { file.click(); });
   (window.__relang = window.__relang || []).push(lpPickPaint);
