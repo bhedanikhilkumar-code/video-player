@@ -7085,7 +7085,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var total = lib.hist.length, done = 0;
     lib.hist.forEach(function (h) { if (h && h.done === true) done++; });
     histFinLine.hidden = total < 2;
-    histFinLine.textContent = total < 2 ? "" : done + " / " + total + " " + T("finished");
+    // Round 7630 fix: the denominator named the rows still held as every video started, and that
+    // list has a cap - so a device that had already dropped videos read "2 / 20 finished" as if
+    // twenty were all it had started. At the cap the denominator is a lower bound and says so, the
+    // rule rounds 7627 to 7629 put on the two recaps and the finish rate beside it.
+    var finCap7630 = (typeof histCapMax395 === "function" ? histCapMax395() : 20);
+    histFinLine.textContent = total < 2 ? "" : done + " / " + (total >= finCap7630 ? T("at least") + " " : "") + total + " " + T("finished");
   }
   var baseRenderLibHF = renderLib;
   renderLib = function () { baseRenderLibHF(); histFinRender(); };
