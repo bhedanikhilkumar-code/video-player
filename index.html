@@ -75714,7 +75714,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     return out.join("\n");
   }
   function track() { return vid.querySelector("track"); }
-  function fmtOff() { return (offset > 0 ? "+" : "") + offset.toFixed(1) + " s"; }
+  function fmtOffN(n) { return (n > 0 ? "+" : "") + n.toFixed(1) + " s"; }
+  function fmtOff() { return fmtOffN(offset); }
 
   var lab = document.createElement("span"); lab.className = "label"; lab.id = "lpSubSyncLab";
   var row = document.createElement("div"); row.id = "lpSubSync";
@@ -75812,16 +75813,40 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // just repeated "Subtitles shifted by +60.0 s." with nothing changed, so the ceiling looked
   // like a stuck button. The row now says the timing is at its limit, and the chip that cannot
   // go further marks itself aria-disabled.
+  // Round 8101 fix (w2): this row and the F6/F7/F8 keys read the video's <track> element, and a local
+  // file never has one - its own-subtitle loader paints an overlay from its own cue store instead. So
+  // with a subtitle file loaded and on screen over a local video, every chip here and every timing key
+  // answered "Load a subtitle file first, then adjust." The own-subtitle store holds that file's
+  // timing, so the row drives it now, and the two readouts stay on the same number.
+  function localShift(mode, d) {
+    if (!window.__vpSubOff314) return null;
+    try { return window.__vpSubOff314(mode, d); } catch (e) { return null; }
+  }
+  window.__vpSubSync314Mirror = function (off) {
+    if (track() || typeof off !== "number") return;
+    val.textContent = fmtOffN(off);
+    marks(off);
+  };
   function bump(d) {
     // Round 6080 fix (w2): with no subtitle file loaded the row still moved and the correction was
     // saved for this video, while the line under it said to load a file first - a shift the user
     // could not see, waiting to land on subtitles they had not chosen yet. Nothing moves now.
-    if (!subText || !track()) { say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return; }
+    if (!subText || !track()) {
+      var own8101 = localShift("rel", d);
+      if (own8101) {
+        val.textContent = fmtOffN(own8101.off);
+        marks(own8101.off);
+        if (!own8101.moved) say5533Set(function () { msg.textContent = T("The subtitle timing is already at its limit.") + " (" + fmtOffN(own8101.off) + ")"; });
+        else say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOffN(own8101.off) + "."; });
+        return;
+      }
+      say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return;
+    }
     var next = Math.max(-60, Math.min(60, Math.round((offset + d) * 2) / 2));
     if (next === offset) { say5533Set(function () { msg.textContent = T("The subtitle timing is already at its limit.") + " (" + fmtOff() + ")"; }); return; }
     offset = next; apply(); subOffSave6006(offset);
   }
-  function marks() { [minus, minus5].forEach(function (b) { b.setAttribute("aria-disabled", offset <= -60 ? "true" : "false"); }); [plus, plus5].forEach(function (b) { b.setAttribute("aria-disabled", offset >= 60 ? "true" : "false"); }); }
+  function marks(at) { var o = typeof at === "number" ? at : offset; [minus, minus5].forEach(function (b) { b.setAttribute("aria-disabled", o <= -60 ? "true" : "false"); }); [plus, plus5].forEach(function (b) { b.setAttribute("aria-disabled", o >= 60 ? "true" : "false"); }); }
   minus.addEventListener("click", function () { bump(-0.5); });
   plus.addEventListener("click", function () { bump(0.5); });
   minus5.addEventListener("click", function () { bump(-5); });
@@ -75832,7 +75857,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // correction they had made earlier was thrown away. It now leaves the offset and the store alone
   // and gives the same answer as the other chips.
   reset.addEventListener("click", function () {
-    if (!subText || !track()) { say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return; }
+    if (!subText || !track()) {
+      var own8101r = localShift("abs", 0);
+      if (own8101r) {
+        val.textContent = fmtOffN(own8101r.off);
+        marks(own8101r.off);
+        say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOffN(own8101r.off) + "."; });
+        return;
+      }
+      say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return;
+    }
     offset = 0; apply(); subOffSave6006(0);
   });
   // Round 203: keep the corrected timing - download the shifted subtitles as a .vtt file.
@@ -82996,9 +83030,22 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     if (saveBtn316) saveBtn316.hidden = !en;
     offBtn.textContent = T(shown ? "Own subtitles: on" : "Own subtitles: off");
     offBtn.setAttribute("aria-pressed", shown ? "true" : "false");
+    if (window.__vpSubSync314Mirror) window.__vpSubSync314Mirror(en ? en.off : null);
     if (!en) { msg.textContent = T("Subtitles file stays in this tab only - nothing is uploaded."); ov.hidden = true; lastLine = ""; }
     else if (!msg.textContent || msg.dataset.for !== curVid) { msg.dataset.for = curVid; msg.textContent = T("Subtitles loaded: {name} ({n} lines)").replace("{name}", en.name).replace("{n}", en.cues.length); }
   }
+  // Round 8101 new (w2): the sync row and the F6/F7/F8 keys cannot see this store - they read the
+  // video's <track>, which a local file does not have - so they drive this file's timing through
+  // here and read the number back. Same one-minute ceiling and same 0.1 s step as the chips above.
+  window.__vpSubOff314 = function (mode, d) {
+    var en = entry();
+    if (!en) return null;
+    var before = en.off;
+    if (mode === "rel") en.off = Math.max(-60, Math.min(60, Math.round((en.off + d) * 10) / 10));
+    else if (mode === "abs") en.off = Math.max(-60, Math.min(60, Math.round(d * 10) / 10));
+    if (en.off !== before) paint();
+    return { off: en.off, moved: en.off !== before };
+  };
   function tick(t, dur, id) {
     if (id !== curVid) { curVid = id; paint(); }
     var en = entry();
