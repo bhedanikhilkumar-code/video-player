@@ -33272,6 +33272,15 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
     "Dark theme toggle": ["डार्क थीम बदलें", "ડાર્ક થીમ બદલો"],
     "Shortcut cancelled.": ["शॉर्टकट बदलना रद्द.", "શૉર્ટકટ બદલવું રદ."]
   });
+  // Round 6107 fix (w2): the app has two places to give an action a key - Customize shortcuts
+  // and "Your own keys" right below it - and neither knew about the other. A key moved in
+  // Customize shortcuts is run before the other card's binding, so a binding made there for the
+  // same letter never fired while its chip went on claiming the key. Each card now refuses a key
+  // the other one has already taken, and says which action has it.
+  Object.assign(TR_MSG, {
+    "{KEY} is already your key for another action below. Remove that key first.": ["{KEY} पहले से नीचे किसी और काम की कुंजी है. पहले वह कुंजी हटाएं.", "{KEY} પહેલેથી નીચે બીજા કોઈ કામની કી છે. પહેલા એ કી દૂર કરો."],
+    "{KEY} is already the key for {WHAT} in Customize shortcuts. Change it there first.": ["{KEY} पहले से \"शॉर्टकट बदलें\" में {WHAT} की कुंजी है. पहले वहां बदलें.", "{KEY} પહેલેથી \"શૉર્ટકટ બદલો\" માં {WHAT} ની કી છે. પહેલા ત્યાં બદલો."]
+  });
   (function(){var host=$('help');if(!host)return;
   var KEY='vp-keymap.v1';
   var ACTS=[['play','k','Play or pause'],['back','j','Back 10 seconds'],['fwd','l','Forward 10 seconds'],['mute','m','Mute or unmute'],['fs','f','Fullscreen toggle'],['cc','c','Captions toggle'],['next','n','Next in queue'],['loop','r','Repeat toggle'],['fav','h','Save to favourites'],['fast','>','Faster speed'],['slow','<','Slower speed'],['theme','d','Dark theme toggle']];
@@ -33317,12 +33326,21 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   function paint(){card.querySelector('summary').textContent=T('Customize shortcuts');card.querySelector('.r239-desc').textContent=T('Tap an action, then press the key you want for it. A key that another action uses swaps with it.');$('kmReset').textContent=T('Reset shortcuts');var g=$('kmGrid');g.textContent='';
     ACTS.forEach(function(a){var n=document.createElement('span');n.className='km-name';n.textContent=T(a[2]);var b=document.createElement('button');b.type='button';b.className='chip km-key'+(map[a[0]]!==a[1]?' is-changed':'')+(armed===a[0]?' is-armed':'');b.dataset.act=a[0];b.textContent=armed===a[0]?T('Press a key...'):show(map[a[0]]);b.setAttribute('aria-label',T(a[2])+': '+show(map[a[0]]));b.setAttribute('aria-pressed',armed===a[0]?'true':'false');b.addEventListener('click',function(){armed=armed===a[0]?null:a[0];msg.textContent='';paint();});g.appendChild(n);g.appendChild(b);});paintSheetKeys();}
   function assign(act,k){var a=ACTS.filter(function(x){return x[0]===act;})[0];if(!a)return;var old=map[act];if(k===old){return;}
+    // Round 6107 fix (w2): a key the reader gave to their own action below belongs to that action;
+    // taking it here would run this action and leave their chip claiming a key that never fires.
+    var mine6107=null, xm6107=prefs.xkeys280||{};
+    Object.keys(xm6107).forEach(function(x){if(String(xm6107[x]).toLowerCase()===String(k).toLowerCase())mine6107=x;});
+    if(mine6107){msg.textContent=T("{KEY} is already your key for another action below. Remove that key first.").replace("{KEY}",show(k));return;}
     var other=null;ACTS.forEach(function(x){if(x[0]!==act&&map[x[0]]===k)other=x;});
     if(other){map[other[0]]=old;map[act]=k;msg.textContent=T(a[2])+': '+show(k)+' - '+T(other[2])+' '+T('swapped with')+' '+show(old);}
     else if(KEPT.indexOf(k)>=0){msg.textContent=show(k)+' '+T('is kept by the player for another job.');return;}
     else{map[act]=k;msg.textContent=T('Shortcut set:')+' '+T(a[2])+' = '+show(k);}
     save();rebuild();}
   document.addEventListener('keydown',function(e){
+    // Round 6107 fix (w2): while the "Your own keys" picker below is armed it must see the key
+    // the reader pressed, not the default letter this card would forward it to, so the two cards
+    // stay out of each other's way.
+    if(window.__vpXkArm280)return;
     if(armed){if(e.ctrlKey||e.metaKey||e.altKey||e.key==='Shift'||e.key==='Control'||e.key==='Alt'||e.key==='Meta'||e.key==='Tab')return;e.preventDefault();e.stopImmediatePropagation();
       if(e.key==='Escape'){armed=null;msg.textContent=T('Shortcut cancelled.');paint();return;}
       var k=norm(e);if(typeof k!=='string'||k.length!==1||/\s/.test(k)){msg.textContent=T('Use a single letter, number or symbol.');return;}
@@ -33341,6 +33359,10 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   // Round 6106 fix (w2): the key a reader picked for an action, so the reminders elsewhere on the
   // page (the file player's H hint) name the keys they actually have instead of the defaults.
   window.__vpKeyShow=function(act){return show(map[act]);};
+  // Round 6107 fix (w2): which action (by its translated name) a moved key belongs to, or null.
+  // Only moved keys count - a default key still runs the app's own branch, so the other card may
+  // take it over exactly as its hint says.
+  window.__vpKeyOwner=function(k){var o=null;ACTS.forEach(function(a){if(map[a[0]]!==a[1]&&String(map[a[0]]).toLowerCase()===String(k).toLowerCase())o=T(a[2]);});return o;};
   })();
   // Print your lists (round 243 new 2): lists could be copied, saved as text or CSV, but not put
   // on paper or saved as a tidy PDF - handy for a lesson plan, a watch party or a parent who
@@ -42484,15 +42506,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var armed404 = false, act404 = "", name404 = "";
     function disarm404(e) {
       if (e && e.target === setB) return;
-      armed404 = false;
+      armed404 = false; window.__vpXkArm280 = 0;
       document.removeEventListener("keydown", cap404, true);
       document.removeEventListener("pointerdown", disarm404, true);
       setB.classList.remove("active"); paint();
     }
     function cap404(e) {
+        // Round 6107 fix (w2): a key moved in Customize shortcuts arrives here twice - once as
+        // the key the reader pressed and once as the forwarded default letter - so the picker
+        // recorded the old letter instead of the one pressed. The forwarded copy is skipped.
+        if (e.__km) return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         e.preventDefault(); e.stopPropagation();
-        armed404 = false;
+        armed404 = false; window.__vpXkArm280 = 0;
         document.removeEventListener("keydown", cap404, true);
         document.removeEventListener("pointerdown", disarm404, true);
         setB.classList.remove("active"); paint();
@@ -42505,6 +42531,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // letter and digit is reserved, so following the hint got that same wrong message.
         if (typeof k !== "string" || k.length !== 1) { toast(T("Use a single key, not a combination.")); return; }
         if (k === " ") { toast(T("That key is already used by the app.")); return; }
+        // Round 6107 fix (w2): a key moved in Customize shortcuts is run there before anything
+        // here, so a binding made here for the same letter would never fire while its chip kept
+        // claiming the key. Refuse it and name the action that owns it.
+        var kmOwn6107 = typeof window.__vpKeyOwner === "function" ? window.__vpKeyOwner(k) : null;
+        if (kmOwn6107) { var kl6107 = /^[A-Z]$/.test(k) ? "Shift+" + k : k.toUpperCase(); toast(T("{KEY} is already the key for {WHAT} in Customize shortcuts. Change it there first.").replace("{KEY}", kl6107).replace("{WHAT}", kmOwn6107)); return; }
         var builtin5905 = xkBuiltinName280(k);
         Object.keys(prefs.xkeys280).forEach(function (a) { if (prefs.xkeys280[a] === k) delete prefs.xkeys280[a]; });
         prefs.xkeys280[act404] = k; savePrefs(); paint();
@@ -42514,7 +42545,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     setB.addEventListener("click", function () {
       if (armed404) return;
-      armed404 = true;
+      armed404 = true; window.__vpXkArm280 = 1;
       act404 = sel.value; name404 = "";
       ACTS.forEach(function (a) { if (a[0] === act404) name404 = T(a[1]); });
       setB.textContent = T("Press any key for ") + name404;
