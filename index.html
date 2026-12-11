@@ -29854,7 +29854,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var nMom = 0;
     if (d.moments && typeof d.moments === "object" && !Array.isArray(d.moments)) Object.keys(d.moments).forEach(function (k) { if (Array.isArray(d.moments[k])) nMom += d.moments[k].length; });
     var nNotes = d.notes && typeof d.notes === "object" && !Array.isArray(d.notes) ? Object.keys(d.notes).length : 0;
-    var parts = [T("Queue") + " " + cntRows8226(d.queue), T("Favourites") + " " + cntRows8226(d.favourites || d.favs), T("Watch later") + " " + cntRows8226(d.later), T("Playlists") + " " + cnt(d.playlists)];
+    // Round 8229: a playlist row the import cannot take - no text name, or no list of items - was counted here and
+    // skipped there, so the check promised a playlist that could never arrive.
+    var cntPl8229 = (Array.isArray(d.playlists) ? d.playlists : []).filter(function (pl) { return pl && typeof pl.name === "string" && Array.isArray(pl.items); }).length;
+    var parts = [T("Queue") + " " + cntRows8226(d.queue), T("Favourites") + " " + cntRows8226(d.favourites || d.favs), T("Watch later") + " " + cntRows8226(d.later), T("Playlists") + " " + cntPl8229];
     // Round 8226: what this file holds that the import would have to leave out - the same count the confirm
     // question and the restore line use.
     var leftOutChk8226 = leftOutRows8225(d);
