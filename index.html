@@ -19959,7 +19959,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   // Lists live only in this browser's storage, so if the device has data and the last
   // export is 14+ days old (or never happened), a small card nudges to export a backup.
   var BK_LAST = "vp-backup-last.v1", BK_SNOOZE = "vp-backup-snooze.v1";
-  var bkAgeEl = $("backupAge"), bkCard = $("backupRemind"), bkTx = $("backupRemindTx");
+  var bkAgeEl = $("backupAge"), bkCard = $("backupRemind"), bkTx = $("backupRemindTx"); var bkNote = "";
   function bkLast() { try { var v = Number(localStorage.getItem(BK_LAST)); return v > 0 ? v : 0; } catch (e) { return 0; } }
   function bkSnoozed() { try { return Number(localStorage.getItem(BK_SNOOZE)) > Date.now(); } catch (e) { return false; } }
   function bkMark() { try { localStorage.setItem(BK_LAST, String(Date.now())); localStorage.removeItem(BK_SNOOZE); } catch (e) {} bkRender(); }
@@ -19971,7 +19971,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   }
   function bkRender() {
     var last = bkLast();
-    if (bkAgeEl) bkAgeEl.textContent = bkAgeText(last);
+    if (bkAgeEl) bkAgeEl.textContent = bkAgeText(last) + (bkNote ? " " + bkNote : "");
     if (typeof dataSizePaint === "function") dataSizePaint();
     if (!bkCard || !bkTx) return;
     var stale = !last || (Date.now() - last) > 14 * 864e5;
@@ -20010,10 +20010,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     }).catch(function () {});
   }
   Object.assign(TR_MSG, { "offline app and pictures: {size}": ["\u0911\u092b\u093c\u0932\u093e\u0907\u0928 \u0910\u092a \u0914\u0930 \u091a\u093f\u0924\u094d\u0930: {size}", "\u0a91\u0aab\u0ab2\u0abe\u0a87\u0aa8 \u0a8f\u0aaa \u0a85\u0aa8\u0ac7 \u0a9a\u0abf\u0aa4\u0acd\u0ab0\u0acb: {size}"] });
+  Object.assign(TR_MSG, { "Could not snooze this reminder: browser storage is full or blocked. Export a backup to free the space.": ["यह याद दिलाना टाला नहीं जा सका: ब्राउज़र में जगह भरी या बंद है. जगह खाली करने के लिए बैकअप निकालें.", "આ યાદ ટાળી શકાઈ નહીં: બ્રાઉઝરમાં જગ્યા ભરાયેલી કે બ્લોક છે. જગ્યા ખાલી કરવા બૅકઅપ નિકાસ કરો."] });
   (window.__relang = window.__relang || []).push(dataSizePaint);
   dataSizePaint();
   if ($("backupNowBtn")) $("backupNowBtn").addEventListener("click", function () { $("libExport").click(); });
-  if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function () { try { localStorage.setItem(BK_SNOOZE, String(Date.now() + 3 * 864e5)); } catch (e) {} bkRender(); });
+if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function () { var okBK = true; try { localStorage.setItem(BK_SNOOZE, String(Date.now() + 3 * 864e5)); } catch (e) { okBK = false; }/* Round 7685: a refused snooze was swallowed and the card simply re-rendered, so the click did nothing at all on a full device. */bkNote = okBK ? "" : "Could not snooze this reminder: browser storage is full or blocked. Export a backup to free the space."; bkRender(); });
   (window.__relang = window.__relang || []).push(bkRender);
   bkRender();
 
