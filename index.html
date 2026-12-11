@@ -2062,8 +2062,8 @@ html.mini-left #playerDock.is-mini { inset: auto auto calc(16px + env(safe-area-
    area reached up into the control row, which deliberately takes its own touches, and the dock ended
    1px below the line, so a finger aiming at the line hit the controls above or nothing below - measured
    by walking elementFromPoint down the centre in 1px steps, only a 5px band hit the line. The line has
-   its own strip now: the bar box is 20px tall with the 5px line drawn down its middle, so the whole
-   strip seeks. The dock grows 15px, which is the whole of its budget, and nothing else moves: no
+   its own strip now, at the dock's bottom edge below both control rows: the bar box is 20px tall with
+   the 5px line drawn down its middle, so the whole strip seeks. The dock grows 15px, which is the whole of its budget, and nothing else moves: no
    control loses any of its 44px and the frame keeps its height. */
 #playerDock.is-mini #miniBar { height: 20px; background: transparent; }
 /* Round 3554 (worker 4): the track was the soft surface colour - measured from the dock's own pixels it
