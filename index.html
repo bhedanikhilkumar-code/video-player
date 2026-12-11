@@ -75898,7 +75898,25 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   });
   // Round 203: keep the corrected timing - download the shifted subtitles as a .vtt file.
   saveSub.addEventListener("click", function () {
-    if (!subText || !track()) { say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return; }
+    if (!subText || !track()) {
+      // Round 8104 fix (w2): a local file has no <track>, so this chip refused while the own-subtitle
+      // row beside it saved the same file happily - two chips that should do one thing disagreeing
+      // about what is possible. It writes the own-subtitle cues at their shift now, same name shape.
+      var vtt8104 = window.__vpSubVtt314 ? window.__vpSubVtt314() : null;
+      var off8104 = window.__vpSubOff314 ? (window.__vpSubOff314() || {}).off : null;
+      if (vtt8104 && typeof off8104 === "number") {
+        try {
+          var url8104 = URL.createObjectURL(new Blob([vtt8104], { type: "text/vtt;charset=utf-8" }));
+          var a8104 = document.createElement("a"); a8104.href = url8104;
+          a8104.download = "subtitles-synced" + (off8104 ? "-" + (off8104 > 0 ? "plus" : "minus") + "-" + Math.abs(off8104).toFixed(1) + "s" : "") + ".vtt";
+          document.body.appendChild(a8104); a8104.click(); a8104.remove();
+          setTimeout(function () { URL.revokeObjectURL(url8104); }, 5000);
+          say5533Set(function () { msg.textContent = T("Subtitles saved") + " (" + fmtOffN(off8104) + ")."; });
+        } catch (e) { msg.textContent = T("Could not save the file. Try again."); }
+        return;
+      }
+      say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return;
+    }
     try {
       var url = URL.createObjectURL(new Blob([shiftVtt(subText, offset)], { type: "text/vtt;charset=utf-8" }));
       // Round 5532 fix: every save was called "subtitles-synced.vtt", so a second save at a
@@ -83072,6 +83090,22 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     else if (mode === "abs") en.off = Math.max(-60, Math.min(60, Math.round(d * 10) / 10));
     if (en.off !== before) paint();
     return { off: en.off, moved: en.off !== before };
+  };
+  // Round 8104 new (w2): the Save synced subtitles chip in the other row reads the <track> a local
+  // file never has, so it could not save anything for a local file while this row's own save chip
+  // could. This hands it the same cues at the same shift as WebVTT, which is the format that chip
+  // promises in its file name.
+  window.__vpSubVtt314 = function () {
+    var en = entry();
+    if (!en) return null;
+    var pad = function (n, w) { var s2 = String(Math.floor(n)); while (s2.length < w) s2 = "0" + s2; return s2; };
+    var stamp = function (t) {
+      if (!(t > 0)) t = 0;
+      var h = Math.floor(t / 3600), m = Math.floor((t - h * 3600) / 60), s3 = Math.floor(t - h * 3600 - m * 60), ms = Math.round((t - Math.floor(t)) * 1000);
+      if (ms === 1000) { ms = 0; s3++; }
+      return pad(h, 2) + ":" + pad(m, 2) + ":" + pad(s3, 2) + "." + pad(ms, 3);
+    };
+    return "WEBVTT\n\n" + en.cues.map(function (c) { return stamp(c.s + en.off) + " --> " + stamp(c.e + en.off) + "\n" + c.t; }).join("\n\n") + "\n";
   };
   function tick(t, dur, id) {
     if (id !== curVid) { curVid = id; paint(); }
