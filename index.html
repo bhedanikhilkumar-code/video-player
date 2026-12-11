@@ -16700,7 +16700,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
   if (libSearch) {
     libSearch.addEventListener("input", applyLibSearch);
-    libSearch.addEventListener("keydown", function (e) { if (e.key === "Escape") { libSearch.value = ""; applyLibSearch(); } });
+    // Round 5660: Escape cleared the box but nothing repainted the Recent searches row, which
+    // stays hidden while the box has text - so clearing a search left the row hidden until the
+    // box was focused again, and focusing a box that already has focus fires no focus event.
+    libSearch.addEventListener("keydown", function (e) { if (e.key === "Escape") { libSearch.value = ""; applyLibSearch(); if (typeof rsRender === "function") rsRender(); } });
     // Enter opens the first match (round 212 new 5): typing a name filtered the lists, but
     // playing the find still meant reaching for the mouse or tabbing through rows. Enter now
     // opens the first visible row - the same as tapping it - and says when nothing matched.
