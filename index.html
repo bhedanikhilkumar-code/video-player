@@ -6931,6 +6931,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 3473 fix: "1 day tracked" printed the plural Hindi and Gujarati verb, so a brand-new
     // install read "1 दिन ट्रैक किए". The one-day wording agrees now.
     "tracked one": ["ट्रैक किया", "ટ્રૅક થયેલો"],
+    "not tracked yet": ["तब ट्रैक नहीं हुआ", "ત્યારે ટ્રૅક થયું નહોતું"],
     "Watching since in Watch stats": ["देखने के आंकड़े में देखना शुरू", "જોવાના આંકડામાં જોવાનું શરૂ"],
     "Weekend vs weekday": ["वीकेंड बनाम वीकडे", "વીકેન્ડ સામે વીકડે"],
     "about the same": ["लगभग बराबर", "લગભગ સરખું"],
@@ -19333,7 +19334,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var arr = [];
         for (var off = 6; off >= 0; off--) {
           var dt = new Date(Date.now() - off * 86400000);
-          arr.push({ secs: Math.floor(stats.days[dayKey(dt)] || 0),
+          arr.push({ key: dayKey(dt), secs: Math.floor(stats.days[dayKey(dt)] || 0),
             // Round 3413 fix: the chart used one-letter weekday names, so Tuesday and Thursday
             // both read "T" and Saturday and Sunday both read "S" and two bars were unreadable.
             // English uses the three-letter name now; Hindi and Gujarati already have distinct
@@ -19353,13 +19354,24 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // Round 3417 fix: the day with nothing watched said "0 sec" in its tooltip while the hour
           // chart and the calendar say "No watching", so the two charts described the same empty
           // day differently. The tooltip and the screen-reader label use the same words now.
-          bar.title = x.full + ": " + (x.secs > 0 ? fmtWatch(x.secs) : T("No watching"));
+          // Round 3476 fix: a day from before the app was first used was described as "No watching",
+          // which says the user watched nothing when the truth is that nothing was tracked yet. Such a
+          // day says so now, in the tooltip and in the read-aloud label, here and in the calendar.
+          bar.title = x.full + ": " + statsDayWords3476(x.key, x.secs);
           var lab = document.createElement("span"); lab.textContent = x.label;
           col.appendChild(bar); col.appendChild(lab); daysEl.appendChild(col);
         });
         daysEl.setAttribute("role", "img");
-        daysEl.setAttribute("aria-label", T("Watch time, last 7 days: ") + arr.map(function (x) { return x.full + " " + (x.secs > 0 ? fmtWatch(x.secs) : T("No watching")); }).join(", "));
+        daysEl.setAttribute("aria-label", T("Watch time, last 7 days: ") + arr.map(function (x) { return x.full + " " + statsDayWords3476(x.key, x.secs); }).join(", "));
       }
+    }
+    // Round 3476: what to say about a day - its time, "No watching" for an empty day, or "not tracked
+    // yet" for a day from before the first tracked day. Shared by the 7-day chart and the calendar so
+    // the two charts describe the same day the same way.
+    function statsDayWords3476(key, secs) {
+      if (secs > 0) return fmtWatch(secs);
+      if (stats.firstDay && key < stats.firstDay) return T("not tracked yet");
+      return T("No watching");
     }
     var weekEl = $("statsWeek");
     if (weekEl) {
@@ -19647,7 +19659,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           var cell = document.createElement("i");
           var cls = lv ? "l" + lv : ""; if (dayKey(cd) === calTodayKey) cls = (cls + " today").trim();
           if (cls) cell.className = cls;
-          cell.title = cd.toLocaleDateString(calLoc, { weekday: "short", day: "numeric", month: "short" }) + ": " + (cSecs > 0 ? fmtWatch(cSecs) : T("No watching"));
+          cell.title = cd.toLocaleDateString(calLoc, { weekday: "short", day: "numeric", month: "short" }) + ": " + statsDayWords3476(dayKey(cd), cSecs);
           // Round 245 fix 4: the day's minutes only lived in a title tooltip, which a phone never shows,
           // so the Watch calendar squares could not be read on touch screens. They now carry an
           // aria-label and a tap shows the same text under the grid.
