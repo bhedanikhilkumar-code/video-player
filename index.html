@@ -3992,6 +3992,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Tap Play on the local player to continue. Your browser blocked automatic playback.": ["जारी रखने के लिए लोकल प्लेयर में चलाएं दबाएं. आपके ब्राउज़र ने ऑटो-प्ले रोका.", "ચાલુ રાખવા લોકલ પ્લેયરમાં ચલાવો દબાવો. તમારા બ્રાઉઝરે ઓટો-પ્લે રોક્યો."],
    "This file could not be played. Try a format your browser supports or choose Next file.": ["यह फ़ाइल नहीं चल सकी. अपने ब्राउज़र के सपोर्टेड फॉर्मेट की कोशिश करें या अगली फ़ाइल चुनें.", "આ ફાઇલ ન ચાલી શકી. તમારા બ્રાઉઝરના સપોર્ટેડ ફોર્મેટ અજમાવો અથવા આગળની ફાઇલ પસંદ કરો."],
    "This file could not be played. Try a format your browser supports.": ["यह फ़ाइल नहीं चल सकी. अपने ब्राउज़र के सपोर्टेड फॉर्मेट की कोशिश करें.", "આ ફાઇલ ન ચાલી શકી. તમારા બ્રાઉઝરના સપોર્ટેડ ફોર્મેટ અજમાવો."],
+   "This file is not a video or audio file. Choose a media file.": ["यह फ़़ाइल वीडियो या ऑडियो फ़़ाइल नहीं है. कोई मीडिया फ़़ाइल चुनें.", "આ ફાઇલ વિડિયો કે ઑડિયો ફાઇલ નથી. કોઈ મીડિયા ફાઇલ પસંદ કરો."],
    "This file is empty (0 bytes). Choose another file.": ["यह फ़ाइल खाली है (0 बाइट). दूसरी फ़ाइल चुनें.", "આ ફાઇલ ખાલી છે (0 બાઇટ). બીજી ફાઇલ પસંદ કરો."],
    "This link could not be played. Check the address or try another link.": ["यह लिंक नहीं चल सका. पता जाँचें या दूसरी लिंक आज़माएँ.", "આ લિંક ન ચાલી શકી. સરનામું તપાસો અથવા બીજી લિંક અજમાવો."],
    "Play a file first": ["पहले फ़ाइल चलाएं", "પહેલા ફાઇલ ચલાવો"],
@@ -51586,6 +51587,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // disagreed and one of them told the user to press a button that was already pressed. The
     // card now takes that line for the length of the retry and gives it back with what happened.
     function setLine5571(key) { var sm = $("lpSessionMsg"); if (sm && window.__vpStickyReplace5553) return window.__vpStickyReplace5553(sm, key); return false; }
+    // Round 5593: the file's own bytes can say it is not media at all, which the media error
+    // cannot. The failure block works that out and hands the verdict here so both surfaces
+    // say the same thing.
+    window.__vpCardNote5593 = function (key) { status = key; paint(); };
     function paint() {
       box.querySelector("summary").textContent = T("Local playback recovery");
       box.querySelector("p").textContent = T("Reloads only the open file or direct link at its last good position. It stays paused so you can check it before pressing Play. No other file is opened and nothing is downloaded for offline use.");
@@ -68302,6 +68307,24 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // really exists (one file picked, or the last file of a batch, has no next).
     var next5574=localCanStep443(1);
     setFailMsg5553(empty5548?"This file is empty (0 bytes). Choose another file.":stopped5562?"This file stopped partway. It looks damaged or incomplete, so try another copy.":next5574?"This file could not be played. Try a format your browser supports or choose Next file.":"This file could not be played. Try a format your browser supports.");
+    // Round 5593: a file whose first bytes are not a media container at all - a text file renamed
+    // .mp4, say - was answered with "try a format your browser supports", which sends the user
+    // off to convert something that was never a video. The bytes decide, not the name.
+    if (f5548 && !empty5548) {
+      try {
+        f5548.slice(0, 16).arrayBuffer().then(function (buf) {
+          if (vid.getAttribute("src") !== src5551 || localFiles[localIndex] !== f5548) return;
+          var b = new Uint8Array(buf), s16 = "";
+          for (var i = 0; i < b.length; i++) s16 += String.fromCharCode(b[i]);
+          var isMedia = /^(RIFF|OggS|fLaC|ID3)/.test(s16) || s16.slice(4, 8) === "ftyp" ||
+            (b[0] === 0x1A && b[1] === 0x45 && b[2] === 0xDF && b[3] === 0xA3) ||
+            (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0);
+          if (isMedia) return;
+          setFailMsg5553("This file is not a video or audio file. Choose a media file.");
+          if (window.__vpCardNote5593) window.__vpCardNote5593("This file is not a video or audio file. Choose a media file.");
+        });
+      } catch (e) {}
+    }
   });
   document.addEventListener("vp-youtube-selected",function(){localSessionOwned443=false;vid.pause(); if(session) {session.metadata=null;session.playbackState="none";["play","pause","previoustrack","nexttrack","seekbackward","seekforward","seekto"].forEach(function(n){mediaAction(n,null);});}});
   vid.addEventListener("loadedmetadata", function () {
