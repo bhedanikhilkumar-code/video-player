@@ -77282,7 +77282,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
           a8104.download = "subtitles-synced" + (off8104 ? "-" + (off8104 > 0 ? "plus" : "minus") + "-" + Math.abs(off8104).toFixed(1) + "s" : "") + ".vtt";
           document.body.appendChild(a8104); a8104.click(); a8104.remove();
           setTimeout(function () { URL.revokeObjectURL(url8104); }, 5000);
-          say5533Set(function () { msg.textContent = T("Subtitles saved") + " (" + fmtOffN(off8104) + ")."; });
+          var gone8152 = window.__vpSubGone314 ? window.__vpSubGone314() : 0;
+          say5533Set(function () { msg.textContent = T("Subtitles saved") + " (" + fmtOffN(off8104) + ")." + (gone8152 ? " " + T("Cues removed before the start:") + " " + gone8152 : ""); });
         } catch (e) { msg.textContent = T("Could not save the file. Try again."); }
         return;
       }
@@ -84731,6 +84732,17 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   // file never has, so it could not save anything for a local file while this row's own save chip
   // could. This hands it the same cues at the same shift as WebVTT, which is the format that chip
   // promises in its file name.
+  // Round 8152 (w2): the own row, the .srt save and the .vtt save all need the same number - how many cues
+  // a shift has taken out of the video - and the sync row's save, which writes this file's cues when a local
+  // file is loaded, said only "Subtitles saved (-5.0 s)." while the file it wrote had lost a cue. One count,
+  // asked for by name, so no surface can describe this shift without it.
+  window.__vpSubGone314 = function () {
+    var en = entry();
+    if (!en) return 0;
+    var n = 0;
+    en.cues.forEach(function (c) { if (!(c.e + en.off > 0)) n++; });
+    return n;
+  };
   window.__vpSubVtt314 = function () {
     var en = entry();
     if (!en) return null;
@@ -84892,8 +84904,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     // row beside this one says how many ("Cues removed before the start: 3") while this row's toast said
     // only "Timing shifted by -5.0s" - two rows describing one shift, one of them leaving out what was
     // lost. Both surfaces count from the same cues and say the same words.
-    var gone8151 = 0;
-    en.cues.forEach(function (c) { if (!(c.e + en.off > 0)) gone8151++; });
+    var gone8151 = window.__vpSubGone314 ? window.__vpSubGone314() : 0;
     toast(T("Timing shifted by {n}s").replace("{n}", en.off.toFixed(1)) + (gone8151 ? " " + T("Cues removed before the start:") + " " + gone8151 : ""));
   }
   back.addEventListener("click", function () { shift314(-0.5); });
