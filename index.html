@@ -30673,6 +30673,18 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (!navLiftTick) { navLiftTick = true; requestAnimationFrame(navLiftUpdate); }
     }, { passive: true });
     navLiftUpdate();
+    // Round 8218: the band is sticky, so the browser's own scroll-into-view - keyboard focus, an anchor jump,
+    // anything bringing a control into view - parked that control underneath it: the timed-note delete chip
+    // landed under the "Downloader" link, and a click at the chip hit the band instead. Reserving the band's
+    // own height as scroll padding keeps every scrolled-to control clear of it, at whatever height the band
+    // happens to be in this theme and language.
+    (function () {
+      var reserve = function () {
+        try { document.documentElement.style.scrollPaddingTop = (Math.round(featNavEl.getBoundingClientRect().height) + 12) + "px"; } catch (e) {}
+      };
+      reserve();
+      window.addEventListener("resize", reserve);
+    })();
   }
 
   // Glass hints (round 151): hovering (or keyboard-focusing) a chip in the player
