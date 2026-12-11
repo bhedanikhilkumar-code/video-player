@@ -1,13 +1,14 @@
 // The search box remembers what you typed 1.2 seconds after you stop, so "jazz" typed at a normal
 // pace was stored as "ja", "jaz" and "jazz" - three recent searches for one search, half the row
 // spent on prefixes of it. A query that continues the newest entry replaces it now.
-// Round 5644.
+// Round 5644. Round 5661: the favourites are named so every word this test types matches one -
+// a word that matches nothing is no longer remembered at all.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.evaluate(() => {
     const now = Date.now();
     const mk = (id, t) => ({ id, title: t, dur: 600, ts: now - 10 });
-    localStorage.setItem('vp-library.v1', JSON.stringify({ queue: [], later: [], favs: [mk('ffffffffff1', 'Fav jazz one'), mk('ffffffffff3', 'Fav piano three')], hist: [] }));
+    localStorage.setItem('vp-library.v1', JSON.stringify({ queue: [], later: [], favs: [mk('ffffffffff1', 'Fav jazz one'), mk('ffffffffff3', 'Fav piano lesson three')], hist: [] }));
     localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
   });
   await boot();

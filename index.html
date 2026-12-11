@@ -16809,6 +16809,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     libSearch.addEventListener("keydown", function (e) {
       if (e.key !== "Enter") return;
       if (!libSearch.value.trim()) return;
+      // Round 5661: pressing Enter is the search being used, so the word is remembered right
+      // away - type, Enter and Escape inside the 1.2s timer used to lose it entirely.
+      var termEnter5661 = libSearch.value;
       // Round 5549 fix: the saved playlists were the one list this walk never looked at, so
       // when a playlist was the only match the summary counted it ("\u00b7 Playlists 1") and
       // Enter answered "No match to open." over the row on screen. Playlists sit right after
@@ -16844,6 +16847,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (!wasPl5549) toast(T("Opened the first match."));
       }
       else toast(T("No match to open."));
+      rsRemember(termEnter5661);
     });
   }
   // Round 5544 fix: the search covers the Archived shelf (round 393), but the four
@@ -17133,15 +17137,37 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       b.textContent = term;
       b.setAttribute("aria-label", T("Search again for") + " " + term);
       b.addEventListener("click", function () {
-        libSearch.value = term; applyLibSearch(); rsRemember(term);
+        // Round 5661: a chip whose word no longer matches is not re-recorded, so the row's own
+        // repaint cannot ride on rsRemember any more - it is repainted here, where the box gains
+        // the word and the row hides.
+        libSearch.value = term; applyLibSearch(); rsRender(); rsRemember(term);
         try { libSearch.focus(); } catch (e) {}
       });
       chips.appendChild(b);
     });
   }
+  // Round 5661: a chip says "Search again for <term>" and then delivers an empty list, so a word
+  // that matches nothing is no longer remembered. It is recorded the next time it is typed, if it
+  // matches then. The check asks every list, not only the scope on screen, so a word that matches
+  // somewhere is kept even while you are looking at a list it does not touch.
+  function rsMatches5661(q) {
+    try {
+      var hit = function (it) { try { return libSearchHit202(it, q); } catch (e) { return false; } };
+      var lists = [lib.queue || [], lib.later || [], lib.favs || [], lib.hist || []];
+      if (typeof archData388 !== "undefined" && Array.isArray(archData388)) lists.push(archData388);
+      if (typeof continueItems !== "undefined" && Array.isArray(continueItems)) lists.push(continueItems);
+      for (var i = 0; i < lists.length; i++) { if (lists[i].some(hit)) return true; }
+      if (typeof playlists !== "undefined" && Array.isArray(playlists)) {
+        var low = q.toLowerCase();
+        if (playlists.some(function (pl) { return pl && (((pl.name || "").toLowerCase().indexOf(low) >= 0) || (pl.items || []).some(hit)); })) return true;
+      }
+    } catch (e) { return true; }
+    return false;
+  }
   function rsRemember(q) {
     q = (q || "").trim(); if (q.length < 2) return;
     q = q.slice(0, 40);
+    if (!rsMatches5661(q)) return;
     // Round 5644 fix: the box remembers what you typed 1.2 seconds after you stop typing, so
     // "jazz" typed at a normal pace was stored as "ja", "jaz" and "jazz" - three recent searches
     // for one search, half the row spent on prefixes of it. A query that simply continues the
