@@ -21103,7 +21103,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // the words that explain it. The day and its usual figure are separate unbreakable items now,
         // and a narrow screen gives each its own line with the dot hidden. The text is unchanged.
         var yItems3472 = [T("Yesterday") + ": " + fmtWatch(ySecs)];
-        if (yAvg > 0) yItems3472.push(T("usual day") + " " + fmtWatch(yAvg));
+        // Round 8503 fix: the figure read "usual day 30 min" with nothing saying how many days it
+        // averaged, on a card whose daily average reads "22 min . 6 days" over a different span - two
+        // figures a reader could not reconcile, one of them drawn from as little as a single day. It
+        // names its days now, the way the daily average and the weekend line do, and it stays away
+        // until two finished days exist: one day is not a usual day (round 3434's rule, which hides
+        // the daily average below two watched days).
+        if (yAvg > 0 && yN >= 2) yItems3472.push(T("usual day") + " " + fmtWatch(yAvg) + " (" + yN + " " + T("days") + ")");
         statsItems3464(yestEl, "", yItems3472, " \u00b7 ");
       }
     }

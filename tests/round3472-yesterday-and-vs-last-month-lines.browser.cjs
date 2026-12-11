@@ -55,7 +55,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   }
   const en = await run('en', 1280);
   assert.ok(en.yest.displays.every((d) => d === 'inline'), 'wide screens keep yesterday on one line');
-  assert.equal(en.yest.text, 'Yesterday: 16 min \u00b7 usual day 14 min', 'yesterday reads exactly as before, got "' + en.yest.text + '"');
+  // Round 8503 supersedes this line's "usual day 14 min": that figure now names the days it averages,
+  // the way the daily average on the same card does. In this seed those are the four days at 1500 s
+  // plus every one of last month's days, so the count is built from the same arithmetic rather than
+  // pinned to today's date. The rest of the line - the yesterday figure, the separator, the 320-wide
+  // stacking - is unchanged.
+  const yDays = 4 + cut;
+  assert.equal(en.yest.text, 'Yesterday: 16 min \u00b7 usual day 14 min (' + yDays + ' days)', 'yesterday names the days behind its usual figure, got "' + en.yest.text + '"');
   assert.equal(en.yest.sepsShown, 1, 'the yesterday dot shows again');
   assert.ok(/^Vs last month: [+-]?\d+% \u00b7 \w+ 1-\d+ \u00b7 \d+ (hr|min)/.test(en.cmp.text), 'vs last month reads exactly as before, got "' + en.cmp.text + '"');
   assert.equal(en.cmp.sepsShown, 2, 'both vs-last-month dots show again');
