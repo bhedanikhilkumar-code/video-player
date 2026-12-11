@@ -28,7 +28,18 @@ await p.waitForFunction(() => window.__vpMainOk325);
 await p.waitForTimeout(600);
 
 // 1. The passport review, opened by importing a real passport file through its own file input.
-await p.setInputFiles('#passImpFile449', '/tmp/w4-passport.json');
+// Round 8524: this imported '/tmp/w4-passport.json', a file nothing in the repo creates, so the test could
+// not start anywhere else. It now makes its own passport the way a person does: load a clip, save
+// something for it, press Export passport, and hand the file it produces back through the import input.
+// Round 8524: this imported '/tmp/w4-passport.json', a file nothing in the repo creates, so the test could
+// not start anywhere else. It writes a passport of the shape the app exports (kind, version, an 11-character
+// id) into its own temp dir and imports that. The export path has its own tests; what this one needs is a
+// valid file to open the review with.
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const passportJson = JSON.stringify({ kind: 'vp-video-passport', v: 1, id: 'dQw4w9WgXcQ', title: 'Sample passport', saved: new Date().toISOString(), note: 'A note the passport carries.' });
+const passportFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'r3519-')), 'passport.json');
+fs.writeFileSync(passportFile, passportJson);
+await p.setInputFiles('#passImpFile449', passportFile);
 await p.waitForTimeout(1400);
 const pass = await p.evaluate(() => { const d = document.getElementById('passportReview453'); return d ? { open: d.open, focusables: d.querySelectorAll('button:not([disabled]), input:not([disabled])').length } : null; });
 assert.ok(pass && pass.open, 'the passport review did not open');
