@@ -10931,6 +10931,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       return;
     }
     clearInterval(sleepTick); sleepTick = null; sleepEnd = 0; sleepPaused = true; sleepTimerEnded = true;
+    // Round 7575 (vp-sleep-end-buzz-7575): the sleep timer ends while the person is half asleep, often with
+    // the phone face down, so a silent pause is easy to miss and they wake to a video that stopped an hour
+    // ago. Two short ticks say the timer did its job. Same switch as every other tick in the app: nothing in
+    // Low-end mode, nothing when the person asked for reduced motion, nothing where there is no vibrate API.
+    if (window.__vpBuzz) window.__vpBuzz([26, 90, 26]);
     document.documentElement.classList.remove("vp-sleep-soon");
     try { localStorage.removeItem("vp-sleep-end.v1"); } catch(e) {}
     send("pauseVideo"); playing = false; playBtn.textContent = T("▶ Play"); var lpSl300 = $("lpVideo"); if (lpSl300 && !lpSl300.paused) { try { lpSl300.pause(); } catch (e) {} }
