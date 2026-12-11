@@ -83074,8 +83074,19 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   (function () {
     var lpv = document.getElementById("lpVideo");
     if (!lpv) return;
+    // Round 8102 fix (w2): fileIdentity509() returns an object, so "local:" + id was
+    // "local:[object Object]" for every local file - one key for all of them. A subtitle file loaded
+    // for one video stayed loaded for the next, painting its cues over the wrong video and showing
+    // its timing chips for a file nobody had chosen. The key is built from the identity's own fields.
     var localId = function () {
-      try { var api = window.__vpLocalQueue443; if (api && api.fileIdentity509) { var id = api.fileIdentity509(); if (id) return "local:" + id; } } catch (e) {}
+      try {
+        var api = window.__vpLocalQueue443;
+        if (api && api.fileIdentity509) {
+          var id = api.fileIdentity509();
+          if (id && typeof id === "object") return "local:" + (id.name || "") + "|" + (id.size || 0) + "|" + (id.lastModified || 0);
+          if (id) return "local:" + id;
+        }
+      } catch (e) {}
       return "local:" + (lpv.currentSrc || lpv.src || "");
     };
     var drive = function () {
