@@ -54098,6 +54098,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 5756: the card follows the player's link-wait attribute, so it repaints when that
     // attribute changes rather than waiting for the next media event.
     if (window.MutationObserver) new MutationObserver(function () { paint(); }).observe(v, { attributes: true, attributeFilter: ["data-linkwait5560"] });
+    // Round 5831: the card's sentence is about the file that failed, and the app can stop being on that
+    // file without any media event - selecting a YouTube video leaves the local element holding its old
+    // blob. The card stayed open on screen, still naming the file and telling the reader to choose a
+    // media file, while the thing playing was a video from somewhere else. When the source is no longer
+    // the local file, close it: the sentence goes away rather than being replaced with a guess.
+    ["vp-local-closed", "vp-youtube-selected"].forEach(function (ev) {
+      document.addEventListener(ev, function () { if (box.open) box.open = false; });
+    });
     function paint() {
       box.querySelector("summary").textContent = T("Local playback recovery");
       box.querySelector("p").textContent = T("Reloads only the open file or direct link at its last good position. It stays paused so you can check it before pressing Play. No other file is opened and nothing is downloaded for offline use.");
