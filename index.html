@@ -19866,7 +19866,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // Round 3420 fix: the line showed the watched time capped at the goal, so three hours watched
     // against a one-hour goal read "Today: 1 hr / 1 hr" - a number that was simply wrong. It shows
     // the time actually watched now; the percentage still stops at 100%.
-    status.textContent = T("Today") + ": " + fmtWatch(today) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + st2 + " " + T("day streak") : "") /* Round 3429: one streak, so "26 day streak" */ + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
+    // Round 3478 fix: with nothing watched today the goal line read "Today: 0 sec / 15 min (0%)" while
+    // the Today line right above it says "No watching" - the same "0 sec" round 3445 removed from the
+    // week line. An empty day says "No watching" here too.
+    status.textContent = T("Today") + ": " + (today > 0 ? fmtWatch(today) : T("No watching")) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + st2 + " " + T("day streak") : "") /* Round 3429: one streak, so "26 day streak" */ + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
   }
   (function () {
     var chips = $("goalChips"); if (!chips) return;
@@ -19917,7 +19920,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     for (var wi = 0; wi <= wDow; wi++) tw += Math.floor(stats.days[dayKey(new Date(Date.now() - wi * 86400000))] || 0);
     var need = g * 60, pct = Math.min(100, Math.round(tw / need * 100));
     // Round 3420 fix: same capped figure on the weekly line; it shows the week actually watched.
-    status.textContent = T("This week") + ": " + fmtWatch(tw) + " / " + fmtWatch(need) + " (" + pct + "%)" + (tw >= need ? " · " + T("Goal reached!") : "");
+    // Round 3478 fix: the same "0 sec" on the weekly line, for a week with nothing watched yet.
+    status.textContent = T("This week") + ": " + (tw > 0 ? fmtWatch(tw) : T("No watching")) + " / " + fmtWatch(need) + " (" + pct + "%)" + (tw >= need ? " · " + T("Goal reached!") : "");
   }
   (function () {
     var chips = $("wgoalChips"); if (!chips) return;
