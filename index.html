@@ -30997,7 +30997,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // 7-day and hour charts mark a day or hour with nothing watched.
         var bar = document.createElement("i"); bar.className = "stats-bar" + (cnt[i] ? "" : " zero");
         bar.style.height = (cnt[i] ? Math.max(3, Math.round(avg[i] / maxA * 40)) : 2) + "px";
-        bar.title = cnt[i] ? name + ": ~ " + fmtWatch(avg[i]) + " (" + cnt[i] + ")" : name + ": " + T("No watching");
+        // Round 3474 fix: the tooltip counted the weekday's days as a bare number ("Monday: ~ 25 min (2)"),
+        // the same unexplained count round 3459 fixed in the weekend line. The count carries its word now.
+        bar.title = cnt[i] ? name + ": ~ " + fmtWatch(avg[i]) + " (" + cnt[i] + " " + (cnt[i] === 1 ? T("day") : T("days")) + ")" : name + ": " + T("No watching");
         // Round 3413 fix: the same one-letter collision (two "T", two "S") hit the weekday chart.
         var sl = document.createElement("span"); sl.textContent = ref.toLocaleDateString(loc, { weekday: loc === "en-US" ? "short" : "narrow" });
         col.appendChild(bar); col.appendChild(sl); box.appendChild(col);
