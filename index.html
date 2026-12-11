@@ -1386,7 +1386,9 @@ body:has(#playerDock.is-mini):has(.vp-lock-veil) #vpToast{
    the dock at every phone size I measured - it is the only sign the timer is on, so it is lifted
    above the dock the same way the note is, capped so it cannot leave the screen. The note that
    clears the pill keeps clearing it, now above the dock as well. */
-body:has(#playerDock.is-mini) #sleepPill{bottom:min(calc(38px + env(safe-area-inset-bottom,0px) + var(--vp-dock-h,0px)),calc(100dvh - 66px))}
+/* Round 7540 (vp-pill-above-keyboard-7540): the pill clears the dock, but the keyboard wins - with the
+   keyboard open the dock is behind it too, so the pill sits just above the keyboard instead. */
+body:has(#playerDock.is-mini) #sleepPill{bottom:max(calc(var(--vp-pill-kb,0px) + 8px),min(calc(38px + env(safe-area-inset-bottom,0px) + var(--vp-dock-h,0px) + var(--vp-pill-kb,0px)),calc(100dvh - 66px - var(--vp-pill-kb,0px))))}
 body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bottom:min(calc(44px + env(safe-area-inset-bottom,0px) + var(--vp-pill-h,52px) + var(--vp-kb,0px) + var(--vp-dock-h,0px)),calc(100dvh - 64px))}
 body:has(#playerDock.is-mini) #vpToast{bottom:min(calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-dock-h,0px)),calc(100dvh - 64px))}
 @media (orientation:landscape) and (max-height:520px) and (prefers-reduced-motion:reduce){body:has(#playerDock.is-mini) #vpToast.show{animation-name:none}}
@@ -1436,7 +1438,7 @@ body:has(#playerDock.is-mini) #vpToast{bottom:min(calc(12px + env(safe-area-inse
   /* Round 3360: the sleep timer's pill had the same ride-up, so on a wide window it parked 642px
      above the bottom edge - a control floating in the middle of the screen. It keeps the bottom
      edge here too, and the note that clears it stays above it. */
-  body:has(#playerDock.is-mini) #sleepPill{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  body:has(#playerDock.is-mini) #sleepPill{bottom:max(calc(var(--vp-pill-kb,0px) + 8px),min(calc(14px + env(safe-area-inset-bottom,0px) + var(--vp-pill-kb,0px)),calc(100dvh - 66px - var(--vp-pill-kb,0px))))}
   /* Round 3361: a centred note grew past the dock column once the cap allowed a long message, and
      the dock painted over its last words. Here it sits beside the dock, the same way it does on a
      landscape phone, so it can never reach into it. */
@@ -77058,7 +77060,7 @@ html.low-fx #sleepPillPlus:active{transform:none}
 /* Sleep timer pill (round 40): while a timer runs, a small glass pill floats at the bottom
    so the countdown stays visible from anywhere on the page. Tap it to jump to the timer.
    It moves above the mini player when that floats, and hides in cinema mode. */
-#sleepPill{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px); /* Round 3380: with left:50% and no width the pill shrank to its min-content inside the right half of the screen, so the countdown label broke into six lines and the pill stood 210x100 on every phone. Size it to its content, capped to the viewport, so the countdown stays one line (two at 320px). */width:max-content;max-width:calc(100vw - 32px);z-index:70;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:99px;border:1px solid var(--hairline);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s cubic-bezier(.2,.9,.3,1.2),bottom .25s ease;cursor:pointer}
+#sleepPill{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--vp-pill-kb,0px));transform:translate(-50%,8px); /* Round 3380: with left:50% and no width the pill shrank to its min-content inside the right half of the screen, so the countdown label broke into six lines and the pill stood 210x100 on every phone. Size it to its content, capped to the viewport, so the countdown stays one line (two at 320px). */width:max-content;max-width:calc(100vw - 32px);z-index:70;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:99px;border:1px solid var(--hairline);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s cubic-bezier(.2,.9,.3,1.2),bottom .25s ease;cursor:pointer}
 #sleepPill.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #sleepPill .sp-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);animation:r40Pulse 2s ease-in-out infinite}
 @keyframes r40Pulse{0%,100%{opacity:.45}50%{opacity:1}}
@@ -77099,6 +77101,24 @@ html.low-fx #sleepPill .sp-dot{animation:none}
   var off = document.createElement("button");
   off.type = "button"; off.id = "sleepPillOff"; off.textContent = "\u2715";
   pill.appendChild(go); pill.appendChild(plus); pill.appendChild(off); document.body.appendChild(pill);
+  // Round 7540 (vp-pill-above-keyboard-7540): the pill is fixed to the bottom edge, which is where the
+  // on-screen keyboard sits. iOS does not shrink the layout viewport when the keyboard opens (the shared
+  // note already lifts itself by the measured height), so with a timer running the countdown, its +10 and
+  // its X were behind the keyboard while the user typed in the search field - neither could be reached.
+  // Follow the visual viewport and publish the keyboard's height for the stylesheet to clear.
+  function kbFit7540() {
+    var vv = window.visualViewport;
+    if (!vv) return;
+    var kb = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+    // Round 3374: a collapsing browser bar is not a keyboard (a software keyboard is at least 216px).
+    if (kb < 120) kb = 0;
+    document.documentElement.style.setProperty("--vp-pill-kb", kb + "px");
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", kbFit7540);
+    window.visualViewport.addEventListener("scroll", kbFit7540);
+    kbFit7540();
+  }
   var T = window.T || function (x) { return x; };
   var dock = document.getElementById("playerDock");
   function place() {
