@@ -67860,6 +67860,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       c.classList.toggle("active", on); c.setAttribute("aria-pressed", on ? "true" : "false");
     });
   };
+  // Round 3364 fix: the preset speed buttons (Speed to half, 2x, 1.25x and the rest, seventy of them)
+  // set the rate straight on the video and toasted, so the chip row kept showing the old speed as the
+  // chosen one and the next file came back at the old rate. One setter now owns the rate for them all.
+  window.__vpSetRate3364 = function (r) {
+    var rate = Number(r); if (!isFinite(rate)) return;
+    vid.playbackRate = rate; lp.rate = rate; saveLp();
+    if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(rate);
+    if (window.__vpSpeedHud) window.__vpSpeedHud(rate);
+  };
   function show(url, local) {
     delete vid.dataset.fileName276;
     if (curUrl && curUrl.indexOf("blob:") === 0) URL.revokeObjectURL(curUrl);
@@ -69292,7 +69301,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     sync3321();
   })();
   // Round 97: the Normal speed button sets the open file back to 1x speed.
-  var lpSp97 = $("lpSpeed1Btn"); if (lpSp97) lpSp97.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1; if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(v.playbackRate); toast(T("Normal speed"), 1000); });
+  var lpSp97 = $("lpSpeed1Btn"); if (lpSp97) lpSp97.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1); else v.playbackRate = 1; if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(v.playbackRate); toast(T("Normal speed"), 1000); });
   // Round 98: the Speed up button raises the speed of the open file by 0.25x, up to 4x.
   var lpSu98 = $("lpSpeedUpBtn"); if (lpSu98) lpSu98.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = Math.min(4, Math.round(((v.playbackRate || 1) + 0.25) * 100) / 100); if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(v.playbackRate); toast(T("Speed") + ": " + v.playbackRate + "x", 1000); });
   // Round 99: the Slow down a little button lowers the speed of the open file by 0.25x, down to 0.25x.
@@ -69320,9 +69329,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 110: the Volume to full button sets the volume of the open file to 100 percent.
   var lpV100110 = $("lpVol100Btn"); if (lpV100110) lpV100110.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; v.volume = 1; toast(T("Volume") + ": 100%", 1000); });
   // Round 111: the Speed to double button sets the speed of the open file to 2x.
-  var lpS2111 = $("lpSpeed2Btn"); if (lpS2111) lpS2111.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 2; toast(T("Speed") + ": 2x", 1000); });
+  var lpS2111 = $("lpSpeed2Btn"); if (lpS2111) lpS2111.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(2); else v.playbackRate = 2; toast(T("Speed") + ": 2x", 1000); });
   // Round 112: the Speed to half button sets the speed of the open file to 0.5x.
-  var lpSh112 = $("lpSpeedHalfBtn"); if (lpSh112) lpSh112.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.5; toast(T("Speed") + ": 0.5x", 1000); });
+  var lpSh112 = $("lpSpeedHalfBtn"); if (lpSh112) lpSh112.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.5); else v.playbackRate = 0.5; toast(T("Speed") + ": 0.5x", 1000); });
   // Round 113: the Copy progress percent button copies how far the open file has played, as a percent.
   var lpCp113 = $("lpCopyPctBtn"); if (lpCp113) lpCp113.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; var txt = Math.round((v.currentTime || 0) / v.duration * 100) + "%"; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 114: the Jump to 10 percent button moves the open file to a tenth of its length.
@@ -69384,9 +69393,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 344: the Copy seeking state button copies whether the player is jumping to a new time right now: Seeking or Not seeking.
   var lpCk344 = $("lpCopySeekBtn"); if (lpCk344) lpCk344.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = (v.seeking ? "Seeking" : "Not seeking"); try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 125: the Slow replay from start button plays the open file again from the start at 0.75x.
-  var lpSr125 = $("lpSlowStartBtn"); if (lpSr125) lpSr125.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.75; v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); toast(T("Speed") + ": 0.75x", 1000); });
+  var lpSr125 = $("lpSlowStartBtn"); if (lpSr125) lpSr125.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.75); else v.playbackRate = 0.75; v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); toast(T("Speed") + ": 0.75x", 1000); });
   // Round 126: the Fast replay from start button plays the open file again from the start at 1.5x.
-  var lpFr126 = $("lpFastStartBtn"); if (lpFr126) lpFr126.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.5; v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); toast(T("Speed") + ": 1.5x", 1000); });
+  var lpFr126 = $("lpFastStartBtn"); if (lpFr126) lpFr126.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.5); else v.playbackRate = 1.5; v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); toast(T("Speed") + ": 1.5x", 1000); });
   // Round 127: the Play from the middle button starts the open file from its halfway point.
   var lpPm127 = $("lpPlayMidBtn"); if (lpPm127) lpPm127.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 2; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   // Round 128: the Play the last seconds button starts the open file about one second before its end.
@@ -69402,29 +69411,29 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 133: the Unmute and play button turns the sound on and plays the open file.
   var lpUp133 = $("lpUnmuteStartBtn"); if (lpUp133) lpUp133.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   // Round 134: the Speed to three quarters button sets the speed of the open file to 0.75x.
-  var lpS34134 = $("lpSpeed34Btn"); if (lpS34134) lpS34134.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.75; toast(T("Speed") + ": 0.75x", 1000); });
+  var lpS34134 = $("lpSpeed34Btn"); if (lpS34134) lpS34134.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.75); else v.playbackRate = 0.75; toast(T("Speed") + ": 0.75x", 1000); });
   // Round 135: the Speed to one and a half button sets the speed of the open file to 1.5x.
-  var lpS15135 = $("lpSpeed15Btn"); if (lpS15135) lpS15135.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.5; toast(T("Speed") + ": 1.5x", 1000); });
+  var lpS15135 = $("lpSpeed15Btn"); if (lpS15135) lpS15135.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.5); else v.playbackRate = 1.5; toast(T("Speed") + ": 1.5x", 1000); });
   // Round 136: the Speed to triple button sets the speed of the open file to 3x.
-  var lpS3136 = $("lpSpeed3Btn"); if (lpS3136) lpS3136.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3; toast(T("Speed") + ": 3x", 1000); });
+  var lpS3136 = $("lpSpeed3Btn"); if (lpS3136) lpS3136.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3); else v.playbackRate = 3; toast(T("Speed") + ": 3x", 1000); });
   // Round 137: the Volume to a quarter button sets the volume of the open file to 25 percent.
   var lpV25137 = $("lpVol25Btn"); if (lpV25137) lpV25137.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; v.volume = 0.25; toast(T("Volume") + ": 25%", 1000); });
   // Round 138: the Volume to three quarters button sets the volume of the open file to 75 percent.
   var lpV75138 = $("lpVol75Btn"); if (lpV75138) lpV75138.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; v.volume = 0.75; toast(T("Volume") + ": 75%", 1000); });
   // Round 139: the Speed to 1.25x button sets the playback speed of the open file to 1.25x.
-  var lpS125139 = $("lpSpd125Btn"); if (lpS125139) lpS125139.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.25; toast(T("Speed") + ": 1.25x", 1000); });
+  var lpS125139 = $("lpSpd125Btn"); if (lpS125139) lpS125139.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.25); else v.playbackRate = 1.25; toast(T("Speed") + ": 1.25x", 1000); });
   // Round 140: the Speed to 4x button sets the playback speed of the open file to 4x.
-  var lpS4140 = $("lpSpd4Btn"); if (lpS4140) lpS4140.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 4; toast(T("Speed") + ": 4x", 1000); });
+  var lpS4140 = $("lpSpd4Btn"); if (lpS4140) lpS4140.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(4); else v.playbackRate = 4; toast(T("Speed") + ": 4x", 1000); });
   // Round 141: the Speed to 0.25x button sets the playback speed of the open file to 0.25x.
-  var lpS025141 = $("lpSpd025Btn"); if (lpS025141) lpS025141.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.25; toast(T("Speed") + ": 0.25x", 1000); });
+  var lpS025141 = $("lpSpd025Btn"); if (lpS025141) lpS025141.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.25); else v.playbackRate = 0.25; toast(T("Speed") + ": 0.25x", 1000); });
   // Round 142: the Speed to 3x button sets the playback speed of the open file to 3x.
-  var lpS3142 = $("lpSpd3Btn"); if (lpS3142) lpS3142.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3; toast(T("Speed") + ": 3x", 1000); });
+  var lpS3142 = $("lpSpd3Btn"); if (lpS3142) lpS3142.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3); else v.playbackRate = 3; toast(T("Speed") + ": 3x", 1000); });
   // Round 143: the Speed to 0.75x button sets the playback speed of the open file to 0.75x.
-  var lpS075143 = $("lpSpd075Btn"); if (lpS075143) lpS075143.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.75; toast(T("Speed") + ": 0.75x", 1000); });
+  var lpS075143 = $("lpSpd075Btn"); if (lpS075143) lpS075143.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.75); else v.playbackRate = 0.75; toast(T("Speed") + ": 0.75x", 1000); });
   // Round 144: the Speed to 1.75x button sets the playback speed of the open file to 1.75x.
-  var lpS175144 = $("lpSpd175Btn"); if (lpS175144) lpS175144.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.75; toast(T("Speed") + ": 1.75x", 1000); });
+  var lpS175144 = $("lpSpd175Btn"); if (lpS175144) lpS175144.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.75); else v.playbackRate = 1.75; toast(T("Speed") + ": 1.75x", 1000); });
   // Round 145: the Speed to 2.5x button sets the playback speed of the open file to 2.5x.
-  var lpS25145 = $("lpSpd25Btn"); if (lpS25145) lpS25145.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 2.5; toast(T("Speed") + ": 2.5x", 1000); });
+  var lpS25145 = $("lpSpd25Btn"); if (lpS25145) lpS25145.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(2.5); else v.playbackRate = 2.5; toast(T("Speed") + ": 2.5x", 1000); });
   // Round 146: the Volume to 90 percent button sets the volume of the open file to 90 percent.
   var lpV90146 = $("lpVol90Btn"); if (lpV90146) lpV90146.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; v.volume = 0.9; toast(T("Volume") + ": 90%", 1000); });
   // Round 147: the Volume to 60 percent button sets the volume of the open file to 60 percent.
@@ -69508,111 +69517,111 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 186: the Volume to 95 percent button sets the volume of the open file to 95 percent.
   var lpV95186 = $("lpVol95Btn"); if (lpV95186) lpV95186.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; v.volume = 0.95; toast(T("Volume") + ": 95%", 1000); });
   // Round 187: the Speed to 1.1x button sets the playback speed of the open file to 1.1x.
-  var lpS11187 = $("lpSpd11Btn"); if (lpS11187) lpS11187.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.1; toast(T("Speed") + ": 1.1x", 1000); });
+  var lpS11187 = $("lpSpd11Btn"); if (lpS11187) lpS11187.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.1); else v.playbackRate = 1.1; toast(T("Speed") + ": 1.1x", 1000); });
   // Round 188: the Speed to 1.2x button sets the playback speed of the open file to 1.2x.
-  var lpS12188 = $("lpSpd12Btn"); if (lpS12188) lpS12188.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.2; toast(T("Speed") + ": 1.2x", 1000); });
+  var lpS12188 = $("lpSpd12Btn"); if (lpS12188) lpS12188.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.2); else v.playbackRate = 1.2; toast(T("Speed") + ": 1.2x", 1000); });
   // Round 189: the Speed to 1.3x button sets the playback speed of the open file to 1.3x.
-  var lpS13189 = $("lpSpd13Btn"); if (lpS13189) lpS13189.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.3; toast(T("Speed") + ": 1.3x", 1000); });
+  var lpS13189 = $("lpSpd13Btn"); if (lpS13189) lpS13189.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.3); else v.playbackRate = 1.3; toast(T("Speed") + ": 1.3x", 1000); });
   // Round 190: the Speed to 1.4x button sets the playback speed of the open file to 1.4x.
-  var lpS14190 = $("lpSpd14Btn"); if (lpS14190) lpS14190.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.4; toast(T("Speed") + ": 1.4x", 1000); });
+  var lpS14190 = $("lpSpd14Btn"); if (lpS14190) lpS14190.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.4); else v.playbackRate = 1.4; toast(T("Speed") + ": 1.4x", 1000); });
   // Round 191: the Speed to 1.6x button sets the playback speed of the open file to 1.6x.
-  var lpS16191 = $("lpSpd16Btn"); if (lpS16191) lpS16191.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.6; toast(T("Speed") + ": 1.6x", 1000); });
+  var lpS16191 = $("lpSpd16Btn"); if (lpS16191) lpS16191.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.6); else v.playbackRate = 1.6; toast(T("Speed") + ": 1.6x", 1000); });
   // Round 192: the Speed to 1.8x button sets the playback speed of the open file to 1.8x.
-  var lpS18192 = $("lpSpd18Btn"); if (lpS18192) lpS18192.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.8; toast(T("Speed") + ": 1.8x", 1000); });
+  var lpS18192 = $("lpSpd18Btn"); if (lpS18192) lpS18192.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.8); else v.playbackRate = 1.8; toast(T("Speed") + ": 1.8x", 1000); });
   // Round 193: the Speed to 0.9x button sets the playback speed of the open file to 0.9x.
-  var lpS09193 = $("lpSpd09Btn"); if (lpS09193) lpS09193.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.9; toast(T("Speed") + ": 0.9x", 1000); });
+  var lpS09193 = $("lpSpd09Btn"); if (lpS09193) lpS09193.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.9); else v.playbackRate = 0.9; toast(T("Speed") + ": 0.9x", 1000); });
   // Round 194: the Speed to 0.8x button sets the playback speed of the open file to 0.8x.
-  var lpS08194 = $("lpSpd08Btn"); if (lpS08194) lpS08194.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.8; toast(T("Speed") + ": 0.8x", 1000); });
+  var lpS08194 = $("lpSpd08Btn"); if (lpS08194) lpS08194.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.8); else v.playbackRate = 0.8; toast(T("Speed") + ": 0.8x", 1000); });
   // Round 195: the Speed to 0.7x button sets the playback speed of the open file to 0.7x.
-  var lpS07195 = $("lpSpd07Btn"); if (lpS07195) lpS07195.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.7; toast(T("Speed") + ": 0.7x", 1000); });
+  var lpS07195 = $("lpSpd07Btn"); if (lpS07195) lpS07195.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.7); else v.playbackRate = 0.7; toast(T("Speed") + ": 0.7x", 1000); });
   // Round 196: the Speed to 0.6x button sets the playback speed of the open file to 0.6x.
-  var lpS06196 = $("lpSpd06Btn"); if (lpS06196) lpS06196.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.6; toast(T("Speed") + ": 0.6x", 1000); });
+  var lpS06196 = $("lpSpd06Btn"); if (lpS06196) lpS06196.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.6); else v.playbackRate = 0.6; toast(T("Speed") + ": 0.6x", 1000); });
   // Round 197: the Speed to 2.25x button sets the playback speed of the open file to 2.25x.
-  var lpS225197 = $("lpSpd225Btn"); if (lpS225197) lpS225197.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 2.25; toast(T("Speed") + ": 2.25x", 1000); });
+  var lpS225197 = $("lpSpd225Btn"); if (lpS225197) lpS225197.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(2.25); else v.playbackRate = 2.25; toast(T("Speed") + ": 2.25x", 1000); });
   // Round 198: the Speed to 2.75x button sets the playback speed of the open file to 2.75x.
-  var lpS275198 = $("lpSpd275Btn"); if (lpS275198) lpS275198.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 2.75; toast(T("Speed") + ": 2.75x", 1000); });
+  var lpS275198 = $("lpSpd275Btn"); if (lpS275198) lpS275198.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(2.75); else v.playbackRate = 2.75; toast(T("Speed") + ": 2.75x", 1000); });
   // Round 199: the Speed to 3.5x button sets the playback speed of the open file to 3.5x.
-  var lpS35199 = $("lpSpd35Btn"); if (lpS35199) lpS35199.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.5; toast(T("Speed") + ": 3.5x", 1000); });
+  var lpS35199 = $("lpSpd35Btn"); if (lpS35199) lpS35199.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.5); else v.playbackRate = 3.5; toast(T("Speed") + ": 3.5x", 1000); });
   // Round 200: the Speed to 1.15x button sets the playback speed of the open file to 1.15x.
-  var lpS115200 = $("lpSpd115Btn"); if (lpS115200) lpS115200.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.15; toast(T("Speed") + ": 1.15x", 1000); });
+  var lpS115200 = $("lpSpd115Btn"); if (lpS115200) lpS115200.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.15); else v.playbackRate = 1.15; toast(T("Speed") + ": 1.15x", 1000); });
   // Round 201: the Speed to 1.35x button sets the playback speed of the open file to 1.35x.
-  var lpS135201 = $("lpSpd135Btn"); if (lpS135201) lpS135201.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.35; toast(T("Speed") + ": 1.35x", 1000); });
+  var lpS135201 = $("lpSpd135Btn"); if (lpS135201) lpS135201.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.35); else v.playbackRate = 1.35; toast(T("Speed") + ": 1.35x", 1000); });
   // Round 202: the Speed to 1.65x button sets the playback speed of the open file to 1.65x.
-  var lpS165202 = $("lpSpd165Btn"); if (lpS165202) lpS165202.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.65; toast(T("Speed") + ": 1.65x", 1000); });
+  var lpS165202 = $("lpSpd165Btn"); if (lpS165202) lpS165202.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.65); else v.playbackRate = 1.65; toast(T("Speed") + ": 1.65x", 1000); });
   // Round 203: the Speed to 1.85x button sets the playback speed of the open file to 1.85x.
-  var lpS185203 = $("lpSpd185Btn"); if (lpS185203) lpS185203.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.85; toast(T("Speed") + ": 1.85x", 1000); });
+  var lpS185203 = $("lpSpd185Btn"); if (lpS185203) lpS185203.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.85); else v.playbackRate = 1.85; toast(T("Speed") + ": 1.85x", 1000); });
   // Round 204: the Speed to 0.85x button sets the playback speed of the open file to 0.85x.
-  var lpS085204 = $("lpSpd085Btn"); if (lpS085204) lpS085204.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.85; toast(T("Speed") + ": 0.85x", 1000); });
+  var lpS085204 = $("lpSpd085Btn"); if (lpS085204) lpS085204.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.85); else v.playbackRate = 0.85; toast(T("Speed") + ": 0.85x", 1000); });
   // Round 205: the Speed to 0.95x button sets the playback speed of the open file to 0.95x.
-  var lpS095205 = $("lpSpd095Btn"); if (lpS095205) lpS095205.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.95; toast(T("Speed") + ": 0.95x", 1000); });
+  var lpS095205 = $("lpSpd095Btn"); if (lpS095205) lpS095205.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.95); else v.playbackRate = 0.95; toast(T("Speed") + ": 0.95x", 1000); });
   // Round 206: the Speed to 1.05x button sets the playback speed of the open file to 1.05x.
-  var lpS105206 = $("lpSpd105Btn"); if (lpS105206) lpS105206.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.05; toast(T("Speed") + ": 1.05x", 1000); });
+  var lpS105206 = $("lpSpd105Btn"); if (lpS105206) lpS105206.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.05); else v.playbackRate = 1.05; toast(T("Speed") + ": 1.05x", 1000); });
   // Round 207: the Speed to 0.55x button sets the playback speed of the open file to 0.55x.
-  var lpS055207 = $("lpSpd055Btn"); if (lpS055207) lpS055207.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.55; toast(T("Speed") + ": 0.55x", 1000); });
+  var lpS055207 = $("lpSpd055Btn"); if (lpS055207) lpS055207.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.55); else v.playbackRate = 0.55; toast(T("Speed") + ": 0.55x", 1000); });
   // Round 208: the Speed to 0.45x button sets the playback speed of the open file to 0.45x.
-  var lpS045208 = $("lpSpd045Btn"); if (lpS045208) lpS045208.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.45; toast(T("Speed") + ": 0.45x", 1000); });
+  var lpS045208 = $("lpSpd045Btn"); if (lpS045208) lpS045208.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.45); else v.playbackRate = 0.45; toast(T("Speed") + ": 0.45x", 1000); });
   // Round 209: the Speed to 0.35x button sets the playback speed of the open file to 0.35x.
-  var lpS035209 = $("lpSpd035Btn"); if (lpS035209) lpS035209.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.35; toast(T("Speed") + ": 0.35x", 1000); });
+  var lpS035209 = $("lpSpd035Btn"); if (lpS035209) lpS035209.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.35); else v.playbackRate = 0.35; toast(T("Speed") + ": 0.35x", 1000); });
   // Round 210: the Speed to 2.1x button sets the playback speed of the open file to 2.1x.
-  var lpS21210 = $("lpSpd21Btn"); if (lpS21210) lpS21210.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 2.1; toast(T("Speed") + ": 2.1x", 1000); });
+  var lpS21210 = $("lpSpd21Btn"); if (lpS21210) lpS21210.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(2.1); else v.playbackRate = 2.1; toast(T("Speed") + ": 2.1x", 1000); });
   // Round 211: the Speed to 2.2x button sets the playback speed of the open file to 2.2x.
-  var lpS22211 = $("lpSpd22Btn"); if (lpS22211) lpS22211.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 2.2; toast(T("Speed") + ": 2.2x", 1000); });
+  var lpS22211 = $("lpSpd22Btn"); if (lpS22211) lpS22211.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(2.2); else v.playbackRate = 2.2; toast(T("Speed") + ": 2.2x", 1000); });
   // Round 212: the Speed to 2.3x button sets the playback speed of the open file to 2.3x.
-  var lpS23212 = $("lpSpd23Btn"); if (lpS23212) lpS23212.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 2.3; toast(T("Speed") + ": 2.3x", 1000); });
+  var lpS23212 = $("lpSpd23Btn"); if (lpS23212) lpS23212.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(2.3); else v.playbackRate = 2.3; toast(T("Speed") + ": 2.3x", 1000); });
   // Round 213: the Speed to 2.4x button sets the playback speed of the open file to 2.4x.
-  var lpS24213 = $("lpSpd24Btn"); if (lpS24213) lpS24213.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 2.4; toast(T("Speed") + ": 2.4x", 1000); });
+  var lpS24213 = $("lpSpd24Btn"); if (lpS24213) lpS24213.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(2.4); else v.playbackRate = 2.4; toast(T("Speed") + ": 2.4x", 1000); });
   // Round 214: the Speed to 2.6x button sets the playback speed of the open file to 2.6x.
-  var lpS26214 = $("lpSpd26Btn"); if (lpS26214) lpS26214.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 2.6; toast(T("Speed") + ": 2.6x", 1000); });
+  var lpS26214 = $("lpSpd26Btn"); if (lpS26214) lpS26214.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(2.6); else v.playbackRate = 2.6; toast(T("Speed") + ": 2.6x", 1000); });
   // Round 215: the Speed to 2.7x button sets the playback speed of the open file to 2.7x.
-  var lpS27215 = $("lpSpd27Btn"); if (lpS27215) lpS27215.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 2.7; toast(T("Speed") + ": 2.7x", 1000); });
+  var lpS27215 = $("lpSpd27Btn"); if (lpS27215) lpS27215.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(2.7); else v.playbackRate = 2.7; toast(T("Speed") + ": 2.7x", 1000); });
   // Round 216: the Speed to 2.8x button sets the playback speed of the open file to 2.8x.
-  var lpS28216 = $("lpSpd28Btn"); if (lpS28216) lpS28216.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 2.8; toast(T("Speed") + ": 2.8x", 1000); });
+  var lpS28216 = $("lpSpd28Btn"); if (lpS28216) lpS28216.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(2.8); else v.playbackRate = 2.8; toast(T("Speed") + ": 2.8x", 1000); });
   // Round 217: the Speed to 2.9x button sets the playback speed of the open file to 2.9x.
-  var lpS29217 = $("lpSpd29Btn"); if (lpS29217) lpS29217.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 2.9; toast(T("Speed") + ": 2.9x", 1000); });
+  var lpS29217 = $("lpSpd29Btn"); if (lpS29217) lpS29217.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(2.9); else v.playbackRate = 2.9; toast(T("Speed") + ": 2.9x", 1000); });
   // Round 218: the Speed to 3.1x button sets the playback speed of the open file to 3.1x.
-  var lpS31218 = $("lpSpd31Btn"); if (lpS31218) lpS31218.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.1; toast(T("Speed") + ": 3.1x", 1000); });
+  var lpS31218 = $("lpSpd31Btn"); if (lpS31218) lpS31218.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.1); else v.playbackRate = 3.1; toast(T("Speed") + ": 3.1x", 1000); });
   // Round 219: the Speed to 3.2x button sets the playback speed of the open file to 3.2x.
-  var lpS32219 = $("lpSpd32Btn"); if (lpS32219) lpS32219.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.2; toast(T("Speed") + ": 3.2x", 1000); });
+  var lpS32219 = $("lpSpd32Btn"); if (lpS32219) lpS32219.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.2); else v.playbackRate = 3.2; toast(T("Speed") + ": 3.2x", 1000); });
   // Round 220: the Speed to 3.3x button sets the playback speed of the open file to 3.3x.
-  var lpS33220 = $("lpSpd33Btn"); if (lpS33220) lpS33220.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.3; toast(T("Speed") + ": 3.3x", 1000); });
+  var lpS33220 = $("lpSpd33Btn"); if (lpS33220) lpS33220.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.3); else v.playbackRate = 3.3; toast(T("Speed") + ": 3.3x", 1000); });
   // Round 221: the Speed to 3.6x button sets the playback speed of the open file to 3.6x.
-  var lpS36221 = $("lpSpd36Btn"); if (lpS36221) lpS36221.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.6; toast(T("Speed") + ": 3.6x", 1000); });
+  var lpS36221 = $("lpSpd36Btn"); if (lpS36221) lpS36221.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.6); else v.playbackRate = 3.6; toast(T("Speed") + ": 3.6x", 1000); });
   // Round 222: the Speed to 3.7x button sets the playback speed of the open file to 3.7x.
-  var lpS37222 = $("lpSpd37Btn"); if (lpS37222) lpS37222.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.7; toast(T("Speed") + ": 3.7x", 1000); });
+  var lpS37222 = $("lpSpd37Btn"); if (lpS37222) lpS37222.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.7); else v.playbackRate = 3.7; toast(T("Speed") + ": 3.7x", 1000); });
   // Round 223: the Speed to 3.8x button sets the playback speed of the open file to 3.8x.
-  var lpS38223 = $("lpSpd38Btn"); if (lpS38223) lpS38223.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.8; toast(T("Speed") + ": 3.8x", 1000); });
+  var lpS38223 = $("lpSpd38Btn"); if (lpS38223) lpS38223.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.8); else v.playbackRate = 3.8; toast(T("Speed") + ": 3.8x", 1000); });
   // Round 224: the Speed to 3.9x button sets the playback speed of the open file to 3.9x.
-  var lpS39224 = $("lpSpd39Btn"); if (lpS39224) lpS39224.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.9; toast(T("Speed") + ": 3.9x", 1000); });
+  var lpS39224 = $("lpSpd39Btn"); if (lpS39224) lpS39224.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.9); else v.playbackRate = 3.9; toast(T("Speed") + ": 3.9x", 1000); });
   // Round 225: the Speed to 0.65x button sets the playback speed of the open file to 0.65x.
-  var lpS065225 = $("lpSpd065Btn"); if (lpS065225) lpS065225.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.65; toast(T("Speed") + ": 0.65x", 1000); });
+  var lpS065225 = $("lpSpd065Btn"); if (lpS065225) lpS065225.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.65); else v.playbackRate = 0.65; toast(T("Speed") + ": 0.65x", 1000); });
   // Round 226: the Speed to 1.45x button sets the playback speed of the open file to 1.45x.
-  var lpS145226 = $("lpSpd145Btn"); if (lpS145226) lpS145226.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.45; toast(T("Speed") + ": 1.45x", 1000); });
+  var lpS145226 = $("lpSpd145Btn"); if (lpS145226) lpS145226.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.45); else v.playbackRate = 1.45; toast(T("Speed") + ": 1.45x", 1000); });
   // Round 227: the Speed to 1.55x button sets the playback speed of the open file to 1.55x.
-  var lpS155227 = $("lpSpd155Btn"); if (lpS155227) lpS155227.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.55; toast(T("Speed") + ": 1.55x", 1000); });
+  var lpS155227 = $("lpSpd155Btn"); if (lpS155227) lpS155227.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.55); else v.playbackRate = 1.55; toast(T("Speed") + ": 1.55x", 1000); });
   // Round 228: the Speed to 1.95x button sets the playback speed of the open file to 1.95x.
-  var lpS195228 = $("lpSpd195Btn"); if (lpS195228) lpS195228.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1.95; toast(T("Speed") + ": 1.95x", 1000); });
+  var lpS195228 = $("lpSpd195Btn"); if (lpS195228) lpS195228.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.95); else v.playbackRate = 1.95; toast(T("Speed") + ": 1.95x", 1000); });
   // Round 229: the Speed to 0.3x button sets the playback speed of the open file to 0.3x.
-  var lpS03229 = $("lpSpd03Btn"); if (lpS03229) lpS03229.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.3; toast(T("Speed") + ": 0.3x", 1000); });
+  var lpS03229 = $("lpSpd03Btn"); if (lpS03229) lpS03229.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.3); else v.playbackRate = 0.3; toast(T("Speed") + ": 0.3x", 1000); });
   // Round 230: the Speed to 0.4x button sets the playback speed of the open file to 0.4x.
-  var lpS04230 = $("lpSpd04Btn"); if (lpS04230) lpS04230.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 0.4; toast(T("Speed") + ": 0.4x", 1000); });
+  var lpS04230 = $("lpSpd04Btn"); if (lpS04230) lpS04230.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.4); else v.playbackRate = 0.4; toast(T("Speed") + ": 0.4x", 1000); });
   // Round 231: the Speed to 3.4x button sets the playback speed of the open file to 3.4x.
-  var lpS34231 = $("lpSpd34Btn"); if (lpS34231) lpS34231.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.4; toast(T("Speed") + ": 3.4x", 1000); });
+  var lpS34231 = $("lpSpd34Btn"); if (lpS34231) lpS34231.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.4); else v.playbackRate = 3.4; toast(T("Speed") + ": 3.4x", 1000); });
   // Round 232: the Speed to 3.45x button sets the playback speed of the open file to 3.45x.
-  var lpS345232 = $("lpSpd345Btn"); if (lpS345232) lpS345232.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.45; toast(T("Speed") + ": 3.45x", 1000); });
+  var lpS345232 = $("lpSpd345Btn"); if (lpS345232) lpS345232.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.45); else v.playbackRate = 3.45; toast(T("Speed") + ": 3.45x", 1000); });
   // Round 233: the Speed to 3.15x button sets the playback speed of the open file to 3.15x.
-  var lpS315233 = $("lpSpd315Btn"); if (lpS315233) lpS315233.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.15; toast(T("Speed") + ": 3.15x", 1000); });
+  var lpS315233 = $("lpSpd315Btn"); if (lpS315233) lpS315233.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.15); else v.playbackRate = 3.15; toast(T("Speed") + ": 3.15x", 1000); });
   // Round 234: the Speed to 3.25x button sets the playback speed of the open file to 3.25x.
-  var lpS325234 = $("lpSpd325Btn"); if (lpS325234) lpS325234.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.25; toast(T("Speed") + ": 3.25x", 1000); });
+  var lpS325234 = $("lpSpd325Btn"); if (lpS325234) lpS325234.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.25); else v.playbackRate = 3.25; toast(T("Speed") + ": 3.25x", 1000); });
   // Round 235: the Speed to 3.55x button sets the playback speed of the open file to 3.55x.
-  var lpS355235 = $("lpSpd355Btn"); if (lpS355235) lpS355235.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.55; toast(T("Speed") + ": 3.55x", 1000); });
+  var lpS355235 = $("lpSpd355Btn"); if (lpS355235) lpS355235.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.55); else v.playbackRate = 3.55; toast(T("Speed") + ": 3.55x", 1000); });
   // Round 236: the Speed to 3.65x button sets the playback speed of the open file to 3.65x.
-  var lpS365236 = $("lpSpd365Btn"); if (lpS365236) lpS365236.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.65; toast(T("Speed") + ": 3.65x", 1000); });
+  var lpS365236 = $("lpSpd365Btn"); if (lpS365236) lpS365236.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.65); else v.playbackRate = 3.65; toast(T("Speed") + ": 3.65x", 1000); });
   // Round 237: the Speed to 3.75x button sets the playback speed of the open file to 3.75x.
-  var lpS375237 = $("lpSpd375Btn"); if (lpS375237) lpS375237.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.75; toast(T("Speed") + ": 3.75x", 1000); });
+  var lpS375237 = $("lpSpd375Btn"); if (lpS375237) lpS375237.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.75); else v.playbackRate = 3.75; toast(T("Speed") + ": 3.75x", 1000); });
   // Round 238: the Speed to 3.85x button sets the playback speed of the open file to 3.85x.
-  var lpS385238 = $("lpSpd385Btn"); if (lpS385238) lpS385238.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.85; toast(T("Speed") + ": 3.85x", 1000); });
+  var lpS385238 = $("lpSpd385Btn"); if (lpS385238) lpS385238.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.85); else v.playbackRate = 3.85; toast(T("Speed") + ": 3.85x", 1000); });
   // Round 239: the Speed to 3.95x button sets the playback speed of the open file to 3.95x.
-  var lpS395239 = $("lpSpd395Btn"); if (lpS395239) lpS395239.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 3.95; toast(T("Speed") + ": 3.95x", 1000); });
+  var lpS395239 = $("lpSpd395Btn"); if (lpS395239) lpS395239.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(3.95); else v.playbackRate = 3.95; toast(T("Speed") + ": 3.95x", 1000); });
   // Round 240: the Back 25 seconds button moves the open file back 25 seconds, stopping at the start.
   var lpBk25240 = $("lpBack25Btn"); if (lpBk25240) lpBk25240.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 25); toast(T("Back {n} seconds").replace("{n}", 25), 1000); });
   // Round 241: the Forward 25 seconds button moves the open file forward 25 seconds, stopping at the end.
