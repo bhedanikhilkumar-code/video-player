@@ -16,8 +16,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   const same = await seed('en', weekdaySecs, weekendSecs);
   assert.ok(same, 'the weekend line is shown');
-  assert.match(same, /48 min\/day \(2\)/, 'weekends print 48 min a day, got "' + same + '"');
-  assert.match(same, /48 min\/day \(4\)/, 'weekdays print 48 min a day, got "' + same + '"');
+  assert.match(same, /48 min\/day \(2 days\)/, 'weekends print 48 min a day, got "' + same + '"');
+  assert.match(same, /48 min\/day \(4 days\)/, 'weekdays print 48 min a day, got "' + same + '"');
   assert.ok(!/-1%|\+1%/.test(same), 'the line does not claim a 1% gap between two figures that print the same, got "' + same + '"');
   assert.match(same, /about the same/i, 'two averages that print the same read as about the same, got "' + same + '"');
 
