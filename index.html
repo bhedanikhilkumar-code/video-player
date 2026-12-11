@@ -70758,6 +70758,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   vid.addEventListener("playing", function () {
     // Round 5767: playback has actually started, so the line can say so - for a link that came
     // from the queue, from a pasted address, or from a reload that has now caught up.
+    // Round 5806: except while the recovery card owns the line with a reload sentence - a reload
+    // that completes while the user is already playing says "Source reloaded. Playing this source."
+    // on both surfaces (round 5732), and this listener was overwriting the line half of it.
+    var id5806 = failMsg5553 && failMsg5553.id;
+    if (id5806 && /^Source reloaded/.test(id5806)) return;
     if (/^https?:/i.test(vid.getAttribute("src") || "")) setFailMsg5553("Playing this link.");
   });
   window.__vpStickyReplace5553 = function (el, key) {
