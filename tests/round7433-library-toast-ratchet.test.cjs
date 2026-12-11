@@ -132,3 +132,28 @@ assert.ok(unguarded.length <= 108, 'round 7437: unguarded library toasts over th
   });
 });
 console.log('round 7437 ok: ' + unguarded.length + ' library toasts still unchecked (cap 108) and the next-up/move/clear claims stay guarded');
+
+// Round 7438: the clean-up chips, the archive shelf and the queue trims.
+assert.ok(unguarded.length <= 94, 'round 7438: unguarded library toasts over the 94 cap: ' + unguarded.slice(0, 8).join(' | '));
+[
+  'toastUndo(nW === 1 ? T("1 watched video removed")',
+  'toastUndo(nOld === 1 ? T("1 old video removed")',
+  'toastUndo(n === 1 ? T("1 watched video removed")',
+  'toastUndo(T("Favourites kept to the first 10")',
+  'toastUndo(T("Watch later kept to the first 10")',
+  'toastUndo(T("Archived.")',
+  'toastUndo(T("Back in Watch later (")',
+  'toastUndo(T(mixMsg)',
+  'toastUndo(T(revMsg)',
+  'toastUndo(T("Queue trimmed: kept the next 10, removed")',
+  'toastUndo(T("Queue trimmed: long videos removed")',
+  'toastUndo(T("Queue trimmed: Shorts removed")',
+].forEach(function (claim) {
+  const hits = lines.filter(function (l) { return l.indexOf(claim) >= 0; });
+  assert.ok(hits.length, 'claim not found: ' + claim);
+  hits.forEach(function (line) {
+    const at = line.indexOf(claim);
+    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7438: claim lost its guard: ' + claim);
+  });
+});
+console.log('round 7438 ok: ' + unguarded.length + ' library toasts still unchecked (cap 94) and the clean-up/archive claims stay guarded');
