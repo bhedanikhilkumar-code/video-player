@@ -1,6 +1,6 @@
 // Round 7613: a clip from a source with no audio track came out silent with nothing said about it, so a reader
 // could not tell a quiet passage from a file that has no sound at all. The name and the line both say it now.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7613-clip-says-when-the-source-has-no-sound.browser.cjs
+// Run: node tests/round7613-clip-says-when-the-source-has-no-sound.browser.cjs
 const assert=require('node:assert/strict'),cp=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const run=require('./round445-harness.cjs');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vp7613-'));

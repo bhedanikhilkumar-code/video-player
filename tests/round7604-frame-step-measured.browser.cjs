@@ -3,7 +3,7 @@
 // thing and are gone. The step itself was always one over the picked rate, so on a 12 frames a second file the
 // default 30 fps moved a third of a frame and the hint could only say it was approximate. It now uses the file's
 // own measured frame size until a size is picked by hand, and the keys come along because they press the same
-// buttons. Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7604-frame-step-measured.browser.cjs
+// buttons. Run: node tests/round7604-frame-step-measured.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

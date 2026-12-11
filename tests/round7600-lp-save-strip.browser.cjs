@@ -2,7 +2,7 @@
 // The strip chip saves evenly spaced frames across the loop as one PNG, is offered only while a loop is set,
 // and if a frame cannot be captured it names that frame and writes nothing instead of saving a strip with a
 // hole in it.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7600-lp-save-strip.browser.cjs
+// Run: node tests/round7600-lp-save-strip.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

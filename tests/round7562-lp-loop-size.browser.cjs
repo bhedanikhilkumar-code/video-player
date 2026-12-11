@@ -2,7 +2,7 @@
 // widening it again once it is clean. Halve and Double keep the centre where it is, never let an end pass the
 // other, never go past the file, and - like the trim chips - leave the ladder, the count and the remembered
 // row alone.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7562-lp-loop-size.browser.cjs
+// Run: node tests/round7562-lp-loop-size.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

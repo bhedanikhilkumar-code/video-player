@@ -8,7 +8,7 @@
 // once), a loop that restarts the clip must never show it, and apart from the ended line there is nothing true
 // for the line to say - paused, seeking and playing are all "nothing is happening" or "the picture shows it",
 // and the play control already carries the state.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7688-finished-line-at-the-end.browser.cjs
+// Run: node tests/round7688-finished-line-at-the-end.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 const ENDED='Finished - press play to watch again.';
 run(async({p,boot,bytes,errors})=>{

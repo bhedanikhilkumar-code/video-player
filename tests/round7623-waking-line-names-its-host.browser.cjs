@@ -3,7 +3,7 @@
 // link box can be cleared while that is running, and then the card is doing something the person cannot identify.
 // While the box still shows the link the line is unchanged (naming it would repeat what is on screen); once the
 // box no longer shows it, the line names its host.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7623-waking-line-names-its-host.browser.cjs
+// Run: node tests/round7623-waking-line-names-its-host.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors})=>{
   await boot();

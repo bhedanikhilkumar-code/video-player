@@ -2,7 +2,7 @@
 // slightly green stretch of the fill instead of as the loop. It is striped now and marked along the top and
 // bottom as well as at its two ends, so the one place the loop is visible at a glance reads at a glance - and
 // it still spans exactly the loop, not an older one.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7589-lp-loop-band-contrast.browser.cjs
+// Run: node tests/round7589-lp-loop-band-contrast.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

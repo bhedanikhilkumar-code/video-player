@@ -1,7 +1,7 @@
 // Round 7555: the loop box gets Jump to A and Jump to B, so the playhead can be put exactly on a boundary
 // instead of hunted by hand - the thing you want every time a drill restarts or a loop end is adjusted.
 // The chips are dead until that end exists, and they keep up with the loop as it changes.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7555-lp-jump-to-loop-ends.browser.cjs
+// Run: node tests/round7555-lp-jump-to-loop-ends.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

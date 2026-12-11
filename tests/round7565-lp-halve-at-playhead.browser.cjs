@@ -1,7 +1,7 @@
 // Round 7565: the half a drill wants is the one you are standing in. Halve here narrows the loop to the half
 // that contains the playhead, so a mistake heard at 0:08 inside a 0:05-0:13 loop becomes a 0:05-0:09 drill
 // instead of the centre of the passage.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7565-lp-halve-at-playhead.browser.cjs
+// Run: node tests/round7565-lp-halve-at-playhead.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

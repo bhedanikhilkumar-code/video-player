@@ -1,7 +1,7 @@
 // Round 7615: jumping to a loop end set the playhead and left the file playing, so with the loop armed the loop
 // pulled it straight back to A; it also landed wherever the time fell rather than on the frame the end was set on,
 // and said nothing about where it went. The chips pause, land on that frame, and name it.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7615-jump-to-loop-ends-frame-exact.browser.cjs
+// Run: node tests/round7615-jump-to-loop-ends-frame-exact.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

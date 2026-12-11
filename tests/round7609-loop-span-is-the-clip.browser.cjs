@@ -1,7 +1,7 @@
 // Round 7609: the clip recorder had its own A and B marks, so a practice loop marked in the loop box was not
 // necessarily the span that got saved - two spans on screen, one of them invisible. The loop card's own button
 // hands the loop's A and B to the recorder and starts it, so the span the reader sees is the span written.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7609-loop-span-is-the-clip.browser.cjs
+// Run: node tests/round7609-loop-span-is-the-clip.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

@@ -1,7 +1,7 @@
 // Round 7601: the frame save and the loop strip both promise to work for a link that allows it, and only the
 // local-file path had a test. This serves a real mp4 from another origin with CORS allowed and byte ranges,
 // the way a link that permits capture behaves, and drives both saves from it.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7601-lp-save-from-link.browser.cjs
+// Run: node tests/round7601-lp-save-from-link.browser.cjs
 const assert=require('node:assert/strict'),http=require('http'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,c,errors})=>{
   const srv=http.createServer((req,res)=>{

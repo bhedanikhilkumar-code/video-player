@@ -1,7 +1,7 @@
 // Round 7606: Copy frame number multiplied the time by the chosen frame rate, so on a file that is not that rate
 // it counted frames the file does not have - 45 for a moment the 12 frames a second file calls frame 18. It now
 // divides by the same step the Step back / Step forward buttons use: the file's own measured frame size, unless a
-// size is picked by hand. Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7605-copy-frame-number-measured.browser.cjs
+// size is picked by hand. Run: node tests/round7606-copy-frame-number-measured.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

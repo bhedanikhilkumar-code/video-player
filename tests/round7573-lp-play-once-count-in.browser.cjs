@@ -1,7 +1,7 @@
 // Round 7573: Count in is a setting the user turns on for a pass, and Play once was the one control in the
 // loop box that ignored it - it jumped to A and played at once. Play once now waits for the count like
 // Restart drill does, and the single pass still stops at B and clears the chip.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7573-lp-play-once-count-in.browser.cjs
+// Run: node tests/round7573-lp-play-once-count-in.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes})=>{
   await boot();

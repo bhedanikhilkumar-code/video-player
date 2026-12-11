@@ -1,7 +1,7 @@
 // Round 7545: "Remember volume per file" keyed the boost by the file's name alone, so a second video
 // that happens to share the name opened with the first one's boost instead of the level the player was
 // at. The key carries the size and the last-modified time too, like the speed and resume keys.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7545-lp-volume-key-same-name.browser.cjs
+// Run: node tests/round7545-lp-volume-key-same-name.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,pick,errors,bytes})=>{
   await boot();

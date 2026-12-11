@@ -1,7 +1,7 @@
 // Round 7572: the trim step switch is a switch on the trim chips, so it sits directly under them. It was
 // inserted before the trim row and "Trim step:" read as a control of its own, above the chips it changes.
 // The chip in force also carries the app's own active mark, so the coarse step is visible, not just pressed.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7572-lp-trim-step-order.browser.cjs
+// Run: node tests/round7572-lp-trim-step-order.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes})=>{
   await boot();

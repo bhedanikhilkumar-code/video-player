@@ -1,7 +1,7 @@
 // Round 7554: a practice ladder on the loop. Every pass of the A-B loop can step the speed up (here +20%)
 // until a cap (here 2x), so a drill gets faster on its own; the step and the cap are shown in the loop box,
 // they come back with the remembered loop, and the speed returns to where the drill started when it ends.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7554-lp-practice-ladder.browser.cjs
+// Run: node tests/round7554-lp-practice-ladder.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

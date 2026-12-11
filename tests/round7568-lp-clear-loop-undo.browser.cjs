@@ -1,7 +1,7 @@
 // Round 7568: Clear loop is the only destructive button in the loop box. It now offers the app's own Undo note,
 // which also means Alt+Z undoes it, and it puts back A, B, the pass count and the ladder shape together. A new
 // Set A or another file closes that window instead of letting the old loop come back over the new one.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7568-lp-clear-loop-undo.browser.cjs
+// Run: node tests/round7568-lp-clear-loop-undo.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

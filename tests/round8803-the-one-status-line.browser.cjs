@@ -5,7 +5,7 @@
 // The test drives the line through every state it can be in and, in each one, switches the language and asserts
 // the line is the translation of its own sentence - not the English left sitting there, and not the hint
 // standing in for a message that was lost.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round8803-the-one-status-line.browser.cjs
+// Run: node tests/round8803-the-one-status-line.browser.cjs
 const assert=require('node:assert/strict');
 const run=require('./round445-harness.cjs');
 const CLOSED='Files closed. Your chapters and saved progress are kept.';

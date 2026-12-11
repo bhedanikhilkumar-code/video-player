@@ -1,7 +1,7 @@
 // Round 7571: a direct link that started playing from the open path kept the local-file hint in the status
 // line - "Select one or more local files..." while a link was playing - because the play listener only ever
 // rewrote the two reload lines. Any play from an http(s) source says "Playing this link." now.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7571-lp-link-playing-line.browser.cjs
+// Run: node tests/round7571-lp-link-playing-line.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,c,boot,errors,bytes})=>{
   await c.route('**/__ok7571.mp4',r=>r.fulfill({status:200,contentType:'video/mp4',body:bytes}));

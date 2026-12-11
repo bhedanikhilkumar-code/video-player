@@ -3,7 +3,7 @@
 // video's 0:02 / 0:04 - two statements about one state, and the boxes were the ones anything would read from
 // (Enter in a field, a Halve chip), so a stale pair could arm a loop at the wrong timestamps on the wrong file.
 // The boxes follow the loop now: empty when there is none, showing its own times when there is one.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7624-typed-loop-boxes-follow-the-loop.browser.cjs
+// Run: node tests/round7624-typed-loop-boxes-follow-the-loop.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

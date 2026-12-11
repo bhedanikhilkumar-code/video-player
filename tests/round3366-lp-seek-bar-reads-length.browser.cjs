@@ -1,7 +1,7 @@
 // Round 3366: the seek bar must say where you are and how long the file is before you press play.
 // Its aria-valuenow and aria-valuetext were written only on timeupdate, so a file that was opened and
 // left paused announced "0" with no length, and after switching files the bar kept the old numbers.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round3366-lp-seek-bar-reads-length.browser.cjs
+// Run: node tests/round3366-lp-seek-bar-reads-length.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 const fmt=(n)=>{n=Math.max(0,Math.floor(n));const m=Math.floor(n/60),s=n%60;return m+':'+(s<10?'0':'')+s;};
 run(async({p,files,boot,pick,errors})=>{

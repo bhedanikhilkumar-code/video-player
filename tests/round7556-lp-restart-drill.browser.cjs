@@ -1,7 +1,7 @@
 // Round 7556: Restart drill. A drill that has climbed a ladder needs to start over from the top: playhead on
 // A, pass count back to the first pass, speed back to where the ladder began, and playing again. Before this
 // that was three separate corrections by hand, each one easy to forget between passes.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7556-lp-restart-drill.browser.cjs
+// Run: node tests/round7556-lp-restart-drill.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

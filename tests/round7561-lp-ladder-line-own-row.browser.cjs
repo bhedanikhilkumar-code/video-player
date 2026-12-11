@@ -1,7 +1,7 @@
 // Round 7561: with the hold chips in the same row, the ladder row wrapped mid-group (the "2" chip alone on a
 // line) and the ladder's own line flowed inline after the chips, reading as part of the chip list. The hold
 // gets its own row and the ladder line a full row under it, so neither wraps into the chips at any width.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7561-lp-ladder-line-own-row.browser.cjs
+// Run: node tests/round7561-lp-ladder-line-own-row.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

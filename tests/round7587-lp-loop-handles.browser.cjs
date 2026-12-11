@@ -2,7 +2,7 @@
 // same commit path the shift-drag selection uses. They clamp to the half-second gap and the file end, take
 // arrow keys so they are not a pointer-only route, and the band between them is painted from the real loop,
 // so it stays honest after a trim.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7587-lp-loop-handles.browser.cjs
+// Run: node tests/round7587-lp-loop-handles.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes,errors})=>{
   await boot();

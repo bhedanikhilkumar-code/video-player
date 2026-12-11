@@ -1,7 +1,7 @@
 // Round 3362: the "Loop this file" button must show the file's real loop state.
 // The o key (and a key the reader bound to the loop action) flips video.loop without
 // touching the button, so the button went on saying "not pressed" while the file repeated.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round3361-lp-loop-file-follows-loop.browser.cjs
+// Run: node tests/round3362-lp-loop-file-follows-loop.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,files,boot,pick,errors})=>{
   await boot();await pick(files);

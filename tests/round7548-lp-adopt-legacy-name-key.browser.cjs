@@ -2,7 +2,7 @@
 // saved never match the new name+size+last-modified key. A file with a unique name adopts that legacy
 // row (moved to its exact key, bare row pruned); an exact row always wins; and two files sharing a name
 // are ambiguous, so neither adopts and both start fresh.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7548-lp-adopt-legacy-name-key.browser.cjs
+// Run: node tests/round7548-lp-adopt-legacy-name-key.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();

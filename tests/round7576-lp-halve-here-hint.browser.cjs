@@ -1,7 +1,7 @@
 // Round 7576: Halve here narrows the loop around the playhead, so with the playhead outside the loop it can
 // do nothing - and it did nothing silently, which reads as a broken chip. It now says where the playhead has
 // to be, and the loop is left exactly as it was.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7576-lp-halve-here-hint.browser.cjs
+// Run: node tests/round7576-lp-halve-here-hint.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,bytes})=>{
   await boot();

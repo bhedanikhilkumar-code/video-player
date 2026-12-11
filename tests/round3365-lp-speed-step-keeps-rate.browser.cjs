@@ -1,7 +1,7 @@
 // Round 3365: Speed up a little and Slow down a little must keep the rate they set.
 // They set the rate on the video and repainted the chips, but never remembered the rate, so the
 // next file opened at the old speed while the chip row claimed the new one.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round3365-lp-speed-step-keeps-rate.browser.cjs
+// Run: node tests/round3365-lp-speed-step-keeps-rate.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,files,boot,pick,errors})=>{
   await boot();await pick(files);

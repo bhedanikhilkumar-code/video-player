@@ -1,7 +1,7 @@
 // Round 7559: a ladder that climbs on every pass is the sprint shape. Learning a passage wants the same tempo
 // a few times before it moves, so the ladder can hold each speed for 1, 2 or 3 passes. The hold rides the
 // remembered loop with the step and the cap.
-// Run: NODE_PATH=/tmp/vp549-deps/node_modules node tests/round7559-lp-ladder-hold.browser.cjs
+// Run: node tests/round7559-lp-ladder-hold.browser.cjs
 const assert=require('node:assert/strict'),run=require('./round445-harness.cjs');
 run(async({p,boot,errors,bytes})=>{
   await boot();
