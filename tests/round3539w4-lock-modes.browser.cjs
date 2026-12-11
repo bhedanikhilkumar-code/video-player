@@ -11,22 +11,34 @@ require('./round538-harness.cjs')(async ({ p }) => {
     await p.waitForTimeout(700);
     await p.setInputFiles('#lpFile', fx.clip('sample.mp4', 5));
     await p.waitForTimeout(1600);
-    // set a PIN through the app's own control
-    await p.evaluate(() => {
-      const b = document.getElementById('lockSetBtn288');
-      const d = b ? b.closest('details') : null;
-      if (d && !d.open) d.querySelector('summary').click();
-      b.click();
+    // set a PIN the way a keyboard user does: open the Help section, focus Set a PIN, press Enter.
+    // Focus and Enter are used instead of coordinate clicks because opening that section grows the
+    // document by thousands of pixels, and a click computed before that growth lands on other things.
+    const helpToggle = p.locator('#help .sec-toggle');
+    if (await helpToggle.getAttribute('aria-expanded') !== 'true') {
+      await helpToggle.scrollIntoViewIfNeeded();
+      await helpToggle.click();
+      await p.waitForFunction(() => {
+        const b = document.querySelector('#help .sec-body-in');
+        return !!b && b.getBoundingClientRect().height > 0;
+      });
+    }
+    await p.waitForFunction(() => {
+      const h = document.documentElement.scrollHeight;
+      const now = performance.now();
+      if (!window.__stableFrom || window.__stableH !== h) { window.__stableH = h; window.__stableFrom = now; return false; }
+      return now - window.__stableFrom > 250;
     });
+    await p.locator('#lockSetBtn288').focus();
+    await p.keyboard.press('Enter');
+    await p.locator('#lockIn1').waitFor({ state: 'visible' });
+    await p.locator('#lockIn1').fill('1234');
+    await p.locator('#lockIn2').fill('1234');
+    await p.locator('#lockOkBtn288').focus();
+    await p.keyboard.press('Enter');
     await p.waitForTimeout(400);
-    await p.evaluate(() => {
-      const a = document.getElementById('lockIn1'), b = document.getElementById('lockIn2');
-      a.value = '1234'; a.dispatchEvent(new Event('input', { bubbles: true }));
-      b.value = '1234'; b.dispatchEvent(new Event('input', { bubbles: true }));
-      document.getElementById('lockOkBtn288').click();
-    });
-    await p.waitForTimeout(600);
-    await p.evaluate(() => { const b = document.getElementById('lockNowBtn288'); if (b) b.click(); });
+    await p.locator('#lockNowBtn288').focus();
+    await p.keyboard.press('Enter');
     await p.waitForTimeout(800);
     return p.evaluate(() => {
       const d = document.getElementById('vpLock288');
