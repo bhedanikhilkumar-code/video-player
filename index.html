@@ -29764,12 +29764,19 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var when = "";
     if (d.exportedAt) { var dt = new Date(d.exportedAt); if (!isNaN(dt.getTime())) { var locB = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US"; when = dt.toLocaleDateString(locB, { day: "numeric", month: "short", year: "numeric" }); } }
     var cnt = function (a) { return Array.isArray(a) ? a.length : 0; };
+    // Round 8226: the four lists the import reads row by row count only the rows it can read, so this summary and
+    // the restore agree about the same file. Playlists keep the raw count: they are not id rows.
+    var cntRows8226 = function (a) { return Array.isArray(a) ? a.filter(validItem).length : 0; };
     // Round 7663: this counted videos that have moments, while the export line and the restore line count the
     // moments themselves - the same file read "Moments included: 4" on export and "Moments 2" here.
     var nMom = 0;
     if (d.moments && typeof d.moments === "object" && !Array.isArray(d.moments)) Object.keys(d.moments).forEach(function (k) { if (Array.isArray(d.moments[k])) nMom += d.moments[k].length; });
     var nNotes = d.notes && typeof d.notes === "object" && !Array.isArray(d.notes) ? Object.keys(d.notes).length : 0;
-    var parts = [T("Queue") + " " + cnt(d.queue), T("Favourites") + " " + cnt(d.favourites || d.favs), T("Watch later") + " " + cnt(d.later), T("Playlists") + " " + cnt(d.playlists)];
+    var parts = [T("Queue") + " " + cntRows8226(d.queue), T("Favourites") + " " + cntRows8226(d.favourites || d.favs), T("Watch later") + " " + cntRows8226(d.later), T("Playlists") + " " + cnt(d.playlists)];
+    // Round 8226: what this file holds that the import would have to leave out - the same count the confirm
+    // question and the restore line use.
+    var leftOutChk8226 = leftOutRows8225(d);
+    if (leftOutChk8226) parts.push(T("Left out saved rows it could not read: ") + leftOutChk8226);
     if (nMom) parts.push(T("Moments") + " " + nMom);
     if (nNotes) parts.push(T("Notes") + " " + nNotes);
     // Round 230 fix 2: the checker counted queue, favourites, Watch later, playlists,
@@ -29779,7 +29786,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // section the export writes is now named with its count (stats has no rows to count,
     // so a tick like Settings).
     var objLen = function (o) { return o && typeof o === "object" && !Array.isArray(o) ? Object.keys(o).length : 0; };
-    if (cnt(d.history)) parts.push(T("History") + " " + cnt(d.history));
+    if (cntRows8226(d.history)) parts.push(T("History") + " " + cntRows8226(d.history));
     if (d.stats && typeof d.stats === "object" && ((d.stats.total > 0) || (d.stats.plays > 0))) parts.push(T("Watch stats") + " ✓");
     if (cnt(d.channels)) parts.push(T("Channels") + " " + cnt(d.channels));
     if (objLen(d.ratings)) parts.push(T("Ratings") + " " + objLen(d.ratings));
@@ -29840,7 +29847,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // Round 7652: an empty file - no lists, no stores, no settings - still closed with "Looks good - Import backup
     // above merges it into this device." A backup that carries nothing was the one file the checker should be
     // plain about, so it says what it found instead of reassuring.
-    var content7652 = cnt(d.queue) + cnt(d.favourites || d.favs) + cnt(d.later) + cnt(d.playlists) + cnt(d.history) + cnt(d.channels) + cnt(d.dlHistory) + cnt(d.bin)
+    var content7652 = cntRows8226(d.queue) + cntRows8226(d.favourites || d.favs) + cntRows8226(d.later) + cnt(d.playlists) + cntRows8226(d.history) + cnt(d.channels) + cnt(d.dlHistory) + cnt(d.bin)
       + objLen(d.ratings) + objLen(d.lyrics) + objLen(d.lyricSync) + objLen(d.practiceLoops) + objLen(d.chanSpeeds) + objLen(d.chanQuals) + objLen(d.chanVols) + objLen(d.chanCcs)
       + nMom + nNotes + nVmChk7651 + nChChk7651 + nSpChk7651 + nVolChk7651 + nEqChk7651 + nTagChk7651 + nSsChk7651 + nScrChk7651 + nPalChk7651 + nRpChk7651 + nOffChk7651
       + ((d.stats && typeof d.stats === "object" && ((d.stats.total > 0) || (d.stats.plays > 0))) ? 1 : 0);
