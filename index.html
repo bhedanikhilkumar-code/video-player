@@ -50546,13 +50546,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     bDone.addEventListener("click", function () { prefs.plMany333 = false; plPicked333 = []; savePrefs(); plvPaint(); });
     bQueue.addEventListener("click", function () {
       if (!plPicked333.length) { toast(T("Open a playlist's Videos box, then tap videos to pick them.")); return; }
-      var snapQ = lib.queue.slice(), added = 0;
+      var snapQ = lib.queue.slice(), added = 0, fullQ7411 = 0;
+      // Round 7411: the queue cap cut this add short with no word - five picked videos into a queue with
+      // room for two said only "Added to the queue (2)". The rows the cap kept out are counted and named.
       plPicked333.forEach(function (p) {
-        if (findIn(lib.queue, p.id) >= 0 || lib.queue.length >= 50) return;
+        if (findIn(lib.queue, p.id) >= 0) return;
+        if (lib.queue.length >= 50) { fullQ7411++; return; }
         lib.queue.push({ id: p.id, title: titleFor(p.id) }); added++;
       });
       saveLib(); renderLib();
-      if (added) toastUndo(T("Added to the queue") + " (" + added + ")", function () { lib.queue = snapQ; saveLib(); renderLib(); }, T("Queue restored"));
+      var outQ7411 = fullQ7411 ? " " + fullQ7411 + " " + T("left out - the queue holds 50 videos.") : "";
+      if (added) toastUndo(T("Added to the queue") + " (" + added + ")" + outQ7411, function () { lib.queue = snapQ; saveLib(); renderLib(); }, T("Queue restored"));
       else toast(T("Already in the queue, or the queue is full at 50."));
     });
     bPl.addEventListener("click", function () {
