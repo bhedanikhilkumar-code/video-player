@@ -986,13 +986,6 @@ html.big-text .chip, html.big-text .btn { font-size:17px; }
    text alone (15px against 17px) on any surface without a more specific rule. Tap size is not
    text size: with both on, the text size wins. */
 html.big-text.big-tap .chip, html.big-text.big-tap .btn { font-size:17px; }
-/* Round 3547 (worker 4): compact lists sets chips to 13px from a rule that loads later, so with
-   both it and big text on the words shrank from 17px to 13px - smaller than the default 14px.
-   Density is not size: with both on, the text size wins. */
-html.big-text.compact-lists .chip, html.big-text.compact-lists .btn { font-size:17px; }
-/* Round 3546 (worker 4): the subtitle sync chips size themselves in em, so the generic big-text
-   rule never reached them and they stayed the smallest control text on screen with the mode on. */
-html.big-text :is(#lpSubMinus5,#lpSubMinus05,#lpSubPlus05,#lpSubPlus5,#lpSubSyncReset,#lpSubSaveBtn){font-size:17px}
 html.big-text input, html.big-text .label, html.big-text .hint, html.big-text .time, html.big-text .faq p, html.big-text .faq summary, html.big-text .lib-open { font-size:16px; }
 html.big-text .feat { font-size:15px; }
 /* Round 3386: the workspace caption row was the smallest text on the page (10px label, 11px hint) and its
@@ -12658,10 +12651,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var id = curId;
     lib.queue.push({ id: id, title: titleFor(id) });
     var okLib7433_2 = saveLib(); renderLib();
-    // Round 7665: "(N)" here was the size of the whole queue, while the same shape of message elsewhere
-    // ("Added to the queue (2)") means two videos were added - one video queued into a queue of 12 read
-    // "Added to the queue (13)". The queue size is now spelled out instead of reusing the added count.
-    if (okLib7433_2 !== false) toastUndo(T("Added to the queue") + " \u00b7 " + T("{n} in the queue").replace("{n}", lib.queue.length), function () {
+    if (okLib7433_2 !== false) toastUndo(T("Added to the queue") + " (" + lib.queue.length + ")", function () {
       var ix = findIn(lib.queue, id);
       if (ix >= 0) { lib.queue.splice(ix, 1); if (qPos > ix) qPos--; saveLib(); renderLib(); }
     }, T("Queue restored"));
@@ -32694,7 +32684,6 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     "Library (lists and history)": ["लाइब्रेरी (सूचियां और हिस्ट्री)", "લાઇબ્રેરી (યાદીઓ અને હિસ્ટ્રી)"],
     "Last restore": ["पिछली बार वापस आया", "છેલ્લી વખત પાછું આવ્યું"],
     "{n} more kinds of saved data restored.": ["और {n} तरह का सेव डेटा", "અને {n} પ્રકારનો સાચવેલો ડેટા"],
-    "{n} in the queue": ["कतार में {n}", "કતારમાં {n}"],
     "One more kind of saved data restored.": ["और एक तरह का सेव डेटा", "અને એક પ્રકારનો સાચવેલો ડેટા"],
     "Other data": ["अन्य डेटा", "અન્ય ડેટા"],
     "Per-video memory": ["हर वीडियो की याददाश्त", "દરેક વીડિયોની યાદદાસ્ત"],
@@ -53917,6 +53906,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "This media link could not play. Add another link or use Media queue recovery.": ["यह मीडिया लिंक नहीं चल सकी. दूसरी लिंक जोड़ें या Media queue recovery इस्तेमाल करें.", "આ મીડિયા લિંક ચાલી શકી નહીં. બીજી લિંક ઉમેરો અથવા Media queue recovery વાપરો."],
     "This queued link could not be played. Add another link or use Media queue recovery.": ["यह क्यू की लिंक नहीं चल सकी. दूसरी लिंक जोड़ें या Media queue recovery इस्तेमाल करें.", "આ કતારની લિંક ચાલી શકી નહીં. બીજી લિંક ઉમેરો અથવા Media queue recovery વાપરો."],
     "Skipping to the next queued link in {n} sec.": ["अगली क्यू लिंक {n} सेकंड में खुलेगी.", "આગળની કતાર લિંક {n} સેકન્ડમાં ખૂલશે."],
+    "Skipping to the next queued link now.": ["अगली क्यू लिंक अब खुलेगी.", "આગળની કતાર લિંક હવે ખૂલશે."],
     "The reload failed. This source is still not playable.": ["फिर लोड करना नाकाम रहा. यह स्रोत अब भी नहीं चलता.", "ફરી લોડ કરવું નિષ્ફળ ગયું. આ સ્રોત હજી પણ ચાલતો નથી."],
     "The reload failed. This source is still not playable. Choose the file again once the copy has finished writing.": ["फिर लोड करना नाकाम रहा. यह स्रोत अब भी नहीं चलता. कॉपी पूरी लिख जाने पर फ़ाइल फिर चुनें.", "ફરી લોડ કરવું નિષ્ફળ રહ્યું. આ સ્રોત હજી ચાલતો નથી. કૉપી પૂરી લખાઈ જાય પછી ફાઇલ ફરી પસંદ કરો."],
     "The connection failed. Check the connection and retry this source.": ["कनेक्शन टूट गया. कनेक्शन जाँचकर यही स्रोत फिर खोलें.", "કનેક્શન નિષ્ફળ થયું. કનેક્શન તપાસીને આ જ સ્રોત ફરી ખોલો."],
@@ -54298,27 +54288,35 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     recovery.style.cssText="padding:14px;margin:12px 0;border:1px solid var(--hairline);border-radius:20px;background:var(--soft)";
     var recoveryCss=document.createElement("style");recoveryCss.textContent='html.vp-private #mediaQueueRecovery349{display:none!important}#mediaQueueRecovery349 .row{align-items:flex-start;flex-wrap:nowrap;gap:10px}#mediaQueueRecoveryMsg349{overflow-wrap:anywhere}';document.head.append(recoveryCss);
     var skipFailed=false,skipTimer=null,skipDue=0,skipItem=null,skipSource="",recoveryState="";
+    // Round 5817: a retry pressed inside the countdown is a detour, not a new situation - the box
+    // already said "5 sec left", so the skip has to carry on with the seconds it had. The deadline
+    // is stashed when Retry is pressed (the retry's own loadstart cancels the countdown) and reused
+    // when the retry is cancelled or fails. If those seconds ran out during the detour the box says
+    // it is skipping now instead of showing a number it does not have, and the skip fires next tick.
+    var detour5817=null,outNow5817=false;
+    function armSkip5817(due){var now=Date.now();outNow5817=due<=now;skipDue=outNow5817?now+400:due;skipTimer=setInterval(recoveryTick349,250);}
     function recoveryAllowed349(){return !!(auto&&skipFailed&&skipItem&&active===skipItem&&src()===skipSource&&!document.hidden&&!playbackCovered345()&&!prefs.privateView&&!window.__vpSleepStopped300);}
     function recoveryPaint349(){recovery.querySelector("summary").textContent=T("Media queue recovery");$("mediaRecoveryHint349").textContent=T("For this tab only, off by default. With Automatic next also on, a failed media link gets an 8-second countdown before the next queued link opens. Stay on this link cancels it. Nothing advances behind a privacy cover, while this tab is hidden, after sleep stops playback, or beyond the last link. No media is downloaded for offline use.");$("mediaQueueSkipLabel349").textContent=T("Skip failed media links after a countdown");$("mediaQueueSkip349").checked=skipFailed;$("mediaQueueStay349").textContent=T("Stay on this media link");$("mediaQueueStay349").disabled=!skipItem;var next=skipItem&&queue[ix()+1];$("mediaQueueRecoveryMsg349").textContent=next?T("Next media link in {n}s: {name}").replace("{n}",Math.max(1,Math.ceil((skipDue-Date.now())/1000))).replace("{name}",next.name):T(recoveryState||"Recovery waits for both options and a failed queued link.");}
-    function cancelRecovery349(message){clearInterval(skipTimer);skipTimer=null;skipItem=null;skipDue=0;skipSource="";recoveryState=message||"";recoveryPaint349();
+    function cancelRecovery349(message){clearInterval(skipTimer);skipTimer=null;skipItem=null;skipDue=0;skipSource="";outNow5817=false;recoveryState=message||"";recoveryPaint349();
       // Round 5808: a cancelled, fired or replaced countdown must not leave "Skipping ... in N sec."
       // sitting in the box. Put the box's own line back.
       var box5808c=$("mediaQueueMsg347");if(box5808c)box5808c.textContent=statusText();}
-    function recoveryTick349(){if(!recoveryAllowed349()){cancelRecovery349("Media recovery cancelled. The source will not change.");return;}var i=ix();if(i<0||i>=queue.length-1){cancelRecovery349("No following media link. Choose a link to continue.");return;}if(Date.now()>=skipDue){var item=queue[i+1];cancelRecovery349();open(item);return;}
+    function recoveryTick349(){if(!recoveryAllowed349()){cancelRecovery349("Media recovery cancelled. The source will not change.");return;}var i=ix();if(i<0||i>=queue.length-1){cancelRecovery349("No following media link. Choose a link to continue.");return;}if(Date.now()>=skipDue){var item=queue[i+1];detour5817=null;cancelRecovery349();open(item);return;}
       // Round 5808: the countdown lives in this box, so this is where it has to be visible. The
       // seconds come from skipDue - the clock that actually fires the skip - so the box and the
       // skip cannot disagree.
       var left5808=Math.max(0,Math.ceil((skipDue-Date.now())/1000)), box5808=$("mediaQueueMsg347");
-      if(left5808>0&&box5808)box5808.textContent=T("Skipping to the next queued link in {n} sec.").replace("{n}",String(left5808));
+      if(box5808){if(outNow5817)box5808.textContent=T("Skipping to the next queued link now.");else if(left5808>0)box5808.textContent=T("Skipping to the next queued link in {n} sec.").replace("{n}",String(left5808));}
       recoveryPaint349();}
     function recoverError349(){if(!active||src()!==active.url||!v.error||v.error.code===1)return;counts=null;
     // Round 5770: "Choose another link" is only advice when the queue holds another row; on the
     // last row the Next button is disabled and there is nothing to choose. Round 5574 fixed the
     // same over-promise for files.
     var i5770=ix(),hasNext5770=i5770>=0&&i5770<queue.length-1;
-    status=hasNext5770?"This media link could not play. Choose another link or use Media queue recovery.":"This media link could not play. Add another link or use Media queue recovery.";paint();if(!auto||!skipFailed||document.hidden||playbackCovered345()||prefs.privateView||window.__vpSleepStopped300)return;if(ix()>=queue.length-1){cancelRecovery349("No following media link. Choose a link to continue.");return;}cancelRecovery349();skipItem=active;skipSource=src();skipDue=Date.now()+8000;skipTimer=setInterval(recoveryTick349,250);recoveryPaint349();}
-    $("mediaQueueSkip349").onchange=function(){skipFailed=this.checked;if(!skipFailed)cancelRecovery349("Media recovery cancelled. The source will not change.");else recoveryPaint349();};$("mediaQueueStay349").onclick=function(){cancelRecovery349("Media recovery cancelled. The source will not change.");};
-    v.addEventListener("error",recoverError349);v.addEventListener("loadstart",function(){cancelRecovery349();});v.addEventListener("play",function(){cancelRecovery349();});document.addEventListener("visibilitychange",function(){if(document.hidden&&skipItem)cancelRecovery349("Media recovery cancelled. The source will not change.");});
+    status=hasNext5770?"This media link could not play. Choose another link or use Media queue recovery.":"This media link could not play. Add another link or use Media queue recovery.";paint();if(!auto||!skipFailed||document.hidden||playbackCovered345()||prefs.privateView||window.__vpSleepStopped300)return;if(ix()>=queue.length-1){cancelRecovery349("No following media link. Choose a link to continue.");return;}cancelRecovery349();var d5817=(detour5817&&detour5817.src===src())?detour5817:null;skipItem=active;skipSource=src();armSkip5817(d5817?d5817.due:Date.now()+8000);recoveryPaint349();}
+    $("mediaQueueSkip349").onchange=function(){skipFailed=this.checked;if(!skipFailed){detour5817=null;cancelRecovery349("Media recovery cancelled. The source will not change.");}else recoveryPaint349();};$("mediaQueueStay349").onclick=function(){detour5817=null;cancelRecovery349("Media recovery cancelled. The source will not change.");};
+    (function(){var rt=$("recoveryRetry346"),cx=$("recoveryCancel346");if(rt)rt.addEventListener("click",function(){detour5817=(skipItem&&skipDue)?{due:skipDue,item:skipItem,src:skipSource}:null;});if(cx)cx.addEventListener("click",function(){var d=detour5817;if(!d)return;if(!auto||!skipFailed||document.hidden||playbackCovered345()||prefs.privateView||window.__vpSleepStopped300)return;if(active!==d.item||src()!==d.src||ix()<0||ix()>=queue.length-1)return;skipItem=d.item;skipSource=d.src;clearInterval(skipTimer);armSkip5817(d.due);recoveryPaint349();recoveryTick349();});})();
+    v.addEventListener("error",recoverError349);v.addEventListener("loadstart",function(){cancelRecovery349();});v.addEventListener("play",function(){detour5817=null;cancelRecovery349();});document.addEventListener("visibilitychange",function(){if(document.hidden&&skipItem){detour5817=null;cancelRecovery349("Media recovery cancelled. The source will not change.");}});
     (window.__relang=window.__relang||[]).push(recoveryPaint349);recoveryPaint349();window.addEventListener("load",function(){setTimeout(function(){window.__vpWnew283("Media queue recovery","#mediaQueueRecovery349");},1310);});
     function statusText(){return counts?T("Queue additions")+": "+counts.added+" · "+T("Skipped duplicates or full queue")+": "+counts.skipped:T(status||(queue.length?"This queue holds up to 50 links.":"No media links queued in this tab."));}
     function button(label,fn){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=T(label);b.onclick=fn;return b;}
