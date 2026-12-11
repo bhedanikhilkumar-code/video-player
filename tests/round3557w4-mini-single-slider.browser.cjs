@@ -31,6 +31,7 @@ require('./round445-harness.cjs')(async ({ p, c, errors }) => {
       now: bar.getAttribute('aria-valuenow'), text: bar.getAttribute('aria-valuetext'),
       label: bar.getAttribute('aria-label'),
       oldRendered: !!(old && (old.offsetWidth || old.offsetHeight)),
+      oldExists: !!old,
       sliderCount: sliders.length, sliderIds: sliders.map((e) => e.id || e.className),
       dockH: Math.round(dock.getBoundingClientRect().height),
       frameH: Math.round(document.getElementById('frameBox').getBoundingClientRect().height)
@@ -41,7 +42,8 @@ require('./round445-harness.cjs')(async ({ p, c, errors }) => {
   assert.equal(shape.tabIndex, 0, 'and it can be reached by keyboard');
   assert.equal(shape.min, '0'); assert.equal(shape.max, '100');
   assert.ok(shape.label && shape.label.length > 3, 'it names itself for assistive tech (' + shape.label + ')');
-  assert.equal(shape.oldRendered, false, 'the retired #miniProg280 is not rendered in the dock');
+  assert.equal(shape.oldExists, false, 'the retired #miniProg280 is not created at all');
+  assert.equal(shape.oldRendered, false, 'and nothing renders in its place');
   assert.equal(shape.sliderCount, 1, 'exactly one slider is reachable in the dock (' + JSON.stringify(shape.sliderIds) + ')');
 
   // keyboard: focus the strip and step forward twice
