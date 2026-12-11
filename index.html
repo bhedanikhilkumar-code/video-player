@@ -981,6 +981,11 @@ html.big-text .wrap { font-size:18px; }
 html.big-text .brand h1 { font-size:24px; }
 html.big-text h2 { font-size:20px; }
 html.big-text .chip, html.big-text .btn { font-size:17px; }
+/* Round 3549 (worker 4): with compact lists and bigger tap targets both on, compact's 34px row
+   height beat the target mode's 52px, so the person asking for reachable controls got smaller
+   ones than the 44px default. Targets win height: chip rows do not compact while tap targets
+   are on, and everything compact tightens elsewhere still tightens. */
+html.big-tap.compact-lists .chip{min-height:52px}
 /* Round 3545 (worker 4): the tap-target mode sets chips to 15px from a stylesheet that loads
    later than this one, so with both accessibility modes on the text got SMALLER than with big
    text alone (15px against 17px) on any surface without a more specific rule. Tap size is not
