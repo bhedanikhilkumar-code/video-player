@@ -70663,7 +70663,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function bump(d) {
     var next = Math.max(-60, Math.min(60, Math.round((offset + d) * 2) / 2));
     if (next === offset) { say5533Set(function () { msg.textContent = T("The subtitle timing is already at its limit.") + " (" + fmtOff() + ")"; }); return; }
-    offset = next; apply();
+    offset = next; apply(); subOffSave6006(offset);
   }
   function marks() { [minus, minus5].forEach(function (b) { b.setAttribute("aria-disabled", offset <= -60 ? "true" : "false"); }); [plus, plus5].forEach(function (b) { b.setAttribute("aria-disabled", offset >= 60 ? "true" : "false"); }); }
   minus.addEventListener("click", function () { bump(-0.5); });
@@ -70671,7 +70671,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   minus5.addEventListener("click", function () { bump(-5); });
   plus5.addEventListener("click", function () { bump(5); });
   marks();
-  reset.addEventListener("click", function () { offset = 0; apply(); });
+  reset.addEventListener("click", function () { offset = 0; apply(); subOffSave6006(0); });
   // Round 203: keep the corrected timing - download the shifted subtitles as a .vtt file.
   saveSub.addEventListener("click", function () {
     if (!subText || !track()) { say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return; }
@@ -70688,6 +70688,28 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     } catch (e) { msg.textContent = T("Could not save the file. Try again."); }
   });
 
+  // Round 6006 new (w2): a subtitle grabbed for a different release is often a second or two out,
+  // and the shift that fixes it was forgotten the moment the file was loaded again - the reader had
+  // to find the same correction every time. The shift is remembered per video file now, on this
+  // device only, and comes back with the subtitle file.
+  var SUBOFFKEY6006 = "vp-suboff.v1";
+  // Removing the subtitle file is a deliberate discard, so the remembered timing goes with it.
+  // (This hangs off the Remove chip, not clearSub(): clearSub() also runs when the next video
+  // starts, and forgetting every correction on a video change is the bug being fixed.)
+  (function () {
+    var rm6006 = document.getElementById("lpSubRm5958");
+    if (rm6006) rm6006.addEventListener("click", function () { subOffSave6006(0); });
+  })();
+  function subOffName6006() { return (vid.dataset && vid.dataset.fileName276) || ""; }
+  function subOffLoad6006() { try { var o = JSON.parse(localStorage.getItem(SUBOFFKEY6006) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function subOffSave6006(off) {
+    var nm = subOffName6006(); if (!nm) return;
+    var o = subOffLoad6006();
+    if (off) o[nm] = off; else delete o[nm];
+    var ks = Object.keys(o);
+    while (ks.length > 60) { delete o[ks.shift()]; }
+    try { localStorage.setItem(SUBOFFKEY6006, JSON.stringify(o)); } catch (e) {}
+  }
   // The app's own subtitle loader builds the converted WebVTT and sets it as the
   // track's blob URL. Read that blob back, so both loaders stay in sync regardless
   // of listener order (the file input is cleared after each pick).
@@ -70697,6 +70719,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     fetch(tr.src).then(function (r) { return r.text(); }).then(function (t) {
       if (track() !== tr) return;
       subText = t; offset = 0; val.textContent = fmtOff(); say5533Clear();
+      var kept6006 = subOffLoad6006()[subOffName6006()];
+      if (typeof kept6006 === "number" && isFinite(kept6006) && kept6006 && Math.abs(kept6006) <= 60) {
+        offset = Math.round(kept6006 * 2) / 2;
+        apply();
+      }
     }).catch(function () {});
   }
   new MutationObserver(grab).observe(vid, { childList: true, attributes: true, attributeFilter: ["src"], subtree: true });
