@@ -54019,6 +54019,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "No saved media links yet.": ["अभी कोई मीडिया लिंक सेव नहीं है.", "હજુ કોઈ મીડિયા લિંક સાચવી નથી."],
     "Use a direct http or https media link without a username or password. YouTube links belong in the main player.": ["यूज़रनेम या पासवर्ड के बिना सीधा http या https मीडिया लिंक डालें. YouTube लिंक मुख्य प्लेयर में डालें.", "વપરાશકર્તા નામ કે પાસવર્ડ વગરની સીધી http કે https મીડિયા લિંક આપો. YouTube લિંક મુખ્ય પ્લેયરમાં નાખો."],
     "That media link is already saved.": ["यह मीडिया लिंक पहले से सेव है.", "આ મીડિયા લિંક પહેલેથી સાચવેલી છે."],
+    "Could not undo: 20 media links are saved. Remove one first.": ["पहले नहीं लौटाया जा सका: 20 मीडिया लिंक सेव हैं. पहले एक हटाएँ.", "પાછું લાવી શકાયું નહીં: 20 મીડિયા લિંક સાચવેલી છે. પહેલા એક કાઢો."],
     "20 media links are saved. Remove one before adding another.": ["20 मीडिया लिंक सेव हैं. दूसरा जोड़ने से पहले एक हटाएँ.", "20 મીડિયા લિંક સાચવેલી છે. બીજી ઉમેરતાં પહેલાં એક કાઢો."],
     "Media link saved.": ["मीडिया लिंक सेव हुआ.", "મીડિયા લિંક સાચવી."],
     "Media link removed.": ["मीडिया लिंक हटाया.", "મીડિયા લિંક કાઢી."],
@@ -54047,7 +54048,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         title.textContent = item.name; host.textContent = new URL(item.url).host; li.append(title, host, row);
         row.appendChild(button("Open", function () { $("lpLinkIn303").value = item.url; $("lpLinkGo303").click(); }));
         row.appendChild(button("Rename", async function () { var n = await vpAsk(T("Rename media link"), item.name, {okLabel:T("Save")}); if (n === null || !String(n).trim()) return; var a = read(); a.forEach(function (x) { if (x.url === item.url) x.name = String(n).trim().slice(0,80); }); if (write(a)) paint(); }));
-        row.appendChild(button("Remove", function () { if (!write(read().filter(function(x){return x.url !== item.url;}))) return; state = "Media link removed."; paint(); if (window.vpToastUndo) window.vpToastUndo(T("Media link removed."), function () { var a = read(); if (a.length < 20 && !a.some(function(x){return x.url===item.url;})) { a.push(item); if(write(a)){state="";paint();} } }); }));
+        row.appendChild(button("Remove", function () { if (!write(read().filter(function(x){return x.url !== item.url;}))) return; state = "Media link removed."; paint(); if (window.vpToastUndo) window.vpToastUndo(T("Media link removed."), function () { var a = read(); if (a.length < 20 && !a.some(function(x){return x.url===item.url;})) { a.push(item); if(write(a)){state="";paint();} } else { /* Round 7683: the undo promised the link back and then did nothing at all when the shelf had filled up in the meantime. */ state = a.some(function(x){return x.url===item.url;}) ? "That media link is already saved." : "Could not undo: 20 media links are saved. Remove one first."; paint(); } }); }));
         list.appendChild(li);
       });
     }
