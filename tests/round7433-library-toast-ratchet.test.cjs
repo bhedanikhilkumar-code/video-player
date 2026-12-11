@@ -157,3 +157,27 @@ assert.ok(unguarded.length <= 94, 'round 7438: unguarded library toasts over the
   });
 });
 console.log('round 7438 ok: ' + unguarded.length + ' library toasts still unchecked (cap 94) and the clean-up/archive claims stay guarded');
+
+// Round 7439: the rating and play-count sorts, the playlist mark chips and the history clean-ups.
+assert.ok(unguarded.length <= 83, 'round 7439: unguarded library toasts over the 83 cap: ' + unguarded.slice(0, 8).join(' | '));
+[
+  'toastUndo(dir === -1 ? T("Favourites sorted: best rated first")',
+  'toastUndo(dir === -1 ? T("Recently watched sorted: best rated first")',
+  'toastUndo(dir === -1 ? T("Queue sorted: best rated first")',
+  'toastUndo(dir === -1 ? T("Favourites sorted: most played first")',
+  'toastUndo(dir === -1 ? T("Watch later sorted: best rated first")',
+  'toastUndo(dir === -1 ? T("Queue sorted: most played first")',
+  'toastUndo(dir === -1 ? T("Playlist sorted: most played first")',
+  'toastUndo((shortMW ? T("Marked as watched")',
+  'toastUndo(T("Marked as unwatched")',
+  'toastUndo(n === 1 ? T("1 old video removed from history")',
+  'toastUndo(n === 1 ? T("1 finished video removed from history")',
+].forEach(function (claim) {
+  const hits = lines.filter(function (l) { return l.indexOf(claim) >= 0; });
+  assert.ok(hits.length, 'claim not found: ' + claim);
+  hits.forEach(function (line) {
+    const at = line.indexOf(claim);
+    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7439: claim lost its guard: ' + claim);
+  });
+});
+console.log('round 7439 ok: ' + unguarded.length + ' library toasts still unchecked (cap 83) and the sort/mark/history claims stay guarded');
