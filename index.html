@@ -82180,6 +82180,37 @@ section.collapsible .note>:first-child{padding-right:42px}
     chip.classList.toggle("active", pref);
   }
   function paintExit() { if (exit) exit.textContent = T("\u21a9 Back to the page"); }
+  var hint7598 = null, hintTimer7598 = 0;
+  function clock7598(s) {
+    s = Math.max(0, Math.round(s || 0));
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+  function stageVid7598() {
+    var v = document.getElementById("lpVideo");
+    return (v && v.currentSrc && v.videoWidth > 0) ? v : null;
+  }
+  function say7598(msg) {
+    if (!hint7598) {
+      hint7598 = document.createElement("div");
+      hint7598.id = "landHint7598";
+      hint7598.setAttribute("role", "status");
+      hint7598.setAttribute("aria-live", "polite");
+    }
+    document.body.appendChild(hint7598);
+    hint7598.textContent = msg;
+    hint7598.classList.add("show");
+    if (hintTimer7598) clearTimeout(hintTimer7598);
+    hintTimer7598 = setTimeout(function () { if (hint7598) hint7598.classList.remove("show"); }, 1300);
+  }
+  function seekStage7598(dir) {
+    var v = stageVid7598();
+    if (!v) return;
+    var step = 10, dur = v.duration || 0;
+    var to = Math.max(0, Math.min(dur || 1e9, (v.currentTime || 0) + dir * step));
+    try { v.currentTime = to; } catch (e) { return; }
+    say7598(clock7598(v.currentTime) + " / " + clock7598(dur));
+  }
   function clearAncestors(v) {
     savedAnc = [];
     var stage = document.getElementById("lp");
@@ -82279,6 +82310,11 @@ section.collapsible .note>:first-child{padding-right:42px}
     if (!swipe || (e.pointerId != null && e.pointerId !== swipe.id)) return;
     var s = swipe; swipe = null;
     var dx = e.clientX - s.x, dy = e.clientY - s.y;
+    // Round 7598 (vp-land-seek-7598): sideways on the picture seeks by ten seconds, the gesture every phone
+    // video player has and this one did not. A downward swipe still leaves the stage, and a swipe that started
+    // on the control strip never got here. The hint line shows where the seek landed, and the same words go to
+    // a live region so a screen reader says the position rather than only showing it.
+    if (Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.3) { seekStage7598(dx > 0 ? 1 : -1); return; }
     if (dy < 90 || Math.abs(dx) > Math.abs(dy)) return;
     dismissed = true;
     leave();
@@ -82331,6 +82367,8 @@ section.collapsible .note>:first-child{padding-right:42px}
     // made full-screen. Both stay out of the way while the stage is up; a toast still on its timer comes back
     // when the stage gives the page back, and the timer keeps running whether its pill is on screen or not.
     + "html.vp-land-on #vpToast{display:none!important}"
+    + "#landHint7598{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:76;padding:8px 16px;border-radius:999px;background:rgba(12,16,24,.78);color:#fff;font-size:16px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .15s ease}"
+    + "#landHint7598.show{opacity:1}"
     + "html.vp-land-on #sleepPill{visibility:hidden!important}"
     + "html.vp-land-lp #lp{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;z-index:75!important;display:block!important;overflow:hidden!important;content-visibility:visible!important;contain:none!important;transform:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}"
     + "html.vp-land-lp #lp *:not(#lpVideo){visibility:hidden!important}"
