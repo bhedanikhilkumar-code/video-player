@@ -71163,6 +71163,23 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 7563: the finish line was a toast, so the one thing a drill produced - how many passes and what
   // speed it reached - was gone a few seconds later. The loop box keeps it until the next drill starts.
   var lpDrillStart=null,lpDrillLast7563="";
+  // Round 7566: a drill that starts the instant you press Restart gives no time to get the instrument up.
+  // With Count in on, Restart waits three beats - and any adjustment, Escape or a tap cancels it, so a pass
+  // can never start while the user is still changing the loop.
+  var lpCountIn7566=false,lpCountTimer7566=null,lpCountLeft7566=0;
+  function countInStop7566(){ if(lpCountTimer7566!==null){clearInterval(lpCountTimer7566);lpCountTimer7566=null;} lpCountLeft7566=0; var m=$("lpCountInMsg7566"); if(m){m.hidden=true;m.textContent="";} }
+  function countInStart7566(){
+    if(loopA===null||!lpCountIn7566)return;
+    countInStop7566();
+    try{vid.pause();}catch(e){}
+    lpCountLeft7566=3;
+    var m=$("lpCountInMsg7566"); if(m){m.hidden=false;m.textContent=T("Count in:")+" "+lpCountLeft7566;}
+    lpCountTimer7566=setInterval(function(){
+      lpCountLeft7566--;
+      if(lpCountLeft7566<=0){ countInStop7566(); try{var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){} return; }
+      if(m)m.textContent=T("Count in:")+" "+lpCountLeft7566;
+    },700);
+  }
   function lpDrillDone(n){
     var end=Math.round((vid.playbackRate||1)*100)/100;
     var start=lpDrillStart===null?end:Math.round(lpDrillStart*100)/100;
@@ -71275,6 +71292,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       lpLadderReset(); lpLoopCount=0; lpDrillStart=vid.playbackRate||1;
       try{vid.currentTime=Math.max(0,Math.min(loopA,(vid.duration||loopA)));}catch(e){}
       loopText();
+      if(lpCountIn7566){countInStart7566();return;}
       try{var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
     });
     host.appendChild(b);
@@ -71291,6 +71309,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // one end moves; it can never reach the other, and the ladder, the pass count and the remembered row
     // are left alone - trimming is the same session-only change as setting A or B by hand.
     function step7558(d){
+      if(lpCountTimer7566!==null)countInStop7566();
       if(d==="a-"){ if(loopA===null)return; loopA=Math.max(0,rnd7558(loopA-STEP7558)); }
       else if(d==="a+"){ if(loopA===null||loopB===null)return; if(loopA+STEP7558>loopB-GAP7558)return; loopA=rnd7558(loopA+STEP7558); }
       else if(d==="b-"){ if(loopA===null||loopB===null)return; if(loopB-STEP7558<loopA+GAP7558)return; loopB=rnd7558(loopB-STEP7558); }
@@ -71326,6 +71345,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 7565: the half a drill actually wants is the one you are standing in. When a mistake is heard at
     // 0:08 inside a 0:05-0:13 loop, Halve here narrows to 0:05-0:09 instead of the centre of the passage.
     function sizeHere7565(){
+      if(lpCountTimer7566!==null)countInStop7566();
       if(loopA===null||loopB===null)return;
       var dur=vid.duration||0, t=vid.currentTime||0, len=loopB-loopA, c=(loopA+loopB)/2;
       if(!(len>0)||!(dur>0))return;
@@ -71338,6 +71358,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       loopText(); if(window.__vpLoopTypedSync7550)window.__vpLoopTypedSync7550();
     }
     function size7562(factor){
+      if(lpCountTimer7566!==null)countInStop7566();
       if(loopA===null||loopB===null)return;
       var dur=vid.duration||0, len=loopB-loopA, c=(loopA+loopB)/2, next=len*factor;
       if(!(len>0)||!(dur>0))return;
@@ -71361,6 +71382,21 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var box=$("lpLoopBox");if(!box)return;
     var p=document.createElement("p");p.className="hint";p.id="lpDrillLast7563";p.hidden=true;
     box.insertBefore(p,$("lpLoopMsg").nextSibling);
+  })();
+  (function(){
+    var box=$("lpLoopBox");if(!box)return;
+    var row=document.createElement("div");row.className="row";row.id="lpCountInRow7566";row.style.marginTop="6px";
+    var c=document.createElement("button");c.type="button";c.className="chip";c.id="lpCountIn7566";c.setAttribute("aria-pressed","false");
+    function paint7566(){c.textContent="\u23F1 "+T("Count in")+": "+(lpCountIn7566?T("on"):T("off"));c.setAttribute("aria-pressed",String(lpCountIn7566));c.classList.toggle("active",lpCountIn7566);}
+    c.addEventListener("click",function(){lpCountIn7566=!lpCountIn7566;paint7566();if(!lpCountIn7566)countInStop7566();});
+    row.appendChild(c);
+    var msg=document.createElement("span");msg.className="hint";msg.id="lpCountInMsg7566";msg.hidden=true;msg.setAttribute("role","status");
+    row.appendChild(msg);
+    box.insertBefore(row,$("lpLoopMsg"));
+    (window.__relang=window.__relang||[]).push(paint7566);paint7566();
+    document.addEventListener("pointerdown",function(){ if(lpCountTimer7566!==null)countInStop7566(); },true);
+    document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&lpCountTimer7566!==null){countInStop7566();e.preventDefault();} },true);
+    ["lpSetA","lpSetB","lpLoopClear","lpJumpA7555","lpJumpB7555"].forEach(function(id){var b=$(id);if(b)b.addEventListener("click",countInStop7566);});
   })();
   function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;loopText();}
   // Round 7547: the practice loop was forgotten the moment the file closed, so a passage you were
@@ -71471,7 +71507,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     (window.__relang = window.__relang || []).push(paintBtn); paintBtn();
   })();
   // A practice range belongs to this open file, never the next file.
-  var showBeforeLoop=show;show=function(url,local){resetLocalLoop();lpDrillLast7563="";showBeforeLoop(url,local);};
+  var showBeforeLoop=show;show=function(url,local){resetLocalLoop();lpDrillLast7563="";countInStop7566();showBeforeLoop(url,local);};
   (window.__relang=window.__relang||[]).push(loopText);loopText();
 
 
