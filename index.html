@@ -19724,7 +19724,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 3473 fix: the verb stayed plural for a single day, so the first day of a new install
         // read "1 दिन ट्रैक किए" in Hindi and the Gujarati form was plural too. One day takes
         // its own wording; the English line is unchanged.
-        var sinceTail = sinceN + " " + (sinceN === 1 ? T("day") : T("days")) + " " + T(sinceN === 1 ? "tracked one" : "tracked");
+        // Round 3481 fix: round 3473 sent the one-day case to a key that only carries Hindi and Gujarati
+        // words, and T() falls back to the key itself in English - so an English install read
+        // "1 day tracked one". English keeps its own word; Hindi and Gujarati get the singular.
+        var trackedWord = sinceN === 1 && prefs.lang !== "en" ? T("tracked one") : T("tracked");
+        var sinceTail = sinceN + " " + (sinceN === 1 ? T("day") : T("days")) + " " + trackedWord;
         if (sinceFirst < sinceCut) sinceTail += " " + T("in the last 100 days");
         sinceEl.textContent = T("Watching since") + " " + new Date(sinceFirst + "T00:00:00").toLocaleDateString(sLoc, { day: "numeric", month: "short", year: "numeric" }) + " · " + sinceTail;
       } else sinceEl.textContent = "";

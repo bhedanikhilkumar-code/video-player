@@ -21,11 +21,11 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const guOne = await run('gu', one);
   assert.ok(guOne.text.indexOf('1 \u0aa6\u0abf\u0ab5\u0ab8 \u0a9f\u0acd\u0ab0\u0ac5\u0a95 \u0aa5\u0aaf\u0ac7\u0ab2\u0acb') > 0, 'Gujarati agrees for one day, got "' + guOne.text + '"');
   const enOne = await run('en', one);
-  assert.ok(enOne.text.indexOf('1 day tracked') > 0, 'English is unchanged for one day, got "' + enOne.text + '"');
+  assert.match(enOne.text, / 1 day tracked$/, 'English says exactly "1 day tracked", got "' + enOne.text + '"');
   const hiMany = await run('hi', many);
   assert.ok(hiMany.text.indexOf('5 \u0926\u093f\u0928 \u091f\u094d\u0930\u0948\u0915 \u0915\u093f\u090f') > 0, 'Hindi keeps the plural for five days, got "' + hiMany.text + '"');
   const guMany = await run('gu', many);
   assert.ok(guMany.text.indexOf('5 \u0aa6\u0abf\u0ab5\u0ab8 \u0a9f\u0acd\u0ab0\u0ac5\u0a95 \u0aa5\u0aaf\u0ac7\u0ab2\u0abe') > 0, 'Gujarati keeps the plural for five days, got "' + guMany.text + '"');
   const enMany = await run('en', many);
-  assert.ok(enMany.text.indexOf('5 days tracked') > 0, 'English plural is unchanged, got "' + enMany.text + '"');
+  assert.match(enMany.text, / 5 days tracked$/, 'English plural is unchanged, got "' + enMany.text + '"');
 });
