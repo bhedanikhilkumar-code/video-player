@@ -71833,9 +71833,19 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   if (lpPickBtn) lpPickBtn.addEventListener("click", function () { file.click(); });
   (window.__relang = window.__relang || []).push(lpPickPaint);
   lpPickPaint();
+  // Round 8638: the same file picked twice in one batch became two rows with the same name, and because the
+  // failure mark is kept per File object (8627) only one of them carried it - two rows a person cannot tell
+  // apart, one saying the file failed and one not, both bound to fail the same way. The link queue already
+  // refuses a duplicate address (8637); a batch now refuses a duplicate file by the key the app already uses for
+  // a file's identity, name|size|lastModified, so a copy under another name stays its own row.
+  function dedupePicked8627(list) {
+    var seen = {}, keep = [];
+    list.forEach(function (f) { var k = f.name + "|" + f.size + "|" + (f.lastModified || 0); if (seen[k]) return; seen[k] = 1; keep.push(f); });
+    return keep;
+  }
   file.addEventListener("change", function () {
     // An empty/cancelled picker is not a request to discard the active queue.
-    var picked445 = Array.prototype.slice.call(file.files || []);
+    var picked445 = dedupePicked8627(Array.prototype.slice.call(file.files || []));
     if (!picked445.length) return;
     localFiles = picked445;
     lpPickCount = localFiles.length; lpPickPaint();
@@ -71845,6 +71855,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   window.vpOpenFiles = function (list) {
     var a = Array.prototype.slice.call(list || []);
     if (!a.length) return false;
+    a = dedupePicked8627(a);
     localFiles = a; lpPickCount = a.length; lpPickPaint();
     playLocalAt(0, false);
     return true;
