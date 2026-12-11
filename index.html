@@ -19756,8 +19756,16 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var cmp;
         if (lwSecs <= 0) cmp = T("no stats from last week yet");
         else if (twSecs <= 0) cmp = T("nothing to compare yet"); // Round 3446 fix: an empty week read "No watching \u00b7 100% less than last week" - a percentage of nothing. It says there is nothing to compare yet.
-        else if (Math.abs(twSecs - lwSecs) < 60) cmp = T("same as last week");
-        else cmp = Math.abs(Math.round((twSecs - lwSecs) / lwSecs * 100)) + "% " + T(twSecs > lwSecs ? "more than last week" : "less than last week");
+        // Round 7519 fix: the comparison counted raw seconds while the line prints the week through
+        // the app's formatter, so 899 s against 930 s read "same as last week" with the two weeks a
+        // whole minute apart on the card, and a percentage could describe a gap no figure showed.
+        // It compares the whole seconds the card prints, so a gap the figures hide is no gap and a
+        // gap they show is the one the percentage describes.
+        else {
+          var twShown7519 = fmtWatchSeconds7515(twSecs), lwShown7519 = fmtWatchSeconds7515(lwSecs);
+          if (twShown7519 === lwShown7519) cmp = T("same as last week");
+          else cmp = Math.abs(Math.round((twShown7519 - lwShown7519) / lwShown7519 * 100)) + "% " + T(twShown7519 > lwShown7519 ? "more than last week" : "less than last week");
+        }
         // Round 3471 fix: at 320 wide the comparison broke inside itself ("18% less than last" then
         // "week"), so the sentence lost its meaning. The total and the comparison are separate
         // unbreakable items now, and a narrow screen gives each its own line with the dot hidden.
@@ -19806,7 +19814,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       // single day and printed a percentage from it ("November 1-1"), which is noise. It waits
       // until the month has at least three days to compare.
       if (curS > 0 && prevS > 0 && cutDay >= 3) {
-        var pct = Math.round((curS - prevS) / prevS * 100);
+        // Round 7519 fix: same rule on the month line. 900 s against 895 s printed "15 min" on
+        // both sides beside a "+1%", and 890 s against 930 s printed "15 min" against "16 min"
+        // with "-4%". The percentage counts the whole seconds the two totals print, so a
+        // difference the figures do not show is 0% instead of a plus sign on nothing.
+        var curShown7519 = fmtWatchSeconds7515(curS), prevShown7519 = fmtWatchSeconds7515(prevS);
+        var pct = Math.round((curShown7519 - prevShown7519) / prevShown7519 * 100);
         var mLoc2 = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
         mcmpEl.hidden = false;
         // Round 3456 fix: the compared days ran straight into the time with no separator, so the
@@ -19815,7 +19828,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 3472 fix: same treatment as the Yesterday line - the percentage, the days it covers and
         // the time are separate unbreakable items, stacked one per line on a narrow screen with the dot
         // hidden, so a figure never leaves the words that explain it. The text is unchanged.
-        statsItems3464(mcmpEl, "", [T("Vs last month") + ": " + (pct >= 0 ? "+" : "") + pct + "%", prevD.toLocaleDateString(mLoc2, { month: "long" }) + " 1-" + cutDay, fmtWatch(prevS)], " \u00b7 ");
+        statsItems3464(mcmpEl, "", [T("Vs last month") + ": " + (pct > 0 ? "+" : "") + pct + "%", prevD.toLocaleDateString(mLoc2, { month: "long" }) + " 1-" + cutDay, fmtWatch(prevS)], " \u00b7 ");
       }
     }
     // Round 3455 feature: the "Vs last month" line compares only the same days, so last month's own total
