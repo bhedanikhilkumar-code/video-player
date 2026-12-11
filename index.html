@@ -43763,6 +43763,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       document.body.appendChild(ov);
       ov.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
       ov.showModal(); ov.querySelector(".car-play").focus();
+      // Round 3506 (worker 4): Tab past the last control of the stage left it - the focus landed on the page
+      // body, outside the dialog that has taken the whole screen, so a keyboard user lost the stage on the way
+      // round. The stage keeps Tab inside itself, the way its sibling lock screen already does.
+      ov.addEventListener("keydown", function (e) {
+        if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey) return;
+        // a disabled control cannot take the focus, and the previous/next buttons are disabled when there is
+        // only one file - wrapping onto one of those left the focus stuck on the last control
+        var f = [].filter.call(ov.querySelectorAll("button, input, select, textarea, a[href], [tabindex]:not([tabindex='-1'])" ), function (el) {
+          if (el.disabled || el.getAttribute("aria-disabled") === "true") return false;
+          return el.offsetWidth > 0 || el.offsetHeight > 0 || el === document.activeElement;
+        });
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === ov)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      });
       carScreenOn7574();
       wakeWanted754 = true; takeWake754(); document.addEventListener("visibilitychange", onVis754);
       ov.querySelector(".car-prev").addEventListener("click", function () { var b = $(localVid() ? "lpPrev" : "prevQueueBtn"); if (b && !b.disabled) b.click(); });
