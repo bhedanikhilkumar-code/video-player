@@ -4410,6 +4410,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Halve the loop": ["लूप आधा करें", "લૂપ અડધું કરો"],
     "Jump to A": ["A पर जाएं", "A પર જાઓ"],
     "Jump to B": ["B पर जाएं", "B પર જાઓ"],
+    "At A": ["A पर", "A પર"],
+    "At B": ["B पर", "B પર"],
+    "At A, frame {n}": ["A पर, फ़्रेम {n}", "A પર, ફ્રેમ {n}"],
+    "At B, frame {n}": ["B पर, फ्रेम {n}", "B પર, ફ્રેમ {n}"],
+    "Set both ends to jump between them.": ["दोनों सिरे तय करें, तभी उनके बीच जा सकते हैं.", "બંને છેડા નક્કી કરો, પછી જ તેમની વચ્ચે જઈ શકાય."],
     "Ladder off: every pass keeps the same speed.": ["लैडर बंद: हर बार वही स्पीड रहती है.", "લેડર બંધ: દર વાર એ જ સ્પીડ રહે છે."],
     "Ladder:": ["लैडर:", "લેડર:"],
     "Loop back": ["लूप पर वापस", "લૂપ પર પાછા"],
@@ -73152,6 +73157,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if($("lpRestartDrill7556")){$("lpRestartDrill7556").textContent=T("Restart drill");$("lpRestartDrill7556").disabled=loopA===null;}
     if($("lpPlayOnce7567")){$("lpPlayOnce7567").textContent=T("Play once");$("lpPlayOnce7567").disabled=(loopA===null||loopB===null);}
     if($("lpLoopClip7609")){$("lpLoopClip7609").textContent=T("Save this loop as a clip");$("lpLoopClip7609").disabled=(loopA===null||loopB===null);}
+    if($("lpJumpWhy7615"))$("lpJumpWhy7615").textContent=(loopA===null||loopB===null)?T("Set both ends to jump between them."):"";
     if($("lpLoopClipHint7609"))$("lpLoopClipHint7609").textContent=T("Recording runs in real time: a 40 second loop takes 40 seconds. Local files only.");
     // Round 7558: framing a passage to the note usually needs one end moved a fraction of a second, which
     // used to mean setting both ends again. These move one end by a quarter second, held to repeat.
@@ -73239,11 +73245,37 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function(){
     var box=$("lpLoopBox");if(!box)return;
     var row=document.createElement("div");row.className="row";row.id="lpJumpRow7555";row.style.marginTop="6px";
+    // Round 7615: jumping to an end set the playhead and left it playing, so with the loop armed the loop pulled
+    // it straight back to A - a jump that undid itself in half a second. It also landed wherever the time fell
+    // rather than on the frame that end was set on, and said nothing about where it had gone. It pauses now, lands
+    // on the frame the end was set on, and names that frame in the loop box.
+    function snap7615(t){
+      var step=(window.__vpFrameStep7604&&window.__vpFrameStep7604())||0;
+      if(!(step>0)) return {t:Math.max(0,t),frame:null};
+      var f=Math.floor(t/step+1e-6);
+      return {t:Math.max(0,f*step),frame:f};
+    }
+    function jumpEnd7615(which){
+      var target=which==="A"?loopA:loopB;
+      if(target===null||target===undefined)return false;
+      var s=snap7615(target);
+      try{vid.pause();}catch(e){}
+      try{vid.currentTime=Math.max(0,Math.min(s.t,(vid.duration||s.t)));}catch(e){}
+      loopText();
+      var msg=$("lpLoopMsg");
+      if(msg) msg.textContent = s.frame===null
+        ? T(which==="A"?"At A":"At B")
+        : T(which==="A"?"At A, frame {n}":"At B, frame {n}").replace("{n}",String(s.frame));
+      return true;
+    }
+    window.__vpJumpEnd7615=jumpEnd7615;
     var a=document.createElement("button");a.type="button";a.className="chip";a.id="lpJumpA7555";a.disabled=true;
-    a.addEventListener("click",function(){ if(loopA===null)return; try{vid.currentTime=Math.max(0,Math.min(loopA,(vid.duration||loopA)));}catch(e){} loopText(); });
+    a.addEventListener("click",function(){ jumpEnd7615("A"); });
     var b=document.createElement("button");b.type="button";b.className="chip";b.id="lpJumpB7555";b.disabled=true;
-    b.addEventListener("click",function(){ if(loopB===null)return; try{vid.currentTime=Math.max(0,Math.min(loopB,Math.max(0,(vid.duration||loopB)-0.05)));}catch(e){} loopText(); });
+    b.addEventListener("click",function(){ jumpEnd7615("B"); });
     row.appendChild(a);row.appendChild(b);
+    var why=document.createElement("span");why.className="hint";why.id="lpJumpWhy7615";
+    row.appendChild(why);
     box.insertBefore(row,$("lpLoopMsg"));
     loopText();
   })();
