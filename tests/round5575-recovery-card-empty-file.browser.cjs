@@ -28,7 +28,9 @@ assert.equal(hiCard,wantHi,'hi: the card follows the language switch ('+JSON.str
 await setLang('en');
 
 // 3. A file with bytes that cannot be decoded keeps the format message on both surfaces.
-await p.locator('#lpFile').setInputFiles({name:'junk5575.mp4',mimeType:'video/mp4',buffer:Buffer.from(new Uint8Array([1,2,3,4,5,6,7,8]))});
+// round 5593 sniffs the first bytes: these carry an mp4 ftyp box, so the file is judged a
+// media file that will not decode, which is the case this test is about.
+await p.locator('#lpFile').setInputFiles({name:'junk5575.mp4',mimeType:'video/mp4',buffer:Buffer.from([0,0,0,0x18,0x66,0x74,0x79,0x70,0x6d,0x70,0x34,0x32,0,0,0,0,1,2,3,4,5,6,7,8])});
 await p.waitForFunction(()=>/could not be played/i.test(document.getElementById('lpSessionMsg').textContent));
 const kindCard=await waitCard(/not supported|decoded/i,6000);
 assert.equal(kindCard,KIND,'a non-empty file that cannot be decoded still gets the format message ('+JSON.stringify(kindCard)+')');

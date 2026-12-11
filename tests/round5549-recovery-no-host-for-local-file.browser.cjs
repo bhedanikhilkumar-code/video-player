@@ -5,7 +5,9 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
 const local=await p.evaluate(async()=>{
  const input=document.getElementById('lpFile');
  const dt=new DataTransfer();
- dt.items.add(new File([new Uint8Array([1,2,3,4,5,6,7,8])], 'junk5549.mp4', {type:'video/mp4'}));
+ // round 5593 sniffs the first bytes; an mp4 ftyp box keeps this a file that fails to decode,
+ // which is the case this test is about.
+ dt.items.add(new File([new Uint8Array([0,0,0,0x18,0x66,0x74,0x79,0x70,0x6d,0x70,0x34,0x32,0,0,0,0,1,2,3,4,5,6,7,8])], 'junk5549.mp4', {type:'video/mp4'}));
  input.files=dt.files; input.dispatchEvent(new Event('change',{bubbles:true}));
  const started=Date.now();
  while(Date.now()-started<6000){
