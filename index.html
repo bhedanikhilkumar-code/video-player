@@ -76002,7 +76002,16 @@ html.low-fx :focus-visible { box-shadow: none !important; }
       if (s && s.videos) {
         var top = null;
         Object.keys(s.videos).forEach(function (id) { var v = s.videos[id]; if ((v.plays || 0) >= 2 && (!top || v.plays > top.plays)) top = { plays: v.plays, title: v.title || "" }; });
-        if (top && top.title) parts.push(t("Most replayed") + ": " + (top.title.length > 36 ? top.title.slice(0, 35).trim() + "\u2026" : top.title) + " (" + top.plays + " " + (top.plays === 1 ? t("play") : t("plays")) + ")"); // Round 3441 fix: "(60x)" stayed Latin in Hindi and Gujarati while the total line said "60 वार"; use the same translated word.
+        if (top && top.title) parts.push(t("Most replayed") + ": " + (function () {
+            // Round 3477 fix: the title was cut at a fixed 35 characters, so a long one ended mid-word
+            // ("Cooking a very long Sunday lunch fo…"). The cut falls on the last space that fits now,
+            // so the line never ends with half a word; a title with no space in reach is cut as before.
+            var tt = top.title;
+            if (tt.length <= 36) return tt;
+            var head = tt.slice(0, 35), cut = head.lastIndexOf(" ");
+            if (cut < 12) return head.trim() + "\u2026";
+            return head.slice(0, cut).replace(/[\s,;:\-–—]+$/, "") + "\u2026";
+          })() + " (" + top.plays + " " + (top.plays === 1 ? t("play") : t("plays")) + ")"); // Round 3441 fix: "(60x)" stayed Latin in Hindi and Gujarati while the total line said "60 वार"; use the same translated word.
       }
       // Round 3467 fix: at 320 wide the line broke inside a fact - "पूरा करने की दर: 33% ·" ended a
       // line and its "3 शुरू किए गए" began the next, and the replayed video's count was cut from its
