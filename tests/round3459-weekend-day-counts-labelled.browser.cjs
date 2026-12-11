@@ -14,7 +14,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: s.lang, langPick360: true, lowFxHinted: true }));
   }, { days, lang: 'en' });
   await boot();
-  const en = await p.evaluate(() => { const e = document.getElementById('statsWend'); return { text: e.textContent, hidden: e.hidden }; });
+  const en = await p.evaluate(() => { const e = document.getElementById('statsWend'); return { text: e.textContent.replace(/\u00a0/g, ' '), hidden: e.hidden }; });
   assert.ok(!en.hidden && en.text, 'the weekend line shows, got ' + JSON.stringify(en));
   assert.ok(/\(1 day\)/.test(en.text), 'the single weekend day is counted with its word, got "' + en.text + '"');
   assert.ok(/\(2 days\)/.test(en.text), 'the two weekdays are counted with their word, got "' + en.text + '"');
@@ -24,7 +24,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: s.lang, langPick360: true, lowFxHinted: true }));
     }, { lang });
     await boot();
-    const t = await p.evaluate(() => document.getElementById('statsWend').textContent);
+    const t = await p.evaluate(() => document.getElementById('statsWend').textContent.replace(/\u00a0/g, ' '));
     words.forEach((w) => assert.ok(t.indexOf(w) !== -1, lang + ' counts carry the word ' + w + ', got "' + t + '"'));
     assert.ok(!/\(\d+\)/.test(t), lang + ' leaves no bare number, got "' + t + '"');
   }

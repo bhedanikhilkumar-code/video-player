@@ -11,7 +11,9 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: s.lang, langPick360: true, lowFxHinted: true }));
     }, { st: { total, plays: 6, videos: { dQw4w9WgXcQ: { secs: total, plays: 6, title: 'Test video' } }, days, hours: { 20: total } }, lang });
     await boot();
-    return p.evaluate(() => { const el = document.getElementById('statsWend'); return el && !el.hidden ? el.textContent.trim() : null; });
+    // The line's own parts are unbreakable now (round 3463), so its spaces are non-breaking;
+    // the assertions read it as plain text.
+    return p.evaluate(() => { const el = document.getElementById('statsWend'); return el && !el.hidden ? el.textContent.trim().replace(/\u00a0/g, ' ') : null; });
   };
 
   const same = await seed('en', weekdaySecs, weekendSecs);

@@ -19430,7 +19430,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 3459 fix: the day counts printed as bare numbers in brackets ("weekends 25 min/day (2)"),
         // so nothing said what the 2 counted. Each count carries its word now, singular or plural.
         var weWord = " (" + weN + " " + (weN === 1 ? T("day") : T("days")) + ")", wdWord = " (" + wdN + " " + (wdN === 1 ? T("day") : T("days")) + ")";
-        wendEl.textContent = T("Weekend vs weekday") + ": " + (wpct === 0 ? T("about the same") : (wpct > 0 ? "+" : "") + wpct + "%") + " · " + T("weekends") + " " + fmtWatch(weA) + "/" + T("day") + weWord + " · " + T("weekdays") + " " + fmtWatch(wdA) + "/" + T("day") + wdWord;
+        // Round 3463 fix: at 320 wide the line broke inside an item ("वीकडे" on one line, its figure on
+        // the next), so a number could land away from the word it belongs to. Each side is one
+        // unbreakable unit now, and the line can only wrap between the items, at a separator.
+        var nb3463 = function (x) { return String(x).replace(/ /g, "\u00a0"); };
+        var weSide = nb3463(T("weekends") + " " + fmtWatch(weA) + "/" + T("day") + weWord), wdSide = nb3463(T("weekdays") + " " + fmtWatch(wdA) + "/" + T("day") + wdWord);
+        wendEl.textContent = nb3463(T("Weekend vs weekday")) + ": " + nb3463(wpct === 0 ? T("about the same") : (wpct > 0 ? "+" : "") + wpct + "%") + " \u00b7 " + weSide + " \u00b7 " + wdSide;
       } else wendEl.textContent = "";
     }
     // Watching since in Watch stats (round 229 new 2): the totals grow forever, but the
