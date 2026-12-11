@@ -22136,7 +22136,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       });
     }
     try {
-      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/plain" })); a.download = "video-player-watch-stats.txt";
+      // Round 8512 fix: the weekend line is built with non-breaking spaces so it wraps as one phrase on
+      // the card, and the export copied them into the saved file - so the file carried an invisible
+      // character where the card shows a space, and a plain search in a text editor for "15 min/day"
+      // found nothing. The saved file is plain text: non-breaking spaces become ordinary ones.
+      var txt8512 = (lines.join("\n") + "\n").replace(/\u00a0/g, " ");
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt8512], { type: "text/plain" })); a.download = "video-player-watch-stats.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Watch stats saved as a text file"));
     } catch (e) { toast(T("Could not copy. Try again.")); }
