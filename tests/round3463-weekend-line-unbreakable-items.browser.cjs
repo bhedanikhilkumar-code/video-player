@@ -19,7 +19,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     await p.waitForTimeout(300);
     return p.evaluate(() => {
       const e = document.getElementById('statsWend');
-      const spans = [].slice.call(e.querySelectorAll('span'));
+      const spans = [].slice.call(e.querySelectorAll('.vp-piece3469'));
       return {
         text: e.textContent, hidden: e.hidden, spans: spans.length,
         nowrap: spans.every((s) => getComputedStyle(s).whiteSpace === 'nowrap' || s.style.whiteSpace === 'nowrap'),
