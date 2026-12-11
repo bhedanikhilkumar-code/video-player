@@ -71627,7 +71627,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (vid.currentTime < vid.duration - 10) m[posKey] = Math.floor(vid.currentTime);
       var keys = Object.keys(m); while (keys.length > 30) delete m[keys.shift()];
       localStorage.setItem(PK, JSON.stringify(m));
-    } catch (e) {}
+    } catch (e) { /* Round 7450: a refused resume write used to vanish; the local player now shows the same storage note the other stores do. */ if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); }
   }
   vid.addEventListener("pause",saveLocalPositionNow);window.addEventListener("pagehide",saveLocalPositionNow);
   $("lpClose").addEventListener("click",function(){
