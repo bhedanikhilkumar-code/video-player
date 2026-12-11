@@ -49095,6 +49095,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Play link": ["लिंक चलाएं", "લિંક ચલાવો"],
     "https://… direct .mp4 / .mp3 link": ["https://… सीधा .mp4 / .mp3 लिंक", "https://… સીધી .mp4 / .mp3 લિંક"],
     "Direct video or audio link": ["वीडियो या ऑडियो की सीधी लिंक", "વીડિયો કે ઑડિયોની સીધી લિંક"],
+    "Paste a direct media link in the player first, then use it here.": ["पहले प्लेयर में सीधा मीडिया लिंक डालें, फिर उसे यहाँ इस्तेमाल करें.", "પહેલા પ્લેયરમાં સીધી મીડિયા લિંક નાખો, પછી તેને અહીં વાપરો."],
     "Paste a link that starts with http.": ["http से शुरू होने वाली लिंक पेस्ट करें.", "http થી શરૂ થતી લિંક પેસ્ટ કરો."],
     "Opening the link…": ["लिंक खुल रही है…", "લિંક ખુલી રહી છે…"],
     "Playing from the link. The sound and picture tools work on it like a picked file.": ["लिंक से चल रहा है. साउंड और पिक्चर टूल इस पर भी चुनी फ़ाइल जैसे चलते हैं.", "લિંકથી ચાલે છે. સાઉંડ અને પિક્ચર ટૂલ આ પર પણ પસંદ કરેલી ફાઇલ જેવા ચાલે છે."],
@@ -54115,7 +54116,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         list.appendChild(li);
       });
     }
-    $("mediaShelfUse346").onclick = function () { url.value = $("lpLinkIn303").value.trim(); url.focus(); };
+    $("mediaShelfUse346").onclick = function () { var rawUse8206 = $("lpLinkIn303").value.trim(); /* Round 8206: with nothing in the player this copied nothing and said nothing - an offered control that silently did nothing. */ if (!cleanMediaShelf346([{ url: rawUse8206 }]).length) { state = "Paste a direct media link in the player first, then use it here."; paint(); url.focus(); return; } state = ""; paint(); url.value = rawUse8206; url.focus(); };
     $("mediaShelfForm346").addEventListener("submit", function (e) {
       e.preventDefault(); var clean = cleanMediaShelf346([{url:url.value.trim(),name:name.value}]), a = read();
       state = !clean.length ? "Use a direct http or https media link without a username or password. YouTube links belong in the main player." : a.some(function(x){return x.url===clean[0].url;}) ? "That media link is already saved." : a.length >= 20 ? "20 media links are saved. Remove one before adding another." : "";
