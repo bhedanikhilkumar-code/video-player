@@ -5,9 +5,18 @@
    Exemptions are by name, not by pattern, and the list is asserted, so a new session-only control
    has to be added deliberately instead of quietly passing. Each is a mode or an action rather than a
    saved preference: cinema mode, touch lock, and the start/stop chips for the tool panels are
-   session state; the subtitle-off and A-B loop chips belong to the video being played, not to the
-   device. Measured on main: 61 chips toggle, 50 survive the reload, and the 11 that do not are the
-   list below. */
+   session state; the A-B loop chips belong to the video being played, not to the device.
+   subtitle-off is the one worth the evidence: #subOff314 is "Own subtitles: on", the switch for the
+   reader's own subtitle file - not the video's captions, which are a saved preference (prefs.cc) and
+   a different control. The file itself is memory only: there is no storage key for own subtitles and
+   `shown` is set back to true whenever a file loads, so after a reload there is no file for "off" to
+   apply to and the chip is hidden. Keeping it exempt is a decision about scope, not an oversight.
+   Measured on main: 61 chips toggle, 50 survive the reload, and the 11 that do not are the list
+   below.
+
+   The selects are swept too, because not every setting is a chip. Three of the five are pickers -
+   the action and value you are about to add a cue for, and the action you are about to bind - and
+   those reset by design; the quiet-hours pair are settings and survive. Both lists are asserted. */
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot, origin }) => {
   await boot();
@@ -48,5 +57,33 @@ require('./round538-harness.cjs')(async ({ p, boot, origin }) => {
     unexpected.forEach(([id, now, back]) => console.error(' - ' + id + ': set to ' + now + ', came back ' + back));
     throw new Error('a setting does not survive a reload');
   }
-  console.log('Round 6133 settings: ' + flipped.length + ' chips toggled, ' + (flipped.length - lost.length) + ' survived the reload, ' + lost.length + ' session-only as listed');
+  // selects: the quiet-hours pair are settings, the other three are pickers for what you are about
+  // to add, which reset by design
+  const PICKERS = ['ycAction514', 'ycValue514', 'xkAct280'];
+  const selChanged = await p.evaluate(() => {
+    const out = [];
+    for (const sel of document.querySelectorAll('#controls select')) {
+      if (!sel.id || sel.options.length < 2) continue;
+      const next = [...sel.options].map((o) => o.value).find((v) => v !== sel.value);
+      sel.value = next; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      if (sel.value === next) out.push([sel.id, next]);
+    }
+    return out;
+  });
+  assert.ok(selChanged.length >= 4, 'enough selects change to make this meaningful: ' + selChanged.length);
+  await p.reload();
+  await p.waitForTimeout(1600);
+  await openAll();
+  await p.waitForTimeout(500);
+  const selAfter = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#controls select')].filter((s) => s.id).map((s) => [s.id, s.value])));
+  const selLost = selChanged.filter(([id, next]) => selAfter[id] !== next).map(([id, next]) => [id, next, selAfter[id]]);
+  const selUnexpected = selLost.filter(([id]) => !PICKERS.includes(id));
+  const pickerGone = PICKERS.filter((id) => !selLost.some(([l]) => l === id));
+  assert.deepEqual(pickerGone, [], 'a picker in the list now persists - drop it from the list: ' + JSON.stringify(pickerGone));
+  if (selUnexpected.length) {
+    console.error('FAIL: ' + selUnexpected.length + ' selects did not survive the reload:');
+    selUnexpected.forEach(([id, next, back]) => console.error(' - ' + id + ': set to ' + next + ', came back ' + back));
+    throw new Error('a select setting does not survive a reload');
+  }
+  console.log('Round 6133 settings: ' + flipped.length + ' chips toggled, ' + (flipped.length - lost.length) + ' survived the reload, ' + lost.length + ' session-only as listed; ' + selChanged.length + ' selects changed, ' + (selChanged.length - selLost.length) + ' survived, ' + selLost.length + ' pickers');
 });
