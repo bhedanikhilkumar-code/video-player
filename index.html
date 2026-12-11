@@ -2669,45 +2669,6 @@ html body #acMore { flex: 0 0 auto; min-width: 0; overflow-wrap: anywhere; }
 html body #dlHeading, html body #liveWipe448 h4 { overflow-wrap: anywhere; }
 html body .site-head > div { min-width: 0; }
 </style>
-<style id="round8330-mini-room">
-/* Round 8330 (worker 4): with a clip loaded, the floating mini player sat on top of whatever the keyboard had just
-   focused - 429 of 1,399 tab stops at 390x844, every one of them covered by the mini player (video#lpVideo 284,
-   div.lpMiniBar447 70, button#lpMiniBack447 59, div#lpViewWrap.lpMini447 14, button#lpMiniClose447 2).
-   The mechanism is the scrollport, not the overlay: `.lpMini447` is `position: fixed` at the bottom with z-index 80, and
-   the browser's focus scrolling only guarantees a control is inside the scrollport, which still ran underneath it.
-   `scroll-padding-bottom` shrinks the scrollport the browser scrolls into, so a control under the mini player counts as
-   out of view and gets scrolled clear of it - measured 429 covered down to 2 with the padding alone, which is why this
-   beats repositioning the overlay: the mini player is a deliberate floating surface a person presses mid-video, and
-   moving it would either cover something else or leave the tab order unchanged.
-   The last 2 were controls in the final screenful of the document, where scrolling cannot go any further, so the body
-   also reserves the mini player's height at the end of the page. `--vp-mini-h` is the mini player's measured height,
-   kept current by the observer below; it is 0 when the mini player is not up, so both rules are inert then. */
-html { scroll-padding-bottom: calc(var(--vp-mini-h, 0px) + 12px); }
-body { padding-bottom: var(--vp-mini-h, 0px); }
-</style>
-<script id="round8330-mini-room-js">
-(function () {
-  var last = -1, queued = 0;
-  function sync() {
-    var m = document.querySelector('.lpMini447');
-    var h = m ? Math.round(m.getBoundingClientRect().height) : 0;
-    if (h === last) return;
-    last = h;
-    document.documentElement.style.setProperty('--vp-mini-h', h + 'px');
-  }
-  function schedule() {
-    if (queued) return;
-    queued = requestAnimationFrame(function () { queued = 0; sync(); });
-  }
-  sync();
-  window.addEventListener('resize', schedule);
-  window.addEventListener('load', sync);
-  // class/hidden/style only: those are what show, hide and resize the mini player. Reads only, and the write happens
-  // only when the height actually changes, so this cannot put the page back into the constant-mutation state round
-  // 8322 fixed.
-  new MutationObserver(schedule).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
-})();
-</script>
 </head>
 
 
@@ -4622,7 +4583,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Could not save: browser storage is full or blocked.": ["सेव नहीं हो सका: ब्राउज़र स्टोरेज भरा है या बंद है.", "સેવ ન થઈ શક્યું: બ્રાઉઝર સ્ટોરેજ ભરાઈ છે કે બંધ છે."],
    "This browser cannot remember files between visits. Files you pick above still play normally.": ["यह ब्राउज़र विज़िट के बीच फ़ाइलें याद नहीं रख सकता. ऊपर चुनी फ़ाइलें फिर भी सामान्य रूप से चलती हैं.", "આ બ્રાઉઝર મુલાકાતો વચ્ચે ફાઇલો યાદ રાખી શકતું નથી. ઉપર પસંદ કરેલી ફાઇલો છતાં સામાન્ય રીતે ચાલે છે."],
    "Pick and remember files": ["फ़ाइलें चुनें और याद रखें", "ફાઇલો પસંદ કરો અને યાદ રાખો"],
-   "Remembered files stay on your device. After a reload, tap Play and allow access once. Works in Chrome and Edge, not in Safari yet.": ["याद रखी गई फ़ाइलें आपके डिवाइस पर ही रहती हैं. रीलोड के बाद \"चलाएं\" दबाएं और एक बार ऐक्सेस दें. Chrome और Edge में काम करता है, Safari में अभी नहीं.", "યાદ રાખેલી ફાઇલો તમારા ડિવાઇસ પર જ રહે છે. રીલોડ પછી \"ચલાવો\" દબાવો અને એક વાર ઍક્સેસ આપો. Chrome અને Edge માં કામ કરે છે, Safari માં હજી નહીં."],
+   "Remembered files stay on your device. After a reload, tap Play and allow access once. Works in Chrome and Edge, not in Safari yet.": ["याद रखी गई फ़ाइलें आपके डिवाइस पर ही रहती हैं. रीलोड के बाद चलाएं दबाएं और एक बार ऐक्सेस दें. Chrome और Edge में काम करता है, Safari में अभी नहीं.", "યાદ રાખેલી ફાઇલો તમારા ડિવાઇસ પર જ રહે છે. રીલોડ પછી ચલાવો દબાવો અને એક વાર ઍક્સેસ આપો. Chrome અને Edge માં કામ કરે છે, Safari માં હજી નહીં."],
    "Remembered files": ["याद रखी गई फ़ाइलें", "યાદ રાખેલી ફાઇલો"],
    "Permission was not given, so the file cannot be re-opened.": ["अनुमति नहीं मिली, इसलिए फ़ाइल फिर नहीं खोली जा सकती.", "પરવાનગી ન મળી, એટલે ફાઇલ ફરી ખોલી શકાતી નથી."],
    "The file is gone or was moved. Pick it again.": ["फ़ाइल मिल नहीं रही या हिला दी गई है. फिर से चुनें.", "ફાઇલ મળી નથી કે ખસેડાઈ ગઈ છે. ફરી પસંદ કરો."],
@@ -55281,7 +55242,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // and the host's other-site rules and told the person to retry - two surfaces describing one failure
       // differently, and the lower one advising the request that already came back empty.
       if (!text && empty8608) text = "This link came back empty (0 bytes). Check the address or try another link.";
-      if (!text && v.error && v.error.code === 4 && !empty5575 && /^https?:/i.test(src || "")) text = window.__vpQueuedSrc8650(v.currentSrc || v.getAttribute("src") || "") ? (function () { var nb = $("mediaQueueNext347"); return nb && nb.disabled ? "This queued link could not be played. Add another link or use Media queue recovery." : "This queued link could not be played. Choose another link or use Media queue recovery."; })() : "This link could not be played. The host may also block playback on other sites. Check the address, then retry this source.";
+      if (!text && v.error && v.error.code === 4 && !empty5575 && /^https?:/i.test(src || "")) text = window.__vpQueuedSrc8650(v.currentSrc || v.getAttribute("src") || "") ? (window.__vpQueuedChoice8659 && window.__vpQueuedChoice8659() ? "This queued link could not be played. Choose another link or use Media queue recovery." : "This queued link could not be played. Add another link or use Media queue recovery.") : "This link could not be played. The host may also block playback on other sites. Check the address, then retry this source.";
       if (!text && v.error && !empty5575) text = v.error.code === 2 ? "The connection failed. Check the connection and retry this source." : v.error.code === 3 ? (v.dataset.hasplayed === "yes" ? (/^https?:/i.test(src) ? "This source stopped partway. The transfer ended before the file did. Check the connection, then retry this source." : "This source stopped partway. The file looks damaged or incomplete, so try another copy.") : "This source could not be decoded. Try another format or another copy of the file.") : (/^https?:/i.test(src) ? "This source or format is not supported here. The host may also block playback on other sites." : "This source or format is not supported here.");
       // Round 5748: the card said "Ready to play" while the video was playing, a state that reads
       // as "nothing has started yet" and is false once playback begins.
@@ -55606,18 +55567,25 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var left5808=Math.max(0,Math.ceil((skipDue-Date.now())/1000)), box5808=$("mediaQueueMsg347");
       if(box5808){if(outNow5817)box5808.textContent=T("Skipping to the next queued link now.");else if(left5808>0)box5808.textContent=T("Skipping to the next queued link in {n} sec.").replace("{n}",String(left5808));}
       recoveryPaint349();}
+    // Round 8659: "can this person choose another link" was answered in three places - this module's status line, the
+    // recovery card and the player's line - each by reading the Next button alone, so a dead link on the LAST row was
+    // told to add a link while a playable row sat one row up, reachable by Prev and by clicking the row. Round 5770's
+    // own reason for the split ("the last row has nothing to choose") was false in that shape. The question is asked
+    // here, once: there is another row to choose when either button offers one.
+    function hasChoice8659(){try{var pv=document.getElementById("mediaQueuePrev347"),nx=document.getElementById("mediaQueueNext347");return !!((pv&&!pv.disabled)||(nx&&!nx.disabled));}catch(e){return false;}}
+    try{window.__vpQueuedChoice8659=hasChoice8659;}catch(e){}
     function recoverError349(){if(!active||src()!==active.url||!v.error||v.error.code===1)return;counts=null;
-    // Round 5770: "Choose another link" is only advice when the queue holds another row; on the
-    // last row the Next button is disabled and there is nothing to choose. Round 5574 fixed the
-    // same over-promise for files.
-    var i5770=ix(),hasNext5770=i5770>=0&&i5770<queue.length-1;
+    // Round 5770, widened by Round 8659: "Choose another link" is only advice when the queue holds another row the
+    // person can reach, in either direction - the last row of a longer queue still has a playable row above it. Round
+    // 5574 fixed the same over-promise for files. The question is answered in one place now (hasChoice8659).
+    var hasChoice5770=hasChoice8659();
     // Round 8605: a transfer that ends before the file does is not a link that could not play - it played and
     // then stopped, which round 5562 already says on the player's line. This card said "could not play" over a
     // link that had been playing for five seconds, so the two surfaces described one event two ways.
     var played8605 = v.dataset.hasplayed === "yes";
     status = played8605
-      ? (hasNext5770 ? "This media link stopped partway. Choose another link or use Media queue recovery." : "This media link stopped partway. Add another link or use Media queue recovery.")
-      : (hasNext5770 ? "This media link could not play. Choose another link or use Media queue recovery." : "This media link could not play. Add another link or use Media queue recovery.");
+      ? (hasChoice5770 ? "This media link stopped partway. Choose another link or use Media queue recovery." : "This media link stopped partway. Add another link or use Media queue recovery.")
+      : (hasChoice5770 ? "This media link could not play. Choose another link or use Media queue recovery." : "This media link could not play. Add another link or use Media queue recovery.");
     paint();if(!auto||!skipFailed||document.hidden||playbackCovered345()||prefs.privateView||window.__vpSleepStopped300)return;if(ix()>=queue.length-1){cancelRecovery349("No following media link. Choose a link to continue.");return;}cancelRecovery349();var d5817=(detour5817&&detour5817.src===src())?detour5817:null;skipItem=active;skipSource=src();armSkip5817(d5817?d5817.due:Date.now()+8000);recoveryPaint349();}
     // Round 8609: turning an option off with nothing in flight said a recovery had been cancelled, which
     // describes an event that never happened - the person had only changed a setting - and the line stayed up
@@ -55639,7 +55607,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       active=item;counts=null;status="Source opened. Press Play if playback does not start.";
       $("lpLinkIn303").value=item.url;
       if(!window.__lpShowUrl303(item.url)){active=null;status="The link player is not ready yet - pick a file once, then try the link.";paint();return;}
-      paint();var p=v.play();if(p&&p.catch)p.catch(function(){if(active===item){status=v.error?(function(){var nb=document.getElementById("mediaQueueNext347");return nb&&nb.disabled?"This media link could not play. Add another link or use Media queue recovery.":"This media link could not play. Choose another link or use Media queue recovery.";})():"Tap Play on the local player to continue. Your browser blocked automatic playback.";paint();}});
+      paint();var p=v.play();if(p&&p.catch)p.catch(function(){if(active===item){status=v.error?(hasChoice8659()?"This media link could not play. Choose another link or use Media queue recovery.":"This media link could not play. Add another link or use Media queue recovery."):"Tap Play on the local player to continue. Your browser blocked automatic playback.";paint();}});
     }
     function paint(){
       var oldList=$("mediaLinkQueueRows347"), focused=document.activeElement, focusRow=focused&&focused.closest("li[data-media-url]"), focusKey=focusRow&&oldList.contains(focusRow)?focusRow.dataset.mediaUrl:null, focusAction=focused&&focused.dataset.mediaAction, focusIndex=focusRow?Array.from(oldList.children).indexOf(focusRow):0;
@@ -72800,15 +72768,15 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // queue never gave the player is answered as the direct link it is.
     if (queued5588) { vid.dataset.queued8648src = src5551; vid.dataset.queued8648 = "1"; }
     else if (!stopped5562 && vid.dataset.queued8648 === "1" && vid.dataset.queued8648src === src5551) queued5588 = true;
-    // Round 5770: a queued link that fails on the last row has nothing to choose - the Next
-    // button is greyed out - so it is told to add one instead. Round 5574 made the same
-    // correction for files.
-    var queuedNoNext5770 = false;
-    if (queued5588) { try { var nb5770 = document.getElementById("mediaQueueNext347"); queuedNoNext5770 = !!(nb5770 && nb5770.disabled); } catch (e) {} }
+    // Round 5770, widened by Round 8659: a queued link that fails with nothing else to choose is told to add one
+    // instead - and "nothing else to choose" means neither button offers a row, not just Next. Round 5574 made the
+    // same correction for files. The question is answered once, in hasChoice8659.
+    var queuedNoChoice5770 = false;
+    if (queued5588) { try { queuedNoChoice5770 = !window.__vpQueuedChoice8659(); } catch (e) {} }
     // Round 8605: the queued-link wording was asked first, so a queued link that played and then lost its
     // transfer was told it "could not play" - the opposite of what happened, and of what the recovery card
     // beside it said. The transfer fact comes first; only a link that never played is a link that could not.
-    if (/^https?:/i.test(src5551)) { setFailMsg5553(stopped5562?"This link stopped partway. The transfer ended before the file did, so check the connection and retry this source.":(queued5588?(queuedNoNext5770?"This media link could not play. Add another link or use Media queue recovery.":"This media link could not play. Choose another link or use Media queue recovery."):"This link could not be played. Check the address or try another link.")); return; }
+    if (/^https?:/i.test(src5551)) { setFailMsg5553(stopped5562?"This link stopped partway. The transfer ended before the file did, so check the connection and retry this source.":(queued5588?(queuedNoChoice5770?"This media link could not play. Add another link or use Media queue recovery.":"This media link could not play. Choose another link or use Media queue recovery."):"This link could not be played. Check the address or try another link.")); return; }
     var f5548=localFiles[localIndex],empty5548=!!(f5548&&f5548.size===0&&/^blob:/i.test(src5551));
     // Round 5574: "or choose Next file" was offered even when this was the only file picked,
     // where Next is greyed out - advice the user cannot follow. Offer it only when a next file
