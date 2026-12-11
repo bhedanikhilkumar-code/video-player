@@ -21,11 +21,11 @@ await p.evaluate(()=>document.querySelectorAll('#mediaLinkQueueRows347 li')[0].q
 await p.waitForFunction(()=>{const v=document.getElementById('lpVideo');return !!v.error&&/slow5818/.test(v.currentSrc||'');},null,{timeout:20000});
 await p.waitForFunction(()=>{const m=document.getElementById('mediaQueueMsg347').textContent;return /Skipping to the next queued link in \d+ sec/.test(m)&&Number((m.match(/(\d+)\s*sec/)||[])[1])<=3;},null,{timeout:12000});
 const counting=await p.evaluate(()=>document.getElementById('mediaQueueRecoveryMsg349').textContent.trim());
-assert.match(counting,/^Next media link in \d+s: good$/,'the panel names the next link while the skip counts ('+counting+')');
+assert.match(counting,/^Next media link in \d+s: \d+\. good$/,'the panel names the next link while the skip counts ('+counting+')');
 await p.evaluate(()=>document.getElementById('recoveryRetry346').click());
 await p.waitForTimeout(4000);
 const out=await p.evaluate(()=>{document.getElementById('recoveryCancel346').click();return {box:document.getElementById('mediaQueueMsg347').textContent.trim(),panel:document.getElementById('mediaQueueRecoveryMsg349').textContent.trim()};});
 assert.equal(out.box,'Skipping to the next queued link now.');
-assert.equal(out.panel,'Next media link now: good','the panel agrees the skip is happening now, not in a second ('+out.panel+')');
+assert.match(out.panel,/^Next media link now: \d+\. good$/,'the panel agrees the skip is happening now, not in a second ('+out.panel+')');
 await p.waitForFunction(()=>/good5818/.test(document.getElementById('lpVideo').currentSrc||'')&&document.getElementById('lpVideo').readyState>=2,null,{timeout:6000});
 });

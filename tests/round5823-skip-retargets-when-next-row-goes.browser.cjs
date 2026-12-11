@@ -23,12 +23,12 @@ await p.evaluate(()=>document.querySelectorAll('#mediaLinkQueueRows347 li')[0].q
 await p.waitForFunction(()=>{const v=document.getElementById('lpVideo');return !!v.error&&/badA5823/.test(v.currentSrc||'');},null,{timeout:20000});
 await p.waitForFunction(()=>/Skipping to the next queued link in \d+ sec/.test(document.getElementById('mediaQueueMsg347').textContent),null,{timeout:6000});
 const before=await panel();
-assert.match(before,/^Next media link in \d+s: badB$/,'the countdown names the row that is next now ('+before+')');
+assert.match(before,/^Next media link in \d+s: \d+\. badB$/,'the countdown names the row that is next now ('+before+')');
 const removed=await p.evaluate(()=>{const li=document.querySelectorAll('#mediaLinkQueueRows347 li')[1];const b=[...li.querySelectorAll('button')].find(x=>/Remove/i.test(x.textContent));if(!b)return false;b.click();return true;});
 assert.ok(removed,'the next row has a Remove control');
 await p.waitForTimeout(600);
 const after=await panel();
-assert.match(after,/^Next media link in \d+s: good$/,'removing the next row retargets the countdown ('+before+' -> '+after+')');
+assert.match(after,/^Next media link in \d+s: \d+\. good$/,'removing the next row retargets the countdown ('+before+' -> '+after+')');
 assert.match(await box(),/Skipping to the next queued link in \d+ sec/,'the box keeps counting through the removal');
 await p.waitForFunction(()=>/good5823/.test(document.getElementById('lpVideo').currentSrc||'')&&document.getElementById('lpVideo').readyState>=2,null,{timeout:12000});
 const rows=await p.evaluate(()=>[...document.querySelectorAll('#mediaLinkQueueRows347 li')].map(li=>li.dataset.mediaUrl.split('/').pop()));

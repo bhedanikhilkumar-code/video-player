@@ -23,14 +23,14 @@ await p.evaluate(()=>document.querySelectorAll('#mediaLinkQueueRows347 li')[0].q
 await p.waitForFunction(()=>!!document.getElementById('lpVideo').error,null,{timeout:20000});
 await p.waitForFunction(()=>/Skipping to the next queued link in \d+ sec/.test(document.getElementById('mediaQueueMsg347').textContent),null,{timeout:6000});
 const box1=await box(), panel1=await panel();
-assert.match(panel1,/^Next media link in \d+s: good$/,'the panel counts the same skip in its own words ('+panel1+')');
+assert.match(panel1,/^Next media link in \d+s: \d+\. good$/,'the panel counts the same skip in its own words ('+panel1+')');
 assert.equal(secs(panel1),secs(box1),'both surfaces show the same seconds ('+box1+' / '+panel1+')');
 await p.evaluate(()=>{document.getElementById('mediaQueueRecovery349').open=false;});
 await p.waitForTimeout(2500);
 await p.evaluate(()=>{document.getElementById('mediaQueueRecovery349').open=true;});
 await p.waitForTimeout(120);
 const box2=await box(), panel2=await panel();
-assert.match(panel2,/^Next media link in \d+s: good$/,'the panel still counts after a close and reopen ('+panel2+')');
+assert.match(panel2,/^Next media link in \d+s: \d+\. good$/,'the panel still counts after a close and reopen ('+panel2+')');
 assert.ok(secs(panel2)<secs(panel1),'the reopen shows the seconds the skip has reached ('+panel1+' -> '+panel2+')');
 assert.equal(secs(panel2),secs(box2),'both surfaces still agree after the reopen ('+box2+' / '+panel2+')');
 await p.waitForFunction(()=>/good5820/.test(document.getElementById('lpVideo').currentSrc||'')&&document.getElementById('lpVideo').readyState>=2,null,{timeout:12000});
