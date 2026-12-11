@@ -30,8 +30,9 @@ run(async({p,boot,errors,bytes})=>{
     await p.evaluate(()=>document.querySelector('#lpVideo').play());
     for(let i=0;i<Math.ceil(ms/100);i++){
       await p.waitForTimeout(100);
-      const live=await p.evaluate(()=>/Loop active/.test(document.querySelector('#lpLoopMsg').textContent));
-      if(!live) { await p.waitForTimeout(200); return; }
+      // Round 7579: the loop stays after the last pass, so the finish line in the toast is the end signal.
+      const fin=await toast();
+      if(fin&&/finished/.test(fin)) { await p.waitForTimeout(200); return; }
     }
   };
   await pickAs('A.mp4',1700000000000);
@@ -46,7 +47,7 @@ run(async({p,boot,errors,bytes})=>{
   await clearToast();
   assert.match(withLadder,/Practice loop finished: 2 passes/,'the finish line still says how many passes ran: '+withLadder);
   assert.match(withLadder,/Speed 1x to 1\.44x/,'and it names the speed the drill reached: '+withLadder);
-  // no ladder: the old line, with no speed noise. The finish clears the loop, so the drill is set again.
+  // no ladder: the old line, with no speed noise. The loop stays after a finish now, so the same one runs again.
   await clearToast();
   await setLoop();
   await p.evaluate(()=>document.querySelector('#lpLadderRow7554 .chip[data-step="0"]').click());
