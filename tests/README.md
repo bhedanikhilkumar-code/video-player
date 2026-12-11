@@ -20,6 +20,13 @@ needed.
 name, not by luck.** A find-and-replace of the harness's own default origin
 turned it into a self-reference and killed every test that loaded it.
 
+**Know what the slow files cost before you set a budget.** In the zoom and
+layout set the slowest files take 57-71 seconds each - 3539w4 is 68s, 3548w4 is
+71s because it boots the page eight times for eight combinations - so a 70-second
+budget manufactures failures and a 55-second one manufactures more. Run those
+solo with a 90-second budget, and when a batch run reports them red, re-run them
+alone before believing it.
+
 **Concurrency manufactures its own timeouts.** At concurrency 3, six files that
 each pass alone in about 38 seconds hit 8-second boot timeouts. Prove a parallel
 fix at a concurrency the machine can actually hold, and say which.
@@ -136,6 +143,15 @@ there:
   main, then diffing against `FETCH_HEAD`, compares main with itself and prints
   an empty diff - which reads as "nothing to check" when it means the opposite.
   Diff against a named ref, never `FETCH_HEAD`.
+
+**The marker gate matches round keys, not lines.** `scripts/check-markers.mjs`
+reports every `Round NNNN` key present in the parent and absent from the result,
+anywhere in `index.html` - so a deliberate consolidation may delete another
+round's original line as long as the surviving implementation carries a comment
+naming it ("Round 5577's rule, now in one place: ..."). That is the sanctioned
+move for a refactor: re-home the marker onto the survivor, declare the removed
+text in your patch's own allowlist, and run `node scripts/check-markers.mjs
+<base> <head>` on the branch before the merge.
 
 **Your allowed-removals list comes from your own patch, never from a git diff.**
 A list generated with `git diff origin/main -- index.html` on a stale tree
