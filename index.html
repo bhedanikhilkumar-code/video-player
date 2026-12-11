@@ -72471,6 +72471,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var src = vid.getAttribute("src") || "";
     if (!/^https?:/i.test(src)) { setLinkWaitState5560("none"); return; }
     setLinkWaitState5560("none");
+    // Round 8649: the queue is asked about itself here, and the answer is used ten seconds later, by which time a row
+    // can be gone - so a queued link the player still holds would be warned about "the address", which the person
+    // never typed. Whether this source came from the queue is remembered against the source now, at the moment the
+    // queue still holds it, and read back when the warning fires for that same source.
+    vid.dataset.queued8649src = src;
+    vid.dataset.queued8649 = (typeof window.__vpQueueLink349 === "function" && window.__vpQueueLink349()) ? "1" : "0";
     linkWait5560 = setTimeout(function () {
       linkWait5560 = null;
       if (vid.getAttribute("src") !== src || vid.readyState >= 1 || vid.error) return;
@@ -72482,7 +72488,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       // Round 5766: a queued link was told to "Check the address", an address the user never
       // typed, when the queue box below already offers the next link. Round 5588 gave a queued
       // link that fails the queue's own words; the ten second warning now does the same.
-      setFailMsg5553(typeof window.__vpQueueLink349 === "function" && window.__vpQueueLink349() ? QUEUEDWAIT5766 : LINKWAIT5560);
+      var queuedNow8649 = typeof window.__vpQueueLink349 === "function" && window.__vpQueueLink349();
+      if (!queuedNow8649 && vid.dataset.queued8649 === "1" && vid.dataset.queued8649src === src) queuedNow8649 = true;
+      setFailMsg5553(queuedNow8649 ? QUEUEDWAIT5766 : LINKWAIT5560);
     }, 10000);
   }
   vid.addEventListener("loadstart", armLinkWait5560);
