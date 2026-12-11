@@ -43,3 +43,23 @@ fixed.forEach(function (claim) {
   });
 });
 console.log('round7433 ok: ' + unguarded.length + ' library toasts still unchecked (cap 156), the five fixed claims stay guarded');
+
+// Round 7434: the cap tightens with each batch, and the claims fixed in that batch join the
+// guarded list. Kept as an addition so the earlier round's assertions stay exactly as merged.
+assert.ok(unguarded.length <= 148, 'round 7434: unguarded library toasts over the 148 cap: ' + unguarded.slice(0, 8).join(' | '));
+[
+  'toastUndo(T("Removed from Watch later."), function () { lib.later = snapLat;',
+  'toastUndo(T("Removed from favourites"), function () { lib.favs = snapFv;',
+  'toast(v233 ? T("Reason saved on the row.")',
+  'toast(v284 ? T("Reason saved on the row.")',
+  'toastUndo(T("Marked {n} videos as watched up to this row")',
+  'toastUndo(T("Playing everything saved in shuffled order: ")',
+].forEach(function (claim) {
+  const hits = lines.filter(function (l) { return l.indexOf(claim) >= 0; });
+  assert.ok(hits.length, 'claim not found: ' + claim);
+  hits.forEach(function (line) {
+    const at = line.indexOf(claim);
+    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7434: claim lost its guard: ' + claim);
+  });
+});
+console.log('round 7434 ok: ' + unguarded.length + ' library toasts still unchecked (cap 148) and the six new claims stay guarded');
