@@ -70702,6 +70702,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     delete vid.dataset.fileName276; vid.removeAttribute("src"); vid.load();
     if (curUrl && curUrl.indexOf("blob:") === 0) URL.revokeObjectURL(curUrl);
     curUrl = null; vid.hidden = true; ctl.hidden = true;
+    // Round 5845: the frame's placeholder reads the file name from the picker when no row is active, so a
+    // cleared input is what puts the boot prompt back. Without it the frame kept naming the file that had
+    // just been removed, under a sentence saying it was removed.
+    file.value = "";
     var cb = $("lpClose"); if (cb) cb.disabled = true;
     resetLocalLoop();
   }
