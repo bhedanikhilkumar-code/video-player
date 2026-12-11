@@ -81744,9 +81744,51 @@ section.collapsible .note>:first-child{padding-right:42px}
   function check() {
     if (!pref || !coarse() || innerWidth <= innerHeight || busy()) { leave(); return; }
     var surface = lpLive() ? "lp" : (ytLive() ? "yt" : "");
-    if (!surface) { leave(); return; }
+    if (!surface) {
+      // Round 7583 (vp-land-swipe-down-7583): once the stage is up, pausing keeps it up. A person watching
+      // full-screen who taps pause should not be thrown back to the page; only a finished file, an emptied
+      // player or a turn back gives the page back.
+      if (inLand && root.classList.contains("vp-land-lp")) {
+        var v = document.getElementById("lpVideo");
+        if (v && v.currentSrc && !v.hidden && !v.ended) return;
+      }
+      leave(); return;
+    }
     enter(surface);
   }
+  // Round 7583 (vp-land-swipe-down-7583): a downward swipe on the stage puts it away, the way every phone video
+  // player works. The chip stays for anyone who prefers a target, and the video's own controls keep their
+  // behaviour: a swipe that starts on the control strip at the bottom, or on a control, is left alone.
+  var swipe = null;
+  function inStage(e) {
+    var stage = document.getElementById("lp");
+    return !!(stage && e.target && stage.contains(e.target));
+  }
+  function onDown(e) {
+    if (!inLand || !root.classList.contains("vp-land-lp") || !inStage(e)) { swipe = null; return; }
+    var t = e.target;
+    if (t && t.closest && t.closest("button,input,a,select,label,#landExit7578")) { swipe = null; return; }
+    if (e.clientY > innerHeight - 72) { swipe = null; return; }
+    swipe = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  }
+  function onUp(e) {
+    if (!swipe || (e.pointerId != null && e.pointerId !== swipe.id)) return;
+    var s = swipe; swipe = null;
+    var dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (dy < 90 || Math.abs(dx) > Math.abs(dy)) return;
+    leave();
+  }
+  document.addEventListener("touchstart", function (e) {
+    var t = e.touches && e.touches[0];
+    if (!t) { swipe = null; return; }
+    onDown({ target: e.target, clientX: t.clientX, clientY: t.clientY, pointerId: t.identifier });
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t) { swipe = null; return; }
+    onUp({ clientX: t.clientX, clientY: t.clientY, pointerId: t.identifier });
+  }, { passive: true });
+  document.addEventListener("touchcancel", function () { swipe = null; }, { passive: true });
   window.addEventListener("resize", check, { passive: true });
   window.addEventListener("orientationchange", function () { setTimeout(check, 140); });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") check(); });
