@@ -68570,6 +68570,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function readHist() { try { var m = JSON.parse(localStorage.getItem(HK) || "{}"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
     window.__vpLpHistNote505 = function (name, dur) {
       if (typeof name !== "string" || !name) return;
+      // Round 6102 fix (w2): Private viewing says it does not record what you watch, and it skipped
+      // every link video while a file opened from this device still landed in the Recommended shelf's
+      // history. A private session leaves no row there now, the same way it leaves none in Recently
+      // watched. The saved position is a separate store and is left alone here.
+      if (document.documentElement.classList.contains("vp-private")) return;
       var m = readHist(), e = m[name] || { p: 0, t: 0, d: 0 };
       e.p = Math.min(9999, (e.p | 0) + 1); e.t = Math.floor(Date.now() / 1000);
       if (typeof dur === "number" && isFinite(dur) && dur > 0) e.d = Math.round(dur);
