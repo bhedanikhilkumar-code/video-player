@@ -46123,9 +46123,49 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.id = "miniSleepBtn304";
     tools.insertBefore(b, $("miniBack") || null);
     function left304() { return sleepEnd > Date.now() ? Math.max(1, Math.round((sleepEnd - Date.now()) / 60000)) : 0; }
+    // Round 3390: a full-width Large dock has no side column on a short phone.
+    var dock3390 = $("playerDock"), label3390 = $("sleepLabel");
+    var short3390 = matchMedia("(orientation:landscape) and (max-height:520px)");
+    var style3390 = document.createElement("style");
+    style3390.textContent = "body:has(#playerDock.is-mini.sleep-in-dock3390) #sleepPill{display:none}"
+      + "#playerDock.sleep-in-dock3390 #miniSleepBtn304{order:-2;min-height:44px;font-variant-numeric:tabular-nums}"
+      + "#miniSleepSheet3390{box-sizing:border-box;width:min(320px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:16px;border:1px solid var(--hairline);border-radius:16px;background:var(--card);color:var(--ink)}"
+      + "#miniSleepSheet3390::backdrop{background:rgba(0,0,0,.35)}#miniSleepSheet3390 .chip{min-height:44px}";
+    document.head.appendChild(style3390);
+    var sheet3390 = document.createElement("dialog");
+    sheet3390.id = "miniSleepSheet3390";
+    sheet3390.innerHTML = '<form method="dialog"><h2 id="miniSleepTitle3390"></h2><p id="miniSleepRemaining3390"></p><div class="row"><button type="button" class="chip" id="miniSleepMinus3390"></button><button type="button" class="chip" id="miniSleepPlus3390"></button><button type="button" class="chip" id="miniSleepOff3390"></button><button class="chip" id="miniSleepClose3390"></button></div></form>';
+    sheet3390.setAttribute("aria-labelledby", "miniSleepTitle3390");
+    document.body.appendChild(sheet3390);
+    $("miniSleepMinus3390").onclick = function () { $("sleepShrink").click(); };
+    $("miniSleepPlus3390").onclick = function () { $("sleepExtend").click(); };
+    $("miniSleepOff3390").onclick = function () { sleepSet(0); };
+    function compact3390() { return short3390.matches && sleepEnd > Date.now() && dock3390.matches(".is-mini.mini-lg304"); }
     function paint() {
       var m = left304();
       if (!m) lastArm304 = 0;
+      var compact = compact3390();
+      var entering = compact && !dock3390.classList.contains("sleep-in-dock3390");
+      dock3390.classList.toggle("sleep-in-dock3390", compact);
+      if (entering) tools.scrollTop = 0;
+      if (compact) {
+        b.textContent = "😴 " + fmt(Math.max(0, Math.ceil((sleepEnd - Date.now()) / 1000)));
+        b.setAttribute("aria-haspopup", "dialog");
+        b.setAttribute("aria-controls", sheet3390.id);
+        b.removeAttribute("aria-pressed");
+        b.setAttribute("aria-label", T("Sleep timer") + ": " + label3390.textContent);
+        b.classList.add("active");
+        $("miniSleepTitle3390").textContent = T("Sleep timer");
+        $("miniSleepRemaining3390").textContent = label3390.textContent;
+        $("miniSleepMinus3390").textContent = $("sleepShrink").textContent;
+        $("miniSleepPlus3390").textContent = $("sleepExtend").textContent;
+        $("miniSleepOff3390").textContent = T("Off");
+        $("miniSleepClose3390").textContent = T("Close");
+        return;
+      }
+      b.removeAttribute("aria-haspopup");
+      b.removeAttribute("aria-controls");
+      if (sheet3390.open) sheet3390.close();
       b.textContent = m ? "😴 " + m + " " + T("min") : "😴 " + T("Sleep: off");
       b.setAttribute("aria-pressed", m ? "true" : "false");
       b.setAttribute("aria-label", T("Sleep timer in the mini player") + (m ? ": " + m + " " + T("min") : "") + ". " + T("Sleep timer: tap for 15, 30 or 60 minutes, then Off."));
@@ -46141,6 +46181,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // anywhere resets the memory.
     var lastArm304 = 0;
     b.addEventListener("click", function () {
+      if (compact3390()) { if (!sheet3390.open) sheet3390.showModal(); return; }
       var m = left304();
       if (!m) { lastArm304 = 15; sleepSet(15); }
       else if (lastArm304 === 15) { lastArm304 = 30; sleepSet(30); }
@@ -46155,6 +46196,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function dockMini304Visible() { var d = $("playerDock"); return d && d.classList.contains("is-mini"); }
     (window.__relang = window.__relang || []).push(paint);
     paint();
+    short3390.addEventListener("change", paint);
+    new MutationObserver(paint).observe(label3390, {childList:true, subtree:true, characterData:true});
+    new MutationObserver(function () {
+      if (dock3390.classList.contains("sleep-in-dock3390") !== compact3390()) paint();
+    }).observe(dock3390, {attributes:true, attributeFilter:["class"]});
     if (window.__vpWnew283) window.__vpWnew283("Sleep timer in the mini player", "#miniSleepBtn304");
   })();
 
