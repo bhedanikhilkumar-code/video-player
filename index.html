@@ -34522,7 +34522,19 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
       // Round 8224: the sentence that asks for the decision now carries the count the restore line reports after
       // it - what the file would add, and what it would have to leave out.
       var badPre8224 = leftOutRows8225(d);
+      // Round 8230: the videos a playlist's 50-row cap would drop, for the playlists this file would actually add.
+      var plDrop8230 = 0;
+      if (playlists.length < PL_MAX) (Array.isArray(d.playlists) ? d.playlists : []).forEach(function (p) {
+        if (!p || typeof p.name !== 'string' || !Array.isArray(p.items)) return;
+        var seen8230 = {}, ids8230 = [];
+        p.items.forEach(function (x) { if (!validItem(x) || seen8230[x.id]) return; seen8230[x.id] = 1; ids8230.push(x.id); });
+        var kept8230 = ids8230.slice(0, 50);
+        var here8230 = playlists.some(function (q) { return q.name === p.name && q.items.length === kept8230.length && q.items.every(function (it, ix) { return it.id === kept8230[ix]; }); });
+        if (here8230) return;
+        if (ids8230.length > 50) plDrop8230 += ids8230.length - 50;
+      });
       var preText8224 = T('This backup file would add') + ': ' + parts.join(', ') + '.';
+      if (plDrop8230) preText8224 += ' ' + T("Not added because the list holds 50 at most: ") + plDrop8230 + '.';
       if (badPre8224) preText8224 += ' ' + T("Left out saved rows it could not read: ") + badPre8224 + '.';
       window.vpConfirm(preText8224 + ' ' + T('Nothing changes until you confirm.'), T('Import')).then(function(ok){
         if(ok){go();}else{var m=$('libBackupMsg');if(m)m.textContent=T('Import cancelled - nothing changed.');}
