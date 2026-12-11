@@ -19436,13 +19436,19 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   function renderStats() {
     var total = $("statsTotal"); if (!total) return;
     var ids = Object.keys(stats.videos);
-    total.textContent = (stats.plays === 0 && !ids.length)
-      ? T("Nothing counted yet. Watch a video and your stats appear here.")
-      // Round 3435 fix: a stats file that kept its plays but lost its per-video records printed
-      // "1 hr watched · 3 plays · 0 videos" - three plays of no video, on the line that is meant to
-      // summarise the watching. The video count is only shown when there is one to show; the time
-      // and the plays are what the file still knows.
-      : fmtWatch(stats.total) + T(" watched") + " \u00b7 " + stats.plays + " " + (stats.plays === 1 ? T("play") : T("plays")) + (ids.length ? " \u00b7 " + ids.length + " " + (ids.length === 1 ? T("video") : T("videos")) : "");
+    // Round 3435 fix: a stats file that kept its plays but lost its per-video records printed
+    // "1 hr watched · 3 plays · 0 videos" - three plays of no video, on the line that is meant to
+    // summarise the watching. The video count is only shown when there is one to show.
+    // Round 3485 fix: the same line still printed "0 sec watched · 5 plays" for a device with plays
+    // but no whole second of watching (a video that never really started), and "0 plays" beside a
+    // video count. The rest of the panel stopped printing zeros in rounds 3437, 3478 and 3482; this
+    // line does the same - the time appears only when there is a second to show, and each count
+    // only when it has one to count.
+    var totParts3485 = [];
+    if (Math.floor(stats.total) > 0) totParts3485.push(fmtWatch(stats.total) + T(" watched"));
+    if (stats.plays > 0) totParts3485.push(stats.plays + " " + (stats.plays === 1 ? T("play") : T("plays")));
+    if (ids.length) totParts3485.push(ids.length + " " + (ids.length === 1 ? T("video") : T("videos")));
+    total.textContent = totParts3485.length ? totParts3485.join(" \u00b7 ") : T("Nothing counted yet. Watch a video and your stats appear here.");
     pruneDays();
     var hasAny = !(stats.plays === 0 && !ids.length);
     var todayEl = $("statsToday"), daysEl = $("statsDays");
@@ -20311,7 +20317,14 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     });
     var lines = [];
     lines.push(T("HD Video Player - Watch stats"));
-    lines.push(T("Total watched") + ": " + fmtWatch(Math.floor(stats.total)) + " · " + stats.plays + " " + (stats.plays === 1 ? T("play") : T("plays")) + " · " + ids0.length + " " + (ids0.length === 1 ? T("video") : T("videos")));
+    // Round 3485 fix: the saved file wrote "0 sec · 5 plays · 1 video" and "0 videos" in the states
+    // where the card stopped printing zeros (rounds 3435 and 3485), so the file and the card now
+    // say the same thing about the same totals.
+    var tvParts3485 = [];
+    if (Math.floor(stats.total) > 0) tvParts3485.push(fmtWatch(stats.total));
+    if (stats.plays > 0) tvParts3485.push(stats.plays + " " + (stats.plays === 1 ? T("play") : T("plays")));
+    if (ids0.length) tvParts3485.push(ids0.length + " " + (ids0.length === 1 ? T("video") : T("videos")));
+    lines.push(T("Total watched") + ": " + (tvParts3485.length ? tvParts3485.join(" \u00b7 ") : T("No watching")));
     var tdSecs = Math.floor(stats.days[dayKey(new Date())] || 0); // Round 3444 fix: the saved file said "0 sec" for a day with no watching where the card says "No watching".
     lines.push(T("Today") + ": " + (tdSecs > 0 ? fmtWatch(tdSecs) : T("No watching")));
     // Round 3404 fix: the saved file carried only Total, Today, Last 7 days and Most watched, so a
