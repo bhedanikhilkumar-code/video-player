@@ -69,7 +69,10 @@ describes whatever that tree happened to contain - including another lane's
 work - so the guard ends up told to expect exactly the removals it exists to
 catch. Derive the expected removals from the patch you applied, and refuse when
 the branch is missing a line your patch uploads, so a patch that did not apply
-cannot pass by having nothing to compare.
+cannot pass by having nothing to compare. Record the exact removed line too: one
+long minified rule means a one-property edit reads as a whole-line removal, and a
+removal helper scoped to `index.html` calls another file's legitimate removals
+foreign - both lanes that hit this read their own work as an attack.
 
 **Apply your patch with a script that asserts its exact old text first.** Write
 the change as a script that checks the text it is replacing appears exactly once
@@ -111,7 +114,11 @@ neighbour caught it, and one had a `git add` fail as a whole after a reset, so
 the commit was a no-op and the push reported a forced update to plain main.
 
 The rules that come with it: add and commit as separate commands; print the new
-sha before pushing and refuse to push when it equals the fetched main; read a
+sha before pushing and refuse to push when it equals the fetched main - a reset
+can lose a path your add list still names, and an add that fails as a whole
+leaves nothing staged, which is exactly the state where the new sha equals main,
+so that refusal is a guard against a commit that looks like it worked, not
+noise to delete; read a
 three-dot diff of "0 added, 0 removed" as a failed round, not a clean one; and
 check the three-dot diff against the merge base, not the two-dot one, because a
 two-dot diff only says the base has moved.
