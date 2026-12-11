@@ -16445,7 +16445,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // later parts when the scope picker narrows the search to another list.
     var archUl393 = $("archList388"), archH393 = $("lhArch388");
     if (archUl393 && typeof archData388 !== "undefined" && Array.isArray(archData388) && typeof archOpen388 !== "undefined") {
-      if (q && !archOpen388 && archData388.some(function (x) { return libSearchHit202(x, q); })) {
+      // Round 5653: the shelf opened itself for any matching parked row, even with the scope
+      // picker narrowed to another list - an open, empty Archived shelf over "Nothing matches",
+      // while the match sat in a list the scope was hiding. It opens only when it is in scope.
+      if (q && !archOpen388 && inScope("arch") && archData388.some(function (x) { return libSearchHit202(x, q); })) {
         archAutoOpen393 = true; archOpen388 = true;
         if (typeof renderArch388 === "function") renderArch388(); else { archUl393.hidden = false; if (archH393) archH393.hidden = false; }
         if (typeof paintArch388 === "function") paintArch388();
