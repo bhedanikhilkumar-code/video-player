@@ -23491,8 +23491,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
     lib.queue = plShuffled(pool);
-    qPos = -1; resetShuffle(); saveLib(); renderLib();
-    toastUndo(T("Playing history in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
+    qPos = -1; resetShuffle(); var okLib7440_8 = saveLib(); renderLib();
+    if (okLib7440_8 !== false) toastUndo(T("Playing history in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
     playQueueAt(0);
     if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
   });
@@ -30677,8 +30677,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
         var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
         lib.queue = plShuffled(pool);
-        qPos = -1; resetShuffle(); saveLib(); renderLib(); showLibErr("");
-        toastUndo(T("Playing unwatched in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
+        qPos = -1; resetShuffle(); var okLib7440_12 = saveLib(); renderLib(); showLibErr("");
+        if (okLib7440_12 !== false) toastUndo(T("Playing unwatched in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
         playQueueAt(0);
         if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       });
@@ -30747,8 +30747,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var snap = lib.queue.slice(), sp = qPos;
       lib.queue = pl.items.slice(0, 50).map(function (x) { return { id: x.id, title: x.title || titleFor(x.id) || "" }; });
       qPos = -1;
-      saveLib(); renderLib();
-      toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      var okLib7440_9 = saveLib(); renderLib();
+      if (okLib7440_9 !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
       linkInput.value = lib.queue[0].id;
       loadVideo(null, null, -1, true);
       if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
@@ -31326,8 +31326,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     rmB.addEventListener("click", function () {
       if (need()) return; var s = snapLists(), n = ids().length, k = src.value;
       listObj(k).splice(0, listObj(k).length, ...listObj(k).filter(function (x) { return !chosen[x.id]; }));
-      chosen = {}; saveLib(); renderLib(); count();
-      toastUndo(T("Removed") + " " + n, function () { restore(s); }, T("Restored the selection"));
+      chosen = {}; var okLib7440_10 = saveLib(); renderLib(); count();
+      if (okLib7440_10 !== false) toastUndo(T("Removed") + " " + n, function () { restore(s); }, T("Restored the selection"));
     });
     mvB.addEventListener("click", function () {
       if (need()) return; var s = snapLists(), from = src.value, to = from === "later" ? "fav" : "later", rows = pickRows(), moved = 0, stayed7353 = 0, dest = to === "later" ? lib.later : lib.favs, srcL = listObj(from);
@@ -31343,8 +31343,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (typeof x.why === "string" && x.why.trim()) it.why = x.why;
         if (to === "later") it.ts = Date.now(); dest.push(it); moved++;
       });
-      chosen = {}; saveLib(); renderLib(); count();
-      toastUndo(T("Moved") + " " + moved + (stayed7353 ? " - " + stayed7353 + " " + T("stayed - Watch later is full at 50.") : ""), function () { restore(s); }, T("Restored the selection"));
+      chosen = {}; var okLib7440_11 = saveLib(); renderLib(); count();
+      if (okLib7440_11 !== false) toastUndo(T("Moved") + " " + moved + (stayed7353 ? " - " + stayed7353 + " " + T("stayed - Watch later is full at 50.") : ""), function () { restore(s); }, T("Restored the selection"));
     });
   })();
   (function () { var st = document.createElement("style"); st.textContent = ".sel-cb{position:absolute;top:10px;left:10px;z-index:3;width:24px;height:24px;margin:0;border-radius:6px;box-shadow:0 0 0 2px rgba(255,255,255,.9);accent-color:var(--teal,#3f8f7d)}"; document.head.appendChild(st); })();
@@ -31419,8 +31419,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       while (tries < 5 && a.every(function (x, i) { return x === up[i]; }));
       lib.queue = lib.queue.slice(0, start).concat(a);
       if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
-      resetShuffle(); saveLib(); renderLib(); showLibErr("");
-      toastUndo(T("Upcoming videos mixed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue order restored"));
+      resetShuffle(); var okLib7440_1 = saveLib(); renderLib(); showLibErr("");
+      if (okLib7440_1 !== false) toastUndo(T("Upcoming videos mixed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue order restored"));
     });
   })();
 
@@ -31533,8 +31533,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         b.addEventListener("click", function () {
           var snap = lib.later.slice(), ids = {}; gr.rows.forEach(function (x) { ids[x.id] = 1; });
           lib.later = lib.later.filter(function (x) { return !ids[x.id]; });
-          saveLib(); renderLib(); paint();
-          toastUndo(T("Removed from Watch later") + " " + gr.rows.length, function () { lib.later = snap; saveLib(); renderLib(); paint(); }, T("Watch later restored"));
+          var okLib7440_2 = saveLib(); renderLib(); paint();
+          if (okLib7440_2 !== false) toastUndo(T("Removed from Watch later") + " " + gr.rows.length, function () { lib.later = snap; saveLib(); renderLib(); paint(); }, T("Watch later restored"));
         });
         row.appendChild(t); row.appendChild(b); panel.appendChild(row);
       });
@@ -32256,9 +32256,9 @@ b.addEventListener('click',function(){var d=parseInt(sel.value,10)||30,cut=Date.
 var old7390=function(x){return typeof x.ts==='number'&&x.ts<cut;};
 var keep=snap.filter(function(x){return x.keep320===true||!old7390(x);}),gone=snap.length-keep.length;
 if(!gone){toast(snap.some(function(x){return x.keep320===true&&old7390(x);})?T('Every old row is pinned - unpin one first.'):T('Nothing that old in history.'));return;}
-lib.hist=keep;saveLib();renderLib();
+lib.hist=keep;var okLib7440_3 = saveLib();renderLib();
 var pinKept7390=snap.filter(function(x){return x.keep320===true&&old7390(x);}).length;
-toastUndo(T('Removed older history:')+' '+gone+(pinKept7390?' \u00b7 '+pinKept7390+' '+T('pinned videos were kept'):''),function(){lib.hist=snap;saveLib();renderLib();},T('History restored'));});
+if (okLib7440_3 !== false) toastUndo(T('Removed older history:')+' '+gone+(pinKept7390?' \u00b7 '+pinKept7390+' '+T('pinned videos were kept'):''),function(){lib.hist=snap;saveLib();renderLib();},T('History restored'));});
 (window.__relang=window.__relang||[]).push(paint);paint();})();
 Object.assign(TR_MSG, {"Remove quick opens (under 30 s)": ["बस खोले गए हटाएँ (30 सेकंड से कम)", "ફક્ત ખોલેલા દૂર કરો (30 સેકન્ડથી ઓછા)"], "Removed quick opens:": ["बस खोले गए हटाए:", "ફક્ત ખોલેલા દૂર કર્યા:"], "No quick opens in history.": ["हिस्ट्री में ऐसा कुछ नहीं है।", "હિસ્ટ્રીમાં આવું કંઈ નથી."], "Quick opens cleanup": ["जल्दी खोले गए की सफ़ाई", "ઝડપથી ખોલેલાની સફાઈ"]});
 (function(){var row=$('histTidy');if(!row)return;
@@ -32270,9 +32270,9 @@ b.addEventListener('click',function(){var snap=lib.hist.slice();
 function quick7368(x){return x.keep320!==true&&x.done!==true&&(x.t||0)<30&&!x.fav;}
 var keep=snap.filter(function(x){return x.keep320===true||!(x.done!==true&&(x.t||0)<30&&!x.fav);}),gone=snap.length-keep.length;
 if(!gone){toast(snap.some(function(x){return x.keep320===true&&x.done!==true&&(x.t||0)<30&&!x.fav;})?T('The quick opens are all pinned - unpin them first.'):T('No quick opens in history.'));return;}
-lib.hist=keep;saveLib();renderLib();
+lib.hist=keep;var okLib7440_4 = saveLib();renderLib();
 var pinKept7368=snap.filter(function(x){return x.keep320===true&&x.done!==true&&(x.t||0)<30&&!x.fav;}).length;
-toastUndo(T('Removed quick opens:')+' '+gone+(pinKept7368?' · '+pinKept7368+' '+T('pinned videos were kept'):''),function(){lib.hist=snap;saveLib();renderLib();},T('History restored'));});
+if (okLib7440_4 !== false) toastUndo(T('Removed quick opens:')+' '+gone+(pinKept7368?' · '+pinKept7368+' '+T('pinned videos were kept'):''),function(){lib.hist=snap;saveLib();renderLib();},T('History restored'));});
 (window.__relang=window.__relang||[]).push(paint);paint();})();
 Object.assign(TR_MSG, {"History as CSV": ["हिस्ट्री CSV में", "હિસ્ટ્રી CSV માં"], "History saved as CSV": ["हिस्ट्री CSV में सेव हुई", "હિસ્ટ્રી CSV માં સચવાઈ"]});
 (function(){var row=$('histTidy');if(!row)return;
@@ -32899,8 +32899,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function removeFound(){var ids={};found.forEach(function(v){ids[v.id]=1;});var snap=JSON.parse(JSON.stringify({queue:lib.queue,favs:lib.favs,later:lib.later,playlists:playlists}));var curId=(qPos>=0&&lib.queue[qPos])?lib.queue[qPos].id:null;
     var keep=function(x){return !(x&&ids[x.id]);};lib.queue=lib.queue.filter(keep);lib.favs=lib.favs.filter(keep);lib.later=lib.later.filter(keep);playlists.forEach(function(p){p.items=(p.items||[]).filter(keep);});
     qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;
-    var n=found.length;found=[];saveLib();savePlaylists();renderLib();renderPlaylists();doneMsg='';paint(true);setDv(T('Unavailable videos removed:')+' '+n);
-    toastUndo(T('Unavailable videos removed:')+' '+n,function(){lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;playlists.splice(0,playlists.length);snap.playlists.forEach(function(p){playlists.push(p);});qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;saveLib();savePlaylists();renderLib();renderPlaylists();},T('Lists restored'));}
+    var n=found.length;found=[];var okLib7440_5 = saveLib();savePlaylists();renderLib();renderPlaylists();doneMsg='';paint(true);setDv(T('Unavailable videos removed:')+' '+n);
+    if (okLib7440_5 !== false) toastUndo(T('Unavailable videos removed:')+' '+n,function(){lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;playlists.splice(0,playlists.length);snap.playlists.forEach(function(p){playlists.push(p);});qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;saveLib();savePlaylists();renderLib();renderPlaylists();},T('Lists restored'));}
   function paint(after){card.querySelector('summary').textContent=T('Unavailable video check');card.querySelector('.r239-desc').textContent=T('Finds saved videos that were deleted, made private or blocked, using their thumbnails.');$('dvGo').textContent=T('Check now');
     var box=$('dvRows');box.textContent='';
     if(!busy&&!after&&(dvCount||!$('dvMsg').textContent))setDv(gather().length+' '+T('saved videos to check'),true);
@@ -33050,8 +33050,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function keepOne(g){var snap=JSON.parse(JSON.stringify({queue:lib.queue,favs:lib.favs,later:lib.later,playlists:playlists}));var curId=(qPos>=0&&lib.queue[qPos])?lib.queue[qPos].id:null;
     var keep=g.order.filter(function(id){return g.ids[id].indexOf('Favourites')>=0;})[0]||g.order[0],drop={};g.order.forEach(function(id){if(id!==keep)drop[id]=1;});
     var f=function(x){return !(x&&drop[x.id]);};lib.queue=lib.queue.filter(f);lib.favs=lib.favs.filter(f);lib.later=lib.later.filter(f);playlists.forEach(function(p){p.items=(p.items||[]).filter(f);});
-    qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;var n=Object.keys(drop).length;saveLib();savePlaylists();renderLib();renderPlaylists();paint();$('rtMsg').textContent=T('Extra copies removed:')+' '+n;
-    toastUndo(T('Extra copies removed:')+' '+n,function(){lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;playlists.splice(0,playlists.length);snap.playlists.forEach(function(p){playlists.push(p);});qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;saveLib();savePlaylists();renderLib();renderPlaylists();paint();},T('Lists restored'));}
+    qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;var n=Object.keys(drop).length;var okLib7440_6 = saveLib();savePlaylists();renderLib();renderPlaylists();paint();$('rtMsg').textContent=T('Extra copies removed:')+' '+n;
+    if (okLib7440_6 !== false) toastUndo(T('Extra copies removed:')+' '+n,function(){lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;playlists.splice(0,playlists.length);snap.playlists.forEach(function(p){playlists.push(p);});qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;saveLib();savePlaylists();renderLib();renderPlaylists();paint();},T('Lists restored'));}
   function paint(){card.querySelector('summary').textContent=T('Repeat titles');card.querySelector('.r239-desc').textContent=T('Finds videos saved twice under different links but with the same title.');var box=$('rtRows');box.textContent='';var gs=groups();
     if(!gs.length){var e=document.createElement('p');e.className='hint';e.textContent=T('No repeated titles found.');box.appendChild(e);return;}
     gs.forEach(function(g){var d=document.createElement('div');d.className='row';d.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0';var s=document.createElement('span');s.className='hint';s.style.flex='1 1 180px';s.textContent=g.title+' - '+g.order.length+' '+T('copies')+': '+g.order.map(function(id){return g.ids[id].map(function(w){return T(w);}).join('+');}).join(' | ');d.appendChild(s);
@@ -34429,8 +34429,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     ab('Select all',function(){boxes.forEach(function(b){b.checked=true;});});
     ab('Select none',function(){boxes.forEach(function(b){b.checked=false;});});
     ab('Remove selected',function(){var ids={};boxes.forEach(function(b){if(b.checked)ids[b.dataset.id]=1;});var n=Object.keys(ids).length;if(!n){M.textContent=T('Pick a video first.');return;}
-      var snap=lib.favs.slice();lib.favs=lib.favs.filter(function(x){return !(x&&ids[x.id]);});saveLib();renderLib();
-      M.textContent=T('Favourites removed:')+' '+n;toastUndo(T('Favourites removed:')+' '+n,function(){lib.favs=snap;saveLib();renderLib();},T('Favourites restored'));paint();});
+      var snap=lib.favs.slice();lib.favs=lib.favs.filter(function(x){return !(x&&ids[x.id]);});var okLib7440_7 = saveLib();renderLib();
+      M.textContent=T('Favourites removed:')+' '+n;if (okLib7440_7 !== false) toastUndo(T('Favourites removed:')+' '+n,function(){lib.favs=snap;saveLib();renderLib();},T('Favourites restored'));paint();});
     c.forEach(function(x){var r=document.createElement('label');r.className='lg-r';r.style.display='flex';var cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.dataset.id=x.id;cb.setAttribute('aria-label',(x.title||titleFor(x.id)||x.id));boxes.push(cb);r.appendChild(cb);
       var w=document.createElement('span');w.style.flex='1 1 auto';w.style.minWidth='0';var t=document.createElement('div');t.className='lg-t';t.textContent=x.title||titleFor(x.id)||x.id;w.appendChild(t);
       var rt=vpRateOf(x.id);var why=document.createElement('div');why.className='lg-w';why.textContent=(rt>=1&&rt<=2)?T('Rated 1-2 stars'):T('Never played');w.appendChild(why);r.appendChild(w);L.appendChild(r);});}

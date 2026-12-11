@@ -181,3 +181,27 @@ assert.ok(unguarded.length <= 83, 'round 7439: unguarded library toasts over the
   });
 });
 console.log('round 7439 ok: ' + unguarded.length + ' library toasts still unchecked (cap 83) and the sort/mark/history claims stay guarded');
+
+// Round 7440: the smart-list chips, the clean-up sweeps and the shuffled-play chips.
+assert.ok(unguarded.length <= 71, 'round 7440: unguarded library toasts over the 71 cap: ' + unguarded.slice(0, 8).join(' | '));
+[
+  'toastUndo(T("Upcoming videos mixed")',
+  'toastUndo(T("Removed from Watch later") + " " + gr.rows.length',
+  "toastUndo(T('Removed older history:')",
+  "toastUndo(T('Removed quick opens:')",
+  "toastUndo(T('Unavailable videos removed:')",
+  "toastUndo(T('Extra copies removed:')",
+  "toastUndo(T('Favourites removed:')",
+  'toastUndo(T("Playing history in shuffled order: ")',
+  'toastUndo(T("Removed") + " " + n, function () { restore(s); }',
+  'toastUndo(T("Moved") + " " + moved',
+  'toastUndo(T("Playing unwatched in shuffled order: ")',
+].forEach(function (claim) {
+  const hits = lines.filter(function (l) { return l.indexOf(claim) >= 0; });
+  assert.ok(hits.length, 'claim not found: ' + claim);
+  hits.forEach(function (line) {
+    const at = line.indexOf(claim);
+    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7440: claim lost its guard: ' + claim);
+  });
+});
+console.log('round 7440 ok: ' + unguarded.length + ' library toasts still unchecked (cap 71) and the smart-list/clean-up/shuffle claims stay guarded');
