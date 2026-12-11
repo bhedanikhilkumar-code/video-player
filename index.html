@@ -76492,8 +76492,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       // Round 8120 fix (w2): this reset ran after the own store had already painted its number, so
       // switching away from a file and back left the row reading 0.0 s while the overlay painted the
       // file's +5.0 s correction. The file now in the player is asked for its own number.
+      // Round 8121 fix (w2): writing the number by hand left the row's own line empty, so the person
+      // saw "+5.0 s" with nothing under it while the shift had come back with the file. The mirror is
+      // the one path that sets the number, the chip marks and the remembered sentence together.
       var own8120 = window.__vpSubOffNow314 ? window.__vpSubOffNow314() : null;
-      if (typeof own8120 === "number" && own8120) { val.textContent = fmtOffN(own8120); marks(own8120); }
+      if (typeof own8120 === "number" && own8120) window.__vpSubSync314Mirror(own8120);
     }
   });
 })();
