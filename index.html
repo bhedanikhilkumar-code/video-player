@@ -7457,10 +7457,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // Copy the whole queue as a numbered text list (titles + links) for sharing in chats.
   var copyQueueBtn = $("copyQueueBtn");
   if (copyQueueBtn) copyQueueBtn.addEventListener("click", function () {
-    if (!lib.queue.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
+    // Round 5649: round 5642 made the other cards' Copy list follow the search but missed the
+    // queue's, so a search showing one row still copied the hidden ones.
+    var qRows5649 = libSearchNarrow5638(lib.queue, queueList);
+    if (!qRows5649.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
     var qSecs412 = 0, qKnown412 = 0;
-    var text = lib.queue.map(function (x, i) { var d = copyLen412(x); if (d) { qKnown412++; qSecs412 += d; } return (i + 1) + ". " + (x.title || x.id) + (d ? " (" + fmt(d) + ")" : "") + "\nhttps://youtu.be/" + x.id; }).join("\n");
-    if (qKnown412) text += "\n" + T("Total known length") + ": ~" + fmt(qSecs412) + (qKnown412 < lib.queue.length ? " (" + qKnown412 + "/" + lib.queue.length + " " + T("lengths known") + ")" : "");
+    var text = qRows5649.map(function (x, i) { var d = copyLen412(x); if (d) { qKnown412++; qSecs412 += d; } return (i + 1) + ". " + (x.title || x.id) + (d ? " (" + fmt(d) + ")" : "") + "\nhttps://youtu.be/" + x.id; }).join("\n");
+    if (qKnown412) text += "\n" + T("Total known length") + ": ~" + fmt(qSecs412) + (qKnown412 < qRows5649.length ? " (" + qKnown412 + "/" + qRows5649.length + " " + T("lengths known") + ")" : "");
     function done(ok) { if (ok) copyTick(copyQueueBtn); toast(ok ? T("Queue copied as a list") : T("Could not copy. Try again.")); }
     function fallback() {
       try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var ok2 = document.execCommand("copy"); ta.remove(); done(!!ok2); } catch (e) { done(false); }
@@ -7470,8 +7473,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // Save the whole queue as a plain .txt file (title line + link per video) made on this device.
   var queueTxtBtn = $("queueTxtBtn");
   if (queueTxtBtn) queueTxtBtn.addEventListener("click", function () {
-    if (!lib.queue.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
-    var text = lib.queue.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n";
+    var qRows5649 = libSearchNarrow5638(lib.queue, queueList);
+    if (!qRows5649.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
+    var text = qRows5649.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n";
     try {
       var blob = new Blob([text], { type: "text/plain" }), a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = "video-player-queue.txt"; document.body.appendChild(a); a.click(); a.remove();
