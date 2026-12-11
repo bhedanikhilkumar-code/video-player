@@ -22786,8 +22786,21 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   // Clear all could wipe the saved position of a video nowhere on screen. Every chip now acts
   // on the same list the card shows, so what you see is what the tap touches.
   function contVisible() {
-    if (typeof continueItems !== "undefined" && continueItems) return continueItems;
-    return lib.hist.filter(continueEligible266).slice(0, 6);
+    // Round 5630 fix: round 222 made these chips act on the card instead of the whole history,
+    // on the rule that what you see is what the tap touches. The search box narrows the card
+    // too, and the chips kept acting on every half-watched video: with "alpha" in the box,
+    // Clear all wiped four saved positions while one row was on screen. They follow the rows
+    // the card is showing now, and act on all of them when the box is empty.
+    var all5630 = (typeof continueItems !== "undefined" && continueItems) ? continueItems : lib.hist.filter(continueEligible266).slice(0, 6);
+    var ul5630 = $("continueList");
+    if (ul5630 && typeof libSearch !== "undefined" && libSearch && String(libSearch.value || "").trim()) {
+      var seen5630 = {};
+      Array.prototype.forEach.call(ul5630.children, function (li) {
+        if (li.style.display !== "none" && li.dataset && li.dataset.libvid) seen5630[li.dataset.libvid] = true;
+      });
+      return all5630.filter(function (it) { return it && seen5630[it.id]; });
+    }
+    return all5630;
   }
   var contQueueBtn = $("contQueueBtn");
   function contQueuePaint() { if (contQueueBtn) { contQueueBtn.textContent = T("Queue all"); contQueueBtn.setAttribute("aria-label", T("Add every Continue watching video to the queue")); } }
