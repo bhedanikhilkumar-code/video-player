@@ -52505,7 +52505,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     function sync() {
       var src = source();
-      if (src !== current) { var changed = !!pending; resetPending(); current = src; good = 0; reloaded5733 = ""; delete v.dataset.notMedia5737; status = changed ? "Retry stopped because the source changed." : ""; }
+      if (src !== current) { var changed = !!pending; resetPending(); current = src; good = 0; reloaded5733 = ""; delete v.dataset.notMedia5737; delete v.dataset.reload5587; status = changed ? "Retry stopped because the source changed." : ""; }
       // Round 5552: the error the user is retrying away from is still set on the element
       // while the reload starts, so this line used to end the pending retry the moment it
       // began - Cancel never showed, Retry stayed enabled and the 15s message never fired.
@@ -52521,7 +52521,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 5752: "Retry stopped because the source changed." belongs to the moment of the
       // change. Once the new source is ready the card went on describing an abandoned retry that
       // had nothing to do with what is on screen.
-      if (status === "Retry stopped because the source changed." && !v.error && v.readyState >= 2) status = "";
+      // Round 5753: the same notice stayed up when the new source also failed, so the card
+      // described an abandoned retry while the failure went unexplained.
+      if (status === "Retry stopped because the source changed." && (v.error || v.readyState >= 2)) status = "";
       if (!pending && !v.error && v.readyState >= 1 && isGaveUp5701(status)) {
         // Round 5730: this arrival came after the give-up, so the restore step never ran and the
         // player sat at 0:00 while the card said the source had reloaded and the position line
