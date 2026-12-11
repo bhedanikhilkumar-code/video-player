@@ -69,7 +69,9 @@ require('./round538-harness.cjs')(async ({p,c,errors}) => {
       const after = el.getBoundingClientRect();
       return { inside0, insideAfterScroll: after.top >= 0 && after.bottom <= innerHeight, scroll: ov.scrollHeight - ov.clientHeight, bottom0: Math.round(before.bottom), vh: innerHeight };
     });
-    assert.ok(exit.inside0 || exit.insideAfterScroll, tag + ': the exit chip can be reached (' + JSON.stringify(exit) + ')');
+    // Round 8706 took the 31px: the exit is on screen with the stage at its top, and the stage no longer scrolls
+    assert.ok(exit.inside0, tag + ': the exit chip is on screen without scrolling (' + JSON.stringify(exit) + ')');
+    assert.equal(exit.scroll, 0, tag + ': the car stage needs no scrolling at 200% zoom (' + exit.scroll + 'px)');
     rows.push(tag + ' car: transport all on screen (' + transport.map(t => t.w + 'x' + t.h).join(' ') + '), stage scroll ' + exit.scroll + 'px, exit ' + (exit.inside0 ? 'on screen without scrolling' : 'reached by scrolling to ' + exit.bottom0 + '/' + exit.vh));
     await p.evaluate(() => { const ov = document.getElementById('vpCar287'); if (ov) { ov.scrollTop = 0; ov.querySelector('.car-exit').click(); } });
     await p.waitForTimeout(500);

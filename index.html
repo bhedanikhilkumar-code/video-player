@@ -2548,6 +2548,14 @@ setTimeout(done,3000);})();
 #vpAskBg .vp-ask-in:focus{border-color:var(--teal,#3a8a77);}
 #vpAskBg .vp-ask-row{display:flex;gap:10px;justify-content:flex-end;flex:0 0 auto;flex-wrap:wrap;}
 #vpAskBg .vp-ask-row .chip{min-width:84px;text-align:center;flex:1 1 auto;max-width:100%;}
+/* Round 8706: below 200px the car stage's floor is 44, not 48. 44 is the standard touch minimum and 48 is
+   the app's own preference above it, so the one width where space is scarcest is where the preference yields:
+   at 48 the transport row needed three lines (176px) and pushed the exit chip 23px below the fold at 200%
+   zoom on a 320-wide phone; at 44 with a 2px gap it takes two lines and the exit is back on screen with no
+   scrolling. Scoped to 200px rather than 340 on purpose - at 320 the row already fits on one line, so
+   lowering the floor there would cost comfort and buy nothing. Written here, in the static sheet, because
+   the car stage's own rule block is assembled in script and none of its media rules reach the document. */
+@media (max-width:200px){#vpCar287 .car-row{display:flex;flex-wrap:wrap;gap:2px}#vpCar287 .car-row .car-btn{min-width:44px;min-height:44px;flex:1 1 0;font-size:22px}#vpCar287 .car-row .car-play{min-width:44px;min-height:48px;flex:1 1 0;font-size:30px}}
 @media (prefers-reduced-motion:no-preference){#vpAskBg .vp-ask-card{animation:vpAskIn .18s ease-out}@keyframes vpAskIn{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}}
 </style>
 <script>
