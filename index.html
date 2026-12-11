@@ -76609,6 +76609,13 @@ html.low-fx #sleepPill .sp-dot{animation:none}
   if (!label || !extend || !card) return;
   var pill = document.createElement("div");
   pill.id = "sleepPill"; pill.setAttribute("role", "group");
+  // Round 7500 (vp-pill-surface-guard-7500): the running pill's own background is not a scroll
+  // surface, yet a swipe started on it scrolled the page underneath - the countdown appeared to
+  // drag the page with it. Catch only a touch that lands on the bare pill; its countdown, +10 and
+  // dismiss buttons keep their own gestures.
+  pill.addEventListener("touchstart", function (e) {
+    if (e.target === pill) e.preventDefault();
+  }, {passive:false});
   var go = document.createElement("button");
   go.type = "button"; go.id = "sleepPillGo";
   // Round 213 fix: this button also carried aria-live="polite" while the sleep card's own
