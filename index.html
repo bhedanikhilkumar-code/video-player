@@ -81960,6 +81960,22 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // the caret is already at that edge - an empty box, or a second press.
       else if (e.key === "Home") { if (input.selectionStart === 0 && input.selectionEnd === 0) { e.preventDefault(); e.stopPropagation(); act = 0; paint(); } }
       else if (e.key === "End") { var endPos3288 = input.value.length; if (input.selectionStart === endPos3288 && input.selectionEnd === endPos3288) { e.preventDefault(); e.stopPropagation(); if (shown.length) { act = shown.length - 1; paint(); } } }
+      // Round 8415: PageUp/PageDown did nothing here, so a keyboard-only user facing 1806 rows had one row
+      // per press and the two ends - Home and End - and nothing in between. A page now moves by the rows
+      // that fit on screen, measured from the list and a row rather than guessed, so it stays a page when
+      // the list is short or tall. Both ends clamp instead of wrapping.
+      else if (e.key === "PageDown" || e.key === "PageUp") {
+        e.preventDefault(); e.stopPropagation();
+        if (!shown.length) return;
+        var pageRows8415 = 1;
+        try {
+          var firstRow8415 = list.querySelector(".vp-pal-item");
+          var rowH8415 = firstRow8415 ? firstRow8415.getBoundingClientRect().height : 0;
+          if (rowH8415 > 0) pageRows8415 = Math.max(1, Math.floor(list.clientHeight / rowH8415) - 1);
+        } catch (err8415) {}
+        act = e.key === "PageDown" ? Math.min(shown.length - 1, act + pageRows8415) : Math.max(0, act - pageRows8415);
+        paint();
+      }
       else if (e.key === "Enter" && e.shiftKey) { e.preventDefault(); e.stopPropagation(); if (shown[act]) togglePin(shown[act]); }
       else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); pick(act); }
       else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
