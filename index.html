@@ -9246,7 +9246,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // a paste cannot be stale.
       renderStats();
       var lines = [];
-      ["statsTotal", "statsToday", "statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsTopChan", "goalStatus"].forEach(function (id) { var el = $(id); if (el && !el.hidden && el.textContent.trim()) lines.push(el.textContent.trim()); });
+      // Round 3454 fix: the copy chip skipped the insights line and the weekly goal line the card shows.
+      ["statsTotal", "statsToday", "statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"].forEach(function (id) { var el = $(id); if (el && !el.hidden && el.textContent.trim()) lines.push(el.textContent.trim()); });
       if (!lines.length) { toast(T("Watch some videos first, then copy your stats.")); return; }
       var text = "📊 " + T("My watch stats") + "\n" + lines.join("\n");
       function done(ok) { toast(ok ? T("Stats copied") : T("Could not copy. Try again.")); }
