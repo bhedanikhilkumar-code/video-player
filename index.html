@@ -53141,7 +53141,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       active=item;counts=null;status="Source opened. Press Play if playback does not start.";
       $("lpLinkIn303").value=item.url;
       if(!window.__lpShowUrl303(item.url)){active=null;status="The link player is not ready yet - pick a file once, then try the link.";paint();return;}
-      paint();var smQ349=$("lpSessionMsg");if(smQ349&&window.__vpStickyReplace5553)window.__vpStickyReplace5553(smQ349,"Playing this link.");var p=v.play();if(p&&p.catch)p.catch(function(){if(active===item){status=v.error?"This media link could not play. Choose another link or use Media queue recovery.":"Tap Play on the local player to continue. Your browser blocked automatic playback.";paint();}});
+      paint();var p=v.play();if(p&&p.catch)p.catch(function(){if(active===item){status=v.error?"This media link could not play. Choose another link or use Media queue recovery.":"Tap Play on the local player to continue. Your browser blocked automatic playback.";paint();}});
     }
     function paint(){
       var oldList=$("mediaLinkQueueRows347"), focused=document.activeElement, focusRow=focused&&focused.closest("li[data-media-url]"), focusKey=focusRow&&oldList.contains(focusRow)?focusRow.dataset.mediaUrl:null, focusAction=focused&&focused.dataset.mediaAction, focusIndex=focusRow?Array.from(oldList.children).indexOf(focusRow):0;
@@ -69621,10 +69621,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // only ever rewrote the two reload lines. Any play from an http(s) source says what it is now.
     var linkPlay7571 = /^https?:/i.test(vid.getAttribute("src") || "");
     var reloadLine7571 = !!(failMsg5553 && (failMsg5553.id === "Source reloaded. Press Play when ready." || failMsg5553.id === "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready."));
-    if (linkPlay7571 && !reloadLine7571) { setFailMsg5553("Playing this link."); return; }
+    // Round 5767: the element fires "play" as soon as play() is called, before a byte has arrived,
+    // so a queued link whose host never answered sat on "Playing this link." for ten seconds while
+    // nothing played. A link that is only starting says so; "playing" is the event that means it.
+    if (linkPlay7571 && !reloadLine7571) { setFailMsg5553("Opening the link…"); return; }
     if (!failMsg5553 || failMsg5553.id !== "Source reloaded. Press Play when ready." && failMsg5553.id !== "Source reloaded from the start. This source would not jump back to where it stopped. Press Play when ready.") return;
     var f5566 = localFiles[localIndex];
     if (f5566) setFileLine5555(localIndex, f5566.name); else setFailMsg5553("Playing this link.");
+  });
+  vid.addEventListener("playing", function () {
+    // Round 5767: playback has actually started, so the line can say so - for a link that came
+    // from the queue, from a pasted address, or from a reload that has now caught up.
+    if (/^https?:/i.test(vid.getAttribute("src") || "")) setFailMsg5553("Playing this link.");
   });
   window.__vpStickyReplace5553 = function (el, key) {
     if (!failMsg5553 || !el || el.textContent !== failMsg5553.text) return false;
