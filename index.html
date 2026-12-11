@@ -33058,6 +33058,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "The bin keeps the last 20 removals - anything older cannot be brought back.": ["बिन में पिछले 20 हटाए हुए ही रहते हैं - उससे पुराने वापस नहीं आ सकते.", "બિનમાં છેલ્લા 20 દૂર કરેલા જ રહે છે - તેનાથી જૂનાં પાછાં ન આવે."]
   });
   var BIN_KEY = "vp-bin.v1", binItems = [], binPrev = null;
+  var binDropped8240 = 0;
   try { var bin0 = JSON.parse(localStorage.getItem(BIN_KEY) || "null"); if (Array.isArray(bin0)) { binItems = bin0.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < 30 * 86400000; }).slice(0, 20); if (binItems.length !== bin0.length) { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); } catch (e1) {} } } } catch (e) {}
   // Round 407 fix 3: bin changes in another tab never reached this one. The Recently
   // removed bin read vp-bin.v1 once at load, so a video restored or the bin emptied in a
@@ -33085,6 +33086,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // the exact same instant can still lose one bin row, because a write cannot see a write that has not
   // happened yet. No recheck is done after a write: a repair on the storage event is how ping-pong starts.
   function binSave() { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); binBaseline407 = JSON.stringify(binItems); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
+  Object.assign(TR_MSG, {
+    "The list holds 20 - the oldest entry was dropped.": ["सूची में 20 ही रह सकती हैं - सबसे पुरानी प्रविष्टि हट गई।", "યાદીમાં 20 જ રહી શકે છે - સૌથી જૂની નોંધ દૂર થઈ ગઈ."],
+    "The list holds 20 - {n} older entries were dropped.": ["सूची में 20 ही रह सकती हैं - {n} पुरानी प्रविष्टियाँ हट गईं।", "યાદીમાં 20 જ રહી શકે છે - {n} જૂની નોંધ દૂર થઈ ગઈ."]
+  });
   function binSnap() { return { favs: lib.favs.slice(), later: lib.later.slice() }; }
   function binTrack() {
     var now = binSnap();
@@ -33101,7 +33106,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       });
       if (added.length) {
         added.forEach(function (a) { binItems = binItems.filter(function (b) { return !(b.list === a.list && b.item.id === a.item.id); }); binItems.unshift(a); });
+        // Round 8240: the cap pushes the oldest entry out, and nothing said so. It is counted here and said in the
+        // bin panel rather than as a toast, because a toast would replace the Undo note for the removal just made.
+        var beforeCap8240 = binItems.length;
         binItems = binItems.slice(0, 20); binSave();
+        if (beforeCap8240 > 20) binDropped8240 += beforeCap8240 - 20;
       }
     }
     // Round 236 fix 2: a video put back by Undo (or added again by hand) stayed in the bin, so the count was
@@ -33123,6 +33132,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       emptyB.textContent = T("Empty bin"); closeB.textContent = T("Close"); emptyB.hidden = !binItems.length;
       if (panel.hidden) return;
       listEl.innerHTML = "";
+      // Round 8240: the bin holds 20 and the oldest entry falls off when it fills - said where the person looks,
+      // instead of leaving them to wonder where the entry went.
+      if (binDropped8240) {
+        var dp8240 = document.createElement("p"); dp8240.className = "hint";
+        dp8240.textContent = binDropped8240 === 1 ? T("The list holds 20 - the oldest entry was dropped.") : T("The list holds 20 - {n} older entries were dropped.").replace("{n}", binDropped8240);
+        listEl.appendChild(dp8240);
+      }
       if (!binItems.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = T("Nothing removed lately. Videos you take out of Favourites or Watch later wait here for 30 days."); listEl.appendChild(p); return; }
       binItems.forEach(function (b, i) {
         var row = document.createElement("div"); row.className = "row bin-row";
