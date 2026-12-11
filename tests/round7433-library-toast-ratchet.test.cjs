@@ -281,3 +281,27 @@ assert.ok(unguarded.length <= 26, 'round 7444: unguarded library toasts over the
   });
 });
 console.log('round 7444 ok: ' + unguarded.length + ' library toasts still unchecked (cap 26) and the smart-list/calendar claims stay guarded');
+
+// Round 7445: the clear buttons, the history row remove, the paste-a-list add and the two
+// play-count sorts. What stays above the cap is deliberate: the toasts left are failure or
+// duplicate messages ("The queue is full at 50", "Already in the queue", "Some stayed
+// archived - Watch later is full") which must keep firing when the write fails, plus a few
+// playback notes that make no save claim ("Queue loop: starting again from the first video").
+assert.ok(unguarded.length <= 17, 'round 7445: unguarded library toasts over the 17 cap: ' + unguarded.slice(0, 8).join(' | '));
+[
+  'toastUndo(T("Watch later list cleared")',
+  'toastUndo(T("Queue cleared")',
+  'toastUndo(T("Removed from Watch later - you finished it")',
+  'toastUndo(T(doneMsg)',
+  'toast(T("Added ") + added + T(',
+  'toastUndo(dir === -1 ? T("Watch later sorted: most played first")',
+  'toastUndo(dir === -1 ? T("Recently watched sorted: most played first")',
+].forEach(function (claim) {
+  const hits = lines.filter(function (l) { return l.indexOf(claim) >= 0; });
+  assert.ok(hits.length, 'claim not found: ' + claim);
+  hits.forEach(function (line) {
+    const at = line.indexOf(claim);
+    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7445: claim lost its guard: ' + claim);
+  });
+});
+console.log('round 7445 ok: ' + unguarded.length + ' library toasts still unchecked (cap 17), all of them failure or duplicate messages');
