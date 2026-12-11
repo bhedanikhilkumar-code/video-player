@@ -75594,6 +75594,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
 
 
   function saveLocalPositionNow(){
+    // Round 8653: a failing element's current time is where the bytes ran out, not a place the file played - a 40
+    // second file played to 6 and then jumped into the missing part saved 24, and re-picking it resumed at 0:24,
+    // straight back into the failure the app had just recorded. What is remembered has to be a place it played.
+    if (vid.error) return;
     // Round 6103 fix (w2): a saved "3:12 of 10:00" is itself a record that the file was watched, and it
     // sits on the recent-files row where anyone using the device sees it. A private session keeps no
     // place now, the same way it keeps no history row: losing your place is the cost of private viewing.
