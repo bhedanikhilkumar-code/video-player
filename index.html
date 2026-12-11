@@ -3938,6 +3938,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Per-video memory is full at 60 videos - forgot the settings for {name} and {n} more.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} और {n} और की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} અને {n} વધુ ની સેટિંગ્સ ભૂલાઈ ગઈ."],
    "restored: ": ["वापस आए: ", "પાછા આવ્યા: "],
    "Scratch pad restored.": ["स्क्रैच पैड वापस आया.", "સ્ક્રૅચ પૅડ પાછું આવ્યું."],
+   "Palette picks": ["पैलेट चुनाव", "પૅલેટ પસંદગી"],
+   "Links saved while offline": ["ऑफलाइन सेव हुई लिंकें", "ઓફલાઇન સાચવાયેલી લિંક"],
    "The playlist list keeps 30 at most - {name} was left out of this save.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती हैं - {name} इस सेव में बाहर रह गई.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {name} આ સેવમાં બહાર રહી ગઈ."],
    "The playlist list keeps 30 at most - {n} playlists were left out of this save.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती हैं - {n} प्लेलिस्ट इस सेव में बाहर रह गईं.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {n} પ્લેલિસ્ટ આ સેવમાં બહાર રહી ગઈ."],
    "Lyrics": ["बोल", "બોલ"],
@@ -19600,6 +19602,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           try { var chB7642 = JSON.parse(localStorage.getItem("vp-chapters.v1") || "null"); if (chB7642 && typeof chB7642 === "object" && !Array.isArray(chB7642)) Object.keys(chB7642).forEach(function (k) { chBefore7642[k] = 1; }); } catch (eChB7642) {}
           // Round 7647: video tags, saved searches and the scratch pad ride the backup and came back silently.
           // Snapshot them before the import so the result counts only what this import actually landed.
+          // Round 7648: the palette picks, the restore points and the offline inbox ride the backup and came
+          // back silently. Snapshot them before the import so the result counts only what this import landed.
+          var lastPre7648 = {};
+          ["vp-pal-recent.v1", "vp-pal-pins.v1", "vp-restorepoints.v1", "vp-offline-links.v1"].forEach(function (k) { try { lastPre7648[k] = JSON.parse(localStorage.getItem(k) || "null"); } catch (ePre7648) {} });
           var miscPre7647 = {};
           ["vp-tags.v1", "vp-saved-searches.v1", "vp-scratch.v1"].forEach(function (k) { try { miscPre7647[k] = JSON.parse(localStorage.getItem(k) || "null"); } catch (ePre7647) {} });
           ["vp-lp.v1", "vp-lp-pos.v1", "vp-lphist.v1", "vp-playback-cues.v1", "vp-ytcues.v1", "vp-lpview.v1", "vp-chapters.v1", "vp-suboff.v1", "vp-ctl-use.v1", "vp-search-hist.v1", "vp-chanmap.v1", "vp-focus.v1", "vp-scratch.v1", "vp-flip.v1", "vp-keymap.v1", "vp-tags.v1", "vp-plan.v1", "vp-review.v1", "vp-today.v1", "vp-saved-searches.v1", "vp-media-shelf346.v1", "vp-media-progress347.v1", "vp-media-collections349.v1", "vp-circuit-presets421.v1", "vp-interval-routines440.v1", "vp-offline-sessions435.v1", "vp-plresume.v1", "vp-recall.v1", "vp-activity.v1", "vp-smart.v1", "vp-profiles.v1", "vp-chintro.v1", "vp-abmem.v1", "vp-abmem.v1.o", "vp-speedmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-zoommem.v1.o", "vp-sections.v1", "vp-recent-hide.v1", "vp-resume.v1", "vp-lyrics-ui.v1", "vp-vnotes.v1", "vp-vphotos.v1", "vp-tnotes306.v1", "vp-archive388.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-pal-recent.v1", "vp-pal-pins.v1", "vp-remind517.v1", "vp-hsort5654.v1", "vp-lensort5645.v1", "vp-qsort5648.v1", "vp-sortaz5646.v1", "vp-favdir5655.v1", "vp-qdir5655.v1", "vp-ldir5655.v1"].forEach(function (k) {
@@ -19631,6 +19637,24 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
               Object.keys(file).forEach(function (k2) { if (k2 in now && !(k2 in wasObj)) m++; });
               if (m) miscNew7647[k] = m;
             }
+          });
+          // Round 7648: count what the store holds now that it did not hold before the import - the cleaners
+          // above reshape some of these rows, so a row is counted for being there, not for matching the file.
+          var lastNew7648 = {};
+          ["vp-pal-recent.v1", "vp-pal-pins.v1", "vp-restorepoints.v1", "vp-offline-links.v1"].forEach(function (k) {
+            var now = null, before = lastPre7648[k];
+            try { now = JSON.parse(localStorage.getItem(k) || "null"); } catch (eNow7648) { now = null; }
+            if (!now || typeof now !== "object") return;
+            if (Array.isArray(now)) {
+              var wasRaw = Array.isArray(before) ? before.map(function (x) { return JSON.stringify(x); }) : [];
+              var n = 0, seen = {};
+              now.forEach(function (x) { var raw = JSON.stringify(x); if (seen[raw]) return; seen[raw] = 1; if (wasRaw.indexOf(raw) < 0) n++; });
+              if (n) lastNew7648[k] = n;
+              return;
+            }
+            var wasObj = (before && typeof before === "object" && !Array.isArray(before)) ? before : {}, m = 0;
+            Object.keys(now).forEach(function (k2) { if (!(k2 in wasObj)) m++; });
+            if (m) lastNew7648[k] = m;
           });
           // Round 7459: the remembered practice loops per device file come back with the rest of the backup,
           // cleaned by the same function the export uses.
@@ -19704,6 +19728,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (miscNew7647["vp-tags.v1"]) libBackupMsg.textContent += " " + T("Video tags") + " " + T("restored: ") + miscNew7647["vp-tags.v1"] + ".";
         if (miscNew7647["vp-saved-searches.v1"]) libBackupMsg.textContent += " " + T("Saved searches") + " " + T("restored: ") + miscNew7647["vp-saved-searches.v1"] + ".";
         if (miscNew7647["vp-scratch.v1"]) libBackupMsg.textContent += " " + T("Scratch pad restored.");
+        if (lastNew7648["vp-pal-recent.v1"] || lastNew7648["vp-pal-pins.v1"]) libBackupMsg.textContent += " " + T("Palette picks") + " " + T("restored: ") + ((lastNew7648["vp-pal-recent.v1"] || 0) + (lastNew7648["vp-pal-pins.v1"] || 0)) + ".";
+        if (lastNew7648["vp-restorepoints.v1"]) libBackupMsg.textContent += " " + T("Restore points") + " " + T("restored: ") + lastNew7648["vp-restorepoints.v1"] + ".";
+        if (lastNew7648["vp-offline-links.v1"]) libBackupMsg.textContent += " " + T("Links saved while offline") + " " + T("restored: ") + lastNew7648["vp-offline-links.v1"] + ".";
         if (pnLoops3317) libBackupMsg.textContent += " " + T("Practice loops restored: ") + pnLoops3317 + ".";
         if (gotSettings) { if (!prefOk7426) { libBackupMsg.textContent += " " + T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); } else { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026"); setTimeout(function () { location.reload(); }, 1200); } }
       } catch (e) { libBackupMsg.textContent = T("That file could not be read. Use a backup file made by this app."); }
