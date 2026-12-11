@@ -4999,6 +4999,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // cap too - the cap drops the oldest rows that are not kept, and only ever goes past
   // 20 when every row is kept.
   function histCapMax395() { return [20, 50, 100, 200].indexOf(prefs.histCap395) >= 0 ? prefs.histCap395 : HIST_MAX; }
+  window.__vpHistCapMax = histCapMax395;
   function histCapNow() {
     while (lib.hist.length > histCapMax395()) {
       var ci = -1;
@@ -79127,7 +79128,13 @@ html.low-fx :focus-visible { box-shadow: none !important; }
           if (dn > 0) {
             var pct7521 = Math.round(dn / libD.hist.length * 100);
             if (dn < libD.hist.length && pct7521 >= 100) pct7521 = 99;
-            parts.push(t("Finish rate") + ": " + (pct7521 === 0 ? t("<1%") : pct7521 + "%") + " \u00b7 " + libD.hist.length + " " + t("started"));
+            // Round 7629 fix: the rate divided by the rows still in the saved history, and that
+            // list has a cap - so a device that had already dropped videos read "25% \u00b7 20
+            // started" as if twenty were every video it had started. At the cap the sample is a
+            // lower bound and says so, the rule rounds 7627 and 7628 put on the two recaps.
+            var cap7629 = (typeof window.__vpHistCapMax === "function" ? window.__vpHistCapMax() : 20);
+            var started7629 = (libD.hist.length >= cap7629 ? (typeof window.T === "function" ? window.T("at least") : "at least") + " " : "") + libD.hist.length + " " + t("started");
+            parts.push(t("Finish rate") + ": " + (pct7521 === 0 ? t("<1%") : pct7521 + "%") + " \u00b7 " + started7629);
           }
         }
       } catch (e2) {}
