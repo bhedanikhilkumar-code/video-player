@@ -34891,6 +34891,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Tap again to replace your 1 queued video": ["अपना 1 कतार वाला वीडियो बदलने के लिए फिर टैप करें", "તમારો કતારનો 1 વીડિયો બદલવા ફરી ટૅપ કરો"],
     "{n} not added: Watch later is full at 50 videos.": ["{n} नहीं जुड़े: बाद में देखें 50 वीडियो पर भर गया है.", "{n} ઉમેરાયા નથી: પછી જુઓ 50 વીડિયો પર ભરાઈ ગયું છે."],
     "{n} not added: the queue is full at 50 videos.": ["{n} नहीं जुड़े: कतार 50 वीडियो पर भर गई है.", "{n} ઉમેરાયા નથી: કતાર 50 વિડિયો પર ભરાઈ ગઈ છે."],
+    "A share link carries 50 videos; {n} are left out.": ["शेयर लिंक में 50 वीडियो आते हैं; {n} छूट जाते हैं.", "શેર લિંકમાં 50 વિડિયો આવે છે; {n} બાકી રહી જાય છે."],
     "Tap again to replace your {n} queued videos": ["अपने {n} कतार वाले वीडियो बदलने के लिए फिर टैप करें", "તમારા કતારના {n} વીડિયો બદલવા ફરી ટૅપ કરો"],
     "Tap again to replace your {n} saved videos": ["अपने {n} सेव वीडियो बदलने के लिए फिर टैप करें", "તમારા {n} સાચવેલા વીડિયો બદલવા ફરી ટૅપ કરો"],
     "Break tracker": ["ब्रेक ट्रैकर", "બ્રેક ટ્રેકર"],
@@ -72269,11 +72270,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var items = readLib().queue.filter(function (x) { return x && validId(x.id); });
     var msg = document.getElementById("queueModeMsg");
     if (!items.length) { if (window.toast) window.toast(T("The queue is empty. Add some videos first.")); return; }
+    var shown7399 = Math.min(items.length, 50), left7399 = items.length > shown7399 ? " " + T("A share link carries 50 videos; {n} are left out.").replace("{n}", items.length - shown7399) : "";
     var url = encodeQ(items);
     copyText(url, function (ok) {
       if (ok) {
         if (window.toast) window.toast(T("Queue link copied"));
-        if (msg) msg.textContent = T("Queue share link copied.") + " " + T("Anyone who opens it can add these") + " " + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + ".";
+        if (msg) msg.textContent = T("Queue share link copied.") + " " + T("Anyone who opens it can add these") + " " + shown7399 + " " + (shown7399 === 1 ? T("video") : T("videos")) + "." + left7399;
       } else vpAsk(T("Copy this link"), url, { readonly: true, okLabel: T("Done") });
     });
   });
@@ -72395,10 +72397,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var l = readLib();
     var items = (Array.isArray(l.later) ? l.later : []).filter(function (x) { return x && validId(x.id); });
     if (!items.length) { if (window.toast) window.toast(T("Watch later is empty. Add some videos first.")); return; }
+    var shown7399 = Math.min(items.length, 50), left7399 = items.length > shown7399 ? " " + T("A share link carries 50 videos; {n} are left out.").replace("{n}", items.length - shown7399) : "";
     var url = encodeWl(items);
     copyText(url, function (ok) {
       if (ok) {
-        if (window.toast) window.toast(T("Watch later link copied") + " - " + T("Anyone who opens it can add these") + " " + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + ".");
+        if (window.toast) window.toast(T("Watch later link copied") + " - " + T("Anyone who opens it can add these") + " " + shown7399 + " " + (shown7399 === 1 ? T("video") : T("videos")) + "." + left7399);
       } else if (window.vpAsk) window.vpAsk(T("Copy this link"), url, { readonly: true, okLabel: T("Done") });
     });
   });
@@ -72518,10 +72521,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var l = readLib();
     var items = (Array.isArray(l.favs) ? l.favs : []).filter(function (x) { return x && validId(x.id); });
     if (!items.length) { if (window.toast) window.toast(T("Favourites are empty. Add some videos first.")); return; }
+    // Round 7399: a link carries at most 50 videos, but the sender was told the count of the whole list - a
+    // favourites list of 60 said "add these 60 videos" for a link that could only hold 50. The count is the
+    // link's now, and the videos it leaves out are named.
+    var shown7399 = Math.min(items.length, 50), left7399 = items.length > shown7399 ? " " + T("A share link carries 50 videos; {n} are left out.").replace("{n}", items.length - shown7399) : "";
     var url = encodeFav(items);
     copyText(url, function (ok) {
       if (ok) {
-        if (window.toast) window.toast(T("Favourites link copied") + " - " + T("Anyone who opens it can add these") + " " + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + ".");
+        if (window.toast) window.toast(T("Favourites link copied") + " - " + T("Anyone who opens it can add these") + " " + shown7399 + " " + (shown7399 === 1 ? T("video") : T("videos")) + "." + left7399);
       } else if (window.vpAsk) window.vpAsk(T("Copy this link"), url, { readonly: true, okLabel: T("Done") });
     });
   });
