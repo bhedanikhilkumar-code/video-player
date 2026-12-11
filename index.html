@@ -19793,6 +19793,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var pn = 0;
         // Round 3320 fix 1: playlists beyond the device 30 were dropped in silence.
         var pcapN3320 = 0;
+        // Round 8228: videos a playlist has to leave behind at its 50-row cap, counted where the playlist is
+        // actually added. Added to the same cap sentence the queue and Watch later already report.
+        var plItemDrop8228 = 0;
         (Array.isArray(d.playlists) ? d.playlists : []).forEach(function (p) {
           if (!p || typeof p.name !== "string" || !Array.isArray(p.items)) return;
           var nm = cleanName(p.name); if (!nm) return;
@@ -19806,6 +19809,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // A playlist with the same name and the same videos in the same order is already here - skip it.
           if (playlists.some(function (q) { return q.name === nm && q.items.length === items.length && q.items.every(function (it, ix) { return it.id === items[ix].id; }); })) return;
           if (playlists.length >= PL_MAX) { pcapN3320++; return; }
+          if (uniqPl7340.length > 50) plItemDrop8228 += uniqPl7340.length - 50;
           var base = nm, k = 2; while (plFind(nm) >= 0) { nm = (base.slice(0, 34) + " (" + k + ")"); k++; }
           playlists.push({ name: nm, pinned: p.pinned === true ? true : undefined, lock: p.lock === true ? true : undefined, note: typeof p.note === "string" && p.note ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, vol: typeof p.vol === "number" && [25, 50, 75, 100].indexOf(p.vol) >= 0 ? p.vol : undefined, items: items }); pn++;
         });
@@ -20145,7 +20149,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         bkMark();
         if (typeof window.__vpImportSnap === "function") window.__vpImportSnap(impSnap);
         libBackupMsg.textContent = T("Imported ") + qn + T(" queued, ") + fn + " " + (fn === 1 ? T("favourite") : T("favourites")) + T(" and ") + pn + " " + (pn === 1 ? T("playlist") : T("playlists")) + ".";
-        if (capN) libBackupMsg.textContent += " " + T("Not added because the list holds 50 at most: ") + capN + ".";
+        // Round 8228: one sentence for one rule - a list holds 50 rows - now including the videos a playlist
+        // had to leave behind, so the number a person reads covers every list the import trimmed.
+        var capAll8228 = capN + plItemDrop8228;
         if (hcapN3319) libBackupMsg.textContent += " " + T("Not added because history is full at {n}: ").replace("{n}", histCapMax395()) + hcapN3319 + ".";
         if (pcapN3320) libBackupMsg.textContent += " " + T("Not added because the playlist list is full at {n}: ").replace("{n}", PL_MAX) + pcapN3320 + ".";
         if (ncapN3323) libBackupMsg.textContent += " " + T("Not added because the notes list is full at {n}: ").replace("{n}", 200) + ncapN3323 + ".";
@@ -20174,6 +20180,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         };
         if (ln) add7650(T("Watch later restored: ") + ln + ".", true);
         if (hn) add7650(T("History restored: ") + hn + ".", true);
+        // Round 8228: the cap sentence goes into the ledger as well as the line, so a trimmed playlist is still
+        // accounted for after the message has been replaced.
+        if (capAll8228) add7650(T("Not added because the list holds 50 at most: ") + capAll8228 + ".", true);
         // Round 8223: rows no reader could ever show were dropped in silence. Named in the same line as what
         // came back, and kept in the ledger the storage card shows, so the count survives the message.
         if (badRows8223) add7650(T("Left out saved rows it could not read: ") + badRows8223 + ".", true);
