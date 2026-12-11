@@ -337,6 +337,11 @@ html.big-text :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){font-size:17px}
 /* Round 3537 (worker 4): the frame review dialog was the one surface that ignored big text
    completely - every label stayed at its default size while chips elsewhere went to 17px. */
 html.big-text #galReviewDialog494 :is(button,select,input,label){font-size:17px}
+/* Round 3539 (worker 4): the app lock screen ignored both modes - its field and Unlock button
+   stayed 46px against the 52px every other input takes, and the Unlock label stayed at its
+   default size while chips went to 17px. */
+html.big-tap :is(#vpLockIn288,#vpLockGo288){min-height:52px}
+html.big-text :is(#vpLockIn288,#vpLockGo288){font-size:17px}
 /* Round 3420 (worker 4): 21 of the 68 checkboxes keep their 30px row with "Bigger tap targets" on, because
    only the downloader's .dl-chk labels were ever raised. Every checkbox label now holds the 44px line, so
    the row you tap is the row that grows. */
