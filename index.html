@@ -11592,8 +11592,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (miniBackLock) { if (rect.bottom >= 90) miniBackLock = false; else return; }
     setMini(!!iframe && !miniDismissed && !document.fullscreenElement && rect.bottom < 90);
   }
-  $("miniBack").addEventListener("click", function() { miniBackLock = true; setTimeout(function () { miniBackLock = false; updateMini(); }, 2500); setMini(false); playerSlot.scrollIntoView({block:"center", behavior:"smooth"}); });
-  $("miniClose").addEventListener("click", function() { miniDismissed = true; send("pauseVideo"); setMini(false); });
+  // Round 7516 (vp-dock-focus-7516): closing the mini player from one of its own buttons took that
+  // button off screen with the focus still on it, so focus fell to the page body - the next Tab
+  // started at the top of the page and a screen reader had nothing to announce. A keyboard press
+  // hands focus to the player it returns to; a pointer press leaves focus where it was.
+  function dockFocusBack7516() {
+    var pb = $("playBtn");
+    if (pb && pb.offsetParent !== null) { try { pb.focus(); return; } catch (e) {} }
+    var slot = $("playerSlot");
+    if (!slot) return;
+    if (!slot.hasAttribute("tabindex")) slot.setAttribute("tabindex", "-1");
+    try { slot.focus({ preventScroll: true }); } catch (e) { try { slot.focus(); } catch (x) {} }
+  }
+  $("miniBack").addEventListener("click", function(e) { miniBackLock = true; setTimeout(function () { miniBackLock = false; updateMini(); }, 2500); setMini(false); if (e && e.detail === 0) dockFocusBack7516(); playerSlot.scrollIntoView({block:"center", behavior:"smooth"}); });
+  $("miniClose").addEventListener("click", function(e) { miniDismissed = true; send("pauseVideo"); setMini(false); if (e && e.detail === 0) dockFocusBack7516(); });
   var miniRaf = 0;
   window.addEventListener("scroll", function() { if (!miniRaf) miniRaf = requestAnimationFrame(function() { miniRaf = 0; updateMini(); }); }, {passive:true});
   /* Round 3353: the docked mini player is a fixed box over the bottom corner, and the browser
