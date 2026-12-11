@@ -9251,7 +9251,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       renderStats();
       var lines = [];
       // Round 3454 fix: the copy chip skipped the insights line and the weekly goal line the card shows.
-      ["statsTotal", "statsToday", "statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsLastMonth", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"].forEach(function (id) { var el = $(id); if (el && !el.hidden && el.textContent.trim()) lines.push(el.textContent.trim()); });
+      ["statsTotal", "statsToday", "statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsLastMonth", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsPeakHour", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"].forEach(function (id) { var el = $(id); if (el && !el.hidden && el.textContent.trim()) lines.push(el.textContent.trim()); });
       if (!lines.length) { toast(T("Watch some videos first, then copy your stats.")); return; }
       var text = "📊 " + T("My watch stats") + "\n" + lines.join("\n");
       function done(ok) { toast(ok ? T("Stats copied") : T("Could not copy. Try again.")); }
@@ -19456,7 +19456,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       if (hasAny) {
         if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
         var hLoc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
-        var hTot = 0, hMax = 1, bk = [0, 0, 0, 0];
+        var hTot = 0, hMax = 1, bk = [0, 0, 0, 0], hNames = [];
         for (var hh = 0; hh < 24; hh++) {
           var hv = Math.floor(stats.hours[hh] || 0);
           hTot += hv; if (hv > hMax) hMax = hv;
@@ -19481,12 +19481,34 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           var hWords = prefs.lang === "gu" ? ["\u0ab8\u0ab5\u0abe\u0ab0\u0ac7", "\u0aac\u0aaa\u0acb\u0ab0\u0ac7", "\u0ab8\u0abe\u0a82\u0a9c\u0ac7", "\u0ab0\u0abe\u0aa4\u0ac7"] : ["\u0938\u0941\u092c\u0939", "\u0926\u094b\u092a\u0939\u0930", "\u0936\u093e\u092e", "\u0930\u093e\u0924"];
           var hName = hLoc === "en-US" ? hDate.toLocaleTimeString(hLoc, { hour: "numeric" }) : new Intl.DateTimeFormat(hLoc, { hour: "numeric", dayPeriod: "long" }).formatToParts(hDate).map(function (pt) { return pt.type === "dayPeriod" ? hWords[hBucket] : pt.value; }).join("");
           bar2.title = hName + ": " + (hv2 > 0 ? fmtWatch(hv2) : T("No watching"));
+          hNames[hh2] = hName;
           var lab2 = document.createElement("span");
           lab2.textContent = (hh2 % 6 === 0) ? (hLoc === "en-US" ? hName.replace(/\s+/g, "") : hName) : "";
           col2.appendChild(bar2); col2.appendChild(lab2); hEl.appendChild(col2);
         }
         hEl.setAttribute("role", "img");
         hEl.setAttribute("aria-label", T("Watch time by hour of day"));
+        // Round 3457 feature: the hour chart shows its shape, and the line under it names only the
+        // day part, so the tallest bar carried no figure of its own - you had to hover each hour to
+        // read it. One line names the hour you watch most, with its share, once there is enough
+        // hour data to mean anything (the same 5 minutes the summary line waits for).
+        var pkEl = $("statsPeakHour");
+        if (!pkEl && hSum.parentNode) {
+          pkEl = document.createElement("p"); pkEl.className = "hint"; pkEl.id = "statsPeakHour"; pkEl.setAttribute("role", "status"); pkEl.hidden = true;
+          hSum.parentNode.insertBefore(pkEl, hSum.nextSibling);
+          Object.assign(TR_MSG, { "Peak hour": ["\u0938\u092c\u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0926\u0947\u0916\u0928\u0947 \u0915\u093e \u0918\u0902\u091f\u093e", "\u0ab8\u0acc\u0aa5\u0ac0 \u0ab5\u0aa7\u0ac1 \u0a9c\u0acb\u0ab5\u0abe\u0aa8\u0acb \u0a95\u0ab2\u0abe\u0a95"] });
+        }
+        if (pkEl) {
+          pkEl.hidden = true; pkEl.textContent = "";
+          if (hTot >= 300) {
+            var pkH = 0, pkV = 0;
+            for (var ph = 0; ph < 24; ph++) { var pv = Math.floor(stats.hours[ph] || 0); if (pv > pkV) { pkV = pv; pkH = ph; } }
+            if (pkV > 0) {
+              pkEl.hidden = false;
+              pkEl.textContent = T("Peak hour") + ": " + hNames[pkH] + " \u00b7 " + Math.round(pkV / hTot * 100) + "%";
+            }
+          }
+        }
         if (hTot >= 300) {
           var topBk = 0;
           for (var bi = 1; bi < 4; bi++) if (bk[bi] > bk[topBk]) topBk = bi;
@@ -19907,7 +19929,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // Round 3422 fix: the saved file skipped the two goal lines, so the daily and weekly goal
     // progress and the streak the card shows were missing from the file saved to compare later.
     // Both are copied from the card like the other lines, so they cannot drift apart.
-    ["statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsLastMonth", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"].forEach(function (id) { // Round 3452 fix: the Top channels line on the card was missing from the saved file. // Round 3443 fix: the insights line (average per active day, finish rate, most replayed) was on the card but missing from the saved file.
+    ["statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsLastMonth", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsPeakHour", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"].forEach(function (id) { // Round 3452 fix: the Top channels line on the card was missing from the saved file. // Round 3443 fix: the insights line (average per active day, finish rate, most replayed) was on the card but missing from the saved file.
       var lineEl = $(id); if (lineEl && !lineEl.hidden && lineEl.textContent) lines.push(lineEl.textContent);
     });
     lines.push("");
