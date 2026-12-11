@@ -36050,14 +36050,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var loc=prefs.lang==='hi'?'hi-IN':prefs.lang==='gu'?'gu-IN':'en-US';
     if(!tot){sum.textContent=T('Nothing watched in the last 14 days.');return;}
     var max=1;rows.forEach(function(r){if(r.secs>max)max=r.secs;});
-    var avg=Math.round(tot/14);
+    // Round 7646 fix: the average divided by all fourteen days even when the device had tracked only
+    // a few of them, while the panel's own "Daily average" divides by the days since tracking began
+    // (rounds 7532/7535) - the same phone read "Daily average: 2 min" here and "10 min . 3 days" on
+    // the line above it, two figures under one name. It divides by the days this window holds, and
+    // names the count when the window is not full, the way the panel's line does.
+    var avgBars7646=14;
+    if(stats&&stats.firstDay){var preBars7646=0;rows.forEach(function(r){if(dayKey(r.d)<stats.firstDay)preBars7646++;});avgBars7646=14-preBars7646;if(avgBars7646<1)avgBars7646=1;}
+    var avgTxt7646=T('Daily average')+': '+fmtWatch(Math.round(tot/avgBars7646))+(avgBars7646<14?' \u00b7 '+avgBars7646+' '+T(avgBars7646===1?'day':'days'):'');
+    var avg=Math.round(tot/avgBars7646);
     rows.forEach(function(r,idx){var c=document.createElement('div');c.className='tr-b'+(idx===13?' today':'');
       var bar=document.createElement('i');bar.style.height=Math.max(4,Math.round(r.secs/max*56))+'px';c.appendChild(bar);
       bar.title=r.d.toLocaleDateString(loc,{weekday:'short',day:'numeric',month:'short'})+': '+(r.secs>0?fmtWatch(r.secs):T('No watching'));
       c.setAttribute('role','img');c.setAttribute('aria-label',bar.title);
       if(idx===0||idx===13){var lb=document.createElement('span');lb.className='tr-lab';lb.textContent=r.d.toLocaleDateString(loc,{day:'numeric',month:'narrow'});c.appendChild(lb);}
       box.appendChild(c);});
-    var avgLine=document.createElement('div');avgLine.className='tr-avg';avgLine.style.bottom=Math.max(4,Math.round(avg/max*56))+'px';avgLine.title=T('Daily average')+': '+fmtWatch(avg);box.appendChild(avgLine);
+    var avgLine=document.createElement('div');avgLine.className='tr-avg';avgLine.style.bottom=Math.max(4,Math.round(avg/max*56))+'px';avgLine.title=avgTxt7646;box.appendChild(avgLine);
     var w2=rows.slice(7).reduce(function(a,r){return a+r.secs;},0),w1=rows.slice(0,7).reduce(function(a,r){return a+r.secs;},0);
     // Round 7605 fix: the percentage counted raw seconds while the two totals it sits between are
     // printed through the app's formatter, so 920 s against 899 s printed "15 min" on both sides
@@ -36075,7 +36083,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // stats line above it counts the calendar week (round 3433) - on a Monday the same panel showed
     // "This week: 10 min" and "This week: 1 hr 10 min" for the same phone. The card's bars are a
     // rolling fourteen days, so it names its own windows: the last seven days and the seven before.
-    sum.textContent=T('Last 7 days')+': '+(w2>0?fmtWatch(w2):T('No watching'))+' \u00b7 '+T('the 7 days before')+': '+(w1>0?fmtWatch(w1):T('No watching'))+(w1>0?' ('+(cmp>0?'+':'')+cmp+'%)':'')+' · '+T('Daily average')+': '+fmtWatch(avg);}
+    sum.textContent=T('Last 7 days')+': '+(w2>0?fmtWatch(w2):T('No watching'))+' \u00b7 '+T('the 7 days before')+': '+(w1>0?fmtWatch(w1):T('No watching'))+(w1>0?' ('+(cmp>0?'+':'')+cmp+'%)':'')+' · '+avgTxt7646;}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   (window.__relang=window.__relang||[]).push(paint);paint();
   })();
