@@ -46070,7 +46070,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       vid.playbackRate = r;
       // Round 3324 fix: this path coloured the restored chip but left its aria-pressed on the speed of the file
       // before it, so the row showed two different answers. Both follow the restored speed now.
-      [].forEach.call(sp.children, function (c) { c.classList.toggle("active", c.textContent === r + "x"); c.setAttribute("aria-pressed", c.textContent === r + "x" ? "true" : "false"); });
+      if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(r);
       toast(T("Speed for this file: {n}x").replace("{n}", r), 1500);
     });
     (window.__relang = window.__relang || []).push(paint299s); paint299s();
@@ -67717,15 +67717,25 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // speed was on. Each chip now carries aria-pressed, kept in step wherever the speed changes (here, on click, and
     // when a file loads with the kept speed), like the YouTube speed chips and the pitch chips beside these.
     var b = document.createElement("button"); b.className = "chip" + (r === lp.rate ? " active" : ""); b.type = "button"; b.textContent = r + "x"; b.setAttribute("aria-pressed", r === lp.rate ? "true" : "false");
-    b.addEventListener("click", function () { vid.playbackRate = r; lp.rate = r; saveLp(); [].forEach.call(sp.children, function (c) { c.classList.toggle("active", c === b); c.setAttribute("aria-pressed", c === b ? "true" : "false"); }); if (window.__vpSpeedHud) window.__vpSpeedHud(r); });
+    b.addEventListener("click", function () { vid.playbackRate = r; lp.rate = r; saveLp(); if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(r); if (window.__vpSpeedHud) window.__vpSpeedHud(r); });
     sp.appendChild(b);
   });
+  // Round 3325 fix: the Precision speed buttons (Normal speed, Speed up a little, Slow down a little) set the rate
+  // straight on the video and never repainted this row, so the row went on showing the old speed as the chosen one, and
+  // a rate off the ladder left a stale chip marked. One helper paints the row from the real rate; every speed path uses it.
+  window.__vpSyncSpeedChips3325 = function (r) {
+    var rate = Number(r);
+    [].forEach.call(sp.children, function (c) {
+      var on = isFinite(rate) && Math.abs(parseFloat(c.textContent) - rate) < 0.001;
+      c.classList.toggle("active", on); c.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  };
   function show(url, local) {
     delete vid.dataset.fileName276;
     if (curUrl && curUrl.indexOf("blob:") === 0) URL.revokeObjectURL(curUrl);
     $("lpClose").disabled=false; curUrl = url; vid.src = url; vid.hidden = false; ctl.hidden = false; vid.playbackRate = lp.rate;
     if (typeof LP_DEF === "string" && sessionMsg) sessionMsg.textContent = T(LP_DEF); // round 303 fix 4: clear any earlier "could not be played" line now that a new file is loading
-    [].forEach.call(sp.children, function (c) { c.classList.toggle("active", c.textContent === lp.rate + "x"); c.setAttribute("aria-pressed", c.textContent === lp.rate + "x" ? "true" : "false"); });
+    if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(lp.rate);
   }
   // Round 303 new 1 hook: the direct-link row lives in the main closure (where TR_MSG
   // is reachable); it plays through this one bridge so the real show() path is used.
@@ -69123,11 +69133,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     sync3321();
   })();
   // Round 97: the Normal speed button sets the open file back to 1x speed.
-  var lpSp97 = $("lpSpeed1Btn"); if (lpSp97) lpSp97.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1; toast(T("Normal speed"), 1000); });
+  var lpSp97 = $("lpSpeed1Btn"); if (lpSp97) lpSp97.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = 1; if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(v.playbackRate); toast(T("Normal speed"), 1000); });
   // Round 98: the Speed up button raises the speed of the open file by 0.25x, up to 4x.
-  var lpSu98 = $("lpSpeedUpBtn"); if (lpSu98) lpSu98.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = Math.min(4, Math.round(((v.playbackRate || 1) + 0.25) * 100) / 100); toast(T("Speed") + ": " + v.playbackRate + "x", 1000); });
+  var lpSu98 = $("lpSpeedUpBtn"); if (lpSu98) lpSu98.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = Math.min(4, Math.round(((v.playbackRate || 1) + 0.25) * 100) / 100); if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(v.playbackRate); toast(T("Speed") + ": " + v.playbackRate + "x", 1000); });
   // Round 99: the Slow down a little button lowers the speed of the open file by 0.25x, down to 0.25x.
-  var lpSd99 = $("lpSpeedDownBtn"); if (lpSd99) lpSd99.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = Math.max(0.25, Math.round(((v.playbackRate || 1) - 0.25) * 100) / 100); toast(T("Speed") + ": " + v.playbackRate + "x", 1000); });
+  var lpSd99 = $("lpSpeedDownBtn"); if (lpSd99) lpSd99.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.playbackRate = Math.max(0.25, Math.round(((v.playbackRate || 1) - 0.25) * 100) / 100); if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(v.playbackRate); toast(T("Speed") + ": " + v.playbackRate + "x", 1000); });
   // Round 100: the Copy playback speed button copies the current speed of the open file.
   var lpCs100 = $("lpCopySpeedBtn"); if (lpCs100) lpCs100.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var txt = (v.playbackRate || 1) + "x"; try { navigator.clipboard.writeText(txt); } catch (e) {} toast(T("Copied") + ": " + txt, 1500); });
   // Round 101: the Copy time left button copies how much of the open file is left.
