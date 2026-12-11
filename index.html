@@ -33463,7 +33463,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     return out.sort(function(x,y){return y.pct-x.pct;});}
   function merge(p){var snap=playlists.map(function(x){return JSON.parse(JSON.stringify(x));});var big=p.big,sm=p.small,have={};big.items.forEach(function(x){have[x.id]=1;});
     (sm.items||[]).forEach(function(x){if(validItem(x)&&!have[x.id]&&big.items.length<50){big.items.push({id:x.id,title:x.title||''});have[x.id]=1;}});
-    var ix=playlists.indexOf(sm);if(ix>=0)playlists.splice(ix,1);savePlaylists();renderPlaylists();paint();$('ovMsg').textContent=T('Merged playlists:')+' "'+sm.name+'" > "'+big.name+'"';
+    var ix=playlists.indexOf(sm);if(ix>=0)playlists.splice(ix,1);var okM7471 = savePlaylists();renderPlaylists();if(okM7471===false)return;paint();$('ovMsg').textContent=T('Merged playlists:')+' "'+sm.name+'" > "'+big.name+'"';
     toastUndo(T('Merged playlists:')+' '+sm.name,function(){playlists.splice(0,playlists.length);snap.forEach(function(x){playlists.push(x);});savePlaylists();renderPlaylists();paint();},T('Playlists restored'));}
   function paint(){card.querySelector('summary').textContent=T('Overlapping playlists');card.querySelector('.r239-desc').textContent=T('Finds playlists that share most of their videos and merges them.');var box=$('ovRows');box.textContent='';var ps=pairs();
     if(!ps.length){var e=document.createElement('p');e.className='hint';e.textContent=T('No playlists share half of their videos.');box.appendChild(e);return;}
