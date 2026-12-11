@@ -8,6 +8,9 @@ require('./round538-harness.cjs')(async({p,c,errors})=>{
 // never comes before the error), the card names 0:06 while it is stopped - true, it played there - and the fresh load
 // after the re-pick says "This source has not played yet", which is true of that load. No surface claims a position the
 // file does not have, so this pins it.
+// The reason nothing is stored is worth having here, because it is what a person would report as a bug: 8215 only
+// keeps a position that is past five seconds AND more than ten from the end, so a file of about fifteen seconds or
+// less never keeps a place at all - "resume where you left off" quietly does not exist below that length, by design.
 // Falsified with: the card keeping the previous source's position across the re-pick (the natural regression of the
 // per-source memory) - step 3 goes red, naming a place the new load has not reached.
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vp-8656-'));
