@@ -53523,7 +53523,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   });
   var archData388 = [];
   try { var aRaw388 = JSON.parse(localStorage.getItem("vp-archive388.v1") || "null"); if (Array.isArray(aRaw388)) archData388 = aRaw388.filter(function (x) { return x && validItem(x); }).slice(0, 200); } catch (e) {}
-  function saveArch388() { try { localStorage.setItem("vp-archive388.v1", JSON.stringify(archData388)); } catch (e) {} }
+  function saveArch388() { /* Round 7449: the archive write reports itself, so the chips that claim an archive change can wait for it. */ try { localStorage.setItem("vp-archive388.v1", JSON.stringify(archData388)); return true; } catch (e) { if (typeof storageWarn === "function") storageWarn(); return false; } }
   function archIdx388(id) { for (var ai = 0; ai < archData388.length; ai++) if (archData388[ai].id === id) return ai; return -1; }
   var archOpen388 = false;
   function paintArch388() {
@@ -53537,14 +53537,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     fillList(ul, archData388, T("Nothing archived yet. Tap 📥 on a Watch later row to park a video here."), T("Unarchive"), function (item) {
       var i = archIdx388(item.id); if (i < 0) return;
       if (findIn(lib.later, item.id) < 0 && lib.later.length >= 50) { toast(T("Watch later is full (50 videos). Remove one first.")); return; }
-      var it = archData388.splice(i, 1)[0]; delete it.archTs; saveArch388();
+      var it = archData388.splice(i, 1)[0]; delete it.archTs; var okArch7449a = saveArch388();
       if (findIn(lib.later, it.id) < 0) { lib.later.push(it); var okLib7443_3 = saveLib(); }
       renderLib(); renderArch388(); paintArch388();
-      if (okLib7443_3 !== false) toast(T("Back in Watch later"));
+      if (okLib7443_3 !== false && okArch7449a !== false) toast(T("Back in Watch later"));
     }, null, [{ label: "🗑", aria: function () { return T("Remove from the archive for good"); }, cls: "", fn: function (item) {
       var i = archIdx388(item.id); if (i < 0) return;
-      var it = archData388.splice(i, 1)[0]; saveArch388(); renderArch388(); paintArch388();
-      toastUndo(T("Removed from the archive."), function () { archData388.splice(Math.min(i, archData388.length), 0, it); saveArch388(); renderArch388(); paintArch388(); }, T("Archive entry restored"));
+      var it = archData388.splice(i, 1)[0]; var okArch7449b = saveArch388(); renderArch388(); paintArch388();
+      if (okArch7449b !== false) toastUndo(T("Removed from the archive."), function () { archData388.splice(Math.min(i, archData388.length), 0, it); saveArch388(); renderArch388(); paintArch388(); }, T("Archive entry restored"));
     } }, plRowAction(), favRowAction(), queueRowAction()], undefined, undefined, false);
   }
   function archRowAction388() {
@@ -53560,8 +53560,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var entry = {}; for (var k in moved) if (Object.prototype.hasOwnProperty.call(moved, k)) entry[k] = moved[k];
       entry.archTs = Date.now();
       archData388.unshift(entry);
-      saveArch388(); var okLib7438_8 = saveLib(); renderLib(); renderArch388(); paintArch388();
-      if (okLib7438_8 !== false) toastUndo(T("Archived."), function () { var di = archIdx388(moved.id); if (di >= 0) { archData388.splice(di, 1); saveArch388(); } lib.later = snapLat; saveLib(); renderLib(); renderArch388(); paintArch388(); }, T("Watch later row brought back"));
+      var okArch7449d = saveArch388(); var okLib7438_8 = saveLib(); renderLib(); renderArch388(); paintArch388();
+      if (okLib7438_8 !== false && okArch7449d !== false) toastUndo(T("Archived."), function () { var di = archIdx388(moved.id); if (di >= 0) { archData388.splice(di, 1); saveArch388(); } lib.later = snapLat; saveLib(); renderLib(); renderArch388(); paintArch388(); }, T("Watch later row brought back"));
     } };
   }
   (function () {
@@ -53688,8 +53688,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         lib.later.push(it); moved++;
       });
       archPicked392 = [];
-      saveArch388(); var okLib7438_9 = saveLib(); renderLib(); renderArch388(); paint392();
-      if (moved) if (okLib7438_9 !== false) toastUndo(T("Back in Watch later (") + moved + ")", function () { archData388 = snapA; lib.later = snapL; saveArch388(); saveLib(); renderLib(); renderArch388(); paint392(); }, T("Archived rows brought back"));
+      var okArch7449e = saveArch388(); var okLib7438_9 = saveLib(); renderLib(); renderArch388(); paint392();
+      if (moved) if (okLib7438_9 !== false && okArch7449e !== false) toastUndo(T("Back in Watch later (") + moved + ")", function () { archData388 = snapA; lib.later = snapL; saveArch388(); saveLib(); renderLib(); renderArch388(); paint392(); }, T("Archived rows brought back"));
       if (full) toast(T("Some stayed archived - Watch later is full (50 videos)."));
     });
     bDel.addEventListener("click", function () {
@@ -53697,8 +53697,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var snapA = archData388.slice(), gone = 0;
       archPicked392.forEach(function (id) { var ai = archIdx388(id); if (ai < 0) return; archData388.splice(ai, 1); gone++; });
       archPicked392 = [];
-      saveArch388(); renderArch388(); paint392();
-      if (gone) toastUndo(T("Deleted from the archive (") + gone + ")", function () { archData388 = snapA; saveArch388(); renderArch388(); paint392(); }, T("Archive entry restored"));
+      var okArch7449c = saveArch388(); renderArch388(); paint392();
+      if (gone) if (okArch7449c !== false) toastUndo(T("Deleted from the archive (") + gone + ")", function () { archData388 = snapA; saveArch388(); renderArch388(); paint392(); }, T("Archive entry restored"));
     });
     renderArch388 = (function (prev) { return function () { var r = prev.apply(this, arguments); decorate392(); paint392(); return r; }; })(renderArch388);
     (window.__relang = window.__relang || []).push(function () { paint392(); });
