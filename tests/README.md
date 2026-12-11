@@ -2,6 +2,13 @@
 
 Three rules, learned the hard way. They apply to every test in this directory.
 
+**Two traps a killed run leaves behind.** A run stopped by a time budget can leave
+its server holding port 8499, so the next attempts fail with `EADDRINUSE` and
+read exactly like a broken test - check the port before believing the failure.
+And a patch script that writes `open(path,'w').write(apply(text))` truncates the
+file before `apply` can raise on a bad anchor: build the new text first, then
+replace the file, so a patch that cannot apply leaves the file as it was.
+
 **Run `node tests/round8513-inline-scripts-parse.test.cjs` first.** It parses every
 inline script block in `index.html` on its own and then loads the page to check
 its ready flags, so a file that cannot run is named by block and line instead of
