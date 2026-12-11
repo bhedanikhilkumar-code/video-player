@@ -17735,7 +17735,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     select.addEventListener("change", paint); close.addEventListener("click", function(){dlg.close();});
     dlg.addEventListener("click", function(e){if(e.target===dlg){var r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();}});
     dlg.addEventListener("close", function(){ if(compareDlg202===dlg){compareDlg202=null;comparePaint202=null;} dlg.remove(); var idx=playlists.indexOf(pl);var origin=plList.querySelector('[data-playlist-index="'+idx+'"] .pl-more-btn');if(origin)origin.focus({preventScroll:true}); });
-    compareDlg202 = dlg; comparePaint202 = paint; document.body.appendChild(dlg); paint(); dlg.showModal(); select.focus();
+    compareDlg202 = dlg; comparePaint202 = paint; document.body.appendChild(dlg); paint();
+    // Round 3522 (worker 4): Tab past the last control landed on the page body for a press - the same shape
+    // the passport review and the sleep sheet had. The shared trap keeps it inside.
+    if (window.vpTabTrap3519) window.vpTabTrap3519(dlg);
+    dlg.showModal(); select.focus();
   }
   (window.__relang = window.__relang || []).push(function(){if(comparePaint202)comparePaint202();});
   function plDisplayOrder() {
