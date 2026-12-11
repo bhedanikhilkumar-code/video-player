@@ -27662,7 +27662,12 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       return;
     }
     var loc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
-    var dateTxt = new Date(Date.now() + days * 86400000).toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" });
+    // Round 5671: the target date was the clock plus days * 86400000, a fixed 24-hour grid, so on a
+    // 23-hour day it slid past midnight and named the day after the one the estimate meant - a reader
+    // cannot check a weekday date, which is what makes it worth fixing. It steps whole calendar days
+    // from local midnight now, the same walk the window above uses.
+    var tgt5671 = new Date(); tgt5671.setHours(0, 0, 0, 0); tgt5671.setDate(tgt5671.getDate() + days);
+    var dateTxt = tgt5671.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" });
     el.textContent = "\uD83D\uDCC5 " + T("At your recent pace") + " (~" + fmtWatch(pace) + " " + T("a day") + "), "
       + T("this list clears in about") + " " + days + " " + (days === 1 ? T("day") : T("days")) + " - " + T("around") + " " + dateTxt + ".";
   }
