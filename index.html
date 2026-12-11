@@ -54125,10 +54125,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     btn.addEventListener("click", function () {
       var SIZES = [20, 50, 100, 200], i = SIZES.indexOf(histCapMax395());
       var next = SIZES[(i + 1) % SIZES.length], before = lib.hist.length;
-      prefs.histCap395 = next; savePrefs();
-      histCapNow(); saveLib(); renderLib(); paint395();
-      if (lib.hist.length < before) toast(T("History trimmed to the newest {n}").replace("{n}", lib.hist.length));
-      else toast(T("History now keeps up to {n} videos").replace("{n}", next));
+      prefs.histCap395 = next; var okPrefs7458 = savePrefs();
+      histCapNow(); var okLib7458 = saveLib(); renderLib(); paint395();
+      // Round 7458: both messages below speak for state that has to survive the next open - the cap lives in
+      // prefs and the trim in the library - and neither write result was read, so a full device was told the
+      // new size or the trimmed history while both came back as they were. storageWarn already said so on screen.
+      if (okPrefs7458 !== false && okLib7458 !== false) { if (lib.hist.length < before) toast(T("History trimmed to the newest {n}").replace("{n}", lib.hist.length)); else toast(T("History now keeps up to {n} videos").replace("{n}", next)); }
     });
     (window.__relang = window.__relang || []).push(paint395);
     paint395();
