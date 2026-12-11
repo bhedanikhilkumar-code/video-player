@@ -68802,6 +68802,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // so it comes back as an endless loop instead of a broken one.
       lpLoopLimit = [0, 2, 3, 5, 10].indexOf(lm7547.n) >= 0 ? lm7547.n : 0;
       loopText();
+      // Round 7550: the typed loop fields showed nothing while the remembered loop ran, because only
+      // the buttons ever filled them. They show the loop that came back now.
+      if (window.__vpLoopTypedSync7550) window.__vpLoopTypedSync7550();
       toast(T("Remembered loop back: ") + lfmt(lm7547.a) + " - " + lfmt(lm7547.b));
     }
     // the chip reads the key of the file that just opened, so it repaints with every file
@@ -70793,6 +70796,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     box.insertBefore(row,$("lpLoopMsg"));
     function lab(){ia.setAttribute("aria-label",T("Loop start time"));ib.setAttribute("aria-label",T("Loop end time"));}
     (window.__relang=window.__relang||[]).push(lab);lab();
+    // Round 7550: the typed loop fields live in this closure, so the code that brings a remembered
+    // loop back needs a way to fill them; without it the boxes stayed blank beside a running loop.
+    window.__vpLoopTypedSync7550 = sync;
     function ts(x){return typeof fmt==="function"?fmt(Math.floor(x)):Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");}
     function sync(){ia.value=loopA!==null?ts(loopA):"";ib.value=loopB!==null?ts(loopB):"";}
     ["lpSetA","lpSetB","lpLoopClear"].forEach(function(id){$(id).addEventListener("click",function(){setTimeout(sync,0);});});
