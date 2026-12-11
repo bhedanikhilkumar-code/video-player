@@ -28,7 +28,8 @@ assert.ok(/2/.test(two.toast),'both skipped files are counted ('+JSON.stringify(
 
 // 3. A drop with nothing playable keeps the plain refusal.
 const none=await drop([{name:'c5578.txt',type:'text/plain',bytes:[1]}]);
-assert.equal(none.toast.replace(/\s+/g,' ').trim(),'That file cannot be played here.','a drop with nothing playable still says the file cannot be played ('+JSON.stringify(none.toast)+')');
+// the toast now carries a dismiss glyph; compare the sentence, not the button
+assert.equal(none.toast.replace(/[\u2715\u00d7]/g,'').replace(/\s+/g,' ').trim(),'That file cannot be played here.','a drop with nothing playable still says the file cannot be played ('+JSON.stringify(none.toast)+')');
 
 // 4. A drop with nothing to skip says nothing extra.
 const clean=await drop([{name:'song3-5578.wav',type:'audio/wav',b64:WAV}]);
