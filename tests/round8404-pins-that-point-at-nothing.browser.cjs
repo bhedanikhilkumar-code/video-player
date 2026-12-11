@@ -45,7 +45,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.evaluate(() => { localStorage.setItem('vp-pal-pins.v1', JSON.stringify(['feat:#pvVolBtn'])); });
   await openPal();
   rows = await pinnedRows();
-  assert.deepEqual(rows, ['Per-video volume'], 'the inherited-key pin is in the Pinned group (' + JSON.stringify(rows) + ')');
+  assert.deepEqual(rows, ['Per-video volume: off'], 'the inherited-key pin is in the Pinned group (' + JSON.stringify(rows) + ')');
   await closePal();
 
   // A pin on a row that exists but is hidden right now is kept, and comes back when the mode changes.
