@@ -50017,6 +50017,106 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     bar310.addEventListener("pointercancel", function () { drag310 = null; sel310.hidden = true; });
     if (window.__vpWnew283) window.__vpWnew283("Shift-drag a loop on the waveform", "#lpLoopBox");
   })();
+  // Round 7587: the loop itself had no handles on the bar - setting it by hand meant shift-dragging a fresh
+  // stretch or typing the ends. Two handles now sit on the bar at A and B. They write the loop through the
+  // same commit path the shift-drag selection uses (put the playhead on the time, press Set A and Set B), so
+  // there is one way the loop is written rather than two, and they clamp to the half-second gap and the file
+  // end. Arrow keys move a focused handle so they are not a pointer-only route, and the band between them is
+  // painted from the real loop on every change, so it stays honest after a trim or a size chip.
+  (function () {
+    var wrap = $("lpSeekWrap"), bar = $("lpSeekBar"), vid = $("lpVideo");
+    if (!wrap || !bar || !vid) return;
+    var st = document.createElement("style");
+    st.textContent = "#lpLoopBand7587{position:absolute;z-index:1;pointer-events:none;background:rgba(255,181,36,.24);border-left:2px solid #ffb524;border-right:2px solid #ffb524;border-radius:3px}" +
+      "#lpLoopBand7587[hidden]{display:none}" +
+      ".lp-loop-handle{position:absolute;width:16px;height:26px;margin:-13px 0 0 -8px;padding:0;border:0;border-radius:8px;background:#ffb524;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:ew-resize;z-index:3;touch-action:none}" +
+      ".lp-loop-handle::after{content:'';position:absolute;left:6px;top:5px;width:2px;height:16px;background:rgba(0,0,0,.35);border-radius:1px;box-shadow:4px 0 0 rgba(0,0,0,.35)}" +
+      ".lp-loop-handle[hidden]{display:none}" +
+      ".lp-loop-handle:focus-visible{outline:2px solid Highlight;outline-offset:2px}";
+    document.head.appendChild(st);
+    var band = document.createElement("div"); band.id = "lpLoopBand7587"; band.hidden = true; band.setAttribute("aria-hidden", "true");
+    wrap.appendChild(band);
+    function mk(id, label) {
+      var h = document.createElement("div"); h.id = id; h.className = "lp-loop-handle"; h.hidden = true;
+      h.setAttribute("role", "slider"); h.setAttribute("tabindex", "0"); h.setAttribute("aria-label", label);
+      h.setAttribute("aria-valuemin", "0"); h.setAttribute("aria-valuemax", "0"); h.setAttribute("aria-valuenow", "0");
+      wrap.appendChild(h); return h;
+    }
+    var curA = null, curB = null;
+    function fmt7587(v) { var m = Math.floor(v / 60), sec = v - m * 60; return m + ":" + (sec < 10 ? "0" : "") + (Math.round(sec * 100) / 100); }
+    var hA = mk("lpLoopAHandle7587", T("Loop start handle"));
+    var hB = mk("lpLoopBHandle7587", T("Loop end handle"));
+    function geom() { var br = bar.getBoundingClientRect(), wr = wrap.getBoundingClientRect(); return { left: br.left - wr.left, top: br.top - wr.top, width: br.width, height: br.height }; }
+    function cl(f) { return Math.min(1, Math.max(0, f)); }
+    function paint() {
+      var dur = vid.duration || 0;
+      if (!(dur > 0) || curA === null || curB === null) { band.hidden = true; hA.hidden = true; hB.hidden = true; return; }
+      var g = geom(); if (!(g.width > 0)) { band.hidden = true; hA.hidden = true; hB.hidden = true; return; }
+      var fa = cl(curA / dur), fb = cl(curB / dur);
+      band.hidden = false; band.style.left = (g.left + fa * g.width) + "px"; band.style.width = Math.max(1, (fb - fa) * g.width) + "px";
+      band.style.top = g.top + "px"; band.style.height = g.height + "px";
+      hA.hidden = false; hB.hidden = false;
+      hA.style.left = (g.left + fa * g.width) + "px"; hA.style.top = (g.top + g.height / 2) + "px";
+      hB.style.left = (g.left + fb * g.width) + "px"; hB.style.top = (g.top + g.height / 2) + "px";
+      var lim = Math.max(0, dur - 0.05);
+      hA.setAttribute("aria-valuemin", "0"); hA.setAttribute("aria-valuemax", String(Math.round(Math.max(0, curB - 0.5) * 10) / 10));
+      hA.setAttribute("aria-valuenow", String(Math.round(curA * 10) / 10)); hA.setAttribute("aria-valuetext", fmt7587(curA));
+      hB.setAttribute("aria-valuemin", String(Math.round((curA + 0.5) * 10) / 10)); hB.setAttribute("aria-valuemax", String(Math.round(lim * 10) / 10));
+      hB.setAttribute("aria-valuenow", String(Math.round(curB * 10) / 10)); hB.setAttribute("aria-valuetext", fmt7587(curB));
+    }
+    // loopText hands the real loop in: the bar lives outside the scope that owns it, and the handles must
+    // never keep their own copy of the loop.
+    window.__vpLoopHandles7587 = function (a, b) {
+      curA = (typeof a === "number") ? a : null;
+      curB = (typeof b === "number") ? b : null;
+      paint();
+    };
+    function fracOf(e) { var br = bar.getBoundingClientRect(); return br.width > 0 ? cl((e.clientX - br.left) / br.width) : 0; }
+    function apply(which, t) {
+      var dur = vid.duration || 0; if (!(dur > 0) || curA === null || curB === null) return;
+      var gap = 0.5, lim = Math.max(0, dur - 0.05), a = curA, b = curB, back = vid.currentTime;
+      if (which === "a") { var na = Math.min(Math.max(0, t), b - gap); if (Math.abs(na - a) < 0.004) return; a = na; }
+      else { var nb = Math.max(Math.min(lim, t), a + gap); if (Math.abs(nb - b) < 0.004) return; b = nb; }
+      var sa = $("lpSetA"), sb = $("lpSetB"); if (!sa || !sb) return;
+      // pressing Set A takes the focus with it, so a keyboard drag would only ever move once
+      var keep = document.activeElement;
+      try { vid.currentTime = a; } catch (e) {}
+      sa.click();
+      try { vid.currentTime = b; } catch (e) {}
+      sb.click();
+      try { vid.currentTime = back; } catch (e) {}
+      if (keep && (keep === hA || keep === hB)) { try { keep.focus(); } catch (e) {} }
+      paint();
+    }
+    var drag = null;
+    function down(which, e) {
+      if (!(vid.duration > 0) || curA === null || curB === null) return;
+      e.preventDefault(); e.stopPropagation();
+      drag = which;
+      try { (which === "a" ? hA : hB).setPointerCapture(e.pointerId); } catch (err) {}
+      apply(which, fracOf(e) * vid.duration);
+    }
+    function move(e) { if (!drag) return; e.preventDefault(); apply(drag, fracOf(e) * vid.duration); }
+    function up() { if (!drag) return; drag = null; paint(); }
+    [[hA, "a"], [hB, "b"]].forEach(function (pair) {
+      var h = pair[0], w = pair[1];
+      h.addEventListener("pointerdown", function (e) { down(w, e); });
+      h.addEventListener("pointermove", move);
+      h.addEventListener("pointerup", up);
+      h.addEventListener("pointercancel", up);
+      h.addEventListener("keydown", function (e) {
+        var cur = w === "a" ? curA : curB; if (cur === null) return;
+        var step = e.shiftKey ? 1 : 0.25;
+        var d = (e.key === "ArrowRight" || e.key === "ArrowUp") ? step : (e.key === "ArrowLeft" || e.key === "ArrowDown") ? -step : 0;
+        if (!d) return;
+        e.preventDefault(); e.stopPropagation();
+        apply(w, cur + d);
+      });
+    });
+    window.addEventListener("resize", paint);
+    paint();
+    if (window.__vpWnew283) window.__vpWnew283("Drag the loop handles on the waveform", "#lpLoopBox");
+  })();
 
   // Snooze the daily alarm (round 311 new 4): the alarm (round 290) can be skipped
   // the night before (round 293), but when it actually rings and you want ten more
@@ -71386,6 +71486,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var len7560=(loopA!==null&&loopB!==null)?((Math.round((loopB-loopA)*10)/10)+"s"):"";
     $("lpLoopMsg").textContent=(loopA!==null?"A "+lfmt(loopA)+" ":"")+(loopB!==null?" / B "+lfmt(loopB)+(len7560?" · "+len7560:"")+" · "+T("Loop active")+cnt:T("Set A, then set B at least 0.5 seconds later."));
     if($("lpTrimStepRow7569"))[].forEach.call($("lpTrimStepRow7569").querySelectorAll(".chip"),function(c){c.disabled=(loopA===null&&loopB===null);});
+    if(window.__vpLoopHandles7587)window.__vpLoopHandles7587(loopA,loopB);
     var rrRow7579=$("lpRerunRow7579"); if(rrRow7579)rrRow7579.hidden=!(lpRerun7579&&lpRerun7579.a===loopA&&lpRerun7579.b===loopB);
     var last7563=$("lpDrillLast7563"); if(last7563){last7563.hidden=!lpDrillLast7563;last7563.textContent=lpDrillLast7563;}
     lpLoopPaint();
