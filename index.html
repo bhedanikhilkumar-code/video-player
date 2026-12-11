@@ -36067,11 +36067,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // of the page grew with the Larger text setting. The class carries it now.
         var col = document.createElement("div"); col.className = "vp-wdcol3394"; col.style.cssText = "flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px";
         var b = document.createElement("div"); b.style.cssText = "width:100%;border-radius:8px 8px 4px 4px;min-height:3px;background:" + (i === best ? "var(--teal,#14b8a6)" : "color-mix(in srgb, var(--teal,#14b8a6) 38%, transparent)") + ";height:" + Math.max(3, Math.round(tot[i] / max * 56)) + "px";
-        b.title = nm + ": " + fmtWatch(tot[i]);
+        // Round 7633 fix: the seven bars cover every weekday, and the ones with no watching were
+        // labelled "0 sec" in the tooltip and in the chart's own description - the wording rounds
+        // 3445, 3478, 3484 and 7632 removed from every other surface. An empty weekday says
+        // "No watching" here too.
+        b.title = nm + ": " + (tot[i] > 0 ? fmtWatch(tot[i]) : T("No watching"));
         var l = document.createElement("span"); l.textContent = nm; l.style.opacity = i === best ? "1" : ".7"; if (i === best) l.style.fontWeight = "700";
         col.appendChild(b); col.appendChild(l); bars.appendChild(col);
       }
-      bars.setAttribute("aria-label", names.map(function (n, i) { return n + " " + fmtWatch(tot[i]); }).join(", "));
+      bars.setAttribute("aria-label", names.map(function (n, i) { return n + " " + (tot[i] > 0 ? fmtWatch(tot[i]) : T("No watching")); }).join(", "));
       main.textContent = T("Busiest weekday:") + " " + new Date(2024, 0, 1 + best).toLocaleDateString(loc, { weekday: "long" }) + " (" + fmtWatch(tot[best]) + " " + T("total") + ")";
     }
     card.addEventListener("toggle", function () { if (card.open) paint(); });
