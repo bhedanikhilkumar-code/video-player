@@ -32197,7 +32197,20 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   // and a restore can never swap in junk. Import refuses a file with no valid videos.
   // Checked first: load() only checked ts/d were present, never the lists inside them.
   function cleanList484(v){return Array.isArray(v)?v.filter(validItem):[];}
-  function cleanPl484(v){return Array.isArray(v)?v.filter(function(x){return x&&typeof x.name==='string'&&Array.isArray(x.items);}).map(function(x){return {name:x.name,items:cleanList484(x.items)};}):[];}
+  // Round 7416: the sanitiser kept only a playlist's name and items, so every point's playlist lost its pin, note,
+  // group, last-played stamp, default speed, saved volume and lock on load - and the next save wrote the stripped
+  // point back to storage, so a restore brought lists back unlocked and unlabelled. The known fields travel now,
+  // validated the same way the playlist load path and the backup import validate them.
+  function cleanPl484(v){return Array.isArray(v)?v.filter(function(x){return x&&typeof x.name==='string'&&Array.isArray(x.items);}).map(function(x){
+    var o={name:x.name,items:cleanList484(x.items)};
+    if(x.pinned===true)o.pinned=true;
+    if(x.lock===true)o.lock=true;
+    if(typeof x.note==='string'&&x.note)o.note=x.note.slice(0,80);
+    if(typeof x.group==='string'&&x.group)o.group=x.group.slice(0,30);
+    if(typeof x.lastPlay==='number'&&x.lastPlay>0)o.lastPlay=x.lastPlay;
+    if(typeof x.speed==='number'&&x.speed>=0.25&&x.speed<=3)o.speed=x.speed;
+    if(typeof x.vol==='number'&&[25,50,75,100].indexOf(x.vol)>=0)o.vol=x.vol;
+    return o;}):[];}
   function cleanD484(d){if(!d||typeof d!=='object'||Array.isArray(d))return {queue:[],favs:[],later:[],playlists:[]};return {queue:cleanList484(d.queue),favs:cleanList484(d.favs),later:cleanList484(d.later),playlists:cleanPl484(d.playlists)};}
   // Round 3329 fix 1: a stored point whose ts cannot be a date (1e300 from a hand-edited store
   // or another tool's file) reached the card as a row dated "Invalid Date"; such points are now
