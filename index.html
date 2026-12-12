@@ -35095,7 +35095,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (secs > 0) todayParts7648.push(dur(secs));
       if (rows.length) todayParts7648.push(vids7628);
       var out = [T("Today") + " - " + new Date().toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" }), T("Watched") + ": " + todayParts7648.join(", "), ""];
-      rows.slice(0, 15).forEach(function (x, i) { out.push((i + 1) + ". " + (x.title || x.id) + " - https://youtu.be/" + x.id); });
+      rows.slice(0, 15).forEach(function (x, i) { out.push((i + 1) + ". " + String(x.title || x.id).replace(/\s+/g, " ") + " - https://youtu.be/" + x.id); });
       if (rows.length > 15) out.push("+" + (rows.length - 15));
       return out.join("\n");
     }
