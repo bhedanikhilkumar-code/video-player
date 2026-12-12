@@ -5101,6 +5101,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Send by email": ["ईमेल से भेजें", "ઈમેલથી મોકલો"],
     "Copy report": ["रिपोर्ट कॉपी", "રિપોર્ટ કોપી કરો"],
   });
+  // Round 9170 (w2): two finder rows still listed in English on a Hindi or Gujarati phone - the caption
+  // size row and the own-subtitles switch, both added by this lane. The words are the app's own: the
+  // vocabulary the caption controls already use ("Subtitle size" is "सबटाइटल का आकार" / "સબટાઇટલની સાઇઝ",
+  // "local file" is "लोकल फ़ाइल" / "લોકલ ફાઇલ", the switch's own label is "अपनी सबटाइटल" / "પોતાની સબટાઇટલ").
+  Object.assign(TR_MSG, {
+    "Own subtitles on or off": ["अपनी सबटाइटल चालू या बंद", "પોતાની સબટાઇટલ ચાલુ કે બંધ"],
+    "Subtitle size for a local file": ["लोकल फ़ाइल के लिए सबटाइटल का आकार", "લોકલ ફાઇલ માટે સબટાઇટલની સાઇઝ"],
+  });
   function T(s) { var lg = prefs.lang; if (lg !== "hi" && lg !== "gu") return s; var row = (typeof TR_MSG !== "undefined") ? TR_MSG[s] : null; return row ? row[lg === "hi" ? 0 : 1] : s; }
   // Round 234 fix: the 'done by' clocks (Watch later, playlists, favourites, Continue watching)
   // showed only a time, so a list that would run past midnight read 'done by 4:00 PM' as if it
