@@ -83762,6 +83762,12 @@ html.low-fx main.main.lang-swap { animation: none; }
 #a2hs ol{margin:0 0 10px;padding-left:20px;font-size:13.5px;line-height:1.6;color:var(--ink2);}
 #a2hs .row{display:flex;gap:8px;justify-content:flex-end;}
 @media (prefers-reduced-motion:reduce){#a2hs{transition:none;}}
+/* Round 8719: the add-to-Home-Screen card is the five-step instructions, and at 200% zoom it is 436px tall on
+   a 284px screen anchored 12px up from the bottom, so it sat at top -164: the heading and the steps - the
+   entire reason the card appears - were above the top edge, leaving only "Not now" and "Got it". Measured:
+   136x436 at -164..272 with no internal scroll. Below 200px it hangs from the top edge and scrolls inside
+   itself, so the steps can be read and both buttons reached. */
+@media (max-width:200px){#a2hs{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-height:calc(100dvh - 16px);overflow:auto}}
 </style>
 <script>
 /* Round 47: on iPhone Safari (not yet installed) a glass card shows the 3 steps to add the app to the Home Screen. Once only, dismissible. Test: add ?a2hs=1 to the link. */
