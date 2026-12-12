@@ -346,6 +346,14 @@ fill of the same colour), and this one (pixels read at the wrong rect). The firs
 the browser's own account disagreeing with the paint; this one was the agent's
 measurement.
 
+**A truncated read is not an absence: a negative finding needs a search that cannot be
+cut short.** A translation row was reported as dead copy because a grep printed one very
+long line clipped at 200 characters and the call site sat past the clip. The search had
+found it; the read had lost it. Widen the grep, count the matches, or read the whole line
+before writing "nothing uses this" - and the same shape covers the toast that stays in the
+DOM at opacity 0, where a pin reads the last toast and a later one masks it: the answer
+was there, the instrument did not see it.
+
 **Before reporting "no effect", check the instrument.** Three probes in one night
 reported that a control did nothing when the probe was the problem: a synthetic
 touch event that cannot engage `:active`, a control inside a closed `<details>`
