@@ -9054,14 +9054,25 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     for (var i8436 = 0; i8436 < list.length; i8436++) { if (list[i8436] && libSearchHit202(list[i8436], q8436)) return false; }
     return true;
   }
+  Object.assign(TR_MSG, {
+    // Round 8971: the two lists' "Only rated" chips hide rows, so an empty list under one of them has
+    // to say the rating filter is why - the same sentence favourites has carried since round 238.
+    "Nothing saved here has a star rating yet. Turn the filter off to see the full list.": ["\u0905\u092d\u0940 \u092f\u0939\u093e\u0902 \u0915\u093f\u0938\u0940 \u0938\u0947\u0935 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u094b \u0938\u094d\u091f\u093e\u0930 \u0930\u0947\u091f\u093f\u0902\u0917 \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940. \u092a\u0942\u0930\u0940 \u0938\u0942\u091a\u0940 \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092b\u093c\u093f\u0932\u094d\u091f\u0930 \u092c\u0902\u0926 \u0915\u0930\u0947\u0902.", "\u0a85\u0ab9\u0ac0\u0a82 \u0ab9\u0a9c\u0ac0 \u0a95\u0acb\u0a88 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac7 \u0ab8\u0acd\u0a9f\u0abe\u0ab0 \u0ab0\u0ac7\u0a9f\u0abf\u0a82\u0a97 \u0aae\u0ab3\u0ac0 \u0aa8\u0aa5\u0ac0. \u0a86\u0a96\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9c\u0acb\u0ab5\u0abe \u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0 \u0aac\u0a82\u0aa7 \u0a95\u0ab0\u0acb."],
+    "No video here has a star rating yet. Turn the filter off to see the full list.": ["\u0905\u092d\u0940 \u092f\u0939\u093e\u0902 \u0915\u093f\u0938\u0940 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u094b \u0938\u094d\u091f\u093e\u0930 \u0930\u0947\u091f\u093f\u0902\u0917 \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940. \u092a\u0942\u0930\u0940 \u0938\u0942\u091a\u0940 \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092b\u093c\u093f\u0932\u094d\u091f\u0930 \u092c\u0902\u0926 \u0915\u0930\u0947\u0902.", "\u0a85\u0ab9\u0ac0\u0a82 \u0ab9\u0a9c\u0ac0 \u0a95\u0acb\u0a88 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac7 \u0ab8\u0acd\u0a9f\u0abe\u0ab0 \u0ab0\u0ac7\u0a9f\u0abf\u0a82\u0a97 \u0aae\u0ab3\u0ac0 \u0aa8\u0aa5\u0ac0. \u0a86\u0a96\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9c\u0acb\u0ab5\u0abe \u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0 \u0aac\u0a82\u0aa7 \u0a95\u0ab0\u0acb."]
+  });
   function laterEmptyMsg() {
     // Round 5602: an intersection can be empty without any single filter removing every row.
-    var filters5602 = Number(prefs.laterHideShorts330 === true) + Number(laterLenActive()) + Number(!!prefs.laterUnwatched);
+    // Round 8971: the "Only rated" chip (round 333) hides rows through a wrapper on laterView, and it was
+    // the one filter this count left out - with every saved video unrated the list said "Nothing saved for
+    // later yet", about a list of twenty, while the chip beside it read "Only rated: on". It counts now, and
+    // on its own it names itself instead of leaving the person to guess which chip emptied the list.
+    var filters5602 = Number(prefs.laterHideShorts330 === true) + Number(laterLenActive()) + Number(!!prefs.laterUnwatched) + Number(prefs.laterRated333 === true);
     if (lib.later.length && filters5602 > 0 && libWordHidesAll8436(lib.later)) return T("No saved videos match these filters.");
     if (lib.later.length && filters5602 > 1) return T("No saved videos match these filters.");
     if (prefs.laterHideShorts330 === true && lib.later.length) return T("Everything saved here is a short clip. Turn Hide shorts off to see the full list.");
     if (laterLenActive() && lib.later.length) return T("No saved videos in this length range. The app learns each length once you play a video - Length: All brings everything back.");
     if (prefs.laterUnwatched && lib.later.length) return T("Everything here is watched. Turn the filter off to see the full list.");
+    if (prefs.laterRated333 === true && lib.later.length) return T("Nothing saved here has a star rating yet. Turn the filter off to see the full list.");
     return T("Nothing saved for later yet. Load a video and tap Watch later.");
   }
   function histView() { var v = typeof histSort !== "undefined" && histSort ? histSort.view(lib.hist) : lib.hist; if (prefs.histUnwatched === true) v = v.filter(function (x) { return !(x && x.done === true); });
@@ -9079,12 +9090,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!lib.hist.length) return T("Videos you play will show up here.");
     var len = typeof window.__histLenActive304 === "function" && window.__histLenActive304();
     var unwatched = prefs.histUnwatched === true, shorts = prefs.histHideShorts === true;
-    if (Number(len) + Number(unwatched) + Number(shorts) > 0 && libWordHidesAll8436(lib.hist)) return T("No saved videos match these filters.");
+    // Round 8971: history's "Only rated" chip (round 333) hides rows the same way, and this count left it
+    // out - twenty played videos under the chip read "Videos you play will show up here." The chip is
+    // counted with the others, so an intersection still says the filters are the reason and a lone rating
+    // filter names itself.
+    var rated8971 = prefs.histRated333 === true;
+    var filters8971 = Number(len) + Number(unwatched) + Number(shorts) + Number(rated8971);
+    if (filters8971 > 0 && libWordHidesAll8436(lib.hist)) return T("No saved videos match these filters.");
     // Round 5607: plain and grouped history must not blame one filter for an empty intersection.
-    if (Number(len) + Number(unwatched) + Number(shorts) > 1) return T("No saved videos match these filters.");
+    if (filters8971 > 1) return T("No saved videos match these filters.");
     if (len) return T("Nothing here is in this length range - turn the length filter off to see the full list.");
     if (unwatched) return T("Everything here is watched. Turn the filter off to see the full list.");
     if (shorts) return T("Everything here is a short clip. Turn Hide shorts off to see the full list.");
+    if (rated8971) return T("No video here has a star rating yet. Turn the filter off to see the full list.");
     return T("Videos you play will show up here.");
   }
   function makeSortBtn(headingId, sort, items, labelKey) {
