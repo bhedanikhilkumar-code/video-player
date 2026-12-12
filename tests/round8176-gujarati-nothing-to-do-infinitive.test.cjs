@@ -7,6 +7,8 @@
      - "હતીને" and "હતીઓ" where the word for a list row belongs, plus "ચિત્તુકડી" for the tidy-up chips: the
        history-pin line and the "that day only has kept rows" line were unreadable (round 8177). The word the
        rest of the app uses for a row is "પંક્તિ" / "પંક્તિઓ".
+     - "ગોથવો" for the word that means arranging a list, which is "ગોઠવો": every "sort by rating or play count"
+       line said it, so the whole sort family was unreadable (round 8181).
      - "બાદમાં જુઓ" or a hyphenated "પછી-જુઓ" where Watch later is meant: six rows named the feature with a
        phrase no button shows, and two more wrote it as a compound inside a sentence, while the chip and 162
        other rows say "પછી જુઓ" (rounds 8178 and 8179). The rule covers every form of the wrong name, because
@@ -39,6 +41,12 @@ const RULES = [
     name: 'tidy-up chips',
     bad: /ચિત્તુકડી/g,
     why: '"ચિત્તુકડી" is not a word for a chip; the chips that tidy history are "સફાઈ કરતી ચિપ્સ"',
+  },
+  {
+    name: 'sort word',
+    bad: /ગોથવો/g,
+    why: 'the word for arranging a list is "ગોઠવો"; "ગોથવો" is not a word, and it sat in every "sort by rating or '
+      + 'play count" line in the app (round 8181)',
   },
   {
     name: 'Watch later',
