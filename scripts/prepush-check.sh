@@ -21,7 +21,9 @@
 #                The guarantee ends at the push: main can move again before the merge, and a merge whose
 #                first parent is the newer main is fine as long as it contains the base this checked.
 #   2. changed   the changed set is the working tree against origin/main, plus a branch ahead of it, plus
-#                untracked files. An empty set fails: a gate that checks nothing passes everything.
+#                untracked files. An empty set fails: a gate that checks nothing passes everything. Paths
+#                under node_modules are left out and counted, because a lane that points at a shared module
+#                directory would otherwise list its symlink as a change on every round.
 #   3. authored  every line the diff removes, in every changed file, must appear in a patch script. A
 #                removed line shorter than 8 characters must appear as a whole line, because a
 #                two-character line matches half the world as a substring. This covers test files as much
@@ -94,7 +96,13 @@ fi
   git diff --name-only origin/main
   if [ "$HEAD" != "$CUR" ]; then git diff --name-only origin/main...HEAD; fi
   git ls-files --others --exclude-standard
-} | sed '/^$/d' | sort -u > "$TMPD/changed"
+} | sed '/^$/d' | sort -u > "$TMPD/changed.all"
+awk -F/ '{ keep = 1; for (i = 1; i <= NF; i++) if ($i == "node_modules") keep = 0; if (keep) print }' "$TMPD/changed.all" | sort -u > "$TMPD/changed"
+ALLN=$(wc -l < "$TMPD/changed.all" | tr -d ' ')
+KEEPN=$(wc -l < "$TMPD/changed" | tr -d ' ')
+if [ "$ALLN" -ne "$KEEPN" ]; then
+  say "ignored $((ALLN - KEEPN)) path(s) under node_modules"
+fi
 [ -s "$TMPD/changed" ] || no "nothing changed against origin/main in the working tree or this branch"
 if [ "$HEAD" != "$CUR" ]; then
   say "note: the worktree is at $HEAD and origin/main is $CUR - the changed set is the difference, not this lane's commits alone"
