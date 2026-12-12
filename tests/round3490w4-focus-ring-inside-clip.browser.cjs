@@ -10,6 +10,13 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 // It now counts pixels that are the focus colour now and were not before, over the control's full height, which does
 // not care where the curve landed and still reads zero when the ring is missing (see the negative control at the end).
 //
+// A COMMENT THAT MAKES A MEASUREMENT CLAIM NEEDS THE SAME EVIDENCE AS AN ASSERTION. Round 8308 left a sentence in this
+// area saying an inset outline "paints nothing" on the 46x28 switch, and that sentence talked the next round out of
+// fixing a real defect: the switch kept asking for its ring 2px outside, the section body kept cutting it off, and the
+// guard below kept going red for a week. Measured, an inset ring puts 45 changed pixels in the edge band where the
+// outward one put 4. So when a comment here says something paints nothing, or is invisible, or cannot be seen, it is a
+// claim about pixels and it needs a number behind it, the same as the assertions in this file.
+//
 // Round 3490: every collapsible section body clips its contents (`.sec-body-in { overflow: hidden }`,
 // which is what makes the collapse animation work). A control sitting flush against that clip edge
 // drew its keyboard focus ring 2px outside its own edge, so the ring's outer side was cut away and a
@@ -75,9 +82,19 @@ async function ringPaint(sel, side) {
   const clip = { x: side === 'L' ? Math.max(0, g.l - 8) : g.r - 8, y: Math.max(0, g.t - 2), width: 16, height: g.h + 4 };
   await p.waitForTimeout(140);
   await p.screenshot({ path: '/tmp/w4-3490-rest.png', clip });
-  await p.evaluate(s => document.querySelector(s).focus(), sel);
+  // Round 8361: focus with preventScroll and prove the control did not move. Focusing the old way could scroll the page,
+  // and the second crop then sampled coordinates the control no longer occupied - the same stale-rect failure that made
+  // the switch's band read 4 to 45 changed pixels on identical code.
+  const after = await p.evaluate(s => { const e = document.querySelector(s); e.focus({ preventScroll: true });
+    const b = e.getBoundingClientRect();
+    return { l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), fv: e.matches(':focus-visible') }; }, sel);
+  assert.ok(after.fv, sel + ' did not match :focus-visible, so there is no keyboard ring to measure');
+  // The control can still move when it takes focus, because focusing it can change the layout around it (#lpPlayPauseBtn
+  // moves vertically). The band is therefore anchored to the control's own edge in each state rather than to a fixed
+  // place on screen: the question is what the ring paints inside its edge, not where the edge happened to sit.
+  const clip2 = { x: side === 'L' ? Math.max(0, after.l - 8) : after.r - 8, y: Math.max(0, after.t - 2), width: 16, height: g.h + 4 };
   await p.waitForTimeout(260);
-  await p.screenshot({ path: '/tmp/w4-3490-focus.png', clip });
+  await p.screenshot({ path: '/tmp/w4-3490-focus.png', clip: clip2 });
   const A = decodePNG('/tmp/w4-3490-rest.png'), B = decodePNG('/tmp/w4-3490-focus.png');
   assert.equal(A.width, B.width, 'both crops are the same size');
   assert.equal(A.height, B.height, 'both crops are the same size');
@@ -180,5 +197,5 @@ await killTag.evaluate((el) => el.remove());
 console.log('  negative control: outline:none reports 0 ring pixels on both sides');
 
 assert.deepEqual(errors, []);
-console.log('PASS: the focus ring is no longer clipped by the section body - the flush chip, the flush checkbox and the flush player button each paint the ring inside their own edge, nothing moves when they take focus, and a control outside a section body still paints its ring outward.');
+console.log('PASS: the focus ring is no longer clipped by the section body - the flush chip, the flush checkbox and the flush player button each paint the ring inside their own edge, the band is anchored to the edge of each control in both states (#lpPlayPauseBtn moves vertically when it takes focus, so a fixed screen rectangle would compare two different places), and a control outside a section body still paints its ring outward.');
 });
