@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
 // Round 3400: the stats card's month arrows are single-glyph chips, so their text leaves them 39px
-// wide - the only two of 710 chips still under the app's 44px line with "Bigger tap targets" on.
+// wide - the only two chips still under the app's 44px line with "Bigger tap targets" on. The sweep printed 710 chips
+// in total when this was written (70449fd); that is a count of that tree and it drifts, so run the sweep for today's.
 // The mode is the one people turn on because small controls are hard to hit, so every chip holds
 // 44px now, and both arrows still step the month.
 const read=async(w,on)=>{

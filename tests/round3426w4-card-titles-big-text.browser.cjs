@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,open,errors})=>{
 // Round 3426: the card titles of the r239 family are set at a fixed 16px, so "Larger text" grew the body
-// text to 18px and left every one of the 71 card titles where it was - the only text on the page that
+// text to 18px and left every card title where it was - the only text on the page that
 // ignored the setting, and the label of the card you tap to open. They follow it now.
 await p.setViewportSize({width:390,height:844});
 await p.reload({waitUntil:'load'});await p.waitForTimeout(1400);

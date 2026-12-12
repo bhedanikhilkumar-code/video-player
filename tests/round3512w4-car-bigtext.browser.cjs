@@ -1,7 +1,8 @@
 const fx=require('./vp-fixtures.cjs');
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
-// Round 3512: the app ships a "Larger text" setting and 53 rules carry it into its panels - but none of them
+// Round 3512: the app ships a "Larger text" setting and a family of rules carries it into its panels (53 of them when
+// this was written, 43c39fd - a count of that tree, not of today's) - but none of them
 // reaches the car stage, whose title, hint and exit label are fixed at 18/14/17px. The one place a user reads
 // while driving ignored the setting they turned on. The stage follows it now, without breaking at 320px.
 
