@@ -22163,26 +22163,16 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         if (!pkEl && hSum.parentNode) {
           pkEl = document.createElement("p"); pkEl.className = "hint"; pkEl.id = "statsPeakHour"; pkEl.setAttribute("role", "status"); pkEl.hidden = true;
           hSum.parentNode.insertBefore(pkEl, hSum.nextSibling);
-          Object.assign(TR_MSG, { "Peak hour": ["सबसे व्यस्त घंटा", "સૌથી વ્યસ્ત કલાક"], "Peak hours": ["सबसे व्यस्त घंटे", "સૌથી વ્યસ્ત કલાકો"], "each": ["प्रत्येक", "દરેક"] }); // Round 8532: the tie words.
+          Object.assign(TR_MSG, { "Peak hour": ["सबसे व्यस्त घंटा", "સૌથી વ્યસ્ત કલાક"] });
         }
         if (pkEl) {
           pkEl.hidden = true; pkEl.textContent = "";
           if (hTot >= 300) {
-            // Round 8532: the first hour to beat the best won, with a strict >, so two hours holding the
-            // same watching left the earlier one as "the" peak - "Peak hour: 8 PM . 50%" beside a chart
-            // with two bars of the same height. The hours at the top are collected now and a tie names
-            // them all, the same answer round 8530 gave the most replayed line.
-            var pkV = 0, pkHs = [];
-            for (var ph = 0; ph < 24; ph++) {
-              var pv = Math.floor(stats.hours[ph] || 0);
-              if (pv > pkV) { pkV = pv; pkHs = [ph]; } else if (pv === pkV && pv > 0) pkHs.push(ph);
-            }
+            var pkH = 0, pkV = 0;
+            for (var ph = 0; ph < 24; ph++) { var pv = Math.floor(stats.hours[ph] || 0); if (pv > pkV) { pkV = pv; pkH = ph; } }
             if (pkV > 0) {
               pkEl.hidden = false;
-              var pkPct = Math.round(pkV / hTot * 100);
-              pkEl.textContent = pkHs.length > 1
-                ? T("Peak hours") + ": " + pkHs.map(function (x) { return hNames[x]; }).join(", ") + " \u00b7 " + pkPct + "% " + T("each")
-                : T("Peak hour") + ": " + hNames[pkHs[0]] + " \u00b7 " + pkPct + "%";
+              pkEl.textContent = T("Peak hour") + ": " + hNames[pkH] + " \u00b7 " + Math.round(pkV / hTot * 100) + "%";
             }
           }
         }
@@ -55751,7 +55741,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // told to add a link while a playable row sat one row up, reachable by Prev and by clicking the row. Round 5770's
     // own reason for the split ("the last row has nothing to choose") was false in that shape. The question is asked
     // here, once: there is another row to choose when either button offers one.
-    function hasChoice8659(){try{var pv=document.getElementById("mediaQueuePrev347"),nx=document.getElementById("mediaQueueNext347");return !!((pv&&!pv.disabled)||(nx&&!nx.disabled));}catch(e){return false;}}
+    // Round 8666: the question was "is a neighbour button enabled", and Stop disables both buttons by leaving no row
+    // current - so a stopped queue that was still holding its links was told to add one, while the box beside it said
+    // "Queue playback stopped. The links are kept." and every kept row was one click away. The queue's rows are the
+    // fact; the buttons stay as the fallback for the moment before the rows are painted.
+    function hasChoice8659(){try{var rows=document.querySelectorAll("#mediaLinkQueueRows347 li"),pv=document.getElementById("mediaQueuePrev347"),nx=document.getElementById("mediaQueueNext347");if(rows&&rows.length>1)return true;return !!((pv&&!pv.disabled)||(nx&&!nx.disabled));}catch(e){return false;}}
     try{window.__vpQueuedChoice8659=hasChoice8659;}catch(e){}
     function recoverError349(){if(!active||src()!==active.url||!v.error||v.error.code===1)return;counts=null;
     // Round 5770, widened by Round 8659: "Choose another link" is only advice when the queue holds another row the
