@@ -18681,6 +18681,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     + ".pl-more-menu{position:fixed;z-index:4000;inset:auto;margin:0;min-width:210px;max-width:min(260px,calc(100vw - 16px));max-height:min(70vh,480px);overflow:auto;padding:6px;display:flex;flex-direction:column;gap:4px;border-radius:18px;background:linear-gradient(165deg,rgba(255,255,255,.9),rgba(255,255,255,.7));-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.7);box-shadow:0 18px 44px rgba(10,8,20,.26),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25);animation:plMorePop .18s cubic-bezier(.34,1.4,.5,1)}"
     + ".pl-more-menu[hidden]{display:none}"
     + ".pl-more-menu .chip{width:100%;text-align:left;justify-content:flex-start;min-height:40px}"
+    // Round 8722: the menu is clamped to the viewport on both axes, but its min-width of 210px is wider than a
+    // 160px screen - so at 200% zoom it sat at 8..218 and 58px of every label ran off the right edge. Measured:
+    // 210x199 at left 8, right 218, on a 160px screen. Below 200px it may shrink to the screen instead.
+    + "@media (max-width:200px){.pl-more-menu{min-width:0;max-width:calc(100vw - 16px)}}"
     + "@keyframes plMorePop{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}"
     + ":root[data-theme=\"dark\"] .pl-more-menu{background:linear-gradient(165deg,rgba(42,40,52,.92),rgba(28,26,38,.78));border-color:rgba(255,255,255,.16);box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.05)}"
     + ":root.low-fx .pl-more-menu{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:var(--card,#fff)}"
