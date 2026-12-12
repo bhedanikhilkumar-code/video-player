@@ -25931,6 +25931,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // names a hidden command could not fire for it either. The link keeps its English words, the same
       // way the shortcut sheet's rows do (round 5975).
       if (el.closest && el.closest(".feat-nav")) el.setAttribute("data-en5975", row[1]);
+      // Round 9220 (w2): a card heading keeps the English it was translated from, so the finder can answer to it.
+      if (el.tagName === "H2" || el.tagName === "H3" || el.tagName === "H4") el.setAttribute("data-en5975", row[1]);
       // Round 9198 (w2): the help questions were translated in place and lost the English they were
       // translated from, so the help search answered "No question matches that." to "download" on a Hindi
       // page while the question about downloading sat on screen. Rounds 5975 and 9179 kept the English for
@@ -83806,6 +83808,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // of the row above called it instead, so picking a card heading closed the finder and did nothing at
     // all: no scroll, no flash, no word. Every other row in this list already passes jump(sel).
     (function indexHeadings9215() {
+      // Round 9220 (w2): on a Hindi or Gujarati page a heading reads in that language, and the row was named and
+      // searchable only in it - so a reader who types the English heading they know from a screenshot or a friend
+      // got nothing. The language pass keeps the English it translated each heading from, the same way it does for
+      // section links and help questions (rounds 9179 and 9198), and the row carries both.
       var seenH = {};
       Array.prototype.forEach.call(document.querySelectorAll("h2, h3, h4"), function (h) {
         var t = (h.textContent || "").replace(/\s+/g, " ").replace(/[\u2605\u2606\ud83d\udccc]/g, "").trim();
@@ -83816,7 +83822,8 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         if (!box) return;
         seenH[t] = 1;
         var id = box.id;
-        out.push({ label: t, kw: t, group: "Cards", key: "head:" + id, run: jump("#" + id) });
+        var en9220 = (h.getAttribute && h.getAttribute("data-en5975")) || "";
+        out.push({ label: t, kw: t + (en9220 ? " " + en9220 : ""), group: "Cards", key: "head:" + id, run: jump("#" + id) });
       });
     })();
     var deduped8404 = dedupe8402(out);
