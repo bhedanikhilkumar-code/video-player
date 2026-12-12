@@ -76411,8 +76411,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   function paintSubNote443() {
     if (!subMsg) return;
     if (!subNote443) { subMsg.textContent = ""; return; }
-    var line = subNote443.kind === "loaded" ? T("Subtitles loaded: ") + subNote443.name : T(subNote443.kind);
     var ex = subNote443.extra || {};
+    // Round 9256 (w2): the own-subtitle row says how many lines a file brought ("Subtitles loaded: x.vtt (2 lines)")
+    // and this row never did, so the same file told a person two different things depending on which row loaded it.
+    // The count is known once the browser has parsed the cues, which is also when the shape counts are worked out.
+    var line = subNote443.kind === "loaded"
+      ? (typeof ex.n === "number" && window.__vpLoadedLine9152 ? window.__vpLoadedLine9152(subNote443.name, ex.n) : T("Subtitles loaded: ") + subNote443.name)
+      : T(subNote443.kind);
     if (ex.past) line += " " + window.__vpCountLine("1 line starts after the video ends.", "{n} lines start after the video ends.", ex.past, { n: ex.past });
     if (ex.back) line += " " + window.__vpCountLine("1 line ends before it starts.", "{n} lines end before they start.", ex.back, { n: ex.back });
     if (ex.blank) line += " " + window.__vpCountLine("1 line has no text.", "{n} lines have no text.", ex.blank, { n: ex.blank });
@@ -76515,7 +76520,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         if (!cues || !cues.length) return;
         var shapes9230 = window.__vpShapes9230 ? window.__vpShapes9230(cues, vid.duration) : { past: 0, back: 0 };
         var past9225 = shapes9230.past, back9225 = shapes9230.back, blank9225 = shapes9230.blank;
-        if (past9225 || back9225 || blank9225) setSubNote443("loaded", f.name, { past: past9225, back: back9225, blank: blank9225 });
+        setSubNote443("loaded", f.name, { n: cues.length, past: past9225, back: back9225, blank: blank9225 });
       };
       if (subTrack.addEventListener) subTrack.addEventListener("load", noteCues9225);
       setTimeout(noteCues9225, 400);
@@ -87422,6 +87427,9 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     return T(n === 1 ? "Subtitles loaded: {name} ({n} line)" : "Subtitles loaded: {name} ({n} lines)")
       .replace("{name}", name).replace("{n}", String(n));
   }
+  // Round 9256 (w2): the <track> row says the same sentence now, so it asks the same builder rather than keeping a
+  // second copy of it that could drift.
+  window.__vpLoadedLine9152 = loadedLine9152;
   function paint() {
     up.textContent = T("📄 Own subtitle file");
     var en = entry();
