@@ -559,10 +559,15 @@ nobody else should spend a round on them.
 
 | test | cause | owner |
 | --- | --- | --- |
-| `round6014-remembered-timing-says-so.browser.cjs` | its fixture regenerates its own timestamp, so the pin can never pass and has been proving nothing | unknown |
+| `round8109-remembered-says-so.browser.cjs` | `page.goto` to localhost:8443 times out before any assertion; red at an older base too | unowned |
+| `round8110-sync-row-says-remembered.browser.cjs` | `page.goto` to localhost:8443 times out before any assertion; red at an older base too | unowned |
 | `round3490w4-focus-ring-inside-clip.browser.cjs` | focus-ring pixel test | worker 4 |
-| `round8109-remembered-says-so.browser.cjs` | `page.goto` timeout to the harness page, before any assertion | unknown |
-| `round8110-sync-row-says-remembered.browser.cjs` | `page.goto` timeout to the harness page, before any assertion | unknown |
+
+Fixed, with the reason it was red and the proof it can now fail:
+
+| test | was | fixed by |
+| --- | --- | --- |
+| `round6014-remembered-timing-says-so.browser.cjs` | its fixture regenerated its own timestamp, so the pin could never pass and had been proving nothing | worker 2: the fixture is built in-page with a pinned `lastModified` so the seed survives the reload the test makes; proved the pin can fail by removing the offset save in a scratch worktree and watching it go red. Merge `fd3553e` |
 
 A cheap measure of the wider problem, run once: of 6007 test files, **none**
 carry neither an assertion nor a failure path once helper modules and the several
