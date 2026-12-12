@@ -511,3 +511,13 @@ for that ink: for dark text the darkest surface, for light text the lightest. Pu
 black or pure white is not a bound if the app cannot produce it there. This
 belongs with the paint-is-the-measurement rule - a number means nothing until the
 thing it was measured against is named.
+
+**Before any browser run, syntax-check every script block in the patched file.**
+A page that never boots can be your own patch: two rounds read boot timeouts
+as contention when the real cause was a dropped comma in a replaced translation
+row, which broke the whole script block so the page never parsed. The check is
+cheap and needs no browser - split index.html on its script blocks and run
+`node --check` on each one, 96 blocks in about a second, and a broken patch fails
+at its own block with a line number. A boot timeout is a symptom, not a
+diagnosis, and "the box is saturated" is the wrong conclusion until the patch
+parses. This sits next to the boot-signal rule.
