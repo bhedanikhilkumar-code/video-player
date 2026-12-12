@@ -74677,7 +74677,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     try { localStorage.setItem(EMB_KEY, JSON.stringify(done)); } catch (e) {}
     return false;
   };
-  function chFmt(t) { t = Math.max(0, Math.floor(t)); var m = Math.floor(t / 60), s = t % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
+  // Round 8819: the chapter list was the last clock in the local player that counted past an hour in minutes.
+  // Measured on a 1:01:40 file with a chapter at the end: the row read "61:40 - Chapter 2" under a bar reading
+  // "1:01:40 / 1:01:40", and the row's own aria names ("Loop this chapter 61:40", "Rename chapter 61:40") said it
+  // too, as did "Chapter added at" and the copied chapter list. It asks the player's one clock now.
+  function chFmt(t) { t = Math.max(0, Math.floor(t)); return (typeof window.__vpClock8816 === "function") ? window.__vpClock8816(t, false) : (Math.floor(t / 60) + ":" + ((t % 60) < 10 ? "0" : "") + (t % 60)); }
   function chRender() {
     if (!chList) return;
     chList.textContent = "";
