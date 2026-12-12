@@ -115,6 +115,16 @@ const PAIR_RULES = [
   },
 ];
 
+PAIR_RULES.push({
+  name: 'Favourites list',
+  english: /favourite/i,
+  notEnglish: /choice|pick|reset|settings/i,
+  bad: /પસંદગી/,
+  why: 'the list the chips call મનપસંદ was called પસંદગી in nineteen lines, so the reader was pointed at a name no '
+    + 'button shows (round 8192). Rows where પસંદગી is the ordinary word for a choice - a daily pick, the '
+    + 'downloader choices in the reset sentence - are left alone, because there it is right',
+});
+
 const guCount = entries.filter((e) => GUJARATI.test(e.gu)).length;
 assert.ok(guCount > 3000, 'the guard is reading Gujarati text at all: ' + guCount + ' values');
 
