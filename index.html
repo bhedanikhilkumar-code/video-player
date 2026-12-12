@@ -17744,6 +17744,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // the box has text and comes back with its own numbers when the box empties.
     var finLine8951 = $("histFinLine");
     if (finLine8951) finLine8951.hidden = !!q || lib.hist.length < 2;
+    // Round 8952: the queue's own "2 videos in queue" and Watch later's "Total length" count the
+    // whole list, so beside a search showing one row they read as the search's own count - the same
+    // two numbers under one word as the finished line. They step aside with it, on the rule round 5652
+    // set for the stat badges: a line that describes the list goes quiet while the box has text.
+    ["queueTime", "laterTime"].forEach(function (id8952) {
+      var el8952 = $(id8952); if (!el8952) return;
+      el8952.hidden = q ? true : !String(el8952.textContent || "").trim();
+    });
     // Round 5623: the pass above hands every list its plain rows back, but a list folded
     // into channel groups keeps that plain list hidden and shows the group box instead -
     // with a scope picked the page showed both at once. Each grouping repaints itself here
