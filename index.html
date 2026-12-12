@@ -22000,7 +22000,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var ppSecs7516 = Math.floor((ppSum8546 > 0 ? ppSum8546 : stats.total) / stats.plays);
       var ppOk = hasAny && stats.plays >= 3 && ppSecs7516 > 0;
       ppEl.hidden = !ppOk;
-      ppEl.textContent = !ppOk ? "" : T("Average per play") + ": " + fmtWatch(ppSecs7516) + " \u00b7 " + stats.plays + " " + (stats.plays === 1 ? T("play") : T("plays"));
+      // Round 8547: round 8546 made this average YouTube-only, and the count beside it still read "4 plays"
+      // while the total line directly above says "4 YouTube plays" - the same count named two ways on one card,
+      // and the bare one now also the less accurate of the two. The count names its source, like the total's.
+      ppEl.textContent = !ppOk ? "" : T("Average per play") + ": " + fmtWatch(ppSecs7516) + " \u00b7 " + stats.plays + " " + T("YouTube") + " " + (stats.plays === 1 ? T("play") : T("plays"));
     }
     // Best day in Watch stats (round 221 new 5): the week comparison says how this week is
     // going and the calendar shows the shape, but neither answers the simple question - what
