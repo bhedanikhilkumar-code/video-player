@@ -53618,6 +53618,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "That file is too large for subtitles (600 KB max).": ["वह फ़ाइल सबटाइटल के लिए बहुत बड़ी है (अधिकतम 600 KB).", "તે ફાઇલ સબટાઇટલ માટે બહુ મોટી છે (મહત્તમ 600 KB)."],
     "No subtitle lines found in that file.": ["उस फ़ाइल में सबटाइटल लाइनें नहीं मिलीं.", "તે ફાઇલમાં સબટાઇટલ લાઇનો ન મળી."],
     "Subtitles loaded: {name} ({n} lines)": ["सबटाइटल लोड हुई: {name} ({n} लाइनें)", "સબટાઇટલ લોડ થઈ: {name} ({n} લાઇનો)"],
+    // Round 9152 (w2): a one-line file read "Subtitles loaded: x.vtt (1 lines)". The singular uses the
+    // same words as the plural above, one line instead of lines.
+    "Subtitles loaded: {name} ({n} line)": ["सबटाइटल लोड हुई: {name} ({n} लाइन)", "સબટાઇટલ લોડ થઈ: {name} ({n} લાઇન"],
     "Timing shifted by {n}s": ["समय {n}s से सरकाया", "સમય {n}s થી સરકાવ્યો"],
     "Subtitles file stays in this tab only - nothing is uploaded.": ["सबटाइटल फ़ाइल सिर्फ इस टैब में रहती है - कुछ भी अपलोड नहीं होता.", "સબટાઇટલ ફાઇલ ફક્ત આ ટૅબમાં રહે છે - કંઈપણ અપલોડ થતું નથી."],
     "File could not be read.": ["फ़ाइल पढ़ी नहीं जा सकी.", "ફાઇલ વાંચી શકાઈ નહીં."]
@@ -74672,7 +74675,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var cur = (lp.ccBg === "none" || lp.ccBg === "solid") ? lp.ccBg : "";
     var lab = document.createElement("div"); lab.className = "label"; lab.id = "lpSubBgLab";
     var row = document.createElement("div"); row.id = "lpSubBgs";
-    function paint() {
+    // Round 9152 (w2): three places wrote the loaded line - this paint, the row's own message and the
+  // toast - and none of them had a singular, so a one-line file read "(1 lines)". One builder now, so
+  // the next place that wants the sentence asks for it instead of copying it.
+  function paint() {
       var root = document.documentElement; root.classList.remove("lp-bg-none", "lp-bg-solid"); if (cur) root.classList.add("lp-bg-" + cur);
       lab.textContent = T("Subtitle background");
       [].forEach.call(row.children, function (c, i) { c.textContent = T(BG[i][1]); var on = c.dataset.value === cur; c.classList.toggle("active", on); c.setAttribute("aria-pressed", String(on)); });
@@ -86104,6 +86110,10 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     return cues.slice(0, 6000);
   }
   function entry() { return curVid && store[curVid] ? store[curVid] : null; }
+  function loadedLine9152(name, n) {
+    return T(n === 1 ? "Subtitles loaded: {name} ({n} line)" : "Subtitles loaded: {name} ({n} lines)")
+      .replace("{name}", name).replace("{n}", String(n));
+  }
   function paint() {
     up.textContent = T("📄 Own subtitle file");
     var en = entry();
@@ -86139,7 +86149,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     offBtn.setAttribute("aria-pressed", shown ? "true" : "false");
     if (window.__vpSubSync314Mirror) window.__vpSubSync314Mirror(en ? en.off : null);
     if (!en) { msg.dataset.for = ""; msg.textContent = T(refuse314 || "Subtitles file stays in this tab only - nothing is uploaded."); ov.hidden = true; lastLine = ""; }
-    else if (!msg.textContent || msg.dataset.for !== curVid) { msg.dataset.for = curVid; msg.textContent = T("Subtitles loaded: {name} ({n} lines)").replace("{name}", en.name).replace("{n}", en.cues.length); }
+    else if (!msg.textContent || msg.dataset.for !== curVid) { msg.dataset.for = curVid; msg.textContent = loadedLine9152(en.name, en.cues.length); }
   }
   // Round 8101 new (w2): the sync row and the F6/F7/F8 keys cannot see this store - they read the
   // video's <track>, which a local file does not have - so they drive this file's timing through
@@ -86280,8 +86290,8 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       // read "+1.0 s" with nothing saying why, while the <track> path's own wording is "Subtitles
       // shifted by +1.0 s. (Remembered for this file.)". It says so here too.
       var rem8109 = store[curVid].off ? " " + T("(Remembered for this video.)") : "";
-      if (rem8109) { msg.dataset.for = curVid; msg.textContent = T("Subtitles loaded: {name} ({n} lines)").replace("{name}", store[curVid].name).replace("{n}", cues.length) + rem8109; }
-      toast(T("Subtitles loaded: {name} ({n} lines)").replace("{name}", store[curVid].name).replace("{n}", cues.length) + rem8109);
+      if (rem8109) { msg.dataset.for = curVid; msg.textContent = loadedLine9152(store[curVid].name, cues.length) + rem8109; }
+      toast(loadedLine9152(store[curVid].name, cues.length) + rem8109);
     };
     rd.onerror = function () { refuse314 = "File could not be read."; msg.dataset.for = ""; msg.textContent = T(refuse314); toast(T(refuse314)); };
     rd.readAsArrayBuffer(f);
