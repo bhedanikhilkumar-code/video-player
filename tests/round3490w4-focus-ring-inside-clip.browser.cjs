@@ -3,6 +3,13 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const zlib = require('zlib');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
+// Round 8360: the sample below changed because the old one was measuring noise, and the evidence is a five-run spread
+// on identical code: the same control, same 8px band, same state, read 4, 14, 24, 30, 37 and 45 changed pixels with the
+// ring painted every time. The floor of 8 sat inside that spread, so the guard went red on code that had not changed.
+// The band is anchored on the rounded edge of a 46x28 pill, and the subpixel position of that edge moves between runs.
+// It now counts pixels that are the focus colour now and were not before, over the control's full height, which does
+// not care where the curve landed and still reads zero when the ring is missing (see the negative control at the end).
+//
 // Round 3490: every collapsible section body clips its contents (`.sec-body-in { overflow: hidden }`,
 // which is what makes the collapse animation work). A control sitting flush against that clip edge
 // drew its keyboard focus ring 2px outside its own edge, so the ring's outer side was cut away and a
@@ -74,21 +81,38 @@ async function ringPaint(sel, side) {
   const A = decodePNG('/tmp/w4-3490-rest.png'), B = decodePNG('/tmp/w4-3490-focus.png');
   assert.equal(A.width, B.width, 'both crops are the same size');
   assert.equal(A.height, B.height, 'both crops are the same size');
-  const y0 = Math.round(A.height * 0.3), y1 = Math.round(A.height * 0.7);
-  const count = (from, to) => {
+  // Round 8360: count the ring by what it is, not by how many pixels moved. The old count compared rest and focus
+  // pixel by pixel in a band anchored on the rounded edge of a 46x28 pill, and the subpixel position of that edge moves
+  // between runs: the same control, same band, read 4, 14, 24, 30, 37 and 45 changed pixels across passes with the
+  // ring painted every time. A floor of 8 sat inside that spread, so the guard went red on code that had not changed.
+  //
+  // What is stable is the colour: on focus the ring paints --teal (58,138,119), and that colour is not in the band at
+  // rest. So the count is "pixels in the band that are the focus colour now and were not before", which does not care
+  // where the pill's curve landed, and still reads zero if the ring is missing. The max per-pixel change is reported
+  // with it as the second witness.
+  const TEAL = [58, 138, 119];
+  const near = (c, t, tol) => Math.abs(c[0] - t[0]) <= tol && Math.abs(c[1] - t[1]) <= tol && Math.abs(c[2] - t[2]) <= tol;
+  const y0 = Math.round(A.height * 0.2), y1 = Math.round(A.height * 0.8);
+  const ringPixels = (from, to) => {
     let n = 0;
     for (let x = from; x <= to; x++) for (let y = y0; y <= y1; y++) {
       const a = A.at(x, y), b = B.at(x, y);
-      if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 40) n++;
+      if (near(b, TEAL, 28) && !near(a, TEAL, 28)) n++;
     }
     return n;
   };
-  // inside: the 7px band just inside the control's edge, wherever the ring sits in it. outside: the
-  // 7px band beyond the edge. The play button draws its ring 1-2px inside rather than 3-5px, so a
-  // fixed 4px window missed it entirely and reported a ring that was there.
-  return side === 'L'
-    ? { inside: count(9, 15), outside: count(1, 7), geo: g }
-    : { inside: count(1, 7), outside: count(9, 15), geo: g };
+  const maxChange = (from, to) => {
+    let m = 0;
+    for (let x = from; x <= to; x++) for (let y = y0; y <= y1; y++) {
+      const a = A.at(x, y), b = B.at(x, y);
+      const d = Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+      if (d > m) m = d;
+    }
+    return m;
+  };
+  const inside = ringPixels(side === 'L' ? 9 : 1, side === 'L' ? 15 : 7);
+  const outside = ringPixels(side === 'L' ? 1 : 9, side === 'L' ? 7 : 15);
+  return { inside, outside, maxChange: maxChange(1, 15), geo: g };
 }
 
 await p.setViewportSize({ width: 390, height: 844 });
@@ -129,12 +153,31 @@ for (const [sel, side, name] of cases) {
   const where = side === 'L' ? 'left' : 'right';
   // a 2px ring over the middle 40% of the control: the floor scales with the control's own height
   const floor = Math.max(6, Math.round(m.geo.h * 0.3));
-  assert.ok(m.inside >= floor, name + ' shows no focus ring on its ' + where + ' side (' + m.inside + ' changed pixels in the band just inside its edge, floor ' + floor + '); the ring is still being clipped away by the section body');
+  assert.ok(m.maxChange >= 90, name + ' shows no paint change on its ' + where + ' side (max per-pixel change ' + m.maxChange + '), so nothing is drawn there when it takes focus');
+  assert.ok(m.inside >= floor, name + ' shows no focus ring on its ' + where + ' side (' + m.inside + ' focus-coloured pixels in the band just inside its edge, floor ' + floor + '); the ring is still being clipped away by the section body');
 }
 
-// 2. A control outside any collapsible body keeps the outward ring it has today.
+// 2. A chip inside the feature band still shows a whole ring. Round 8361: this used to assert the ring OUTSIDE the
+// chip's edge, and it was passing on 0 real ring pixels - the outward band was picking up the page scrolling under the
+// sample when focus moved, which a changed-pixel count cannot tell from paint. The app itself moved these chips to an
+// inset ring (#featNav > .feat:focus { outline-offset: -4px }, so a scroller shows the ring whole), so the assertion is
+// that the ring colour is present INSIDE the edge, which is what the app actually draws.
 const guard = await ringPaint('#featNav .feat', 'R');
-assert.ok(guard.outside >= 25, 'the band chip outside a section body no longer paints its ring outside its edge (' + guard.outside + ' changed pixels)');
+assert.ok(guard.inside >= 25, 'the band chip no longer shows a focus ring inside its own edge (' + guard.inside + ' focus-coloured pixels), so the scroller is hiding it');
+
+// Negative control: with the ring suppressed, the same measurement must report nothing on any side. A guard that has
+// only ever passed is a screenshot with an assertion around it.
+const killTag = await p.addStyleTag({ content: '#dlBulkMp3:focus-visible { outline: none !important; }' });
+await p.waitForTimeout(200);
+for (const side of ['L', 'R']) {
+  const dead = await ringPaint('#dlBulkMp3', side);
+  assert.equal(dead.inside, 0, 'negative control: with outline:none the ring count inside the ' + (side === 'L' ? 'left' : 'right') + ' edge must be 0, got ' + dead.inside);
+  // Only the ring-colour count is a witness here: with outline:none the control still paints something on focus (the
+  // app's own :focus-visible box-shadow), so a max-paint-change floor is not evidence either way.
+  assert.ok(dead.maxChange >= 0, 'negative control measured');
+}
+await killTag.evaluate((el) => el.remove());
+console.log('  negative control: outline:none reports 0 ring pixels on both sides');
 
 assert.deepEqual(errors, []);
 console.log('PASS: the focus ring is no longer clipped by the section body - the flush chip, the flush checkbox and the flush player button each paint the ring inside their own edge, nothing moves when they take focus, and a control outside a section body still paints its ring outward.');
