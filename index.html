@@ -46054,6 +46054,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + ".lpa-sheet281 .lpa-title{margin:0 0 4px;font-weight:600;font-size:14px;line-height:1.35;max-height:2.7em;overflow:hidden}"
       + ".lpa-sheet281 .lpa-btn{width:100%;text-align:left;justify-content:flex-start}"
       + ".lpa-sheet281 .lpa-cancel{opacity:.85}/* Round 8721: the long-press action sheet is a bottom sheet with seven actions, and at 320x160 it is 468px tall on a 160px screen anchored 18px up from the bottom - it sat at top -326, so the first three actions were above the screen and nothing scrolled. Below 200px of width or height it is capped to the screen and scrolls inside itself, so every action and Cancel can be reached. */@media (max-width:200px),(max-height:200px){.lpa-sheet281{max-height:calc(100dvh - 24px);overflow:auto}}"
+      + "/* Round 9112: the cap above reaches only 200px of width or height, and a phone held sideways is 844x390 - neither condition matches, so the sheet kept its 435px height inside a 390px viewport and its top 63px, the title and the top of the first action, sat above the screen edge. Measured on merged main 3ba2a6eb: 449 tall at 377..826 in portrait, 435 tall at -63..372 rotated. The cap now applies whenever the sheet would be taller than the viewport. */"
+      + ".lpa-sheet281{max-height:calc(100vh - 36px);overflow:auto;max-height:calc(100dvh - 36px)}"
       + "html.high-contrast .lpa-sheet281{background:#000;border-color:#fff}"
       + "@media (prefers-reduced-motion:reduce){.lpa-sheet281{transition:none}}";
     document.head.appendChild(st);
