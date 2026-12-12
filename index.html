@@ -21861,7 +21861,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // printed side by side invited a division that no longer means anything. One word makes the count name its own
     // source. The brand is the same in all three languages, so the only translated word is the one already there.
     if (stats.plays > 0) totParts3485.push(stats.plays + " " + T("YouTube") + " " + (stats.plays === 1 ? T("play") : T("plays")));
-    if (ids.length) totParts3485.push(ids.length + " " + (ids.length === 1 ? T("video") : T("videos")));
+    // Round 8550: the same split one word over. The time includes local files, while the video count is
+    // YouTube-only - a local file has a name and a size but no row - so "2 videos" read as every video the
+    // device had watched. It names its source like the plays count beside it.
+    if (ids.length) totParts3485.push(ids.length + " " + T("YouTube") + " " + (ids.length === 1 ? T("video") : T("videos")));
     total.textContent = totParts3485.length ? totParts3485.join(" \u00b7 ") : T("Nothing counted yet. Watch a video and your stats appear here.");
     pruneDays();
     var hasAny = !(stats.plays === 0 && !ids.length);
