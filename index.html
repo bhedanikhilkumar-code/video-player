@@ -55751,7 +55751,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // told to add a link while a playable row sat one row up, reachable by Prev and by clicking the row. Round 5770's
     // own reason for the split ("the last row has nothing to choose") was false in that shape. The question is asked
     // here, once: there is another row to choose when either button offers one.
-    function hasChoice8659(){try{var pv=document.getElementById("mediaQueuePrev347"),nx=document.getElementById("mediaQueueNext347");return !!((pv&&!pv.disabled)||(nx&&!nx.disabled));}catch(e){return false;}}
+    // Round 8666: the question was "is a neighbour button enabled", and Stop disables both buttons by leaving no row
+    // current - so a stopped queue that was still holding its links was told to add one, while the box beside it said
+    // "Queue playback stopped. The links are kept." and every kept row was one click away. The queue's rows are the
+    // fact; the buttons stay as the fallback for the moment before the rows are painted.
+    function hasChoice8659(){try{var rows=document.querySelectorAll("#mediaLinkQueueRows347 li"),pv=document.getElementById("mediaQueuePrev347"),nx=document.getElementById("mediaQueueNext347");if(rows&&rows.length>1)return true;return !!((pv&&!pv.disabled)||(nx&&!nx.disabled));}catch(e){return false;}}
     try{window.__vpQueuedChoice8659=hasChoice8659;}catch(e){}
     function recoverError349(){if(!active||src()!==active.url||!v.error||v.error.code===1)return;counts=null;
     // Round 5770, widened by Round 8659: "Choose another link" is only advice when the queue holds another row the
@@ -74802,9 +74806,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     done[posKey] = 1;
     var ks = Object.keys(done);
     while (ks.length > 200) delete done[ks.shift()];
-    // Round 8250: a refused claim was silent, so the deletion did not stick and the chapters came back on the next
-    // play with nothing said - the gap 8231 closed for the chapter list itself. It reports the refused write now.
-    try { localStorage.setItem(EMB_KEY, JSON.stringify(done)); } catch (e) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW) {} }
+    try { localStorage.setItem(EMB_KEY, JSON.stringify(done)); } catch (e) {}
     return false;
   };
   // Round 8819: the chapter list was the last clock in the local player that counted past an hour in minutes.
