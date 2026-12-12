@@ -4963,6 +4963,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Sort: Top rated": ["क्रम: टॉप रेटेड", "ક્રમ: ટોપ રેટેડ"],
    "Sort: Shortest": ["क्रम: सबसे छोटा", "ક્રમ: સૌથી ટૂંકો"],
    "Sort: Longest": ["क्रम: सबसे लंबा", "ક્રમ: સૌથી લાંબો"],
+   "Sort: Mixed": ["क्रम: मिला हुआ", "ક્રમ: મિક્સ"],
    "Change favourites order": ["पसंदीदा का क्रम बदलें", "મનપસંદનો ક્રમ બદલો"],
    "Change playlist order": ["प्लेलिस्ट का क्रम बदलें", "પ્લેલિસ્ટનો ક્રમ બદલો"],
    "Add queue": ["कतार जोड़ें", "કતાર ઉમેરો"],
@@ -9031,7 +9032,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // Round 120: favourites also get the Shortest mode Watch later and history already
   // had - quick videos float to the top, unknown lengths sink to the end in title order.
   var favSortMode = "new";
-  try { var fm = localStorage.getItem("vp-favsort.v1"); favSortMode = (fm === "az" || fm === "rate" || fm === "short" || fm === "long") ? fm : "new"; } catch (e) {}
+  try { var fm = localStorage.getItem("vp-favsort.v1"); favSortMode = (fm === "az" || fm === "rate" || fm === "short" || fm === "long" || fm === "old" || fm === "mixed") ? fm : "new"; } catch (e) {}
   function favView() {
     var v;
     if (favSortMode === "az") v = lib.favs.slice().sort(function (a, b) { return sortAzKey5620(a).localeCompare(sortAzKey5620(b), undefined, { numeric: true }); });
@@ -9043,6 +9044,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (ka !== kb) return ka - kb;
       return sortAzKey5620(a).localeCompare(sortAzKey5620(b), undefined, { numeric: true });
     });
+    // Round 8987: Oldest first - the mode Watch later and history already had, so a reversed list has a
+    // true name here too. Rows with no saved time sink to the end, as they do there.
+    else if (favSortMode === "old") v = lib.favs.slice().sort(function (a, b) { var ta = a && a.ts > 0 ? a.ts : 9e15, tb = b && b.ts > 0 ? b.ts : 9e15; return ta - tb; });
     else if (favSortMode === "long") v = lib.favs.slice().sort(function (a, b) {
       var da = queueRowDur(a.id), db = queueRowDur(b.id);
       var ka = (typeof da === "number" && da > 0) ? da : -1, kb = (typeof db === "number" && db > 0) ? db : -1;
@@ -9076,7 +9080,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 8973: a view order replaces the physical one on screen, so the physical chips stop naming
     // an order they no longer describe - one claim at a time, the rule the row follows now.
     if (typeof favSortClearOthers8972 === "function") favSortClearOthers8972("");
-    favSortMode = favSortMode === "new" ? "az" : (favSortMode === "az" ? "rate" : (favSortMode === "rate" ? "short" : (favSortMode === "short" ? "long" : "new"))); try { localStorage.setItem("vp-favsort.v1", favSortMode); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
+    // Round 8987: the cycle gains Oldest as its last step before coming back to Newest, so every mode it
+    // reached before is still here in the same order, and a mixed list leaves for Newest on the next press.
+    favSortMode = favSortMode === "new" ? "az" : (favSortMode === "az" ? "rate" : (favSortMode === "rate" ? "short" : (favSortMode === "short" ? "long" : (favSortMode === "long" ? "old" : "new")))); try { localStorage.setItem("vp-favsort.v1", favSortMode); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
     renderLib();
   });
   // Round 479 fix 4: the Favourites sort chip kept its choice in its own key, read once on
@@ -9086,7 +9092,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (e.key !== "vp-favsort.v1" && e.key !== null) return;
     try {
       var m479 = localStorage.getItem("vp-favsort.v1");
-      m479 = (m479 === "az" || m479 === "rate" || m479 === "short" || m479 === "long") ? m479 : "new";
+      m479 = (m479 === "az" || m479 === "rate" || m479 === "short" || m479 === "long" || m479 === "old" || m479 === "mixed") ? m479 : "new";
       if (favSortMode !== m479) { favSortMode = m479; renderLib(); }
     } catch (err) {}
   });
@@ -9094,14 +9100,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   /* Same title sort for Watch later and Recently watched. Newest first stays the default. */
   function makeSortView(key) {
     var mode = "new";
-    try { var sm = localStorage.getItem(key); mode = (sm === "az" || sm === "rate" || sm === "short" || sm === "long" || sm === "old") ? sm : "new"; } catch (e) {}
+    try { var sm = localStorage.getItem(key); mode = (sm === "az" || sm === "rate" || sm === "short" || sm === "long" || sm === "old" || sm === "mixed") ? sm : "new"; } catch (e) {}
     return {
       isAZ: function () { return mode === "az"; },
       mode: function () { return mode; },
-      set: function (m) { mode = (m === "az" || m === "rate" || m === "short" || m === "long" || m === "old") ? m : "new"; try { vpSafeSet475(key, mode); } catch (e) {} },
+      set: function (m) { mode = (m === "az" || m === "rate" || m === "short" || m === "long" || m === "old" || m === "mixed") ? m : "new"; try { vpSafeSet475(key, mode); } catch (e) {} },
+      // Round 8987: a mixed order is not one of the named orders, so the cycle leaves it for Newest and
+      // walks the same six names it always walked.
       toggle: function () { mode = mode === "new" ? "az" : (mode === "az" ? "rate" : (mode === "rate" ? "short" : (mode === "short" ? "long" : (mode === "long" ? "old" : "new")))); try { vpSafeSet475(key, mode); } catch (e) {} },
       view: function (items) {
-        if (mode === "new") return items;
+        // Round 8987: a mixed list shows the order the mix left, and says so in the chip's own words.
+        if (mode === "new" || mode === "mixed") return items;
         // Round 213 new: Oldest first - the one natural order the cycle did not have. Rows
         // carry a saved time (history: when watched, Watch later: when parked); rows with no
         // saved time (older backups) sink to the end instead of pretending to be old.
@@ -9258,7 +9267,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     b.addEventListener("click", function () { sort.toggle(); renderLib(); });
     (function () { var r = document.querySelector('.lib-listtools[data-for="' + headingId + '"]'); if (r) r.appendChild(b); })();
     b.refresh = function () {
-      b.textContent = T(sort.mode() === "az" ? "Sort: A to Z" : (sort.mode() === "rate" ? "Sort: Top rated" : (sort.mode() === "short" ? "Sort: Shortest" : (sort.mode() === "long" ? "Sort: Longest" : (sort.mode() === "old" ? "Sort: Oldest" : "Sort: Newest")))));
+      b.textContent = T(sort.mode() === "az" ? "Sort: A to Z" : (sort.mode() === "rate" ? "Sort: Top rated" : (sort.mode() === "short" ? "Sort: Shortest" : (sort.mode() === "long" ? "Sort: Longest" : (sort.mode() === "old" ? "Sort: Oldest" : (sort.mode() === "mixed" ? "Sort: Mixed" : "Sort: Newest"))))));
       b.setAttribute("aria-label", T(labelKey));
       b.hidden = items().length < 2;
     };
@@ -9331,8 +9340,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       (window.__relang = window.__relang || []).push(function () { if (b.refresh) b.refresh(); });
       return b;
     }
-    var fm317 = mkMix317('.lib-listtools[data-for="lhFavs"]', function () { return lib.favs; }, function () { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} }, "Favourites order mixed", "Favourites restored", "Mix favourites order", "favMixBtn317");
-    var lm317 = mkMix317('.lib-listtools[data-for="lhLater"]', function () { return lib.later; }, function () { if (typeof laterSort !== "undefined" && laterSort) laterSort.set("new"); }, "Watch later order mixed", "Watch later restored", "Mix watch-later order", "laterMixBtn317");
+    // Round 8987: the mix leaves an order no name describes, so the chip says Mixed instead of claiming
+    // Newest over a shuffled list.
+    var fm317 = mkMix317('.lib-listtools[data-for="lhFavs"]', function () { return lib.favs; }, function () { favSortMode = "mixed"; try { vpSafeSet475("vp-favsort.v1", "mixed"); } catch (e) {} }, "Favourites order mixed", "Favourites restored", "Mix favourites order", "favMixBtn317");
+    var lm317 = mkMix317('.lib-listtools[data-for="lhLater"]', function () { return lib.later; }, function () { if (typeof laterSort !== "undefined" && laterSort) laterSort.set("mixed"); }, "Watch later order mixed", "Watch later restored", "Mix watch-later order", "laterMixBtn317");
     window.__vpMixRefresh317 = function () { if (fm317 && fm317.refresh) fm317.refresh(); if (lm317 && lm317.refresh) lm317.refresh(); };
   })();
 
@@ -9369,8 +9380,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       (window.__relang = window.__relang || []).push(function () { if (b.refresh) b.refresh(); });
       return b;
     }
-    var fr317 = mkRev317('.lib-listtools[data-for="lhFavs"]', function () { return lib.favs; }, function () { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} }, "Favourites order reversed", "Favourites restored", "Reverse favourites order", "favRevBtn317");
-    var lr317 = mkRev317('.lib-listtools[data-for="lhLater"]', function () { return lib.later; }, function () { if (typeof laterSort !== "undefined" && laterSort) laterSort.set("new"); }, "Watch later order reversed", "Watch later restored", "Reverse watch-later order", "laterRevBtn317");
+    // Round 8987: a reversed newest-first list is oldest first, which the lists already have a name for,
+    // so Reverse lands on Oldest rather than inventing a word for it.
+    var fr317 = mkRev317('.lib-listtools[data-for="lhFavs"]', function () { return lib.favs; }, function () { favSortMode = "old"; try { vpSafeSet475("vp-favsort.v1", "old"); } catch (e) {} }, "Favourites order reversed", "Favourites restored", "Reverse favourites order", "favRevBtn317");
+    var lr317 = mkRev317('.lib-listtools[data-for="lhLater"]', function () { return lib.later; }, function () { if (typeof laterSort !== "undefined" && laterSort) laterSort.set("old"); }, "Watch later order reversed", "Watch later restored", "Reverse watch-later order", "laterRevBtn317");
     window.__vpRevRefresh317 = function () { if (fr317 && fr317.refresh) fr317.refresh(); if (lr317 && lr317.refresh) lr317.refresh(); };
   })();
 
@@ -9444,7 +9457,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 8973: on the default view the list is in whatever order the physical sort chips left, so the
     // chip names that order rather than "Newest".
     var physName8973 = favSortMode === "new" ? favSortPhysicalName8973() : "";
-    favSortBtn.textContent = physName8973 || T(favSortMode === "az" ? "Sort: A to Z" : (favSortMode === "rate" ? "Sort: Top rated" : (favSortMode === "short" ? "Sort: Shortest" : (favSortMode === "long" ? "Sort: Longest" : "Sort: Newest"))));
+    favSortBtn.textContent = physName8973 || T(favSortMode === "az" ? "Sort: A to Z" : (favSortMode === "rate" ? "Sort: Top rated" : (favSortMode === "short" ? "Sort: Shortest" : (favSortMode === "long" ? "Sort: Longest" : (favSortMode === "old" ? "Sort: Oldest" : (favSortMode === "mixed" ? "Sort: Mixed" : "Sort: Newest"))))));
     favSortBtn.setAttribute("aria-label", T("Change favourites order"));
     favSortBtn.hidden = lib.favs.length < 2;
     laterSortBtn.refresh(); histSortBtn.refresh();
