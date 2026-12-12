@@ -7,6 +7,10 @@ require('./round538-harness.cjs')(async({p,c,errors})=>{
 // still enabled, and the same error text straight back. Two ends to check - a reload that
 // fails again has to say the reload failed, and a reload that never answers has to run to
 // its own end instead of hanging silently.
+// Round 8675: this test waited for "not supported|decoded|connection" in the panel, which was how a link failure read
+// before 8604/8662 rewrote the link sentences. It now reads the sentence the app actually produces, and it waits for
+// that same sentence instead of a word that no longer appears - the old wait simply ran out its 8 seconds and took
+// whatever was on screen, which is how a stale regex turns into a flaky test rather than a red one.
 await c.route('**/__hang5552.mp4',()=>{});
 try{
   const out=await p.evaluate(async()=>{
@@ -15,7 +19,7 @@ try{
     const cancel=()=>document.getElementById('recoveryCancel346');
     const retryBtn=()=>document.getElementById('recoveryRetry346');
     const wait=ms=>new Promise(r=>setTimeout(r,ms));
-    async function failed(){const s=Date.now();while(Date.now()-s<8000){if(/not supported|decoded|connection/i.test(msg()))break;await wait(100);}return msg();}
+    async function failed(){const s=Date.now();while(Date.now()-s<8000){if(/could not be played|not supported|decoded|connection/i.test(msg()))break;await wait(100);}return msg();}
     // 1. the reload fails again: the panel says the reload failed instead of going quiet.
     v.src=location.origin+'/__missing5552.mp4'; v.load();
     const first=await failed();
@@ -33,7 +37,8 @@ try{
     while(Date.now()-s<18000){if(/did not become ready/i.test(msg()))break;await wait(200);}
     return {first,again,quiet,during,after:msg(),afterCancelHidden:cancel().hidden};
   });
-  assert.ok(/not supported|decoded|connection/i.test(out.first),'the first failed load reports its error ('+JSON.stringify(out)+')');
+  assert.match(out.first,/This link could not be played\./,'the first failed load says the link could not be played ('+JSON.stringify(out)+')');
+  assert.match(out.first,/retry this source/,'and names the retry this test is about to press ('+JSON.stringify(out)+')');
   assert.ok(/reload failed/i.test(out.again.msg),'a retry that fails again says the reload failed ('+JSON.stringify(out)+')');
   assert.notEqual(out.again.msg,out.first,'pressing Retry changes what the panel says ('+JSON.stringify(out)+')');
   assert.equal(out.again.cancelHidden,true,'a retry that already ended offers no Cancel ('+JSON.stringify(out)+')');
