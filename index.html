@@ -54288,6 +54288,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "1 line starts after the video ends.": ["1 लाइन वीडियो खत्म होने के बाद शुरू होती है.", "1 લાઇન વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
     "{n} lines start after the video ends.": ["{n} लाइनें वीडियो खत्म होने के बाद शुरू होती हैं.", "{n} લાઇનો વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
     // Round 9229 (w2): a line whose words are all tags leaves nothing to draw, and the loader dropped it silently.
+    // Round 9259 (w2): the own row says how far its file has been shifted, so it does not describe the file as it was.
+    "Shifted by {s}": ["{s} से खिसका", "{s} થી ખસેડ્યું"],
     "1 line has no text.": ["1 लाइन में कोई टेक्स्ट नहीं है.", "1 લાઇનમાં કોઈ ટેક્સ્ટ નથી."],
     "{n} lines have no text.": ["{n} लाइनों में कोई टेक्स्ट नहीं है.", "{n} લાઇનોમાં કોઈ ટેક્સ્ટ નથી."],
     "1 line ends before it starts.": ["1 लाइन खत्म होने से पहले ही शुरू होती है.", "1 લાઇન પૂરી થવાના સમય પહેલાં જ શરૂ થાય છે."],
@@ -87411,6 +87413,16 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     }
     return out;
   };
+  // Round 9259 (w2): this row described the file as it was when it loaded - "Subtitles loaded: x.vtt (1 line)" - while
+  // the line under it said the file had been shifted. Two surfaces describing one file, one of them stale. The row
+  // carries the current shift now, read from the same entry the chips and the sync row read, so the number has one
+  // owner and both surfaces render it.
+  function shiftNote9259(en) {
+    var off = en && typeof en.off === "number" ? en.off : 0;
+    if (!off) return "";
+    var s = (off > 0 ? "+" : "\u2212") + Math.abs(off).toFixed(1) + " s";
+    return " \u00b7 " + T("Shifted by {s}").replace("{s}", s);
+  }
   function dropNote9229(en) {
     var d = (en && en.drop) || {}, out = "";
     if (d.past) out += " " + window.__vpCountLine("1 line starts after the video ends.", "{n} lines start after the video ends.", d.past, { n: d.past });
@@ -87490,7 +87502,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     offBtn.setAttribute("aria-pressed", shown ? "true" : "false");
     if (window.__vpSubSync314Mirror) window.__vpSubSync314Mirror(en ? en.off : null);
     if (!en) { msg.dataset.for = ""; msg.textContent = T(refuse314 || "Subtitles file stays in this tab only - nothing is uploaded."); ov.hidden = true; lastLine = ""; }
-    else if (!msg.textContent || msg.dataset.for !== curVid) { msg.dataset.for = curVid; msg.textContent = loadedLine9152(en.name, en.cues.length) + dropNote9229(en); }
+    else if (!msg.textContent || msg.dataset.for !== curVid) { msg.dataset.for = curVid; msg.textContent = loadedLine9152(en.name, en.cues.length) + shiftNote9259(en) + dropNote9229(en); }
   }
   // Round 8101 new (w2): the sync row and the F6/F7/F8 keys cannot see this store - they read the
   // video's <track>, which a local file does not have - so they drive this file's timing through
@@ -87513,7 +87525,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     var before = en.off;
     if (mode === "rel") en.off = Math.max(-60, Math.min(60, Math.round((en.off + d) * 10) / 10));
     else if (mode === "abs") en.off = Math.max(-60, Math.min(60, Math.round(d * 10) / 10));
-    if (en.off !== before) { paint(); subOffKeep314(en.off); repaint314(); }
+    if (en.off !== before) { msg.dataset.for = ""; paint(); subOffKeep314(en.off); repaint314(); }
     return { off: en.off, moved: en.off !== before };
   };
   // Round 8104 new (w2): the Save synced subtitles chip in the other row reads the <track> a local
@@ -87675,7 +87687,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       // read "+1.0 s" with nothing saying why, while the <track> path's own wording is "Subtitles
       // shifted by +1.0 s. (Remembered for this file.)". It says so here too.
       var rem8109 = store[curVid].off ? " " + T("(Remembered for this video.)") : "";
-      var drop9229 = dropNote9229(store[curVid]);
+      var drop9229 = shiftNote9259(store[curVid]) + dropNote9229(store[curVid]);
       if (rem8109 || drop9229) { msg.dataset.for = curVid; msg.textContent = loadedLine9152(store[curVid].name, cues.length) + drop9229 + rem8109; }
       toast(loadedLine9152(store[curVid].name, cues.length) + drop9229 + rem8109);
     };
@@ -87757,7 +87769,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   fwd.addEventListener("click", function () { shift314(0.5); });
   back5.addEventListener("click", function () { shift314(-5); });
   fwd5.addEventListener("click", function () { shift314(5); });
-  reset314.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = 0; paint(); subOffKeep314(0); repaint314();
+  reset314.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = 0; msg.dataset.for = ""; paint(); subOffKeep314(0); repaint314();
     if (window.__vpSubSyncApplyFrom314) window.__vpSubSyncApplyFrom314(0);
     toast(T("Timing shifted by {n}s").replace("{n}", "0.0")); });
   offBtn.addEventListener("click", function () { shown = !shown; if (!shown) { ov.hidden = true; lastLine = ""; } paint(); if (shown) repaint314(); /* Round 8141 (w2): turning them back on left the line hidden until the next timeupdate, so a paused file showed nothing and the chip said "on" */ toast(T(shown ? "Own subtitles: on" : "Own subtitles: off")); });
