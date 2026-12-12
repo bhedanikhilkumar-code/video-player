@@ -21695,15 +21695,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // It compares the whole seconds the card prints, so a gap the figures hide is no gap and a
         // gap they show is the one the percentage describes.
         else {
-          var twShown7519 = fmtWatchSeconds7515(twCmp8508), lwShown7519 = fmtWatchSeconds7515(lwSecs);
-          if (twShown7519 === lwShown7519) cmp = T("same as last week");
+          // Round 8531: raw seconds on this line too, with the figures left rounded.
+          if (twCmp8508 === lwSecs) cmp = T("same as last week");
           // Round 7643 fix: a week a minute ahead of a five hour week printed "0% more than last
           // week" - a comparison that reads as no change beside the figure it prints, which is that
           // minute. A gap under one percent says "<1%" now, the rule rounds 7517 and 7521 put on the
           // share rows and the finish rate, and the words carry the direction.
           else {
-            var wkPct7643 = Math.abs(Math.round((twShown7519 - lwShown7519) / lwShown7519 * 100));
-            cmp = (wkPct7643 === 0 ? T("<1%") : wkPct7643 + "%") + " " + T(twShown7519 > lwShown7519 ? "more than last week" : "less than last week");
+            var wkPct7643 = Math.abs(Math.round((twCmp8508 - lwSecs) / lwSecs * 100));
+            cmp = (wkPct7643 === 0 ? T("<1%") : wkPct7643 + "%") + " " + T(twCmp8508 > lwSecs ? "more than last week" : "less than last week");
           }
           // Round 8508: when only part of last week was tracked, the comparison names the days it
           // covers, so "same as last week" over three days is not read as a whole week.
@@ -21767,12 +21767,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // both sides beside a "+1%", and 890 s against 930 s printed "15 min" against "16 min"
         // with "-4%". The percentage counts the whole seconds the two totals print, so a
         // difference the figures do not show is 0% instead of a plus sign on nothing.
-        var curShown7519 = fmtWatchSeconds7515(curS), prevShown7519 = fmtWatchSeconds7515(prevS);
-        var pct = Math.round((curShown7519 - prevShown7519) / prevShown7519 * 100);
+        // Round 8531: the month line compares raw seconds as well, so a 3% gap between two months that
+        // both print "30 min" is 3% and not "+0%".
+        var pct = Math.round((curS - prevS) / prevS * 100);
         // Round 7643 fix: same gap on this line - 5 hr 1 min against 5 hr printed "+0%". When the
         // two figures differ but the percentage rounds to nothing it reads "+<1%" or "-<1%", so the
         // sign still says which way and the size never claims there was no change.
-        var pctTxt7643 = (pct === 0 && curShown7519 !== prevShown7519) ? (curShown7519 > prevShown7519 ? "+" : "-") + T("<1%") : (pct > 0 ? "+" : "") + pct + "%";
+        var pctTxt7643 = (pct === 0 && curS !== prevS) ? (curS > prevS ? "+" : "-") + T("<1%") : (pct > 0 ? "+" : "") + pct + "%";
         var mLoc2 = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
         mcmpEl.hidden = false;
         // Round 3456 fix: the compared days ran straight into the time with no separator, so the
@@ -21955,8 +21956,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // line called them "about the same" - two days of watching reported as none. The whole
         // seconds the sides print (round 7515) leave whole minutes exactly as they were and keep
         // the seconds under a minute.
+        // Round 8531: the figures stay rounded for reading and the percentage comes from the raw
+        // averages - 1770 s and 1829 s both print "30 min/day" and the line called a 3% gap "about the
+        // same". Same rule as the goal lines took in 8528 and 8529: print what reads well, compare what
+        // is true.
         var wdA = fmtWatchSeconds7515(wdSum / wdN), weA = fmtWatchSeconds7515(weSum / weN);
-        var wpct = wdA > 0 ? Math.round((weA - wdA) / wdA * 100) : 0;
+        var wdRaw8531 = wdSum / wdN, weRaw8531 = weSum / weN;
+        var wpct = wdRaw8531 > 0 ? Math.round((weRaw8531 - wdRaw8531) / wdRaw8531 * 100) : 0;
         // Round 3459 fix: the day counts printed as bare numbers in brackets ("weekends 25 min/day (2)"),
         // so nothing said what the 2 counted. Each count carries its word now, singular or plural.
         var weWord = " (" + weN + " " + (weN === 1 ? T("day") : T("days")) + ")", wdWord = " (" + wdN + " " + (wdN === 1 ? T("day") : T("days")) + ")";
