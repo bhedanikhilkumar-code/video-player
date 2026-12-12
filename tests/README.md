@@ -420,3 +420,18 @@ fixing the words - and land the same fix twice, or land one and silently revert
 the other. Write the report as "the copy chip, the average per play line" rather
 than "the average was wrong": the reader plus the line is what lets a second
 lane see the collision before both approve it.
+
+**A probe that changes the state to make a measurement stable can delete the
+layer that causes the defect.** Three rounds set reduced-effects for a steadier
+run, and reduced-effects sets `.btn::before { content: none }` - so each of them
+measured a state in which the failing sheen did not exist, and the defect lived
+in the default state nobody sampled. Measure what the person actually sees first,
+with nothing forced, and only then the forced states. If a harness sets a flag to
+make a run stable, it must also prove the defect with that flag off, or say in
+the test that it cannot.
+
+**A text-contrast number is sampled behind the glyphs, not across the element
+box.** Take the union of the text node's client rects and sample there. Sampling
+the whole box read 2.08:1 on a button whose label sits on a band lighter than the
+box's top highlight - an instrument error that would have failed a correct
+button.
