@@ -21515,7 +21515,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // Read the questions on every keystroke: rounds that add a question later append it
     // after this script runs, and a list captured here once never saw those (typing a word
     // from one of their titles said "No question matches that." over a question on screen).
-    function items() { return [].slice.call(document.querySelectorAll("#help details.faq")); }
+    // Round 9180 (w2): the What's new card's "Show earlier additions" is a <details class="faq"> too,
+    // and it lives inside the help section - so the search took it for a question: it counted in the
+    // total, and the card's own paint put it back on screen after every query, leaving an unrelated
+    // block under a search that matched nothing. A question is a help question, not a card's toggle.
+    function items() {
+      return [].slice.call(document.querySelectorAll("#help details.faq")).filter(function (d) {
+        return !(d.closest && d.closest("#whatsNewCard"));
+      });
+    }
     function run() {
       var list = items();
       var q = box.value.trim().toLowerCase(), n = 0;
