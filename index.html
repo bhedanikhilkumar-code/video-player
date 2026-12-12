@@ -73535,7 +73535,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   function reindexFileLine5555() {
     if (!fileLine5555 || localIndex < 0 || !localFiles[localIndex]) return;
     if (sessionMsg.textContent !== fileLine5555.text) return;
-    if (fileLine5555.index === localIndex && fileLine5555.name === localFiles[localIndex].name) return;
+    if (fileLineText5555(localIndex, localFiles[localIndex].name) === fileLine5555.text) return;
     setFileLine5555(localIndex, localFiles[localIndex].name);
   }
   function renderLpModes() {
@@ -73945,9 +73945,16 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // you are looking at in the old language while the rest of the card translated. It is now
   // rebuilt from its parts on a language change instead of being kept as a finished sentence,
   // and only while it is still the line on screen.
+  // The "File 2 of 4: name" line. Two things feed it and both have to leave it true:
+  //   - which row is playing: a reorder or a removal moves the row under an open file (5844 for the removal, 8810
+  //     for the sorts, through reindexFileLine5555 below - every reorder goes through updateLocalButtons, so a new
+  //     reorder chip inherits the rebuild instead of needing its own copy);
+  //   - how many files the list holds: the folder pick adds files to the selection instead of replacing it (8857),
+  //     so the count can change while the row and the name stay the same (8811).
+  // Both are why the sentence is built from a position rather than read back from the copy kept on the element.
   var fileLine5555 = null;
-  function fileLineText5555() { return T("File ") + (fileLine5555.index + 1) + T(" of ") + localFiles.length + ": " + fileLine5555.name + (session ? T(". Media controls available where your browser allows them.") : T(". This browser does not support Media Session controls.")); }
-  function setFileLine5555(i, name) { fileLine5555 = { index: i, name: name, text: "" }; fileLine5555.text = fileLineText5555(); sessionMsg.textContent = fileLine5555.text; }
+  function fileLineText5555(index, name) { return T("File ") + (index + 1) + T(" of ") + localFiles.length + ": " + name + (session ? T(". Media controls available where your browser allows them.") : T(". This browser does not support Media Session controls.")); }
+  function setFileLine5555(i, name) { fileLine5555 = { index: i, name: name, text: "" }; fileLine5555.text = fileLineText5555(i, name); sessionMsg.textContent = fileLine5555.text; }
   // Round 7688: a local file that reached its end looked exactly like one paused on the last frame - the
   // element is paused at the end in both cases, so the only thing telling "watched it" from "stopped in the
   // last second" was the play control, which a person may not be looking at. One line says it, and it is
@@ -74275,7 +74282,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (f5778 && /^blob:/i.test(vid.getAttribute("src") || "") && !failMsg5553) setFileLine5555(localIndex, f5778.name);
   });
   (window.__relang = window.__relang || []).push(function () {
-    if (fileLine5555 && sessionMsg.textContent === fileLine5555.text) { fileLine5555.text = fileLineText5555(); sessionMsg.textContent = fileLine5555.text; }
+    if (fileLine5555 && sessionMsg.textContent === fileLine5555.text) { fileLine5555.text = fileLineText5555(fileLine5555.index, fileLine5555.name); sessionMsg.textContent = fileLine5555.text; }
     if (!failMsg5553 || sessionMsg.textContent !== failMsg5553.text) return;
     failMsg5553.text = failMsg5553.build(); sessionMsg.textContent = failMsg5553.text;
   });
