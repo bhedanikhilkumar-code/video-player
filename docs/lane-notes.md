@@ -301,3 +301,21 @@ track row; adding the same sentence to the own row would have made two copies of
 the browser's cues, the own row hands it its parsed cues, and each row only decides what to say with the
 counts. A count is stored on the entry (`drop: { past, back, blank }`), never as a finished English
 sentence, so a language switch rebuilds the line instead of freezing it in the language it loaded in.
+
+## Measure the state the action changes, from a page that is still
+
+Sweeping the command palette - pick every row, see whether anything happened - taught the same lesson three
+times, and each time the app was right and the measurement was wrong.
+
+- A row that scrolls to its control changes the scroll position. The reset scrolled to the top and read at
+  once, while the previous row's smooth scroll was still travelling, so the next row was measured from
+  wherever the last one had got to. Four rows read as dead; all four worked.
+- A pick that scrolls has a duration. A fixed 280 ms wait read the page before it had moved. Dozens of speed,
+  volume and jump chips read as dead. Wait until the scroll position stops changing, not for a guessed time.
+- A pick whose control is already on screen scrolls nowhere. The only sign it did anything is the 2.4 s flash
+  the palette leaves on the control, so that flash belongs in the signature. Without it, every row in a
+  collapsed section that was already visible read as dead.
+
+The rule: a signature must include every state the action can change - scroll, focus, classes on the target,
+toasts, live regions, storage, dialogs - and it must be read after the page is still, from a state the reset
+actually restored. A fixed wait is a guess about an animation; waiting for stillness is a measurement.
