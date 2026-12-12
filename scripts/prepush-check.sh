@@ -18,6 +18,9 @@
 # Four rules, and nothing else:
 #   1. base      origin/main must still be the commit the patch was applied on. A patch applied to an
 #                older tree and pushed against a newer main is how a lane silently reverts someone else.
+#                A short sha of that commit is accepted, as long as it is at least 7 characters: comparing
+#                a 12-character sha to a 40-character one as strings used to fail with "main moved" when
+#                main had not moved, and that message sends a lane looking for a rebase it does not need.
 #                The guarantee ends at the push: main can move again before the merge, and a merge whose
 #                first parent is the newer main is fine as long as it contains the base this checked.
 #   2. changed   the changed set is the working tree against origin/main, plus a branch ahead of it, plus
@@ -87,9 +90,14 @@ if [ -n "$BASEFILE" ]; then
   BASE=$(tr -d '[:space:]' < "$BASEFILE")
 fi
 if [ -n "$BASE" ]; then
-  REC=$(printf '%s' "$BASE" | tr -d '[:space:]')
-  [ "$REC" = "$CUR" ] || no "main moved since the patch was applied: patched on $REC, origin/main is $CUR - reset and re-apply"
-  say "ok base: patched on $REC and origin/main is still $REC"
+  REC=$(printf '%s' "$BASE" | tr -d '[:space:]' | tr 'A-F' 'a-f')
+  if [ ${#REC} -lt 7 ]; then
+    no "the base given is '$REC' - give at least 7 characters of the sha, or the whole one"
+  fi
+  case "$CUR" in
+    "$REC"*) say "ok base: patched on $REC, and origin/main $CUR is that commit" ;;
+    *) no "main moved since the patch was applied: patched on $REC, origin/main is $CUR - reset and re-apply" ;;
+  esac
 fi
 
 {
