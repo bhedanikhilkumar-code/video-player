@@ -81,7 +81,7 @@ require('./round445-harness.cjs')(async ({ p, boot, pick, files, errors }) => {
   await p.waitForTimeout(700);
   const brkPressed = await st(p);
   assert.equal(brkPressed.paused, true, 'the play chip does not start the file behind the break');
-  assert.equal(brkPressed.card, 'eye', 'the break is still up');
+  assert.equal(brkPressed.card, 'eyeOverlay268', 'the break is still up');
   assert.equal(brkPressed.focusIsFirstChip, true, `focus landed on the break's first chip (${brkPressed.focus})`);
   await p.keyboard.press('Enter');
   await p.waitForTimeout(700);
