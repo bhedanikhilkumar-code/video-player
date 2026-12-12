@@ -73051,7 +73051,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     return {enabled:s.enabled,cycle:s.cycle,previous:s.trail.slice(0,s.cursor).map(function(f){return f.name;}),current:s.trail[s.cursor]?s.trail[s.cursor].name:"",next:s.trail.slice(s.cursor+1).concat(s.bag).map(function(f){return f.name;})};
   };
   function localCanStep443(n) {
-    if (!localFiles.length || localIndex < 0) return false;
+    if (!localFiles.length) return false;
+    // Round 8806: with nothing open - the file that was playing was removed from the list - the queue can still
+    // have files, so the step buttons still have somewhere to go. A dead Next beside two rows is a control that
+    // lies about what is available, and the only way on was to hunt for a row and click it.
+    if (localIndex < 0) return true;
     if (lp.lshuffle) { var journey445=syncLocalShuffle445(); return localFiles.length>1 && (n>0 || journey445.cursor>0); }
     return !!lp.lrepeat || (n < 0 ? localIndex > 0 : localIndex < localFiles.length - 1);
   }
@@ -73255,6 +73259,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   }
   function localStep(n) {
     if (!localFiles.length) return;
+    // Round 8806: nothing open, so a step starts at the end of the queue it is stepping from: Next at the first
+    // file, Previous at the last. Shuffle starts its journey from that file, the way it would from a row press.
+    if (localIndex < 0) { playLocalAt(n > 0 ? 0 : localFiles.length - 1, true); return; }
     if (lp.lshuffle) { localShuffleStep445(n); return; }
     var t = localIndex + n;
     if (lp.lrepeat) t = ((t % localFiles.length) + localFiles.length) % localFiles.length;
