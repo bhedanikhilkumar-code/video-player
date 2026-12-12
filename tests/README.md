@@ -662,3 +662,8 @@ that row at all. Both are real assertions now, the second replaced with the clai
 it stood in for. This is what the vacuity question looks like at the assertion
 level rather than the file level: a comparison of a thing with itself, or with a
 value that cannot change, is not a measurement.
+
+The way to tell the two apart is to break the thing the test is about in a scratch
+copy and watch for red: a forced block style on the mark made the first test fail
+at 164, 164, 171 and left the second green, which is what said the second needed a
+different claim rather than a better measurement.
