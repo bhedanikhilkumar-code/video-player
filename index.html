@@ -81428,7 +81428,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     var out = [], legacy = false, keys = [], dropped = false;
     readRecRaw().forEach(function (s) {
       var m = null;
-      if (/^(sec|act|feat):/.test(s)) {
+      // Round 9224 (w2): the card rows added in 9215 carry "head:" keys, which this test did not know - so a pick
+      // on a card heading fell through to the old label branch, matched nothing, and was dropped on the next read
+      // and rewritten out of the store. Every card pick was thrown away as a stale label.
+      if (/^(sec|act|feat|head):/.test(s)) {
         m = byKey8402(s);
         // Round 8408: the same stored reference that only ever takes away, one group over. Five picks are
         // remembered, so a key that resolves to no row at all still held a slot and showed nothing - the
@@ -81451,7 +81454,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       var m = items.filter(function (it) { return it.label === lab; })[0];
       var k = (m && m.key) || lab;
       var r = readRecRaw().map(function (s) {
-        if (/^(sec|act|feat):/.test(s)) return s;
+        if (/^(sec|act|feat|head):/.test(s)) return s;
         var mm = items.filter(function (it) { return it.label === s; })[0];
         return mm && mm.key ? mm.key : s;
       }).filter(function (x) { return x !== k; });
