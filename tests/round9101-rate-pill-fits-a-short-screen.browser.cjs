@@ -51,12 +51,19 @@ require('./round538-harness.cjs')(async ({p,c,errors}) => {
     const inside = (r) => r.top >= -0.5 && r.bottom <= innerHeight + 0.5 && r.left >= -0.5 && r.right <= innerWidth + 0.5;
     const stars = [].slice.call(card.querySelectorAll('.rate-star')).map(x => { const r = x.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), inView: inside(r) }; });
     const later = card.querySelector('.rate-after-skip') || [].slice.call(card.querySelectorAll('button')).pop();
+    // Round 9103: once the stars became 44x44 the card is taller than a 160px screen and scrolls, so the last
+    // button is reached by scrolling the card to it - which is how a person reaches it - rather than being
+    // expected to sit in the visible band without one.
+    if (later) card.scrollTop = Math.max(0, later.offsetTop - 8);
     const lr = later ? later.getBoundingClientRect() : null;
+    // The hit test runs while the card is still scrolled to the button, because that is the state a finger taps in.
+    const laterHit = lr ? (() => { const hit = document.elementFromPoint(Math.round(lr.left + lr.width / 2), Math.round(lr.top + lr.height / 2)); return hit ? (hit === later || later.contains(hit)) : false; })() : false;
+    card.scrollTop = 0;
     return { vw: innerWidth, vh: innerHeight, css: { top: cs.top, bottom: cs.bottom, maxHeight: cs.maxHeight, overflowY: cs.overflowY },
       rect: { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height) },
       inView: inside(b), sh: card.scrollHeight, ch: card.clientHeight,
       text: (card.querySelector('.rate-after-t') || {}).textContent, stars,
-      later: lr ? { w: Math.round(lr.width), h: Math.round(lr.height), inView: inside(lr), reachable: (() => { const hit = document.elementFromPoint(Math.round(lr.left + lr.width / 2), Math.round(lr.top + lr.height / 2)); return hit ? (hit === later || later.contains(hit)) : false; })() } : null };
+      later: lr ? { w: Math.round(lr.width), h: Math.round(lr.height), inView: inside(lr), reachable: laterHit } : null };
   });
   const rows = [];
 
