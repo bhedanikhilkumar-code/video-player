@@ -17104,7 +17104,21 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var w8974 = String(q || "").trim();
     if (!w8974 || /[\s"]/.test(w8974) || w8974.charAt(0) === "-" || w8974.indexOf(":") >= 0) return "";
     var low8974 = w8974.toLowerCase(), n8974 = 0;
-    [lib.queue, lib.later, lib.favs, lib.hist].forEach(function (list8974) {
+    // Round 8975: the count has to be rows the scope is showing, not rows anywhere. With the scope on
+    // History and the only tagged row in Favourites, the sentence sent the person to tag:alpha, which
+    // under that same scope answered "Nothing in this list" - the second empty screen this hint exists to
+    // avoid. Same pools the scope uses, so the count and the advice agree.
+    var pools8975 = [];
+    if (libScope === "queue") pools8975.push(lib.queue);
+    else if (libScope === "later") pools8975.push(lib.later);
+    else if (libScope === "favs") pools8975.push(lib.favs);
+    else if (libScope === "hist") pools8975.push(lib.hist);
+    else if (libScope === "arch" && typeof archData388 !== "undefined" && Array.isArray(archData388)) pools8975.push(archData388);
+    else if (libScope === "playlists" && typeof playlists !== "undefined" && Array.isArray(playlists)) {
+      playlists.forEach(function (pl8975) { if (pl8975 && pl8975.items) pools8975.push(pl8975.items); });
+    }
+    else pools8975.push(lib.queue, lib.later, lib.favs, lib.hist);
+    pools8975.forEach(function (list8974) {
       (list8974 || []).forEach(function (it8974) {
         if (!it8974 || !it8974.id) return;
         var tags8974 = libTags5560(it8974.id);
