@@ -17484,9 +17484,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // is what hid the match, so its tap clears that box and nothing else.
   var qfHid5634Last = 0;
   var qfHidAny5673Last = 0;
+  // Round 8970: a render made while the search box has text leaves the favourites fold row out of the
+  // list, so sorting during a search left the list drawn as 200 rows with no Show less once the box was
+  // cleared - the control was gone from the page, not merely hidden. Emptying the box renders the lists
+  // once more, which puts the controls back; typing still never renders, so the keystroke cost is
+  // unchanged.
+  var libQServed8970 = "";
   function applyLibSearch() {
     if (!libSearch) return;
     var qNow = libSearch.value.trim();
+    if (!qNow && libQServed8970) { libQServed8970 = ""; renderLib(); return; }
+    libQServed8970 = qNow;
     var wantFull = !!qNow && !favFoldOpen && lib.favs.length > 30;
     if (wantFull !== favSearchOpen219) { favSearchOpen219 = wantFull; renderLib(); return; }
     // Round 399 fix 1: the Watch later fold (round 324) caps the rendered list at 30 rows,
