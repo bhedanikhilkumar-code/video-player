@@ -37,4 +37,8 @@ require('./round445-harness.cjs')(async ({ p, errors }) => {
   await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 20000 });
   const after = await read();
   assert.equal(after, null, 'the reset cleared the own subtitle timings with the rest: ' + JSON.stringify(after));
+
+  // Round 9156 (w2): this pin finished without a line of its own, so a batch that greps for PASS
+  // counted it as not run. It says what it proved now.
+  console.log('PASS round 8156: the own subtitle timings ride the backup, and Reset to default clears them with the rest');
 });

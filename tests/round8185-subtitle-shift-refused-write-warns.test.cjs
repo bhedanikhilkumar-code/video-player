@@ -41,5 +41,5 @@ require('./round445-harness.cjs')(async ({ p, pick }) => {
 
   assert.equal(after, before, 'the refused write did not change the store: ' + JSON.stringify(after));
   assert.match(toast, /Could not save: browser storage is full or blocked/i, 'the reader is told the nudge was not saved: ' + JSON.stringify(toast));
-  console.log('Round 8185: a refused subtitle-shift write says so instead of looking saved');
+  console.log('PASS round 8185: a refused subtitle-shift write says so instead of looking saved');
 });
