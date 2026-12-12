@@ -22065,7 +22065,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
               // above counts a day reached on the whole seconds it prints (round 7518), so a day of
               // 890 s against a 15 min goal read "Goal reached!" on the goal line and drew a
               // three-quarter square under a legend that says a full square is the goal.
-              ? (fmtWatchSeconds7515(cSecs) >= calGoal ? 4 : Math.max(1, Math.min(3, Math.ceil(cSecs / calGoal * 3))))
+              // Round 8529: the full square follows the goal line onto the raw seconds (round 8528), so a
+              // day the line calls short cannot draw the square the legend calls the goal.
+              ? (cSecs >= calGoal ? 4 : Math.max(1, Math.min(3, Math.ceil(cSecs / calGoal * 3))))
               : Math.max(1, Math.min(4, Math.ceil(cSecs / calScale * 4)));
           }
           var cell = document.createElement("i");
@@ -22386,13 +22388,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     { id: "first", icon: "\uD83C\uDFAC", label: "First watch", rule: "Earned at your first play", test: function () { return stats.plays >= 1; } },
     { id: "ten", icon: "\uD83D\uDD1F", label: "10 plays", rule: "Earned at your tenth play", test: function () { return stats.plays >= 10; } },
     { id: "cent", icon: "\uD83D\uDCAF", label: "100 plays", rule: "Earned at your hundredth play", test: function () { return stats.plays >= 100; } },
-    { id: "hour1", icon: "\u23F1\uFE0F", label: "One hour", rule: "Earned at 1 hour watched in total", test: function () { return fmtWatchSeconds7515(stats.total) >= 3600; } },
-    { id: "hour10", icon: "\uD83C\uDFD4\uFE0F", label: "Ten hours", rule: "Earned at 10 hours watched in total", test: function () { return fmtWatchSeconds7515(stats.total) >= 36000; } },
+    { id: "hour1", icon: "\u23F1\uFE0F", label: "One hour", rule: "Earned at 1 hour watched in total", test: function () { return stats.total >= 3600; } /* Round 8529: raw seconds - the badge unlocked at 59 min 55 s because the total was rounded to the minute first. */ },
+    { id: "hour10", icon: "\uD83C\uDFD4\uFE0F", label: "Ten hours", rule: "Earned at 10 hours watched in total", test: function () { return stats.total >= 36000; } /* Round 8529: raw seconds, as above. */ },
     { id: "early", icon: "\uD83C\uDF05", label: "Early bird", rule: "Earned at one second watched between 5 and 9 in the morning", test: function () { var n = 0, h; for (h = 5; h < 9; h++) n += Math.floor((stats.hours && stats.hours[h]) || 0); return n > 0; } /* Round 3489 fix: a fraction of a second in the morning earned this badge while the hours line above called that hour empty. */ },
     { id: "owl", icon: "\uD83E\uDD89", label: "Night owl", rule: "Earned at one second watched between 10 at night and 4 in the morning", test: function () { var n = 0, h; for (h = 22; h < 24; h++) n += Math.floor((stats.hours && stats.hours[h]) || 0); for (h = 0; h < 4; h++) n += Math.floor((stats.hours && stats.hours[h]) || 0); return n > 0; } /* Round 3489 fix: same as the early bird badge - whole seconds only. */ },
     { id: "streak3", icon: "\uD83D\uDD25", label: "3-day streak", rule: "Earned on 3 days in a row with watching", test: function () { return badgeWatchStreak() >= 3; } },
     { id: "streak7", icon: "\uD83D\uDCC5", label: "7-day streak", rule: "Earned on 7 days in a row with watching", test: function () { return badgeWatchStreak() >= 7; } },
-    { id: "marathon", icon: "\uD83C\uDFC6", label: "Marathon day", rule: "Earned at 3 hours watched on one day", test: function () { var m = 0; if (stats.days) Object.keys(stats.days).forEach(function (k) { m = Math.max(m, fmtWatchSeconds7515(stats.days[k] || 0)); }); return m >= 10800; } },
+    { id: "marathon", icon: "\uD83C\uDFC6", label: "Marathon day", rule: "Earned at 3 hours watched on one day", test: function () { var m = 0; if (stats.days) Object.keys(stats.days).forEach(function (k) { m = Math.max(m, stats.days[k] || 0); }); return m >= 10800; } /* Round 8529: raw seconds, so a day of 2 hr 59 min 55 s is not a marathon day. */ },
     { id: "star5", icon: "\u2B50", label: "Collector", rule: "Earned at 5 favourites saved", test: function () { return lib.favs.length >= 5; } },
     { id: "fan3", icon: "\uD83D\uDCFA", label: "Channel fan", rule: "Earned at 3 channels saved with the star", test: function () { return typeof vpChans !== "undefined" && !!vpChans && vpChans.length >= 3; } },
     { id: "plan5", icon: "\uD83D\uDCDA", label: "Big planner", rule: "Earned at 5 videos saved in Watch later", test: function () { return lib.later.length >= 5; } }
@@ -23390,9 +23392,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // Round 7529 fix: what the ring shows for a day's watch time - the arc, the percentage and
   // whether the goal counts as reached - from the seconds the card prints, not the raw ones.
   function gringView7529(secs, goalMin) {
-    var need = goalMin * 60, shown = fmtWatchSeconds7515(secs);
-    var done = shown >= need;
-    return { p: done ? 1 : Math.max(0, Math.min(1, shown / need)), pct: Math.min(100, Math.round(shown / need * 100)), done: done };
+    // Round 8529: the ring answers the question the goal line answers, so it takes the same raw seconds
+    // (round 8528) and floors its percentage the same way. At 899 s of a 15 min goal the line said 99%
+    // and the ring said done, and a person watching both saw two answers to one question.
+    var need = goalMin * 60, done = secs >= need;
+    return { p: done ? 1 : Math.max(0, Math.min(1, secs / need)), pct: goalPct8528(secs, need), done: done };
   }
   window.__vpGring7529 = gringView7529;
   function gringTick() {
