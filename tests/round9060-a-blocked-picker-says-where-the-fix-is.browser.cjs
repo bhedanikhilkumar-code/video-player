@@ -6,6 +6,9 @@ const assert=require('node:assert/strict');
 // The picker is stubbed to reject with a chosen error name, because that is the state under test: the app's own catch,
 // not the browser's picker. The chip needs setSinkId and mediaDevices to exist for the module to build at all, so the
 // stub supplies setSinkId where headless Chrome lacks it.
+// The sentence names the browser settings rather than the per-site settings on purpose (round 9060, reviewed):
+// it is true, and it tells the person the fix is outside the app, which is the whole job. Adding the per-site clause
+// would mean new words in both languages for a submenu; add it only if someone is actually led wrong by this.
 require('./round538-harness.cjs')(async({p,boot,errors})=>{
   await p.addInitScript(()=>{
     const AC=window.AudioContext||window.webkitAudioContext;
