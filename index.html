@@ -1732,6 +1732,10 @@ html.low-fx .music-mode #musicQueue, html.low-fx .gesture-pad {
 html.low-fx .note { background: var(--notebg) !important; }
 html.low-fx .info-card { background: var(--soft) !important; }
 html.low-fx .btn { background: var(--teal) !important; box-shadow: none !important; }
+/* Round 8347: this flat teal sat after the high-contrast .btn rule, so reduced effects undid the high-contrast
+   darkening and left white labels at 4.13:1 on #3a8a77. Same specificity, both !important, so source order decided;
+   the combination now keeps the high-contrast colour it was always meant to have. */
+html.high-contrast.low-fx .btn { background: #1d5a4b !important; }
 html.low-fx .chip, html.low-fx .lib-open, html.low-fx .input-row input, html.low-fx .dl-sel,
 html.low-fx .dl-trim input, html.low-fx .pl-save input, html.low-fx .lib-search input,
 html.low-fx input[type=file], html.low-fx .report-text {
