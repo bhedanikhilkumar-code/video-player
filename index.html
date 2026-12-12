@@ -7046,16 +7046,29 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!curId) { toast(T("Load a video first.")); return; }
     var hi = findIn(lib.hist, curId);
     if (hi >= 0 && lib.hist[hi].done) {
-      lib.hist[hi].done = false; saveLib(); renderLib(); updateWatchedBtn();
+      lib.hist[hi].done = false;
+      var okUnmark8268 = saveLib(); renderLib(); updateWatchedBtn();
+      // Round 8268: a refused write puts the mark back, so the chip and the note agree with the device - otherwise
+      // the chip said Mark as watched and the next open still showed it watched.
+      if (okUnmark8268 === false) { lib.hist[hi].done = true; renderLib(); updateWatchedBtn(); toast(T("Could not save. Device storage may be full.")); return; }
       // Round 316 fix 3: undoing the mark also forgets the seen stretches, so the map and
       // Skip seen parts stop treating an unwatched video as seen.
       try { if (typeof wmapSeen === "string" && wmapSeen.indexOf("1") >= 0) { wmapSeen = new Array(101).join("0"); vmemRec({ seen: null }); if (typeof wmapPaint === "function") wmapPaint(); } } catch (e) {}
       toast(T("Marked as not watched"));
       return;
     }
+    var addedMark8268 = hi < 0, prevMark8268 = hi >= 0 ? { done: lib.hist[hi].done, t: lib.hist[hi].t, dur: lib.hist[hi].dur } : null;
     if (hi < 0) { lib.hist.unshift({ id: curId, title: titleFor(curId), ts: Date.now(), t: 0, dur: duration || 0, done: true }); histCapNow(); hi = 0; }
     lib.hist[hi].done = true; lib.hist[hi].t = 0; if (duration > 0) lib.hist[hi].dur = duration;
-    saveLib(); renderLib(); updateWatchedBtn(); vpPop(watchedBtn);
+    var okMark8268 = saveLib(); renderLib(); updateWatchedBtn();
+    // Round 8268: same rule as the undo - a refused write puts the row back the way the device still has it.
+    if (okMark8268 === false) {
+      if (addedMark8268) lib.hist.splice(hi, 1); else if (prevMark8268) { lib.hist[hi].done = prevMark8268.done; lib.hist[hi].t = prevMark8268.t; lib.hist[hi].dur = prevMark8268.dur; }
+      renderLib(); updateWatchedBtn();
+      toast(T("Could not save. Device storage may be full."));
+      return;
+    }
+    vpPop(watchedBtn);
     // Round 316 fix 3: a hand-marked video counts as fully seen - the map fills and Skip
     // seen parts treats every stretch as watched, matching the pill.
     try { if (typeof wmapSeen === "string" && duration > 0) { wmapSeen = new Array(101).join("1"); vmemRec({ seen: wmapSeen }); if (typeof wmapPaint === "function") wmapPaint(); } } catch (e) {}
