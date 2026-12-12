@@ -16897,9 +16897,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function libNoteWouldMatch5639(q) {
     var p = sqParse259(q);
     if (!p || !p.words.length) return false;
-    var lists = [lib.queue, lib.favs, lib.later, lib.hist];
+    // Round 8433: this asked every list, so scoped to one list it offered a setting that could not help -
+    // turning Include notes on showed nothing, because the note it was talking about was in another list.
+    // The question is asked inside the current scope now, the same way the filter sentence is.
+    var inScope8433 = function (sc) { return libScope === "all" || libScope === sc; };
+    var lists = [[lib.queue, "queue"], [lib.favs, "favs"], [lib.later, "later"], [lib.hist, "hist"]];
     for (var i = 0; i < lists.length; i++) {
-      var arr = lists[i] || [];
+      if (!inScope8433(lists[i][1])) continue;
+      var arr = lists[i][0] || [];
       for (var j = 0; j < arr.length; j++) {
         var it = arr[j];
         if (!it || !it.id) continue;
