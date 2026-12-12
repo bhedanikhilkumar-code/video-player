@@ -1538,7 +1538,7 @@ html.cinema-on .frame{box-shadow:0 24px 90px rgba(0,0,0,.6);}
    below its longest word, which is what pushed the chip past the note's edge in Hindi, so it can break now. */
 #vpToast .vp-undo{flex:0 0 auto;white-space:nowrap;}
 #vpToast .vp-toast-text3391{min-width:0;overflow-wrap:anywhere;}
-#vpToast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));transform:translate(-50%,16px);/* Round 3366: without a width this fixed box shrinks to fit the space left of its 50% offset - half the viewport - so a long note on a phone collapsed to a 160px column 9 lines tall. max-content lets the max-width do the clamping. */width:max-content;max-width:min(92vw,420px);padding:10px 16px;border-radius:14px;border:1px solid var(--hairline);background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:0.875rem;line-height:1.35;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:9500;}
+#vpToast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-cap-h,0px));transform:translate(-50%,16px);/* Round 3366: without a width this fixed box shrinks to fit the space left of its 50% offset - half the viewport - so a long note on a phone collapsed to a 160px column 9 lines tall. max-content lets the max-width do the clamping. */width:max-content;max-width:min(92vw,420px);padding:10px 16px;border-radius:14px;border:1px solid var(--hairline);background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:0.875rem;line-height:1.35;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:9500;}
 /* Round 3328: while a sleep timer runs the pill owns the bottom centre (14px up, about 52px
    tall), so every toast landed on it and hid the countdown and its buttons. The toast now
    sits above the pill whenever it is on screen. */
@@ -5328,6 +5328,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // Undo could not share a line - the text collapsed to a 53px ribbon and the Undo chip hung
   // outside the card. Short notes keep their single line; only a note that overflows stacks
   // its message above its buttons.
+  // Round 9273: a note that is showing keeps clear of the caption bar when the page moves under it.
+  window.addEventListener("scroll", function () {
+    if (toastEl && toastEl.classList.contains("show") && window.__vpSubCapVar9226) window.__vpSubCapVar9226();
+  }, { passive: true });
   function fitNoteLines3392() {
     // Round 7513 (vp-note-lines-7513): on a small phone the room above the dock is shorter
     // than a long note, and the note grew off the top of the screen - the start of the message
@@ -5531,6 +5535,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     placeToast3391(true);
     toastEl.classList.remove("show"); void toastEl.offsetWidth;
     toastEl.classList.add("show");
+    // Round 9273: the room the caption bar takes is measured as the note goes up, and again if the page is
+    // scrolled while it is showing - a bar scrolled into the note's strip must not be landed on.
+    if (window.__vpSubCapVar9226) window.__vpSubCapVar9226();
     fitNote3392();
     if (toastEl.parentNode.id === "miniTools") toastEl.parentNode.scrollTop = 0;
     clearTimeout(toastTimer);
@@ -87458,8 +87465,31 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     var next = Math.max(size * 0.5, size * limit / h);
     ov.style.fontSize = (Math.round(next * 10) / 10) + "px";
   }
+  // Round 9273: the note sat on the caption bar - "Subtitles loaded: ..." covered two rows of the line it was
+  // reporting on. The app already answers this shape three times with a CSS variable (--vp-kb for the keyboard,
+  // --vp-pill-h for the sleep pill, --vp-dock-h for the docked mini player) and the note's bottom is a calc of
+  // them, so the bar's height is published the same way: no two boxes measured at different moments, and no
+  // race with the cue being painted. The variable is the room the bar takes from the bottom of the screen, and
+  // it is 0 whenever the bar is hidden or sits somewhere the note cannot reach.
+  function subCapVar9226() {
+    var h = 0;
+    var vh = window.innerHeight || 0;
+    if (ov && !ov.hidden) {
+      var r = ov.getBoundingClientRect();
+      // Only a bar that stands in the note's own strip counts - a bar on the bottom edge of the screen takes the
+      // note's place, a bar halfway down a long page does not. The strip is the note's own height plus its
+      // distance from the bottom edge, so a note made taller by the browser's font setting is still covered.
+      var t = document.getElementById("vpToast");
+      var noteH = (t && t.classList.contains("show")) ? t.offsetHeight : 0;
+      var kb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--vp-kb")) || 0;
+      var noteTop = vh - 18 - kb - noteH;
+      if (r.height > 0 && r.top < vh && r.bottom > noteTop) h = Math.round(vh - r.top + 8);
+    }
+    document.documentElement.style.setProperty("--vp-cap-h", (h > 0 ? h : 0) + "px");
+  }
+  window.__vpSubCapVar9226 = subCapVar9226;
   window.__vpSubFit9226 = fitSub9226;
-  window.addEventListener("resize", function () { fitSub9226(); });
+  window.addEventListener("resize", function () { fitSub9226(); subCapVar9226(); });
   // Round 8111 new (w2): two chips save the same cues at the same timing in two formats - this row
   // writes .srt, the Subtitle sync row writes .vtt - and nothing on the panel said so, so a person
   // choosing between them had to guess or save both. One line under this row states the fact, and
@@ -87699,7 +87729,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     offBtn.textContent = T(shown ? "Own subtitles: on" : "Own subtitles: off");
     offBtn.setAttribute("aria-pressed", shown ? "true" : "false");
     if (window.__vpSubSync314Mirror) window.__vpSubSync314Mirror(en ? en.off : null);
-    if (!en) { msg.dataset.for = ""; msg.textContent = T(refuse314 || "Subtitles file stays in this tab only - nothing is uploaded."); ov.hidden = true; lastLine = ""; }
+    if (!en) { msg.dataset.for = ""; msg.textContent = T(refuse314 || "Subtitles file stays in this tab only - nothing is uploaded."); ov.hidden = true; lastLine = ""; subCapVar9226(); }
     else if (!msg.textContent || msg.dataset.for !== curVid) { msg.dataset.for = curVid; msg.textContent = loadedLine9152(en.name, en.cues.length) + shiftNote9259(en) + dropNote9229(en); }
   }
   // Round 8101 new (w2): the sync row and the F6/F7/F8 keys cannot see this store - they read the
@@ -87779,7 +87809,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     lastT314 = t; lastDur314 = dur;
     if (id !== curVid) { curVid = id; paint(); }
     var en = entry();
-    if (!en || !shown) { if (!ov.hidden) { ov.hidden = true; lastLine = ""; } return; }
+    if (!en || !shown) { if (!ov.hidden) { ov.hidden = true; lastLine = ""; subCapVar9226(); } return; }
     // Round 8115 fix (w2): positive meant later everywhere else in this module - the WebVTT export
     // (c.s + en.off), the .srt save, both download names ("plus-5.0s"), the sync row's chip labels and
     // readout, and the native <track> path's apply() - but `t + en.off` here pulled the overlay's cues
@@ -87791,7 +87821,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     var tt = t - en.off, parts = [];
     for (var i = 0; i < en.cues.length; i++) { var c = en.cues[i]; if (c.s > tt) break; if (tt < c.e && c.t) parts.push(c.t); }
     var line = parts.join("\n");
-    if (line !== lastLine) { lastLine = line; ov.textContent = cueText9226(line); ov.hidden = line === ""; fitSub9226(); }
+    if (line !== lastLine) { lastLine = line; ov.textContent = cueText9226(line); ov.hidden = line === ""; fitSub9226(); subCapVar9226(); }
   }
   window.__vpSubTick314 = tick;
   // Round 6136 (w2): the overlay was driven only by the YouTube player's own time loop, so with a
@@ -87834,7 +87864,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     var v = document.getElementById("lpVideo");
     if (!v || v.hidden || !v.src) return;
     if (curVid && curVid.indexOf("local:") === 0) return;
-    if (!ov.hidden) { ov.hidden = true; lastLine = ""; }
+    if (!ov.hidden) { ov.hidden = true; lastLine = ""; subCapVar9226(); }
   }, 800);
   // Round 9229 (w2): the line is rebuilt on a language switch, but only while it is still the line this video's
   // loaded file put there - a later note ("Subtitles removed.") must not be overwritten by it.
