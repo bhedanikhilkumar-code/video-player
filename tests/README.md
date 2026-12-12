@@ -565,6 +565,15 @@ green run does not make the suite green, so this list is stated at the top of a
 report as "known red: N". Ownership stays with the lane that can fix each one;
 nobody else should spend a round on them.
 
+**What this list covers, and what it does not.** It is a record of reds a lane has
+actually run and reported, not a census of the suite: a test nobody has run since a
+change is not on it and may be red. As of this entry the suites run in a batch by
+the stats lane are `round8526`-`round8556`, and the rest of the repo is unchecked
+here. Where a red's cause is a sentence change, the row names the round that
+changed the sentence, so the next person can grep for siblings instead of finding
+them one at a time - `round5551` and `round5554` were the same sentence in two
+pins, found a sweep apart.
+
 | test | cause | owner |
 | --- | --- | --- |
 | `round8109-remembered-says-so.browser.cjs` | `page.goto` to localhost:8443 times out before any assertion; red at an older base too. **The behaviour behind it was verified by hand with a pinned fixture** - the own-subtitle restore comes back at +1.0 s after a reboot and re-pick, both rows say "(Remembered for this video.)", and the shift is applied (the overlay is empty at 1.0 s and shows the line at 1.7 s) - so this is red for the harness, not the app | unowned |
@@ -576,7 +585,8 @@ Fixed, with the reason it was red and the proof it can now fail:
 | test | was | fixed by |
 | --- | --- | --- |
 | `round6014-remembered-timing-says-so.browser.cjs` | its fixture regenerated its own timestamp, so the pin could never pass and had been proving nothing | worker 2: the fixture is built in-page with a pinned `lastModified` so the seed survives the reload the test makes; proved the pin can fail by removing the offset save in a scratch worktree and watching it go red. Merge `fd3553e` |
-| `round5551-search-all-lists-chip.browser.cjs` | its expectation still asserted the sentence rounds 8431 and 8432 deliberately replaced, so it was red on main from 8431 until someone swept for regressions | worker 5: the expectation follows the new sentence (test-only). Merge `4bc217a` |
+| `round5551-search-all-lists-chip.browser.cjs` | its expectation still asserted the sentence rounds 8431 and 8432 deliberately replaced (sentence changed in 8431/8432; grep the family for the old words), so it was red on main from 8431 until someone swept for regressions | worker 5: the expectation follows the new sentence (test-only). Merge `4bc217a` |
+| `round5554` | red on main since 8431/8432 replaced a sentence - the same sentence as `round5551`, in another pin | unowned |
 
 A cheap measure of the wider problem, run once: of 6007 test files, **none**
 carry neither an assertion nor a failure path once helper modules and the several
