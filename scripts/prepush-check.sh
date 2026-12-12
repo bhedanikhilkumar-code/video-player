@@ -13,7 +13,7 @@
 #
 # exit: 0 ready to push, 1 the gate says no, 2 bad arguments.
 #
-# Three rules, and nothing else:
+# Four rules, and nothing else:
 #   1. base      origin/main must still be the commit the patch was applied on. A patch applied to an
 #                older tree and pushed against a newer main is how a lane silently reverts someone else.
 #                The guarantee ends at the push: main can move again before the merge, and a merge whose
@@ -23,6 +23,11 @@
 #   3. authored  every line the diff removes, in every changed file, must appear in a patch script. A
 #                removed line shorter than 8 characters must appear as a whole line, because a
 #                two-character line matches half the world as a substring.
+#   4. parse     every inline script block in index.html has to parse, checked on the patched working tree.
+#                A dropped brace stops the app's main block, and a browser test then hangs on boot with no
+#                assertion - which reads as a slow box, not as a broken page. A diff cannot show this, so it
+#                is checked here. The guard is the repo's own tests/round8513-inline-scripts-parse.test.cjs,
+#                called rather than copied; it names the block and the line the parser stopped at.
 #
 # It prints the changed set file by file with its added and removed counts, and says plainly when
 # index.html is not in that set. A round that claims an app fix while changing only a test file shows up
@@ -122,6 +127,25 @@ while IFS= read -r f; do
 done < "$TMPD/changed"
 
 say "removed lines checked: $checked"
+
+# 4. parse: the repo's own guard, run against this working tree. It needs the same module path as the lane's
+# browser tests, because its second phase loads the page for real.
+PARSE_TEST=tests/round8513-inline-scripts-parse.test.cjs
+if [ -f "$PARSE_TEST" ]; then
+  if node "$PARSE_TEST" > "$TMPD/parse.log" 2>&1; then
+    say "OK - $(grep -m1 'PASS all' "$TMPD/parse.log" || echo 'every inline script block in index.html parses')"
+  else
+    if grep -q "MODULE_NOT_FOUND" "$TMPD/parse.log"; then
+      no "NO - the parse guard could not run: node could not load a module it needs (set NODE_PATH to this lane's node_modules)"
+    fi
+    echo "prepush-check: index.html does not parse:" >&2
+    sed -n '1,20p' "$TMPD/parse.log" | sed 's/^/  /' >&2
+    no "NO - index.html does not parse (tests/round8513-inline-scripts-parse.test.cjs)"
+  fi
+else
+  say "no $PARSE_TEST in this repo - the parse check is skipped"
+fi
+
 if [ "$bad" -ne 0 ]; then
   if [ "$NPATCH" -eq 0 ]; then
     no "NO - $checked removed line(s) to author and no patch script given"
