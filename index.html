@@ -4677,7 +4677,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Welcome to Video Player!": ["वीडियो प्लेयर में आपका स्वागत है!", "વીડિયો પ્લેયરમાં આપનું સ્વાગત છે!"],
    "Paste a video link above and tap Load video. YouTube and many other sites work.": ["ऊपर वीडियो लिंक पेस्ट करें और वीडियो चलाएं पर टैप करें. YouTube और कई दूसरी साइटें चलती हैं.", "ઉપર વીડિયો લિંક પેસ્ટ કરો અને વીડિયો ચલાવો પર ટેપ કરો. YouTube અને ઘણી બીજી સાઇટ ચાલે છે."],
    "Line up your videos": ["अपने वीडियो कतार में लगाएं", "તમારા વીડિયો કતારમાં ગોઠવો"],
-   "Add videos to the queue and mark favourites to find them again quickly.": ["वीडियो कतार में डालें और पसंदीदा में जोड़ें, ताकि उन्हें जल्दी फिर से ढूंढ सकें.", "વીડિયો કતારમાં નાખો અને પસંદગીમાં ઉમેરો, જેથી તેને ઝટથી ફરી શોધી શકો."],
+   "Add videos to the queue and mark favourites to find them again quickly.": ["वीडियो कतार में डालें और पसंदीदा में जोड़ें, ताकि उन्हें जल्दी फिर से ढूंढ सकें.", "વીડિયો કતારમાં નાખો અને મનપસંદમાં ઉમેરો, જેથી તેને ઝટથી ફરી શોધી શકો."],
    "Make it yours": ["इसे अपने हिसाब से बनाएं", "તેને તમારી મર્જી પ્રમાણે બનાવો"],
    "Use the language button to switch between English, हिंदी and ગુજરાતી. Open Settings for themes, shortcuts and more.": ["English, हिंदी और ગુજરાતી के बीच बदलने के लिए भाषा बटन दबाएं. थीम, शॉर्टकट और बहुत कुछ के लिए सेटिंग खोलें.", "English, हिंदी અને ગુજરાતી વચ્ચે બદલવા ભાષા બટન દબાવો. થીમ, શોર્ટકટ અને વધુ માટે સેટિંગ ખોલો."],
    "Skip": ["छोड़ें", "છોડો"],
@@ -6679,9 +6679,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // the list - a search could never reach favourites 31+ and the fold row itself was
     // matched against a real video (see the note in applyLibSearch). Searching renders all.
     Object.assign(TR_MSG, {
-      "Add a reason - why a favourite": ["वजह जोड़ें - पसंदीदा क्यों", "કારણ ઉમેરો - પસંદગી શા માટે"],
-      "Why is this a favourite? Shown on its Favourites row": ["यह पसंदीदा क्यों है? इसकी पसंदीदा पंक्ति पर दिखता है", "આ પસંદગી શા માટે છે? તેની પસંદગીની પંક્તિ પર દેખાય છે"],
-      "Reason on a favourite": ["पसंदीदा पर वजह", "પસંદગી પર કારણ"]
+      "Add a reason - why a favourite": ["वजह जोड़ें - पसंदीदा क्यों", "કારણ ઉમેરો - મનપસંદ શા માટે"],
+      "Why is this a favourite? Shown on its Favourites row": ["यह पसंदीदा क्यों है? इसकी पसंदीदा पंक्ति पर दिखता है", "આ મનપસંદ શા માટે છે? તેની મનપસંદ પંક્તિ પર દેખાય છે"],
+      "Reason on a favourite": ["पसंदीदा पर वजह", "મનપસંદ પર કારણ"]
     });
     var fvSearchOn219 = !!(libSearch && libSearch.value && libSearch.value.trim());
     var fvAll206 = favView(), fvShow206 = (favFoldOpen || fvSearchOn219 || fvAll206.length <= 30) ? fvAll206 : fvAll206.slice(0, 30);
@@ -27793,7 +27793,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "Pinned to the top": ["सबसे ऊपर पिन किया", "સૌથી ઉપર પિન કર્યું"],
     "Pin removed": ["पिन हटा दिया", "પિન દૂર કરી"],
     "Shift+Enter pins the highlighted result.": ["Shift+Enter दबाने पर चुना हुआ नतीजा पिन हो जाता है।", "Shift+Enter દબાવવાથી પસંદ કરેલું પરિણામ પિન થાય છે."],
-    "Pin favourites to the top": ["पसंदीदा सबसे ऊपर पिन करें", "પસંદગીઓ સૌથી ઉપર પિન કરો"],
+    "Pin favourites to the top": ["पसंदीदा सबसे ऊपर पिन करें", "મનપસંદ સૌથી ઉપર પિન કરો"],
     "Pause when headphones disconnect": ["हेडफ़ोन निकलने पर रोकें", "હેડફોન નીકળે તો રોકો"],
     "When earphones or Bluetooth headphones come off, the video pauses so your place is not lost. Works in browsers that report device changes (Chrome, Edge); other browsers keep it off.": ["ईयरफ़ोन या Bluetooth हेडफ़ोन निकलने पर वीडियो रुक जाता है, ताकि आपकी जगह खोए नहीं. यह उन्हीं ब्राउज़र में चलता है जो डिवाइस बदलाव बताते हैं (Chrome, Edge); बाकी में यह बंद रहता है.", "ઇયરફોન કે Bluetooth હેડફોન નીકળી જાય તો વીડિયો રોકાઈ જાય, જેથી તમારી જગ્યા ખોવાય નહીં. ડિવાઇસ ફેરફાર જણાવતા બ્રાઉઝર (Chrome, Edge)માં જ કામ કરે છે; બાકીમાં આ બંધ રહે છે."],
     "This browser does not report headphone changes, so this setting stays off.": ["यह ब्राउज़र हेडफ़ोन बदलाव नहीं बताता, इसलिए यह सेटिंग बंद रहती है.", "આ બ્રાઉઝર હેડફોન ફેરફાર જણાવતું નથી, એટલે આ સેટિંગ બંધ રહે છે."],
@@ -27809,7 +27809,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "Note mark on lists": ["लिस्ट में नोट का निशान", "યાદીમાં નોંધનું નિશાન"],
     "Copy your lists": ["अपनी लिस्ट कॉपी करें", "તમારી યાદીઓ કોપી કરો"],
     "Watch later list copied": ["बाद में देखें वाली लिस्ट कॉपी हुई", "પછી જુઓ યાદી કોપી થઈ"],
-    "Favourites list copied": ["पसंदीदा लिस्ट कॉपी हुई", "પસંદગીઓની યાદી કોપી થઈ"],
+    "Favourites list copied": ["पसंदीदा लिस्ट कॉपी हुई", "મનપસંદની યાદી કોપી થઈ"],
     "History list copied": ["हिस्ट्री लिस्ट कॉपी हुई", "હિસ્ટ્રી યાદી કોપી થઈ"],
     "Copy a playlist": ["प्लेलिस्ट कॉपी करें", "પ્લેલિસ્ટ કોપી કરો"],
     "Sort favourites by length": ["पसंदीदा लंबाई से क्रम में", "મનપસંદ લંબાઈ મુજબ ક્રમમાં"],
@@ -40068,17 +40068,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // copied-link toast and the receiver banner. The script block itself sits outside the
   // main closure and reaches these through window.T like the Watch later share does.
   Object.assign(TR_MSG, {
-    "Share favourites as a link": ["\u092a\u0938\u0902\u0926\u0940\u0926\u093e \u0932\u093f\u0902\u0915 \u0938\u0947 \u0936\u0947\u092f\u0930 \u0915\u0930\u0947\u0902", "\u0aaa\u0ab8\u0a82\u0aa6\u0a97\u0ac0\u0a93\u0aa8\u0ac7 \u0ab2\u0abf\u0a82\u0a95\u0aa5\u0ac0 \u0ab6\u0ac7\u0ab0 \u0a95\u0ab0\u0acb"],
-    "Favourites link copied": ["\u092a\u0938\u0902\u0926\u0940\u0926\u093e \u0932\u093f\u0902\u0915 \u0915\u0949\u092a\u0940 \u0939\u0941\u0908", "\u0aaa\u0ab8\u0a82\u0aa6\u0a97\u0ac0\u0a93\u0aa8\u0ac0 \u0ab2\u0abf\u0a82\u0a95 \u0a95\u0ac9\u0aaa\u0ac0 \u0aa5\u0a88"],
-    "Favourites are empty. Add some videos first.": ["\u092a\u0938\u0902\u0926\u0940\u0926\u093e \u0916\u093e\u0932\u0940 \u0939\u0948\u0902. \u092a\u0939\u0932\u0947 \u0915\u0941\u091b \u0935\u0940\u0921\u093f\u092f\u094b \u091c\u094b\u0921\u093c\u0947\u0902.", "\u0aaa\u0ab8\u0a82\u0aa6\u0a97\u0ac0\u0a93 \u0a96\u0abe\u0ab2\u0ac0 \u0a9b\u0ac7. \u0aaa\u0ab9\u0ac7\u0ab2\u0abe \u0aa5\u0acb\u0aa1\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a89\u0aae\u0ac7\u0ab0\u0acb."],
-    "That favourites share link could not be read.": ["\u0935\u0939 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u0936\u0947\u092f\u0930 \u0932\u093f\u0902\u0915 \u092a\u0922\u093c\u0940 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0940.", "\u0aa4\u0ac7 \u0aaa\u0ab8\u0a82\u0aa6\u0a97\u0ac0\u0a93\u0aa8\u0ac0 \u0ab6\u0ac7\u0ab0 \u0ab2\u0abf\u0a82\u0a95 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0a88 \u0aa8\u0ab9\u0ac0\u0a82."],
-    "Shared favourites list": ["\u0936\u0947\u092f\u0930 \u0915\u0940 \u0917\u0908 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u0938\u0942\u091a\u0940", "\u0ab6\u0ac7\u0ab0 \u0a95\u0ab0\u0ac7\u0ab2\u0ac0 \u0aaa\u0ab8\u0a82\u0aa6\u0a97\u0ac0\u0a93\u0aa8\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0"],
-    "Add them to your favourites?": ["\u0909\u0928\u094d\u0939\u0947\u0902 \u0906\u092a\u0915\u0947 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u092e\u0947\u0902 \u091c\u094b\u0921\u093c\u0947\u0902?", "\u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0aa4\u0aae\u0abe\u0ab0\u0ac0 \u0aaa\u0ab8\u0a82\u0aa6\u0a97\u0ac0\u0a93\u0aae\u0abe\u0a82 \u0a89\u0aae\u0ac7\u0ab0\u0ab5\u0abe\u0aa8\u0ac1\u0a82?"],
-    "Add to my favourites": ["\u092e\u0947\u0930\u0947 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u092e\u0947\u0902 \u091c\u094b\u0921\u093c\u0947\u0902", "\u0aae\u0abe\u0ab0\u0ac0 \u0aaa\u0ab8\u0a82\u0aa6\u0a97\u0ac0\u0a93\u0aae\u0abe\u0a82 \u0a89\u0aae\u0ac7\u0ab0\u0acb"],
-    "Replace my favourites": ["\u092e\u0947\u0930\u0947 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u092c\u0926\u0932\u0947\u0902", "\u0aae\u0abe\u0ab0\u0ac0 \u0aaa\u0ab8\u0a82\u0aa6\u0a97\u0ac0\u0a93 \u0aac\u0aa6\u0ab2\u0acb"],
-    "Tap again to replace your 1 favourite": ["\u0905\u092a\u0928\u0940 1 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u092c\u0926\u0932\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092b\u093f\u0930 \u091f\u0948\u092a \u0915\u0930\u0947\u0902", "\u0aa4\u0aae\u0abe\u0ab0\u0ac0 1 \u0aaa\u0ab8\u0a82\u0aa6\u0a97\u0ac0 \u0aac\u0aa6\u0ab2\u0ab5\u0abe \u0aab\u0ab0\u0ac0 \u0a9f\u0ac5\u0aaa \u0a95\u0ab0\u0acb"],
-    "Tap again to replace your {n} favourites": ["\u0905\u092a\u0928\u0940 {n} \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u092c\u0926\u0932\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092b\u093f\u0930 \u091f\u0948\u092a \u0915\u0930\u0947\u0902", "\u0aa4\u0aae\u0abe\u0ab0\u0ac0 {n} \u0aaa\u0ab8\u0a82\u0aa6\u0a97\u0ac0\u0a93 \u0aac\u0aa6\u0ab2\u0ab5\u0abe \u0aab\u0ab0\u0ac0 \u0a9f\u0ac5\u0aaa \u0a95\u0ab0\u0acb"],
-    "Nothing new to add: those videos are already in your favourites.": ["\u0928\u092f\u093e \u0915\u0941\u091b \u0928\u0939\u0940\u0902: \u0935\u0947 \u0935\u0940\u0921\u093f\u092f\u094b \u092a\u0939\u0932\u0947 \u0938\u0947 \u0906\u092a\u0915\u0947 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u092e\u0947\u0902 \u0939\u0948\u0902.", "\u0aa8\u0ab5\u0ac1\u0a82 \u0a95\u0a82\u0a88 \u0aa8\u0aa5\u0ac0: \u0aa4\u0ac7 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aaa\u0ab9\u0ac7\u0ab2\u0ac7\u0aa5\u0ac0 \u0aa4\u0aae\u0abe\u0ab0\u0ac0 \u0aaa\u0ab8\u0a82\u0aa6\u0a97\u0ac0\u0a93\u0aae\u0abe\u0a82 \u0a9b\u0ac7."]
+    "Share favourites as a link": ["\u092a\u0938\u0902\u0926\u0940\u0926\u093e \u0932\u093f\u0902\u0915 \u0938\u0947 \u0936\u0947\u092f\u0930 \u0915\u0930\u0947\u0902", "\u0aae\u0aa8\u0aaa\u0ab8\u0a82\u0aa6\u0aa8\u0ac7 \u0ab2\u0abf\u0a82\u0a95\u0aa5\u0ac0 \u0ab6\u0ac7\u0ab0 \u0a95\u0ab0\u0acb"],
+    "Favourites link copied": ["\u092a\u0938\u0902\u0926\u0940\u0926\u093e \u0932\u093f\u0902\u0915 \u0915\u0949\u092a\u0940 \u0939\u0941\u0908", "\u0aae\u0aa8\u0aaa\u0ab8\u0a82\u0aa6\u0aa8\u0ac0 \u0ab2\u0abf\u0a82\u0a95 \u0a95\u0ac9\u0aaa\u0ac0 \u0aa5\u0a88"],
+    "Favourites are empty. Add some videos first.": ["\u092a\u0938\u0902\u0926\u0940\u0926\u093e \u0916\u093e\u0932\u0940 \u0939\u0948\u0902. \u092a\u0939\u0932\u0947 \u0915\u0941\u091b \u0935\u0940\u0921\u093f\u092f\u094b \u091c\u094b\u0921\u093c\u0947\u0902.", "\u0aae\u0aa8\u0aaa\u0ab8\u0a82\u0aa6 \u0a96\u0abe\u0ab2\u0ac0 \u0a9b\u0ac7. \u0aaa\u0ab9\u0ac7\u0ab2\u0abe \u0aa5\u0acb\u0aa1\u0abe \u0ab5\u0abf\u0aa1\u0abf\u0aaf\u0acb \u0a89\u0aae\u0ac7\u0ab0\u0acb."],
+    "That favourites share link could not be read.": ["\u0935\u0939 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u0936\u0947\u092f\u0930 \u0932\u093f\u0902\u0915 \u092a\u0922\u093c\u0940 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0940.", "\u0aa4\u0ac7 \u0aae\u0aa8\u0aaa\u0ab8\u0a82\u0aa6\u0aa8\u0ac0 \u0ab6\u0ac7\u0ab0 \u0ab2\u0abf\u0a82\u0a95 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0a88 \u0aa8\u0ab9\u0ac0\u0a82."],
+    "Shared favourites list": ["\u0936\u0947\u092f\u0930 \u0915\u0940 \u0917\u0908 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u0938\u0942\u091a\u0940", "\u0ab6\u0ac7\u0ab0 \u0a95\u0ab0\u0ac7\u0ab2\u0ac0 \u0aae\u0aa8\u0aaa\u0ab8\u0a82\u0aa6\u0aa8\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0"],
+    "Add them to your favourites?": ["\u0909\u0928\u094d\u0939\u0947\u0902 \u0906\u092a\u0915\u0947 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u092e\u0947\u0902 \u091c\u094b\u0921\u093c\u0947\u0902?", "\u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0aa4\u0aae\u0abe\u0ab0\u0abe \u0aae\u0aa8\u0aaa\u0ab8\u0a82\u0aa6\u0aae\u0abe\u0a82 \u0a89\u0aae\u0ac7\u0ab0\u0ab5\u0abe\u0aa8\u0ac1\u0a82?"],
+    "Add to my favourites": ["\u092e\u0947\u0930\u0947 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u092e\u0947\u0902 \u091c\u094b\u0921\u093c\u0947\u0902", "\u0aae\u0abe\u0ab0\u0abe \u0aae\u0aa8\u0aaa\u0ab8\u0a82\u0aa6\u0aae\u0abe\u0a82 \u0a89\u0aae\u0ac7\u0ab0\u0acb"],
+    "Replace my favourites": ["\u092e\u0947\u0930\u0947 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u092c\u0926\u0932\u0947\u0902", "\u0aae\u0abe\u0ab0\u0abe \u0aae\u0aa8\u0aaa\u0ab8\u0a82\u0aa6 \u0aac\u0aa6\u0ab2\u0acb"],
+    "Tap again to replace your 1 favourite": ["\u0905\u092a\u0928\u0940 1 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u092c\u0926\u0932\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092b\u093f\u0930 \u091f\u0948\u092a \u0915\u0930\u0947\u0902", "\u0aa4\u0aae\u0abe\u0ab0\u0acb 1 \u0aae\u0aa8\u0aaa\u0ab8\u0a82\u0aa6 \u0aac\u0aa6\u0ab2\u0ab5\u0abe \u0aab\u0ab0\u0ac0 \u0a9f\u0ac5\u0aaa \u0a95\u0ab0\u0acb"],
+    "Tap again to replace your {n} favourites": ["\u0905\u092a\u0928\u0940 {n} \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u092c\u0926\u0932\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092b\u093f\u0930 \u091f\u0948\u092a \u0915\u0930\u0947\u0902", "\u0aa4\u0aae\u0abe\u0ab0\u0abe {n} \u0aae\u0aa8\u0aaa\u0ab8\u0a82\u0aa6 \u0aac\u0aa6\u0ab2\u0ab5\u0abe \u0aab\u0ab0\u0ac0 \u0a9f\u0ac5\u0aaa \u0a95\u0ab0\u0acb"],
+    "Nothing new to add: those videos are already in your favourites.": ["\u0928\u092f\u093e \u0915\u0941\u091b \u0928\u0939\u0940\u0902: \u0935\u0947 \u0935\u0940\u0921\u093f\u092f\u094b \u092a\u0939\u0932\u0947 \u0938\u0947 \u0906\u092a\u0915\u0947 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u092e\u0947\u0902 \u0939\u0948\u0902.", "\u0aa8\u0ab5\u0ac1\u0a82 \u0a95\u0a82\u0a88 \u0aa8\u0aa5\u0ac0: \u0aa4\u0ac7 \u0ab5\u0abf\u0aa1\u0abf\u0aaf\u0acb \u0aaa\u0ab9\u0ac7\u0ab2\u0ac7\u0aa5\u0ac0 \u0aa4\u0aae\u0abe\u0ab0\u0abe \u0aae\u0aa8\u0aaa\u0ab8\u0a82\u0aa6\u0aae\u0abe\u0a82 \u0a9b\u0ac7."]
   });
   // Share QR (round 282 new 2): Hindi and Gujarati for the QR chips and their dialog.
   Object.assign(TR_MSG, {
@@ -44809,7 +44809,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // and the What's new card. Checked first: the Watch later grouping (round 281) only
   // touches #laterList, and the Favourites fold (round 206) only caps rows at 30.
   Object.assign(TR_MSG, {
-    "Favourites grouped by channel": ["पसंदीदा चैनल से समूहित", "પસંદગી ચેનલ પ્રમાણે જૂથમાં"]
+    "Favourites grouped by channel": ["पसंदीदा चैनल से समूहित", "મનપસંદ ચેનલ પ્રમાણે જૂથમાં"]
   });
   (function () {
     var head = null, btn = null, box = null;
@@ -53758,11 +53758,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // the picks themselves are session-only, like the queue's. Hindi and Gujarati text,
   // feature finder and What's new included.
   Object.assign(TR_MSG, {
-    "Pick many in favourites": ["पसंदीदा में कई चुनें", "પસંદગીમાં ઘણાં પસંદ કરો"],
+    "Pick many in favourites": ["पसंदीदा में कई चुनें", "મનપસંદમાં ઘણાં પસંદ કરો"],
     "Queue picked": ["चुने हुए कतार में", "પસંદ કરેલા કતારમાં"],
     "Add to playlist": ["प्लेलिस्ट में डालें", "પ્લેલિસ્ટમાં નાખો"],
     "picked": ["चुने", "પસંદ"],
-    "Tap favourites to pick them.": ["चुनने के लिए पसंदीदा पर टैप करें.", "પસંદ કરવા પસંદગી પર ટૅપ કરો."],
+    "Tap favourites to pick them.": ["चुनने के लिए पसंदीदा पर टैप करें.", "પસંદ કરવા મનપસંદ પર ટૅપ કરો."],
     "queued, already in or full skipped": ["कतार में डाले, पहले से मौजूद या भरी होने से छोड़े", "કતારમાં નાખ્યા, પહેલેથી હોવાથી કે ભરાઈ હોવાથી છોડ્યા"]
   });
   var favPicked328 = [];
