@@ -17,6 +17,12 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 // outward one put 4. So when a comment here says something paints nothing, or is invisible, or cannot be seen, it is a
 // claim about pixels and it needs a number behind it, the same as the assertions in this file.
 //
+// Round 8362: THE CONTROL MOVES WHEN FOCUSED, SO THE CROP FOLLOWS THE FOCUSED RECT. #lpPlayPauseBtn shifts vertically
+// when it takes focus, and a fixed screen rectangle then sampled the place the button had left: the same tree read 3
+// changed pixels on one run and over 200 on another, and the old floor of 90 turned that into a red guard on green
+// code. Focus with preventScroll, re-read the rect, assert :focus-visible, and crop relative to that rect - a band
+// anchored to a place on the screen measures where the control used to be, not what its ring paints.
+//
 // Round 3490: every collapsible section body clips its contents (`.sec-body-in { overflow: hidden }`,
 // which is what makes the collapse animation work). A control sitting flush against that clip edge
 // drew its keyboard focus ring 2px outside its own edge, so the ring's outer side was cut away and a
