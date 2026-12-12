@@ -44848,12 +44848,30 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       b.setAttribute("aria-label", txt + " " + T("unwatched in this list"));
       b.hidden = false;
     }
+    function rowsOnScreen280(ul, items) {
+      if (!ul || !ul.children) return items;
+      var byId = {}, out = [];
+      items.forEach(function (it) { if (it && it.id) byId[it.id] = it; });
+      Array.prototype.forEach.call(ul.children, function (li) {
+        if (!li.classList || !li.classList.contains("lib-item")) return;
+        if (li.style && li.style.display === "none") return;
+        var id = (li.dataset && (li.dataset.vid || li.dataset.libvid)) || "";
+        if (id && byId[id]) out.push(byId[id]);
+      });
+      return out;
+    }
     function paint() {
       // The heading text is rewritten by the translation pass, which wipes any child
       // span - the badge vanished on first repaint (found testing live). Re-attach.
       if (!laterB.isConnected) laterH.appendChild(laterB);
       if (!favB.isConnected) favH.appendChild(favB);
-      paintOne(laterB, lib.later); paintOne(favB, lib.favs);
+      // Round 8984: a filter chip hides rows the library still holds, so the badge counts the rows the
+      // heading is over rather than the library behind them - Hide shorts left one row on screen under a
+      // badge that counted three. The rule, from the lane: a count may keep a wider scope only when its
+      // own words name that scope. This one says "in this list", so it follows the rows on screen. The
+      // history finished line reads "2 / 4 finished" and names history, so it keeps counting history
+      // under a chip (round 7570, 8951), and the search case still steps both badges aside (round 5652).
+      paintOne(laterB, rowsOnScreen280($("laterList"), lib.later)); paintOne(favB, rowsOnScreen280($("favList"), lib.favs));
     }
     var mo = new MutationObserver(function () { paint(); });
     if ($("laterList")) mo.observe($("laterList"), { childList: true });
