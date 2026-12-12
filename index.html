@@ -12951,6 +12951,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (k && k.length === 1 && xkeyBound280(k)) { e.preventDefault(); xkeyRun280(k); return; }
     if (lpActive319) {
       var lpH = true, lpD = lpv319.duration > 0 && isFinite(lpv319.duration);
+      // Round 8802: the key toasts that name a time ask the player's one clock, the way the copy chips, the loop
+      // card and the chapter list do since 8815-8819. The E line built its own minutes, so a file past an hour
+      // read "Left: 61:40"; a copy is only right for files under an hour.
+      var lpT8802 = function (n) {
+        n = Math.max(0, Math.floor(n || 0));
+        return (typeof window.__vpClock8816 === "function") ? window.__vpClock8816(n, false) : (Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"));
+      };
       if (e.__vpPre3310 && e.target === lpv319) { lpv319.currentTime = e.__vpPre3310.t; lpv319.volume = e.__vpPre3310.vol; lpv319.muted = e.__vpPre3310.muted; }
       // Round 49: remember where a keyboard jump started so U can swap back to it.
       if (typeof k === "string" && (/^[0-9jlJL\[\]]$/.test(k) || k === "PageUp" || k === "PageDown" || k === "Home" || k === "End" || k === "ArrowLeft" || k === "ArrowRight")) lpv319._vpUndo49 = lpv319.currentTime;
@@ -13008,13 +13015,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // Round 50: O repeats the open file when it ends (or stops repeating), with a short toast.
       else if (k === "o" || k === "O") { lpv319.loop = !lpv319.loop; toast(lpv319.loop ? T("Repeat file: on") : T("Repeat file: off"), 1500); }
       // Round 51: T shows the current time and total length in a short toast, handy in fullscreen.
-      else if (k === "t" || k === "T") { if (lpD) { var lpFmt51 = function (n) { n = Math.max(0, Math.floor(n)); var h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60), s2 = n % 60; return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s2 < 10 ? "0" : "") + s2; }; toast(lpFmt51(lpv319.currentTime) + " / " + lpFmt51(lpv319.duration), 1800); } else lpH = false; }
+      else if (k === "t" || k === "T") { if (lpD) { toast(lpT8802(lpv319.currentTime) + " / " + lpT8802(lpv319.duration), 1800); } else lpH = false; }
       // Round 52: I shows the picture size (or Audio) and current speed of the open file in a short toast.
       else if (k === "i" || k === "I") { toast((lpv319.videoWidth > 0 ? lpv319.videoWidth + "x" + lpv319.videoHeight : T("Audio")) + ", " + (Math.round(lpv319.playbackRate * 100) / 100) + "x", 1800); }
       // Round 53: H shows a short reminder of the file player keys.
       else if (k === "h" || k === "H") { var kk6106 = window.__vpKeyShow || null; toast(T("Keys: {back}/{fwd} 10s, O repeat, U undo jump, T time, I info").replace("{back}", kk6106 ? kk6106("back") : "J").replace("{fwd}", kk6106 ? kk6106("fwd") : "L"), 4000); }
       // Round 54: E shows how much time is left in the open file, adjusted for the current speed.
-      else if (k === "e" || k === "E") { if (lpD) { var lpLeft54 = Math.max(0, Math.ceil((lpv319.duration - lpv319.currentTime) / (lpv319.playbackRate || 1))); toast(T("Left: ") + Math.floor(lpLeft54 / 60) + ":" + (lpLeft54 % 60 < 10 ? "0" : "") + (lpLeft54 % 60), 1800); } else lpH = false; }
+      else if (k === "e" || k === "E") { if (lpD) { var lpLeft54 = Math.max(0, Math.ceil((lpv319.duration - lpv319.currentTime) / (lpv319.playbackRate || 1))); toast(T("Left: ") + lpT8802(lpLeft54), 1800); } else lpH = false; }
       // Round 55: Z cycles the picture mode Fit, Fill, Stretch through the same chips as the Picture panel.
       else if (k === "z" || k === "Z") { var lpChips55 = document.querySelectorAll("#lpViewModes .chip[data-value]"), lpAt55 = -1, lpJ55; for (lpJ55 = 0; lpJ55 < lpChips55.length; lpJ55++) if (lpChips55[lpJ55].classList.contains("active")) lpAt55 = lpJ55; if (lpChips55.length) { var lpNext55 = lpChips55[(lpAt55 + 1) % lpChips55.length]; lpNext55.click(); toast(lpNext55.textContent, 1500); } else lpH = false; }
       // Round 56: Q opens or closes picture in picture through the PiP button, only where the browser offers it.
