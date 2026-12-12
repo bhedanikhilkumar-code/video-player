@@ -21252,7 +21252,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   Object.assign(TR_MSG, { "Saved files and frames are removed in the Offline file shelf and the frame gallery, not here.": ["सेव की गई फ़ाइलें और फ़्रेम ऑफ़लाइन फ़ाइल शेल्फ और फ़्रेम गैलरी में हटाए जाते हैं, यहाँ नहीं.", "સાચવેલી ફાઇલો અને ફ્રેમ ઑફલાઇન ફાઇલ શેલ્ફ અને ફ્રેમ ગેલરીમાં દૂર થાય છે, અહીં નહિં."] });
   Object.assign(TR_MSG, {
     "Remove all offline copies": ["सभी ऑफ़लाइन कॉपी हटाएं", "બધી ઑફલાઇન કોપી દૂર કરો"],
-    "Remove all {n} offline copies ({size} MB)? The original files stay on your device.": ["सभी {n} ऑफ़लाइन कॉपी ({size} MB) हटाएं? मूल फ़ाइलें आपके डिवाइस पर रहती हैं.", "બધી {n} ઑફલાઇન કોપી ({size} MB) દૂર કરવી છે? મૂળ ફાઇલો તમારા ડિવાઇસ પર રહે છે."],
+    "Remove all {n} offline copies ({size} MB)? The original files stay on your device.": ["सभी {n} ऑफ़लाइन कॉपियाँ ({size} MB) हटाएं? मूल फ़ाइलें आपके डिवाइस पर रहती हैं.", "બધી {n} ઑફલાઇન કોપીઓ ({size} MB) દૂર કરવી છે? મૂળ ફાઇલો તમારા ડિવાઇસ પર રહે છે."],
+    // Round 9201 (w2): "सभी {n} ऑफ़लाइन कॉपी" kept the singular for every count, so five copies read "सभी 5
+    // कॉपी". The many form takes the plural noun and the one case asks for its own sentence.
+    "Remove the offline copy ({size} MB)? The original files stay on your device.": ["यह ऑफ़लाइन कॉपी ({size} MB) हटाएं? मूल फ़ाइलें आपके डिवाइस पर रहती हैं.", "આ ઑફલાઇન કોપી ({size} MB) દૂર કરવી છે? મૂળ ફાઇલો તમારા ડિવાઇસ પર રહે છે."],
     "All offline copies removed. The original files are still on your device.": ["सभी ऑफ़लाइन कॉपी हट गईं. मूल फ़ाइलें अभी भी आपके डिवाइस पर हैं.", "બધી ઑફલાઇન કોપી દૂર થઈ ગઈ. મૂળ ફાઇલો હજી પણ તમારા ડિવાઇસ પર છે."],
     "The offline copies could not be removed. Try again, or remove them one at a time.": ["ऑफ़लाइन कॉपी हटाई नहीं जा सकीं. फिर कोशिश करें, या एक-एक करके हटाएं.", "ઑફલાઇન કોપી દૂર થઈ શકી નહીં. ફરી પ્રયત્ન કરો, અથવા એક એક કરીને દૂર કરો."]
   });
@@ -37306,7 +37309,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "One pick a day from your Favourites and Watch later, the same all day. Unwatched videos come first.": ["आपके पसंदीदा और बाद में देखें से रोज़ एक चुनाव, पूरे दिन वही. बिना देखे वीडियो पहले आते हैं.", "તમારા મનપસંદ અને પછી જુઓમાંથી રોજ એક પસંદગી, આખો દિવસ તે જ. ન જોયેલી વીડિયો પહેલા આવે છે."],
     "Another": ["दूसरा", "બીજો"],
     "Save some Favourites or Watch later videos to get a daily pick.": ["रोज़ का चुनाव पाने के लिए कुछ पसंदीदा या बाद में देखें वीडियो सेव करें.", "રોજની પસંદગી માટે થોડી મનપસંદ કે પછી જુઓ વીડિયો સેવ કરો."],
-    "{n} of {t} candidates": ["{t} में से {n} उम्मीदवार", "{t} માંથી {n} ઉમેદવાર"]
+    "{n} of {t} candidates": ["{t} में से {n} उम्मीदवार", "{t} માંથી {n} ઉમેદવારો"],
+    // Round 9201 (w2): Gujarati kept the singular "ઉમેદવાર" for every count; it takes the plural above one and
+    // the singular at one, so the line asks for the sentence that agrees.
+    "One of {t} candidates": ["{t} में से एक उम्मीदवार", "{t} માંથી એક ઉમેદવાર"]
   });
   (function(){var host=$('plList');if(!host)return;var off=0;
   var card=document.createElement('details');card.id='dailyPickCard';card.className='r239-card';
@@ -37318,7 +37324,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var c=cands(),A=$('dpAct'),t=$('dpTitle'),I=$('dpInfo');A.textContent='';
     if(!c.length){t.textContent='';I.textContent=T('Save some Favourites or Watch later videos to get a daily pick.');return;}
     var pool=c.filter(function(x,i){return i<(c.length-(c.length-cands().filter(function(y){var h=findIn(lib.hist,y.id);return !(h>=0&&lib.hist[h].done);}).length));});if(!pool.length)pool=c;
-    var k=(dayNum()+off)%pool.length,p=pool[k];t.textContent=p.title;I.textContent=T('{n} of {t} candidates').replace('{n}',k+1).replace('{t}',pool.length);
+    var k=(dayNum()+off)%pool.length,p=pool[k];t.textContent=p.title;I.textContent=window.__vpCountLine('One of {t} candidates','{n} of {t} candidates',k+1,{n:k+1,t:pool.length});
     function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);b.setAttribute('aria-label',T(tx)+': '+p.title);A.appendChild(b);b.addEventListener('click',fn);}
     ab('Play',function(){if(findIn(lib.queue,p.id)<0){if(lib.queue.length>=50){I.textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:p.id,title:p.title});}var i=findIn(lib.queue,p.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
     ab('Queue',function(){var add=findIn(lib.queue,p.id)<0&&lib.queue.length<50;if(add){lib.queue.push({id:p.id,title:p.title});saveLib();renderLib();}I.textContent=add?T('Added to the queue:')+' 1':T('Already in the queue, or the queue is full at 50.');});
@@ -37520,6 +37526,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Pick up to 5 videos for today. They tick off when you finish them. The list starts fresh every day.": ["आज के लिए 5 तक वीडियो चुनें. पूरा देखते ही वे टिक हो जाते हैं. सूची हर दिन नई शुरू होती है.", "આજ માટે 5 સુધી વીડિયો પસંદ કરો. પૂરી જોતાં જ તે ટિક થઈ જાય છે. યાદી દર રોજ નવી શરૂ થાય છે."],
     "Add to today": ["आज में जोड़ें", "આજમાં ઉમેરો"],
     "{n} of {t} done": ["{t} में से {n} पूरे", "{t} માંથી {n} પૂરા"],
+    // Round 9201 (w2): "1 पूरे" and "1 પૂરા" put a plural after one.
+    "One of {t} done": ["{t} में से एक पूरा", "{t} માંથી એક પૂરું"],
     "All done for today.": ["आज का सब पूरा.", "આજનું બધું પૂરું."],
     "Today's list is full at 5.": ["आज की सूची 5 पर भरी है.", "આજની યાદી 5 પર ભરેલી છે."],
     "Nothing on today's list yet.": ["आज की सूची में अभी कुछ नहीं.", "આજની યાદીમાં હજી કંઈ નથી."],
@@ -37572,7 +37580,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     td.v.forEach(function(x){var d=isDone(x.id);if(d)nd++;var r=document.createElement('div');r.className='td-r';var t=document.createElement('div');t.className='td-t';t.textContent=x.t||titleFor(x.id)||x.id;r.appendChild(t);
       if(d){var k=document.createElement('span');k.className='td-ok';k.textContent='✓ '+T('Done');r.appendChild(k);}else{var p=document.createElement('button');p.type='button';p.className='chip';p.textContent=T('Play');p.setAttribute('aria-label',T('Play')+': '+(x.t||x.id));p.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=50){$('tdMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.t||titleFor(x.id)||''});}var i=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(p);}
       var rm=document.createElement('button');rm.type='button';rm.className='chip';rm.textContent=T('Remove');rm.setAttribute('aria-label',T('Remove')+': '+(x.t||x.id));rm.addEventListener('click',function(){td.v=td.v.filter(function(y){return y.id!==x.id;});save();paint();});r.appendChild(rm);L.appendChild(r);});
-    $('tdProg').textContent=td.v.length?(nd===td.v.length?T('All done for today.'):T('{n} of {t} done').replace('{n}',nd).replace('{t}',td.v.length)):T("Nothing on today's list yet.");}
+    $('tdProg').textContent=td.v.length?(nd===td.v.length?T('All done for today.'):window.__vpCountLine('One of {t} done','{n} of {t} done',nd,{n:nd,t:td.v.length})):T("Nothing on today's list yet.");}
   $('tdAdd').addEventListener('click',function(){fresh();var s=$('tdPick');if(!s.value){$('tdMsg').textContent=T('Pick a video first.');return;}if(td.v.some(function(x){return x.id===s.value;})){$('tdMsg').textContent=T("Already on today's list.");return;}if(td.v.length>=5){$('tdMsg').textContent=T("Today's list is full at 5.");return;}td.v.push({id:s.value,t:(s.selectedOptions[0]&&s.selectedOptions[0].dataset.t||'').slice(0,120)});save();s.value='';paint();$('tdMsg').textContent=T("Added to today's list.");});
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRL8=renderLib;renderLib=function(){oldRL8();if(card.open&&!(document.activeElement&&document.activeElement.closest('#todayCard')))paint();};
@@ -39998,6 +40006,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Not saved. Your text is still here.": ["सेव नहीं हुआ. आपका पाठ यहीं है.", "સાચવાયું નથી. તમારું લખાણ અહીં જ છે."],
     "No cards match.": ["कोई कार्ड नहीं मिला.", "કોઈ કાર્ડ મળ્યો નથી."],
     "Cards found: {n} of {total}": ["{total} में से {n} कार्ड मिले", "{total}માંથી {n} કાર્ડ મળ્યાં"],
+    // Round 9201 (w2): one card read "1 कार्ड मिले" and "1 કાર્ડ મળ્યાં".
+    "One of {total} cards found": ["{total} में से एक कार्ड मिला", "{total}માંથી એક કાર્ડ મળ્યું"],
     "No cards yet. Add your first question above.": ["अभी कार्ड नहीं हैं. ऊपर पहला सवाल जोड़ें.", "હજુ કાર્ડ નથી. ઉપર પહેલો પ્રશ્ન ઉમેરો."],
     "{n} cards": ["{n} कार्ड", "{n} કાર્ડ"], "General card": ["सामान्य कार्ड", "સામાન્ય કાર્ડ"]
   });
@@ -40024,7 +40034,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var all=read(),q=$("rcSearch261").value.trim().toLowerCase(),list=all.filter(function(x){
         // Round 5596: match a phrase inside one displayed field, not across the question and answer.
         return !q||[x.q,x.a,x.video?x.title:""].some(function(field){return field.toLowerCase().indexOf(q)>=0;});
-      });$("rcCount261").textContent=q&&all.length?T("Cards found: {n} of {total}").replace("{n}",list.length).replace("{total}",all.length):all.length===1?T("1 card"):T("{n} cards").replace("{n}",all.length);var ul=$("rcList261");ul.textContent="";
+      });$("rcCount261").textContent=q&&all.length?window.__vpCountLine("One of {total} cards found","Cards found: {n} of {total}",list.length,{n:list.length,total:all.length}):all.length===1?T("1 card"):T("{n} cards").replace("{n}",all.length);var ul=$("rcList261");ul.textContent="";
       if(!list.length){var p=document.createElement("li");p.textContent=T(all.length?"No cards match.":"No cards yet. Add your first question above.");ul.appendChild(p);}
       list.forEach(function(x){var li=document.createElement("li"),h=document.createElement("strong"),a=document.createElement("p"),s=document.createElement("p");h.textContent=x.q;a.textContent=x.a;s.className="hint";
         if(x.video){var sourceTitle5591=document.createElement("span");sourceTitle5591.textContent=x.title||x.video;s.append(sourceTitle5591,document.createTextNode(" · "+fmt(x.t)));}else s.textContent=T("General card");
@@ -59175,6 +59185,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "No saved circuits yet. Save a named preset in Practice circuit, or import a circuit file there.": ["अभी कोई सर्किट सेव नहीं है. प्रैक्टिस सर्किट में नाम वाला प्रीसेट सेव करें या वहां सर्किट फ़ाइल लाएं.", "હજુ કોઈ સર્કિટ સાચવ્યું નથી. પ્રેક્ટિસ સર્કિટમાં નામવાળું પ્રીસેટ સાચવો અથવા ત્યાં સર્કિટ ફાઇલ લાવો."],
       "No circuits match this search.": ["इस खोज से कोई सर्किट नहीं मिला.", "આ શોધ સાથે કોઈ સર્કિટ મળતું નથી."],
       "Circuits found: {n} of {total}": ["सर्किट मिले: {total} में से {n}", "મળેલા સર્કિટ: {total}માંથી {n}"],
+    // Round 9201 (w2): one circuit read "1 सर्किट मिले".
+    "One of {total} circuits found": ["{total} में से एक सर्किट मिला", "{total}માંથી એક સર્કિટ મળ્યું"],
       "Preview routine": ["रूटीन देखें", "રૂટિન જુઓ"]
     });
     var circuitLibrary422 = document.createElement("details"); circuitLibrary422.id = "circuitLibrary422"; circuitLibrary422.className = "r239-card";
@@ -59207,7 +59219,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       circuitLibrary422.querySelector("summary").textContent = T("Circuit library") + " (" + all.length + ")";
       $("clHint422").textContent = T("Find routines across every video without loading each video first. Opening loads its video paused and prepares the draft; press Start circuit yourself.");
       $("clSearch422").placeholder = T("Search circuits, videos and loop names"); $("clSearch422").setAttribute("aria-label", T("Search circuits, videos and loop names"));
-      $("clCount422").textContent = all.length ? T("Circuits found: {n} of {total}").replace("{n}", results.length).replace("{total}", all.length) : ""; $("clStatus422").textContent = libraryMessage422 ? T(libraryMessage422) : "";
+      $("clCount422").textContent = all.length ? window.__vpCountLine("One of {total} circuits found","Circuits found: {n} of {total}",results.length,{n:results.length,total:all.length}) : ""; $("clStatus422").textContent = libraryMessage422 ? T(libraryMessage422) : "";
       var box = $("clResults422");
       box.querySelectorAll("details[data-circuit-preview5593]").forEach(function (el) {
         var key = el.dataset.circuitPreview5593;
@@ -59635,7 +59647,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if(clearAllBtn8129)clearAllBtn8129.addEventListener('click',async function(){
       if(busy||!rows.length)return;
       var n8129=rows.length,mb8129=(rows.reduce(function(a,x){return a+x.size;},0)/1048576).toFixed(1);
-      if(!window.vpConfirm||!await window.vpConfirm(T("Remove all {n} offline copies ({size} MB)? The original files stay on your device.").replace("{n}",n8129).replace("{size}",mb8129),T("Remove all offline copies")))return;
+      if(!window.vpConfirm||!await window.vpConfirm(window.__vpCountLine("Remove the offline copy ({size} MB)? The original files stay on your device.","Remove all {n} offline copies ({size} MB)? The original files stay on your device.",n8129,{n:n8129,size:mb8129}),T("Remove all offline copies")))return;
       if(busy)return;busy=true;paint();
       try{
         var d8129=await db();
