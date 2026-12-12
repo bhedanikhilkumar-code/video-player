@@ -21572,13 +21572,44 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         return !(d.closest && d.closest("#whatsNewCard"));
       });
     }
+    // Round 9198 (w2): a question and its answer each remember the English they were translated from, so a
+    // reader on a Hindi or Gujarati page can type the word they know ("download", "subtitle") and still find
+    // the question. An element that carries none contributes nothing, and the visible words are matched anyway.
+    var rev9198 = null;
+    function english9198(x) {
+      var kept = x.getAttribute("data-en5975");
+      if (kept) return kept;
+      // A question built by a later round is translated through T() alone and carries no English of its own,
+      // so the words are turned back into the English they came from through the table they were translated
+      // with. One map, built on the first search and reused.
+      if (!rev9198) {
+        rev9198 = {};
+        try {
+          Object.keys(TR_MSG).forEach(function (k) {
+            var v = TR_MSG[k]; if (!v) return;
+            if (v[0]) rev9198[window.__vpFoldHi(v[0])] = k;
+            if (v[1]) rev9198[window.__vpFoldHi(v[1])] = k;
+          });
+        } catch (eR) {}
+      }
+      return rev9198[window.__vpFoldHi(x.textContent)] || "";
+    }
+    function en9198(d) {
+      var parts = [d].concat([].slice.call(d.querySelectorAll("[data-en5975], summary, p")));
+      var seen = [], out = [];
+      parts.forEach(function (x) {
+        if (seen.indexOf(x) >= 0) return; seen.push(x);
+        var e = english9198(x); if (e) out.push(e);
+      });
+      return out.join(" ");
+    }
     function run() {
       var list = items();
       var q = window.__vpFoldHi(box.value.trim()), n = 0;
       list.forEach(function (d) {
         if (d.getAttribute("data-was") === null) d.setAttribute("data-was", d.open ? "1" : "0");
         if (!q) { d.hidden = false; d.open = d.getAttribute("data-was") === "1"; d.removeAttribute("data-was"); n++; return; }
-        var hit = window.__vpFoldHi(d.textContent).indexOf(q) >= 0;
+        var hit = window.__vpFoldHi(d.textContent).indexOf(q) >= 0 || window.__vpFoldHi(en9198(d)).indexOf(q) >= 0;
         d.hidden = !hit; if (hit) { d.open = true; n++; }
       });
       if (!q) { msg.hidden = true; msg.textContent = ""; return; }
@@ -25729,6 +25760,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // names a hidden command could not fire for it either. The link keeps its English words, the same
       // way the shortcut sheet's rows do (round 5975).
       if (el.closest && el.closest(".feat-nav")) el.setAttribute("data-en5975", row[1]);
+      // Round 9198 (w2): the help questions were translated in place and lost the English they were
+      // translated from, so the help search answered "No question matches that." to "download" on a Hindi
+      // page while the question about downloading sat on screen. Rounds 5975 and 9179 kept the English for
+      // the shortcut sheet and the section links for the same reason; the questions keep it too.
+      if (el.closest && el.closest("#help")) el.setAttribute("data-en5975", row[1]);
     } }); });
     I18N_PH.forEach(function (row) { jobs439.push(function () { var el = document.querySelector(row[0]); if (el) el.setAttribute("placeholder", pick(row, I18N_GU_PH)); }); });
     I18N_HTML.forEach(function (row) { jobs439.push(function () { var el = document.querySelector(row[0]); if (el) { el.innerHTML = pick(row, I18N_GU_HTML);
