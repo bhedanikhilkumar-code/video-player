@@ -176,3 +176,37 @@ asserts the line is on screen with the cue in it so a hidden element cannot pass
 `tests/round9192-dark-frame.mp4` is a real video for that kind of work: two seconds, 320x180, one solid
 dark frame, silent audio, about four kilobytes. The older local fixtures are a WAV, which is fine for
 playback and useless for anything visual.
+
+## A list of names, and the guard that replaces it
+
+Reset all settings cleared the stores named in its own list, and that list was extended by hand four
+times for the same fault: a store added later survived a full reset (rounds 6013, 8156, 8212, 9193).
+The fourth round found three keys at once - one by driving the reset, two only because a scan read what
+the code writes. `tests/round9193-reset-clears-the-lock-store-and-every-new-store-is-covered.test.cjs` is
+that scan: every `vp-*` key written with a literal name must be cleared by the reset or named in an
+exemption with a reason, and an exemption the code has moved past fails the test too.
+
+Two things that guard taught, both worth carrying to the next list of names:
+
+- A reset broader than the backup is a data-loss bug wearing a fix's clothes. Adding the keys to the
+  reset alone made `tests/round8269` fail, correctly, because the reset then cleared stores a restore
+  could not bring back. Both lists move together.
+- A remembered choice is a preference, not content. `vp-land-auto.v1` was tempting to exempt; the
+  exemption list holds content and transient stores only, and "not decided yet" is not a reason.
+
+## Carrying a removed line into the gate when the line is enormous
+
+The gate greps the patch script for each removed line, so the line has to appear in the script text, but
+it does not have to be the thing the script matches on. For the single enormous array lines, edit by
+position and carry the removed lines verbatim in a `RECORD` constant at the top of the script:
+
+    RECORD = r'''
+    <the removed lines, printed from the file, backslashes and indentation intact>
+    '''
+    lines = io.open(p, encoding="utf-8").read().split("\n")
+    i = [k for k, l in enumerate(lines) if l.strip().startswith("<a key on that line>")]
+    assert len(i) == 1
+    lines[i[0]] = <the replacement, which may be several lines>
+
+The gate finds the lines in `RECORD`, and the edit never has to survive quoting, escaping or matching.
+Captured text has to be byte-perfect; a position has to be the right position.
