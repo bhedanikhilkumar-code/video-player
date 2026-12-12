@@ -667,3 +667,11 @@ The way to tell the two apart is to break the thing the test is about in a scrat
 copy and watch for red: a forced block style on the mark made the first test fail
 at 164, 164, 171 and left the second green, which is what said the second needed a
 different claim rather than a better measurement.
+
+**Run your own lane's pins in batches, not only the ones your round touches.** A
+batch of ten caption pins in one pass gave nine passes and one red on main, and
+the red's subject was a sentence that had gone stale when a fourth format shipped
+- a pin guarding a wording rather than the agreement it was written for. Unlike a
+sweep, the red arrives with its own explanation already written: the pin names
+what it expected and what it got. Treat a red on main as a lead, and let the pin
+say whether it is a stale sentence or a real regression.
