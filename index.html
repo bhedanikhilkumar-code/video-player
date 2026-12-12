@@ -78848,6 +78848,11 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   // raw text, so one spelling of a word found nothing. The finder folds the same way (round 6009).
   function fold6010(t) { return String(t || "").toLowerCase().replace(/[\u0901\u0902\u093C\u0A81\u0A82\u0ABC\u200C\u200D]/g, ""); }
   function searchRender() {
+    // Round 8207: with an own subtitle file loaded there is no <track>, so this row said "Load a
+    // subtitle file first, then search." about a file that was loaded, and could not search it at
+    // all. The own row hands out its cues as VTT, and they go through the same parser.
+    if (!track() && window.__vpSubVtt314) { var own8207 = window.__vpSubVtt314(); cues = own8207 ? parseCues(own8207) : []; }
+    window.__vpSubSearchRefresh8207 = searchRender;
     var q = fold6010((inp.value || "").trim());
     listBox.textContent = ""; navHits = []; navIdx = -1;
     if (!cues.length) { msg.textContent = T("Load a subtitle file first, then search."); return; }
@@ -86026,6 +86031,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     fwd.setAttribute("aria-label", T("Subtitles 0.5 seconds later"));
     ownLoaded8205 = !!en;
     if (window.__vpSubSizeHint8205) window.__vpSubSizeHint8205();
+    if (window.__vpSubSearchRefresh8207) window.__vpSubSearchRefresh8207();
     if (lineBtn316) lineBtn316.hidden = !en;
     if (saveBtn316) saveBtn316.hidden = !en;
     if (sameHint316) sameHint316.hidden = !en;
