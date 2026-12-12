@@ -83301,18 +83301,26 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     if (act > shown.length - 1) act = shown.length - 1;
     if (act < 0) act = 0;
     list.innerHTML = "";
+    // Round 9178 (w2): the hidden-command sentence was only reachable when nothing matched. A query that
+    // names a command Simple mode hides can still match some other row on a stray keyword - "downloader"
+    // matched "Heading tiles", whose word list happens to carry it - and then the screen showed an
+    // unrelated row and said nothing about the command the person actually named. One lookup now, used
+    // by the empty state and by the note under the results.
+    function hiddenHit8405(qq, nameOnly) {
+      if (!qq) return null;
+      for (var hi8405 = 0; hi8405 < hidden8405.length; hi8405++) {
+        var hh8405 = hidden8405[hi8405];
+        if (fold6009(hh8405.label).indexOf(qq) >= 0) return hh8405;
+        if (!nameOnly && hh8405.kw && fold6009(hh8405.kw).indexOf(qq) >= 0) return hh8405;
+      }
+      return null;
+    }
     if (!shown.length) {
       input.removeAttribute("aria-activedescendant");
       // Round 8405: two different nothings read the same. A query that names a command Simple mode is
       // hiding right now is not a miss, and the person can act on it - so the line says which command
       // and what to do, and the live region says the same words instead of "No matches.".
-      var hidden8405Hit = null;
-      if (q) {
-        for (var hi8405 = 0; hi8405 < hidden8405.length; hi8405++) {
-          var hh8405 = hidden8405[hi8405];
-          if (fold6009(hh8405.label).indexOf(q) >= 0 || (hh8405.kw && fold6009(hh8405.kw).indexOf(q) >= 0)) { hidden8405Hit = hh8405; break; }
-        }
-      }
+      var hidden8405Hit = hiddenHit8405(q);
       var em = document.createElement("div");
       em.className = "vp-pal-empty";
       var empty8405 = hidden8405Hit ? T('Simple mode hides "{name}". Turn Simple mode off to use it.').replace("{name}", hidden8405Hit.label) : T("No matches.");
@@ -83377,7 +83385,20 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       d.addEventListener("click", function () { pick(i); });
       gwrap.appendChild(d);
     });
+    // Round 9178 (w2): the rows keep their place; the note sits under them and names the command the
+    // person typed, so a weak match cannot hide the thing Simple mode is holding back.
+    var note8405 = hiddenHit8405(q, true);
+    if (note8405) {
+      var noteEl = document.createElement("div");
+      noteEl.className = "vp-pal-empty vp-pal-note8405";
+      noteEl.textContent = T('Simple mode hides "{name}". Turn Simple mode off to use it.').replace("{name}", note8405.label);
+      list.appendChild(noteEl);
+    }
     announce8403(shown.length, !!q);
+    if (note8405) {
+      var liveEl = document.getElementById("vpPalLive");
+      if (liveEl) liveEl.textContent += " " + T('Simple mode hides "{name}". Turn Simple mode off to use it.').replace("{name}", note8405.label);
+    }
     paint();
   }
 
