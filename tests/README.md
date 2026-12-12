@@ -414,6 +414,14 @@ Assert that the card's own box is at least its content's height, and that its
 dismiss press works: a press is better proof of reachability than a hit test.
 Both of these belong to the "flush is not clipped" family above.
 
+**A second reader is only a defect if it computes the same number.** The parity
+rules above say what to look for; this is when to stop looking. "Most replayed"
+counts plays and "Most watched" ranks seconds, so a video opened three times and
+watched for no whole second belongs in the first and not the second - two
+questions with two labels, not two readers of one number. Check the metric behind
+each line before filing the pair, or the rule starts generating findings that are
+just two correct sentences.
+
 **When a parity check names a defect, name the reader and the line.** Two lanes
 can reach one line from different directions - one fixing the arithmetic, one
 fixing the words - and land the same fix twice, or land one and silently revert
