@@ -50,12 +50,14 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.waitForTimeout(600);
   assert.match(await msg(), /^Showing 1 of 1 matching rows\. \u00b7 Favourites 1$/, 'and a match still reads as before (' + await msg() + ')');
 
-  // a scope whose own list is empty keeps the "Nothing matches" line while other lists hold videos
+  // a scope whose own list is empty still says the list is empty rather than the library, and since
+  // round 8443 it says so in its own words: the word is not the cause when the list has no rows, and
+  // clearing the box shows the queue's own hint on how to fill it.
   await p.fill('#libSearch', 'zebra');
   await p.waitForTimeout(500);
   await p.evaluate(() => { const b = document.querySelector('#libScope button[data-scope="queue"]'); if (b) b.click(); });
   await p.waitForTimeout(600);
-  assert.equal(await msg(), 'Nothing matches. Try another word.', 'an empty scope over a non-empty library still blames the word (' + await msg() + ')');
+  assert.equal(await msg(), 'Nothing in this list yet. Clear the search to see how to fill it.', 'an empty scope over a non-empty library names the empty list (' + await msg() + ')');
 
   assert.deepEqual(errors, []);
   console.log('PASS a search over an empty library says there is nothing saved to search');
