@@ -27904,6 +27904,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "Subtitles 5 seconds later": ["उपशीर्षक 5 सेकंड बाद", "સબટાઇટલ 5 સેકંડ પછી"],
     // Round 9204 (w2): the spoken form of the sync readout, whose visible text keeps its compact "s".
     "{n} seconds": ["{n} सेकंड", "{n} સેકંડ"],
+    // Round 9214 (w2): the two card headings the finder had no entry for, so each is found in the page language.
+    "Subtitles file": ["सबटाइटल फ़ाइल", "સબટાઇટલ ફાઇલ"],
+    "Share and save": ["शेयर और सेव", "શેર અને સેવ"],
     "Rotate 90 degrees. Current angle: {n} degrees.": ["90 डिग्री घुमाएं. अभी का कोण: {n} डिग्री.", "90 ડિગ્રી ફેરવો. હાલનો ખૂણો: {n} ડિગ્રી."]
   });
   function accentNames202() {
@@ -82748,6 +82751,13 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       ["Continue watching total time left", "continue watching total time left sum minutes remaining whole list evening plan finish", "#contTime"],
       ["Copy recent downloads", "copy recent downloads list clipboard links downloader history share paste titles mp3", "#dlHistCopy"],
       ["Recent downloads as a text file", "save recent downloads text file export record keep list links downloader history", "#dlHistTxtBtn"],
+      // Round 9214 (w2): three card headings could not find their own card. "Precision controls" and "Subtitles
+      // file" are headings in the local player card with no entry under them, and the Share card reads "Share and
+      // save" while the section link beside it is indexed as "Share & save" - so typing either heading exactly
+      // answered "No matches." over the card that says it. tests/round9214 asks every card heading this question.
+      ["Precision controls", "precision controls fine tune frame step exact seek nudge local file buttons", "#lpPreciseH"],
+      ["Subtitles file", "subtitles file load subtitle card own subtitles srt vtt captions text", "#lpSubH"],
+      ["Share and save", "share and save favourites watch later park watched copy link card keep this video", "#ctl-share"],
       ["Watch later count on the app icon", "app icon badge watch later count number home screen installed pwa unwatched waiting saved videos", "#badgeLater"],
       ["Halve or double the loop", "halve double loop length scale a-b repeat window half twice longer shorter same middle practice", "#abNudgeRow"],
       ["Data Saver suggestion", "data saver suggestion phone system save data offer turn on less mobile data 480p thumbnails", "#saverData"],
