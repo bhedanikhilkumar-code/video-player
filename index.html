@@ -54269,7 +54269,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       btn.textContent = "🔠 " + T("Own subtitle size") + ": " + T(NAMES329[prefs.subSize329]);
       btn.classList.toggle("active", prefs.subSize329 !== 1);
       btn.title = T("Set the size of your own subtitle line on the video.");
-      btn.setAttribute("aria-label", btn.title + " " + T(NAMES329[prefs.subSize329]));
+      // Round 9157 (w2): the app prefixes an accessible name with the chip's own words, so this label
+      // read "Own subtitle size: Medium - Set the size ... Medium" - the size said twice. The label is
+      // the sentence alone; the chip's words already carry the size.
+      btn.setAttribute("aria-label", btn.title);
     }
     btn.addEventListener("click", function () { prefs.subSize329 = (prefs.subSize329 + 1) % 3; savePrefs(); paintSize329(); applySize329(); });
     (window.__relang = window.__relang || []).push(paintSize329);
