@@ -54181,7 +54181,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Subtitles loaded: {name} ({n} line)": ["सबटाइटल लोड हुई: {name} ({n} लाइन)", "સબટાઇટલ લોડ થઈ: {name} ({n} લાઇન"],
     "Timing shifted by {n}s": ["समय {n}s से सरकाया", "સમય {n}s થી સરકાવ્યો"],
     "Subtitles file stays in this tab only - nothing is uploaded.": ["सबटाइटल फ़ाइल सिर्फ इस टैब में रहती है - कुछ भी अपलोड नहीं होता.", "સબટાઇટલ ફાઇલ ફક્ત આ ટૅબમાં રહે છે - કંઈપણ અપલોડ થતું નથી."],
-    "File could not be read.": ["फ़ाइल पढ़ी नहीं जा सकी.", "ફાઇલ વાંચી શકાઈ નહીં."]
+    "File could not be read.": ["फ़ाइल पढ़ी नहीं जा सकी.", "ફાઇલ વાંચી શકાઈ નહીં."],
+    "1 line starts after the video ends.": ["1 लाइन वीडियो खत्म होने के बाद शुरू होती है.", "1 લાઇન વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
+    "{n} lines start after the video ends.": ["{n} लाइनें वीडियो खत्म होने के बाद शुरू होती हैं.", "{n} લાઇનો વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
+    "1 line ends before it starts.": ["1 लाइन खत्म होने से पहले ही शुरू होती है.", "1 લાઇન પૂરી થવાના સમય પહેલાં જ શરૂ થાય છે."],
+    "{n} lines end before they start.": ["{n} लाइनें खत्म होने से पहले ही शुरू होती हैं.", "{n} લાઇનો પૂરી થવાના સમય પહેલાં જ શરૂ થાય છે."]
   });
     var card314 = document.createElement("div");
     card314.className = "tip-card"; card314.id = "speedSugCard314"; card314.hidden = true;
@@ -76239,12 +76243,20 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // "Subtitles loaded: <file>" in English while every chip around it was translated. The
   // message is now remembered as a kind plus the file name and rebuilt on a language switch.
   var subNote443 = null;
+  // Round 9225 (w2): a file can load perfectly and still hold lines that can never show - one that starts after
+  // the video ends, or one that ends before it starts. The line said "Subtitles loaded" and nothing else, so the
+  // missing caption looked like a fault in the app rather than a fault in the file. The counts come from the cues
+  // the browser actually holds, which is the set that can be drawn.
   function paintSubNote443() {
     if (!subMsg) return;
     if (!subNote443) { subMsg.textContent = ""; return; }
-    subMsg.textContent = subNote443.kind === "loaded" ? T("Subtitles loaded: ") + subNote443.name : T(subNote443.kind);
+    var line = subNote443.kind === "loaded" ? T("Subtitles loaded: ") + subNote443.name : T(subNote443.kind);
+    var ex = subNote443.extra || {};
+    if (ex.past) line += " " + window.__vpCountLine("1 line starts after the video ends.", "{n} lines start after the video ends.", ex.past, { n: ex.past });
+    if (ex.back) line += " " + window.__vpCountLine("1 line ends before it starts.", "{n} lines end before they start.", ex.back, { n: ex.back });
+    subMsg.textContent = line;
   }
-  function setSubNote443(kind, name) { subNote443 = kind ? { kind: kind, name: name || "" } : null; paintSubNote443(); }
+  function setSubNote443(kind, name, extra) { subNote443 = kind ? { kind: kind, name: name || "", extra: extra || null } : null; paintSubNote443(); }
   (window.__relang = window.__relang || []).push(paintSubNote443);
   // Round 5956 fix (w2): "Subtitles off" does not hide the track, it throws the picked file away -
   // the button disappears and there is no way back except picking the same file again. The line it
@@ -76329,6 +76341,20 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       subHidden = false; subTogglePaint();
       toast(T("Subtitles loaded"));
       setSubNote443("loaded", f.name);
+      // Round 9225 (w2): read the cues the browser kept, once they are there, and name the ones that cannot show.
+      var noteCues9225 = function () {
+        var tt = subTrack && subTrack.track, cues = tt && tt.cues;
+        if (!cues || !cues.length) return;
+        var d = vid.duration, past9225 = 0, back9225 = 0;
+        for (var ci = 0; ci < cues.length; ci++) {
+          var cc = cues[ci];
+          if (isFinite(d) && d > 0 && cc.startTime >= d) past9225++;
+          if (cc.endTime <= cc.startTime) back9225++;
+        }
+        if (past9225 || back9225) setSubNote443("loaded", f.name, { past: past9225, back: back9225 });
+      };
+      if (subTrack.addEventListener) subTrack.addEventListener("load", noteCues9225);
+      setTimeout(noteCues9225, 400);
       if (window.__vpSubSizeHint8205) window.__vpSubSizeHint8205();
     };
     rd.onerror = function () { if (!stillCurrent443()) return; subReader443 = null; setSubNote443("That subtitle file could not be read."); };
