@@ -78227,7 +78227,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // row showed the same number with nothing under it - two rows describing one state differently.
     // It says the same thing here, in its own words, and only while the line is still empty, so an
     // action's message is never overwritten by it.
-    if (off && !msg.textContent) say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOffN(off) + ". " + T("(Remembered for this file.)"); });
+    if (off && !msg.textContent) say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOffN(off) + ". " + T("(Remembered for this video.)"); });
   };
   function bump(d) {
     // Round 6080 fix (w2): with no subtitle file loaded the row still moved and the correction was
@@ -78314,7 +78314,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // device only, and comes back with the subtitle file.
   var SUBOFFKEY6006 = "vp-suboff.v1";
   window.vpTrAdd({
-    "(Remembered for this file.)": ["(इस फ़ाइल के लिए याद रखा गया.)", "(\u0a86 \u0aab\u0abe\u0a87\u0ab2 \u0aae\u0abe\u0a9f\u0ac7 યાદ રાખ્યું.)"]
+    "(Remembered for this video.)": ["(\u0907\u0938 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0947 \u0932\u093f\u090f \u092f\u093e\u0926 \u0930\u0916\u093e \u0917\u092f\u093e.)", "(\u0a86 \u0ab5\u0abf\u0aa1\u0abf\u0aaf\u0acb \u0aae\u0abe\u0a9f\u0ac7 \u0aaf\u0abe\u0aa6 \u0ab0\u0abe\u0a96\u0acd\u0aaf\u0ac1\u0a82.)"]
   });
   // Removing the subtitle file is a deliberate discard, so the remembered timing goes with it.
   // (This hangs off the Remove chip, not clearSub(): clearSub() also runs when the next video
@@ -78548,7 +78548,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         apply();
         // Round 6014 (w2): a timing that comes back on its own needs to say so - the reader who
         // loaded the file yesterday has no way to know why the row is not at zero.
-        say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOff() + "." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : "") + " " + T("(Remembered for this file.)"); });
+        say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOff() + "." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : "") + " " + T("(Remembered for this video.)"); });
       }
     }).catch(function () {});
   }
@@ -85949,7 +85949,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       // Round 8109 fix (w2): a correction that comes back with the file arrived silently - the row
       // read "+1.0 s" with nothing saying why, while the <track> path's own wording is "Subtitles
       // shifted by +1.0 s. (Remembered for this file.)". It says so here too.
-      var rem8109 = store[curVid].off ? " " + T("(Remembered for this file.)") : "";
+      var rem8109 = store[curVid].off ? " " + T("(Remembered for this video.)") : "";
       if (rem8109) { msg.dataset.for = curVid; msg.textContent = T("Subtitles loaded: {name} ({n} lines)").replace("{name}", store[curVid].name).replace("{n}", cues.length) + rem8109; }
       toast(T("Subtitles loaded: {name} ({n} lines)").replace("{name}", store[curVid].name).replace("{n}", cues.length) + rem8109);
     };
