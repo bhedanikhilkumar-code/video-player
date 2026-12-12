@@ -8920,9 +8920,22 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (laterLenMode === "m30") return d >= 600 && d <= 1800;
     return d > 1800;
   }
+  // Round 8436: a chip sentence is only honest while the search box is not itself hiding every row.
+  // With a word that matches nothing in this list, "Turn Hide shorts off to see the full list" sent
+  // people to a chip that would change nothing - the word would still hide every row, so following
+  // the line left the screen as it was. The word counts as one of the filters then, and the line
+  // says the filters are the reason without naming a chip.
+  function libWordHidesAll8436(list) {
+    var el8436 = document.getElementById("libSearch");
+    var q8436 = el8436 ? String(el8436.value || "").trim() : "";
+    if (!q8436 || !list || !list.length) return false;
+    for (var i8436 = 0; i8436 < list.length; i8436++) { if (list[i8436] && libSearchHit202(list[i8436], q8436)) return false; }
+    return true;
+  }
   function laterEmptyMsg() {
     // Round 5602: an intersection can be empty without any single filter removing every row.
     var filters5602 = Number(prefs.laterHideShorts330 === true) + Number(laterLenActive()) + Number(!!prefs.laterUnwatched);
+    if (lib.later.length && filters5602 > 0 && libWordHidesAll8436(lib.later)) return T("No saved videos match these filters.");
     if (lib.later.length && filters5602 > 1) return T("No saved videos match these filters.");
     if (prefs.laterHideShorts330 === true && lib.later.length) return T("Everything saved here is a short clip. Turn Hide shorts off to see the full list.");
     if (laterLenActive() && lib.later.length) return T("No saved videos in this length range. The app learns each length once you play a video - Length: All brings everything back.");
@@ -8937,12 +8950,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 5608: grouped favourites use the same filter explanation as the plain list.
     // Round 5606: an empty filtered view does not mean there are no favourites.
     var favFilters5606 = Number(typeof window.__favLenActive304 === "function" && window.__favLenActive304()) + Number(prefs.favRated === true) + Number(prefs.favUnwatched === true) + Number(prefs.favHideShorts === true);
+    if (lib.favs.length && favFilters5606 > 0 && libWordHidesAll8436(lib.favs)) return T("No saved videos match these filters.");
     return (lib.favs.length && favFilters5606 > 1) ? T("No saved videos match these filters.") : (typeof window.__favLenActive304 === "function" && window.__favLenActive304() && lib.favs.length) ? T("No favourite is in this length range - turn the length filter off to see the full list.") : (prefs.favRated === true && lib.favs.length) ? T("No favourite has a star rating yet. Turn the filter off to see the full list.") : (prefs.favUnwatched === true && lib.favs.length) ? T("Every favourite is watched. Turn the filter off to see the full list.") : (prefs.favHideShorts === true && lib.favs.length) ? T("Everything here is a short clip. Turn Hide shorts off to see the full list.") : T("No favourites yet. Load a video and tap Add to favourites.");
   }
   function histEmptyMsg5607() {
     if (!lib.hist.length) return T("Videos you play will show up here.");
     var len = typeof window.__histLenActive304 === "function" && window.__histLenActive304();
     var unwatched = prefs.histUnwatched === true, shorts = prefs.histHideShorts === true;
+    if (Number(len) + Number(unwatched) + Number(shorts) > 0 && libWordHidesAll8436(lib.hist)) return T("No saved videos match these filters.");
     // Round 5607: plain and grouped history must not blame one filter for an empty intersection.
     if (Number(len) + Number(unwatched) + Number(shorts) > 1) return T("No saved videos match these filters.");
     if (len) return T("Nothing here is in this length range - turn the length filter off to see the full list.");
@@ -17601,6 +17616,25 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       for (var i5631 = 0; i5631 < parts.length; i5631++) if (parts[i5631].el === ul) return true;
       return false;
     }
+    // Round 8436: the empty line a row chip leaves behind is drawn once per render, so a word typed
+    // afterwards changed the reason while the line still named the chip - advice that would leave the
+    // screen as it was. The line is refreshed here, where the word is known, in both directions: the
+    // chip is named again the moment the box empties.
+    [[favList, favEmptyMsg5608], [laterList, laterEmptyMsg], [histList, histEmptyMsg5607]].forEach(function (pair8436) {
+      var ul8436 = pair8436[0]; if (!ul8436 || typeof pair8436[1] !== "function") return;
+      // The favourites fold row wears the .lib-empty class for its styling and carries a button, so
+      // the refresh only touches a real empty line: one with no button and not the fold row.
+      var emp8436 = null, cands8436 = ul8436.querySelectorAll(".lib-empty");
+      for (var ci8436 = 0; ci8436 < cands8436.length; ci8436++) {
+        if (cands8436[ci8436].classList.contains("fav-fold-row") || cands8436[ci8436].querySelector("button")) continue;
+        emp8436 = cands8436[ci8436]; break;
+      }
+      if (!emp8436) return;
+      var want8436 = pair8436[1]();
+      var tx8436 = emp8436.querySelector("span:not(.lib-empty-ic)");
+      if (tx8436) { if (tx8436.textContent !== want8436) tx8436.textContent = want8436; }
+      else if (emp8436.textContent !== want8436) emp8436.textContent = want8436;
+    });
     // Scope picker also narrows the visible sections, so each list heading matches what is searched.
     [["queue", "lhQueue", queueList], ["playlists", "lhPlaylists", plList], ["later", "lhLater", laterList], ["favs", "lhFavs", favList], ["hist", "lhHist", histList]].forEach(function (s) {
       // Round 5631 fix: a list whose rows the search hid kept its own heading, its count and its
