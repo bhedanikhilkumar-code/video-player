@@ -166,6 +166,21 @@ clip, an empty list, a quiet toast all read as "nothing happened". And compare w
 stored - the same sweep first called Alt+Z broken because the queue came back with different timestamps; the
 list itself had been restored exactly.
 
+## A new key shape is a new place to be forgotten
+
+The finder's rows carry a stable key so a stored pick survives a language switch: `sec:` for a section, `act:` for
+an action, `feat:` for a feature. Round 9215 added a fourth, `head:`, for the card headings it indexes, and the
+rows worked - searching, picking, pinning all fine. What broke was a test written years earlier in the same file:
+`/^(sec|act|feat):/` decided whether a stored value was a stable key or an old translated label. A `head:` value
+failed that test, fell into the label branch, matched no row, and was dropped - and the store was rewritten
+without it. A pick lived exactly as long as the palette stayed open.
+
+Pins survived the same change because pins are kept by the catalogue, which records every row's key whatever its
+shape; recents were kept by a shape test. Two readers of the same store, one future-proof and one not.
+
+The habit: when you add a shape to a value the app already stores, grep for every place that decides what a stored
+value is, not just the place you are writing. `/^(sec|act|feat):/` had two hits and both needed the new name.
+
 ## Carrying a removed line into the pre-push gate
 
 The gate compares every removed line against the patch script as raw text, so a patch script that
