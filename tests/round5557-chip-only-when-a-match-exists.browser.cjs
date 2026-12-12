@@ -49,7 +49,9 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await scope('queue');
   await type('zebra');
   const real = await state();
-  assert.equal(real.msg, 'Nothing matches. Try another word.', 'the queue really has no match (' + real.msg + ')');
+  // Round 8955: rounds 8431 and 8432 replaced this sentence with one that names the scope, which is
+  // the state this chip exists for. The pin follows the line; the chip assertion under it is unchanged.
+  assert.equal(real.msg, 'Nothing in this list. Use Search all lists to find the matches.', 'the queue really has no match (' + real.msg + ')');
   assert.equal(real.chipShown, true, 'but another list does, so the way out is offered');
 
   await p.evaluate(() => document.getElementById('libSearchAllBtn5551').click());
