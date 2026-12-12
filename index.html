@@ -82928,7 +82928,15 @@ html.low-fx :focus-visible { box-shadow: none !important; }
         // the same panel under the same word. The average now divides by the same days those lines
         // count, with the whole seconds the other figures print (round 3483), so a day under a
         // second stays out of it just as it reads "No watching" everywhere else.
-        var keys = Object.keys(s.days).filter(function (k) { return Math.floor(s.days[k] || 0) > 0; });
+        // Round 8533: this line reads the stored stats, and stored days older than the 100-day window
+        // survive - pruneDays() trims the copy the card draws from, not the file on disk. So the average
+        // covered days the note beside it had just said were not in the window: 34 days inside at a
+        // minute each and 6 outside at an hour each read "10 min in the last 100 days" where the days
+        // the note names average one minute. The keys are cut to the window before they are counted, at
+        // the same cut pruneDays and the since line use (round 8510: today and the 99 days before it).
+        var insCutD8533 = (window.__vpDayAgo7622 || function (n) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return d; })(99);
+        var insCut8533 = insCutD8533.getFullYear() + "-" + String(insCutD8533.getMonth() + 1).padStart(2, "0") + "-" + String(insCutD8533.getDate()).padStart(2, "0");
+        var keys = Object.keys(s.days).filter(function (k) { return Math.floor(s.days[k] || 0) > 0 && k >= insCut8533; });
         if (keys.length) {
           var sum = 0;
           keys.forEach(function (k) { sum += Math.floor(s.days[k] || 0); });
@@ -82943,9 +82951,7 @@ html.low-fx :focus-visible { box-shadow: none !important; }
           // 24-hour step, so in a zone that had just changed its clocks the cut landed a day early
           // and the note vanished for a device tracking one day past the window - while the since
           // line, which steps calendar days (round 7622), still carried it.
-          var insCutD = (window.__vpDayAgo7622 || function (n) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return d; })(100);
-          var insCut = insCutD.getFullYear() + "-" + String(insCutD.getMonth() + 1).padStart(2, "0") + "-" + String(insCutD.getDate()).padStart(2, "0");
-          var insNote = (s.firstDay && s.firstDay < insCut) ? " " + (typeof window.T === "function" ? window.T("in the last 100 days") : "in the last 100 days") : "";
+          var insNote = (s.firstDay && s.firstDay < insCut8533) ? " " + (typeof window.T === "function" ? window.T("in the last 100 days") : "in the last 100 days") : "";
           // Round 3436 fix: this line named the best day as well, so the panel said it twice with
           // two different formats - "Best day: Mon, Dec 7 · 2 hr" on its own line and
           // "Best day: Mon, Dec 7 (2 hr)" inside this sentence. The dedicated line keeps it; the
