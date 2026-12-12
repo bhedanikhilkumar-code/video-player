@@ -82089,6 +82089,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       ["Data and battery saver", "saver data battery low", "#ctl-saver"],
       ["Subtitles (CC)", "subtitle cc captions", "#ctl-subs"],
       ["Subtitle font", "subtitle font captions style serif rounded mono monospace letters local file look reading", "#lpSubFont356"],
+      // Round 9163 (w2): the size row that sizes a local file's own captions had no entry. Searching
+      // "subtitle size" found the keyboard row, the app's own overlay size and the YouTube caption
+      // size, and not the row in front of the reader.
+      ["Subtitle size for a local file", "subtitle size local file srt vtt captions small medium large bigger text readable eyes font row", "#lpSubSizes"],
       ["Subtitle position", "subtitle position captions move raise higher lift place bottom screen local file", "#lpSubPos356"],
       ["Queue position on the mini player", "queue position mini player docked floating video 3 of 12 which number place line up", "#miniQPos356"],
       ["A-B repeat loop", "loop ab repeat practice", "#ctl-repeat"],
