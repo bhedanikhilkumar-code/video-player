@@ -559,8 +559,8 @@ nobody else should spend a round on them.
 
 | test | cause | owner |
 | --- | --- | --- |
-| `round8109-remembered-says-so.browser.cjs` | `page.goto` to localhost:8443 times out before any assertion; red at an older base too | unowned |
-| `round8110-sync-row-says-remembered.browser.cjs` | `page.goto` to localhost:8443 times out before any assertion; red at an older base too | unowned |
+| `round8109-remembered-says-so.browser.cjs` | `page.goto` to localhost:8443 times out before any assertion; red at an older base too. **The behaviour behind it was verified by hand with a pinned fixture** - the own-subtitle restore comes back at +1.0 s after a reboot and re-pick, both rows say "(Remembered for this video.)", and the shift is applied (the overlay is empty at 1.0 s and shows the line at 1.7 s) - so this is red for the harness, not the app | unowned |
+| `round8110-sync-row-says-remembered.browser.cjs` | same: `page.goto` to localhost:8443 times out before any assertion, red at an older base too, and the behaviour it protects was verified by hand with a pinned fixture. Red for the harness, not the app | unowned |
 | `round3490w4-focus-ring-inside-clip.browser.cjs` | focus-ring pixel test | worker 4 |
 
 Fixed, with the reason it was red and the proof it can now fail:
