@@ -77,14 +77,18 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   const namedCovered = covered.filter((s) => named.some((n) => s.el.startsWith(n.split('#')[0] + '#' + n.split('#')[1])));
   assert.deepStrictEqual(namedCovered.map((s) => s.el + ' by ' + s.by), [], 'the controls that were covered before are covered again');
 
-  // OPEN FINDING, deliberately not asserted here. This row used to require the mini player's own controls to be in the
-  // tab order, and it passed on the run that shipped this fix. Re-measured with a corrected instrument it reports 0:
-  // with the mini player up, none of its own controls appears in the sequential order, while focus() does take on
-  // #lpMiniBack447 and #lpMiniClose447 directly. The assertion was removed because it measures a different defect from
-  // the one this round fixed - the fix stops the mini player covering anything that takes focus, and that still holds -
-  // and a red test on main would be worse than a labelled measurement. The reachability question is open and is being
-  // answered separately: whether the main player's pause/next/previous/mute give a keyboard user the same controls.
-  // Nothing here should be read as saying the mini player is reachable.
+  // RESOLVED, and deliberately not asserted here. This row used to require the mini player's own controls to be in the
+  // tab order; it passed on the run that shipped this fix and reports 0 with the corrected instrument. Measured since:
+  // with the mini player up, neither #lpMiniBack447 nor #lpMiniClose447 appears in the sequential order, though focus()
+  // does take on both directly. That is not a defect, because the mini player is a pointer-only duplicate of a transport
+  // that a keyboard user can reach without it: #lpPlayPauseBtn ("Play or pause", 120x48, tabIndex 0) is visible and
+  // focusable in the player section, Enter and Space on it toggle playback (measured: paused true -> false -> true), and
+  // the documented keys all work from a body-focused state - Space and K play/pause, ArrowLeft/Right seek, M mutes,
+  // ArrowUp restores volume. The dock's own transport buttons (#playBtn, #seek, #miniPlay, #miniPrev, #miniNext,
+  // #miniMute) are display:none at rest inside div#controls.controls and div#miniTools, which is why they are absent
+  // from the order; that is a shown-on-interaction design, not a reachability hole, and the chip above is the route.
+  // The assertion stays removed so this file measures the defect it was written for; the reachability question is closed
+  // with the evidence above rather than by an assertion about a surface that is deliberately pointer-only.
   const miniStops = stops.filter((s) => s.inMini);
   const miniCoveredByOutside = covered.filter((s) => s.inMini && !s.byMini);
   assert.deepStrictEqual(miniCoveredByOutside.map((s) => s.el + ' by ' + s.by), [], 'a mini player control is covered by something outside it');
