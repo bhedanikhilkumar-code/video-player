@@ -56769,6 +56769,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Recovery waits for both options and a failed queued link.": ["रिकवरी के लिए दोनों विकल्प चालू हों और कतार का लिंक असफल हो.", "રિકવરી માટે બંને વિકલ્પ ચાલુ હોય અને કતારની લિંક નિષ્ફળ જાય તે જરૂરી છે."],
     "Media recovery cancelled. The source will not change.": ["मीडिया रिकवरी रोकी. स्रोत नहीं बदलेगा.", "મીડિયા રિકવરી રોકી. સ્રોત બદલાશે નહીં."],
     "No following media link. Choose a link to continue.": ["कोई अगला मीडिया लिंक नहीं. जारी रखने के लिए लिंक चुनें.", "આગળ કોઈ મીડિયા લિંક નથી. ચાલુ રાખવા લિંક પસંદ કરો."],
+    "No following media link. Add a link to continue.": ["कोई अगला मीडिया लिंक नहीं. जारी रखने के लिए लिंक जोड़ें.", "આગળ કોઈ મીડિયા લિંક નથી. ચાલુ રાખવા લિંક ઉમેરો."],
+    "No following media link. Pick an earlier link to continue.": ["कोई अगला मीडिया लिंक नहीं. जारी रखने के लिए पिछली लिंक चुनें.", "આગળ કોઈ મીડિયા લિંક નથી. ચાલુ રાખવા અગાઉની લિંક પસંદ કરો."],
     "This link finished. Press Next for the next queued link.": ["यह लिंक पूरा हुआ. कतार की अगली लिंक के लिए अगला दबाएँ.", "આ લિંક પૂરી થઈ. કતારની આગળની લિંક માટે આગળ દબાવો."],
     "This media link could not play. Choose another link or use Media queue recovery.": ["यह मीडिया लिंक नहीं चला. दूसरा लिंक चुनें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક ચાલી નહીં. બીજી લિંક પસંદ કરો કે મીડિયા કતારની રિકવરી વાપરો."],
     "This media link could not play. Choose another link.": ["यह मीडिया लिंक नहीं चला. दूसरा लिंक चुनें.", "આ મીડિયા લિંક ચાલી નહીં. બીજી લિંક પસંદ કરો."],
@@ -56803,6 +56805,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // pick is the row above, and that is what the sentence says now. The single-row queue is not this state: it
     // already says "Add another link", which is true there.
     function lastRow9051() { return ix() >= 0 && ix() === queue.length - 1 && queue.length > 1; }
+    // Round 9053: the card cancels its countdown with "No following media link. Choose a link to continue." in every
+    // state where it cannot advance - including the queue that holds only this link, where there is nothing to choose.
+    // The sentence names what is actually there now: another link to add, or an earlier one to pick.
+    function onlyRow9053() { return ix() === 0 && queue.length === 1; }
+    function noFollowLine9053() {
+      if (lastRow9051()) return "No following media link. Pick an earlier link to continue.";
+      if (onlyRow9053()) return "No following media link. Add a link to continue.";
+      return "No following media link. Choose a link to continue.";
+    }
+    try{window.__vpNoFollowLine9053=noFollowLine9053;}catch(e){}
     try{window.__vpLastRow9051=lastRow9051;}catch(e){}
     function pickRecovery8678(withPointer, withoutPointer) { return recoveryActs8678() ? withPointer : withoutPointer; }
     try{window.__vpRecoveryActs8678=recoveryActs8678;window.__vpPickRecovery8678=pickRecovery8678;}catch(e){}
@@ -56852,7 +56864,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if(window.__vpSleepStopped300)return "Media recovery cancelled. The sleep timer stopped playback, so nothing advances.";
       return "Media recovery cancelled. The source will not change.";
     }
-    function recoveryTick349(){if(!recoveryAllowed349()){cancelRecovery349(recoveryStopReason8614());return;}var i=ix();if(i<0||i>=queue.length-1){cancelRecovery349("No following media link. Choose a link to continue.");return;}if(Date.now()>=skipDue){var item=queue[i+1];detour5817=null;cancelRecovery349();open(item);return;}
+    function recoveryTick349(){if(!recoveryAllowed349()){cancelRecovery349(recoveryStopReason8614());return;}var i=ix();if(i<0||i>=queue.length-1){cancelRecovery349(noFollowLine9053());return;}if(Date.now()>=skipDue){var item=queue[i+1];detour5817=null;cancelRecovery349();open(item);return;}
       // Round 5808: the countdown lives in this box, so this is where it has to be visible. The
       // seconds come from skipDue - the clock that actually fires the skip - so the box and the
       // skip cannot disagree.
@@ -56882,7 +56894,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     status = played8605
       ? (lastRow9051() ? "This media link stopped partway. It was the last queued link; pick an earlier link." : (hasChoice5770 ? window.__vpPickRecovery8678("This media link stopped partway. Choose another link or use Media queue recovery.","This media link stopped partway. Choose another link.") : window.__vpPickRecovery8678("This media link stopped partway. Add another link or use Media queue recovery.","This media link stopped partway. Add another link.")))
       : (lastRow9051() ? "This media link could not play. It was the last queued link; pick an earlier link." : (hasChoice5770 ? window.__vpPickRecovery8678("This media link could not play. Choose another link or use Media queue recovery.","This media link could not play. Choose another link.") : window.__vpPickRecovery8678("This media link could not play. Add another link or use Media queue recovery.","This media link could not play. Add another link.")));
-    paint();if(!auto||!skipFailed||document.hidden||playbackCovered345()||prefs.privateView||window.__vpSleepStopped300)return;if(ix()>=queue.length-1){cancelRecovery349("No following media link. Choose a link to continue.");return;}cancelRecovery349();var d5817=(detour5817&&detour5817.src===src())?detour5817:null;skipItem=active;skipSource=src();armSkip5817(d5817?d5817.due:Date.now()+8000);recoveryPaint349();}
+    paint();if(!auto||!skipFailed||document.hidden||playbackCovered345()||prefs.privateView||window.__vpSleepStopped300)return;if(ix()>=queue.length-1){cancelRecovery349(noFollowLine9053());return;}cancelRecovery349();var d5817=(detour5817&&detour5817.src===src())?detour5817:null;skipItem=active;skipSource=src();armSkip5817(d5817?d5817.due:Date.now()+8000);recoveryPaint349();}
     // Round 8609: turning an option off with nothing in flight said a recovery had been cancelled, which
     // describes an event that never happened - the person had only changed a setting - and the line stayed up
     // after the option went back on, so the card kept describing a cancellation that was over. A cancellation is
