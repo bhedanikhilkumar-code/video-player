@@ -1750,7 +1750,10 @@ html.low-fx .fx-bars, html.low-fx .fx-sheen, html.low-fx .fx-progress { display:
 .dl-chk input[type="checkbox"] {
   -webkit-appearance: none; appearance: none; margin: 0; flex: none; cursor: pointer; position: relative;
   width: 46px; height: 28px; border-radius: 999px; border: 1px solid var(--hairline);
-  background: linear-gradient(180deg, rgba(125,125,140,.30), rgba(125,125,140,.16));
+  /* Round 8345: the off track sat 1.18:1 from its own 22px thumb, so the only part of a switch that carries its
+     state could not be seen. The fill now carries the boundary: 3.7:1 against the card and 3.7:1 against the
+     thumb. The dark theme keeps its own gradient below. */
+  background: linear-gradient(180deg, rgba(88,86,98,.84), rgba(88,86,98,.74));
   box-shadow: inset 0 1px 4px rgba(20,20,30,.18), inset 0 -1px 0 rgba(255,255,255,.25);
   transition: background .32s ease, border-color .32s ease, box-shadow .32s ease;
 }
