@@ -34562,7 +34562,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // not worth a name, and a name for every key would bury the ones that matter.
       "vp-chapters.v1": "Chapters", "vp-interval-routines440.v1": "Interval routines", "vp-circuit-presets421.v1": "Circuit presets",
       // Round 545 fix: keys that exist on real devices (Activity log, per-video memory, ...) showed as "Other data (vp-...)".
-      "vp-activity.v1": "Activity log", "vp-vmem.v1": "Per-video memory", "vp-archive388.v1": "Archive", "vp-chanmap.v1": "Channel names", "vp-errlog.v1": "Error log", "vp-bin.v1": "Recycle bin", "vp-frames.v1": "Saved frames", "vp-saved-searches.v1": "Saved searches", "vp-search-hist.v1": "Search history", "vp-lphist.v1": "Local file history", "vp-vnotes.v1": "Video notes", "vp-marks.v1": "Saved moments", "vp-profiles.v1": "Setting profiles" };
+      "vp-activity.v1": "Activity log", "vp-vmem.v1": "Per-video memory", "vp-archive388.v1": "Archive", "vp-chanmap.v1": "Channel names", "vp-errlog.v1": "Error log", "vp-bin.v1": "Recycle bin", "vp-frames.v1": "Saved frames", "vp-saved-searches.v1": "Saved searches", "vp-search-hist.v1": "Search history", "vp-lphist.v1": "Local file history", "vp-vnotes.v1": "Video notes", "vp-marks.v1": "Saved moments", "vp-profiles.v1": "Setting profiles",
+      // Round 9194 (w2): round 9193 added the screen-lock store, the playlist resume memory and the landing
+      // choice to the reset and to the backup, and this card had no name for any of them - so the one place
+      // the card shows a raw key to a person would show "Other data (vp-lock288.v1)". They have names now.
+      "vp-lock288.v1": "Screen lock", "vp-plresume.v1": "Playlist resume", "vp-land-auto.v1": "Landing choice" };
     // Round 6084 fix (w2): the subtitle timing store listed in this panel as "Other data
     // (vp-suboff.v1)" - a key with no name of its own, next to Settings and Notes. It has one now.
     if (window.vpTrAdd) window.vpTrAdd({
