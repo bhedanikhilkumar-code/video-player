@@ -25,6 +25,13 @@
  * was measured on. The counts below are anchored to 194b71e, the merge of round 8352, the tree the last sweep ran on.
  * They are here so a rerun does not report old news, not to be quoted as current.
  *
+ * "THE CLASS IS APPLIED" AND "THE CLASS IS WINNING" ARE DIFFERENT CLAIMS. This app builds a lot of its own CSS into
+ * <style> elements at runtime, and those rules come after the ones in index.html, so a component rule can reset a
+ * transient indicator's box-shadow to none without touching its class. Round 8370: the finder's landing flash painted 0
+ * pixels on every side of four inputs for anyone with motion turned off, and the first fix - draw the ring inset so the
+ * section body cannot clip it - measured 0 as well, because the computed box-shadow was none the whole time. Read the
+ * computed property the paint depends on before blaming the geometry.
+ *
  * SWEEP COUNTS AS OF 194b71e, so a rerun does not report old news:
  *   - state overrides: 6 pairs where one theme state's !important rule undoes another's. 5 were the same value or
  *     ordered correctly; 1 was real (.btn background, fixed in 8347). The class is clean as of round 8349.
