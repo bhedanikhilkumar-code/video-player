@@ -1879,6 +1879,13 @@ video::cue { background: rgba(0,0,0,.55); color: #fff; text-shadow: 0 1px 2px rg
 :root.lp-cc-s video::cue { font-size: var(--vp-subfs-s); }
 :root.lp-cc-m video::cue { font-size: var(--vp-subfs-m); }
 :root.lp-cc-l video::cue { font-size: var(--vp-subfs-l); }
+/* Round 9250 (w2): "Bigger text" scales the app's own caption line by a quarter (round 9176's multiply), and nothing
+   did the same for the captions the browser draws from a <track> - so with the setting on, the two surfaces that round
+   9249 just made one size apart again, and the captions a person enlarged their text for stayed small. Same quarter,
+   same three sizes. */
+html.big-text.lp-cc-s video::cue { font-size: calc(var(--vp-subfs-s) * 1.25); }
+html.big-text.lp-cc-m video::cue { font-size: calc(var(--vp-subfs-m) * 1.25); }
+html.big-text.lp-cc-l video::cue { font-size: calc(var(--vp-subfs-l) * 1.25); }
 :root.lp-bg-none video::cue { background: transparent; text-shadow: 0 0 3px #000, 0 0 3px #000, 1px 1px 2px #000, -1px -1px 2px #000; }
 :root.lp-bg-solid video::cue { background: #000; text-shadow: none; }
 /* Round 9245 (w2): High contrast and the operating system's stronger-contrast setting reached the app's own caption
