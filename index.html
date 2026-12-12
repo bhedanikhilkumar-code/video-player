@@ -21997,8 +21997,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // a device whose per-video records are gone falls back to the total, which is the case round 3435 keeps.
       var ppSum8546 = 0;
       Object.keys(stats.videos || {}).forEach(function (id) { ppSum8546 += Math.floor((stats.videos[id] && stats.videos[id].secs) || 0); });
-      var ppSecs7516 = Math.floor((ppSum8546 > 0 ? ppSum8546 : stats.total) / stats.plays);
-      var ppOk = hasAny && stats.plays >= 3 && ppSecs7516 > 0;
+      // Round 8827: the fallback was the defect in the one state it covered. A device whose per-video records are
+      // gone but whose play count is not - reachable by importing a backup whose stats carry plays and no rows, which
+      // was measured through the picker on a fresh device - divided the mixed total by YouTube plays again, so the
+      // line printed an average built from local watching. The line already refuses to show without three plays and
+      // a whole second; needing per-video time is the same rule extended, not a new mechanism, and it cannot print a
+      // wrong number. The price is stated in the header: a store with plays and a total but no per-video rows used to
+      // show this line and now does not.
+      var ppSecs7516 = Math.floor(ppSum8546 / stats.plays);
+      var ppOk = hasAny && stats.plays >= 3 && ppSum8546 > 0 && ppSecs7516 > 0;
       ppEl.hidden = !ppOk;
       // Round 8547: round 8546 made this average YouTube-only, and the count beside it still read "4 plays"
       // while the total line directly above says "4 YouTube plays" - the same count named two ways on one card,
