@@ -55597,7 +55597,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // host the same question the app has just watched answer with nothing. The Retry is off for that state
       // and the card says why, instead of offering a button that cannot change the answer.
       var empty8608 = v.dataset.empty8608 === "1" && !!v.error && /^https?:/i.test(src || "");
-      retry.textContent = T("Retry this source"); cancel.textContent = T("Cancel"); retry.disabled = !src || !!pending || empty5576 || empty8608; cancel.hidden = !pending;
+      retry.textContent = T("Retry this source"); cancel.textContent = T("Cancel"); // Round 8673: a File picked out of an input is a snapshot - the app took the file as it was when you picked it, so
+      // trying again would read the same wrong bytes. Measured, not assumed: a 0-byte file and a text file renamed .mp4
+      // were each picked, then replaced on disk with a complete valid mp4, then reloaded - files[0].size stayed 0 and
+      // stayed 1840, and the reload ended in the same failure both times. Round 5576 had already turned the Retry off
+      // for the empty case for that reason; round 5737 kept it on for the not-media case, believing a half-written copy
+      // could still finish on disk. That belief is what the measurement falsifies, so one rule covers both states now
+      // instead of two that happened to agree. The button is hidden rather than greyed: a greyed Retry invites "why
+      // can't I?", and the answer is already in the sentence beside it. Nothing is lost - the row's own Play re-opens
+      // the same file, which is the same press the Retry would have made. A link keeps its Retry: there the bytes
+      // behind the address can change.
+      var snapshot8673 = /^blob:/i.test(src || "");
+      retry.hidden = snapshot8673;
+      retry.disabled = !src || !!pending || empty5576 || empty8608 || snapshot8673; cancel.hidden = !pending;
       // Round 5776: cancelling a retry does not abort the request, so the media can still arrive
       // afterwards - and then "The source stays paused" is a false claim about the source on
       // screen. Say both, in the order they happened.
