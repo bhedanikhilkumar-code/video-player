@@ -54388,10 +54388,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // The owner remembers the last size either control chose, so the accessibility repaint - which asks
     // for a re-apply without naming a size - restores that size instead of falling back to the default.
     var lastSubSize = ["s", "m", "l"][prefs.subSize329] || "m";
+    // Round 9182 (w2): the line's size had two stored copies - this row's prefs.subSize329 and the local
+    // block's vp-lp.v1 ccSize - and each control wrote only its own. The local block painted its copy and
+    // the load event then pushed this row's copy over it, so a person who chose Large under the local
+    // row came back to a Medium line with the Large chip still pressed. The size is one fact now, kept
+    // here: whichever control is used it is stored here, and both rows paint from it.
+    window.__vpSubSizeGet = function () { return ["s", "m", "l"][prefs.subSize329] || "m"; };
     window.__vpSubSizeOwn = function (size) {
       var ov = document.getElementById("subOv314");
+      if (size) {
+        lastSubSize = size;
+        var idx9182 = ["s", "m", "l"].indexOf(size);
+        if (idx9182 >= 0 && prefs.subSize329 !== idx9182) { prefs.subSize329 = idx9182; savePrefs(); }
+      }
       if (!ov) return;
-      if (size) lastSubSize = size;
       var chosen = SUB_FS[lastSubSize] || "";
       var big = document.documentElement.classList.contains("big-text");
       if (!big) { ov.style.fontSize = chosen; return; }
@@ -74784,7 +74794,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   };
   (window.__relang = window.__relang || []).push(function () { if (window.__vpSubSizeHint8205) window.__vpSubSizeHint8205(); });
   var subBtn = $("lpSubBtn"), subFile = $("lpSubFile"), subOff = $("lpSubOff"), subRm5958 = $("lpSubRm5958"), subMsg = $("lpSubMsg"), subSizes = $("lpSubSizes");
-  var subUrl = null, subTrack = null, ccSize = (lp.ccSize === "s" || lp.ccSize === "l") ? lp.ccSize : "m";
+  var subUrl = null, subTrack = null, ccSize = "m";
+  // Round 9182 (w2): these chips kept their own copy of the size in vp-lp.v1, which the row's copy
+  // overwrote on every load. The size is one fact now, kept by the row's own-size control and read here
+  // through __vpSubSizeGet, so a copy saved before this round is handed to it once - and only when that
+  // control was never moved off its default, because neither copy carries which one was chosen last.
+  if ((lp.ccSize === "s" || lp.ccSize === "l") && window.__vpSubSizeGet && window.__vpSubSizeGet() === "m" && window.__vpSubSizeOwn) window.__vpSubSizeOwn(lp.ccSize);
+  if (window.__vpSubSizeGet) ccSize = window.__vpSubSizeGet() || "m";
   // Round 5957 fix (w2): "Subtitles off" threw the picked file away instead of hiding the captions,
   // so turning them back on meant finding the same file again. It is a real toggle now: the track
   // stays loaded, its mode goes hidden and back, and the same chip reads "Subtitles on".
@@ -74903,6 +74919,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   }
   var SUB_SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"]];
   function ccSizeApply() {
+    if (window.__vpSubSizeGet) ccSize = window.__vpSubSizeGet() || "m";
+    // Round 9182 (w2): vp-lp.v1 keeps its copy as a mirror so a backup still carries the size, but
+    // nothing reads it as a source any more - the two cannot disagree, so the track's cue classes and
+    // the app's own line always show the same size.
+    if (lp.ccSize !== ccSize) { lp.ccSize = ccSize; saveLp(); }
     ["lp-cc-s", "lp-cc-m", "lp-cc-l"].forEach(function (c) { document.documentElement.classList.remove(c); });
     document.documentElement.classList.add("lp-cc-" + ccSize);
     // Round 9181 (w2): the classes above style the track's cues; the overlay is drawn by the app, so it
@@ -74917,7 +74938,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   function subChipText() { if (subSizes) [].forEach.call(subSizes.children, function (c, i) { c.textContent = T(SUB_SIZES[i][1]); }); }
   if (subSizes) SUB_SIZES.forEach(function (o) {
     var b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.textContent = T(o[1]); b.dataset.value = o[0]; b.setAttribute("aria-pressed", "false");
-    b.addEventListener("click", function () { ccSize = o[0]; lp.ccSize = ccSize; saveLp(); ccSizeApply(); });
+    b.addEventListener("click", function () { if (window.__vpSubSizeOwn) window.__vpSubSizeOwn(o[0]); ccSizeApply(); });
     subSizes.appendChild(b);
   });
   ccSizeApply();
