@@ -43,19 +43,19 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.evaluate(seed, { daysBack: 130, tail: 0 });
   await boot();
   const capped = await read();
-  assert.match(capped.goal, /at least 100 day streak/, 'the goal line states a capped streak as a fact: ' + JSON.stringify(capped.goal));
-  assert.match(capped.strip, /at least 100 day streak/, 'the today strip states a capped streak as a fact: ' + JSON.stringify(capped.strip));
-  assert.ok(capped.painted.some((t) => /^at least 100 days in a row$/.test(t)), 'the month card states a capped streak as a fact: ' + JSON.stringify(capped.painted.filter((t) => /row|streak/i.test(t))));
+  assert.match(capped.goal, /at least 100 day goal streak/, 'the goal line states a capped streak as a fact: ' + JSON.stringify(capped.goal));
+  assert.match(capped.strip, /at least 100 day goal streak/, 'the today strip states a capped streak as a fact: ' + JSON.stringify(capped.strip));
+  assert.ok(capped.painted.some((t) => /^at least 100 days watched in a row$/.test(t)), 'the month card states a capped streak as a fact: ' + JSON.stringify(capped.painted.filter((t) => /row|streak/i.test(t))));
 
   // Five days that met the goal, ended by a day the device holds: the count is a fact, with no hedge.
   await p.evaluate(seed, { daysBack: 20, tail: 5 });
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 });
   const plain = await read();
-  assert.match(plain.goal, /🔥 5 day streak/, 'the goal line hedged a streak that ended on a known day: ' + JSON.stringify(plain.goal));
+  assert.match(plain.goal, /🔥 5 day goal streak/, 'the goal line hedged a streak that ended on a known day: ' + JSON.stringify(plain.goal));
   assert.ok(plain.goal.indexOf('at least') === -1, 'the goal line says "at least" about a streak that ended on a day it holds: ' + JSON.stringify(plain.goal));
-  assert.match(plain.strip, /🔥 5 day streak/, 'the today strip hedged a streak that ended on a known day: ' + JSON.stringify(plain.strip));
-  assert.ok(plain.painted.some((t) => /^5 days in a row$/.test(t)), 'the month card hedged a streak that ended on a known day: ' + JSON.stringify(plain.painted.filter((t) => /row|streak/i.test(t))));
+  assert.match(plain.strip, /🔥 5 day goal streak/, 'the today strip hedged a streak that ended on a known day: ' + JSON.stringify(plain.strip));
+  assert.ok(plain.painted.some((t) => /^5 days watched in a row$/.test(t)), 'the month card hedged a streak that ended on a known day: ' + JSON.stringify(plain.painted.filter((t) => /row|streak/i.test(t))));
 
   console.log('CAPPED ' + JSON.stringify([capped.goal, capped.painted.filter((t) => /row/.test(t))]));
   console.log('PLAIN ' + JSON.stringify([plain.goal, plain.painted.filter((t) => /row/.test(t))]));
