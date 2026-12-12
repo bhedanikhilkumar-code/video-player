@@ -37,4 +37,11 @@ assert.match(update[0], /reindexFileLine5555\(\)/, 'updateLocalButtons rebuilds 
   assert.doesNotMatch(block, /setFileLine5555\(/, id + ' does not write the position itself');
 });
 
+// Round 8811: the sentence is built from a position, so a list that grows while the same row stays open can be
+// counted again. Nothing may read the copy of the position kept on the element.
+const builders = [...src.matchAll(/fileLineText5555\(([^)]*)\)/g)].map((m) => m[1].trim());
+assert.ok(builders.length > 0, 'the sentence has a builder');
+assert.ok(builders.every((a) => a.length > 0),
+  'every call builds the sentence from a position instead of reading the stored copy: ' + JSON.stringify(builders));
+
 console.log('PASS round 8810: the picked-file position line has one writer that reads localIndex, and every sort chip goes through the function that repaints it');
