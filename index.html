@@ -49427,7 +49427,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 5553 fix: "No queue rows match." was also said when this word did match a row
       // and the library search was hiding it - the row exists, so the line now says how many
       // of the queue's rows are actually shown instead of denying the match.
-      msg.textContent = !q ? "" : (vis === 0 && tot > 0 && own === 0) ? T("No queue rows match.") : T("{v} of {t} shown").replace("{v}", vis).replace("{t}", tot);
+      // Round 8438: an empty queue has nothing to filter, so this line said "0 of 0 shown" over the
+      // queue's own "Queue is empty. Add links with Add to queue." - a filtering result where no
+      // filtering happened, and a second line for one empty state. With no rows to count the line
+      // stays out of the way and the queue's own sentence is the only one.
+      msg.textContent = (!q || !tot) ? "" : (vis === 0 && tot > 0 && own === 0) ? T("No queue rows match.") : T("{v} of {t} shown").replace("{v}", vis).replace("{t}", tot);
     }
     inp.addEventListener("input", function () { applyQFilter297(); if (typeof window.__libSearchRefresh === "function") window.__libSearchRefresh(); });
     inp.placeholder = T("Filter the queue");
