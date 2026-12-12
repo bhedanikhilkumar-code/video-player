@@ -20400,7 +20400,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
             if (embIn8248 && typeof embIn8248 === "object" && !Array.isArray(embIn8248)) {
               var embClean8248 = {}, embKs8248 = Object.keys(embIn8248).filter(function (k) { return typeof k === "string" && k && embIn8248[k]; });
               embKs8248.slice(-200).forEach(function (k) { embClean8248[k] = 1; });
-              if (Object.keys(embClean8248).length) { localStorage.setItem("vp-chapters-embedded.v1", JSON.stringify(embClean8248)); gotSettings = true; }
+              if (Object.keys(embClean8248).length) { gotSettings = true; if (!impSet3314("vp-chapters-embedded.v1", JSON.stringify(embClean8248))) prefOk7426 = false; }
             }
           } catch (eEmb8248) {}
           try {
