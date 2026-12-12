@@ -77929,10 +77929,16 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     try {
       var m = JSON.parse(localStorage.getItem(PK) || "{}");
       if (!m || typeof m !== "object" || Array.isArray(m)) return;
-      // Refresh insertion order so the least recently saved file leaves first.
-      delete m[posKey];
       var pos8215 = Math.floor(vid.currentTime);
-      if (window.__vpPosUsable8215(pos8215, saveLen8812)) m[posKey] = pos8215;
+      // Round 9267: the entry was deleted first and only put back when the position was worth keeping, so a
+      // save that fired before the file had played erased the place the person had left. Picking another file
+      // does exactly that: the pause arrives while the element still stands at 0:00 of the file it is leaving,
+      // so the place for that file was deleted and never written back. Measured: a place at 0:12 for file A,
+      // then opening file B, left the store empty. A place is rewritten only by a position worth keeping now;
+      // a file watched to its end still gives its place up, because a finished file must not open near its end.
+      // The insertion order is refreshed the same way, by the writes that happen.
+      if (window.__vpPosUsable8215(pos8215, saveLen8812)) { delete m[posKey]; m[posKey] = pos8215; }
+      else if (pos8215 >= saveLen8812 - 10) delete m[posKey];
       var keys = Object.keys(m); while (keys.length > 30) delete m[keys.shift()];
       localStorage.setItem(PK, JSON.stringify(m));
     } catch (e) { /* Round 7450: a refused resume write used to vanish; the local player now shows the same storage note the other stores do. */ if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); }
