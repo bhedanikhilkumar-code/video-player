@@ -67,3 +67,11 @@ Add an entry only when the reason fits one of those; if the word is a sentence, 
 The guard runs a negative control first, so a detector that stopped seeing English cannot pass by
 finding nothing, and it was checked against the commit before round 9154, where it reports the storage
 hint - the defect that round fixed.
+
+## Before you build a control, grep the words it would say
+
+A string with a translation row is a fact that already has a home. Round 9157 nearly shipped a second
+size control for the own subtitle line: the row was written, the store was added to the four lists, and
+the translation gate failed because "Own subtitle size" already had a row with different words - the
+control has existed since round 329 and works. One `grep '"The words it would say"' index.html` costs a
+minute and answers "does this already exist" before a branch exists to throw away.
