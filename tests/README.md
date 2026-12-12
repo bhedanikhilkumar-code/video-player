@@ -591,7 +591,12 @@ catches that until a sweep finds the test red on main - which is how
 `round5551` sat red from 8431 to a later regression sweep, its expectation still
 quoting the sentence 8431 and 8432 replaced. Three lanes have hit this from three
 directions. The grep is the whole check: search the tests for the words being
-removed, and fix the pin in the same commit as the sentence.
+removed - the words on screen, not the key you are changing. A pin copies the
+rendered sentence, which is a different string from the identifier, so a search for
+the key reads as satisfied while the pin stays red: two of my own pins sat red on
+main for exactly that reason, one after a total line changed "2 videos" to
+"2 YouTube videos" and one after a streak became "day goal streak". Fix the pin in
+the same commit as the sentence.
 
 **A round that adds or changes a translation key runs the coverage gate before
 merging, and names it in the report.** A key changed in English went to main with
