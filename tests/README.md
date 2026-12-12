@@ -586,7 +586,14 @@ Fixed, with the reason it was red and the proof it can now fail:
 | --- | --- | --- |
 | `round6014-remembered-timing-says-so.browser.cjs` | its fixture regenerated its own timestamp, so the pin could never pass and had been proving nothing | worker 2: the fixture is built in-page with a pinned `lastModified` so the seed survives the reload the test makes; proved the pin can fail by removing the offset save in a scratch worktree and watching it go red. Merge `fd3553e` |
 | `round5551-search-all-lists-chip.browser.cjs` | its expectation still asserted the sentence rounds 8431 and 8432 deliberately replaced (sentence changed in 8431/8432; grep the family for the old words), so it was red on main from 8431 until someone swept for regressions | worker 5: the expectation follows the new sentence (test-only). Merge `4bc217a` |
-| `round5554` | red on main since 8431/8432 replaced a sentence - the same sentence as `round5551`, in another pin | unowned |
+| `round5554-voice-search-keeps-the-summary.browser.cjs` | red on main since 8431/8432 replaced a sentence - the same sentence as `round5551`, in another pin. Reported fixed by worker 5, still listed until this lane runs it green | worker 5 |
+| `round5557-chip-only-when-a-match-exists.browser.cjs` | the third pin from the same sentence change (8431/8432), never on this list before because nobody had run it | worker 5, reported fixed; this lane runs it before dropping it |
+
+A sentence census, done once rather than a pin at a time: `grep -l "Nothing matches. Try another word."
+tests/*.cjs` finds **14** files, and the broader `grep -l "Nothing matches" tests/*.cjs` finds **27** - the
+number depends on the pattern, which is why the pattern is written down here. Worker 5 reports 17 hits for
+its own version of the sweep and three stale (5551, 5554, 5557); this lane reproduces 14 and 27 for the two
+patterns above, and records both rather than adopting a number it cannot reproduce.
 
 A cheap measure of the wider problem, run once: of 6007 test files, **none**
 carry neither an assertion nor a failure path once helper modules and the several
@@ -607,6 +614,17 @@ the key reads as satisfied while the pin stays red: two of my own pins sat red o
 main for exactly that reason, one after a total line changed "2 videos" to
 "2 YouTube videos" and one after a streak became "day goal streak". Fix the pin in
 the same commit as the sentence.
+
+The rule was broken by the very rounds that created the problem. Rounds 8431 and
+8432 replaced the no-match sentence in the library search, and neither grepped the
+tests for the words it removed. Three pins went red on main behind them - 5551,
+5554 and 5557 - and stayed red for hours until three separate regression sweeps
+found them, one at a time. The rule as written already covered this; what failed
+was applying it in the round that changed the sentence. So: a sentence change is
+not finished until the old words have been grepped and every hit run, and a sweep
+that finds one stale pin greps for the whole sentence rather than stopping at the
+first red - the second and third were found only because the first sent someone
+looking.
 
 **A round that adds or changes a translation key runs the coverage gate before
 merging, and names it in the report.** A key changed in English went to main with
