@@ -45356,6 +45356,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (okLib7432_3 !== false) toast(T("Added to queue"));
         return;
       }
+      // Round 8721: Cancel called act("cancel"), which matched none of the branches below and fell off the
+      // end of the function - so the sheet stayed open and the only way out was the backdrop behind it.
+      if (a === "cancel") { closeSheet(); return; }
       if (a === "later") { closeSheet(); toggleLater(id); return; }
       if (a === "fav") { closeSheet(); toggleFav(id); return; }
       if (a === "rem" && src) {
@@ -45430,7 +45433,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + ".lpa-sheet281{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:119;width:min(92vw,380px);background:var(--card);border:1px solid var(--hairline);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 50px rgba(0,0,0,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}"
       + ".lpa-sheet281 .lpa-title{margin:0 0 4px;font-weight:600;font-size:14px;line-height:1.35;max-height:2.7em;overflow:hidden}"
       + ".lpa-sheet281 .lpa-btn{width:100%;text-align:left;justify-content:flex-start}"
-      + ".lpa-sheet281 .lpa-cancel{opacity:.85}"
+      + ".lpa-sheet281 .lpa-cancel{opacity:.85}/* Round 8721: the long-press action sheet is a bottom sheet with seven actions, and at 320x160 it is 468px tall on a 160px screen anchored 18px up from the bottom - it sat at top -326, so the first three actions were above the screen and nothing scrolled. Below 200px of width or height it is capped to the screen and scrolls inside itself, so every action and Cancel can be reached. */@media (max-width:200px),(max-height:200px){.lpa-sheet281{max-height:calc(100dvh - 24px);overflow:auto}}"
       + "html.high-contrast .lpa-sheet281{background:#000;border-color:#fff}"
       + "@media (prefers-reduced-motion:reduce){.lpa-sheet281{transition:none}}";
     document.head.appendChild(st);
