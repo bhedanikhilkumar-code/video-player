@@ -45009,10 +45009,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     };
     var st3 = document.createElement("style");
     st3.textContent = ".rate-after281{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:96;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:92vw;background:var(--card);border:1px solid var(--hairline);border-radius:999px;padding:10px 16px;box-shadow:0 14px 40px rgba(0,0,0,.32);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}"
-      + ".rate-after281 .rate-after-t{font-size:13px;font-weight:600}"
-      + ".rate-after281 .rate-after-stars{display:flex;gap:2px}"
-      + ".rate-after281 .rate-star{background:none;border:0;padding:2px 3px;font-size:24px;line-height:1;cursor:pointer;color:rgba(128,128,140,.55);-webkit-tap-highlight-color:transparent}"
-      + ".rate-after281 .rate-star:active{transform:scale(1.2)}/* Round 9101: the after-finishing rating pill is anchored 76px above the bottom edge and wraps, so on a short viewport (320x160 at 200% zoom) its text, five stars and Not now chip stack taller than the 84px above that anchor and the top of the card goes off the screen. Below 200px of width or height it hangs from the top edge with a ceiling and scrolls inside itself instead. */@media (max-width:200px),(max-height:200px){.rate-after281{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px));max-height:calc(100dvh - 16px);overflow:auto} .rate-after281 .rate-star{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}}"
+      // Round 9102: the five stars measured 28x28 - a 24px glyph with 2px 3px padding - on every phone, not only the
+    // narrow ones round 9101 covered. A thumb needs 44, so each star is now a 44x44 target with the glyph
+    // centred, and the row may wrap rather than overflow where five of them no longer fit the card.
+    + ".rate-after281 .rate-after-t{font-size:13px;font-weight:600}"
+      + ".rate-after281 .rate-after-stars{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:100%;min-width:0}"
+      + ".rate-after281 .rate-star{background:none;border:0;padding:2px 3px;font-size:24px;line-height:1;cursor:pointer;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:rgba(128,128,140,.55);-webkit-tap-highlight-color:transparent}"
+      + ".rate-after281 .rate-star:active{transform:scale(1.2)}/* Round 9101: the after-finishing rating pill is anchored 76px above the bottom edge and wraps, so on a short viewport (320x160 at 200% zoom) its text, five stars and Not now chip stack taller than the 84px above that anchor and the top of the card goes off the screen. Below 200px of width or height it hangs from the top edge with a ceiling and scrolls inside itself instead. */@media (max-width:200px),(max-height:200px){.rate-after281{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px));max-height:calc(100dvh - 16px);overflow:auto}}"
       + "html.high-contrast .rate-after281{background:#000;border-color:#fff}";
     document.head.appendChild(st3);
     WNEW.unshift(["Rate right after finishing", "#rateRow"]); WNEW.length = Math.min(10, WNEW.length); wnewRender();
