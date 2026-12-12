@@ -87469,8 +87469,13 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     // (c.s + en.off), the .srt save, both download names ("plus-5.0s"), the sync row's chip labels and
     // readout, and the native <track> path's apply() - but `t + en.off` here pulled the overlay's cues
     // EARLIER, so at +5.0 s the overlay ran 5 s early while the track ran 5 s late for the same file.
-    var tt = t - en.off, line = "";
-    for (var i = 0; i < en.cues.length; i++) { var c = en.cues[i]; if (c.s > tt) break; if (tt < c.e) line = c.t; }
+    // Round 9240 (w2): two cues can cover the same moment - a speaker change, a song line over a line of dialogue.
+    // The browser stacks both on the <track> path, but this bar kept only the last cue it found and dropped the
+    // other without a word, so a line the file asked for never appeared. Every cue that covers this moment is
+    // drawn, in the file's own order, and the bar grows to hold them (it has no height of its own).
+    var tt = t - en.off, parts = [];
+    for (var i = 0; i < en.cues.length; i++) { var c = en.cues[i]; if (c.s > tt) break; if (tt < c.e && c.t) parts.push(c.t); }
+    var line = parts.join("\n");
     if (line !== lastLine) { lastLine = line; ov.textContent = cueText9226(line); ov.hidden = line === ""; }
   }
   window.__vpSubTick314 = tick;
