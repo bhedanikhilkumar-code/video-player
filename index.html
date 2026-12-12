@@ -49846,7 +49846,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       }
     }
     card.addEventListener("toggle", function () { if (card.open) { arm298 = ""; paint298s(); } });
-    (window.__relang = window.__relang || []).push(function () { if (card.open) paint298s(); else if (sum) sum.textContent = T("Manage app storage"); });
+    // Round 9154 (w2): this card is on screen even while its details is closed - the stylesheet
+    // shows the content and only the summary is a toggle - so repainting it on a language change
+    // only when card.open left the hint and every Clear chip in the language they were written in.
+    // The card repaints with the rest now.
+    (window.__relang = window.__relang || []).push(function () { paint298s(); });
     paint298s();
   })();
   // Loop for minutes (round 298 new 2): the A-B repeat count stops after N passes, but a
