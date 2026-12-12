@@ -105,22 +105,39 @@ async function stableShot(page, id, tries = 6) {
   const box = () => page.evaluate((elId) => {
     const e = document.getElementById(elId); if (!e) return null;
     const r = e.getBoundingClientRect();
-    return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), fv: e.matches(':focus-visible'), ow: getComputedStyle(e).outlineWidth, oo: getComputedStyle(e).outlineOffset };
+    // Round 8527: scrollY belongs in the box. Scroll anchoring pins an element's viewport rect while the
+    // document moves under it, so a rect that agrees with itself across a shot can still be a shot of a
+    // different scroll position - measured on the settings page at 13px, 20px and 39px of disagreement.
+    return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), scrollY: Math.round(scrollY), fv: e.matches(':focus-visible'), ow: getComputedStyle(e).outlineWidth, oo: getComputedStyle(e).outlineOffset };
   }, id);
   const vp = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+  const same = (a, b) => !!(a && b) && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h && a.scrollY === b.scrollY;
   for (let i = 0; i < tries; i++) {
     const a = await box();
     if (!a) return null;
+    // Round 8527: a stable rect does not mean a stable page. Require stillness before the shot rather than
+    // hoping a fixed sleep is long enough - two reads about 50ms apart agreeing on the rect and on scrollY -
+    // and keep the read after the shot as the second line of defence. A page that never stops moving returns
+    // null, which callers already report as "unstable", instead of a shot taken at an offset nobody read.
+    await page.waitForTimeout(50);
+    const a2 = await box();
+    if (!same(a, a2)) { await page.waitForTimeout(100); continue; }
     // Crop the shot to the box just read, plus the margin the callers scan. A full-viewport capture of this app costs
     // 54-193ms near the top and 1.75-7.8s when the control is deep down the 27,000px page (measured), and the JS
     // decode of 390x844 RGBA is the other half of the cost; both scale with the area, and the measurement only ever
     // reads a band around the control. clip is viewport-relative here (verified against a full shot at scrollY 3000),
     // so it is built straight from the rect.
-    const vx = Math.max(0, a.x - SHOT_MARGIN), vy = Math.max(0, a.y - SHOT_MARGIN);
-    const clip = { x: vx, y: vy, width: Math.min(vp.w, a.x + a.w + SHOT_MARGIN) - vx, height: Math.min(vp.h, a.y + a.h + SHOT_MARGIN) - vy };
-    const img = withOrigin(decodePNG(await page.screenshot({ clip })), vx, vy, vp.w, vp.h);
+    const vx = Math.max(0, a2.x - SHOT_MARGIN), vy = Math.max(0, a2.y - SHOT_MARGIN);
+    const clip = { x: vx, y: vy, width: Math.min(vp.w, a2.x + a2.w + SHOT_MARGIN) - vx, height: Math.min(vp.h, a2.y + a2.h + SHOT_MARGIN) - vy };
+    // Round 8527: the default 8s screenshot timeout is too tight for this box - 3575w4 died twice on a
+    // TimeoutError at this line while the same call on the same control took 1.8s in isolation. A timeout
+    // retries rather than failing the whole file; if it keeps timing out, stableShot returns null and the
+    // caller reports the control as unstable, which is the truth.
+    let img;
+    try { img = withOrigin(decodePNG(await page.screenshot({ clip, timeout: 30000 })), vx, vy, vp.w, vp.h); }
+    catch (e) { await page.waitForTimeout(150); continue; }
     const b = await box();
-    if (b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h) return { img, box: b, attempts: i + 1 };
+    if (same(a2, b)) return { img, box: b, attempts: i + 1 };
     await page.waitForTimeout(150);
   }
   return null;
