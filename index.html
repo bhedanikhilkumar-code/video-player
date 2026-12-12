@@ -5447,8 +5447,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       clearTimeout(toastTimer);
       if (toastEl) toastEl.classList.remove("show");
       try { b.remove(); } catch (e0) {}
+      // Round 8851: every undo path that writes the library ends in saveLib(), so the note that follows it now reads
+      // the write's own result. Before this, "Queue restored", "Favourites restored" and the rest were printed whether
+      // or not the restore reached the device - the list showed the restore and the next open showed it undone.
+      libWriteRefused8851 = false;
       try { undoFn(); } catch (e) {}
-      if (doneMsg) toast(doneMsg);
+      if (doneMsg) { if (libWriteRefused8851) toast(T("Could not save. Device storage may be full.")); else toast(doneMsg); }
     });
     toastEl._undo = b;
     toastEl.appendChild(b);
@@ -5846,7 +5850,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
   /* Round 7687: the backup reminder decided its visibility once at boot, so it kept asking for a backup of lists
      the reader had just emptied and would not appear for the third video saved in the same session. */
-  function saveLib() { var ok = saveLibInner(); if (ok) { try { document.dispatchEvent(new Event("vp-lib-change")); } catch (e) {} } return ok; }
+  var libWriteRefused8851 = false;
+  function saveLib() { var ok = saveLibInner(); libWriteRefused8851 = (ok === false); if (ok) { try { document.dispatchEvent(new Event("vp-lib-change")); } catch (e) {} } return ok; }
   function findIn(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return i; return -1; }
   function titleFor(id) {
     var cnT480 = customName480(id); if (cnT480) return cnT480;
