@@ -37,7 +37,9 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await scope('queue');
   await type('zebra');
   const dead = await state();
-  assert.equal(dead.msg, 'Nothing matches. Try another word.', 'the queue really has no match (' + dead.msg + ')');
+  // Round 8437: the line names the scope now (rounds 8431 and 8432), which is the same dead end this
+  // chip is about - the word matches, the scope hides it - so the expected sentence follows the line.
+  assert.equal(dead.msg, 'Nothing in this list. Use Search all lists to find the matches.', 'the queue really has no match (' + dead.msg + ')');
   assert.ok(dead.chip, 'the chip exists');
   assert.ok(dead.chip.shown, 'the way-out chip appears in the dead end');
   assert.equal(dead.chip.text, 'Search all lists', 'and it says what it does (' + dead.chip.text + ')');
