@@ -29,3 +29,21 @@ value.
 The same test applies to any status line in these panels: one function that
 builds it, every path that changes its inputs going through that function, and
 a pin that drives each path.
+
+## A new store rides four lists
+
+This app keeps four hand-written lists for a saved store: the backup's export
+keys, the restore's accept list, the storage panel's names, and the Reset all
+settings list. A store in three of them and not the fourth is a defect that
+looks like a feature.
+
+The reset list is the one that goes stale most quietly, because the dialog
+promises the whole class out loud. Round 8156 found a subtitle-timing store
+missing from all four; round 8212 found the seven sort memories from rounds
+5645-5655 missing from the reset list only, so "Reset all settings" left every
+list sorted the way it had been left while the dialog named "list sort orders".
+
+When you add a store, add it to all four in the same commit, and pin the reset
+by driving it: seed the store, click the chip, confirm the dialog, wait for the
+reload, read the store back. A pin that reads the list instead of driving the
+chip agrees with itself.
