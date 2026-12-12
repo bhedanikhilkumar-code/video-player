@@ -539,3 +539,13 @@ that was read was true - the page was fine. Name every rule that touches the
 element, including later media queries in the same block, or say plainly that you
 read one. This belongs with paint-is-the-measurement: the same mistake in another
 medium, reasoning about a value instead of looking at the result.
+
+**Run the same probe against the parent commit, served separately.** When a
+change alters rendering or layout, the answer to "did this make anything worse" is
+a before/after on two builds, not a before/after you remember: keep the parent
+build available, serve it, and run the identical probe - same seeds, same
+assertions - against both. One change was verified that way on findability, a far
+row's scroll, focus into a far row, and a row that grows after first paint, with
+identical results on the merged page and on the pre-rule copy. Say afterwards
+which of those behaviours a test now pins. This sits with paint-is-the-measurement:
+it is how that rule stays practical across a change.
