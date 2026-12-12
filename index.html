@@ -17341,6 +17341,24 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       return (a.el.compareDocumentPosition(b.el) & 4) ? -1 : 1;
     }
     function inScope(s) { return libScope === "all" || libScope === s; }
+    // Round 8432: libWouldMatch5626 looks at every list, so with the search scoped to one list and the
+    // match in another, the line blamed the filter chips for an empty screen they had nothing to do with
+    // - turning them off showed nothing. The filter sentence now asks the question inside the scope the
+    // search is in, so it appears only when the filters are really what is hiding the row.
+    function libWouldMatchScope8432(qq) {
+      var pools8432 = [];
+      if (inScope("queue")) pools8432.push(lib.queue);
+      if (inScope("playlists") && typeof playlists !== "undefined" && Array.isArray(playlists)) playlists.forEach(function (pl8432) { if (pl8432 && pl8432.items) pools8432.push(pl8432.items); });
+      if (inScope("later")) pools8432.push(lib.later);
+      if (inScope("favs")) pools8432.push(lib.favs);
+      if (inScope("hist")) pools8432.push(lib.hist);
+      if (inScope("arch") && typeof archData388 !== "undefined" && archData388) pools8432.push(archData388);
+      for (var pi8432 = 0; pi8432 < pools8432.length; pi8432++) {
+        var arr8432 = pools8432[pi8432] || [];
+        for (var pj8432 = 0; pj8432 < arr8432.length; pj8432++) { if (arr8432[pj8432] && libSearchHit202(arr8432[pj8432], qq)) return true; }
+      }
+      return false;
+    }
     function filt(ul, items, scope, label) {
       if (!ul) return;
       var scoped = typeof scope === "boolean" ? scope : inScope(scope), n = 0, vi = 0; // round 393 fix 2: the Archived shelf passes its computed scope as a boolean (its list answers to both the Watch later scope and the round-393 Archived chip, which inScope cannot name)
@@ -17631,7 +17649,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // saved videos sat one chip away, and the way out stayed hidden. The chip covers them
     // now, names what is in the way, and appears only when turning those chips off would
     // actually show something (the round 5557 rule, which the length chips missed too).
-    var deadEnd5556 = !!q && !shown && (libLenFilterOn5556() || libRowFilterOn5626() || qfHid5634 > 0 || qfHidAny5673 > 0) && (libWouldMatch5626(q) || qfHid5634 > 0);
+    var deadEnd5556 = !!q && !shown && (libLenFilterOn5556() || libRowFilterOn5626() || qfHid5634 > 0 || qfHidAny5673 > 0) && (libWouldMatchScope8432(q) || qfHid5634 > 0);
     // Round 5673: the way-out chip below only turns filters off inside the lists this scope shows, so a
     // match the queue filter hides from another scope is answered by the "Search all lists" chip, whose
     // tap clears that box; the line still stops blaming the word.
