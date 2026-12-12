@@ -17095,6 +17095,32 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     for (var j = 0; j < p.not.length; j++) if (hay.indexOf(p.not[j]) >= 0) return false;
     return true;
   }
+  // Round 8974: the tips line under the box lists tag:name, but a list of operators is not an answer to
+  // the miss in front of the person - a plain word never matches a tag, so someone who tagged a video
+  // "alpha" and typed alpha read "Nothing matches" and could only conclude the tag had not saved. When no
+  // row matches the word and a tag would, the miss says how many and names the form; when no tag matches
+  // it says nothing, because a hint that leads to a second empty screen teaches them the hint is noise.
+  function libTagMissHint8974(q) {
+    var w8974 = String(q || "").trim();
+    if (!w8974 || /[\s"]/.test(w8974) || w8974.charAt(0) === "-" || w8974.indexOf(":") >= 0) return "";
+    var low8974 = w8974.toLowerCase(), n8974 = 0;
+    [lib.queue, lib.later, lib.favs, lib.hist].forEach(function (list8974) {
+      (list8974 || []).forEach(function (it8974) {
+        if (!it8974 || !it8974.id) return;
+        var tags8974 = libTags5560(it8974.id);
+        for (var i8974 = 0; i8974 < tags8974.length; i8974++) {
+          if (String(tags8974[i8974]).toLowerCase().indexOf(low8974) >= 0) { n8974++; return; }
+        }
+      });
+    });
+    if (!n8974) return "";
+    return T(n8974 === 1 ? "Nothing here matches \"{w}\". 1 row is tagged {w} - try tag:{w}." : "Nothing here matches \"{w}\". {n} rows are tagged {w} - try tag:{w}.")
+      .replace(/\{w\}/g, w8974).replace(/\{n\}/g, String(n8974));
+  }
+  Object.assign(TR_MSG, {
+    "Nothing here matches \"{w}\". 1 row is tagged {w} - try tag:{w}.": ["\u092f\u0939\u093e\u0902 \"{w}\" \u0938\u0947 \u0915\u0941\u091b \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0924\u093e. 1 \u092a\u0902\u0915\u094d\u0924\u093f \u092a\u0930 {w} \u091f\u0948\u0917 \u0939\u0948 - tag:{w} \u0906\u091c\u093c\u092e\u093e\u090f\u0902.", "\u0a85\u0ab9\u0ac0\u0a82 \"{w}\" \u0ab8\u0abe\u0aa5\u0ac7 \u0a95\u0a82\u0a88 \u0aae\u0ab3\u0aa4\u0ac1\u0a82 \u0aa8\u0aa5\u0ac0. 1 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf \u0aaa\u0ab0 {w} \u0a9f\u0ac5\u0a97 \u0a9b\u0ac7 - tag:{w} \u0a85\u0a9c\u0aae\u0abe\u0ab5\u0acb."],
+    "Nothing here matches \"{w}\". {n} rows are tagged {w} - try tag:{w}.": ["\u092f\u0939\u093e\u0902 \"{w}\" \u0938\u0947 \u0915\u0941\u091b \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0924\u093e. {n} \u092a\u0902\u0915\u094d\u0924\u093f\u092f\u094b\u0902 \u092a\u0930 {w} \u091f\u0948\u0917 \u0939\u0948 - tag:{w} \u0906\u091c\u093c\u092e\u093e\u090f\u0902.", "\u0a85\u0ab9\u0ac0\u0a82 \"{w}\" \u0ab8\u0abe\u0aa5\u0ac7 \u0a95\u0a82\u0a88 \u0aae\u0ab3\u0aa4\u0ac1\u0a82 \u0aa8\u0aa5\u0ac0. {n} \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf\u0a93 \u0aaa\u0ab0 {w} \u0a9f\u0ac5\u0a97 \u0a9b\u0ac7 - tag:{w} \u0a85\u0a9c\u0aae\u0abe\u0ab5\u0acb."]
+  });
   function libSearchHit202(it, q) {
     if (!it) return false;
     // Round 480 fix 3: a video renamed with the new pencil (round 480 new 1) could not be
@@ -18037,9 +18063,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       pools8443.forEach(function (a8443) { n8443 += (a8443 && a8443.length) || 0; });
       return n8443 === 0;
     }
+    var tagMiss8974 = (q && !shown) ? libTagMissHint8974(q) : "";
     var sq5636 = q ? sqParse259(q) : null;
     var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" matching rows.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T((deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? "Nothing matches while these filters are on." : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : "Nothing matches. Try another word."))))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
+    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" matching rows.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T((deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? "Nothing matches while these filters are on." : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word.")))))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
     qfHid5634Last = qfHid5634;
     qfHidAny5673Last = qfHidAny5673;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
