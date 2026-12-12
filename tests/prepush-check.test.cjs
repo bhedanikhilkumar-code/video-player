@@ -69,13 +69,26 @@ try {
   assert.match(r.stdout, /no scripts\/prepush-parse\.mjs in this repo - the parse check is skipped/, 'a fixture without the parse check says so instead of pretending it ran');
   rows.push('test-only, authored: exit 0, 1 removed line checked, stat line tests/a.test.cjs +1 -1, and the output says index.html is not in the set');
 
-  // 2. The case that must stay red: a second test file is edited and no patch script explains its removal.
+  // 2. The case that must stay red: a second test file is edited and no patch script names it. The gate has to
+  //    say the worktree holds a change this patch did not make - not accuse the patch of deleting a line.
   fs.writeFileSync(B, '// another test, revised\nconst b = 2;\nassert.equal(b, 2);\n');
   r = gate(['--repo', work, p1], root);
-  assert.equal(r.status, 1, 'an unauthored removal in a second file fails: ' + r.stdout);
-  assert.match(r.stderr, /unauthored removal in tests\/b\.test\.cjs/, 'and the gate names the file');
-  assert.match(r.stdout, /removed lines checked: 2/, 'both removed lines were checked');
-  rows.push('unauthored second file: exit 1, names tests/b.test.cjs, 2 lines checked');
+  assert.equal(r.status, 1, 'a change the patch did not make fails the gate: ' + r.stdout);
+  assert.match(r.stderr, /your worktree has changes this patch did not make/, 'it names the real state');
+  assert.match(r.stderr, /tests\/b\.test\.cjs/, 'and the file');
+  assert.doesNotMatch(r.stderr, /unauthored removal/, 'without accusing the patch of a deletion it did not make');
+  rows.push('a second file the patch never names: exit 1, called a change the patch did not make');
+  reset();
+
+  // 2b. A file the patch does name, whose removed line the patch does not carry, is the removals complaint -
+  //     the escape-trap case, and the one that message is for.
+  fs.writeFileSync(A, '// a test, revised\nconst a = 1;\nassert.equal(a, 1);\n');
+  const p2 = patchFile('patch2.py', 'p = "tests/a.test.cjs"\nold = "a line that is not the one that went"\n');
+  r = gate(['--repo', work, p2], root);
+  assert.equal(r.status, 1, 'an unauthored removal in a named file fails: ' + r.stdout);
+  assert.match(r.stderr, /unauthored removal in tests\/a\.test\.cjs/, 'the gate accuses the line, not the tree');
+  assert.doesNotMatch(r.stderr, /changes this patch did not make/, 'and does not blame the worktree');
+  rows.push('named file, unauthored line: exit 1, the removals message');
   reset();
 
   // 3. A gate that checks nothing passes everything, so an empty change set fails.
@@ -99,9 +112,9 @@ try {
   fs.writeFileSync(C, '// a new test\nassert.ok(true);\n');
   r = gate(['--repo', work, p1], root);
   assert.equal(r.status, 0, 'a new untracked test file passes: ' + r.stdout + r.stderr);
-  assert.match(r.stdout, /tests\/c\.test\.cjs  new file, 2 lines/, 'the stat line names the new file and its size');
+  assert.match(r.stdout, /tests\/c\.test\.cjs  new file \(untracked\), 2 lines/, 'the stat line names the new file, its size and that it is untracked');
   assert.match(r.stdout, /removed lines checked: 0/, 'and checks no removals');
-  rows.push('new untracked test file: exit 0, 0 removed lines, stat line says new file, 2 lines');
+  rows.push('new untracked test file: exit 0, 0 removed lines, stat line says new file (untracked), 2 lines');
   reset();
 
   // 6. The base check: the sha the patch was applied on has to still be origin/main.
@@ -120,7 +133,8 @@ try {
   // 7. A short removed line has to match a whole line in a patch script, not a substring of one. The
   //    closing brace of a rule is one character, and it appears inside almost any patch script.
   fs.writeFileSync(CSS, '.card {\n  color: red;\n');
-  r = gate(['--repo', work, p1], root);
+  const p7 = patchFile('patch7.py', 'p = "styles.css"\nold = ".card {"\n');
+  r = gate(['--repo', work, p7], root);
   assert.equal(r.status, 1, 'a short unauthored removal fails: ' + r.stdout);
   assert.match(r.stderr, /unauthored removal in styles\.css: \}/, 'the one-character line is caught');
   rows.push('short removed line: exit 1 unless a patch script has it as a whole line');
