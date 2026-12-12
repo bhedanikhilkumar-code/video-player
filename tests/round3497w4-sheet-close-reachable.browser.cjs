@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
-// Round 3497: the shortcut sheet lists 57 rows inside a card that scrolls. Its Close button was the
+// Round 3497: the shortcut sheet lists every shortcut inside a card that scrolls. Its Close button was the
 // last thing in that scroll - about 2,600px below the fold on a phone, with no backdrop tap to fall
 // back on - so the only quick way out was a hardware Escape key. The button is pinned to the bottom
 // edge of the card now, and the list scrolls under it.
