@@ -6241,7 +6241,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function fillList(ul, items, emptyText, actionLabel, onAction, onOpen, extraAction, emptyIcon, emptyActions, showAge) {
     ul.textContent = "";
     if (!items.length) {
-      ul.appendChild(emptyLi(emptyText, emptyIcon));
+      // Round 8983: an empty text means the list has nothing of its own to say - the search line above is
+      // already explaining the miss - so no row is drawn at all, rather than a row with no words in it.
+      if (emptyText) ul.appendChild(emptyLi(emptyText, emptyIcon));
       if (emptyActions && emptyActions.length) {
         var actLi = document.createElement("li");
         var actRow = document.createElement("div"); actRow.className = "lib-empty-acts";
@@ -9119,7 +9121,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
   function laterEmptyMsg() {
     // Round 8976: same rule as favourites - a word that matches nothing here is not a chip's doing.
-    if (libSearch && libSearch.value.trim() && libWordHidesAll8436(lib.later)) return T("Nothing here matches your search.");
+    if (libSearch && libSearch.value.trim() && libWordHidesAll8436(lib.later)) return "";
     // Round 5602: an intersection can be empty without any single filter removing every row.
     // Round 8971: the "Only rated" chip (round 333) hides rows through a wrapper on laterView, and it was
     // the one filter this count left out - with every saved video unrated the list said "Nothing saved for
@@ -9146,7 +9148,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function favEmptyMsg5608() {
     // Round 8976: the word is the reason when no row in the list matches it at all; the chips are the
     // reason only when a row the word does match is hidden behind one of them (round 8436).
-    if (libSearch && libSearch.value.trim() && libWordHidesAll8436(lib.favs)) return T("Nothing here matches your search.");
+    if (libSearch && libSearch.value.trim() && libWordHidesAll8436(lib.favs)) return "";
     // Round 5608: grouped favourites use the same filter explanation as the plain list.
     // Round 5606: an empty filtered view does not mean there are no favourites.
     var favFilters5606 = Number(typeof window.__favLenActive304 === "function" && window.__favLenActive304()) + Number(prefs.favRated === true) + Number(prefs.favUnwatched === true) + Number(prefs.favHideShorts === true);
@@ -9155,7 +9157,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
   function histEmptyMsg5607() {
     // Round 8976: same rule as favourites and Watch later.
-    if (libSearch && libSearch.value.trim() && libWordHidesAll8436(lib.hist)) return T("Nothing here matches your search.");
+    if (libSearch && libSearch.value.trim() && libWordHidesAll8436(lib.hist)) return "";
     if (!lib.hist.length) return T("Videos you play will show up here.");
     var len = typeof window.__histLenActive304 === "function" && window.__histLenActive304();
     var unwatched = prefs.histUnwatched === true, shorts = prefs.histHideShorts === true;
@@ -17952,6 +17954,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       }
       if (!emp8436) return;
       var want8436 = pair8436[1]();
+      // Round 8983: an empty message means the search line above is already explaining the miss, so the row
+      // goes instead of staying behind with no words in it.
+      if (!want8436) {
+        var li8436 = emp8436.parentNode;
+        if (li8436 && li8436.parentNode) li8436.parentNode.removeChild(li8436);
+        return;
+      }
       var tx8436 = emp8436.querySelector("span:not(.lib-empty-ic)");
       if (tx8436) { if (tx8436.textContent !== want8436) tx8436.textContent = want8436; }
       else if (emp8436.textContent !== want8436) emp8436.textContent = want8436;

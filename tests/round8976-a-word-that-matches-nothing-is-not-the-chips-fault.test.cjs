@@ -46,7 +46,8 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   // The word matches nothing: the chip is not the reason, and the line must not pretend it is.
   await type('zulu');
   f = await look('#favList');
-  assert.deepEqual(f.empty, ['Nothing here matches your search.'], 'a word that matches nothing gets a line about the search (' + f.empty.join(' | ') + ')');
+  // Round 8983: the message line above already explains the miss, so the card draws no row of its own.
+  assert.deepEqual(f.empty, [], 'a word that matches nothing leaves the card silent, because the search line above says it (' + f.empty.join(' | ') + ')');
   assert.doesNotMatch(f.empty.join(' | '), /Hide shorts|filters/, 'and the chip is not named for it');
   assert.equal(f.msg, 'Nothing matches. Try another word.', 'while the message above still names the word (' + f.msg + ')');
 
@@ -59,11 +60,11 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await click('#laterShortsBtn330');
   await type('zulu');
   const l = await look('#laterList');
-  assert.deepEqual(l.empty, ['Nothing here matches your search.'], 'Watch later says the search is why (' + l.empty.join(' | ') + ')');
+  assert.deepEqual(l.empty, [], 'Watch later is silent for the same reason (' + l.empty.join(' | ') + ')');
   await click('#histShortsBtn');
   await type('zulu');
   const h = await look('#histList');
-  assert.deepEqual(h.empty, ['Nothing here matches your search.'], 'and so does Recently watched (' + h.empty.join(' | ') + ')');
+  assert.deepEqual(h.empty, [], 'and so is Recently watched (' + h.empty.join(' | ') + ')');
 
   assert.deepEqual(errors, []);
   console.log('PASS a word that matches nothing does not leave the chip holding the blame');
