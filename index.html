@@ -71687,6 +71687,17 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       // tell them apart - the fact the player records can, and it decides here. The format line would deny playback
       // that already happened, one line above the line and card that say it stopped partway; the row keeps its mark.
       if (vid.dataset.hasplayed === "yes") { if (window.__vpQueueFailMark7617) window.__vpQueueFailMark7617(true); var el8652 = $("lpFileErr"); if (el8652) { window.lpSay3451("lpFileErr", ""); el8652.hidden = true; } return; }
+      // Round 8671: a 0-byte file is not a guess. The element carries the size (5575) and 8660 already has the
+      // sentence for this state, so this region stops guessing "damaged, or in a format this browser cannot open"
+      // over a file the app knows is empty - the line under the picker was telling one story while the line and the
+      // card above it told another, and the picker's story offered nothing the person could act on. The format
+      // sentence stays for the file it is true of (8604 for links, 8652 for a file that played and lost its bytes).
+      if (/^blob:/i.test(vid.currentSrc) && vid.dataset.fileSize5575 === "0" && window.__vpEmptyFileLine8660) {
+        var elE8671 = $("lpFileErr");
+        if (elE8671) { elE8671.hidden = false; window.lpSay3451("lpFileErr", window.__vpEmptyFileLine8660()); }
+        if (window.__vpQueueFailMark7617) window.__vpQueueFailMark7617(true);
+        return;
+      }
       showFileError3436(true);
     });
     vid.addEventListener("loadeddata", function () { showFileError3436(false); });
