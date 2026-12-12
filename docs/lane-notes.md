@@ -141,8 +141,14 @@ remaining hits are comparisons over English-only content (video titles, playlist
 exception below, which is why the grep is a shortlist and not a verdict, the same way the dead-preference
 scan is.
 
-The exception, deliberately left open: the transcript reader's own search filters cue text raw, and its
-highlight helper marks with a case-only offset map (`libFoldOffsets5612`), so folding the filter alone
-would list rows whose matched word is not highlighted. That one needs the fold and an offset-aware
-highlight together, which is a piece of work rather than a line, and it is the first place to look for a
-defect of this shape.
+The one that needed more than a line, and how it was done: the transcript reader's search filtered cue
+text raw, and its highlight marked from a case-only offset map, so folding the filter alone would have
+listed rows whose matched word was not highlighted. `foldRun5612` now builds the folded string and
+carries every folded character back to the run of original characters it came from, and `markRun5582`
+marks through it. Fold and offset-aware mark belong in one round, because neither is correct alone.
+
+The same shape turned up once more after the grep looked clean, in "Find in all notes": user-typed text
+compared raw, so a note written with the nukta was found by that spelling only. Notes are the likeliest
+place to meet the other spelling, because the text is the reader's own. It folds through the same two
+helpers now. The lesson is that the grep finds comparisons, not text: a search that slices or highlights
+from a match needs the offsets as well as the fold.
