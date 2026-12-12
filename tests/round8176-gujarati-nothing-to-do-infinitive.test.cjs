@@ -45,6 +45,13 @@ const RULES = [
     why: '"ચિત્તુકડી" is not a word for a chip; the chips that tidy history are "સફાઈ કરતી ચિપ્સ"',
   },
   {
+    name: 'reading',
+    bad: /વંચ/g,
+    why: 'the verb is વાંચવું, with the anusvara; "વંચ" is not a word, and every passive form of it was written without '
+      + 'it - વંચાય, વંચાઈ, વંચાતું, વંચાયો - in the eight lines that say a file, a photo or the clipboard was read '
+      + '(round 8191)',
+  },
+  {
     name: 'the suffix that is not one',
     bad: /વાલા/g,
     why: 'Gujarati builds "the one that ..." with વાળા (or વાળો/વાળું); "વાલા" is not that suffix and not a word, and it '
