@@ -7740,14 +7740,24 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Watch later sorted: longest first": ["बाद में देखें क्रमबद्ध: सबसे लंबा पहले", "પછી જુઓ ક્રમમાં: સૌથી લાંબો પહેલા"],
     "Favourites sorted: shortest first": ["पसंदीदा क्रमबद्ध: सबसे छोटा पहले", "મનપસંદ ક્રમમાં: સૌથી ટૂંકો પહેલા"],
     "Favourites sorted: longest first": ["पसंदीदा क्रमबद्ध: सबसे लंबा पहले", "મનપસંદ ક્રમમાં: સૌથી લાંબો પહેલા"],
+    "Need at least 2 favourites with known lengths to sort.": ["क्रम के लिए कम से कम 2 ज्ञात लंबाई वाले पसंदीदा चाहिए.", "ગોઠવવા ઓછામાં ઓછા 2 જાણીતી લંબાઈવાળા મનપસંદ જોઈએ."],
+    "Need at least 2 videos with known lengths in Watch later to sort.": ["क्रम के लिए बाद में देखें में कम से कम 2 ज्ञात लंबाई वाले वीडियो चाहिए.", "ગોઠવવા પછી જુઓમાં ઓછામાં ઓછા 2 જાણીતી લંબાઈવાળા વીડિયો જોઈએ."],
     "Lengths are not learned yet - play a saved video once, then sort by length.": ["लंबाई अभी जानी नहीं गई - पहले एक बार कोई सेव किया वीडियो चलाएं, फिर लंबाई से क्रम में लगाएं.", "લંબાઈ હજી જાણી શકાઈ નથી - પહેલા એક વાર સાચવેલો વીડિયો ચલાવો, પછી લંબાઈ મુજબ ક્રમમાં ગોઠવો."]
   });
   // Round 5585: Undo restored the order but left the button's next-click direction where the
   // sort put it, so after sort, sort, Undo the next tap sorted into the order already on
   // screen - a click whose only visible result was nothing. onUndo puts the direction back.
-  function sortLen292Do(arr, setArr, resetView, dirShort, doneMsg, restored, onUndo) {
+  function sortLen292Do(arr, setArr, resetView, dirShort, doneMsg, restored, onUndo, countMsg) {
     var known = [], unknown = [];
     arr.forEach(function (x) { if (queueRowDur(x.id) > 0) known.push(x); else unknown.push(x); });
+    // Round 8435: a list holding one video answered this tap with "Lengths are not learned yet -
+    // play a saved video once, then sort by length", which was false whenever that row carried its
+    // own length (the row shows it, is:short finds it) and useless either way: playing the video
+    // again cannot order a single row. The count is the cause that changes the screen, so it speaks
+    // first, in the same shape as the A to Z chips and the queue's length chip, which has refused
+    // one-row runs with a count since round 406. The lengths sentence keeps the case it was written
+    // for: two or more rows, fewer than two lengths known.
+    if (arr.length < 2) { toast(T(countMsg)); return false; }
     if (known.length < 2) { toast(T("Lengths are not learned yet - play a saved video once, then sort by length.")); return false; }
     var snap = arr.slice(), dir = dirShort ? 1 : -1;
     known.sort(function (a, b) { return dir * (queueRowDur(a.id) - queueRowDur(b.id)); });
@@ -7765,7 +7775,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function laterSortLenPaint() { if (laterSortLenBtn) { laterSortLenBtn.textContent = laterLenMode5645 === "short" ? T("Sort: shortest first") : laterLenMode5645 === "long" ? T("Sort: longest first") : T("Sort by length"); laterSortLenBtn.setAttribute("aria-label", T("Sort Watch later by length")); } }
   if (laterSortLenBtn) laterSortLenBtn.addEventListener("click", function () {
     var nextShortL5645 = laterLenMode5645 !== "short"; var wasShortL585 = laterSortLenShort, prevModeL5645 = laterLenMode5645;
-    var ok = sortLen292Do(lib.later, function (a) { lib.later = a; }, function () { if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new"); }, nextShortL5645, nextShortL5645 ? "Watch later sorted: shortest first" : "Watch later sorted: longest first", "Watch later list restored", function () { laterSortLenShort = wasShortL585; laterLenMode5645 = prevModeL5645; if (prevModeL5645) lenSort5645.later = prevModeL5645; else delete lenSort5645.later; lenSortSave5645(); laterSortLenPaint(); });
+    var ok = sortLen292Do(lib.later, function (a) { lib.later = a; }, function () { if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new"); }, nextShortL5645, nextShortL5645 ? "Watch later sorted: shortest first" : "Watch later sorted: longest first", "Watch later list restored", function () { laterSortLenShort = wasShortL585; laterLenMode5645 = prevModeL5645; if (prevModeL5645) lenSort5645.later = prevModeL5645; else delete lenSort5645.later; lenSortSave5645(); laterSortLenPaint(); }, "Need at least 2 videos with known lengths in Watch later to sort.");
     if (!ok) return;
     laterLenMode5645 = nextShortL5645 ? "short" : "long"; lenSort5645.later = laterLenMode5645; lenSortSave5645();
     laterSortLenShort = !laterSortLenShort; laterSortLenPaint();
@@ -7780,7 +7790,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // list stayed sorted. It names the order it applied, and that order is remembered; Undo puts
     // the chip back with the list.
     var nextShort5645 = favLenMode5645 !== "short"; var wasShort585 = favSortLenShort, prevMode5645 = favLenMode5645;
-    var ok = sortLen292Do(lib.favs, function (a) { lib.favs = a; }, function () { if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} } }, nextShort5645, nextShort5645 ? "Favourites sorted: shortest first" : "Favourites sorted: longest first", "Favourites restored", function () { favSortLenShort = wasShort585; favLenMode5645 = prevMode5645; if (prevMode5645) lenSort5645.fav = prevMode5645; else delete lenSort5645.fav; lenSortSave5645(); favSortLenPaint(); });
+    var ok = sortLen292Do(lib.favs, function (a) { lib.favs = a; }, function () { if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} } }, nextShort5645, nextShort5645 ? "Favourites sorted: shortest first" : "Favourites sorted: longest first", "Favourites restored", function () { favSortLenShort = wasShort585; favLenMode5645 = prevMode5645; if (prevMode5645) lenSort5645.fav = prevMode5645; else delete lenSort5645.fav; lenSortSave5645(); favSortLenPaint(); }, "Need at least 2 favourites with known lengths to sort.");
     if (!ok) return;
     favLenMode5645 = nextShort5645 ? "short" : "long"; lenSort5645.fav = favLenMode5645; lenSortSave5645();
     favSortLenShort = !favSortLenShort; favSortLenPaint();
