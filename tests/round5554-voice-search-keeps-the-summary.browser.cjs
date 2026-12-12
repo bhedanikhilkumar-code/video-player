@@ -66,7 +66,10 @@ require('./round538-harness.cjs')(async ({ p, c, errors, boot }) => {
 
   // the way-out chip still has its sentence beside it
   s = await voice('parked');
-  assert.equal(s.msg, 'Nothing matches. Try another word.', 'a queue-scope voice search with only an archived match explains itself (' + s.msg + ')');
+  // Round 8954: rounds 8431 and 8432 replaced this sentence with one that names the scope, which is
+  // the same dead end this chip is for - the word matches, the queue scope hides it. The pin follows
+  // the line; the chip assertion under it is unchanged.
+  assert.equal(s.msg, 'Nothing in this list. Use Search all lists to find the matches.', 'a queue-scope voice search with only an archived match explains itself (' + s.msg + ')');
   assert.ok(s.chip, 'and the "Search all lists" chip is there to tap');
 
   assert.deepEqual(errors, []);
