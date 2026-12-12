@@ -34566,6 +34566,23 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // Round 9194 (w2): round 9193 added the screen-lock store, the playlist resume memory and the landing
       // choice to the reset and to the backup, and this card had no name for any of them - so the one place
       // the card shows a raw key to a person would show "Other data (vp-lock288.v1)". They have names now.
+      // Round 9195 (w2): every store the reset clears now has a name here, in groups so the next round can
+      // check the list instead of reading it. Before this they showed as "Other data (vp-...)" on the one
+      // card that promises a name, which is the unfinished look a person notices.
+      // Memories the app keeps per video or per file
+      "vp-speedmem.v1": "Speed memory", "vp-rotmem.v1": "Rotation memory", "vp-picmem.v1": "Picture memory", "vp-zoommem.v1": "Zoom memory", "vp-zoommem.v1.o": "Zoom memory (older)", "vp-abmem.v1": "A-B loop memory", "vp-abmem.v1.o": "A-B loop memory (older)", "vp-resume.v1": "Resume playback", "vp-rewback.v1": "Rewind on resume", "vp-stillwatch.v1": "Still watching", "vp-stall295.v1": "Stall watch",
+      // Per-channel choices
+      "vp-chanspeed.v1": "Channel speed", "vp-chanqual.v1": "Channel quality", "vp-chancc.v1": "Channel captions", "vp-chintro.v1": "Channel intro skip",
+      // Sleep, dim and rest
+      "vp-sleep-end.v1": "Sleep at the end", "vp-sleep-fade.v1": "Sleep fade", "vp-sleep-fadelen.v1": "Sleep fade length", "vp-sleep-last.v1": "Sleep last choice", "vp-sleep-playonly.v1": "Sleep only while playing", "vp-awake.v1": "Keep screen awake", "vp-dim.v1": "Screen dim", "vp-break.v1": "Break reminder",
+      // List sorts and length filters
+      "vp-favsort.v1": "Favourites sort", "vp-histsort.v1": "History sort", "vp-plsort.v1": "Playlists sort", "vp-latersort.v1": "Watch later sort", "vp-hsort5654.v1": "History sort mode", "vp-lensort5645.v1": "Length sort", "vp-qsort5648.v1": "Queue sort", "vp-sortaz5646.v1": "A-Z sort", "vp-favdir5655.v1": "Favourites sort direction", "vp-qdir5655.v1": "Queue sort direction", "vp-ldir5655.v1": "Length sort direction", "vp-favlen.v1": "Favourites length filter", "vp-histlen.v1": "History length filter", "vp-pllen.v1": "Playlist length filter", "vp-laterlen.v1": "Watch later length filter", "vp-later-auto.v1": "Watch later auto-remove", "vp-latergroup.v1": "Watch later grouping",
+      // Player, picture and sound choices
+      "vp-look.v1": "Picture look", "vp-zoom.v1": "Picture zoom", "vp-flip.v1": "Flip picture", "vp-focus.v1": "Focus frame", "vp-fs-rotate.v1": "Rotate in full screen", "vp-grid.v1": "Framing grid", "vp-cvd.v1": "Colour-vision assist", "vp-eqcust.v1": "Custom equaliser", "vp-keymap.v1": "Keyboard map", "vp-queue-modes.v1": "Queue modes", "vp-ctl-use.v1": "Control use counts", "vp-music-mode.v1": "Music mode", "vp-lyrics-ui.v1": "Lyrics panel", "vp-clock-ov.v1": "Clock on video", "vp-stats-ov.v1": "Stats on video", "vp-mini-corner.v1": "Mini player corner", "vp-mini-side.v1": "Mini player side", "vp-mini-size.v1": "Mini player size", "vp-pal-pins.v1": "Pinned actions", "vp-recent-hide.v1": "Recent chips hidden", "vp-sections.v1": "Folded sections", "vp-pausemarks.v1": "Pause at moments", "vp-sublook.v1": "Subtitle look", "vp-autobk.v1": "Automatic backup",
+      // Downloader
+      "vp-dl-mp3": "Download as MP3", "vp-dl-mp3q": "MP3 quality", "vp-dl-url": "Last download link",
+      // The playlist watched marks
+      "vp-plwat306.v1": "Playlist watched marks", "vp-fadein.v1": "Fade in", "vp-fadeout.v1": "Fade out",
       "vp-lock288.v1": "Screen lock", "vp-plresume.v1": "Playlist resume", "vp-land-auto.v1": "Landing choice" };
     // Round 6084 fix (w2): the subtitle timing store listed in this panel as "Other data
     // (vp-suboff.v1)" - a key with no name of its own, next to Settings and Notes. It has one now.
