@@ -27305,6 +27305,19 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // Round 5582: the two "find in all" boxes list what matched, but the run that matched was
   // left plain in the chip - the library search marks it, so a result you had to read twice to
   // see why was the odd one out. Same tint, same inline span, so a chip keeps its size.
+  // Round 9186 (w2): the mark compared raw text, so a search that matched a word written the other way -
+  // with the chandrabindu or the nukta, or without it - listed the line and marked nothing. The fold
+  // drops those marks and lowercases, and the offsets carry each folded character back to the run of
+  // original characters it came from, so the mark covers the word as the line writes it.
+  function foldRun5612(text) {
+    var folded = "", starts = [], ends = [], i, j, ch, low;
+    for (i = 0; i < text.length; i++) {
+      ch = text.charAt(i); low = ch.toLowerCase();
+      if (/[\u0901\u0902\u093C\u0A81\u0A82\u0ABC\u200C\u200D]/.test(low)) continue;
+      for (j = 0; j < low.length; j++) { folded += low.charAt(j); starts.push(i); ends.push(i + 1); }
+    }
+    return { folded: folded, starts: starts, ends: ends };
+  }
   function markRun5582(el, words, markClass) {
     markClass = markClass || "lshl5558";
     if (!el || !words || !words.length) return;
@@ -27314,12 +27327,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       while ((n = tw.nextNode())) nodes.push(n);
       nodes.forEach(function (node) {
         if (node.parentNode && node.parentNode.className === markClass) return;
-        var text = node.nodeValue || "", low = text.toLowerCase(), at = low.indexOf(w);
+        var text = node.nodeValue || "", frun5612 = foldRun5612(text), at = frun5612.folded.indexOf(window.__vpFoldHi(w));
         if (at < 0) return;
-        var offsets = libFoldOffsets5612(text, low), starts = offsets && offsets.starts, ends = offsets && offsets.ends;
+        var starts = frun5612.starts, ends = frun5612.ends;
         var frag = document.createDocumentFragment(), last = 0;
         while (at >= 0) {
-          var after = at + w.length, from = starts ? starts[at] : at, to = ends ? ends[after - 1] : after;
+          var after = at + window.__vpFoldHi(w).length, from = starts[at], to = ends[after - 1];
           if (from >= last) {
             if (from > last) frag.appendChild(document.createTextNode(text.slice(last, from)));
             var sp = document.createElement("span");
@@ -27328,7 +27341,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
             frag.appendChild(sp);
             last = to;
           }
-          at = low.indexOf(w, after);
+          at = frun5612.folded.indexOf(window.__vpFoldHi(w), after);
         }
         if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
         if (node.parentNode) node.parentNode.replaceChild(frag, node);
@@ -39933,7 +39946,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function clock(){var v=$('lpVideo');return $('trTarget261').value==='local'?(v&&v.currentTime||0):curTime||0;}
     function seek(t){if($('trTarget261').value==='local'){var v=$('lpVideo');if(!v||!Number.isFinite(v.duration)||v.duration<=0){toast(T('Load the matching video first.'));return false;}v.currentTime=Math.min(t,v.duration);var p=v.play();if(p&&p.catch)p.catch(function(){});return true;}if(!curId||!ready||!duration){toast(T('Load the matching video first.'));return false;}manualSeek(t);send('playVideo');return true;}
     function pause(){if($('trTarget261').value==='local'){var v=$('lpVideo');if(v)v.pause();}else send('pauseVideo');}
-    function filtered(q){return cues.map(function(c,i){return {cue:c,index:i};}).filter(function(x){return !q||x.cue.text.toLowerCase().indexOf(q)>=0;});}
+    function filtered(q){var fq=window.__vpFoldHi(q);return cues.map(function(c,i){return {cue:c,index:i};}).filter(function(x){return !fq||window.__vpFoldHi(x.cue.text).indexOf(fq)>=0;});}
     function highlight(){var t=clock();card.querySelectorAll('[data-cue261]').forEach(function(b){var c=cues[Number(b.dataset.cue261)];b.setAttribute('aria-current',c&&t>=c.start&&t<c.end?'true':'false');});}
     function paint(){card.querySelector('summary').textContent=T('Transcript reader');card.querySelector('.r239-desc').textContent=T('Open your own SRT or VTT file and tap a line to replay it. Choose the matching video below. The file stays in this tab and is not uploaded.');[['trChoose261','Choose subtitle file'],['trTargetL261','Playback target'],['trSL261','Search transcript'],['trCurrent261','Current line'],['trPrev261','Previous page'],['trNext261','Next page']].forEach(function(x){$(x[0]).textContent=T(x[1]);});$('trTarget261').options[0].textContent=T('YouTube player');$('trTarget261').options[1].textContent=T('Local file player');$('trName261').textContent=fileName||T('No subtitle file loaded.');$('trNotice261').textContent=notice?T(notice):'';
       var query5592=$('trSearch261').value.trim().toLowerCase(),matches=filtered(query5592),pages=Math.max(1,Math.ceil(matches.length/PAGE));page=Math.min(page,pages-1);$('trPrev261').disabled=page===0;$('trNext261').disabled=page>=pages-1;$('trCurrent261').disabled=!cues.length;$('trStatus261').textContent=T(matches.length===1?'{n} line · page {a} of {b}':'{n} lines · page {a} of {b}').replace('{n}',matches.length).replace('{a}',page+1).replace('{b}',pages);var list=$('trLines261');list.textContent='';if(cues.length&&!matches.length){var p=document.createElement('p');p.textContent=T('No matching lines.');list.appendChild(p);}matches.slice(page*PAGE,(page+1)*PAGE).forEach(function(x){var b=document.createElement('button');b.type='button';b.className='chip desk-cue261';b.dataset.cue261=x.index;b.textContent=fmt(x.cue.start)+'  ';
