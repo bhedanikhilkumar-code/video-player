@@ -20422,7 +20422,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // are kept here, before the cleaner reshapes them, so the line can name what was left behind.
           var remindRaw517 = null; try { remindRaw517 = Array.isArray(s && s["vp-remind517.v1"]) ? s["vp-remind517.v1"].slice() : null; } catch (eR517) { remindRaw517 = null; }
           var lastPre7648 = {};
-          ["vp-pal-recent.v1", "vp-pal-pins.v1", "vp-restorepoints.v1", "vp-offline-links.v1"].forEach(function (k) { try { lastPre7648[k] = JSON.parse(localStorage.getItem(k) || "null"); } catch (ePre7648) {} });
+          ["vp-pal-recent.v1", "vp-pal-pins.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-archive388.v1"].forEach(function (k) { try { lastPre7648[k] = JSON.parse(localStorage.getItem(k) || "null"); } catch (ePre7648) {} });
           var miscPre7647 = {};
           ["vp-tags.v1", "vp-saved-searches.v1", "vp-scratch.v1"].forEach(function (k) { try { miscPre7647[k] = JSON.parse(localStorage.getItem(k) || "null"); } catch (ePre7647) {} });
           // Round 8133 (w2): the raw rows of every store this import reshapes, captured before the
@@ -20486,7 +20486,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // Round 7648: count what the store holds now that it did not hold before the import - the cleaners
           // above reshape some of these rows, so a row is counted for being there, not for matching the file.
           var lastNew7648 = {};
-          ["vp-pal-recent.v1", "vp-pal-pins.v1", "vp-restorepoints.v1", "vp-offline-links.v1"].forEach(function (k) {
+          // Round 8253: the archived shelf is counted with the other per-file stores, so the line can name it.
+          ["vp-pal-recent.v1", "vp-pal-pins.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-archive388.v1"].forEach(function (k) {
             var now = null, before = lastPre7648[k];
             try { now = JSON.parse(localStorage.getItem(k) || "null"); } catch (eNow7648) { now = null; }
             if (!now || typeof now !== "object") return;
@@ -20616,6 +20617,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (lastNew7648["vp-pal-recent.v1"] || lastNew7648["vp-pal-pins.v1"]) add7650(T("Palette picks") + " " + T("restored: ") + ((lastNew7648["vp-pal-recent.v1"] || 0) + (lastNew7648["vp-pal-pins.v1"] || 0)) + ".", false);
         if (lastNew7648["vp-restorepoints.v1"]) add7650(T("Restore points") + " " + T("restored: ") + lastNew7648["vp-restorepoints.v1"] + ".", false);
         if (lastNew7648["vp-offline-links.v1"]) add7650(T("Links saved while offline") + " " + T("restored: ") + lastNew7648["vp-offline-links.v1"] + ".", false);
+        // Round 8253: a shelf of archived videos came back without a word, while every other store a person builds
+        // was named. It is named now, in the same words and from the same count.
+        if (lastNew7648["vp-archive388.v1"]) add7650(T("Archive") + " " + T("restored: ") + lastNew7648["vp-archive388.v1"] + ".", false);
         if (pnLoops3317) add7650(T("Practice loops restored: ") + pnLoops3317 + ".", false);
         // Round 7662: with exactly one kind left over the line read "1 more kinds of saved data restored."
         if (more7650) libBackupMsg.textContent += " " + (more7650 === 1 ? T("One more kind of saved data restored.") : T("{n} more kinds of saved data restored.").replace("{n}", more7650));
