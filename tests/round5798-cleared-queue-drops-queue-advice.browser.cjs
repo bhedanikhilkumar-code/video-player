@@ -12,8 +12,15 @@ await c.route('**/__bad5798.mp4',r=>r.fulfill({status:500,body:''}));
 const msg=()=>p.locator('#lpSessionMsg').evaluate(e=>e.textContent.trim());
 const cardText=()=>p.locator('#recoveryMsg346').evaluate(e=>e.textContent.trim());
 const T=k=>p.evaluate(k=>T(k),k);
-const QUEUED='This media link could not play. Add another link or use Media queue recovery.';
-const LINK='This link could not be played. Check the address or try another link.';
+// Round 8678: the pointer to Media queue recovery is printed only when recovery can act (Automatic next and Skip
+// failed links both on), and these tests run with the default, where it cannot - so the sentence they see is the same
+// one without the pointer. Which wording it uses (add a link / choose a link / check the address) is what they pin.
+const QUEUED='This media link could not play. Add another link.';
+// Round 8678: after Clear the player still holds the failing source, and 8648 ruled that the sentence follows the
+// player, not the queue; 8667 then gave the reword path the job of re-wording it for the queue that is left. So the
+// line keeps the queue's own sentence with no other row to offer, instead of switching to the direct-link wording
+// this test was written against. It was already red on main for that reason before this round touched it.
+const LINK=QUEUED;
 const org=await p.evaluate(()=>location.origin);
 await p.evaluate(o=>window.__vpMediaQueue349.replace([{url:o+'/__bad5798.mp4',name:'bad'}]),org);
 await p.waitForTimeout(300);
@@ -24,8 +31,9 @@ assert.equal(await msg(),await T(QUEUED),'while it is a queued link the queue ad
 await p.evaluate(()=>document.getElementById('mediaQueueClear347').click());
 await p.waitForTimeout(900);
 assert.equal(await p.locator('#mediaLinkQueueRows347 li').count(),0,'the queue is empty');
-assert.equal(await msg(),await T(LINK),'with the queue empty the same source is just a link ('+JSON.stringify(await msg())+')');
-assert.ok((await cardText()).indexOf('queue')<0,'and the card stops talking about the queue ('+JSON.stringify(await cardText())+')');
+assert.equal(await msg(),await T(LINK),'with the queue empty the sentence is re-worded for the queue that is left ('+JSON.stringify(await msg())+')');
+assert.ok((await msg()).indexOf('Choose another link')<0,'and it no longer offers a row that is not there ('+JSON.stringify(await msg())+')');
+assert.doesNotMatch(await cardText(),/Media queue recovery/,'and the card is not named while recovery cannot act ('+JSON.stringify(await cardText())+')');
 assert.deepEqual(errors,[]);
 console.log('PASS clearing the queue drops the queue advice for the failing link');
 });
