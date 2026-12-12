@@ -22740,6 +22740,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // Round 8504: the total row says where the day rows start, in the app's language like every other
     // date the exports write.
     "day rows from {date}": ["{date} से दिन की पंक्तियाँ", "{date} થી દિવસની લાઇનો"]});
+  // Round 8542: the note the spreadsheet carries about its own arithmetic.
+  Object.assign(TR_MSG, { "day rows are floored to whole seconds; the total row is the card's total": ["\u0926\u093f\u0928 \u0915\u0940 \u092a\u0902\u0915\u094d\u0924\u093f\u092f\u093e\u0902 \u092a\u0942\u0930\u0947 \u0938\u0947\u0915\u0902\u0921 \u092e\u0947\u0902 \u0932\u093f\u0916\u0940 \u0939\u0948\u0902; \u0915\u0941\u0932 \u092a\u0902\u0915\u094d\u0924\u093f \u0915\u093e\u0930\u094d\u0921 \u0915\u093e \u0915\u0941\u0932 \u0939\u0948.", "\u0aa6\u0abf\u0ab5\u0ab8\u0aa8\u0ac0 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf\u0a93 \u0aaa\u0ac2\u0ab0\u0abe \u0ab8\u0ac7\u0a95\u0a82\u0aa1\u0aae\u0abe\u0a82 \u0a9b\u0ac7; \u0a95\u0ac1\u0ab2 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf \u0a95\u0abe\u0ab0\u0acd\u0aa1\u0aa8\u0ac1\u0a82 \u0a95\u0ac1\u0ab2 \u0a9b\u0ac7."] });
   function statsCsvPaint() { var b = $("statsCsvBtn"); if (b) b.textContent = T("Save as spreadsheet (.csv)"); }
   (function () {
     var b = $("statsCsvBtn"); if (!b) return;
@@ -22756,6 +22758,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var csvLoc8504 = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
       var csvDayKeys8504 = Object.keys(stats.days || {}).filter(function (d) { return Math.floor(stats.days[d] || 0) > 0; }).sort();
       rows.push(["total", "", csvDayKeys8504.length ? T("day rows from {date}").replace("{date}", new Date(csvDayKeys8504[0] + "T00:00:00").toLocaleDateString(csvLoc8504, { day: "numeric", month: "short" })) : "", Math.floor(stats.total), stats.plays, ""]);
+      // Round 8542: the day rows floor their seconds (round 3483) while the total row is the card's
+      // total, so a column sum can land up to one second per day row short of it. That is a convention,
+      // not broken arithmetic, and the file says so in a row of its own rather than leaving the reader
+      // to conclude the file is wrong. No figure changes: the card is the reading and this is the record.
+      rows.push(["note", "", T("day rows are floored to whole seconds; the total row is the card's total"), "", "", ""]);
       // Round 3483 fix: each day, hour and video row rounded its seconds to the nearest whole
       // number, while every figure on the card drops the fraction (fmtWatch floors). A day of
       // 29.6 sec was written as 30 in the spreadsheet but read "29 sec" on the card, and a month
