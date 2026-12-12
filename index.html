@@ -22719,14 +22719,20 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // Round 3418 fix: the list under Watch stats shows the top five videos and said nothing about
     // the rest, so a device with forty watched videos looked like it had five. A line under the
     // list names how many there are and where the full list is.
+    // Round 8556: a video that was opened and closed straight away holds a play but no whole second of
+    // watching, and it sat in this list - ranked by zero seconds, printed "No watching" or a bare play
+    // count - while the note above counted it in "Top 5 of N videos". Round 7557 took exactly that row off
+    // the share cards, 3484 took "0 sec" off this row, and the list kept the video itself. The list and its
+    // count are the videos with a whole second of watching now, which is what "Most watched" means.
+    var listIds8556 = ids.filter(function (id) { var v = stats.videos[id]; return Math.floor((v && v.secs) || 0) > 0; });
     var noteEl = $("statsListNote");
     if (noteEl) {
-      var topN = Math.min(5, ids.length);
-      noteEl.hidden = !(ids.length > topN);
-      noteEl.textContent = ids.length > topN ? T("Top 5 of {n} videos. The spreadsheet has all of them.").replace("{n}", ids.length) : "";
+      var topN = Math.min(5, listIds8556.length);
+      noteEl.hidden = !(listIds8556.length > topN);
+      noteEl.textContent = listIds8556.length > topN ? T("Top 5 of {n} videos. The spreadsheet has all of them.").replace("{n}", listIds8556.length) : "";
     }
     var ul = $("statsList"); ul.innerHTML = "";
-    ids.map(function (id) { var v = stats.videos[id]; return { id: id, secs: v.secs || 0, plays: v.plays || 0, title: v.title || titleFor(id) || (T("Video ") + id) }; })
+    listIds8556.map(function (id) { var v = stats.videos[id]; return { id: id, secs: v.secs || 0, plays: v.plays || 0, title: v.title || titleFor(id) || (T("Video ") + id) }; })
       .sort(function (a, b) { return statsSortPlays ? ((b.plays - a.plays) || (b.secs - a.secs)) : (b.secs - a.secs); }).slice(0, 5)
       .forEach(function (v) {
         var li = document.createElement("li"); li.className = "lib-item";
