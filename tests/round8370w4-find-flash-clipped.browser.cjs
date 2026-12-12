@@ -125,6 +125,46 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
     }
   }
 
+  // Forced colours is the operating system's high-contrast mode, which is not the app's high-contrast class: it suppresses
+  // box-shadow outright, so a flash drawn only as a shadow paints nothing there. Round 8373: measured 0 changed pixels in
+  // the band around #dlUrl with the class on, against 2139 with forced colours off. The check diffs the same band with and
+  // without the class, because in that mode the colours are the system's and a teal count means nothing.
+  await p.emulateMedia({ forcedColors: 'active' });
+  await p.waitForTimeout(300);
+  await p.evaluate(() => { document.documentElement.classList.remove('high-contrast'); document.documentElement.classList.add('low-fx'); });
+  await p.waitForTimeout(200);
+  for (const id of ['dlUrl', 'libSearch']) {
+    await p.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), id);
+    await p.waitForTimeout(160);
+    const before = decodePNG(await p.screenshot());
+    await p.evaluate((id) => document.getElementById(id).classList.add('vp-find-flash'), id);
+    await p.waitForTimeout(120);
+    const after = decodePNG(await p.screenshot());
+    const b = await p.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; }, id);
+    await p.evaluate((id) => document.getElementById(id).classList.remove('vp-find-flash'), id);
+    const s3 = after.w / 390;
+    const diff = (x0, y0, x1, y1) => {
+      let n = 0;
+      for (let y = Math.max(0, Math.floor(y0 * s3)); y <= Math.min(after.h - 1, Math.ceil(y1 * s3)); y += 1) {
+        for (let x = Math.max(0, Math.floor(x0 * s3)); x <= Math.min(after.w - 1, Math.ceil(x1 * s3)); x += 1) {
+          const a = before.px(x, y), c = after.px(x, y);
+          if (Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) + Math.abs(a[2] - c[2]) > 30) n += 1;
+        }
+      }
+      return n;
+    };
+    const d = {
+      L: diff(b.l - 6, b.t, b.l + 3, b.t + b.h),
+      R: diff(b.l + b.w - 3, b.t, b.l + b.w + 6, b.t + b.h),
+      T: diff(b.l, b.t - 6, b.l + b.w, b.t + 3),
+      B: diff(b.l, b.t + b.h - 3, b.l + b.w, b.t + b.h + 6)
+    };
+    console.log('  forced-colors ' + id + ': changed px L=' + d.L + ' R=' + d.R + ' T=' + d.T + ' B=' + d.B);
+    assert.deepStrictEqual(Object.keys(d).filter((k) => d[k] === 0), [],
+      'the landing flash must paint in forced-colours mode too: that mode suppresses box-shadow, so it needs an outline');
+  }
+  await p.emulateMedia({ forcedColors: 'none' });
+
   console.log('PASS: the finder landing flash paints on all four sides of every control inside a section body in the default, ' +
-    'high-contrast and low-fx states, and the same measurement reads no ring when the class is off');
+    'high-contrast, low-fx and forced-colours states, and the same measurement reads no ring when the class is off');
 });
