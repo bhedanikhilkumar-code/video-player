@@ -78869,6 +78869,26 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   var navHits = [], navIdx = -1;
   // Round 5535 fix: the counter read "1 matches" and "1 / 1 matches" for a single hit.
   function matches5535(n) { return String(n) + T(n === 1 ? " match" : " matches"); }
+  // Round 8210 fix (w2): this line had two writers. The search pass wrote the count, the hint
+  // and the "Subtitles off" note; the Enter key then rewrote it as "1 / 1 match" and dropped
+  // both, so a jump into hidden captions left a blank screen with no word about why (the very
+  // thing round 6004 fixed for the search pass). And the note only knew the video's <track>:
+  // with an own subtitle file the row reads that file's cues (round 8207), so "Own subtitles:
+  // off" was invisible to it. One builder now writes the line, and it asks the same source the
+  // search itself reads whether those captions are on screen.
+  function captionsOff8210() {
+    // Same source, same order as the cues above: a <track> wins, the own file answers when there
+    // is none. A note about the wrong one of the two is worse than no note.
+    if (track()) return !!(window.__vpSubHidden5957 && window.__vpSubHidden5957());
+    if (window.__vpOwnLoaded8205 && window.__vpOwnLoaded8205()) return !(window.__vpOwnShown314 && window.__vpOwnShown314());
+    return false;
+  }
+  function withOff8210(core) { return core + (captionsOff8210() ? " \u00b7 " + T("Subtitles off") : ""); }
+  function line8210(idx) {
+    var core = idx == null ? matches5535(navHits.length) + " - " + T("Enter jumps to the next one")
+      : String(idx + 1) + " / " + matches5535(navHits.length);
+    return withOff8210(core);
+  }
   // Round 5542: the visible window of matches follows the walk (12 rows at a time).
   function renderRows() {
     listBox.textContent = "";
@@ -78903,8 +78923,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // "1 / 1 match" while the screen stayed empty - the reader had no way to tell a jump to a blank
     // moment from a broken search. The line says the captions are off, so the jump and the empty
     // screen add up. The words are the chip's own, so nothing new to translate.
-    msg.textContent = (total ? matches5535(total) + " - " + T("Enter jumps to the next one") : T("No matches."))
-      + ((window.__vpSubHidden5957 && window.__vpSubHidden5957()) ? " \u00b7 " + T("Subtitles off") : "");
+    msg.textContent = total ? line8210(null) : withOff8210(T("No matches."));
     // Round 5542 fix: the list showed the first 12 matches only, and Enter could walk past
     // match 12 - from there no row carried the ch-nav mark and none scrolled into view, so
     // "13 / 40 matches" named a place the list never showed. renderRows() now starts the
@@ -78919,7 +78938,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     var c = navHits[navIdx];
     try { vid.currentTime = c.t; } catch (err) {}
     var p = vid.play(); if (p && p.catch) p.catch(function () {});
-    msg.textContent = String(navIdx + 1) + " / " + matches5535(navHits.length);
+    msg.textContent = line8210(navIdx);
     // Round 5542: move the window to the match first, then mark and scroll its row.
     var at5538 = navIdx - renderRows();
     [].forEach.call(listBox.children, function (li, i) { li.classList.toggle("ch-nav", i === at5538); });
@@ -85904,6 +85923,9 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   // Round 8205: whether an own subtitle file is loaded, for the size row's hint.
   var ownLoaded8205 = false;
   window.__vpOwnLoaded8205 = function () { return ownLoaded8205; };
+  // Round 8210 fix (w2): the subtitle search reads this file's cues (round 8207), so the line
+  // under the search box has to be able to see this chip. It only knew the video's <track>.
+  window.__vpOwnShown314 = function () { return !!shown; };
   var wrap = document.querySelector(".frame-wrap");
   if (!up || !wrap) return;
   // Full screen promotes only #frameBox, so an overlay appended to .frame-wrap was
