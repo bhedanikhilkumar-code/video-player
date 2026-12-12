@@ -420,3 +420,46 @@ fixing the words - and land the same fix twice, or land one and silently revert
 the other. Write the report as "the copy chip, the average per play line" rather
 than "the average was wrong": the reader plus the line is what lets a second
 lane see the collision before both approve it.
+
+**A probe that changes the state to make a measurement stable can delete the
+layer that causes the defect.** Three rounds set reduced-effects for a steadier
+run, and reduced-effects sets `.btn::before { content: none }` - so each of them
+measured a state in which the failing sheen did not exist, and the defect lived
+in the default state nobody sampled. Measure what the person actually sees first,
+with nothing forced, and only then the forced states. If a harness sets a flag to
+make a run stable, it must also prove the defect with that flag off, or say in
+the test that it cannot.
+
+**A text-contrast number is sampled behind the glyphs, not across the element
+box.** Take the union of the text node's client rects and sample there. Sampling
+the whole box read 2.08:1 on a button whose label sits on a band lighter than the
+box's top highlight - an instrument error that would have failed a correct
+button.
+
+**A fixed sleep is not a readiness check; wait for a signal and report the wait
+time.** The harness's boot wait rode the page's 8-second default timeout, which is
+a sleep with a name. Measured here: a solo boot reaches its signal in about 3 s,
+and four concurrent browsers on the same 1-CPU box took the document from 2.6 s
+to 16 s and the signal itself to 3.8 s, so the fixed budget was spent before the
+signal was even set. Wait on a flag the app sets or a condition on the document,
+with a generous ceiling, and print how long it took - contention then shows up as
+a number instead of being hidden behind a longer timeout.
+
+**A trigger that silently does nothing looks exactly like a missing element.**
+The long-press sheet does not open on a synthetic mouse or touch press; dispatch
+`contextmenu` on a seeded row instead. Before reporting that a surface is
+missing, check that the gesture that opens it actually fired.
+
+**When a mutation passes, read the test's content on disk before believing it.**
+A passing mutation is a claim that the assertion is weak - but one round chased
+an assertion that "survived" a mutation that had run against a stale copy of the
+test in a scratch directory. This is the mirror of failing-first: a test that
+cannot fail is not evidence, and neither is a mutation run against the wrong file.
+
+**A screenshot is a scroll position, not a state.** Text or a control hidden
+behind an overlay in a shot is not yet a finding: ask what is topmost at the
+element's own rect points, and ask it at a scroll position a person can reach. A
+sentence was under the dock at one position and clear at another, with the
+message on top at both of its own points - the shot was the artifact, not the
+card. Before reporting occlusion, name the scroll position and the topmost
+element at the element's own points.
