@@ -56126,6 +56126,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "This source stopped partway. The transfer ended before the file did. Check the connection, then retry this source or choose another link.": ["यह स्रोत बीच में रुक गया. फ़ाइल पूरी होने से पहले ट्रांसफ़र खत्म हो गया. कनेक्शन जाँचें, फिर यही स्रोत फिर खोलें या दूसरी लिंक चुनें.", "આ સ્રોત વચ્ચે અટકી ગયો. ફાઇલ પૂરી થાય તે પહેલાં ટ્રાન્સફર પૂરું થઈ ગયું. કનેક્શન તપાસો, પછી આ જ સ્રોત ફરી ખોલો અથવા બીજી લિંક પસંદ કરો."],
     "This queued link has not sent any media yet. The host may be slow or blocking it. Choose another link or use Media queue recovery.": ["इस क्यू की लिंक से अभी तक कोई मीडिया नहीं आया. होस्ट धीमा हो सकता है या इसे रोक रहा हो सकता है. दूसरी लिंक चुनें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ કતારની લિંકમાંથી અત્યાર સુધી કોઈ મીડિયા આવ્યું નથી. હોસ્ટ ધીમો હોઈ શકે છે અથવા તેને રોકી રહ્યો હોઈ શકે છે. બીજી લિંક પસંદ કરો અથવા મીડિયા કતારની રિકવરી વાપરો."],
     "This queued link has not sent any media yet. The host may be slow or blocking it. Choose another link.": ["इस क्यू की लिंक से अभी तक कोई मीडिया नहीं आया. होस्ट धीमा हो सकता है या इसे रोक रहा हो सकता है. दूसरी लिंक चुनें.", "આ કતારની લિંકમાંથી અત્યાર સુધી કોઈ મીડિયા આવ્યું નથી. હોસ્ટ ધીમો હોઈ શકે છે અથવા તેને રોકી રહ્યો હોઈ શકે છે. બીજી લિંક પસંદ કરો."],
+    "This queued link has not sent any media yet. The host may be slow or blocking it. Add another link.": ["इस क्यू की लिंक से अभी तक कोई मीडिया नहीं आया. होस्ट धीमा हो सकता है या इसे रोक रहा हो सकता है. दूसरी लिंक जोड़ें.", "આ કતારની લિંકમાંથી અત્યાર સુધી કોઈ મીડિયા આવ્યું નથી. હોસ્ટ ધીમો હોઈ શકે છે અથવા તેને રોકી રહ્યો હોઈ શકે છે. બીજી લિંક ઉમેરો."],
+    "This queued link has not sent any media yet. The host may be slow or blocking it. It was the last queued link; pick an earlier link.": ["इस क्यू की लिंक से अभी तक कोई मीडिया नहीं आया. होस्ट धीमा हो सकता है या इसे रोक रहा हो सकता है. यह कतार की आखिरी लिंक थी; पिछली लिंक चुनें.", "આ કતારની લિંકમાંથી અત્યાર સુધી કોઈ મીડિયા આવ્યું નથી. હોસ્ટ ધીમો હોઈ શકે છે અથવા તેને રોકી રહ્યો હોઈ શકે છે. આ કતારની છેલ્લી લિંક હતી; અગાઉની લિંક પસંદ કરો."],
     "This queued link could not be played. Choose another link or use Media queue recovery.": ["यह क्यू की लिंक नहीं चल सकी. दूसरी लिंक चुनें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ કતારની લિંક ચાલી શકી નહીં. બીજી લિંક પસંદ કરો અથવા મીડિયા કતારની રિકવરી વાપરો."],
     "This queued link could not be played. Choose another link.": ["यह क्यू की लिंक नहीं चल सकी. दूसरी लिंक चुनें.", "આ કતારની લિંક ચાલી શકી નહીં. બીજી લિંક પસંદ કરો."],
     "This queued link could not be played. It was the last queued link; pick an earlier link.": ["यह क्यू की लिंक नहीं चल सकी. यह कतार की आखिरी लिंक थी; पिछली लिंक चुनें.", "આ કતારની લિંક ચાલી શકી નહીં. આ કતારની છેલ્લી લિંક હતી; અગાઉની લિંક પસંદ કરો."],
@@ -56333,7 +56335,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // state the player has moved past.
       // Round 5766: a queued link that never answers is the queue's problem, not an address the
       // user typed, so the card says what the queue box offers instead.
-      if (v.dataset.linkwait5560 === "no-media") text = window.__vpQueuedSrc8650(v.currentSrc || v.getAttribute("src") || "") ? window.__vpPickRecovery8678("This queued link has not sent any media yet. The host may be slow or blocking it. Choose another link or use Media queue recovery.","This queued link has not sent any media yet. The host may be slow or blocking it. Choose another link.") : "This link has not sent any media yet. The host may be slow or blocking it. Check the address, then retry this source.";
+      // Round 9052: the card keeps its own copy of this sentence, so it follows the same reader as the line above -
+      // otherwise one surface says to add a link and the other says to choose one, about the same silence.
+      if (v.dataset.linkwait5560 === "no-media") text = window.__vpQueuedSrc8650(v.currentSrc || v.getAttribute("src") || "") ? (window.__vpLastRow9051 && window.__vpLastRow9051() ? "This queued link has not sent any media yet. The host may be slow or blocking it. It was the last queued link; pick an earlier link." : (window.__vpQueuedChoice8659 && window.__vpQueuedChoice8659() ? window.__vpPickRecovery8678("This queued link has not sent any media yet. The host may be slow or blocking it. Choose another link or use Media queue recovery.","This queued link has not sent any media yet. The host may be slow or blocking it. Choose another link.") : "This queued link has not sent any media yet. The host may be slow or blocking it. Add another link.")) : "This link has not sent any media yet. The host may be slow or blocking it. Check the address, then retry this source.";
       // Round 5549: the host clause only makes sense for a direct link. For a file picked off
       // the device there is no host and no other site to be blocked on, so the panel used to
       // blame a server for a local file that simply could not be decoded.
@@ -73911,6 +73915,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // Round 8678: the pointer-free twin, and the id check below accepts both - the line is the same line whichever
   // version the settings chose, so recognising only one of them would leave the wait line stuck on screen.
   var QUEUEDWAITPLAIN8678 = "This queued link has not sent any media yet. The host may be slow or blocking it. Choose another link.";
+  // Round 9052: "Choose another link" was wrong in two of the three states this line can appear in - the only row has
+  // no other link, and the last row has none after it. Same reader as the failure family, one sentence per state.
+  var QUEUEDWAITADD9052 = "This queued link has not sent any media yet. The host may be slow or blocking it. Add another link.";
+  var QUEUEDWAITLAST9052 = "This queued link has not sent any media yet. The host may be slow or blocking it. It was the last queued link; pick an earlier link.";
   var linkWait5560 = null;
   // Round 7590: the recovery card had to read this watchdog's sentence to know whether a link had gone
   // quiet, so a wording change or a translation would have broken it. The state is a read-only data
@@ -73969,13 +73977,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       // link that fails the queue's own words; the ten second warning now does the same.
       var queuedNow8649 = typeof window.__vpQueueLink349 === "function" && window.__vpQueueLink349();
       if (!queuedNow8649 && vid.dataset.queued8649 === "1" && vid.dataset.queued8649src === src) queuedNow8649 = true;
-      setFailMsg5553(queuedNow8649 ? window.__vpPickRecovery8678(QUEUEDWAIT5766, QUEUEDWAITPLAIN8678) : LINKWAIT5560);
+      setFailMsg5553(queuedNow8649 ? (window.__vpLastRow9051 && window.__vpLastRow9051() ? QUEUEDWAITLAST9052 : (window.__vpQueuedChoice8659 && window.__vpQueuedChoice8659() ? window.__vpPickRecovery8678(QUEUEDWAIT5766, QUEUEDWAITPLAIN8678) : QUEUEDWAITADD9052)) : LINKWAIT5560);
     }, 10000);
   }
   vid.addEventListener("loadstart", armLinkWait5560);
   ["loadedmetadata", "canplay", "error", "emptied", "abort"].forEach(function (ev) { vid.addEventListener(ev, clearLinkWait5560); });
   vid.addEventListener("loadedmetadata", function () {
-    if (failMsg5553 && (failMsg5553.id === LINKWAIT5560 || failMsg5553.id === QUEUEDWAIT5766 || failMsg5553.id === QUEUEDWAITPLAIN8678)) {
+    if (failMsg5553 && (failMsg5553.id === LINKWAIT5560 || failMsg5553.id === QUEUEDWAIT5766 || failMsg5553.id === QUEUEDWAITPLAIN8678 || failMsg5553.id === QUEUEDWAITADD9052 || failMsg5553.id === QUEUEDWAITLAST9052)) {
       failMsg5553 = null;
       // Round 8623: taking the warning back restored the default local-file hint, so a direct link that
       // answered after ten seconds sat ready under "Select one or more local files..." - advice about files
