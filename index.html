@@ -20091,7 +20091,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     if (nVol7649) libBackupMsg.textContent += " " + T("Volume per file") + " " + T("included: ") + nVol7649 + ".";
     var nEq7649 = incCount7649("vp-lpeqs.v1");
     if (nEq7649) libBackupMsg.textContent += " " + T("Equalizer per file") + " " + T("included: ") + nEq7649 + ".";
-    var nTag7649 = incCount7649("vp-tags.v1");
+    var nTag7649 = (window.__vpCountTags8256 && data.settings && data.settings["vp-tags.v1"] !== undefined) ? window.__vpCountTags8256(data.settings["vp-tags.v1"]) : incCount7649("vp-tags.v1");
     if (nTag7649) libBackupMsg.textContent += " " + T("Video tags") + " " + T("included: ") + nTag7649 + ".";
     var nSs7649 = incCount7649("vp-saved-searches.v1");
     if (nSs7649) libBackupMsg.textContent += " " + T("Saved searches") + " " + T("included: ") + nSs7649 + ".";
@@ -30533,7 +30533,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (nVolChk7651) parts.push(T("Volume per file") + " " + nVolChk7651);
     var nEqChk7651 = incChk7651("vp-lpeqs.v1");
     if (nEqChk7651) parts.push(T("Equalizer per file") + " " + nEqChk7651);
-    var nTagChk7651 = incChk7651("vp-tags.v1");
+    var nTagChk7651 = (window.__vpCountTags8256 && d.settings && d.settings["vp-tags.v1"] !== undefined) ? window.__vpCountTags8256(d.settings["vp-tags.v1"]) : incChk7651("vp-tags.v1");
     if (nTagChk7651) parts.push(T("Video tags") + " " + nTagChk7651);
     var nSsChk7651 = incChk7651("vp-saved-searches.v1");
     if (nSsChk7651) parts.push(T("Saved searches") + " " + nSsChk7651);
@@ -35846,6 +35846,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function save(){tags=vpMergeSave467(KEY,tags,tagsBase472);tagsBase472=vpSnap467(tags);}
   window.addEventListener("storage",function(e){if(e.key!==KEY&&e.key!==null)return;tags=cleanTags472(vpReadObj467(KEY));tagsBase472=vpSnap467(tags);if(card.open)paint();});
   window.__vpCleanTags472 = cleanTags472; /* Round 8255: the tag reader's cleaner, reachable so the restore uses the same rule and the count follows what the card can show. */
+  /* Round 8256: the count the export summary and Check backup report for tags - the videos the cleaner keeps, not the
+     rows the file happens to hold, so the three lines describing one file agree. */
+  window.__vpCountTags8256 = function (v) { try { return Object.keys(window.__vpCleanTags472(v || {})).length; } catch (e) { return 0; } };
   var card=document.createElement('details');card.id='tagsCard';card.className='r239-card';
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div class="row tg-row"><select id="tgVid"></select><input type="text" id="tgIn" maxlength="20"><button type="button" class="chip" id="tgAdd"></button></div><div id="tgChips" class="tg-chips"></div><div id="tgList"></div><div class="row" id="tgAct" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div><p class="hint" id="tgMsg" role="status"></p>';
   host.parentNode.insertBefore(card,host);
