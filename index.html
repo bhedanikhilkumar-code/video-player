@@ -4505,6 +4505,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Notes restored: ": ["नोट्स वापस आए: ", "નોંધો પાછી આવી: "],
    "Per-file memories restored: ": ["प्रति-वीडियो यादें वापस आईं: ", "પ્રતિ-વિડિયો યાદો પાછી આવી: "],
    "Chapters restored: ": ["चैप्टर वापस आए: ", "ચેપ્ટર પાછા આવ્યા: "],
+   "Chapters: {n} files on this device, {m} of them from the backup.": ["चैप्टर: इस डिवाइस पर {n} फ़ाइलें, इनमें से {m} बैकअप से.", "ચેપ્ટર: આ ડિવાઇસ પર {n} ફાઇલો, તેમાંથી {m} બૅકઅપમાંથી."],
    "Per-video memory is full at 60 videos - forgot the settings for {name}.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} ની સેટિંગ્સ ભૂલાઈ ગઈ."],
    "Per-video memory is full at 60 videos - forgot the settings for {name} and {n} more.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} और {n} और की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} અને {n} વધુ ની સેટિંગ્સ ભૂલાઈ ગઈ."],
    "restored: ": ["वापस आए: ", "પાછા આવ્યા: "],
@@ -20441,7 +20442,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // line reads them whether or not the file has a settings section - a backup with only lists (no
         // settings at all) threw on the first read and said "That file could not be read". They start empty here.
         var pvNew7646 = {}, miscNew7647 = {}, lastNew7648 = {};
-        var s = d.settings && typeof d.settings === "object" ? d.settings : null, gotSettings = false, prefOk7426 = true; /* Round 8220: clean the chapters store once, at the source, so both places that write raw keys below write what the readers can show and the count follows it. */ var chRaw8133 = null; if (s && s["vp-chapters.v1"] !== undefined) { chRaw8133 = s["vp-chapters.v1"]; s["vp-chapters.v1"] = window.__vpCleanChapters3301(s["vp-chapters.v1"]); } /* Round 8255: the same for video tags - the restore wrote them raw while every reader cleans them, so a row the reader refuses sat in the store and was counted anyway. */ /* Round 8257: and it merges instead of replacing. Check backup closes with "Import backup above merges it into this device", but this store was written whole from the file, so tags kept on this device for videos the file never mentions were gone and the line said nothing about it. The file wins on a video both know. */ if (s && s["vp-tags.v1"] !== undefined && typeof window.__vpCleanTags472 === "function") { var curT8257 = {}; try { curT8257 = window.__vpCleanTags472(JSON.parse(localStorage.getItem("vp-tags.v1") || "null")) || {}; } catch (eT8257) { curT8257 = {}; } s["vp-tags.v1"] = Object.assign({}, curT8257, window.__vpCleanTags472(s["vp-tags.v1"])); }
+        var s = d.settings && typeof d.settings === "object" ? d.settings : null, gotSettings = false, prefOk7426 = true; /* Round 8220: clean the chapters store once, at the source, so both places that write raw keys below write what the readers can show and the count follows it. */ var chRaw8133 = null; if (s && s["vp-chapters.v1"] !== undefined) { chRaw8133 = s["vp-chapters.v1"]; var chFile8258 = window.__vpCleanChapters3301(s["vp-chapters.v1"]); var chDev8258 = {}; try { chDev8258 = window.__vpCleanChapters3301(JSON.parse(localStorage.getItem("vp-chapters.v1") || "null")) || {}; } catch (eCh8258) { chDev8258 = {}; } s["vp-chapters.v1"] = Object.assign({}, chDev8258, chFile8258); } /* Round 8255: the same for video tags - the restore wrote them raw while every reader cleans them, so a row the reader refuses sat in the store and was counted anyway. */ /* Round 8257: and it merges instead of replacing. Check backup closes with "Import backup above merges it into this device", but this store was written whole from the file, so tags kept on this device for videos the file never mentions were gone and the line said nothing about it. The file wins on a video both know. */ if (s && s["vp-tags.v1"] !== undefined && typeof window.__vpCleanTags472 === "function") { var curT8257 = {}; try { curT8257 = window.__vpCleanTags472(JSON.parse(localStorage.getItem("vp-tags.v1") || "null")) || {}; } catch (eT8257) { curT8257 = {}; } s["vp-tags.v1"] = Object.assign({}, curT8257, window.__vpCleanTags472(s["vp-tags.v1"])); }
         var binN3316 = 0;
         var binDrop7332 = 0;
         if (Array.isArray(d.bin) && typeof window.__vpBinMerge === "function") { binN3316 = window.__vpBinMerge(d.bin) || 0; binDrop7332 = window.__vpBinMerge.lastDropped || 0; if (binN3316) gotSettings = true; }
@@ -20473,7 +20474,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // silently - the result named the lists, notes and moments and never said whether a video's
           // remembered speed or its chapters made it. Both are counted from the stored copy after the
           // write, so a refused write cannot claim them.
-          var vmN7642 = 0, chN7642 = 0, chBefore7642 = {};
+          var vmN7642 = 0, chN7642 = 0, chTotal8258 = 0, chBefore7642 = {};
           if (s.vmem && typeof s.vmem === "object" && !Array.isArray(s.vmem)) {
             // Round 3312 fix 2: validated like every other imported section (see cleanVmem3312).
             var vmIds7642 = [];
@@ -20535,6 +20536,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
             var chFile7642 = window.__vpCleanChapters3301(s["vp-chapters.v1"]); /* Round 8220: count the file chapters this cleaner accepts, not the raw file, so a file whose rows cannot be shown is not counted as restored. */
             if (chAfter7642 && typeof chAfter7642 === "object" && !Array.isArray(chAfter7642) && chFile7642 && typeof chFile7642 === "object" && !Array.isArray(chFile7642)) {
               Object.keys(chAfter7642).forEach(function (k) { if (!chBefore7642[k] && Object.prototype.hasOwnProperty.call(chFile7642, k)) chN7642++; });
+              /* Round 8258: what the device holds after the merge, so the line can say both numbers. */ chTotal8258 = Object.keys(chAfter7642).length;
             }
           } catch (eChA7642) {}
           var miscNew7647 = {};
@@ -20669,7 +20671,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
             add7650(line517, true);
           }
         }
-        if (chN7642) add7650(T("Chapters restored: ") + chN7642 + ".", true);
+        /* Round 8258: the store is merged now, so a bare count reads as a total. When the device holds more than the file brought, the line says both. */
+        if (chN7642) add7650(chTotal8258 > chN7642 ? T("Chapters: {n} files on this device, {m} of them from the backup.").replace("{n}", chTotal8258).replace("{m}", chN7642) : T("Chapters restored: ") + chN7642 + ".", true);
         if (miscNew7647["vp-tags.v1"]) add7650(T("Video tags") + " " + T("restored: ") + miscNew7647["vp-tags.v1"] + ".", true);
         if (sn) add7650(T("Watch stats restored."), false);
         if (nl) add7650(T("Lyrics restored: ") + nl + ".", false);
