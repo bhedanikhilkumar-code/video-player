@@ -25,7 +25,6 @@ module.exports = {
     simpleBanner: 'the simple-mode banner, shown while simple mode hides features; simple mode itself is a row in the settings panel',
     installHelp: 'the one-time install hint, shown until it is dismissed',
     langOffer: 'the first-visit language offer; the language button that replaces it is listed under #langBtn',
-    'help-body': 'the settings rows inside the help panel - accessibility, auto-resume, motion, simple mode, reset, never-suggest and the problem report. No finder entry names any of them yet; that is the next round in this lane, and these entries come out as each one lands',
     tipOnRow: 'the tips row in the help panel, shown once tips have been turned off',
     lockPanel288: 'the PIN lock panel, built at load and shown when a PIN is asked for',
     upnextBar: 'the up-next bar, shown when a clip ends and another is queued',
