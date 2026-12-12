@@ -1326,7 +1326,11 @@ section::before { content: ""; position: absolute; inset: 0; z-index: -1; pointe
   text-shadow: 0 1px 2px rgba(0,40,32,.3);
 }
 .btn::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,.04) 48%, rgba(255,255,255,.1));
+  /* Round 8355: the glass sheen ran 30% white at the top, 4% at 48% and 10% at the bottom, and the label sits across
+     the middle band, so the colour behind the words was lighter than the button's own fill. Measured behind the glyphs
+     rather than across the box: #loadBtn 4.18:1 and #musicModeBtn 4.36:1, both under AA, while the fill itself is
+     5.29:1. The sheen now fades out where the text is and stays a highlight at the edges. */
+  background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0) 48%, rgba(255,255,255,.05));
 }
 :root[data-theme="dark"] .btn {
   border-color: rgba(255,255,255,.28);
@@ -1752,7 +1756,10 @@ html.low-fx .music-mode #musicQueue, html.low-fx .gesture-pad {
 }
 html.low-fx .note { background: var(--notebg) !important; }
 html.low-fx .info-card { background: var(--soft) !important; }
-html.low-fx .btn { background: var(--teal) !important; box-shadow: none !important; }
+/* Round 8355: the background: var(--teal) that lived here painted flat teal - 4.13:1 against the white label - and
+   never won, because a later rule sets a color-mix; it was the same landmine 8354 removed from the OS-contrast block,
+   one block over. Only the background goes: box-shadow: none is the reduced-effects behaviour itself. */
+html.low-fx .btn { box-shadow: none !important; }
 /* Round 8347: this flat teal sat after the high-contrast .btn rule, so reduced effects undid the high-contrast
    darkening and left white labels at 4.13:1 on #3a8a77. Same specificity, both !important, so source order decided;
    the combination now keeps the high-contrast colour it was always meant to have. */
