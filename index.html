@@ -7827,12 +7827,30 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Favourites sorted: Z to A": ["पसंदीदा क्रमित: Z से A", "મનપસંદ ગોઠવાયા: Z થી A"],
     "Need at least 2 favourites with known titles to sort.": ["क्रम के लिए कम से कम 2 ज्ञात शीर्षकों वाले पसंदीदा चाहिए.", "ગોઠવવા ઓછામાં ઓછા 2 જાણીતા શીષ્ષકવાળા મનપસંદ જોઈએ."]
   });
+  // Round 8972: the chips below each reorder the saved favourites and each remembered the direction it
+  // applied, and nothing cleared the others. After "Sort by length" the A to Z chip still read "Sort: A to
+  // Z" over a list in length order - two claims in one row, one of them false, and no way to tell which.
+  // The list holds one order, so whichever chip applies its order clears the rest; its Undo puts them
+  // back. The chip that ran last is the only one that names a direction.
+  var favSortChips8972 = [];
+  function favSortClearOthers8972(keep) {
+    var saved8972 = [];
+    favSortChips8972.forEach(function (c) { if (c.id === keep) return; var v = c.get(); if (v) { saved8972.push([c, v]); c.set(""); } });
+    favSortChips8972.forEach(function (c) { c.paint(); });
+    return saved8972;
+  }
+  function favSortRestoreOthers8972(saved8972) {
+    saved8972.forEach(function (p) { p[0].set(p[1]); });
+    favSortChips8972.forEach(function (c) { c.paint(); });
+  }
   var favSortAzBtn = $("favSortAzBtn"), favSortAzNext = true, favAzMode5646 = azSort5646.fav === "az" ? "az" : (azSort5646.fav === "za" ? "za" : "");
   function favSortAzPaint() { if (favSortAzBtn) { favSortAzBtn.textContent = favAzMode5646 === "az" ? T("Sort: A to Z") : favAzMode5646 === "za" ? T("Sort: Z to A") : T("Sort A to Z"); favSortAzBtn.setAttribute("aria-label", T("Sort favourites A to Z")); } }
+  favSortChips8972.push({ id: "az", paint: favSortAzPaint, get: function () { return favAzMode5646; }, set: function (v) { favAzMode5646 = v; if (v) azSort5646.fav = v; else delete azSort5646.fav; azSortSave5646(); } });
   if (favSortAzBtn) favSortAzBtn.addEventListener("click", function () {
     var named = [], unnamed = [];
     lib.favs.forEach(function (x) { if (sortAzTitle(x)) named.push(x); else unnamed.push(x); });
     if (named.length < 2) { toast(T("Need at least 2 favourites with known titles to sort.")); return; }
+    var others8972 = favSortClearOthers8972("az");
     var nextAz5646 = favAzMode5646 !== "az", prevAz5646 = favAzMode5646;
     var snap = lib.favs.slice(), dir = nextAz5646 ? 1 : -1;
     var coll = (typeof Intl !== "undefined" && Intl.Collator) ? new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }) : null;
@@ -7843,7 +7861,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // the manual order first, so the sorted list is the one on screen.
     if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} }
     lib.favs = named.concat(unnamed); var okLib7435_4 = saveLib(); renderLib();
-    if (okLib7435_4 !== false) toastUndo(dir === 1 ? T("Favourites sorted: A to Z") : T("Favourites sorted: Z to A"), function () { lib.favs = snap; saveLib(); renderLib(); favAzMode5646 = prevAz5646; if (prevAz5646) azSort5646.fav = prevAz5646; else delete azSort5646.fav; azSortSave5646(); favSortAzPaint(); }, T("Favourites restored"));
+    if (okLib7435_4 !== false) toastUndo(dir === 1 ? T("Favourites sorted: A to Z") : T("Favourites sorted: Z to A"), function () { lib.favs = snap; saveLib(); renderLib(); favAzMode5646 = prevAz5646; if (prevAz5646) azSort5646.fav = prevAz5646; else delete azSort5646.fav; azSortSave5646(); favSortRestoreOthers8972(others8972); favSortAzPaint(); }, T("Favourites restored"));
     favAzMode5646 = nextAz5646 ? "az" : "za"; azSort5646.fav = favAzMode5646; azSortSave5646();
     favSortAzNext = !favSortAzNext; favSortAzPaint();
   });
@@ -7906,14 +7924,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   laterSortLenPaint();
   var favSortLenBtn = $("favSortLenBtn"), favSortLenShort = true, favLenMode5645 = lenSort5645.fav === "short" ? "short" : (lenSort5645.fav === "long" ? "long" : "");
   function favSortLenPaint() { if (favSortLenBtn) { favSortLenBtn.textContent = favLenMode5645 === "short" ? T("Sort: shortest first") : favLenMode5645 === "long" ? T("Sort: longest first") : T("Sort by length"); favSortLenBtn.setAttribute("aria-label", T("Sort favourites by length")); } }
+  favSortChips8972.push({ id: "len", paint: favSortLenPaint, get: function () { return favLenMode5645; }, set: function (v) { favLenMode5645 = v; if (v) lenSort5645.fav = v; else delete lenSort5645.fav; lenSortSave5645(); } });
   if (favSortLenBtn) favSortLenBtn.addEventListener("click", function () {
     // Round 5645 fix: the chip toggled a private flag and named the next direction, so it read
     // "Sort: longest first" over a shortest-first list, and a reload forgot it entirely while the
     // list stayed sorted. It names the order it applied, and that order is remembered; Undo puts
     // the chip back with the list.
     var nextShort5645 = favLenMode5645 !== "short"; var wasShort585 = favSortLenShort, prevMode5645 = favLenMode5645;
-    var ok = sortLen292Do(lib.favs, function (a) { lib.favs = a; }, function () { if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} } }, nextShort5645, nextShort5645 ? "Favourites sorted: shortest first" : "Favourites sorted: longest first", "Favourites restored", function () { favSortLenShort = wasShort585; favLenMode5645 = prevMode5645; if (prevMode5645) lenSort5645.fav = prevMode5645; else delete lenSort5645.fav; lenSortSave5645(); favSortLenPaint(); }, "Need at least 2 favourites with known lengths to sort.");
+    var ok = sortLen292Do(lib.favs, function (a) { lib.favs = a; }, function () { if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} } }, nextShort5645, nextShort5645 ? "Favourites sorted: shortest first" : "Favourites sorted: longest first", "Favourites restored", function () { favSortLenShort = wasShort585; favLenMode5645 = prevMode5645; if (prevMode5645) lenSort5645.fav = prevMode5645; else delete lenSort5645.fav; lenSortSave5645(); favSortRestoreOthers8972(others8972); favSortLenPaint(); }, "Need at least 2 favourites with known lengths to sort.");
     if (!ok) return;
+    var others8972 = favSortClearOthers8972("len");
     favLenMode5645 = nextShort5645 ? "short" : "long"; lenSort5645.fav = favLenMode5645; lenSortSave5645();
     favSortLenShort = !favSortLenShort; favSortLenPaint();
   });
@@ -33531,19 +33551,21 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     function paint() {
       btn.textContent = favRate5655 === "best" ? T("Sort: best rated first") : favRate5655 === "lowest" ? T("Sort: lowest rated first \u00b7 unrated last") : T("Sort by rating");
       btn.setAttribute("aria-label", T("Sort favourites by rating"));
+      favSortChips8972.push({ id: "rate323", paint: paint, get: function () { return favRate5655; }, set: function (v) { favRate5655 = v; favDirSet5655("rate", v); } });
     }
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
       var rated = [], unrated = [];
       lib.favs.forEach(function (x) { if (vpRateOf(x.id) > 0) rated.push(x); else unrated.push(x); });
       if (rated.length < 2) { toast(T("Need at least 2 rated favourites to sort.")); return; }
+      var others8972 = favSortClearOthers8972("rate323");
       var wasNext5655 = nextBest, prev5655 = favRate5655;
       var snap = lib.favs.slice(), dir = nextBest ? -1 : 1;
       rated.sort(function (a, b) { return dir * (vpRateOf(a.id) - vpRateOf(b.id)); });
       if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} }
       lib.favs = rated.concat(unrated); var okLib7439_1 = saveLib(); renderLib();
       var next5655 = dir === -1 ? "best" : "lowest";
-      if (okLib7439_1 !== false) toastUndo(dir === -1 ? T("Favourites sorted: best rated first") : T("Favourites sorted: lowest rated first"), function () { lib.favs = snap; saveLib(); renderLib(); nextBest = wasNext5655; favRate5655 = prev5655; favDirSet5655("rate", prev5655); paint(); }, T("Favourites restored"));
+      if (okLib7439_1 !== false) toastUndo(dir === -1 ? T("Favourites sorted: best rated first") : T("Favourites sorted: lowest rated first"), function () { lib.favs = snap; saveLib(); renderLib(); nextBest = wasNext5655; favRate5655 = prev5655; favDirSet5655("rate", prev5655); favSortRestoreOthers8972(others8972); paint(); }, T("Favourites restored"));
       nextBest = !nextBest; favRate5655 = next5655; favDirSet5655("rate", next5655); paint();
     });
     window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Sort favourites by rating", "#favSortRateBtn323"); }, 0); });
@@ -38890,19 +38912,21 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function paint() {
       btn.textContent = favPlays5655 === "most" ? T("Sort: most played first") : favPlays5655 === "least" ? T("Sort: least played first \u00b7 never played last") : T("Sort by most played");
       btn.setAttribute("aria-label", T("Sort favourites by play count"));
+      favSortChips8972.push({ id: "plays5655", paint: paint, get: function () { return favPlays5655; }, set: function (v) { favPlays5655 = v; favDirSet5655("plays", v); } });
     }
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
       var played = [], fresh = [];
       lib.favs.forEach(function (x) { if (playsOf(x.id) > 0) played.push(x); else fresh.push(x); });
       if (played.length < 2) { toast(T("Play some favourites first - at least 2 with a play count are needed to sort.")); return; }
+      var others8972 = favSortClearOthers8972("plays5655");
       var wasNext5655 = nextMost, prev5655 = favPlays5655;
       var snap = lib.favs.slice(), dir = nextMost ? -1 : 1;
       played.sort(function (a, b) { return dir * (playsOf(a.id) - playsOf(b.id)); });
       if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} }
       lib.favs = played.concat(fresh); var okLib7439_4 = saveLib(); renderLib();
       var next5655 = dir === -1 ? "most" : "least";
-      if (okLib7439_4 !== false) toastUndo(dir === -1 ? T("Favourites sorted: most played first") : T("Favourites sorted: least played first"), function () { lib.favs = snap; saveLib(); renderLib(); nextMost = wasNext5655; favPlays5655 = prev5655; favDirSet5655("plays", prev5655); paint(); }, T("Favourites restored"));
+      if (okLib7439_4 !== false) toastUndo(dir === -1 ? T("Favourites sorted: most played first") : T("Favourites sorted: least played first"), function () { lib.favs = snap; saveLib(); renderLib(); nextMost = wasNext5655; favPlays5655 = prev5655; favDirSet5655("plays", prev5655); favSortRestoreOthers8972(others8972); paint(); }, T("Favourites restored"));
       nextMost = !nextMost; favPlays5655 = next5655; favDirSet5655("plays", next5655); paint();
     });
   })();
