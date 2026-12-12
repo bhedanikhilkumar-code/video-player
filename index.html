@@ -88229,6 +88229,12 @@ section.collapsible .note>:first-child{padding-right:42px}
   #actCalCard .ac-d[data-l="1"] { background: #2bb59a80; }
   #actCalCard .ac-d[data-l="2"] { background: #2bb59a; color: #04231d; }
   #actCalCard .ac-d[data-l="3"] { background: #16806c; color: #ffffff; }
+  /* Round 9246 (w2): the block promises "same treatment as the in-app High contrast switch", and the switch gives the
+     app's own caption bar a solid black background, no shadow and a border, and the YouTube cue box a border. None of
+     that was here, so a person whose OS asks for more contrast got the page restyled and the captions they read left
+     translucent. It is the same asymmetry round 9245 closed for the browser's own captions, one layer up. */
+  html #subOv314 { background: #000 !important; text-shadow: none !important; border: 1px solid #fff; }
+  html #ytCues514 { border: 2px solid currentColor; }
   :root[data-theme="dark"] #actCalCard .ac-d[data-l="1"] { background: #2bb59a80; }
   :root[data-theme="dark"] #actCalCard .ac-d[data-l="2"] { background: #2bb59a; color: #04231d; }
   :root[data-theme="dark"] #actCalCard .ac-d[data-l="3"] { background: #16806c; color: #ffffff; }
