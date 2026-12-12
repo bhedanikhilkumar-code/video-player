@@ -73891,34 +73891,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // An empty/cancelled picker is not a request to discard the active queue.
     var picked445 = dedupePicked8627(Array.prototype.slice.call(file.files || []));
     if (!picked445.length) return;
-    // Round 8861: this door replaces the whole selection. It says so now, with both numbers, and offers the list back.
-    // A row is "replaced" when it was in the list and is not among the picked files; that is the only row a person can
-    // lose, so it is the number the note carries. The undo puts the same files back in the same order and reopens the
-    // file that was playing, because a list restored without the file it was playing is most of a list. Both numbers
-    // come from the arrays - the picked files and the old rows that are not among them - and not from the line, so the
-    // note stays true even when a failure sentence takes the line over: a picked file that cannot play changes the line,
-    // not the fact that the list was replaced.
-    var oldList8861 = localFiles.slice(), oldIndex8861 = localIndex;
-    // Round 8861: whether the file was playing is part of what the undo restores. playLocalAt only starts playback when
-    // it is told to (auto), so the undo passes what was true before the replace - a list brought back with the file
-    // that was playing sitting paused is not the list the person had. The interruption gate still wins, as it does for
-    // every other route: a card that holds playback keeps holding it.
-    var wasPlaying8861 = !vid.paused && !vid.ended;
-    var kept8861 = {}; picked445.forEach(function (f) { kept8861[window.__vpFileKey8857(f)] = 1; });
-    var replaced8861 = oldList8861.filter(function (f) { return !kept8861[window.__vpFileKey8857(f)]; }).length;
-    localFiles = picked445;
-    lpPickPaint();
-    playLocalAt(0, false);
-    if (!oldList8861.length) return;
-    var said8861 = [picked445.length === 1 ? T("Added 1 video") : T("Added {n} videos").replace("{n}", String(picked445.length))];
-    said8861.push(replaced8861 === 0 ? T("nothing replaced") : (replaced8861 === 1 ? T("1 file replaced") : T("{n} files replaced").replace("{n}", String(replaced8861))));
-    var note8861 = said8861.join(" \u00b7 ");
-    if (typeof window.toastUndo !== "function") { toast(note8861); return; }
-    window.toastUndo(note8861, function () {
-      localFiles = oldList8861; localIndex = oldIndex8861;
-      lpPickPaint(); renderLocalQueue(); lpTotalPaint(); updateLocalButtons();
-      if (oldIndex8861 >= 0 && oldList8861[oldIndex8861]) playLocalAt(oldIndex8861, wasPlaying8861);
-    }, T("Selection restored."));
+    replaceQueue8862(picked445);
   });
   // Round 274: one door for "open these files" used by the drop zone (and Open with).
   // Round 5577's rule - one implementation since 8644: a file labelled video or audio is accepted, a
@@ -73940,6 +73913,28 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (!hasExt) return true;
     return ["mp4", "webm", "mkv", "mov", "m4v", "mp3", "m4a", "aac", "ogg", "oga", "opus", "weba", "wav", "flac"].indexOf(ext) >= 0;
   };
+  // Round 8862: two doors replace the whole selection - the file picker and the drop zone (which "Open with" also
+  // uses). Round 8861 gave the picker a note with both numbers and an Undo; the drop zone did the same act silently, so
+  // a dropped list arrived with no word and no way back. One function now does the act for both doors, because two
+  // doors that replace a list must not disagree about whether they say so.
+  function replaceQueue8862(list) {
+    var oldList = localFiles.slice(), oldIndex = localIndex, wasPlaying = !vid.paused && !vid.ended;
+    var kept = {}; list.forEach(function (f) { kept[window.__vpFileKey8857(f)] = 1; });
+    var replaced = oldList.filter(function (f) { return !kept[window.__vpFileKey8857(f)]; }).length;
+    localFiles = list;
+    lpPickPaint();
+    playLocalAt(0, false);
+    if (!oldList.length) return;
+    var said = [list.length === 1 ? T("Added 1 video") : T("Added {n} videos").replace("{n}", String(list.length))];
+    said.push(replaced === 0 ? T("nothing replaced") : (replaced === 1 ? T("1 file replaced") : T("{n} files replaced").replace("{n}", String(replaced))));
+    var note = said.join(" · ");
+    if (typeof window.toastUndo !== "function") { toast(note); return; }
+    window.toastUndo(note, function () {
+      localFiles = oldList; localIndex = oldIndex;
+      lpPickPaint(); renderLocalQueue(); lpTotalPaint(); updateLocalButtons();
+      if (oldIndex >= 0 && oldList[oldIndex]) playLocalAt(oldIndex, wasPlaying);
+    }, T("Selection restored."));
+  }
   window.vpOpenFiles = function (list) {
     var a = Array.prototype.slice.call(list || []);
     if (!a.length) return false;
@@ -73952,8 +73947,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (!kept8642.length) { toast(T("That file cannot be played here.")); return false; }
     if (kept8642.length < a.length) toast(T("Skipped files that cannot be played here: {n}.").replace("{n}", a.length - kept8642.length));
     a = kept8642;
-    localFiles = a; lpPickPaint();
-    playLocalAt(0, false);
+    replaceQueue8862(a);
     return true;
   };
   window.vpLocalPlan276 = function () { return { format: 'vp-local-playlist', version: 1, files: localFiles.map(function(f){return {name:f.name,size:f.size};}), index:Math.max(0,localIndex), position:isFinite(vid.currentTime)?vid.currentTime:0 }; };
