@@ -243,6 +243,38 @@ try {
   rows.push('base: one commit behind fails with "main moved since the patch was applied"');
   reset();
 
+  // 17. A very long removed line - the shape of every minified line in index.html - is checked like any other.
+  //     The gate used to hand the line to grep as an argument, and a 400-line patch of long lines overflowed the
+  //     argument list: grep failed, the check that would have authored the lines never ran, and the gate reported
+  //     the tree as foreign. Measured on this repository, the type-scale round refused three times that way.
+  const LONG = 'const longLine = "' + 'x'.repeat(4000) + Date.now() + '";';
+  fs.writeFileSync(C, LONG + '\nconst c = 3;\n');
+  git(['add', '-A'], work);
+  git(['commit', '-q', '-m', 'a very long line'], work);
+  git(['push', '-q', 'origin', 'main'], work);
+  fs.writeFileSync(C, 'const c = 3;\n');
+  const pLong = patchFile('patchLong.py', LONG + '\n');
+  r = gate(['--repo', work, pLong], root);
+  assert.equal(r.status, 0, 'a 4000-character removed line that a patch carries passes: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /removed lines checked: 1/, 'it checked the one removed line');
+  rows.push('a 4000-character removed line, authored: exit 0');
+  reset();
+
+  // 17b. And the same line unauthored is still refused - the fix must not weaken the check it unblocked.
+  const LONG2 = LONG.replace('"', '"y');
+  fs.writeFileSync(C, LONG2 + '\nconst c = 3;\n');
+  git(['add', '-A'], work);
+  git(['commit', '-q', '-m', 'a very long line, again'], work);
+  git(['push', '-q', 'origin', 'main'], work);
+  fs.writeFileSync(C, 'const c = 3;\n');
+  const pOther = patchFile('patchOther.py', 'p = "tests/c.test.cjs"\nold = "a line that is not the one that went"\n');
+  assert.ok(LONG2 !== LONG, 'the second long line differs from the first');
+  r = gate(['--repo', work, pOther], root);
+  assert.equal(r.status, 1, 'the same long line unauthored still fails: ' + r.stdout);
+  assert.match(r.stderr, /unauthored removal in tests\/c\.test\.cjs/, 'and the message names the file');
+  rows.push('a 4000-character removed line, unauthored: exit 1');
+  reset();
+
   console.log('PASS the pre-push gate follows the files that changed\n  ' + rows.join('\n  '));
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
