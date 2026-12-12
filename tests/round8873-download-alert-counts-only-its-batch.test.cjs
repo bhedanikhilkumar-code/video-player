@@ -1,0 +1,34 @@
+// Exercise the real sequential queue with deterministic per-row outcomes.
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), vm = require('node:vm');
+const html = fs.readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
+const start = html.indexOf('  function qNext() {');
+const end = html.indexOf('  // Round 204 new: one chip retries', start);
+const init = html.split('\n').find(l => l.startsWith('  var Q = [], qRun = false, qSeq = 0,'));
+assert.ok(start >= 0 && end > start && init);
+const jobs = [], alerts = [], snapshots = [];
+const env = { $(){}, window:{__vpDlQDrained355(done, failed){alerts.push([done, failed]);}},
+  qRender(){snapshots.push(Array.from(env.Q, item=>[item.id,item.status]));},
+  runTask(body){return new Promise((resolve,reject)=>jobs.push({body,resolve,reject}));},
+  histAdd(){}, ERR:{}, API:'/', document:{body:{appendChild(){}},createElement(){return{click(){},remove(){}};}} };
+vm.runInNewContext(init+'\n'+html.slice(start,end),env);
+const row = id => ({id, title:String(id), body:{url:String(id)}, status:'waiting'});
+const finish = async ok => {
+  const job = jobs.shift(); assert.ok(job);
+  if (ok) job.resolve({file:'result.mp4'}); else job.reject({code:'net'});
+  await new Promise(resolve=>setImmediate(resolve));
+};
+(async()=>{
+  const stale = row(1); env.Q.push(stale); env.qNext(); await finish(false);
+  assert.deepEqual(alerts, [], 'a failure-only batch does not change the alert policy');
+  const currentFail = row(2), currentDone = row(3);
+  env.Q.push(currentFail,currentDone); env.qNext(); await finish(false);
+  assert.deepEqual(snapshots.at(-1), [[1,'error'],[2,'error'],[3,'running']], 'two failed rows stay distinct while the next is running');
+  assert.deepEqual(alerts, [], 'no completion alert while another row is downloading');
+  await finish(true);
+  assert.deepEqual(alerts, [[1,1]], 'a retained failure from an earlier batch must not be counted');
+  const retry = row(4), other = row(5); env.Q.push(retry,other); env.qNext(); await finish(false);
+  retry.status='waiting'; await finish(true); await finish(true);
+  assert.deepEqual(alerts, [[1,1],[2,0]], 'a successful retry replaces its earlier error in this batch');
+  console.log('PASS queue alert counts only the final outcomes from its own batch');
+})().catch(error=>{console.error(error);process.exitCode=1;});
