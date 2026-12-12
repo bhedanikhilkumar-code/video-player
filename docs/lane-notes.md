@@ -121,3 +121,28 @@ Write the removed line verbatim inside a plain quoted string, backslashes and in
 from a print of the file rather than from memory. If the line is long enough that quoting it by hand is
 error prone, have the script that generates the patch read the line out of the file and embed it in a
 triple-quoted string, then run the gate against the patched tree before committing.
+
+## One fold, and the grep that proves it
+
+Hindi and Gujarati are written with or without the chandrabindu and the nukta, so the same word has two
+spellings a reader uses interchangeably. Every finder has to compare both sides folded, and rounds 9184
+and 9185 found that four of them did not: the shortcut sheet's finder, the help search over the
+questions, and the settings list's filter, each of which found nothing for the plain spelling while the
+rows on screen carried the word.
+
+The fold is one function, `window.__vpFoldHi`, defined next to `T()`. The palette's and the caption
+search's local copies were deleted rather than left beside it, so a new search box has one place to get
+this right instead of a third copy to write. The check that the class is closed is one grep:
+
+    rg -n 'toLowerCase\(\)\.indexOf' index.html
+
+Any hit that compares text a reader can see or type is a finder that will miss the other spelling. The
+remaining hits are comparisons over English-only content (video titles, playlist names) and the one
+exception below, which is why the grep is a shortlist and not a verdict, the same way the dead-preference
+scan is.
+
+The exception, deliberately left open: the transcript reader's own search filters cue text raw, and its
+highlight helper marks with a case-only offset map (`libFoldOffsets5612`), so folding the filter alone
+would list rows whose matched word is not highlighted. That one needs the fold and an offset-aware
+highlight together, which is a piece of work rather than a line, and it is the first place to look for a
+defect of this shape.
