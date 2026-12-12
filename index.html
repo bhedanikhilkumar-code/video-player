@@ -9102,6 +9102,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "No video here has a star rating yet. Turn the filter off to see the full list.": ["\u0905\u092d\u0940 \u092f\u0939\u093e\u0902 \u0915\u093f\u0938\u0940 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u094b \u0938\u094d\u091f\u093e\u0930 \u0930\u0947\u091f\u093f\u0902\u0917 \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940. \u092a\u0942\u0930\u0940 \u0938\u0942\u091a\u0940 \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092b\u093c\u093f\u0932\u094d\u091f\u0930 \u092c\u0902\u0926 \u0915\u0930\u0947\u0902.", "\u0a85\u0ab9\u0ac0\u0a82 \u0ab9\u0a9c\u0ac0 \u0a95\u0acb\u0a88 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac7 \u0ab8\u0acd\u0a9f\u0abe\u0ab0 \u0ab0\u0ac7\u0a9f\u0abf\u0a82\u0a97 \u0aae\u0ab3\u0ac0 \u0aa8\u0aa5\u0ac0. \u0a86\u0a96\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9c\u0acb\u0ab5\u0abe \u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0 \u0aac\u0a82\u0aa7 \u0a95\u0ab0\u0acb."]
   });
   function laterEmptyMsg() {
+    // Round 8976: same rule as favourites - a word that matches nothing here is not a chip's doing.
+    if (libSearch && libSearch.value.trim() && libWordHidesAll8436(lib.later)) return T("Nothing here matches your search.");
     // Round 5602: an intersection can be empty without any single filter removing every row.
     // Round 8971: the "Only rated" chip (round 333) hides rows through a wrapper on laterView, and it was
     // the one filter this count left out - with every saved video unrated the list said "Nothing saved for
@@ -9120,7 +9122,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 5601: history may omit a duration that the library already knows.
     if (prefs.histHideShorts === true) v = v.filter(function (x) { var d = x ? queueRowDur(x.id) : 0; return !(d > 0 && d <= 60); });
     if (typeof window.__histLenOk304 === "function") v = v.filter(window.__histLenOk304); return v; }
+  Object.assign(TR_MSG, {
+    // Round 8976: with a chip on and a word that matches nothing, the list's own line blamed the chip for an
+    // empty screen the word had emptied - turning the chip off would leave the search still matching nothing.
+    "Nothing here matches your search.": ["यहां आपकी खोज से कुछ नहीं मिलता.", "અહીં તમારી શોધ સાથે કંઈ મળતું નથી."]
+  });
   function favEmptyMsg5608() {
+    // Round 8976: the word is the reason when no row in the list matches it at all; the chips are the
+    // reason only when a row the word does match is hidden behind one of them (round 8436).
+    if (libSearch && libSearch.value.trim() && libWordHidesAll8436(lib.favs)) return T("Nothing here matches your search.");
     // Round 5608: grouped favourites use the same filter explanation as the plain list.
     // Round 5606: an empty filtered view does not mean there are no favourites.
     var favFilters5606 = Number(typeof window.__favLenActive304 === "function" && window.__favLenActive304()) + Number(prefs.favRated === true) + Number(prefs.favUnwatched === true) + Number(prefs.favHideShorts === true);
@@ -9128,6 +9138,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     return (lib.favs.length && favFilters5606 > 1) ? T("No saved videos match these filters.") : (typeof window.__favLenActive304 === "function" && window.__favLenActive304() && lib.favs.length) ? T("No favourite is in this length range - turn the length filter off to see the full list.") : (prefs.favRated === true && lib.favs.length) ? T("No favourite has a star rating yet. Turn the filter off to see the full list.") : (prefs.favUnwatched === true && lib.favs.length) ? T("Every favourite is watched. Turn the filter off to see the full list.") : (prefs.favHideShorts === true && lib.favs.length) ? T("Everything here is a short clip. Turn Hide shorts off to see the full list.") : T("No favourites yet. Load a video and tap Add to favourites.");
   }
   function histEmptyMsg5607() {
+    // Round 8976: same rule as favourites and Watch later.
+    if (libSearch && libSearch.value.trim() && libWordHidesAll8436(lib.hist)) return T("Nothing here matches your search.");
     if (!lib.hist.length) return T("Videos you play will show up here.");
     var len = typeof window.__histLenActive304 === "function" && window.__histLenActive304();
     var unwatched = prefs.histUnwatched === true, shorts = prefs.histHideShorts === true;
