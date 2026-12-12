@@ -152,3 +152,27 @@ compared raw, so a note written with the nukta was found by that spelling only. 
 place to meet the other spelling, because the text is the reader's own. It folds through the same two
 helpers now. The lesson is that the grep finds comparisons, not text: a search that slices or highlights
 from a match needs the offsets as well as the fold.
+
+## A caption's paint, and where it can be measured
+
+The browser draws a `<track>`'s cues itself. That paint cannot be measured in this harness, in two
+independent ways, and both were checked before it was written down here:
+
+- there is no DOM node for the cue, and `getComputedStyle(video, '::cue')` returns the same size, family
+  and background for `lp-cc-s`, `lp-cc-m` and `lp-cc-l`, so it does not resolve class-scoped cue rules
+  and a pin written against it would pass on all three;
+- a screenshot does not contain the caption. A minimal standalone page - one `<video>`, one `<track>`
+  with `mode: "showing"`, one active cue, `video::cue{font-size:40px;background:#000;color:#fff}` -
+  screenshotted in the same headless Chrome shows the frame and no caption text. A pixel probe over the
+  local row's line would measure nothing while looking like it worked.
+
+So measure the paint only where the line is a DOM element. The chips in the local block also write to
+`#subOv314`, which is the line for a subtitle loaded through the YouTube row's picker (`#subFile314`)
+while a local file plays; it is visible there, has its text in the DOM, and its size, place, font and
+background can be read off a computed style.
+`tests/round9191-overlay-line-is-measured-where-it-is-a-dom-element.test.cjs` measures them there, and
+asserts the line is on screen with the cue in it so a hidden element cannot pass.
+
+`tests/round9192-dark-frame.mp4` is a real video for that kind of work: two seconds, 320x180, one solid
+dark frame, silent audio, about four kilobytes. The older local fixtures are a WAV, which is fine for
+playback and useless for anything visual.
