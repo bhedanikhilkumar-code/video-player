@@ -20412,7 +20412,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // line reads them whether or not the file has a settings section - a backup with only lists (no
         // settings at all) threw on the first read and said "That file could not be read". They start empty here.
         var pvNew7646 = {}, miscNew7647 = {}, lastNew7648 = {};
-        var s = d.settings && typeof d.settings === "object" ? d.settings : null, gotSettings = false, prefOk7426 = true; /* Round 8220: clean the chapters store once, at the source, so both places that write raw keys below write what the readers can show and the count follows it. */ var chRaw8133 = null; if (s && s["vp-chapters.v1"] !== undefined) { chRaw8133 = s["vp-chapters.v1"]; s["vp-chapters.v1"] = window.__vpCleanChapters3301(s["vp-chapters.v1"]); }
+        var s = d.settings && typeof d.settings === "object" ? d.settings : null, gotSettings = false, prefOk7426 = true; /* Round 8220: clean the chapters store once, at the source, so both places that write raw keys below write what the readers can show and the count follows it. */ var chRaw8133 = null; if (s && s["vp-chapters.v1"] !== undefined) { chRaw8133 = s["vp-chapters.v1"]; s["vp-chapters.v1"] = window.__vpCleanChapters3301(s["vp-chapters.v1"]); } /* Round 8255: the same for video tags - the restore wrote them raw while every reader cleans them, so a row the reader refuses sat in the store and was counted anyway. */ if (s && s["vp-tags.v1"] !== undefined && typeof window.__vpCleanTags472 === "function") s["vp-tags.v1"] = window.__vpCleanTags472(s["vp-tags.v1"]);
         var binN3316 = 0;
         var binDrop7332 = 0;
         if (Array.isArray(d.bin) && typeof window.__vpBinMerge === "function") { binN3316 = window.__vpBinMerge(d.bin) || 0; binDrop7332 = window.__vpBinMerge.lastDropped || 0; if (binN3316) gotSettings = true; }
@@ -35779,6 +35779,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var tagsBase472=vpSnap467(tags);
   function save(){tags=vpMergeSave467(KEY,tags,tagsBase472);tagsBase472=vpSnap467(tags);}
   window.addEventListener("storage",function(e){if(e.key!==KEY&&e.key!==null)return;tags=cleanTags472(vpReadObj467(KEY));tagsBase472=vpSnap467(tags);if(card.open)paint();});
+  window.__vpCleanTags472 = cleanTags472; /* Round 8255: the tag reader's cleaner, reachable so the restore uses the same rule and the count follows what the card can show. */
   var card=document.createElement('details');card.id='tagsCard';card.className='r239-card';
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div class="row tg-row"><select id="tgVid"></select><input type="text" id="tgIn" maxlength="20"><button type="button" class="chip" id="tgAdd"></button></div><div id="tgChips" class="tg-chips"></div><div id="tgList"></div><div class="row" id="tgAct" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div><p class="hint" id="tgMsg" role="status"></p>';
   host.parentNode.insertBefore(card,host);
