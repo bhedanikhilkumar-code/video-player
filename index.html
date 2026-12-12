@@ -83751,6 +83751,27 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // pushed here, after the feature rows, so the Features group stays one run instead of being split.
     out.push({ label: T("Night volume"), group: "Features", key: "feat:#nightVolRow", run: jump("#nightVolRow") });
     out.push({ label: T("Fade in"), group: "Features", key: "feat:#fadeInRow", run: jump("#fadeInRow") });
+    // Round 9215 (w2): a heading is the one string a person reading a card is certain to type, and the rows
+    // above only carry the headings somebody remembered to add. The page writes its own headings, so they are
+    // read from it here instead: every heading on the page becomes a row named after itself, pointing at the
+    // card it titles. The label is the heading as this page draws it, so on a Hindi page the row reads Hindi
+    // without a second translation, and a heading that changes with state ("Selected files (0)") is indexed as
+    // the person sees it. A heading whose words a Sections or Features row already carries is merged away by
+    // dedupe8402 below, so this adds the headings nothing else knew and moves none of the rows that exist.
+    (function indexHeadings9215() {
+      var seenH = {};
+      Array.prototype.forEach.call(document.querySelectorAll("h2, h3, h4"), function (h) {
+        var t = (h.textContent || "").replace(/\s+/g, " ").replace(/[\u2605\u2606\ud83d\udccc]/g, "").trim();
+        if (!t || t.length < 3 || t.length > 60) return;
+        if (h.closest && h.closest("#vpPal")) return;
+        if (seenH[t]) return;
+        var box = h.closest("[id]");
+        if (!box) return;
+        seenH[t] = 1;
+        var id = box.id;
+        out.push({ label: t, kw: t, group: "Cards", key: "head:" + id, run: function () { jump("#" + id); } });
+      });
+    })();
     var deduped8404 = dedupe8402(out);
     deduped8404.forEach(function (it) { if (it.key) catalogue8404[it.key] = 1; (it.altKeys || []).forEach(function (k) { catalogue8404[k] = 1; }); });
     return deduped8404;
