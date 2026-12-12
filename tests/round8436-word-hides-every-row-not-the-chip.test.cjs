@@ -21,7 +21,7 @@ const LIB = {
 const CHIP_FAVS = /Turn Hide shorts off to see the full list/;
 const CHIP_LATER = /Turn Hide shorts off to see the full list/;
 const CHIP_HIST = /Turn Hide shorts off to see the full list/;
-const FILTERS = 'Nothing here matches your search.';
+const SILENT = '';
 
 require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.evaluate((lib) => {
@@ -61,7 +61,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await type('zzz');
   assert.equal(await rows('favList'), 0, 'the word leaves nothing on screen');
   assert.doesNotMatch(await line('favList'), CHIP_FAVS, 'the chip is not blamed for a word that hides everything: ' + await line('favList'));
-  assert.equal(await line('favList'), FILTERS, 'the list says the search is the reason: ' + await line('favList'));
+  assert.equal(await line('favList'), SILENT, 'and the card draws no line of its own, because the search line above says it: ' + await line('favList'));
   assert.match(await searchLine(), /Nothing matches\. Try another word\./, 'and the search line still names the word: ' + await searchLine());
   await type('');
   assert.match(await line('favList'), CHIP_FAVS, 'clearing the box hands the blame back to the chip: ' + await line('favList'));
@@ -74,13 +74,13 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   assert.match(await line('laterList'), CHIP_LATER, 'Watch later names its chip with no search: ' + await line('laterList'));
   await type('zzz');
   assert.doesNotMatch(await line('laterList'), CHIP_LATER, 'Watch later does not blame the chip for the word: ' + await line('laterList'));
-  assert.equal(await line('laterList'), FILTERS, 'Watch later says the search is the reason: ' + await line('laterList'));
+  assert.equal(await line('laterList'), SILENT, 'Watch later draws no line either: ' + await line('laterList'));
 
   // Watch later, a word that matches only in another list: the chip would change nothing either.
   await type('fav one');
   assert.equal(await rows('laterList'), 0, 'the word leaves no Watch later row');
   assert.doesNotMatch(await line('laterList'), CHIP_LATER, 'the chip is not blamed when the word matches only elsewhere: ' + await line('laterList'));
-  assert.equal(await line('laterList'), FILTERS, 'and the line names the search: ' + await line('laterList'));
+  assert.equal(await line('laterList'), SILENT, 'and the same when the word matches only elsewhere: ' + await line('laterList'));
   // Proof the old line was false here: the chip off still shows nothing, because the word hides it.
   await click('#laterShortsBtn330');
   assert.equal(await rows('laterList'), 0, 'turning the chip off would still show nothing - the word hides every row');
@@ -92,7 +92,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   assert.match(await line('histList'), CHIP_HIST, 'History names its chip with no search: ' + await line('histList'));
   await type('zzz');
   assert.doesNotMatch(await line('histList'), CHIP_HIST, 'History does not blame the chip for the word: ' + await line('histList'));
-  assert.equal(await line('histList'), FILTERS, 'History says the search is the reason: ' + await line('histList'));
+  assert.equal(await line('histList'), SILENT, 'History draws no line either: ' + await line('histList'));
 
   // The honest case, driven to the end: a word that does match a favourite keeps the chip sentence,
   // and turning the chip off really does put the matching row on screen.
