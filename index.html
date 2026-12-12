@@ -27253,16 +27253,21 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var inp = $("noteFindIn"), out = $("noteFindOut"); if (!inp || !out) return;
     var deb = null;
     function run() {
-      var q = inp.value.trim().toLowerCase(); out.innerHTML = "";
+      var q = inp.value.trim().toLowerCase(), fq5612 = window.__vpFoldHi(q); out.innerHTML = "";
       if (!q) return;
       var hits = 0, total = 0;
       Object.keys(notes).forEach(function (id) {
         var v = notes[id]; if (typeof v !== "string") return;
-        var i = v.toLowerCase().indexOf(q); if (i < 0) return;
+        // Round 9187 (w2): this compared raw text, so a note typed with the nukta or the chandrabindu
+        // was found by that spelling only, and the reader who writes the other one was told no notes
+        // match. Both sides fold now, and the match is mapped back to the characters it came from so
+        // the snippet is cut around the word as the note writes it.
+        var fv5612 = foldRun5612(v), fi5612 = fv5612.folded.indexOf(fq5612); if (fi5612 < 0) return;
+        var at5612 = fv5612.starts[fi5612], end5612 = fv5612.ends[fi5612 + fq5612.length - 1];
         total++;
         if (hits >= 8) return;
         hits++;
-        var snip = v.slice(Math.max(0, i - 18), i + q.length + 28).replace(/\s+/g, " ").trim();
+        var snip = v.slice(Math.max(0, at5612 - 18), end5612 + 28).replace(/\s+/g, " ").trim();
         var go = document.createElement("button"); go.type = "button"; go.className = "chip";
         // Round 5582: the snippet already centres on the match; the matched run itself is
         // marked so the chip shows why it is there.
