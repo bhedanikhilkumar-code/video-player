@@ -3623,6 +3623,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <p class="hint" id="lpSubMsg" role="status"></p>
         <span class="label" id="lpSubSizeLab">Subtitle size</span>
         <div class="row" id="lpSubSizes" role="group" aria-labelledby="lpSubSizeLab"></div>
+        <p class="hint" id="lpSubSizeHint8205" hidden></p>
         <div class="lib-head"><h3 id="lpChH">Chapters</h3></div>
         <div class="row"><button class="chip" id="lpChAdd" type="button" disabled>+ Add chapter here</button></div>
         <ul class="ch-list" id="lpChList"></ul>
@@ -30618,7 +30619,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "date unknown": ["तारीख अज्ञात", "તારીખ અજ્ઞાત"],
     "That file is not a backup from this app.": ["वह फ़ाइल इस ऐप की बैकअप नहीं है.", "તે ફાઇલ આ એપની બેકઅપ નથી."],
     "That file is one exported playlist, not a full backup - import it with Import playlist in Saved playlists.": ["वह फ़ाइल सिर्फ़ एक एक्सपोर्ट की हुई प्लेलिस्ट है, पूरी बैकअप नहीं - उसे 'सेव की गई प्लेलिस्ट' में प्लेलिस्ट इम्पोर्ट करें से लाएं.", "તે ફાઇલ ફક્ત એક એક્સપોર્ટ કરેલી પ્લેલિસ્ટ છે, આખી બેકઅપ નહીં - તેને 'સેવ કરેલી પ્લેલિસ્ટ'માં પ્લેલિસ્ટ ઇમ્પોર્ટ કરો થી લાવો."],
-    "Subtitle timing back to zero.": ["\u0938\u092c\u091f\u093e\u0907\u091f\u0932 \u091f\u093e\u0907\u092e\u093f\u0902\u0917 \u0935\u093e\u092a\u0938 \u0936\u0942\u0928\u094d\u092f.", "\u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2 \u0a9f\u0abe\u0a87\u0aae\u0abf\u0a82\u0a97 \u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0ab6\u0ac2\u0aa8\u0acd\u0aaf."],
+    "This sizes the video's own captions. Your own subtitle file has its own size setting.": ["\u092f\u0939 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0947 \u0905\u092a\u0928\u0947 \u0915\u0948\u092a\u094d\u0936\u0928 \u0915\u093e \u0906\u0915\u093e\u0930 \u092c\u0926\u0932\u0924\u093e \u0939\u0948. \u0906\u092a\u0915\u0940 \u0905\u092a\u0928\u0940 \u0938\u092c\u091f\u093e\u0907\u091f\u0932 \u092b\u093c\u093e\u0907\u0932 \u0915\u093e \u0906\u0915\u093e\u0930 \u0909\u0938\u0915\u0947 \u0905\u092a\u0928\u0947 \u0938\u0947\u091f\u093f\u0902\u0917 \u0938\u0947 \u092c\u0926\u0932\u0924\u093e \u0939\u0948.", "\u0a86 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0abe \u0aaa\u0acb\u0aa4\u0abe\u0aa8\u0abe \u0a95\u0ac5\u0aaa\u0acd\u0ab6\u0aa8\u0aa8\u0ac1\u0a82 \u0a95\u0aa6 \u0aac\u0aa6\u0ab2\u0ac7 \u0a9b\u0ac7. \u0aa4\u0aae\u0abe\u0ab0\u0ac0 \u0aaa\u0acb\u0aa4\u0abe\u0aa8\u0ac0 \u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2 \u0aab\u0abe\u0a87\u0ab2\u0aa8\u0ac1\u0a82 \u0a95\u0aa6 \u0aa4\u0ac7\u0aa8\u0ac0 \u0aaa\u0acb\u0aa4\u0abe\u0aa8\u0ac0 \u0ab8\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0aa5\u0ac0 \u0aac\u0aa6\u0ab2\u0abe\u0aaf \u0a9b\u0ac7."],
+   "Subtitle timing back to zero.": ["\u0938\u092c\u091f\u093e\u0907\u091f\u0932 \u091f\u093e\u0907\u092e\u093f\u0902\u0917 \u0935\u093e\u092a\u0938 \u0936\u0942\u0928\u094d\u092f.", "\u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2 \u0a9f\u0abe\u0a87\u0aae\u0abf\u0a82\u0a97 \u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0ab6\u0ac2\u0aa8\u0acd\u0aaf."],
     "Looks good - Import backup above merges it into this device.": ["सब ठीक है - ऊपर का बैकअप लाएं इसे इस डिवाइस में मिला देगा.", "બધું સારું છે - ઉપરનું બેકઅપ લાવો તેને આ ડિવાઇસમાં મર્જ કરશે."],
     "Moments": ["पल", "ક્ષણો"],
     "Notes": ["नोट्स", "નોટ્સ"],
@@ -74394,6 +74396,19 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   })();
 
   // Subtitle upload: .srt/.vtt files are converted to WebVTT on this device, never uploaded.
+  // Round 8205: with an own subtitle file loaded and no video captions, the size row above looked
+  // live - a chip lit up - but sized nothing the person could see, because it styles the video's
+  // own captions and that file has its own size chip. The row says so now, and only in that state.
+  var sizeHint8205 = $("lpSubSizeHint8205");
+  window.__vpSubSizeHint8205 = function () {
+    if (!sizeHint8205) return;
+    var own = !!(window.__vpOwnLoaded8205 && window.__vpOwnLoaded8205());
+    var v8205 = document.getElementById("lpVideo");
+    var hasTrack = !!(v8205 && v8205.querySelector("track"));
+    sizeHint8205.hidden = !(own && !hasTrack);
+    sizeHint8205.textContent = sizeHint8205.hidden ? "" : T("This sizes the video's own captions. Your own subtitle file has its own size setting.");
+  };
+  (window.__relang = window.__relang || []).push(function () { if (window.__vpSubSizeHint8205) window.__vpSubSizeHint8205(); });
   var subBtn = $("lpSubBtn"), subFile = $("lpSubFile"), subOff = $("lpSubOff"), subRm5958 = $("lpSubRm5958"), subMsg = $("lpSubMsg"), subSizes = $("lpSubSizes");
   var subUrl = null, subTrack = null, ccSize = (lp.ccSize === "s" || lp.ccSize === "l") ? lp.ccSize : "m";
   // Round 5957 fix (w2): "Subtitles off" threw the picked file away instead of hiding the captions,
@@ -75308,6 +75323,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       subHidden = false; subTogglePaint();
       toast(T("Subtitles loaded"));
       setSubNote443("loaded", f.name);
+      if (window.__vpSubSizeHint8205) window.__vpSubSizeHint8205();
     };
     rd.onerror = function () { if (!stillCurrent443()) return; subReader443 = null; setSubNote443("That subtitle file could not be read."); };
     rd.readAsArrayBuffer(f);
@@ -78299,6 +78315,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     say5533Clear();
     val.textContent = fmtOff();
     marks();
+    if (window.__vpSubSizeHint8205) window.__vpSubSizeHint8205();
   };
   function apply() {
     val.textContent = fmtOff();
@@ -78312,6 +78329,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     tr.src = myUrl;
     try { if (t2) t2.mode = (window.__vpSubHidden5957 && window.__vpSubHidden5957()) ? "hidden" : "showing"; } catch (e) {}
     say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOff() + "." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : ""); });
+    if (window.__vpSubSizeHint8205) window.__vpSubSizeHint8205();
   }
   // Round 5921 fix (w2): the shift stops at one minute either way, but pressing +0.5 s there
   // just repeated "Subtitles shifted by +60.0 s." with nothing changed, so the ceiling looked
@@ -85776,6 +85794,9 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   // before the attempt. The refusal stays in the row's status line now, until the next pick or a
   // file that loads, and it is kept as a key so a language switch re-renders it.
   var refuse314 = null;
+  // Round 8205: whether an own subtitle file is loaded, for the size row's hint.
+  var ownLoaded8205 = false;
+  window.__vpOwnLoaded8205 = function () { return ownLoaded8205; };
   var wrap = document.querySelector(".frame-wrap");
   if (!up || !wrap) return;
   // Full screen promotes only #frameBox, so an overlay appended to .frame-wrap was
@@ -85941,6 +85962,8 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     // own, so they read as bare "−0.5s" and "+0.5s" - numbers with nothing saying what they move.
     back.setAttribute("aria-label", T("Subtitles 0.5 seconds earlier"));
     fwd.setAttribute("aria-label", T("Subtitles 0.5 seconds later"));
+    ownLoaded8205 = !!en;
+    if (window.__vpSubSizeHint8205) window.__vpSubSizeHint8205();
     if (lineBtn316) lineBtn316.hidden = !en;
     if (saveBtn316) saveBtn316.hidden = !en;
     if (sameHint316) sameHint316.hidden = !en;
