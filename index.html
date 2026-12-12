@@ -27369,11 +27369,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var hits = 0, total = 0;
       Object.keys(marks).forEach(function (id) {
         var arr = marks[id]; if (!Array.isArray(arr)) return;
-        var vt = (titleFor(id) || "").toLowerCase();
+        var vt = window.__vpFoldHi(titleFor(id) || "");
         arr.forEach(function (m) {
           if (!m || typeof m.t !== "number" || !isFinite(m.t)) return;
           var name = typeof m.name === "string" ? m.name : "";
-          if (window.__vpFoldHi(name).indexOf(fq5612) < 0 && vt.indexOf(q) < 0) return;
+          if (window.__vpFoldHi(name).indexOf(fq5612) < 0 && vt.indexOf(fq5612) < 0) return;
           total++;
           if (hits >= 8) return;
           hits++;
@@ -52039,10 +52039,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var allF383 = readAllF383(), hits = 0, total = 0;
       Object.keys(allF383).forEach(function (id) {
         var arr = allF383[id]; if (!Array.isArray(arr)) return;
-        var vt = (titleFor(id) || "").toLowerCase();
+        var vt = window.__vpFoldHi(titleFor(id) || "");
         arr.forEach(function (n) {
           if (!window.__vpNoteUsable8217(n)) return;
-          if (window.__vpFoldHi(n.x).indexOf(fq5612) < 0 && vt.indexOf(q) < 0) return;
+          if (window.__vpFoldHi(n.x).indexOf(fq5612) < 0 && vt.indexOf(fq5612) < 0) return;
           total++;
           if (hits >= 8) return;
           hits++;
@@ -52127,11 +52127,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var mk = readObj388("vp-marks.v1"), g1 = 0;
       Object.keys(mk).forEach(function (id) {
         if (!okId388(id) || !Array.isArray(mk[id])) return;
-        var vt = title388(id).toLowerCase();
+        var vt = window.__vpFoldHi(title388(id));
         mk[id].forEach(function (m) {
           if (!m || typeof m.t !== "number" || !isFinite(m.t)) return;
           var name = typeof m.name === "string" ? m.name : "";
-          if (window.__vpFoldHi(name).indexOf(fq5612) < 0 && vt.indexOf(q) < 0) return;
+          if (window.__vpFoldHi(name).indexOf(fq5612) < 0 && vt.indexOf(fq5612) < 0) return;
           total++;
           if (g1 >= perStore || shown >= cap) return;
           if (!g1) addGroup388("Moments");
@@ -52143,10 +52143,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var tn = readObj388("vp-tnotes306.v1"), g2 = 0;
       Object.keys(tn).forEach(function (id) {
         if (!okId388(id) || !Array.isArray(tn[id])) return;
-        var vt = title388(id).toLowerCase();
+        var vt = window.__vpFoldHi(title388(id));
         tn[id].forEach(function (n) {
           if (!window.__vpNoteUsable8217(n)) return;
-          if (window.__vpFoldHi(n.x).indexOf(fq5612) < 0 && vt.indexOf(q) < 0) return;
+          if (window.__vpFoldHi(n.x).indexOf(fq5612) < 0 && vt.indexOf(fq5612) < 0) return;
           total++;
           if (g2 >= perStore || shown >= cap) return;
           if (!g2) addGroup388("Timed notes");
@@ -52158,8 +52158,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var nt = readObj388("vp-notes.v1"), g3 = 0;
       Object.keys(nt).forEach(function (id) {
         if (!okId388(id) || typeof nt[id] !== "string") return;
-        var vt = title388(id).toLowerCase();
-        if (window.__vpFoldHi(nt[id]).indexOf(fq5612) < 0 && vt.indexOf(q) < 0) return;
+        var vt = window.__vpFoldHi(title388(id));
+        if (window.__vpFoldHi(nt[id]).indexOf(fq5612) < 0 && vt.indexOf(fq5612) < 0) return;
         total++;
         if (g3 >= perStore || shown >= cap) return;
         if (!g3) addGroup388("Notes");
@@ -52169,8 +52169,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var ly = readObj388("vp-lyrics.v1"), g4 = 0;
       Object.keys(ly).forEach(function (id) {
         if (!okId388(id) || typeof ly[id] !== "string") return;
-        var vt = title388(id).toLowerCase();
-        if (window.__vpFoldHi(ly[id]).indexOf(fq5612) < 0 && vt.indexOf(q) < 0) return;
+        var vt = window.__vpFoldHi(title388(id));
+        if (window.__vpFoldHi(ly[id]).indexOf(fq5612) < 0 && vt.indexOf(fq5612) < 0) return;
         total++;
         if (g4 >= perStore || shown >= cap) return;
         if (!g4) addGroup388("Lyrics");
