@@ -6,8 +6,14 @@ require('./round538-harness.cjs')(async({p,c,errors})=>{
 // "This link could not be played. The host may also block playback on other sites. Check the address, then
 // retry this source." - blaming the format and the host's other-site rules for a host that answered 200 with
 // nothing, and telling the person to retry a request the app has already watched answer with nothing, next to
-// a live Retry button. The card names the empty body now and the Retry is disabled with that reason stated,
-// the shape 5576 established for an empty file on disk.
+// a live Retry button. The card named the empty body, and the Retry was disabled with that reason stated - the shape
+// 5576 had established for an empty file on disk.
+// Round 8676 reversed the Retry half of that, and the reversal is the interesting part: 8622 believed a host that
+// answered with nothing would answer with nothing again, so the press could not change anything. That is true of a
+// file on disk (8673 measured a picked File is a snapshot) and false of a link, where the bytes behind an address can
+// change - which is why a link keeps a Retry at all. Measured: the same address served a playable file on the second
+// ask. So the line names the retry now instead of pointing past it, and the Retry is live. What 8622 was right about
+// stays: the card does not blame the host's other-site rules for an empty body.
 // States driven: a link that answers 200 with a zero-byte body, then a link whose transfer is cut mid-file -
 // the cut file must keep its own wording and its Retry, so this cannot become "disable Retry on failure".
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vp-8622-'));
@@ -32,8 +38,8 @@ assert.equal(empty.empty,'1','the app knows the body came back empty');
 assert.match(empty.line,/came back empty/,'the player line names the empty body ('+empty.line+')');
 assert.match(empty.msg,/came back empty/,'and so does the card ('+empty.msg+')');
 assert.doesNotMatch(empty.msg,/host may also block/,'the card does not blame the host\'s other-site rules ('+empty.msg+')');
-assert.doesNotMatch(empty.msg,/retry this source/,'and does not tell the person to retry a request that came back empty ('+empty.msg+')');
-assert.equal(empty.retry,'off','the Retry is disabled because the same request will answer the same way ('+empty.retry+')');
+assert.match(empty.msg,/then retry this source/,'and names the retry that is live beside it ('+empty.msg+')');
+assert.equal(empty.retry,'on','the Retry is live because a host can answer differently (8676) ('+empty.retry+')');
 assert.match(empty.pos,/has not played yet/,'and no position is claimed for a link that never played ('+empty.pos+')');
 await p.evaluate(()=>window.vpPlayUrl('https://q.test/cut.mp4'));
 await p.waitForTimeout(900);
