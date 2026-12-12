@@ -74017,6 +74017,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // doors that replace a list must not disagree about whether they say so.
   function replaceQueue8862(list) {
     var oldList = localFiles.slice(), oldIndex = localIndex, wasPlaying = !vid.paused && !vid.ended;
+    var oldSticky = oldIndex < 0 && failMsg5553 && sessionMsg.textContent === failMsg5553.text ? failMsg5553 : null;
     var kept = {}; list.forEach(function (f) { kept[window.__vpFileKey8857(f)] = 1; });
     var replaced = oldList.filter(function (f) { return !kept[window.__vpFileKey8857(f)]; }).length;
     localFiles = list;
@@ -74028,6 +74029,14 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var note = said.join(" · ");
     if (typeof window.toastUndo !== "function") { toast(note); return; }
     window.toastUndo(note, function () {
+      // Round 8865: an old queue can have rows but no open file (Remove on the active row).
+      // Replacing opened a new source; restoring only the rows left that unrelated source open.
+      if (oldIndex < 0) {
+        stopLocalPlayback5844(); posKey = null; fileLine5555 = null;
+        showFileError3436(false);
+        if (oldSticky) setStickyMsg5570(oldSticky.build, oldSticky.id);
+        else { failMsg5553 = null; sessionMsg.textContent = T(LP_DEF); }
+      }
       localFiles = oldList; localIndex = oldIndex;
       lpPickPaint(); renderLocalQueue(); lpTotalPaint(); updateLocalButtons();
       if (oldIndex >= 0 && oldList[oldIndex]) playLocalAt(oldIndex, wasPlaying);
