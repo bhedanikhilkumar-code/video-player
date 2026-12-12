@@ -11,11 +11,8 @@ require('./round538-harness.cjs')(async({p,c,boot,errors})=>{
 // each on its own pick and its own refusal, asserting the exact sentence on the player's line AND the recovery card,
 // so the two surfaces cannot drift apart again.
 // The third sentence of this family, "This file could not be played. Try a format your browser supports or choose
-// Next file.", is NOT covered here and keeps its old Next-only shape on purpose: an HEVC .mp4 does not reach it
-// (5573 gives HEVC its own sentence naming Safari/Edge and conversion), and the other path into it is a play()
-// rejection that is not NotAllowedError, which could not be produced deterministically. It is a known remaining
-// asymmetry rather than an oversight - the same omission one branch over - and it needs its own round with a fixture
-// that actually reaches it.
+// Next file.", is covered by round 8669: an .mp4 whose container is fine and whose codec the browser refuses reaches
+// it, and HEVC does not (5573 gives HEVC its own sentence). Its other entry is the play() rejection, also driven there.
 // A three-row fixture needs three DISTINCT files: the picker dedupes, so [good, junk, good] collapses to two rows and
 // the middle state silently becomes the last one. one.mp4 and two.mp4 differ in length for that reason.
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vp-8660-'));
