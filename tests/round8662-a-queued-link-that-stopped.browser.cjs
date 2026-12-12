@@ -23,6 +23,8 @@ const OLD_S='This link stopped partway. The transfer ended before the file did, 
 const NEW_S='This link stopped partway. The transfer ended before the file did, so check the connection and retry this source or choose another link.';
 const OLD_C='This source stopped partway. The transfer ended before the file did. Check the connection, then retry this source.';
 const NEW_C='This source stopped partway. The transfer ended before the file did. Check the connection, then retry this source or choose another link.';
+const LAST_S='This link stopped partway. The transfer ended before the file did, so check the connection and retry this source or pick an earlier link.';
+const LAST_C='This source stopped partway. The transfer ended before the file did. Check the connection, then retry this source or pick an earlier link.';
 const st=()=>p.evaluate(()=>{const t=id=>{const e=document.getElementById(id);return e?(e.textContent||'').trim():'';};
   const v=document.getElementById('lpVideo');
   return {session:t('lpSessionMsg'),card:t('recoveryMsg346'),queue:t('mediaQueueMsg347'),
@@ -51,8 +53,8 @@ assert.match(s.queue,/Choose another link/,'the queue box agrees ('+s.queue+')')
 
 s=await shape(['ok8662','cut8662'],1);
 assert.equal(s.prevDisabled,false,'last of two: Prev offered ('+s.prevDisabled+')');
-assert.equal(s.session,NEW_S,'last of two: the player line names the choice ('+s.session+')');
-assert.equal(s.card,NEW_C,'and so does the card ('+s.card+')');
+assert.equal(s.session,LAST_S,'last of two: the player line names the choice ('+s.session+')');
+assert.equal(s.card,LAST_C,'and so does the card ('+s.card+')');
 
 s=await shape(['ok8662','cut8662','ok2-8662'],1);
 assert.equal(s.prevDisabled,false,'middle of three: Prev offered ('+s.prevDisabled+')');
@@ -63,7 +65,7 @@ assert.equal(s.card,NEW_C,'and so does the card ('+s.card+')');
 await p.evaluate(()=>{const k=JSON.parse(localStorage.getItem('vp-prefs.v1')||'{}');k.lang='hi';localStorage.setItem('vp-prefs.v1',JSON.stringify(k));});
 await boot();
 s=await shape(['ok8662','cut8662'],1);
-assert.match(s.session,/दूसरी लिंक चुनें/,'the offer reaches the person in Hindi ('+s.session+')');
+assert.match(s.session,/पिछली लिंक चुनें/,'the offer reaches the person in Hindi, and names an earlier link ('+s.session+')');
 assert.doesNotMatch(s.session,/choose another link/,'and not in English ('+s.session+')');
 console.log('round 8662 ok, console errors:',errors.length);
 });
