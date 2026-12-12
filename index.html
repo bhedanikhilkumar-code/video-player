@@ -74680,7 +74680,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       var m = JSON.parse(localStorage.getItem(PK) || "{}"), t = m[posKey];
       var lenR8812 = (typeof knownLen8812 === "function") ? knownLen8812() : ((isFinite(vid.duration) && vid.duration > 0) ? vid.duration : null);
       if (lenR8812 && window.__vpPosUsable8215(t, lenR8812)) vid.currentTime = t;
-      else if (!lenR8812 && typeof t === "number" && isFinite(t) && t > 0) vid.dataset.pendingRestore8812 = String(t);
+      else if (!lenR8812 && typeof t === "number" && isFinite(t) && t > 0) vid.dataset.pendingRestore8812 = "auto:" + t;
     } catch (e) {}
   });
   vid.addEventListener("timeupdate", function () {
@@ -74879,11 +74879,16 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   }
   function applyPendingRestore8812() {
     if (!vid) return;
-    var pending = parseFloat(vid.dataset.pendingRestore8812);
+    // Round 8838: automatic resume still follows the saved-position rule when duration arrives late.
+    // An explicit playlist opening intentionally keeps its existing clamp behavior.
+    var request8838 = vid.dataset.pendingRestore8812 || "";
+    var auto8838 = request8838.indexOf("auto:") === 0;
+    var pending = parseFloat(auto8838 ? request8838.slice(5) : request8838);
     if (!(isFinite(pending) && pending > 0)) return;
     var known = knownLen8812();
     if (!known) return;
     delete vid.dataset.pendingRestore8812;
+    if (auto8838 && !window.__vpPosUsable8215(pending, known)) return;
     try { vid.currentTime = Math.max(0, Math.min(pending, Math.max(0, known - 0.1))); } catch (err) {}
   }
   ["loadedmetadata", "loadeddata", "canplay", "durationchange"].forEach(function (ev) {

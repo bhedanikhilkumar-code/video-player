@@ -28,7 +28,7 @@ require('./round445-harness.cjs')(async ({ p, pick, errors }) => {
     await pick([{ name: 'Headerless.webm', mimeType: 'video/webm', buffer: fs.readFileSync(file) }]);
     const video = p.locator('#lpVideo');
     assert.equal(await video.evaluate(v => String(v.duration)), 'Infinity');
-    assert.equal(await video.evaluate(v => v.dataset.pendingRestore8812), '8', 'the old position is waiting for a duration');
+    assert.equal(await video.evaluate(v => v.dataset.pendingRestore8812), 'auto:8', 'the saved 8s position is waiting for a duration');
     await p.evaluate(() => {
       const b = document.getElementById('lpSeekBar'), r = b.getBoundingClientRect();
       b.dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + r.width / 2 }));
