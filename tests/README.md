@@ -589,11 +589,19 @@ Fixed, with the reason it was red and the proof it can now fail:
 | `round5554-voice-search-keeps-the-summary.browser.cjs` | red on main since 8431/8432 replaced a sentence - the same sentence as `round5551`, in another pin. Reported fixed by worker 5, still listed until this lane runs it green | worker 5 |
 | `round5557-chip-only-when-a-match-exists.browser.cjs` | the third pin from the same sentence change (8431/8432), never on this list before because nobody had run it | worker 5, reported fixed; this lane runs it before dropping it |
 
-A sentence census, done once rather than a pin at a time: `grep -l "Nothing matches. Try another word."
-tests/*.cjs` finds **14** files, and the broader `grep -l "Nothing matches" tests/*.cjs` finds **27** - the
-number depends on the pattern, which is why the pattern is written down here. Worker 5 reports 17 hits for
-its own version of the sweep and three stale (5551, 5554, 5557); this lane reproduces 14 and 27 for the two
-patterns above, and records both rather than adopting a number it cannot reproduce.
+A sentence census, done once rather than a pin at a time - three numbers at three widths, each with the
+pattern that regenerates it:
+
+| pattern | width | files |
+| --- | --- | --- |
+| `grep -rln "Try another word" tests/*.cjs` | substring, top-level tests, index.html not searched | 17 |
+| `grep -rlF "Nothing matches. Try another word." tests/*.cjs` | the exact sentence | 14 |
+| `grep -l 'assert.*Nothing matches. Try another word.' tests/*.cjs` | the sentence on an assert line | 9 (8 browser pins and the static `round8443`) |
+
+The third is the number that answers "how many tests break if this sentence changes again", and it is the
+one to quote: of those 9, three were stale (5551, 5554, 5557). The other five files mention the sentence
+without pinning it - inside a longer expected string, in a comment, or asserting it is no longer printed.
+Record the pattern and the width with every count; a count alone is a fact with an expiry date.
 
 A cheap measure of the wider problem, run once: of 6007 test files, **none**
 carry neither an assertion nor a failure path once helper modules and the several
