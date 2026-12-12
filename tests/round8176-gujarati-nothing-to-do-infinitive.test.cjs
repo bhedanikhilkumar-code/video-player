@@ -29,7 +29,9 @@ const lineOf = (i) => src.slice(0, i).split('\n').length;
 const RULES = [
   {
     name: 'nothing-to-do infinitive',
-    bad: /કરવાં/g,
+    // The construction, not the word: "કરવાં" is right with a plural subject ("કરવાં જોઈએ"), so a rule on the
+    // bare form would fire on correct text - and a guard that reports correct lines gets switched off.
+    bad: /કરવાં કંઈ/g,
     why: 'before "કંઈ નથી" the infinitive is "કરવા"; "કરવાં" belongs with a plural subject',
   },
   {
@@ -52,7 +54,9 @@ const RULES = [
   },
   {
     name: 'Watch later',
-    bad: /બાદમાં|પછી-જુઓ/g,
+    // The feature's name in the wrong spellings, not the bare word: "બાદમાં" on its own is an ordinary "later"
+    // ("બાદમાં જોઈશું"), so a rule on the bare word would fire on correct text.
+    bad: /બાદમાં[ -]જુઓ|પછી-જુઓ/g,
     why: 'the chip the reader taps says "પછી જુઓ", and 162 other rows use it; a second name for the same feature '
       + 'leaves the reader looking for a control nobody shows them (round 8178)',
   },
