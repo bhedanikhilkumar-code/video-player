@@ -7,8 +7,10 @@
      - "હતીને" and "હતીઓ" where the word for a list row belongs, plus "ચિત્તુકડી" for the tidy-up chips: the
        history-pin line and the "that day only has kept rows" line were unreadable (round 8177). The word the
        rest of the app uses for a row is "પંક્તિ" / "પંક્તિઓ".
-     - "બાદમાં જુઓ" where Watch later is meant: six rows named the feature with a phrase no button shows, while
-       the chip and 162 other rows say "પછી જુઓ" (round 8178).
+     - "બાદમાં જુઓ" or a hyphenated "પછી-જુઓ" where Watch later is meant: six rows named the feature with a
+       phrase no button shows, and two more wrote it as a compound inside a sentence, while the chip and 162
+       other rows say "પછી જુઓ" (rounds 8178 and 8179). The rule covers every form of the wrong name, because
+       the next row to use one would otherwise reintroduce it.
    Scope, because a source check is easy to over-trust: this proves no Gujarati string in index.html uses these
    forms. It does not prove rendering, and it is not a grammar checker - a wrong form that is not in this table
    passes. New rules belong in the table with their reason, not in a second check.
@@ -40,7 +42,7 @@ const RULES = [
   },
   {
     name: 'Watch later',
-    bad: /બાદમાં જુઓ/g,
+    bad: /બાદમાં|પછી-જુઓ/g,
     why: 'the chip the reader taps says "પછી જુઓ", and 162 other rows use it; a second name for the same feature '
       + 'leaves the reader looking for a control nobody shows them (round 8178)',
   },
