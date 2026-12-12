@@ -74802,7 +74802,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     done[posKey] = 1;
     var ks = Object.keys(done);
     while (ks.length > 200) delete done[ks.shift()];
-    try { localStorage.setItem(EMB_KEY, JSON.stringify(done)); } catch (e) {}
+    // Round 8250: a refused claim was silent, so the deletion did not stick and the chapters came back on the next
+    // play with nothing said - the gap 8231 closed for the chapter list itself. It reports the refused write now.
+    try { localStorage.setItem(EMB_KEY, JSON.stringify(done)); } catch (e) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW) {} }
     return false;
   };
   // Round 8819: the chapter list was the last clock in the local player that counted past an hour in minutes.
