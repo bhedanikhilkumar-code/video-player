@@ -11,6 +11,18 @@
 // The negative control at the end re-arms a flat teal .btn at ID specificity and requires the measurement to fall under
 // 4.5, so the instrument is shown able to see the defect before the matrix is trusted.
 //
+// WHY THIS REPLACES tests/round8354w4-os-contrast-guard.test.cjs, which is deleted here: the older guard measured two
+// states and sampled the whole element box; this one measures four states and samples the union of the text node's
+// client rects, which is the only colour a text-contrast number can honestly be about (whole-box sampling read #loadBtn
+// at 2.08:1 against a highlight the label never sits on). One assertion is WEAKER here and it is stated rather than
+// dropped: 8354 required every target's OS-contrast cell to be no worse than its own feature-off cell, this requires it
+// for .btn only, with half a ratio point of tolerance, because the OS block also sets border-width: 2px and that shifts
+// the sampled glyph band by a pixel (4.76 -> 4.63 measured). Every other target is held to its AA threshold alone.
+//
+// And the lesson that produced the four states, in one sentence, because it cost three rounds: a probe that sets a
+// stability class is measuring the state that class produces, not the state the person sees - every button measurement
+// from 8343 to 8354 ran with low-fx on, and low-fx deletes the ::before sheen that was failing.
+//
 // Two exclusions, stated rather than silently skipped: .site-head .brand and #linkHeading paint their text with a
 // gradient fill and a transparent fill colour when their animation is at rest, which this method reads as 1.00 against
 // their own background. Instrument limit, not a finding.
