@@ -39,8 +39,13 @@ crash listener and chrome RSS sampled every two seconds showed no crash event,
 no signal, no disconnect before the harness's own close, and a peak of 646 MB
 of the box's 1993. Give these files 400 seconds and read the line they print.
 Any timeout under about 400 seconds is a known-insufficient window, not a
-verdict, and no file should be called cannot-complete-here until it has had one
-run at 400 seconds or more.
+verdict, and no file should be called cannot-complete-here until it had one run
+at 400 seconds or more. The same rule one level down: `page.screenshot` carries
+Playwright's 8-second default, and 3575w4 died twice on a TimeoutError at that
+exact line while the identical call on the same control took 1.8 seconds in
+isolation. A timeout whose value is shorter than the work is the instrument
+failing, not the app - the helper now gives the shot 30 seconds and retries
+instead of failing the file.
 
 **Slice source text by function boundaries, and assert what you got.** Two node
 tests read functions out of `index.html` by position and both had been reporting
@@ -259,6 +264,23 @@ out. Record every toast in the window and assert on the set, not the last one.
 save is caught by `__vpImportSnap`, which removes the key and repaints silently,
 so someone who expected an Undo simply does not see one. This is a known gap,
 recorded so it is not rediscovered as a new finding.
+
+**A fixture that depends on position must be asserted to have the length it
+assumes.** The picker dedupes identical files, so a queue fixture built from
+[good, junk, good] silently becomes a two-row queue and you measure the wrong
+shape while believing you measured the middle of a batch. Use three distinct
+files when you need three rows, and assert the count before the measurement -
+otherwise the measurement is of whatever the app built.
+
+**Check the whole exclusion set before calling a control unreachable.** Disabled,
+the tabindex attribute and its computed value, an inert ancestor, an
+aria-hidden ancestor, computed display and visibility on the element and every
+ancestor, and content-visibility on any ancestor. A disabled button reports
+tabIndex 0 from the IDL and cannot be focused: a reachability sweep's first
+bucket listed 261 "visible, focusable, never visited" controls, every one of
+them disabled, and the count went to zero once that field was checked. A
+missing field does not give a smaller number, it gives a finding that looks real
+until the next check.
 
 **Before reporting "no effect", check the instrument.** Three probes in one night
 reported that a control did nothing when the probe was the problem: a synthetic
