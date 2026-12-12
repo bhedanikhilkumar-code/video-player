@@ -41,7 +41,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   await p.waitForTimeout(700);
   const fs = await st();
   assert.equal(fs.fs, true, 'the chip takes the video full screen');
-  assert.equal(fs.fsId, 'lpVideo', `and it is the video that is full screen (${fs.fsId})`);
+  assert.equal(fs.fsId, 'lpFullWrap', `and the full-screen element is the wrapper that holds the video (${fs.fsId})`);
   assert.ok(fs.vid.w === fs.iw && fs.vid.h === fs.ih, `the video fills the screen (${JSON.stringify(fs.vid)})`);
   await p.evaluate(() => document.exitFullscreen());
   await p.waitForTimeout(800);
