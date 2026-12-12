@@ -73476,7 +73476,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // playing stops playback rather than keeping a source the list no longer holds - a local file cannot be
   // re-fetched, so the queue's "the player still holds it" would be a promise this list cannot keep.
   function stopLocalPlayback5844() {
-    saveLocalPositionNow(); vid.pause();
+    saveLocalPositionNow(); releaseLocalMediaSession8831(); vid.pause();
     if (document.pictureInPictureElement === vid && document.exitPictureInPicture) document.exitPictureInPicture().catch(function () {});
     thumbVid.pause(); thumbVid.removeAttribute("src"); thumbVid.load(); thumbOk = false; lpThumb.hidden = true; lpSeekWrap.hidden = true;
     delete vid.dataset.fileName276; vid.removeAttribute("src"); vid.load();
@@ -73968,9 +73968,20 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     },{once:true});
   };
   function mediaAction(name, fn) { if (session) try { session.setActionHandler(name, fn); } catch(e) {} }
+  // Round 8831: releasing the local source releases its OS controls as well. The picked files may
+  // still be in the queue, but ownership is claimed again only when a source starts playing.
+  function releaseLocalMediaSession8831() {
+    if (!localSessionOwned443) return;
+    localSessionOwned443 = false;
+    if (!session) return;
+    session.metadata = null;
+    session.playbackState = "none";
+    ["play", "pause", "previoustrack", "nexttrack", "seekbackward", "seekforward", "seekto"].forEach(function(name) { mediaAction(name, null); });
+    try { if (session.setPositionState) session.setPositionState(); } catch(e) {}
+  }
   var lastPosState = 0;
   function updatePosState(force) {
-    if (!session || !session.setPositionState) return;
+    if (!localSessionOwned443 || !session || !session.setPositionState) return;
     var now = Date.now();
     if (!force && now - lastPosState < 900) return;
     lastPosState = now;
@@ -74018,7 +74029,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   vid.addEventListener("play",claimLocalSession);
   vid.addEventListener("timeupdate", function () { updatePosState(false); });
   ["seeked", "ratechange", "durationchange", "play", "pause"].forEach(function (ev) { vid.addEventListener(ev, function () { updatePosState(true); }); });
-  vid.addEventListener("pause",function(){if(session)session.playbackState="paused";});
+  vid.addEventListener("pause",function(){if(localSessionOwned443 && session)session.playbackState="paused";});
   vid.addEventListener("ended",function(){if(window.__vpSleepStopped300){window.__vpSleepStopped300=false;if(session)session.playbackState="none";return;}if(typeof loopB!=="undefined" && loopB!==null)return;if(lp.lrepeat===2&&localFiles.length&&localIndex>=0){vid.currentTime=0;localPlay();}else if(lp.lshuffle&&localFiles.length>1)localStep(1);else if(localIndex>=0&&localIndex<localFiles.length-1)localStep(1);else if(lp.lrepeat&&localFiles.length)playLocalAt(0,true);else if(session)session.playbackState="none";});
   // Round 5553: these failure lines were written once, in whatever language was on screen
   // when the file failed, and never repainted. Switching language afterwards left the one
