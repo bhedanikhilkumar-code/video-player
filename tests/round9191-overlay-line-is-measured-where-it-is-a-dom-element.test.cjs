@@ -17,7 +17,7 @@ const path = require('node:path');
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot();
-  await p.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());
+  await p.locator('#lpFile').setInputFiles(path.join(__dirname, 'round9192-dark-frame.mp4'));
   await p.waitForFunction(() => window.lpVideo && lpVideo.readyState >= 2);
   await p.locator('#subFile314').setInputFiles(path.join(__dirname, 'round9152-three-lines.vtt'));
   await p.waitForTimeout(1200);
