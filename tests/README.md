@@ -291,6 +291,26 @@ not-a-media sentence), because the browser fails before playback is asked for.
 The silent case is only the one where the browser neither starts nor errors, and
 the app is reporting what the browser tells it.
 
+**A card's single winner must be counted, not chosen by iteration order.** Four lines
+on the Watch stats card named "the" winner while two entries held exactly the same
+figure: the most replayed video (8530), the peak hour (8532), the best day (8534) and
+the day part under the hour chart (8535). All four were the same code shape -
+`if (x > best) best = x` with a strict `>`, which keeps the first of a tie - and the
+sentence beside it then named one entry as the winner. The rule is one sentence: a tie
+is counted and said, and a single winner is still named by its own date, hour or title.
+Two parts a reader gets wrong. The tie wording has to work in all three languages,
+because it is a label plus a short list in a table row and not a sentence whose grammar
+can change, so give every word its own key and render it in Hindi and Gujarati with a
+real tie before believing it. And a genuinely lower value must stay out of the tie
+list: two hours at 300 s are a tie while a third at 299 s is not part of it, so do not
+"fix" a tie by widening the comparison.
+
+**Closing a defect that read the wrong copy of the data is two jobs.** The insights
+average read `vp-stats.v1` straight out of storage while the card drew from the pruned
+copy, so it averaged days the panel had already dropped (8533). The fix was one line;
+the close was a grep for every other reader of that key, which proved that line was the
+only one. Fix the line, then find out whether the class has other members.
+
 **Before reporting "no effect", check the instrument.** Three probes in one night
 reported that a control did nothing when the probe was the problem: a synthetic
 touch event that cannot engage `:active`, a control inside a closed `<details>`
