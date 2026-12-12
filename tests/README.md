@@ -717,6 +717,13 @@ sweep, the red arrives with its own explanation already written: the pin names
 what it expected and what it got. Treat a red on main as a lead, and let the pin
 say whether it is a stale sentence or a real regression.
 
+**The rule bites the round that writes it.** Round 8546 changed a count's wording and wrote a pin
+for the wording it shipped - `Average per play: 1 min · 4 plays`. Round 8547 gave that same count
+its source word hours later, and 8546's pin went stale on the day it was written, by the lane that
+wrote it. A round that changes the wording of a count greps for the old wording before it merges,
+and that includes the test the same round just added: the pin is the last reader to be updated,
+not the first, because it is written against the sentence the round is still changing.
+
 **A header that names a rule is a claim the code has to keep.** Round 7533 stopped the
 spreadsheet writing a row for a day or an hour with no whole second, and its header said the
 video rows already followed the same rule from round 3484. Round 3484 had changed the saved
