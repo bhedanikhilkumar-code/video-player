@@ -25,6 +25,15 @@
  * was measured on. The counts below are anchored to 194b71e, the merge of round 8352, the tree the last sweep ran on.
  * They are here so a rerun does not report old news, not to be quoted as current.
  *
+ * AN INDICATOR DRAWN WITH ONE PROPERTY IS AT THE MERCY OF EVERY MODE THAT REMOVES IT. The finder's landing flash was a
+ * box-shadow and nothing else, and three modes took it away by three different mechanisms: a runtime component rule that
+ * outranked it in low-fx (8370), an !important component rule at higher specificity in the app's high-contrast class
+ * (8372), and forced colours, which drops box-shadow outright (8373). One consequence for all three: for those people the
+ * finder marked nothing at all, and nothing in the app reported it. Draw an indicator with a property the mode does not
+ * remove - an outline drawn inside the element's edge - and measure it in every state, because the state nobody tested is
+ * the one that is blank. In forced colours use the system Highlight colour rather than the app's own: the person has
+ * chosen a palette and a fixed brand colour fights it.
+ *
  * "THE CLASS IS APPLIED" AND "THE CLASS IS WINNING" ARE DIFFERENT CLAIMS. This app builds a lot of its own CSS into
  * <style> elements at runtime, and those rules come after the ones in index.html, so a component rule can reset a
  * transient indicator's box-shadow to none without touching its class. Round 8370: the finder's landing flash painted 0
