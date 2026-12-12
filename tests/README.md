@@ -530,3 +530,12 @@ syntax - patches carrying CSS comments inside JS strings whose text included
 catches both, and the sweep is what distinguishes "my patch" from "the box",
 which is its whole point. A boot timeout is contention only after the sweep is
 clean. This sits next to the boot-signal rule.
+
+**A layout claim computed from one rule is a claim about the sheet, not about
+the page.** A bar was reported as overflowing from a single rule's min-content
+arithmetic; a later `@media (max-width:480px)` block in the same sheet already
+turns it into a centred column, so there was no defect and no round. The rule
+that was read was true - the page was fine. Name every rule that touches the
+element, including later media queries in the same block, or say plainly that you
+read one. This belongs with paint-is-the-measurement: the same mistake in another
+medium, reasoning about a value instead of looking at the result.
