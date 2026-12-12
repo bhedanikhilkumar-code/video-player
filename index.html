@@ -20333,6 +20333,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     ["vp-lp.v1", "vp-lp-pos.v1", "vp-lphist.v1", "vp-playback-cues.v1", "vp-ytcues.v1", "vp-lpview.v1", "vp-chapters.v1", "vp-suboff.v1", "vp-suboff314.v1", "vp-ctl-use.v1", "vp-search-hist.v1", "vp-chanmap.v1", "vp-focus.v1", "vp-scratch.v1", "vp-flip.v1", "vp-keymap.v1", "vp-tags.v1", "vp-plan.v1", "vp-review.v1", "vp-today.v1", "vp-saved-searches.v1", "vp-media-shelf346.v1", "vp-media-progress347.v1", "vp-media-collections349.v1", "vp-circuit-presets421.v1", "vp-interval-routines440.v1", "vp-offline-sessions435.v1", "vp-plresume.v1", "vp-recall.v1", "vp-activity.v1", "vp-smart.v1", "vp-profiles.v1", "vp-chintro.v1", "vp-abmem.v1", "vp-abmem.v1.o", "vp-speedmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-zoommem.v1.o", "vp-sections.v1", "vp-recent-hide.v1", "vp-resume.v1", "vp-lyrics-ui.v1", "vp-vnotes.v1", "vp-vphotos.v1", "vp-tnotes306.v1", "vp-archive388.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-pal-recent.v1", "vp-pal-pins.v1", "vp-remind517.v1", "vp-hsort5654.v1", "vp-lensort5645.v1", "vp-qsort5648.v1", "vp-sortaz5646.v1", "vp-favdir5655.v1", "vp-qdir5655.v1", "vp-ldir5655.v1"].forEach(function (k) {
       try { var v = localStorage.getItem(k); if (v !== null) data.settings[k] = JSON.parse(v); } catch (e) {}
     });
+    // Round 8854: the export wrote the chapters store exactly as it sat on the device, so a key no reader can address
+    // (an older backup planted one, or a device where the cleaner never ran) rode the file and the line below counted
+    // it. The file carries only the sets a reader could open, the same rule the cleaner and the Check card use.
+    try { if (data.settings && data.settings["vp-chapters.v1"]) data.settings["vp-chapters.v1"] = window.__vpCleanChapters3301(data.settings["vp-chapters.v1"]); } catch (eChX8854) {}
     // Round 8248: the markers that keep a deleted embedded chapter deleted rode no backup, so a restore on a new
     // device re-imported chapters the person had deleted - round 584's complaint one surface further out. One key
     // per file, 200 at most, so it costs a few kilobytes.
@@ -20403,7 +20407,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
     // chapters, per-file settings, tags, saved searches, the scratch pad, palette picks, restore points and the
     // offline inbox went into the file without a word - the same half-promise the restore side closed in 7642 to
     // 7648. Each is counted from the file itself, so the summary and the restore line name the same stores.
-    var incCount7649 = function (k) {
+    var incCount7649 = function (k, keyOk) {
       var v = null;
       try {
         if (data.settings && data.settings[k] !== undefined) v = data.settings[k];
@@ -20411,11 +20415,13 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       } catch (eInc7649) { v = null; }
       if (!v) return 0;
       if (Array.isArray(v)) return v.length;
-      return typeof v === "object" ? Object.keys(v).length : 0;
+      if (typeof v !== "object") return 0;
+      var ks = Object.keys(v);
+      return keyOk ? ks.filter(keyOk).length : ks.length;
     };
     var nVm7649 = incCount7649("vmem");
     if (nVm7649) libBackupMsg.textContent += " " + T("Per-file memories") + " " + T("included: ") + nVm7649 + ".";
-    var nCh7649 = incCount7649("vp-chapters.v1");
+    var nCh7649 = incCount7649("vp-chapters.v1", window.__vpChKeyOk3301); /* Round 8854: count the chapter sets a reader could open, the same rule the cleaner and the Check card use */
     if (nCh7649) libBackupMsg.textContent += " " + T("Chapters") + " " + T("included: ") + nCh7649 + ".";
     var nSp7649 = incCount7649("vp-lpspeeds.v1");
     if (nSp7649) libBackupMsg.textContent += " " + T("Speed per file") + " " + T("included: ") + nSp7649 + ".";
