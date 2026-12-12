@@ -4644,6 +4644,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "min": ["मि", "મિ"],
    "Nothing counted yet. Watch a video and your stats appear here.": ["अभी कुछ नहीं गिना गया. वीडियो देखें और आपके आंकड़े यहां आएंगे.", "હજી કંઈ ગણાયું નથી. વીડિયો જુઓ અને તમારા આંકડા અહીં આવશે."],
    "Today": ["आज", "આજ"],
+   // Round 8555: the goal line and the today strip both opened with "Today:", and both floor their figure
+   // (8528) while the card's own Today line rounds (7515) - so the card showed "Today: 1 hr" and, under it,
+   // "Today: 59 min / 1 hr (99%)". Two numbers under one word, one screen apart, and the rounding rule that
+   // explains the gap was nowhere on screen. The goal lines name their own question now.
+   "Today's goal": ["आज का लक्ष्य", "આજનું લક્ષ્ય"],
    "Watch time, last 7 days: ": ["देखने का समय, पिछले 7 दिन: ", "જોવાનો સમય, છેલ્લા 7 દિવસ: "],
    "Watch calendar": ["देखने का कैलेंडर", "જોવાનું કેલેન્ડર"],
    "last 14 weeks": ["पिछले 14 हफ़्ते", "છેલ્લા 14 અઠવાડિયા"],
@@ -22820,7 +22825,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // Round 3478 fix: with nothing watched today the goal line read "Today: 0 sec / 15 min (0%)" while
     // the Today line right above it says "No watching" - the same "0 sec" round 3445 removed from the
     // week line. An empty day says "No watching" here too.
-    status.textContent = T("Today") + ": " + (today > 0 ? fmtWatchFloor8528(today) : T("No watching")) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + (st2i8552.capped ? T("at least") + " " : "") + st2 + " " + T("day goal streak") : "") /* Round 3429: one streak, so "26 day streak" */ + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
+    status.textContent = T("Today's goal") + ": " + (today > 0 ? fmtWatchFloor8528(today) : T("No watching")) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + (st2i8552.capped ? T("at least") + " " : "") + st2 + " " + T("day goal streak") : "") /* Round 3429: one streak, so "26 day streak" */ + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
   }
   (function () {
     var chips = $("goalChips"); if (!chips) return;
@@ -29124,7 +29129,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // a 15 min goal read "Today: 15 min / 15 min" while the card beside it read "30 min / 15
       // min" - the capped figure round 3420 removed from the card's goal line. The strip shows
       // the time actually watched; the percentage still stops at 100%.
-      txt = T("Today") + ": " + fmtWatchFloor8528(tSecs) + " / " + fmtWatch(need) + " (" + pct + "%)";
+      txt = T("Today's goal") + ": " + fmtWatchFloor8528(tSecs) + " / " + fmtWatch(need) + " (" + pct + "%)";
       if (tSecs >= need) txt += " \u00b7 " + T("Goal reached!");
       var st2i8552s = goalStreakInfo8552(g), st2 = st2i8552s.n;
       if (st2 > 0) txt += " · 🔥 " + (st2i8552s.capped ? T("at least") + " " : "") + st2 + " " + T("day goal streak");
