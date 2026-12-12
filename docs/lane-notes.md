@@ -52,3 +52,18 @@ The standing check for that direction is `tests/round8269-every-reset-setting-ri
 it reads the reset list and the export arrays out of `index.html`, exempts the stores exported under
 another name with a reason each, and fails on a store the reset clears that no export names. Add your
 store's exemption there with its reason, or it will be reported as lost.
+
+## The language sweep
+
+`tests/round9155-visible-english-leaves.test.cjs` loads the page in Hindi and in Gujarati and reports
+any element **on screen** whose visible text still holds two or more Latin words. Requiring a rendered
+rect is what turns it from a list of suspicions into a list of defects: the first version of this sweep
+flagged 22 elements and all but one were invisible.
+
+Legitimate English lives in `tests/visible-english-allow.cjs`, one entry per word with its reason - a
+value a person types or reads literally (a URL, a file's column names, a key name, a unit) or a brand.
+Add an entry only when the reason fits one of those; if the word is a sentence, translate it instead.
+
+The guard runs a negative control first, so a detector that stopped seeing English cannot pass by
+finding nothing, and it was checked against the commit before round 9154, where it reports the storage
+hint - the defect that round fixed.
