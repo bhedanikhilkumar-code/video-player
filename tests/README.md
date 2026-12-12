@@ -501,3 +501,13 @@ it from the graph: the PR head, the merge sha, `rev-list --merges <merge>^1..<me
 equal to 1, and the merge's parents being the new base and the PR head. This sits
 next to the retry rule as the same trap from the other side: the null/200 retry
 taught us to look, this teaches what to look at.
+
+**On a transparent element the contrast number is a property of the backdrop,
+not of the text.** The same chip read 15.56 four times in one run and 6.76 in
+another - an 8.8-point swing that looked like instrument noise and was the surface
+changing underneath it. For a transparent element, measure every surface the app
+can actually put behind it and report the worst, knowing which direction is worst
+for that ink: for dark text the darkest surface, for light text the lightest. Pure
+black or pure white is not a bound if the app cannot produce it there. This
+belongs with the paint-is-the-measurement rule - a number means nothing until the
+thing it was measured against is named.
