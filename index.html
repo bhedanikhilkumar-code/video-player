@@ -1880,6 +1880,13 @@ video::cue { background: rgba(0,0,0,.55); color: #fff; text-shadow: 0 1px 2px rg
 :root.lp-cc-l video::cue { font-size: 1.4rem; }
 :root.lp-bg-none video::cue { background: transparent; text-shadow: 0 0 3px #000, 0 0 3px #000, 1px 1px 2px #000, -1px -1px 2px #000; }
 :root.lp-bg-solid video::cue { background: #000; text-shadow: none; }
+/* Round 9245 (w2): High contrast and the operating system's stronger-contrast setting reached the app's own caption
+   bar and the YouTube cue box, but never the captions the browser draws from a <track> - those kept the default
+   translucent black behind them, so the mode that exists to make text legible skipped exactly the captions a person
+   loads themselves. An explicit background choice (the "no background" and "solid" classes above) still wins, because
+   that is the person's own pick. */
+html.high-contrast video::cue { background: #000; color: #fff; text-shadow: none; }
+@media (prefers-contrast: more) { video::cue { background: #000; color: #fff; text-shadow: none; } }
 #lpSubBgs { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
 </style>
 <style id="seek-preview">
