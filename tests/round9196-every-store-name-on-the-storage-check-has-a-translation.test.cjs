@@ -5,8 +5,10 @@
 // translation table stays English while everything around it changes language.
 //
 // Two halves. The static half reads the names map and the translation table out of index.html and fails
-// naming the value that has no row. The live half opens the card on a Hindi page and fails on any English
-// word left in it, so a name that has a row but is never reached is caught too.
+// naming the value that has no row. The live half opens the card on a Hindi page with the five rows seeded,
+// and for each row asks the three questions a translated name can fail: is it still the English name, does it
+// show a raw key, and does it hold Latin text outside a short declared list. The list is checked from both
+// sides, so an entry nobody uses fails as well as a name that is missing one.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -27,24 +29,61 @@ assert.deepEqual(untranslated, [], 'every name on the storage check has a transl
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot();
-  await p.evaluate(() => {
+  // The five rows the card shows, and the store each one came from. The sizes are set here because the card
+  // lists the biggest stores first: a row can only be checked against the store it is a row for, so the
+  // seeding fixes which five rows appear instead of leaving that to whatever this device happens to hold.
+  const SEED = [
+    ['vp-abmem.v1', 'A-B loop memory', 20000],
+    ['vp-sortaz5646.v1', 'A-Z sort', 18000],
+    ['vp-dl-mp3', 'Download as MP3', 16000],
+    ['vp-dl-mp3q', 'MP3 quality', 14000],
+    ['vp-speedmem.v1', 'Speed memory', 12000],
+  ];
+  await p.evaluate((seed) => {
     const k = 'vp-prefs.v1', v = JSON.parse(localStorage.getItem(k) || '{}');
     v.lang = 'hi'; v.langPick360 = true; localStorage.setItem(k, JSON.stringify(v));
-    ['vp-speedmem.v1', 'vp-lock288.v1', 'vp-dl-mp3', 'vp-keymap.v1', 'vp-zoom.v1']
-      .forEach((x) => localStorage.setItem(x, JSON.stringify({ s: 'x'.repeat(300) })));
-  });
+    seed.forEach(([key, , n]) => localStorage.setItem(key, JSON.stringify({ s: 'x'.repeat(n) })));
+  }, SEED);
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 });
   await p.evaluate(() => { const b = document.getElementById('storChkBtn'); b.scrollIntoView(); b.click(); });
   await p.waitForTimeout(800);
 
-  const text = await p.evaluate(() => document.getElementById('storChkPanel').textContent.replace(/\s+/g, ' ').trim());
-  assert.ok(/सबसे बड़े हिस्से/.test(text), 'the card is in Hindi (' + text.slice(0, 60) + ')');
-  // "KB", "MB" and "A-B" are units and a name a person reads literally; anything else Latin is a miss.
-  const latin = (text.match(/[A-Za-z][A-Za-z' -]{2,}/g) || [])
-    .map((s) => s.trim())
-    .filter((s) => !/^(KB|MB|A-B|A-Z)$/.test(s));
-  assert.deepEqual(latin, [], 'no English name is left on the card (' + latin.join(' | ') + ')');
+  const panel = await p.evaluate(() => ({
+    text: document.getElementById('storChkPanel').textContent.replace(/\s+/g, ' ').trim(),
+    rows: [...document.querySelectorAll('#storChkPanel .bin-row')].map((r) => ({
+      name: r.querySelector('.bin-t').textContent.trim(),
+      size: r.lastElementChild.textContent.trim(),
+    })),
+  }));
+  assert.ok(/सबसे बड़े हिस्से/.test(panel.text), 'the card is in Hindi (' + panel.text.slice(0, 60) + ')');
+  assert.equal(panel.rows.length, SEED.length, 'the card listed the seeded stores, one row each');
+
+  // Three ways a row can be wrong, each checked against the store that row is for so the failure names the
+  // store rather than showing a pile of Latin letters. A name is not translated by being short, so the
+  // question is never "how much Latin is left" but "is this the English name, a raw key, or a word we said
+  // stays Latin".
+  const LITERAL = new Map([
+    ['A-B', 'the A-B loop keeps its letters in the translations'],
+    ['A-Z', 'the A-Z order keeps its letters in the translations'],
+    ['MP3', 'a format name, read as MP3 in both languages'],
+  ]);
+  const stillEnglish = [], rawKey = [], unlisted = [], seen = new Set();
+  const tokensOf = (text) => (text.match(/[A-Za-z][A-Za-z0-9' -]*/g) || []).map((t) => t.trim());
+  panel.rows.forEach((row, i) => {
+    const [key, english] = SEED[i];
+    if (row.name === english) stillEnglish.push(key + ' reads "' + english + '"');
+    if (row.name.indexOf('(vp-') >= 0) rawKey.push(row.name);
+    tokensOf(row.name).forEach((t) => { seen.add(t); if (!LITERAL.has(t)) unlisted.push(key + ' reads "' + t + '"'); });
+  });
+  assert.deepEqual(stillEnglish, [], 'no row still reads its English name: ' + stillEnglish.join(' | '));
+  assert.deepEqual(rawKey, [], 'no row shows a raw key instead of a name: ' + rawKey.join(' | '));
+  assert.deepEqual(unlisted, [], 'no Latin text outside the declared list is left in a name: ' + unlisted.join(' | '));
+
+  // The list is only honest while each entry still appears: an entry nobody uses is an exemption a later
+  // untranslated name could hide behind. The rows are seeded, so this does not depend on the device.
+  const stale = [...LITERAL.keys()].filter((t) => !seen.has(t));
+  assert.deepEqual(stale, [], 'every declared literal still appears in a name; stale entries: ' + stale.join(', '));
 
   assert.deepEqual(errors, []);
   console.log('PASS every store name on the storage check is translated');
