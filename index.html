@@ -5589,6 +5589,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     toastEl.appendChild(b);
     // The Undo button joins after toast() has already sized the note.
     fitNote3392();
+    return b;
   }
   // Download controls live outside this closure and need the same Undo helper.
   window.vpToastUndo = toastUndo;
@@ -73576,6 +73577,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (window.__vpSpeedHud) window.__vpSpeedHud(r);
   });
   function show(url, local) {
+    if (!local) discardClearUndo8839();
     cancelPendingFrac8832();
     delete vid.dataset.fileName276; delete vid.dataset.fileModified7544;
     if (curUrl && curUrl.indexOf("blob:") === 0) URL.revokeObjectURL(curUrl);
@@ -73586,6 +73588,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // Round 303 new 1 hook: the direct-link row lives in the main closure (where TR_MSG
   // is reachable); it plays through this one bridge so the real show() path is used.
   window.__lpShowUrl303 = function (u) { try { if (!window.vpPlayUrl) return false; window.vpPlayUrl(u); return true; } catch (e) { return false; } };
+  var clearUndo8839 = null;
+  function discardClearUndo8839() {
+    if (clearUndo8839) clearUndo8839.remove();
+    clearUndo8839 = null;
+  }
   var posKey = null, lastPos = 0;
   var localFiles = [], localIndex = -1, localSessionOwned443 = false, session = "mediaSession" in navigator ? navigator.mediaSession : null;
   var sessionMsg = $("lpSessionMsg");
@@ -73855,15 +73862,26 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     clearBtn.addEventListener("click", function () {
       var keep = localIndex >= 0 ? localFiles[localIndex] : null, dropped = localFiles.length - (keep ? 1 : 0);
       if (!dropped) { toast(T(keep ? "Only the playing file is left in the selection." : "Choose files first, then clear them.")); return; }
-      var old = localFiles.slice(), oldIndex = localIndex;
+      discardClearUndo8839();
+      var removed8839 = localFiles.map(function (f, i) { return {file: f, index: i}; }).filter(function (row) { return row.file !== keep; });
       localFiles = keep ? [keep] : []; localIndex = keep ? 0 : -1;
       // Round 8836: this only edits the queue. The position line repaints if it is still showing,
       // while a message about the unchanged source (such as Finished) keeps the status line.
       lpPickPaint(); renderLocalQueue(); lpTotalPaint(); updateLocalButtons();
       var said = keep ? T(dropped === 1 ? "Cleared 1 other file. The playing file stays open." : "Cleared {n} other files. The playing file stays open.").replace("{n}", String(dropped))
                       : T("Cleared {n} files.").replace("{n}", String(dropped));
-      window.toastUndo(said, function () {
-        localFiles = old; localIndex = oldIndex;
+      // Round 8839: reverse only Clear, not later additions or a later choice of open file.
+      clearUndo8839 = window.toastUndo(said, function () {
+        clearUndo8839 = null;
+        var open = localFiles[localIndex], restored = localFiles.slice();
+        var keys = new Set(restored.map(window.__vpFileKey8857));
+        removed8839.forEach(function (row) {
+          var key = window.__vpFileKey8857(row.file);
+          if (keys.has(key)) return;
+          keys.add(key);
+          restored.splice(Math.min(row.index, restored.length), 0, row.file);
+        });
+        localFiles = restored; localIndex = open ? restored.indexOf(open) : -1;
         lpPickPaint(); renderLocalQueue(); lpTotalPaint(); updateLocalButtons();
       }, T("Selection restored."));
     });
@@ -74077,6 +74095,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // a dropped list arrived with no word and no way back. One function now does the act for both doors, because two
   // doors that replace a list must not disagree about whether they say so.
   function replaceQueue8862(list, skipped) {
+    discardClearUndo8839();
     var oldList = localFiles.slice(), oldIndex = localIndex, wasPlaying = !vid.paused && !vid.ended;
     var oldSticky = oldIndex < 0 && failMsg5553 && sessionMsg.textContent === failMsg5553.text ? failMsg5553 : null;
     var kept = {}; list.forEach(function (f) { kept[window.__vpFileKey8857(f)] = 1; });
@@ -74121,7 +74140,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   };
   window.vpLocalPlan276 = function () { return { format: 'vp-local-playlist', version: 1, files: localFiles.map(function(f){return {name:f.name,size:f.size,lastModified:f.lastModified||0};}), index:Math.max(0,localIndex), position:isFinite(vid.currentTime)?vid.currentTime:0 }; };
   window.vpRestoreLocalPlan276 = function (files,index,position) {
-    if(!files.length)return;localFiles=files.slice();lpPickPaint();
+    if(!files.length)return;discardClearUndo8839();localFiles=files.slice();lpPickPaint();
     playLocalAt(Math.max(0,Math.min(files.length-1,index)),false);var source=curUrl;
     // Round 8812: this gave up when the element did not know the length at loadedmetadata, so a headerless file
     // never resumed where it was left. It asks the one function instead, and if the length is still not known it
@@ -77794,6 +77813,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   }
   vid.addEventListener("pause",saveLocalPositionNow);window.addEventListener("pagehide",saveLocalPositionNow);
   $("lpClose").addEventListener("click",function(){
+    discardClearUndo8839();
     localSessionOwned443=false;saveLocalPositionNow();vid.pause();
     if(document.pictureInPictureElement===vid&&document.exitPictureInPicture)document.exitPictureInPicture().catch(function(){});
     clearSub();subMsg.textContent="";subFile.value="";
