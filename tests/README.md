@@ -523,5 +523,10 @@ and the file line when one fails. The habit that prevents the failure is next to
 it: when a patch edits a line inside a translation table, copy the original line
 and substitute inside it rather than rebuilding the line, so the trailing comma
 survives - a rebuilt line that drops one comma breaks the whole block, and the
-harness then reports a boot timeout with no line number. A boot timeout is
-contention only after the sweep is clean. This sits next to the boot-signal rule.
+harness then reports a boot timeout with no line number. The same symptom has a
+second cause: a comment inside a string literal is content, and its quotes are
+syntax - patches carrying CSS comments inside JS strings whose text included
+"Play now" closed the string early and stopped the block parsing. The sweep
+catches both, and the sweep is what distinguishes "my patch" from "the box",
+which is its whole point. A boot timeout is contention only after the sweep is
+clean. This sits next to the boot-signal rule.
