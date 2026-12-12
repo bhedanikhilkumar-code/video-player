@@ -589,3 +589,12 @@ and running it once printed **both** and exited 1, so one run shows the whole
 missing list. The discipline is still to re-run after fixing, because a repair can
 introduce a new key. And it only sees literal `T("...")` calls, so a key built from
 a variable needs `round5946` and `round8137` as well.
+
+**A pin that checks a translated sentence asserts in a second language, or it is
+testing the fallback.** `T()` returns the key itself when a row is missing, so an
+assertion on the English sentence passes whether the row is wired or not - a pin
+written that way would have stayed green with its row deleted. The same pin now
+switches the page to Gujarati and requires the Gujarati sentence, which only a
+real row can produce, and it goes red when the row is removed. This sits next to
+the coverage-gate rule as the same concern from opposite ends: the gate finds a
+key with no row, this finds a pin that cannot see one.
