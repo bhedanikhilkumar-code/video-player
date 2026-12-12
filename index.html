@@ -23208,7 +23208,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "earned!": ["कमाया!", "મેળવ્યું!"],
     // Round 8505: how many of the badges are earned, on the row's own line.
     "{n} of {total} earned": ["{total} में से {n} मिले", "{total} માંથી {n} મળ્યા"],
-    "One of {total} earned": ["{total} में से एक मिला", "{total} માંથી એક મળ્યું"],
+    // Round 9009: the badge line is a counter, so it reads "1 of 13" and "2 of 13" - a word for one
+    // and a digit for the rest made the same count change shape as you earned badges. The digits form keeps
+    // the singular verb Hindi and Gujarati need for a count of one (round 9200's rule), and the word form
+    // stays for prose sentences that want it.
+    "1 of {total} earned": ["{total} में से 1 मिला", "{total} માંથી 1 મળ્યું"],
     "locked": ["बंद है", "બંધ છે"],
     "Badge unlocked": ["बैज खुला", "બૅજ ખુલ્યો"],
     "Badges unlocked": ["बैज खुले", "બૅજ ખુલ્યા"]
@@ -23274,7 +23278,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // counting them by eye. The line names the count, in the app's language.
     var earnedN8505 = 0;
     BADGES.forEach(function (b) { if (prefs.badges[b.id]) earnedN8505++; });
-    if (lab) lab.textContent = T("Badges") + " \u00b7 " + window.__vpCountLine("One of {total} earned", "{n} of {total} earned", earnedN8505, { n: earnedN8505, total: BADGES.length }) + " \u00b7 " + T("tap one to see how to earn it");
+    if (lab) lab.textContent = T("Badges") + " \u00b7 " + window.__vpCountLine("1 of {total} earned", "{n} of {total} earned", earnedN8505, { n: earnedN8505, total: BADGES.length }) + " \u00b7 " + T("tap one to see how to earn it");
     box.innerHTML = "";
     // Round 7650 feature: a badge was an opaque trophy - the rule that earns it appeared only in a
     // toast that faded, so a locked badge told you nothing you could read twice. One line under the
