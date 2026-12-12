@@ -34584,6 +34584,61 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // The playlist watched marks
       "vp-plwat306.v1": "Playlist watched marks", "vp-fadein.v1": "Fade in", "vp-fadeout.v1": "Fade out",
       "vp-lock288.v1": "Screen lock", "vp-plresume.v1": "Playlist resume", "vp-land-auto.v1": "Landing choice" };
+  // Round 9196 (w2): round 9195 named the stores on the storage check card and left those names in
+  // English, so a Hindi or Gujarati page read "Speed memory" beside "सेटिंग". Every name on that card
+  // has its own row now, and tests/round9196 fails on the next name that is added without one.
+  Object.assign(TR_MSG, {
+    "Speed memory": ["गति मेमरी", "ઝડપ મેમરી"],
+    "Rotation memory": ["घुमाव मेमरी", "પરિભ્રમણ મેમરી"],
+    "Picture memory": ["पिक्चर मेमरी", "પિક્ચર મેમરી"],
+    "Zoom memory": ["ज़ूम मेमरी", "ઝૂમ મેમરી"],
+    "Zoom memory (older)": ["ज़ूम मेमरी (पुरानी)", "ઝૂમ મેમરી (જૂની)"],
+    "A-B loop memory": ["A-B लूप मेमरी", "A-B લૂપ મેમરી"],
+    "A-B loop memory (older)": ["A-B लूप मेमरी (पुरानी)", "A-B લૂપ મેમરી (જૂની)"],
+    "Resume playback": ["जहाँ छोड़ा वहीं से चलाएँ", "જ્યાં છોડ્યું ત્યાંથી ચલાવો"],
+    "Still watching": ["अभी भी देख रहे हैं?", "હજુ જોઈ રહ્યા છો?"],
+    "Channel speed": ["चैनल की गति", "ચેનલની ઝડપ"],
+    "Channel quality": ["चैनल की क्वालिटी", "ચેનલની ગુણવત્તા"],
+    "Sleep at the end": ["अंत में सो जाएँ", "અંતે ઊંઘ"],
+    "Sleep fade": ["सोने पर फेड", "ઊંઘ ફેડ"],
+    "Sleep last choice": ["पिछली सोने की सेटिंग", "છેલ્લી ઊંઘ સેટિંગ"],
+    "Sleep only while playing": ["सिर्फ चलते समय सोएँ", "ફક્ત ચાલુ હોય ત્યારે ઊંઘ"],
+    "Screen dim": ["स्क्रीन मंद", "સ્ક્રીન મંદ"],
+    "Favourites sort": ["पसंदीदा का क्रम", "મનપસંદનો ક્રમ"],
+    "History sort": ["इतिहास का क्रम", "ઇતિહાસનો ક્રમ"],
+    "Playlists sort": ["प्लेलिस्ट का क्रम", "પ્લેલિસ્ટનો ક્રમ"],
+    "Watch later sort": ["बाद में देखें का क्रम", "પછી જુઓનો ક્રમ"],
+    "History sort mode": ["इतिहास क्रम मोड", "ઇતિહાસ ક્રમ મોડ"],
+    "Length sort": ["लंबाई से क्रम", "લંબાઈ પ્રમાણે ક્રમ"],
+    "Queue sort": ["क्यू का क्रम", "ક્યૂનો ક્રમ"],
+    "A-Z sort": ["A-Z क्रम", "A-Z ક્રમ"],
+    "Favourites sort direction": ["पसंदीदा क्रम की दिशा", "મનપસંદ ક્રમની દિશા"],
+    "Queue sort direction": ["क्यू क्रम की दिशा", "ક્યૂ ક્રમની દિશા"],
+    "Length sort direction": ["लंबाई क्रम की दिशा", "લંબાઈ ક્રમની દિશા"],
+    "Watch later grouping": ["बाद में देखें का समूह", "પછી જુઓનું જૂથ"],
+    "Focus frame": ["फ़ोकस फ़्रेम", "ફોકસ ફ્રેમ"],
+    "Rotate in full screen": ["फुल स्क्रीन में घुमाएँ", "ફુલ સ્ક્રીનમાં ફેરવો"],
+    "Framing grid": ["फ़्रेमिंग ग्रिड", "ફ્રેમિંગ ગ્રિડ"],
+    "Custom equaliser": ["कस्टम इक्वलाइज़र", "કસ્ટમ ઇક્વલાઇઝર"],
+    "Keyboard map": ["कीबोर्ड मैप", "કીબોર્ડ મેપ"],
+    "Queue modes": ["क्यू मोड", "ક્યૂ મોડ"],
+    "Control use counts": ["कंट्रोल इस्तेमाल की गिनती", "કંટ્રોલ વપરાશની ગણતરી"],
+    "Lyrics panel": ["लिरिक्स पैनल", "લિરિક્સ પેનલ"],
+    "Stats on video": ["वीडियो पर आंकड़े", "વીડિયો પર આંકડા"],
+    "Mini player corner": ["मिनी प्लेयर कोना", "મિની પ્લેયર ખૂણો"],
+    "Mini player side": ["मिनी प्लेयर ओर", "મિની પ્લેયર બાજુ"],
+    "Pinned actions": ["पिन किए एक्शन", "પિન કરેલી ક્રિયાઓ"],
+    "Recent chips hidden": ["छिपे हाल के चिप", "છુપાયેલા તાજેતરના ચિપ"],
+    "Folded sections": ["बंद सेक्शन", "બંધ વિભાગો"],
+    "Pause at moments": ["मोमेंट पर रुकें", "મોમેન્ટ પર થોભો"],
+    "Subtitle look": ["सबटाइटल लुक", "સબટાઇટલ લુક"],
+    "Download as MP3": ["MP3 में डाउनलोड", "MP3 માં ડાઉનલોડ"],
+    "Last download link": ["पिछला डाउनलोड लिंक", "છેલ્લી ડાઉનલોડ લિંક"],
+    "Playlist watched marks": ["प्लेलिस्ट में देखा निशान", "પ્લેલિસ્ટમાં જોયાનું નિશાન"],
+    "Fade out": ["फेड आउट", "ફેડ આઉટ"],
+    "Screen lock": ["स्क्रीन लॉक", "સ્ક્રીન લોક"],
+    "Landing choice": ["शुरुआती स्क्रीन", "શરૂઆતની સ્ક્રીન"]
+  });
     // Round 6084 fix (w2): the subtitle timing store listed in this panel as "Other data
     // (vp-suboff.v1)" - a key with no name of its own, next to Settings and Notes. It has one now.
     if (window.vpTrAdd) window.vpTrAdd({
