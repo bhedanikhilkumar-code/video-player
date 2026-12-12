@@ -11712,6 +11712,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // Sleep timer: pauses the video (and stops the queue) when time is up.
   var sleepChips = $("sleepChips"), sleepLabel = $("sleepLabel");
   var sleepEnd = 0, sleepTick = null, sleepPaused = false, sleepTimerEnded = false;
+  // Round 8830: the timer pauses the local file as well as the player (round 300), but the chip that offers to carry
+  // on only started the player again, so a person watching a file pressed "Keep watching 10 more min" and their
+  // video stayed paused with a fresh timer running. This remembers the file the timer stopped, the way the limit
+  // card remembers what it paused (round 8821).
+  var sleepPausedLocal8830 = false;
   var sleepExtend = $("sleepExtend"), sleepFadeBox = $("sleepFade");
   var fadeBase = null, fadeOn = false, fadeBaseLp306 = null, fadeBaseRef445 = null;
   try { fadeOn = localStorage.getItem("vp-sleep-fade.v1") === "1"; } catch (e) {}
@@ -11829,7 +11834,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (window.__vpBuzz) window.__vpBuzz([26, 90, 26]);
     document.documentElement.classList.remove("vp-sleep-soon");
     try { localStorage.removeItem("vp-sleep-end.v1"); } catch(e) {}
-    send("pauseVideo"); playing = false; playBtn.textContent = T("▶ Play"); var lpSl300 = $("lpVideo"); if (lpSl300 && !lpSl300.paused) { try { lpSl300.pause(); } catch (e) {} }
+    send("pauseVideo"); playing = false; playBtn.textContent = T("▶ Play"); var lpSl300 = $("lpVideo"); sleepPausedLocal8830 = !!(lpSl300 && !lpSl300.paused); if (lpSl300 && !lpSl300.paused) { try { lpSl300.pause(); } catch (e) {} }
     var referenceStop445=$("lcVideo445");if(referenceStop445)referenceStop445.pause();
     // Round 300 fix: the sleep timer only paused YouTube - a local file kept playing
     // through the night; the local player is paused too when the timer fires (above).
@@ -12156,6 +12161,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (sleepEnd) return;
     sleepSet(10);
     if (!playing && !playBtn.disabled) playBtn.click();
+    // Round 8830: "Keep watching 10 more min" carries on with the file the timer stopped. Before this the chip set
+    // a fresh timer and left the local file paused, so the person watched nothing for the ten minutes they asked for.
+    if (sleepPausedLocal8830) {
+      var lv8830 = $("lpVideo");
+      if (lv8830) { try { var pr8830 = lv8830.play(); if (pr8830 && pr8830.catch) pr8830.catch(function () {}); } catch (e) {} }
+      sleepPausedLocal8830 = false;
+    }
     sleepMorePaint();
   });
   playBtn.addEventListener("click", function () { sleepMorePaint(); });
