@@ -29,10 +29,14 @@
  *     div.sec-body-in 1,061 of 1,191, #ssRow 1). THIS COUNT READS THE COMPUTED OUTLINE ONLY: an indicator drawn by a
  *     box-shadow or a pseudo-element is invisible to it, and the 16 section-body buttons now draw theirs as a ::after
  *     line. Measured is not covered - pixel-check anything whose indicator is not an outline.
- *   - of the 126 controls inside a section body that declare a positive outline offset, 5 paint a PARTIAL ring because
- *     they sit flush with the container's edge, clearance 0 on the affected side: #dlUrl keeps only its bottom edge,
- *     #plName loses left and right, #dlBulkMp3, #libSearch and #libExpOneSel324 lose their left edge. Predicate:
- *     clearance < outline-offset + outline-width + 1. Verified by pixels, not by rects.
+ *   - of the 126 controls inside a section body that declare a positive outline offset, 0 paint a partial ring: every
+ *     one shows its ring on all four edges, 4.13 to 4.16:1, measured with a scroll-safe instrument. An earlier pass
+ *     reported 5 partial rings (#dlUrl, #plName, #dlBulkMp3, #libSearch, #libExpOneSel324) and that report was the
+ *     instrument, not the app: the pass pressed Tab before focusing, the tab order moved the page, and the edge bands
+ *     then sampled coordinates the element no longer occupied. The geometric clearance predicate shortlisted those 5
+ *     correctly - all five really are flush with the container edge - but flush is not clipped, and only pixels settle
+ *     that. Focus with {preventScroll:true}, re-read the rect after focusing and assert it did not move, then read
+ *     pixels. This is the third instance of the rule above, and the first where the bad measurement was mine.
  */
 const zlib = require('zlib');
 
