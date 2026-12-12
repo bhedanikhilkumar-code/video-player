@@ -54211,6 +54211,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "{n} lines now start after the video ends.": ["{n} लाइनें अब वीडियो खत्म होने के बाद शुरू होती हैं.", "{n} લાઇનો હવે વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
     "1 line starts after the video ends.": ["1 लाइन वीडियो खत्म होने के बाद शुरू होती है.", "1 લાઇન વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
     "{n} lines start after the video ends.": ["{n} लाइनें वीडियो खत्म होने के बाद शुरू होती हैं.", "{n} લાઇનો વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
+    // Round 9229 (w2): a line whose words are all tags leaves nothing to draw, and the loader dropped it silently.
+    "1 line has no text.": ["1 लाइन में कोई टेक्स्ट नहीं है.", "1 લાઇનમાં કોઈ ટેક્સ્ટ નથી."],
+    "{n} lines have no text.": ["{n} लाइनों में कोई टेक्स्ट नहीं है.", "{n} લાઇનોમાં કોઈ ટેક્સ્ટ નથી."],
     "1 line ends before it starts.": ["1 लाइन खत्म होने से पहले ही शुरू होती है.", "1 લાઇન પૂરી થવાના સમય પહેલાં જ શરૂ થાય છે."],
     "{n} lines end before they start.": ["{n} लाइनें खत्म होने से पहले ही शुरू होती हैं.", "{n} લાઇનો પૂરી થવાના સમય પહેલાં જ શરૂ થાય છે."]
   });
@@ -87213,21 +87216,35 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   }
   function parse(text) {
     text = text.replace(/^\uFEFF/, "").replace(/\r/g, "");
-    var blocks = text.split(/\n[ \t]*\n/), cues = [];
+    var blocks = text.split(/\n[ \t]*\n/), cues = [], dropBack9229 = 0, dropBlank9229 = 0;
     blocks.forEach(function (b) {
       var lines = b.split("\n").map(function (l) { return l.trim(); }).filter(function (l) { return l !== ""; });
       for (var i = 0; i < lines.length; i++) {
         var lm = lines[i].match(/^(.+?)\s*-->\s*(.+?)(?:\s+.*)?$/);
         if (!lm) continue;
         var a = tsec(lm[1]), z = tsec(lm[2]);
-        if (a == null || z == null || z <= a) return;
+        if (a == null || z == null) return;
+        // Round 9229 (w2): a line that ends before it starts, or one with no words left once its tags are read,
+        // was dropped here without a word - the row then counted the lines that survived and said nothing about
+        // the ones that did not, so a file of three lines read as a file of two. The parser owns what it drops
+        // and hands the counts on; the row names them in the same words the <track> row already uses.
+        if (z <= a) { dropBack9229++; return; }
         var tx = lines.slice(i + 1).join("\n").replace(/<[^>]{0,200}>/g, "").replace(/\{[^}]{0,200}\}/g, "").trim();
-        if (tx) cues.push({ s: a, e: z, t: tx });
+        if (tx) cues.push({ s: a, e: z, t: tx }); else dropBlank9229++;
         return;
       }
     });
     cues.sort(function (x, y) { return x.s - y.s; });
+    parse.dropped9229 = { back: dropBack9229, blank: dropBlank9229 };
     return cues.slice(0, 6000);
+  }
+  // Round 9229 (w2): the counts ride on the entry, not as a finished English sentence, so a language switch
+  // rebuilds this line the same way the <track> row rebuilds its own.
+  function dropNote9229(en) {
+    var d = (en && en.drop) || {}, out = "";
+    if (d.back) out += " " + window.__vpCountLine("1 line ends before it starts.", "{n} lines end before they start.", d.back, { n: d.back });
+    if (d.blank) out += " " + window.__vpCountLine("1 line has no text.", "{n} lines have no text.", d.blank, { n: d.blank });
+    return out;
   }
   function entry() { return curVid && store[curVid] ? store[curVid] : null; }
   function loadedLine9152(name, n) {
@@ -87269,7 +87286,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     offBtn.setAttribute("aria-pressed", shown ? "true" : "false");
     if (window.__vpSubSync314Mirror) window.__vpSubSync314Mirror(en ? en.off : null);
     if (!en) { msg.dataset.for = ""; msg.textContent = T(refuse314 || "Subtitles file stays in this tab only - nothing is uploaded."); ov.hidden = true; lastLine = ""; }
-    else if (!msg.textContent || msg.dataset.for !== curVid) { msg.dataset.for = curVid; msg.textContent = loadedLine9152(en.name, en.cues.length); }
+    else if (!msg.textContent || msg.dataset.for !== curVid) { msg.dataset.for = curVid; msg.textContent = loadedLine9152(en.name, en.cues.length) + dropNote9229(en); }
   }
   // Round 8101 new (w2): the sync row and the F6/F7/F8 keys cannot see this store - they read the
   // video's <track>, which a local file does not have - so they drive this file's timing through
@@ -87400,6 +87417,12 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     if (curVid && curVid.indexOf("local:") === 0) return;
     if (!ov.hidden) { ov.hidden = true; lastLine = ""; }
   }, 800);
+  // Round 9229 (w2): the line is rebuilt on a language switch, but only while it is still the line this video's
+  // loaded file put there - a later note ("Subtitles removed.") must not be overwritten by it.
+  (window.__relang = window.__relang || []).push(function () {
+    if (!curVid || !store[curVid] || msg.dataset.for !== curVid) return;
+    msg.textContent = loadedLine9152(store[curVid].name, store[curVid].cues.length) + dropNote9229(store[curVid]);
+  });
   up.addEventListener("click", function () {
     if (!curVid) { toast(T("Load a video first, then add its subtitle file.")); return; }
     fileIn.click();
@@ -87421,14 +87444,15 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       if (!cues.length) { refuse314 = "No subtitle lines found in that file."; msg.dataset.for = ""; msg.textContent = T(refuse314); toast(T(refuse314)); return; }
       if (order.indexOf(curVid) < 0) { order.push(curVid); if (order.length > 5) { var drop = order.shift(); if (drop !== curVid) delete store[drop]; } }
       refuse314 = null;
-      store[curVid] = { cues: cues, off: subOffSaved314(), name: f.name.length > 40 ? f.name.slice(0, 37) + "…" : f.name };
+      store[curVid] = { cues: cues, off: subOffSaved314(), name: f.name.length > 40 ? f.name.slice(0, 37) + "…" : f.name, drop: parse.dropped9229 || null };
       shown = true; msg.dataset.for = ""; paint();
       // Round 8109 fix (w2): a correction that comes back with the file arrived silently - the row
       // read "+1.0 s" with nothing saying why, while the <track> path's own wording is "Subtitles
       // shifted by +1.0 s. (Remembered for this file.)". It says so here too.
       var rem8109 = store[curVid].off ? " " + T("(Remembered for this video.)") : "";
-      if (rem8109) { msg.dataset.for = curVid; msg.textContent = loadedLine9152(store[curVid].name, cues.length) + rem8109; }
-      toast(loadedLine9152(store[curVid].name, cues.length) + rem8109);
+      var drop9229 = dropNote9229(store[curVid]);
+      if (rem8109 || drop9229) { msg.dataset.for = curVid; msg.textContent = loadedLine9152(store[curVid].name, cues.length) + drop9229 + rem8109; }
+      toast(loadedLine9152(store[curVid].name, cues.length) + drop9229 + rem8109);
     };
     rd.onerror = function () { refuse314 = "File could not be read."; msg.dataset.for = ""; msg.textContent = T(refuse314); toast(T(refuse314)); };
     rd.readAsArrayBuffer(f);
