@@ -73468,9 +73468,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     localFiles.splice(i, 1);
     if (wasPlaying) { localIndex = -1; stopLocalPlayback5844(); setStickyMsg5570(function () { return T("Removed {name} from the selection while it was open. Playback stopped.").replace("{name}", name); }); }
     else if (i < localIndex) localIndex--;
-    // Round 5844: removing a row above the playing one moves it up the list, so the "File 2 of 3" line has
-    // to be rebuilt from where the file now sits rather than left describing the list as it was.
-    if (!wasPlaying && localIndex >= 0 && localFiles[localIndex]) setFileLine5555(localIndex, localFiles[localIndex].name);
+    // Round 8826: removing another row changes the position (5844), not the open file's state.
+    // updateLocalButtons repaints the position only when that line still owns the status (8810, 8811),
+    // leaving the finished message (7688) in place until playback or a seek actually clears it.
     lpPickPaint(); renderLocalQueue(); lpTotalPaint();
     if (typeof updateLocalButtons === "function") updateLocalButtons();
     var list = $("lpQueue"), target = null;
