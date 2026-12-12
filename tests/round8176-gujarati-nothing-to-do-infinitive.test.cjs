@@ -52,6 +52,15 @@ const RULES = [
       + 'bare one cannot fire on correct text',
   },
   {
+    name: 'biggest', bad: /સોંતી/g,
+    why: '"સોંતી" is not a Gujarati word; the superlative is "સૌથી", so the storage row read "સોંતી મોટી એન્ટ્રી" '
+      + 'for "the biggest entries" (round 8194)',
+  },
+  {
+    name: 'yet', bad: /અંજી/g,
+    why: '"અંજી" is not a word; the line about the link player not being ready yet wants "હજી" (round 8194)',
+  },
+  {
     name: 'reading',
     bad: /વંચ/g,
     why: 'the verb is વાંચવું, with the anusvara; "વંચ" is not a word, and every passive form of it was written without '
