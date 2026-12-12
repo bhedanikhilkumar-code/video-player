@@ -21623,6 +21623,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // (seen live in both). The global row is restored with the card's identical wording.
     "Best day": ["सबसे अच्छा दिन", "શ્રેષ્ઠ દિવસ"],
     // Round 8534: a tie for best day is counted instead of decided by which day comes first.
+    // Round 8535: the day-part line names a tie instead of the first part that beat the best.
+    "Mostly": ["सबसे ज़्यादा", "સૌથી વધુ"],
+    "morning": ["सुबह", "સવારે"], "afternoon": ["दोपहर", "બપોરે"], "evening": ["शाम", "સાંજે"], "night": ["रात", "રાતે"],
     "Best days": ["सबसे अच्छे दिन", "શ્રેષ્ઠ દિવસો"]
   });
   var statsSortPlays = false;
@@ -22231,6 +22234,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           }
         }
         if (hTot >= 300) {
+          // Round 8535: the first part to beat the best won, with a strict >, so two parts holding the
+          // same watching left the earlier one named as the habit - 50% morning and 50% evening read
+          // "You mostly watch in the morning. (50%)". The parts at the top are collected now and a tie
+          // names them all, the same answer the most replayed (8530), peak hour (8532) and best day
+          // (8534) lines took. A part that is genuinely lower stays out of the list.
           var topBk = 0;
           for (var bi = 1; bi < 4; bi++) if (bk[bi] > bk[topBk]) topBk = bi;
           var bFull = [T("You mostly watch in the morning."), T("You mostly watch in the afternoon."), T("You mostly watch in the evening."), T("You mostly watch at night.")];
@@ -22244,7 +22252,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           // the line still said the watching was spread across the day - the same 40% named in
           // one reading and denied in the other. The threshold is the printed percentage now.
           var topPct7522 = Math.round(topShare * 100);
-          hSum.textContent = topPct7522 >= 40 ? bFull[topBk] + " (" + topPct7522 + "%)" : T("Your watching is spread across the day.");
+          var topBks8535 = [0, 1, 2, 3].filter(function (i) { return bk[i] > 0 && Math.round(bk[i] / hTot * 100) === topPct7522; });
+          var partWord8535 = [T("morning"), T("afternoon"), T("evening"), T("night")];
+          hSum.textContent = topPct7522 < 40 ? T("Your watching is spread across the day.")
+            : topBks8535.length > 1
+              ? T("Mostly") + ": " + topBks8535.map(function (i) { return partWord8535[i]; }).join(", ") + " (" + topPct7522 + "% " + T("each") + ")"
+              : bFull[topBk] + " (" + topPct7522 + "%)";
         } else {
           hSum.textContent = T("Hours count from today on - watch a little and your pattern shows up.");
         }
