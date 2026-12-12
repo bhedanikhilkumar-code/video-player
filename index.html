@@ -40917,12 +40917,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // glass card asks you to look away for 20 seconds (the 20-20-20 habit), then it carries on.
   // Only a video that this feature paused is resumed, and skipping the rest is always possible.
   function eyeDue268(playedSec, mins) { return [20, 30, 45].indexOf(mins) >= 0 && playedSec >= mins * 60; }
-  var eyePlayed268 = 0, eyeBreak268 = null, eyeOverlay268 = null, eyeLeft268 = 0, eyeTimer268 = null;
+  var eyePlayed268 = 0, eyeBreak268 = null, eyeOverlay268 = null, eyeLeft268 = 0, eyeTimer268 = null, eyeLocalPlayed268 = false;
   function eyeClose268(resume) {
     if (eyeTimer268) { clearInterval(eyeTimer268); eyeTimer268 = null; }
     if (eyeOverlay268) { eyeOverlay268.hidden = true; }
     var did = eyeBreak268; eyeBreak268 = null; eyePlayed268 = 0;
     if (resume && did && ready && iframe) send("playVideo");
+    // Round 8820: the local file carries on by itself after the break, as the overlay's own sentence says.
+    if (resume && did && eyeLocalPlayed268) {
+      var lpR8820 = $("lpVideo");
+      if (lpR8820) { try { var pr8820 = lpR8820.play(); if (pr8820 && pr8820.catch) pr8820.catch(function () {}); } catch (e) {} }
+    }
+    eyeLocalPlayed268 = false;
   }
   function eyePaintOverlay268() {
     if (!eyeOverlay268) return;
@@ -40942,19 +40948,31 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       (window.__relang = window.__relang || []).push(eyePaintOverlay268);
     }
     eyeBreak268 = curId || "x"; eyeLeft268 = 20; eyeOverlay268.hidden = false; eyePaintOverlay268();
+    // Round 8820: the break pauses whichever player is running. A local file was left playing behind the overlay.
+    var lpP8820 = $("lpVideo");
+    eyeLocalPlayed268 = !!(lpP8820 && !lpP8820.paused);
+    if (eyeLocalPlayed268) { try { lpP8820.pause(); } catch (e) {} }
     if (ready && iframe) send("pauseVideo");
     eyeTimer268 = setInterval(function () { eyeLeft268--; if (eyeLeft268 <= 0) { eyeClose268(true); toast(T("Eyes rested - carrying on.")); } else eyePaintOverlay268(); }, 1000);
   }
   var eyeCss268 = document.createElement("style");
   eyeCss268.textContent = ".eye268{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(10,14,20,.35);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}.eye268[hidden]{display:none!important}.eye268-box{max-width:340px;width:calc(100% - 40px);text-align:center;padding:22px 20px;border-radius:26px;background:rgba(255,255,255,.72);color:#14202b;border:1px solid rgba(255,255,255,.7);box-shadow:0 20px 60px rgba(0,0,0,.28)}.eye268-box h3{margin:0 0 6px;font-size:20px}.eye268-box p{margin:0 0 10px;font-size:14px}.eye268-sec{font-size:44px;font-weight:700;margin:4px 0 12px;font-variant-numeric:tabular-nums}.eye268-box .row{justify-content:center;gap:8px}[data-theme=dark] .eye268-box{background:rgba(30,36,46,.78);color:#eef2f6;border-color:rgba(255,255,255,.18)}@media (prefers-color-scheme:dark){html[data-theme=auto] .eye268-box{background:rgba(30,36,46,.78);color:#eef2f6}}";
   document.head.appendChild(eyeCss268);
-  setInterval(function () {
+  // Round 8820: eye rest was wired to the YouTube player only - the tick read `playing` and `ready`, which are that
+  // player's state, so a local file playing never counted and the overlay never came; and eyeOpen268 paused only the
+  // iframe, so even if it had come it would have sat over a file still playing. The setting's own row promises the
+  // video pauses for the break, with no caveat, and round 300 already gave the sleep timer this same treatment for
+  // local files. The tick is a named function now so a test can drive the real clock instead of waiting 20 minutes.
+  window.__vpEyeTick268 = function () {
     try {
-      if (!(prefs.eyeRest > 0) || eyeBreak268 || !playing || !ready || (window.__vpQuiet293 && window.__vpQuiet293())) return;
+      var lpv8820 = $("lpVideo");
+      var lpLive8820 = !!(lpv8820 && !lpv8820.hidden && !lpv8820.paused && !lpv8820.ended && lpv8820.readyState >= 2);
+      if (!(prefs.eyeRest > 0) || eyeBreak268 || !(playing || lpLive8820) || (window.__vpQuiet293 && window.__vpQuiet293())) return;
       eyePlayed268++;
       if (eyeDue268(eyePlayed268, prefs.eyeRest)) eyeOpen268();
     } catch (e) {}
-  }, 1000);
+  };
+  setInterval(window.__vpEyeTick268, 1000);
   Object.assign(TR_MSG, {
     "Eye rest": ["आँखों का आराम", "આંખોનો આરામ"],
     "After this much watching, the video pauses for a 20 second eye break and then continues.": ["इतना देखने के बाद वीडियो 20 सेकंड आँखों के आराम के लिए रुकता है और फिर चलता है.", "આટલું જોયા પછી વીડિયો 20 સેકન્ડ આંખોના આરામ માટે અટકે છે અને પછી ચાલે છે."],
