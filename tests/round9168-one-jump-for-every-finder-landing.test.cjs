@@ -6,6 +6,9 @@
 // for the same reason. They all call window.vpLandOn now, so the fix is in one place and a fifth copy
 // cannot quietly arrive with the old behaviour.
 //
+// The 2200ms wait is measured, not rounded: the same smooth scroll that 9167 measures takes longer than
+// 1500ms on a long page, so a shorter wait would read a scroll in flight as a lost landing.
+//
 // This drives the tips card, which is the copy a reader meets without looking for it. On the commit
 // before this one, the "Watch stats" tip lands with the stats box at -107 in a 720px viewport - above the
 // fold, so the reader is looking at the wrong part of the page after pressing "Try it".

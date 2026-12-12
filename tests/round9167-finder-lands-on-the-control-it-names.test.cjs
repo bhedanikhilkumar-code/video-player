@@ -8,6 +8,10 @@
 // The fix checks where the control actually is once the layout stops moving, and puts it back in the
 // middle if it is not in view. This pin asserts the landing, not that the control exists: the control's
 // top is inside the viewport after the scroll settles.
+//
+// The 2200ms wait below is a measured duration, not a round number: on a long page the smooth scroll
+// plus the re-checks that follow it take longer than 1500ms, and a pin that read the landing then would
+// report a lost landing that is only a scroll still in flight.
 const assert = require('node:assert/strict');
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
