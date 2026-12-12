@@ -74801,19 +74801,31 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     vid.addEventListener(ev, function () { if (typeof applyPendingRestore8812 === "function") applyPendingRestore8812(); });
   });
   function learnLenDetached8812() {
-    if (!vid || !vid.getAttribute("src")) return;
-    if (vid.dataset.lenDetached8812) return;
-    if (isFinite(vid.duration) && vid.duration > 0) return;          // nothing to learn
+    var source = vid && vid.getAttribute("src");
+    if (!source || vid.dataset.lenDetached8812) return;
     if (vid.duration !== Infinity) return;
     vid.dataset.lenDetached8812 = "running";
+    // Round 8833: both the result and the timeout belong to the resource the probe opened.
+    // Another file can already be on screen when either callback fires.
     var probe = document.createElement("video");
+    var timer = setTimeout(function () { settle(undefined); }, 3000);
+    function read() {
+      if (isFinite(probe.duration) && probe.duration > 0) settle(probe.duration);
+    }
+    function seek() { try { probe.currentTime = 1e101; } catch (err) {} }
+    function settle(duration) {
+      clearTimeout(timer);
+      probe.removeEventListener("durationchange", read);
+      probe.removeEventListener("loadedmetadata", seek);
+      probe.removeAttribute("src"); probe.load();
+      if (vid.getAttribute("src") !== source || vid.dataset.lenDetached8812 !== "running") return;
+      vid.dataset.lenDetached8812 = duration === undefined ? "gaveup" : "done";
+      if (duration !== undefined) recordLen8812(duration);
+    }
     probe.preload = "metadata"; probe.muted = true;
-    probe.addEventListener("loadedmetadata", function () { try { probe.currentTime = 1e101; } catch (err) {} });
-    probe.addEventListener("durationchange", function () {
-      if (isFinite(probe.duration) && probe.duration > 0) { recordLen8812(probe.duration); vid.dataset.lenDetached8812 = "done"; }
-    });
-    setTimeout(function () { if (vid.dataset.lenDetached8812 === "running") vid.dataset.lenDetached8812 = "gaveup"; }, 3000);
-    try { probe.src = vid.getAttribute("src"); } catch (err) { vid.dataset.lenDetached8812 = "gaveup"; }
+    probe.addEventListener("loadedmetadata", seek);
+    probe.addEventListener("durationchange", read);
+    try { probe.src = source; } catch (err) { settle(undefined); }
   }
   function seekToFrac8810(frac) {
     if (!vid) return;
