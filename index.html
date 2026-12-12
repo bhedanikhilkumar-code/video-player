@@ -54209,6 +54209,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "File could not be read.": ["फ़ाइल पढ़ी नहीं जा सकी.", "ફાઇલ વાંચી શકાઈ નહીં."],
     "1 line now starts after the video ends.": ["1 लाइन अब वीडियो खत्म होने के बाद शुरू होती है.", "1 લાઇન હવે વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
     "{n} lines now start after the video ends.": ["{n} लाइनें अब वीडियो खत्म होने के बाद शुरू होती हैं.", "{n} લાઇનો હવે વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
+    // Round 9231 (w2): one subtitle file at a time - the row that loses its file to the other row says so.
+    "Subtitles replaced by your own file.": ["सबटाइटल आपकी अपनी फ़ाइल से बदल दिए गए।", "સબટાઇટલ તમારી પોતાની ફાઇલથી બદલાઈ ગયા."],
+    "Your own subtitles were replaced by this file.": ["आपके अपने सबटाइटल इस फ़ाइल से बदल दिए गए।", "તમારા પોતાના સબટાઇટલ આ ફાઇલથી બદલાઈ ગયા."],
     "1 line starts after the video ends.": ["1 लाइन वीडियो खत्म होने के बाद शुरू होती है.", "1 લાઇન વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
     "{n} lines start after the video ends.": ["{n} लाइनें वीडियो खत्म होने के बाद शुरू होती हैं.", "{n} લાઇનો વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
     // Round 9229 (w2): a line whose words are all tags leaves nothing to draw, and the loader dropped it silently.
@@ -75528,6 +75531,15 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (subRm5958) subRm5958.hidden = true;
     if (window.__vpSubSyncClear5959) window.__vpSubSyncClear5959();
   }
+  // Round 9231 (w2): the two subtitle rows each hold their own file, and picking one left the other drawing - two
+  // different lines stacked on screen while both rows said "loaded". The file picked last wins, and the row that
+  // loses its file says so instead of going on claiming it.
+  window.__vpDropTrack9231 = function (why) {
+    if (!subTrack) return false;
+    clearSub();
+    setSubNote443(why);
+    return true;
+  };
   var SUB_SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"]];
   function ccSizeApply() {
     if (window.__vpSubSizeGet) ccSize = window.__vpSubSizeGet() || "m";
@@ -76385,6 +76397,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       subHidden = false; subTogglePaint();
       toast(T("Subtitles loaded"));
       setSubNote443("loaded", f.name);
+      if (window.__vpDropOwn9231) window.__vpDropOwn9231("Your own subtitles were replaced by this file.");
       // Round 9225 (w2): read the cues the browser kept, once they are there, and name the ones that cannot show.
       var noteCues9225 = function () {
         var tt = subTrack && subTrack.track, cues = tt && tt.cues;
@@ -87260,6 +87273,20 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     if (d.blank) out += " " + window.__vpCountLine("1 line has no text.", "{n} lines have no text.", d.blank, { n: d.blank });
     return out;
   }
+  // Round 9231 (w2): the other direction of the same rule - a <track> file picked while this row holds one.
+  window.__vpDropOwn9231 = function (why) {
+    if (!curVid || !store[curVid]) return false;
+    delete store[curVid];
+    var at = order.indexOf(curVid);
+    if (at >= 0) order.splice(at, 1);
+    refuse314 = why;
+    msg.dataset.for = "";
+    shown = false;
+    ov.hidden = true;
+    lastLine = "";
+    paint();
+    return true;
+  };
   function entry() { return curVid && store[curVid] ? store[curVid] : null; }
   function loadedLine9152(name, n) {
     return T(n === 1 ? "Subtitles loaded: {name} ({n} line)" : "Subtitles loaded: {name} ({n} lines)")
@@ -87465,6 +87492,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       var drop9230 = parse.dropped9229 || null, past9230 = window.__vpShapes9230 ? window.__vpShapes9230(cues, dur9230).past : 0;
       if (past9230) drop9230 = { past: past9230, back: (drop9230 && drop9230.back) || 0, blank: (drop9230 && drop9230.blank) || 0 };
       store[curVid] = { cues: cues, off: subOffSaved314(), name: f.name.length > 40 ? f.name.slice(0, 37) + "…" : f.name, drop: drop9230 };
+      if (window.__vpDropTrack9231) window.__vpDropTrack9231("Subtitles replaced by your own file.");
       shown = true; msg.dataset.for = ""; paint();
       // Round 8109 fix (w2): a correction that comes back with the file arrived silently - the row
       // read "+1.0 s" with nothing saying why, while the <track> path's own wording is "Subtitles
