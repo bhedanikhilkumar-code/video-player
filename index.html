@@ -27795,6 +27795,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "Subtitles 0.5 seconds later": ["उपशीर्षक 0.5 सेकंड बाद", "સબટાઇટલ 0.5 સેકંડ મોડા"],
     "Subtitles 5 seconds earlier": ["उपशीर्षक 5 सेकंड पहले", "સબટાઇટલ 5 સેકંડ પહેલાં"],
     "Subtitles 5 seconds later": ["उपशीर्षक 5 सेकंड बाद", "સબટાઇટલ 5 સેકંડ પછી"],
+    // Round 9204 (w2): the spoken form of the sync readout, whose visible text keeps its compact "s".
+    "{n} seconds": ["{n} सेकंड", "{n} સેકંડ"],
     "Rotate 90 degrees. Current angle: {n} degrees.": ["90 डिग्री घुमाएं. अभी का कोण: {n} डिग्री.", "90 ડિગ્રી ફેરવો. હાલનો ખૂણો: {n} ડિગ્રી."]
   });
   function accentNames202() {
@@ -79032,6 +79034,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   function track() { return vid.querySelector("track"); }
   function fmtOffN(n) { return (n > 0 ? "+" : "") + n.toFixed(1) + " s"; }
   function fmtOff() { return fmtOffN(offset); }
+  // Round 9204 (w2): the readout is a live region, so a screen reader announced "-0.5 s" and "0.0 s" - a Latin
+  // unit on a page where every chip beside it speaks the language. It announces the spoken form now; the
+  // visible text keeps the compact unit, because the row has to fit on a phone.
+  function paintVal() {
+    val.textContent = fmtOff();
+    val.setAttribute("aria-label", T("{n} seconds").replace("{n}", fmtOff().replace(" s", "")));
+  }
 
   var lab = document.createElement("span"); lab.className = "label"; lab.id = "lpSubSyncLab";
   var row = document.createElement("div"); row.id = "lpSubSync";
@@ -79090,6 +79099,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     plus.setAttribute("aria-label", T("Subtitles 0.5 seconds later"));
     minus5.setAttribute("aria-label", T("Subtitles 5 seconds earlier"));
     plus5.setAttribute("aria-label", T("Subtitles 5 seconds later"));
+    paintVal();
   }
   (window.__relang = window.__relang || []).push(relang);
   relang();
@@ -79113,12 +79123,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     offset = 0; shiftedAway5531 = 0;
     if (myUrl) { try { URL.revokeObjectURL(myUrl); } catch (e0) {} myUrl = null; }
     say5533Clear();
-    val.textContent = fmtOff();
+    paintVal();
     marks();
     if (window.__vpSubSizeHint8205) window.__vpSubSizeHint8205();
   };
   function apply() {
-    val.textContent = fmtOff();
+    paintVal();
     marks();
     var tr = track();
     if (!subText || !tr) { say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return; }
@@ -79471,7 +79481,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (!tr || !tr.src || tr.src === myUrl || tr.src.indexOf("blob:") !== 0) return;
     fetch(tr.src).then(function (r) { return r.text(); }).then(function (t) {
       if (track() !== tr) return;
-      subText = t; offset = 0; val.textContent = fmtOff(); say5533Clear();
+      subText = t; offset = 0; paintVal(); say5533Clear();
       var store6006 = subOffLoad6006(), kept6006 = store6006[subOffName6006()];
       // One release of the name-only store may still hold this file's correction: read it, and the
       // next save moves it to the name+size+modified key.
@@ -79494,7 +79504,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   new MutationObserver(grab).observe(vid, { childList: true, attributes: true, attributeFilter: ["src"], subtree: true });
   vid.addEventListener("loadstart", function () {
     if (!track()) {
-      subText = null; offset = 0; val.textContent = fmtOff(); say5533Clear();
+      subText = null; offset = 0; paintVal(); say5533Clear();
       // Round 8120 fix (w2): this reset ran after the own store had already painted its number, so
       // switching away from a file and back left the row reading 0.0 s while the overlay painted the
       // file's +5.0 s correction. The file now in the player is asked for its own number.
