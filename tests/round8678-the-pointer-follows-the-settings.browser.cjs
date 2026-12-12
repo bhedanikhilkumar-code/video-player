@@ -86,7 +86,9 @@ assert.match(s.line,/^This media link could not play\. (Choose|Add) another link
 assert.doesNotMatch(s.line,/Media queue recovery/,'and with no row left to advance to the pointer goes too, 8679 ('+s.line+')');
 // 5. the ten second line: printed without the pointer, and still cleared when the bytes arrive
 await setSettings(false,false);
-await add(origin+'/__hang.mp4');
+// Round 9052: the ten second line follows the state now, so this fixture queues a good link behind the silent one -
+// this phase is about the pointer, not about the only-row wording.
+await add(origin+'/__hang.mp4');await add(origin+'/__g1.mp4');
 await play(0);
 await p.waitForFunction(()=>/has not sent any media yet/.test(document.getElementById('lpSessionMsg').textContent),null,{timeout:20000});
 s=await st();
