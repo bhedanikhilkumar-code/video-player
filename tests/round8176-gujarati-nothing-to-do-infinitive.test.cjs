@@ -75,6 +75,20 @@ function decode(text) {
   return text.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
 }
 
+// Some forms are only wrong next to their English: "લાઇન" is the right word for a line of text or a subtitle
+// line, and the wrong word for a list row. These rules therefore read the pair, not the Gujarati alone.
+const PAIR_RULES = [
+  {
+    name: 'list row',
+    english: /\brows?\b/i,
+    notEnglish: /line|subtitle/i,
+    bad: /લાઇન|લીટી/,
+    why: 'the English says a list row and never a line or a subtitle, and the word the rest of the app uses for a '
+      + 'row is "પંક્તિ" / "પંક્તિઓ" (round 8183). Rows about a line of text or a subtitle line are left alone, '
+      + 'because there "લાઇન" is the right word',
+  },
+];
+
 const guCount = entries.filter((e) => GUJARATI.test(e.gu)).length;
 assert.ok(guCount > 3000, 'the guard is reading Gujarati text at all: ' + guCount + ' values');
 
@@ -93,12 +107,25 @@ for (const rule of RULES) {
   assert.deepEqual(hits, [], 'Gujarati text uses the wrong form for the ' + rule.name + ' (' + rule.why + '): ' + hits.join(', '));
 }
 
+for (const rule of PAIR_RULES) {
+  const hits = [];
+  for (const e of entries) {
+    if (!rule.english.test(e.key) || rule.notEnglish.test(e.key)) continue;
+    const at = rule.bad.exec(e.gu);
+    if (at) hits.push(e.key.slice(0, 60) + ' (index.html:' + e.line + '): ...' + e.gu.slice(Math.max(0, at.index - 20), at.index + 20) + '...');
+  }
+  assert.deepEqual(hits, [], 'Gujarati text uses the wrong word for a ' + rule.name + ' (' + rule.why + '): ' + hits.join(', '));
+}
+
 // Fixed rows must still be there, and still be used.
 const KEYS = [
   'The queue is empty, so there is nothing to save.',
   'Nothing new to import - use a backup file made by this app.',
   'Keep this row in history - the tidy-up chips will not remove it',
   'That day only has kept rows - unpin them first.',
+  'Every old row is pinned - unpin one first.',
+  'Every row in history is pinned - unpin one first.',
+  'Copy the matching rows',
 ];
 for (const key of KEYS) {
   const at = src.indexOf('"' + key + '"');
@@ -106,4 +133,4 @@ for (const key of KEYS) {
   assert.ok(src.indexOf('"' + key + '"', at + 1) > 0, 'and is still used somewhere outside its own table row: ' + key);
 }
 
-console.log('Round 8176: ' + guCount + ' Gujarati values read, none using a wrong form for the ' + RULES.length + ' rules, and the ' + KEYS.length + ' lines they fixed are still there and still used');
+console.log('Round 8176: ' + guCount + ' Gujarati values read, none using a wrong form for the ' + (RULES.length + PAIR_RULES.length) + ' rules, and the ' + KEYS.length + ' lines they fixed are still there and still used');
