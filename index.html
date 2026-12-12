@@ -5389,6 +5389,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     clearTimeout(toastTimer);
     if (!toastEl) return;
     toastEl.classList.remove("show");
+    // Round 9263: a note that was waiting takes the stage now, so a burst of notes is read one after another
+    // instead of only the last one being seen. Focus is left to the note that takes over - it keeps its own
+    // close button, and a note carrying a live Undo never waits in the queue in the first place.
+    if (toastQueue9263.length) { toastNext9263(); return; }
     if (!toastEl.contains(document.activeElement)) return;
     var back = toastEl._back3449;
     if (back && back.isConnected && back.offsetParent !== null) { try { back.focus(); return; } catch (e) {} }
@@ -5412,7 +5416,36 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     vv7541.addEventListener("scroll", kbFit7541);
     kbFit7541();
   })();
-  function toast(msg, ms) {
+  // Round 9263: notes replaced each other in the same instant. A pick that ends a drill painted "Drill ended -
+  // the ladder is off and the speed went back to 1.5x." and the queue's own "Added 1 video - 1 file replaced"
+  // landed on the same element in the same task, so the sentence a person needed was never on screen at all:
+  // measured, the element held the queue's note and the drill's was gone. Notes wait their turn now - one at a
+  // time, each for its own time, in the order they were painted, so the first one painted is the first one seen.
+  // A note carrying a live Undo still replaces at once (round 165: an Undo belongs to the newest action and has
+  // to stay reachable), and toastUndo paints at once for the same reason. The queue is capped, and a full queue
+  // drops the oldest note that is only a mechanical confirmation - never one that names a consequence.
+  var toastQueue9263 = [], TOAST_CAP9263 = 3;
+  function toastDropOldest9263() {
+    for (var i = 0; i < toastQueue9263.length; i++) if (!toastQueue9263[i].keep) { toastQueue9263.splice(i, 1); return; }
+    toastQueue9263.shift();
+  }
+  function toast(msg, ms, opts) {
+    if (!msg) return;
+    var keep = !!(opts && opts.keep), now = !!(opts && opts.now);
+    var liveUndo = toastEl && toastEl.classList.contains("show") && toastEl.querySelector(".vp-undo");
+    if (!now && !liveUndo && toastEl && toastEl.classList.contains("show")) {
+      toastQueue9263.push({ msg: msg, ms: ms, keep: keep });
+      while (toastQueue9263.length > TOAST_CAP9263) toastDropOldest9263();
+      return;
+    }
+    toastPaint9263(msg, ms, keep);
+  }
+  function toastNext9263() {
+    if (!toastQueue9263.length) return;
+    var n = toastQueue9263.shift();
+    toastPaint9263(n.msg, n.ms, n.keep);
+  }
+  function toastPaint9263(msg, ms, keep) {
     if (!msg) return;
     // Round 3332: the toast is fixed to the bottom edge, which is exactly where the
     // on-screen keyboard sits. iOS does not shrink the layout viewport for the keyboard,
@@ -5560,7 +5593,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
   // A toast with an Undo button for destructive clears; stays up longer so the button is reachable.
   function toastUndo(msg, undoFn, doneMsg) {
-    toast(msg, 10000);
+    toast(msg, 10000, { now: true });
     if (!toastEl) return;
     // Round 189 fix: toast() carries a still-showing Undo onto the new note, so
     // a second undo-toast right after another (Merge into straight after Sort
@@ -77799,7 +77832,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if(local&&typeof lpLadderReset==="function"&&(lpLadder||lpLadderBase!==null)){
       var base8818=(lpLadderBase!==null&&lpLadderBase!==undefined)?lpLadderBase:(vid.playbackRate||1), was8818=!!lpLadder;
       lpLadderReset();lpLadder=0;if(typeof lpLadderPaint==="function")lpLadderPaint();
-      if(was8818)toast(T("Drill ended - the ladder is off and the speed went back to {n}x.").replace("{n}",String(Math.round(base8818*100)/100)));
+      if(was8818)toast(T("Drill ended - the ladder is off and the speed went back to {n}x.").replace("{n}",String(Math.round(base8818*100)/100)), 0, { keep: true });
     }
     loopUndoClose7568();resetLocalLoop();lpDrillLast7563="";countInStop7566();lpOnceStop7567();showBeforeLoop(url,local);};
   (window.__relang=window.__relang||[]).push(loopText);loopText();
