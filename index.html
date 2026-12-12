@@ -21621,7 +21621,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // which only serves that card), so the Watch stats 'Best day' line above, which asks
     // the global table, has shown the English 'Best day' in Hindi and Gujarati ever since
     // (seen live in both). The global row is restored with the card's identical wording.
-    "Best day": ["सबसे अच्छा दिन", "શ્રેષ્ઠ દિવસ"]
+    "Best day": ["सबसे अच्छा दिन", "શ્રેષ્ઠ દિવસ"],
+    // Round 8534: a tie for best day is counted instead of decided by which day comes first.
+    "Best days": ["सबसे अच्छे दिन", "શ્રેષ્ઠ દિવસો"]
   });
   var statsSortPlays = false;
   var statsPlaysBtn = $("statsPlaysBtn");
@@ -21912,11 +21914,21 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (bestEl) {
       bestEl.hidden = !hasAny; bestEl.textContent = "";
       if (hasAny) {
-        var bKey = "", bVal = 0;
-        Object.keys(stats.days).forEach(function (k) { var s2 = Math.floor(stats.days[k] || 0); if (s2 > bVal) { bVal = s2; bKey = k; } });
+        // Round 8534: the first day to beat the best won, with a strict >, so two days holding the same
+        // watching left the earlier one as "the" best day - "Best day: Wed, May 12 . 15 min" beside a
+        // day with exactly the same. The days at the top are counted now, the same answer the most
+        // replayed line (8530) and the peak hour (8532) took; one best day is still named by its date.
+        var bKey = "", bVal = 0, bTies8534 = 0;
+        Object.keys(stats.days).forEach(function (k) {
+          var s2 = Math.floor(stats.days[k] || 0);
+          if (s2 > bVal) { bVal = s2; bKey = k; bTies8534 = 1; }
+          else if (s2 === bVal && s2 > 0) bTies8534++;
+        });
         if (bVal > 0) {
           var bLoc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
-          bestEl.textContent = T("Best day") + ": " + new Date(bKey + "T00:00:00").toLocaleDateString(bLoc, { weekday: "short", day: "numeric", month: "short" }) + " \u00b7 " + fmtWatch(bVal);
+          bestEl.textContent = bTies8534 > 1
+            ? T("Best days") + ": " + bTies8534 + " " + T("days") + " \u00b7 " + fmtWatch(bVal)
+            : T("Best day") + ": " + new Date(bKey + "T00:00:00").toLocaleDateString(bLoc, { weekday: "short", day: "numeric", month: "short" }) + " \u00b7 " + fmtWatch(bVal);
           // Round 7534 fix: pruneDays() drops day totals older than 100 days, so a device past that
           // point claims "Best day" about the days it still holds while the real best day may be gone
           // - the same window round 3409 named on "Watching since" and round 7532 fixed on the daily
