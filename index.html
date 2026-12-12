@@ -34660,7 +34660,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       "vp-dl-mp3": "Download as MP3", "vp-dl-mp3q": "MP3 quality", "vp-dl-url": "Last download link",
       // The playlist watched marks
       "vp-plwat306.v1": "Playlist watched marks", "vp-fadein.v1": "Fade in", "vp-fadeout.v1": "Fade out",
-      "vp-lock288.v1": "Screen lock", "vp-plresume.v1": "Playlist resume", "vp-land-auto.v1": "Landing choice" };
+      "vp-lock288.v1": "Screen lock", "vp-plresume.v1": "Playlist resume", "vp-land-auto.v1": "Landing choice",
+      // Round 9202 (w2): five stores the code reads and writes had no name here, so the one card that promises a
+      // name showed them as "Other data (vp-...)". They are found by listing the storage keys the code touches
+      // rather than by reading this list, which is what tests/round9202 does on every run.
+      "vp-backup-last.v1": "Last backup", "vp-chapters-embedded.v1": "Chapters inside files",
+      "vp-goal-cheer.v1": "Goal celebration", "vp-remind517.v1": "Reminder report", "vp-sleep-clock.v1": "Sleep timer" };
   // Round 9196 (w2): round 9195 named the stores on the storage check card and left those names in
   // English, so a Hindi or Gujarati page read "Speed memory" beside "सेटिंग". Every name on that card
   // has its own row now, and tests/round9196 fails on the next name that is added without one.
@@ -34714,7 +34719,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "Playlist watched marks": ["प्लेलिस्ट में देखा निशान", "પ્લેલિસ્ટમાં જોયાનું નિશાન"],
     "Fade out": ["फेड आउट", "ફેડ આઉટ"],
     "Screen lock": ["स्क्रीन लॉक", "સ્ક્રીન લોક"],
-    "Landing choice": ["शुरुआती स्क्रीन", "શરૂઆતની સ્ક્રીન"]
+    "Landing choice": ["शुरुआती स्क्रीन", "શરૂઆતની સ્ક્રીન"],
+    "Last backup": ["पिछला बैकअप", "છેલ્લું બૅકઅપ"],
+    "Chapters inside files": ["फ़ाइलों के अंदर के चैप्टर", "ફાઇલોની અંદરના ચેપ્ટર"],
+    "Goal celebration": ["लक्ष्य का जश्न", "લક્ષ્યની ઉજવણી"],
+    "Reminder report": ["रिमाइंडर रिपोर्ट", "રિમાઇન્ડર રિપોર્ટ"],
+    "Sleep timer": ["स्लीप टाइमर", "સ્લીપ ટાઇમર"]
   });
     // Round 6084 fix (w2): the subtitle timing store listed in this panel as "Other data
     // (vp-suboff.v1)" - a key with no name of its own, next to Settings and Notes. It has one now.
