@@ -72360,7 +72360,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   function applyNightCap8477() {
     var want = nightCapWant8477();
     if (want < 1 && !ctx && vid.currentSrc) ensureAudio();
-    if (nightCapGain8477) nightCapGain8477.gain.value = want;
+    if (nightCapGain8477) { nightCapGain8477.gain.value = want; window.__vpNightCapNode8477 = nightCapGain8477; }
     window.__vpNightCapGain8477 = want;
     window.__vpNightCapCtx8477 = ctx ? ctx.state : "none";
     if (window.__vpNightPaint8477) window.__vpNightPaint8477();
@@ -72401,6 +72401,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     soundCompare547 = window.VPSoundCompare547.create(ctx, src, peakSoftener547.output);
     nightCapGain8477 = ctx.createGain();
     nightCapGain8477.gain.value = nightCapWant8477();
+    window.__vpNightCapNode8477 = nightCapGain8477;
     soundCompare547.output.connect(output276); output276.connect(nightCapGain8477); nightCapGain8477.connect(ctx.destination); window.__lpOutput276 = output276;
     function flushDelay276() {
       if(delay276){try{monoN.disconnect(delay276);}catch(e){} try{if(vcutMatrix300)vcutMatrix300.disconnect(delay276);}catch(e){} try{if(dbMatrix302)dbMatrix302.disconnect(delay276);}catch(e){} try{delay276.disconnect();}catch(e){}}
