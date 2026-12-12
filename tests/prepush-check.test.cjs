@@ -209,6 +209,20 @@ try {
   fs.rmSync(path.join(work, 'node_modules'), { recursive: true, force: true });
   reset();
 
+  // 14. A lane that points at a shared module directory must not list its symlink as a change every round.
+  //     node_modules is left out of the changed set and the count of what was left out is printed.
+  fs.writeFileSync(C, '// a new test\nassert.ok(true);\n');
+  fs.mkdirSync(path.join(work, 'node_modules', 'left-pad'), { recursive: true });
+  fs.writeFileSync(path.join(work, 'node_modules', 'left-pad', 'index.js'), 'module.exports = 1;\n');
+  r = gate(['--repo', work], root);
+  assert.equal(r.status, 0, 'a tree with node_modules passes: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /ignored 1 path\(s\) under node_modules/, 'it says it ignored one');
+  assert.doesNotMatch(r.stdout, /node_modules\/left-pad\/index\.js/, 'and does not list the file as a change');
+  assert.match(r.stdout, /tests\/c\.test\.cjs  new file \(untracked\), 2 lines/, 'while the real change is still listed');
+  rows.push('node_modules: left out of the changed set, counted, and the real change still listed');
+  fs.rmSync(path.join(work, 'node_modules'), { recursive: true, force: true });
+  reset();
+
   console.log('PASS the pre-push gate follows the files that changed\n  ' + rows.join('\n  '));
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
