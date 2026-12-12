@@ -17748,7 +17748,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // whole list, so beside a search showing one row they read as the search's own count - the same
     // two numbers under one word as the finished line. They step aside with it, on the rule round 5652
     // set for the stat badges: a line that describes the list goes quiet while the box has text.
-    ["queueTime", "laterTime"].forEach(function (id8952) {
+    // Round 8953: the Continue watching card's "Total left: 28 min · 3 videos · done by ..." counts the
+    // card's rows, so beside a search that showed one of the three it promised a finish time for videos
+    // that were not on screen. It joins the other list-describing lines.
+    ["queueTime", "laterTime", "contTime"].forEach(function (id8952) {
       var el8952 = $(id8952); if (!el8952) return;
       el8952.hidden = q ? true : !String(el8952.textContent || "").trim();
     });
