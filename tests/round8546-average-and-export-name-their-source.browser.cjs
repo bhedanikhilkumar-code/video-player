@@ -42,7 +42,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   // The average is over the videos' own seconds, which are YouTube-only like the count.
   assert.match(out.perPlay, /^Average per play: 1 min · 4 plays$/, 'the average per play divides the mixed total, got ' + JSON.stringify(out.perPlay));
-  assert.match(out.total, /30 min watched · 4 YouTube plays · 2 videos/, 'the card total lost its source word, got ' + JSON.stringify(out.total));
+  assert.match(out.total, /30 min watched · 4 YouTube plays · 2 YouTube videos/, 'the card total lost its source word, got ' + JSON.stringify(out.total));
   const fileTotal = out.file.split('\n').filter((l) => l.indexOf('Total watched:') === 0)[0] || '';
   assert.match(fileTotal, /4 YouTube plays/, 'the saved file counts plays without naming their source, got ' + JSON.stringify(fileTotal));
 
