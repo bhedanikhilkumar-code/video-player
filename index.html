@@ -3321,7 +3321,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <button class="chip" id="subOff314" type="button" hidden>Own subtitles: on</button>
             <button class="chip" id="subLineBtn316" type="button" hidden>📋 Copy line</button>
             <button class="chip" id="subSaveBtn316" type="button" hidden>💾 Save as .srt</button>
-            <input id="subFile314" type="file" accept=".srt,.vtt,.lrc,text/plain" hidden>
+            <input id="subFile314" type="file" accept=".srt,.vtt,.ass,.ssa,.lrc,text/plain" hidden>
           </div>
           <p class="hint" id="subMsg314" role="status"></p>
           <div class="look-row" id="subLook503" role="group" aria-label="Own subtitle look"><span class="label" id="subLookLab503">Own subtitle look</span><span class="look-chips" id="subLookCol503"></span><span class="look-chips" id="subLookBg503"></span><span id="subLookSample503" class="sublook-sample503" aria-hidden="true">Aa 123</span></div>
@@ -74352,6 +74352,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     cues.sort(function (p, q) { return p.a < q.a ? -1 : p.a > q.a ? 1 : 0; });
     return "WEBVTT\n\n" + cues.map(function (c, i) { return (i + 1) + "\n" + c.a + " --> " + c.b + "\n" + c.x; }).join("\n\n") + "\n";
   }
+  // Round 8204: the own-subtitle row reads srt, vtt and lrc; this converter is what the <track> row
+  // uses for .ass / .ssa, and it is shared here so the two rows accept the same files.
+  if (typeof window !== "undefined") window.__vpAssVtt = assToVtt;
   // .lrc lyric files: each timed line becomes a caption that lasts until the next line (at most 8 s, last line 5 s).
   function lrcToVtt(text) {
     var rows = [], offMs = 0, om = /^\s*\[offset:\s*([+-]?\d+)\s*\]/im.exec(text);
@@ -85999,6 +86002,9 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       var cues = parse(text314);
       // An .lrc lyrics file has no "-->" lines; read its stamps like the other LRC readers do.
       if (!cues.length && /^\s*\[\d+:\d+(?:[.:]\d+)?\]/m.test(text314)) cues = parseLrc314(text314);
+      // Round 8204: an .ass or .ssa file loaded through the <track> row and was refused here, because
+      // this row read srt, vtt and lrc only. It goes through the same converter the other row uses.
+      if (!cues.length && /^\s*\[Events\]/im.test(text314) && window.__vpAssVtt) cues = parse(window.__vpAssVtt(text314));
       if (!cues.length) { refuse314 = "No subtitle lines found in that file."; msg.dataset.for = ""; msg.textContent = T(refuse314); toast(T(refuse314)); return; }
       if (order.indexOf(curVid) < 0) { order.push(curVid); if (order.length > 5) { var drop = order.shift(); if (drop !== curVid) delete store[drop]; } }
       refuse314 = null;
