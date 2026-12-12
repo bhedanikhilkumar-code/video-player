@@ -44,9 +44,11 @@ const RULES = [
   },
   {
     name: 'sort word',
-    bad: /ગોથવો/g,
-    why: 'the word for arranging a list is "ગોઠવો"; "ગોથવો" is not a word, and it sat in every "sort by rating or '
-      + 'play count" line in the app (round 8181)',
+    bad: /ગોથ/g,
+    why: 'the word for arranging a list is "ગોઠવવું" (ગોઠવો, ગોઠવાયા, ગોઠવાઈ); no form of it is written with થ. The '
+      + 'first version of this rule matched only the infinitive "ગોથવો" and the conjugated forms ("ગોથવાયા", '
+      + '"ગોથવાયું", "ગોથવાએ") read straight past it in twelve more rows - so the rule is the root, not one form '
+      + '(rounds 8181 and 8187)',
   },
   {
     name: 'Watch later',
