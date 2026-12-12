@@ -82842,6 +82842,8 @@ html.low-fx :focus-visible { box-shadow: none !important; }
     "Best day": ["सबसे अच्छा दिन", "શ્રેષ્ઠ દિવસ"],
     "Most replayed": ["सबसे ज़्यादा दोबारा देखा", "સૌથી વધુ ફરી જોયું"],
     "play": ["बार", "વાર"], "plays": ["बार", "વાર"],
+    // Round 8530: a tie for most replayed is counted instead of decided by storage order.
+    "videos": ["वीडियो", "વીડિયો"], "{n} plays each": ["हर एक {n} बार", "દરેક {n} વાર"],
     "Last 14 days": ["पिछले 14 दिन", "છેલ્લા 14 દિવસ"],
     "Finish rate": ["पूरा करने की दर", "પૂરા કરવાનો દર"],
     "started": ["शुरू किए गए", "શરૂ કરેલા"],
@@ -82931,15 +82933,24 @@ html.low-fx :focus-visible { box-shadow: none !important; }
         }
       } catch (e2) {}
       if (s && s.videos) {
-        var top = null;
-        Object.keys(s.videos).forEach(function (id) { var v = s.videos[id]; if ((v.plays || 0) >= 2 && (!top || v.plays > top.plays)) top = { id: id, plays: v.plays, title: v.title || "" }; });
+        var top = null, tie8530 = 0;
+        // Round 8530: the first video to beat the best won, with a strict >, so a tie left whichever id
+        // sat first in storage as "the" most replayed - "Most replayed: Alpha (5 plays)" while the list
+        // under it showed Alpha and Beta both at 5. The number of videos at the top is kept now.
+        Object.keys(s.videos).forEach(function (id) {
+          var v = s.videos[id], pl = v.plays || 0;
+          if (pl < 2) return;
+          if (!top || pl > top.plays) { top = { id: id, plays: pl, title: v.title || "" }; tie8530 = 1; }
+          else if (pl === top.plays) tie8530++;
+        });
         // Round 7680 fix: a most replayed video with no stored title was dropped from this line
         // whole - it fell back to the average and the finish rate and said nothing about the video -
         // while the top videos list under it names the same video "Video <id>" (round 3435's
         // fallback), as the spreadsheet (7649) and the saved text file already do. The name comes
         // from that list's own chain now: the stored title, then the library's, then the id.
         var name7680 = top ? (top.title || (typeof window.__vpTitleFor7680 === "function" ? window.__vpTitleFor7680(top.id) : "") || (u463("Video ") + top.id)) : "";
-        if (top && name7680) parts.push(t("Most replayed") + ": " + (function () {
+        if (top && tie8530 > 1) parts.push(t("Most replayed") + ": " + tie8530 + " " + t("videos") + " (" + t("{n} plays each").replace("{n}", String(top.plays)) + ")");
+        else if (top && name7680) parts.push(t("Most replayed") + ": " + (function () {
             // Round 3477 fix: the title was cut at a fixed 35 characters, so a long one ended mid-word
             // ("Cooking a very long Sunday lunch fo…"). The cut falls on the last space that fits now,
             // so the line never ends with half a word; a title with no space in reach is cut as before.
