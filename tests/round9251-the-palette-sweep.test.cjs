@@ -38,16 +38,29 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   // Every row is measured from the same starting page, or a row that scrolls to a place the page is already scrolled to
   // reads as silent - which is what "Notes" did on the first run of this test, after an earlier row had scrolled there.
+  // Round 9252 (w2): the reset scrolled to the top and read the page at once, and a row can start a smooth scroll to
+  // its own control - that animation outlives the pick, so the next row was measured from wherever the last one was
+  // still travelling. Four rows in slice 2 (the volume and copy chips in the local-file card) read as dead for exactly
+  // that reason and were fine. The page now has to be still at the top before anything is measured.
   const reset = async () => {
+    await p.evaluate(() => { try { window.__vpPalette.close(); } catch (e) {} });
+    await p.waitForTimeout(120);
     await p.evaluate(() => {
-      try { window.__vpPalette.close(); } catch (e) {}
-      window.scrollTo(0, 0);
       const t = document.getElementById('vpToast');
       if (t) t.textContent = '';
       const live = document.getElementById('vpPalLive');
       if (live) live.textContent = '';
     });
-    await p.waitForTimeout(80);
+    let settled = false;
+    for (let k = 0; k < 6 && !settled; k++) {
+      await p.evaluate(() => { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; });
+      await p.waitForTimeout(120);
+      const a = await p.evaluate(() => Math.round(window.scrollY));
+      await p.waitForTimeout(80);
+      const b = await p.evaluate(() => Math.round(window.scrollY));
+      settled = a === 0 && b === 0;
+    }
+    assert.ok(settled, 'the page is back at the top and still before the next row is measured');
   };
 
   const dead = [];
