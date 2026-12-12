@@ -45,6 +45,13 @@ const RULES = [
     why: '"ચિત્તુકડી" is not a word for a chip; the chips that tidy history are "સફાઈ કરતી ચિપ્સ"',
   },
   {
+    name: 'the suffix that is not one',
+    bad: /વાલા/g,
+    why: 'Gujarati builds "the one that ..." with વાળા (or વાળો/વાળું); "વાલા" is not that suffix and not a word, and it '
+      + 'sat in four lines - favourites "look loved", the up-next strip, the most-replayed jump, and keep-in-step '
+      + '(round 8190)',
+  },
+  {
     name: 'cleared away',
     bad: /ભભસ/g,
     why: 'the word for something being erased is "ભૂંસાઈ"; "ભભસાઈ" is not a word, and it sat in the hint that says '
