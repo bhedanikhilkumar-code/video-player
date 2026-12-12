@@ -87439,6 +87439,27 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   var ov = document.createElement("div");
   ov.id = "subOv314"; ov.hidden = true; ov.setAttribute("aria-hidden", "true");
   fsHost314.appendChild(ov);
+  // Round 9272: the bar grew taller than the picture on a short screen. At Large with Bigger text on, a
+  // 300-character line made a 363px bar in a 379px picture, and with Easier reading on it made 568px - the
+  // first lines were cut off above the top edge and the caption covered everything. The bar is fitted to the
+  // picture now: it keeps the size the person chose, and only a line that cannot fit is drawn smaller, down to
+  // half the chosen size, so what a person gets is smaller words they can read rather than big words cut off.
+  function fitSub9226() {
+    var fb = document.getElementById("frameBox");
+    if (!fb || ov.hidden) return;
+    var limit = fb.clientHeight * 0.6;
+    if (!limit) return;
+    // Start from the size the person chose - the chip's own rule puts it back - then measure the real line.
+    if (window.__vpSubSizeOwn) window.__vpSubSizeOwn();
+    var size = parseFloat(getComputedStyle(ov).fontSize) || 0;
+    if (!size) return;
+    var h = ov.scrollHeight;
+    if (h <= limit) return;
+    var next = Math.max(size * 0.5, size * limit / h);
+    ov.style.fontSize = (Math.round(next * 10) / 10) + "px";
+  }
+  window.__vpSubFit9226 = fitSub9226;
+  window.addEventListener("resize", function () { fitSub9226(); });
   // Round 8111 new (w2): two chips save the same cues at the same timing in two formats - this row
   // writes .srt, the Subtitle sync row writes .vtt - and nothing on the panel said so, so a person
   // choosing between them had to guess or save both. One line under this row states the fact, and
@@ -87770,7 +87791,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     var tt = t - en.off, parts = [];
     for (var i = 0; i < en.cues.length; i++) { var c = en.cues[i]; if (c.s > tt) break; if (tt < c.e && c.t) parts.push(c.t); }
     var line = parts.join("\n");
-    if (line !== lastLine) { lastLine = line; ov.textContent = cueText9226(line); ov.hidden = line === ""; }
+    if (line !== lastLine) { lastLine = line; ov.textContent = cueText9226(line); ov.hidden = line === ""; fitSub9226(); }
   }
   window.__vpSubTick314 = tick;
   // Round 6136 (w2): the overlay was driven only by the YouTube player's own time loop, so with a
