@@ -1886,6 +1886,11 @@ video::cue { background: rgba(0,0,0,.55); color: #fff; text-shadow: 0 1px 2px rg
    loads themselves. An explicit background choice (the "no background" and "solid" classes above) still wins, because
    that is the person's own pick. */
 html.high-contrast video::cue { background: #000; color: #fff; text-shadow: none; }
+/* Round 9247 (w2): "Easier reading" gives the page and the app's own caption bar wider letters, wider words and looser
+   lines, but it never reached video::cue - so the captions the browser draws from a subtitle file stayed tight, and the
+   setting someone turns on because reading is hard skipped exactly the text they are reading. Round 9245 found the same
+   asymmetry for contrast; this is the same fix for spacing. */
+html.easy-read video::cue { line-height: 1.9; letter-spacing: .02em; word-spacing: .06em; }
 @media (prefers-contrast: more) { video::cue { background: #000; color: #fff; text-shadow: none; } }
 #lpSubBgs { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
 </style>
