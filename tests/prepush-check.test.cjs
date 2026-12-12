@@ -66,6 +66,7 @@ try {
   assert.match(r.stdout, /removed lines checked: 1/, 'it checked the one removed line');
   assert.match(r.stdout, /tests\/a\.test\.cjs  \+1 -1/, 'the changed set is printed with its counts');
   assert.match(r.stdout, /note: index\.html is not in the changed set/, 'and it says index.html is not in the set');
+  assert.match(r.stdout, /no tests\/round8513-inline-scripts-parse\.test\.cjs in this repo - the parse check is skipped/, 'a fixture without the parse guard says so instead of pretending it ran');
   rows.push('test-only, authored: exit 0, 1 removed line checked, stat line tests/a.test.cjs +1 -1, and the output says index.html is not in the set');
 
   // 2. The case that must stay red: a second test file is edited and no patch script explains its removal.
@@ -141,6 +142,25 @@ try {
   assert.equal(r.status, 1, 'a removal with no patch script fails: ' + r.stdout);
   assert.match(r.stderr, /1 removed line\(s\) to author and no patch script given/, 'and says what is missing');
   rows.push('a removal and no patch script: exit 1, names the missing patch script');
+  reset();
+
+  // 10. The fourth check: the repo's parse guard refuses the push and its block-and-line message is shown.
+  const PARSE = path.join(work, 'tests', 'round8513-inline-scripts-parse.test.cjs');
+  fs.writeFileSync(C, '// a new test\nassert.ok(true);\n');
+  fs.writeFileSync(PARSE, 'console.error("AssertionError: every inline script block parses; unparseable: [{\\"block\\":7,\\"startsAtLine\\":41234,\\"atBlockLine\\":9}]");\nprocess.exit(1);\n');
+  r = gate(['--repo', work], root);
+  assert.equal(r.status, 1, 'an unparseable index.html fails the gate: ' + r.stdout);
+  assert.match(r.stderr, /index\.html does not parse/, 'it says the page does not parse');
+  assert.match(r.stderr, /"block":7,"startsAtLine":41234,"atBlockLine":9/, 'and keeps the block and line the guard named');
+  rows.push('parse guard fails: exit 1, keeps the block and line it named');
+
+  // 11. And when the guard passes, the gate quotes it rather than saying nothing.
+  fs.writeFileSync(PARSE, 'console.log("PASS all 97 inline script blocks in index.html parse");\n');
+  r = gate(['--repo', work], root);
+  assert.equal(r.status, 0, 'a parseable tree passes: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /OK - PASS all 97 inline script blocks in index\.html parse/, 'it reports the guard in its own words');
+  rows.push('parse guard passes: exit 0, quotes "PASS all 97 inline script blocks"');
+  fs.unlinkSync(PARSE);
   reset();
 
   console.log('PASS the pre-push gate follows the files that changed\n  ' + rows.join('\n  '));
