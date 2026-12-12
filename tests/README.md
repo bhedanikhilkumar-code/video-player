@@ -385,3 +385,18 @@ ignored by design. Before writing "the key does nothing", confirm the key reache
 the document (a capture-phase listener that records the key and whether anything
 took it), put focus on the body and assert it, and read the thing the row's own
 words name - including dialogs, not only toasts and stores.
+
+**"I found nothing" is a statement about the search, never about the app.** Four
+shapes of this in one night, all the same mistake. A grep printed a very long
+line clipped at 200 characters, so a call site past the clip looked absent
+(worker 5 reported a translation row as dead copy and caught it with a wider grep
+before deleting anything). A scan matched nothing and looked clean, which is why
+the translation check now asserts the row count is above ten thousand. A guard
+could not fail - worker 4 wrote the failing-first test for a fix and it passed on
+the unpatched tree, so the guard was deleted rather than shipped. And a grep
+found only a label's creation and no assignment, read as proof the label was
+never filled, when the rendered DOM showed the sentence and both labels present
+on main. When a search returns nothing, say what the search could not have seen -
+the clip length, the scope, the unrendered state - and then look at the rendered
+thing before calling it a defect. A negative finding is the one that most needs a
+second instrument, because there is no positive result to disagree with it.
