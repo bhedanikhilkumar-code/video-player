@@ -4543,6 +4543,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Per-file memories restored: ": ["प्रति-वीडियो यादें वापस आईं: ", "પ્રતિ-વિડિયો યાદો પાછી આવી: "],
    "Per-file memories: {n} videos on this device, {m} of them from the backup.": ["प्रति-वीडियो यादें: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "પ્રતિ-વિડિયો યાદો: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
    "Chapters restored: ": ["चैप्टर वापस आए: ", "ચેપ્ટર પાછા આવ્યા: "],
+   "Moments: {n} videos on this device, {m} of them from the backup.": ["पल: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "ક્ષણો: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
+   "Notes: {n} videos on this device, {m} of them from the backup.": ["नोट्स: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "નોંધો: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
+   "Lyrics: {n} videos on this device, {m} of them from the backup.": ["लिरिक्स: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "લિરિક્સ: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
    "Chapters: {n} files on this device, {m} of them from the backup.": ["चैप्टर: इस डिवाइस पर {n} फ़ाइलें, इनमें से {m} बैकअप से.", "ચેપ્ટર: આ ડિવાઇસ પર {n} ફાઇલો, તેમાંથી {m} બૅકઅપમાંથી."],
    "Per-video memory is full at 60 videos - forgot the settings for {name}.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} ની સેટિંગ્સ ભૂલાઈ ગઈ."],
    "Per-video memory is full at 60 videos - forgot the settings for {name} and {n} more.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} और {n} और की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} અને {n} વધુ ની સેટિંગ્સ ભૂલાઈ ગઈ."],
@@ -20697,6 +20700,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // back. Nothing is hidden: the full ledger of this restore is kept on the device and shown in the
         // storage card. Every count is still what landed, never what the file held.
         var ledger7650 = [], more7650 = 0;
+        /* Round 8260: how many videos the store holds after the merge, so a line beside a merged store can give both
+           numbers instead of a bare count that reads as the total. */
+        var vpTotal8260 = function (key) { try { var v = JSON.parse(localStorage.getItem(key) || "null"); return v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).length : 0; } catch (e) { return 0; } };
         var add7650 = function (text, matters) {
           ledger7650.push(text);
           if (matters) libBackupMsg.textContent += " " + text; else more7650++;
@@ -20709,8 +20715,8 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // Round 8223: rows no reader could ever show were dropped in silence. Named in the same line as what
         // came back, and kept in the ledger the storage card shows, so the count survives the message.
         if (badRows8223) add7650(T("Left out saved rows it could not read: ") + badRows8223 + ".", true);
-        if (mn) add7650(T("Moments restored: ") + mn + ".", true);
-        if (nn) add7650(T("Notes restored: ") + nn + ".", true);
+        if (mn) add7650(vpTotal8260("vp-marks.v1") > mn ? T("Moments: {n} videos on this device, {m} of them from the backup.").replace("{n}", vpTotal8260("vp-marks.v1")).replace("{m}", mn) : T("Moments restored: ") + mn + ".", true);
+        if (nn) add7650(vpTotal8260("vp-notes.v1") > nn ? T("Notes: {n} videos on this device, {m} of them from the backup.").replace("{n}", vpTotal8260("vp-notes.v1")).replace("{m}", nn) : T("Notes restored: ") + nn + ".", true);
         /* Round 8259: this store already merged - a restore never dropped the memories this device held - but the line
            gave a bare count beside it, which reads as the total. When the device holds more than the backup brought,
            it says both; the file wins on a video both know, which is what the merge already did. */
@@ -20738,7 +20744,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (chN7642) add7650(chTotal8258 > chN7642 ? T("Chapters: {n} files on this device, {m} of them from the backup.").replace("{n}", chTotal8258).replace("{m}", chN7642) : T("Chapters restored: ") + chN7642 + ".", true);
         if (miscNew7647["vp-tags.v1"]) add7650(T("Video tags") + " " + T("restored: ") + miscNew7647["vp-tags.v1"] + ".", true);
         if (sn) add7650(T("Watch stats restored."), false);
-        if (nl) add7650(T("Lyrics restored: ") + nl + ".", false);
+        if (nl) add7650(vpTotal8260("vp-lyrics.v1") > nl ? T("Lyrics: {n} videos on this device, {m} of them from the backup.").replace("{n}", vpTotal8260("vp-lyrics.v1")).replace("{m}", nl) : T("Lyrics restored: ") + nl + ".", false);
         if (nSyn) add7650(T("Lyrics sync restored: ") + nSyn + ".", false);
         if (cn) add7650(T("Channels restored: ") + cn + ".", false);
         if (csn) add7650(T("Channel speeds restored: ") + csn + ".", false);
