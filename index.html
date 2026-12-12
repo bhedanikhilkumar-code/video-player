@@ -45004,7 +45004,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + ".rate-after281 .rate-after-t{font-size:13px;font-weight:600}"
       + ".rate-after281 .rate-after-stars{display:flex;gap:2px}"
       + ".rate-after281 .rate-star{background:none;border:0;padding:2px 3px;font-size:24px;line-height:1;cursor:pointer;color:rgba(128,128,140,.55);-webkit-tap-highlight-color:transparent}"
-      + ".rate-after281 .rate-star:active{transform:scale(1.2)}"
+      + ".rate-after281 .rate-star:active{transform:scale(1.2)}/* Round 9101: the after-finishing rating pill is anchored 76px above the bottom edge and wraps, so on a short viewport (320x160 at 200% zoom) its text, five stars and Not now chip stack taller than the 84px above that anchor and the top of the card goes off the screen. Below 200px of width or height it hangs from the top edge with a ceiling and scrolls inside itself instead. */@media (max-width:200px),(max-height:200px){.rate-after281{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px));max-height:calc(100dvh - 16px);overflow:auto} .rate-after281 .rate-star{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}}"
       + "html.high-contrast .rate-after281{background:#000;border-color:#fff}";
     document.head.appendChild(st3);
     WNEW.unshift(["Rate right after finishing", "#rateRow"]); WNEW.length = Math.min(10, WNEW.length); wnewRender();
