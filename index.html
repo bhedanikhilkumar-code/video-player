@@ -5519,7 +5519,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // the bottom, so it sat at top -56: the heading and the sentence were above the top edge and the person
     // saw a lone "Got it" chip with no idea what it was for. Measured before: card 128x261 at -56..204.
     // Below 200px it hangs from the top edge instead, with a ceiling so it can never outgrow the screen.
-    + "@media (max-width:200px){#vpBreak[popover],#vpLimit[popover]{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-height:calc(100dvh - 16px);overflow:auto}}";
+    + "@media (max-width:200px),(max-height:200px){#vpBreak[popover],#vpLimit[popover]{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-height:calc(100dvh - 16px);overflow:auto}}";
   document.head.appendChild(restGlassSt);
   // The floating mini player lives in the browser's top layer, so a rest card
   // shown while it is docked joins the top layer after it and paints on top.
@@ -34830,7 +34830,7 @@ toast(T('Lists saved as CSV'));});
 (window.__relang=window.__relang||[]).push(paint);paint();})();
 Object.assign(TR_MSG, {"Wind-down reminder": ["वाइंड-डाउन रिमाइंडर", "વાઇન્ડ-ડાઉન રિમાઇન્ડર"], "Wind-down reminder:": ["वाइंड-डाउन रिमाइंडर:", "વાઇન્ડ-ડાઉન રિમાઇન્ડર:"], "9 PM": ["रात 9 बजे", "રાતે 9"], "10 PM": ["रात 10 बजे", "રાતે 10"], "11 PM": ["रात 11 बजे", "રાતે 11"], "Winding down? A sleep timer can stop playback for you.": ["दिन ख़त्म हो रहा है? स्लीप टाइमर वीडियो अपने-आप रोक देगा.", "દિવસ પૂરો થાય છે? સ્લીપ ટાઇમર વીડિયો આપમેળે રોકી દેશે."], "Start 30-min timer": ["30 मिनट का टाइमर लगाएं", "30 મિનિટનો ટાઇમર લગાવો"]});
 (function(){var card=$('ctl-sleep');if(!card)return;var row=document.createElement('div');row.className='row';row.id='windRow';row.style.marginTop='10px';var lab=document.createElement('span');lab.className='label';lab.id='windLab';var chips=document.createElement('span');chips.className='chips';chips.id='windChips';row.appendChild(lab);row.appendChild(chips);var at=$('sleepAtRow');card.insertBefore(row,at?at.nextSibling:null);
-var st=document.createElement('style');st.textContent='.wind-banner{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9995;width:min(430px,calc(100vw - 32px));padding:14px 16px;box-sizing:border-box;border:1px solid var(--hairline);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 16px 50px #0005;text-align:center}.wind-banner[hidden]{display:none}.wind-banner p{margin:0 0 10px;font-size:15px}.wind-banner .row{justify-content:center}/* Round 8717: at 200% zoom the wind-down card is 283px tall on a 284px screen and is anchored 80px up from the bottom, so it sat at top -79 and the sentence it exists to say was above the screen. Measured: card 128x283 at -79..204, both chips on screen below it. Below 200px it hangs from the top edge with a ceiling. */@media (max-width:200px){.wind-banner{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-height:calc(100dvh - 16px);overflow:auto}}';document.head.appendChild(st);
+var st=document.createElement('style');st.textContent='.wind-banner{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9995;width:min(430px,calc(100vw - 32px));padding:14px 16px;box-sizing:border-box;border:1px solid var(--hairline);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 16px 50px #0005;text-align:center}.wind-banner[hidden]{display:none}.wind-banner p{margin:0 0 10px;font-size:15px}.wind-banner .row{justify-content:center}/* Round 8717: at 200% zoom the wind-down card is 283px tall on a 284px screen and is anchored 80px up from the bottom, so it sat at top -79 and the sentence it exists to say was above the screen. Measured: card 128x283 at -79..204, both chips on screen below it. Below 200px it hangs from the top edge with a ceiling. */@media (max-width:200px),(max-height:200px){.wind-banner{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-height:calc(100dvh - 16px);overflow:auto}}';document.head.appendChild(st);
 var banner=document.createElement('div');banner.id='windBanner';banner.className='wind-banner';banner.hidden=true;banner.setAttribute('role','status');var bp=document.createElement('p');bp.id='windBannerTx';var br=document.createElement('div');br.className='row';var bGo=document.createElement('button');bGo.type='button';bGo.className='chip';bGo.id='windGo';var bNo=document.createElement('button');bNo.type='button';bNo.className='chip';bNo.id='windNo';br.appendChild(bGo);br.appendChild(bNo);banner.appendChild(bp);banner.appendChild(br);document.body.appendChild(banner);
 var hours=[0,21,22,23],labels=['Off','9 PM','10 PM','11 PM'];
 function hideB(){banner.hidden=true;}
@@ -83828,12 +83828,16 @@ html.low-fx main.main.lang-swap { animation: none; }
 #a2hs ol{margin:0 0 10px;padding-left:20px;font-size:13.5px;line-height:1.6;color:var(--ink2);}
 #a2hs .row{display:flex;gap:8px;justify-content:flex-end;}
 @media (prefers-reduced-motion:reduce){#a2hs{transition:none;}}
+/* Round 8720: the narrow rules above keyed on width only, so a phone held sideways at 200% zoom (320x160)
+   got none of them: the break card sat at -92..80, the add-to-Home-Screen card at -63..148 and the watch
+   reminder's due card at -328..-69, wholly above the screen. The same five rules now also match a short
+   viewport, so the height axis is covered as well as the width one. */
 /* Round 8719: the add-to-Home-Screen card is the five-step instructions, and at 200% zoom it is 436px tall on
    a 284px screen anchored 12px up from the bottom, so it sat at top -164: the heading and the steps - the
    entire reason the card appears - were above the top edge, leaving only "Not now" and "Got it". Measured:
    136x436 at -164..272 with no internal scroll. Below 200px it hangs from the top edge and scrolls inside
    itself, so the steps can be read and both buttons reached. */
-@media (max-width:200px){#a2hs{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-height:calc(100dvh - 16px);overflow:auto}}
+@media (max-width:200px),(max-height:200px){#a2hs{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-height:calc(100dvh - 16px);overflow:auto}}
 </style>
 <script>
 /* Round 47: on iPhone Safari (not yet installed) a glass card shows the 3 steps to add the app to the Home Screen. Once only, dismissible. Test: add ?a2hs=1 to the link. */
@@ -86403,12 +86407,13 @@ if (window.__vpApplyLang) window.__vpApplyLang();
 #remDue517{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99998;max-width:min(430px,calc(100vw - 24px));padding:12px 14px;border-radius:18px;display:flex;flex-direction:column;gap:10px;font:500 14px/1.45 system-ui,sans-serif;color:#102a25;background:rgba(250,253,252,.9);border:1px solid rgba(255,255,255,.7);box-shadow:0 14px 44px rgba(10,30,40,.30);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
 [data-theme="dark"] #remDue517{color:#e8fbf6;background:rgba(32,38,42,.94);border-color:rgba(255,255,255,.18)}
 #remDue517 .rem-row{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:200px),(max-height:200px){#remDue517>*{flex:0 0 auto}}
 #remDue517[hidden]{display:none !important}
 /* Round 8718: the watch reminder's due card is 317px tall at 200% zoom on a 284px screen and is anchored 18px
    up from the bottom, so it sat at top -51 - the line naming the video, which is the whole point of the card,
    was above the top edge while its three buttons stayed visible. Measured: 111x317 at -51..266.
    Below 200px it hangs from the top edge with a ceiling and scrolls inside itself. */
-@media (max-width:200px){#remDue517{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-height:calc(100dvh - 16px);overflow:auto}}
+@media (max-width:200px),(max-height:200px){#remDue517{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-height:calc(100dvh - 16px);overflow:auto}body:has(#a2hs.show) #remDue517{bottom:auto}}
 
 .rem-schedule518{min-width:0;margin:12px 0;padding:12px;border:1px solid var(--line,rgba(120,140,160,.3));border-radius:16px;background:var(--glass,rgba(140,160,170,.06))}
 .rem-schedule518 legend{font-weight:650;padding:0 5px}
