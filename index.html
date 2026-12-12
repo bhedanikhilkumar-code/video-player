@@ -23217,11 +23217,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     mrBtn.addEventListener("click", function () {
       var loc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
       var now = new Date(), y = now.getFullYear(), m = now.getMonth(), last = now.getDate();
-      var secs = [], total = 0, watched = 0, bestI = -1;
+      var secs = [], total = 0, watched = 0, bestI = -1, bestTies8551 = [];
       for (var k = 1; k <= last; k++) {
         var sv = Math.floor(stats.days[dayKey(new Date(y, m, k))] || 0);
         secs.push(sv); total += sv; if (sv > 0) watched++;
-        if (sv > 0 && (bestI < 0 || sv > secs[bestI])) bestI = k - 1;
+        // Round 8551: a tie for the best day left whichever day came first named as "the" best, while the
+        // card counts its tied days (8534) and the month card names them (8536). A report read later made a
+        // claim the app itself no longer makes. The days at the top are kept here too.
+        if (sv > 0 && (bestI < 0 || sv > secs[bestI])) { bestI = k - 1; bestTies8551 = [k]; }
+        else if (sv > 0 && bestI >= 0 && sv === secs[bestI]) bestTies8551.push(k);
       }
       // Round 3486 fix: the report covers this month only, but an empty month was answered with
       // "No watch stats yet." - the sentence the whole-panel exports use when the device has
@@ -23241,7 +23245,14 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (stats.firstDay && stats.firstDay.slice(0, 7) === monKey7586) trackedFrom = Math.max(1, parseInt(stats.firstDay.slice(8, 10), 10) || 1);
       var trackedDays7586 = Math.max(1, last - trackedFrom + 1);
       lines.push(T("Days with watching") + ": " + watched + "/" + trackedDays7586 + (trackedFrom > 1 ? " " + T("(from {date})").replace("{date}", new Date(y, m, trackedFrom).toLocaleDateString(loc, { day: "numeric", month: "short" })) : ""));
-      lines.push(T("Best day:") + " " + new Date(y, m, bestI + 1).toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" }) + " \u00b7 " + fmtWatch(secs[bestI]));
+      // Round 8551: the tied days are named, or counted when there are too many to list, the way the card
+      // (8534) and the month card (8536) answer the same question.
+      var bestSecs8551 = bestI >= 0 ? secs[bestI] : 0;
+      lines.push(bestTies8551.length > 1
+        ? (bestTies8551.length > 3
+            ? T("Best days:") + " " + bestTies8551.length + " " + T("days") + " (" + fmtWatch(bestSecs8551) + " " + T("each") + ")"
+            : T("Best days:") + " " + bestTies8551.map(dl).join(", ") + " (" + fmtWatch(bestSecs8551) + " " + T("each") + ")")
+        : T("Best day:") + " " + dl(bestI + 1) + " \u00b7 " + fmtWatch(bestSecs8551));
       lines.push("");
       lines.push(T("By week") + ":");
       var start = 1;
