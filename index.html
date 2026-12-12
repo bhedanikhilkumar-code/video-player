@@ -4541,6 +4541,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Nothing in this file to restore.": ["इस फ़ाइल में वापस लाने के लिए कुछ नहीं है.", "આ ફાઇલમાં પાછું લાવવા માટે કંઈ નથી."],
    "Notes restored: ": ["नोट्स वापस आए: ", "નોંધો પાછી આવી: "],
    "Per-file memories restored: ": ["प्रति-वीडियो यादें वापस आईं: ", "પ્રતિ-વિડિયો યાદો પાછી આવી: "],
+   "Per-file memories: {n} videos on this device, {m} of them from the backup.": ["प्रति-वीडियो यादें: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "પ્રતિ-વિડિયો યાદો: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
    "Chapters restored: ": ["चैप्टर वापस आए: ", "ચેપ્ટર પાછા આવ્યા: "],
    "Chapters: {n} files on this device, {m} of them from the backup.": ["चैप्टर: इस डिवाइस पर {n} फ़ाइलें, इनमें से {m} बैकअप से.", "ચેપ્ટર: આ ડિવાઇસ પર {n} ફાઇલો, તેમાંથી {m} બૅકઅપમાંથી."],
    "Per-video memory is full at 60 videos - forgot the settings for {name}.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} ની સેટિંગ્સ ભૂલાઈ ગઈ."],
@@ -20515,7 +20516,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           // silently - the result named the lists, notes and moments and never said whether a video's
           // remembered speed or its chapters made it. Both are counted from the stored copy after the
           // write, so a refused write cannot claim them.
-          var vmN7642 = 0, chN7642 = 0, chTotal8258 = 0, chBefore7642 = {};
+          var vmN7642 = 0, vmTotal8259 = 0, chN7642 = 0, chTotal8258 = 0, chBefore7642 = {};
           if (s.vmem && typeof s.vmem === "object" && !Array.isArray(s.vmem)) {
             // Round 3312 fix 2: validated like every other imported section (see cleanVmem3312).
             var vmIds7642 = [];
@@ -20523,6 +20524,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
             vmemSave(); gotSettings = true;
             var vmStored7642 = vmRead466();
             vmN7642 = vmIds7642.filter(function (k) { return !!vmStored7642[k]; }).length;
+            /* Round 8259: what the device holds after the merge, so the line can give both numbers. */ vmTotal8259 = Object.keys(vmStored7642).length;
           }
           // Round 7642: remember what chapters the device held before the import, so the result counts only
           // what this import actually stored.
@@ -20692,7 +20694,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (badRows8223) add7650(T("Left out saved rows it could not read: ") + badRows8223 + ".", true);
         if (mn) add7650(T("Moments restored: ") + mn + ".", true);
         if (nn) add7650(T("Notes restored: ") + nn + ".", true);
-        if (vmN7642) add7650(T("Per-file memories restored: ") + vmN7642 + ".", true);
+        /* Round 8259: this store already merged - a restore never dropped the memories this device held - but the line
+           gave a bare count beside it, which reads as the total. When the device holds more than the backup brought,
+           it says both; the file wins on a video both know, which is what the merge already did. */
+        if (vmN7642) add7650(vmTotal8259 > vmN7642 ? T("Per-file memories: {n} videos on this device, {m} of them from the backup.").replace("{n}", vmTotal8259).replace("{m}", vmN7642) : T("Per-file memories restored: ") + vmN7642 + ".", true);
         // Round 8133 (w2): the stores a cleaner reshaped, named once with what did not come back.
         try { var drops8133 = window.__vpDropReport8133 ? window.__vpDropReport8133(dropRaw8133, s) : []; if (drops8133.length) add7650(T("Not restored from the file: ") + drops8133.join(", ") + ".", true); } catch (eRpt8133) {}
         // Round 8132 (w2): say how many reminders came back and, when some did not, why - the reason is
