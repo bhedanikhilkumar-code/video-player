@@ -7,6 +7,11 @@ require('./round538-harness.cjs')(async({p,c,errors})=>{
 // sentence about the same event, and it guessed - "It may be damaged, or in a format this browser cannot open" -
 // over a file whose size the app already knows. One screen, two stories about one failure, and the wrong one is the
 // line nearest the picker, which offers no action the person can take.
+// That is the general shape of this family, not this instance: one screen carried two stories about one event, and
+// the wrong one sat nearest the picker. It is not that a sentence was wrong on its own - a second surface guessed
+// where a first one already knew, and the guess was placed where the person was looking. The next person will meet
+// it as a third surface (8672 met it one state over, in the not-media sentence), so check each surface against the
+// fact the app already holds rather than against the sentence beside it.
 // The format sentence is right for a file whose bytes are fine and whose codec the browser refuses, so this test
 // asserts both: the empty file gets the empty sentence on both surfaces, and the refused codec still gets the
 // format advice. A fix that swapped one for the other everywhere would pass the first check and fail the second.
