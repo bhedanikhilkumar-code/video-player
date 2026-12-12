@@ -15654,7 +15654,24 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var dlimStyle = document.createElement("style");
   dlimStyle.textContent = "#vpLimit{position:fixed;inset:auto;bottom:80px;left:50%;transform:translateX(-50%);margin:0;height:auto;z-index:9997;width:min(430px,calc(100vw - 32px));padding:18px;box-sizing:border-box;border:1px solid var(--hairline);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 16px 50px #0005;text-align:center}#vpLimit h3{margin:0 0 8px}#vpLimit p{margin:0 0 12px}#vpLimit .row{justify-content:center;gap:8px;flex-wrap:wrap}";
   document.head.appendChild(dlimStyle);
-  var dlimChoices = [0, 30, 60, 120, 240], dlimCard = null, dlimExtra = 0, dlimDay = "", dlimPausedLocal = false, dlimPausedYT = false;
+  var dlimChoices = [0, 30, 60, 120, 240], dlimCard = null, dlimExtra = 0, dlimDay = dayKey(new Date()), dlimPausedLocal = false, dlimPausedYT = false;
+  // Round 8829: the card's two answers are about today - "15 more minutes added for today" and "Limit off for the
+  // rest of today" - but the grant lived in a variable, so a reload, or a phone that discards the tab while it sits
+  // in the background, brought the limit straight back and undid a choice the person had already made. The grant is
+  // kept on the device with the day it was given for, and a grant from an earlier day is no grant at all. dlimDay
+  // starts at today so the first check does not wipe what was just restored; changing the limit still clears it.
+  var DLIM_GRANT_KEY = "vp-dlim-grant.v1";
+  function dlimGrantLoad() {
+    try {
+      var o = JSON.parse(localStorage.getItem(DLIM_GRANT_KEY) || "null");
+      if (o && o.day === dayKey(new Date()) && typeof o.secs === "number" && o.secs > 0) return o.secs;
+    } catch (e) {}
+    return 0;
+  }
+  function dlimGrantSave(secs) {
+    try { localStorage.setItem(DLIM_GRANT_KEY, JSON.stringify({ day: dayKey(new Date()), secs: secs })); } catch (e) {}
+  }
+  dlimExtra = dlimGrantLoad();
   var dlimHost = document.querySelector("#ctl-sleep p.hint");
   var dlimLabel = null, dlimChips = null, dlimHint = null;
   if (dlimHost) {
@@ -15694,8 +15711,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (dlimPausedYT && typeof playBtn !== "undefined" && playBtn && !playBtn.disabled) { try { playBtn.click(); } catch (e) {} }
       dlimPausedLocal = false; dlimPausedYT = false;
     };
-    dlimCard.querySelector('[data-a="more"]').onclick = function () { dlimExtra += 900; dlimDismiss(); toast(T("15 more minutes added for today.")); carryOn8821(); };
-    dlimCard.querySelector('[data-a="today"]').onclick = function () { dlimExtra = 365 * 86400; dlimDismiss(); toast(T("Limit off for the rest of today.")); carryOn8821(); };
+    dlimCard.querySelector('[data-a="more"]').onclick = function () { dlimExtra += 900; dlimGrantSave(dlimExtra); dlimDismiss(); toast(T("15 more minutes added for today.")); carryOn8821(); };
+    dlimCard.querySelector('[data-a="today"]').onclick = function () { dlimExtra = 365 * 86400; dlimGrantSave(dlimExtra); dlimDismiss(); toast(T("Limit off for the rest of today.")); carryOn8821(); };
     dlimCard.querySelector('[data-a="pause"]').onclick = function () { dlimDismiss(); dlimPausedLocal = false; dlimPausedYT = false; };
     vpSurfaceHome().append(dlimCard);
     if (window.__vpPlayHold) window.__vpPlayHold.limit = true;
@@ -15711,14 +15728,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       b.className = "chip" + (n === prefs.dailyLimit ? " active" : "");
       b.setAttribute("aria-pressed", String(n === prefs.dailyLimit));
       b.textContent = n === 0 ? T("Off") : (n >= 60 ? (n / 60) + " " + T("hr") : n + " " + T("min"));
-      b.onclick = function () { prefs.dailyLimit = n; savePrefs(); dlimExtra = 0; dlimDismiss(); dlimRender(); };
+      b.onclick = function () { prefs.dailyLimit = n; savePrefs(); dlimExtra = 0; dlimGrantSave(0); dlimDismiss(); dlimRender(); };
       dlimChips.append(b);
     });
   }
   setInterval(function () {
     if (!prefs.dailyLimit || dlimCard || document.hidden) return;
     var today = dayKey(new Date());
-    if (dlimDay !== today) { dlimDay = today; dlimExtra = 0; }
+    if (dlimDay !== today) { dlimDay = today; dlimExtra = 0; dlimGrantSave(0); }
     var v = document.getElementById("lpVideo");
     var active = (window.__vpIsPlaying && window.__vpIsPlaying()) || (v && !v.hidden && !v.paused && !v.ended && v.readyState >= 2);
     if (active && dlimTodaySecs() >= prefs.dailyLimit * 60 + dlimExtra) {
