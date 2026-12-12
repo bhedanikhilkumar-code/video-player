@@ -24,7 +24,32 @@ run(async({p,boot,pick,files,bytes,errors})=>{
   };
   const runPass=async()=>{await p.evaluate(()=>{const v=document.querySelector('#lpVideo');v.currentTime=5.6;v.play();});await p.waitForTimeout(2200);};
 
-  await boot(); await pick([files[0]]); await p.waitForTimeout(900);
+  // Round 9264: this test read #vpToast after a fixed wait, which reports whatever the app painted last -
+  // once the drill's sentence and the queue's "Added 1 video" could land together, the element held the queue's
+  // note by the time the state was taken, so a green guard stood red on main and could not tell a missing
+  // sentence from a late one. Round 9263 made the notes queue, so the drill sentence is now painted first and
+  // seen first; this test asks the record of what was painted instead of sampling the element afterwards.
+  // A MutationObserver callback batches per task, so the record has to take each mutation's added node - reading
+  // the element's current text after two notes painted in one task returns only the last one.
+  const installNotes=()=>p.evaluate(()=>{
+    window.__notes8818=[]; window.__paintedAt8818=[];
+    new MutationObserver((recs)=>{for(const r of recs){for(const n of r.addedNodes){
+      if(!n||n.nodeType!==1||!n.classList||!n.classList.contains('vp-toast-text3391'))continue;
+      const t=(n.textContent||'').replace(/\s+/g,' ').trim();
+      if(t){window.__notes8818.push(t);window.__paintedAt8818.push(Date.now());}
+    }}}).observe(document.documentElement,{subtree:true,childList:true});
+  });
+  const notes=()=>p.evaluate(()=>window.__notes8818.slice());
+  const clearNotes=()=>p.evaluate(()=>{window.__notes8818.length=0;});
+
+  await boot(); await installNotes(); await clearNotes();
+  // Positive control: a note fired on demand must reach the record before any silence below is trusted.
+  await p.evaluate(()=>{window.toast('probe note', 300);});
+  await p.waitForTimeout(500);
+  const probe=await notes();
+  assert.ok(probe.includes('probe note'),'the recorder sees a note the page paints ('+JSON.stringify(probe)+')');
+  await clearNotes();
+  await pick([files[0]]); await p.waitForTimeout(900);
 
   // 1. a speed the person chose carries across files exactly as before - the drill ending must not touch it
   await p.evaluate(()=>{document.getElementById('lpSpeed15Btn').click();});
@@ -34,7 +59,8 @@ run(async({p,boot,pick,files,bytes,errors})=>{
   await pick([files[1]]); await p.waitForTimeout(900);
   s=await st();
   assert.equal(s.rate,1.5,'and an ordinary file change still carries that speed ('+s.rate+')');
-  assert.ok(!/Drill ended/.test(s.toast),'with no drill running there is no drill sentence ('+s.toast+')');
+  const n1=await notes();
+  assert.ok(!n1.some(t=>/Drill ended/.test(t)),'with no drill running there is no drill sentence ('+JSON.stringify(n1)+')');
 
   // 2. arm a drill on this file, let it climb, then switch: the climb is undone to the base the person had
   await setLoop(); await armLadder();
@@ -42,13 +68,20 @@ run(async({p,boot,pick,files,bytes,errors})=>{
   s=await st();
   assert.ok(s.rate>1.5,'the ladder climbed above the chosen 1.5x ('+s.rate+')');
   const climbed=s.rate;
+  await clearNotes();
   await pick([files[2]]); await p.waitForTimeout(1000);
   s=await st();
   assert.equal(s.rate,1.5,'the next file opens at the base the person had, not at 1x and not at the climb ('+s.rate+' after '+climbed+')');
   assert.ok(/\*Off\|/.test(s.ladderOn)||/^\*Off/.test(s.ladderOn),'the ladder reads Off ('+s.ladderOn+')');
-  assert.match(s.toast,/Drill ended/,'and the note says the drill ended ('+s.toast+')');
-  assert.match(s.toast,/ladder is off/,'naming the ladder ('+s.toast+')');
-  assert.match(s.toast,/1\.5x/,'and the speed it went back to ('+s.toast+')');
+  // A note waits its turn behind the one on screen (round 9263), and the note from the ordinary file change
+  // above carries an Undo, which is given ten seconds on purpose. So the drill sentence is waited for rather
+  // than sampled: the guard asks whether it is painted at all, not how soon.
+  await p.waitForFunction(()=>window.__notes8818.some(t=>/Drill ended/.test(t)),null,{timeout:20000});
+  const n2=await notes();
+  const drill=n2.find(t=>/Drill ended/.test(t));
+  assert.ok(drill,'and the note says the drill ended ('+JSON.stringify(n2)+')');
+  assert.match(drill,/ladder is off/,'naming the ladder ('+drill+')');
+  assert.match(drill,/1\.5x/,'and the speed it went back to ('+drill+')');
   assert.equal(s.role,'status','the sentence is in the live region the note owns (role='+s.role+')');
   assert.equal(s.live,'polite','which is a polite live region (aria-live='+s.live+')');
 
@@ -83,10 +116,14 @@ run(async({p,boot,pick,files,bytes,errors})=>{
   assert.equal((await st()).rate,1.5,'MemA comes back at its remembered 1.5x ('+(await st()).rate+')');
   await setLoop(); await armLadder(); await runPass();
   assert.ok((await st()).rate>1.5,'MemA climbs from its own 1.5x ('+(await st()).rate+')');
+  await clearNotes();
   await put('MemB.mp4',1700000000002);
   s=await st();
   assert.equal(s.rate,2,'and the file it lands on comes back at its remembered 2x ('+s.rate+')');
-  assert.match(s.toast,/Speed for this file: 2x/,'with its own note, after the drill sentence ('+s.toast+')');
+  const n4=await notes();
+  const sped=n4.findIndex(t=>/Speed for this file: 2x/.test(t));
+  assert.ok(sped>=0,'with its own note ('+JSON.stringify(n4)+')');
+  assert.ok(n4.findIndex(t=>/Drill ended/.test(t))<sped,'after the drill sentence ('+JSON.stringify(n4)+')');
 
   assert.deepEqual(errors,[]);
   console.log('PASS a drill ends with its file: the ladder goes Off and the speed returns to the base the person had (1.5x, not 1x), the note and the live region say both halves, the next file cannot climb, and a remembered per-file speed still wins');
