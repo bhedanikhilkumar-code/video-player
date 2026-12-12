@@ -125,6 +125,24 @@ try {
   rows.push('short removed line: exit 1 unless a patch script has it as a whole line');
   reset();
 
+  // 8. A round that removes nothing needs no patch script at all. Most test-only rounds have this shape, and
+  //    a gate that demands a placeholder here teaches people to stop reading its arguments.
+  fs.writeFileSync(C, '// a new test\nassert.ok(true);\n');
+  r = gate(['--repo', work], root);
+  assert.equal(r.status, 0, 'a change with no removals and no patch script passes: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /no patch scripts given/, 'it says it had no patch scripts to check against');
+  assert.match(r.stdout, /removed lines checked: 0/, 'and that there was nothing to author');
+  rows.push('no removals and no patch script: exit 0, says it had no patch scripts');
+  reset();
+
+  // 9. The same invocation with a removal in it has to fail, and say what is missing.
+  fs.writeFileSync(A, '// a test, revised\nconst a = 1;\nassert.equal(a, 1);\n');
+  r = gate(['--repo', work], root);
+  assert.equal(r.status, 1, 'a removal with no patch script fails: ' + r.stdout);
+  assert.match(r.stderr, /1 removed line\(s\) to author and no patch script given/, 'and says what is missing');
+  rows.push('a removal and no patch script: exit 1, names the missing patch script');
+  reset();
+
   console.log('PASS the pre-push gate follows the files that changed\n  ' + rows.join('\n  '));
 } finally {
   fs.rmSync(root, { recursive: true, force: true });

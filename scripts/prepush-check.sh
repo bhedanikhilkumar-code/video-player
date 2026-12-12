@@ -3,12 +3,13 @@
 # the removal-authorship check or ran it by hand. Seven lanes run test-only rounds; the gate should ask
 # the same question of the files that actually changed.
 #
-# usage: scripts/prepush-check.sh --repo DIR [--base SHA | --base-file FILE] PATCH [PATCH...]
+# usage: scripts/prepush-check.sh --repo DIR [--base SHA | --base-file FILE] [PATCH...]
 #
 #   --repo DIR        work tree to check (default: the current directory)
 #   --base SHA        the commit the patch was applied on; fails if origin/main is no longer that commit
 #   --base-file FILE  the same, with the sha recorded in a file (one line)
-#   PATCH...          patch scripts; a removed line has to appear in one of them, verbatim
+#   PATCH...          patch scripts; a removed line has to appear in one of them, verbatim. Omit them when
+#                     the change removes nothing - the gate says it had none rather than asking for a dummy.
 #
 # exit: 0 ready to push, 1 the gate says no, 2 bad arguments.
 #
@@ -39,7 +40,7 @@ trap 'rm -rf "$TMPD"' EXIT HUP INT TERM
 
 say() { echo "prepush-check: $*"; }
 no() { echo "prepush-check: $*" >&2; exit 1; }
-badarg() { echo "prepush-check: $*" >&2; echo "usage: scripts/prepush-check.sh --repo DIR [--base SHA | --base-file FILE] PATCH [PATCH...]" >&2; exit 2; }
+badarg() { echo "prepush-check: $*" >&2; echo "usage: scripts/prepush-check.sh --repo DIR [--base SHA | --base-file FILE] [PATCH...]" >&2; exit 2; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -53,7 +54,6 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-[ "$NPATCH" -gt 0 ] || badarg "no patch script given"
 while IFS= read -r p; do
   [ -s "$p" ] || no "patch script missing or empty: $p"
 done < "$TMPD/patches"
@@ -96,6 +96,9 @@ fi
 
 : > "$TMPD/authored.txt"
 while IFS= read -r p; do cat "$p" >> "$TMPD/authored.txt"; done < "$TMPD/patches"
+if [ "$NPATCH" -eq 0 ]; then
+  say "no patch scripts given - nothing can be authored, so only a change that removes nothing can pass"
+fi
 
 bad=0
 checked=0
@@ -119,6 +122,11 @@ while IFS= read -r f; do
 done < "$TMPD/changed"
 
 say "removed lines checked: $checked"
-[ "$bad" -eq 0 ] || no "NO - a removed line is not authored by any patch script"
+if [ "$bad" -ne 0 ]; then
+  if [ "$NPATCH" -eq 0 ]; then
+    no "NO - $checked removed line(s) to author and no patch script given"
+  fi
+  no "NO - a removed line is not authored by any patch script"
+fi
 say "OK - every removed line is one a patch script authors"
 exit 0
