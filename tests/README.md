@@ -472,3 +472,13 @@ and flagged twenty correct lines - ઘણાં, ઘટાડો, ઘેરો -
 running it against known-good text. A regex reasoned about is not a regex tested.
 This sits beside the failing-first rule: one proves the guard can fail, this one
 proves it does not fail on what is right.
+
+**Land only from a command whose exit status is the test's own.** A round landed
+with its test still red because the command chained the test and the landing, and
+the status that was read belonged to the last stage of the pipeline, not to the
+test: `node the-test.cjs | tee log && <merge>` reports `tee`'s status, while
+`set -e; node the-test.cjs && <merge>` reports the test's. The same trap sits in a
+piped grep - `node the-test.cjs | grep PASS` succeeds only if grep matched, and
+fails silently in the other direction - so read the test's own pass line as well
+as the status. If a red test does reach main, the correction is its own commit
+with the marker check re-run, never a quiet fix folded into the next round's diff.
