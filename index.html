@@ -56983,7 +56983,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var box=document.createElement("details");box.id="mediaLinkQueue347";box.className="faq";
     box.innerHTML='<summary></summary><p class="hint"></p><div class="row"><button type="button" class="chip" id="mediaQueueAdd347"></button><button type="button" class="chip" id="mediaQueueSaved347"></button></div><div class="row"><button type="button" class="chip" id="mediaQueuePrev347"></button><button type="button" class="chip" id="mediaQueueNext347"></button><button type="button" class="chip" id="mediaQueueStop347"></button><button type="button" class="chip" id="mediaQueueClear347"></button></div><label class="row"><input type="checkbox" id="mediaQueueAuto347"><span id="mediaQueueAutoLabel347"></span></label><p id="mediaQueueMsg347" class="hint" role="status"></p><ol id="mediaLinkQueueRows347"></ol>';
     anchor.after(box);
-    var queue=[],active=null,status="",counts=null,auto=false,failedLinks8627={};
+    var queue=[],active=null,status="",counts=null,auto=false,failedLinks8627={},failBox9057="";
     function src(){return v.getAttribute("src")?v.currentSrc||v.src:"";}
     function ix(){return queue.indexOf(active);}
     var recovery=document.createElement("details");recovery.id="mediaQueueRecovery349";recovery.className="faq";
@@ -57055,6 +57055,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     status = played8605
       ? (lastRow9051() ? "This media link stopped partway. It was the last queued link; pick an earlier link." : (hasChoice5770 ? window.__vpPickRecovery8678("This media link stopped partway. Choose another link or use Media queue recovery.","This media link stopped partway. Choose another link.") : window.__vpPickRecovery8678("This media link stopped partway. Add another link or use Media queue recovery.","This media link stopped partway. Add another link.")))
       : (lastRow9051() ? "This media link could not play. It was the last queued link; pick an earlier link." : (hasChoice5770 ? window.__vpPickRecovery8678("This media link could not play. Choose another link or use Media queue recovery.","This media link could not play. Choose another link.") : window.__vpPickRecovery8678("This media link could not play. Add another link or use Media queue recovery.","This media link could not play. Add another link.")));
+    failBox9057=status;
     paint();if(!auto||!skipFailed||document.hidden||playbackCovered345()||prefs.privateView||window.__vpSleepStopped300)return;if(ix()>=queue.length-1){cancelRecovery349(noFollowLine9053());return;}cancelRecovery349();var d5817=(detour5817&&detour5817.src===src())?detour5817:null;skipItem=active;skipSource=src();armSkip5817(d5817?d5817.due:Date.now()+8000);recoveryPaint349();}
     // Round 8609: turning an option off with nothing in flight said a recovery had been cancelled, which
     // describes an event that never happened - the person had only changed a setting - and the line stayed up
@@ -57076,7 +57077,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       active=item;counts=null;status="Source opened. Press Play if playback does not start.";
       $("lpLinkIn303").value=item.url;
       if(!window.__lpShowUrl303(item.url)){active=null;status="The link player is not ready yet - pick a file once, then try the link.";paint();return;}
-      paint();var p=v.play();if(p&&p.catch)p.catch(function(){if(active===item){status=v.error?(lastRow9051()?"This media link could not play. It was the last queued link; pick an earlier link.":(hasChoice8659()?window.__vpPickRecovery8678("This media link could not play. Choose another link or use Media queue recovery.","This media link could not play. Choose another link."):window.__vpPickRecovery8678("This media link could not play. Add another link or use Media queue recovery.","This media link could not play. Add another link."))):"Tap Play on the local player to continue. Your browser blocked automatic playback.";paint();}});
+      paint();var p=v.play();if(p&&p.catch)p.catch(function(){if(active===item){status=v.error?(lastRow9051()?"This media link could not play. It was the last queued link; pick an earlier link.":(hasChoice8659()?window.__vpPickRecovery8678("This media link could not play. Choose another link or use Media queue recovery.","This media link could not play. Choose another link."):window.__vpPickRecovery8678("This media link could not play. Add another link or use Media queue recovery.","This media link could not play. Add another link."))):"Tap Play on the local player to continue. Your browser blocked automatic playback.";failBox9057=status;paint();}});
     }
     function paint(){
       var oldList=$("mediaLinkQueueRows347"), focused=document.activeElement, focusRow=focused&&focused.closest("li[data-media-url]"), focusKey=focusRow&&oldList.contains(focusRow)?focusRow.dataset.mediaUrl:null, focusAction=focused&&focused.dataset.mediaAction, focusIndex=focusRow?Array.from(oldList.children).indexOf(focusRow):0;
@@ -57114,8 +57115,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // could-not-play and stopped-partway families; the empty one kept its fixed string. The offer now comes from
     // the two questions the rest of the module already answers: lastRow9051 for the last of several, hasChoice8659
     // for any other row.
-    window.__vpQueueEmpty8608=function(){if(!active||src()!==active.url||!v.error)return;status=lastRow9051()?"This media link came back empty (0 bytes). Retry this source, or pick an earlier link.":(hasChoice8659()?"This media link came back empty (0 bytes). Retry this source or try another link.":"This media link came back empty (0 bytes). Retry this source or add another link.");paint();};
-    window.__vpQueueClearFailure5802=function(){if(status&&/could not play/.test(status)){status="";paint();}};
+    window.__vpQueueEmpty8608=function(){if(!active||src()!==active.url||!v.error)return;status=lastRow9051()?"This media link came back empty (0 bytes). Retry this source, or pick an earlier link.":(hasChoice8659()?"This media link came back empty (0 bytes). Retry this source or try another link.":"This media link came back empty (0 bytes). Retry this source or add another link.");failBox9057=status;paint();};
+    // Round 9057: this cleared the box's failure line by testing the text for "could not play", so the line a
+    // stopped-partway or an empty body left behind survived a reload that worked - the same defect 5802 fixed for
+    // one family only. Every failure sentence this module sets is remembered as it is written, and the clear acts
+    // on that memory: the line goes when the line on screen is still the one the module put there.
+    window.__vpQueueClearFailure5802=function(){if(failBox9057&&status===failBox9057){failBox9057="";status="";paint();}};
     // Round 7676: replace() reports whether it stopped a queue-owned playback, so the collections card - the one the
     // reader clicked - says the playback stopped too, instead of leaving that to the queue card behind it.
     window.__vpMediaQueue349={read:function(){return queue.map(function(x){return {url:x.url,name:x.name};});},replace:function(items){/* Round 7670: this used to set auto=false, so loading a collection quietly turned off Automatic next - a choice the user had made. Nothing auto-plays on a replace, so the reset protected nothing. */cancelRecovery349();var owned7673=!!(active&&src()===active.url);queue=cleanMediaQueue349(items);active=null;counts=null;if(owned7673){try{HTMLMediaElement.prototype.pause.call(v);}catch(e7673){}}status=owned7673?"Collection loaded. Queue playback stopped. Pick a queued link to play.":"Collection loaded. Pick a queued link to play.";paint();return owned7673;},append:function(items){return add(items);}};
