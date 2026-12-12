@@ -72979,7 +72979,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     return typeof t === "number" && isFinite(t) && t > 5 && isFinite(dur) && dur > 0 && t < dur - 10;
   };
   var LK = "vp-lp.v1", PK = "vp-lp-pos.v1", lp = { gain: 100, rate: 1, lshuffle: false, lrepeat: 0, viz: false, night: false, bal: 0, fade: 0, hall: "off", wide: "off", vcut: false, eq: { b: 0, m: 0, t: 0 } };
-  try { var sv = JSON.parse(localStorage.getItem(LK) || "null"); if (sv) { if (sv.gain >= 100 && sv.gain <= 300) lp.gain = sv.gain; if (sv.rate >= 0.0625 && sv.rate <= 3) lp.rate = sv.rate; if (typeof sv.lshuffle === "boolean") lp.lshuffle = sv.lshuffle; if (sv.lrepeat === true) lp.lrepeat = 1; else if (typeof sv.lrepeat === "number" && sv.lrepeat >= 0 && sv.lrepeat <= 2) lp.lrepeat = Math.round(sv.lrepeat); if (sv.ccSize === "s" || sv.ccSize === "m" || sv.ccSize === "l") lp.ccSize = sv.ccSize; if (sv.ccBg === "none" || sv.ccBg === "solid") lp.ccBg = sv.ccBg;
+  try { var sv = JSON.parse(localStorage.getItem(LK) || "null"); if (sv) { if (sv.gain >= 100 && sv.gain <= 300) lp.gain = sv.gain; // Round 9210 (w2): this read 0.0625 to 3, and the speed chips run to 4 - so every rate above 3 that a person
+  // picked with the 3.1x to 4x buttons was saved and then thrown away on the next load, and the file came back at
+  // normal speed. The ceiling is the fastest the row offers now, and tests/round9210 fails when a chip goes past it.
+  if (sv.rate >= 0.0625 && sv.rate <= 4) lp.rate = sv.rate; if (typeof sv.lshuffle === "boolean") lp.lshuffle = sv.lshuffle; if (sv.lrepeat === true) lp.lrepeat = 1; else if (typeof sv.lrepeat === "number" && sv.lrepeat >= 0 && sv.lrepeat <= 2) lp.lrepeat = Math.round(sv.lrepeat); if (sv.ccSize === "s" || sv.ccSize === "m" || sv.ccSize === "l") lp.ccSize = sv.ccSize; if (sv.ccBg === "none" || sv.ccBg === "solid") lp.ccBg = sv.ccBg;
     // Round 5901 fix (w2): the Subtitle font and Subtitle position chips saved their choice
     // into vp-lp.v1, but this loader only read ccSize and ccBg back, so both reset to
     // Default on every reload while size and background kept theirs.
