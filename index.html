@@ -85653,6 +85653,10 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     offBtn = document.getElementById("subOff314"),
     fileIn = document.getElementById("subFile314"), msg = document.getElementById("subMsg314"),
     lineBtn316 = document.getElementById("subLineBtn316"), saveBtn316 = document.getElementById("subSaveBtn316");
+  // Round 8203: a refused pick used to live only in a toast, so the row looked exactly as it did
+  // before the attempt. The refusal stays in the row's status line now, until the next pick or a
+  // file that loads, and it is kept as a key so a language switch re-renders it.
+  var refuse314 = null;
   var wrap = document.querySelector(".frame-wrap");
   if (!up || !wrap) return;
   // Full screen promotes only #frameBox, so an overlay appended to .frame-wrap was
@@ -85824,7 +85828,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     offBtn.textContent = T(shown ? "Own subtitles: on" : "Own subtitles: off");
     offBtn.setAttribute("aria-pressed", shown ? "true" : "false");
     if (window.__vpSubSync314Mirror) window.__vpSubSync314Mirror(en ? en.off : null);
-    if (!en) { msg.dataset.for = ""; msg.textContent = T("Subtitles file stays in this tab only - nothing is uploaded."); ov.hidden = true; lastLine = ""; }
+    if (!en) { msg.dataset.for = ""; msg.textContent = T(refuse314 || "Subtitles file stays in this tab only - nothing is uploaded."); ov.hidden = true; lastLine = ""; }
     else if (!msg.textContent || msg.dataset.for !== curVid) { msg.dataset.for = curVid; msg.textContent = T("Subtitles loaded: {name} ({n} lines)").replace("{name}", en.name).replace("{n}", en.cues.length); }
   }
   // Round 8101 new (w2): the sync row and the F6/F7/F8 keys cannot see this store - they read the
@@ -85946,15 +85950,17 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   fileIn.addEventListener("change", function () {
     var f = fileIn.files && fileIn.files[0]; fileIn.value = "";
     if (!f || !curVid) return;
-    if (f.size > 600 * 1024) { toast(T("That file is too large for subtitles (600 KB max).")); return; }
+    refuse314 = null;
+    if (f.size > 600 * 1024) { refuse314 = "That file is too large for subtitles (600 KB max)."; msg.dataset.for = ""; msg.textContent = T(refuse314); toast(T(refuse314)); return; }
     var rd = new FileReader();
     rd.onload = function () {
       var text314 = decode314(rd.result);
       var cues = parse(text314);
       // An .lrc lyrics file has no "-->" lines; read its stamps like the other LRC readers do.
       if (!cues.length && /^\s*\[\d+:\d+(?:[.:]\d+)?\]/m.test(text314)) cues = parseLrc314(text314);
-      if (!cues.length) { toast(T("No subtitle lines found in that file.")); return; }
+      if (!cues.length) { refuse314 = "No subtitle lines found in that file."; msg.dataset.for = ""; msg.textContent = T(refuse314); toast(T(refuse314)); return; }
       if (order.indexOf(curVid) < 0) { order.push(curVid); if (order.length > 5) { var drop = order.shift(); if (drop !== curVid) delete store[drop]; } }
+      refuse314 = null;
       store[curVid] = { cues: cues, off: subOffSaved314(), name: f.name.length > 40 ? f.name.slice(0, 37) + "…" : f.name };
       shown = true; msg.dataset.for = ""; paint();
       // Round 8109 fix (w2): a correction that comes back with the file arrived silently - the row
@@ -85964,7 +85970,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       if (rem8109) { msg.dataset.for = curVid; msg.textContent = T("Subtitles loaded: {name} ({n} lines)").replace("{name}", store[curVid].name).replace("{n}", cues.length) + rem8109; }
       toast(T("Subtitles loaded: {name} ({n} lines)").replace("{name}", store[curVid].name).replace("{n}", cues.length) + rem8109);
     };
-    rd.onerror = function () { toast(T("File could not be read.")); };
+    rd.onerror = function () { refuse314 = "File could not be read."; msg.dataset.for = ""; msg.textContent = T(refuse314); toast(T(refuse314)); };
     rd.readAsArrayBuffer(f);
   });
   // Round 316 new 4: save corrected subtitles - the -0.5s/+0.5s nudges fixed a file that
