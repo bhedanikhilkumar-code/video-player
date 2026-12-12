@@ -50689,7 +50689,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Remember speed per file: off": ["हर फ़ाइल की स्पीड याद: बंद", "દરેક ફાઇલની સ્પીડ યાદ: બંધ"],
     "Each file keeps the speed you last set for it.": ["हर फ़ाइल अपनी आखिरी सेट स्पीड याद रखेगी.", "દરેક ફાઇલ તેની છેલ્લી સેટ સ્પીડ યાદ રાખશે."],
     "Per-file speed memory off.": ["हर फ़ाइल की स्पीड याद रखना बंद.", "દરેક ફાઇલની સ્પીડ યાદ રાખવું બંધ."],
-    "Speed for this file: {n}x": ["इस फ़ाइल की स्पीड: {n}x", "આ ફાઇલની સ્પીડ: {n}x"]
+    "Speed for this file: {n}x": ["इस फ़ाइल की स्पीड: {n}x", "આ ફાઇલની સ્પીડ: {n}x"],
+    "No speed saved for this file - using your saved {n}x.": ["इस फ़ाइल की स्पीड सेव नहीं है - आपकी सेव की {n}x स्पीड चल रही है.", "આ ફાઇલની સ્પીડ સેવ નથી - તમારી સેવ કરેલી {n}x સ્પીડ ચાલી રહી છે."]
   });
   Object.assign(TR_MSG, {
     "Voice cut": ["आवाज़ कट", "અવાજ કટ"],
@@ -50774,7 +50775,21 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var ad299 = window.__vpAdoptLegacy7548("vp-lpspeeds.v1", nm, (vid.dataset && vid.dataset.fileName276) || "");
         if (typeof ad299 === "number") mem[nm] = ad299;
       }
-      if (typeof mem[nm] !== "number") return;
+      // Round 9261: with the memory on, a file with no speed of its own opened at the player's saved
+      // speed and nothing said so - the chip row showed 1.5x lit with no way to tell that the number was
+      // carried over from the last file rather than saved for this one. It says where the number came
+      // from now, and says the number, the way the caption row says where its shift came from (9259).
+      // Silent at the saved 1x: nothing is being carried that a person would wonder about, and a note on
+      // every file is noise. Silent too when the rate in play is not the saved one, since then the saved
+      // speed is not what is in play and the note would be a lie.
+      if (typeof mem[nm] !== "number") {
+        var carried299 = Number(vid.playbackRate);
+        var saved299 = window.__vpSavedRate3364 ? window.__vpSavedRate3364() : NaN;
+        if (isFinite(carried299) && Math.abs(carried299 - 1) > 0.001 && Math.abs(carried299 - saved299) < 0.001) {
+          toast(T("No speed saved for this file - using your saved {n}x.").replace("{n}", carried299), 2000);
+        }
+        return;
+      }
       var r = mem[nm];
       // Round 3298: a stored speed outside what the browser can play (0, negative, above 16) made the
       // assignment throw NotSupportedError, or froze the file at 0x. Such a value is ignored.
@@ -73566,6 +73581,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(rate);
     if (window.__vpSpeedHud) window.__vpSpeedHud(rate);
   };
+  // Round 9261: the per-file speed memory lives in its own closure (round 299) and had no way to read
+  // the player's saved speed, so a file with no speed of its own could not say that the rate it opened
+  // at was the saved one. One reader, beside the setter that owns the value.
+  window.__vpSavedRate3364 = function () { return Number(lp.rate); };
   // Round 8808: a browser's own player can change a file's speed - Firefox offers Speed in its built-in control bar -
   // and that sets the element's rate directly, through none of the app's speed buttons. The row went on showing 1x
   // while the file played at 2x, and the next file quietly went back to 1x, undoing the choice. One ratechange
