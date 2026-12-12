@@ -8,6 +8,22 @@
  * So: settle() waits until two rect reads 200ms apart agree with no animation running, and ringRuns() finds
  * the ring by colour in a band around the expected edge instead of trusting one row index. Use both together
  * in any test that reads a rect and then reads pixels.
+ *
+ * THE STANDING RULE: the paint is the measurement, a computed value is a claim. Compare the same pixels before and
+ * after the change. Two rounds in one night turned on this:
+ *   - round 8347: CSS.getMatchedStylesForNode said the high-contrast colour-mix won and the button was 9.12:1. The
+ *     screenshot said 4.13:1. Both were right about their own question - the matched-styles run had no low-fx class,
+ *     and with it the flat teal won on source order. Had the computed value been believed, a 4.13:1 button ships.
+ *   - round 8348: the computed outline on #dlInfoBtn read "3px solid rgb(58,138,119)" - present, correct, and drawn
+ *     at offset 0 on a fill of the same colour, so the indicator measured 2.01:1. Reading the computed outline would
+ *     have passed it.
+ * So a contrast, ring, boundary or size claim is not evidence until the pixels have been read both before and after.
+ *
+ * TWO SWEEP COUNTS TO START FROM, so a rerun does not report old news:
+ *   - state overrides: 6 pairs where one theme state's !important rule undoes another's. 5 were the same value or
+ *     ordered correctly; 1 was real (.btn background, fixed in 8347). The class is clean as of round 8349.
+ *   - accessible names: 2,855 focusable elements, 0 unnamed - but only once an ancestor <label> and label[for] are
+ *     counted. Without those two lookups the same sweep reports 106 unnamed controls that are all named.
  */
 const zlib = require('zlib');
 
