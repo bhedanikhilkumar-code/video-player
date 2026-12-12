@@ -654,3 +654,11 @@ far-row test does. The dangerous half is the opposite case - a test asserting tw
 rows are *equal* now passes because both read the placeholder. So the rule has two
 halves: paint before measuring, and treat an equality assertion over geometry as
 suspect after any `content-visibility` or containment change.
+
+A sweep of eleven tests that assert a row's height found two that could not fail:
+one measured before the row painted (both sides 160), and one compared a row with
+itself, so it was true even painted - 200px of padding on the mark did not move
+that row at all. Both are real assertions now, the second replaced with the claim
+it stood in for. This is what the vacuity question looks like at the assertion
+level rather than the file level: a comparison of a thing with itself, or with a
+value that cannot change, is not a measurement.
