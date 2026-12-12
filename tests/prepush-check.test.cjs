@@ -1,0 +1,127 @@
+// Round 9104 (worker 8): scripts/prepush-check.sh is the pre-push gate every lane runs before it pushes.
+// It used to follow index.html only, so a test-only round walked past the removal-authorship check. This
+// test is the gate's own five cases, plus the base-sha check and the short-line rule, run against
+// throwaway repositories built in the system temp directory - nothing here touches this repository or the
+// network, and nothing depends on a lane's local paths.
+//
+// The case that must stay red is the second one: a line removed from a file the patch script does not
+// cover. If that ever passes, the gate has stopped being a gate.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync, spawnSync } = require('node:child_process');
+
+const SCRIPT = path.join(__dirname, '..', 'scripts', 'prepush-check.sh');
+const GIT_ENV = Object.assign({}, process.env, {
+  GIT_AUTHOR_NAME: 'prepush-check test', GIT_AUTHOR_EMAIL: 'test@example.invalid',
+  GIT_COMMITTER_NAME: 'prepush-check test', GIT_COMMITTER_EMAIL: 'test@example.invalid'
+});
+const git = (args, cwd) => execFileSync('git', args, { cwd, encoding: 'utf8', env: GIT_ENV });
+const gate = (args, cwd) => spawnSync('sh', [SCRIPT].concat(args), { cwd, encoding: 'utf8' });
+
+// A fixture with its own bare origin, so origin/main exists and the gate has something to compare to.
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'prepush-check-'));
+const origin = path.join(root, 'origin.git');
+const work = path.join(root, 'work');
+fs.mkdirSync(origin);
+fs.mkdirSync(work);
+git(['init', '--bare', '-q', origin], root);
+git(['init', '-q'], work);
+git(['config', 'user.email', 'test@example.invalid'], work);
+git(['config', 'user.name', 'prepush-check test'], work);
+git(['remote', 'add', 'origin', origin], work);
+
+const A = path.join(work, 'tests', 'a.test.cjs');
+const B = path.join(work, 'tests', 'b.test.cjs');
+const C = path.join(work, 'tests', 'c.test.cjs');
+const HTML = path.join(work, 'index.html');
+const CSS = path.join(work, 'styles.css');
+const A_ORIG = '// a test\nconst a = 1;\nassert.equal(a, 1);\n';
+const B_ORIG = '// another test\nconst b = 2;\nassert.equal(b, 2);\n';
+const HTML_ORIG = '<title>HD Video Player</title>\n<p>a line of app</p>\n';
+const CSS_ORIG = '.card {\n  color: red;\n}\n';
+fs.mkdirSync(path.join(work, 'tests'));
+fs.writeFileSync(A, A_ORIG);
+fs.writeFileSync(B, B_ORIG);
+fs.writeFileSync(HTML, HTML_ORIG);
+fs.writeFileSync(CSS, CSS_ORIG);
+git(['add', '-A'], work);
+git(['commit', '-q', '-m', 'fixture'], work);
+git(['branch', '-M', 'main'], work);
+git(['push', '-q', '-u', 'origin', 'main'], work);
+const BASE = git(['rev-parse', 'origin/main'], work).trim();
+
+const patchFile = (name, body) => { const p = path.join(root, name); fs.writeFileSync(p, body); return p; };
+const reset = () => { git(['checkout', '--', '.'], work); git(['clean', '-fdq'], work); };
+const rows = [];
+
+try {
+  // 1. A test-only round whose patch authors the line it removes. Run from the work tree with no --repo,
+  //    because that is how a lane runs it.
+  fs.writeFileSync(A, '// a test, revised\nconst a = 1;\nassert.equal(a, 1);\n');
+  const p1 = patchFile('patch1.py', 'old="// a test"\n');
+  let r = gate([p1], work);
+  assert.equal(r.status, 0, 'a test-only round with an authored removal passes: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /removed lines checked: 1/, 'it checked the one removed line');
+  rows.push('test-only, authored: exit 0, 1 removed line checked');
+
+  // 2. The case that must stay red: a second test file is edited and no patch script explains its removal.
+  fs.writeFileSync(B, '// another test, revised\nconst b = 2;\nassert.equal(b, 2);\n');
+  r = gate(['--repo', work, p1], root);
+  assert.equal(r.status, 1, 'an unauthored removal in a second file fails: ' + r.stdout);
+  assert.match(r.stderr, /unauthored removal in tests\/b\.test\.cjs/, 'and the gate names the file');
+  assert.match(r.stdout, /removed lines checked: 2/, 'both removed lines were checked');
+  rows.push('unauthored second file: exit 1, names tests/b.test.cjs, 2 lines checked');
+  reset();
+
+  // 3. A gate that checks nothing passes everything, so an empty change set fails.
+  r = gate(['--repo', work, p1], root);
+  assert.equal(r.status, 1, 'nothing changed fails: ' + r.stdout);
+  assert.match(r.stderr, /nothing changed against origin\/main/, 'and says why');
+  rows.push('nothing changed: exit 1');
+
+  // 4. The index.html road still works - the change the old gate was written for.
+  fs.writeFileSync(HTML, '<title>HD Video Player</title><!-- a comment -->\n<p>a line of app</p>\n');
+  const p4 = patchFile('patch4.py', 'old="<title>HD Video Player</title>"\n');
+  r = gate(['--repo', work, p4], root);
+  assert.equal(r.status, 0, 'an authored index.html change passes: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /removed lines checked: 1/, 'it checked the one removed line');
+  rows.push('index.html, authored: exit 0, 1 removed line checked');
+  reset();
+
+  // 5. A brand-new test file has no removals to author, and must not be treated as an error.
+  fs.writeFileSync(C, '// a new test\nassert.ok(true);\n');
+  r = gate(['--repo', work, p1], root);
+  assert.equal(r.status, 0, 'a new untracked test file passes: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /new file, no removals to author: tests\/c\.test\.cjs/, 'it names the new file');
+  assert.match(r.stdout, /removed lines checked: 0/, 'and checks no removals');
+  rows.push('new untracked test file: exit 0, 0 removed lines');
+  reset();
+
+  // 6. The base check: the sha the patch was applied on has to still be origin/main.
+  fs.writeFileSync(A, '// a test, revised\nconst a = 1;\nassert.equal(a, 1);\n');
+  r = gate(['--repo', work, '--base', '0'.repeat(40), p1], root);
+  assert.equal(r.status, 1, 'a stale base fails: ' + r.stdout);
+  assert.match(r.stderr, /main moved since the patch was applied/, 'and says main moved');
+  const baseFile = path.join(root, 'base.txt');
+  fs.writeFileSync(baseFile, BASE + '\n');
+  r = gate(['--repo', work, '--base-file', baseFile, p1], root);
+  assert.equal(r.status, 0, 'the matching base recorded in a file passes: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /ok base: patched on/, 'and it reports the base it checked');
+  rows.push('base: stale sha exit 1, matching sha from a file exit 0');
+  reset();
+
+  // 7. A short removed line has to match a whole line in a patch script, not a substring of one. The
+  //    closing brace of a rule is one character, and it appears inside almost any patch script.
+  fs.writeFileSync(CSS, '.card {\n  color: red;\n');
+  r = gate(['--repo', work, p1], root);
+  assert.equal(r.status, 1, 'a short unauthored removal fails: ' + r.stdout);
+  assert.match(r.stderr, /unauthored removal in styles\.css: \}/, 'the one-character line is caught');
+  rows.push('short removed line: exit 1 unless a patch script has it as a whole line');
+  reset();
+
+  console.log('PASS the pre-push gate follows the files that changed\n  ' + rows.join('\n  '));
+} finally {
+  fs.rmSync(root, { recursive: true, force: true });
+}
