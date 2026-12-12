@@ -83759,6 +83759,9 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // without a second translation, and a heading that changes with state ("Selected files (0)") is indexed as
     // the person sees it. A heading whose words a Sections or Features row already carries is merged away by
     // dedupe8402 below, so this adds the headings nothing else knew and moves none of the rows that exist.
+    // Round 9217 (w2): jump is a factory - it returns the function that does the work. The first version
+    // of the row above called it instead, so picking a card heading closed the finder and did nothing at
+    // all: no scroll, no flash, no word. Every other row in this list already passes jump(sel).
     (function indexHeadings9215() {
       var seenH = {};
       Array.prototype.forEach.call(document.querySelectorAll("h2, h3, h4"), function (h) {
@@ -83770,7 +83773,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         if (!box) return;
         seenH[t] = 1;
         var id = box.id;
-        out.push({ label: t, kw: t, group: "Cards", key: "head:" + id, run: function () { jump("#" + id); } });
+        out.push({ label: t, kw: t, group: "Cards", key: "head:" + id, run: jump("#" + id) });
       });
     })();
     var deduped8404 = dedupe8402(out);
