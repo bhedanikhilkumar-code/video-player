@@ -139,6 +139,19 @@ of them, so an exact match appearing first is a coincidence of where the entry s
 code keeps. The honest sentence is the smaller one - a heading is findable only if some entry carries it - and
 that is the property a guard can hold, because build order can change without anyone noticing the finder.
 
+## A row that is offered and then does nothing
+
+The finder's `jump(sel)` does not jump. It returns the function that jumps - `run: jump("#x")` is the shape
+every row in that list uses, and reading it as a call is easy when you are adding a row rather than reading
+the file. Round 9215's card-heading row wrote `run: function () { jump("#x"); }`, so picking one closed the
+finder, ran a function nobody invoked, and the page stayed exactly where it was: no scroll, no flash, no word.
+
+What let it ship was the test, not the mistake. Both 9215 and 9216 typed a query and read the labels back -
+which is the half of the finder that was being changed - and neither ever picked a row. Typing proves a row
+exists; only picking proves it does anything. The guard for a row is a pick: something must move, or the
+toast must say why it cannot, and the test should require both halves so a jump that only ever toasts fails
+too. A row that is offered and then does nothing is worse than a row that is not offered.
+
 ## Carrying a removed line into the pre-push gate
 
 The gate compares every removed line against the patch script as raw text, so a patch script that
