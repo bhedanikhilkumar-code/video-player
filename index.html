@@ -1875,9 +1875,10 @@ html.high-contrast .dl-chk input[type="checkbox"]::before { box-shadow: 0 0 0 2p
 <style id="subtitle-upload">
 /* Subtitle upload for local files: cue styling and size switch. */
 video::cue { background: rgba(0,0,0,.55); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
-:root.lp-cc-s video::cue { font-size: .75rem; }
-:root.lp-cc-m video::cue { font-size: 1.05rem; }
-:root.lp-cc-l video::cue { font-size: 1.4rem; }
+:root { --vp-subfs-s: clamp(11px,2vw,15px); --vp-subfs-m: clamp(14px,2.6vw,20px); --vp-subfs-l: clamp(18px,3.4vw,26px); }
+:root.lp-cc-s video::cue { font-size: var(--vp-subfs-s); }
+:root.lp-cc-m video::cue { font-size: var(--vp-subfs-m); }
+:root.lp-cc-l video::cue { font-size: var(--vp-subfs-l); }
 :root.lp-bg-none video::cue { background: transparent; text-shadow: 0 0 3px #000, 0 0 3px #000, 1px 1px 2px #000, -1px -1px 2px #000; }
 :root.lp-bg-solid video::cue { background: #000; text-shadow: none; }
 /* Round 9245 (w2): High contrast and the operating system's stronger-contrast setting reached the app's own caption
@@ -54848,7 +54849,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // The overlay write below serves the YouTube row's picker (#subFile314), not this row; it stays
     // because the overlay's size then has one owner instead of two. 9181's comment said the opposite,
     // and its pin measured the hidden overlay instead of the class the chips drive.
-    var SUB_FS = { s: "clamp(11px,2vw,15px)", m: "", l: "clamp(18px,3.4vw,26px)" };
+    // Round 9249 (w2): the three sizes live in one place now - the custom properties the browser-drawn captions use -
+    // so the chip cannot give the two surfaces different sizes. Measured before this: the track's caption text was 7,
+    // 9 and 12 pixels tall against the own bar's 8, 11 and 14 for the same three chips.
+    var SUB_FS = { s: "var(--vp-subfs-s)", m: "var(--vp-subfs-m)", l: "var(--vp-subfs-l)" };
     // The owner remembers the last size either control chose, so the accessibility repaint - which asks
     // for a re-apply without naming a size - restores that size instead of falling back to the default.
     var lastSubSize = ["s", "m", "l"][prefs.subSize329] || "m";
