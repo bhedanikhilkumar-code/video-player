@@ -45,6 +45,13 @@ const RULES = [
     why: '"ચિત્તુકડી" is not a word for a chip; the chips that tidy history are "સફાઈ કરતી ચિપ્સ"',
   },
   {
+    name: 'a bare letter where a word belongs',
+    bad: /(?<![A-Za-z\u0A80-\u0AFF])ઘ(?![A-Za-z\u0A80-\u0AFF])/g,
+    why: '"ઘ" on its own is a letter, not a word; it stood where "આ" (this) belongs, so the line about a link that '
+      + 'did not work began with a stray letter (round 8193). No single Gujarati letter is a word, so a rule on a '
+      + 'bare one cannot fire on correct text',
+  },
+  {
     name: 'reading',
     bad: /વંચ/g,
     why: 'the verb is વાંચવું, with the anusvara; "વંચ" is not a word, and every passive form of it was written without '
