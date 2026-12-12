@@ -25496,7 +25496,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#sc23", "<b>I</b> with a link open: copy the video title and link, ready to paste in a chat", "<b>I</b> लिंक खुला होने पर: वीडियो का शीर्षक और लिंक कॉपी करें, चैट में चिपकाने के लिए"],
     ["#sc24", "<b>Z</b> with a link open: skip the playing video and remove it from the queue", "<b>Z</b> लिंक खुला होने पर: चल रहे वीडियो को छोड़कर कतार से हटाएं"],
     ["#sc25", "<b>E</b> with a link open: add the playing video to the end of the queue", "<b>E</b> लिंक खुला होने पर: चल रहे वीडियो को कतार के अंत में जोड़ें"],
-    ["#sc26", "<b>Home</b> / <b>End</b>: jump to the start / end of the video", "<b>Home</b> / <b>End</b>: वीडियो की शुरुआत / अंत पर जाएं"],
+    // Round 9162 (w2): End lands one second before the end (index.html:13176, so the video does not
+    // finish under the press) and the row claimed the end. The row says what the key does.
+    ["#sc26", "<b>Home</b> / <b>End</b>: jump to the start, or a second before the end", "<b>Home</b> / <b>End</b>: वीडियो की शुरुआत पर, या अंत से एक सेकंड पहले जाएं"],
     ["#sc27", "<b>O</b> with a link open: open the playing video on YouTube at the same second", "<b>O</b> लिंक खुला होने पर: चल रहा वीडियो YouTube पर उसी सेकंड से खोलें"],
     ["#sc30", "<b>A</b> / <b>B</b> / <b>X</b> and <b>,</b> / <b>.</b> with a file open: practice loop points and frame steps", "<b>A</b> / <b>B</b> / <b>X</b> और <b>,</b> / <b>.</b> फ़ाइल खुली हो तो: प्रैक्टिस लूप पॉइंट और फ़्रेम स्टेप"],
     ["#sc31", "<b>V</b> with a link open: search your videos with your voice", "<b>V</b> लिंक खुला होने पर: अपनी आवाज़ बोलकर वीडियो खोजें"],
@@ -25542,7 +25544,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#sc23": "<b>I</b> લિંક ખુલ્લી હોય ત્યારે: વીડિયોનું શીર્ષક અને લિંક કૉપી કરો, ચેટમાં પેસ્ટ કરવા માટે",
  "#sc24": "<b>Z</b> લિંક ખુલ્લી હોય ત્યારે: ચાલતો વીડિયો છોડીને કતારમાંથી કાઢો",
  "#sc25": "<b>E</b> લિંક ખુલ્લી હોય ત્યારે: ચાલતા વીડિયોને કતારના અંતે ઉમેરો",
- "#sc26": "<b>Home</b> / <b>End</b>: વીડિયોની શરૂઆત / અંતે જાઓ",
+ "#sc26": "<b>Home</b> / <b>End</b>: વીડિયોની શરૂઆતે, અથવા અંતથી એક સેકન્ડ પહેલાં જાઓ",
  "#sc27": "<b>O</b> લિંક ખુલ્લી હોય ત્યારે: ચાલતો વીડિયો YouTube પર એ જ સેકન્ડથી ખોલો",
  "#sc30": "<b>A</b> / <b>B</b> / <b>X</b> અને <b>,</b> / <b>.</b> ફાઇલ ખુલ્લી હોય ત્યારે: પ્રેક્ટિસ લૂપ પૉઇન્ટ અને ફ્રેમ સ્ટેપ",
  "#sc31": "<b>V</b> લિંક ખુલ્લી હોય ત્યારે: તમારો અવાજ બોલીને વીડિયો શોધો",
