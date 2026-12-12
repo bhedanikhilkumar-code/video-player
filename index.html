@@ -13689,7 +13689,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // first, so the row a reader looks at while a file is open never answered the key it names.
     // Same fault round 6056 fixed for V, W and Y: a key holds every row that names it.
     "c":[7,0], "a":[[9,0],[30,0]], "b":[[9,1],[30,1]], "x":[[9,2],[30,2]],
-    "t":[10,0], "s":[11,0], ",":[[12,0],[30,3]], ".":[[12,1],[30,4]],
+    // Round 9153 (w2): S is named in two rows - saving a moment with a link open (sc11) and
+    // shuffling the picked files with a file open (sc60) - and this map held only the first, so the
+    // row a reader looks at while a file is open never answered the key it names. Same fault as
+    // rounds 6056 and 6125, on the two rows added after them.
+    "t":[10,0], "s":[[11,0],[60,0]], ",":[[12,0],[30,3]], ".":[[12,1],[30,4]],
+    // Round 9153 (w2): Esc has a row of its own (sc58) and was in no entry here, so pressing it lit
+    // nothing at all.
+    "escape":[58,0],
     "<":[14,0], ">":[14,1], "p":[15,0],
     // Round 6056 fix (w2): V, W and Y are named in two rows - the app-wide one and the row for
     // file players - and the echo lit one of them. V was missing from the map entirely, so
