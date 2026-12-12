@@ -74847,6 +74847,16 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // the next place that wants the sentence asks for it instead of copying it.
   function paint() {
       var root = document.documentElement; root.classList.remove("lp-bg-none", "lp-bg-solid"); if (cur) root.classList.add("lp-bg-" + cur);
+      // Round 9173 (w2): these classes style video::cue only, and an own subtitle file is drawn in
+      // #subOv314 - so Shaded, Outline only and Solid black all left the own line exactly as it was.
+      // Third row in this block with the same fault (9171 position, 9172 font); the overlay follows now.
+      var ov = document.getElementById("subOv314");
+      if (ov) {
+        ov.style.background = cur === "none" ? "transparent" : cur === "solid" ? "#000" : "";
+        ov.style.textShadow = cur === "none"
+          ? "0 0 3px #000, 0 0 3px #000, 1px 1px 2px #000, -1px -1px 2px #000"
+          : cur === "solid" ? "none" : "";
+      }
       lab.textContent = T("Subtitle background");
       [].forEach.call(row.children, function (c, i) { c.textContent = T(BG[i][1]); var on = c.dataset.value === cur; c.classList.toggle("active", on); c.setAttribute("aria-pressed", String(on)); });
     }
