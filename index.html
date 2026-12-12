@@ -11862,6 +11862,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // Sleep timer: pauses the video (and stops the queue) when time is up.
   var sleepChips = $("sleepChips"), sleepLabel = $("sleepLabel");
   var sleepEnd = 0, sleepTick = null, sleepPaused = false, sleepTimerEnded = false;
+  // Round 8809: did the timer stop something that was playing, as against finding it already stopped?
+  var sleepStoppedPlay8477 = false;
   // Round 8830: the timer pauses the local file as well as the player (round 300), but the chip that offers to carry
   // on only started the player again, so a person watching a file pressed "Keep watching 10 more min" and their
   // video stayed paused with a fresh timer running. This remembers the file the timer stopped, the way the limit
@@ -11984,6 +11986,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (window.__vpBuzz) window.__vpBuzz([26, 90, 26]);
     document.documentElement.classList.remove("vp-sleep-soon");
     try { localStorage.removeItem("vp-sleep-end.v1"); } catch(e) {}
+    // Round 8809: whether the timer actually stopped something that was playing is a different fact from whether
+    // playback is paused now. A file that ended on its own is paused too, and the "Keep watching" chip was offered
+    // for it - ten minutes of countdown with nothing to watch. Recorded here, where the timer does the stopping.
+    sleepStoppedPlay8477 = !!(playing || (function () { var q = $("lpVideo"); return !!(q && !q.hidden && !q.paused && !q.ended); })());
     send("pauseVideo"); playing = false; playBtn.textContent = T("▶ Play"); var lpSl300 = $("lpVideo"); sleepPausedLocal8830 = !!(lpSl300 && !lpSl300.paused); if (lpSl300 && !lpSl300.paused) { try { lpSl300.pause(); } catch (e) {} }
     var referenceStop445=$("lcVideo445");if(referenceStop445)referenceStop445.pause();
     // Round 300 fix: the sleep timer only paused YouTube - a local file kept playing
@@ -12027,7 +12033,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (sleepTick) clearInterval(sleepTick);
     sleepFadeRestore();
     sleepClockTxt = ""; sleepLastTick = 0;
-    sleepEnd = endMs ? endMs : (mins ? Date.now() + mins * 60000 : 0); sleepPaused = false; sleepTimerEnded = false;
+    sleepEnd = endMs ? endMs : (mins ? Date.now() + mins * 60000 : 0); sleepPaused = false; sleepTimerEnded = false; sleepStoppedPlay8477 = false;
     if (!endMs && mins > 0) { try { localStorage.setItem("vp-sleep-last.v1", String(mins)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
     if (endMs) { mins = 1; sleepClockTxt = sleepStopClock(endMs); }
     try { if (sleepEnd) localStorage.setItem("vp-sleep-end.v1", String(sleepEnd)); else localStorage.removeItem("vp-sleep-end.v1"); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
@@ -12308,7 +12314,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function sleepMorePaint() {
     if (!sleepMore) return;
     sleepMore.textContent = T("Keep watching 10 more min");
-    sleepMore.hidden = !(sleepTimerEnded && sleepPaused && !sleepEnd);
+    // Round 8809: the chip promises to continue what the timer stopped, so it is offered only when the timer
+    // stopped something that was playing - not when playback was already paused because the file had ended.
+    sleepMore.hidden = !(sleepTimerEnded && sleepPaused && sleepStoppedPlay8477 && !sleepEnd);
   }
   if (sleepMore) sleepMore.addEventListener("click", function () {
     if (sleepEnd) return;
