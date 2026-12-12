@@ -1,11 +1,11 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process');
 require('./round538-harness.cjs')(async({p,c,errors})=>{
-// Round 8602: the line beside the picker says what the picker holds, and nothing else. Removing the file
+// Round 8602: removing the open file clears the native picker. Removing the file
 // that was open clears the input, because the source it pointed at is gone - and the line went on naming a
-// file anyway (or counting a selection the input no longer had), which is the same lie as a frame labelled
-// with a clip it is not showing. With the input empty it now goes back to the prompt it shows at boot, and
-// the files that will play are named where they are: the list and the "File n of m" line.
+// file anyway even when the selection was empty, which is the same lie as a frame labelled
+// with a clip it is not showing. Round 8812: the label describes the selection, not the native input.
+// A folder pick or a removal can leave a selection with an empty native input. Only an empty selection gets the boot prompt.
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vp-8602-'));
 const mk=n=>{const f=path.join(dir,n);cp.execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','testsrc2=size=160x90:rate=12:duration=3','-f','lavfi','-i','sine=frequency=440:duration=3','-c:v','libx264','-preset','ultrafast','-crf','40','-c:a','aac','-movflags','+faststart','-y',f]);return f;};
 const a=mk('first.mp4'), b=mk('second.mp4'), d=mk('third.mp4');
@@ -23,9 +23,9 @@ await p.evaluate(()=>document.querySelector('#lpQueue button[data-file-remove="0
 await p.waitForTimeout(500);
 assert.deepEqual(await rows(),['second.mp4'],'the removed file is gone from the list');
 assert.equal(await held(),0,'removing the open file clears the picker, because its source is gone');
-assert.equal(await label(),'No file chosen','so the line goes back to the prompt it shows at boot rather than naming a file the picker does not hold ('+await label()+')');
+assert.equal(await label(),'second.mp4','the line names the file still in the selection even though the picker is empty ('+await label()+')');
 assert.match(await line(),/Removed first\.mp4 from the selection while it was open\. Playback stopped\./,'it says what happened ('+await line()+')');
-// The file that will play next is named by the list and by the file-of-N line, so the label has nothing to add.
+// The remaining file is also named by the queue row.
 assert.equal((await rows()).join('|'),'second.mp4','the file that will play next is named in the list');
 // Picking again restores a real count, and the label follows the new selection rather than the old one.
 await p.setInputFiles('#lpFile',[d]);
