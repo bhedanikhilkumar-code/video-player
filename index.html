@@ -67,6 +67,12 @@ window.__vpStatedTime = function (v) {
 window.__vpChKeyOk3301 = function (k) {
   return /^[a-zA-Z0-9_-]{11}$/.test(k) || /^.+\|\d+\|\d+$/.test(k);
 };
+// Round 8855: the remembered-video store is keyed by the video id, and the import has skipped a key that is not one since
+// round 7642. The export wrote the store whole and both count lines counted its raw keys, so an entry under a key no
+// reader can address rode the backup and was counted by the export line and the Check card while the import would drop
+// it. One function now says what a key is, and all four places ask it. It lives beside the chapters rule so the export can
+// reach it before the import region has ever run.
+window.__vpVmKeyOk3312 = function (k) { return /^[a-zA-Z0-9_-]{11}$/.test(k); };
 window.__vpCleanChapters3301 = function (m) {
   var out = {};
   if (!m || typeof m !== "object" || Array.isArray(m)) return out;
@@ -20304,7 +20310,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       dlHistory: (function () { try { return window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist") || "[]")).sort(function (a, b) { return (b.t || 0) - (a.t || 0); }).slice(0, 10); } catch (e) { return []; } })(), /* Round 8213: this took the first ten in stored order while the restore takes the ten newest by t, so a store holding more than ten rows exported a different ten than it would restore - on a twelve-row store the newest row was the one left out. */
       // Round 236 fix 1: the Recently removed bin rode no backup - a restore on a new phone started with an empty bin.
       bin: typeof window.__vpBinExport === "function" ? window.__vpBinExport() : [],
-      settings: { prefs: prefs, queueModes: queueModes, vmem: vmem } };
+      settings: { prefs: prefs, queueModes: queueModes, vmem: (function () { var o = {}; Object.keys(vmem || {}).forEach(function (k) { if (window.__vpVmKeyOk3312(k)) o[k] = vmem[k]; }); return o; })() } };
     // Round 231 fix 1: the focus session choices (auto-pick) rode no backup - vp-focus.v1
     // is counted by Reset all settings since round 229, but it was missing here, so a
     // restore on a new phone silently turned the focus auto choice back on.
@@ -20425,7 +20431,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
       var ks = Object.keys(v);
       return keyOk ? ks.filter(keyOk).length : ks.length;
     };
-    var nVm7649 = incCount7649("vmem");
+    var nVm7649 = incCount7649("vmem", window.__vpVmKeyOk3312);
     if (nVm7649) libBackupMsg.textContent += " " + T("Per-file memories") + " " + T("included: ") + nVm7649 + ".";
     var nCh7649 = incCount7649("vp-chapters.v1", window.__vpChKeyOk3301); /* Round 8854: count the chapter sets a reader could open, the same rule the cleaner and the Check card use */
     if (nCh7649) libBackupMsg.textContent += " " + T("Chapters") + " " + T("included: ") + nCh7649 + ".";
@@ -20814,7 +20820,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
           if (s.vmem && typeof s.vmem === "object" && !Array.isArray(s.vmem)) {
             // Round 3312 fix 2: validated like every other imported section (see cleanVmem3312).
             var vmIds7642 = [];
-            Object.keys(s.vmem).forEach(function (k) { if (!/^[a-zA-Z0-9_-]{11}$/.test(k)) return; var ent = cleanVmem3312(s.vmem[k]); if (ent) { vmem[k] = ent; vmIds7642.push(k); } });
+            Object.keys(s.vmem).forEach(function (k) { if (!window.__vpVmKeyOk3312(k)) return; var ent = cleanVmem3312(s.vmem[k]); if (ent) { vmem[k] = ent; vmIds7642.push(k); } });
             vmemSave(); gotSettings = true;
             var vmStored7642 = vmRead466();
             vmN7642 = vmIds7642.filter(function (k) { return !!vmStored7642[k]; }).length;
@@ -30970,7 +30976,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var ks = Object.keys(v);
       return keyOk ? ks.filter(keyOk).length : ks.length;
     };
-    var nVmChk7651 = incChk7651("vmem");
+    var nVmChk7651 = incChk7651("vmem", window.__vpVmKeyOk3312);
     if (nVmChk7651) parts.push(T("Per-file memories") + " " + nVmChk7651);
     var nChChk7651 = incChk7651("vp-chapters.v1", window.__vpChKeyOk3301); /* Round 8853: count the chapter sets a reader could actually open, the same rule the cleaner uses */
     if (nChChk7651) parts.push(T("Chapters") + " " + nChChk7651);
