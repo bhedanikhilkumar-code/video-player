@@ -74917,6 +74917,14 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         } catch (e) {}
       }
     }
+    // Round 9171 (w2): these chips only wrote cue.line on a <track>, and an own subtitle file has no
+    // track - it is drawn in #subOv314 - so "Raised" and "High" moved nothing for the very file the row
+    // sits under. The overlay follows the same choice now, and the track path is untouched.
+    function applyOwn356() {
+      var ov = document.getElementById("subOv314");
+      if (!ov) return;
+      ov.style.bottom = cur === "up" ? "15%" : cur === "top" ? "24%" : "";
+    }
     function paint() {
       lab.textContent = T("Subtitle position");
       [].forEach.call(row.children, function (c, i) {
@@ -74929,6 +74937,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       var b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.dataset.value = o[0];
       b.addEventListener("click", function () {
         cur = o[0]; if (cur) lp.ccPos = cur; else delete lp.ccPos; saveLp(); paint();
+        applyOwn356();
         applyCues(); setTimeout(applyCues, 800);
       });
       row.appendChild(b);
@@ -74939,6 +74948,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     }, true);
     subSizes.parentNode.insertBefore(row, subSizes.nextSibling); subSizes.parentNode.insertBefore(lab, row);
     (window.__relang = window.__relang || []).push(paint); paint();
+    applyOwn356();
     setTimeout(applyCues, 1200);
   })();
   if (subBtn) subBtn.addEventListener("click", function () { subFile.click(); });
