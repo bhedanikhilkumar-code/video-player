@@ -50,7 +50,7 @@ require('./round445-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
   const mixed = await read(p);
   assert.equal(mixed.hidden, false, 'a store with per-video time shows the line');
-  assert.equal(mixed.perPlay, 'Average per play: 10 min \u00b7 4 plays', `and divides the per-video time, not the mixed total (${mixed.perPlay})`);
+  assert.equal(mixed.perPlay, 'Average per play: 10 min \u00b7 4 YouTube plays', `and divides the per-video time, not the mixed total (${mixed.perPlay})`);
   assert.ok(/1 hr/.test(mixed.total || ''), 'while the total above it still carries both kinds of watching');
 
   // And a local-only watcher has nothing to divide: no plays, no line.
