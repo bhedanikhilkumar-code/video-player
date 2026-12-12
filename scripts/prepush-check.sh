@@ -1,0 +1,108 @@
+#!/bin/sh
+# Round 9104 (worker 8): the pre-push gate followed index.html only, so a test-only round either skipped
+# the removal-authorship check or ran it by hand. Seven lanes run test-only rounds; the gate should ask
+# the same question of the files that actually changed.
+#
+# usage: scripts/prepush-check.sh --repo DIR [--base SHA | --base-file FILE] PATCH [PATCH...]
+#
+#   --repo DIR        work tree to check (default: the current directory)
+#   --base SHA        the commit the patch was applied on; fails if origin/main is no longer that commit
+#   --base-file FILE  the same, with the sha recorded in a file (one line)
+#   PATCH...          patch scripts; a removed line has to appear in one of them, verbatim
+#
+# exit: 0 ready to push, 1 the gate says no, 2 bad arguments.
+#
+# Three rules, and nothing else:
+#   1. base      origin/main must still be the commit the patch was applied on. A patch applied to an
+#                older tree and pushed against a newer main is how a lane silently reverts someone else.
+#   2. changed   the changed set is the working tree against origin/main, plus a branch ahead of it, plus
+#                untracked files. An empty set fails: a gate that checks nothing passes everything.
+#   3. authored  every line the diff removes, in every changed file, must appear in a patch script. A
+#                removed line shorter than 8 characters must appear as a whole line, because a
+#                two-character line matches half the world as a substring.
+#
+# It needs git and a shell: no browser, no network beyond the local repository, no fixed paths.
+set -u
+REPO=$(pwd)
+BASE=""
+BASEFILE=""
+NPATCH=0
+TMPD=$(mktemp -d 2>/dev/null || mktemp -d -t prepush-check)
+trap 'rm -rf "$TMPD"' EXIT HUP INT TERM
+: > "$TMPD/patches"
+
+say() { echo "prepush-check: $*"; }
+no() { echo "prepush-check: $*" >&2; exit 1; }
+badarg() { echo "prepush-check: $*" >&2; echo "usage: scripts/prepush-check.sh --repo DIR [--base SHA | --base-file FILE] PATCH [PATCH...]" >&2; exit 2; }
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --repo) [ $# -ge 2 ] || badarg "--repo needs a directory"; REPO=$2; shift 2 ;;
+    --base) [ $# -ge 2 ] || badarg "--base needs a sha"; BASE=$2; shift 2 ;;
+    --base-file) [ $# -ge 2 ] || badarg "--base-file needs a path"; BASEFILE=$2; shift 2 ;;
+    -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
+    --) shift; while [ $# -gt 0 ]; do printf '%s\n' "$1" >> "$TMPD/patches"; NPATCH=$((NPATCH+1)); shift; done ;;
+    -*) badarg "unknown option $1" ;;
+    *) printf '%s\n' "$1" >> "$TMPD/patches"; NPATCH=$((NPATCH+1)); shift ;;
+  esac
+done
+
+[ "$NPATCH" -gt 0 ] || badarg "no patch script given"
+while IFS= read -r p; do
+  [ -s "$p" ] || no "patch script missing or empty: $p"
+done < "$TMPD/patches"
+[ -d "$REPO" ] || no "no such directory: $REPO"
+cd "$REPO" || no "cannot enter $REPO"
+git rev-parse --git-dir >/dev/null 2>&1 || no "not a git work tree: $REPO"
+git rev-parse --verify -q origin/main >/dev/null 2>&1 || no "no origin/main in $REPO - fetch it first"
+CUR=$(git rev-parse origin/main)
+HEAD=$(git rev-parse HEAD)
+
+if [ -n "$BASEFILE" ]; then
+  [ -s "$BASEFILE" ] || no "base file missing or empty: $BASEFILE"
+  BASE=$(tr -d '[:space:]' < "$BASEFILE")
+fi
+if [ -n "$BASE" ]; then
+  REC=$(printf '%s' "$BASE" | tr -d '[:space:]')
+  [ "$REC" = "$CUR" ] || no "main moved since the patch was applied: patched on $REC, origin/main is $CUR - reset and re-apply"
+  say "ok base: patched on $REC and origin/main is still $REC"
+fi
+
+{
+  git diff --name-only origin/main
+  if [ "$HEAD" != "$CUR" ]; then git diff --name-only origin/main...HEAD; fi
+  git ls-files --others --exclude-standard
+} | sed '/^$/d' | sort -u > "$TMPD/changed"
+[ -s "$TMPD/changed" ] || no "nothing changed against origin/main in the working tree or this branch"
+say "files changed against origin/main:"
+sed 's/^/  /' "$TMPD/changed"
+
+: > "$TMPD/authored.txt"
+while IFS= read -r p; do cat "$p" >> "$TMPD/authored.txt"; done < "$TMPD/patches"
+
+bad=0
+checked=0
+while IFS= read -r f; do
+  if ! git cat-file -e "origin/main:$f" 2>/dev/null; then
+    say "new file, no removals to author: $f"
+    continue
+  fi
+  {
+    git diff origin/main -- "$f"
+    if [ "$HEAD" != "$CUR" ]; then git diff origin/main...HEAD -- "$f"; fi
+  } | awk '/^--- (a\/|\/dev\/null)/ { next } /^-/ { print substr($0, 2) }' | sort -u > "$TMPD/removed.txt"
+  while IFS= read -r line; do
+    [ -z "$line" ] && continue
+    checked=$((checked+1))
+    if [ ${#line} -lt 8 ]; then
+      grep -qxF -- "$line" "$TMPD/authored.txt" || { echo "  unauthored removal in $f: $line" >&2; bad=1; }
+    else
+      grep -qF -- "$line" "$TMPD/authored.txt" || { echo "  unauthored removal in $f: $line" >&2; bad=1; }
+    fi
+  done < "$TMPD/removed.txt"
+done < "$TMPD/changed"
+
+say "removed lines checked: $checked"
+[ "$bad" -eq 0 ] || no "NO - a removed line is not authored by any patch script"
+say "OK - every removed line is one a patch script authors"
+exit 0
