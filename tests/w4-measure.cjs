@@ -24,6 +24,15 @@
  *     ordered correctly; 1 was real (.btn background, fixed in 8347). The class is clean as of round 8349.
  *   - accessible names: 2,855 focusable elements, 0 unnamed - but only once an ancestor <label> and label[for] are
  *     counted. Without those two lookups the same sweep reports 106 unnamed controls that are all named.
+ *   - focus rings inside clipped containers: 1,219 focusable controls sit inside a container with overflow hidden or
+ *     clip, in 4 containers, and all four force outline-offset 0 on their controls (header.site-head 6, #featNav 21,
+ *     div.sec-body-in 1,061 of 1,191, #ssRow 1). THIS COUNT READS THE COMPUTED OUTLINE ONLY: an indicator drawn by a
+ *     box-shadow or a pseudo-element is invisible to it, and the 16 section-body buttons now draw theirs as a ::after
+ *     line. Measured is not covered - pixel-check anything whose indicator is not an outline.
+ *   - of the 126 controls inside a section body that declare a positive outline offset, 5 paint a PARTIAL ring because
+ *     they sit flush with the container's edge, clearance 0 on the affected side: #dlUrl keeps only its bottom edge,
+ *     #plName loses left and right, #dlBulkMp3, #libSearch and #libExpOneSel324 lose their left edge. Predicate:
+ *     clearance < outline-offset + outline-width + 1. Verified by pixels, not by rects.
  */
 const zlib = require('zlib');
 
