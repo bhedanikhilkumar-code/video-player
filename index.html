@@ -20602,7 +20602,11 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   var bkAgeEl = $("backupAge"), bkCard = $("backupRemind"), bkTx = $("backupRemindTx"); var bkNote = "";
   function bkLast() { try { var v = Number(localStorage.getItem(BK_LAST)); return v > 0 ? v : 0; } catch (e) { return 0; } }
   function bkSnoozed() { try { return Number(localStorage.getItem(BK_SNOOZE)) > Date.now(); } catch (e) { return false; } }
-  function bkMark() { try { localStorage.setItem(BK_LAST, String(Date.now())); localStorage.removeItem(BK_SNOOZE); } catch (e) {} bkRender(); }
+  // Round 8251: the record that a backup was made was written inside a bare catch, so a full device downloaded the
+  // file, said "Backup saved" and then forgot it - the reminder kept asking and nothing said why. It reports the
+  // refused write like the other direct writers. The snooze is only cleared once the mark itself landed, which the
+  // statement order already gives: a throw leaves it alone.
+  function bkMark() { try { localStorage.setItem(BK_LAST, String(Date.now())); localStorage.removeItem(BK_SNOOZE); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } bkRender(); }
   function bkCount() { var n = lib.queue.length + lib.favs.length + lib.later.length + playlists.length; if (typeof marks === "object" && marks) n += Object.keys(marks).length; if (typeof notes === "object" && notes) n += Object.keys(notes).length; return n; }
   function bkAgeText(ts) {
     if (!ts) return T("No backup yet.");
