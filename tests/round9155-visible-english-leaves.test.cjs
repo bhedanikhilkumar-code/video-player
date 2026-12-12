@@ -56,6 +56,39 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     assert.deepEqual(st.bad, [], 'on screen in ' + lang + ', these still read English: ' + JSON.stringify(st.bad));
   }
 
+  // Round 9156 (w2): the shortcut sheet is the one surface a person opens with a key, and the panel's
+  // copy of its rows sits inside a closed details at load, so the sweep above never saw them. The sheet
+  // is opened the way a person opens it - "?" - and swept the same way. Its own find box is driven too,
+  // because the rows there are clones and the English words they remember for the finder (round 5975)
+  // have to survive the cloning.
+  const sweepIn = (root) => p.evaluate(({ allow, root }) => {
+    const ok = new RegExp('^(' + Object.keys(allow).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + '|[A-Z]|F\\d{1,2}|p|px|s|min|h)$');
+    const bad = [];
+    document.querySelectorAll(root + ' *').forEach((el) => {
+      if (!el.getClientRects().length) return;
+      if (el.querySelector('button, summary, p, li, div')) return;
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!txt || txt.length > 140) return;
+      const words = txt.match(/[A-Za-z][A-Za-z0-9'’.-]{2,}/g) || [];
+      const real = words.filter((w) => !ok.test(w));
+      if (real.length >= 2) bad.push({ id: el.id || el.tagName, words: real.slice(0, 5), txt: txt.slice(0, 70) });
+    });
+    return bad;
+  }, { allow: ALLOW, root });
+
+  await setLang('hi');
+  await p.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+  await p.keyboard.type('?');
+  await p.waitForTimeout(900);
+  assert.ok(await p.evaluate(() => !!document.getElementById('scHelpOverlay')), 'the shortcut sheet opened on ?');
+  assert.deepEqual(await sweepIn('#scHelpOverlay'), [], 'the shortcut sheet reads English on a Hindi page: ' + JSON.stringify(await sweepIn('#scHelpOverlay')));
+
+  // an English word typed into the sheet's own finder still finds its rows, though the rows are clones
+  await p.evaluate(() => { const f = document.querySelector('#scHelpOverlay #scSheetFind'); f.value = 'subtitle'; f.dispatchEvent(new Event('input', { bubbles: true })); });
+  await p.waitForTimeout(500);
+  const found = await p.evaluate(() => Array.from(document.querySelectorAll('#scHelpOverlay .sc-help-list li')).filter((li) => !li.hidden).length);
+  assert.ok(found > 0, 'an English word finds its rows in the sheet on a Hindi page: ' + found);
+
   assert.deepEqual(errors, []);
-  console.log('PASS no element on screen keeps English words on a Hindi or Gujarati page, outside the allow list\'s reasons');
+  console.log('PASS no element on screen keeps English words on a Hindi or Gujarati page, in the page or in the shortcut sheet, outside the allow list\'s reasons');
 }).catch((e) => { console.error(e); process.exitCode = 1; });

@@ -38,6 +38,11 @@ module.exports = {
   // key names and units
   Enter: 'key name', Shift: 'key name', Ctrl: 'key name', Alt: 'key name', Esc: 'key name',
   Space: 'key name', Tab: 'key name',
+  // Round 9156 (w2): the arrow and paging keys, added when the sweep reached the shortcut sheet,
+  // where those rows are on screen - the panel's copy of them is inside a closed details at load,
+  // so the first sweep never saw them.
+  Left: 'key name', Right: 'key name', Up: 'key name', Down: 'key name',
+  Page: 'key name', Home: 'key name', End: 'key name',
   MB: 'unit', KB: 'unit', GB: 'unit', MiB: 'unit', dB: 'unit', Hz: 'unit', kHz: 'unit',
   PCM: 'audio format', WAV: 'audio format', RIFF: 'audio format', RGB: 'colour model', HDR: 'video term',
   HD: 'video term', SD: 'video term', '4K': 'video term', OK: 'button word kept as is',
