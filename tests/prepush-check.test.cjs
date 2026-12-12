@@ -223,6 +223,26 @@ try {
   fs.rmSync(path.join(work, 'node_modules'), { recursive: true, force: true });
   reset();
 
+  // 15. A short sha of the right commit passes. Comparing a 12-character sha to a 40-character one as strings
+  //     used to say "main moved" when main had not moved, which sends a lane looking for a rebase it does not
+  //     need - the defect this round fixes.
+  fs.writeFileSync(C, '// a new test\nassert.ok(true);\n');
+  const SHORT = BASE.slice(0, 7);
+  r = gate(['--repo', work, '--base', SHORT], root);
+  assert.equal(r.status, 0, 'a 7-character sha of current main passes: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /ok base: patched on /, 'and it reports the base it checked');
+  assert.doesNotMatch(r.stderr, /main moved/, 'without claiming main moved');
+  rows.push('base: a 7-character sha of current main passes');
+
+  // 16. A base that is genuinely one commit behind still fails, in the same words.
+  git(['commit', '--allow-empty', '-m', 'advance main for the base test'], work);
+  git(['push', '-q', 'origin', 'main'], work);
+  r = gate(['--repo', work, '--base', BASE], root);
+  assert.equal(r.status, 1, 'a base one commit behind fails: ' + r.stdout);
+  assert.match(r.stderr, /main moved since the patch was applied/, 'in the same words it always used');
+  rows.push('base: one commit behind fails with "main moved since the patch was applied"');
+  reset();
+
   console.log('PASS the pre-push gate follows the files that changed\n  ' + rows.join('\n  '));
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
