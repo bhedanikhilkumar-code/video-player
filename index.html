@@ -50898,7 +50898,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Each file keeps the volume you last set for it.": ["हर फ़ाइल अपनी आखिरी वॉल्यूम याद रखेगी.", "દરેક ફાઇલ પોતાનો છેલ્લો વૉલ્યૂમ યાદ રાખશે."],
     "Per-file volume memory off.": ["प्रति-फ़ाइल वॉल्यूम याद बंद.", "ફાઇલ દીઠ વૉલ્યૂમ યાદ બંધ."],
     "Volume for this file: {n}%": ["इस फ़ाइल की वॉल्यूम: {n}%", "આ ફાઇલનો વૉલ્યૂમ: {n}%"],
-    "No volume saved for this file - using your saved {n}%.": ["इस फ़ाइल की वॉल्यूम सेव नहीं है - आपकी सेव की {n}% वॉल्यूम चल रही है.", "આ ફાઇલનો વૉલ્યૂમ સેવ નથી - તમારો સેવ કરેલો {n}% વૉલ્યૂમ ચાલી રહ્યો છે."]
+    "No volume saved for this file - using your saved {n}%.": ["इस फ़ाइल की वॉल्यूम सेव नहीं है - आपकी सेव की {n}% वॉल्यूम चल रही है.", "આ ફાઇલનો વૉલ્યૂમ સેવ નથી - તમારો સેવ કરેલો {n}% વૉલ્યૂમ ચાલી રહ્યો છે."],
+    "Back at {t} - the place you left this file.": ["{t} पर वापस - यह फ़ाइल यहीं छोड़ी थी.", "{t} પર પાછું - આ ફાઇલ અહીં જ છોડી હતી."]
   });
   (function () {
     var gain301 = $("lpGain"), vid301 = $("lpVideo"); if (!gain301 || !vid301) return;
@@ -74839,7 +74840,14 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     try {
       var m = JSON.parse(localStorage.getItem(PK) || "{}"), t = m[posKey];
       var lenR8812 = (typeof knownLen8812 === "function") ? knownLen8812() : ((isFinite(vid.duration) && vid.duration > 0) ? vid.duration : null);
-      if (lenR8812 && window.__vpPosUsable8215(t, lenR8812)) vid.currentTime = t;
+      // Round 9265: a local file with a place saved jumped there without a word, so a file that opened at
+      // 0:42 looked like a file that began at 0:42 - the seek bar was the only clue, and it looks the same
+      // as a file that simply started. It says where it came back to now, with the same Undo the YouTube
+      // resume offers: the note takes you to the place, the Undo takes you back to the start.
+      if (lenR8812 && window.__vpPosUsable8215(t, lenR8812)) {
+        vid.currentTime = t;
+        toastUndo(T("Back at {t} - the place you left this file.").replace("{t}", lfmt(t)), function () { try { vid.currentTime = 0; } catch (e) {} });
+      }
       else if (!lenR8812 && typeof t === "number" && isFinite(t) && t > 0) vid.dataset.pendingRestore8812 = "auto:" + t;
     } catch (e) {}
   });
