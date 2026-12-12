@@ -724,6 +724,23 @@ wrote it. A round that changes the wording of a count greps for the old wording 
 and that includes the test the same round just added: the pin is the last reader to be updated,
 not the first, because it is written against the sentence the round is still changing.
 
+**A patch script replaces a whole line, not a prefix of one.** A script that swapped the first
+half of a long `status.textContent` line applied cleanly and its test passed, and the line the
+diff removed appeared nowhere in the script, so the removal was unauditable - the pre-push gate
+refused it with "unauthored removal in index.html" while the patch itself looked honest. Replace
+the whole line and assert it appears exactly once. Two traps sit beside this one: a line carrying
+literal `\u00b7` or surrogate escapes has to be held in a raw string, or Python turns the escapes
+into characters and the script quietly matches nothing; and a prefix match is how a lane reverts
+someone else's half of a line without meaning to.
+
+**A count that goes into a report comes from a whole read.** Three wrong numbers in one day came
+from clipped reads: a grep whose long line was truncated hid two call sites and a live control was
+reported dead; an assertion message cut by `tail -6` hid which assertion had failed; and a test's
+own case list piped through `tail -5` turned seven cases into six in a report to main. When the
+number is going into a report or a commit message, print the whole list or count it with `wc -l`,
+and never quote a figure taken from the end of a stream. The tell is easy to miss because a tail
+of a list looks exactly like the list.
+
 **A header that names a rule is a claim the code has to keep.** Round 7533 stopped the
 spreadsheet writing a row for a day or an hour with no whole second, and its header said the
 video rows already followed the same rule from round 3484. Round 3484 had changed the saved
