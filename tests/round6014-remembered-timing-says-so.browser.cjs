@@ -11,7 +11,7 @@ await p.evaluate(()=>document.getElementById('lpSubPlus5').click());await p.wait
 assert.ok(!/Remembered/.test(await msg()),'a fresh shift is not announced as remembered, got: '+await msg());
 await boot(); await load();
 assert.equal(await p.evaluate(()=>document.getElementById('lpSubSyncVal').textContent.trim()),'+5.0 s','the shift came back');
-assert.match(await msg(),/Remembered for this file/, 'and the line says it was remembered, got: '+await msg());
+assert.match(await msg(),/Remembered for this video/, 'and the line says it was remembered, got: '+await msg());
 await p.evaluate(()=>document.getElementById('lpSubPlus5').click());await p.waitForTimeout(400);
 assert.ok(!/Remembered/.test(await msg()),'the next click is a plain shift again, got: '+await msg());
 await p.click('#langBtn');

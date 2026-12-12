@@ -56,7 +56,7 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
   assert.equal(back.readout, '+5.0 s', 'and the sync row reads the same shift the overlay is painting: ' + JSON.stringify(back.readout));
   assert.match(back.ownMsg, /round8120\.srt/, 'the own row names the file it restored, not the generic line: ' + JSON.stringify(back.ownMsg));
   assert.equal(back.chips > 3, true, 'and the own row still shows its chips: ' + JSON.stringify(back.chips));
-  assert.match(back.syncMsg, /Remembered for this file/, 'the sync row says the shift came back with the file, not just a bare number: ' + JSON.stringify(back.syncMsg));
+  assert.match(back.syncMsg, /Remembered for this video/, 'the sync row says the shift came back with the file, not just a bare number: ' + JSON.stringify(back.syncMsg));
 
   // the number must be the one the cues actually use: a half-second nudge moves them half a second
   await p.click('#lpSubPlus05');

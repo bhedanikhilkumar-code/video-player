@@ -45,7 +45,7 @@ require('./round445-harness.cjs')(async ({ p, bytes, errors }) => {
   await openFile(1700000000000);
   await loadSub();
   assert.equal(await off(), 0, 'the second file starts at zero, not with a correction made for another file: ' + await off());
-  assert.doesNotMatch(await msg(), /Remembered for this file/, 'and the row does not claim to remember a timing for it: ' + JSON.stringify(await msg()));
+  assert.doesNotMatch(await msg(), /Remembered for this video/, 'and the row does not claim to remember a timing for it: ' + JSON.stringify(await msg()));
 
   // The first file keeps its own correction when it comes back.
   await openFile(1600000000000);

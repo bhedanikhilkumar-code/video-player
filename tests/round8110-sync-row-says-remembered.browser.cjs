@@ -2,7 +2,7 @@
    remembered. The Subtitle sync row beside it showed the same number with nothing under it, so two
    rows describing one state disagreed about what had happened. Measured on the tree before the fix:
    after a reload with +1.0 s restored, the sync row read "+1.0 s" and its own line was empty, while
-   the own row said "Subtitles loaded: round8110.srt (1 lines) (Remembered for this file.)". */
+   the own row said "Subtitles loaded: round8110.srt (1 lines) (Remembered for this video.)". */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
@@ -41,9 +41,9 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
     ownMsg: (document.getElementById('subMsg314') || {}).textContent || '',
   }));
   assert.equal(state.val, '+1.0 s', 'the correction came back: ' + JSON.stringify(state.val));
-  assert.match(state.syncMsg, /Remembered for this file/, 'the sync row says the timing was remembered: ' + JSON.stringify(state.syncMsg));
+  assert.match(state.syncMsg, /Remembered for this video/, 'the sync row says the timing was remembered: ' + JSON.stringify(state.syncMsg));
   assert.match(state.syncMsg, /\+1\.0 s/, 'and names the timing it restored: ' + JSON.stringify(state.syncMsg));
-  assert.match(state.ownMsg, /Remembered for this file/, 'while the own row still says it too: ' + JSON.stringify(state.ownMsg));
+  assert.match(state.ownMsg, /Remembered for this video/, 'while the own row still says it too: ' + JSON.stringify(state.ownMsg));
 
   // and an action still takes the line over, so this is not a line that can never change
   await p.evaluate(() => { document.activeElement && document.activeElement.blur && document.activeElement.blur(); });
@@ -54,7 +54,7 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
     syncMsg: (document.getElementById('lpSubSyncMsg') || {}).textContent || '',
   }));
   assert.equal(after.val, '+1.5 s', 'a press still moves the timing: ' + JSON.stringify(after.val));
-  assert.doesNotMatch(after.syncMsg, /Remembered for this file/, 'and the line now describes the press, not the restore: ' + JSON.stringify(after.syncMsg));
+  assert.doesNotMatch(after.syncMsg, /Remembered for this video/, 'and the line now describes the press, not the restore: ' + JSON.stringify(after.syncMsg));
 
   console.log('Round 8110 sync row says remembered: both rows describe a restored correction, and an action replaces the line');
 });
