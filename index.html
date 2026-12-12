@@ -8073,6 +8073,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "{n} days with watching": ["\u0926\u0947\u0916\u0928\u0947 \u0935\u093e\u0932\u0947 {n} \u0926\u093f\u0928", "\u0a9c\u0acb\u0ab5\u0abe\u0aa8\u0abe {n} \u0aa6\u0abf\u0ab5\u0ab8"],
     "{n} day with watching": ["\u0926\u0947\u0916\u0928\u0947 \u0935\u093e\u0932\u093e {n} \u0926\u093f\u0928", "\u0a9c\u0acb\u0ab5\u0abe\u0aa8\u0acb {n} \u0aa6\u0abf\u0ab5\u0ab8"],
     "in the last 100 days": ["पिछले 100 दिनों में", "છેલ્લા 100 દિવસોમાં"],
+    // Round 8544: the daily average names the span it divides by, so a card carrying both that line and
+    // the "in the last 100 days" notes cannot be read as one span described two ways.
+    "{n} days since {date}": ["{date} से {n} दिन", "{date} થી {n} દિવસ"],
+    "1 day since {date}": ["{date} से 1 दिन", "{date} થી 1 દિવસ"],
     "tracked": ["ट्रैक किए", "ટ્રૅક થયેલા"],
     // Round 3473 fix: "1 day tracked" printed the plural Hindi and Gujarati verb, so a brand-new
     // install read "1 दिन ट्रैक किए". The one-day wording agrees now.
@@ -22047,7 +22051,16 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (aSpan < aN) aSpan = aN;
       var aTotal = (stats.firstDay && typeof stats.total === "number" && stats.total > 0) ? stats.total : aSum;
       avgEl.hidden = aN < 2 || aSpan < 1;
-      avgEl.textContent = aN < 2 ? "" : T("Daily average") + ": " + fmtWatch(Math.round(aTotal / aSpan)) + " \u00b7 " + aSpan + " " + (aSpan === 1 ? T("day") : T("days"));
+      // Round 8544: the line printed a bare day count - "Daily average: 10 min \u00b7 120 days" - on a card
+      // whose other lines say "in the last 100 days", so one card named two spans and the reader had to
+      // work out that the two lines answer different questions. The figure is unchanged: it is the
+      // lifetime total over the first-day-to-today span (round 7580), and the span now says from when.
+      var aLoc8544 = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
+      // The date stays in one piece at phone width, the way round 3463 kept the figures together: the
+      // spaces inside it are non-breaking, and the copy and saved-file paths turn them back into spaces.
+      var aFrom8544 = aStart ? new Date(aStart + "T00:00:00").toLocaleDateString(aLoc8544, { day: "numeric", month: "short", year: "numeric" }).replace(/ /g, "\u00a0") : "";
+      var aSpanWords8544 = T(aSpan === 1 ? "1 day since {date}" : "{n} days since {date}").replace("{n}", aSpan).replace("{date}", aFrom8544);
+      avgEl.textContent = aN < 2 ? "" : T("Daily average") + ": " + fmtWatch(Math.round(aTotal / aSpan)) + " \u00b7 " + aSpanWords8544;
     }
     // Weekend vs weekday in Watch stats (round 229 new 1): the card answers how much and
     // which single day was biggest, but not the shape of the habit - does watching pile up
