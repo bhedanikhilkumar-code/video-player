@@ -30546,7 +30546,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     text = String(text || "").replace(/^\uFEFF/, "");
     try { d = JSON.parse(text); } catch (e) { return "❌ " + T("That file could not be read. Use a backup file made by this app."); }
     if (!d || typeof d !== "object" || Array.isArray(d)) return "❌ " + T("That file is not a backup from this app.");
-    if (d.type === "playlist") return "ℹ️ " + T("That file is one exported playlist, not a full backup - import it with Import playlist in the queue card.");
+    if (d.type === "playlist") return "ℹ️ " + T("That file is one exported playlist, not a full backup - import it with Import playlist in Saved playlists.");
     if (d.app !== "hd-video-player" && !Array.isArray(d.queue) && !Array.isArray(d.favourites) && !Array.isArray(d.favs) && !Array.isArray(d.later) && !Array.isArray(d.playlists)) return "❌ " + T("That file is not a backup from this app.");
     var when = "";
     if (d.exportedAt) { var dt = new Date(d.exportedAt); if (!isNaN(dt.getTime())) { var locB = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US"; when = dt.toLocaleDateString(locB, { day: "numeric", month: "short", year: "numeric" }); } }
