@@ -610,3 +610,11 @@ filter, and turning the filter off showed nothing - the scope was the reason all
 along. Following the advice changed nothing, which is the test. This sits with the
 true-sentence rule: a sentence can be true of one condition and attached to
 another.
+
+**A probe must use an input that can trigger the condition it is looking for.**
+A measurement of whether the `<track>` row keeps a refusal used a 763 KB file -
+under that row's 2 MB cap - so the row accepted it and reported a load, and the
+conclusion drawn from that run was "the row never refuses", which was wrong. The
+same file was refused on the other row only because that row's cap is 600 KB.
+Nothing about the probe was broken except the input. Before trusting a negative,
+ask what in the input could have prevented the condition from arising at all.
