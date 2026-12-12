@@ -48038,7 +48038,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var x = gx + col * (cell + gapc), y = gy + rowi * (cell + gapc);
         var p = d.secs / maxS;
         rr(x, y, cell, cell, 22);
-        c.fillStyle = d.secs <= 0 ? "rgba(255,255,255,.12)" : (d.secs === maxS ? th.accent : "rgba(255,255,255," + (0.30 + 0.65 * p).toFixed(2) + ")");
+        // Round 8537: the ramp topped out at 0.95 alpha white, so the step just below the accent was almost
+        // white and at phone width it read as the same highlight - three days looked marked while the line
+        // named two. The ramp keeps its shape and runs 0.30 to 0.60 now, which leaves the accent's own
+        // colour as the only saturated cell on the card. A day with more watching still looks stronger than
+        // one with less; the accent is what stands apart.
+        c.fillStyle = d.secs <= 0 ? "rgba(255,255,255,.12)" : (d.secs === maxS ? th.accent : "rgba(255,255,255," + (0.30 + 0.30 * p).toFixed(2) + ")");
         c.fill();
         c.fillStyle = d.secs <= 0 ? "rgba(255,255,255,.35)" : "rgba(20,24,38,.85)";
         if (d.secs <= 0) c.fillStyle = "rgba(255,255,255,.35)";
