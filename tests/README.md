@@ -482,3 +482,22 @@ piped grep - `node the-test.cjs | grep PASS` succeeds only if grep matched, and
 fails silently in the other direction - so read the test's own pass line as well
 as the status. If a red test does reach main, the correction is its own commit
 with the marker check re-run, never a quiet fix folded into the next round's diff.
+
+**A sibling that shares the write is a candidate, not a finding.** When a defect
+turns up in one store, the others written through the same path are candidates
+until each is driven - the per-video memories were reported as replacing rather
+than merging because they share the raw-key write with the tags store, and they
+already merged. The claim had reached the parent as a finding before it was
+measured, and a lane acting on it would have spent a round adding a merge that
+was already there. Say "candidates, unchecked", name what each check was, and
+report the finding only once it has been driven.
+
+**A sha in `merge_commit_sha` is not evidence of a merge until it is an ancestor
+of main.** A 405 "Base branch was modified" with `merged: false` still returns a
+`merge_commit_sha`, because GitHub fills that field with a speculative merge
+commit - so reading it as proof reports a merge that never happened, and that
+speculative sha is not an ancestor of main at all. After any merge attempt, prove
+it from the graph: the PR head, the merge sha, `rev-list --merges <merge>^1..<merge>`
+equal to 1, and the merge's parents being the new base and the PR head. This sits
+next to the retry rule as the same trap from the other side: the null/200 retry
+taught us to look, this teaches what to look at.
