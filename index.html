@@ -15543,7 +15543,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "15 more minutes added for today.": ["\u0906\u091c \u0915\u0947 \u0932\u093f\u090f 15 \u092e\u093f\u0928\u091f \u0914\u0930 \u091c\u0941\u0921\u093c \u0917\u090f.", "\u0a86\u0a9c \u0aae\u0abe\u0a9f\u0ac7 15 \u0aae\u0abf\u0aa8\u0abf\u0a9f \u0ab5\u0aa7\u0ac1 \u0a89\u0aae\u0ac7\u0ab0\u0abe\u0aaf\u0abe."]
   });
   var dlimStyle = document.createElement("style");
-  dlimStyle.textContent = "#vpLimit{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9997;width:min(430px,calc(100vw - 32px));padding:18px;box-sizing:border-box;border:1px solid var(--hairline);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 16px 50px #0005;text-align:center}#vpLimit h3{margin:0 0 8px}#vpLimit p{margin:0 0 12px}#vpLimit .row{justify-content:center;gap:8px;flex-wrap:wrap}";
+  dlimStyle.textContent = "#vpLimit{position:fixed;inset:auto;bottom:80px;left:50%;transform:translateX(-50%);margin:0;height:auto;z-index:9997;width:min(430px,calc(100vw - 32px));padding:18px;box-sizing:border-box;border:1px solid var(--hairline);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 16px 50px #0005;text-align:center}#vpLimit h3{margin:0 0 8px}#vpLimit p{margin:0 0 12px}#vpLimit .row{justify-content:center;gap:8px;flex-wrap:wrap}";
   document.head.appendChild(dlimStyle);
   var dlimChoices = [0, 30, 60, 120, 240], dlimCard = null, dlimExtra = 0, dlimDay = "", dlimPausedLocal = false, dlimPausedYT = false;
   var dlimHost = document.querySelector("#ctl-sleep p.hint");
@@ -15566,7 +15566,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function dlimDismiss() { if (dlimCard) dlimCard.remove(); dlimCard = null; }
   function dlimShow() {
     if (dlimCard) return;
-    dlimCard = document.createElement("section"); dlimCard.id = "vpLimit"; dlimCard.setAttribute("aria-labelledby", "vpLimitT");
+    // Round 8822: same rule as the eye break - a card that pauses the video has to be visible above the touch lock's
+    // veil, which sits in the top layer. The card is a popover too and enters it when it is shown.
+    dlimCard = document.createElement("section"); dlimCard.id = "vpLimit"; dlimCard.setAttribute("aria-labelledby", "vpLimitT"); dlimCard.setAttribute("popover", "manual");
     dlimCard.innerHTML = '<h3 id="vpLimitT" role="status"></h3><p></p><div class="row"><button class="chip" type="button" data-a="more"></button><button class="chip" type="button" data-a="today"></button><button class="chip" type="button" data-a="pause"></button></div>';
     dlimCard.querySelector("h3").textContent = T("Daily limit reached");
     dlimCard.querySelector("p").textContent = T("You have watched {t} today.").replace("{t}", fmtWatch(dlimTodaySecs()));
@@ -15587,6 +15589,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     dlimCard.querySelector('[data-a="today"]').onclick = function () { dlimExtra = 365 * 86400; dlimDismiss(); toast(T("Limit off for the rest of today.")); carryOn8821(); };
     dlimCard.querySelector('[data-a="pause"]').onclick = function () { dlimDismiss(); dlimPausedLocal = false; dlimPausedYT = false; };
     document.body.append(dlimCard);
+    try { if (dlimCard.showPopover) dlimCard.showPopover(); } catch (e) {}
   }
   function dlimRender() {
     if (!dlimChips) return;
@@ -40979,7 +40982,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var eyePlayed268 = 0, eyeBreak268 = null, eyeOverlay268 = null, eyeLeft268 = 0, eyeTimer268 = null, eyeLocalPlayed268 = false;
   function eyeClose268(resume) {
     if (eyeTimer268) { clearInterval(eyeTimer268); eyeTimer268 = null; }
-    if (eyeOverlay268) { eyeOverlay268.hidden = true; }
+    if (eyeOverlay268) {
+      try { if (eyeOverlay268.matches(":popover-open") && eyeOverlay268.hidePopover) eyeOverlay268.hidePopover(); } catch (e) {}
+      eyeOverlay268.hidden = true;
+    }
     var did = eyeBreak268; eyeBreak268 = null; eyePlayed268 = 0;
     if (resume && did && ready && iframe) send("playVideo");
     // Round 8820: the local file carries on by itself after the break, as the overlay's own sentence says.
@@ -40999,14 +41005,21 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   }
   function eyeOpen268() {
     if (!eyeOverlay268) {
-      var o = document.createElement("div"); o.id = "eyeOverlay268"; o.className = "eye268"; o.setAttribute("role", "alertdialog"); o.setAttribute("aria-live", "polite");
+      // Round 8822: the touch lock's veil is a div with popover="manual", so it lives in the browser's top layer, and
+      // the top layer outranks z-index and document order both. Measured with the screen locked: the break paused the
+      // file, the card was shown, and elementFromPoint at its centre returned vp-lock-veil - in both document orders,
+      // and it stayed that way with the overlay raised to 100000 and 200000, with the veil lowered to 90000, and with
+      // the overlay re-appended last in the body. An interruption the app opens itself belongs in the top layer.
+      var o = document.createElement("div"); o.id = "eyeOverlay268"; o.className = "eye268"; o.setAttribute("role", "alertdialog"); o.setAttribute("aria-live", "polite"); o.setAttribute("popover", "manual");
       o.innerHTML = '<div class="eye268-box"><h3></h3><p></p><div class="eye268-sec"><span class="eyeSec268"></span>s</div><div class="row"><button type="button" class="chip eyeSkip268"></button><button type="button" class="chip eyeStay268"></button></div></div>';
       document.body.appendChild(o); eyeOverlay268 = o;
       o.querySelector(".eyeSkip268").addEventListener("click", function () { eyeClose268(true); });
       o.querySelector(".eyeStay268").addEventListener("click", function () { eyeClose268(false); });
       (window.__relang = window.__relang || []).push(eyePaintOverlay268);
     }
-    eyeBreak268 = curId || "x"; eyeLeft268 = 20; eyeOverlay268.hidden = false; eyePaintOverlay268();
+    eyeBreak268 = curId || "x"; eyeLeft268 = 20; eyeOverlay268.hidden = false;
+    try { if (!eyeOverlay268.matches(":popover-open") && eyeOverlay268.showPopover) eyeOverlay268.showPopover(); } catch (e) {}
+    eyePaintOverlay268();
     // Round 8820: the break pauses whichever player is running. A local file was left playing behind the overlay.
     var lpP8820 = $("lpVideo");
     eyeLocalPlayed268 = !!(lpP8820 && !lpP8820.paused);
@@ -41015,7 +41028,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     eyeTimer268 = setInterval(function () { eyeLeft268--; if (eyeLeft268 <= 0) { eyeClose268(true); toast(T("Eyes rested - carrying on.")); } else eyePaintOverlay268(); }, 1000);
   }
   var eyeCss268 = document.createElement("style");
-  eyeCss268.textContent = ".eye268{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(10,14,20,.35);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}.eye268[hidden]{display:none!important}.eye268-box{max-width:340px;width:calc(100% - 40px);text-align:center;padding:22px 20px;border-radius:26px;background:rgba(255,255,255,.72);color:#14202b;border:1px solid rgba(255,255,255,.7);box-shadow:0 20px 60px rgba(0,0,0,.28)}.eye268-box h3{margin:0 0 6px;font-size:20px}.eye268-box p{margin:0 0 10px;font-size:14px}.eye268-sec{font-size:44px;font-weight:700;margin:4px 0 12px;font-variant-numeric:tabular-nums}.eye268-box .row{justify-content:center;gap:8px}[data-theme=dark] .eye268-box{background:rgba(30,36,46,.78);color:#eef2f6;border-color:rgba(255,255,255,.18)}@media (prefers-color-scheme:dark){html[data-theme=auto] .eye268-box{background:rgba(30,36,46,.78);color:#eef2f6}}";
+  eyeCss268.textContent = ".eye268{position:fixed;inset:0;width:auto;height:auto;margin:0;border:0;padding:0;background:rgba(10,14,20,.35);color:inherit;overflow:visible;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(10,14,20,.35);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}.eye268[hidden]{display:none!important}.eye268-box{max-width:340px;width:calc(100% - 40px);text-align:center;padding:22px 20px;border-radius:26px;background:rgba(255,255,255,.72);color:#14202b;border:1px solid rgba(255,255,255,.7);box-shadow:0 20px 60px rgba(0,0,0,.28)}.eye268-box h3{margin:0 0 6px;font-size:20px}.eye268-box p{margin:0 0 10px;font-size:14px}.eye268-sec{font-size:44px;font-weight:700;margin:4px 0 12px;font-variant-numeric:tabular-nums}.eye268-box .row{justify-content:center;gap:8px}[data-theme=dark] .eye268-box{background:rgba(30,36,46,.78);color:#eef2f6;border-color:rgba(255,255,255,.18)}@media (prefers-color-scheme:dark){html[data-theme=auto] .eye268-box{background:rgba(30,36,46,.78);color:#eef2f6}}";
   document.head.appendChild(eyeCss268);
   // Round 8820: eye rest was wired to the YouTube player only - the tick read `playing` and `ready`, which are that
   // player's state, so a local file playing never counted and the overlay never came; and eyeOpen268 paused only the
