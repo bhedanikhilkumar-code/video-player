@@ -578,7 +578,6 @@ pins, found a sweep apart.
 | --- | --- | --- |
 | `round8109-remembered-says-so.browser.cjs` | `page.goto` to localhost:8443 times out before any assertion; red at an older base too. **The behaviour behind it was verified by hand with a pinned fixture** - the own-subtitle restore comes back at +1.0 s after a reboot and re-pick, both rows say "(Remembered for this video.)", and the shift is applied (the overlay is empty at 1.0 s and shows the line at 1.7 s) - so this is red for the harness, not the app | unowned |
 | `round8110-sync-row-says-remembered.browser.cjs` | same: `page.goto` to localhost:8443 times out before any assertion, red at an older base too, and the behaviour it protects was verified by hand with a pinned fixture. Red for the harness, not the app | unowned |
-| `round3490w4-focus-ring-inside-clip.browser.cjs` | focus-ring pixel test | worker 4 |
 
 Fixed, with the reason it was red and the proof it can now fail:
 
@@ -586,8 +585,9 @@ Fixed, with the reason it was red and the proof it can now fail:
 | --- | --- | --- |
 | `round6014-remembered-timing-says-so.browser.cjs` | its fixture regenerated its own timestamp, so the pin could never pass and had been proving nothing | worker 2: the fixture is built in-page with a pinned `lastModified` so the seed survives the reload the test makes; proved the pin can fail by removing the offset save in a scratch worktree and watching it go red. Merge `fd3553e` |
 | `round5551-search-all-lists-chip.browser.cjs` | its expectation still asserted the sentence rounds 8431 and 8432 deliberately replaced (sentence changed in 8431/8432; grep the family for the old words), so it was red on main from 8431 until someone swept for regressions | worker 5: the expectation follows the new sentence (test-only). Merge `4bc217a` |
-| `round5554-voice-search-keeps-the-summary.browser.cjs` | red on main since 8431/8432 replaced a sentence - the same sentence as `round5551`, in another pin. Reported fixed by worker 5, still listed until this lane runs it green | worker 5 |
-| `round5557-chip-only-when-a-match-exists.browser.cjs` | the third pin from the same sentence change (8431/8432), never on this list before because nobody had run it | worker 5, reported fixed; this lane runs it before dropping it |
+| `round5554-voice-search-keeps-the-summary.browser.cjs` | red on main since 8431/8432 replaced a sentence - the same sentence as `round5551`, in another pin. Reported fixed by worker 5, still listed until this lane runs it green | worker 5: this lane ran it green on main at 11:56 IST on 2026-12-12 ("a voice search keeps the search summary instead of writing over it"), so it is off the list |
+| `round5557-chip-only-when-a-match-exists.browser.cjs` | the third pin from the same sentence change (8431/8432), never on this list before because nobody had run it | worker 5, reported fixed; this lane ran it green on main at 11:56 IST on 2026-12-12 and it is off the list |
+| `round3490w4-focus-ring-inside-clip.browser.cjs` | listed as a focus-ring pixel test with no cause recorded, so nobody could tell whether the app or the test was wrong, and the fix behind it was never confirmed by a run | worker 4's fix, confirmed by this lane on main at 11:56 IST on 2026-12-12: the flush chip, the flush checkbox and the flush player button each paint the ring inside their own edge, the band is anchored to the edge of each control in both states, a control outside a section body still paints its ring outward, and the negative control (`outline:none`) reports 0 ring pixels on both sides. **Re-run it on any change to the focus ring or the section body's clip** - the pass is a measurement, not a promise |
 
 A sentence census, done once rather than a pin at a time - three numbers at three widths, each with the
 pattern that regenerates it:
