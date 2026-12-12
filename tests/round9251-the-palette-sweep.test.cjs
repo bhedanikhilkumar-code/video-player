@@ -21,7 +21,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); ls += k.length + String(localStorage.getItem(k) || '').length; } } catch (e) {}
     return [document.documentElement.className, Math.round(window.scrollY),
       (document.activeElement && document.activeElement.id) || '', (t && t.textContent) || '', ls, location.hash,
-      document.querySelectorAll('[role=dialog],dialog[open]').length].join('|');
+      document.querySelectorAll('[role=dialog],dialog[open]').length,
+      // the palette flashes the control it took you to, for 2.4 s; a row whose target is already on screen scrolls
+      // nowhere and this flash is the only sign it did anything
+      document.querySelectorAll('.vp-find-flash').length].join('|');
   });
   const openPal = async () => {
     await p.evaluate(() => { if (!document.getElementById('vpPalIn')) window.__vpPalette.open(); });
@@ -50,6 +53,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       if (t) t.textContent = '';
       const live = document.getElementById('vpPalLive');
       if (live) live.textContent = '';
+      document.querySelectorAll('.vp-find-flash').forEach((n) => n.classList.remove('vp-find-flash'));
     });
     let settled = false;
     for (let k = 0; k < 6 && !settled; k++) {
