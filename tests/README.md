@@ -400,3 +400,16 @@ on main. When a search returns nothing, say what the search could not have seen 
 the clip length, the scope, the unrendered state - and then look at the rendered
 thing before calling it a defect. A negative finding is the one that most needs a
 second instrument, because there is no positive result to disagree with it.
+
+**A ceiling on a flex column shrinks its children; it does not scroll them.** A
+card measured 160x26 inside a 144px box because the column carried a max-height
+and the children had no pinned height - nothing overflowed, so nothing scrolled,
+and the card was simply cut. Any test that asserts a card fits inside a short
+viewport has to assert a real height, not just that its top edge is on screen.
+
+**One card can carry a top offset and a bottom offset at the same time.** A
+higher-specificity rule can set both, and the card then collapses to its padding
+while still passing a position check - it is on screen, and it is not there.
+Assert that the card's own box is at least its content's height, and that its
+dismiss press works: a press is better proof of reachability than a hit test.
+Both of these belong to the "flush is not clipped" family above.
