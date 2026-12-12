@@ -17,6 +17,11 @@ const claims = [
   'toast(T("Queued to play next"));',
   'toast(lib.queue[i].pin ? T("Pinned in the queue',
   'toast(lib.hist[hi320].keep320 === true ? T("Kept in history")',
+  // Round 8267: the two library toggles were the sites this round's sweep missed - the favourites chip and the
+  // Watch later chip each spoke for a library that was never written, and each also turned its own label to the
+  // saved state, so the person was told twice.
+  'toast(i >= 0 ? T("Removed from favourites") : T("Added to favourites"));',
+  'toast(i >= 0 ? T("Removed from Watch later.") : T("Saved to Watch later."));',
 ];
 const bad = [];
 let checked = 0;
