@@ -80782,6 +80782,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         var sec = el.closest ? el.closest("section.sec-collapsed") : null;
         if (sec && window.vpExpandSection) window.vpExpandSection(sec.id);
         var det = el.closest ? el.closest("details:not([open])") : null;
+        var unfolded = !!sec || !!det;
         while (det) { det.open = true; det = det.parentElement && det.parentElement.closest ? det.parentElement.closest("details:not([open])") : null; }
         // Round 320 fix 1: the finder's own jump never got the round-209 hidden-element
         // feedback that What's new taps use, so picking a feature whose control is not on
@@ -80822,9 +80823,26 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
           }
         } catch (e) {}
         setTimeout(function () {
-          try { el.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); } catch (e) { el.scrollIntoView(); }
+          function inView() {
+            var r = el.getBoundingClientRect();
+            var h = window.innerHeight || 0;
+            return r.height > 0 && r.top >= 0 && r.bottom <= h;
+          }
+          function scrollOnce(again) {
+            try { el.scrollIntoView({ behavior: (again || window.vpReducedMotion()) ? "auto" : "smooth", block: "center" }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+          }
+          scrollOnce(false);
           el.classList.remove("vp-find-flash"); void el.offsetWidth; el.classList.add("vp-find-flash");
           setTimeout(function () { el.classList.remove("vp-find-flash"); }, 2400);
+          // Round 9167: a row inside a folded section unfolds it on the way, and unfolding moves
+          // everything below it - the scroll above was measured on the layout from before that, so the
+          // reader landed past the control they picked. Check where the control actually is once the
+          // layout stops moving, and put it back in the middle if it is not in view.
+          if (unfolded) {
+            [200, 500, 1000, 1600].forEach(function (delay) {
+              setTimeout(function () { if (!inView()) scrollOnce(true); }, delay);
+            });
+          }
         }, 80);
       };
     }
