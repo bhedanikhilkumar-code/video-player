@@ -21636,6 +21636,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // Round 8535: the day-part line names a tie instead of the first part that beat the best.
     "Mostly": ["सबसे ज़्यादा", "સૌથી વધુ"],
     "morning": ["सुबह", "સવારે"], "afternoon": ["दोपहर", "બપોરે"], "evening": ["शाम", "સાંજે"], "night": ["रात", "રાતે"],
+    "Best days:": ["सबसे अच्छे दिन:", "શ્રેષ્ઠ દિવસો:"], "Busiest days": ["सबसे व्यस्त दिन", "સૌથી વ્યસ્ત દિવસો"],
     "Best days": ["सबसे अच्छे दिन", "શ્રેષ્ઠ દિવસો"]
   });
   var statsSortPlays = false;
@@ -34712,8 +34713,8 @@ setInterval(tick,30000);
 
 Object.assign(TR_MSG, {"This month's recap": ["इस महीने का सार", "આ મહિનાનો સાર"], "This month (last 30 days)": ["इस महीने (पिछले 30 दिन)", "આ મહિનો (છેલ્લા 30 દિવસ)"], "Nothing watched in the last 30 days.": ["पिछले 30 दिनों में कुछ नहीं देखा.", "છેલ્લા 30 દિવસમાં કંઈ જોયું નથી."], "Busiest day": ["सबसे व्यस्त दिन", "સૌથી વ્યસ્ત દિવસ"], "across": ["कुल", "કુલ"]});
 (function(){var anchor=$('wrecapBtn');if(!anchor)return;var btn=document.createElement('button');btn.className='chip';btn.type='button';btn.id='mrecapBtn';btn.setAttribute('aria-expanded','false');anchor.parentNode.insertBefore(btn,anchor.nextSibling);var panel=document.createElement('div');panel.className='pl-paste';panel.id='mrecapPanel';panel.hidden=true;var box=document.createElement('textarea');box.className='note-box';box.id='mrecapBox';box.readOnly=true;box.rows=10;var cr=document.createElement('div');cr.className='row';var cp=document.createElement('button');cp.type='button';cp.className='chip';cp.id='mrecapCopy';var cl=document.createElement('button');cl.type='button';cl.className='chip';cr.appendChild(cp);cr.appendChild(cl);panel.appendChild(box);panel.appendChild(cr);var wpanel=$('wrecapPanel');wpanel.parentNode.insertBefore(panel,wpanel.nextSibling);
-function build(){var start=new Date();start.setHours(0,0,0,0);var loc=prefs.lang==='hi'?'hi-IN':prefs.lang==='gu'?'gu-IN':'en-US';var totSecs=0,totVids=0,daysWith=0,best=null,lines=[];for(var i=0;i<30;i++){var date=new Date(start);date.setDate(date.getDate()-i);var next=new Date(date);next.setDate(next.getDate()+1);var secs=Math.floor((stats&&stats.days&&stats.days[dayKey(date)])||0);var rows=lib.hist.filter(function(x){return typeof x.ts==='number'&&x.ts>=date.getTime()&&x.ts<next.getTime();});if(!secs&&!rows.length)continue;daysWith++;totSecs+=secs;totVids+=rows.length;if(!best||secs>best.secs)best={date:new Date(date),secs:secs};lines.push(date.toLocaleDateString(loc,{weekday:'short',day:'numeric',month:'short'})+' - '+fmtWatch(secs)+', '+rows.length+' '+T(rows.length===1?'video':'videos'));}
-if(!lines.length)return T('Nothing watched in the last 30 days.');var out=[T('This month (last 30 days)'),T('Watched')+': '+fmtWatch(totSecs)+', '+totVids+' '+T(totVids===1?'video':'videos')+' '+T('across')+' '+daysWith+' '+T(daysWith===1?'day':'days'),T('Busiest day')+': '+best.date.toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'short'})+' - '+fmtWatch(best.secs),''].concat(lines);if(out.length>36){out=out.slice(0,36);out.push('...');}return out.join('\n');}
+function build(){var start=new Date();start.setHours(0,0,0,0);var loc=prefs.lang==='hi'?'hi-IN':prefs.lang==='gu'?'gu-IN':'en-US';var totSecs=0,totVids=0,daysWith=0,best=null,bestTies8536=0,lines=[];for(var i=0;i<30;i++){var date=new Date(start);date.setDate(date.getDate()-i);var next=new Date(date);next.setDate(next.getDate()+1);var secs=Math.floor((stats&&stats.days&&stats.days[dayKey(date)])||0);var rows=lib.hist.filter(function(x){return typeof x.ts==='number'&&x.ts>=date.getTime()&&x.ts<next.getTime();});if(!secs&&!rows.length)continue;daysWith++;totSecs+=secs;totVids+=rows.length;if(!best||secs>best.secs){best={date:new Date(date),secs:secs};bestTies8536=1;}else if(secs===best.secs&&secs>0)bestTies8536++;lines.push(date.toLocaleDateString(loc,{weekday:'short',day:'numeric',month:'short'})+' - '+fmtWatch(secs)+', '+rows.length+' '+T(rows.length===1?'video':'videos'));}
+if(!lines.length)return T('Nothing watched in the last 30 days.');var out=[T('This month (last 30 days)'),T('Watched')+': '+fmtWatch(totSecs)+', '+totVids+' '+T(totVids===1?'video':'videos')+' '+T('across')+' '+daysWith+' '+T(daysWith===1?'day':'days'),(bestTies8536>1?T('Busiest days')+': '+bestTies8536+' '+T('days')+' - '+fmtWatch(best.secs)+' '+T('each'):T('Busiest day')+': '+best.date.toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'short'})+' - '+fmtWatch(best.secs)),''].concat(lines);if(out.length>36){out=out.slice(0,36);out.push('...');}return out.join('\n');}
 function paint(){btn.textContent=T("This month's recap");cp.textContent=T('Copy recap');cl.textContent=T('Close');box.setAttribute('aria-label',T("This month's recap"));if(!panel.hidden)box.value=build();}
 cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,function(ok){toast(ok?T('Recap copied'):T('Could not copy - select the text and copy it by hand.'));});});cl.addEventListener('click',function(){panel.hidden=true;btn.setAttribute('aria-expanded','false');});btn.addEventListener('click',function(){panel.hidden=!panel.hidden;btn.setAttribute('aria-expanded',String(!panel.hidden));paint();});(window.__relang=window.__relang||[]).push(paint);paint();})();
 
@@ -47950,6 +47951,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Watch a little first - your month card appears once you have watched something.": ["पहले कुछ देखें - कुछ देखने के बाद आपका महीने का कार्ड बनेगा.", "પહેલા થોડું જુઓ - કંઈક જોયા પછી તમારો મહિનાનો કાર્ડ બનશે."],
     "Share a monthly picture of your watch stats": ["अपने देखने के आंकड़े की मासिक तस्वीर शेयर करें", "તમારા જોવાના આંકડાની માસિક તસ્વીર શેર કરો"]
   });
+  // Round 8536: one place for "who is the top of this list", because a strict > keeps the first of a
+  // tie and every card then names one entry as the winner. Returns the top value and how many entries
+  // hold it; a value that is genuinely lower is never counted. Used by the month card, the week card,
+  // the top video on the week card and the month text export.
+  window.__vpTieTop8536 = window.__vpTieTop8536 || function (items, val) {
+    var best = null, n = 0;
+    items.forEach(function (it) {
+      var v = val(it);
+      if (typeof v !== "number" || !isFinite(v)) return;
+      if (best === null || v > best) { best = v; n = 1; }
+      else if (v === best && v > 0) n++;
+    });
+    return { best: best === null ? 0 : best, n: n };
+  };
   (function () {
     var wk294 = $("weekCardBtn"); if (!wk294 || !wk294.parentNode) return;
     var btn = document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "monthCardBtn294";
@@ -47972,6 +47987,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       }
       var total = 0, best = days[0];
       days.forEach(function (d) { total += d.secs; if (d.secs > best.secs) best = d; });
+      // Round 8536: the card named one day as the best while another held the same figure, and a share
+      // card carries that claim to someone who cannot check it.
+      var bestTie8536 = window.__vpTieTop8536(days, function (d) { return d.secs; });
       // Round 3487 fix: the shared card counted a day as a streak day from a fraction of a second,
       // while the activity calendar's own streak, its shaded squares and the month report's "Days
       // with watching" all need a whole second. One 0.4 sec day made the card claim a day more than
@@ -48033,7 +48051,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // streak lines were drawn below the bottom edge and never appeared at all.
       var y2 = Math.min(gy + rows * (cell + gapc) + 34, H - 140);
       c.fillStyle = "rgba(255,255,255,.85)"; c.font = "600 38px " + FF;
-      if (best.secs > 0) { c.fillText(T("Best day:") + " " + best.date.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "short" }) + " (" + fmtWatch(best.secs) + ")", 130, y2); y2 += 50; }
+      if (best.secs > 0) {
+        c.fillText(bestTie8536.n > 1
+          ? T("Best days:") + " " + bestTie8536.n + " " + T("days") + " (" + fmtWatch(bestTie8536.best) + " " + T("each") + ")"
+          : T("Best day:") + " " + best.date.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "short" }) + " (" + fmtWatch(best.secs) + ")", 130, y2);
+        y2 += 50;
+      }
       // Round 3402 fix: this line opened with a fire emoji, which is a font glyph rather than a
       // shape - on a device without an emoji font the saved card showed an empty box in front of
       // the number. It is plain text now, and says "30 day streak" instead of the plural "day
@@ -83920,6 +83943,8 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     }
     var total = 0, best = days[0];
     days.forEach(function (d) { total += d.secs; if (d.secs > best.secs) best = d; });
+    // Round 8536: same tie as the month card.
+    var bestTie8536b = window.__vpTieTop8536(days, function (d) { return d.secs; });
     // Round 3487 fix: same as the month card - the week card counted a day as a streak day from a
     // fraction of a second, so a 0.4 sec day made the shared picture claim a streak one day longer
     // than the activity calendar's own streak. Whole seconds only, like the calendar.
@@ -83944,6 +83969,12 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
       var v = st.videos[id]; if (!v || Math.floor(v.secs || 0) <= 0) return;
       if (!top || (v.secs || 0) > top.secs) top = { secs: v.secs || 0, title: v.title || (T("Video ") + id) };
     });
+    // Round 8536: two videos with the same whole seconds both hold the top, and the card named the
+    // first as "Most watched" - the !top guard in the comparison above is what made this one look
+    // single when it was not.
+    var topTie8536 = window.__vpTieTop8536(Object.keys(st.videos || {}).map(function (id) {
+      var v = st.videos[id]; return { secs: Math.floor((v && v.secs) || 0) };
+    }), function (x) { return x.secs; });
     var th = theme();
     var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var c = cv.getContext("2d");
@@ -83994,7 +84025,10 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     var y = base + 110;
     c.fillStyle = "rgba(255,255,255,.85)"; c.font = "600 38px " + FF;
     if (best.secs > 0) {
-      c.fillText(T("Best day:") + " " + best.date.toLocaleDateString(loc, { weekday: "long" }) + " (" + fmtW(best.secs) + ")", 130, y); y += 50;
+      c.fillText(bestTie8536b.n > 1
+        ? T("Best days:") + " " + bestTie8536b.n + " " + T("days") + " (" + fmtW(bestTie8536b.best) + " " + T("each") + ")"
+        : T("Best day:") + " " + best.date.toLocaleDateString(loc, { weekday: "long" }) + " (" + fmtW(best.secs) + ")", 130, y);
+      y += 50;
     }
     // Round 3403 fix: the same font-dependent fire emoji the month card carried - on a device
     // without an emoji font the saved week card showed an empty box before the number. Plain
@@ -84006,7 +84040,11 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     // 15 min goal read "12 day streak" on the picture it shares and "3 day streak" in the app.
     // The picture names the run it counts instead of borrowing the goal streak's words.
     if (streak > 1) { c.fillText(streak + " " + T("days in a row"), 130, y); y += 50; }
-    if (top && top.title) {
+    if (top && top.title && topTie8536.n > 1) {
+      c.fillStyle = th.accent; c.font = "700 34px " + FF; c.fillText(T("Most watched:"), 130, y); y += 48;
+      c.fillStyle = "#fff"; c.font = "600 40px " + FF;
+      c.fillText(topTie8536.n + " " + T("videos") + " (" + fmtW(topTie8536.best) + " " + T("each") + ")", 130, y); y += 50;
+    } else if (top && top.title) {
       c.fillStyle = th.accent; c.font = "700 34px " + FF; c.fillText(T("Most watched:"), 130, y); y += 48;
       c.fillStyle = "#fff"; c.font = "600 40px " + FF;
       var words = String(top.title).split(/\s+/), lines = [], cur = "";
