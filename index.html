@@ -85535,6 +85535,13 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
 #lpVideo.lp-view[hidden]{display:none}
 .row[hidden]{display:none}
 .lib-list[hidden]{display:none}
+/* Round 8429: a keystroke in the library search sets every row's display, and with 200-row lists that is
+   layout and paint for hundreds of rows the person cannot see - measured at 1,158 ms for the first
+   keystroke and 308 ms for the next on a full library. Rows keep their place in the DOM and stay
+   reachable; the engine now skips layout and paint for the ones off screen. The intrinsic size is the
+   height these rows actually take (150-177 px across the lists), and "auto" replaces it with the real
+   height as each row is first rendered, so the scrollbar settles rather than lying. */
+.lib-list>li{content-visibility:auto;contain-intrinsic-size:auto 160px}
 .vmem-note[hidden]{display:none}
 </style>
 <style id="r209-linkdrop">
