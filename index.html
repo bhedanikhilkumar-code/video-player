@@ -42666,7 +42666,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       s.forEach(function (sn, i) {
         var r = document.createElement("div"); r.className = "row"; r.style.cssText = "margin-top:6px;align-items:center;gap:6px";
         var d = new Date(sn.t), lab = document.createElement("span"); lab.className = "label"; lab.style.flex = "1 1 160px";
-        lab.textContent = d.toLocaleString(prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " \u00b7 " + sn.q.length + " " + T("videos") + " \u00b7 " + (customName480(sn.q[0].id) || sn.q[0].title || sn.q[0].id).slice(0, 40);
+        lab.textContent = d.toLocaleString(prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " \u00b7 " + window.__vpCountLine("1 video", "{n} videos", sn.q.length, { n: sn.q.length }) + " \u00b7 " + (customName480(sn.q[0].id) || sn.q[0].title || sn.q[0].id).slice(0, 40);
         var rb = document.createElement("button"); rb.type = "button"; rb.className = "chip"; rb.textContent = T("Restore"); rb.dataset.i = String(i);
         rb.addEventListener("click", function () { restore(i); });
         var db = document.createElement("button"); db.type = "button"; db.className = "chip"; db.textContent = T("Delete");
@@ -85717,7 +85717,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     if (top && top.title && topTie8536.n > 1) {
       c.fillStyle = th.accent; c.font = "700 34px " + FF; c.fillText(T("Most watched:"), 130, y); y += 48;
       c.fillStyle = "#fff"; c.font = "600 40px " + FF;
-      c.fillText(topTie8536.n + " " + T("videos") + " (" + fmtW(topTie8536.best) + " " + T("each") + ")", 130, y); y += 50;
+      c.fillText(window.__vpCountLine("1 video", "{n} videos", topTie8536.n, { n: topTie8536.n }) + " (" + fmtW(topTie8536.best) + " " + T("each") + ")", 130, y); y += 50;
     } else if (top && top.title) {
       c.fillStyle = th.accent; c.font = "700 34px " + FF; c.fillText(T("Most watched:"), 130, y); y += 48;
       c.fillStyle = "#fff"; c.font = "600 40px " + FF;
