@@ -23228,7 +23228,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // round 3435's fallback) and left as an empty title cell in the spreadsheet, so the same row
       // read two ways in the two places. The file uses the card's fallback, as the saved text file
       // already does in its Most watched list.
-      ids.map(function (id) { var v = stats.videos[id]; return { id: id, secs: v.secs || 0, plays: v.plays || 0, title: v.title || titleFor(id) || (T("Video ") + id) }; })
+      // Round 9003: round 7533 stopped a row being written for a day or an hour with no whole second,
+      // and its header said the video rows already followed the same rule from round 3484. They did
+      // not. 3484 changed the saved text file's wording to "No watching"; the spreadsheet kept a row
+      // for a video opened and closed inside a second, with 0 in the seconds column beside a link, so
+      // a spreadsheet that summed the video column counted videos the app says were not watched. The
+      // rule is the same one now: a video row is written only when the video holds a whole second. The
+      // plays column loses nothing - the total row carries the app's own play count.
+      ids.filter(function (id) { var v = stats.videos[id]; return v && Math.floor(v.secs || 0) > 0; })
+        .map(function (id) { var v = stats.videos[id]; return { id: id, secs: v.secs || 0, plays: v.plays || 0, title: v.title || titleFor(id) || (T("Video ") + id) }; })
         .sort(function (x, y) { return y.secs - x.secs; })
         .forEach(function (v) { rows.push(["video", v.id, v.title, Math.floor(v.secs), v.plays, "https://youtu.be/" + v.id]); });
       try {
