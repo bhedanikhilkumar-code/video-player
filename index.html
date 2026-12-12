@@ -16899,6 +16899,26 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // Round 5639: does turning Include notes on actually show a row? Only a note that supplies
   // the word the row's own text lacks counts, so the line below never promises a match that is
   // not there. A row whose rules already fail stays out: the note cannot fix a length rule.
+  // Round 8434: the "matches anywhere" count did not include a note match while Include notes was off, so
+  // the out-of-scope state fell back to "Try another word" about a word that does match - in a note, in
+  // another list. This asks the whole library the same question, for that count only.
+  function libNoteWouldMatchAny8434(q) {
+    var p8434 = sqParse259(q);
+    if (!p8434 || !p8434.words.length) return false;
+    var all8434 = [lib.queue, lib.favs, lib.later, lib.hist];
+    for (var i8434 = 0; i8434 < all8434.length; i8434++) {
+      var arr8434 = all8434[i8434] || [];
+      for (var j8434 = 0; j8434 < arr8434.length; j8434++) {
+        var it8434 = arr8434[j8434];
+        if (!it8434 || !it8434.id) continue;
+        if (libSearchHit202(it8434, q)) continue;
+        if (!libItemFilters5609(it8434, p8434)) continue;
+        var note8434 = libNote5559(it8434.id).toLowerCase();
+        if (note8434 && sqText259(note8434, p8434)) return true;
+      }
+    }
+    return false;
+  }
   function libNoteWouldMatch5639(q) {
     var p = sqParse259(q);
     if (!p || !p.words.length) return false;
@@ -17636,6 +17656,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // the reason, so the box blamed the user's typing and left them there. In that state a
     // chip now offers the way out: it clears the scope so the real match shows. It is not
     // shown when the scope is already All, or when the box is empty.
+    // Round 8434: a note-only match, in another list, with Include notes off, is still a match the way-out
+    // chip can lead to - so it counts as "somewhere" and the line names the scope instead of the word.
+    if (q && !shown && !anywhere5557 && !libSearchNotes202 && libNoteWouldMatchAny8434(q)) anywhere5557 = 1;
     var allBtn5551 = $("libSearchAllBtn5551");
     // Round 5557: only when the word does match something somewhere - a chip that leads
     // back to "Nothing matches" is worse than no chip.
