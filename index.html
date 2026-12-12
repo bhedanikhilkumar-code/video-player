@@ -2852,6 +2852,14 @@ setTimeout(done,3000);})();
    On a browser that can only fullscreen the video itself - iPhone Safari, which has no element fullscreen and
    offers webkitEnterFullscreen on the video - the cards and the lock paint but do not take taps, and the video
    still plays. That is a narrower, documented gap, not a broken fullscreen everywhere. */
+/* Round 8824: an interruption that paused playback owns it until it closes. The eye break and the daily limit
+   card each pause the file they found, and the queue is a different feature that knows nothing about them: pressing
+   Next during the break loaded the next file and started it behind the card, so the person was told to rest their
+   eyes over a video that was already running. The break then kept counting down over it, and the two answers that
+   mean "stay paused" were silently defeated - the file played on because nothing had started it and nothing
+   stopped it. This is the one place either interruption says whether it is holding playback. */
+window.__vpPlayHold = { eye: false, limit: false };
+window.__vpPlayHeld = function () { return !!(window.__vpPlayHold.eye || window.__vpPlayHold.limit); };
 function vpSurfaceHome() { return document.fullscreenElement || document.body; }
 function vpSurfacePut(el) { if (!el) return; var home = vpSurfaceHome(); if (el.parentNode === home) return;
   var open = false; try { open = el.matches(":popover-open"); } catch (e) {}
@@ -15605,7 +15613,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       return Math.floor(stats.days[dayKey(new Date())] || 0);
     } catch (e) { return 0; }
   }
-  function dlimDismiss() { if (dlimCard) dlimCard.remove(); dlimCard = null; }
+  function dlimDismiss() { if (dlimCard) dlimCard.remove(); dlimCard = null; if (window.__vpPlayHold) window.__vpPlayHold.limit = false; }
   function dlimShow() {
     if (dlimCard) return;
     // Round 8822: same rule as the eye break - a card that pauses the video has to be visible above the touch lock's
@@ -15631,6 +15639,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     dlimCard.querySelector('[data-a="today"]').onclick = function () { dlimExtra = 365 * 86400; dlimDismiss(); toast(T("Limit off for the rest of today.")); carryOn8821(); };
     dlimCard.querySelector('[data-a="pause"]').onclick = function () { dlimDismiss(); dlimPausedLocal = false; dlimPausedYT = false; };
     vpSurfaceHome().append(dlimCard);
+    if (window.__vpPlayHold) window.__vpPlayHold.limit = true;
     try { if (dlimCard.showPopover) dlimCard.showPopover(); } catch (e) {}
   }
   function dlimRender() {
@@ -41049,6 +41058,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       eyeOverlay268.hidden = true;
     }
     var did = eyeBreak268; eyeBreak268 = null; eyePlayed268 = 0;
+    if (window.__vpPlayHold) window.__vpPlayHold.eye = false;
     if (resume && did && ready && iframe) send("playVideo");
     // Round 8820: the local file carries on by itself after the break, as the overlay's own sentence says.
     if (resume && did && eyeLocalPlayed268) {
@@ -41080,6 +41090,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       (window.__relang = window.__relang || []).push(eyePaintOverlay268);
     }
     eyeBreak268 = curId || "x"; eyeLeft268 = 20; eyeOverlay268.hidden = false;
+    if (window.__vpPlayHold) window.__vpPlayHold.eye = true;
     try { if (!eyeOverlay268.matches(":popover-open") && eyeOverlay268.showPopover) eyeOverlay268.showPopover(); } catch (e) {}
     eyePaintOverlay268();
     // Round 8820: the break pauses whichever player is running. A local file was left playing behind the overlay.
@@ -72668,7 +72679,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     posKey = f.name + "|" + f.size + "|" + (f.lastModified || 0);
     show(URL.createObjectURL(f), true); vid.dataset.fileName276 = f.name; vid.dataset.fileSize5575 = String(f.size); vid.dataset.fileModified7544 = String(f.lastModified || 0); updateLocalButtons();
     setFileLine5555(i, f.name);
-    if (auto) localPlay();
+    // Round 8824: while an interruption holds playback the file loads where it belongs and stays paused, so the
+    // card's own answer decides it - "Keep it paused" and "Pause here" leave it at the start, the two carry-on
+    // answers and the break's own resume start it. The press that chose this file is still honoured; it is the
+    // card, not the queue, that decides whether playback continues.
+    if (auto && !(window.__vpPlayHeld && window.__vpPlayHeld())) localPlay();
   }
   function localStep(n) {
     if (!localFiles.length) return;
