@@ -45,6 +45,12 @@ const RULES = [
     why: '"ચિત્તુકડી" is not a word for a chip; the chips that tidy history are "સફાઈ કરતી ચિપ્સ"',
   },
   {
+    name: 'cleared away',
+    bad: /ભભસ/g,
+    why: 'the word for something being erased is "ભૂંસાઈ"; "ભભસાઈ" is not a word, and it sat in the hint that says '
+      + 'emptying the reason clears it (round 8188)',
+  },
+  {
     name: 'sort word',
     bad: /ગોથ/g,
     why: 'the word for arranging a list is "ગોઠવવું" (ગોઠવો, ગોઠવાયા, ગોઠવાઈ); no form of it is written with થ. The '
