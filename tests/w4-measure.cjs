@@ -19,7 +19,13 @@
  *     have passed it.
  * So a contrast, ring, boundary or size claim is not evidence until the pixels have been read both before and after.
  *
- * TWO SWEEP COUNTS TO START FROM, so a rerun does not report old news:
+ * A COUNT IN THIS FILE IS A FACT WITH AN EXPIRY DATE. Every number below was true of one tree and goes stale as lanes
+ * add elements, and nothing in the repo can notice - which is how the round 8308 sentence kept a real clipped ring alive
+ * for a week. So: state the property, let the run print the count, and anchor any number that survives to the commit it
+ * was measured on. The counts below are anchored to 194b71e, the merge of round 8352, the tree the last sweep ran on.
+ * They are here so a rerun does not report old news, not to be quoted as current.
+ *
+ * SWEEP COUNTS AS OF 194b71e, so a rerun does not report old news:
  *   - state overrides: 6 pairs where one theme state's !important rule undoes another's. 5 were the same value or
  *     ordered correctly; 1 was real (.btn background, fixed in 8347). The class is clean as of round 8349.
  *   - accessible names: 2,855 focusable elements, 0 unnamed - but only once an ancestor <label> and label[for] are
