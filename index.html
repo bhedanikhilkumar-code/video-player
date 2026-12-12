@@ -15531,7 +15531,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var dlimStyle = document.createElement("style");
   dlimStyle.textContent = "#vpLimit{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9997;width:min(430px,calc(100vw - 32px));padding:18px;box-sizing:border-box;border:1px solid var(--hairline);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 16px 50px #0005;text-align:center}#vpLimit h3{margin:0 0 8px}#vpLimit p{margin:0 0 12px}#vpLimit .row{justify-content:center;gap:8px;flex-wrap:wrap}";
   document.head.appendChild(dlimStyle);
-  var dlimChoices = [0, 30, 60, 120, 240], dlimCard = null, dlimExtra = 0, dlimDay = "";
+  var dlimChoices = [0, 30, 60, 120, 240], dlimCard = null, dlimExtra = 0, dlimDay = "", dlimPausedLocal = false, dlimPausedYT = false;
   var dlimHost = document.querySelector("#ctl-sleep p.hint");
   var dlimLabel = null, dlimChips = null, dlimHint = null;
   if (dlimHost) {
@@ -15559,9 +15559,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     dlimCard.querySelector('[data-a="more"]').textContent = T("+15 min more");
     dlimCard.querySelector('[data-a="today"]').textContent = T("Keep watching today");
     dlimCard.querySelector('[data-a="pause"]').textContent = T("Pause here");
-    dlimCard.querySelector('[data-a="more"]').onclick = function () { dlimExtra += 900; dlimDismiss(); toast(T("15 more minutes added for today.")); };
-    dlimCard.querySelector('[data-a="today"]').onclick = function () { dlimExtra = 365 * 86400; dlimDismiss(); toast(T("Limit off for the rest of today.")); };
-    dlimCard.querySelector('[data-a="pause"]').onclick = function () { dlimDismiss(); };
+    // Round 8821: two of these three answers say "I want to keep watching", and the file the card had just paused
+    // stayed paused with nothing telling the person to press play. Those two start it again; "Pause here" does not.
+    var carryOn8821 = function () {
+      if (dlimPausedLocal) {
+        var lv8821 = $("lpVideo");
+        if (lv8821) { try { var pr8821 = lv8821.play(); if (pr8821 && pr8821.catch) pr8821.catch(function () {}); } catch (e) {} }
+      }
+      if (dlimPausedYT && typeof playBtn !== "undefined" && playBtn && !playBtn.disabled) { try { playBtn.click(); } catch (e) {} }
+      dlimPausedLocal = false; dlimPausedYT = false;
+    };
+    dlimCard.querySelector('[data-a="more"]').onclick = function () { dlimExtra += 900; dlimDismiss(); toast(T("15 more minutes added for today.")); carryOn8821(); };
+    dlimCard.querySelector('[data-a="today"]').onclick = function () { dlimExtra = 365 * 86400; dlimDismiss(); toast(T("Limit off for the rest of today.")); carryOn8821(); };
+    dlimCard.querySelector('[data-a="pause"]').onclick = function () { dlimDismiss(); dlimPausedLocal = false; dlimPausedYT = false; };
     document.body.append(dlimCard);
   }
   function dlimRender() {
@@ -15585,6 +15595,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var v = document.getElementById("lpVideo");
     var active = (window.__vpIsPlaying && window.__vpIsPlaying()) || (v && !v.hidden && !v.paused && !v.ended && v.readyState >= 2);
     if (active && dlimTodaySecs() >= prefs.dailyLimit * 60 + dlimExtra) {
+      // Round 8821: the card paused the file and then left it paused whichever answer was given - "+15 min more"
+      // and "Keep watching today" both mean the person wants to carry on, and the sleep card's own "Keep watching
+      // 10 more min" has resumed playback for them since it was written. What this card paused, it remembers here.
+      dlimPausedLocal = !!(v && !v.paused);
+      dlimPausedYT = !!playing;
       if (window.__vpPauseForBreak) window.__vpPauseForBreak();
       if (v && !v.paused) v.pause();
       dlimShow();
