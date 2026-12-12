@@ -2908,6 +2908,19 @@ document.addEventListener("play", function (ev) {
     vpHoldTakePress();
   }
 }, true);
+/* Round 8801: a file that starts playing is a video the person played, and the sleep timer's session recap had no
+   way to know about it - it counted stats.plays, which is YouTube plays only, so a night of local files was
+   summarised as "0 videos". One per file: the count moves when a different source starts, not on every resume. */
+window.__vpLocalPlays8801 = 0;
+var vpLocalCounted8801 = "";
+document.addEventListener("playing", function (ev) {
+  var el = ev.target;
+  if (!el || el.id !== "lpVideo") return;
+  var src = el.currentSrc || el.src || "";
+  if (!src || src === vpLocalCounted8801) return;
+  vpLocalCounted8801 = src;
+  window.__vpLocalPlays8801 = (window.__vpLocalPlays8801 || 0) + 1;
+}, true);
 function vpSurfaceHome() { return document.fullscreenElement || document.body; }
 function vpSurfacePut(el) { if (!el) return; var home = vpSurfaceHome(); if (el.parentNode === home) return;
   var open = false; try { open = el.matches(":popover-open"); } catch (e) {}
@@ -11911,8 +11924,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var sessMsg279 = "";
     if (window.__vpSleepSess279 && window.__vpSleepSess279.at) {
       var sMin279 = Math.max(1, Math.round((Date.now() - window.__vpSleepSess279.at) / 60000));
+      // Round 8801: YouTube plays plus the files this session started, so a night of local files is not "0 videos".
       var sVids279 = (typeof stats === "object" && stats && typeof stats.plays === "number") ? Math.max(0, stats.plays - window.__vpSleepSess279.plays) : 0;
-      sessMsg279 = " " + T("This session: {m} min, {n} videos").replace("{m}", sMin279).replace("{n}", sVids279);
+      sVids279 += Math.max(0, (window.__vpLocalPlays8801 || 0) - (window.__vpSleepSess279.local || 0));
+      sessMsg279 = " " + T(sVids279 === 1 ? "This session: {m} min, 1 video" : "This session: {m} min, {n} videos").replace("{m}", sMin279).replace("{n}", sVids279);
       window.__vpSleepSess279 = null;
     }
     sleepLabel.textContent = T("Sleep timer finished - paused. Press Play to continue.") + sessMsg279;
@@ -11925,6 +11940,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // the timer was set - a small good-night summary. Works on YouTube videos, translated
   // in Hindi and Gujarati, in the feature finder and What's new.
   Object.assign(TR_MSG, {
+    "This session: {m} min, 1 video": ["इस सत्र में: {m} मिनट, 1 वीडियो", "આ સત્રમાં: {m} મિનિટ, 1 વિડિયો"],
     "This session: {m} min, {n} videos": ["\u0907\u0938 \u0938\u0924\u094D\u0930 \u092E\u0947\u0902: {m} \u092E\u093F\u0928\u091F, {n} \u0935\u0940\u0921\u093F\u092F\u094B", "\u0A86 \u0AB8\u0A82\u0A9A\u0AB0\u0AA3\u0AAE\u0ABE\u0A82: {m} \u0AAE\u0ABF\u0AA8\u0ABF\u0A9F, {n} \u0AB5\u0AC0\u0AA1\u0ABF\u0AAF\u0ACB"],
     "Sleep timer session recap": ["\u0938\u094D\u0932\u0940\u092A \u091F\u093E\u0907\u092E\u0930 \u0938\u0924\u094D\u0930 \u0938\u093E\u0930", "\u0AB8\u0ACD\u0AB2\u0AC0\u0AAA \u0A9F\u0ABE\u0A87\u0AAE\u0AB0 \u0AB8\u0A82\u0A9A\u0AB0\u0AA3 \u0AB8\u0ABE\u0AB0"]
   });
@@ -11938,7 +11954,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     try { if (sleepEnd) localStorage.setItem("vp-sleep-end.v1", String(sleepEnd)); else localStorage.removeItem("vp-sleep-end.v1"); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
     markActive(sleepChips, String(mins)); sleepRender();
     toast(endMs ? T("Sleep timer: until ") + sleepClockTxt : mins ? T("Sleep timer: ") + mins + " " + T("min") : T("Sleep timer off"));
-    if (sleepEnd) { try { window.__vpSleepSess279 = { at: Date.now(), plays: (typeof stats === "object" && stats && typeof stats.plays === "number") ? stats.plays : 0 }; } catch (e) {} } else window.__vpSleepSess279 = null;
+    if (sleepEnd) { try { window.__vpSleepSess279 = { at: Date.now(), plays: (typeof stats === "object" && stats && typeof stats.plays === "number") ? stats.plays : 0, local: (window.__vpLocalPlays8801 || 0) }; } catch (e) {} } else window.__vpSleepSess279 = null;
     sleepTick = mins ? setInterval(checkSleep, 1000) : null;
   }
   [[0, "Off"], [10, "10 min"], [15, "15 min"], [30, "30 min"], [45, "45 min"], [60, "60 min"]].forEach(function(o) {
