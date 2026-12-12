@@ -21446,6 +21446,23 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
   // this closure is the only place that can. Exposed rather than duplicated - one painter, one truth.
   window.__vpDataSizePaint8129 = dataSizePaint;
   dataSizePaint();
+  // Round 9257 (w2): this line only repainted when the library changed or the settings card repainted for some other
+  // reason, so the writes that actually grow the app - notes, memories, the palette's own stores - left it saying 4.1 KB
+  // while the app held 87 KB. It is a status number, and a status number that lags the thing it measures is a wrong
+  // number. The line repaints when it comes into view, which is the only time anyone reads it.
+  (function () {
+    var el = document.getElementById("dataSize");
+    if (!el || !window.IntersectionObserver) return;
+    var wasVisible = false;
+    var io = new IntersectionObserver(function (rows) {
+      rows.forEach(function (r) {
+        var visible = !!r.isIntersecting;
+        if (visible && !wasVisible) dataSizePaint();
+        wasVisible = visible;
+      });
+    }, { threshold: 0.01 });
+    io.observe(el);
+  })();
   if ($("backupNowBtn")) $("backupNowBtn").addEventListener("click", function () { $("libExport").click(); });
 if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function () { var okBK = true; try { localStorage.setItem(BK_SNOOZE, String(Date.now() + 3 * 864e5)); } catch (e) { okBK = false; }/* Round 7686: a refused snooze was swallowed and the card simply re-rendered, so the click did nothing at all on a full device. */bkNote = okBK ? "" : "Could not snooze this reminder: browser storage is full or blocked. Export a backup to free the space."; bkRender(); });
   (window.__relang = window.__relang || []).push(bkRender);
