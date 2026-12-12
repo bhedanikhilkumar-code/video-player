@@ -54207,6 +54207,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Timing shifted by {n}s": ["समय {n}s से सरकाया", "સમય {n}s થી સરકાવ્યો"],
     "Subtitles file stays in this tab only - nothing is uploaded.": ["सबटाइटल फ़ाइल सिर्फ इस टैब में रहती है - कुछ भी अपलोड नहीं होता.", "સબટાઇટલ ફાઇલ ફક્ત આ ટૅબમાં રહે છે - કંઈપણ અપલોડ થતું નથી."],
     "File could not be read.": ["फ़ाइल पढ़ी नहीं जा सकी.", "ફાઇલ વાંચી શકાઈ નહીં."],
+    "1 line now starts after the video ends.": ["1 लाइन अब वीडियो खत्म होने के बाद शुरू होती है.", "1 લાઇન હવે વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
+    "{n} lines now start after the video ends.": ["{n} लाइनें अब वीडियो खत्म होने के बाद शुरू होती हैं.", "{n} લાઇનો હવે વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
     "1 line starts after the video ends.": ["1 लाइन वीडियो खत्म होने के बाद शुरू होती है.", "1 લાઇન વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
     "{n} lines start after the video ends.": ["{n} लाइनें वीडियो खत्म होने के बाद शुरू होती हैं.", "{n} લાઇનો વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
     "1 line ends before it starts.": ["1 लाइन खत्म होने से पहले ही शुरू होती है.", "1 લાઇન પૂરી થવાના સમય પહેલાં જ શરૂ થાય છે."],
@@ -79406,6 +79408,20 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     marks();
     if (window.__vpSubSizeHint8205) window.__vpSubSizeHint8205();
   };
+  // Round 9228 (w2): the sync row named the cues a shift pushed off the front ("Cues removed before the start")
+  // but nothing about the other end - shift far enough and every line lands past the video's end, the captions
+  // stop appearing, and the row went on saying only how far the timing had moved. One helper, because two
+  // builders write that sentence and both had to learn the same thing.
+  function pastEndNote5531() {
+    var n = 0;
+    try {
+      var cues = window.__vpParseCaptions499 ? window.__vpParseCaptions499(subText) : [];
+      var v = document.getElementById("lpVideo");
+      var d = v && isFinite(v.duration) ? v.duration : 0;
+      if (d > 0) cues.forEach(function (c) { if (Number(c.start) + offset >= d) n++; });
+    } catch (e) { n = 0; }
+    return n ? " " + window.__vpCountLine("1 line now starts after the video ends.", "{n} lines now start after the video ends.", n, { n: n }) : "";
+  }
   function apply() {
     paintVal();
     marks();
@@ -79417,7 +79433,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     try { t2 = tr.track; if (t2) t2.mode = "hidden"; } catch (e) {}
     tr.src = myUrl;
     try { if (t2) t2.mode = (window.__vpSubHidden5957 && window.__vpSubHidden5957()) ? "hidden" : "showing"; } catch (e) {}
-    say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOff() + "." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : ""); });
+    say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOff() + "." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : "") + pastEndNote5531(); });
     if (window.__vpSubSizeHint8205) window.__vpSubSizeHint8205();
   }
   // Round 5921 fix (w2): the shift stops at one minute either way, but pressing +0.5 s there
