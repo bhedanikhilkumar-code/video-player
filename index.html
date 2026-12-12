@@ -72954,11 +72954,28 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // set with any control, not only one picked from the chip row.
   window.__vpSetRate3364 = function (r) {
     var rate = Number(r); if (!isFinite(rate)) return;
+    appRate8477 = rate;
     vid.playbackRate = rate; lp.rate = rate; saveLp();
     if (window.__vpMemSpeed299) window.__vpMemSpeed299(rate);
     if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(rate);
     if (window.__vpSpeedHud) window.__vpSpeedHud(rate);
   };
+  // Round 8808: a browser's own player can change a file's speed - Firefox offers Speed in its built-in control bar -
+  // and that sets the element's rate directly, through none of the app's speed buttons. The row went on showing 1x
+  // while the file played at 2x, and the next file quietly went back to 1x, undoing the choice. One ratechange
+  // listener keeps the row, the remembered speed and the per-file memory honest whichever control moved the speed.
+  // The app's own setter records what it applied, so this does not repeat work it has already done.
+  var appRate8477 = -1;
+  vid.addEventListener("ratechange", function () {
+    var r = Number(vid.playbackRate);
+    if (!isFinite(r) || r <= 0) return;
+    if (Math.abs(r - appRate8477) < 0.001) return;
+    appRate8477 = r;
+    lp.rate = r; saveLp();
+    if (window.__vpMemSpeed299) window.__vpMemSpeed299(r);
+    if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(r);
+    if (window.__vpSpeedHud) window.__vpSpeedHud(r);
+  });
   function show(url, local) {
     delete vid.dataset.fileName276; delete vid.dataset.fileModified7544;
     if (curUrl && curUrl.indexOf("blob:") === 0) URL.revokeObjectURL(curUrl);
