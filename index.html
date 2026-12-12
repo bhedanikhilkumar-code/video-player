@@ -55873,7 +55873,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     $("mediaQueueSaved347").onclick=function(){var a=[];try{a=cleanMediaShelf346(JSON.parse(localStorage.getItem("vp-media-shelf346.v1")||"[]"));}catch(e){}if(!a.length){counts=null;/* Round 7678: an empty shelf reported "Queue additions: 0 - Skipped duplicates or full queue: 0", which explains nothing and blames a full queue that is not the reason. */status="No saved media links to add yet. Save one in Saved media links first.";paint();return;}add(a);};
     $("mediaQueuePrev347").onclick=function(){var i=ix();if(i>0)open(queue[i-1]);};$("mediaQueueNext347").onclick=function(){var i=ix();if(i>=0&&i<queue.length-1)open(queue[i+1]);};
     $("mediaQueueStop347").onclick=function(){cancelRecovery349();active=null;counts=null;status="Queue playback stopped. The links are kept.";HTMLMediaElement.prototype.pause.call(v);paint();};
-    $("mediaQueueClear347").onclick=function(){cancelRecovery349();/* Round 7673: the card started this playback, so a Clear ends it - a cleared card saying nothing is playing while sound comes out is the app misdescribing its own state. Only playback this queue owns stops; a link played from the shelf or a local file is left alone. */var owned7673=!!(active&&src()===active.url),old=queue.slice();queue=[];active=null;counts=null;if(owned7673){try{HTMLMediaElement.prototype.pause.call(v);}catch(e7673){}}status=owned7673?"Media queue cleared. Queue playback stopped.":"Media queue cleared.";paint();toastUndo(T(owned7673?"Media queue cleared. Queue playback stopped.":"Media queue cleared."),function(){queue=old;status="";paint();});};
+    $("mediaQueueClear347").onclick=function(){cancelRecovery349();/* Round 7673: the card started this playback, so a Clear ends it - a cleared card saying nothing is playing while sound comes out is the app misdescribing its own state. Only playback this queue owns stops; a link played from the shelf or a local file is left alone. */var owned7673=!!(active&&src()===active.url),old=queue.slice();queue=[];active=null;counts=null;if(owned7673){try{HTMLMediaElement.prototype.pause.call(v);}catch(e7673){}}status=owned7673?"Media queue cleared. Queue playback stopped.":"Media queue cleared.";paint();if(window.__vpQueueFailReword8667)window.__vpQueueFailReword8667();if(window.__vpRecoveryPaint8622)window.__vpRecoveryPaint8622();toastUndo(T(owned7673?"Media queue cleared. Queue playback stopped.":"Media queue cleared."),function(){queue=old;status="";paint();if(window.__vpQueueFailReword8667)window.__vpQueueFailReword8667();if(window.__vpRecoveryPaint8622)window.__vpRecoveryPaint8622();});};
     $("mediaQueueAuto347").onchange=function(){auto=this.checked;if(!auto)optionOff8609();else optionOn8609();};
     v.addEventListener("ended",function(){if(!active||src()!==active.url)return;if(window.__vpSleepStopped300||playbackCovered345()||prefs.privateView)return;var i=ix();if(auto&&i>=0&&i<queue.length-1)open(queue[i+1]);else{
   // Round 5579: a queued link that played to its end reported "Source opened. Press Play if
@@ -72805,6 +72805,18 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     setStickyMsg5570(function () { return T("Files closed. Your chapters and saved progress are kept."); }, "Files closed. Your chapters and saved progress are kept.");
   }
   function setFailMsg5553(key) { setStickyMsg5570(function () { return T(key); }, key); }
+  // Round 8667: a queue can be emptied under a failure - Clear removes every row - and the sentence decided when the link
+  // failed went on offering "choose another link" over nothing. The queue asks this to re-word the line it set, and only
+  // while the failed source on screen is one that came from that queue.
+  window.__vpQueueFailReword8667 = function () {
+    try {
+      var el = document.getElementById("lpVideo"), k = el && el.dataset ? (el.dataset.qfail8667 || "") : "", s = el ? (el.currentSrc || el.getAttribute("src") || "") : "";
+      if (!k || !el.error || !/^https?:/i.test(s)) return;
+      if (!window.__vpQueuedSrc8650(s)) return;
+      if (k === "stopped") { setFailMsg5553(window.__vpTransferLine8662(true)); return; }
+      setFailMsg5553(window.__vpQueuedChoice8659() ? "This media link could not play. Choose another link or use Media queue recovery." : "This media link could not play. Add another link or use Media queue recovery.");
+    } catch (e) {}
+  };
   // Round 5564: the recovery card lives in its own closure and owns the retry, so it needs a
   // way to take over this sticky line when a retry works. It may only replace the line while
   // the line is still the one written here; anything else that took the status line wins.
@@ -73016,6 +73028,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // Round 8605: the queued-link wording was asked first, so a queued link that played and then lost its
     // transfer was told it "could not play" - the opposite of what happened, and of what the recovery card
     // beside it said. The transfer fact comes first; only a link that never played is a link that could not.
+    try { vid.dataset.qfail8667 = queued5588 ? (stopped5562 ? "stopped" : "couldnot") : ""; } catch (e) {}
     if (/^https?:/i.test(src5551)) { setFailMsg5553(stopped5562?window.__vpTransferLine8662(window.__vpQueuedSrc8650(src5551)):(queued5588?(queuedNoChoice5770?"This media link could not play. Add another link or use Media queue recovery.":"This media link could not play. Choose another link or use Media queue recovery."):"This link could not be played. Check the address or try another link.")); return; }
     var f5548=localFiles[localIndex],empty5548=!!(f5548&&f5548.size===0&&/^blob:/i.test(src5551));
     // Round 5574: "or choose Next file" was offered even when this was the only file picked,
