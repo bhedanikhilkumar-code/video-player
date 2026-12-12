@@ -24,8 +24,10 @@ require('./round445-harness.cjs')(async ({ p }) => {
     'Queue sorted: shortest first', 'Queue sorted: longest first',
     'Shortest first sort', 'Playlist sorted, shortest first:', 'Playlist sorted, longest first:',
     'Longest', 'shortest here is about',
+    // the Mix builder's Order control orders the same videos by the same lengths
+    'Shortest first',
   ];
-  const WRONG = ['ટૂંકું', 'લાંબું', 'નાની', 'લાંબી'];
+  const WRONG = ['ટૂંકું', 'લાંબું', 'નાની', 'નાના', 'લાંબી'];
   const seen = [];
   for (const key of KEYS) {
     const text = await read(key);
