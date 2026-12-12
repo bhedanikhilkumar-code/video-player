@@ -46,6 +46,15 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       window.__drawn = [];
       b.click();
       await new Promise((r) => setTimeout(r, 1200));
+      // Toasts are queued (round 9263): a message asked for while another is showing waits its turn, so
+      // a surface whose reason is a toast is waited for rather than sampled once. The reason is still
+      // required - this only stops the queue from being read as a missing message.
+      if (surface.saysInstead) {
+        const until = Date.now() + 5000;
+        while (Date.now() < until && document.body.innerText.indexOf(surface.saysInstead) === -1) {
+          await new Promise((r) => setTimeout(r, 150));
+        }
+      }
       return { drew: window.__drawn.slice(0, 40), said: document.body.innerText };
     }, s);
     results.push({ surface: s, out });
