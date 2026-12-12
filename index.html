@@ -4309,6 +4309,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Save all notes as text file": ["सभी नोट्स टेक्स्ट फ़ाइल में सेव करें", "બધી નોંધો ટેક્સ્ટ ફાઇલમાં સાચવો"],
    "Queue saved as a text file": ["कतार टेक्स्ट फ़ाइल में सेव हुई", "કતાર ટેક્સ્ટ ફાઇલમાં સચવાઈ"],
    "Queue copied as a list": ["कतार लिस्ट कॉपी हुई", "કતાર યાદી કોપી થઈ"],
+   "YouTube": ["YouTube", "YouTube"],
    "Open in YouTube": ["YouTube में खोलें", "YouTube માં ખોલો"],
    "Ambient light on": ["एम्बिएंट लाइट चालू", "એમ્બિયન્ટ લાઇટ ચાલુ"],
    "Ambient light off": ["एम्बिएंट लाइट बंद", "એમ્બિયન્ટ લાઇટ બંધ"],
@@ -21741,7 +21742,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // only when it has one to count.
     var totParts3485 = [];
     if (Math.floor(stats.total) > 0) totParts3485.push(fmtWatch(stats.total) + T(" watched"));
-    if (stats.plays > 0) totParts3485.push(stats.plays + " " + (stats.plays === 1 ? T("play") : T("plays")));
+    // Round 8825: the total now includes local watching while plays still counts YouTube plays only, and the two
+    // printed side by side invited a division that no longer means anything. One word makes the count name its own
+    // source. The brand is the same in all three languages, so the only translated word is the one already there.
+    if (stats.plays > 0) totParts3485.push(stats.plays + " " + T("YouTube") + " " + (stats.plays === 1 ? T("play") : T("plays")));
     if (ids.length) totParts3485.push(ids.length + " " + (ids.length === 1 ? T("video") : T("videos")));
     total.textContent = totParts3485.length ? totParts3485.join(" \u00b7 ") : T("Nothing counted yet. Watch a video and your stats appear here.");
     pruneDays();
@@ -22751,38 +22755,70 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     return after >= need && before < need;
   }
   window.__vpGoalCrossed7528 = goalCrossed7528;
+  // Round 8825: one place where a second of watching lands, whichever kind of file was being watched.
+  // Until now only a YouTube video could add time: the tick below returns unless curId && playing, which are the
+  // embedded player's own state, so a local file never added a second to the total, to today, to the hour
+  // histogram or to the goal - while the daily limit's trigger counted local playback as activity. A person who
+  // watched only local files could never reach their own limit, and the card's sentence ("You have watched 32 min
+  // today") could only ever be about YouTube time.
+  // The totals, the day, the hours and the goal are the same numbers for both sources, so they are written here
+  // once. The per-video record is YouTube only and is passed in: the Most watched list is about videos with an
+  // identity, and a local file has a name and a size but no channel, so it gets no row - the list is headed
+  // "Most watched" and prints "(top 10)" when it is cut, so a gap under it reads as a ranking, not a broken sum.
+  // The channel breakdown keeps its own note, "of time on videos with a known channel", which is what keeps it
+  // honest now that the total above it includes time with no channel at all.
+  function statsAdd(d, videoId) {
+    if (!(d > 0) || d > 3) return;
+    stats.total += d;
+    var tickDay = dayKey(new Date());
+    stats.days[tickDay] = (stats.days[tickDay] || 0) + d;
+    // Round 3409 fix: pruneDays() drops day totals older than 100 days, so "Watching since"
+    // was reading the oldest KEPT day and quietly moved forward as history aged out. The
+    // first day ever tracked is kept on its own now and never pruned.
+    if (!stats.firstDay || tickDay < stats.firstDay) stats.firstDay = tickDay;
+    var tickHr = new Date().getHours();
+    if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
+    stats.hours[tickHr] = (stats.hours[tickHr] || 0) + d;
+    var g2 = goalMin(), tAfter = stats.days[dayKey(new Date())] || 0;
+    // Round 7528 fix: the celebration fired when the raw seconds crossed the goal, while the
+    // goal line and the calendar count a day reached on the whole seconds they print (rounds
+    // 7518 and 7526), so the confetti could land up to a printed minute after the card already
+    // said "Goal reached!" - and never fire at all for a day that started already past the
+    // printed goal. It fires on the same printed crossing the card uses.
+    if (goalCrossed7528(tAfter - d, tAfter)) goalCelebrate(g2);
+    if (videoId) {
+      var rec = statsRec(videoId); rec.secs += d;
+      var ti = titleFor(videoId) || infoTitle.textContent; if (ti && ti !== rec.title) rec.title = ti;
+    }
+    statsDirty = true;
+    var now = Date.now();
+    if (now - lastStatSave > 10000) { lastStatSave = now; statsDirty = false; saveStats(); renderStats(); }
+  }
+  // Exposed for the browser test that proves one second lands exactly once from each kind of source.
+  window.__vpStatsAdd8825 = statsAdd;
   function statsTick() {
     if (!curId || !playing || prefs.privateView) { lastStatT = -1; return; }
     if (lastStatId !== curId) { lastStatId = curId; lastStatT = -1; }
-    if (lastStatT >= 0) {
-      var d = curTime - lastStatT;
-      if (d > 0 && d <= 3) {
-        stats.total += d;
-        var tickDay = dayKey(new Date());
-        stats.days[tickDay] = (stats.days[tickDay] || 0) + d;
-        // Round 3409 fix: pruneDays() drops day totals older than 100 days, so "Watching since"
-        // was reading the oldest KEPT day and quietly moved forward as history aged out. The
-        // first day ever tracked is kept on its own now and never pruned.
-        if (!stats.firstDay || tickDay < stats.firstDay) stats.firstDay = tickDay;
-        var tickHr = new Date().getHours();
-        if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
-        stats.hours[tickHr] = (stats.hours[tickHr] || 0) + d;
-        var g2 = goalMin(), tAfter = stats.days[dayKey(new Date())] || 0;
-        // Round 7528 fix: the celebration fired when the raw seconds crossed the goal, while the
-        // goal line and the calendar count a day reached on the whole seconds they print (rounds
-        // 7518 and 7526), so the confetti could land up to a printed minute after the card already
-        // said "Goal reached!" - and never fire at all for a day that started already past the
-        // printed goal. It fires on the same printed crossing the card uses.
-        if (goalCrossed7528(tAfter - d, tAfter)) goalCelebrate(g2);
-        var rec = statsRec(curId); rec.secs += d;
-        var ti = titleFor(curId) || infoTitle.textContent; if (ti && ti !== rec.title) rec.title = ti;
-        statsDirty = true;
-        var now = Date.now();
-        if (now - lastStatSave > 10000) { lastStatSave = now; statsDirty = false; saveStats(); renderStats(); }
-      }
-    }
+    if (lastStatT >= 0) statsAdd(curTime - lastStatT, curId);
     lastStatT = curTime;
   }
+  // Round 8825: a local file is watching too, so its seconds go through the same accrual. Its own clock, its own
+  // last reading, and the same three-second ceiling the player's tick uses, so a seek is not counted as watching.
+  // Private view, a hidden, paused or ended element, and a source that is not ready all stop it, the same way the
+  // player's tick stops on pause.
+  (function () {
+    var lv = document.getElementById("lpVideo");
+    if (!lv) return;
+    var lastLocal8825 = -1;
+    lv.addEventListener("timeupdate", function () {
+      if (prefs.privateView || lv.hidden || lv.paused || lv.ended || lv.readyState < 2) { lastLocal8825 = -1; return; }
+      if (lastLocal8825 >= 0) statsAdd(lv.currentTime - lastLocal8825, null);
+      lastLocal8825 = lv.currentTime;
+    });
+    ["pause", "ended", "emptied", "loadstart", "seeking"].forEach(function (ev) {
+      lv.addEventListener(ev, function () { lastLocal8825 = -1; });
+    });
+  })();
   if ($("statsClear")) $("statsClear").addEventListener("click", function () {
     var snap = JSON.parse(JSON.stringify(stats));
     // Round 7640 fix: Clear emptied the stats the best-streak record was earned from, but the record
