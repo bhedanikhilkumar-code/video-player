@@ -16,8 +16,11 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await boot();
   await p.waitForTimeout(500);
 
-  const state = () => p.evaluate(() => {
+  // Round 8441: an unpainted row reports its 160px placeholder, so "the row keeps its height" was
+  // comparing two placeholders. The row is scrolled into view and left to paint before it is measured.
+  const state = () => p.evaluate(async () => {
     const li = [...document.querySelectorAll('#queueList li')].find(l => l.dataset.qi === '0');
+    li.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 200));
     const marks = [...li.querySelectorAll('.qhl5565')];
     return {
       h: Math.round(li.getBoundingClientRect().height),
@@ -37,7 +40,15 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   assert.deepEqual(after.marks, ['Algebra'], 'the matched run is marked (' + JSON.stringify(after) + ')');
   assert.ok(after.inline, 'the mark stays inline so it hugs the word');
   assert.equal(after.text, 'Algebra basics', 'the row still reads the same');
-  assert.equal(after.h, before.h, 'the row keeps its height when the mark appears');
+  // Round 8441: the row's own height cannot move for a mark - 200px of padding on the mark leaves it
+  // unchanged, because the row is sized by its thumbnail - so comparing the row with itself could not
+  // fail. The claim that matters is that the mark takes the height of the text it sits in instead of
+  // standing in a box of its own, and that one does fail when the mark is made a block.
+  const hug = await p.evaluate(() => {
+    const m = document.querySelector('#queueList .qhl5565');
+    return { mark: Math.round(m.getBoundingClientRect().height), host: Math.round(m.parentNode.getBoundingClientRect().height) };
+  });
+  assert.ok(Math.abs(hug.mark - hug.host) <= 3, 'the mark is the height of the text it sits in (' + hug.mark + ' vs ' + hug.host + ')');
 
   await type('trig');
   const other = await p.evaluate(() => [...document.querySelectorAll('#queueList li')].filter(l => l.style.display !== 'none').map(l => [...l.querySelectorAll('.qhl5565')].map(m => m.textContent)));

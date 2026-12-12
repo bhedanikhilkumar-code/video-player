@@ -23,11 +23,15 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   });
   await p.waitForTimeout(300);
 
-  const rows = () => p.evaluate(() => {
+  // Round 8441: round 8429's content-visibility makes an unpainted row report its 160px placeholder,
+  // so "a row keeps its height when the mark appears" was comparing two placeholders and could not
+  // fail. Each row is scrolled into view and left to paint before it is measured, the way round 8430
+  // measures a far row.
+  const rows = () => p.evaluate(async () => {
     const out = [];
-    document.querySelectorAll('#favList > li').forEach(li => {
-      if (li.querySelector('.lib-empty')) return;
-      if (li.style.display === 'none') return;
+    const lis = [...document.querySelectorAll('#favList > li')].filter((li) => !li.querySelector('.lib-empty') && li.style.display !== 'none');
+    for (const li of lis) { li.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 150)); }
+    lis.forEach(li => {
       const t = li.querySelector('.lib-open span span');
       out.push({
         titleH: Math.round(t.getBoundingClientRect().height),
