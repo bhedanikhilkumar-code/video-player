@@ -151,10 +151,13 @@ while IFS= read -r f; do
   while IFS= read -r line; do
     [ -z "$line" ] && continue
     checked=$((checked+1))
+    # The pattern goes to a file, not to grep's argument list: a 4000-character minified line overflows argv and the
+    # check that would have authored it never runs.
+    printf '%s\n' "$line" > "$TMPD/needle.txt"
     if [ ${#line} -lt 8 ]; then
-      grep -qxF -- "$line" "$TMPD/authored.txt" || echo "  unauthored removal in $f: $line" >> "$TMPD/unauth.txt"
+      grep -qxF -f "$TMPD/needle.txt" "$TMPD/authored.txt" || echo "  unauthored removal in $f: $line" >> "$TMPD/unauth.txt"
     else
-      grep -qF -- "$line" "$TMPD/authored.txt" || echo "  unauthored removal in $f: $line" >> "$TMPD/unauth.txt"
+      grep -qF -f "$TMPD/needle.txt" "$TMPD/authored.txt" || echo "  unauthored removal in $f: $line" >> "$TMPD/unauth.txt"
     fi
   done < "$TMPD/removed.txt"
   if [ -s "$TMPD/unauth.txt" ]; then
