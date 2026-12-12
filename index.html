@@ -10606,7 +10606,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // Round 3454 fix: the copy chip skipped the insights line and the weekly goal line the card shows.
       window.__vpStatsLineOrder3458(["statsTotal", "statsToday", "statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsLastMonth", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsPeakHour", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"]).forEach(function (el) { if (!el.hidden && el.textContent.trim()) lines.push(el.textContent.trim()); });
       if (!lines.length) { toast(T("Watch some videos first, then copy your stats.")); return; }
-      var text = "📊 " + T("My watch stats") + "\n" + lines.join("\n");
+      // Round 8545: the copy chip builds its text from the same card lines the saved file does, and round
+      // 8512 turned the weekend line's non-breaking spaces into ordinary ones in the file only - so a
+      // paste in a chat carried invisible characters where the screen shows a space, and a search in the
+      // pasted text for "12 min/day" found nothing. A paste is plain text too, like the file.
+      var text = "📊 " + T("My watch stats") + "\n" + lines.join("\n").replace(/\u00a0/g, " ");
       function done(ok) { toast(ok ? T("Stats copied") : T("Could not copy. Try again.")); }
       function fallback() {
         try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var ok2 = document.execCommand("copy"); ta.remove(); done(!!ok2); } catch (e) { done(false); }
