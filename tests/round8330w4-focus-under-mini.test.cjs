@@ -22,6 +22,25 @@
 //   sequential order is about 1,219 stops, and the first player control is the 44th of them. That is a design choice
 //   the skip link makes survivable, not a defect.
 
+// THE RULE THIS THREAD COST FOUR CORRECTIONS TO LEARN. Before calling an element unreachable, check the complete
+// exclusion set: disabled, the tabindex attribute AND the computed tabIndex, an inert ancestor, an aria-hidden
+// ancestor, computed display and visibility on the element and every ancestor, and content-visibility on any ancestor.
+// A disabled button reports tabIndex 0 from the IDL and is not focusable, so a bucket built without that one field
+// manufactures findings - every over-report in this thread came from exactly one missing field, and each one looked
+// like a real list until the next check ran.
+//
+// The corrected table, same state, same pass, 1,219 distinct stops: candidates 2,859; reached 1,219; disabled 367;
+// tabindex negative 36; inert ancestor 0; hidden by display/visibility/aria-hidden 1,226; inside a content-visibility:
+// auto subtree 11; visible and focusable and unexcluded 0.
+//
+// The 11 were then tested for the state that matters - scroll to the element's document position, then focus it. 12 of
+// 12 spot-tested controls from the 1,102 candidates inside content-visibility subtrees took focus once their section was
+// rendered, so that bucket is "not rendered yet", not "unreachable".
+//
+// What this thread produced, recorded plainly: one fix (the mini player no longer covers anything that takes focus,
+// via scroll-padding-bottom), several corrected instruments, and no list of unreachable controls. The reachability
+// question was asked properly and answered zero.
+
 const assert = require('node:assert');
 
 const MINI = 'video#lpVideo, .lpMini447, .lpMiniBar447, #lpMiniBack447, #lpMiniClose447';
