@@ -54426,11 +54426,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // vision is most likely to need bigger. The line has its own size control, so the setting scales
     // whatever that control chose instead of replacing it, and this one function owns the write so the
     // two settings cannot fight (the fault 9174 fixed for the line's place).
-    // Round 9181 (w2): the local block's own size chips (Small / Medium / Large under the local file's
-    // subtitle row) set root classes that style video::cue only, so on the overlay they changed their
-    // pressed state and nothing else - the same fault 9171-9173 fixed for position, font and background.
-    // Both size controls now hand their choice to one owner, so the overlay's font size has one writer
-    // and the last choice made is the one on screen.
+    // Round 9181 (w2), corrected by 9190: these chips set the root lp-cc-* classes, which style
+    // video::cue - and video::cue is what draws this row's line from the <track> the picker attaches.
+    // The overlay write below serves the YouTube row's picker (#subFile314), not this row; it stays
+    // because the overlay's size then has one owner instead of two. 9181's comment said the opposite,
+    // and its pin measured the hidden overlay instead of the class the chips drive.
     var SUB_FS = { s: "clamp(11px,2vw,15px)", m: "", l: "clamp(18px,3.4vw,26px)" };
     // The owner remembers the last size either control chose, so the accessibility repaint - which asks
     // for a re-apply without naming a size - restores that size instead of falling back to the default.
@@ -75006,9 +75006,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // the next place that wants the sentence asks for it instead of copying it.
   function paint() {
       var root = document.documentElement; root.classList.remove("lp-bg-none", "lp-bg-solid"); if (cur) root.classList.add("lp-bg-" + cur);
-      // Round 9173 (w2): these classes style video::cue only, and an own subtitle file is drawn in
-      // #subOv314 - so Shaded, Outline only and Solid black all left the own line exactly as it was.
-      // Third row in this block with the same fault (9171 position, 9172 font); the overlay follows now.
+      // Round 9173 (w2), corrected by 9190: these classes style video::cue, which is what draws this
+      // row's line from the <track> the picker attaches. The overlay write below serves the YouTube row's
+      // picker (#subFile314), not this row. 9173's comment said the opposite, and its pin measured the
+      // hidden overlay instead of the class it drives.
       var ov = document.getElementById("subOv314");
       if (ov) {
         ov.style.background = cur === "none" ? "transparent" : cur === "solid" ? "#000" : "";
@@ -75044,9 +75045,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // "Serif", "Rounded", "Monospace" to a screen reader, with nothing saying what they change. The
     // row is a group named by that label now, the same shape the picture look rows already use.
     row.setAttribute("role", "group"); row.setAttribute("aria-labelledby", "lpSubFontLab356");
-    // Round 9172 (w2): the font chips styled video::cue only, and an own subtitle file is drawn in
-    // #subOv314 rather than by the track - so on a file loaded from this device the chip said Serif
-    // and the line stayed in the page font. Same fault as the position row (9171), same file.
+    // Round 9172 (w2), corrected by 9190: these classes style video::cue, and video::cue is what draws
+    // this row's line - the browser renders the <track> the picker attaches. The overlay write below
+    // serves the YouTube row's picker (#subFile314), not this row. 9172's comment said the opposite, and
+    // its pin measured the hidden overlay instead of the class it drives.
     var OWN_FONTS356 = {
       serif: "Georgia,'Times New Roman',serif",
       round: "'Trebuchet MS','Segoe UI',system-ui,sans-serif",
@@ -75101,9 +75103,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         } catch (e) {}
       }
     }
-    // Round 9171 (w2): these chips only wrote cue.line on a <track>, and an own subtitle file has no
-    // track - it is drawn in #subOv314 - so "Raised" and "High" moved nothing for the very file the row
-    // sits under. The overlay follows the same choice now, and the track path is untouched.
+    // Round 9171 (w2), corrected by 9190: this row's subtitle file is drawn by the browser from a real
+    // <track>, and "Raised" and "High" move that line through cue.line, which is what the chips above
+    // set. The overlay styling below serves the YouTube row's picker (#subFile314), whose line is
+    // #subOv314 - not this row. 9171's comment said the opposite, and its pin measured the hidden overlay.
     function applyOwn356() {
       window.__vpSubPos356 = cur;
       if (window.__vpSubPlaceOwn) window.__vpSubPlaceOwn();

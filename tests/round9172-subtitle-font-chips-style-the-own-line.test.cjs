@@ -1,47 +1,58 @@
-// Round 9172: the subtitle font chips style the app's own subtitle line, not only the track's cues.
+// Round 9172, retargeted by 9190: the font chips set the class that styles this row's line.
 //
-// The "Subtitle font" row offers Default / Serif / Rounded / Monospace, and its stylesheet only ever
-// named video::cue - the browser's rendering of a <track>. An own subtitle file is drawn in #subOv314,
-// which the page font styles, so on a file loaded from this device every chip changed its pressed state
-// and left the line in the same font. Measured on the commit before this one: all four states read
-// "-apple-system, BlinkMacSystemFont, ...".
+// This row's subtitle file is drawn by the browser from a real <track>, and the chips style it with a
+// root class matched by a video::cue rule. Round 9172's comment said an own subtitle file has no track
+// and is drawn in the app's overlay (#subOv314); that is true of the YouTube row's picker (#subFile314),
+// which the overlay styling serves and which is kept.
+//
+// The painted cue cannot be measured here - the caption never appears in the DOM, and
+// getComputedStyle(video, '::cue') returns identical values for every class - so this pin asserts the
+// root class and the rule that class matches, and says so. A pixel probe is queued for the paint.
 const assert = require('node:assert/strict');
 const path = require('node:path');
+
+const cueRule = (p, cls, prop) => p.evaluate(([c, pr]) => {
+  for (const sheet of Array.from(document.styleSheets)) {
+    let rules; try { rules = Array.from(sheet.cssRules || []); } catch (e) { continue; }
+    for (const r of rules) {
+      if (!r.selectorText || !r.style) continue;
+      if (r.selectorText.indexOf('.' + c) < 0 || r.selectorText.indexOf('video::cue') < 0) continue;
+      const v = r.style.getPropertyValue(pr);
+      if (v) return v;
+    }
+  }
+  return null;
+}, [cls, prop]);
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot();
   await p.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());
   await p.waitForFunction(() => window.lpVideo && lpVideo.readyState >= 2);
-  await p.locator('#subFile314').setInputFiles(path.join(__dirname, 'round6010-hindi.vtt'));
-  await p.waitForTimeout(800);
-  await p.evaluate(() => { const v = document.getElementById('lpVideo'); v.pause(); v.currentTime = 1; });
-  await p.waitForTimeout(400);
+  await p.locator('#lpSubFile').setInputFiles(path.join(__dirname, 'round9152-three-lines.vtt'));
+  await p.waitForTimeout(900);
 
-  const font = () => p.evaluate(() => {
-    const ov = document.getElementById('subOv314');
-    if (!ov || ov.hidden) return null;
-    return getComputedStyle(ov).fontFamily;
-  });
-  const chip = (i) => p.evaluate((i) => document.querySelectorAll('#lpSubFont356 button')[i].click(), i);
+  const pick = async (v) => {
+    await p.evaluate((val) => {
+      const b = Array.from(document.querySelectorAll('#lpSubFont356 .chip')).find((c) => c.dataset.value === val);
+      if (b) b.click();
+    }, v);
+    await p.waitForTimeout(400);
+  };
+  const rootHas = (cls) => p.evaluate((c) => document.documentElement.classList.contains(c), cls);
 
-  const base = await font();
-  assert.ok(base, 'the own line is on screen');
+  await pick('serif');
+  assert.ok(await rootHas('lp-ff-serif'), 'Serif puts its class on the root');
+  const serif = await cueRule(p, 'lp-ff-serif', 'font-family');
+  assert.ok(/Georgia/.test(serif || ''), 'and a video::cue rule for that class sets a serif family (' + serif + ')');
 
-  await chip(1);
-  await p.waitForTimeout(300);
-  const serif = await font();
-  assert.ok(/Georgia/i.test(serif), 'Serif reaches the own line (' + serif + ')');
+  await pick('mono');
+  assert.ok(await rootHas('lp-ff-mono'), 'Mono puts its class on the root');
+  const mono = await cueRule(p, 'lp-ff-mono', 'font-family');
+  assert.ok(/monospace/.test(mono || ''), 'and its rule sets a monospace family (' + mono + ')');
 
-  await chip(3);
-  await p.waitForTimeout(300);
-  const mono = await font();
-  assert.ok(/mono/i.test(mono), 'Monospace reaches the own line (' + mono + ')');
-
-  await chip(0);
-  await p.waitForTimeout(300);
-  const back = await font();
-  assert.ok(!/Georgia|mono/i.test(back), 'Default puts the page font back (' + back + ')');
+  await pick('');
+  assert.ok(!(await rootHas('lp-ff-mono')), 'Default takes the class off again');
 
   assert.deepEqual(errors, []);
-  console.log('PASS the subtitle font chips style the app\'s own subtitle line');
+  console.log('PASS the font chips set the class that styles this row\'s line');
 }).catch((e) => { console.error(e); process.exitCode = 1; });
