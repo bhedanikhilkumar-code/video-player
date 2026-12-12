@@ -22847,6 +22847,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var cut8552 = window.__vpWindowCut8543 ? window.__vpWindowCut8543() : "";
     return streak > 0 && !!cut8552 && !!lastEmptyKey && lastEmptyKey < cut8552 && !!stats.firstDay && stats.firstDay < cut8552;
   }
+  // Round 9005: the two share cards live in other closures, so the helper is reachable from them
+  // through window - see the call sites, which threw before this line existed.
+  window.anyStreakCapped8552 = anyStreakCapped8552;
   function goalRender() {
     var chips = $("goalChips"), status = $("goalStatus"), lab = $("goalLab");
     if (!chips || !status) return;
@@ -48648,7 +48651,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       }
       // Round 8552: the run stopped on the day at so7641, and if that day is older than the kept window it
       // stopped for want of data - the card says "at least" then, like the goal line and the today strip.
-      var streakCapped8552m = anyStreakCapped8552(dayKey(dayAgo(so7641)), streak);
+      var streakCapped8552m = window.anyStreakCapped8552(dayKey(dayAgo(so7641)), streak);
       var th = theme294(), W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
       var c = cv.getContext("2d");
       var g = c.createLinearGradient(0, 0, W, H); th.stops.forEach(function (sp) { g.addColorStop(sp[0], sp[1]); });
@@ -85068,7 +85071,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
       streak++;
     }
     // Round 8552: same edge as the month card - a run that reached the oldest kept day is a lower bound.
-    var streakCapped8552w = anyStreakCapped8552(dayKey(dayBack7641(so7641b)), streak);
+    var streakCapped8552w = window.anyStreakCapped8552(dayKey(dayBack7641(so7641b)), streak);
     var top = null;
     // Round 7557 fix: a video that was started and closed straight away holds a play but no whole
     // second of watching, and it became the week card's "Most watched" - the picture named a video
