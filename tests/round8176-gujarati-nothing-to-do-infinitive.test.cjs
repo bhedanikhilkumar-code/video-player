@@ -52,6 +52,12 @@ const RULES = [
       + 'bare one cannot fire on correct text',
   },
   {
+    name: 'the same', bad: /એજ(?! ફેડ)/g,
+    why: 'Gujarati writes "the same" as two words, "એ જ"; the joined "એજ" is only the phonetic spelling of English '
+      + '"edge" in "મેનૂ એજ ફેડ" (menu edge fade), so that one occurrence is excluded. Five rows said "એજ" where '
+      + '"એ જ" belongs, against 64 correct spaced uses (round 8195)',
+  },
+  {
     name: 'biggest', bad: /સોંતી/g,
     why: '"સોંતી" is not a Gujarati word; the superlative is "સૌથી", so the storage row read "સોંતી મોટી એન્ટ્રી" '
       + 'for "the biggest entries" (round 8194)',
