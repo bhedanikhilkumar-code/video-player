@@ -21991,7 +21991,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // "Average per play: 0 sec" while the totals line directly above it refuses to print a zero
       // second (round 3485) and the saved file and the copy both follow that line. The average now
       // needs a whole second to show, the same rule, and the copy and the file drop it with it.
-      var ppSecs7516 = Math.floor(stats.total / stats.plays);
+      // Round 8546: the total now includes local watching (8825) while plays counts YouTube plays only, so this
+      // division stopped describing a sitting - 25 min of a local film plus two 5 min videos read "17 min a play",
+      // a figure no play had. The per-video seconds are YouTube-only, like the count, so the average divides those;
+      // a device whose per-video records are gone falls back to the total, which is the case round 3435 keeps.
+      var ppSum8546 = 0;
+      Object.keys(stats.videos || {}).forEach(function (id) { ppSum8546 += Math.floor((stats.videos[id] && stats.videos[id].secs) || 0); });
+      var ppSecs7516 = Math.floor((ppSum8546 > 0 ? ppSum8546 : stats.total) / stats.plays);
       var ppOk = hasAny && stats.plays >= 3 && ppSecs7516 > 0;
       ppEl.hidden = !ppOk;
       ppEl.textContent = !ppOk ? "" : T("Average per play") + ": " + fmtWatch(ppSecs7516) + " \u00b7 " + stats.plays + " " + (stats.plays === 1 ? T("play") : T("plays"));
@@ -22931,7 +22937,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // say the same thing about the same totals.
     var tvParts3485 = [];
     if (Math.floor(stats.total) > 0) tvParts3485.push(fmtWatch(stats.total));
-    if (stats.plays > 0) tvParts3485.push(stats.plays + " " + (stats.plays === 1 ? T("play") : T("plays")));
+    // Round 8546: the card's total names the source of its play count since round 8825, because the total now
+    // includes local watching while plays counts YouTube plays only. The file kept the bare count, so an exported
+    // line read as plays of the whole total. The file says what the card says.
+    if (stats.plays > 0) tvParts3485.push(stats.plays + " " + T("YouTube") + " " + (stats.plays === 1 ? T("play") : T("plays")));
     if (ids0.length) tvParts3485.push(ids0.length + " " + (ids0.length === 1 ? T("video") : T("videos")));
     lines.push(T("Total watched") + ": " + (tvParts3485.length ? tvParts3485.join(" \u00b7 ") : T("No watching")));
     var tdSecs = Math.floor(stats.days[dayKey(new Date())] || 0); // Round 3444 fix: the saved file said "0 sec" for a day with no watching where the card says "No watching".
