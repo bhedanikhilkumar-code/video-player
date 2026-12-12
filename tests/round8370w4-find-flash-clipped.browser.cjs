@@ -1,0 +1,110 @@
+// Round 8370 (worker 4): the finder's landing flash paints where the control is, not only outside it.
+//
+// The finder lands a person on the control it names and marks it with `.vp-find-flash`, whose ring is a box-shadow drawn
+// OUTSIDE the control's edge. Inside a collapsible section body that does not survive: the body clips its contents
+// (`.sec-body-in { overflow: hidden }`, the same clip as round 8361), and a full-width row sits flush against the left,
+// right and top edges, so the ring is cut on three sides and the row below paints over the fourth. Measured on the
+// unpatched tree, a full-width row inside a section body showed 0 flash pixels on every side - the highlight a person
+// searches for is invisible on exactly the controls the finder is used on.
+//
+// The fix is the same shape as the focus ring in 8349 and 8361: inside a section body the flash is drawn inside the
+// control's own edge, which the clip cannot reach and no later sibling can paint over.
+//
+// Measured here in low-fx, where the flash is a static ring instead of a 2.4s pulse, so the pixel count is a property of
+// the rule and not of when the screenshot was taken.
+const assert = require('node:assert');
+const { decodePNG } = require('./w4-measure.cjs');
+
+require('./round538-harness.cjs')(async ({ p, origin }) => {
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('vp-tour.v1', '1');
+    localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true, theme: 'light' }));
+  });
+  await p.goto(origin + '?cb=r8370', { waitUntil: 'domcontentloaded' });
+  await p.waitForFunction(() => window.__vpMainOk325);
+  await p.waitForTimeout(700);
+  await p.evaluate(() => {
+    document.documentElement.classList.add('low-fx');
+    document.documentElement.style.scrollBehavior = 'auto';
+    document.querySelectorAll('details').forEach((d) => { d.open = true; });
+    document.querySelectorAll('.sec-collapsed').forEach((s) => s.classList.remove('sec-collapsed'));
+  });
+  await p.waitForTimeout(500);
+
+  const isTeal = (c) => c[1] > c[0] + 40 && c[1] > c[2] + 10 && c[1] > 90;
+
+  async function sides(id) {
+    await p.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ block: 'center' }); }, id);
+    await p.waitForTimeout(140);
+    await p.evaluate((id) => {
+      const e = document.getElementById(id);
+      e.classList.remove('vp-find-flash');
+      void e.offsetWidth;
+      e.classList.add('vp-find-flash');
+    }, id);
+    await p.waitForTimeout(90);
+    const shot = await p.screenshot();
+    const box = await p.evaluate((id) => {
+      const r = document.getElementById(id).getBoundingClientRect();
+      return { l: r.left, t: r.top, w: r.width, h: r.height };
+    }, id);
+    await p.evaluate((id) => document.getElementById(id).classList.remove('vp-find-flash'), id);
+    const img = decodePNG(shot);
+    const sc = img.w / 390;
+    const count = (x0, y0, x1, y1) => {
+      let n = 0;
+      for (let y = Math.max(0, Math.floor(y0 * sc)); y <= Math.min(img.h - 1, Math.ceil(y1 * sc)); y += 1) {
+        for (let x = Math.max(0, Math.floor(x0 * sc)); x <= Math.min(img.w - 1, Math.ceil(x1 * sc)); x += 1) {
+          if (isTeal(img.px(x, y))) n += 1;
+        }
+      }
+      return n;
+    };
+    // The band straddles the edge: 6px outside it and 3px inside it. The question is whether the flash paints on that
+    // side at all, not on which side of the edge the app chose to draw it - an outward ring and an inset one both count,
+    // and a clipped side reads zero either way.
+    return {
+      L: count(box.l - 6, box.t, box.l + 3, box.t + box.h),
+      R: count(box.l + box.w - 3, box.t, box.l + box.w + 6, box.t + box.h),
+      T: count(box.l, box.t - 6, box.l + box.w, box.t + 3),
+      B: count(box.l, box.t + box.h - 3, box.l + box.w, box.t + box.h + 6)
+    };
+  }
+
+  // Controls the finder can land on, all of them inside a collapsible section body.
+  const inBody = ['dlUrl', 'plName', 'dlBulkMp3', 'libSearch', 'libExpOneSel324'];
+  const failures = [];
+  for (const id of inBody) {
+    const s = await sides(id);
+    console.log('  ' + id + ': flash px L=' + s.L + ' R=' + s.R + ' T=' + s.T + ' B=' + s.B);
+    const missing = Object.keys(s).filter((k) => s[k] === 0);
+    if (missing.length) failures.push(id + ' missing ' + missing.join(''));
+  }
+  assert.deepStrictEqual(failures, [],
+    'the landing flash must paint on all four sides of a control inside a section body, inside or outside the edge, ' +
+    'otherwise the finder marks nothing on the side that was cut');
+
+  // Negative control: with the class off the same bands must read zero, so the count above is the flash and not the page.
+  const off = await p.evaluate(() => {
+    const e = document.getElementById('dlUrl');
+    e.classList.remove('vp-find-flash');
+    return getComputedStyle(e).boxShadow;
+  });
+  const offShot = await p.screenshot();
+  const offImg = decodePNG(offShot);
+  const box = await p.evaluate(() => { const r = document.getElementById('dlUrl').getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; });
+  const sc = offImg.w / 390;
+  let offCount = 0;
+  for (let y = Math.max(0, Math.floor((box.t - 6) * sc)); y <= Math.min(offImg.h - 1, Math.ceil((box.t + box.h + 6) * sc)); y += 1) {
+    for (let x = Math.max(0, Math.floor((box.l - 6) * sc)); x <= Math.min(offImg.w - 1, Math.ceil((box.l + box.w + 6) * sc)); x += 1) {
+      if (isTeal(offImg.px(x, y))) offCount += 1;
+    }
+  }
+  console.log('  negative control: box-shadow="' + off + '" teal pixels around the same control=' + offCount);
+  assert.ok(offCount < 40, 'with the flash off the same area must not read as a ring, otherwise the count is measuring the page');
+
+  console.log('PASS: the finder landing flash paints on all four sides of every control inside a section body, and the ' +
+    'same measurement reads no ring when the class is off');
+});
