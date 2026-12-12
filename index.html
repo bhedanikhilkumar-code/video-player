@@ -74832,6 +74832,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   }
   function seekToFrac8810(frac) {
     if (!vid) return;
+    // Round 8834: an explicit scrub supersedes the position waiting to be restored for this file.
+    delete vid.dataset.pendingRestore8812;
     frac = isFinite(frac) ? Math.min(1, Math.max(0, frac)) : 0;
     var known = (typeof knownLen8812 === "function") ? knownLen8812() : null;
     if (known) {
