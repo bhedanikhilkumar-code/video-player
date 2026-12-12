@@ -2714,10 +2714,7 @@ summary { overflow-wrap: anywhere; }
    headings and `min-width: 0` on the header's title div.
    4. Grids with more columns than the card: `.ar-b` is `84px minmax(0,1fr) 34px` with 8px gaps = 134px of columns in a
    74px card, so its third cell (the "0" counters) sits 43px outside. Below 360px it is one column, so the three cells
-   stack. `#acNext` in `.ac-nav` is pushed out the same way and that row now wraps.
-
-   Not fixed here, and not mine: `#sleepPillOff` is 4px past the body edge inside the floating sleep pill, which worker 8
-   owns the anchor for. It is reported rather than reached into. */
+   stack. `#acNext` in `.ac-nav` is pushed out the same way and that row now wraps. */
 @media (max-width: 359px) {
   /* `#weaveCard .wv-r label` sets flex:0 0 118px and the take card's equivalent sets 0 0 96px, both at ID specificity,
      so the label basis is overridden with !important rather than by guessing every card that carries a .wv-r. */
@@ -84254,6 +84251,21 @@ html.low-fx #sleepPillPlus:active{transform:none}
   #sleepPillGo{flex:1 1 100%;min-width:0;justify-content:center;text-align:center;white-space:normal}
   #sleepPillPlus,#sleepPillOff{flex:0 0 auto}
 }
+/* Round 9105: the pill's two chips measured 69x30 and 30x26 and its countdown button 39px tall, all below the
+   44px floor the app already declares for these three ids itself - html.big-tap sets min-height and min-width 44
+   on #sleepPillGo, #sleepPillPlus and #sleepPillOff - so with Big tap off the pill asked for a smaller thumb than
+   the app says a thumb needs, on the only timer UI left once the dock is closed. Measured on 7dcb985 with the
+   timer armed and the dock closed: 320x568 countdown 139x39, +10 69x30, X 30x26; 160x284 118x39, 69x30, 30x26.
+   The controls grow to 44 and the pill's width is not touched; where the row no longer fits inside the pill's own
+   cap (below 360px the armed pill is at its max-width) it wraps instead of spilling, so 8713's property - every
+   part inside the pill and inside the viewport at 200% zoom - still holds, and this round's test re-checks it. */
+#sleepPill.show #sleepPillGo,
+#sleepPill.show #sleepPillPlus,
+#sleepPill.show #sleepPillOff{min-height:44px}
+#sleepPill.show #sleepPillPlus,
+#sleepPill.show #sleepPillOff{min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:360px){#sleepPill.show{flex-wrap:wrap;row-gap:6px;justify-content:center}}
+@media (max-width:200px){#sleepPill.show #sleepPillPlus,#sleepPill.show #sleepPillOff{flex:1 1 0}}
 #sleepPill .sp-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);animation:r40Pulse 2s ease-in-out infinite}
 @keyframes r40Pulse{0%,100%{opacity:.45}50%{opacity:1}}
 html.cinema-on #sleepPill{display:none}
