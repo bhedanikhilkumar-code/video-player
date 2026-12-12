@@ -87279,6 +87279,23 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     };
     return "WEBVTT\n\n" + cues8150(en).map(function (c) { return stamp(c.s) + " --> " + stamp(c.e) + "\n" + c.t; }).join("\n\n") + "\n";
   };
+  // Round 9226 (w2): a cue keeps the entities its file was written with, and this overlay wrote that text
+  // straight in - so a caption reading "Tom &amp; Jerry" appeared on screen as "Tom &amp; Jerry" while the same
+  // file drawn from a <track> read correctly, because the browser decodes there and this line did not. The five
+  // named entities and the numeric ones are decoded for the line only; the cue text itself is left as the file
+  // wrote it, so the export and the track path still see what they expect.
+  function cueText9226(t) {
+    return String(t).replace(/&(amp|lt|gt|quot|apos|nbsp|#\d+|#x[0-9a-fA-F]+);/g, function (m, k) {
+      if (k === "amp") return "&";
+      if (k === "lt") return "<";
+      if (k === "gt") return ">";
+      if (k === "quot") return '"';
+      if (k === "apos") return "'";
+      if (k === "nbsp") return "\u00a0";
+      var n = k.charAt(0) === "#" ? (k.charAt(1).toLowerCase() === "x" ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10)) : NaN;
+      return isFinite(n) && n > 0 && n < 1114112 ? String.fromCodePoint(n) : m;
+    });
+  }
   var lastT314 = 0, lastDur314 = 0;
   // Round 8115 fix (w2): tick() runs only on timeupdate, seeked and loadedmetadata, so a correction
   // applied while the file was parked left the old line on screen until the next seek or play. The
@@ -87295,7 +87312,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     // EARLIER, so at +5.0 s the overlay ran 5 s early while the track ran 5 s late for the same file.
     var tt = t - en.off, line = "";
     for (var i = 0; i < en.cues.length; i++) { var c = en.cues[i]; if (c.s > tt) break; if (tt < c.e) line = c.t; }
-    if (line !== lastLine) { lastLine = line; ov.textContent = line; ov.hidden = line === ""; }
+    if (line !== lastLine) { lastLine = line; ov.textContent = cueText9226(line); ov.hidden = line === ""; }
   }
   window.__vpSubTick314 = tick;
   // Round 6136 (w2): the overlay was driven only by the YouTube player's own time loop, so with a
