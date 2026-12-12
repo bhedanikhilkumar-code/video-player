@@ -186,6 +186,15 @@ there:
   an empty diff - which reads as "nothing to check" when it means the opposite.
   Diff against a named ref, never `FETCH_HEAD`.
 
+**A source-shape check is a test like any other, and it runs before every merge.** A
+merge with it red is a merge with the suite red. On the night this was written, a round
+went in with a source-shape test red because the lane ran the words list and treated the
+source-shape list as a separate errand, and another lane then spent a run diagnosing a
+red that was not its own. Run every list the suite declares, not the one that seems to
+belong to the change. The companion fact from the same failure: when a check requires
+every store to be accounted for, the account carries a written reason beside the key and
+not just the key in a set - a key with no note is how the next person gets stuck.
+
 **The marker gate matches round keys, not lines.** `scripts/check-markers.mjs`
 reports every `Round NNNN` key present in the parent and absent from the result,
 anywhere in `index.html` - so a deliberate consolidation may delete another
