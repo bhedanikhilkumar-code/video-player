@@ -21546,11 +21546,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     }
     function run() {
       var list = items();
-      var q = box.value.trim().toLowerCase(), n = 0;
+      var q = window.__vpFoldHi(box.value.trim()), n = 0;
       list.forEach(function (d) {
         if (d.getAttribute("data-was") === null) d.setAttribute("data-was", d.open ? "1" : "0");
         if (!q) { d.hidden = false; d.open = d.getAttribute("data-was") === "1"; d.removeAttribute("data-was"); n++; return; }
-        var hit = d.textContent.toLowerCase().indexOf(q) >= 0;
+        var hit = window.__vpFoldHi(d.textContent).indexOf(q) >= 0;
         d.hidden = !hit; if (hit) { d.open = true; n++; }
       });
       if (!q) { msg.hidden = true; msg.textContent = ""; return; }
@@ -78481,10 +78481,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   var count = document.getElementById("scFindCount");
   function rows() { return Array.prototype.slice.call(box.querySelectorAll("ul li")); }
   function paint() {
-    var q = (input.value || "").trim().toLowerCase(), shown = 0;
+    var q = window.__vpFoldHi((input.value || "").trim()), shown = 0;
     rows().forEach(function (li) {
-      var hit = !q || (li.textContent || "").toLowerCase().indexOf(q) >= 0
-        || (li.getAttribute("data-en5975") || "").toLowerCase().indexOf(q) >= 0;
+      var hit = !q || window.__vpFoldHi(li.textContent).indexOf(q) >= 0
+        || window.__vpFoldHi(li.getAttribute("data-en5975") || "").indexOf(q) >= 0;
       li.hidden = !hit;
       if (hit) shown++;
     });
@@ -78493,7 +78493,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // while the key sat right below it. Their chips are filtered by the same word now.
     var mine = document.getElementById("xkList280");
     if (mine) Array.prototype.forEach.call(mine.children, function (c) {
-      var hit = !q || (c.textContent || "").toLowerCase().indexOf(q) >= 0;
+      var hit = !q || window.__vpFoldHi(c.textContent).indexOf(q) >= 0;
       c.hidden = !hit;
       if (hit) shown++;
     });
