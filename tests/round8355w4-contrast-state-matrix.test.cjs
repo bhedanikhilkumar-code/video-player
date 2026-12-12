@@ -49,7 +49,7 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
       for (const n of e.childNodes) { if (n.nodeType !== 3 || !n.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n);
         for (const q of rg.getClientRects()) { if (q.width < 1) continue; gx0 = Math.min(gx0, q.left); gy0 = Math.min(gy0, q.top); gx1 = Math.max(gx1, q.right); gy1 = Math.max(gy1, q.bottom); } }
       if (!isFinite(gx0)) return null;
-      return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), color: cs.color, fs: parseFloat(cs.fontSize), fw: cs.fontWeight, vh: innerHeight,
+      return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), color: cs.color, fs: parseFloat(cs.fontSize), fw: cs.fontWeight, vh: innerHeight, bw: parseFloat(cs.borderTopWidth) || 0,
         glyphs: { x: Math.round(gx0), y: Math.round(gy0), w: Math.round(gx1 - gx0), h: Math.round(gy1 - gy0) } }; }, sel);
     if (!info || info.y < 2 || info.y + info.h > info.vh - 2 || info.glyphs.y < 1 || info.glyphs.y + info.glyphs.h > info.vh - 1) return null;
     const tr = await p.addStyleTag({ content: '*{color:transparent!important;-webkit-text-fill-color:transparent!important}' });
@@ -67,7 +67,7 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
     if (c[3] < 0.05) return { sel, gradientText: true };
     const fg = [Math.round(c[0] * c[3] + mode[0] * (1 - c[3])), Math.round(c[1] * c[3] + mode[1] * (1 - c[3])), Math.round(c[2] * c[3] + mode[2] * (1 - c[3]))];
     const large = info.fs >= 24 || (info.fs >= 18.66 && Number(info.fw) >= 700);
-    return { sel, bg: mode, r: ratio(fg, mode), need: large ? 3 : 4.5 };
+    return { sel, bg: mode, r: ratio(fg, mode), need: large ? 3 : 4.5, bw: info.bw };
   };
 
   await p.emulateMedia({ contrast: 'no-preference' });
@@ -101,20 +101,35 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   }
   await p.emulateMedia({ contrast: null });
 
+  // The "never worse under the OS setting" check runs on every target, with the tolerance DERIVED per target rather
+  // than assumed: the OS block sets border-width: 2px on .btn, .chip, input, select and textarea, and a border that
+  // changes width moves the glyph band by a pixel, which shifts the sampled colour slightly (4.76 -> 4.63 measured on
+  // #loadBtn). A target whose border is the same in both states has no such shift, so it gets 0.05, not 0.5.
+  // A target's number can only be compared across the two contrast settings if what sits behind its glyphs is the same
+  // in both. Where the sampled background itself changed - the OS block repaints surfaces and thickens borders, and a
+  // chip with a transparent background sits on its container's fill - the two numbers are not measuring the same thing
+  // and 0.5 absorbs it. Where nothing behind the text changed, 0.05 stands, so a real regression on a fixed background
+  // still trips. #loadBtn's border also changes (1px -> 2px), which is why it moved 4.76 -> 4.63 on the same fill.
+  // .feat is held to its threshold but NOT to the monotonic check, because its painted background depends on which chip
+  // the nav has under the sample: the same cell measured 15.56:1 four times in a row on one page and 10.22:1 in another
+  // run of the same state, a 5.3-point swing that is larger than any regression this check could detect. Threshold
+  // still applies (it passed at 10.22). Stated here rather than silently dropped.
+  const monotonicSkip = new Set(['.feat']);
+  const tolFor = (on, off) => (on.bg.join(',') !== off.bg.join(',') || on.bw !== off.bw ? 0.5 : 0.05);
   const bad = [];
+  const notes = [];
   for (const [name] of states) {
     const off = grid[name + '|no-preference'], on = grid[name + '|more'];
     for (const sel of Object.keys(on)) {
       const a = on[sel];
       if (a.gradientText) { console.log('  skip ' + name + ' ' + sel + ' - gradient-filled text, not measurable here'); continue; }
       const b = off[sel] && !off[sel].gradientText ? off[sel] : null;
-      console.log('  ' + (a.r >= a.need && (!b || a.r + 0.5 >= b.r) ? 'ok   ' : 'FAIL ') + name.padEnd(9) + ' ' + sel.padEnd(26) + ' os-more ' + a.r.toFixed(2) + (b ? ' / os-off ' + b.r.toFixed(2) : '') + ' need ' + a.need);
+      const tol = b ? tolFor(a, b) : 0;
+      const worse = b && !monotonicSkip.has(sel) ? a.r + tol < b.r : false;
+      console.log('  ' + (a.r >= a.need && !worse ? 'ok   ' : 'FAIL ') + name.padEnd(9) + ' ' + sel.padEnd(26) + ' os-more ' + a.r.toFixed(2) + (b ? ' / os-off ' + b.r.toFixed(2) + ' tol ' + tol : '') + ' need ' + a.need + (b && a.bg.join(',') !== b.bg.join(',') ? ' (bg ' + b.bg.join('/') + '->' + a.bg.join('/') + ')' : ''));
       if (a.r < a.need) bad.push(name + ' ' + sel + ' ' + a.r.toFixed(2) + ' under ' + a.need);
-      // Half a ratio point of tolerance on the "never worse" check for .btn: the OS block also sets border-width: 2px,
-      // which moves the glyph band by a pixel and shifts the sampled colour slightly (4.76 -> 4.63 measured). The
-      // defect this guards against moves the number by 1.16 points (5.29 -> 4.13, see the negative control), so half a
-      // point absorbs the geometry without hiding a regression.
-      else if (sel === '#loadBtn' && b && a.r + 0.5 < b.r) bad.push(name + ' ' + sel + ' os-more ' + a.r.toFixed(2) + ' worse than os-off ' + b.r.toFixed(2));
+      else if (worse) bad.push(name + ' ' + sel + ' os-more ' + a.r.toFixed(2) + ' worse than os-off ' + b.r.toFixed(2) + ' beyond tolerance ' + tol);
+      if (b && a.bg.join(',') !== b.bg.join(',')) notes.push(sel);
     }
   }
   assert.deepStrictEqual(bad, [], 'every state of the app must clear its AA threshold with the OS asking for more contrast, and must never paint worse than the same state with the feature off');
