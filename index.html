@@ -54379,10 +54379,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // vision is most likely to need bigger. The line has its own size control, so the setting scales
     // whatever that control chose instead of replacing it, and this one function owns the write so the
     // two settings cannot fight (the fault 9174 fixed for the line's place).
-    window.__vpSubSizeOwn = function () {
+    // Round 9181 (w2): the local block's own size chips (Small / Medium / Large under the local file's
+    // subtitle row) set root classes that style video::cue only, so on the overlay they changed their
+    // pressed state and nothing else - the same fault 9171-9173 fixed for position, font and background.
+    // Both size controls now hand their choice to one owner, so the overlay's font size has one writer
+    // and the last choice made is the one on screen.
+    var SUB_FS = { s: "clamp(11px,2vw,15px)", m: "", l: "clamp(18px,3.4vw,26px)" };
+    // The owner remembers the last size either control chose, so the accessibility repaint - which asks
+    // for a re-apply without naming a size - restores that size instead of falling back to the default.
+    var lastSubSize = ["s", "m", "l"][prefs.subSize329] || "m";
+    window.__vpSubSizeOwn = function (size) {
       var ov = document.getElementById("subOv314");
       if (!ov) return;
-      var chosen = SIZES329[prefs.subSize329] || "";
+      if (size) lastSubSize = size;
+      var chosen = SUB_FS[lastSubSize] || "";
       var big = document.documentElement.classList.contains("big-text");
       if (!big) { ov.style.fontSize = chosen; return; }
       var base = chosen;
@@ -54390,7 +54400,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ov.style.fontSize = "calc(" + base + " * 1.25)";
     };
     function applySize329() {
-      if (window.__vpSubSizeOwn) window.__vpSubSizeOwn();
+      if (window.__vpSubSizeOwn) window.__vpSubSizeOwn(["s", "m", "l"][prefs.subSize329] || "m");
     }
     function paintSize329() {
       btn.textContent = "🔠 " + T("Own subtitle size") + ": " + T(NAMES329[prefs.subSize329]);
@@ -74895,6 +74905,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   function ccSizeApply() {
     ["lp-cc-s", "lp-cc-m", "lp-cc-l"].forEach(function (c) { document.documentElement.classList.remove(c); });
     document.documentElement.classList.add("lp-cc-" + ccSize);
+    // Round 9181 (w2): the classes above style the track's cues; the overlay is drawn by the app, so it
+    // takes the same choice through the one owner that writes its font size.
+    if (window.__vpSubSizeOwn) window.__vpSubSizeOwn(ccSize);
     // Round 5543 fix: the size chips were created with aria-pressed="false" and only the
     // active class was ever updated, so a screen reader heard "Small, not pressed" for
     // every size, including the one in use. The background and font rows next to them set
