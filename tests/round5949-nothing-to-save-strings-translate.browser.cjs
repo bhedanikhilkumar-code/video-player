@@ -1,7 +1,7 @@
 // Round 5949 fix (w2): the "Nothing to save - the filters hide every video in ..." answers for the
 // Watch later, Favourites and history text-file buttons had no hi/gu row. The history one is checked
 // on screen: a watched entry under "Only unwatched" leaves the view empty, which is the exact case.
-const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,boot,errors})=>{
+const assert=require('node:assert/strict');const { waitForNote } = require('./toast-reading.cjs');require('./round538-harness.cjs')(async({p,boot,errors})=>{
 await p.evaluate(()=>{localStorage.setItem('vp-library.v1',JSON.stringify({hist:[{id:'hist5949a01',title:'one',ts:Date.now()-60000,done:true}],favs:[],queue:[],later:[]}));});
 await boot();
 await p.evaluate(()=>{var s=JSON.parse(localStorage.getItem('vp-prefs.v1')||'{}');s.histUnwatched=true;localStorage.setItem('vp-prefs.v1',JSON.stringify(s));});
@@ -15,9 +15,8 @@ KEYS.forEach((k,i)=>{ assert.notEqual(got[i],k,'this key still falls back to Eng
 await p.waitForFunction(()=>document.getElementById('histTxtBtn')!==null);
 await p.click('#histTxtBtn');
 // Round 9266: this waited for any note to be showing, which was the language chip's own "भाषा: हिंदी" - since
-// round 9263 a note waits its turn behind the one on screen, so the answer arrives after that note has had its
-// time. It waits for its own answer now, which is also what the assertion below is about.
-await p.waitForFunction(()=>{var t=document.getElementById('vpToast');return t&&/सेव करने के लिए कुछ नहीं|સાચવવા માટે કંઈ નથી/.test(t.textContent||'');},null,{timeout:20000});
-const msg=(await p.evaluate(()=>document.getElementById('vpToast').textContent)).trim();
+// round 9263 a note waits its turn behind the one on screen. Round 9269 moved the reading to the shared helper,
+// which waits for the note by its own words and names them if they never come.
+const msg = await waitForNote(p, /सेव करने के लिए कुछ नहीं|સાચવવા માટે કંઈ નથી/);
 assert.match(msg,/सेव करने के लिए कुछ नहीं|સાચવવા માટે કંઈ નથી/,'the on-screen answer is translated, got: '+msg);
 assert.deepEqual(errors,[]);console.log('PASS the nothing-to-save answers are translated');});
