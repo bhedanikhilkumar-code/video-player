@@ -5,25 +5,35 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const man = JSON.parse(fs.readFileSync(path.join(__dirname, '../manifest.webmanifest'), 'utf8'));
 assert.ok(html.includes('window.vpOpenFiles = function'), 'drop/open-with door');
-// Exercise the actual drop listener, including the single-file queue path added later.
+// Round 8869: 8868 made the drop listener hand the whole batch to Open With so one notice
+// can report both rejected files and Undo. Run the real listener, filter and Open With in
+// the VM instead of stubbing Open With as if it still received only the prefiltered list.
 const vm = require('node:vm');
-const dropScript = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).find(s => s.includes('window.addEventListener("drop",function(e)') && s.includes('vpOpenFiles(ok)'));
-assert.ok(dropScript, 'file drop handler exists');
+const dropScript = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).find(s => s.includes('window.addEventListener("drop",function(e)') && s.includes('window.vpOpenFiles(all)'));
+assert.ok(dropScript, 'file drop handler delegates the full batch');
+function definition(start, after) {
+  const i = html.indexOf(start), j = html.indexOf(after, i);
+  assert.ok(i >= 0 && j > i, start);
+  return html.slice(i, j);
+}
 const listeners = {}, opened = [], messages = [];
-vm.runInNewContext(dropScript, { window: { T: s => s, addEventListener: (name, fn) => { listeners[name] = fn; }, vpOpenFiles: list => { opened.push(Array.from(list)); return true; }, toast: s => messages.push(s) }, document: {}, URL });
+const win = { T: s => s, addEventListener: (name, fn) => { listeners[name] = fn; }, toast: s => messages.push(s) };
+const env = vm.createContext({ window: win, T: win.T, toast: win.toast, document: {}, URL,
+  replaceQueue8862: (list, skipped) => opened.push({ list: Array.from(list), skipped }) });
+vm.runInContext(definition('window.__vpFileKey8857 = function', '\n') + '\n' +
+  definition('  function dedupePicked8627(list)', '\n  file.addEventListener') + '\n' +
+  definition('  window.__vpFilePlayable5577 = function', '  // Round 8862: two doors') + '\n' +
+  definition('  window.vpOpenFiles = function', '  window.vpLocalPlan276 = function'), env);
+vm.runInContext(dropScript, env);
 const first = {name:'one.mp4', type:'video/mp4', size:123}, second = {name:'two.mp3', type:'audio/mpeg', size:456}, invalid = {name:'notes.txt', type:'text/plain', size:9};
 function drop(files) { let prevented = false; listeners.drop({dataTransfer:{types:['Files'], files}, preventDefault(){prevented = true;}}); assert.ok(prevented); }
 drop([first, invalid, second]);
-assert.deepEqual(opened.pop(), [first, second], 'multi-file drop makes a filtered playlist in order');
+assert.deepEqual(opened.pop(), {list:[first, second], skipped:1}, 'a mixed drop hands the ordered playable files and rejected count to one notice');
 drop([first]);
-assert.deepEqual(opened.pop(), [first], 'single file also enters the normal File queue');
+assert.deepEqual(opened.pop(), {list:[first], skipped:0}, 'single file also enters the normal File queue');
 drop([invalid]);
 assert.equal(opened.length, 0, 'invalid files do not enter the queue');
-// Round 5578 made a mixed drop say how many files it left out, so a mixed drop and an all-invalid
-// drop each report once: two messages in total, and each one says what it did.
-assert.equal(messages.length, 2, 'a mixed drop and an invalid drop each report once');
-assert.match(messages[0], /^Skipped files that cannot be played here: 1\.$/, 'the mixed drop names how many files it skipped');
-assert.match(messages[1], /^That file cannot be played here\.$/, 'an all-invalid drop says the file cannot be played');
+assert.deepEqual(messages, ['That file cannot be played here.'], 'only an all-invalid drop needs a separate notice');
 assert.ok(Array.isArray(man.file_handlers) && man.file_handlers[0].accept['video/mp4'] && man.file_handlers[0].accept['video/mp4'].includes('.mp4') && man.file_handlers[0].accept['audio/mpeg'].includes('.mp3'), 'file handlers');
 assert.ok(html.includes('lq.setConsumer'), 'launch consumer');
 assert.ok(html.includes('pad274') && html.includes('gamepadconnected'), 'game controller');
