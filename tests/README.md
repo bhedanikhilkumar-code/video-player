@@ -282,6 +282,15 @@ them disabled, and the count went to zero once that field was checked. A
 missing field does not give a smaller number, it gives a finding that looks real
 until the next check.
 
+**A picked file does not autoplay in the harness.** `setInputFiles` is not a user
+gesture, so a file selected that way sits paused at 0 with "Ready to play" and
+no error - exactly like a file that would fail on play. Start it with a click or
+an explicit `play()` before asserting anything about playback. A file that fails
+at LOAD is a different case and does report with no gesture at all (error 4, the
+not-a-media sentence), because the browser fails before playback is asked for.
+The silent case is only the one where the browser neither starts nor errors, and
+the app is reporting what the browser tells it.
+
 **Before reporting "no effect", check the instrument.** Three probes in one night
 reported that a control did nothing when the probe was the problem: a synthetic
 touch event that cannot engage `:active`, a control inside a closed `<details>`
