@@ -59,10 +59,19 @@ window.__vpStatedTime = function (v) {
   if (typeof v === "string" && /^[0-9]+$/.test(v)) { var n = Number(v); if (isFinite(n) && n <= 9007199254740991) return n; }
   return null;
 };
+// Round 8853: vp-chapters.v1 is keyed by the video the chapters belong to, and the store has exactly two key shapes:
+// an 11-character video id for a YouTube video, and name|size|lastModified for a file on this device (that is how the
+// 50-file cap message names the file it dropped). This one function defines both, and the cleaner, the Check backup
+// count and the restore line all read it, so the three cannot disagree about what a key looks like. A key of any other
+// shape is dropped: no reader in the app can address it, so it is unreachable data rather than someone's chapters.
+window.__vpChKeyOk3301 = function (k) {
+  return /^[a-zA-Z0-9_-]{11}$/.test(k) || /^.+\|\d+\|\d+$/.test(k);
+};
 window.__vpCleanChapters3301 = function (m) {
   var out = {};
   if (!m || typeof m !== "object" || Array.isArray(m)) return out;
   Object.keys(m).forEach(function (k) {
+    if (!window.__vpChKeyOk3301(k)) return;
     if (!Array.isArray(m[k])) return;
     var rows = m[k].filter(function (c) { return c && typeof c === "object" && !Array.isArray(c); }).map(function (c) {
       var t = window.__vpStatedTime(c.t);
@@ -30879,7 +30888,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // the per-video memory, chapters, per-file speed, volume and equalizer, tags, saved searches, the scratch
     // pad, palette picks, restore points and the offline inbox. A file holding only those said "Looks good"
     // without naming one of them. It names them now, in the words the export and restore lines use.
-    var incChk7651 = function (k) {
+    var incChk7651 = function (k, keyOk) {
       var v = null;
       try {
         if (d.settings && d.settings[k] !== undefined) v = d.settings[k];
@@ -30887,11 +30896,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       } catch (eChk7651) { v = null; }
       if (!v) return 0;
       if (Array.isArray(v)) return v.length;
-      return typeof v === "object" ? Object.keys(v).length : 0;
+      if (typeof v !== "object") return 0;
+      var ks = Object.keys(v);
+      return keyOk ? ks.filter(keyOk).length : ks.length;
     };
     var nVmChk7651 = incChk7651("vmem");
     if (nVmChk7651) parts.push(T("Per-file memories") + " " + nVmChk7651);
-    var nChChk7651 = incChk7651("vp-chapters.v1");
+    var nChChk7651 = incChk7651("vp-chapters.v1", window.__vpChKeyOk3301); /* Round 8853: count the chapter sets a reader could actually open, the same rule the cleaner uses */
     if (nChChk7651) parts.push(T("Chapters") + " " + nChChk7651);
     var nSpChk7651 = incChk7651("vp-lpspeeds.v1");
     if (nSpChk7651) parts.push(T("Speed per file") + " " + nSpChk7651);
