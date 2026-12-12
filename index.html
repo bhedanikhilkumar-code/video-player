@@ -2871,6 +2871,43 @@ setTimeout(done,3000);})();
    stopped it. This is the one place either interruption says whether it is holding playback. */
 window.__vpPlayHold = { eye: false, limit: false };
 window.__vpPlayHeld = function () { return !!(window.__vpPlayHold.eye || window.__vpPlayHold.limit); };
+/* Round 8828: a press that starts playback while a card holds it lands on the card, not on the video.
+   Round 8824 put the gate at playLocalAt, the door every route that chooses a file comes through, and its own note
+   said a route that only continues the file already chosen was outside the rule - so the play chip and the space
+   bar started the file behind the daily limit card, which stayed up asking a question the person had just answered
+   in a way it could not read. Choosing a file and pressing play are the same act to the person, so the rule is now
+   any route that starts or continues playback while a card holds it. It is enforced where every route ends, on the
+   element's own play event, so a route added later cannot miss it.
+   It stops the play rather than refusing the call, so a fraction of a second can pass before the pause lands - the
+   card stays up and the person sees nothing play, but the position is not guaranteed to be identical afterwards.
+   The press is not silent and it is not a grant: focus moves to the card's first chip and nothing is clicked, so
+   the person sees the card take the press and presses Enter themselves. If focus is already inside the card it is
+   left exactly where it is, because a play press must never pull focus off the chip someone was about to press. */
+function vpHoldCard() {
+  var lim = document.getElementById("vpLimit");
+  if (lim) return lim;
+  var eye = document.getElementById("eyeOverlay268");
+  if (eye && !eye.hidden) return eye;
+  return null;
+}
+function vpHoldTakePress() {
+  if (!(window.__vpPlayHeld && window.__vpPlayHeld())) return false;
+  var card = vpHoldCard();
+  if (!card) return true;
+  if (!card.contains(document.activeElement)) {
+    var first = card.querySelector(".chip");
+    if (first) { try { first.focus(); } catch (e) {} }
+  }
+  return true;
+}
+document.addEventListener("play", function (ev) {
+  var el = ev.target;
+  if (!el || el.id !== "lpVideo") return;
+  if (window.__vpPlayHeld && window.__vpPlayHeld()) {
+    try { el.pause(); } catch (e) {}
+    vpHoldTakePress();
+  }
+}, true);
 function vpSurfaceHome() { return document.fullscreenElement || document.body; }
 function vpSurfacePut(el) { if (!el) return; var home = vpSurfaceHome(); if (el.parentNode === home) return;
   var open = false; try { open = el.matches(":popover-open"); } catch (e) {}
@@ -72791,6 +72828,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // card's own answer decides it - "Keep it paused" and "Pause here" leave it at the start, the two carry-on
     // answers and the break's own resume start it. The press that chose this file is still honoured; it is the
     // card, not the queue, that decides whether playback continues.
+    // Round 8828: and that rule is not about this door. Every route that starts or continues playback while a
+    // card holds it passes the same gate - the play element's own play event enforces it for routes added later,
+    // and the queue asks it here before it even tries.
     if (auto && !(window.__vpPlayHeld && window.__vpPlayHeld())) localPlay();
   }
   function localStep(n) {
