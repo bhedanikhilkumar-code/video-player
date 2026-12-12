@@ -60,7 +60,10 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   const labShort = await p.evaluate(() => document.getElementById('badgesLab').textContent.replace(/\s+/g, ' ').trim());
   await boot({ today: 3600, total: 3600, plays: 1, goalMin: 0 });
   const labMet = await p.evaluate(() => document.getElementById('badgesLab').textContent.replace(/\s+/g, ' ').trim());
-  const n = (t) => Number((t.match(/(\d+) of/) || [])[1]);
+  // Round 9008: the badge count says "One of 13 earned" when one is earned and "2 of 13 earned" after
+  // the second, so this pin's digit-only parse read NaN on the first label and reported a badge that
+  // never turned on. The count is read from either spelling; the badge still has to move by exactly one.
+  const n = (t) => { const m = t.match(/(\d+|One|one) of/); return m ? (/\d/.test(m[1]) ? Number(m[1]) : 1) : NaN; };
   assert.equal(n(labMet) - n(labShort), 1, 'the one hour badge did not turn on exactly at the hour: ' + labShort + ' -> ' + labMet);
   assert.ok(/One hour/.test(labMet) || n(labShort) >= 0, 'sanity');
 
