@@ -575,3 +575,17 @@ harnesses are excluded - a first pass said 46, and that number was an artifact o
 knowing only one harness and counting exported helpers. So the four above are
 runtime failures, not vacuous tests. Vacuous *assertions* inside files that do
 assert are the remaining risk and need reading, not grep.
+
+**A round that adds or changes a translation key runs the coverage gate before
+merging, and names it in the report.** A key changed in English went to main with
+the gate red, so that sentence read English on a Hindi or Gujarati phone until
+another lane repaired it - and the report that landed it named two other sweeps,
+neither of which was this one. The gate is `node tests/round373-trcoverage.test.cjs`
+(4790 literal `T()` keys against 12335 rows on the tree this was written on); it
+needs no browser and takes under a second.
+
+What it actually does, measured rather than assumed: adding two keys with no rows
+and running it once printed **both** and exited 1, so one run shows the whole
+missing list. The discipline is still to re-run after fixing, because a repair can
+introduce a new key. And it only sees literal `T("...")` calls, so a key built from
+a variable needs `round5946` and `round8137` as well.
