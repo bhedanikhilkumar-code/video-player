@@ -1,4 +1,4 @@
-// The find box on the shortcut sheet is the one way to look up a key without reading 57 rows, so it
+// The find box on the shortcut sheet is the one way to look up a key without reading the whole list, so it
 // belongs in the feature finder like every other control - otherwise searching for it finds nothing.
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,boot,errors})=>{
  const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false');await p.waitForTimeout(700);}};

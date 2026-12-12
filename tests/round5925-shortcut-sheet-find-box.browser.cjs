@@ -1,4 +1,4 @@
-// The shortcut list is 57 rows long, so finding one key meant reading the whole sheet. A box above
+// The shortcut list is long enough that finding one key meant reading the whole sheet. A box above
 // the list narrows it as you type, in the page's language, and the copy chip copies what is left.
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,boot,errors})=>{
  const vis=()=>p.evaluate(()=>Array.prototype.map.call(document.querySelectorAll('#scBox ul li'),li=>({t:li.textContent.replace(/\s+/g,' ').trim(),h:!!li.hidden})));

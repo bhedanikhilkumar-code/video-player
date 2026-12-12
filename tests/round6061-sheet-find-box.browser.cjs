@@ -1,4 +1,4 @@
-// Round 6061 new (w2): the sheet is 57 rows in a modal and the box that filters it sits in the
+// Round 6061 new (w2): the sheet lists every shortcut in a modal and the box that filters it sits in the
 // Settings panel behind the sheet, where the modal keeps the focus out - so a reader in the sheet
 // had to scan the whole list. The sheet has its own box now, and its list starts whole: opening it
 // while the panel's box held a word used to copy that word's hidden rows into the sheet, leaving a
