@@ -20421,7 +20421,9 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
               var archParsed8247 = JSON.parse(archRaw8247);
               var archClean8247 = window.__vpArchClean388(archParsed8247);
               if (Array.isArray(archParsed8247) && archClean8247.length !== archParsed8247.length) {
-                localStorage.setItem("vp-archive388.v1", JSON.stringify(archClean8247));
+                // Round 8252: a refused write left the store holding rows the shelf cannot show, silently - the
+                // symptom 8247 fixed, one storage-full device away from coming back.
+                if (!impSet3314("vp-archive388.v1", JSON.stringify(archClean8247))) prefOk7426 = false;
               }
             }
           } catch (eArch8247) {}
@@ -20588,7 +20590,10 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         if (pnLoops3317) add7650(T("Practice loops restored: ") + pnLoops3317 + ".", false);
         // Round 7662: with exactly one kind left over the line read "1 more kinds of saved data restored."
         if (more7650) libBackupMsg.textContent += " " + (more7650 === 1 ? T("One more kind of saved data restored.") : T("{n} more kinds of saved data restored.").replace("{n}", more7650));
-        if (ledger7650.length) { try { localStorage.setItem("vp-lastrestore.v1", JSON.stringify({ at: Date.now(), text: ledger7650.join(" ") })); } catch (eLedger7650) {} }
+        // Round 8252: the ledger is the record of what came back, written for the card to read after the reload. A
+        // refused write left the card claiming a restore with nothing behind it, so a refusal takes the same line a
+        // refused settings write takes and the page does not reload.
+        if (ledger7650.length) { if (!impSet3314("vp-lastrestore.v1", JSON.stringify({ at: Date.now(), text: ledger7650.join(" ") }))) prefOk7426 = false; }
         if (gotSettings) { if (!prefOk7426) { libBackupMsg.textContent += " " + T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); } else { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026"); setTimeout(function () { location.reload(); }, 1200); } }
       } catch (e) { libBackupMsg.textContent = T("That file could not be read. Use a backup file made by this app."); }
     };
