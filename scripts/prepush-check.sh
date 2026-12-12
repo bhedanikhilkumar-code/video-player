@@ -23,6 +23,10 @@
 #                removed line shorter than 8 characters must appear as a whole line, because a
 #                two-character line matches half the world as a substring.
 #
+# It prints the changed set file by file with its added and removed counts, and says plainly when
+# index.html is not in that set. A round that claims an app fix while changing only a test file shows up
+# there as the contradiction it is, in the same breath as the OK.
+#
 # It needs git and a shell: no browser, no network beyond the local repository, no fixed paths.
 set -u
 REPO=$(pwd)
@@ -77,7 +81,18 @@ fi
 } | sed '/^$/d' | sort -u > "$TMPD/changed"
 [ -s "$TMPD/changed" ] || no "nothing changed against origin/main in the working tree or this branch"
 say "files changed against origin/main:"
-sed 's/^/  /' "$TMPD/changed"
+while IFS= read -r f; do
+  if git cat-file -e "origin/main:$f" 2>/dev/null; then
+    ns=$(git diff --numstat origin/main -- "$f" | head -1)
+    if [ -z "$ns" ]; then ns=$(git diff --numstat origin/main...HEAD -- "$f" 2>/dev/null | head -1); fi
+    say "  $f  +$(printf '%s' "$ns" | cut -f1) -$(printf '%s' "$ns" | cut -f2)"
+  else
+    say "  $f  new file, $(wc -l < "$f" | tr -d ' ') lines"
+  fi
+done < "$TMPD/changed"
+if ! grep -qx "index.html" "$TMPD/changed"; then
+  say "note: index.html is not in the changed set - a round that claims an app fix should show it here"
+fi
 
 : > "$TMPD/authored.txt"
 while IFS= read -r p; do cat "$p" >> "$TMPD/authored.txt"; done < "$TMPD/patches"
@@ -86,7 +101,6 @@ bad=0
 checked=0
 while IFS= read -r f; do
   if ! git cat-file -e "origin/main:$f" 2>/dev/null; then
-    say "new file, no removals to author: $f"
     continue
   fi
   {

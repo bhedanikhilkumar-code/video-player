@@ -64,7 +64,9 @@ try {
   let r = gate([p1], work);
   assert.equal(r.status, 0, 'a test-only round with an authored removal passes: ' + r.stdout + r.stderr);
   assert.match(r.stdout, /removed lines checked: 1/, 'it checked the one removed line');
-  rows.push('test-only, authored: exit 0, 1 removed line checked');
+  assert.match(r.stdout, /tests\/a\.test\.cjs  \+1 -1/, 'the changed set is printed with its counts');
+  assert.match(r.stdout, /note: index\.html is not in the changed set/, 'and it says index.html is not in the set');
+  rows.push('test-only, authored: exit 0, 1 removed line checked, stat line tests/a.test.cjs +1 -1, and the output says index.html is not in the set');
 
   // 2. The case that must stay red: a second test file is edited and no patch script explains its removal.
   fs.writeFileSync(B, '// another test, revised\nconst b = 2;\nassert.equal(b, 2);\n');
@@ -87,16 +89,18 @@ try {
   r = gate(['--repo', work, p4], root);
   assert.equal(r.status, 0, 'an authored index.html change passes: ' + r.stdout + r.stderr);
   assert.match(r.stdout, /removed lines checked: 1/, 'it checked the one removed line');
-  rows.push('index.html, authored: exit 0, 1 removed line checked');
+  assert.match(r.stdout, /index\.html  \+1 -1/, 'the stat line names index.html with its counts');
+  assert.doesNotMatch(r.stdout, /index\.html is not in the changed set/, 'and it does not claim index.html is absent');
+  rows.push('index.html, authored: exit 0, 1 removed line checked, stat line index.html +1 -1');
   reset();
 
   // 5. A brand-new test file has no removals to author, and must not be treated as an error.
   fs.writeFileSync(C, '// a new test\nassert.ok(true);\n');
   r = gate(['--repo', work, p1], root);
   assert.equal(r.status, 0, 'a new untracked test file passes: ' + r.stdout + r.stderr);
-  assert.match(r.stdout, /new file, no removals to author: tests\/c\.test\.cjs/, 'it names the new file');
+  assert.match(r.stdout, /tests\/c\.test\.cjs  new file, 2 lines/, 'the stat line names the new file and its size');
   assert.match(r.stdout, /removed lines checked: 0/, 'and checks no removals');
-  rows.push('new untracked test file: exit 0, 0 removed lines');
+  rows.push('new untracked test file: exit 0, 0 removed lines, stat line says new file, 2 lines');
   reset();
 
   // 6. The base check: the sha the patch was applied on has to still be origin/main.
