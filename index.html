@@ -3513,7 +3513,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <li id="sc52"><b>F10</b> with a file open: sound back to normal (boost, balance, equalizer)</li>
             <li id="sc56"><b>\</b> with a file open: playback speed back to 1x</li>
             <li id="sc57"><b>Alt+Z</b>: undo the last thing a note offered</li>
-            <li id="sc58"><b>Esc</b>: close the command palette, leave cinema mode, unlock the touch lock, or clear the library search box</li>
+            <li id="sc58"><b>Esc</b>: close the command palette, leave cinema mode, unlock the touch lock, or clear the library search box while you are typing in it</li>
           </ul>
           <div class="row" id="scCopyRow" style="margin-top:8px;flex-wrap:wrap;align-items:center;gap:8px"><button class="chip" id="scCopyBtn" type="button">Copy the list</button><span class="hint" id="scCopyMsg" role="status"></span></div>
           <div class="row" id="xkRow280" style="margin-top:8px;flex-wrap:wrap;align-items:center;gap:8px">
@@ -25420,7 +25420,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#sc52", "<b>F10</b> with a file open: sound back to normal (boost, balance, equalizer)", "<b>F10</b> फ़ाइल खुली होने पर: साउंड वापस सामान्य (बूस्ट, बैलेंस, इक्वलाइज़र)"],
     ["#sc56", "<b>\\</b> with a file open: playback speed back to 1x", "<b>\\</b> फ़ाइल खुली होने पर: प्लेबैक स्पीड वापस 1x"],
     ["#sc57", "<b>Alt+Z</b>: undo the last thing a note offered", "<b>Alt+Z</b>: नोट में दिख रहा पिछला काम वापस लाएं"],
-    ["#sc58", "<b>Esc</b>: close the command palette, leave cinema mode, unlock the touch lock, or clear the library search box", "<b>Esc</b>: कमांड पैलेट बंद करें, सिनेमा मोड से बाहर आएं, टच लॉक खोलें, या लाइब्रेरी खोज बॉक्स खाली करें"],
+    ["#sc58", "<b>Esc</b>: close the command palette, leave cinema mode, unlock the touch lock, or clear the library search box while you are typing in it", "<b>Esc</b>: कमांड पैलेट बंद करें, सिनेमा मोड से बाहर आएं, टच लॉक खोलें, या लाइब्रेरी खोज बॉक्स में लिखते समय उसे खाली करें"],
     ["#faq7a", "See the <a href=\"#backgroundHelp\">Listening help card</a> below the player for simple steps and the screen-off limits.", "सरल कदम और स्क्रीन बंद होने की सीमाओं के लिए प्लेयर के नीचे <a href=\"#backgroundHelp\">सुनने की मदद</a> कार्ड देखें."]
   ];
   var I18N_GU_HTML = {
@@ -25468,7 +25468,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#sc55": "<b>+</b> / <b>-</b> (અથવા <b>=</b> / <b>_</b>): અવાજ વધારો / ઘટાડો",
  "#sc56": "<b>\\</b> ફાઇલ ખુલ્લી હોય ત્યારે: પ્લેબેક સ્પીડ પાછી 1x",
  "#sc57": "<b>Alt+Z</b>: નોંધમાં દેખાતું છેલ્લું કામ પાછું લાવો",
- "#sc58": "<b>Esc</b>: કમાન્ડ પૅલેટ બંધ કરો, સિનેમા મોડમાંથી બહાર આવો, ટચ લૉક ખોલો, અથવા લાઇબ્રેરી શોધ બોક્સ ખાલી કરો",
+ "#sc58": "<b>Esc</b>: કમાન્ડ પૅલેટ બંધ કરો, સિનેમા મોડમાંથી બહાર આવો, ટચ લૉક ખોલો, અથવા લાઇબ્રેરી શોધ બોક્સમાં લખતી વખતે તેને ખાલી કરો",
  "#sc52": "<b>F10</b> ફાઇલ ખુલ્લી હોય ત્યારે: સાઉન્ડ પાછું સામાન્ય (બૂસ્ટ, બેલેન્સ, ઇક્વેલાઇઝર)",
  "#sc1": "<b>Space</b> અથવા <b>K</b>: ચલાવો / રોકો",
  "#sc2": "<b>Left / Right</b>: તમારા સીક સ્ટેપથી પાછળ / આગળ (5, 10, 15 અથવા 30 સેકંડ)",
