@@ -111,6 +111,27 @@ reading of an opt-in, and that would have taken an announcement away from the sc
 relying on it in order to give a checkbox meaning. It starts ticked instead, and the visible status line
 keeps its own `role="status"` so the states are still spoken with the box off.
 
+## The writer and loader sweep, and what it does not see
+
+Round 8215 named a class worth sweeping for: a store where the writer saves a value the loader rejects. The
+value goes in, the page behaves as if it never did, and nothing on screen says so.
+
+The sweep compares the values the code assigns against the sets the loaders accept, which is cheap and found
+several. Its limit is the one that mattered: it only ever sees literal writes. Round 9210 was the case it
+missed. The speed chips pass their rate to one shared setter, so the literal sits at the button and the write
+is `lp.rate = rate` - a variable - while the loader read the saved rate back through `>= 0.0625 && <= 3`. The
+row runs to 4x in steps, so eighteen rates were saved and thrown away on the next load, and a file a person
+had set to 3.5x came back at 1.
+
+So "no mismatch" from that sweep is a claim about literal writes, not about the class. When a value reaches a
+store through a function argument, the number to compare lives at the call site: read the arguments of the
+shared setter, not the body of the store. That is the same mistake as pointing the fold grep at the wrong
+text - the comparison was aimed at where the value is used rather than where it is decided.
+
+The guard for it reads both sides from the code: every rate passed to the setter, and the bounds the loader
+accepts, failing by naming the rates that fall outside. A live half sets the fastest chip, reloads, and reads
+the rate the file starts at, because the static half cannot see a loader that clamps somewhere else.
+
 ## Carrying a removed line into the pre-push gate
 
 The gate compares every removed line against the patch script as raw text, so a patch script that
