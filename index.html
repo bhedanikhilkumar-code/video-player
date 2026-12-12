@@ -86273,7 +86273,11 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     + "#subOv314[hidden]{display:none!important}"
     + "#sub314Row [hidden]{display:none!important}"
     + "html.high-contrast #subOv314{background:#000;text-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid #fff}"
-    + "html.low-fx #subOv314{backdrop-filter:none;-webkit-backdrop-filter:none}";
+    + "html.low-fx #subOv314{backdrop-filter:none;-webkit-backdrop-filter:none}"
+    // Round 9177 (w2): "Easier reading" gave the line its wider letter spacing only because the spacing is
+    // inherited from the wrapper - the line height it sets on paragraphs never reached the caption, and a
+    // caption is usually two lines. The line follows the setting on its own now, not through its parent.
+    + "html.easy-read #subOv314{line-height:1.9;letter-spacing:.02em;word-spacing:.06em}";
   document.head.appendChild(st);
   var ov = document.createElement("div");
   ov.id = "subOv314"; ov.hidden = true; ov.setAttribute("aria-hidden", "true");
