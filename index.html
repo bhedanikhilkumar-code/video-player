@@ -74875,10 +74875,25 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // "Serif", "Rounded", "Monospace" to a screen reader, with nothing saying what they change. The
     // row is a group named by that label now, the same shape the picture look rows already use.
     row.setAttribute("role", "group"); row.setAttribute("aria-labelledby", "lpSubFontLab356");
+    // Round 9172 (w2): the font chips styled video::cue only, and an own subtitle file is drawn in
+    // #subOv314 rather than by the track - so on a file loaded from this device the chip said Serif
+    // and the line stayed in the page font. Same fault as the position row (9171), same file.
+    var OWN_FONTS356 = {
+      serif: "Georgia,'Times New Roman',serif",
+      round: "'Trebuchet MS','Segoe UI',system-ui,sans-serif",
+      mono: "ui-monospace,Menlo,Consolas,monospace"
+    };
+    function applyOwnFont356() {
+      var ov = document.getElementById("subOv314");
+      if (!ov) return;
+      ov.style.fontFamily = OWN_FONTS356[cur] || "";
+      ov.style.fontWeight = cur === "round" ? "600" : "";
+    }
     function paint() {
       var root = document.documentElement;
       root.classList.remove("lp-ff-serif", "lp-ff-round", "lp-ff-mono");
       if (cur) root.classList.add("lp-ff-" + cur);
+      applyOwnFont356();
       lab.textContent = T("Subtitle font");
       [].forEach.call(row.children, function (c, i) {
         c.textContent = T(FONTS[i][1]);
