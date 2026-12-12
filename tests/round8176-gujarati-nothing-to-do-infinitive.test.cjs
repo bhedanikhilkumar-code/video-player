@@ -75,10 +75,11 @@ const RULES = [
   },
   {
     name: 'the suffix that is not one',
-    bad: /વાલા/g,
-    why: 'Gujarati builds "the one that ..." with વાળા (or વાળો/વાળું); "વાલા" is not that suffix and not a word, and it '
-      + 'sat in four lines - favourites "look loved", the up-next strip, the most-replayed jump, and keep-in-step '
-      + '(round 8190)',
+    bad: /વાલ(?=[ાઓીું])/g,
+    why: 'Gujarati builds "the one that ..." with વાળા / વાળો / વાળી / વાળું; the same suffix written with લ is not a '
+      + 'word (વાલી on its own means a guardian). The masculine forms sat in four lines - favourites "look loved", the '
+      + 'up-next strip, the most-replayed jump, and keep-in-step (round 8190) - and the feminine form in seven more, '
+      + 'all of them "સમયવાલી નોંધ" for a timed note (round 8198)',
   },
   {
     name: 'cleared away',
