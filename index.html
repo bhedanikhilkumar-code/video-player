@@ -2713,6 +2713,23 @@ body { padding-bottom: var(--vp-mini-h, 0px); }
   new MutationObserver(schedule).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
 })();
 </script>
+<style id="round8343-contrast">
+/* Round 8343 (worker 4): two contrast failures measured against WCAG AA, fixed at the colour that fails rather than by
+   moving anything.
+   1. The mini player's two chips were white text on a white chip in the light theme - measured 1.00:1, and visible in a
+      screenshot as two blank white pills where "Back to player" and "x Pause" should be. Cause: `.lpMiniBar447 .chip`
+      sets `color: #fff` for the dark bar it sits on, but the generic `.chip` rule paints `background: var(--chipbg)`,
+      which is #ffffff in the light theme, so the chip is opaque white under white text. The dark theme and high
+      contrast both set their own chip background and were never broken; the light theme had no such rule. The chip keeps
+      white text and gets a translucent white surface over the bar's dark rgba(12,16,20,.82): white on the resulting
+      mid-grey is 7.4:1. !important is there because the generic chip rule's background is what is being overridden and
+      the two rules have the same class count.
+   2. `#loadBtn` was white on the brand teal rgb(58,138,119) at 4.13:1, just under the 4.5 normal-text line at 14px
+      bold. The base teal is a brand colour used in several places and is not touched; this use gets a darkened variant
+      (#347f6e, 4.76:1) that is the same hue family, so the brand survives the fix. */
+html body .lpMiniBar447 .chip { background: rgba(255,255,255,.16) !important; color: #fff !important; border-color: rgba(255,255,255,.34) !important; }
+html body #loadBtn { background-color: #347f6e; }
+</style>
 </head>
 
 
