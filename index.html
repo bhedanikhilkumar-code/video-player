@@ -22163,16 +22163,26 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         if (!pkEl && hSum.parentNode) {
           pkEl = document.createElement("p"); pkEl.className = "hint"; pkEl.id = "statsPeakHour"; pkEl.setAttribute("role", "status"); pkEl.hidden = true;
           hSum.parentNode.insertBefore(pkEl, hSum.nextSibling);
-          Object.assign(TR_MSG, { "Peak hour": ["सबसे व्यस्त घंटा", "સૌથી વ્યસ્ત કલાક"] });
+          Object.assign(TR_MSG, { "Peak hour": ["सबसे व्यस्त घंटा", "સૌથી વ્યસ્ત કલાક"], "Peak hours": ["सबसे व्यस्त घंटे", "સૌથી વ્યસ્ત કલાકો"], "each": ["प्रत्येक", "દરેક"] }); // Round 8532: the tie words.
         }
         if (pkEl) {
           pkEl.hidden = true; pkEl.textContent = "";
           if (hTot >= 300) {
-            var pkH = 0, pkV = 0;
-            for (var ph = 0; ph < 24; ph++) { var pv = Math.floor(stats.hours[ph] || 0); if (pv > pkV) { pkV = pv; pkH = ph; } }
+            // Round 8532: the first hour to beat the best won, with a strict >, so two hours holding the
+            // same watching left the earlier one as "the" peak - "Peak hour: 8 PM . 50%" beside a chart
+            // with two bars of the same height. The hours at the top are collected now and a tie names
+            // them all, the same answer round 8530 gave the most replayed line.
+            var pkV = 0, pkHs = [];
+            for (var ph = 0; ph < 24; ph++) {
+              var pv = Math.floor(stats.hours[ph] || 0);
+              if (pv > pkV) { pkV = pv; pkHs = [ph]; } else if (pv === pkV && pv > 0) pkHs.push(ph);
+            }
             if (pkV > 0) {
               pkEl.hidden = false;
-              pkEl.textContent = T("Peak hour") + ": " + hNames[pkH] + " \u00b7 " + Math.round(pkV / hTot * 100) + "%";
+              var pkPct = Math.round(pkV / hTot * 100);
+              pkEl.textContent = pkHs.length > 1
+                ? T("Peak hours") + ": " + pkHs.map(function (x) { return hNames[x]; }).join(", ") + " \u00b7 " + pkPct + "% " + T("each")
+                : T("Peak hour") + ": " + hNames[pkHs[0]] + " \u00b7 " + pkPct + "%";
             }
           }
         }
