@@ -5149,6 +5149,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // caption search each folded both sides; the shortcut sheet's finder did not, so one word found
   // 24 rows in one box and none in the other. One fold now, and all three finders ask it.
   window.__vpFoldHi = function (t) { return String(t || "").toLowerCase().replace(/[\u0901\u0902\u093C\u0A81\u0A82\u0ABC\u200C\u200D]/g, ""); };
+  // Round 9200 (w2): one sentence cannot serve every count in Hindi or Gujarati - a count of one put a plural
+  // after it ("1 મળ્યા", "1 मिले"), and the same line with the plural in it reads wrong for eight. A count line
+  // asks for its sentence by count and gets the one that agrees, so the next line that needs this asks for it
+  // instead of keeping a second sentence beside the first.
+  window.__vpCountLine = function (oneKey, manyKey, n, vars) {
+    var out = T(n === 1 ? oneKey : manyKey);
+    Object.keys(vars || {}).forEach(function (k) { out = out.split("{" + k + "}").join(String(vars[k])); });
+    return out;
+  };
   // Round 234 fix: the 'done by' clocks (Watch later, playlists, favourites, Continue watching)
   // showed only a time, so a list that would run past midnight read 'done by 4:00 PM' as if it
   // were today. When the finish falls on another calendar day the short weekday is put in front
@@ -21624,7 +21633,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       });
       if (!q) { msg.hidden = true; msg.textContent = ""; return; }
       msg.hidden = false;
-      msg.textContent = n ? (n === 1 ? T("One of {total} questions") : T("{n} of {total} questions")).replace("{n}", n).replace("{total}", list.length) : T("No question matches that.");
+      msg.textContent = n ? window.__vpCountLine("One of {total} questions", "{n} of {total} questions", n, { n: n, total: list.length }) : T("No question matches that.");
     }
     box.addEventListener("input", run);
     (window.__relang = window.__relang || []).push(function () {
@@ -23050,6 +23059,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "earned!": ["कमाया!", "મેળવ્યું!"],
     // Round 8505: how many of the badges are earned, on the row's own line.
     "{n} of {total} earned": ["{total} में से {n} मिले", "{total} માંથી {n} મળ્યા"],
+    "One of {total} earned": ["{total} में से एक मिला", "{total} માંથી એક મળ્યું"],
     "locked": ["बंद है", "બંધ છે"],
     "Badge unlocked": ["बैज खुला", "બૅજ ખુલ્યો"],
     "Badges unlocked": ["बैज खुले", "બૅજ ખુલ્યા"]
@@ -23115,7 +23125,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // counting them by eye. The line names the count, in the app's language.
     var earnedN8505 = 0;
     BADGES.forEach(function (b) { if (prefs.badges[b.id]) earnedN8505++; });
-    if (lab) lab.textContent = T("Badges") + " \u00b7 " + T("{n} of {total} earned").replace("{n}", earnedN8505).replace("{total}", BADGES.length) + " \u00b7 " + T("tap one to see how to earn it");
+    if (lab) lab.textContent = T("Badges") + " \u00b7 " + window.__vpCountLine("One of {total} earned", "{n} of {total} earned", earnedN8505, { n: earnedN8505, total: BADGES.length }) + " \u00b7 " + T("tap one to see how to earn it");
     box.innerHTML = "";
     // Round 7650 feature: a badge was an opaque trophy - the rule that earns it appeared only in a
     // toast that faded, so a locked badge told you nothing you could read twice. One line under the
@@ -37178,6 +37188,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Scan titles": ["टाइटल जाँचें", "ટાઇટલ તપાસો"],
     "Tidy all": ["सब साफ़ करें", "બધા સાફ કરો"],
     "{n} of {t} titles can be tidied": ["{t} में से {n} टाइटल साफ़ हो सकते हैं", "{t} માંથી {n} ટાઇટલ સાફ થઈ શકે"],
+    "One of {t} titles can be tidied": ["{t} में से एक टाइटल साफ़ हो सकता है", "{t} માંથી એક ટાઇટલ સાફ થઈ શકે"],
     "All saved titles are already clean.": ["सभी सेव टाइटल पहले से साफ़ हैं.", "બધા સેવ ટાઇટલ પહેલેથી સાફ છે."],
     "Titles tidied:": ["टाइटल साफ़ हुए:", "ટાઇટલ સાફ થયા:"],
     "Titles restored": ["टाइटल वापस आए", "ટાઇટલ પાછા આવ્યા"]
@@ -37200,7 +37211,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var A=$('ttAct'),I=$('ttInfo'),L=$('ttList');A.textContent='';L.textContent='';
     var r=scan();var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Scan titles');A.appendChild(b);b.addEventListener('click',paint);
     if(!r.ch.length){I.textContent=T('All saved titles are already clean.');return;}
-    I.textContent=T('{n} of {t} titles can be tidied').replace('{n}',r.ch.length).replace('{t}',r.total);
+    I.textContent=window.__vpCountLine('One of {t} titles can be tidied','{n} of {t} titles can be tidied',r.ch.length,{n:r.ch.length,t:r.total});
     var t=document.createElement('button');t.type='button';t.className='chip';t.textContent=T('Tidy all');A.appendChild(t);
     t.addEventListener('click',function(){var c2=scan().ch;if(!c2.length)return;var snap=apply();var n=c2.length;toastUndo(T('Titles tidied:')+' '+n,function(){restore(snap);paint();},T('Titles restored'));paint();});
     r.ch.slice(0,6).forEach(function(c){var li=document.createElement('li');var o=document.createElement('div');o.className='tt-old';o.textContent=c.o;var n=document.createElement('div');n.className='tt-new';n.textContent=c.n;li.appendChild(o);li.appendChild(n);L.appendChild(li);});}
@@ -78545,7 +78556,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       shown += ownHits;
       none6061.hidden = !q || shown > 0;
       count6061.hidden = !q;
-      if (q) count6061.textContent = (shown === 1 ? T("Showing one of {t} shortcuts.") : T("Showing {n} of {t} shortcuts.")).replace("{n}", String(shown)).replace("{t}", String(appRows6061().length + mine6061().length));
+      if (q) count6061.textContent = window.__vpCountLine("Showing one of {t} shortcuts.", "Showing {n} of {t} shortcuts.", shown, { n: shown, t: appRows6061().length + mine6061().length });
       if (card6061) card6061.scrollTop = 0;
     };
     find6061.addEventListener("input", apply6061);
@@ -78750,7 +78761,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var total = rows().length + (mine ? mine.children.length : 0);
     if (count) {
       count.hidden = !q;
-      if (q) count.textContent = (shown === 1 ? T("Showing one of {t} shortcuts.") : T("Showing {n} of {t} shortcuts.")).replace("{n}", String(shown)).replace("{t}", String(total));
+      if (q) count.textContent = window.__vpCountLine("Showing one of {t} shortcuts.", "Showing {n} of {t} shortcuts.", shown, { n: shown, t: total });
     }
   }
   input.addEventListener("input", paint);
