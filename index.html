@@ -72432,9 +72432,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   function isYT(u) {
     try { var h = new URL(u).hostname.toLowerCase(); return /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|youtubekids\.com|yt\.be)$/.test(h); } catch (e) { return false; }
   }
-  var retryFn = null, retryBtn = $("dlRetryBtn");
+  var retryFn = null, retryBtn = $("dlRetryBtn"), lastErrMsg = "";
   var copyBtn = $("dlCopyErr"), lastRaw = "";
-  function showErr(m) { errEl.textContent = T(m); errEl.hidden = !m; if (m && window.vpExpandSection) window.vpExpandSection("dl"); if (!m) { retryBtn.hidden = true; copyBtn.hidden = true; } }
+  function showErr(m) { lastErrMsg = m || ""; errEl.textContent = T(m); errEl.hidden = !m; if (m && window.vpExpandSection) window.vpExpandSection("dl"); if (!m) { retryBtn.hidden = true; copyBtn.hidden = true; } }
   copyBtn.addEventListener("click", function () {
     var t = "Downloader error: " + errEl.textContent + (lastRaw ? " | " + lastRaw : "") + " | " + (info && info.url || urlIn.value);
     vpCopySafe(t, function (ok) {
@@ -72490,6 +72490,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   var DEF_DL_STATUS = "YouTube links can't be downloaded - play them in the player above. For other sites (for example TikTok, TED, SoundCloud, Streamable) paste the link here.";
   var dlRelang = function () {
     retryBtn.textContent = T("Retry"); copyBtn.textContent = T("Copy error");
+    // Round 9059: the error line was translated once, when the failure happened, so a switch mid-failure left it
+    // in the old language while the chips, the status line, the queue and the recent list all moved.
+    if (lastErrMsg) errEl.textContent = T(lastErrMsg);
     if (!busy && box.hidden && !errEl.textContent) statusEl.textContent = T(DEF_DL_STATUS);
     if (typeof Q !== "undefined") qRender();
     histRender();
