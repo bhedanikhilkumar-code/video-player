@@ -35307,7 +35307,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // word count - handy before an export or a clear. Read-only, hidden while there are no notes,
   // follows every save, import, clear and Undo through the notes save path. Hindi and Gujarati text.
   Object.assign(TR_MSG, {
-    "Longest": ["सबसे लंबा", "સૌથી લાંબો"]
+    "Longest": ["सबसे लंबा", "સૌથી લાંબો"],
+    // Round 9221 (w2): the counts beside them were built by sticking a number in front of a plural, so one note
+    // read "1 notes" and one word "1 words". The count line asks for the singular it needs.
+    "One note": ["एक नोट", "એક નોંધ"],
+    "{n} notes": ["{n} नोट", "{n} નોંધ"],
+    "One word": ["एक शब्द", "એક શબ્દ"],
+    "{n} words": ["{n} शब्द", "{n} શબ્દ"]
   });
   (function () {
     var row = $("notesMoreRow"); if (!row || !row.parentNode) return;
@@ -35320,7 +35326,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var words = 0, longId = null, longWords = -1;
       ids.forEach(function (k) { var w = notes[k].trim().split(/\s+/).length; words += w; if (w > longWords) { longWords = w; longId = k; } });
       var longTitle = (longId && typeof titleFor === "function" ? titleFor(longId) : "") || longId || "";
-      line.textContent = ids.length + " " + T("notes") + " · " + words + " " + T("words") + (longTitle ? " · " + T("Longest") + ": " + longTitle.slice(0, 40) : "");
+      line.textContent = window.__vpCountLine("One note", "{n} notes", ids.length, { n: ids.length }) + " · " + window.__vpCountLine("One word", "{n} words", words, { n: words }) + (longTitle ? " · " + T("Longest") + ": " + longTitle.slice(0, 40) : "");
     }
     var baseNotesSaveGl = notesSave;
     notesSave = function () { var r = baseNotesSaveGl(); notesGlanceRender(); return r; };
@@ -52344,7 +52350,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var first382 = arr382[0];
         var r382 = document.createElement("div"); r382.className = "row"; r382.style.marginTop = "8px";
         var b382 = document.createElement("button"); b382.type = "button"; b382.className = "chip"; b382.style.textAlign = "left";
-        b382.textContent = "\uD83D\uDCDD " + (titleFor(id) || id) + " - " + fmt(first382.t) + " (" + arr382.length + " " + T("notes") + ")";
+        b382.textContent = "\uD83D\uDCDD " + (titleFor(id) || id) + " - " + fmt(first382.t) + " (" + window.__vpCountLine("One note", "{n} notes", arr382.length, { n: arr382.length }) + ")";
         b382.setAttribute("aria-label", T("Open this video at its first note") + ": " + (titleFor(id) || id));
         b382.addEventListener("click", function () {
           var t382 = Math.max(0, Math.floor(Number(first382.t) || 0));
