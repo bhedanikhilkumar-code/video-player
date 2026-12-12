@@ -23710,7 +23710,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         if (Math.floor(v.secs) > 0) tParts3484.push(fmtWatch(v.secs));
         if (v.plays) tParts3484.push(v.plays + " " + (v.plays === 1 ? T("play") : T("plays")));
         if (!tParts3484.length) tParts3484.push(T("No watching"));
-        lines.push((i + 1) + ". " + v.title + " · " + tParts3484.join(" · "));
+        lines.push((i + 1) + ". " + String(v.title).replace(/\s+/g, " ") + " · " + tParts3484.join(" · "));
         lines.push("   https://youtu.be/" + v.id);
       });
     }
