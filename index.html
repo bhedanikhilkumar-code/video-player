@@ -10937,7 +10937,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       }
     } catch (e) {}
     setTimeout(function () {
-      try { el.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); } catch (e) { el.scrollIntoView(); }
+      if (window.vpLandOn) window.vpLandOn(el, true);
+      else { try { el.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} } }
       el.classList.remove("vp-find-flash"); void el.offsetWidth; el.classList.add("vp-find-flash");
       setTimeout(function () { el.classList.remove("vp-find-flash"); }, 2400);
     }, 80);
@@ -80533,6 +80534,27 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   }
   function toggle(id) { setState(id, !isCollapsed(id), true); save(); if (window.__vpSecRefresh) window.__vpSecRefresh(); }
   window.vpExpandSection = function (id) { if (isCollapsed(id)) setState(id, false, false); };
+  // Round 9168: the finder, What's new, the tips card and the watch-time chip each unfolded a section
+  // and then scrolled in the same turn, so the scroll was measured on the layout from before the unfold
+  // and the reader landed past the control they picked. Round 9167 fixed one copy of that jump; this is
+  // the one function all of them call, so the next copy cannot drift back.
+  window.vpLandOn = function (el, unfolded) {
+    if (!el) return;
+    function inView() {
+      var r = el.getBoundingClientRect();
+      var h = window.innerHeight || 0;
+      return r.height > 0 && r.top >= 0 && r.bottom <= h;
+    }
+    function scrollOnce(again) {
+      try { el.scrollIntoView({ behavior: (again || window.vpReducedMotion()) ? "auto" : "smooth", block: "center" }); }
+      catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+    }
+    scrollOnce(false);
+    if (!unfolded) return;
+    [200, 500, 1000, 1600].forEach(function (delay) {
+      setTimeout(function () { if (!inView()) scrollOnce(true); }, delay);
+    });
+  };
   function setup(id, keepSel) {
     var sec = document.getElementById(id); if (!sec) return;
     var keep = sec.querySelector(keepSel); if (!keep) return;
@@ -80831,18 +80853,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
           function scrollOnce(again) {
             try { el.scrollIntoView({ behavior: (again || window.vpReducedMotion()) ? "auto" : "smooth", block: "center" }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
           }
-          scrollOnce(false);
+          if (window.vpLandOn) window.vpLandOn(el, unfolded);
+          else scrollOnce(false);
           el.classList.remove("vp-find-flash"); void el.offsetWidth; el.classList.add("vp-find-flash");
           setTimeout(function () { el.classList.remove("vp-find-flash"); }, 2400);
-          // Round 9167: a row inside a folded section unfolds it on the way, and unfolding moves
-          // everything below it - the scroll above was measured on the layout from before that, so the
-          // reader landed past the control they picked. Check where the control actually is once the
-          // layout stops moving, and put it back in the middle if it is not in view.
-          if (unfolded) {
-            [200, 500, 1000, 1600].forEach(function (delay) {
-              setTimeout(function () { if (!inView()) scrollOnce(true); }, delay);
-            });
-          }
         }, 80);
       };
     }
@@ -84654,7 +84668,8 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     var el = document.getElementById("statsBox") || document.getElementById("lhStats");
     if (!el) return;
     setTimeout(function () {
-      try { el.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); } catch (e) { el.scrollIntoView(); }
+      if (window.vpLandOn) window.vpLandOn(el, true);
+      else { try { el.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} } }
       el.classList.remove("vp-find-flash"); void el.offsetWidth; el.classList.add("vp-find-flash");
       setTimeout(function () { el.classList.remove("vp-find-flash"); }, 2400);
     }, 80);
@@ -85275,7 +85290,8 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
       }
     } catch (e) {}
     setTimeout(function () {
-      try { el.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); } catch (e) { el.scrollIntoView(); }
+      if (window.vpLandOn) window.vpLandOn(el, true);
+      else { try { el.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} } }
       el.classList.remove("vp-find-flash"); void el.offsetWidth; el.classList.add("vp-find-flash");
       setTimeout(function () { el.classList.remove("vp-find-flash"); }, 2400);
     }, 80);

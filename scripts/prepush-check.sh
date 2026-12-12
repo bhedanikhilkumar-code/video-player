@@ -15,6 +15,8 @@
 # Three rules, and nothing else:
 #   1. base      origin/main must still be the commit the patch was applied on. A patch applied to an
 #                older tree and pushed against a newer main is how a lane silently reverts someone else.
+#                The guarantee ends at the push: main can move again before the merge, and a merge whose
+#                first parent is the newer main is fine as long as it contains the base this checked.
 #   2. changed   the changed set is the working tree against origin/main, plus a branch ahead of it, plus
 #                untracked files. An empty set fails: a gate that checks nothing passes everything.
 #   3. authored  every line the diff removes, in every changed file, must appear in a patch script. A
