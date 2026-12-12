@@ -1736,6 +1736,10 @@ html.low-fx .btn { background: var(--teal) !important; box-shadow: none !importa
    darkening and left white labels at 4.13:1 on #3a8a77. Same specificity, both !important, so source order decided;
    the combination now keeps the high-contrast colour it was always meant to have. */
 html.high-contrast.low-fx .btn { background: #1d5a4b !important; }
+/* Round 8348: controls inside a section body draw their ring at outline-offset 0, on their own fill - fine for a white
+   button, invisible for a teal one. #dlInfoBtn measured 2.01:1 that way. Its ring now runs inside its own edge in
+   white, which no ancestor clip can reach and which reads at 5:1 against the teal. */
+#dlInfoBtn:focus-visible { outline-color: #fff !important; outline-offset: -4px !important; }
 html.low-fx .chip, html.low-fx .lib-open, html.low-fx .input-row input, html.low-fx .dl-sel,
 html.low-fx .dl-trim input, html.low-fx .pl-save input, html.low-fx .lib-search input,
 html.low-fx input[type=file], html.low-fx .report-text {
