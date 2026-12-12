@@ -599,11 +599,14 @@ real row can produce, and it goes red when the row is removed. This sits next to
 the coverage-gate rule as the same concern from opposite ends: the gate finds a
 key with no row, this finds a pin that cannot see one.
 
-**When a chip and a line describe the same empty screen, check that they name
-the same cause.** A library search scoped to Favourites said "Nothing matches. Try
-another word." while the Search all lists chip beside it led straight to three
-matches in another list - the word was right and the scope was the reason, so the
-box blamed the person's typing. The chip had been added for exactly that state and
-guarded against promising nothing; the sentence was never updated, and the two
-disagreed about the same screen. This sits with the true-sentence rule: a sentence
-can be true of one condition and attached to another.
+**A line and a chip on the same empty screen must name the same cause, and the
+cause a line should name is whichever thing would actually change the screen if the
+person did what it says.** A library search scoped to Favourites said "Nothing
+matches. Try another word." while the Search all lists chip beside it led straight
+to three matches in another list - the word was right and the scope was the reason,
+so the box blamed the person's typing. The stronger case proves why naming "a"
+cause is not enough: scoped to Favourites with Only rated on, the line blamed the
+filter, and turning the filter off showed nothing - the scope was the reason all
+along. Following the advice changed nothing, which is the test. This sits with the
+true-sentence rule: a sentence can be true of one condition and attached to
+another.
