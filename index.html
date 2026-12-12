@@ -5085,6 +5085,22 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "to": ["से", "થી"],
     "up to": ["अधिकतम", "વધુમાં વધુ"]
   });
+  // Round 9169 (w2): the finder's settings rows read English on a Hindi or Gujarati phone. The palette
+  // shows T(title), and T() reads TR_MSG - but these titles only ever existed in the selector-keyed label
+  // table, which T() never reads, so the row said "Moving background (slow drifting colours)" in the
+  // middle of a Gujarati list. The words below are the app's own: the same Hindi and Gujarati the control
+  // the row points at already shows.
+  Object.assign(TR_MSG, {
+    "Larger text": ["बड़ा अक्षर", "મોટું અક્ષર"],
+    "High contrast (solid colors, strong borders)": ["हाई कंट्रास्ट (सादे रंग, मजबूत बॉर्डर)", "હાઈ કોન્ટ્રાસ્ટ (સાદા રંગો, મજબૂત બોર્ડર)"],
+    "Low-end mode (lighter effects for slow phones)": ["लो-एंड मोड (धीमे फ़ोन के लिए हल्के इफ़ेक्ट)", "લો-એન્ડ મોડ (ધીમા ફોન માટે હળવા ઇફેક્ટ)"],
+    "Resume when I come back": ["वापस आने पर फिर चलाएं", "પાછો આવું ત્યારે ફરી ચલાવો"],
+    "Moving background (slow drifting colours)": ["चलती पृष्ठभूमि (धीरे बहते रंग)", "ચાલતી પૃષ્ઠભૂમિ (ધીમે વહેતાં રંગો)"],
+    "Reset to default": ["डिफ़ॉल्ट पर रीसेट करें", "ડિફોલ્ટ પર રીસેટ કરો"],
+    "Problem report preview": ["समस्या रिपोर्ट का पूर्वावलोकन", "આ ભરવા રિપોર્ટ કૉપી કે ઈમેલથી મોકલો દબાવો, પછી શું થયું તે લખો."],
+    "Send by email": ["ईमेल से भेजें", "ઈમેલથી મોકલો"],
+    "Copy report": ["रिपोर्ट कॉपी", "રિપોર્ટ કોપી કરો"],
+  });
   function T(s) { var lg = prefs.lang; if (lg !== "hi" && lg !== "gu") return s; var row = (typeof TR_MSG !== "undefined") ? TR_MSG[s] : null; return row ? row[lg === "hi" ? 0 : 1] : s; }
   // Round 234 fix: the 'done by' clocks (Watch later, playlists, favourites, Continue watching)
   // showed only a time, so a list that would run past midnight read 'done by 4:00 PM' as if it
