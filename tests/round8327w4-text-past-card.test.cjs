@@ -20,8 +20,11 @@
 //   the selector (#aroundCard .ar-b is (1,1,0); html body .ar-b is (0,1,3) and loses). Two rules below carry an id or
 //   !important for that reason and the CSS comment names the rule each one is overriding.
 //
-// One offender is out of this round's lane and stays: #sleepPillOff, 4px past the body edge inside the floating sleep
-// pill, whose anchor worker 8 owns. It is excluded by id and named in the run line, not silenced.
+// No exclusions. This sweep used to exclude #sleepPillOff (4px past the body edge inside the floating sleep pill, whose
+// anchor worker 8 owned at the time) and named it in the run line instead of asserting it. Worker 8 fixed that row in
+// #1513 - below 200px the pill takes the screen width and wraps, 144x93, with its buttons inside the viewport - so the
+// exclusion is gone and the pill is swept like everything else. Dropping the exclusion is not evidence the class was
+// covered; it means the one known-bad row is now expected to pass.
 const assert = require('node:assert');
 
 require('./round538-harness.cjs')(async ({ p }) => {
@@ -50,18 +53,14 @@ require('./round538-harness.cjs')(async ({ p }) => {
       const rects = Array.from(rg.getClientRects()).filter((x) => x.width > 0.5);
       const textRight = rects.length ? Math.max(...rects.map((x) => x.right)) : b.right;
       const over = Math.round(Math.max(b.right, textRight) - ci.right);
-      if (over > 1) out.push({ el: nm(e), over, inPill: !!e.closest('#sleepPill'), txt: (e.textContent || '').trim().slice(0, 26) });
+      if (over > 1) out.push({ el: nm(e), over, txt: (e.textContent || '').trim().slice(0, 26) });
     }
     return { scanned, out };
   });
 
-  const mine = r.out.filter((x) => !x.inPill);
-  const pill = r.out.filter((x) => x.inPill);
   assert.ok(r.scanned > 400, 'expected a wide scan, scanned only ' + r.scanned);
-  assert.deepStrictEqual(mine.map((x) => x.el + ' +' + x.over + 'px "' + x.txt + '"'), [], 'text running past its clipping box at 160px');
-  assert.ok(pill.length <= 1, 'the sleep pill gained offenders: ' + JSON.stringify(pill));
+  assert.deepStrictEqual(r.out.map((x) => x.el + ' +' + x.over + 'px "' + x.txt + '"'), [], 'text running past its clipping box at 160px');
 
-  console.log('PASS round8327: ' + r.scanned + ' text elements scanned at 160px, none past its clipping box'
-    + (pill.length ? '; out of lane and unchanged: ' + pill.map((x) => x.el + ' +' + x.over + 'px').join(', ') : ''));
+  console.log('PASS round8327: ' + r.scanned + ' text elements scanned at 160px, none past its clipping box, no exclusions');
   process.exit(0);
 }).catch((e) => { console.error(e); process.exit(1); });
