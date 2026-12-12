@@ -21516,13 +21516,21 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // day before it. dayAgo steps whole calendar days from local midnight.
   function dayAgo(n) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return d; }
   window.__vpDayAgo7622 = dayAgo;
+  // Round 8543: one place for the kept window's boundary. It was computed in eight places - the trim,
+  // the since count, the insights average, the best day, weekend and day chart notes, the last month
+  // line and the saved file's month section - and they had already drifted: the trim kept today and the
+  // 99 days before it while the notes and the since count compared against the 100th. One function, so
+  // they cannot disagree again, and it steps calendar days (round 7622) so a clock change cannot move
+  // the boundary by a day.
+  window.__vpWindowCut8543 = function () { return dayKey(dayAgo(99)); };
+  window.__vpInWindow8543 = function (k) { return !!k && k >= window.__vpWindowCut8543(); };
   function pruneDays() {
     // Round 8510 fix: the kept window was the cut day plus the 100 days after it - 101 calendar days -
     // while every line that names it says "the last 100 days". A long history read "101 days with
     // watching in the last 100 days" on the since line, and round 3480 had pinned that count to the
     // window it names. The trim keeps exactly the last 100 days now, today included, so the count,
     // the average and the sentence all cover the same days.
-    var cut = dayKey(dayAgo(99));
+    var cut = window.__vpWindowCut8543();
     Object.keys(stats.days).forEach(function (k) { if (k < cut) delete stats.days[k]; });
     // Round 3409 fix 2: an install that already had history has no first day recorded, and the
     // first tick after this change would have stamped today as the start of watching. The
@@ -21861,7 +21869,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (lmEl) {
       lmEl.hidden = true; lmEl.textContent = "";
       var lmNow = new Date(), lmStart = new Date(lmNow.getFullYear(), lmNow.getMonth() - 1, 1), lmP = dayKey(lmStart).slice(0, 7);
-      var lmFirst = dayKey(lmStart), lmCut = dayKey(dayAgo(100));
+      var lmFirst = dayKey(lmStart), lmCut = window.__vpWindowCut8543();
       if (hasAny && stats.firstDay && stats.firstDay <= lmFirst && lmFirst >= lmCut) {
         var lmSecs = 0, lmDays = 0;
         Object.keys(stats.days).forEach(function (k) { if (k.slice(0, 7) === lmP) { var v = Math.floor(stats.days[k] || 0); if (v > 0) { lmSecs += v; lmDays++; } } });
@@ -21954,7 +21962,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           // - the same window round 3409 named on "Watching since" and round 7532 fixed on the daily
           // average. When the first tracked day is older than the kept window the line says which
           // window it means, so the superlative is not a claim about days the device no longer has.
-          if (stats.firstDay && stats.firstDay < dayKey(dayAgo(100))) bestEl.textContent += " \u00b7 " + T("in the last 100 days");
+          if (stats.firstDay && !window.__vpInWindow8543(stats.firstDay)) bestEl.textContent += " \u00b7 " + T("in the last 100 days");
         } else bestEl.hidden = true;
       }
     }
@@ -22052,7 +22060,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // 100-day trim that is only part of the history - while the since, daily average, best day
         // and insights lines beside it all say which window they cover. It names the window too,
         // with the same words.
-        var wendNote7631 = (stats.firstDay && stats.firstDay < dayKey(dayAgo(100))) ? " \u00b7 " + T("in the last 100 days") : "";
+        var wendNote7631 = (stats.firstDay && !window.__vpInWindow8543(stats.firstDay)) ? " \u00b7 " + T("in the last 100 days") : "";
         statsItems3464(wendEl, "", [nb3463(T("Weekend vs weekday")) + ": " + nb3463(wpct === 0 ? T("about the same") : (wpct > 0 ? "+" : "") + wpct + "%"), weSide2, wdSide2 + nb3463(wendNote7631)], " \u00b7 ");
       } else wendEl.textContent = "";
     }
@@ -22067,7 +22075,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // device with a long history read "101 days tracked in the last 100 days". The count covers the window
       // it names now, and the window note appears only when the first day really is older than what the
       // device keeps - not when the first day simply held less than a second.
-      var sinceCut = dayKey(dayAgo(100));
+      var sinceCut = window.__vpWindowCut8543();
       var firstK = "", sinceN = 0;
       // Round 7591 fix: this counted the days after the cut while pruneDays() keeps the cut day
       // itself, so the first day the device still holds was left out of the count - the CSV listed
@@ -22852,7 +22860,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // says where it starts, so a part month is never read as a full one.
     if (typeof TR_MSG === "object") Object.assign(TR_MSG, { "By month": ["\u092e\u0939\u0940\u0928\u0947 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0aae\u0ab9\u0abf\u0aa8\u0abe \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"], "(so far)": ["(\u0905\u092c \u0924\u0915)", "(\u0a85\u0aa4\u0acd\u0aaf\u0abe\u0ab0 \u0ab8\u0ac1\u0aa7\u0ac0)"] });
     if (typeof TR_MSG === "object") Object.assign(TR_MSG, { "Chapter {t} is past the end of this file, so it plays from the end.": ["\u0905\u0927\u094d\u092f\u093e\u092f {t} \u0907\u0938 \u095e\u093c\u093e\u0907\u0932 \u0915\u0947 \u0905\u0902\u0924 \u0938\u0947 \u0906\u0917\u0947 \u0939\u0948, \u0907\u0938\u0932\u093f\u090f \u092f\u0939 \u0905\u0902\u0924 \u0938\u0947 \u091a\u0932\u0947\u0917\u093e.", "\u0aaa\u0acd\u0ab0\u0a95\u0ab0\u0aa3 {t} \u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aa8\u0abe \u0a85\u0a82\u0aa4\u0aa5\u0ac0 \u0a86\u0a97\u0ab3 \u0a9b\u0ac7, \u0aa4\u0ac7\u0aa5\u0ac0 \u0aa4\u0ac7 \u0a85\u0a82\u0aa4\u0aa5\u0ac0 \u0a9a\u0abe\u0ab2\u0ab6\u0ac7."] });
-    var byMon = {}, monCut = dayKey(dayAgo(100)), monFirst = stats.firstDay || "";
+    var byMon = {}, monCut = window.__vpWindowCut8543(), monFirst = stats.firstDay || "";
     Object.keys(stats.days).forEach(function (k) {
       var v = Math.floor(stats.days[k] || 0); if (v <= 0) return;
       var mp = k.slice(0, 7);
@@ -34278,7 +34286,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // drops anything older than 100 days - so past that point every bar covers a window the heading
       // never named, while the daily average, best day, weekend line and insights line beside it all
       // say "in the last 100 days". It says it too, in the same words, and only when days were dropped.
-      var wdayNote8507 = (stats.firstDay && stats.firstDay < dayKey(dayAgo(100))) ? " \u00b7 " + T("in the last 100 days") : "";
+      var wdayNote8507 = (stats.firstDay && !window.__vpInWindow8543(stats.firstDay)) ? " \u00b7 " + T("in the last 100 days") : "";
       lab.textContent = T("Watch time by weekday") + " (" + T("average per day") + ")" + wdayNote8507;
       box.innerHTML = "";
       var aria = [];
@@ -83123,8 +83131,7 @@ html.low-fx :focus-visible { box-shadow: none !important; }
         // minute each and 6 outside at an hour each read "10 min in the last 100 days" where the days
         // the note names average one minute. The keys are cut to the window before they are counted, at
         // the same cut pruneDays and the since line use (round 8510: today and the 99 days before it).
-        var insCutD8533 = (window.__vpDayAgo7622 || function (n) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return d; })(99);
-        var insCut8533 = insCutD8533.getFullYear() + "-" + String(insCutD8533.getMonth() + 1).padStart(2, "0") + "-" + String(insCutD8533.getDate()).padStart(2, "0");
+        var insCut8533 = (window.__vpWindowCut8543 ? window.__vpWindowCut8543() : (function () { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 99); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })());
         var keys = Object.keys(s.days).filter(function (k) { return Math.floor(s.days[k] || 0) > 0 && k >= insCut8533; });
         if (keys.length) {
           var sum = 0;
