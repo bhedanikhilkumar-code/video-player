@@ -2,11 +2,16 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=r
 const assert=require('node:assert/strict');
 require('./round538-harness.cjs')(async({p,c,errors})=>{
 // Round 8624: a queued link that came back empty says so on every surface, and the queue keeps a route open.
+// Round 9056: this guard had been red on main since 8676. That round reversed 8622's "disable the Retry for an empty
+// body" and rewrote 8622's own header to say so, but this test kept the old expectation, so the suite carried a red
+// guard that contradicted 8677 - which asserts the same Retry is live. Nothing in the app changed here: the
+// expectation moved to the behaviour 8676 established, and the rest of this test still holds as written.
 // 8622 fixed the local recovery card for a typed link; this drives the queued form and pins that the queue's
 // own surfaces already agree with it. Pinned, not fixed, because nothing here is false.
 // The surfaces checked, all on a queued link that answers 200 with a zero-byte body:
 //   - the player line, which names the empty body;
-//   - the local recovery card, which names it in the same words and has its Retry off;
+//   - the local recovery card, which names it in the same words and keeps a Retry, which round 8676 made live for
+//     this state: the bytes behind an address can change, which is the whole reason a link keeps a Retry;
 //   - the queue's recovery card, which counts down to the next link instead of claiming the link could not play;
 //   - the toast region, which stays silent rather than announcing a failure;
 // then the queue advances to a link whose transfer is cut, and both surfaces switch to that link's own sentence.
@@ -40,7 +45,7 @@ assert.equal(empty.empty,'1','the app knows its body came back empty');
 assert.match(empty.line,/came back empty/,'the player line names the empty body ('+empty.line+')');
 assert.match(empty.lcard,/came back empty/,'the card names it in the same words ('+empty.lcard+')');
 assert.doesNotMatch(empty.lcard,/host may also block|could not be played/,'and neither blames the format or the host ('+empty.lcard+')');
-assert.equal(empty.lretry,'off','the card does not offer a Retry that cannot change the answer');
+assert.equal(empty.lretry,'on','the card keeps the Retry round 8676 made live, because a host can answer differently');
 assert.doesNotMatch(empty.qmsg,/could not play/,'the queue card does not call the empty link one that could not play ('+empty.qmsg+')');
 assert.match(empty.qmsg,/Next media link in/,'it counts down to the next link, which is the route that works ('+empty.qmsg+')');
 assert.doesNotMatch(empty.toast,/could not play|failed/,'and no toast announces a failure that did not happen ('+empty.toast+')');
