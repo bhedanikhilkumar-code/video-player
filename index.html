@@ -1778,6 +1778,12 @@ html.low-fx .fx-bars, html.low-fx .fx-sheen, html.low-fx .fx-progress { display:
   background: linear-gradient(180deg, rgba(95,95,112,.55), rgba(70,70,86,.45));
   box-shadow: inset 0 1px 4px rgba(0,0,0,.5);
 }
+/* Round 8346: the dark off track sat 1.44:1 against the card, so the switch's extent could not be seen even though
+   its thumb read at 9.2:1. Brightening the fill to 3:1 would flatten the thumb to 3.9:1, so the edge carries the
+   boundary instead - the same device the high-contrast theme uses on the thumb. */
+:root[data-theme="dark"] .dl-chk input[type="checkbox"]:not(:checked) {
+  border-color: rgba(190,190,205,.55);
+}
 :root[data-theme="dark"] .dl-chk input[type="checkbox"]::before {
   background: linear-gradient(180deg, #f4f4fa, #cfcfda);
   box-shadow: 0 2px 7px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.7);
