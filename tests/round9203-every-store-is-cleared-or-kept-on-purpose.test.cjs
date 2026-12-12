@@ -1,0 +1,63 @@
+// Round 9203: every store the code touches is either cleared by Reset to default or kept on purpose.
+//
+// Reset to default promises settings go back to defaults and says lists, history and stats stay. A store the
+// code writes that is in neither list is a store nobody decided about: it survives a reset nobody meant to
+// spare, or it is cleared by a list that never knew it existed. Rounds 229, 238, 282, 6013, 8156 and 8212 each
+// found one of those by hand. This asks it of the code: list the storage keys the code touches, and require
+// each to be in the reset's own list or in the kept list below with the reason it stays.
+//
+// Read 20 stores outside the reset. One was wrong - the review reminder schedule, a choice the person made -
+// and joins the reset. The other 19 are what the person keeps: their library, notes, ratings, tags, photos,
+// chapters, archive, downloads and stats, plus four records of actions already taken.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+const lines = src.split('\n');
+const at = lines.findIndex((l) => l.trim().startsWith('var KEYS = ["vp-prefs.v1"'));
+assert.ok(at > 0, 'the reset list was found');
+let end = at;
+while (lines[end].indexOf('];') < 0) end++;
+const reset = new Set([...lines.slice(at, end + 1).join('\n').matchAll(/"(vp-[A-Za-z0-9._-]+)"/g)].map((m) => m[1]));
+assert.ok(reset.size > 40, 'the reset list was read (' + reset.size + ' stores)');
+
+const touched = new Set();
+for (const m of src.matchAll(/localStorage\.(?:getItem|setItem|removeItem)\(\s*["'](vp-[A-Za-z0-9._-]+)["']/g)) touched.add(m[1]);
+assert.ok(touched.size > 20, 'the stores the code touches were read (' + touched.size + ')');
+
+// What Reset to default leaves alone, and why. An entry whose store is now cleared fails below, so a reason
+// cannot outlive the store it was written for.
+const KEPT = new Map([
+  ['vp-archive388.v1', 'the archive holds what the person put there'],
+  ['vp-backup-last.v1', 'when the last backup was made - a record of an action, not a setting'],
+  ['vp-chanmap.v1', 'the channel names the person typed'],
+  ['vp-chapters-embedded.v1', 'chapters read back from the media files themselves'],
+  ['vp-chapters.v1', 'the chapter lists the person made'],
+  ['vp-dl-hist', 'the download history'],
+  ['vp-goal-cheer.v1', 'which goal was already celebrated'],
+  ['vp-lastrestore.v1', 'the record of the last restore'],
+  ['vp-library.v1', 'the library lists and history'],
+  ['vp-lploops.v1', 'the practice loops the person set on their own files'],
+  ['vp-media-shelf346.v1', 'the media files added to the shelf'],
+  ['vp-notes.v1', 'the notes the person wrote'],
+  ['vp-rate.v1', 'the star ratings'],
+  ['vp-remind517.v1', 'the reminders already sent'],
+  ['vp-sleep-clock.v1', 'the running sleep timer, which ends on its own'],
+  ['vp-stats.v1', 'the watch stats'],
+  ['vp-tags.v1', 'the tags the person wrote'],
+  ['vp-vnotes.v1', 'the timestamped notes on videos'],
+  ['vp-vphotos.v1', 'the photos attached to videos'],
+]);
+
+const undecided = [...touched].filter((k) => !reset.has(k) && !KEPT.has(k)).sort();
+assert.deepEqual(undecided, [], 'every store the code touches is cleared by Reset to default or kept with a reason: ' + undecided.join(', '));
+
+const stale = [...KEPT.keys()].filter((k) => reset.has(k)).sort();
+assert.deepEqual(stale, [], 'a kept store that the reset now clears is a reason outliving its store: ' + stale.join(', '));
+
+// The review reminder schedule was the one that was wrong: it is a choice, and the reset clears it now.
+assert.ok(reset.has('vp-review.v1'), 'the review reminder schedule is cleared by Reset to default');
+
+console.log('PASS every store the code touches is cleared by the reset or kept with a reason');
