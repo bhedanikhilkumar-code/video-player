@@ -608,6 +608,17 @@ main for exactly that reason, one after a total line changed "2 videos" to
 "2 YouTube videos" and one after a streak became "day goal streak". Fix the pin in
 the same commit as the sentence.
 
+The rule was broken by the very rounds that created the problem. Rounds 8431 and
+8432 replaced the no-match sentence in the library search, and neither grepped the
+tests for the words it removed. Three pins went red on main behind them - 5551,
+5554 and 5557 - and stayed red for hours until three separate regression sweeps
+found them, one at a time. The rule as written already covered this; what failed
+was applying it in the round that changed the sentence. So: a sentence change is
+not finished until the old words have been grepped and every hit run, and a sweep
+that finds one stale pin greps for the whole sentence rather than stopping at the
+first red - the second and third were found only because the first sent someone
+looking.
+
 **A round that adds or changes a translation key runs the coverage gate before
 merging, and names it in the report.** A key changed in English went to main with
 the gate red, so that sentence read English on a Hindi or Gujarati phone until
