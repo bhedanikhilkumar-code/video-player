@@ -20382,6 +20382,19 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
             }
           } catch (eEmb8248) {}
           try {
+            // Round 8247: the shelf rode the raw-key path, so a backup row the shelf cannot show landed in the store
+            // and sat there until the next archive action rewrote it - the shelf showed fewer entries than the store
+            // held, and the storage card counted rows nobody could see. The same cleaner the load uses runs here.
+            var archRaw8247 = localStorage.getItem("vp-archive388.v1");
+            if (archRaw8247 !== null && window.__vpArchClean388) {
+              var archParsed8247 = JSON.parse(archRaw8247);
+              var archClean8247 = window.__vpArchClean388(archParsed8247);
+              if (Array.isArray(archParsed8247) && archClean8247.length !== archParsed8247.length) {
+                localStorage.setItem("vp-archive388.v1", JSON.stringify(archClean8247));
+              }
+            }
+          } catch (eArch8247) {}
+          try {
             var chAfter7642 = JSON.parse(localStorage.getItem("vp-chapters.v1") || "null");
             var chFile7642 = window.__vpCleanChapters3301(s["vp-chapters.v1"]); /* Round 8220: count the file chapters this cleaner accepts, not the raw file, so a file whose rows cannot be shown is not counted as restored. */
             if (chAfter7642 && typeof chAfter7642 === "object" && !Array.isArray(chAfter7642) && chFile7642 && typeof chFile7642 === "object" && !Array.isArray(chFile7642)) {
@@ -56624,7 +56637,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Show or hide the archived shelf": ["संग्रहीत शेल्फ दिखाएं या छिपाएं", "સંગ્રહિત શેલ્ફ બતાવો કે છુપાવો"]
   });
   var archData388 = [];
-  try { var aRaw388 = JSON.parse(localStorage.getItem("vp-archive388.v1") || "null"); if (Array.isArray(aRaw388)) archData388 = aRaw388.filter(function (x) { return x && validItem(x); }).slice(0, 200); } catch (e) {}
+  // Round 8247: one cleaner for the shelf, so the load and the backup import agree on what an entry is.
+  window.__vpArchClean388 = function (v) {
+    if (!Array.isArray(v)) return [];
+    return v.filter(function (x) { return x && validItem(x); }).slice(0, 200);
+  };
+  try { var aRaw388 = JSON.parse(localStorage.getItem("vp-archive388.v1") || "null"); if (Array.isArray(aRaw388)) archData388 = window.__vpArchClean388(aRaw388); } catch (e) {}
   function saveArch388() { /* Round 7449: the archive write reports itself, so the chips that claim an archive change can wait for it. */ try { localStorage.setItem("vp-archive388.v1", JSON.stringify(archData388)); return true; } catch (e) { if (typeof storageWarn === "function") storageWarn(); return false; } }
   function archIdx388(id) { for (var ai = 0; ai < archData388.length; ai++) if (archData388[ai].id === id) return ai; return -1; }
   var archOpen388 = false;
