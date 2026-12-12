@@ -551,7 +551,12 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
      and the video has to fill it. Chrome forces the fullscreen element's own box to the screen, which is why the
      video filled it when the video was the fullscreen element; the two boxes between the wrapper and the video
      need the same treatment, and the video's height has to win over the inline height the local player writes for
-     its zoom feature, which is the one !important here. */
+     its zoom feature, which is the one !important here.
+     The phone size is the only check that counts here, and it is why the !important exists: a large viewport hid
+     the failure, because max-height clamped the video to the viewport there and the box looked right at 1280x720
+     while a 390-wide screen gave a 390x219 video at the top of the screen. Whenever a fix changes how something
+     fills a container, measure it at phone width - a defect a large viewport masks is the kind that ships, because
+     whoever wrote it was looking at a large viewport. */
   #lpFullWrap { display: block; }
   #lpFullWrap:fullscreen, #lpFullWrap:-webkit-full-screen { display: block; margin: 0; padding: 0; border: 0; background: #000; overflow: hidden; }
   #lpFullWrap:fullscreen > div:has(#lpVideo), #lpFullWrap:-webkit-full-screen > div:has(#lpVideo) { width: 100%; height: 100%; max-height: none; margin: 0; }
