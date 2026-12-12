@@ -57,6 +57,16 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   assert.equal(await rows(), 1, 'tag:alpha shows the tagged row (' + await rows() + ')');
   assert.match(await msg(), /Showing 1 of 3 matching rows/, 'and the count says so (' + await msg() + ')');
 
+  // Round 8975: under a scope that does not hold the tagged row, the hint stays out - tag:alpha under
+  // that scope answers "Nothing in this list", the second empty screen the sentence exists to avoid.
+  await p.evaluate(() => { const b = document.querySelector('#libScope button[data-scope="hist"]'); if (b) b.click(); });
+  await type('alpha');
+  const scopedMsg = await msg();
+  assert.doesNotMatch(scopedMsg, /tag:/, 'a scope without the tagged row gets no tag hint (' + scopedMsg + ')');
+  await p.evaluate(() => { const b = document.querySelector('#libScope button[data-scope="all"]'); if (b) b.click(); });
+  await type('alpha');
+  assert.match(await msg(), /try tag:alpha/, 'and the hint comes back under All (' + await msg() + ')');
+
   // A chip that hides rows is not the cause of a tag-only miss: turning it off would still show nothing,
   // so the miss keeps the tag sentence rather than blaming the chip for it.
   await p.evaluate(() => { const b = document.getElementById('favShortsBtn'); if (b) b.click(); });
