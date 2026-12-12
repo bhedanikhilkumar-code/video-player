@@ -74812,6 +74812,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // so the queue asks for the line to be worked out again.
   window.__vpFailLineRefresh5798 = function () { if (vid.error) failLine5570(); };
   document.addEventListener("vp-youtube-selected",function(){localSessionOwned443=false;vid.pause(); if(session) {session.metadata=null;session.playbackState="none";["play","pause","previoustrack","nexttrack","seekbackward","seekforward","seekto"].forEach(function(n){mediaAction(n,null);});}});
+  // Round 9268: the files that have already been told where they came back to, for this page session only.
+  var resumeSaid8812 = {};
   vid.addEventListener("loadedmetadata", function () {
     var lk7547 = lpLoopKey7547(), lm7547 = lk7547 ? lpLoops7547()[lk7547] : null;
     if (lm7547 && typeof lm7547.a === "number" && typeof lm7547.b === "number" && vid.duration > 0 && lm7547.b <= vid.duration + 0.5) {
@@ -74846,7 +74848,15 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       // resume offers: the note takes you to the place, the Undo takes you back to the start.
       if (lenR8812 && window.__vpPosUsable8215(t, lenR8812)) {
         vid.currentTime = t;
-        toastUndo(T("Back at {t} - the place you left this file.").replace("{t}", lfmt(t)), function () { try { vid.currentTime = 0; } catch (e) {} });
+        // Round 9268: the note was said on every open, so a person switching between two half-watched files heard
+        // it every time. It is said once per file per page session - the first time that file comes back - because
+        // its whole job is to show that the app remembers, and after that it is the person's own habit. The place
+        // itself is still applied on every open; only the words are once. Nothing is stored, so a reload starts
+        // the page session again.
+        if (!resumeSaid8812[posKey]) {
+          resumeSaid8812[posKey] = 1;
+          toastUndo(T("Back at {t} - the place you left this file.").replace("{t}", lfmt(t)), function () { try { vid.currentTime = 0; } catch (e) {} });
+        }
       }
       else if (!lenR8812 && typeof t === "number" && isFinite(t) && t > 0) vid.dataset.pendingRestore8812 = "auto:" + t;
     } catch (e) {}
