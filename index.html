@@ -34300,6 +34300,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "Collection loaded. Queue playback stopped. Pick a queued link to play.": ["कलेक्शन लोड हुआ. कतार का प्लेबैक रुका. चलाने के लिए कतार की कोई लिंक चुनें.", "કલેક્શન લોડ થયું. કતારનું પ્લેબૅક અટક્યું. ચલાવવા માટે કતારની કોઈ લિંક પસંદ કરો."],
     "One more kind of saved data restored.": ["और एक तरह का सेव डेटा", "અને એક પ્રકારનો સાચવેલો ડેટા"],
     "and {n} more kinds of saved data": ["और {n} तरह का सेव डेटा", "અને {n} પ્રકારનો સાચવેલો ડેટા"],
+    // Round 9151 (w2): the line under the biggest-items list read "and 1 more kinds of saved data" - the
+    // same singular round 7662 fixed on the restore line, in the sentence written after it. The two
+    // words are the ones that line already uses.
+    "and one more kind of saved data": ["और एक तरह का सेव डेटा", "અને એક પ્રકારનો સાચવેલો ડેટા"],
     "Other data": ["अन्य डेटा", "અન્ય ડેટા"],
     "Per-video memory": ["हर वीडियो की याददाश्त", "દરેક વીડિયોની યાદદાસ્ત"],
     "Archive": ["आर्काइव", "આર્કાઇવ"],
@@ -34428,7 +34432,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // Round 7668: the list stops at five rows and said nothing about the rest, so a device holding forty stores
       // looked like it held five. The count of what is not shown comes from the same measure() the rows use.
       if (m.items.length > 5) { var more7668 = document.createElement("p"); more7668.className = "hint"; more7668.id = "storMore7668";
-        more7668.textContent = T("and {n} more kinds of saved data").replace("{n}", m.items.length - 5); panel.appendChild(more7668); }
+        // Round 9151 (w2): with exactly one kind left over this read "and 1 more kinds of saved data".
+        var left9151 = m.items.length - 5;
+        more7668.textContent = left9151 === 1 ? T("and one more kind of saved data") : T("and {n} more kinds of saved data").replace("{n}", left9151); panel.appendChild(more7668); }
       // Round 7650: the restore line names the lists and the stores a person would miss; the full ledger of what
       // the last restore brought back lives here, where the curious can read it.
       try {
