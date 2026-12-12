@@ -568,6 +568,7 @@ Fixed, with the reason it was red and the proof it can now fail:
 | test | was | fixed by |
 | --- | --- | --- |
 | `round6014-remembered-timing-says-so.browser.cjs` | its fixture regenerated its own timestamp, so the pin could never pass and had been proving nothing | worker 2: the fixture is built in-page with a pinned `lastModified` so the seed survives the reload the test makes; proved the pin can fail by removing the offset save in a scratch worktree and watching it go red. Merge `fd3553e` |
+| `round5551-search-all-lists-chip.browser.cjs` | its expectation still asserted the sentence rounds 8431 and 8432 deliberately replaced, so it was red on main from 8431 until someone swept for regressions | worker 5: the expectation follows the new sentence (test-only). Merge `4bc217a` |
 
 A cheap measure of the wider problem, run once: of 6007 test files, **none**
 carry neither an assertion nor a failure path once helper modules and the several
@@ -575,6 +576,14 @@ harnesses are excluded - a first pass said 46, and that number was an artifact o
 knowing only one harness and counting exported helpers. So the four above are
 runtime failures, not vacuous tests. Vacuous *assertions* inside files that do
 assert are the remaining risk and need reading, not grep.
+
+**Before merging a sentence change, grep the tests for the old sentence.** A round
+that rewrites a sentence leaves its own pin asserting the old words, and nothing
+catches that until a sweep finds the test red on main - which is how
+`round5551` sat red from 8431 to a later regression sweep, its expectation still
+quoting the sentence 8431 and 8432 replaced. Three lanes have hit this from three
+directions. The grep is the whole check: search the tests for the words being
+removed, and fix the pin in the same commit as the sentence.
 
 **A round that adds or changes a translation key runs the coverage gate before
 merging, and names it in the report.** A key changed in English went to main with
