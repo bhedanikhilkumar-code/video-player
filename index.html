@@ -73463,7 +73463,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // Round 5844: removing a row above the playing one moves it up the list, so the "File 2 of 3" line has
     // to be rebuilt from where the file now sits rather than left describing the list as it was.
     if (!wasPlaying && localIndex >= 0 && localFiles[localIndex]) setFileLine5555(localIndex, localFiles[localIndex].name);
-    lpPickCount = localFiles.length; lpPickPaint(); renderLocalQueue(); lpTotalPaint();
+    lpPickPaint(); renderLocalQueue(); lpTotalPaint();
     if (typeof updateLocalButtons === "function") updateLocalButtons();
     var list = $("lpQueue"), target = null;
     if (localFiles.length && list) { var btns = list.querySelectorAll('button[data-file-index]'); target = btns[Math.min(i, localFiles.length - 1)]; }
@@ -73670,13 +73670,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       var old = localFiles.slice(), oldIndex = localIndex;
       localFiles = keep ? [keep] : []; localIndex = keep ? 0 : -1;
       if (keep) setFileLine5555(localIndex, keep.name);
-      lpPickCount = localFiles.length; lpPickPaint(); renderLocalQueue(); lpTotalPaint(); updateLocalButtons();
+      lpPickPaint(); renderLocalQueue(); lpTotalPaint(); updateLocalButtons();
       var said = keep ? T(dropped === 1 ? "Cleared 1 other file. The playing file stays open." : "Cleared {n} other files. The playing file stays open.").replace("{n}", String(dropped))
                       : T("Cleared {n} files.").replace("{n}", String(dropped));
       window.toastUndo(said, function () {
         localFiles = old; localIndex = oldIndex;
         if (localIndex >= 0 && localFiles[localIndex]) setFileLine5555(localIndex, localFiles[localIndex].name);
-        lpPickCount = localFiles.length; lpPickPaint(); renderLocalQueue(); lpTotalPaint(); updateLocalButtons();
+        lpPickPaint(); renderLocalQueue(); lpTotalPaint(); updateLocalButtons();
       }, T("Selection restored."));
     });
     (window.__relang = window.__relang || []).push(paint);
@@ -73781,17 +73781,19 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // ("Choose Files" / "No file chosen" in English) inside a translated page - seen live
   // in Hindi. The input is now hidden and a translated chip opens it, with a translated
   // status line that follows the choice (the lpSubFile picker already used this pattern).
-  var lpPickBtn = $("lpPickBtn"), lpPickName = $("lpPickName"), lpPickCount = 0;
-  // Round 8602: this line names what the picker holds, and only that. Removing the file that was open clears
-  // the input, because the source it pointed at is gone - and the line went on naming a file the input no
-  // longer had, the same lie as a frame labelled with a clip it is not showing. With the input empty the line
-  // goes back to the prompt it shows at boot; the files that will play are named where they are, in the list
-  // above and in the "File n of m" line.
+  var lpPickBtn = $("lpPickBtn"), lpPickName = $("lpPickName");
+  // Round 8602: removing the open file clears the native input; an empty selection returns to the boot prompt.
+  // Round 8812: the picker label describes the selection, even when the native input is empty.
   function lpPickPaint() {
     if (!lpPickBtn || !lpPickName) return;
     lpPickBtn.textContent = T("📁 Choose files");
-    var held8602 = (function () { var f = $("lpFile"); return (f && f.files) ? f.files.length : 0; })();
-    lpPickName.textContent = (lpPickCount === 0 || !held8602) ? T("No file chosen") : (lpPickCount === 1 && localFiles[0] ? localFiles[0].name : T("{n} files chosen").replace("{n}", lpPickCount));
+    // Round 8812: this line asked the file input how many files it held, and Choose a folder fills the list
+    // without touching that input - so a folder selection was announced as "No file chosen" beside three rows and
+    // a playing file. It names the selection now, the same fact the rows and the "File n of m" line name, and the
+    // counter it used to keep in step by hand is gone: a count kept separately can disagree
+    // with the list. An empty selection still returns to the boot prompt.
+    var pickedNow8812 = localFiles.length;
+    lpPickName.textContent = !pickedNow8812 ? T("No file chosen") : (pickedNow8812 === 1 && localFiles[0] ? localFiles[0].name : T("{n} files chosen").replace("{n}", pickedNow8812));
   }
   if (lpPickBtn) lpPickBtn.addEventListener("click", function () { file.click(); });
 
@@ -73831,7 +73833,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var wasEmpty = !localFiles.length;
     fresh.forEach(function (f) { localFiles.push(f); });
     out.added = fresh.length;
-    lpPickCount = localFiles.length; lpPickPaint(); renderLocalQueue(); lpTotalPaint();
+    lpPickPaint(); renderLocalQueue(); lpTotalPaint();
     if (typeof updateLocalButtons === "function") updateLocalButtons();
     if (wasEmpty && localFiles.length) playLocalAt(0, false);
     var parts = [T("Added {n} videos").replace("{n}", out.added)];
@@ -73857,7 +73859,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var picked445 = dedupePicked8627(Array.prototype.slice.call(file.files || []));
     if (!picked445.length) return;
     localFiles = picked445;
-    lpPickCount = localFiles.length; lpPickPaint();
+    lpPickPaint();
     playLocalAt(0, false);
   });
   // Round 274: one door for "open these files" used by the drop zone (and Open with).
@@ -73892,13 +73894,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (!kept8642.length) { toast(T("That file cannot be played here.")); return false; }
     if (kept8642.length < a.length) toast(T("Skipped files that cannot be played here: {n}.").replace("{n}", a.length - kept8642.length));
     a = kept8642;
-    localFiles = a; lpPickCount = a.length; lpPickPaint();
+    localFiles = a; lpPickPaint();
     playLocalAt(0, false);
     return true;
   };
   window.vpLocalPlan276 = function () { return { format: 'vp-local-playlist', version: 1, files: localFiles.map(function(f){return {name:f.name,size:f.size};}), index:Math.max(0,localIndex), position:isFinite(vid.currentTime)?vid.currentTime:0 }; };
   window.vpRestoreLocalPlan276 = function (files,index,position) {
-    if(!files.length)return;localFiles=files.slice();lpPickCount=files.length;lpPickPaint();
+    if(!files.length)return;localFiles=files.slice();lpPickPaint();
     playLocalAt(Math.max(0,Math.min(files.length-1,index)),false);var source=curUrl;
     // Round 8812: this gave up when the element did not know the length at loadedmetadata, so a headerless file
     // never resumed where it was left. It asks the one function instead, and if the length is still not known it
@@ -77474,7 +77476,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     clearSub();subMsg.textContent="";subFile.value="";
     thumbVid.pause();thumbVid.removeAttribute("src");thumbVid.load();thumbOk=false;lpThumb.hidden=true;lpSeekWrap.hidden=true;
     delete vid.dataset.fileName276;vid.removeAttribute("src");vid.load();if(curUrl&&curUrl.indexOf("blob:")===0)URL.revokeObjectURL(curUrl);curUrl=null;
-    localFiles=[];localIndex=-1;posKey=null;file.value="";lpPickCount=0;lpPickPaint();vid.hidden=true;ctl.hidden=true;updateLocalButtons();chRender();resetLocalLoop();
+    localFiles=[];localIndex=-1;posKey=null;file.value="";lpPickPaint();vid.hidden=true;ctl.hidden=true;updateLocalButtons();chRender();resetLocalLoop();
     $("lpJump").value="";window.lpSay3451("lpJumpMsg", "");$("lpClose").disabled=true;
     if(ctx&&ctx.state==="running")ctx.suspend();
     if(session){session.metadata=null;session.playbackState="none";["play","pause","previoustrack","nexttrack","seekbackward","seekforward","seekto"].forEach(function(n){mediaAction(n,null);});}
@@ -77491,7 +77493,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     function current() { return localIndex >= 0 ? localFiles[localIndex] : null; }
     function commit(list, playing) {
       localFiles = list; expected = list.slice(); localIndex = playing ? list.indexOf(playing) : -1; revision++;
-      lpPickCount = list.length; lpPickPaint(); updateLocalButtons();
+      lpPickPaint(); updateLocalButtons();
     }
     window.__vpLocalQueue443 = {
       currentFile548: function () { return current(); },
@@ -77682,7 +77684,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   })();
   window.vpPlayUrl = function (url, key) {
     localSessionOwned443=false;saveLocalPositionNow(); cancelSoft346(); origPause283();
-    localFiles = []; localIndex = -1; lpPickCount = 0; file.value = ""; lpPickPaint(); updateLocalButtons();
+    localFiles = []; localIndex = -1; file.value = ""; lpPickPaint(); updateLocalButtons();
     posKey = typeof key === "string" && key ? key : null;
     if (session) { session.metadata = null; session.playbackState = "none"; ["play", "pause", "previoustrack", "nexttrack", "seekbackward", "seekforward", "seekto"].forEach(function (name) { mediaAction(name, null); }); }
     show(url, false);
