@@ -75391,6 +75391,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     subHidden = !subHidden;
     try { if (subTrack.track) subTrack.track.mode = subHidden ? "hidden" : "showing"; } catch (e) {}
     subTogglePaint();
+    // Round 8211 fix (w2): the search line above the row says when the captions are off, but it
+    // only wrote that when the search ran - so hiding them with this chip left it saying "1 match -
+    // Enter jumps to the next one" over a blank screen until the person retyped. The line follows
+    // the captions now. The C key comes through this chip too, so it gets the same answer.
+    if (window.__vpSubSearchRefresh8207) window.__vpSubSearchRefresh8207();
     setSubNote443(subHidden ? "Subtitles turned off." : "Subtitles turned on.");
     // The C key runs through this chip, so the short note it used to show lives here now - a tap
     // gets the same answer as the key.
