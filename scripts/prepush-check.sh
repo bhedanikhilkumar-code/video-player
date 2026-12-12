@@ -3,11 +3,13 @@
 # the removal-authorship check or ran it by hand. Seven lanes run test-only rounds; the gate should ask
 # the same question of the files that actually changed.
 #
-# usage: scripts/prepush-check.sh --repo DIR [--base SHA | --base-file FILE] [PATCH...]
+# usage: scripts/prepush-check.sh --repo DIR [--base SHA | --base-file FILE] [--with-load] [PATCH...]
 #
 #   --repo DIR        work tree to check (default: the current directory)
 #   --base SHA        the commit the patch was applied on; fails if origin/main is no longer that commit
 #   --base-file FILE  the same, with the sha recorded in a file (one line)
+#   --with-load       also load the page in a browser (tests/round8513-inline-scripts-parse.test.cjs).
+#                     Off by default: that half launches a browser, and a landing should be fast and slot-free.
 #   PATCH...          patch scripts; a removed line has to appear in one of them, verbatim. Omit them when
 #                     the change removes nothing - the gate says it had none rather than asking for a dummy.
 #
@@ -28,11 +30,10 @@
 #   4. parse     every inline script block in index.html has to parse, checked on the patched working tree.
 #                A dropped brace stops the app's main block, and a browser test then hangs on boot with no
 #                assertion - which reads as a slow box, not as a broken page. A diff cannot show this, so it
-#                is checked here. The guard is the repo's own tests/round8513-inline-scripts-parse.test.cjs,
-#                called rather than copied; it names the block and the line the parser stopped at. The gate
-#                sets NODE_PATH itself when the repo carries node_modules/playwright, so the guard cannot
-#                fail on a module the patch never touched - remembering an environment variable is not a
-#                guarantee, and a module error must not read as a syntax error.
+#                is checked here. scripts/prepush-parse.mjs does it with no browser and no dependencies, and
+#                names the block and the line the parser stopped at. --with-load also runs the fuller guard,
+#                tests/round8513-inline-scripts-parse.test.cjs, which loads the page for real; that half
+#                launches a browser, so it is off by default and a landing stays fast and slot-free.
 #
 # It prints the changed set file by file with its added and removed counts, and says plainly when
 # index.html is not in that set. A round that claims an app fix while changing only a test file shows up
@@ -44,19 +45,21 @@ REPO=$(pwd)
 BASE=""
 BASEFILE=""
 NPATCH=0
+WITH_LOAD=0
 TMPD=$(mktemp -d 2>/dev/null || mktemp -d -t prepush-check)
 trap 'rm -rf "$TMPD"' EXIT HUP INT TERM
 : > "$TMPD/patches"
 
 say() { echo "prepush-check: $*"; }
 no() { echo "prepush-check: $*" >&2; exit 1; }
-badarg() { echo "prepush-check: $*" >&2; echo "usage: scripts/prepush-check.sh --repo DIR [--base SHA | --base-file FILE] [PATCH...]" >&2; exit 2; }
+badarg() { echo "prepush-check: $*" >&2; echo "usage: scripts/prepush-check.sh --repo DIR [--base SHA | --base-file FILE] [--with-load] [PATCH...]" >&2; exit 2; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --repo) [ $# -ge 2 ] || badarg "--repo needs a directory"; REPO=$2; shift 2 ;;
     --base) [ $# -ge 2 ] || badarg "--base needs a sha"; BASE=$2; shift 2 ;;
     --base-file) [ $# -ge 2 ] || badarg "--base-file needs a path"; BASEFILE=$2; shift 2 ;;
+    --with-load) WITH_LOAD=1; shift ;;
     -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
     --) shift; while [ $# -gt 0 ]; do printf '%s\n' "$1" >> "$TMPD/patches"; NPATCH=$((NPATCH+1)); shift; done ;;
     -*) badarg "unknown option $1" ;;
@@ -135,32 +138,47 @@ done < "$TMPD/changed"
 
 say "removed lines checked: $checked in $fileswith file(s) - every changed file counts, test files included"
 
-# 4. parse: the repo's own guard, run against this working tree. It needs the same module path as the lane's
-# browser tests, because its second phase loads the page for real.
-if [ -z "${NODE_PATH:-}" ]; then
-  for cand in "$PWD/node_modules" "$HOME/node_modules"; do
-    if [ -d "$cand/playwright" ]; then
-      NODE_PATH=$cand
-      export NODE_PATH
-      say "node modules for the parse guard: $cand"
-      break
-    fi
-  done
-fi
-PARSE_TEST=tests/round8513-inline-scripts-parse.test.cjs
-if [ -f "$PARSE_TEST" ]; then
-  if node "$PARSE_TEST" > "$TMPD/parse.log" 2>&1; then
+# 4. parse: every inline block in the patched index.html, with no browser and no dependencies. The fuller
+# guard, which loads the page for real, runs only with --with-load, because a landing should not launch a
+# browser: that is contention no lane planned for and it can skew the timing of any run read next to it.
+PARSE_ONLY=scripts/prepush-parse.mjs
+if [ -f "$PARSE_ONLY" ]; then
+  if node "$PARSE_ONLY" > "$TMPD/parse.log" 2>&1; then
     say "OK - $(grep -m1 'PASS all' "$TMPD/parse.log" || echo 'every inline script block in index.html parses')"
   else
-    if grep -q "MODULE_NOT_FOUND" "$TMPD/parse.log"; then
-      no "NO - the parse guard could not run: node could not load a module it needs (set NODE_PATH to this lane's node_modules)"
-    fi
     echo "prepush-check: index.html does not parse:" >&2
     sed -n '1,20p' "$TMPD/parse.log" | sed 's/^/  /' >&2
-    no "NO - index.html does not parse (tests/round8513-inline-scripts-parse.test.cjs)"
+    no "NO - index.html does not parse ($PARSE_ONLY)"
   fi
 else
-  say "no $PARSE_TEST in this repo - the parse check is skipped"
+  say "no $PARSE_ONLY in this repo - the parse check is skipped"
+fi
+if [ "$WITH_LOAD" -eq 1 ]; then
+  LOAD_TEST=tests/round8513-inline-scripts-parse.test.cjs
+  if [ -f "$LOAD_TEST" ]; then
+    if [ -z "${NODE_PATH:-}" ]; then
+      for cand in "$PWD/node_modules" "$HOME/node_modules"; do
+        if [ -d "$cand/playwright" ]; then
+          NODE_PATH=$cand
+          export NODE_PATH
+          say "node modules for the page-load guard: $cand"
+          break
+        fi
+      done
+    fi
+    if node "$LOAD_TEST" > "$TMPD/load.log" 2>&1; then
+      say "OK - the page also loads: $(grep -m1 'PASS all' "$TMPD/load.log" || echo 'ready flag set, no page errors')"
+    else
+      if grep -q "MODULE_NOT_FOUND" "$TMPD/load.log"; then
+        no "NO - the page-load guard could not run: node could not load a module it needs (set NODE_PATH to this lane's node_modules)"
+      fi
+      echo "prepush-check: the page did not load cleanly:" >&2
+      sed -n '1,20p' "$TMPD/load.log" | sed 's/^/  /' >&2
+      no "NO - the page does not load ($LOAD_TEST)"
+    fi
+  else
+    say "no $LOAD_TEST in this repo - the page-load check is skipped"
+  fi
 fi
 
 if [ "$bad" -ne 0 ]; then

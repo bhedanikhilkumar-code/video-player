@@ -66,7 +66,7 @@ try {
   assert.match(r.stdout, /removed lines checked: 1/, 'it checked the one removed line');
   assert.match(r.stdout, /tests\/a\.test\.cjs  \+1 -1/, 'the changed set is printed with its counts');
   assert.match(r.stdout, /note: index\.html is not in the changed set/, 'and it says index.html is not in the set');
-  assert.match(r.stdout, /no tests\/round8513-inline-scripts-parse\.test\.cjs in this repo - the parse check is skipped/, 'a fixture without the parse guard says so instead of pretending it ran');
+  assert.match(r.stdout, /no scripts\/prepush-parse\.mjs in this repo - the parse check is skipped/, 'a fixture without the parse check says so instead of pretending it ran');
   rows.push('test-only, authored: exit 0, 1 removed line checked, stat line tests/a.test.cjs +1 -1, and the output says index.html is not in the set');
 
   // 2. The case that must stay red: a second test file is edited and no patch script explains its removal.
@@ -144,34 +144,54 @@ try {
   rows.push('a removal and no patch script: exit 1, names the missing patch script');
   reset();
 
-  // 10. The fourth check: the repo's parse guard refuses the push and its block-and-line message is shown.
-  const PARSE = path.join(work, 'tests', 'round8513-inline-scripts-parse.test.cjs');
+  // 10. The parse check refuses the push and its block-and-line message is shown.
+  fs.mkdirSync(path.join(work, 'scripts'), { recursive: true });
+  const PARSE = path.join(work, 'scripts', 'prepush-parse.mjs');
   fs.writeFileSync(C, '// a new test\nassert.ok(true);\n');
-  fs.writeFileSync(PARSE, 'console.error("AssertionError: every inline script block parses; unparseable: [{\\"block\\":7,\\"startsAtLine\\":41234,\\"atBlockLine\\":9}]");\nprocess.exit(1);\n');
+  fs.writeFileSync(PARSE, 'console.log(JSON.stringify({ block: 7, startsAtLine: 41234, atBlockLine: 9, error: "Unexpected token }" }));\nprocess.exit(1);\n');
   r = gate(['--repo', work], root);
   assert.equal(r.status, 1, 'an unparseable index.html fails the gate: ' + r.stdout);
   assert.match(r.stderr, /index\.html does not parse/, 'it says the page does not parse');
-  assert.match(r.stderr, /"block":7,"startsAtLine":41234,"atBlockLine":9/, 'and keeps the block and line the guard named');
-  rows.push('parse guard fails: exit 1, keeps the block and line it named');
+  assert.match(r.stderr, /"block":7,"startsAtLine":41234,"atBlockLine":9/, 'and keeps the block and line the check named');
+  rows.push('parse check fails: exit 1, keeps the block and line it named');
 
-  // 11. And when the guard passes, the gate quotes it rather than saying nothing.
+  // 11. And when it passes, the gate quotes it rather than saying nothing.
   fs.writeFileSync(PARSE, 'console.log("PASS all 97 inline script blocks in index.html parse");\n');
   r = gate(['--repo', work], root);
   assert.equal(r.status, 0, 'a parseable tree passes: ' + r.stdout + r.stderr);
-  assert.match(r.stdout, /OK - PASS all 97 inline script blocks in index\.html parse/, 'it reports the guard in its own words');
-  rows.push('parse guard passes: exit 0, quotes "PASS all 97 inline script blocks"');
+  assert.match(r.stdout, /OK - PASS all 97 inline script blocks in index\.html parse/, 'it reports the check in its own words');
+  rows.push('parse check passes: exit 0, quotes "PASS all 97 inline script blocks"');
+
+  // 12. A landing must not launch a browser. The fuller guard is present and writes a marker when it runs;
+  //     the default gate leaves no marker, and --with-load does.
+  const GUARD = path.join(work, 'tests', 'round8513-inline-scripts-parse.test.cjs');
+  const MARK = path.join(root, 'guard-ran.txt');
+  fs.writeFileSync(GUARD, 'require("node:fs").writeFileSync(' + JSON.stringify(MARK) + ', "ran");\nconsole.log("PASS all 97 inline script blocks in index.html parse");\n');
+  r = gate(['--repo', work], root);
+  assert.equal(r.status, 0, 'the default landing passes without the page load: ' + r.stdout + r.stderr);
+  assert.equal(fs.existsSync(MARK), false, 'the browser guard did not run at landing time');
+  rows.push('default landing: the page-load guard does not run, so a landing stays slot-free');
+  r = gate(['--repo', work, '--with-load'], root);
+  assert.equal(r.status, 0, '--with-load runs the fuller guard: ' + r.stdout + r.stderr);
+  assert.equal(fs.existsSync(MARK), true, 'and with the flag the guard ran');
+  rows.push('--with-load: the page-load guard runs on request');
+  fs.unlinkSync(GUARD);
+  fs.rmSync(MARK, { force: true });
   fs.unlinkSync(PARSE);
   reset();
 
-  // 12. The gate finds its own module path, so the parse guard cannot fail on a module the patch never
-  //     touched. A fixture with node_modules/playwright is enough to see it say where it looked.
+  // 13. --with-load finds its own module path, so the page-load guard cannot fail on a module the patch never
+  //     touched. A fixture with node_modules/playwright and a guard is enough to see it say where it looked.
   fs.writeFileSync(C, '// a new test\nassert.ok(true);\n');
+  const GUARD2 = path.join(work, 'tests', 'round8513-inline-scripts-parse.test.cjs');
+  fs.writeFileSync(GUARD2, 'console.log("PASS all 97 inline script blocks in index.html parse");\n');
   fs.mkdirSync(path.join(work, 'node_modules', 'playwright'), { recursive: true });
   fs.writeFileSync(path.join(work, 'node_modules', 'playwright', 'package.json'), '{"name":"playwright","version":"0.0.0"}\n');
-  r = spawnSync('sh', [SCRIPT, '--repo', work], { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { NODE_PATH: '' }) });
+  r = spawnSync('sh', [SCRIPT, '--repo', work, '--with-load'], { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { NODE_PATH: '' }) });
   assert.equal(r.status, 0, 'a repo with its own playwright passes: ' + r.stdout + r.stderr);
-  assert.match(r.stdout, /node modules for the parse guard: .*\/node_modules/, 'it says which module path it used');
-  rows.push('module path: the gate sets NODE_PATH from the repo\'s own node_modules and says so');
+  assert.match(r.stdout, /node modules for the page-load guard: .*\/node_modules/, 'it says which module path it used');
+  rows.push('module path: --with-load sets NODE_PATH from the repo\'s own node_modules and says so');
+  fs.unlinkSync(GUARD2);
   fs.rmSync(path.join(work, 'node_modules'), { recursive: true, force: true });
   reset();
 
