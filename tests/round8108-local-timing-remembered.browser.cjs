@@ -6,13 +6,28 @@
    loaded again - the readout was back at "0.0 s". */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
+require('./round445-harness.cjs')(async ({ p, files, origin }) => {
   const srt = '/tmp/round8108.srt';
   fs.writeFileSync(srt, '1\n00:00:00,000 --> 00:00:04,000\nFirst line\n');
+  // The same file has to be the same file on both visits. setInputFiles stamps a new lastModified on
+  // every call (round 6075's header says the same thing), so a test that picks through it twice is
+  // picking two different files as far as the app is concerned - and the store is keyed by name, size
+  // and that timestamp on purpose (round 8153: two videos sharing a name and size must not share a
+  // correction). The file is therefore built inside the page with a fixed timestamp, which is what a
+  // file on disk actually has.
+  const bytes = [...files[0].buffer];
+  const MTIME = 1700000000000;
   const boot = async () => {
     await p.goto(origin + '/?v=dQw4w9WgXcQ&cb=8108');
     await p.waitForFunction(() => window.__vpMainOk325 && !document.getElementById('controls').hidden);
-    await pick(files.slice(0, 1));
+    await p.evaluate(({ bytes, mtime }) => {
+      const f = new File([new Uint8Array(bytes)], 'Opening.mp4', { type: 'video/mp4', lastModified: mtime });
+      const dt = new DataTransfer();
+      dt.items.add(f);
+      const inp = document.getElementById('lpFile');
+      inp.files = dt.files;
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+    }, { bytes, mtime: MTIME });
     await p.waitForFunction(() => document.querySelector('#lpVideo').readyState >= 2);
     await p.evaluate(() => { const v = document.querySelector('#lpVideo'); v.muted = true; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); });
     await p.waitForTimeout(700);
