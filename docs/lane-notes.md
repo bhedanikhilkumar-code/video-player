@@ -75,3 +75,13 @@ size control for the own subtitle line: the row was written, the store was added
 the translation gate failed because "Own subtitle size" already had a row with different words - the
 control has existed since round 329 and works. One `grep '"The words it would say"' index.html` costs a
 minute and answers "does this already exist" before a branch exists to throw away.
+
+## The merge API's two tells, both seen in one evening
+
+A merge call is not a merge. Twice in one evening a `PUT .../pulls/N/merge` returned no error body and
+left the pull request open: once with an empty response, once with "Base branch was modified" because
+another lane merged while the pull request was being opened. Both times the retry merged cleanly.
+
+The tell is always the same pair: the call's own message, then `merge^2` against your head. A merge
+commit on `origin/main` whose second parent is not your head is somebody else's merge, and reading
+`origin/main` alone cannot tell the difference. Retry the call, then prove it with the four checks.
