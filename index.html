@@ -20265,7 +20265,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         var d = parseBackupSecurity(rd.result);
         // Round 8246: a single-playlist export is not a backup, and importing one here said "Nothing new to import" -
         // as if the file held nothing - while the Check backup chip beside it already names exactly what it is.
-        if (d && d.type === "playlist") { libBackupMsg.textContent = T("That file is one exported playlist, not a full backup - import it with Import playlist in the queue card."); return; }
+        if (d && d.type === "playlist") { libBackupMsg.textContent = T("That file is one exported playlist, not a full backup - import it with Import playlist in Saved playlists."); return; }
         var q = Array.isArray(d.queue) ? d.queue : [];
         var fv = Array.isArray(d.favourites) ? d.favourites : (Array.isArray(d.favs) ? d.favs : []);
         // Round 3317 fix 1: the export summary names the practice loops ("Practice loops
@@ -30506,7 +30506,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "Backup from": ["बैकअप:", "બેકઅપ:"],
     "date unknown": ["तारीख अज्ञात", "તારીખ અજ્ઞાત"],
     "That file is not a backup from this app.": ["वह फ़ाइल इस ऐप की बैकअप नहीं है.", "તે ફાઇલ આ એપની બેકઅપ નથી."],
-    "That file is one exported playlist, not a full backup - import it with Import playlist in the queue card.": ["वह फ़ाइल सिर्फ़ एक एक्सपोर्ट की हुई प्लेलिस्ट है, पूरी बैकअप नहीं - उसे कतार कार्ड में प्लेलिस्ट इम्पोर्ट करें से लाएं.", "તે ફાઇલ ફક્ત એક એક્સપોર્ટ કરેલી પ્લેલિસ્ટ છે, આખી બેકઅપ નહીં - તેને કતાર કાર્ડમાં પ્લેલિસ્ટ ઇમ્પોર્ટ કરો થી લાવો."],
+    "That file is one exported playlist, not a full backup - import it with Import playlist in Saved playlists.": ["वह फ़ाइल सिर्फ़ एक एक्सपोर्ट की हुई प्लेलिस्ट है, पूरी बैकअप नहीं - उसे 'सेव की गई प्लेलिस्ट' में प्लेलिस्ट इम्पोर्ट करें से लाएं.", "તે ફાઇલ ફક્ત એક એક્સપોર્ટ કરેલી પ્લેલિસ્ટ છે, આખી બેકઅપ નહીં - તેને 'સેવ કરેલી પ્લેલિસ્ટ'માં પ્લેલિસ્ટ ઇમ્પોર્ટ કરો થી લાવો."],
     "Looks good - Import backup above merges it into this device.": ["सब ठीक है - ऊपर का बैकअप लाएं इसे इस डिवाइस में मिला देगा.", "બધું સારું છે - ઉપરનું બેકઅપ લાવો તેને આ ડિવાઇસમાં મર્જ કરશે."],
     "Moments": ["पल", "ક્ષણો"],
     "Notes": ["नोट्स", "નોટ્સ"],
