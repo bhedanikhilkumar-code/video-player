@@ -56,5 +56,5 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
   const named = await p.evaluate(() => (document.getElementById('lpSubMsg') || {}).textContent || '');
   assert.match(named, /round8117\.srt/, 'the row names the file the picker was given: ' + JSON.stringify(named));
 
-  console.log('Round 8117 chapter and subtitle keys: " adds a reachable chapter and | loads and names a subtitle file');
+  console.log('PASS round 8117: " adds a reachable chapter and | loads and names a subtitle file');
 });
