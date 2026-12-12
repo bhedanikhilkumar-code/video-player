@@ -21391,6 +21391,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     document.documentElement.classList.toggle("low-trans", prefs.lowTrans === true || (prefs.lowTransTouched333 !== true && osReduceTrans333()));
     document.documentElement.classList.toggle("high-contrast", prefs.highContrast === true);
     document.documentElement.classList.toggle("low-fx", prefs.lowFx === true || prefs.battSaver === true);
+    // Round 9176 (w2): the caption line follows this setting too - see __vpSubSizeOwn.
+    if (window.__vpSubSizeOwn) window.__vpSubSizeOwn();
   }
   if (a11yBig) { a11yBig.checked = prefs.bigText === true; a11yBig.addEventListener("change", function () { prefs.bigText = a11yBig.checked; savePrefs(); applyA11y(); }); }
   if (a11yHc) { a11yHc.checked = prefs.highContrast === true; a11yHc.addEventListener("change", function () { prefs.highContrast = a11yHc.checked; savePrefs(); applyA11y(); }); }
@@ -54352,10 +54354,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     row.appendChild(btn);
     var SIZES329 = ["clamp(11px,2vw,15px)", "", "clamp(18px,3.4vw,26px)"];
     var NAMES329 = ["Small", "Medium", "Large"];
-    function applySize329() {
+    // Round 9176 (w2): "Larger text" stopped at the caption line - the one text a reader with low
+    // vision is most likely to need bigger. The line has its own size control, so the setting scales
+    // whatever that control chose instead of replacing it, and this one function owns the write so the
+    // two settings cannot fight (the fault 9174 fixed for the line's place).
+    window.__vpSubSizeOwn = function () {
       var ov = document.getElementById("subOv314");
       if (!ov) return;
-      ov.style.fontSize = SIZES329[prefs.subSize329] || "";
+      var chosen = SIZES329[prefs.subSize329] || "";
+      var big = document.documentElement.classList.contains("big-text");
+      if (!big) { ov.style.fontSize = chosen; return; }
+      var base = chosen;
+      if (!base) { ov.style.fontSize = ""; base = getComputedStyle(ov).fontSize || "20px"; }
+      ov.style.fontSize = "calc(" + base + " * 1.25)";
+    };
+    function applySize329() {
+      if (window.__vpSubSizeOwn) window.__vpSubSizeOwn();
     }
     function paintSize329() {
       btn.textContent = "🔠 " + T("Own subtitle size") + ": " + T(NAMES329[prefs.subSize329]);
