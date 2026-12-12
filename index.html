@@ -74263,7 +74263,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       if (v.dataset.lenProbe8806) return;
       // Round 8812: a file that has been played must not have its playhead seeked (8808), so its length is
       // learned offscreen instead of on the visible element - measured: 24ms, no frame from the end presented.
-      if (v.dataset.lenPlayed8808 || !v.paused) { if (typeof learnLenDetached8812 === "function") learnLenDetached8812(); return; }
+      // Round 8835: the visible probe restores its starting time when it settles. If a resume is
+      // waiting for this duration, learn it offscreen so that rewind cannot undo the resume.
+      if (v.dataset.lenPlayed8808 || !v.paused || v.dataset.pendingRestore8812) { if (typeof learnLenDetached8812 === "function") learnLenDetached8812(); return; }
       if (v.duration !== Infinity || v.readyState < 2) return;
       probeNow8808();
     }, 300);
