@@ -77,6 +77,16 @@ window.__vpVmKeyOk3312 = function (k) { return /^[a-zA-Z0-9_-]{11}$/.test(k); };
 // the chapters store keys a local file by. One function says it, and the file picker's own dedupe, the chapters key and
 // the folder picker's "already here" all ask it, so "already here" means one thing at every door.
 window.__vpFileKey8857 = function (f) { return ((f && f.name) || "") + "|" + ((f && f.size) || 0) + "|" + ((f && f.lastModified) || 0); };
+// Round 8863: a saved plan entry narrows the picked files that share its name and its size down to the one it was saved
+// for, and it narrows them with the time the app records for every file. It is only ever asked when more than one picked
+// file shares that name and size, so a file whose time changed since the plan was written - copied to another drive,
+// restored from a backup - still matches on its name and its size, which is what it matched on before this round. A plan
+// written before this round recorded no time, and then it narrows nothing.
+window.__vpPlanHit8863 = function (planFile, picked) {
+  var lm = planFile && planFile.lastModified;
+  if (typeof lm !== "number" || lm <= 0) return true;
+  return ((picked && picked.lastModified) || 0) === lm;
+};
 window.__vpCleanChapters3301 = function (m) {
   var out = {};
   if (!m || typeof m !== "object" || Array.isArray(m)) return out;
@@ -43941,7 +43951,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     $('recipeSave276').addEventListener('click',function(){var p=window.vpLocalPlan276&&window.vpLocalPlan276();if(!p||!p.files.length){state='Choose local files before saving a recipe.';paint();return;}var url=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='local-playlist.json';a.click();setTimeout(function(){URL.revokeObjectURL(url);},5000);state='Recipe saved. Media files are not included.';paint();});
     $('recipeOpen276').addEventListener('click',function(){$('recipeJSON276').click();});$('recipeLocate276').addEventListener('click',function(){$('recipeMedia276').click();});
     $('recipeJSON276').addEventListener('change',async function(){var f=this.files[0],id=++request;this.value='';if(!f)return;plan=null;matched=[];review=[];try{if(f.size>1048576)throw new Error('size');var p=JSON.parse(await f.text());if(id!==request)return;if(!valid(p))throw new Error('format');plan=p;state='Recipe ready. Locate the media files.';}catch(e){if(id!==request)return;state='Invalid playlist recipe. Use a recipe saved by this app (maximum 1 MB, 500 files).';}paint();});
-    $('recipeMedia276').addEventListener('change',function(){if(!plan)return;var all=Array.from(this.files||[]);this.value='';if(!all.length)return;matched=[];review=plan.files.map(function(f,i){var hits=all.filter(function(x){return x.name===f.name&&x.size===f.size;});if(hits.length===1)matched.push({file:hits[0],index:i});return {name:f.name,ok:hits.length===1};});state='';paint();});
+    $('recipeMedia276').addEventListener('change',function(){if(!plan)return;var all=Array.from(this.files||[]);this.value='';if(!all.length)return;matched=[];review=plan.files.map(function(f,i){var hits=all.filter(function(x){return x.name===f.name&&x.size===f.size;});if(hits.length>1)hits=hits.filter(function(x){return window.__vpPlanHit8863(f,x);});if(hits.length===1)matched.push({file:hits[0],index:i});return {name:f.name,ok:hits.length===1};});state='';paint();});
     $('recipeApply276').addEventListener('click',function(){if(!plan||!matched.length||!window.vpRestoreLocalPlan276)return;var idx=matched.findIndex(function(x){return x.index===plan.index;}),position=idx<0?0:plan.position;window.vpRestoreLocalPlan276(matched.map(function(x){return x.file;}),Math.max(0,idx),position);state='Recipe restored. Press Play when ready.';paint();});
     (window.__relang=window.__relang||[]).push(paint);paint();
   })();
@@ -73985,7 +73995,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     replaceQueue8862(a);
     return true;
   };
-  window.vpLocalPlan276 = function () { return { format: 'vp-local-playlist', version: 1, files: localFiles.map(function(f){return {name:f.name,size:f.size};}), index:Math.max(0,localIndex), position:isFinite(vid.currentTime)?vid.currentTime:0 }; };
+  window.vpLocalPlan276 = function () { return { format: 'vp-local-playlist', version: 1, files: localFiles.map(function(f){return {name:f.name,size:f.size,lastModified:f.lastModified||0};}), index:Math.max(0,localIndex), position:isFinite(vid.currentTime)?vid.currentTime:0 }; };
   window.vpRestoreLocalPlan276 = function (files,index,position) {
     if(!files.length)return;localFiles=files.slice();lpPickPaint();
     playLocalAt(Math.max(0,Math.min(files.length-1,index)),false);var source=curUrl;
