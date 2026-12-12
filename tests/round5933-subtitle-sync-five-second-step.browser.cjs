@@ -4,6 +4,13 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  const val=()=>p.evaluate(()=>document.getElementById('lpSubSyncVal').textContent.trim());
  const click=(id,n)=>p.evaluate(([id,n])=>{const b=document.getElementById(id);for(let i=0;i<n;i++)b.click();},[id,n]);
  const clickText=(txt,n)=>p.evaluate(([txt,n])=>{const b=Array.prototype.filter.call(document.querySelectorAll('#lpSubSync button'),x=>x.textContent.trim()===txt)[0];for(let i=0;i<n;i++)b.click();},[txt,n]);
+ // Round 9159: this pin drove the row with no subtitle loaded. Since rounds 8101 and 8120 the row reads
+ // the playing video's track, so with no file its chips answer "Load a subtitle file first" and nothing
+ // moves. It loads a video and a track first now - the state the chips are for.
+ await p.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());
+ await p.waitForFunction(()=>window.lpVideo&&lpVideo.readyState>=2);
+ await p.locator('#lpSubFile').setInputFiles(require('node:path').join(__dirname,'round6010-hindi.vtt'));
+ await p.waitForTimeout(1200);
  await p.evaluate(()=>{document.getElementById('controls').hidden=false;document.querySelectorAll('details').forEach(d=>d.open=true);});
  await p.waitForTimeout(400);
  assert.ok(await p.evaluate(()=>!!document.getElementById('lpSubPlus5')&&!!document.getElementById('lpSubMinus5')),'the row has the 5-second chips');
