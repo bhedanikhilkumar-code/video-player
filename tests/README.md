@@ -330,6 +330,22 @@ copy, so it averaged days the panel had already dropped (8533). The fix was one 
 the close was a grep for every other reader of that key, which proved that line was the
 only one. Fix the line, then find out whether the class has other members.
 
+**A before-and-after screenshot comparison must assert the page did not move between the
+two shots.** Focus with `preventScroll`, re-read the rect after focusing and assert it did
+not move, then read pixels. A focus sweep that pressed Tab before focusing moved the tab
+order and the page, so the "after" shot was taken at a different scroll position; it
+compared pixels at coordinates the element no longer occupied and reported five controls
+as having a clipped focus ring. All five were fine. The shortlist predicate was right -
+they are flush with the container's edge - and the pixels then answered a different
+question: flush is not clipped. A rect that is right and a screenshot taken somewhere else
+produce a confident wrong answer, which is the worst kind.
+
+This is the third painted-versus-computed instance: 8347 (matched styles said 9.12, the
+shot said 4.13), 8348 (computed outline present and correct, invisible at offset 0 on a
+fill of the same colour), and this one (pixels read at the wrong rect). The first two were
+the browser's own account disagreeing with the paint; this one was the agent's
+measurement.
+
 **Before reporting "no effect", check the instrument.** Three probes in one night
 reported that a control did nothing when the probe was the problem: a synthetic
 touch event that cannot engage `:active`, a control inside a closed `<details>`
