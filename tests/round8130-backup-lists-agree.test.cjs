@@ -6,6 +6,9 @@
    Measured before writing this: both lists hold 59 keys and they are identical, so today there is no
    drift to fix. This file is what keeps that true, and it also pins the stores that are deliberately
    NOT carried, with the reason for each, so a later store cannot join them by being forgotten.
+   A source-shape check is a test like any other: it runs before every merge, and a merge with it red is a merge
+   with the suite red. It is not a second errand after the words list - round 8248 carried a store, ran only the
+   words list, and left this file red on main until the next lane found it.
    Not covered, and said plainly: stores the app reads and writes through a variable rather than a
    literal key are invisible to a text check, so this pins the literal ones and the two lists. */
 const assert = require('node:assert/strict');
@@ -47,7 +50,11 @@ const NOT_CARRIED = {
   'vp-sleep-clock.v1': 'the sleep timer end time, absolute',
   'vp-sleep-end.v1': 'the sleep timer end time, absolute',
 };
-const structural = new Set(['vp-library.v1', 'vp-prefs.v1', 'vp-queue-modes.v1', 'vp-notes.v1', 'vp-rate.v1', 'vp-stats.v1', 'vp-dl-hist', 'vp-tags.v1', 'vp-chapters.v1', 'vp-lploops.v1']);
+// Stores carried by a line of their own in the export rather than by the two lists or the raw-key table.
+// Round 8248: vp-chapters-embedded.v1 is one of these - it keeps the markers that stop a deleted embedded chapter
+// coming back, and the export writes it beside the raw-key loop, the way the stores above are written as their own
+// fields. It belongs here for the same reason they do: carried, and carried some other way than a list entry.
+const structural = new Set(['vp-library.v1', 'vp-prefs.v1', 'vp-queue-modes.v1', 'vp-notes.v1', 'vp-rate.v1', 'vp-stats.v1', 'vp-dl-hist', 'vp-tags.v1', 'vp-chapters.v1', 'vp-lploops.v1', 'vp-chapters-embedded.v1']);
 const rawSet = new Set(rawKeys.map((r) => r.key));
 for (const m of src.matchAll(/VP_RAW_KEYS\["(vp-[^"]+)"\]/g)) rawSet.add(m[1]);
 const carried = new Set([...exported, ...rawSet, ...structural]);
