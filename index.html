@@ -17826,6 +17826,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // shown when the scope is already All, or when the box is empty.
     // Round 8434: a note-only match, in another list, with Include notes off, is still a match the way-out
     // chip can lead to - so it counts as "somewhere" and the line names the scope instead of the word.
+    // Round 8963: a word that matches a row a row chip is hiding, in another list, counted as no match
+    // anywhere, so a scoped search fell back to "Try another word" about a word that does match. The row
+    // chips are not the scope's business here - the way out leads to the lists where the chip sentence
+    // explains itself, the same shape as round 8434's note-only match.
+    if (q && !shown && !anywhere5557 && libWouldMatch5626(q)) anywhere5557 = 1;
     if (q && !shown && !anywhere5557 && !libSearchNotes202 && libNoteWouldMatchAny8434(q)) anywhere5557 = 1;
     var allBtn5551 = $("libSearchAllBtn5551");
     // Round 5557: only when the word does match something somewhere - a chip that leads
