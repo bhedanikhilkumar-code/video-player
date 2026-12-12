@@ -195,6 +195,16 @@ belong to the change. The companion fact from the same failure: when a check req
 every store to be accounted for, the account carries a written reason beside the key and
 not just the key in a set - a key with no note is how the next person gets stuck.
 
+**A marker or removal allowlist is the diff of the round, whichever files the round
+touched.** Build it from every changed file, not from `index.html` alone. Two lanes in
+one night had a guard correctly refuse a legitimate edit - a header change and a README
+change - because the lines they removed were named only in index.html's allowlist. The
+gate is right and the allowlist is what was wrong.
+
+**Patch and commit in one bash call.** The base you patched on and the base you commit
+against have to come from the same fetch. A commit refused for a stale base is not a
+failure of the work; it is two trees being compared.
+
 **The marker gate matches round keys, not lines.** `scripts/check-markers.mjs`
 reports every `Round NNNN` key present in the parent and absent from the result,
 anywhere in `index.html` - so a deliberate consolidation may delete another
