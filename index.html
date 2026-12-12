@@ -5436,7 +5436,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     + ":root.low-fx #vpBreak,:root.low-fx #vpLimit{animation:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:var(--card,#fff)}"
     + ":root.high-contrast #vpBreak,:root.high-contrast #vpLimit{animation:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card,#fff);border:2px solid currentColor;box-shadow:none}"
     + "@media (prefers-reduced-motion:reduce){#vpBreak,#vpLimit{animation:none}}"
-    + "#vpBreak[popover],#vpLimit[popover]{top:auto;right:auto;margin:0;max-width:none;max-height:none;overflow:visible;color:inherit}";
+    + "#vpBreak[popover],#vpLimit[popover]{top:auto;right:auto;margin:0;max-width:none;max-height:none;overflow:visible;color:inherit}"
+    // Round 8715: at 200% zoom the break card is 261px tall on a 284px screen but is anchored 80px up from
+    // the bottom, so it sat at top -56: the heading and the sentence were above the top edge and the person
+    // saw a lone "Got it" chip with no idea what it was for. Measured before: card 128x261 at -56..204.
+    // Below 200px it hangs from the top edge instead, with a ceiling so it can never outgrow the screen.
+    + "@media (max-width:200px){#vpBreak[popover]{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-height:calc(100dvh - 16px);overflow:auto}}";
   document.head.appendChild(restGlassSt);
   // The floating mini player lives in the browser's top layer, so a rest card
   // shown while it is docked joins the top layer after it and paints on top.
