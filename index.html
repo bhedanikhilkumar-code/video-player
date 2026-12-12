@@ -74290,7 +74290,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (v.readyState < 2) return;
     if (v.dataset.lenPending8808) return;                      // already waiting to probe this file
     v.dataset.lenPending8808 = "1";
+    var source8837 = v.getAttribute("src");
     setTimeout(function () {
+      // Round 8837: an older timer must not clear the new source's pending mark or seek it.
+      if (v.getAttribute("src") !== source8837) return;
       delete v.dataset.lenPending8808;
       if (v.dataset.lenProbe8806) return;
       // Round 8812: a file that has been played must not have its playhead seeked (8808), so its length is
