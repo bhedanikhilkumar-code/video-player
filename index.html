@@ -56066,7 +56066,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "This media link could not play. Choose another link or use Media queue recovery.": ["यह मीडिया लिंक नहीं चला. दूसरा लिंक चुनें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક ચાલી નહીં. બીજી લિંક પસંદ કરો કે મીડિયા કતારની રિકવરી વાપરો."],
     "This media link stopped partway. Choose another link or use Media queue recovery.": ["यह मीडिया लिंक बीच में रुक गया. दूसरा लिंक चुनें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક વચ્ચે અટકી ગઈ. બીજી લિંક પસંદ કરો કે મીડિયા કતારની રિકવરી વાપરો."],
     "This media link stopped partway. Add another link or use Media queue recovery.": ["यह मीडिया लिंक बीच में रुक गया. नया लिंक जोड़ें या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક વચ્ચે અટકી ગઈ. નવી લિંક ઉમેરો કે મીડિયા કતારની રિકવરી વાપરો."],
-    "This media link came back empty (0 bytes). Try another link or use Media queue recovery.": ["यह मीडिया लिंक खाली आया (0 बाइट). दूसरा लिंक आज़माएँ या मीडिया कतार की रिकवरी इस्तेमाल करें.", "આ મીડિયા લિંક ખાલી આવી (0 બાઇટ). બીજી લિંક વાપરો કે મીડિયા કતારની રિકવરી વાપરો."],
+    "This media link came back empty (0 bytes). Retry this source or try another link.": ["यह मीडिया लिंक खाली आया (0 बाइट). यही स्रोत फिर खोलें या दूसरी लिंक आज़माएँ.", "આ મીડિયા લિંક ખાલી આવી (0 બાઇટ). આ જ સ્રોત ફરી ખોલો અથવા બીજી લિંક અજમાવો."],
     "Media recovery cancelled. The screen is covered, so nothing advances.": ["मीडिया रिकवरी रोकी. स्क्रीन ढकी है, इसलिए कुछ आगे नहीं बढ़ेगा.", "મીડિયા રિકવરી રોકી. સ્ક્રીન ઢાંકેલી છે, તેથી કંઈ આગળ નહીં વધે."],
     "Media recovery cancelled. The tab is hidden, so nothing advances.": ["मीडिया रिकवरी रोकी. टैब छिपा है, इसलिए कुछ आगे नहीं बढ़ेगा.", "મીડિયા રિકવરી રોકી. ટૅબ છુપાયેલી છે, તેથી કંઈ આગળ નહીં વધે."],
     "Media recovery cancelled. Private viewing is on, so nothing advances.": ["मीडिया रिकवरी रोकी. प्राइवेट व्यूइंग चालू है, इसलिए कुछ आगे नहीं बढ़ेगा.", "મીડિયા રિકવરી રોકી. ખાનગી જોવાનું ચાલુ છે, તેથી કંઈ આગળ નહીં વધે."],
@@ -56202,7 +56202,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // recovery card reports a reload that worked, the queue drops that line.
     // Round 8608: the player's sniff is what knows a link came back with no bytes; this card has to say the same
     // thing in its own terms rather than go on describing a link that could not play.
-    window.__vpQueueEmpty8608=function(){if(!active||src()!==active.url||!v.error)return;status="This media link came back empty (0 bytes). Try another link or use Media queue recovery.";paint();};
+    window.__vpQueueEmpty8608=function(){if(!active||src()!==active.url||!v.error)return;status="This media link came back empty (0 bytes). Retry this source or try another link.";paint();};
     window.__vpQueueClearFailure5802=function(){if(status&&/could not play/.test(status)){status="";paint();}};
     // Round 7676: replace() reports whether it stopped a queue-owned playback, so the collections card - the one the
     // reader clicked - says the playback stopped too, instead of leaving that to the queue card behind it.
