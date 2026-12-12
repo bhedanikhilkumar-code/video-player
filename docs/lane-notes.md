@@ -132,6 +132,13 @@ The guard for it reads both sides from the code: every rate passed to the setter
 accepts, failing by naming the rates that fall outside. A live half sets the fastest chip, reloads, and reads
 the rate the file starts at, because the static half cannot see a loader that clamps somewhere else.
 
+A second limit, found on the finder and worth keeping beside this one. I first reported that the finder
+sorts an exact heading match above a keyword match and cuts the list after that. That was wrong: the finder
+has no ranking and no cap. `shown = items.filter(...)` keeps the order the rows were built in and returns all
+of them, so an exact match appearing first is a coincidence of where the entry sits in `FEATS`, not a rule the
+code keeps. The honest sentence is the smaller one - a heading is findable only if some entry carries it - and
+that is the property a guard can hold, because build order can change without anyone noticing the finder.
+
 ## Carrying a removed line into the pre-push gate
 
 The gate compares every removed line against the patch script as raw text, so a patch script that
