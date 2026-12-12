@@ -513,11 +513,15 @@ belongs with the paint-is-the-measurement rule - a number means nothing until th
 thing it was measured against is named.
 
 **Before any browser run, syntax-check every script block in the patched file.**
-A page that never boots can be your own patch: two rounds read boot timeouts
-as contention when the real cause was a dropped comma in a replaced translation
-row, which broke the whole script block so the page never parsed. The check is
-cheap and needs no browser - split index.html on its script blocks and run
-`node --check` on each one, 96 blocks in about a second, and a broken patch fails
-at its own block with a line number. A boot timeout is a symptom, not a
-diagnosis, and "the box is saturated" is the wrong conclusion until the patch
-parses. This sits next to the boot-signal rule.
+A page that never boots can be your own patch: two rounds read boot timeouts as
+contention when the real cause was a dropped comma in a replaced translation row,
+which broke the whole script block so the page never parsed. The sweep is
+mechanical: pull every script block out of index.html, write each to its own .js
+file, run `node --check` on each. 96 blocks by this sweep on the tree it was
+written against, zero failures expected, about a second, and it prints the block
+and the file line when one fails. The habit that prevents the failure is next to
+it: when a patch edits a line inside a translation table, copy the original line
+and substitute inside it rather than rebuilding the line, so the trailing comma
+survives - a rebuilt line that drops one comma breaks the whole block, and the
+harness then reports a boot timeout with no line number. A boot timeout is
+contention only after the sweep is clean. This sits next to the boot-signal rule.
