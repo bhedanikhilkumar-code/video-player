@@ -463,3 +463,12 @@ sentence was under the dock at one position and clear at another, with the
 message on top at both of its own points - the shot was the artifact, not the
 card. Before reporting occlusion, name the scroll position and the topmost
 element at the element's own points.
+
+**A guard needs a green corpus as well as a red one.** Proving a guard fires on
+the defect is half the claim; the other half is proving it does not fire on
+correct text of the same language and shape. A rule written for a bare Gujarati
+letter standing as a word treated any neighbouring Gujarati letter as a boundary
+and flagged twenty correct lines - ઘણાં, ઘટાડો, ઘેરો - and that only surfaced by
+running it against known-good text. A regex reasoned about is not a regex tested.
+This sits beside the failing-first rule: one proves the guard can fail, this one
+proves it does not fail on what is right.
