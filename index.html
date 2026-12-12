@@ -27364,7 +27364,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var inp = $("markFindIn"), out = $("markFindOut"); if (!inp || !out) return;
     var deb = null;
     function run() {
-      var q = inp.value.trim().toLowerCase(); out.innerHTML = "";
+      var q = inp.value.trim().toLowerCase(), fq5612 = window.__vpFoldHi(q); out.innerHTML = "";
       if (!q) return;
       var hits = 0, total = 0;
       Object.keys(marks).forEach(function (id) {
@@ -27373,7 +27373,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         arr.forEach(function (m) {
           if (!m || typeof m.t !== "number" || !isFinite(m.t)) return;
           var name = typeof m.name === "string" ? m.name : "";
-          if (name.toLowerCase().indexOf(q) < 0 && vt.indexOf(q) < 0) return;
+          if (window.__vpFoldHi(name).indexOf(fq5612) < 0 && vt.indexOf(q) < 0) return;
           total++;
           if (hits >= 8) return;
           hits++;
@@ -52042,7 +52042,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var vt = (titleFor(id) || "").toLowerCase();
         arr.forEach(function (n) {
           if (!window.__vpNoteUsable8217(n)) return;
-          if (n.x.toLowerCase().indexOf(q) < 0 && vt.indexOf(q) < 0) return;
+          if (window.__vpFoldHi(n.x).indexOf(fq5612) < 0 && vt.indexOf(q) < 0) return;
           total++;
           if (hits >= 8) return;
           hits++;
@@ -52120,7 +52120,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function addHit388(text, aria, fn) { var go = document.createElement("button"); go.type = "button"; go.className = "chip"; go.textContent = text; go.setAttribute("aria-label", aria); go.addEventListener("click", fn); out388.appendChild(go); }
     function clip388(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n) + "\u2026" : s; }
     function run388() {
-      var q = inp388.value.trim().toLowerCase(); out388.textContent = "";
+      var q = inp388.value.trim().toLowerCase(), fq5612 = window.__vpFoldHi(q); out388.textContent = "";
       if (!q) return;
       var shown = 0, total = 0, perStore = 4, cap = 12;
       function title388(id) { return titleFor(id) || (T("Video ") + id); }
@@ -52131,7 +52131,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         mk[id].forEach(function (m) {
           if (!m || typeof m.t !== "number" || !isFinite(m.t)) return;
           var name = typeof m.name === "string" ? m.name : "";
-          if (name.toLowerCase().indexOf(q) < 0 && vt.indexOf(q) < 0) return;
+          if (window.__vpFoldHi(name).indexOf(fq5612) < 0 && vt.indexOf(q) < 0) return;
           total++;
           if (g1 >= perStore || shown >= cap) return;
           if (!g1) addGroup388("Moments");
@@ -52146,7 +52146,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var vt = title388(id).toLowerCase();
         tn[id].forEach(function (n) {
           if (!window.__vpNoteUsable8217(n)) return;
-          if (n.x.toLowerCase().indexOf(q) < 0 && vt.indexOf(q) < 0) return;
+          if (window.__vpFoldHi(n.x).indexOf(fq5612) < 0 && vt.indexOf(q) < 0) return;
           total++;
           if (g2 >= perStore || shown >= cap) return;
           if (!g2) addGroup388("Timed notes");
@@ -52159,7 +52159,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       Object.keys(nt).forEach(function (id) {
         if (!okId388(id) || typeof nt[id] !== "string") return;
         var vt = title388(id).toLowerCase();
-        if (nt[id].toLowerCase().indexOf(q) < 0 && vt.indexOf(q) < 0) return;
+        if (window.__vpFoldHi(nt[id]).indexOf(fq5612) < 0 && vt.indexOf(q) < 0) return;
         total++;
         if (g3 >= perStore || shown >= cap) return;
         if (!g3) addGroup388("Notes");
@@ -52170,7 +52170,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       Object.keys(ly).forEach(function (id) {
         if (!okId388(id) || typeof ly[id] !== "string") return;
         var vt = title388(id).toLowerCase();
-        if (ly[id].toLowerCase().indexOf(q) < 0 && vt.indexOf(q) < 0) return;
+        if (window.__vpFoldHi(ly[id]).indexOf(fq5612) < 0 && vt.indexOf(q) < 0) return;
         total++;
         if (g4 >= perStore || shown >= cap) return;
         if (!g4) addGroup388("Lyrics");
