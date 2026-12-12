@@ -46172,6 +46172,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Choose files instead": ["फ़ाइलें चुनें", "ફાઇલો પસંદ કરો"],
     "That folder holds no videos.": ["उस फ़ोल्डर में कोई वीडियो नहीं है.", "તે ફોલ્ડરમાં કોઈ વીડિયો નથી."],
     "Added {n} videos": ["{n} वीडियो जोड़े गए", "{n} વીડિયો ઉમેરાયા"],
+    "Added 1 video": ["1 वीडियो जोड़ा गया", "1 વીડિયો ઉમેરાયો"],
+    "{n} files replaced": ["{n} फ़ाइलें बदली गईं", "{n} ફાઇલો બદલાઈ"],
+    "1 file replaced": ["1 फ़ाइल बदली गई", "1 ફાઇલ બદલાઈ"],
+    "nothing replaced": ["कुछ भी नहीं बदला", "કંઈ બદલાયું નથી"],
     "{n} were already here": ["{n} पहले से मौजूद थे", "{n} પહેલેથી હાજર હતા"],
     "Soft pause on - the sound eases out and back in.": ["\u0928\u0930\u092e \u0930\u0941\u0915\u093e\u0935\u091f \u091a\u093e\u0932\u0942 - \u0906\u0935\u093e\u091c\u093c \u0927\u0940\u0930\u0947 \u0938\u0947 \u0998\u091f\u0924\u0940 \u0914\u0930 \u0932\u094c\u091f\u0924\u0940 \u0939\u0948.".replace("\u0998","\u0918"), "\u0aa8\u0ab0\u0aae \u0a85\u0a9f\u0a95\u0abe\u0ab5 \u0a9a\u0abe\u0ab2\u0ac1 - \u0a85\u0ab5\u0abe\u0a9c \u0aa7\u0ac0\u0ab0\u0ac7\u0aa5\u0ac0 \u0a98\u0a9f\u0ac7 \u0a9b\u0ac7 \u0a85\u0aa8\u0ac7 \u0aaa\u0abe\u0a9b\u0acb \u0a86\u0ab5\u0ac7 \u0a9b\u0ac7."],
     "Soft pause off.": ["\u0928\u0930\u092e \u0930\u0941\u0915\u093e\u0935\u091f \u092c\u0902\u0926.", "\u0aa8\u0ab0\u0aae \u0a85\u0a9f\u0a95\u0abe\u0ab5 \u0aac\u0a82\u0aa7."]
@@ -73882,9 +73886,34 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // An empty/cancelled picker is not a request to discard the active queue.
     var picked445 = dedupePicked8627(Array.prototype.slice.call(file.files || []));
     if (!picked445.length) return;
+    // Round 8861: this door replaces the whole selection. It says so now, with both numbers, and offers the list back.
+    // A row is "replaced" when it was in the list and is not among the picked files; that is the only row a person can
+    // lose, so it is the number the note carries. The undo puts the same files back in the same order and reopens the
+    // file that was playing, because a list restored without the file it was playing is most of a list. Both numbers
+    // come from the arrays - the picked files and the old rows that are not among them - and not from the line, so the
+    // note stays true even when a failure sentence takes the line over: a picked file that cannot play changes the line,
+    // not the fact that the list was replaced.
+    var oldList8861 = localFiles.slice(), oldIndex8861 = localIndex;
+    // Round 8861: whether the file was playing is part of what the undo restores. playLocalAt only starts playback when
+    // it is told to (auto), so the undo passes what was true before the replace - a list brought back with the file
+    // that was playing sitting paused is not the list the person had. The interruption gate still wins, as it does for
+    // every other route: a card that holds playback keeps holding it.
+    var wasPlaying8861 = !vid.paused && !vid.ended;
+    var kept8861 = {}; picked445.forEach(function (f) { kept8861[window.__vpFileKey8857(f)] = 1; });
+    var replaced8861 = oldList8861.filter(function (f) { return !kept8861[window.__vpFileKey8857(f)]; }).length;
     localFiles = picked445;
     lpPickPaint();
     playLocalAt(0, false);
+    if (!oldList8861.length) return;
+    var said8861 = [picked445.length === 1 ? T("Added 1 video") : T("Added {n} videos").replace("{n}", String(picked445.length))];
+    said8861.push(replaced8861 === 0 ? T("nothing replaced") : (replaced8861 === 1 ? T("1 file replaced") : T("{n} files replaced").replace("{n}", String(replaced8861))));
+    var note8861 = said8861.join(" \u00b7 ");
+    if (typeof window.toastUndo !== "function") { toast(note8861); return; }
+    window.toastUndo(note8861, function () {
+      localFiles = oldList8861; localIndex = oldIndex8861;
+      lpPickPaint(); renderLocalQueue(); lpTotalPaint(); updateLocalButtons();
+      if (oldIndex8861 >= 0 && oldList8861[oldIndex8861]) playLocalAt(oldIndex8861, wasPlaying8861);
+    }, T("Selection restored."));
   });
   // Round 274: one door for "open these files" used by the drop zone (and Open with).
   // Round 5577's rule - one implementation since 8644: a file labelled video or audio is accepted, a
