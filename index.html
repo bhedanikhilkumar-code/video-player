@@ -87415,7 +87415,10 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   }
   if (saveBtn316) saveBtn316.addEventListener("click", function () {
     var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; }
-    var out = cues8150(en).map(function (c, i) { return (i + 1) + "\n" + stamp316(c.s) + " --> " + stamp316(c.e) + "\n" + c.t; }).join("\n\n") + "\n";
+    // Round 9227 (w2): .srt is plain text, so the escapes a WebVTT file uses to write & and < were being saved
+    // as the characters "&amp;" and "&lt;" - correct in the .vtt chip beside it, wrong in this file, where every
+    // other player shows them as typed. The line is decoded here and only here.
+    var out = cues8150(en).map(function (c, i) { return (i + 1) + "\n" + stamp316(c.s) + " --> " + stamp316(c.e) + "\n" + cueText9226(c.t); }).join("\n\n") + "\n";
     var blob = new Blob([out], { type: "text/srt" });
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
     // Round 8105 fix (w2): every save was called "subtitles-corrected.srt", so a second save at a
