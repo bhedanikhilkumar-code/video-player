@@ -645,3 +645,12 @@ one disagreement in the app - the queue's Feed limit, which lit its class and
 changed its wording without ever marking its state - in four lines and one pass,
 with no reading of paint functions. The sweep is usually cheaper than the reading
 it replaces, and it finds the instance nobody thought to name.
+
+**A test that measures a row's box must make the row paint first.** Rows carry
+`content-visibility`, so an unpainted row reports its 160px placeholder: a test
+asserting that a note line adds height read 160 and 160 and went red on main for a
+product that was fine. Scroll the row into view before measuring, the way the
+far-row test does. The dangerous half is the opposite case - a test asserting two
+rows are *equal* now passes because both read the placeholder. So the rule has two
+halves: paint before measuring, and treat an equality assertion over geometry as
+suspect after any `content-visibility` or containment change.
