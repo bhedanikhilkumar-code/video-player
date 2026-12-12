@@ -724,6 +724,13 @@ wrote it. A round that changes the wording of a count greps for the old wording 
 and that includes the test the same round just added: the pin is the last reader to be updated,
 not the first, because it is written against the sentence the round is still changing.
 
+**A non-breaking space makes the same sentence a different string.** The card renders
+"weekend 24 min/day" with a non-breaking space, while the paste and the saved file carry ordinary
+spaces on purpose (8512, 8545) - so a comparison across that boundary needs normalising on both
+sides, or it reports a missing line that is present. It cost round 9004 its first red and the app
+was right both times. This is the fixture-reaches-the-edge family in text: the string a reader sees
+and the string a test compares are two objects, and only one of them is the sentence.
+
 **A patch script replaces a whole line, not a prefix of one.** A script that swapped the first
 half of a long `status.textContent` line applied cleanly and its test passed, and the line the
 diff removed appeared nowhere in the script, so the removal was unauditable - the pre-push gate
