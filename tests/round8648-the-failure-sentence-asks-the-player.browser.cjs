@@ -22,7 +22,10 @@ await p.evaluate(()=>document.querySelectorAll('#mediaLinkQueueRows347 button[da
 await p.waitForFunction(()=>!!document.getElementById('lpVideo').error,null,{timeout:20000});
 await p.waitForTimeout(600);
 const failing=await player();
-assert.match(failing,/Media queue recovery/,'a queued link that cannot play is answered with the queue\'s own advice ('+failing+')');
+// Round 8678: the pointer to Media queue recovery is printed only when recovery can act (Automatic next and Skip
+// failed links both on), and these tests run with the default, where it cannot - so the sentence they see is the same
+// one without the pointer. Which wording it uses (add a link / choose a link / check the address) is what they pin.
+assert.match(failing,/Add another link/,'a queued link that cannot play is answered with the queue\'s own advice ('+failing+')');
 
 // 2. Remove its row: the player still holds that link, so the sentence must not change.
 await p.evaluate(()=>{const b=document.querySelector('#mediaLinkQueueRows347 button[data-media-action="remove"]');if(b)b.click();});
@@ -31,7 +34,7 @@ const removed=await queue();
 assert.equal(removed.rows,0,'the row is gone ('+removed.rows+')');
 const after=await player();
 assert.equal(after,failing,'the sentence about the failure does not change because a row was removed ('+after+')');
-assert.match(after,/Media queue recovery/,'it still answers with the queue\'s advice while the player holds that link ('+after+')');
+assert.match(after,/Add another link/,'it still answers with the queue\'s advice while the player holds that link ('+after+')');
 assert.doesNotMatch(after,/Check the address or try another link/,'and does not turn into advice about an address the person never typed');
 
 // 3. A link the queue never gave the player is answered the other way - the branch still tells the two apart.
@@ -41,6 +44,6 @@ await p.waitForFunction(()=>!!document.getElementById('lpVideo').error,null,{tim
 await p.waitForTimeout(700);
 const direct=await player();
 assert.match(direct,/Check the address or try another link/,'a direct link that cannot play gets the address advice ('+direct+')');
-assert.doesNotMatch(direct,/Media queue recovery/,'and not the queue\'s, which has nothing to do with it');
+assert.doesNotMatch(direct,/Add another link/,'and not the queue\'s, which has nothing to do with it');
 console.log('round 8648 ok, console errors:',errors.length);
 });

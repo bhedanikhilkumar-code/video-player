@@ -9,9 +9,12 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vp-last5770-'));
 const f=path.join(dir,'clip.mp4');
 cp.execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','testsrc2=size=320x180:rate=15:duration=4','-f','lavfi','-i','sine=frequency=440:duration=4','-c:v','libx264','-preset','ultrafast','-crf','40','-c:a','aac','-movflags','+faststart','-y',f]);
 const full=fs.readFileSync(f);
-const LINELAST='This media link could not play. Add another link or use Media queue recovery.';
-const CARDLAST='This queued link could not be played. Add another link or use Media queue recovery.';
-const LINEHASNEXT='This media link could not play. Choose another link or use Media queue recovery.';
+// Round 8678: the pointer to Media queue recovery is printed only when recovery can act (Automatic next and Skip
+// failed links both on), and these tests run with the default, where it cannot - so the sentence they see is the same
+// one without the pointer. Which wording it uses (add a link / choose a link / check the address) is what they pin.
+const LINELAST='This media link could not play. Add another link.';
+const CARDLAST='This queued link could not be played. Add another link.';
+const LINEHASNEXT='This media link could not play. Choose another link.';
 await c.route('**/__bad5770.mp4',r=>r.fulfill({status:500,body:''}));
 await c.route('**/__good5770.mp4',r=>r.fulfill({status:200,contentType:'video/mp4',headers:{'Accept-Ranges':'bytes'},body:full}));
 const msg=()=>p.locator('#lpSessionMsg').evaluate(e=>e.textContent);

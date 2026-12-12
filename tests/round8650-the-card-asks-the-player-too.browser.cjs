@@ -18,8 +18,11 @@ await p.evaluate(()=>document.querySelectorAll('#mediaLinkQueueRows347 button[da
 await p.waitForFunction(()=>!!document.getElementById('lpVideo').error,null,{timeout:20000});
 await p.waitForTimeout(800);
 const failing=await st();
-assert.match(failing.session,/Media queue recovery/,'the line answers with the queue\'s advice ('+failing.session+')');
-assert.match(failing.card,/Media queue recovery/,'and so does the card ('+failing.card+')');
+// Round 8678: the pointer to Media queue recovery is printed only when recovery can act (Automatic next and Skip
+// failed links both on), and these tests run with the default, where it cannot - so the sentence they see is the same
+// one without the pointer. Which wording it uses (add a link / choose a link / check the address) is what they pin.
+assert.match(failing.session,/Add another link/,'the line answers with the queue\'s advice ('+failing.session+')');
+assert.match(failing.card,/Add another link/,'and so does the card ('+failing.card+')');
 // 2. Remove the row: the player still holds that link, so neither surface may change its answer.
 await p.evaluate(()=>{const b=document.querySelector('#mediaLinkQueueRows347 button[data-media-action="remove"]');if(b)b.click();});
 await p.waitForTimeout(1200);
@@ -35,6 +38,6 @@ await p.waitForFunction(()=>!!document.getElementById('lpVideo').error,null,{tim
 await p.waitForTimeout(900);
 const direct=await st();
 assert.match(direct.card,/Check the address/,'a direct link that cannot play gets the address advice on the card ('+direct.card+')');
-assert.doesNotMatch(direct.card,/Media queue recovery/,'and not the queue\'s');
+assert.doesNotMatch(direct.card,/Add another link/,'and not the queue\'s');
 console.log('round 8650 ok, console errors:',errors.length);
 });
