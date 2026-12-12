@@ -55673,7 +55673,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // behind the address can change.
       var snapshot8673 = /^blob:/i.test(src || "");
       retry.hidden = snapshot8673;
-      retry.disabled = !src || !!pending || empty5576 || empty8608 || snapshot8673; cancel.hidden = !pending;
+      // Round 8676: 8622 turned the Retry off for a link that came back empty, on the reasoning that reloading asks
+      // the same host the same question the app has just watched answer with nothing. For a file that reasoning is now
+      // measured true (8673: a picked File is a snapshot). For a link it is false in the other direction - the bytes
+      // behind an address can change, which is why a link keeps a Retry at all - so this was the one state where
+      // retrying was most plausible and the one state where the button was dead. The two cases must not be merged: a
+      // snapshot cannot change, an answer can. Measured by a route that answers empty once and serves a real mp4 the
+      // second time: the retry plays it. The line beside it now names that retry instead of sending the person to find
+      // another link while the working button sat next to it.
+      retry.disabled = !src || !!pending || empty5576 || snapshot8673; cancel.hidden = !pending;
       // Round 5776: cancelling a retry does not abort the request, so the media can still arrive
       // afterwards - and then "The source stays paused" is a false claim about the source on
       // screen. Say both, in the order they happened.
@@ -55715,7 +55723,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 8622: the player line has named an empty body since 8608, but this card went on blaming the format
       // and the host's other-site rules and told the person to retry - two surfaces describing one failure
       // differently, and the lower one advising the request that already came back empty.
-      if (!text && empty8608) text = "This link came back empty (0 bytes). Check the address or try another link.";
+      if (!text && empty8608) text = "This link came back empty (0 bytes). Check the address, then retry this source.";
       if (!text && v.error && v.error.code === 4 && !empty5575 && /^https?:/i.test(src || "")) text = window.__vpQueuedSrc8650(v.currentSrc || v.getAttribute("src") || "") ? (window.__vpQueuedChoice8659 && window.__vpQueuedChoice8659() ? "This queued link could not be played. Choose another link or use Media queue recovery." : "This queued link could not be played. Add another link or use Media queue recovery.") : "This link could not be played. The host may also block playback on other sites. Check the address, then retry this source.";
       if (!text && v.error && !empty5575) text = v.error.code === 2 ? "The connection failed. Check the connection and retry this source." : v.error.code === 3 ? (v.dataset.hasplayed === "yes" ? (/^https?:/i.test(src) ? transferSourceLine8662(window.__vpQueuedSrc8650(v.currentSrc || v.getAttribute("src") || "")) : stoppedSourceLine8661()) : "This source could not be decoded. Try another format or another copy of the file.") : (/^https?:/i.test(src) ? "This source or format is not supported here. The host may also block playback on other sites." : "This source or format is not supported here.");
       // Round 5748: the card said "Ready to play" while the video was playing, a state that reads
@@ -55985,7 +55993,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Media recovery cancelled. The tab is hidden, so nothing advances.": ["मीडिया रिकवरी रोकी. टैब छिपा है, इसलिए कुछ आगे नहीं बढ़ेगा.", "મીડિયા રિકવરી રોકી. ટૅબ છુપાયેલી છે, તેથી કંઈ આગળ નહીં વધે."],
     "Media recovery cancelled. Private viewing is on, so nothing advances.": ["मीडिया रिकवरी रोकी. प्राइवेट व्यूइंग चालू है, इसलिए कुछ आगे नहीं बढ़ेगा.", "મીડિયા રિકવરી રોકી. ખાનગી જોવાનું ચાલુ છે, તેથી કંઈ આગળ નહીં વધે."],
     "Media recovery cancelled. The sleep timer stopped playback, so nothing advances.": ["मीडिया रिकवरी रोकी. स्लीप टाइमर ने प्लेबैक रोका, इसलिए कुछ आगे नहीं बढ़ेगा.", "મીડિયા રિકવરી રોકી. સ્લીપ ટાઇમરે પ્લેબેક રોક્યું, તેથી કંઈ આગળ નહીં વધે."],
-    "This link came back empty (0 bytes). Check the address or try another link.": ["यह लिंक खाली आया (0 बाइट). पता जाँचें या दूसरा लिंक आज़माएँ.", "આ લિંક ખાલી આવી (0 બાઇટ). સરનામું તપાસો કે બીજી લિંક વાપરો."]
+    "This link came back empty (0 bytes). Check the address, then retry this source.": ["यह लिंक खाली आया (0 बाइट). पता जाँचें, फिर यही स्रोत फिर खोलें.", "આ લિંક ખાલી આવી (0 બાઇટ). સરનામું તપાસો, પછી આ જ સ્રોત ફરી ખોલો."]
   });
   (function () {
     var v=$("lpVideo"),anchor=$("mediaImport347");if(!v||!anchor)return;
@@ -73319,7 +73327,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // (round 7596), so both surfaces ask that instead of reading the clock, which a seek moves.
     // Round 8608: a response with no bytes in it is neither a format problem nor a bad address - the host sent
     // nothing. Name that and stop there: why a host returns nothing is not something this app knows.
-    if (vid.dataset.empty8608 === "1" && /^https?:/i.test(vid.getAttribute("src") || "")) { setFailMsg5553("This link came back empty (0 bytes). Check the address or try another link."); return; }
+    if (vid.dataset.empty8608 === "1" && /^https?:/i.test(vid.getAttribute("src") || "")) { setFailMsg5553("This link came back empty (0 bytes). Check the address, then retry this source."); return; }
     var src5551=vid.getAttribute("src")||"",stopped5562=vid.dataset.hasplayed==="yes";
     // Round 5588: a queued link that fails was answered with "Check the address or try another
     // link" - an address the user never typed, while the queue box below already said what to
