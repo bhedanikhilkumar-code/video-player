@@ -50821,7 +50821,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Remember volume per file: off": ["हर फ़ाइल की वॉल्यूम याद: बंद", "દરેક ફાઇલનો વૉલ્યૂમ યાદ: બંધ"],
     "Each file keeps the volume you last set for it.": ["हर फ़ाइल अपनी आखिरी वॉल्यूम याद रखेगी.", "દરેક ફાઇલ પોતાનો છેલ્લો વૉલ્યૂમ યાદ રાખશે."],
     "Per-file volume memory off.": ["प्रति-फ़ाइल वॉल्यूम याद बंद.", "ફાઇલ દીઠ વૉલ્યૂમ યાદ બંધ."],
-    "Volume for this file: {n}%": ["इस फ़ाइल की वॉल्यूम: {n}%", "આ ફાઇલનો વૉલ્યૂમ: {n}%"]
+    "Volume for this file: {n}%": ["इस फ़ाइल की वॉल्यूम: {n}%", "આ ફાઇલનો વૉલ્યૂમ: {n}%"],
+    "No volume saved for this file - using your saved {n}%.": ["इस फ़ाइल की वॉल्यूम सेव नहीं है - आपकी सेव की {n}% वॉल्यूम चल रही है.", "આ ફાઇલનો વૉલ્યૂમ સેવ નથી - તમારો સેવ કરેલો {n}% વૉલ્યૂમ ચાલી રહ્યો છે."]
   });
   (function () {
     var gain301 = $("lpGain"), vid301 = $("lpVideo"); if (!gain301 || !vid301) return;
@@ -50869,7 +50870,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var ad301 = window.__vpAdoptLegacy7548(LPV_KEY, nm, (vid301.dataset && vid301.dataset.fileName276) || "");
         if (typeof ad301 === "number") vmem301[nm] = ad301;
       }
-      if (typeof vmem301[nm] !== "number") return;
+      // Round 9262: with the memory on, a file with no boost of its own opened at the boost the last file
+      // left on the slider, and nothing said so - the slider read 130% with no way to tell that the 130
+      // belonged to the player rather than to this file. It says where the number came from now, and says
+      // the number, the way the speed (9261) and the caption shift (9259) do. Silent at the untouched 100%:
+      // nothing is being carried. Silent too when the boost in play is not the saved one, since then the
+      // saved boost is not what is in play and the note would be a lie.
+      if (typeof vmem301[nm] !== "number") {
+        var carried301 = Math.round(Number(gain301.value));
+        var savedG301 = window.__vpSavedGain3364 ? window.__vpSavedGain3364() : NaN;
+        if (isFinite(carried301) && carried301 > 100 && carried301 === savedG301) {
+          toast(T("No volume saved for this file - using your saved {n}%.").replace("{n}", carried301), 2000);
+        }
+        return;
+      }
       var g = Math.max(100, Math.min(300, Math.round(vmem301[nm])));
       if (Math.round(Number(gain301.value)) === g) return;
       gain301.value = g; gain301.dispatchEvent(new Event("input", { bubbles: true }));
@@ -73585,6 +73599,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // the player's saved speed, so a file with no speed of its own could not say that the rate it opened
   // at was the saved one. One reader, beside the setter that owns the value.
   window.__vpSavedRate3364 = function () { return Number(lp.rate); };
+  window.__vpSavedGain3364 = function () { return Number(lp.gain); };
   // Round 8808: a browser's own player can change a file's speed - Firefox offers Speed in its built-in control bar -
   // and that sets the element's rate directly, through none of the app's speed buttons. The row went on showing 1x
   // while the file played at 2x, and the next file quietly went back to 1x, undoing the choice. One ratechange
