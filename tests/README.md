@@ -724,6 +724,16 @@ wrote it. A round that changes the wording of a count greps for the old wording 
 and that includes the test the same round just added: the pin is the last reader to be updated,
 not the first, because it is written against the sentence the round is still changing.
 
+**A helper declared in one closure and called from another is dead code that looks alive.** Round
+8552 declared `anyStreakCapped8552` inside the goal block's closure and called it from the two share
+cards' closures. Both cards threw "anyStreakCapped8552 is not defined" and drew nothing for as long
+as nobody opened one, and 8552's own test passed the whole time - it opens the panel's goal line,
+which lives in the declaring closure, the one place the name resolves. A round that adds a helper
+called from another closure needs a test that opens the caller, not the declaration. This is not the
+fixture-that-cannot-reach-the-edge failure: there the input is wrong, here the test is aimed at the
+wrong caller. And when a canvas card's pin reports an empty string where text should be, read it as
+a dead surface first - "stale pin" is the cheaper explanation and it was the wrong one.
+
 **A non-breaking space makes the same sentence a different string.** The card renders
 "weekend 24 min/day" with a non-breaking space, while the paste and the saved file carry ordinary
 spaces on purpose (8512, 8545) - so a comparison across that boundary needs normalising on both
