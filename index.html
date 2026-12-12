@@ -13886,6 +13886,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var limPaint272 = function () {
       var m = feedMax272();
       qLimBtn272.textContent = T("Feed limit") + ": " + (m ? m : T("off")); qLimBtn272.classList.toggle("active", !!m);
+      // Round 8208: every other chip in the app whose text ends in "on" or "off" says so with
+      // aria-pressed; this one lit up when it was set and told a screen reader nothing. It carries the
+      // same state now, pressed while the limit is on.
+      qLimBtn272.setAttribute("aria-pressed", String(!!m));
       qLimBtn272.setAttribute("aria-label", T("Feed limit") + " - " + T("Stops the Watch later and Favourites feeds after this many videos in a row. Picking a video yourself starts the count again."));
     };
     qLimBtn272.addEventListener("click", function () {
