@@ -152,6 +152,20 @@ exists; only picking proves it does anything. The guard for a row is a pick: som
 toast must say why it cannot, and the test should require both halves so a jump that only ever toasts fails
 too. A row that is offered and then does nothing is worse than a row that is not offered.
 
+## A clip too short to tell a jump from a clamp
+
+The shortcut sweep fired every key the sheet names and reported seven of them silent. Five were fine. The
+fixture was a two second clip, so `J` (back ten seconds), `0` (jump to the start) and the frame keys all landed
+where the playhead already was, and a seek that clamps to the same second looks exactly like a key that does
+nothing. A thirty second clip generated with ffmpeg (testsrc plus a sine tone, 384 KB) and a starting point in
+the middle of it separated the two: every seek moved, and the only real silence left was `u`, which needs a
+seek the app itself made rather than one written straight to `currentTime`.
+
+Two habits fall out of it. Measure with a fixture that can show the difference you are looking for: a short
+clip, an empty list, a quiet toast all read as "nothing happened". And compare what changed, not how it is
+stored - the same sweep first called Alt+Z broken because the queue came back with different timestamps; the
+list itself had been restored exactly.
+
 ## Carrying a removed line into the pre-push gate
 
 The gate compares every removed line against the patch script as raw text, so a patch script that
