@@ -10,6 +10,12 @@ require('./round538-harness.cjs')(async({p,c,errors})=>{
 // false everywhere they read the current file ("choose a local file first" while it plays). Round 443 already settled
 // this rule for this queue - its editor greys out Remove on the playing row and labels it "Playing file - kept safe".
 // The undo is asserted by identity and order, not by count: the same names in the same positions, the same row active.
+// Two cards, two rules, and that is a reason rather than an inconsistency: the link card stops the playback it owns
+// (round 7673) because a link can be fetched again, and this one keeps the playing row because a local file cannot -
+// matching the link card here would put two rules in one queue. Do not "fix" the difference.
+// The player block is its own closure: window.toast was exported and window.toastUndo was not, so a bare toastUndo()
+// here is a ReferenceError - the clear worked and its undo was silently gone. Any lane calling across that closure
+// hits the same wall; the zero-console-error assertion at the end of this test is what caught it.
 const D=fs.mkdtempSync(path.join(os.tmpdir(),'vp-8670-'));
 const mk=(name,secs,freq)=>{const f=path.join(D,name);cp.execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','testsrc2=size=160x90:rate=15','-t',String(secs),'-f','lavfi','-i','sine=frequency='+freq,'-t',String(secs),'-c:v','libx264','-preset','ultrafast','-crf','40','-c:a','aac','-movflags','+faststart','-y',f]);return f;};
 const A=mk('alpha.mp4',6,440),B=mk('bravo.mp4',7,550),C=mk('charlie.mp4',8,660);
