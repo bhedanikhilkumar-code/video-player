@@ -25,6 +25,15 @@
  * was measured on. The counts below are anchored to 194b71e, the merge of round 8352, the tree the last sweep ran on.
  * They are here so a rerun does not report old news, not to be quoted as current.
  *
+ * TARGET SIZES: 44 FOR WHAT YOU MUST HIT, 40 FOR WHAT YOU READ FIRST, NOTHING BELOW 24. Measured across 841 visible
+ * controls (rendered, effective opacity at least 0.9, hit area taken as the wrapping label where there is one): 154 are
+ * under the app's own 44 line, 0 are under the WCAG 2.5.8 floor of 24. The primary actions are all at 44 or above - play
+ * 120x48, palette close 70x48, files close 99x48, tips hide 46x48, collapse-all 97x44, toast dismiss 44x44 - and the 40s
+ * are dense list rows. Two things to keep from that count: back to top measures 39x39 as a box but carries a ::after with
+ * inset -3px, so the hit area is 45x45 (round 3373), which is why the box is not the measurement; and the sleep pill's
+ * +10 min and dismiss buttons are 30x26 in the default mode by a written decision in round 3425, because a 44px row would
+ * cover the video the pill floats over. Do not sweep the 154 and do not reopen the pill.
+ *
  * AN INDICATOR DRAWN WITH ONE PROPERTY IS AT THE MERCY OF EVERY MODE THAT REMOVES IT. The finder's landing flash was a
  * box-shadow and nothing else, and three modes took it away by three different mechanisms: a runtime component rule that
  * outranked it in low-fx (8370), an !important component rule at higher specificity in the app's high-contrast class
