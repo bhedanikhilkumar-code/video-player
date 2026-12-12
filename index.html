@@ -73811,13 +73811,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       if (!dropped) { toast(T(keep ? "Only the playing file is left in the selection." : "Choose files first, then clear them.")); return; }
       var old = localFiles.slice(), oldIndex = localIndex;
       localFiles = keep ? [keep] : []; localIndex = keep ? 0 : -1;
-      if (keep) setFileLine5555(localIndex, keep.name);
+      // Round 8836: this only edits the queue. The position line repaints if it is still showing,
+      // while a message about the unchanged source (such as Finished) keeps the status line.
       lpPickPaint(); renderLocalQueue(); lpTotalPaint(); updateLocalButtons();
       var said = keep ? T(dropped === 1 ? "Cleared 1 other file. The playing file stays open." : "Cleared {n} other files. The playing file stays open.").replace("{n}", String(dropped))
                       : T("Cleared {n} files.").replace("{n}", String(dropped));
       window.toastUndo(said, function () {
         localFiles = old; localIndex = oldIndex;
-        if (localIndex >= 0 && localFiles[localIndex]) setFileLine5555(localIndex, localFiles[localIndex].name);
         lpPickPaint(); renderLocalQueue(); lpTotalPaint(); updateLocalButtons();
       }, T("Selection restored."));
     });
