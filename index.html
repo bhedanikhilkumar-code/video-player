@@ -65083,9 +65083,25 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     row534.parentNode.insertBefore(hint534, row534.nextSibling);
     function applyPalette534() {
       var p = prefs.palette534 || "";
+      var pd534 = null;
+      for (var i534 = 0; i534 < PALS534.length; i534++) { if (PALS534[i534][0] === p) { pd534 = PALS534[i534]; break; } }
+      // Round 8982: a palette is a wash, a theme and an accent, and picking one sets all three - but a reload
+      // brought back only the wash, so the chip could claim a palette whose accent was not on screen. The
+      // palette supplies its accent when the person has not set one by hand, and the chip is marked only when
+      // the screen matches it: wash and accent both. A hand-set accent is never overwritten.
+      // The default custom accent is the app's own green, so an accent still sitting at it has never been set by
+      // hand: the palette supplies its own. Only a value that is neither the palette's nor that default is a
+      // choice to leave alone.
+      var hand8982 = !!(pd534 && prefs.accentCustom && String(prefs.accentCustom).toLowerCase() !== String(pd534[3]).toLowerCase() && String(prefs.accentCustom).toLowerCase() !== "#3a8a77");
+      if (pd534 && !hand8982) {
+        var changed8982 = false;
+        if (prefs.theme !== pd534[2]) { prefs.theme = pd534[2]; changed8982 = true; }
+        if (prefs.accent !== "custom" || String(prefs.accentCustom || "").toLowerCase() !== String(pd534[3]).toLowerCase()) { prefs.accent = "custom"; prefs.accentCustom = pd534[3]; changed8982 = true; }
+        if (changed8982) { try { if (typeof applyAccent === "function") applyAccent(); if (typeof applyTheme === "function") applyTheme(); } catch (e) {} }
+      }
       if (p) document.documentElement.setAttribute("data-palette", p); else document.documentElement.removeAttribute("data-palette");
       Array.prototype.forEach.call(row534.children, function (b) {
-        var on = b.dataset.pal === p;
+        var on = b.dataset.pal === p && !hand8982;
         b.classList.toggle("active", on);
         b.setAttribute("aria-pressed", on ? "true" : "false");
       });
