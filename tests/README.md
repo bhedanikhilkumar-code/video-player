@@ -413,3 +413,10 @@ while still passing a position check - it is on screen, and it is not there.
 Assert that the card's own box is at least its content's height, and that its
 dismiss press works: a press is better proof of reachability than a hit test.
 Both of these belong to the "flush is not clipped" family above.
+
+**When a parity check names a defect, name the reader and the line.** Two lanes
+can reach one line from different directions - one fixing the arithmetic, one
+fixing the words - and land the same fix twice, or land one and silently revert
+the other. Write the report as "the copy chip, the average per play line" rather
+than "the average was wrong": the reader plus the line is what lets a second
+lane see the collision before both approve it.
