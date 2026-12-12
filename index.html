@@ -2383,7 +2383,12 @@ html.calm-motion #miniTitle.long #miniTitleTxt { white-space: nowrap; }
 .wnew-item:hover { transform: translateY(-1px); border-color: var(--teal); box-shadow: 0 6px 18px rgba(0,0,0,.12); }
 .wnew-item:active { transform: scale(.97); }
 .wnew-badge { flex: none; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; color: #fff; background: linear-gradient(120deg, #226b5b, #4a3ecc); background: linear-gradient(120deg, color-mix(in srgb, var(--teal, #0a8) 72%, #04241d), color-mix(in srgb, #6a5cff 78%, #1b1140)); box-shadow: 0 2px 8px rgba(60,120,255,.35); }
-.wnew-name { flex: 1; min-width: 0; }
+/* Round 8526: a row's name reserves two lines whether it uses one or two, and is clamped at two, so the card
+   is the same height whatever the staggered announcements are cycling through it. Measured before this: the
+   card went 2316 to 2715 and the first control below it moved 399px in the document, twenty-two samples in a
+   row, while the entries changed every time. The clamp keeps the tallest name from opening the card up, and
+   the reserve keeps the shortest from closing it; the full name stays in the button's aria-label. */
+.wnew-name { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 45px; min-height: 2lh; }
 .wnew-go { flex: none; opacity: .55; transition: transform .18s ease, opacity .18s ease; }
 /* Round 8621 (vp-tipcap-8621): fifteen toggles in the controls panel explain themselves in a tooltip that only
    a mouse can see - the tip table is bound only under (hover:hover) and (pointer:fine), so on a phone the
