@@ -73919,6 +73919,20 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   (window.__relang = window.__relang || []).push(renderLpModes);
   renderLpModes();
 
+  // Round 8874: quote unusual file names as JSON strings. Unlike replacing whitespace,
+  // this keeps a real line break, tab, quote or blank name recoverable after pasting.
+  function localFileListText8874() {
+    return localFiles.map(function (f, i) {
+      var mb = f.size ? " (" + (f.size / 1048576).toFixed(f.size < 10485760 ? 1 : 0) + " MB)" : "";
+      var name = f.name;
+      if (!name.trim() || /["\\\x00-\x1f\x7f\u0085\u2028\u2029]/.test(name) || name !== name.trim()) {
+        name = JSON.stringify(name).replace(/[\u0085\u2028\u2029]/g, function (ch) {
+          return "\\u" + ch.charCodeAt(0).toString(16).padStart(4, "0");
+        });
+      }
+      return (i + 1) + ". " + name + mb;
+    }).join("\n");
+  }
   // Copy file list (round 218 new 4): a picked batch of local files could be played, shuffled
   // and repeated, but not taken out of the app - noting what is in tonight's folder meant
   // typing names by hand. The Copy list chip next to Shuffle copies them numbered, with each
@@ -73928,10 +73942,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     function paint() { cpBtn.textContent = T("Copy list"); cpBtn.setAttribute("aria-label", T("Copy the selected files as a list")); }
     cpBtn.addEventListener("click", function () {
       if (!localFiles.length) { toast(T("Choose files first, then copy the list.")); return; }
-      var text = localFiles.map(function (f, i) {
-        var mb = f.size ? " (" + (f.size / 1048576).toFixed(f.size < 10485760 ? 1 : 0) + " MB)" : "";
-        return (i + 1) + ". " + f.name + mb;
-      }).join("\n");
+      var text = localFileListText8874();
       vpCopySafe(text, function (ok) { toast(ok ? T("File list copied") : T("Could not copy. Try again.")); });
     });
     (window.__relang = window.__relang || []).push(paint);
@@ -73949,10 +73960,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     function paint() { txtBtn.textContent = T("Save list as text file"); txtBtn.setAttribute("aria-label", T("Save the selected files as a text file")); }
     txtBtn.addEventListener("click", function () {
       if (!localFiles.length) { toast(T("Choose files first, then save the list.")); return; }
-      var text = localFiles.map(function (f, i) {
-        var mb = f.size ? " (" + (f.size / 1048576).toFixed(f.size < 10485760 ? 1 : 0) + " MB)" : "";
-        return (i + 1) + ". " + f.name + mb;
-      }).join("\n") + "\n";
+      var text = localFileListText8874() + "\n";
       try {
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-files.txt";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
