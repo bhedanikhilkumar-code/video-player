@@ -33,21 +33,31 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.waitForTimeout(450);
   const said = await msg();
   assert.doesNotMatch(said, /Include notes is off/, 'a setting that cannot change this screen is not offered: ' + JSON.stringify(said));
-  assert.match(said, /Try another word/, 'it falls back to the plain no-match line rather than naming a setting that cannot help: ' + JSON.stringify(said));
+  assert.doesNotMatch(said, /Try another word/, 'it does not blame the word when the match is a note in another list: ' + JSON.stringify(said));
+  assert.match(said, /Nothing in this list/, 'it names the scope, and the chip that leads to it: ' + JSON.stringify(said));
 
-  // Turning notes on proves it: nothing appears in favourites, and the line still names the scope.
+  // The chip the line names leads to every list, where the setting becomes the honest answer.
+  await p.evaluate(() => document.getElementById('libSearchAllBtn5551').click());
+  await p.waitForTimeout(450);
+  assert.match(await msg(), /Include notes is off/, 'with every list in scope the notes setting is named (' + await msg() + ')');
+
+  // And taking that advice really does show the row - which is what makes it honest advice.
   await notesBtn();
   await p.waitForTimeout(450);
-  assert.equal(await p.evaluate(() => [...document.querySelectorAll('#favList li')].filter((l) => l.offsetParent !== null).length), 0, 'turning notes on shows nothing in this scope, so the first line was right');
-  assert.doesNotMatch(await msg(), /Include notes is off/, 'and the line still does not name the setting (' + await msg() + ')');
+  assert.match(await msg(), /Showing 1 of/, 'turning notes on shows the row (' + await msg() + ')');
+  await scopeTo('favs');
+  await p.waitForTimeout(300);
+  await notesBtn();
+  await p.waitForTimeout(300);
 
   // Scoped to History, where the note lives: the setting is offered, because taking it does change the screen.
   await scopeTo('hist');
   await p.waitForTimeout(300);
   await search('');
   await p.waitForTimeout(200);
-  await notesBtn();
-  await p.waitForTimeout(200);
+  // Make sure the setting is off before testing the sentence that offers it.
+  const notesOn = await p.evaluate(() => /on/.test(document.getElementById('libNotesBtn').textContent));
+  if (notesOn) { await notesBtn(); await p.waitForTimeout(250); }
   await search('zebra');
   await p.waitForTimeout(450);
   const said2 = await msg();
