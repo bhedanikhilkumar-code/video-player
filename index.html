@@ -85414,6 +85414,20 @@ html.low-fx #sleepPillPlus:active{transform:none}
 #sleepPill.show #sleepPillPlus,
 #sleepPill.show #sleepPillOff{min-width:44px;display:inline-flex;align-items:center;justify-content:center}
 @media (max-width:360px){#sleepPill.show{flex-wrap:wrap;row-gap:6px;justify-content:center}}
+/* Round 9276 (w2): the pill is a control that grew until it hid the picture it sits on. At 320x160 it measured
+   288x116 - 72% of the viewport height - because the 360px wrap rule put the countdown on a row of its own and
+   the +10 and X chips under it, and the caption bar and the note then had nowhere to go but on top of it. On a
+   short viewport it keeps one row: the countdown wraps its own words inside its box (no word is clipped), the
+   two chips lose padding and font size but keep the 44px thumb floor round 9105 set, and the pill stands 54px
+   at 320x160 instead of 116 - 34% of the height, so two thirds of the picture stays uncovered. Below 240px wide
+   it keeps round 8713's full-width wrap, the only layout there that holds every part inside the screen. The same
+   one-row layout holds at a 320px width on a tall phone, where the wrap made the pill 116px tall too - the red
+   test round 3380 left in the tree (round3380w4-sleep-pill-width) asked for 72px there and got 116. */
+@media (min-width:240px) and (max-width:360px), (min-width:240px) and (max-height:340px){
+  #sleepPill.show{flex-wrap:nowrap;padding:4px 10px;gap:6px}
+  #sleepPill.show #sleepPillGo{flex:1 1 auto;min-width:0;justify-content:center;text-align:center;white-space:normal;line-height:1.15}
+  #sleepPill.show #sleepPillPlus,#sleepPill.show #sleepPillOff{flex:0 0 auto;padding:2px 8px;font-size:0.6875rem}
+}
 @media (max-width:200px){#sleepPill.show #sleepPillPlus,#sleepPill.show #sleepPillOff{flex:1 1 0}}
 #sleepPill .sp-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);animation:r40Pulse 2s ease-in-out infinite}
 @keyframes r40Pulse{0%,100%{opacity:.45}50%{opacity:1}}
