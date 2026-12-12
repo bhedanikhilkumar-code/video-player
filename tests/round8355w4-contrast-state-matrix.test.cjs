@@ -38,7 +38,7 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   const fx = require('./vp-fixtures.cjs');
   const { decodePNG } = require('./w4-measure.cjs');
 
-  const targets = ['#loadBtn', '#musicModeBtn', 'button.chip', '#libSearch', '#dlUrl', 'select', '.feat', '#actCalCard .ac-d[data-l="1"]'];
+  const targets = ['#loadBtn', '#musicModeBtn', 'button.chip', '#libSearch', '#dlUrl', 'select', '.feat', '#featNav > *:nth-child(4)', '#actCalCard .ac-d[data-l="1"]'];
   const states = [['default', []], ['hc', ['high-contrast']], ['lowfx', ['low-fx']], ['hc+lowfx', ['high-contrast', 'low-fx']]];
 
   const measure = async (sel) => {
@@ -110,10 +110,17 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   // chip with a transparent background sits on its container's fill - the two numbers are not measuring the same thing
   // and 0.5 absorbs it. Where nothing behind the text changed, 0.05 stands, so a real regression on a fixed background
   // still trips. #loadBtn's border also changes (1px -> 2px), which is why it moved 4.76 -> 4.63 on the same fill.
-  // .feat is held to its threshold but NOT to the monotonic check, because its painted background depends on which chip
-  // the nav has under the sample: the same cell measured 15.56:1 four times in a row on one page and 10.22:1 in another
-  // run of the same state, a 5.3-point swing that is larger than any regression this check could detect. Threshold
-  // still applies (it passed at 10.22). Stated here rather than silently dropped.
+  // .feat (the first chip in the band, which the app marks active) is held to its threshold but NOT to the monotonic
+  // check: its painted background depends on which chip the nav has under the sample, and the same cell read 15.56:1
+  // four times in a row on one page and 6.76:1, 10.22:1 and 15.70:1 in other runs of the same state - an 8.8-point
+  // swing, larger than any regression this check could see there. The never-worse coverage that exclusion gives up is
+  // taken by the pinned chip below it, #featNav > *:nth-child(4), which is the same element every run.
+  //
+  // And the fact that makes the exclusion safe rather than a gap: a chip in that band has a transparent background, so
+  // its number is a property of the backdrop, not of the chip. Measured against every surface the app can put behind
+  // it - light theme #ffffff 7.39:1, #f4f1ef 6.57:1, #f1f6f4 6.77:1; dark theme #1f1a1d 8.46:1, #131012 9.32:1,
+  // #2a2427 7.50:1 - the worst backdrop still leaves 6.57:1 light and 7.50:1 dark, comfortably over AA. The swing is
+  // the backdrop changing, not the design failing.
   const monotonicSkip = new Set(['.feat']);
   const tolFor = (on, off) => (on.bg.join(',') !== off.bg.join(',') || on.bw !== off.bw ? 0.5 : 0.05);
   const bad = [];
