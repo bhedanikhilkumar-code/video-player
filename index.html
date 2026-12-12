@@ -19691,7 +19691,7 @@ plMoreSt.textContent += ".pl-note{font-size:13px;color:var(--ink2);margin:2px 0 
         // five of the queue's ten said only "5 videos added". The rows left out are counted and named.
         var n = 0, full7352 = 0; lib.queue.forEach(function (x) { if (findIn(pl.items, x.id) >= 0) return; if (pl.items.length >= 50) { full7352++; return; } pl.items.push({ id: x.id, title: x.title || "" }); n++; });
         if (!n) { plSay(T("Nothing new to add. The queue is empty, or those videos are already in this playlist, or it is full at 50.")); return; }
-        savePlaylists(); renderPlaylists(); plSay(T("Added from the queue to") + " \"" + pl.name + "\": " + n + " " + T("videos added.") + (full7352 ? " " + full7352 + " " + T("left out - a playlist holds 50 videos.") : ""));
+        savePlaylists(); renderPlaylists(); plSay(T("Added from the queue to") + " \"" + pl.name + "\": " + window.__vpCountLine("1 video added.", "{n} videos added.", n, { n: n }) + (full7352 ? " " + full7352 + " " + T("left out - a playlist holds 50 videos.") : ""));
       });
       btn(T("Remove watched"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -35317,7 +35317,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "One note": ["एक नोट", "એક નોંધ"],
     "{n} notes": ["{n} नोट", "{n} નોંધ"],
     "One word": ["एक शब्द", "એક શબ્દ"],
-    "{n} words": ["{n} शब्द", "{n} શબ્દ"]
+    "{n} words": ["{n} शब्द", "{n} શબ્દ"],
+    "1 video added.": ["1 वीडियो जोड़ा गया.", "1 વીડિયો ઉમેર્યો."],
+    "{n} videos added.": ["{n} वीडियो जोड़े गए.", "{n} વીડિયો ઉમેર્યા."]
   });
   (function () {
     var row = $("notesMoreRow"); if (!row || !row.parentNode) return;
@@ -52266,7 +52268,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       saveB.textContent = T("Save the note"); canB.textContent = T("Cancel");
       hint.textContent = T("Notes stay on this device and ride the backup. Tapping a note's time jumps the video there.");
       var arr = curId ? notesFor(curId) : [];
-      cnt.textContent = arr.length ? "\ud83d\udcdd " + arr.length + " " + T("notes") : "";
+      cnt.textContent = arr.length ? "\ud83d\udcdd " + window.__vpCountLine("One note", "{n} notes", arr.length, { n: arr.length }) : "";
       list.textContent = "";
       arr.slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (n) {
         var r = document.createElement("div"); r.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap";
