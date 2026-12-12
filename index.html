@@ -77853,7 +77853,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     Object.keys(o).forEach(function (k) { if (k !== nm && k.indexOf(pre6006s) === 0) delete o[k]; });
     var ks = Object.keys(o);
     while (ks.length > 60) { delete o[ks.shift()]; }
-    try { localStorage.setItem(SUBOFFKEY6006, JSON.stringify(o)); } catch (e) {}
+    // Round 8185 fix (w2): this write sat in a bare catch, so on a device whose storage is full the
+    // correction looked saved and was gone the next time the file was opened, with no warning - the one
+    // direct writer on the subtitle path round 475 never swept. It takes the same warning as the rest.
+    try { localStorage.setItem(SUBOFFKEY6006, JSON.stringify(o)); } catch (e) { if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); }
   }
   // Round 6008 fix (w2): a runtime sweep of every literal T("...") key in both languages found 38
   // strings that fell back to English in Hindi and Gujarati - the playlist lock, mark-unwatched,
@@ -85192,7 +85195,11 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       if (off) m[k] = Math.round(off * 10) / 10; else delete m[k];
       delete m[subOffKeyOld314()];
       localStorage.setItem(SUBOFF314, JSON.stringify(m));
-    } catch (e) {}
+    } catch (e) {
+      // Round 8185 fix (w2): the local-file store had the same bare catch, so a refused write lost the
+      // nudge with no warning on the path a local file actually uses. Same warning as the rest.
+      if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475();
+    }
   }
   // Decode like every other subtitle reader in the app (rounds 203, 586): UTF-16 BOM first,
   // strict UTF-8, then windows-1252. A plain UTF-8 read turned older Windows files into mojibake here.
