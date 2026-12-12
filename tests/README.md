@@ -491,3 +491,13 @@ already merged. The claim had reached the parent as a finding before it was
 measured, and a lane acting on it would have spent a round adding a merge that
 was already there. Say "candidates, unchecked", name what each check was, and
 report the finding only once it has been driven.
+
+**A sha in `merge_commit_sha` is not evidence of a merge until it is an ancestor
+of main.** A 405 "Base branch was modified" with `merged: false` still returns a
+`merge_commit_sha`, because GitHub fills that field with a speculative merge
+commit - so reading it as proof reports a merge that never happened, and that
+speculative sha is not an ancestor of main at all. After any merge attempt, prove
+it from the graph: the PR head, the merge sha, `rev-list --merges <merge>^1..<merge>`
+equal to 1, and the merge's parents being the new base and the PR head. This sits
+next to the retry rule as the same trap from the other side: the null/200 retry
+taught us to look, this teaches what to look at.
