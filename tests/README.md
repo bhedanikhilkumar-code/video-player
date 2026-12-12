@@ -717,6 +717,20 @@ sweep, the red arrives with its own explanation already written: the pin names
 what it expected and what it got. Treat a red on main as a lead, and let the pin
 say whether it is a stale sentence or a real regression.
 
+**A header that names a rule is a claim the code has to keep.** Round 7533 stopped the
+spreadsheet writing a row for a day or an hour with no whole second, and its header said the
+video rows already followed the same rule from round 3484. Round 3484 had changed the saved
+text file's wording to "No watching"; the spreadsheet's video rows kept writing 0 in the
+seconds column beside a link. The fix was two lines, and the cost of the wrong header was that
+the rule looked kept for as long as nobody read the rows. When a commit cites an earlier round,
+read what that round actually changed before writing it into the header.
+
+**And a fixture that cannot reach the edge cannot see it.** 7533's fixture holds a single video
+at 7201 seconds and asserts that its row is still there, so the claim it repeated about the
+video rows was never exercised - the assertion tested the case that already worked. The same
+shape as the 35-second fixture that hid the 61:40 clock. A fixture has to hold the state the
+rule is about, here a video with a play and no whole second, or the pin agrees with itself.
+
 **A number written into a comment is a fact with an expiry date.** A guard's
 header said "1,612 ids, 4,745 live"; another lane merged an element and both
 became false on main, and nothing in the repo can notice. State the property
