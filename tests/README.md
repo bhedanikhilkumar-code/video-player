@@ -680,3 +680,10 @@ the red's subject was a sentence that had gone stale when a fourth format shippe
 sweep, the red arrives with its own explanation already written: the pin names
 what it expected and what it got. Treat a red on main as a lead, and let the pin
 say whether it is a stale sentence or a real regression.
+
+**A number written into a comment is a fact with an expiry date.** A guard's
+header said "1,612 ids, 4,745 live"; another lane merged an element and both
+became false on main, and nothing in the repo can notice. State the property
+instead - "every id is unique, every aria reference resolves" - and let the run
+print the counts. If a number genuinely has to survive in a header, anchor it to
+the commit it was measured on and say it is not current.
