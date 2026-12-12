@@ -2119,6 +2119,11 @@ html.low-fx .sec-body-in .vp-find-flash,html.high-contrast .sec-body-in .vp-find
    body's clip cannot reach it. The app already marks a found row in high-contrast with a teal outline of its own, and the flash keeps its teal here too so the mark reads the same in every state
    the convention rather than inventing one. */
 html.high-contrast .vp-find-flash{animation:none;outline:3px solid var(--teal,#0a8)!important;outline-offset:-3px!important}
+/* Round 8373 (worker 4): forced-colours is the operating system's high-contrast mode, not the app's high-contrast class,
+   and it suppresses box-shadow outright - measured, the landing flash changed 0 pixels there while the same band changed
+   2139 with the mode off. So the flash draws an outline in that mode too, in the system Highlight colour so it follows
+   whatever palette the person has chosen, drawn inside the control's edge for the same clip reason as 8370. */
+@media (forced-colors: active){.vp-find-flash{animation:none;outline:3px solid Highlight!important;outline-offset:-3px!important}}
 .today-chip{font-size:11px;font-weight:600;min-height:30px;padding:4px 12px;flex:none;}
 </style><style>#vpBreak{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9997;width:min(430px,calc(100vw - 32px));padding:18px;box-sizing:border-box;border:1px solid var(--hairline);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 16px 50px #0005;text-align:center}#vpBreak h3{margin:0 0 8px}#vpBreak p{margin:0 0 12px}#vpBreak .row{justify-content:center;gap:8px;flex-wrap:wrap}</style><style>#vpDrop[hidden]{display:none}#vpDrop{position:fixed;inset:0;z-index:9996;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#080a1288;pointer-events:none}#vpDrop p{padding:40px 28px;border:2px dashed var(--teal);border-radius:22px;background:var(--card);color:var(--ink);font-size:18px;text-align:center;max-width:460px}</style><style>.vp-pal-tools{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--hairline);font-size:13px}</style><style id="round25-polish">
 /* Round 25: custom app colour picker + visual polish. */
