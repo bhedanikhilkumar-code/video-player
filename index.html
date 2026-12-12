@@ -56279,7 +56279,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // with the pointer and one without, and the one printed is the one that is true of the settings at that moment.
     // Whole sentences rather than glued clauses: the order the parts belong in is not the order English puts them, and
     // a translator cannot repair a join they cannot see in the file.
-    function recoveryActs8678() { return !!(auto && skipFailed); }
+    // Round 8679: "can act" was the two options, and that was one term short. The card cancels itself the moment the
+    // failing link is the last row in the queue - it says "No following media link" - so in that state the sentence
+    // was still naming a card that had just refused to do anything. A following row is part of the condition now, and
+    // a source the queue no longer holds (no active row) gets the same answer: nothing to point at.
+    function recoveryActs8678() { return !!(auto && skipFailed && ix() >= 0 && ix() < queue.length - 1); }
     function pickRecovery8678(withPointer, withoutPointer) { return recoveryActs8678() ? withPointer : withoutPointer; }
     try{window.__vpRecoveryActs8678=recoveryActs8678;window.__vpPickRecovery8678=pickRecovery8678;}catch(e){}
     var v=$("lpVideo"),anchor=$("mediaImport347");if(!v||!anchor)return;

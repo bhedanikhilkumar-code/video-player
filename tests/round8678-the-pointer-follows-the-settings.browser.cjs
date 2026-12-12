@@ -70,15 +70,16 @@ await waitLine(/could not play/i);
 await p.waitForTimeout(250);
 s=await st();
 assert.doesNotMatch(s.line,/Media queue recovery/,'one option on is not enough, so the sentence still does not point at it ('+s.line+')');
-// 4. the queue emptied under the failure: the 8667 reword path runs through the same reader, so with both options on
-// the reworded line still points at the card, and it is a whole sentence rather than a stem with a clause added
+// 4. the queue emptied under the failure: the 8667 reword path runs through the same reader. Round 8679 added the
+// following-row term, so with the queue emptied there is no row to advance to and the pointer goes with it - and what
+// is left is a whole sentence rather than a stem with a clause added
 await setSettings(true,true);
 await p.evaluate(()=>{const b=document.getElementById('mediaQueueClear347');if(b)b.click();});
 await p.waitForFunction(()=>/could not play/.test(document.getElementById('lpSessionMsg').textContent),null,{timeout:8000}).catch(()=>{});
 await p.waitForTimeout(300);
 s=await st();
 assert.match(s.line,/^This media link could not play\. (Choose|Add) another link/,'the reworded line is the app\'s own failure sentence ('+s.line+')');
-assert.match(s.line,/or use Media queue recovery\.$/,'and with both options on it still points at the card that can act ('+s.line+')');
+assert.doesNotMatch(s.line,/Media queue recovery/,'and with no row left to advance to the pointer goes too, 8679 ('+s.line+')');
 // 5. the ten second line: printed without the pointer, and still cleared when the bytes arrive
 await setSettings(false,false);
 await add(origin+'/__hang.mp4');
@@ -105,7 +106,9 @@ rows.forEach(l=>{
   assert.doesNotMatch(twin[0],/Media queue recovery|मीडिया कतार की रिकवरी|મીડિયા કતારની રિકવરી/,'the twin names no recovery: '+plain);
   assert.match(twin[0],/दूसरा लिंक चुनें|दूसरी लिंक चुनें|नया लिंक जोड़ें|दूसरी लिंक जोड़ें/,'and it is a whole sentence in Hindi, cut from its own row: '+plain);
 });
-assert.match(html,/function recoveryActs8678\(\) \{ return !!\(auto && skipFailed\); \}/,'the reader is the two settings that make recovery act');
+// 8679 added the following-row term to the same reader, and its own test pins the whole expression; here the reader
+// only has to be built on the two settings that make recovery act at all
+assert.match(html,/function recoveryActs8678\(\) \{ return !!\(auto && skipFailed/,'the reader is built on the two settings that make recovery act');
 assert.match(html,/window\.__vpPickRecovery8678=pickRecovery8678/,'and both closures reach it through the window');
 assert.match(html,/failMsg5553\.id === QUEUEDWAIT5766 \|\| failMsg5553\.id === QUEUEDWAITPLAIN8678/,'the ten second line is recognised whichever version the settings chose');
 assert.doesNotMatch(html,/\+ *PTR|PTR *\+/,'no site appends the pointer to a sentence at run time');
