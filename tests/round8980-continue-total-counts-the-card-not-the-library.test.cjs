@@ -39,8 +39,9 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   // Ten in progress, six on the card: the line sums the six it shows and says six.
   let s = await state();
   assert.equal(s.rows, 6, 'the card shows its six rows (' + s.rows + ')');
-  assert.match(s.total, /Total left: 48 min · 6 videos/, 'and the total is about those six (' + s.total + ')');
-  assert.doesNotMatch(s.total, /10 videos/, 'not about the ten in history (' + s.total + ')');
+  // Round 8981: the line names both numbers once there are more behind the shelf.
+  assert.match(s.total, /Total left: 48 min · 6 of 10 videos/, 'and the total is about those six, and says so (' + s.total + ')');
+  assert.doesNotMatch(s.total, /· 10 videos/, 'not a total over the ten in history (' + s.total + ')');
 
   // A search that leaves one row: the card follows, the total steps aside rather than counting rows that
   // are not on screen.
@@ -61,7 +62,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await type('');
   s = await state();
   assert.equal(s.rows, 6, 'the six rows come back (' + s.rows + ')');
-  assert.match(s.total, /· 6 videos/, 'and so does the total about them (' + s.total + ')');
+  assert.match(s.total, /· 6 of 10 videos/, 'and so does the total about them (' + s.total + ')');
 
   assert.deepEqual(errors, []);
   console.log('PASS the Continue watching total counts the rows on the card, and steps aside with a search');

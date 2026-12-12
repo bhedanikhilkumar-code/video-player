@@ -25984,6 +25984,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // ever ran again on a full renderLib. This guard stops the refresh at the end of the card
   // from looping back through renderLib into the card again.
   var contSearchGuard5627 = false;
+  Object.assign(TR_MSG, {
+    // Round 8981: the card shows six rows, so its count says when there are more behind it.
+    "{n} of {total} videos": ["{total} में से {n} वीडियो", "{total} માંથી {n} વિડિયો"]
+  });
   function renderContinue() {
     var wrap = $("continueWrap"); if (!wrap) return;
     var ul = $("continueList"); ul.innerHTML = "";
@@ -25992,6 +25996,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (prefs.contSort === "left") items = items.slice().sort(function (a, b) { return (b.t / b.dur) - (a.t / a.dur); });
     else if (prefs.contSort === "started") items = items.slice().sort(function (a, b) { return (a.t / a.dur) - (b.t / b.dur); });
     else if (prefs.contSort === "az") items = items.slice().sort(function (a, b) { var x = sortAzTitle(a).toLowerCase(), y = sortAzTitle(b).toLowerCase(); return x < y ? -1 : x > y ? 1 : 0; });
+    // Round 8981: the card caps at six, so the total line's count is a fact about the shelf, not about the
+    // rotation behind it - with ten in progress "6 videos" read as the person's whole rotation. The number
+    // before the cap is kept so the line can name what it left out; the time stays the shelf's own sum,
+    // because that is what the line adds up.
+    var contEligible8981 = items.length;
     items = items.slice(0, 6);
     continueItems = items;
     wrap.hidden = false; var ce = $("continueEmpty"); if (ce) ce.hidden = items.length > 0; ul.hidden = !items.length;
@@ -26073,7 +26082,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // look at the clock and mental addition. The line now ends with the wall-clock time
       // the set would finish if you started now, formatted like the video's own Ends at
       // clock. Hindi and Gujarati text, What's new and feature finder included.
-      var ctTxt = ctN < 2 ? "" : T("Total left") + ": " + fmtWatch(ctTot) + " \u00b7 " + ctN + " " + (ctN === 1 ? T("video") : T("videos"));
+      var ctTxt = ctN < 2 ? "" : T("Total left") + ": " + fmtWatch(ctTot) + " \u00b7 " + (contEligible8981 > ctN ? T("{n} of {total} videos").replace("{n}", String(ctN)).replace("{total}", String(contEligible8981)) : ctN + " " + (ctN === 1 ? T("video") : T("videos")));
       if (ctTxt && ctTot > 0) {
         var ctD = new Date(Date.now() + ctTot * 1000);
         // Round 253 fix 4: the weekday already followed the app language, but the clock
