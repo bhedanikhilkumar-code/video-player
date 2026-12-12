@@ -17722,6 +17722,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var nArch5641 = q ? archShown5641 : archData388.length;
       lhArch5641.textContent = T("Archived") + (nArch5641 ? " (" + nArch5641 + ")" : "");
     }
+    // Round 8951: the finished line counts the whole history (round 7570), so beside a search that
+    // showed two of four rows its "2 / 4 finished" read as the search's own count - two numbers under
+    // one word. Like the stat badges (round 5652), a line that describes the library steps aside while
+    // the box has text and comes back with its own numbers when the box empties.
+    var finLine8951 = $("histFinLine");
+    if (finLine8951) finLine8951.hidden = !!q || lib.hist.length < 2;
     // Round 5623: the pass above hands every list its plain rows back, but a list folded
     // into channel groups keeps that plain list hidden and shows the group box instead -
     // with a scope picked the page showed both at once. Each grouping repaints itself here
