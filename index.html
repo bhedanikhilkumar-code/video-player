@@ -9199,7 +9199,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (lib.later.length && filters5602 > 0 && libWordHidesAll8436(lib.later)) return T("No saved videos match these filters.");
     if (lib.later.length && filters5602 > 1) return T("No saved videos match these filters.");
     if (prefs.laterHideShorts330 === true && lib.later.length) return T("Everything saved here is a short clip. Turn Hide shorts off to see the full list.");
-    if (laterLenActive() && lib.later.length) return T("No saved videos in this length range. The app learns each length once you play a video - Length: All brings everything back.");
+    // Round 8986: the learning sentence is only the cause when a saved row's length is still unknown -
+    // playing it again is what would put it in a range. With every length known, playing a video changes
+    // nothing about the range, so the range is named instead, the way favourites and history say it
+    // (round 5607). The test is the same one round 8435 applied to the length sort on these cards: does
+    // following the line change the screen?
+    if (laterLenActive() && lib.later.length) {
+      var unknown8986 = lib.later.some(function (x8986) { var d8986 = x8986 ? queueRowDur(x8986.id) : 0; return !(typeof d8986 === "number" && d8986 > 0); });
+      if (unknown8986) return T("No saved videos in this length range. The app learns each length once you play a video - Length: All brings everything back.");
+      return T("Nothing here is in this length range - turn the length filter off to see the full list.");
+    }
     if (prefs.laterUnwatched && lib.later.length) return T("Everything here is watched. Turn the filter off to see the full list.");
     if (prefs.laterRated333 === true && lib.later.length) return T("Nothing saved here has a star rating yet. Turn the filter off to see the full list.");
     return T("Nothing saved for later yet. Load a video and tap Watch later.");
