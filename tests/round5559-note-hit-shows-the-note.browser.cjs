@@ -21,8 +21,13 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   });
   await p.waitForTimeout(300);
 
-  const state = () => p.evaluate(() => {
+  // Round 8440: round 8429 gave the library rows content-visibility, so an unpainted row reports its
+  // 160px placeholder and two rows read the same height - the note line's extra height was real but
+  // unmeasurable until the row painted. Each row is scrolled into view and left to paint before it is
+  // measured, the way round 8430 measures a far row.
+  const state = () => p.evaluate(async () => {
     const rows = [...document.querySelectorAll('#favList > li')].filter(li => li.style.display !== 'none' && !li.querySelector('.lib-empty'));
+    for (const li of rows) { li.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 200)); }
     return {
       msg: document.getElementById('libSearchMsg').textContent.trim(),
       notes: rows.map(li => { const n = li.querySelector('.lib-notehit5559'); return n ? { text: n.textContent.trim(), marks: [...n.querySelectorAll('.lshl5558')].map(s => s.textContent), h: Math.round(li.getBoundingClientRect().height) } : null; }),
