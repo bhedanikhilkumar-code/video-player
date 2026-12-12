@@ -10,8 +10,11 @@
 // The fix is the same shape as the focus ring in 8349 and 8361: inside a section body the flash is drawn inside the
 // control's own edge, which the clip cannot reach and no later sibling can paint over.
 //
-// Measured here in low-fx, where the flash is a static ring instead of a 2.4s pulse, so the pixel count is a property of
-// the rule and not of when the screenshot was taken.
+// Measured here in low-fx first, where the flash is a static ring instead of a 2.4s pulse, so the pixel count is a
+// property of the rule and not of when the screenshot was taken. Round 8372 extended the same measurement to the other
+// two states, and high-contrast was worse: the flash painted nothing there either, because the card's high-contrast input
+// rule sets box-shadow with !important and a higher specificity than the flash could reach. In high-contrast the flash is
+// an outline now, drawn inside the edge, which no box-shadow rule can outrank.
 const assert = require('node:assert');
 const { decodePNG } = require('./w4-measure.cjs');
 
@@ -105,6 +108,23 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   console.log('  negative control: box-shadow="' + off + '" teal pixels around the same control=' + offCount);
   assert.ok(offCount < 40, 'with the flash off the same area must not read as a ring, otherwise the count is measuring the page');
 
-  console.log('PASS: the finder landing flash paints on all four sides of every control inside a section body, and the ' +
-    'same measurement reads no ring when the class is off');
+  // The other two states. Same measurement, same controls, one reload each: a flash that only works with motion off is a
+  // flash that is missing for everyone else.
+  for (const state of ['default', 'high-contrast']) {
+    await p.evaluate((st) => {
+      document.documentElement.classList.remove('low-fx');
+      if (st === 'high-contrast') document.documentElement.classList.add('high-contrast');
+    }, state);
+    await p.waitForTimeout(250);
+    for (const id of ['dlUrl', 'libSearch']) {
+      const s2 = await sides(id);
+      console.log('  ' + state + ' ' + id + ': flash px L=' + s2.L + ' R=' + s2.R + ' T=' + s2.T + ' B=' + s2.B);
+      const missing2 = Object.keys(s2).filter((k) => s2[k] === 0);
+      assert.deepStrictEqual(missing2, [],
+        'the landing flash must paint on all four sides in ' + state + ' too, not only with motion turned off');
+    }
+  }
+
+  console.log('PASS: the finder landing flash paints on all four sides of every control inside a section body in the default, ' +
+    'high-contrast and low-fx states, and the same measurement reads no ring when the class is off');
 });
