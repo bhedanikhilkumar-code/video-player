@@ -25663,7 +25663,14 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (lb) { lb.textContent = LANG_BTN[lg]; lb.setAttribute("aria-label", LANG_ARIA[lg]); lb.setAttribute("aria-busy", deferred439 === true ? "true" : "false"); }
     function pick(row, gu) { return lg === "hi" ? row[2] : (lg === "gu" ? (gu[row[0]] || row[1]) : row[1]); }
     var jobs439 = [];
-    I18N.forEach(function (row) { jobs439.push(function () { var el = document.querySelector(row[0]); if (el) el.textContent = pick(row, I18N_GU); }); });
+    I18N.forEach(function (row) { jobs439.push(function () { var el = document.querySelector(row[0]); if (el) {
+      el.textContent = pick(row, I18N_GU);
+      // Round 9179 (w2): a section link's only search words were its translated label, so on a Hindi
+      // or Gujarati phone the palette could not find "Downloader" from "download" - and the note that
+      // names a hidden command could not fire for it either. The link keeps its English words, the same
+      // way the shortcut sheet's rows do (round 5975).
+      if (el.closest && el.closest(".feat-nav")) el.setAttribute("data-en5975", row[1]);
+    } }); });
     I18N_PH.forEach(function (row) { jobs439.push(function () { var el = document.querySelector(row[0]); if (el) el.setAttribute("placeholder", pick(row, I18N_GU_PH)); }); });
     I18N_HTML.forEach(function (row) { jobs439.push(function () { var el = document.querySelector(row[0]); if (el) { el.innerHTML = pick(row, I18N_GU_HTML);
       // Round 5975 fix (w2): the shortcut finder matched only the words on screen, so a reader on
@@ -80866,11 +80873,14 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     hidden8405 = [];
     document.querySelectorAll(".feat-nav a.feat").forEach(function (a) {
       var label = (a.textContent || "").replace(/\s+/g, " ").trim();
+      // Round 9179 (w2): the English name is part of the words that find a section, so a reader on a
+      // Hindi phone who types "download" reaches the Downloader row they can see in English everywhere else.
+      var words = (label + " " + (a.getAttribute("data-en5975") || "")).replace(/\s+/g, " ").trim();
       if (document.documentElement.classList.contains("simple-mode") && a.offsetParent === null) {
-        if (label) { hidden8405.push({ label: label, kw: label }); catalogue8404["sec:" + (a.getAttribute("href") || label)] = 1; }
+        if (label) { hidden8405.push({ label: label, name: (a.getAttribute("data-en5975") || ""), kw: words }); catalogue8404["sec:" + (a.getAttribute("href") || label)] = 1; }
         return;
       }
-      if (label) out.push({ label: label, group: "Sections", key: "sec:" + (a.getAttribute("href") || label), run: function () { a.click(); } });
+      if (label) out.push({ label: label, kw: words, group: "Sections", key: "sec:" + (a.getAttribute("href") || label), run: function () { a.click(); } });
     });
     function click(id) { return function () { var b = document.getElementById(id); if (b) b.click(); }; }
     // Round 8407: a setting's state lives in its chip, in the person's language, already translated. The
@@ -83157,7 +83167,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // the prune below may only drop a pin whose row does not exist anywhere - a pin on a feature that is
       // hidden right now (simple mode, a setting, a filtered query) is a real pin whose row is off screen.
       catalogue8404["feat:" + f[2]] = 1;
-      if (simpleOn) { var fel = null; try { fel = document.querySelector(f[2]); } catch (e) {} if (fel && fel.offsetParent === null) { hidden8405.push({ label: T(f[0]), kw: f[1] + (WORDS361[f[0]] ? " " + WORDS361[f[0]] : "") }); return; } }
+      if (simpleOn) { var fel = null; try { fel = document.querySelector(f[2]); } catch (e) {} if (fel && fel.offsetParent === null) { hidden8405.push({ label: T(f[0]), name: f[0], kw: f[1] + (WORDS361[f[0]] ? " " + WORDS361[f[0]] : "") }); return; } }
       out.push({ label: T(f[0]), en: f[0], kw: f[1] + (WORDS361[f[0]] ? " " + WORDS361[f[0]] : ""), group: "Features", key: "feat:" + f[2], run: jump(f[2]) });
     });
     // Round 8411: the Player group mixed two kinds of row with nothing to tell them apart - "Exit at end" and
@@ -83308,6 +83318,9 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       for (var hi8405 = 0; hi8405 < hidden8405.length; hi8405++) {
         var hh8405 = hidden8405[hi8405];
         if (fold6009(hh8405.label).indexOf(qq) >= 0) return hh8405;
+        // The command's own name in either language: a Hindi page still answers to "download" for a row
+        // that reads "डाउनलोडर", because the English name is what every other surface calls it.
+        if (nameOnly && hh8405.name && fold6009(hh8405.name).indexOf(qq) >= 0) return hh8405;
         if (!nameOnly && hh8405.kw && fold6009(hh8405.kw).indexOf(qq) >= 0) return hh8405;
       }
       return null;
