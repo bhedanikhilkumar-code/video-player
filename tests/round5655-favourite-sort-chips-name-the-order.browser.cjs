@@ -2,7 +2,9 @@
 // next direction, so after a most-played sort the chip read "Sort: least played first" over a
 // most-played list, and a reload forgot the direction while the sorted order stayed in the
 // library. Both now name the order they applied, remember it, and say where the unplayed and
-// unrated rows sit, which is at the end. Undo puts the name back with the order.
+// unrated rows sit, which is at the end. Undo puts the name back with the order. Round 8972: only
+// one of them names an order at a time - the one the list is actually in - so the reload check below
+// asks for the chip that matches the order, not for both chips at once.
 // Round 5655.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
@@ -68,13 +70,13 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   assert.deepEqual(first(st.order), ['Alpha', 'Charlie', 'Bravo', 'Delta'], 'Undo restores the rating order it replaced (' + JSON.stringify(st.order) + ')');
   assert.equal(st.rate, 'Sort: best rated first', 'and the chip names that order again (' + st.rate + ')');
 
-  // A reload keeps both chips and both orders in step.
+  // A reload keeps the order and the one chip that names it in step, and the other chip stands down.
   await p.reload(); await p.waitForFunction(() => window.__vpMainOk325);
   await p.evaluate(() => { const s = document.getElementById('library'); if (s && s.classList.contains('sec-collapsed')) { const t = s.querySelector('.sec-toggle'); if (t) t.click(); } });
   await p.waitForTimeout(900);
   st = await look();
-  assert.equal(st.plays, 'Sort: most played first', 'after a reload the play-count chip still names its order (' + st.plays + ')');
-  assert.equal(st.rate, 'Sort: best rated first', 'and the rating chip names its order (' + st.rate + ')');
+  assert.equal(st.plays, 'Sort by most played', 'after a reload the play-count chip stands down, because the list is not in its order (' + st.plays + ')');
+  assert.equal(st.rate, 'Sort: best rated first', 'and the rating chip, whose order the list is in, still names it (' + st.rate + ')');
   assert.deepEqual(first(st.order), ['Alpha', 'Charlie', 'Bravo', 'Delta'], 'and the list is still in the last order (' + JSON.stringify(st.order) + ')');
 
   assert.deepEqual(errors, []);
