@@ -22,12 +22,17 @@
 #                untracked files. An empty set fails: a gate that checks nothing passes everything.
 #   3. authored  every line the diff removes, in every changed file, must appear in a patch script. A
 #                removed line shorter than 8 characters must appear as a whole line, because a
-#                two-character line matches half the world as a substring.
+#                two-character line matches half the world as a substring. This covers test files as much
+#                as index.html: editing an existing test removes lines, and those need a patch script that
+#                carries them verbatim like any other.
 #   4. parse     every inline script block in index.html has to parse, checked on the patched working tree.
 #                A dropped brace stops the app's main block, and a browser test then hangs on boot with no
 #                assertion - which reads as a slow box, not as a broken page. A diff cannot show this, so it
 #                is checked here. The guard is the repo's own tests/round8513-inline-scripts-parse.test.cjs,
-#                called rather than copied; it names the block and the line the parser stopped at.
+#                called rather than copied; it names the block and the line the parser stopped at. The gate
+#                sets NODE_PATH itself when the repo carries node_modules/playwright, so the guard cannot
+#                fail on a module the patch never touched - remembering an environment variable is not a
+#                guarantee, and a module error must not read as a syntax error.
 #
 # It prints the changed set file by file with its added and removed counts, and says plainly when
 # index.html is not in that set. A round that claims an app fix while changing only a test file shows up
@@ -107,6 +112,7 @@ fi
 
 bad=0
 checked=0
+fileswith=0
 while IFS= read -r f; do
   if ! git cat-file -e "origin/main:$f" 2>/dev/null; then
     continue
@@ -124,12 +130,23 @@ while IFS= read -r f; do
       grep -qF -- "$line" "$TMPD/authored.txt" || { echo "  unauthored removal in $f: $line" >&2; bad=1; }
     fi
   done < "$TMPD/removed.txt"
+  if [ -s "$TMPD/removed.txt" ]; then fileswith=$((fileswith+1)); fi
 done < "$TMPD/changed"
 
-say "removed lines checked: $checked"
+say "removed lines checked: $checked in $fileswith file(s) - every changed file counts, test files included"
 
 # 4. parse: the repo's own guard, run against this working tree. It needs the same module path as the lane's
 # browser tests, because its second phase loads the page for real.
+if [ -z "${NODE_PATH:-}" ]; then
+  for cand in "$PWD/node_modules" "$HOME/node_modules"; do
+    if [ -d "$cand/playwright" ]; then
+      NODE_PATH=$cand
+      export NODE_PATH
+      say "node modules for the parse guard: $cand"
+      break
+    fi
+  done
+fi
 PARSE_TEST=tests/round8513-inline-scripts-parse.test.cjs
 if [ -f "$PARSE_TEST" ]; then
   if node "$PARSE_TEST" > "$TMPD/parse.log" 2>&1; then

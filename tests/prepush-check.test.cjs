@@ -163,6 +163,18 @@ try {
   fs.unlinkSync(PARSE);
   reset();
 
+  // 12. The gate finds its own module path, so the parse guard cannot fail on a module the patch never
+  //     touched. A fixture with node_modules/playwright is enough to see it say where it looked.
+  fs.writeFileSync(C, '// a new test\nassert.ok(true);\n');
+  fs.mkdirSync(path.join(work, 'node_modules', 'playwright'), { recursive: true });
+  fs.writeFileSync(path.join(work, 'node_modules', 'playwright', 'package.json'), '{"name":"playwright","version":"0.0.0"}\n');
+  r = spawnSync('sh', [SCRIPT, '--repo', work], { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { NODE_PATH: '' }) });
+  assert.equal(r.status, 0, 'a repo with its own playwright passes: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /node modules for the parse guard: .*\/node_modules/, 'it says which module path it used');
+  rows.push('module path: the gate sets NODE_PATH from the repo\'s own node_modules and says so');
+  fs.rmSync(path.join(work, 'node_modules'), { recursive: true, force: true });
+  reset();
+
   console.log('PASS the pre-push gate follows the files that changed\n  ' + rows.join('\n  '));
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
