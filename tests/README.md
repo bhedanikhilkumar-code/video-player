@@ -635,3 +635,13 @@ conclusion drawn from that run was "the row never refuses", which was wrong. The
 same file was refused on the other row only because that row's cap is 600 KB.
 Nothing about the probe was broken except the input. Before trusting a negative,
 ask what in the input could have prevented the condition from arising at all.
+
+**When two things are supposed to agree, sweep every instance on the live page
+rather than checking one by reading.** Visible text and its accessible state, a
+label and the control it names, a count and the rows under it - compare them
+across the whole page in one pass, not one case at a time. A sweep of every
+element whose text ends in "on" or "off" against its `aria-pressed` found exactly
+one disagreement in the app - the queue's Feed limit, which lit its class and
+changed its wording without ever marking its state - in four lines and one pass,
+with no reading of paint functions. The sweep is usually cheaper than the reading
+it replaces, and it finds the instance nobody thought to name.
