@@ -85,3 +85,39 @@ another lane merged while the pull request was being opened. Both times the retr
 The tell is always the same pair: the call's own message, then `merge^2` against your head. A merge
 commit on `origin/main` whose second parent is not your head is somebody else's merge, and reading
 `origin/main` alone cannot tell the difference. Retry the call, then prove it with the four checks.
+
+## A preference nobody reads
+
+A control that saves a value nothing reads is a control that does nothing, and it looks exactly like
+one that works: the box moves, the value is in `vp-prefs.v1`, and the page behaves as if it were never
+touched. Round 9183 found one that way. The single-switch card's "Announce choices to a screen reader"
+box stored `prefs.switchSpeak431`, and the live region was written on every paint regardless, so
+unticking it changed nothing and ticking it changed nothing either.
+
+The shortlist is one command and takes a second. Count the mentions of every stored preference and read
+the ones at the bottom, because a preference that works is mentioned where it is declared, where it is
+loaded, where it is painted and where it is used:
+
+    node -e "const s=require('fs').readFileSync('index.html','utf8'),n={},re=/prefs\.([A-Za-z0-9_]+)/g;let m;while((m=re.exec(s)))n[m[1]]=(n[m[1]]||0)+1;console.log(Object.entries(n).sort((a,b)=>a[1]-b[1]).filter(x=>x[1]<=3).map(x=>x[0]+':'+x[1]).join(' '))"
+
+Each name it prints is a candidate, not a verdict: a write and a read can share a line, and
+`prefs[k]` in a loop hides both. Grep the candidate for every spelling - dotted, bracket, and any
+`window.__vp*` helper that wraps it - before calling it dead. Of the preferences in the file at the time
+of round 9183, that command's shortlist was the only one with no reader.
+
+When the fix is to make the box real, keep the behaviour the box was supposed to control for anyone who
+never touched it. Round 9183 could have gated the announcement off by default, which is the literal
+reading of an opt-in, and that would have taken an announcement away from the screen-reader users
+relying on it in order to give a checkbox meaning. It starts ticked instead, and the visible status line
+keeps its own `role="status"` so the states are still spoken with the box off.
+
+## Carrying a removed line into the pre-push gate
+
+The gate compares every removed line against the patch script as raw text, so a patch script that
+writes the line as a Python repr literal fails while containing it. Round 9183 hit this twice on the one
+huge `prefs` line: `repr` escapes the backslashes in `\d{4}` and the comparison is byte for byte.
+
+Write the removed line verbatim inside a plain quoted string, backslashes and indentation intact, taken
+from a print of the file rather than from memory. If the line is long enough that quoting it by hand is
+error prone, have the script that generates the patch read the line out of the file and embed it in a
+triple-quoted string, then run the gate against the patched tree before committing.
