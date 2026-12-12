@@ -83584,6 +83584,13 @@ html.low-fx :focus-visible { box-shadow: none !important; }
    opinion" - the default is unchanged for the thousand controls that declare nothing, and a control with its own
    offset simply wins. That also lets round 8307's !important go. */
 .sec-body-in :where(:focus-visible) { outline-offset: -3px; }
+/* Round 8361: the switch asks for its ring 2px OUTSIDE its own edge, and .sec-body-in clips that away on whichever side
+   sits flush with the container - measured as no focus colour inside the left edge at all. The :where() default above
+   carries no specificity, so the switch's own rule wins and the ring is cut. In a section body the switch now draws its
+   ring 3px inside, which is what round 8308 was for. That comment claimed an inset outline paints nothing on a 46x28
+   pill; measured, an inset ring puts 45 changed pixels in the edge band where the outward ring put 4, so the claim was
+   wrong and the switch was left with a clipped ring for want of a test that read the paint. */
+.sec-body-in .dl-chk input[type="checkbox"]:focus-visible { outline-offset: -3px; }
 </style>
 
 <style id="tap-feedback">
