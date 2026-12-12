@@ -46,13 +46,13 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   assert.ok(!/Goal reached/.test(short.goal), 'one second short of the goal claimed it was reached: ' + short.goal);
   assert.ok(/\(99%\)/.test(short.goal), 'one second short of a 15 min goal should read 99%: ' + short.goal);
   assert.ok(/14 min \/ 15 min/.test(short.goal), 'the figure should floor to the minutes actually watched: ' + short.goal);
-  assert.ok(!/2 day streak/.test(short.goal), 'a day one second short of the goal counted in the streak: ' + short.goal);
-  assert.ok(/1 day streak/.test(short.goal), 'yesterday met the goal, so the streak is one day: ' + short.goal);
+  assert.ok(!/2 day goal streak/.test(short.goal), 'a day one second short of the goal counted in the streak: ' + short.goal);
+  assert.ok(/1 day goal streak/.test(short.goal), 'yesterday met the goal, so the streak is one day: ' + short.goal);
 
   const met = await run({ ...base, today: 900, yest: 900 });
   assert.ok(/Goal reached/.test(met.goal), 'a met goal was not called reached: ' + met.goal);
   assert.ok(/\(100%\)/.test(met.goal) && /15 min \/ 15 min/.test(met.goal), 'a met goal should read 15 min / 15 min (100%): ' + met.goal);
-  assert.ok(/2 day streak/.test(met.goal), 'two met days should be a two day streak: ' + met.goal);
+  assert.ok(/2 day goal streak/.test(met.goal), 'two met days should be a two day streak: ' + met.goal);
 
   const over = await run({ ...base, today: 931, yest: 0 });
   assert.ok(/Goal reached/.test(over.goal) && /15 min \/ 15 min \(100%\)/.test(over.goal), 'past the goal the line should still agree with itself: ' + over.goal);
