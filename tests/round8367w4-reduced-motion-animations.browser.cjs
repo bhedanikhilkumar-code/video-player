@@ -67,8 +67,23 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
         moving.push((e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + (e.className || '').toString().split(/\s+/)[0]) +
           ' ' + name + ' ' + dur.toFixed(2) + 's x' + iter);
       }
+      // Round 8375: the same question for transitions. An animation guard can be green while every transition the app
+      // declares still runs, because the two properties are killed in different places - the blanket reduce rule stops
+      // transitions, and the animations that survive are the ones declared outside a no-preference block.
+      const transitions = [];
+      for (const e of document.querySelectorAll('body *')) {
+        const cs = getComputedStyle(e);
+        const prop = (cs.transitionProperty || '').trim();
+        if (!prop || prop === 'none') continue;
+        if (!rendered(e)) continue;
+        const dur = Math.max.apply(null, (cs.transitionDuration || '0s').split(',').map(SECONDS));
+        if (!(dur > 0.05)) continue;
+        transitions.push((e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + (e.className || '').toString().split(/\s+/)[0]) +
+          ' ' + prop + ' ' + dur.toFixed(2) + 's');
+      }
       return {
         moving,
+        transitions,
         root: document.documentElement.className,
         reduceMatches: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
       };
@@ -83,6 +98,9 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   console.log('  control (no-preference): ' + movingOff.moving.length + ' elements still animating, media matches=' + movingOff.reduceMatches);
   for (const m of movingOff.moving.slice(0, 6)) console.log('    MOVING ' + m);
   assert.ok(movingOff.moving.length > 0, 'with reduced motion off the collector found no animation at all, so it cannot measure the reduced case');
+  console.log('  control transitions (no-preference): ' + movingOff.transitions.length + ' elements with a transition over 50ms');
+  for (const t of movingOff.transitions.slice(0, 6)) console.log('    TRANSITION ' + t);
+  assert.ok(movingOff.transitions.length > 0, 'with reduced motion off the collector found no transition at all, so it cannot measure the reduced case');
 
   // The measurement: the same document with the OS setting on.
   await p.emulateMedia({ reducedMotion: 'reduce' });
@@ -94,7 +112,11 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   assert.ok(movingOn.reduceMatches, 'the emulated media feature did not reach the page, so this pass would be a no-preference run');
   assert.deepStrictEqual(movingOn.moving, [],
     'with prefers-reduced-motion: reduce every rendered animation must be stopped, not only the ones someone remembered');
+  console.log('  reduce transitions: ' + movingOn.transitions.length + ' elements with a transition over 50ms');
+  for (const t of movingOn.transitions.slice(0, 15)) console.log('    STILL TRANSITIONING ' + t);
+  assert.deepStrictEqual(movingOn.transitions, [],
+    'with prefers-reduced-motion: reduce no rendered element may keep a transition over 50ms, or the person who asked for less motion still gets every one of them');
 
-  console.log('PASS: with the OS reduced-motion setting on, no rendered element is still animating, and the same collector ' +
-    'finds motion when the setting is off');
+  console.log('PASS: with the OS reduced-motion setting on, no rendered element is still animating or still transitioning, ' +
+    'and the same collector finds both when the setting is off');
 });
