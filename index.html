@@ -73424,6 +73424,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (window.__vpSpeedHud) window.__vpSpeedHud(r);
   });
   function show(url, local) {
+    cancelPendingFrac8832();
     delete vid.dataset.fileName276; delete vid.dataset.fileModified7544;
     if (curUrl && curUrl.indexOf("blob:") === 0) URL.revokeObjectURL(curUrl);
     $("lpClose").disabled=false; curUrl = url; vid.src = url; vid.hidden = false; ctl.hidden = false; vid.playbackRate = lp.rate;
@@ -74216,7 +74217,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   function clearLengthMark8807() { try { delete vid.dataset.lenProbe8806; delete vid.dataset.lenPlayed8808; delete vid.dataset.lenPending8808; delete vid.dataset.lenResolve8810; delete vid.dataset.lenKnown8812; delete vid.dataset.lenDetached8812; delete vid.dataset.pendingRestore8812; } catch (e) { vid.dataset.lenProbe8806 = ""; } }
   vid.addEventListener("play", function () { vid.dataset.lenPlayed8808 = "1"; });
   vid.addEventListener("loadstart", clearLengthMark8807);
-  vid.addEventListener("emptied", clearLengthMark8807);
+  vid.addEventListener("emptied", function () { clearLengthMark8807(); cancelPendingFrac8832(); });
   vid.addEventListener("loadeddata", resolveLengthAtLoad8806);
   vid.addEventListener("canplay", resolveLengthAtLoad8806);
 
@@ -74691,6 +74692,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // the end. So there is one choke point now, one pending fraction in one slot, and one place that learns the
   // length and applies it. A press while a resolve is running updates the slot; it never starts a second resolve.
   var pendingFrac8810 = null;
+  // Round 8832: an unresolved scrub belongs to the outgoing media source. Drop it and its
+  // listener before another source can fire durationchange, and also when playback is emptied.
+  function cancelPendingFrac8832() {
+    pendingFrac8810 = null;
+    vid.removeEventListener("durationchange", lenKnown8810);
+  }
   // Round 8812: a file whose length the element does not know was only ever fixed while it sat paused at load. A
   // headerless file that starts PLAYING - the queue's Next/Prev, or a person pressing play inside the 300ms wait -
   // is deliberately never probed by 8808, so its bar never reported a fraction and its remembered position was
