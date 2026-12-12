@@ -47,3 +47,8 @@ When you add a store, add it to all four in the same commit, and pin the reset
 by driving it: seed the store, click the chip, confirm the dialog, wait for the
 reload, read the store back. A pin that reads the list instead of driving the
 chip agrees with itself.
+
+The standing check for that direction is `tests/round8269-every-reset-setting-rides-the-backup.test.cjs`:
+it reads the reset list and the export arrays out of `index.html`, exempts the stores exported under
+another name with a reason each, and fails on a store the reset clears that no export names. Add your
+store's exemption there with its reason, or it will be reported as lost.
