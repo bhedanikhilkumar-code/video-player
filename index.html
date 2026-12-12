@@ -4701,6 +4701,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Didn't catch that - tap the mic and try again.": ["समझ नहीं आया - माइक दबाकर फिर बोलें.", "સમજાયું નહીં - માઇક દબાવીને ફરી બોલો."],
    "Microphone permission is off - allow it to use voice search.": ["माइक्रोफ़ोन की अनुमति बंद है - वॉइस खोज के लिए इसे चालू करें.", "માઇક્રોફોન પરવાનગી બંધ છે - વોઇસ શોધ માટે તે ચાલુ કરો."],
    "Voice search did not work - type instead.": ["वॉइस खोज काम नहीं कर सकी - टाइप करके खोजें.", "વોઇસ શોધ કામ કરી નહીં - ટાઇપ કરીને શોધો."],
+   "Voice search is not available in this browser - type in the search box instead.": ["इस ब्राउज़र में वॉइस खोज उपलब्ध नहीं है - सर्च बॉक्स में टाइप करें.", "આ બ્રાઉઝરમાં વોઇસ શોધ ઉપલબ્ધ નથી - સર્ચ બોક્સમાં ટાઇપ કરો."],
    "full square = daily goal": ["पूरा चौकोर = दैनिक लक्ष्य", "ભરેલો ચોરસ = દૈનિક લક્ષ્ય"],
    "Previous video in queue": ["कतार में पिछला वीडियो", "કતારમાં પાછળનો વીડિયો"],
    "Next video in queue": ["कतार में अगला वीडियो", "કતારમાં આગળનો વીડિયો"],
@@ -13337,7 +13338,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // only where speech recognition exists (the button stays hidden otherwise). It joins
     // the reserved list, so your own keys can no longer take V; a custom V saved in an
     // older version is dropped by the loader on the next open, like earlier key rounds.
-    else if (k === "v" || k === "V") { var vsB485 = $("vsMic"); if (vsB485 && !vsB485.hidden) vsB485.click(); else handled = false; }
+    // Round 9219 (w2): the mic button hides where the browser has no speech recognition, which is right - the
+    // feature never shows up broken - but V is printed in the shortcut sheet as "search your videos with your
+    // voice" with no condition, so on those browsers the key was silently dead. It says so now, in the same
+    // words the mic's own failure line uses.
+    else if (k === "v" || k === "V") { var vsB485 = $("vsMic"); if (vsB485 && !vsB485.hidden) vsB485.click(); else { if (window.toast) window.toast(T("Voice search is not available in this browser - type in the search box instead.")); } }
     // Round 204 new: Home and End jump to the start or the last second of the video,
     // like every desktop player. End stops one second short so a key press does not
     // actually finish the video (and fire the next-in-queue autoplay).
