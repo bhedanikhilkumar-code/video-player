@@ -280,3 +280,24 @@ position and carry the removed lines verbatim in a `RECORD` constant at the top 
 
 The gate finds the lines in `RECORD`, and the edit never has to survive quoting, escaping or matching.
 Captured text has to be byte-perfect; a position has to be the right position.
+
+## Two loaders for one file is two places to forget
+
+The caption work has two doors for the same subtitle file: the `<track>` row (`#lpSubFile`) and the
+📄 Own subtitle file row (`#subFile314`), which is the one the timing chips and the overlay read. Round
+9225 taught the first row to name lines that can never show; the second row kept the same bad lines and
+said only how many it had. Round 9229 found the same thing from the other side: its parser dropped a line
+that ends before it starts, and a line whose words are all tags, without a word.
+
+When a fix is about what a person is told, grep for every path that can put that file in the player, not
+just the one the report named. Two rows, two parsers, two message builders: each one needs the sentence or
+the person hears it on one door and not the other.
+
+## One rule, asked twice, is one rule in one place
+
+The second half of that lesson is the fix for it. "Starts after the video ends" was counted inline in the
+track row; adding the same sentence to the own row would have made two copies of the rule that can drift.
+`window.__vpShapes9230(cues, dur)` now owns both shape rules and both rows ask it - the track row hands it
+the browser's cues, the own row hands it its parsed cues, and each row only decides what to say with the
+counts. A count is stored on the entry (`drop: { past, back, blank }`), never as a finished English
+sentence, so a language switch rebuilds the line instead of freezing it in the language it loaded in.
