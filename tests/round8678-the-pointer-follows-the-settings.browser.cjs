@@ -16,6 +16,10 @@ const bytes=fs.readFileSync(f);
 const empty=u=>c.route('**/'+u,r=>r.fulfill({status:404,headers:{'content-type':'text/html','cache-control':'no-store'},body:'<html>no</html>'}));
 await empty('__f1.mp4');await empty('__f2.mp4');await empty('__f3.mp4');
 await c.route('**/__g1.mp4',r=>r.fulfill({status:200,contentType:'video/mp4',headers:{'cache-control':'no-store'},body:bytes}));
+// Round 9051: a failure on the last queued row now has its own sentence, so each failing link in this test is queued
+// with a good link behind it - this test is about the pointer and the settings, not about the last-row state.
+await c.route('**/__g2.mp4',r=>r.fulfill({status:200,contentType:'video/mp4',headers:{'cache-control':'no-store'},body:bytes}));
+await c.route('**/__g3.mp4',r=>r.fulfill({status:200,contentType:'video/mp4',headers:{'cache-control':'no-store'},body:bytes}));
 // a host that takes twelve seconds to answer: the ten second line has to show, and has to step aside when the bytes
 // finally arrive - which only happens if the line's id is recognised in the version the settings printed
 await c.route('**/__hang.mp4',async r=>{await new Promise(x=>setTimeout(x,12000));await r.fulfill({status:200,contentType:'video/mp4',headers:{'cache-control':'no-store'},body:bytes});});
@@ -45,7 +49,7 @@ assert.equal(s.card,'This queued link could not be played. Choose another link o
 const cardWhileOn=s.card;
 // 2. both off: recovery cannot act, so the sentence drops the pointer and says only what is there
 await setSettings(false,false);
-await add(origin+'/__f2.mp4');
+await add(origin+'/__f2.mp4');await add(origin+'/__g2.mp4');
 await play(2);
 await waitLine(/could not play/i);
 await p.waitForTimeout(250);
@@ -64,8 +68,8 @@ await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documen
 await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false');
 // 3. only one of the two options: still cannot act, because recovery needs both
 await setSettings(true,false);
-await add(origin+'/__f3.mp4');
-await play(3);
+await add(origin+'/__f3.mp4');await add(origin+'/__g3.mp4');
+await play(4);
 await waitLine(/could not play/i);
 await p.waitForTimeout(250);
 s=await st();

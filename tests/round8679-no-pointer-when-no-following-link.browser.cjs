@@ -9,6 +9,10 @@ require('./round538-harness.cjs')(async({p,c,errors,origin})=>{
 // The boundary is the pair: the last row gets no pointer, a failing link with a row after it keeps it.
 const PTR=' or use Media queue recovery.';
 const COULD='This media link could not play. Choose another link';
+// Round 9051: this state has its own sentence now - the last row does not offer a link that is not there - so the
+// words this test sees changed while the rule it pins (no pointer when the card cannot act) did not.
+const LAST='This media link could not play. It was the last queued link; pick an earlier link.';
+const CARDL='This queued link could not be played. It was the last queued link; pick an earlier link.';
 const D=fs.mkdtempSync(path.join(os.tmpdir(),'vp-8679-')), f=path.join(D,'good.mp4');
 cp.execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','testsrc2=size=160x90:rate=15','-t','5','-f','lavfi','-i','sine=frequency=440','-t','5','-c:v','libx264','-preset','ultrafast','-crf','40','-c:a','aac','-movflags','+faststart','-y',f]);
 const bytes=fs.readFileSync(f);
@@ -35,9 +39,9 @@ let s=await st();
 assert.equal(s.auto,true,'Automatic next is on ('+s.auto+')');
 assert.equal(s.skip,true,'Skip failed links is on ('+s.skip+')');
 assert.equal(s.rows,2,'two links are queued and the failing one is the last ('+s.rows+')');
-assert.equal(s.line,COULD+'.','with no following row the sentence drops the pointer ('+s.line+')');
+assert.equal(s.line,LAST,'with no following row the sentence says so instead of offering another link ('+s.line+')');
 assert.doesNotMatch(s.line,/Media queue recovery/,'and does not name a card that has refused to act ('+s.line+')');
-assert.equal(s.card,'This queued link could not be played. Choose another link.','and the card beside it says the same thing, without the pointer ('+s.card+')');
+assert.equal(s.card,CARDL,'and the card beside it says the same thing, without the pointer ('+s.card+')');
 assert.doesNotMatch(s.card,/Media queue recovery/,'the card does not name itself either ('+s.card+')');
 const cardLastRow=s.card;
 // 2. the boundary: the same failure with a row after it keeps the pointer, because now the card can act
