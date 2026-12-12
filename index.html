@@ -21556,6 +21556,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "Search help questions": ["\u092e\u0926\u0926 \u0915\u0947 \u0938\u0935\u093e\u0932 \u0916\u094b\u091c\u0947\u0902", "\u0aae\u0aa6\u0aa6\u0aa8\u0abe \u0aaa\u0acd\u0ab0\u0ab6\u0acd\u0aa8\u0acb \u0ab6\u0acb\u0aa7\u0acb"],
     "No question matches that.": ["\u0907\u0938\u0938\u0947 \u0915\u094b\u0908 \u0938\u0935\u093e\u0932 \u092e\u0947\u0932 \u0928\u0939\u0940\u0902 \u0916\u093e\u0924\u093e\u0964", "\u0a86\u0aa8\u0ac0 \u0ab8\u0abe\u0aa5\u0ac7 \u0a95\u0acb\u0a88 \u0aaa\u0acd\u0ab0\u0ab6\u0acd\u0aa8 \u0aae\u0ac7\u0ab3 \u0a96\u0abe\u0aa4\u0acb \u0aa8\u0aa5\u0ac0."],
     "{n} of {total} questions": ["{total} \u092e\u0947\u0902 \u0938\u0947 {n} \u0938\u0935\u093e\u0932", "{total} \u0aae\u0abe\u0a82\u0aa5\u0ac0 {n} \u0aaa\u0acd\u0ab0\u0ab6\u0acd\u0aa8\u0acb"],
+    "One of {total} questions": ["{total} में से एक सवाल", "{total} માંથી એક પ્રશ્ન"],
+    // Round 9199 (w2): one count line served every count, so a single match read "12 માંથી 1 પ્રશ્નો" - a plural
+    // noun after one. Round 9151 fixed the same shape on the storage card by giving the one case its own
+    // sentence; these are that sentence for the two count lines in this card and the shortcut sheet.
+    "One of {total} questions": ["{total} में से एक सवाल", "{total} માંથી એક પ્રશ્ન"],
     "Search the help": ["\u092e\u0926\u0926 \u092e\u0947\u0902 \u0916\u094b\u091c\u0947\u0902", "\u0aae\u0aa6\u0aa6\u0aae\u0abe\u0a82 \u0ab6\u0acb\u0aa7\u0acb"]
   });
   (function () {
@@ -21614,7 +21619,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       });
       if (!q) { msg.hidden = true; msg.textContent = ""; return; }
       msg.hidden = false;
-      msg.textContent = n ? T("{n} of {total} questions").replace("{n}", n).replace("{total}", list.length) : T("No question matches that.");
+      msg.textContent = n ? (n === 1 ? T("One of {total} questions") : T("{n} of {total} questions")).replace("{n}", n).replace("{total}", list.length) : T("No question matches that.");
     }
     box.addEventListener("input", run);
     (window.__relang = window.__relang || []).push(function () {
@@ -78484,7 +78489,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       shown += ownHits;
       none6061.hidden = !q || shown > 0;
       count6061.hidden = !q;
-      if (q) count6061.textContent = T("Showing {n} of {t} shortcuts.").replace("{n}", String(shown)).replace("{t}", String(appRows6061().length + mine6061().length));
+      if (q) count6061.textContent = (shown === 1 ? T("Showing one of {t} shortcuts.") : T("Showing {n} of {t} shortcuts.")).replace("{n}", String(shown)).replace("{t}", String(appRows6061().length + mine6061().length));
       if (card6061) card6061.scrollTop = 0;
     };
     find6061.addEventListener("input", apply6061);
@@ -78647,7 +78652,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   if (!box || !input || !empty) return;
   window.vpTrAdd({
     "Subtitles on or off": ["सबटाइटल चालू या बंद", "સબટાઇટલ ચાલુ કે બંધ"],
-    "Showing {n} of {t} shortcuts.": ["{t} में से {n} शॉर्टकट दिख रहे हैं.", "{t} માંથી {n} શોર્ટકટ દેખાય છે."],
+    "Showing {n} of {t} shortcuts.": ["{t} में से {n} शॉर्टकट दिख रहे हैं.", "{t} માંથી {n} શોર્ટકટો દેખાય છે."],
+    // Round 9199 (w2): the Gujarati line used the singular "શોર્ટકટ" for every count, so eight matches read
+    // "8 શોર્ટકટ" - and with the plural in place a single match would read "1 શોર્ટકટો", which is the same
+    // mistake the other way round. Each count has the sentence that fits it now.
+    "Showing one of {t} shortcuts.": ["{t} में से एक शॉर्टकट दिख रहा है.", "{t} માંથી એક શોર્ટકટ દેખાય છે."],
     "Copy the matching rows": ["मिलती पंक्तियां कॉपी करें", "મળતી પંક્તિઓ કૉપી કરો"]
   });
   var count = document.getElementById("scFindCount");
@@ -78685,7 +78694,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var total = rows().length + (mine ? mine.children.length : 0);
     if (count) {
       count.hidden = !q;
-      if (q) count.textContent = T("Showing {n} of {t} shortcuts.").replace("{n}", String(shown)).replace("{t}", String(total));
+      if (q) count.textContent = (shown === 1 ? T("Showing one of {t} shortcuts.") : T("Showing {n} of {t} shortcuts.")).replace("{n}", String(shown)).replace("{t}", String(total));
     }
   }
   input.addEventListener("input", paint);
