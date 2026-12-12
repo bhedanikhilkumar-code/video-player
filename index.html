@@ -30425,6 +30425,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (nRpChk7651) parts.push(T("Restore points") + " " + nRpChk7651);
     var nOffChk7651 = incChk7651("vp-offline-links.v1");
     if (nOffChk7651) parts.push(T("Links saved while offline") + " " + nOffChk7651);
+    // Round 8254: the archived shelf is named by the restore line (8253) and was counted by nothing here, so the
+    // question asked before an import and the line that followed it described one file differently.
+    var nArchChk8254 = incChk7651("vp-archive388.v1");
+    if (nArchChk8254) parts.push(T("Archive") + " " + nArchChk8254);
     parts.push(T("Settings") + " " + (d.settings ? "✓" : "✗"));
     // Round 7652: an empty file - no lists, no stores, no settings - still closed with "Looks good - Import backup
     // above merges it into this device." A backup that carries nothing was the one file the checker should be
