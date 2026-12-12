@@ -26,7 +26,10 @@
 #                removed line shorter than 8 characters must appear as a whole line, because a
 #                two-character line matches half the world as a substring. This covers test files as much
 #                as index.html: editing an existing test removes lines, and those need a patch script that
-#                carries them verbatim like any other.
+#                carries them verbatim like any other. A file that removes lines nobody authored, and that no
+#                patch script names, is a different complaint: the worktree holds changes this patch did not
+#                make, which is a stale tree, and the gate says that instead of accusing the patch of a
+#                deletion it never made.
 #   4. parse     every inline script block in index.html has to parse, checked on the patched working tree.
 #                A dropped brace stops the app's main block, and a browser test then hangs on boot with no
 #                assertion - which reads as a slow box, not as a broken page. A diff cannot show this, so it
@@ -93,6 +96,9 @@ fi
   git ls-files --others --exclude-standard
 } | sed '/^$/d' | sort -u > "$TMPD/changed"
 [ -s "$TMPD/changed" ] || no "nothing changed against origin/main in the working tree or this branch"
+if [ "$HEAD" != "$CUR" ]; then
+  say "note: the worktree is at $HEAD and origin/main is $CUR - the changed set is the difference, not this lane's commits alone"
+fi
 say "files changed against origin/main:"
 while IFS= read -r f; do
   if git cat-file -e "origin/main:$f" 2>/dev/null; then
@@ -100,7 +106,7 @@ while IFS= read -r f; do
     if [ -z "$ns" ]; then ns=$(git diff --numstat origin/main...HEAD -- "$f" 2>/dev/null | head -1); fi
     say "  $f  +$(printf '%s' "$ns" | cut -f1) -$(printf '%s' "$ns" | cut -f2)"
   else
-    say "  $f  new file, $(wc -l < "$f" | tr -d ' ') lines"
+    say "  $f  new file (untracked), $(wc -l < "$f" | tr -d ' ') lines"
   fi
 done < "$TMPD/changed"
 if ! grep -qx "index.html" "$TMPD/changed"; then
@@ -113,6 +119,7 @@ if [ "$NPATCH" -eq 0 ]; then
   say "no patch scripts given - nothing can be authored, so only a change that removes nothing can pass"
 fi
 
+: > "$TMPD/foreign.txt"
 bad=0
 checked=0
 fileswith=0
@@ -124,18 +131,38 @@ while IFS= read -r f; do
     git diff origin/main -- "$f"
     if [ "$HEAD" != "$CUR" ]; then git diff origin/main...HEAD -- "$f"; fi
   } | awk '/^--- (a\/|\/dev\/null)/ { next } /^-/ { print substr($0, 2) }' | sort -u > "$TMPD/removed.txt"
+  : > "$TMPD/unauth.txt"
   while IFS= read -r line; do
     [ -z "$line" ] && continue
     checked=$((checked+1))
     if [ ${#line} -lt 8 ]; then
-      grep -qxF -- "$line" "$TMPD/authored.txt" || { echo "  unauthored removal in $f: $line" >&2; bad=1; }
+      grep -qxF -- "$line" "$TMPD/authored.txt" || echo "  unauthored removal in $f: $line" >> "$TMPD/unauth.txt"
     else
-      grep -qF -- "$line" "$TMPD/authored.txt" || { echo "  unauthored removal in $f: $line" >&2; bad=1; }
+      grep -qF -- "$line" "$TMPD/authored.txt" || echo "  unauthored removal in $f: $line" >> "$TMPD/unauth.txt"
     fi
   done < "$TMPD/removed.txt"
+  if [ -s "$TMPD/unauth.txt" ]; then
+    if [ "$NPATCH" -eq 0 ]; then
+      # no patch scripts at all: the complaint is the missing script, said once at the end
+      cat "$TMPD/unauth.txt" >&2
+      bad=1
+    elif grep -qF -- "$(basename "$f")" "$TMPD/authored.txt"; then
+      # the patch names this file, so the complaint is about the line it failed to carry
+      cat "$TMPD/unauth.txt" >&2
+      bad=1
+    else
+      # the patch never mentions this file: the tree, not the patch, is the problem
+      echo "$f" >> "$TMPD/foreign.txt"
+    fi
+  fi
   if [ -s "$TMPD/removed.txt" ]; then fileswith=$((fileswith+1)); fi
 done < "$TMPD/changed"
 
+if [ -s "$TMPD/foreign.txt" ]; then
+  echo "prepush-check: your worktree has changes this patch did not make:" >&2
+  sed 's/^/  /' "$TMPD/foreign.txt" >&2
+  no "NO - re-base on the current main, re-apply the patch, and run again; those files are not part of this patch"
+fi
 say "removed lines checked: $checked in $fileswith file(s) - every changed file counts, test files included"
 
 # 4. parse: every inline block in the patched index.html, with no browser and no dependencies. The fuller
