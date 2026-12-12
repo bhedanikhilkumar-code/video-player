@@ -4820,7 +4820,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Small": ["छोटा", "નાનું"],
    "Medium": ["मध्यम", "મધ્યમ"],
    "Subtitles turned off.": ["सबटाइटल बंद किए गए.", "સબટાઇટલ બંધ કર્યા."],
-   "Subtitles removed. Pick the file again to bring them back.": ["सबटाइटल हटा दिए. वापस लाने के लिए फ़ाइल फिर चुनें.", "સબટાઇટલ દૂર કર્યા. પાછા લાવવા માટે ફાઇલ ફરી પસંદ કરો."],
+   // Round 9233 (w2): the removal note no longer sends the person back to the file dialog - the note beside it offers the file back.
+   "Subtitles removed.": ["सबटाइटल हटा दिए.", "સબટાઇટલ દૂર કર્યા."],
    "Subtitles turned on.": ["सबटाइटल चालू कर दिए.", "સબટાઇટલ ચાલુ કર્યા."],
    "Remove subtitle file": ["सबटाइटल फ़ाइल हटाएं", "સબટાઇટલ ફાઇલ દૂર કરો"],
    "Subtitles on / off and Remove": ["सबटाइटल चालू / बंद और हटाएं", "સબટાઇટલ ચાલુ / બંધ અને દૂર કરો"],
@@ -76373,8 +76374,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // the browser chrome instead of from the Subtitles row they were working in. Focus goes to the
     // Load chip that replaces it, which is the control they need next anyway.
     var hadFocus5962 = document.activeElement === subRm5958;
+    // Round 9233 (w2): this chip threw the file away and told the person to pick it again - a browse for something
+    // they had already chosen. The note now offers it back, the same way a replaced file is offered back.
+    var text9233 = subText9232, name9233 = subName9232, hiddenWas9233 = subHidden;
     clearSub();
-    setSubNote443("Subtitles removed. Pick the file again to bring them back.");
+    setSubNote443("Subtitles removed.");
+    if (window.toastUndo) window.toastUndo(T("Subtitles removed."), function () { window.__vpRestoreTrack9232(text9233, name9233, hiddenWas9233); }, T("Track subtitles restored"));
     if (hadFocus5962 && subBtn && !subBtn.hidden) { try { subBtn.focus(); } catch (e) {} }
   });
   if (subOff) subOff.addEventListener("click", function () {
