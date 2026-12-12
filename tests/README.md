@@ -549,3 +549,24 @@ row's scroll, focus into a far row, and a row that grows after first paint, with
 identical results on the merged page and on the pre-rule copy. Say afterwards
 which of those behaviours a test now pins. This sits with paint-is-the-measurement:
 it is how that rule stays practical across a change.
+
+## Known red on main
+
+Tests found red on unpatched main by a lane that did not write them. A lane's own
+green run does not make the suite green, so this list is stated at the top of a
+report as "known red: N". Ownership stays with the lane that can fix each one;
+nobody else should spend a round on them.
+
+| test | cause | owner |
+| --- | --- | --- |
+| `round6014-remembered-timing-says-so.browser.cjs` | its fixture regenerates its own timestamp, so the pin can never pass and has been proving nothing | unknown |
+| `round3490w4-focus-ring-inside-clip.browser.cjs` | focus-ring pixel test | worker 4 |
+| `round8109-remembered-says-so.browser.cjs` | `page.goto` timeout to the harness page, before any assertion | unknown |
+| `round8110-sync-row-says-remembered.browser.cjs` | `page.goto` timeout to the harness page, before any assertion | unknown |
+
+A cheap measure of the wider problem, run once: of 6007 test files, **none**
+carry neither an assertion nor a failure path once helper modules and the several
+harnesses are excluded - a first pass said 46, and that number was an artifact of
+knowing only one harness and counting exported helpers. So the four above are
+runtime failures, not vacuous tests. Vacuous *assertions* inside files that do
+assert are the remaining risk and need reading, not grep.
