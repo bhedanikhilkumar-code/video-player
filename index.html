@@ -57503,7 +57503,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Timer paused": ["\u091f\u093e\u0907\u092e\u0930 \u0930\u0941\u0915\u093e", "\u0a9f\u0abe\u0a87\u0aae\u0ab0 \u0a85\u0a9f\u0a95\u0acd\u0aaf\u0ac1\u0a82"],
     "Timer reset": ["\u091f\u093e\u0907\u092e\u0930 \u0930\u0940\u0938\u0947\u091f", "\u0a9f\u0abe\u0a87\u0aae\u0ab0 \u0ab0\u0ac0\u0ab8\u0ac7\u0a9f"],
     "Minutes": ["\u092e\u093f\u0928\u091f", "\u0aae\u0abf\u0aa8\u0abf\u0a9f"],
-    "Start a": ["", ""],
+    // Round 8422: the chips' accessible name was "Start a" + number + "minute timer", a prefix glued in
+    // front of a translated suffix - and "Start a" itself was stored as an empty row, so Hindi and Gujarati
+    // got no lead-in at all and the guard beside it could never fire. The name is one sentence with the
+    // number passed in now, so each language puts its own verb where it belongs.
+    "Start a {n}-minute timer": ["{n} \u092e\u093f\u0928\u091f \u0915\u093e \u091f\u093e\u0907\u092e\u0930 \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902", "{n} \u0aae\u0abf\u0aa8\u0abf\u0a9f\u0aa8\u0acb \u0a9f\u0abe\u0a88\u0aae\u0ab0 \u0ab6\u0ab0\u0ac2 \u0a95\u0ab0\u0acb"],
     "minute timer": ["\u092e\u093f\u0928\u091f \u0915\u093e \u091f\u093e\u0907\u092e\u0930 \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902", "\u0aae\u0abf\u0aa8\u0abf\u0a9f\u0aa8\u0acb \u0a9f\u0abe\u0a87\u0aae\u0ab0 \u0ab6\u0ab0\u0ac2 \u0a95\u0ab0\u0acb"],
     "Enter minutes first": ["\u092a\u0939\u0932\u0947 \u092e\u093f\u0928\u091f \u0921\u093e\u0932\u0947\u0902", "\u0aaa\u0ab9\u0ac7\u0ab2\u0abe \u0aae\u0abf\u0aa8\u0abf\u0a9f \u0aa8\u0abe\u0a96\u0acb"],
     "Repeat": ["\u0926\u094b\u0939\u0930\u093e\u090f\u0902", "\u0aa6\u0acb\u0ab9\u0ab0\u0abe\u0ab5\u0acb"],
@@ -57565,7 +57569,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       minIn.setAttribute("aria-label", T("Minutes"));
       Array.prototype.forEach.call(chipRow.children, function (chip) {
         chip.textContent = chip._min + " " + T("min");
-        chip.setAttribute("aria-label", T("Start a") + (T("Start a") ? " " : "") + chip._min + "-" + T("minute timer"));
+        chip.setAttribute("aria-label", T("Start a {n}-minute timer").replace("{n}", chip._min));
       });
       tick();
     }
