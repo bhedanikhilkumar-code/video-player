@@ -2112,6 +2112,13 @@ html.low-fx .vp-find-flash{animation:none;box-shadow:0 0 0 3px var(--teal,#0a8)!
 .sec-body-in .vp-find-flash{animation:vpFindPulseInset 2.4s ease-out 1;}
 html.low-fx .sec-body-in .vp-find-flash,html.high-contrast .sec-body-in .vp-find-flash{animation:none;box-shadow:inset 0 0 0 3px var(--teal,#0a8)!important;}
 @media (prefers-reduced-motion: reduce){.sec-body-in .vp-find-flash{animation:none;box-shadow:inset 0 0 0 3px var(--teal,#0a8)!important;}}
+/* Round 8372 (worker 4): measured, the landing flash painted 0 pixels on every side in high-contrast, because the card's
+   own high-contrast input rule sets box-shadow with !important at a specificity the flash cannot reach (0,3,2 against
+   0,3,1) - the same cascade shape as round 8370, one level up. In high-contrast the flash is an outline instead: no
+   box-shadow rule can outrank an outline, and outline-offset:-3px draws it inside the control's edge where the section
+   body's clip cannot reach it. The app already marks a found row in high-contrast with a teal outline of its own, and the flash keeps its teal here too so the mark reads the same in every state
+   the convention rather than inventing one. */
+html.high-contrast .vp-find-flash{animation:none;outline:3px solid var(--teal,#0a8)!important;outline-offset:-3px!important}
 .today-chip{font-size:11px;font-weight:600;min-height:30px;padding:4px 12px;flex:none;}
 </style><style>#vpBreak{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9997;width:min(430px,calc(100vw - 32px));padding:18px;box-sizing:border-box;border:1px solid var(--hairline);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 16px 50px #0005;text-align:center}#vpBreak h3{margin:0 0 8px}#vpBreak p{margin:0 0 12px}#vpBreak .row{justify-content:center;gap:8px;flex-wrap:wrap}</style><style>#vpDrop[hidden]{display:none}#vpDrop{position:fixed;inset:0;z-index:9996;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#080a1288;pointer-events:none}#vpDrop p{padding:40px 28px;border:2px dashed var(--teal);border-radius:22px;background:var(--card);color:var(--ink);font-size:18px;text-align:center;max-width:460px}</style><style>.vp-pal-tools{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--hairline);font-size:13px}</style><style id="round25-polish">
 /* Round 25: custom app colour picker + visual polish. */
