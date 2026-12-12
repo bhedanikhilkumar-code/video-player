@@ -73359,7 +73359,19 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (lp.lshuffle) { var journey445=syncLocalShuffle445(); return localFiles.length>1 && (n>0 || journey445.cursor>0); }
     return !!lp.lrepeat || (n < 0 ? localIndex > 0 : localIndex < localFiles.length - 1);
   }
-  function updateLocalButtons() { $("lpPrev").disabled = !localCanStep443(-1); $("lpNext").disabled = !localCanStep443(1); syncLocalTrackActions443(); renderLocalQueue(); }
+  function updateLocalButtons() { $("lpPrev").disabled = !localCanStep443(-1); $("lpNext").disabled = !localCanStep443(1); syncLocalTrackActions443(); renderLocalQueue(); reindexFileLine5555(); }
+  // Round 8810: the "File 2 of 4: name" line was written when a file opened, and rebuilt when a row above the
+  // playing one was removed (round 5844) - but sorting the picked files moves the playing row the same way and left
+  // the line describing the old position, so the list showed row 04 and the line still said File 1. Two surfaces
+  // naming one fact, disagreeing. The line is rebuilt here from where the file sits now, in the one place every
+  // reorder and removal already goes through, and only while it is still the line on screen - the rule round 5553
+  // set for the failure sentences: any other message that has taken the line wins and this one stays quiet.
+  function reindexFileLine5555() {
+    if (!fileLine5555 || localIndex < 0 || !localFiles[localIndex]) return;
+    if (sessionMsg.textContent !== fileLine5555.text) return;
+    if (fileLine5555.index === localIndex && fileLine5555.name === localFiles[localIndex].name) return;
+    setFileLine5555(localIndex, localFiles[localIndex].name);
+  }
   function renderLpModes() {
     [["lpShuffleBtn", "lshuffle", "Shuffle"]].forEach(function (x) {
       var b = $(x[0]); if (!b) return;
@@ -73461,7 +73473,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       if (!dropped) { toast(T(keep ? "Only the playing file is left in the selection." : "Choose files first, then clear them.")); return; }
       var old = localFiles.slice(), oldIndex = localIndex;
       localFiles = keep ? [keep] : []; localIndex = keep ? 0 : -1;
-      if (keep) setFileLine5555(0, keep.name);
+      if (keep) setFileLine5555(localIndex, keep.name);
       lpPickCount = localFiles.length; lpPickPaint(); renderLocalQueue(); lpTotalPaint(); updateLocalButtons();
       var said = keep ? T(dropped === 1 ? "Cleared 1 other file. The playing file stays open." : "Cleared {n} other files. The playing file stays open.").replace("{n}", String(dropped))
                       : T("Cleared {n} files.").replace("{n}", String(dropped));
@@ -73547,7 +73559,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // file resumes where it was and a different file with the same name and size starts at the beginning.
     posKey = window.__vpFileKey8857(f);
     show(URL.createObjectURL(f), true); vid.dataset.fileName276 = f.name; vid.dataset.fileSize5575 = String(f.size); vid.dataset.fileModified7544 = String(f.lastModified || 0); updateLocalButtons();
-    setFileLine5555(i, f.name);
+    setFileLine5555(localIndex, f.name);
     // Round 8824: while an interruption holds playback the file loads where it belongs and stays paused, so the
     // card's own answer decides it - "Keep it paused" and "Pause here" leave it at the start, the two carry-on
     // answers and the break's own resume start it. The press that chose this file is still honoured; it is the
