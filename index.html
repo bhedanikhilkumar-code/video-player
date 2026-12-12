@@ -72840,7 +72840,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     mp3QPaint536();
   });
   // ---- Download queue ----
-  var Q = [], qRun = false, qSeq = 0, qEl = $("dlQ"), qWrap = $("dlQWrap"), doneSinceIdle355 = 0;
+  var Q = [], qRun = false, qSeq = 0, qEl = $("dlQ"), qWrap = $("dlQWrap"), batchResults8873 = new Map();
   function links(txt) { return ((txt || "").match(/https?:\/\/[^\s,]+/gi) || []).filter(function (v, i, a) { return a.indexOf(v) === i; }); }
   urlIn.addEventListener("paste", function (e) {
     var t = e.clipboardData && e.clipboardData.getData("text"); if (!t || !/\s/.test(t.trim())) return;
@@ -72884,21 +72884,25 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // the DOM, dropping keyboard focus and re-reading every row to screen-reader users. Now only
     // the running row's status text updates between full renders (state changes still render fully).
     runTask(it.body, function (p) { it.progress = p; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = T("Downloading ") + p + "%"; else qRender(); }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }).then(function (s) {
-      it.status = "done"; it.file = API + s.file; it.name = s.name; doneSinceIdle355++;
+      it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done");
       histAdd({ url: it.body.url, title: it.title || hostOf(it.body.url), kind: it.body.kind, t: Date.now() });
       var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; document.body.appendChild(a); a.click(); a.remove();
     }).catch(function (e) {
       it.status = "error"; var c = e && e.code;
+      batchResults8873.set(it.id, "error");
       it.err = ERR[c] || (c === "net" || e instanceof TypeError ? "Could not reach the server." : "Failed");
     }).then(function () {
       qRun = false; qRender(); qNext();
       // Round 355 new 1: the queue just went idle. If anything finished since the last idle
       // moment and the user turned the alert on, the main-closure chip posts one system
       // notification (it fires only while the page is in the background).
-      if (!qRun && doneSinceIdle355 > 0) {
-        var failedNow355 = Q.filter(function (q) { return q.status === "error"; }).length;
-        if (window.__vpDlQDrained355) window.__vpDlQDrained355(doneSinceIdle355, failedNow355);
-        doneSinceIdle355 = 0;
+      if (!qRun) {
+        // Round 8873: the panel retains old failures, but a batch alert describes just this run.
+        // A retry in the same run supersedes that row's earlier result rather than counting twice.
+        var done = 0, failed = 0;
+        batchResults8873.forEach(function (result) { if (result === "done") done++; else failed++; });
+        batchResults8873.clear();
+        if (done > 0 && window.__vpDlQDrained355) window.__vpDlQDrained355(done, failed);
       }
     });
   }
