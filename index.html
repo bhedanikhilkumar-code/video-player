@@ -43853,6 +43853,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Choose the speaker": ["स्पीकर चुनें", "સ્પીકર પસંદ કરો"],
     "🔊 Speaker": ["🔊 स्पीकर", "🔊 સ્પીકર"],
     "This tab's sound could not be moved there.": ["इस टैब की आवाज़ वहां नहीं भेजी जा सकी.", "આ ટૅબનો અવાજ ત્યાં મોકલી શકાયો નહીં."],
+    "This tab's sound could not be moved there. Allow it in the browser settings.": ["इस टैब की आवाज़ वहां नहीं भेजी जा सकी. इसे ब्राउज़र सेटिंग्स में अनुमति दें.", "આ ટૅબનો અવાજ ત્યાં મોકલી શકાયો નહીં. તેને બ્રાઉઝર સેટિંગ્સમાં મંજૂરી આપો."],
     "Speaker": ["स्पीकर", "સ્પીકર"],
     "Send this tab's local-file sound to another speaker or headset - tap to step through this device's sound outputs. The YouTube player's sound cannot be moved (a browser security limit).": ["इस टैब की लोकल-फ़ाइल आवाज़ किसी और स्पीकर या हेडसेट पर भेजें - इस डिवाइस के आउटपुट के बीच बदलने के लिए टैप करें. YouTube प्लेयर की आवाज़ नहीं भेजी जा सकती (ब्राउज़र सुरक्षा सीमा).", "આ ટૅબનો લોકલ-ફાઇલ અવાજ બીજા સ્પીકર કે હેડસેટ પર મોકલો - આ ડિવાઇસના આઉટપુટ વચ્ચે બદલવા ટૅપ કરો. YouTube પ્લેયરનો અવાજ મોકલી શકાતો નથી (બ્રાઉઝર સુરક્ષા મર્યાદા)."],
   });
@@ -43880,7 +43881,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         picker().then(function (d) {
           return window.vpSetLocalSink276(d.deviceId).then(function () { showPicked(d.label || T("🔊 Speaker")); });
         }).catch(function (err) {
-          if (err && (err.name === "NotAllowedError" || err.name === "NotFoundError")) return;
+          // Round 9060: the picker's two refusals were one line and one silence. NotFoundError is the person
+          // dismissing the picker or having no output device at all - a sentence there would scold them for
+          // changing their mind, so it stays silent. NotAllowedError is the browser blocking what this button
+          // promised, and the fix lives in the browser's own settings, so it gets a sentence that says where.
+          if (err && err.name === "NotFoundError") return;
+          if (err && err.name === "NotAllowedError") { toast(T("This tab's sound could not be moved there. Allow it in the browser settings.")); return; }
           toast(T("This tab's sound could not be moved there."));
         });
         return;
