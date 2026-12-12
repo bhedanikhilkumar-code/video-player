@@ -76,7 +76,15 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       row.click();
       return true;
     }, label);
-    await p.waitForTimeout(280);
+    // A pick can scroll to its control with a smooth animation, which takes longer than a fixed wait: reading at a
+    // fixed 280 ms caught the page before it had moved and called the row silent. Wait until the scroll stops.
+    let last = -1;
+    for (let k = 0; k < 12; k++) {
+      await p.waitForTimeout(120);
+      const now = await p.evaluate(() => Math.round(window.scrollY));
+      if (now === last) break;
+      last = now;
+    }
     const after = await sig();
     if (clicked && before === after) {
       const said = await p.evaluate(() => {
