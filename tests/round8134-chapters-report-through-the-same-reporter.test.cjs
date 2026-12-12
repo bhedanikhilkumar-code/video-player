@@ -20,9 +20,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     const box = document.getElementById('libBackupMsg');
     const grab = () => { const t = box ? box.textContent : ''; if (/Chapters/.test(t)) { try { sessionStorage.setItem('probe8134', t); } catch (e) {} } };
     new MutationObserver(grab).observe(box, { childList: true, characterData: true, subtree: true });
+    // Round 8853: keys are the shapes the app itself writes - a video id, or name|size|lastModified for a local file.
+    // A fixture with keys the app cannot produce cannot see the key rule at all.
     const backup = { app: 'hd-video-player', version: 2, settings: { 'vp-chapters.v1': {
-      'bad.mp4': [{ t: 'abc', name: 'x' }],   // a time that is not a number: the cleaner refuses the file
-      'good.mp4': [{ t: 90, name: 'A' }],
+      'bad.mp4|11|1700000000': [{ t: 'abc', name: 'x' }],   // a time that is not a number: the cleaner refuses the file
+      'good.mp4|22|1700000000': [{ t: 90, name: 'A' }],
     } } };
     const input = document.getElementById('libImportFile');
     const file = new File([JSON.stringify(backup)], 'backup.json', { type: 'application/json' });
