@@ -73255,6 +73255,15 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
           setFailMsg5553(notMediaMsg5779);
           vid.dataset.notMedia5737 = "1";
           if (window.__vpCardNote5593) window.__vpCardNote5593(notMediaMsg5779);
+          // Round 8672: the region under the picker wrote its own sentence about this failure and guessed - "may be
+          // damaged, or in a format this browser cannot open" - over a file whose first bytes the app had just read
+          // and found to be no media at all. Three surfaces, two stories, and the guess sat nearest the picker. The
+          // correction belongs here rather than in the error handler: the error fires before this sniff answers, so
+          // the handler cannot know yet. The empty state never reaches this block - a 0-byte file has no bytes to
+          // sniff (empty5548 skips it), so its own, more specific sentence keeps that state.
+          var elE8672 = $("lpFileErr");
+          if (elE8672) { elE8672.hidden = false; window.lpSay3451("lpFileErr", notMediaMsg5779); }
+          if (window.__vpQueueFailMark7617) window.__vpQueueFailMark7617(true);
         });
       } catch (e) {}
     }
