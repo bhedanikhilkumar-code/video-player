@@ -734,6 +734,14 @@ fixture-that-cannot-reach-the-edge failure: there the input is wrong, here the t
 wrong caller. And when a canvas card's pin reports an empty string where text should be, read it as
 a dead surface first - "stale pin" is the cheaper explanation and it was the wrong one.
 
+**A count may keep a scope wider than the screen only when its own words name that scope.** The
+history line's "2 / 4 finished" names history, so it may count all of history while a filter chip
+narrows the rows below it. An unlabelled "3 unwatched" beside a row count that follows the view
+names the list, so it has to follow the rows on screen. The test is one question: does the count's
+wording name a scope wider than what is on screen? If it does, it may count that wider scope; if it
+does not, it follows the rows. A figure that is right about a set the reader is not looking at is
+the same defect as a wrong one, because nothing on screen says which set it counted.
+
 **A non-breaking space makes the same sentence a different string.** The card renders
 "weekend 24 min/day" with a non-breaking space, while the paste and the saved file carry ordinary
 spaces on purpose (8512, 8545) - so a comparison across that boundary needs normalising on both
