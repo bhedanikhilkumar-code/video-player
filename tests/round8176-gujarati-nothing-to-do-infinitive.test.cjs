@@ -7,6 +7,8 @@
      - "હતીને" and "હતીઓ" where the word for a list row belongs, plus "ચિત્તુકડી" for the tidy-up chips: the
        history-pin line and the "that day only has kept rows" line were unreadable (round 8177). The word the
        rest of the app uses for a row is "પંક્તિ" / "પંક્તિઓ".
+     - "બાદમાં જુઓ" where Watch later is meant: six rows named the feature with a phrase no button shows, while
+       the chip and 162 other rows say "પછી જુઓ" (round 8178).
    Scope, because a source check is easy to over-trust: this proves no Gujarati string in index.html uses these
    forms. It does not prove rendering, and it is not a grammar checker - a wrong form that is not in this table
    passes. New rules belong in the table with their reason, not in a second check.
@@ -36,6 +38,12 @@ const RULES = [
     bad: /ચિત્તુકડી/g,
     why: '"ચિત્તુકડી" is not a word for a chip; the chips that tidy history are "સફાઈ કરતી ચિપ્સ"',
   },
+  {
+    name: 'Watch later',
+    bad: /બાદમાં જુઓ/g,
+    why: 'the chip the reader taps says "પછી જુઓ", and 162 other rows use it; a second name for the same feature '
+      + 'leaves the reader looking for a control nobody shows them (round 8178)',
+  },
 ];
 
 // The Gujarati text is not always literal in the source: some rows are written with \u escapes, so a scan of
@@ -63,8 +71,14 @@ assert.ok(guCount > 3000, 'the guard is reading Gujarati text at all: ' + guCoun
 for (const rule of RULES) {
   const hits = [];
   for (const e of entries) {
-    if (rule.bad.test(e.gu)) hits.push(e.key.slice(0, 60) + ' (index.html:' + e.line + ')');
     rule.bad.lastIndex = 0;
+    const at = rule.bad.exec(e.gu);
+    if (at) {
+      // The sentence it would have found, so a reader does not have to open the file to understand the
+      // finding: the value around the bad form, cut to fit in a failure message.
+      const from = Math.max(0, at.index - 30), to = Math.min(e.gu.length, at.index + at[0].length + 30);
+      hits.push(e.key.slice(0, 60) + ' (index.html:' + e.line + '): ...' + e.gu.slice(from, to) + '...');
+    }
   }
   assert.deepEqual(hits, [], 'Gujarati text uses the wrong form for the ' + rule.name + ' (' + rule.why + '): ' + hits.join(', '));
 }
