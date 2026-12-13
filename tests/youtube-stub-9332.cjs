@@ -22,3 +22,28 @@ async function stubYouTube(p, { duration = 200, currentTime = 12, videoId = 'dQw
   return origin;
 }
 module.exports = { stubYouTube };
+
+// Round 9548 (w2): the stub answers the app but never hears it, so a key whose whole job is to send a command - mute,
+// next in queue - could not be measured: the mute chip only moves when the embed reports muted back, and the next
+// video only appears when the embed answers for the id it was asked to load. The embed frame is cross-origin, so its
+// postMessage cannot be patched from the page; the frame element's own contentWindow getter can be shadowed, and every
+// command the app posts then lands here. Opt in per test, so the other tests that use this stub are untouched.
+async function recordCommands(p) {
+  await p.evaluate(() => {
+    const f = document.querySelector('iframe[src*="youtube"]');
+    if (!f) return;
+    const cmds = [];
+    window.__vpStubCmds534 = cmds;
+    // A MessagePort is a legal MessageEvent source, and a plain object is not - the app rejects a reply whose source
+    // is not the frame's contentWindow, so the stand-in has to be something a MessageEvent will accept and the same
+    // object the app compares against.
+    const port = new MessageChannel().port1;
+    port.postMessage = (m) => { try { cmds.push(JSON.parse(m)); } catch (e) { cmds.push({ raw: String(m) }); } };
+    Object.defineProperty(f, 'contentWindow', { configurable: true, get: () => port });
+    window.__vpStubReply534 = (data) => window.dispatchEvent(new MessageEvent('message', {
+      origin: new URL(f.src).origin, source: port, data: JSON.stringify(data),
+    }));
+  });
+  await p.waitForTimeout(200);
+}
+module.exports.recordCommands = recordCommands;
