@@ -6020,12 +6020,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // that for the two subtitle answers, and the Watch later fold chip's reason from round 9459 never reached the
   // What's new card at all. One function answers for both now, defined here because this block runs at boot and
   // the two jumps live in blocks that run when they are first used.
-  // Round 9472 (w2): four more choice rows - the daily goal, the weekly goal, the equalizer presets and the voice
-  // pitch - had the same fault as the seven in round 9470: alternative chips with no name saying what they are
-  // alternatives for. Each has a label element beside it already (the goals have their own spans, the equalizer
-  // presets sit under the Equalizer heading, the pitch row under its own label), so each row is a group labelled
-  // by that element rather than by a new string. The pitch row's label is built in script with no id, so it gets
-  // one here. Runs again on load because the cards are built by later blocks.
+  // Round 9472 (w2): three more choice rows - the daily goal, the weekly goal and the equalizer presets - had the
+  // same fault as the seven in round 9470: alternative chips with no name saying what they are alternatives for.
+  // Each has a label element beside it already (the goals have their own spans, the presets sit under the
+  // Equalizer heading), so each row is a group labelled by that element rather than by a new string. The voice
+  // pitch row was in that round too and is not here any more: its chips span is already a named group, so naming
+  // the row as well made a screen reader say "Voice pitch, Voice pitch" (round 9473). Runs again on load because
+  // the cards are built by later blocks.
   (function () {
     function wire9472() {
       [["goalChips", "goalLab"], ["wgoalChips", "wgoalLab"], ["lpEqPresets", "lpEqH"]].forEach(function (pr) {
@@ -6034,16 +6035,6 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         row.setAttribute("role", "group");
         row.setAttribute("aria-labelledby", pr[1]);
       });
-      var pitch = document.getElementById("lpPitchRow");
-      if (pitch && pitch.getAttribute("role") !== "group") {
-        // The pitch label is the row's own first child, built in script with no id of its own.
-        var lab2 = pitch.querySelector(".label") || pitch.firstElementChild;
-        if (lab2 && lab2.tagName === "SPAN") {
-          if (!lab2.id) lab2.id = "lpPitchLab9472";
-          pitch.setAttribute("role", "group");
-          pitch.setAttribute("aria-labelledby", lab2.id);
-        }
-      }
     }
     wire9472();
     window.addEventListener("load", wire9472);
@@ -42595,7 +42586,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // finder included.
   Object.assign(TR_MSG, {
     "Voice pitch": ["\u0906\u0935\u093E\u091C\u093C \u0915\u093E \u092A\u093F\u091A", "\u0A85\u0AB5\u0ABE\u0A9C\u0AA8\u0ACB \u0AAA\u0ABF\u0A9A"],
-    "Natural": ["\u095C\u0948\u0938\u094D\u0935\u093F\u0915", "\u0A95\u0AC1\u0AA6\u0AB0\u0AA4\u0AC0"],
+    "Natural": ["\u0915\u0941\u0926\u0930\u0924\u0940", "\u0A95\u0AC1\u0AA6\u0AB0\u0AA4\u0AC0"],
     "Chipmunk": ["\u091A\u093F\u092A\u092E\u0902\u0915", "\u0A9A\u0ABF\u0AAA\u0AAE\u0A82\u0A95"],
     "Voice pitch at high speed: natural sound or the classic fast voice. Files only.": ["\u0909\u091A\u0940 \u0938\u094D\u092A\u0940\u0921 \u092A\u0930 \u0906\u0935\u093E\u091C\u093C \u0915\u093E \u092A\u093F\u091A: \u0915\u0941\u0926\u0930\u0924\u0940 \u092F\u093E \u0915\u094D\u0932\u093E\u0938\u093F\u0915 \u0924\u0947\u091C\u093C \u0906\u0935\u093E\u091C\u093C. \u0938\u093F\u0930\u094D\u092B\u093C \u092B\u093E\u0907\u0932\u0947\u0902.", "\u0a9d\u0aa1\u0aaa\u0ac0 \u0ab8\u0acd\u0aaa\u0ac0\u0aa1\u0ac7 \u0A85\u0AB5\u0ABE\u0A9C\u0AA8\u0ACB \u0AAA\u0ABF\u0A9A: \u0A95\u0AC1\u0AA6\u0AB0\u0AA4\u0AC0 \u0A95\u0AC7 \u0A95\u0ACD\u0AB2\u0ABE\u0AB8\u0ABF\u0A95 \u0AB5\u0AC7\u0A97\u0AB5\u0ABE\u0AB2\u0ACB \u0A85\u0AB5\u0ABE\u0A9C. \u0aab\u0a95\u0acd\u0aa4 \u0AAB\u0ABE\u0A87\u0AB2\u0ACB."],
     "Voice pitch: {m}": ["\u0906\u0935\u093E\u091C\u093C \u0915\u093E \u092A\u093F\u091A: {m}", "\u0A85\u0AB5\u0ABE\u0A9C\u0AA8\u0ACB \u0AAA\u0ABF\u0A9A: {m}"]
