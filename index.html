@@ -61870,7 +61870,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function clear() { if(timer!==null)clearTimeout(timer);timer=null; }
     function blocked() { return !!document.querySelector('dialog[open],#vpLock288'); }
     function pause() { if(!running)return;paused=true;clear();lastStatus="Scanning is paused. Press the large button to resume.";paint(); }
-    function schedule() { clear();if(!running||paused)return;timer=setTimeout(function(){timer=null;if(document.hidden||!document.hasFocus()||blocked()||!card.open||document.activeElement!==choose){pause();return;}for(var n=0;n<actions.length;n++){index=(index+1)%actions.length;if(actions[index].ok())break;}paint();if($("switchSpeak431").checked)$("switchLive431").textContent=actions[index].name();schedule();},Number($("switchRate431").value)||2000); }
+    // Round 9017: with the announce box ticked, every move of the highlight was spoken twice - the
+    // focused Choose button's own name changed to "Choose: Back 10 seconds", and this timer wrote the
+    // same action name into the live region. The card tells the person to keep focus on that button,
+    // so its name is the channel that always fires. The live region now carries only the one thing
+    // the name cannot say: that a press landed ("Action chosen: ...").
+    function schedule() { clear();if(!running||paused)return;timer=setTimeout(function(){timer=null;if(document.hidden||!document.hasFocus()||blocked()||!card.open||document.activeElement!==choose){pause();return;}for(var n=0;n<actions.length;n++){index=(index+1)%actions.length;if(actions[index].ok())break;}paint();schedule();},Number($("switchRate431").value)||2000); }
     function revealControls() {
       requestAnimationFrame(function () {
         var dock=$("playerDock");if(!dock||!dock.classList.contains("is-mini"))return;
