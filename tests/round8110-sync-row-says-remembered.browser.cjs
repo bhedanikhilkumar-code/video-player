@@ -7,6 +7,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
   const srt = '/tmp/round8110.srt';
+  // Round 9036: same cause as round 8109, which this test's sibling was red for. Playwright stamps a
+  // picked file's lastModified with the moment of the pick, so the second boot handed the app a
+  // different file by the timestamp round 8153 keys the correction by, and the row came back "0.0 s"
+  // because it was a different file. A real file keeps its timestamp; the fixture pins one.
+  await p.addInitScript(() => { try { Object.defineProperty(File.prototype, 'lastModified', { configurable: true, get() { return 1737000000000; } }); } catch (e) {} });
   fs.writeFileSync(srt, '1\n00:00:00,000 --> 00:00:04,000\nFirst line\n');
   const boot = async () => {
     await p.goto(origin + '/?v=dQw4w9WgXcQ&cb=8110');
