@@ -334,3 +334,11 @@ findable through its row's own entry.
 The pattern that keeps producing real rounds is narrower than "two places show one setting": it is one fact
 whose two controls were written in different rounds and never compared. Guessing at candidates costs a sweep
 each; driving both controls and diffing what each says finds them.
+
+## A closed panel reports the style it had before the switch
+
+Sweeping Low-end mode for elements that keep their glass blur named two workbenches that "still" computed
+`blur(12px)` while three neighbours went to none. Both were closed `<details>`: while a panel is not rendered its
+computed style does not follow the class the switch adds, and neither an inline `backdrop-filter: none` nor an
+`!important` rule changes the reading. Opened, both report none. Nothing was wrong with the app; the measurement
+was reading an unrendered subtree. Open a panel before asking what it looks like.
