@@ -77382,10 +77382,14 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
   // landed on. Focus and arrow keys now show the same bubble at the playhead;
   // it stays until the bar loses focus (mirrors the YouTube seek tip).
   function lpPreviewShow586(t) {
-    if (!(vid.duration > 0) || !(thumbOk && thumbVid.src)) return;
+    // Round 8852: the preview asked the element for the length. On a file whose length only the offscreen learner
+    // knows, that number is Infinity, so the bubble either refused or placed itself at the far left of the bar for
+    // every position. It asks the app's one length reader, the same one the seek itself has used since 8810.
+    var len8852 = (typeof fileLen8845 === "function") ? fileLen8845(vid) : null;
+    if (!len8852 || !(thumbOk && thumbVid.src)) return;
     var r = lpSeekBar.getBoundingClientRect();
     if (!(r.width > 0)) return;
-    var frac = Math.min(1, Math.max(0, t / vid.duration));
+    var frac = Math.min(1, Math.max(0, t / len8852));
     lpThumb.hidden = false;
     lpThumbT.textContent = lpThumbLabel(t);
     var px = frac * r.width, half = lpThumb.offsetWidth / 2;
@@ -77563,11 +77567,16 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     if (f !== null) { try { vid.currentTime = f * known; } catch (err) {} }
   }
   function lpPreviewAt(e, commit) {
-    if (!(vid.duration > 0)) return;
+    // Round 8852: the seek was committed through the one choke point and then the preview gave up on the element's
+    // own duration, so on such a file a drag moved the playhead while the bubble never appeared at all - no
+    // thumbnail and no time under the cursor on exactly the file where the bar is the only way to find a place.
     var frac = lpSeekFrac(e);
+    // The seek is committed first and always: the choke point is what learns the length in the first place, so
+    // gating the press on a length the app does not have yet would stop it ever learning one.
     if (commit) seekToFrac8810(frac);
-    if (!isFinite(vid.duration)) return;
-    var t = frac * vid.duration;
+    var len8852 = (typeof fileLen8845 === "function") ? fileLen8845(vid) : null;
+    if (!len8852) return;
+    var t = frac * len8852;
     var r = lpSeekBar.getBoundingClientRect();
     if (commit) { try { vid.currentTime = t; } catch (err) {} }
     if (thumbOk && thumbVid.src) {
