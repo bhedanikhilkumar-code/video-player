@@ -5332,6 +5332,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Own subtitles on or off": ["अपनी सबटाइटल चालू या बंद", "પોતાની સબટાઇટલ ચાલુ કે બંધ"],
     "Subtitle size for a local file": ["लोकल फ़ाइल के लिए सबटाइटल का आकार", "લોકલ ફાઇલ માટે સબટાઇટલની સાઇઝ"],
   });
+  // Round 9532 (w2): the workbench's two "lose your edit" questions and their buttons, in the same three languages as
+  // the rest of the card. The older question had never been translated, so on a Hindi page it read English.
+  Object.assign(TR_MSG, {
+    "Load the new file and lose the edits you made to this one?": ["नई फ़ाइल खोलें और इस फ़ाइल में किए बदलाव खो दें?", "નવી ફાઇલ ખોલો અને આ ફાઇલમાં કરેલા ફેરફાર ગુમાવો?"],
+    "Load": ["खोलें", "ખોલો"],
+    "Discard your edit to this line?": ["इस पंक्ति का बदलाव छोड़ दें?", "આ પંક્તિનો ફેરફાર છોડી દેવો?"],
+    "Discard": ["छोड़ें", "છોડો"]
+  });
   function T(s) { var lg = prefs.lang; if (lg !== "hi" && lg !== "gu") return s; var row = (typeof TR_MSG !== "undefined") ? TR_MSG[s] : null; return row ? row[lg === "hi" ? 0 : 1] : s; }
   // Round 9184 (w2): Hindi and Gujarati are written with or without the chandrabindu and the nukta -
   // the same word either way - and every finder in the app compares raw text. The palette and the
@@ -41973,6 +41981,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   }
   var transcript261=(function(){
     var cues=[],page=0,fileName='',listeners=[],notice='',noticeFile='',PAGE=40,fileRead263=0;
+    // Round 9532 (w2): opening another subtitle file replaced the lines without a word, so an edit applied in the
+    // workbench was gone - measured: edit a line in first.vtt, open second.vtt, and the edit is not there and nothing
+    // says why. The lines as loaded are kept, and choosing another file asks first only when they differ.
+    var loaded263=null;
+    function dirty263(){if(!loaded263||!cues.length)return false;if(cues.length!==loaded263.length)return true;for(var i=0;i<cues.length;i++){var a=cues[i],b=loaded263[i];if(!b||a.start!==b.start||a.end!==b.end||a.text!==b.text)return true;}return false;}
     var card=mkCard('transcriptCard261','deckExchange261','<div class="row"><button type="button" class="chip" id="trChoose261"></button><label for="trTarget261" id="trTargetL261"></label><select id="trTarget261"><option value="youtube"></option><option value="local"></option></select></div><input id="trFile261" type="file" accept=".srt,.vtt,text/vtt,text/plain" hidden><p id="trName261" class="hint"></p><label id="trSL261" for="trSearch261"></label><input type="search" id="trSearch261"><div class="row"><button type="button" class="chip" id="trCurrent261"></button><button type="button" class="chip" id="trPrev261"></button><button type="button" class="chip" id="trNext261"></button></div><p id="trStatus261" class="hint" role="status"></p><p id="trNotice261" class="hint" role="status"></p><p id="trMismatch261" class="hint" role="status" hidden></p><div id="trLines261" class="desk-list261"></div>');if(!card)return null;
     function time(s){var a=s.replace(',','.').split(':').map(Number);if(a.length===3&&a[1]>=60)return NaN;return a.length===3?a[0]*3600+a[1]*60+a[2]:a[0]*60+a[1];}
     // Round 586 fix: these readers decoded anything without a UTF-16 BOM as UTF-8 and kept the
@@ -42002,11 +42015,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var cueText5592=document.createElement('span');cueText5592.textContent=x.cue.text;
         if(query5592)markRun5582(cueText5592,[query5592]);b.appendChild(cueText5592);
         b.addEventListener('click',function(){seek(x.cue.start);});list.appendChild(b);});highlight();}
-    $('trChoose261').addEventListener('click',function(){$('trFile261').click();});$('trFile261').addEventListener('change',async function(){var f=this.files&&this.files[0];this.value='';if(!f)return;var request=++fileRead263;if(f.size>2*1024*1024){noticeFile=f.name;notice=fileNoteKey263('big',f.name,fileName);paint();return;}try{var raw=await f.arrayBuffer();if(request!==fileRead263)return;var a=parse(decode(raw));
+    $('trChoose261').addEventListener('click',function(){$('trFile261').click();});$('trFile261').addEventListener('change',async function(){var f=this.files&&this.files[0];this.value='';if(!f)return;if(dirty263()&&typeof window.vpConfirm==='function'){var keep263=await window.vpConfirm(T('Load the new file and lose the edits you made to this one?'),T('Load'));if(!keep263)return;}var request=++fileRead263;if(f.size>2*1024*1024){noticeFile=f.name;notice=fileNoteKey263('big',f.name,fileName);paint();return;}try{var raw=await f.arrayBuffer();if(request!==fileRead263)return;var a=parse(decode(raw));
       // Round 9518 (w2): a file that failed to parse left the previous file's name, count and lines on the card under the
       // words "No readable subtitle lines found." - true of the new file, and read as if it described the list. The
       // sentence now names the file that failed and says what is still open.
-      if(!a.length){noticeFile=f.name;notice=fileNoteKey263('empty',f.name,fileName);paint();return;}notice=a.length>2000?'Only the first 2000 subtitle lines were loaded.':'';noticeFile='';cues=a.slice(0,2000);fileName=f.name;page=0;$('trSearch261').value='';paint();listeners.forEach(function(fn){fn();});}catch(e){if(request!==fileRead263)return;noticeFile=f.name;notice=fileNoteKey263('read',f.name,fileName);paint();}});
+      if(!a.length){noticeFile=f.name;notice=fileNoteKey263('empty',f.name,fileName);paint();return;}notice=a.length>2000?'Only the first 2000 subtitle lines were loaded.':'';noticeFile='';cues=a.slice(0,2000);loaded263=cues.map(function(x){return {start:x.start,end:x.end,text:x.text};});fileName=f.name;page=0;$('trSearch261').value='';paint();listeners.forEach(function(fn){fn();});}catch(e){if(request!==fileRead263)return;noticeFile=f.name;notice=fileNoteKey263('read',f.name,fileName);paint();}});
     $('trSearch261').addEventListener('input',function(){page=0;paint();});$('trPrev261').addEventListener('click',function(){if(page>0)page--;paint();});$('trNext261').addEventListener('click',function(){page++;paint();});$('trCurrent261').addEventListener('click',function(){var t=clock(),i=cues.findIndex(function(c){return t>=c.start&&t<c.end;});if(i<0){var mm261=mismatch261();toast(mm261?mismatchSentence261(mm261):T('No subtitle at the current time.'));return;}$('trSearch261').value='';page=Math.floor(i/PAGE);paint();var b=card.querySelector('[data-cue261="'+i+'"]');if(b)b.scrollIntoView({block:'nearest'});});$('trTarget261').addEventListener('change',function(){listeners.forEach(function(fn){fn();});highlight();});var timer=null;card.addEventListener('toggle',function(){clearInterval(timer);if(card.open){highlight();timer=setInterval(function(){if(card.open&&!document.hidden)highlight();},500);}});(window.__relang=window.__relang||[]).push(paint);paint();return {decode:decode,read:function(){return cues.map(function(x){return Object.assign({},x);});},parse:parse,replace:function(a){cues=a.map(function(x){return Object.assign({},x);}).sort(function(a,b){return a.start-b.start||a.end-b.end;});page=0;paint();listeners.forEach(function(fn){fn();});},seek:seek,pause:pause,clock:clock,listen:function(fn){listeners.push(fn);},truncated:function(){return /^Only the first/.test(notice);},fileName:function(){return fileName;}};
   })();
 
