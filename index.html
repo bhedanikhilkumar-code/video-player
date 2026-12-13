@@ -28184,6 +28184,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "App color: pick your own": ["ऐप का रंग: अपना रंग चुनें", "એપનો રંગ: પોતાનો રંગ પસંદ કરો"],
     "App color: ": ["ऐप का रंग: ", "એપનો રંગ: "],
     "Subtitles 0.5 seconds earlier": ["उपशीर्षक 0.5 सेकंड पहले", "સબટાઇટલ 0.5 સેકંડ વહેલા"],
+    "Type the subtitle timing": ["\u0938\u092c\u091f\u093e\u0907\u091f\u0932 \u091f\u093e\u0907\u092e\u093f\u0902\u0917 \u0932\u093f\u0916\u0947\u0902", "\u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2 \u0a9f\u0abe\u0a87\u0aae\u0abf\u0a82\u0a97 \u0ab2\u0a96\u0acb"],
     "Subtitle timing in seconds - type a number, then press Set the timing": ["\u0938\u092c\u091f\u093e\u0907\u091f\u0932 \u091f\u093e\u0907\u092e\u093f\u0902\u0917 \u0938\u0947\u0915\u0902\u0921 \u092e\u0947\u0902 - \u0938\u0902\u0916\u094d\u092f\u093e \u0932\u093f\u0916\u0947\u0902, \u092b\u093f\u0930 Set the timing \u0926\u092c\u093e\u090f\u0902", "\u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2 \u0a9f\u0abe\u0a87\u0aae\u0abf\u0a82\u0a97 \u0ab8\u0ac7\u0a95\u0a82\u0aa1\u0aae\u0abe\u0a82 - \u0a86\u0a82\u0a95\u0aa1\u0acb \u0ab2\u0a96\u0acb, \u0aaa\u0a9b\u0ac0 Set the timing \u0aa6\u0aac\u0abe\u0a93"],
     "seconds": ["\u0938\u0947\u0915\u0902\u0921", "\u0ab8\u0ac7\u0a95\u0a82\u0aa1"],
     "Set the timing": ["\u091f\u093e\u0907\u092e\u093f\u0902\u0917 \u0938\u0947\u091f \u0915\u0930\u0947\u0902", "\u0a9f\u0abe\u0a87\u0aae\u0abf\u0a82\u0a97 \u0ab8\u0ac7\u0a9f \u0a95\u0ab0\u0acb"],
@@ -80546,6 +80547,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     "Subtitle timing remembered per file": ["सबटाइटल का टाइमिंग हर फ़ाइल के लिए याद रहता है", "\u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2\u0aa8\u0ac1\u0a82 \u0a9f\u0abe\u0a87\u0aae\u0abf\u0a82\u0a97 દરેક ફાઈલ માટે યાદ રહે છે"]
   });
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Subtitle timing remembered per file", "#lpSubSync"); }, 45100); });
+  // Round 9409 (w2): the typed box is a new control on this row, and a control that never appears in What's new is one a
+  // person has to trip over. Registered with the row it belongs to, after the row's own entries so it does not push them out.
+  window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Type the subtitle timing", "#lpSubTypedIn"); }, 45150); });
   // The app's own subtitle loader builds the converted WebVTT and sets it as the
   // track's blob URL. Read that blob back, so both loaders stay in sync regardless
   // of listener order (the file input is cleared after each pick).
@@ -83749,6 +83753,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // timing" or "out of sync" found nothing at all, though F6 to F9 do the same work from the
       // keyboard. It reuses the row's own label, so no new string.
       ["Subtitle sync (timing)", "subtitle timing sync shift earlier later offset align out of sync cues local video f6 f7 f8 f9", "#lpSubSync"],
+      // Round 9409 (w2): round 9391 added a box to type the exact shift, and nothing named it here - searching "type the
+      // timing" or "12.3" found the row but never the thing that takes the number. The finder is how a person discovers a
+      // control they have not used, so a new control that is not in it is one most people will not find.
+      ["Type the subtitle timing", "type the subtitle timing number seconds exact tenths 12.3 offset box instead of tapping shift", "#lpSubTypedIn"],
       ["Subtitle background style", "subtitle background style box outline solid black readable cue shade captions local video", "#lpSubBgs"],
       ["Pause after an amount of video", "pause after plus minutes +5m timer stop video in minutes relative from now pause at", "#pauseAtInput"],
       ["Jump forward or back by an amount", "jump relative plus minus forward back skip amount +30 -1m from current time seek offset", "#jumpInput"],
