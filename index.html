@@ -80916,6 +80916,12 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     // is what emptied it, and keeps its own words for a list that really is empty.
     if (!list.length) {
       var filtered9428 = (function () { var f = document.getElementById("scFind"); return !!(f && (f.value || "").trim()); })();
+      // Round 9066 (w7): this refusal stays on the panel and is deliberately not raised as a toast. Round
+      // 9065 routed every refusal that lives in the toast through window.toastFail9064 so it takes the line
+      // ahead of a showing hint; this one is not in that list, and the omission is the decision, not an
+      // oversight. A refusal that can stay on screen beside the control that refused is better than one that
+      // disappears after a few seconds - the person can read it, act on it, and the line stays where the
+      // control is. The toast is for refusals with nowhere else to live. Do not move this one into a toast.
       setSay(function () { msg.textContent = filtered9428 ? T("No shortcut matches that, so there is nothing to copy.") : T("There is no shortcut list to copy."); });
       return;
     }
