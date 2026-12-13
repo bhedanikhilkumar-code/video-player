@@ -61,8 +61,12 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
 
   for (const big of [false, true]) {
     await loadAt(32, big);
+    // the search rows only exist while the command palette is open
+    const pal = await p.$('#palBtn');
+    if (pal) { await pal.click().catch(() => {}); await p.waitForTimeout(700); }
     const report = await p.evaluate(() => {
-      const regions = { card: '.sec-body-in .row', sheet: '#help', dockControls: '#lpSeekBar', caption: '.sublook-sample503' };
+      const regions = { card: '.sec-body-in .row', sheet: '#help', dockControls: '#lpSeekBar', caption: '.sublook-sample503',
+        search: '#vpPal .vp-pal-item', report: '#reportText', offline: '#offlineBanner', settings: '#settingsH' };
       const out = {};
       for (const [name, sel] of Object.entries(regions)) {
         const rootEl = document.querySelector(sel);
@@ -128,5 +132,6 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
 
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: 16, fixed: 13 } }).catch(() => {});
   console.log('PASS: the type scale follows the browser default - identical at 16px, doubled at 32px, and nothing clips, ' +
-    'overflows or overlaps in the card, the sheet, the dock controls or the caption sample');
+    'overflows or overlaps in the card, the sheet, the dock controls, the caption sample, the search rows, the report ' +
+    'card, the offline panel or the settings list');
 });
