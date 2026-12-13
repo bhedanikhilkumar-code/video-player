@@ -29,7 +29,8 @@ const DEVICE_ONLY = {
   'vp-import-restore435': 'a snapshot of the last import, and it lives in sessionStorage',
   'vp-remindsnd519.v1': 'a device choice: this device\'s chime',
   'vp-remindntf521.v1': 'a device choice: this device\'s notification permission',
-  'vp-dl-req.v1': 'which server address the last copy of a download request was saved under, so a re-download can start where it was left - the address is the free server\'s and stops working after fifteen minutes, so it means nothing on another device or after a restore'
+  'vp-dl-req.v1': 'which server address the last copy of a download request was saved under, so a re-download can start where it was left - the address is the free server\'s and stops working after fifteen minutes, so it means nothing on another device or after a restore',
+  'vp-dl-queue.v1': 'the download queue this device was still working through, kept so a reload can put the rows back as waiting - the tasks behind them belong to this device\'s session and expire in fifteen minutes, so another device or a restore would only get rows it cannot run'
 };
 
 // Stores the backup carries under a field of its own rather than under the storage key.
