@@ -29,7 +29,12 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     chip: (document.getElementById('libSearchLenOffBtn5556') || {}).textContent,
     msg: (document.getElementById('libSearchMsg') || {}).textContent,
   }));
-  assert.match(st.msg, /Nothing matches while these filters are on\./, 'the line names the filter (' + st.msg + ')');
+  // Round 9007 moved this assertion: the queue's own line answers when its filter box is the whole reason,
+  // so the line above stays quiet instead of naming the filters a second time. What this round is about -
+  // the way-out chip counting only the filters that can hide a library row - is unchanged below.
+  const qmsg = await p.evaluate(() => { const e = document.getElementById('qFilterMsg297'); return e && e.offsetParent !== null ? e.textContent.trim() : ''; });
+  assert.equal(qmsg, 'No queue rows match.', 'the queue names its own box (' + qmsg + ')');
+  assert.equal(st.msg, '', 'and the line above stays quiet (' + st.msg + ')');
   assert.equal(st.chip, 'Clear the queue filter', 'the chip names the one filter that hid the match (' + st.chip + ')');
 
   // Its tap clears that box and leaves the playlist videos-box filter alone.

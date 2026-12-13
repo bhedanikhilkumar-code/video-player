@@ -43,7 +43,12 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForTimeout(700);
   let st = await state();
   assert.equal(st.queue, 0, 'no queue row is on screen (' + st.queue + ')');
-  assert.match(st.msg, /Nothing matches while these filters are on\./, 'the line names the filter, not the word (' + st.msg + ')');
+  // Round 9007 moved this assertion. It pinned the line above saying "Nothing matches while these filters
+  // are on."; the settled rule since (round 9001) is that the surface sitting with the rows answers, so the
+  // queue's own line says "No queue rows match." and the line above stays quiet rather than repeating it.
+  const qmsg = await p.evaluate(() => { const e = document.getElementById('qFilterMsg297'); return e && e.offsetParent !== null ? e.textContent.trim() : ''; });
+  assert.equal(qmsg, 'No queue rows match.', 'the queue names its own box (' + qmsg + ')');
+  assert.equal(st.msg, '', 'and the line above does not repeat it (' + st.msg + ')');
   assert.ok(!/Try another word/.test(st.msg), 'and does not blame the word (' + st.msg + ')');
   assert.ok(st.all, 'the way out is offered (' + JSON.stringify(st.all) + ')');
 
@@ -61,7 +66,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.fill('#libSearch', 'alpha');
   await p.waitForTimeout(700);
   st = await state();
-  assert.match(st.msg, /Nothing matches while these filters are on\./, 'in scope the line still names the filter (' + st.msg + ')');
+  // Round 9007: the queue card is on screen here too, so its own line answers and the line above stays
+  // quiet - the same rule as above, applied in the queue's own scope.
+  const qmsg2 = await p.evaluate(() => { const e = document.getElementById('qFilterMsg297'); return e && e.offsetParent !== null ? e.textContent.trim() : ''; });
+  assert.equal(qmsg2, 'No queue rows match.', 'in scope the queue names its own box (' + qmsg2 + ')');
+  assert.equal(st.msg, '', 'and the line above stays quiet (' + st.msg + ')');
   assert.match(String(st.off || ''), /Clear the queue filter/, 'and the filter chip still answers it (' + st.off + ')');
   await p.evaluate(() => document.getElementById('libSearchLenOffBtn5556').click());
   await p.waitForTimeout(700);
