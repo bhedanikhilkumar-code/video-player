@@ -51,7 +51,11 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.locator('#lpSubFile').setInputFiles(path.join(__dirname, 'f6-sync.vtt'));
   await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); const t = v && v.querySelector('track'); return !!(t && t.track && t.track.cues && t.track.cues.length); });
   await p.waitForTimeout(600);
-  assert.match(await pick('subtitles not showing'), /Subtitles are on and the file is loaded, so a blank screen means there is no line at this moment\./, 'captions on and loaded says what a blank screen means');
+  assert.match(await pick('subtitles not showing'), /Subtitles are on and the file is loaded\. If the screen is blank, this part of the video has no line in the file\./, 'captions on and loaded says what a blank screen means');
+  // That answer is about a non-problem, so it must not sit there: the note clears itself, and the sentence is
+  // conditional, so it stays true even if a line appears while it is up.
+  await p.waitForFunction(() => { const t = document.getElementById('vpToast'); return !t || !t.classList.contains('show'); }, null, { timeout: 6000 });
+  assert.ok(true, 'the answer clears itself without a tap');
   await clear();
 
   // 4. Switched off: the answer names that, not the file.
