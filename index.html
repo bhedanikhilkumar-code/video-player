@@ -87586,6 +87586,36 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     document.documentElement.style.setProperty("--vp-note-room", Math.max(0, vh - nH - 8) + "px");
   }
   window.__vpSubCapVar9226 = subCapVar9226;
+  // Round 9292 (w2): picture-in-picture is a surface that cannot contain DOM, so the app's own caption bar can never
+  // appear in it. Measured on 34a2f15 with a sidecar .vtt loaded and a cue on screen: lpVideo.textTracks.length was 0
+  // and the words lived only in #subOv314. While PiP is up the loaded cues are mirrored into a native text track, so
+  // the browser can draw them in the window, and the page's own bar steps aside so nobody reads two sets of words.
+  // Both are undone on exit. The rendering inside the PiP window itself is the browser's, not ours.
+  var pipTrack9292 = null;
+  function pipCueText9292(c) { var t = c && (c.text !== undefined ? c.text : (c.t !== undefined ? c.t : c.line)); return String(t === undefined || t === null ? "" : t); }
+  function pipOn9292() {
+    try {
+      var e = entry(); if (!e || !e.cues || !e.cues.length || !ov) return;
+      var v = document.getElementById("lpVideo"); if (!v || !v.addTextTrack) return;
+      pipTrack9292 = v.addTextTrack("subtitles", "Captions", "en");
+      pipTrack9292.mode = "showing";
+      e.cues.forEach(function (c) {
+        var a = Number(c && (c.start !== undefined ? c.start : c.s)), b = Number(c && (c.end !== undefined ? c.end : c.e));
+        if (!isFinite(a) || !isFinite(b) || b <= a) return;
+        try { pipTrack9292.addCue(new VTTCue(a, b, pipCueText9292(c))); } catch (err) {}
+      });
+      ov.hidden = true; ov.setAttribute("data-pip9292", "1");
+    } catch (err) { pipTrack9292 = null; }
+  }
+  function pipOff9292() {
+    try {
+      if (pipTrack9292) { try { pipTrack9292.mode = "disabled"; } catch (err) {} pipTrack9292 = null; }
+      if (ov && ov.getAttribute("data-pip9292")) { ov.removeAttribute("data-pip9292"); lastLine = ""; subCapVar9226(); }
+    } catch (err) {}
+  }
+  document.addEventListener("enterpictureinpicture", pipOn9292, true);
+  document.addEventListener("leavepictureinpicture", pipOff9292, true);
+  window.__vpPip9292 = { on: pipOn9292, off: pipOff9292, track: function () { return pipTrack9292; } };
   window.__vpSubFit9226 = fitSub9226;
   window.addEventListener("resize", function () { fitSub9226(); subCapVar9226(); });
   // Round 8111 new (w2): two chips save the same cues at the same timing in two formats - this row
