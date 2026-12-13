@@ -80991,10 +80991,20 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     var kept9453 = {};
     try {
       var before9453 = JSON.parse(localStorage.getItem("vp-prefs.v1") || "{}") || {};
-      ["looks301", "picturePresets", "customNames480"].forEach(function (k9453) {
+      // Round 9455 (w2): the same line covers the records the person earned. A badge is written once and
+      // kept in prefs, but the badge row re-checks every badge against the stats on the next boot, and the
+      // seed flag that stops that re-check is a pref too - so a reset wiped both, the re-check ran, and any
+      // badge whose moment has passed was gone: a 5-day streak that ended last week lost its "3-day streak"
+      // badge (5 of 13 earned became 4) although the days that earned it are still in the stats the dialog
+      // says it keeps. bestStreak, the high-water mark behind "Best: N days" in the goal line, went the
+      // same way, and it can only be re-learned while the current streak still stands.
+      ["looks301", "picturePresets", "customNames480", "badges", "bestStreak"].forEach(function (k9453) {
         var v9453 = before9453[k9453];
         if (Array.isArray(v9453) ? v9453.length : (v9453 && typeof v9453 === "object" ? Object.keys(v9453).length : 0)) kept9453[k9453] = v9453;
       });
+      // The seed flag has to travel with the badges, or the next boot overwrites them with what the stats
+      // still prove today.
+      if (before9453.badgesSeed === true) kept9453.badgesSeed = true;
     } catch (e9453) {}
     KEYS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
     if (Object.keys(kept9453).length) { try { localStorage.setItem("vp-prefs.v1", JSON.stringify(kept9453)); } catch (e9453b) {} }
