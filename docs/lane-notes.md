@@ -424,3 +424,19 @@ same words on screen.
 The line itself repaints when the video is loaded after the file, when the playback target changes, and on a
 language switch. All three were measured rather than assumed, because a line built from a video's length is only as
 good as the moment it is rebuilt.
+
+## Never amend a merge commit, and never apply a patch onto a base that has moved
+
+A round was built the wrong way: the local branch was amended over the previous merge commit, and the change was carried
+across with `git apply --3way` onto a main that had moved since the patch was cut. The test passed, the page worked, and
+the commit was wrong - the removed-lines diff showed seven lines from another lane's round coming out of `index.html`.
+The three-way merge had resolved to the older side of lines someone else had just changed, so the commit would have
+silently reverted their work while looking like a four-line addition.
+
+The rule: build every edit fresh from current main. Fetch, reset the branch to `origin/main`, make the change again with
+the editor, and commit. Do not amend over a merge, and do not carry a patch across a base that has moved, even when the
+apply reports success.
+
+The removed-lines diff is the check that catches this, and it has to be read even when every test is green: a test asks
+whether the page works, never whether someone else's fix is still in the tree. Seven lines leaving a file is the whole
+signal, and it is invisible to anything but that diff.
