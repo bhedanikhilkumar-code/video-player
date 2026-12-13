@@ -79999,6 +79999,14 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   function paintVal() {
     val.textContent = fmtOff();
     val.setAttribute("aria-label", T("{n} seconds").replace("{n}", fmtOff().replace(" s", "")));
+    mirrorTyped9398(offset);
+  }
+  // Round 9398 (w2): the typed box held whatever was last typed while the chips, Reset and a restored correction moved
+  // the timing around it - the row read "+5.5 s" with "12.3" still in the box beside it, two numbers disagreeing on one
+  // line. The box now shows the timing that is set, and is empty when the timing is zero.
+  function mirrorTyped9398(off) {
+    if (!typed) return;
+    typed.value = (typeof off === "number" && off) ? String(Math.round(off * 10) / 10) : "";
   }
 
   var lab = document.createElement("span"); lab.className = "label"; lab.id = "lpSubSyncLab";
@@ -80153,6 +80161,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   window.__vpSubSync314Mirror = function (off) {
     if (track() || typeof off !== "number") return;
     val.textContent = fmtOffN(off);
+    mirrorTyped9398(off);
     marks(off);
     // Round 8110 fix (w2): the own-subtitle row says a restored correction was remembered, and this
     // row showed the same number with nothing under it - two rows describing one state differently.
@@ -80184,6 +80193,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       var own8101 = localShift("rel", d);
       if (own8101) {
         val.textContent = fmtOffN(own8101.off);
+        mirrorTyped9398(own8101.off);
         marks(own8101.off);
         if (!own8101.moved) say5533Set(function () { msg.textContent = T("The subtitle timing is already at its limit.") + " (" + fmtOffN(own8101.off) + ")"; });
         else say5533Set(function () {
@@ -80214,7 +80224,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (!subText || !track()) {
       var own9391 = window.__vpSubOff314 ? window.__vpSubOff314("abs", t) : null;
       if (own9391) {
-        val.textContent = fmtOffN(own9391.off); marks(own9391.off);
+        val.textContent = fmtOffN(own9391.off); mirrorTyped9398(own9391.off); marks(own9391.off);
         say5533Set(function () {
           var gone9391 = window.__vpSubGone314 ? window.__vpSubGone314() : 0;
           msg.textContent = T("Subtitles shifted by ") + fmtOffN(own9391.off) + "." + (gone9391 ? " " + T("Cues removed before the start:") + " " + gone9391 : "") + pastEndNoteOwn9397();
