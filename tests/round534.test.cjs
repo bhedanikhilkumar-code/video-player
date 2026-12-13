@@ -28,7 +28,9 @@ assert(/[\u0900-\u097F]/.test(tr[1]), 'net_slow Hindi row');
 assert(/[\u0A80-\u0AFF]/.test(tr[2]), 'net_slow Gujarati row');
 
 // --- Round 534 new 1: automatic wake-retry ---
-assert(html.includes('function runTask(body, onProg, onWake)'), 'runTask takes onWake');
+// Round 7004 appended onPost, so the exact three-argument signature this line pinned no longer
+// exists. What it guards is that runTask still takes the wake callback; the tail is optional.
+assert(/function runTask\(body, onProg, onWake(?:, onPost)?\)/.test(html), 'runTask takes onWake');
 assert(html.includes('if (++tries > 3) throw e;'), 'bounded start-request retries');
 // Round 7623 added the host argument: while the link box no longer shows the link an attempt is about, the
 // waking line names its host. The helper still writes the plain line when no host is passed.

@@ -17,7 +17,9 @@ assert(html.includes('id="lpAutoPipHint539"'), 'hint element');
 assert(html.indexOf('id="lpSilBtn"') < html.indexOf('id="lpAutoPipBtn539"'), 'chip placed after Skip silence');
 
 // Preference: seeded off and whitelisted in the loader.
-assert(html.includes('palette534: "", autoPip539: false };'), 'pref seeded off');
+// Later rounds appended prefs after this pair, so the literal no longer closes the object here.
+// The seed itself is what matters: autoPip539 defaults to false next to palette534.
+assert(/palette534: "", autoPip539: false[,}]/.test(html), 'pref seeded off');
 assert(html.includes('if (saved.autoPip539 === true) prefs.autoPip539 = true;'), 'pref whitelisted');
 
 // Behaviour lives inside the main closure, before the boot flag.
