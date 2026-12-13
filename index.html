@@ -90733,10 +90733,30 @@ section.collapsible .note>:first-child{padding-right:42px}
   nav.addEventListener("scroll", mark, { passive: true });
   window.addEventListener("resize", mark);
   window.addEventListener("orientationchange", mark);
-  (window.__relang = window.__relang || []).push(mark);
+  // Round 9495 (w2): the caption's arrow always pointed right, even when the strip was already at its
+  // right end with nothing more that way - a small lie in the one line that says the row continues.
+  // The arrow follows the strip now: right while there is more to the right, left at that end, both ways
+  // in the middle, and the caption steps out of the way when the row fits and there is nothing to find.
+  // It re-runs after a language switch, when the translated line is written again with its own arrow.
+  var capEl = document.querySelector(".nav-caption span:last-child");
+  function capArrow() {
+    if (!capEl) return;
+    var words = capEl.textContent.replace(/\s*[\u2190\u2192\u2194]\s*$/, "").replace(/\s+$/, "");
+    var max = nav.scrollWidth - nav.clientWidth;
+    if (max <= 2) { capEl.style.display = "none"; return; }
+    capEl.style.display = "";
+    var l = nav.scrollLeft > 2, r = nav.scrollLeft < max - 2;
+    capEl.textContent = words + " " + (l && r ? "\u2194" : (l ? "\u2190" : "\u2192"));
+  }
+  function markAndArrow() { mark(); capArrow(); }
+  nav.addEventListener("scroll", capArrow, { passive: true });
+  window.addEventListener("resize", capArrow);
+  window.addEventListener("vp-lang-done441", markAndArrow);
+  (window.__relang = window.__relang || []).push(markAndArrow);
   if (window.ResizeObserver) new ResizeObserver(mark).observe(nav);
   mark();
-  setTimeout(mark, 400);
+  capArrow();
+  setTimeout(markAndArrow, 400);
   // Round 9494 (w2): at desktop width the strip is 1869px of links in a 1132px box with its scrollbar
   // hidden, and a plain wheel over it scrolled the page instead - so 737px of links, from Downloader to
   // Help, could not be reached with a mouse at all. The caption under it said "Swipe to explore", which a
