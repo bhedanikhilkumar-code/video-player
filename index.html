@@ -5375,7 +5375,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var storageWarnAt = 0;
   function storageWarn() {
     var now = Date.now(); if (now - storageWarnAt < 60000) return; storageWarnAt = now;
-    setTimeout(function () { try { toast(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."), 6000); } catch (e) {} }, 900);
+    setTimeout(function () { try { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."), 6000); } catch (e) {} }, 900);
   }
   window.vpStorageWarning276 = storageWarn;
   // Round 475 fix 1: one save path for the direct writers. Round 474 fix 1 restored the
@@ -5559,7 +5559,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // so its buttons keep the listeners they were given, once the answer has had its time. A note
       // carrying a live Undo is still never cut; the offer's own action chip is classed vp-offer, so it
       // is not mistaken for one.
-      if (window.__vpPickAnswer9062 && !toastEl.querySelector(".vp-undo:not(.vp-offer)")) {
+      if ((window.__vpPickAnswer9062 || (opts && opts.fail)) && !toastEl.querySelector(".vp-undo:not(.vp-offer)")) {
         var held9062 = Array.prototype.slice.call(toastEl.childNodes);
         var heldMs9062 = ms || 2200;
         toastPaint9263(msg, ms, keep, kind);
@@ -5734,6 +5734,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
   }
   window.toast = toast;
+  // Round 9064 (w7): a note that reports a failure the person has to know about takes the line at once,
+  // ahead of whatever hint is showing. A failure that lands eight or twelve seconds after the tap reads as
+  // a different event, and by then the person has walked away from the thing that failed. A hint is not a
+  // failure: the note the failure cut goes back to the queue and still gets its turn, and a confirmation
+  // still waits its turn exactly as before (round 3287). Use this helper for every failure note - the toast
+  // cannot tell a failure from a confirmation on its own, and matching the words would have to match in
+  // three languages. Do not turn a failure back into a queued note: the queue is for things that can wait.
+  function toastFail9064(msg, ms) { try { toast(msg, ms, { fail: true }); } catch (e) {} }
+  window.toastFail9064 = toastFail9064;
   window.toastUndo = toastUndo;
 
   // Round 385 fix 1: the Undo row must register BEFORE any toastUndo can fire. It used to sit
@@ -5772,7 +5781,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // or not the restore reached the device - the list showed the restore and the next open showed it undone.
       libWriteRefused8851 = false;
       try { undoFn(); } catch (e) {}
-      if (doneMsg) { if (libWriteRefused8851) toast(T("Could not save. Device storage may be full.")); else toast(doneMsg); }
+      if (doneMsg) { if (libWriteRefused8851) window.toastFail9064(T("Could not save. Device storage may be full.")); else toast(doneMsg); }
     });
     toastEl._undo = b;
     toastEl.appendChild(b);
@@ -6264,7 +6273,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (okFav8267 === false) { lib.favs.length = 0; snapFav8267.forEach(function (x) { lib.favs.push(x); }); renderLib(); }
     if (okFav8267 !== false) { if (i < 0) fetchTitle(id); vpPop(favBtn); if (i < 0 && typeof window.__vpSavePop === "function") window.__vpSavePop("fav", id); }
     if (okFav8267 !== false) toast(i >= 0 ? T("Removed from favourites") : T("Added to favourites"));
-    else toast(T("Could not save. Device storage may be full."));
+    else window.toastFail9064(T("Could not save. Device storage may be full."));
   }
   // Round 94: pin a favourite so it stays at the top of the list, whatever the sort.
   // The pin flag is saved on this device and rides the backup export/import.
@@ -6309,7 +6318,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (okLat8267 === false) { lib.later.length = 0; snapLat8267.forEach(function (x) { lib.later.push(x); }); renderLib(); }
     if (okLat8267 !== false) { if (i < 0) fetchTitle(id); vpPop(laterBtn); if (i < 0 && typeof window.__vpSavePop === "function") window.__vpSavePop("later", id); }
     if (okLat8267 !== false) toast(i >= 0 ? T("Removed from Watch later.") : T("Saved to Watch later."));
-    else toast(T("Could not save. Device storage may be full."));
+    else window.toastFail9064(T("Could not save. Device storage may be full."));
   }
   function vpRateOf(id) {
     if (!id) return 0;
@@ -7394,7 +7403,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var okUnmark8268 = saveLib(); renderLib(); updateWatchedBtn();
       // Round 8268: a refused write puts the mark back, so the chip and the note agree with the device - otherwise
       // the chip said Mark as watched and the next open still showed it watched.
-      if (okUnmark8268 === false) { lib.hist[hi].done = true; renderLib(); updateWatchedBtn(); toast(T("Could not save. Device storage may be full.")); return; }
+      if (okUnmark8268 === false) { lib.hist[hi].done = true; renderLib(); updateWatchedBtn(); window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
       // Round 316 fix 3: undoing the mark also forgets the seen stretches, so the map and
       // Skip seen parts stop treating an unwatched video as seen.
       try { if (typeof wmapSeen === "string" && wmapSeen.indexOf("1") >= 0) { wmapSeen = new Array(101).join("0"); vmemRec({ seen: null }); if (typeof wmapPaint === "function") wmapPaint(); } } catch (e) {}
@@ -7409,7 +7418,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (okMark8268 === false) {
       if (addedMark8268) lib.hist.splice(hi, 1); else if (prevMark8268) { lib.hist[hi].done = prevMark8268.done; lib.hist[hi].t = prevMark8268.t; lib.hist[hi].dur = prevMark8268.dur; }
       renderLib(); updateWatchedBtn();
-      toast(T("Could not save. Device storage may be full."));
+      window.toastFail9064(T("Could not save. Device storage may be full."));
       return;
     }
     vpPop(watchedBtn);
@@ -7570,7 +7579,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-watch-later.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Watch later saved as a text file"));
-    } catch (e) { toast(T("Could not copy. Try again.")); }
+    } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
   });
   if (laterBtn) laterBtn.addEventListener("click", function () {
     if (!curId) { shareMsg.textContent = T("Load a video first, then save it for later."); return; }
@@ -8774,7 +8783,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       a.href = URL.createObjectURL(blob); a.download = "video-player-queue.txt"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Queue saved as a text file"));
-    } catch (e) { toast(T("Could not copy. Try again.")); }
+    } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
   });
   // Save queue as .m3u (round 300): the queue could leave as a readable text file but
   // not in the one format VLC, Kodi and music apps import. Extended M3U - titles ride
@@ -8791,7 +8800,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       a.href = URL.createObjectURL(blob); a.download = "video-player-queue.m3u"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Queue saved as an .m3u file."));
-    } catch (e) { toast(T("Could not copy. Try again.")); }
+    } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
   });
   // Copy list for Watch later, Favourites and Recently watched (round 116): one tap puts the
   // numbered titles and links on the clipboard, ready to paste into a chat or a note app.
@@ -11965,7 +11974,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
   function savePracticeLoops() {
     try { localStorage.setItem(PRACTICE_KEY, JSON.stringify(practiceLoops)); practiceBaseline407 = JSON.stringify(practiceLoops); return true; }
-    catch (e) { toast(T("Could not save. Device storage may be full.")); return false; }
+    catch (e) { window.toastFail9064(T("Could not save. Device storage may be full.")); return false; }
   }
   var savedPractice = document.createElement("div"); savedPractice.id = "savedPractice";
   savedPractice.innerHTML = '<h4 id="practiceHeading"></h4><form id="practiceForm" class="pl-save"><input id="practiceName" type="text" maxlength="40" autocomplete="off" aria-label="' + T("Loop name") + '"><button type="submit" class="chip" id="practiceSave"></button></form><p class="hint" id="practiceHint"></p><div id="practiceList"></div><p class="hint" id="practiceEmpty"></p>';
@@ -13765,7 +13774,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!curId) { toast(T("Load a video first, then copy its link.")); return; }
     var link = shareLink(), at = fmt(Math.floor(curTime));
     function ok() { toast(T("Link copied - opens at ") + at); }
-    function bad() { toast(T("Could not copy - use Share at this time")); }
+    function bad() { window.toastFail9064(T("Could not copy - use Share at this time")); }
     // A key press is a user gesture, so the plain copy command works at once; some browsers
     // leave the newer clipboard call waiting on a permission prompt, so it is only the fallback.
     var done = false;
@@ -20338,8 +20347,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // Round 7360: when the name was taken again (or the list was full) this undo returned without a word
         // and the toast still said "Playlist restored", so the button promised a restore it did not make.
         toastUndo(T("Playlist deleted:") + " " + gone.name, function () {
-          if (plFind(gone.name) >= 0) { toast(T("Could not restore it: a playlist with that name exists now.")); return; }
-          if (playlists.length >= PL_MAX) { toast(T("Could not restore it: the playlist list is full at 30.")); return; }
+          if (plFind(gone.name) >= 0) { window.toastFail9064(T("Could not restore it: a playlist with that name exists now.")); return; }
+          if (playlists.length >= PL_MAX) { window.toastFail9064(T("Could not restore it: the playlist list is full at 30.")); return; }
           playlists.splice(Math.min(idx, playlists.length), 0, gone); var plOk7430f = savePlaylists(); renderPlaylists();
           if (plOk7430f !== false) toast(T("Playlist restored"));
         });
@@ -22200,7 +22209,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         toast(T("Download list saved as a text file"));
-      } catch (e) { toast(T("Could not copy. Try again.")); }
+      } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
     });
     (window.__relang = window.__relang || []).push(function () {
       btn.textContent = T("Save as text file"); btn.setAttribute("aria-label", T("Save recent downloads as a text file"));
@@ -23939,7 +23948,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" })); a.download = "video-player-watch-stats.csv";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         toast(T("Watch stats saved as a spreadsheet file"));
-      } catch (e) { toast(T("Could not save the file. Try again.")); }
+      } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
     });
   })();
   (window.__relang = window.__relang || []).push(statsCsvPaint); statsCsvPaint();
@@ -24057,7 +24066,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt8512], { type: "text/plain" })); a.download = "video-player-watch-stats.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Watch stats saved as a text file"));
-    } catch (e) { toast(T("Could not copy. Try again.")); }
+    } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
   });
 
 
@@ -24163,7 +24172,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         a.download = "video-player-month-report-" + dayKey(now).slice(0, 7) + ".txt";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         toast(T("Month report saved as a text file"));
-      } catch (e) { toast(T("Could not save the file. Try again.")); }
+      } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
     });
   })();
 
@@ -26638,7 +26647,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-continue.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Continue watching saved as a text file"));
-    } catch (e) { toast(T("Could not copy. Try again.")); }
+    } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
   });
   (window.__relang = window.__relang || []).push(function () { if (contTxtBtn) { contTxtBtn.textContent = T("Save as text file"); contTxtBtn.setAttribute("aria-label", T("Save the continue watching list as a text file")); } });
   if (contTxtBtn) contTxtBtn.setAttribute("aria-label", T("Save the continue watching list as a text file"));
@@ -27084,8 +27093,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (!arr || !arr.length) { toast(T("No moments to clear for this video.")); return; }
       var snap = arr.map(function (m) { return m.t; });
       var lo = Math.min.apply(null, snap), hi = Math.max.apply(null, snap);
-      if (d < 0 && lo + d < 0) { toast(T("Cannot move earlier: the first moment is within 5s of the start.")); return; }
-      if (d > 0 && duration > 0 && hi + d > Math.floor(duration)) { toast(T("Cannot move later: the last moment would pass the end of the video.")); return; }
+      if (d < 0 && lo + d < 0) { window.toastFail9064(T("Cannot move earlier: the first moment is within 5s of the start.")); return; }
+      if (d > 0 && duration > 0 && hi + d > Math.floor(duration)) { window.toastFail9064(T("Cannot move later: the last moment would pass the end of the video.")); return; }
       arr.forEach(function (m) { m.t = m.t + d; });
       marksSave(); renderMarks();
       toastUndo(T(d < 0 ? "Moments moved 5s earlier" : "Moments moved 5s later"), function () {
@@ -27287,7 +27296,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-moments.txt";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         toast(T("All moments saved as a text file"));
-      } catch (e) { toast(T("Could not copy. Try again.")); }
+      } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
     });
   })();
   // Saved moments also appear as dots under the seek bar, so favourite spots are visible while watching.
@@ -27318,7 +27327,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var link = location.origin + location.pathname + "?v=" + curId + "&from=" + m.t;
     function ok() { toast(T("Moment link copied")); }
     function fallback() {
-      try { var ta = document.createElement("textarea"); ta.value = link; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var done = document.execCommand("copy"); ta.remove(); if (done) ok(); else toast(T("Could not copy. Try again.")); } catch (e) { toast(T("Could not copy. Try again.")); }
+      try { var ta = document.createElement("textarea"); ta.value = link; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var done = document.execCommand("copy"); ta.remove(); if (done) ok(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, fallback); else fallback();
   }
@@ -27401,7 +27410,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       c.fillStyle = "#fff"; c.font = "700 42px " + FF; c.fillText(T("Scan to open at this time"), 560, qy + 140);
       c.fillStyle = "rgba(255,255,255,.7)"; c.font = "500 32px " + FF; c.fillText(location.host, 560, qy + 195);
       cv.toBlob(function (blob) {
-        if (!blob) { toast(T("Could not make the share card.")); return; }
+        if (!blob) { window.toastFail9064(T("Could not make the share card.")); return; }
         var file = null; try { file = new File([blob], "moment-" + curId + "-" + m.t + "s.png", { type: "image/png" }); } catch (e) {}
         function save() {
           var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "moment-" + curId + "-" + m.t + "s.png";
@@ -27412,7 +27421,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           navigator.share({ files: [file], text: link }).catch(function (e) { if (e && e.name !== "AbortError") save(); });
         } else save();
       }, "image/png");
-    } catch (e) { toast(T("Could not make the share card.")); }
+    } catch (e) { window.toastFail9064(T("Could not make the share card.")); }
   }
   // Watch later reminder: once a day, if something has waited in Watch later for 24 hours or more, a small card offers to play it.
   (function () {
@@ -27477,7 +27486,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var text = items.map(function (m) { var f = fmt(m.t); return f + (m.name && m.name !== f ? " " + m.name : ""); }).join("\n");
       function ok() { toast(T("Moments copied")); }
       function fallback() {
-        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var done = document.execCommand("copy"); ta.remove(); if (done) ok(); else toast(T("Could not copy. Try again.")); } catch (e) { toast(T("Could not copy. Try again.")); }
+        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var done = document.execCommand("copy"); ta.remove(); if (done) ok(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
     });
@@ -27671,7 +27680,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var url = URL.createObjectURL(new Blob([out.join("\n") + "\n"], {type:"text/markdown;charset=utf-8"}));
       var a = document.createElement("a"); a.href = url; a.download = "study-" + id + ".md"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 5000); toast(T("Study sheet saved"));
-    } catch(e) { toast(T("Could not save the file. Try again.")); }
+    } catch(e) { window.toastFail9064(T("Could not save the file. Try again.")); }
   });
   (window.__relang = window.__relang || []).push(studyPaint202); studyPaint202();
 
@@ -27833,7 +27842,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       noteFlush();
       var text = (titleFor(curId) || curId) + "\nhttps://youtu.be/" + curId + "\n" + nb.value.trim() + "\n";
       if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { toast(ok ? T("Note and link copied") : T("Could not copy. Try again.")); });
-      else toast(T("Could not copy. Try again."));
+      else window.toastFail9064(T("Could not copy. Try again."));
     });
     nb.addEventListener("input", paint);
     (window.__relang = window.__relang || []).push(paint);
@@ -28096,7 +28105,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = name;
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         toast(T(okMsg));
-      } catch (e) { toast(T("Could not copy. Try again.")); }
+      } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
     }
     var nb = $("noteTxtBtn");
     if (nb) nb.addEventListener("click", function () {
@@ -28116,7 +28125,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (!ids.length) { toast(T("No notes saved yet.")); return; }
       var text = ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + notes[id].trim(); }).join("\n\n----\n\n") + "\n";
       if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { toast(ok ? T("All notes copied") : T("Could not copy. Try again.")); });
-      else toast(T("Could not copy. Try again."));
+      else window.toastFail9064(T("Could not copy. Try again."));
     });
     var fb = $("favTxtBtn");
     if (fb) fb.addEventListener("click", function () {
@@ -34121,7 +34130,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     (window.__relang = window.__relang || []).push(lab); lab();
     function copy(text, ok) {
       function fb() {
-        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) ok(); else toast(T("Could not copy. Try again.")); } catch (e) { toast(T("Could not copy. Try again.")); }
+        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) ok(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fb); else fb();
     }
@@ -34178,7 +34187,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var text = '<iframe width="560" height="315" src="' + src + '" title="' + title + '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
       function ok() { toast(T("Embed code copied")); }
       function fb() {
-        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) ok(); else toast(T("Could not copy. Try again.")); } catch (e) { toast(T("Could not copy. Try again.")); }
+        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) ok(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fb); else fb();
     });
@@ -34195,7 +34204,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var text = "[" + title + (curTime >= 1 ? " (" + fmt(curTime) + ")" : "") + "](https://youtu.be/" + curId + (curTime >= 1 ? "?t=" + Math.floor(curTime) : "") + ")";
       function ok() { toast(T("Markdown link copied")); }
       function fb() {
-        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) ok(); else toast(T("Could not copy. Try again.")); } catch (e) { toast(T("Could not copy. Try again.")); }
+        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) ok(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fb); else fb();
     });
@@ -34314,7 +34323,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (!text) { toast(T("No lyrics to copy yet.")); return; }
       function cpOk() { toast(T("Lyrics copied")); }
       function cpFb() {
-        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) cpOk(); else toast(T("Could not copy. Try again.")); } catch (e) { toast(T("Could not copy. Try again.")); }
+        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) cpOk(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(cpOk, cpFb); else cpFb();
     });
@@ -34355,7 +34364,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var text = lines.join("\n");
       function smOk() { toast(T("Summary copied")); }
       function smFb() {
-        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) smOk(); else toast(T("Could not copy. Try again.")); } catch (e) { toast(T("Could not copy. Try again.")); }
+        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) smOk(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(smOk, smFb); else smFb();
     });
@@ -34532,7 +34541,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         uBtn.disabled=true;
         toast(T("Import undone - reloading\u2026"));
         setTimeout(function () { location.reload(); }, 700);
-      } catch (e) { toast(T("Could not undo the import.")); }
+      } catch (e) { window.toastFail9064(T("Could not undo the import.")); }
     });
     uPaint();
   })();
@@ -42063,7 +42072,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var style=document.createElement('style');style.textContent='.smart-form262{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center}.smart-form262 input,.smart-form262 select{max-width:100%;min-width:0}.smart-form262 label:last-child{grid-column:1/-1}#smResults262{max-height:300px;overflow:auto;padding-left:24px;overflow-wrap:anywhere}#smSaved262>div{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}#smSaved262 strong{flex:1;overflow-wrap:anywhere}@media(max-width:450px){.smart-form262{grid-template-columns:minmax(0,1fr)}}';document.head.appendChild(style);
     var source=$('smSource262'), msg='';
     function read(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))return [];return a.filter(function(x){return x&&typeof x.name==='string'&&x.name.trim()&&x.name.length<=50&&['all','favs','later','hist','playlists'].indexOf(x.source)>=0&&typeof x.q==='string'&&x.q.length<=100&&Number.isFinite(x.max)&&x.max>=0&&x.max<=1440&&Number.isInteger(x.rate)&&x.rate>=0&&x.rate<=5;}).slice(0,8);}catch(e){return [];}}
-    function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true;}catch(e){toast(T('Could not save. Your data is unchanged.'));return false;}}
+    function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true;}catch(e){window.toastFail9064(T('Could not save. Your data is unchanged.'));return false;}}
     function rule(){return {name:$('smName262').value.trim(),source:source.value,q:$('smQuery262').value.trim(),max:Math.min(1440,Math.max(0,Number($('smMax262').value)||0)),rate:Number($('smRate262').value)||0,unfinished:$('smUnfinished262').checked};}
     function matches(){var r=rule(),pool=[],seen=Object.create(null);['queue','favs','later','hist'].forEach(function(k){if(r.source==='all'||r.source===k)pool=pool.concat(lib[k]||[]);});if(r.source==='all'||r.source==='playlists')playlists.forEach(function(p){pool=pool.concat(p.items);});return pool.filter(function(x){if(!x||seen[x.id])return false;seen[x.id]=true;var d=queueRowDur(x.id),v=0;try{v=Number(JSON.parse(localStorage.getItem('vp-rate.v1')||'{}')[x.id])||0;}catch(e){}return (!r.q||(x.title||titleFor(x.id)||x.id).toLocaleLowerCase().indexOf(r.q.toLocaleLowerCase())>=0)&&(!r.max||(d>0&&d<=r.max*60))&&v>=r.rate&&(!r.unfinished||!(x.done===true || lib.hist.some(function(h){return h.id===x.id&&h.done===true;})));});}
     function preview(){var a=matches(),box=$('smResults262');box.textContent='';a.slice(0,50).forEach(function(x){var li=document.createElement('li');li.textContent=x.title||titleFor(x.id)||x.id;box.appendChild(li);});msg=T('{n} matches. First 50 shown.').replace('{n}',a.length);$('smMsg262').textContent=msg;return a;}
@@ -42086,7 +42095,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function(){
     var KEY='vp-profiles.v1',card=mkCard('profiles262','smart262','<label id="prNameL262" for="prName262"></label><input id="prName262" maxlength="40"><p class="hint" id="prCurrent262"></p><button class="chip" type="button" id="prSave262"></button><div id="prList262"></div>');if(!card)return;
     function read(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(function(x){return x&&typeof x.name==='string'&&x.name.trim()&&x.name.length<=40&&SPEEDS.indexOf(x.speed)>=0&&Number.isInteger(x.volume)&&x.volume>=0&&x.volume<=100&&typeof x.cc==='boolean';}).slice(0,6):[];}catch(e){return [];}}
-    function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true;}catch(e){toast(T('Could not save. Your data is unchanged.'));return false;}}
+    function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true;}catch(e){window.toastFail9064(T('Could not save. Your data is unchanged.'));return false;}}
     function current(){return {speed:prefs.speed,volume:prefs.volume,cc:!!prefs.cc};}
     function summary(x){return x.speed+'x · '+x.volume+'% · '+T(x.cc?'Captions on':'Captions off');}
     function apply(x){var b=speedChips.querySelector('[data-value="'+x.speed+'"]');if(b)b.click();vol.value=x.volume;vol.dispatchEvent(new Event('input',{bubbles:true}));if(!!prefs.cc!==x.cc&&ccBtn)ccBtn.click();paint();}
@@ -45629,7 +45638,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Loop memory removed for this video.")); paint(); return; }
       if (abA == null || abB == null) { toast(T("Set A and B first to remember them.")); return; }
       mem[curId] = { a: Math.round(abA * 2) / 2, b: Math.round(abB * 2) / 2 }; touch(curId);
-      if (!persist()) toast(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
+      if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       else toast(T("Loop remembered - it comes back when this video loads again."));
       paint();
     });
@@ -45688,7 +45697,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!curId) { toast(T("Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Speed memory removed for this video.")); paint(); return; }
       mem[curId] = prefs.speed; touch(curId);
-      if (!persist()) toast(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
+      if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       else toast(T("Speed remembered for this video: ") + prefs.speed + "x");
       paint();
     });
@@ -45772,7 +45781,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!curId) { toast(T("Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Rotation memory removed for this video.")); paint(); return; }
       mem[curId] = [0, 90, 180, 270].indexOf(prefs.rot) >= 0 ? prefs.rot : 0; touch(curId);
-      if (!persist()) toast(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
+      if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       else toast(T("Rotation remembered for this video: ") + mem[curId] + "\u00B0");
       paint();
     });
@@ -45827,7 +45836,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!curId) { toast(T("Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Picture look memory removed for this video.")); paint(); return; }
       mem[curId] = { b: prefs.picBright, c: prefs.picContrast, s: prefs.picSat }; touch(curId);
-      if (!persist()) toast(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
+      if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       else toast(T("Picture look remembered for this video."));
       paint();
     });
@@ -48686,7 +48695,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var privHint = $("privHint"); if (!privHint || !privHint.parentNode) return;
     var KEY = "vp-lock288.v1";
     function readLock() { try { var m = JSON.parse(localStorage.getItem(KEY) || "null"); return (m && typeof m.s === "string" && typeof m.h === "string") ? m : null; } catch (e) { return null; } }
-    function writeLock(m) { try { if (m) localStorage.setItem(KEY, JSON.stringify(m)); else localStorage.removeItem(KEY); return true; } catch (e) { toast(T("Could not update app lock. Device storage is unavailable.")); return false; } }
+    function writeLock(m) { try { if (m) localStorage.setItem(KEY, JSON.stringify(m)); else localStorage.removeItem(KEY); return true; } catch (e) { window.toastFail9064(T("Could not update app lock. Device storage is unavailable.")); return false; } }
     function hash(salt, pin) {
       var str = salt + ":" + pin, h = 0x811c9dc5;
       for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
@@ -49993,7 +50002,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (typeof qrcode !== "function") throw new Error("qr library missing");
         var qr = qrcode(0, "M"); qr.addData(url); qr.make();
         svg = qr.createSvgTag(4, 0, { text: T("QR code") });
-      } catch (e) { toast(T("Could not make the QR code in this browser. Copy link at this time still works.")); return; }
+      } catch (e) { window.toastFail9064(T("Could not make the QR code in this browser. Copy link at this time still works.")); return; }
       ov = document.createElement("div"); ov.id = "qrQOv291";
       ov.style.cssText = "position:fixed;inset:0;z-index:9995;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#080a1288";
       var card = document.createElement("div");
@@ -50154,12 +50163,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         rec.onstop = function () {
           var secs = Math.max(1, Math.round((Date.now() - recStart) / 1000));
           var blob = new Blob(chunks, { type: rec && rec.mimeType ? rec.mimeType : "audio/webm" }); chunks = [];
-          if (blob.size > 1400000) { toast(T("Could not save the voice note - this device is out of storage.")); return; }
+          if (blob.size > 1400000) { window.toastFail9064(T("Could not save the voice note - this device is out of storage.")); return; }
           var fr = new FileReader();
           fr.onload = function () {
             vnotes[vid] = { d: String(fr.result || ""), s: secs, t: Date.now() };
             if (vnSave()) toast(T("Voice note saved ({n} sec).").replace("{n}", secs));
-            else { delete vnotes[vid]; toast(T("Could not save the voice note - this device is out of storage.")); }
+            else { delete vnotes[vid]; window.toastFail9064(T("Could not save the voice note - this device is out of storage.")); }
             paint294();
           };
           fr.readAsDataURL(blob);
@@ -50327,7 +50336,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       c.fillText(location.host + " \u00b7 " + T("Made on this device"), 130, H - 100);
       var fname = "my-month-" + dayKey(new Date()) + ".png";
       cv.toBlob(function (blob) {
-        if (!blob) { toast(T("Could not make the share card.")); return; }
+        if (!blob) { window.toastFail9064(T("Could not make the share card.")); return; }
         var file = null; try { file = new File([blob], fname, { type: "image/png" }); } catch (e) {}
         function save() {
           var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname;
@@ -51388,7 +51397,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         c.fillStyle = "#fff"; c.font = "700 42px " + FF; c.fillText(T("Scan to open this video"), 520, qy + 130);
         c.fillStyle = "rgba(255,255,255,.7)"; c.font = "500 32px " + FF; c.fillText(location.host, 520, qy + 185);
         cv.toBlob(function (blob) {
-          if (!blob) { toast(T("Could not make the share card.")); return; }
+          if (!blob) { window.toastFail9064(T("Could not make the share card.")); return; }
           var file = null; try { file = new File([blob], "video-" + curId + ".png", { type: "image/png" }); } catch (e) {}
           function save() {
             var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "video-" + curId + ".png";
@@ -51399,7 +51408,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
             navigator.share({ files: [file], text: link }).catch(function (e) { if (e && e.name !== "AbortError") save(); });
           } else save();
         }, "image/png");
-      } catch (e) { toast(T("Could not make the share card.")); }
+      } catch (e) { window.toastFail9064(T("Could not make the share card.")); }
     }
     btn.addEventListener("click", function () {
       if (!curId) { toast(T("Load a video first, then make its card.")); return; }
@@ -51505,7 +51514,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     fileIn.addEventListener("change", function () {
       var f = this.files && this.files[0]; this.value = "";
       if (!f || !curId) return;
-      if (!/^image\//.test(f.type || "")) { toast(T("Could not read that image.")); return; }
+      if (!/^image\//.test(f.type || "")) { window.toastFail9064(T("Could not read that image.")); return; }
       var vid = curId, fr = new FileReader();
       fr.onload = function () {
         var img = new Image();
@@ -51516,17 +51525,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
             var cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(w * sc)); cv.height = Math.max(1, Math.round(h * sc));
             var cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, cv.width, cv.height);
             var d = cv.toDataURL("image/jpeg", 0.72);
-            if (d.length > 1500000) { toast(T("Could not save the photo note - this device is out of storage.")); return; }
+            if (d.length > 1500000) { window.toastFail9064(T("Could not save the photo note - this device is out of storage.")); return; }
             vphotos[vid] = { d: d, t: Date.now() };
             if (vpSave()) toast(T("Photo note saved."));
-            else { delete vphotos[vid]; toast(T("Could not save the photo note - this device is out of storage.")); }
+            else { delete vphotos[vid]; window.toastFail9064(T("Could not save the photo note - this device is out of storage.")); }
             paint298p();
-          } catch (e) { toast(T("Could not read that image.")); }
+          } catch (e) { window.toastFail9064(T("Could not read that image.")); }
         };
-        img.onerror = function () { toast(T("Could not read that image.")); };
+        img.onerror = function () { window.toastFail9064(T("Could not read that image.")); };
         img.src = String(fr.result || "");
       };
-      fr.onerror = function () { toast(T("Could not read that image.")); };
+      fr.onerror = function () { window.toastFail9064(T("Could not read that image.")); };
       fr.readAsDataURL(f);
     });
     viewB.addEventListener("click", function () {
@@ -51636,7 +51645,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           // removal is now checked before anything is claimed, and a failure keeps the page where it is.
           var cleared8244 = false;
           try { localStorage.removeItem(it[0]); cleared8244 = localStorage.getItem(it[0]) === null; } catch (eC8244) { cleared8244 = false; }
-          if (!cleared8244) { toast(T("Could not clear that entry - it is still stored.")); paint298s(); return; }
+          if (!cleared8244) { window.toastFail9064(T("Could not clear that entry - it is still stored.")); paint298s(); return; }
           toast(T("Cleared - reloading\u2026"));
           setTimeout(function () { location.reload(); }, 700);
         });
@@ -53596,7 +53605,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         ids.sort(function (a, b) { var la = notesFor(a), lb = notesFor(b); var wa = la.length ? la[la.length - 1].w : 0, wb = lb.length ? lb[lb.length - 1].w : 0; return wa - wb; });
         delete tnotes[ids[0]];
       }
-      if (!tnSave()) { arr.splice(arr.indexOf(note), 1); toast(T("Could not save the note - this device is out of storage.")); return; }
+      if (!tnSave()) { arr.splice(arr.indexOf(note), 1); window.toastFail9064(T("Could not save the note - this device is out of storage.")); return; }
       toast(T("Note saved at ") + fmt(note.t)); openBox = false; box.hidden = true; paint306();
     });
     setInterval(function () { if (curId !== lastVid) { lastVid = curId || ""; openBox = false; box.hidden = true; paint306(); } }, 1500);
@@ -55630,7 +55639,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!mm.length && !nt.trim() && !lp.length) { toast(T("Save a moment, note or loop first - the pack carries them.")); return; }
       var link = location.origin + location.pathname + "?v=" + curId + "&pack=" + enc315({ m: mm, n: nt, l: lp });
       function ok() { toast(T("Pack link copied - it carries your moments, note and loops for this video.")); }
-      function fb() { try { var ta = document.createElement("textarea"); ta.value = link; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var done = document.execCommand("copy"); ta.remove(); toast(done ? T("Pack link copied - it carries your moments, note and loops for this video.") : T("Could not copy. Try again.")); } catch (e) { toast(T("Could not copy. Try again.")); } }
+      function fb() { try { var ta = document.createElement("textarea"); ta.value = link; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var done = document.execCommand("copy"); ta.remove(); toast(done ? T("Pack link copied - it carries your moments, note and loops for this video.") : T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); } }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, fb); else fb();
     });
     (window.__relang = window.__relang || []).push(paint315b); paint315b();
@@ -56187,7 +56196,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         toast(T(okMsg));
-      } catch (e) { toast(T("Could not copy. Try again.")); }
+      } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
     }
     function addM3uBtn330(afterId, id, fn) {
       var anchor = $(afterId);
@@ -58892,7 +58901,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!curId) { toast(T("Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Zoom memory removed for this video.")); paint(); return; }
       mem[curId] = zoomNow(); touch(curId);
-      if (!persist()) toast(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
+      if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       else toast(T("Zoom remembered for this video: ") + Math.round(mem[curId] * 100) + "%");
       paint();
     });
@@ -73695,7 +73704,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var t = "Downloader error: " + errEl.textContent + (lastRaw ? " | " + lastRaw : "") + " | " + (info && info.url || urlIn.value);
     vpCopySafe(t, function (ok) {
       if (ok) { toast(T("Copied")); copyBtn.textContent = T("Copied"); setTimeout(function () { copyBtn.textContent = T("Copy error"); }, 1500); }
-      else toast(T("Could not copy. Try again."));
+      else window.toastFail9064(T("Could not copy. Try again."));
     });
   });
   var HK = "vp-dl-hist", histEl = $("dlHist"), histWrap = $("dlHistWrap");
@@ -74207,7 +74216,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-downloads.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Download queue saved as a text file"));
-    } catch (e) { toast(T("Could not copy. Try again.")); }
+    } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
   });
   (window.__relang = window.__relang || []).push(qTxtRender);
   qTxtRender();
@@ -75202,7 +75211,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-files.txt";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         toast(T("File list saved as a text file"));
-      } catch (e) { toast(T("Could not copy. Try again.")); }
+      } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
     });
     (window.__relang = window.__relang || []).push(paint);
     paint();
@@ -79264,7 +79273,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     chip.addEventListener("click", function () {
       if (on7547()) { lpLoopSave7547(null, null); paint7547(); toast(T("Loop memory removed for this video.")); return; }
       if (loopA == null || loopB == null) { toast(T("Set A and B first to remember them.")); return; }
-      if (!lpLoopSave7547(loopA, loopB)) { toast(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
+      if (!lpLoopSave7547(loopA, loopB)) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
       toast(T("Loop remembered - it comes back when this video loads again.")); paint7547();
     });
     (window.__relang = window.__relang || []).push(paint7547); paint7547();
@@ -83104,7 +83113,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       dImg.setAttribute("aria-label", T("Share as QR code"));
       if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
     } catch (e) {
-      if (window.toast) window.toast(T("Could not make the QR code in this browser."));
+      if (window.toast) window.toastFail9064(T("Could not make the QR code in this browser."));
     }
   }
   var SOURCES = [
@@ -87909,7 +87918,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     c.fillText(location.host + " \u00b7 " + T("Made on this device"), 130, H - 100);
     var fname = "my-week-" + dayKey(new Date()) + ".png";
     cv.toBlob(function (blob) {
-      if (!blob) { if (typeof window.toast === "function") window.toast(T("Could not make the share card.")); return; }
+      if (!blob) { if (typeof window.toast === "function") window.toastFail9064(T("Could not make the share card.")); return; }
       var file = null; try { file = new File([blob], fname, { type: "image/png" }); } catch (e) {}
       function save() {
         var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname;
