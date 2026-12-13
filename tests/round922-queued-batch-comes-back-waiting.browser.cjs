@@ -44,13 +44,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const after = await rows();
   assert.equal(after.length, 2, 'both come back after the reload (' + after.join(' | ') + ')');
   assert.match(after.join(' '), /Waiting/, 'and they come back waiting, not pretending to run');
-  assert.equal(await status(), '2 queued downloads came back and are waiting.', 'the line names how many came back (' + await status() + ')');
+  assert.equal(await status(), '2 queued downloads came back and are waiting. Tap Start downloads.', 'the line names how many came back (' + await status() + ')');
   assert.equal(starts, startedBefore, 'and nothing starts by itself');
 
   await p.evaluate(() => localStorage.setItem('vp-dl-queue.v1', JSON.stringify([{ body: { type: 'download', url: 'https://fixture.example/only.mp4', kind: 'video' }, title: 'Only' }])));
   await reload();
   assert.equal((await rows()).length, 1, 'the single queued item comes back');
-  assert.equal(await status(), '1 queued download came back and is waiting.', 'and a count of one reads as one (' + await status() + ')');
+  assert.equal(await status(), '1 queued download came back and is waiting. Tap Start downloads.', 'and a count of one reads as one (' + await status() + ')');
 
   finishNext = true;
   await queueOne('https://fixture.example/done.mp4');
