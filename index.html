@@ -80178,7 +80178,11 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
   var lpFpsPicked7604=false;
   function frameStepSec7604(){ var m7604=(window.__vpFrameMs7604&&window.__vpFrameMs7604.get())||0; var r7607=Number($("lpFps").value); if(lpFpsPicked7604&&r7607>0) return 1/r7607; if(m7604) return m7604/1000; return r7607>0?1/r7607:1/30; }
   window.__vpFrameStep7604=frameStepSec7604;
-  function frameStep(d){if(!isFinite(vid.duration)||!vid.duration||!vid.videoWidth)return;cancelSoft346();origPause283();resetLocalLoop();var s7604=frameStepSec7604();vid.currentTime=Math.max(0,Math.min(vid.duration,vid.currentTime+d*s7604));$("lpJumpMsg").textContent=vid.currentTime.toFixed(3)+" s";}
+  // Round 8850: Step back and Step forward asked the element for its length and returned silently when it had none,
+  // so on a file whose length only the offscreen learner knows both buttons stayed enabled, did nothing, and said
+  // nothing - the same hole End and the digit keys had. They ask the app's one length reader now, for the clamp and
+  // for the guard; the picture check stays, because a frame step needs a picture to step through.
+  function frameStep(d){var len8850=(typeof loopLen8813==="function")?loopLen8813():null;if(!len8850||!vid.videoWidth)return;cancelSoft346();origPause283();resetLocalLoop();var s7604=frameStepSec7604();vid.currentTime=Math.max(0,Math.min(len8850,vid.currentTime+d*s7604));$("lpJumpMsg").textContent=vid.currentTime.toFixed(3)+" s";}
   $("lpFrameBack").addEventListener("click",function(){frameStep(-1);});$("lpFrameNext").addEventListener("click",function(){frameStep(1);});
   function frameEnabled(){ $("lpFrameBack").disabled=$("lpFrameNext").disabled=!vid.videoWidth; }
   vid.addEventListener("loadedmetadata",frameEnabled);vid.addEventListener("emptied",frameEnabled);
