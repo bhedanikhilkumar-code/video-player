@@ -5412,9 +5412,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // ask every one of them to remember a sentence, a card declares its reason once and this watches the card: any
   // control that becomes disabled gets the sentence, any control that becomes enabled loses it, and the line goes
   // away when nothing refers to it. One declaration per card, no call site touched.
-  window.vpWhyCard = function (card, sentence, reasonKey) {
+  window.vpWhyCard = function (card, sentence, reasonKey, only) {
     if (!card || !window.MutationObserver) return null;
-    var sel = "button, [role=button], input, select, textarea, a[aria-disabled]";
+    // `only` narrows the declaration to one group inside the card: the media queue card needs two sentences, one for
+    // the rows that need a second link and one for the controls that need any link at all, and a card-wide sentence
+    // would put the wrong words on the other group.
+    var sel = only || "button, [role=button], input, select, textarea, a[aria-disabled]";
     function sync() {
       Array.prototype.forEach.call(card.querySelectorAll(sel), function (c) {
         var off = c.disabled === true || c.getAttribute("aria-disabled") === "true";
@@ -5467,6 +5470,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!player || !window.vpWhyLink) return;
     window.vpWhyLink(player, "#switchCard431 [aria-disabled=\"true\"], #switchCard431 button:disabled", "switchStatus431");
     window.vpWhyLink(player, "#dwellCard432 [aria-disabled=\"true\"], #dwellCard432 button:disabled", "dwellStatus432");
+  })();
+  // Round 8401: the media queue card holds two states, and each control gets the sentence that is true for it. Prev
+  // and Next need a second row - the check round 8659 established for exactly this advice - and Stop, Clear and the
+  // saved-link progress need any row at all. The card is built after this runs, so the watcher sits on the local
+  // player section and the selectors reach into the card when it appears.
+  (function () {
+    var lp = document.getElementById("lp");
+    if (!lp || !window.vpWhyCard) return;
+    window.vpWhyCard(lp, "Add a second media link first.", "queue-next",
+      "#mediaQueuePrev347, #mediaQueueNext347");
+    window.vpWhyCard(lp, "Queue a media link first.", "queue-stop",
+      "#mediaQueueStop347, #mediaQueueClear347, #mediaQueueResumeClear347");
   })();
   window.vpWhyEnabled = function (control) {
     if (!control || !control.removeAttribute) return;
