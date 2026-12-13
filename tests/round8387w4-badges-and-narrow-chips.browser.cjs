@@ -60,9 +60,9 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
     const missing = targets.filter(([name, e]) => !visible(e)).map(([name]) => name);
     const small = targets.filter(([name, e]) => visible(e) && (box(e).w < 43.5 || box(e).h < 43.5))
       .map(([name, e]) => name + ' ' + box(e).w + 'x' + box(e).h);
-    // the rows that actually hold these controls. #acGrid is a seven-column day grid, not one of them, and it reads
-    // 295 in a 290 box at 390px on the tree this was written against - before this change - which is its own defect and
-    // is not counted here.
+    // the rows that actually hold these controls. #acGrid is a seven-column day grid, not one of them: it read 295 in a
+    // 290 box at 390px on the tree this was written against, which was its own defect, and round 8388 fixed it.
+    // tests/round8388w4-calendar-seven-columns.browser.cjs is the guard for that grid.
     const rows = [...document.querySelectorAll('.row, #libScope, #autoBkChips296, #statsBox')].filter((r) => visible(r));
     const overflowing = rows.filter((r) => r.scrollWidth > r.clientWidth + 2)
       .map((r) => (r.id || String(r.className).slice(0, 18)) + ' ' + r.scrollWidth + '>' + r.clientWidth);

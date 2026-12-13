@@ -34,12 +34,15 @@
  * it through its own toggle and check that the card's height grew to fit the body. Same family as a probe that sets a
  * stability class, or clicks a control before it enables: the instrument was wrong, not the app.
  *
- * TARGET SIZES: 44 FOR WHAT YOU MUST HIT, 40 FOR WHAT YOU READ FIRST, NOTHING BELOW 24. Measured across 841 visible
- * controls (rendered, effective opacity at least 0.9, hit area taken as the wrapping label where there is one): 154 are
- * under the app's own 44 line, 0 are under the WCAG 2.5.8 floor of 24. The primary actions are all at 44 or above - play
- * 120x48, palette close 70x48, files close 99x48, tips hide 46x48, collapse-all 97x44, toast dismiss 44x44 - and the 40s
- * are dense list rows. Two things to keep from that count: back to top measures 39x39 as a box but carries a ::after with
- * inset -3px, so the hit area is 45x45 (round 3373), which is why the box is not the measurement; and the sleep pill's
+ * TARGET SIZES: MEASURE EACH CONTROL AGAINST THE FLOOR ITS OWN FAMILY DECLARES, NOT ONE NUMBER FOR EVERYTHING. The app's
+ * floors, confirmed from the source: 44 for chips, badges and anything a thumb aims at; 40 for text and time boxes and
+ * selects, which are wide and easy to hit; 24 for checkboxes and radios. So "under 44" is not the defect measure for a text
+ * box: 34 is still a defect because it is under 40, and 40 is not one. Measured across 841 visible controls (rendered,
+ * effective opacity at least 0.9, hit area taken as the wrapping label where there is one): 154 are under 44, 0 are under
+ * the WCAG 2.5.8 floor of 24. The primary actions are all at 44 or above - play 120x48, palette close 70x48, files close
+ * 99x48, tips hide 46x48, collapse-all 97x44, toast dismiss 44x44 - and the 40s are dense list rows and the text boxes
+ * their family allows at 40. Two things to keep from that count: back to top measures 39x39 as a box but carries a ::after
+ * with inset -3px, so the hit area is 45x45 (round 3373), which is why the box is not the measurement; and the sleep pill's
  * +10 min and dismiss buttons are 30x26 in the default mode by a written decision in round 3425, because a 44px row would
  * cover the video the pill floats over. Do not sweep the 154 and do not reopen the pill.
  *
