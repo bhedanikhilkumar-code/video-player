@@ -4868,6 +4868,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Downloading... ": ["डाउनलोड हो रहा... ", "ડાઉનલોડ થઈ રહ્યું... "],
    "Making the MP3... ": ["MP3 बन रहा... ", "MP3 બની રહ્યો... "],
    "Done! Your download will start: ": ["हो गया! आपका डाउनलोड शुरू होगा: ", "થઈ ગયું! તમારું ડાઉનલોડ શરૂ થશે: "],
+   "This download link has expired - the server keeps each file for 15 minutes. Download it again here.": ["यह डाउनलोड लिंक समाप्त हो गया है - सर्वर हर फ़ाइल 15 मिनट रखता है। इसे यहीं फिर डाउनलोड करें।", "આ ડાઉનલોડ લિંક સમાપ્ત થઈ ગઈ છે - સર્વર દરેક ફાઇલ 15 મિનિટ રાખે છે. તેને અહીં ફરી ડાઉનલોડ કરો."],
    "Paste a link first.": ["पहले लिंक पेस्ट करें.", "પહેલા લિંક પેસ્ટ કરો."],
    "Paste a link": ["लिंक पेस्ट करें", "લિંક પેસ્ટ કરો"],
    "Import playlist": ["प्लेलिस्ट इम्पोर्ट करें", "પ્લેલિસ્ટ ઇમ્પોર્ટ કરો"],
@@ -73928,6 +73929,33 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       }).catch(fail);
   }
   $("dlPlayBtn").addEventListener("click", function () { if (lastFile && window.vpPlayUrl) window.vpPlayUrl(lastFile, "dl|" + lastFile); });
+  // Round 919: this button plays the address the server handed over, and the server keeps that file for
+  // fifteen minutes. When it is gone the player's own line says the address is wrong - advice nobody here
+  // can act on, since the person never typed it - and the line under the download still says the download
+  // is on its way. Both describe one expired address, so both say the same true thing instead.
+  var dlExpired919 = "This download link has expired - the server keeps each file for 15 minutes. Download it again here.";
+  (function () {
+    var v919 = $("lpVideo");
+    if (!v919) return;
+    v919.addEventListener("error", function () {
+      if (!lastFile || v919.currentSrc !== lastFile) return;
+      // The player's own listener for the same event writes its address sentence after this one runs, so
+      // this says it again on the next task, where it is the last word rather than the first.
+      function say919() {
+        if (!lastFile || v919.currentSrc !== lastFile) return;
+        if (window.lpSay3451) window.lpSay3451("lpSessionMsg", dlExpired919);
+        statusEl.textContent = T(dlExpired919);
+      }
+      say919(); setTimeout(say919, 0);
+    });
+    // A language switch rebuilds the player's own line from its stored key; this keeps the sentence that
+    // replaced it, and only while the element still carries it and still holds this download's address.
+    (window.__relang = window.__relang || []).push(function () {
+      var el = document.getElementById("lpSessionMsg");
+      if (!el || el._k3451 !== dlExpired919 || !lastFile || v919.currentSrc !== lastFile) return;
+      el.textContent = T(dlExpired919);
+    });
+  })();
   try { $("dlBulkMp3").checked = localStorage.getItem("vp-dl-mp3") === "1"; } catch (e) {}
   $("dlBulkMp3").addEventListener("change", function () { try { localStorage.setItem("vp-dl-mp3", this.checked ? "1" : "0"); } catch (e) {} });
   // Round 536 new 1: MP3 quality choice. Every MP3 used to come out at a fixed 192 kbps -
