@@ -5,7 +5,15 @@
 // now; a longer query still searches the sentence, which is how "volume" finds the rows that mention it.
 const assert = require('node:assert/strict');
 
-require('./round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
+  await boot();
+  // Two own keys: one bound to M, one bound to K whose action name has an m in it.
+  await p.evaluate(() => {
+    const k = 'vp-prefs.v1', v = JSON.parse(localStorage.getItem(k) || '{}');
+    v.lang = 'en'; v.langPick360 = true; v.xkeys280 = { play: 'm', cinema: 'k' };
+    localStorage.setItem(k, JSON.stringify(v));
+  });
+  await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 });
   const type = (q) => p.evaluate((v) => {
     const i = document.getElementById('scFind');
@@ -35,6 +43,25 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   // A key that no row caps - a letter only ever inside words - finds nothing rather than everything.
   const q = await type('q');
   assert.ok(q.shown <= 4, 'a key query stays small (' + q.shown + ' of ' + q.total + ')');
+
+  // The reader's own keys under the list answer the same question the same way: M keeps the chip bound to
+  // M, and drops the one whose action name happens to contain an m.
+  const chips = await p.evaluate(() => {
+    const i = document.getElementById('scFind');
+    i.value = 'm'; i.dispatchEvent(new Event('input', { bubbles: true }));
+    const c = [...document.querySelectorAll('#xkList280 .chip')].map((x) => ({ t: x.textContent.replace(/\s+/g, ' ').trim(), hidden: x.hidden }));
+    return c;
+  });
+  assert.ok(chips.length >= 2, 'the two own keys are on the sheet (' + JSON.stringify(chips) + ')');
+  assert.ok(chips.some((c) => !c.hidden && /^M = /.test(c.t)), 'the key bound to M stays (' + JSON.stringify(chips) + ')');
+  assert.ok(chips.some((c) => c.hidden && /^K = /.test(c.t)), 'the K chip whose action name has an m in it is filtered out (' + JSON.stringify(chips) + ')');
+  // A word still finds it.
+  const cinema = await p.evaluate(() => {
+    const i = document.getElementById('scFind');
+    i.value = 'cinema'; i.dispatchEvent(new Event('input', { bubbles: true }));
+    return [...document.querySelectorAll('#xkList280 .chip')].filter((x) => !x.hidden).map((x) => x.textContent.replace(/\s+/g, ' ').trim());
+  });
+  assert.ok(cinema.some((t) => /^K = /.test(t)), 'typing the action name still finds the chip (' + JSON.stringify(cinema) + ')');
 
   const none = await type('zzzz');
   assert.equal(none.shown, 0, 'a query that matches nothing still shows nothing');

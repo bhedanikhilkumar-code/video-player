@@ -80877,7 +80877,13 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     // while the key sat right below it. Their chips are filtered by the same word now.
     var mine = document.getElementById("xkList280");
     if (mine) Array.prototype.forEach.call(mine.children, function (c) {
-      var hit = !q || window.__vpFoldHi(c.textContent).indexOf(q) >= 0;
+      // Round 9458 (w2): one letter means "which key is that" for the list above (round 9457), and the
+      // reader's own keys sat under it still matching the whole chip - "m" kept "K = Cinema mode on / off"
+      // because of the m inside the action name, so the same box answered the same question two ways. A
+      // one-letter query is matched against the key on the chip, and "Shift+X" is the X key, not an S.
+      var hit = !q || (oneKey9457
+        ? window.__vpFoldHi(String(c.textContent || "").split(" = ")[0].replace(/^Shift\+/, "")).indexOf(q) >= 0
+        : window.__vpFoldHi(c.textContent).indexOf(q) >= 0);
       c.hidden = !hit;
       if (hit) shown++;
     });
