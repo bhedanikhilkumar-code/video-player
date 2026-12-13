@@ -6010,6 +6010,29 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }).observe(document.body, { childList: true });
 
   window.T = T;
+  // Round 9466 (w2): four Clear chips in the library panel read "Clear" and nothing else - the queue, Watch
+  // later, Recently watched and Watch stats each have one, all four are destructive, and a screen reader
+  // announced four identical buttons. Round 358 fixed the same thing on the storage card, where the row's own
+  // key made a name; here the list's heading is the thing that says what is being cleared, and it is already
+  // translated, so the label is built from it and cannot drift when a heading is renamed.
+  (function () {
+    var HEADS9466 = { clearQueueBtn: "lhQueue", laterClearBtn: "lhLater", clearHistBtn: "lhHist", statsClear: "lhStats" };
+    function name9466() {
+      Object.keys(HEADS9466).forEach(function (id) {
+        var b = document.getElementById(id), h = document.getElementById(HEADS9466[id]);
+        if (!b || !h) return;
+        var head = (h.textContent || "").replace(/\s+/g, " ").trim();
+        if (!head) return;
+        // The chip's own visible words lead the label, so what a screen reader says starts with what is on
+        // screen (the Hindi and Gujarati chips say a different word for Clear than T("Clear") does).
+        var own = (b.textContent || "").replace(/\s+/g, " ").trim();
+        b.setAttribute("aria-label", (own ? own : T("Clear")) + " " + head);
+      });
+    }
+    (window.__relang = window.__relang || []).push(name9466);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", name9466);
+    else name9466();
+  })();
   /* Later scripts live outside this closure; this lets them register Hindi and Gujarati text. */
   window.vpTrAdd = function (o) { try { Object.assign(TR_MSG, o); } catch (e) {} };
   window.__vpIsPlaying = function () { return !!(playing && iframe && ready); };
