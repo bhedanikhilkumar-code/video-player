@@ -77074,6 +77074,39 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       toast(T("No subtitle line on screen right now."), 2200);
     });
   })();
+  // Round 9416 (w2): "subtitles not showing" is a person with a problem, not a person looking for a switch,
+  // and the finder had no row for it - both phrases returned nothing. One row answers it now. It names the
+  // state the app can actually see - a file loaded with subtitles switched off, no file loaded at all, or a
+  // YouTube video whose own captions this app has no way to see - instead of sending them to one of two
+  // switches to guess between. Where it cannot tell, it says that rather than picking.
+  if (window.vpTrAdd) window.vpTrAdd({
+    "Subtitles not showing": ["सबटाइटल नहीं दिख रहे", "સબટાઇટલ દેખાતા નથી"],
+    "A subtitle file is loaded, but subtitles are switched off. Turn them back on to see them.": ["सबटाइटल फ़ाइल लोड है, पर सबटाइटल बंद हैं. दिखाने के लिए उन्हें फिर चालू करें.", "સબટાઇટલ ફાઇલ લોડ છે, પણ સબટાઇટલ બંધ છે. દેખાડવા માટે તેમને ફરી ચાલુ કરો."],
+    "Your own subtitle file is loaded, but own subtitles are switched off. Turn them back on to see them.": ["आपकी अपनी सबटाइटल फ़ाइल लोड है, पर अपने सबटाइटल बंद हैं. दिखाने के लिए उन्हें फिर चालू करें.", "તમારી પોતાની સબટાઇટલ ફાઇલ લોડ છે, પણ પોતાના સબટાઇટલ બંધ છે. દેખાડવા માટે તેમને ફરી ચાલુ કરો."],
+    "Subtitles are on and the file is loaded, so a blank screen means there is no line at this moment.": ["सबटाइटल चालू हैं और फ़ाइल लोड है, तो खाली स्क्रीन का मतलब है इस पल कोई लाइन नहीं है.", "સબટાઇટલ ચાલુ છે અને ફાઇલ લોડ છે, તો કોરી સ્ક્રીનનો અર્થ છે આ ક્ષણે કોઈ લાઇન નથી."],
+    "No subtitle file is loaded for this file. Load one, and its lines appear over the video.": ["इस फ़ाइल के लिए कोई सबटाइटल फ़ाइल लोड नहीं है. एक लोड करें, उसकी लाइनें वीडियो पर दिखेंगी.", "આ ફાઇલ માટે કોઈ સબટાઇટલ ફાઇલ લોડ નથી. એક લોડ કરો, તેની લાઇનો વિડિયો પર દેખાશે."],
+    "No subtitle file is loaded here, and this app cannot see whether the video has captions of its own. Turn CC on and check.": ["यहां कोई सबटाइटल फ़ाइल लोड नहीं है, और यह ऐप नहीं देख सकता कि वीडियो के अपने कैप्शन हैं या नहीं. CC चालू करके देखें.", "અહીં કોઈ સબટાઇટલ ફાઇલ લોડ નથી, અને આ એપ જોઈ શકતી નથી કે વિડિયોના પોતાના કૅપ્શન છે કે નહીં. CC ચાલુ કરીને જુઓ."]
+  });
+  window.__vpSubWhy9416 = function () {
+    var say = function (k) { toast(T(k), 4600); };
+    var v = document.getElementById("lpVideo");
+    var localOpen = !!(v && (v.currentSrc || v.src));
+    var hasTrack = !!(v && v.querySelector("track"));
+    var ownLoaded = !!(window.__vpOwnLoaded8205 && window.__vpOwnLoaded8205());
+    var ownShown = !(window.__vpOwnShown314 && window.__vpOwnShown314() === false);
+    var ytOpen = !!document.querySelector('iframe[src*="youtube"]');
+    if (hasTrack) {
+      if (window.__vpSubHidden5957 && window.__vpSubHidden5957()) return say("A subtitle file is loaded, but subtitles are switched off. Turn them back on to see them.");
+      return say("Subtitles are on and the file is loaded, so a blank screen means there is no line at this moment.");
+    }
+    if (ownLoaded) {
+      if (!ownShown) return say("Your own subtitle file is loaded, but own subtitles are switched off. Turn them back on to see them.");
+      return say("Subtitles are on and the file is loaded, so a blank screen means there is no line at this moment.");
+    }
+    if (localOpen) return say("No subtitle file is loaded for this file. Load one, and its lines appear over the video.");
+    if (ytOpen) return say("No subtitle file is loaded here, and this app cannot see whether the video has captions of its own. Turn CC on and check.");
+    return say("Load a video first, then add its subtitles.");
+  };
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
     if (!f) return;
@@ -82489,6 +82522,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       return function () {
         // Round 145 (Toast spring): pop a real toast as the demo (see favCtlJump).
         if (sel === "#vpToast") { if (window.toast) window.toast(T("Toast spring") + " \u00b7 " + T("Toast timer line")); return; }
+        if (sel === "#vpSubWhy9416") { if (window.__vpSubWhy9416) window.__vpSubWhy9416(); return; }
         if (sel === "#vpAskBg") { if (window.vpConfirm) window.vpConfirm(T("Glass dialogs"), T("Got it")); return; }
     if (sel === "#vpBreak") { if (window.__vpRestCardDemo) window.__vpRestCardDemo(); return; }
     if (sel === "#tourReplayBtn") { var tb = document.getElementById("tourReplayBtn"); if (tb) tb.click(); return; }
@@ -84355,6 +84389,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       ["Quality drop on a repeat stall", "quality drop repeat stall buffering weak connection lower resolution keep playing auto hd 480 slow internet", "#wdBtn295"],
       ["Save corrected subtitles", "save corrected subtitles srt download fixed sync shifted timing own subtitle file keep corrected", "#subSaveBtn316"],
       ["Copy the spoken line", "copy spoken line subtitle current text quote film clipboard what did they say", "#subLineBtn316"],
+      ["Subtitles not showing", "subtitles not showing captions not showing no subtitles no captions subtitle missing captions missing text not appearing blank screen cc not working why no subtitles troubleshoot", "#vpSubWhy9416"],
       ["Speed suggestion for long videos", "speed suggestion long video hour lecture movie watch faster 1.25x 1.5x 2x offer prompt save time", "#ctl-speed"],
       ["Scan a QR code", "scan qr code camera open shared link from another device phone point reader", "#qrScanBtn311"],
       ["Snooze the alarm", "snooze daily alarm ten more minutes ring again later morning postpone", "#alarmSnoozeBtn311"],
