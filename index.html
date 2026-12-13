@@ -77314,6 +77314,20 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     if (typeof knownLen8812 === "function") return knownLen8812();
     return (v && isFinite(v.duration) && v.duration > 0) ? v.duration : null;
   }
+  // Round 8851: a percentage chip should not have to know how long the file is - it knows a fraction and asks where
+  // that lands. Fourteen chips added after 8845 still asked the element for the length and refused in silence on a
+  // file whose length only the app knows, so the question lives in one function now and a chip added later inherits
+  // it instead of repeating the old one.
+  function seekFrac8851(v, frac) {
+    var len = (typeof fileLen8845 === "function") ? fileLen8845(v) : null;
+    if (!v || !len) return false;
+    frac = Number(frac);
+    if (!isFinite(frac)) return false;
+    frac = Math.max(0, Math.min(1, frac));
+    v.currentTime = Math.max(0, Math.min(len, len * frac));
+    return true;
+  }
+  window.__vpSeekFrac8851 = seekFrac8851;
   function knownLen8812() {
     if (!vid) return null;
     if (isFinite(vid.duration) && vid.duration > 0) return vid.duration;
@@ -78558,9 +78572,9 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
   // Round 128: the Play the last seconds button starts the open file about one second before its end.
   var lpPl128 = $("lpPlayLastBtn"); if (lpPl128) lpPl128.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = Math.max(0, len8845 - 1); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   // Round 129: the Play from a quarter button starts the open file a quarter of the way in.
-  var lpPq129 = $("lpPlayQuarterBtn"); if (lpPq129) lpPq129.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 4; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
+  var lpPq129 = $("lpPlayQuarterBtn"); if (lpPq129) lpPq129.addEventListener("click", function () { var v = $("lpVideo"); if (!seekFrac8851(v, 0.25)) return; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   // Round 130: the Play from three quarters button starts the open file three quarters of the way in.
-  var lpP3130 = $("lpPlayThreeQBtn"); if (lpP3130) lpP3130.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 3 / 4; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
+  var lpP3130 = $("lpPlayThreeQBtn"); if (lpP3130) lpP3130.addEventListener("click", function () { var v = $("lpVideo"); if (!seekFrac8851(v, 0.75)) return; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   // Round 131: the Pause at the middle button pauses the open file at its halfway point.
   var lpPz131 = $("lpPauseMidBtn"); if (lpPz131) lpPz131.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.pause(); v.currentTime = len8845 / 2; });
   // Round 132: the Pause near the end button pauses the open file one second before its end.
@@ -78606,31 +78620,31 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
   // Round 152: the Jump to 20 percent button moves the open file to 20 percent of its length.
   var lpJ20152 = $("lpJump20Btn"); if (lpJ20152) lpJ20152.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = len8845 * 0.2; toast(T("Jump to {n} percent").replace("{n}", 20), 1000); });
   // Round 153: the Jump to 40 percent button moves the open file to 40 percent of its length.
-  var lpJ40153 = $("lpJump40Btn"); if (lpJ40153) lpJ40153.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.4; toast(T("Jump to {n} percent").replace("{n}", 40), 1000); });
+  var lpJ40153 = $("lpJump40Btn"); if (lpJ40153) lpJ40153.addEventListener("click", function () { if (seekFrac8851($("lpVideo"), 0.4)) toast(T("Jump to {n} percent").replace("{n}", 40), 1000); });
   // Round 154: the Jump to 60 percent button moves the open file to 60 percent of its length.
-  var lpJ60154 = $("lpJump60Btn"); if (lpJ60154) lpJ60154.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.6; toast(T("Jump to {n} percent").replace("{n}", 60), 1000); });
+  var lpJ60154 = $("lpJump60Btn"); if (lpJ60154) lpJ60154.addEventListener("click", function () { if (seekFrac8851($("lpVideo"), 0.6)) toast(T("Jump to {n} percent").replace("{n}", 60), 1000); });
   // Round 155: the Jump to 80 percent button moves the open file to 80 percent of its length.
-  var lpJ80155 = $("lpJump80Btn"); if (lpJ80155) lpJ80155.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.8; toast(T("Jump to {n} percent").replace("{n}", 80), 1000); });
+  var lpJ80155 = $("lpJump80Btn"); if (lpJ80155) lpJ80155.addEventListener("click", function () { if (seekFrac8851($("lpVideo"), 0.8)) toast(T("Jump to {n} percent").replace("{n}", 80), 1000); });
   // Round 156: the Jump to 30 percent button moves the open file to 30 percent of its length.
-  var lpJ30156 = $("lpJump30Btn"); if (lpJ30156) lpJ30156.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.3; toast(T("Jump to {n} percent").replace("{n}", 30), 1000); });
+  var lpJ30156 = $("lpJump30Btn"); if (lpJ30156) lpJ30156.addEventListener("click", function () { if (seekFrac8851($("lpVideo"), 0.3)) toast(T("Jump to {n} percent").replace("{n}", 30), 1000); });
   // Round 157: the Jump to 70 percent button moves the open file to 70 percent of its length.
-  var lpJ70157 = $("lpJump70Btn"); if (lpJ70157) lpJ70157.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.7; toast(T("Jump to {n} percent").replace("{n}", 70), 1000); });
+  var lpJ70157 = $("lpJump70Btn"); if (lpJ70157) lpJ70157.addEventListener("click", function () { if (seekFrac8851($("lpVideo"), 0.7)) toast(T("Jump to {n} percent").replace("{n}", 70), 1000); });
   // Round 158: the Jump to 95 percent button moves the open file to 95 percent of its length.
   var lpJ95158 = $("lpJump95Btn"); if (lpJ95158) lpJ95158.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = len8845 * 0.95; toast(T("Jump to {n} percent").replace("{n}", 95), 1000); });
   // Round 159: the Jump to 15 percent button moves the open file to 15 percent of its length.
-  var lpJ15159 = $("lpJump15Btn"); if (lpJ15159) lpJ15159.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.15; toast(T("Jump to {n} percent").replace("{n}", 15), 1000); });
+  var lpJ15159 = $("lpJump15Btn"); if (lpJ15159) lpJ15159.addEventListener("click", function () { if (seekFrac8851($("lpVideo"), 0.15)) toast(T("Jump to {n} percent").replace("{n}", 15), 1000); });
   // Round 160: the Jump to 35 percent button moves the open file to 35 percent of its length.
-  var lpJ35160 = $("lpJump35Btn"); if (lpJ35160) lpJ35160.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.35; toast(T("Jump to {n} percent").replace("{n}", 35), 1000); });
+  var lpJ35160 = $("lpJump35Btn"); if (lpJ35160) lpJ35160.addEventListener("click", function () { if (seekFrac8851($("lpVideo"), 0.35)) toast(T("Jump to {n} percent").replace("{n}", 35), 1000); });
   // Round 161: the Jump to 45 percent button moves the open file to 45 percent of its length.
-  var lpJ45161 = $("lpJump45Btn"); if (lpJ45161) lpJ45161.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.45; toast(T("Jump to {n} percent").replace("{n}", 45), 1000); });
+  var lpJ45161 = $("lpJump45Btn"); if (lpJ45161) lpJ45161.addEventListener("click", function () { if (seekFrac8851($("lpVideo"), 0.45)) toast(T("Jump to {n} percent").replace("{n}", 45), 1000); });
   // Round 162: the Jump to 55 percent button moves the open file to 55 percent of its length.
-  var lpJ55162 = $("lpJump55Btn"); if (lpJ55162) lpJ55162.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.55; toast(T("Jump to {n} percent").replace("{n}", 55), 1000); });
+  var lpJ55162 = $("lpJump55Btn"); if (lpJ55162) lpJ55162.addEventListener("click", function () { if (seekFrac8851($("lpVideo"), 0.55)) toast(T("Jump to {n} percent").replace("{n}", 55), 1000); });
   // Round 163: the Jump to 65 percent button moves the open file to 65 percent of its length.
-  var lpJ65163 = $("lpJump65Btn"); if (lpJ65163) lpJ65163.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.65; toast(T("Jump to {n} percent").replace("{n}", 65), 1000); });
+  var lpJ65163 = $("lpJump65Btn"); if (lpJ65163) lpJ65163.addEventListener("click", function () { if (seekFrac8851($("lpVideo"), 0.65)) toast(T("Jump to {n} percent").replace("{n}", 65), 1000); });
   // Round 164: the Jump to 85 percent button moves the open file to 85 percent of its length.
-  var lpJ85164 = $("lpJump85Btn"); if (lpJ85164) lpJ85164.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.85; toast(T("Jump to {n} percent").replace("{n}", 85), 1000); });
+  var lpJ85164 = $("lpJump85Btn"); if (lpJ85164) lpJ85164.addEventListener("click", function () { if (seekFrac8851($("lpVideo"), 0.85)) toast(T("Jump to {n} percent").replace("{n}", 85), 1000); });
   // Round 165: the Jump to 5 percent button moves the open file to 5 percent of its length.
-  var lpJ5165 = $("lpJump5Btn"); if (lpJ5165) lpJ5165.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.05; toast(T("Jump to {n} percent").replace("{n}", 5), 1000); });
+  var lpJ5165 = $("lpJump5Btn"); if (lpJ5165) lpJ5165.addEventListener("click", function () { if (seekFrac8851($("lpVideo"), 0.05)) toast(T("Jump to {n} percent").replace("{n}", 5), 1000); });
   // Round 166: the Back 15 seconds button moves the open file back 15 seconds, stopping at the start.
   var lpBk15166 = $("lpBack15Btn"); if (lpBk15166) lpBk15166.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, v.currentTime - 15); toast(T("Back {n} seconds").replace("{n}", 15), 1000); });
   // Round 167: the Forward 15 seconds button moves the open file forward 15 seconds, stopping at the end.
