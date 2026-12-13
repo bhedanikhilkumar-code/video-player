@@ -7,6 +7,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
   const srt = '/tmp/round8109.srt';
+  // Round 9035: this test was red on a clean main, and the app was right. Playwright stamps a picked
+  // file's lastModified with the moment of the pick, so the two boots handed the app two files that
+  // differed in the timestamp round 8153 keys the correction by - the row came back "0.0 s" because it
+  // was, correctly, a different file. A real file on a disk keeps its timestamp, so the fixture pins
+  // one: the same file across the reload, which is what the promise is about.
+  await p.addInitScript(() => { try { Object.defineProperty(File.prototype, 'lastModified', { configurable: true, get() { return 1737000000000; } }); } catch (e) {} });
   fs.writeFileSync(srt, '1\n00:00:00,000 --> 00:00:04,000\nFirst line\n');
   const boot = async () => {
     await p.goto(origin + '/?v=dQw4w9WgXcQ&cb=8109');
