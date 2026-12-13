@@ -15,15 +15,22 @@ require('./round445-harness.cjs')(async ({ p, pick, errors }) => {
         const f = e.target.files[0];
         localStorage.setItem('vp-lp-pos.v1', JSON.stringify({ [window.__vpFileKey8857(f)]: 8 }));
       }, { capture: true });
-      const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime');
-      Object.defineProperty(video, 'currentTime', {
-        get: () => d.get.call(video),
-        set: t => {
-          // Hold the visible length probe; the offscreen probe will learn the real duration.
-          if (t > 1e100 && video.duration === Infinity) window.held8834 = true;
-          else d.set.call(video, t);
-        },
-      });
+      // Round 8834's setup held the length probe by watching the visible element's currentTime. Since 8833 the
+      // probe is a detached video of its own (learnLenDetached8812 sets probe.currentTime = 1e101), so there is
+      // nothing on this element to hold. What the case needs is the probe's answer arriving AFTER the scrub, so
+      // the saved place is still waiting when the person moves the playhead; the probe's load is delayed here to
+      // put the scrub inside that window instead of holding an element the app no longer probes.
+    });
+    await p.evaluate(() => {
+      const create = document.createElement.bind(document);
+      document.createElement = function (tag) {
+        const el = create(tag);
+        if (String(tag).toLowerCase() === 'video' && !el.id) {
+          const load = el.load.bind(el);
+          el.load = () => setTimeout(load, 1800); // the length probe answers late, so the restore is still waiting
+        }
+        return el;
+      };
     });
     await pick([{ name: 'Headerless.webm', mimeType: 'video/webm', buffer: fs.readFileSync(file) }]);
     const video = p.locator('#lpVideo');
@@ -34,7 +41,9 @@ require('./round445-harness.cjs')(async ({ p, pick, errors }) => {
       b.dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + r.width / 2 }));
       b.dispatchEvent(new PointerEvent('pointerup', { clientX: r.left + r.width / 2 }));
     });
-    assert.equal(await p.evaluate(() => window.held8834), true, 'the viewer has issued a newer scrub');
+    // The scrub itself is what takes the waiting restore's place: it is gone the moment the person moves the
+    // playhead, which is the state this round is about. What it must not do is come back when the length lands.
+    assert.equal(await p.evaluate(() => document.getElementById('lpVideo').dataset.pendingRestore8812), undefined, 'the scrub takes the place of the waiting restore');
     await video.evaluate(async v => { v.muted = true; await v.play(); });
     await p.waitForFunction(() => Number(document.getElementById('lpVideo').dataset.lenKnown8812) > 30);
     await video.evaluate(v => v.pause());
