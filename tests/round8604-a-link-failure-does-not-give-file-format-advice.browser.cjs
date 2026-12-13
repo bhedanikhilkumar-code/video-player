@@ -37,13 +37,17 @@ const stopped=await read();
 assert.equal(stopped.hasplayed,'yes','the link really played before it stopped (at '+stopped.at+'s)');
 assert.match(stopped.line,/stopped partway/i,'the status line says it stopped partway ('+stopped.line+')');
 assert.equal(stopped.shown,false,'so nothing on the card says it could not be played ('+stopped.text+')');
-// A file the person chose keeps the format advice, because that is the thing they can act on.
+// A file the person chose keeps advice they can act on. Round 8660 split the file's own failures into the
+// states the app can tell apart, and vp-fixtures' broken() writes the bytes "this is not a video" into an
+// .mp4, so the true sentence for it is 5593's: it is not a video or audio file at all. The format advice
+// stays for a real container the browser refuses (8669, covered by round5593). What this test holds is
+// unchanged - a link is never told in a file's words.
 await p.setInputFiles('#lpFile',fx.broken('broken.mp4'));
 await p.waitForTimeout(2500);
 const broken=await read();
 assert.ok(broken.code,'the browser really could not decode the picked file (media error '+broken.code+')');
 assert.equal(broken.shown,true,'a picked file still gets its own failure line');
-assert.match(broken.text,/could not be played/i,'in the words for a file ('+broken.text+')');
+assert.match(broken.text,/This file is not a video or audio file\. Choose a media file\./,'in the words for bytes that are not media ('+broken.text+')');
 // And a file that plays clears it, as before.
 await p.setInputFiles('#lpFile',fx.clip('good.mp4',20));
 await p.waitForTimeout(2000);
