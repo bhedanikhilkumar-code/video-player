@@ -73150,11 +73150,34 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (!deferPaint && !qNext()) qRender();
     return true;
   }
+  // Round 9061: the card's status line belongs to the interactive flow, so while the queue ran it still showed the last
+  // interactive result - typically "Done! Your download will start: ..." from the row that had just finished - over a row
+  // that said "Downloading 45%". The queue now owns the line while it runs and says where it is in the list, which the
+  // interactive line never does, so the two can never say opposite things at the same moment; when the list drains the
+  // line says the queue's own result, using the same two sentences the drained-queue notification already uses.
+  function queuePos9061() {
+    var at = 0, total = 0;
+    for (var i = 0; i < Q.length; i++) { total++; if (Q[i].status === "running") at = i + 1; }
+    return { at: at, total: total };
+  }
+  function queueLine9061() {
+    var p = queuePos9061();
+    if (!p.at) return;
+    statusEl.textContent = T("Downloading ") + p.at + " / " + p.total;
+  }
+  function queueResult9061() {
+    var done = 0, failed = 0;
+    for (var i = 0; i < Q.length; i++) { if (Q[i].status === "done") done++; else if (Q[i].status === "error") failed++; }
+    if (!done && !failed) return;
+    statusEl.textContent = failed
+      ? T("{done} finished, {failed} failed.").replace("{done}", done).replace("{failed}", failed)
+      : T("{done} downloads finished.").replace("{done}", done);
+  }
   function qNext() {
     if (qRun) return;
     var it = null; for (var i = 0; i < Q.length; i++) if (Q[i].status === "waiting") { it = Q[i]; break; }
     if (!it) return;
-    qRun = true; it.status = "running"; it.progress = 0; qRender();
+    qRun = true; it.status = "running"; it.progress = 0; qRender(); queueLine9061();
     // Round 204 fix: progress ticks rebuilt the whole queue list many times a second - churning
     // the DOM, dropping keyboard focus and re-reading every row to screen-reader users. Now only
     // the running row's status text updates between full renders (state changes still render fully).
@@ -73167,7 +73190,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       batchResults8873.set(it.id, "error");
       it.err = ERR[c] || (c === "net" || e instanceof TypeError ? "Could not reach the server." : "Failed");
     }).then(function () {
-      qRun = false; qRender(); qNext();
+qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       // Round 355 new 1: the queue just went idle. If anything finished since the last idle
       // moment and the user turned the alert on, the main-closure chip posts one system
       // notification (it fires only while the page is in the background).
@@ -73269,7 +73292,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     showErr(""); var ls = links(urlIn.value), kind = $("dlBulkMp3").checked ? "mp3" : "video", added = 0, skipped = 0;
     if (!ls.length) return showErr("Paste one or more links first (separated by spaces).");
     ls.forEach(function (u) { if (isYT(u)) { skipped++; return; } var b536 = { type: "download", url: u, kind: kind }; if (kind === "mp3") b536.quality = mp3Q536; if (qAdd(b536, null, true)) added++; });
-    statusEl.textContent = T("Added ") + added + T(" to the queue.") + (skipped ? T(" Skipped ") + skipped + T(" YouTube link(s) (not downloadable).") : "");
+    if (!qRun) statusEl.textContent = T("Added ") + added + T(" to the queue.") + (skipped ? T(" Skipped ") + skipped + T(" YouTube link(s) (not downloadable).") : "");
     // Round 8875: queue the whole batch before painting; starting it already paints the running row.
     if (added) { if (!qNext()) qRender(); warm(); }
   });
@@ -73281,7 +73304,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (kind === "video" && opt.value !== "best") { body.format = opt.value; if (opt.dataset.mux === "1") body.mux = true; }
     if (kind === "mp3") body.quality = mp3Q536;
     if (from !== null) body.from = from; if (to !== null) body.to = to;
-    if (qAdd(body, info.title)) { statusEl.textContent = T("Added to the queue."); toast(T("Added to the queue.")); }
+    if (qAdd(body, info.title)) { if (!qRun) statusEl.textContent = T("Added to the queue."); toast(T("Added to the queue.")); }
   }
   $("dlQVideoBtn").addEventListener("click", function () { qFromInfo("video"); });
   $("dlQMp3Btn").addEventListener("click", function () { qFromInfo("mp3"); });
