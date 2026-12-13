@@ -5474,6 +5474,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     window.vpWhyLink(player, "#switchCard431 [aria-disabled=\"true\"], #switchCard431 button:disabled", "switchStatus431");
     window.vpWhyLink(player, "#dwellCard432 [aria-disabled=\"true\"], #dwellCard432 button:disabled", "dwellStatus432");
   })();
+  // Round 8402: the media import card, two states again and both about the same preview: Discard needs a preview to
+  // throw away, and Add/Queue need a row picked inside it. Read from the code that disables them
+  // ($("mediaImportDiscard347").disabled = !rows.length && !text.value, and the other two on !rows.some(x => x.picked)).
+  (function () {
+    var lp = document.getElementById("lp");
+    if (!lp || !window.vpWhyCard) return;
+    window.vpWhyCard(lp, "Preview a folder or paste a list first.", "import-discard",
+      "#mediaImportDiscard347");
+    window.vpWhyCard(lp, "Select a link in the preview first.", "import-pick",
+      "#mediaImportAdd347, #mediaImportQueue349");
+  })();
   // Round 8401: the media queue card holds two states, and each control gets the sentence that is true for it. Prev
   // and Next need a second row - the check round 8659 established for exactly this advice - and Stop, Clear and the
   // saved-link progress need any row at all. The card is built after this runs, so the watcher sits on the local
