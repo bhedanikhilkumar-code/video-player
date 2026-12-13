@@ -5451,6 +5451,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     function kbFit7541() {
       var kb = Math.max(0, window.innerHeight - (vv7541.height + vv7541.offsetTop));
       if (kb < 120) kb = 0;
+      window.__vpKbPx7541 = kb;
       document.documentElement.style.setProperty("--vp-kb", kb + "px");
       document.documentElement.classList.toggle("vp-kb-open", kb > 0);
     }
@@ -5509,6 +5510,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // Round 3374: same trap for the toast - a collapsing browser bar is not a keyboard, and
       // lifting the note by the bar height left it floating a bar's width above the bottom edge.
       if (kb < 120) kb = 0;
+      window.__vpKbPx7541 = kb;
       document.documentElement.style.setProperty("--vp-kb", kb + "px");
     } catch (e) {}
     if (!toastEl) {
@@ -87642,9 +87644,14 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       // Only a bar that stands in the note's own strip counts - a bar on the bottom edge of the screen takes the
       // note's place, a bar halfway down a long page does not. The strip is the note's own height plus its
       // distance from the bottom edge, so a note made taller by the browser's font setting is still covered.
+      // Round 9348 (w2): this runs on every note that appears, and a profile of twenty notes put a third of the
+      // note's cost here. Two forced layouts and a computed-style read were the reason: the note's height was read
+      // twice (the second time after --vp-cap-h had been written, which forces a fresh layout) and --vp-kb was read
+      // back out of the stylesheet. The height is read once now and --vp-kb comes from the listener that owns it.
       var t = document.getElementById("vpToast");
-      var noteH = (t && t.classList.contains("show")) ? t.offsetHeight : 0;
-      var kb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--vp-kb")) || 0;
+      var noteShown9348 = !!(t && t.classList.contains("show"));
+      var noteH = noteShown9348 ? t.offsetHeight : 0;
+      var kb = window.__vpKbPx7541 || 0;
       var noteTop = vh - 18 - kb - noteH;
       if (r.height > 0 && r.top < vh && r.bottom > noteTop) h = Math.round(vh - r.top + 8);
     }
@@ -87654,8 +87661,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     // could see the note at all. The room left for it is published here, note and margin taken out of the viewport,
     // and every bottom rule that adds the bar's height is capped by it: on a picture too short for both, the note
     // moves to the top edge of the picture instead of leaving the screen.
-    var nEl = document.getElementById("vpToast");
-    var nH = (nEl && nEl.classList.contains("show")) ? nEl.offsetHeight : 48;
+    var nH = noteShown9348 ? noteH : 48;
     document.documentElement.style.setProperty("--vp-note-room", Math.max(0, vh - nH - 8) + "px");
   }
   window.__vpSubCapVar9226 = subCapVar9226;
