@@ -537,3 +537,23 @@ player has no duration and no new video id to show a difference.
 To measure either one, the stub needs to echo `muted` in infoDelivery and answer for a second video id when the app
 loads one. Until then, "my signal did not move" is a fact about the harness. Six wrong findings tonight came from
 reading a signal that did not mean what I thought it meant; this pair is the same trap with the harness as the cause.
+
+## To hear what the player sends, shadow contentWindow with a MessagePort
+
+The link player talks to the YouTube embed by posting into the iframe, and the embed frame is cross-origin, so its
+`postMessage` cannot be patched from the page - setting any property on `iframe.contentWindow` throws a SecurityError.
+What can be patched is the frame element's own getter: `Object.defineProperty(iframe, 'contentWindow', { get: () => standIn })`
+shadows the prototype getter, and every command the app posts lands on the stand-in.
+
+The stand-in has to be a `MessagePort`, not a plain object with a `postMessage` method. Two reasons, both found by the
+first attempt throwing rather than by reading a spec:
+
+- `new MessageEvent('message', { source: plainObject })` throws - a MessageEvent's source must be a WindowProxy, a
+  MessagePort or a ServiceWorker.
+- the app's own handler starts with `if (!iframe || e.source !== iframe.contentWindow) return;`, so the stand-in has to be
+  the same object the app compares against and something a reply can legally name as its source. A port satisfies both:
+  shadow the getter to return it, and send replies with `source: port`.
+
+`tests/youtube-stub-9332.cjs` has this as `recordCommands(p)`, opt in per test: `window.__vpStubCmds534` collects what the
+app sent, and `window.__vpStubReply534(data)` sends a reply the app will believe. That is how M (mute) and N (next in
+queue) were finally measured - a command that leaves the page, and a chip or a frame that changes when the reply lands.
