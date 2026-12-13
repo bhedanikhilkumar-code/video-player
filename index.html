@@ -7173,13 +7173,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (!changed.length) { toast(T("Everything above is already watched")); return; }
         if (made) histCapNow();
         var okLib7434_7 = saveLib(); renderLib();
+        // Round 9011: this chip hides the row it sits on (and the ones above it) when Only unwatched is
+        // on, so the focused button vanished and focus fell to the page body - the next Tab started at the
+        // top of the page. Focus goes to the row that now holds this position, or the last row, or the
+        // list's empty line when the list runs out.
+        var ul9011 = scope === "later" ? laterList : histList;
         if (okLib7434_7 !== false) toastUndo(T("Marked {n} videos as watched up to this row").replace("{n}", changed.length), function () {
           changed.forEach(function (c) {
             var hi2 = findIn(lib.hist, c.id); if (hi2 < 0) return;
             if (c.was === null) lib.hist.splice(hi2, 1); else { lib.hist[hi2].done = false; lib.hist[hi2].t = c.t; }
           });
           saveLib(); renderLib();
+          focusRow9009(ul9011, findIn(scope === "later" ? lib.later : lib.hist, item.id));
         }, T("Watch marks undone"));
+        focusRow9009(ul9011, idx);
         if (typeof updateWatchedBtn === "function") updateWatchedBtn();
       } };
     }
