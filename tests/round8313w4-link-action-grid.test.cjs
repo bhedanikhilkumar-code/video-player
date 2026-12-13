@@ -1,6 +1,6 @@
 // Round 8313 (worker 4): the link card's action buttons clipped their own labels at 200% text zoom.
 //
-// #plBtn ("Add playlist to queue"), #ytSearchBtn ("Search on YouTube") and #queueNextBtn ("+ Queue as next") sit in
+// #plBtn ("Add playlist to queue"), #ytSearchBtn ("Search on YouTube") and #queueNextBtn ("+ Play next"; it read "+ Queue as next" until round 9493 renamed it) sit in
 // two-column grids. Those grids are `1fr 1fr`, which is fluid in the viewport but not in the card: on a 320px phone
 // the card is 268px and each button gets 130px, but at 200% text zoom (160px viewport) the card is 108px and each
 // button gets 50px with 16px of padding, so 18px of text box. The label - the only thing telling a person what the
