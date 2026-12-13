@@ -75125,10 +75125,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // the end. So there is one choke point now, one pending fraction in one slot, and one place that learns the
   // length and applies it. A press while a resolve is running updates the slot; it never starts a second resolve.
   var pendingFrac8810 = null;
+  var fracWait8844 = 0;
   // Round 8832: an unresolved scrub belongs to the outgoing media source. Drop it and its
   // listener before another source can fire durationchange, and also when playback is emptied.
   function cancelPendingFrac8832() {
     pendingFrac8810 = null;
+    clearTimeout(fracWait8844);
     vid.removeEventListener("durationchange", lenKnown8810);
   }
   // Round 8812: a file whose length the element does not know was only ever fixed while it sat paused at load. A
@@ -75232,7 +75234,21 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (vid.dataset.lenResolve8810 === "running") return;
     vid.dataset.lenResolve8810 = "running";
     vid.addEventListener("durationchange", lenKnown8810);
-    try { vid.currentTime = 1e101; } catch (err) {}
+    // Round 8844: a length the element cannot report is worked out by the offscreen probe, never by
+    // moving the playhead the person is watching. A seek past the end on the visible element put it
+    // at the end of the file for a frame, and the bar painted a position nobody chose - measured on
+    // a 35 s headerless file, a drag to the middle painted 100% and "0:34 / 0:34" before the drag's
+    // own 50% and "0:17 / 0:34". The probe resolves the same length without touching what is shown.
+    // If no length arrives the bar says so, the way the jump chips do, and the playhead stays put.
+    if (typeof learnLenDetached8812 === "function") learnLenDetached8812();
+    clearTimeout(fracWait8844);
+    fracWait8844 = setTimeout(function () {
+      if (pendingFrac8810 === null || knownLen8812()) return;
+      pendingFrac8810 = null;
+      vid.dataset.lenResolve8810 = "";
+      vid.removeEventListener("durationchange", lenKnown8810);
+      toast(T("The length is not known yet - play a moment, then try again."));
+    }, 3600);
   }
   function lenKnown8810() {
     var known = (typeof knownLen8812 === "function") ? knownLen8812() : null;
