@@ -5138,6 +5138,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // back / forward 10 seconds to other keys in Customize shortcuts - the keys it named no longer
   // did anything. The two letters are filled in from the keymap, so it names the keys you have.
   Object.assign(TR_MSG, {"Keys: {back}/{fwd} 10s, O repeat, U undo jump, T time, I info": ["कीज़: {back}/{fwd} 10 सेकंड, O दोहराएँ, U वापस, T समय, I जानकारी", "કીઝ: {back}/{fwd} 10 સેકન્ડ, O ફરીથી, U પાછા, T સમય, I માહિતી"]});
+  // Round 9300 (w2): the line that says how many captions a stack left out - its two count forms.
+  Object.assign(TR_MSG, {"1 more caption at this moment": ["इस पल एक और कैप्शन है", "આ ક્ષણે વધુ એક કૅપ્શન છે"], "{n} more captions at this moment": ["इस पल {n} और कैप्शन हैं", "આ ક્ષણે વધુ {n} કૅપ્શન છે"]});
   // Round 9288 (w2): the last four strings with no row - the drill-end line and the two "length is not known yet"
   // answers, plus the unplayable-file line. English checked first: all four are complete sentences, none cut.
   Object.assign(TR_MSG, {"Drill ended - the ladder is off and the speed went back to {n}x.": ["ड्रिल खत्म - लैडर बंद है और गति वापस {n}x पर आ गई.", "ડ્રિલ પૂરી - લેડર બંધ છે અને ઝડપ ફરી {n}x પર આવી."], "The length is not known yet - play a moment, then set B.": ["लंबाई अभी पता नहीं - थोड़ा चलाएं, फिर B सेट करें.", "લંબાઈ હજી ખબર નથી - થોડું ચલાવો, પછી B સેટ કરો."], "The length is not known yet - play a moment, then try again.": ["लंबाई अभी पता नहीं - थोड़ा चलाएं, फिर दोबारा कोशिश करें.", "લંબાઈ હજી ખબર નથી - થોડું ચલાવો, પછી ફરી પ્રયાસ કરો."], "{name} could not be played": ["{name} चलाया नहीं जा सका", "{name} ચલાવી શકાયું નહીં"]});
@@ -87967,8 +87969,26 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     var tt = t - en.off, parts = [];
     for (var i = 0; i < en.cues.length; i++) { var c = en.cues[i]; if (c.s > tt) break; if (tt < c.e && c.t) parts.push(c.t); }
     var line = parts.join("\n");
-    if (line !== lastLine) { lastLine = line; ov.textContent = cueText9226(line); ov.hidden = line === ""; fitSub9226(); subCapVar9226(); }
+    if (line !== lastLine) { lastLine = line; ov.textContent = cueText9226(line); ov.hidden = line === ""; fitSub9226(); stackFit9300(parts); subCapVar9226(); }
   }
+  // Round 9300 (w2): round 9240 draws every cue that covers this moment and lets the bar grow, and the fit shrinks
+  // the text to half the chosen size and then stops. Four long cues at one instant reached that floor and stood
+  // 125px tall against the 109px limit the fit is supposed to keep - everything shown, at 7px, over the picture, and
+  // nothing telling the person there was more than they could read. A stack that cannot fit at the floor now shows
+  // the cues that do fit, in the file's order, and says how many are left out - a chosen behaviour instead of a
+  // silent overflow, and no cue is lost without a word.
+  function stackFit9300(parts) {
+    var fb = document.getElementById("frameBox"); if (!fb || ov.hidden) return;
+    var limit = fb.clientHeight * 0.6; if (!limit) return;
+    if (ov.scrollHeight <= limit) return;
+    for (var drop = 1; drop <= parts.length; drop++) {
+      var keep = parts.slice(0, parts.length - drop);
+      var more = T(drop === 1 ? "1 more caption at this moment" : "{n} more captions at this moment").replace("{n}", String(drop));
+      ov.textContent = cueText9226(keep.concat([more]).join("\n"));
+      if (ov.scrollHeight <= limit) break;
+    }
+  }
+  window.__vpStackFit9300 = stackFit9300;
   window.__vpSubTick314 = tick;
   // Round 6136 (w2): the overlay was driven only by the YouTube player's own time loop, so with a
   // local file open the subtitle picker accepted a file and then did nothing at all - no line, no
