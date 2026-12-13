@@ -81141,6 +81141,21 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       pulse(p);
       return;
     }
+    // Round 8396: the menu let the browser jump to an id that the app was unfolding at that same moment, so the
+    // jump used a coordinate from the collapsed layout. Chip "Help" scrolled to 4,479px for a section that ended
+    // up at 12,062px - the reader landed seven thousand pixels short of the thing they picked. The five other
+    // entry points unfold and then land (rounds 9167/9168); this one now corrects its own landing the same way,
+    // and only scrolls when the target is actually out of place, so an ordinary jump is not moved twice.
+    [260, 700].forEach(function (delay) {
+      setTimeout(function () {
+        var r = el.getBoundingClientRect();
+        if (!(r.height > 0)) return;
+        var clear = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-clearance")) || 80;
+        if (r.top < clear - 4 || r.top > clear + 60) {
+          try { el.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "start" }); } catch (err) { el.scrollIntoView(); }
+        }
+      }, delay);
+    });
     setTimeout(function () { pulse(el); }, 400);
     var nav2 = a.parentNode;
     nav2.scrollTo({ left: a.offsetLeft - nav2.clientWidth / 2 + a.clientWidth / 2, behavior: window.vpReducedMotion() ? "auto" : "smooth" });
