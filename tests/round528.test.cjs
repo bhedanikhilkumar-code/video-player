@@ -34,8 +34,16 @@ assert.equal(html.split('"Not now":').length - 1, 1,
 // --- Round 528 fix 4: the Circuit library count line must hide on an empty library ----
 // A fresh library showed 'Circuits found: 0 of 0' right above the proper empty message.
 // The count line only appears when at least one circuit exists.
-assert(html.includes('$("clCount422").textContent = all.length ? T("Circuits found: {n} of {total}")'),
-  'circuit count is gated on a non-empty library');
+// The pin used to name the T() call that printed the line. A later round sent the line through
+// window.__vpCountLine so the word could follow the number, and the pin went red on an app that
+// still gates the line correctly. It now checks the property - the gate, the empty branch, and
+// that both numbers reach the helper - so reformatting the call cannot turn a live guard red.
+const countLine = html.match(/\$\("clCount422"\)\.textContent = all\.length \? ([\s\S]{0,240}?) : "";/);
+assert(countLine, 'circuit count line hides on an empty library');
+assert(/results\.length/.test(countLine[1]) && /all\.length/.test(countLine[1]),
+  'the count line shows how many of how many circuits match');
+assert(/__vpCountLine\(/.test(countLine[1]),
+  'the count line goes through the count-line helper so the word follows the number');
 
 // --- Round 528 fix 5: no Last-good-position line without a loaded source --------------
 // The Local playback recovery card showed 'Last good position: 0:00' with no file or
