@@ -11,6 +11,15 @@
 //
 // Car mode is entered by clicking its own button, not by adding its class: a synthetic entry point measures a state
 // nobody sees (see the standing rule in tests/w4-measure.cjs).
+//
+// THE 40% CEILING IS A REGRESSION ALARM, NOT A TARGET. The measured cost today is Gujarati at 200% font in a 320px
+// layout: 309px of 800, 39%, made of 12px header padding top and bottom, a 38px brand row, a 6px gap and a 239px chip row
+// holding six chips in four rows of 53px. Seven candidates were measured one at a time in the live page - header padding,
+// header row-gap, chip gap, chip padding, logo size, brand cap, and the first three together - and only one moved it:
+// chip padding 8px to 6px took 309 to 293 (37%), by taking a 53px chip to 49px, and it would have to be scoped to large
+// text or the normal-size chips would drop under their 44px floor. Two points of headroom bought by making every chip
+// slightly harder to read was judged not worth it, and moving a control out of the header to win a margin nobody can see
+// was judged worse. So this is an alarm: act only if the number crosses 40, and if it does, bring the measurement.
 const assert = require('node:assert');
 
 require('./round538-harness.cjs')(async ({ p, origin }) => {
@@ -61,7 +70,8 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
       m.rowSw + ' content in a ' + m.rowCw + ' box)');
     assert.deepStrictEqual(m.past, [], 'at 200% font in ' + lang + ' every header chip must be inside the viewport');
     assert.deepStrictEqual(m.multiline, [], 'at 200% font in ' + lang + ' no chip label may wrap onto a second line');
-    assert.ok(m.headH <= m.vh * 0.4, 'at 200% font in ' + lang + ' the header must stay under 40% of the screen (' +
+    assert.ok(m.headH <= m.vh * 0.4, 'at 200% font in ' + lang + ' the header must stay under 40% of the screen - a ' +
+      'regression alarm, not a target, see the note at the top of this file (' +
       m.headH + 'px of ' + m.vh + 'px)');
   }
 
