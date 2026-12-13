@@ -458,3 +458,14 @@ open the section and look at pixels.
 The theme case is the one to remember: the element screenshot of the card could not show the trial panel at all,
 because a fixed panel belongs to the window and not to the card. A picture of the right card can still be a picture of
 the wrong thing.
+
+## A typo claim needs the source line, not the pixels
+
+Two strings in the backup card were read as wrong from a 1280-wide screenshot, and both were right. The first looked
+like "मेच" where it should be "मैच"; the source has "मैच". The second read as "बैकअप निकालें उसे वापस लाता है", which
+would make export and import say the same thing; the source says "उसे सेव करता है" - export saves it, import brings it
+back, exactly as the English does.
+
+Devanagari matras are thin at body size in a screenshot and the eye fills them in, which is how a correct string becomes
+a confident finding. Grep the source for the string before calling it a typo. A commit that changes a correct string
+costs more than the bug it was meant to fix, and it teaches the next reader to distrust the rest of the round.
