@@ -33,10 +33,12 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
       const rows = [...document.querySelectorAll('#storageRows298 .row')].map((r) => {
         const rr = r.getBoundingClientRect(), b = r.querySelector('button'), br = b.getBoundingClientRect();
         const name = r.querySelector('.label');
+        const sz = r.querySelector('.hint'), sr = sz ? sz.getBoundingClientRect() : null;
         return {
           right: Math.round(br.right), topInRow: Math.round(br.top - rr.top), chipH: Math.round(br.height),
           rowH: Math.round(rr.height), inside: br.right <= cr.right + 1 && br.left >= cr.left - 1,
           nameOverflow: name ? name.scrollWidth - name.clientWidth : 0,
+          sizeRight: sr ? Math.round(sr.right) : null, sizeTop: sr ? Math.round(sr.top - rr.top) : null,
         };
       });
       return { cardW: Math.round(cr.width), rows };
@@ -49,6 +51,12 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     // What has to hold is where the chip sits: the same column and the same distance from the top of its row.
     assert.equal(rights.length, 1, lang + ': every Clear chip ends at the same edge (' + JSON.stringify(rights) + ')');
     assert.equal(tops.length, 1, lang + ': and starts at the same place in its row, even where a long key wraps and the row is taller (' + JSON.stringify(tops) + ')');
+    // Round 9465: the size is what this card is for - "the biggest entries, biggest first" - so the numbers
+    // read as a column too, not a line that falls below a wrapped key.
+    const sizeRights = [...new Set(m.rows.map((r) => r.sizeRight))];
+    const sizeTops = [...new Set(m.rows.map((r) => r.sizeTop))];
+    assert.equal(sizeRights.length, 1, lang + ': every size ends at the same edge (' + JSON.stringify(sizeRights) + ')');
+    assert.equal(sizeTops.length, 1, lang + ': and sits on the same line of its row (' + JSON.stringify(sizeTops) + ')');
     const shortest = Math.min(...m.rows.map((r) => r.chipH));
     assert.ok(shortest >= 44, lang + ': the chip is a 44px target (' + shortest + ')');
     assert.ok(m.rows.every((r) => r.inside), lang + ': every chip stays inside the card at ' + m.cardW + 'px');

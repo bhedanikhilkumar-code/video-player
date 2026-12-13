@@ -51627,8 +51627,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         nmName9462.style.cssText = "display:block;min-width:0;overflow-wrap:anywhere";
         var nm = document.createElement("code"); nm.textContent = it[0]; nm.className = "vp-key3391";
         var sz = document.createElement("span"); sz.className = "hint"; sz.textContent = fmtB298(it[1]);
-        var line9463 = document.createElement("span"); line9463.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0";
-        line9463.appendChild(nm); line9463.appendChild(sz);
+        // Round 9465 (w2): the size sat on the key's line, so a long key that wrapped pushed "0.0 KB" onto a line
+        // of its own - the numbers a person scans for on this card were the ragged part while the chip was
+        // straight. The size rides the name's line now, held to the right edge of the cell, and the key keeps a
+        // line of its own where it can wrap freely.
+        nm.style.cssText = "display:block;min-width:0;overflow-wrap:anywhere";
+        sz.style.cssText = "flex:0 0 auto;white-space:nowrap";
+        var top9465 = document.createElement("span"); top9465.style.cssText = "display:flex;align-items:baseline;gap:6px;min-width:0";
+        nmName9462.style.cssText = "display:block;min-width:0;flex:1 1 auto;overflow-wrap:anywhere";
+        top9465.appendChild(nmName9462); top9465.appendChild(sz);
         var cl = document.createElement("button"); cl.type = "button"; cl.className = "chip";
         // Round 9464 (w2): centring the chip in the row kept its column but not its height - a long key such as
         // vp-media-collections349.v1 wraps the key line, the row grew to 94px, and the chip sat 24px down instead
@@ -51655,7 +51662,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           setTimeout(function () { location.reload(); }, 700);
         });
         var cell9463 = document.createElement("span"); cell9463.style.cssText = "display:block;min-width:0";
-        cell9463.appendChild(nmName9462); cell9463.appendChild(line9463);
+        cell9463.appendChild(top9465); cell9463.appendChild(nm);
         r.appendChild(cell9463); r.appendChild(cl);
         rows.appendChild(r);
       });
