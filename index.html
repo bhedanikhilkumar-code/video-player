@@ -77020,11 +77020,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // line the browser is drawing at this moment, read from the same <track> the captions come from, and
   // says on its own face what it copies: one line, not the whole subtitle file. Subtitles off, a gap
   // between lines and no file loaded each answer for themselves instead of copying nothing quietly.
+  // The two sentences this chip says when there is nothing to copy are the ones the own-subtitle row's
+  // "Copy line" chip has said since round 316 - one condition, one sentence, and the older chip was there
+  // first. Do not give this chip its own wording for them.
   if (window.vpTrAdd) window.vpTrAdd({
     "Copy caption on screen": ["स्क्रीन पर दिख रहा कैप्शन कॉपी करें", "સ્ક્રીન પર દેખાતું કૅપ્શન કૉપિ કરો"],
-    "Copy the caption line the video is showing right now - one line, not the whole subtitle file.": ["वीडियो पर अभी जो कैप्शन लाइन दिख रही है उसे कॉपी करें - एक लाइन, पूरी सबटाइटल फ़ाइल नहीं.", "વિડિયો પર અત્યારે જે કૅપ્શન લાઇન દેખાય છે તે કૉપિ કરો - એક લાઇન, આખી સબટાઇટલ ફાઇલ નહીં."],
-    "No caption is on screen right now.": ["अभी स्क्रीन पर कोई कैप्शन नहीं है.", "અત્યારે સ્ક્રીન પર કોઈ કૅપ્શન નથી."],
-    "Load a subtitle file first, then copy a line.": ["पहले सबटाइटल फ़ाइल लोड करें, फिर लाइन कॉपी करें.", "પહેલા સબટાઇટલ ફાઇલ લોડ કરો, પછી લાઇન કૉપિ કરો."]
+    "Copy the caption line the video is showing right now - one line, not the whole subtitle file.": ["वीडियो पर अभी जो कैप्शन लाइन दिख रही है उसे कॉपी करें - एक लाइन, पूरी सबटाइटल फ़ाइल नहीं.", "વિડિયો પર અત્યારે જે કૅપ્શન લાઇન દેખાય છે તે કૉપિ કરો - એક લાઇન, આખી સબટાઇટલ ફાઇલ નહીં."]
   });
   (function () {
     var panelSizes = document.getElementById("lpSubSizes"), videoEl = document.getElementById("lpVideo");
@@ -77066,8 +77067,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         else toast(r.text, 2200);
         return;
       }
-      if (r.state === "novideo" || r.state === "nocues") { toast(T("Load a subtitle file first, then copy a line."), 2200); return; }
-      toast(T("No caption is on screen right now."), 2200);
+      if (r.state === "novideo" || r.state === "nocues") { toast(T("Load a subtitle file first."), 2200); return; }
+      toast(T("No subtitle line on screen right now."), 2200);
     });
   })();
   if (subFile) subFile.addEventListener("change", function () {
