@@ -35941,6 +35941,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // rather than by reading this list, which is what tests/round9202 does on every run.
       "vp-backup-last.v1": "Last backup", "vp-chapters-embedded.v1": "Chapters inside files",
       "vp-goal-cheer.v1": "Goal celebration", "vp-remind517.v1": "Reminder report", "vp-sleep-clock.v1": "Sleep timer" };
+    // Round 9462 (w2): the same names, for the Manage app storage card, which listed every entry by its raw
+    // key - so the one place a person can permanently delete their notes offered a row reading "vp-notes.v1".
+    window.__vpStoreName9462 = function (k) { return Object.prototype.hasOwnProperty.call(NAMES, k) ? NAMES[k] : ""; };
   // Round 9196 (w2): round 9195 named the stores on the storage check card and left those names in
   // English, so a Hindi or Gujarati page read "Speed memory" beside "सेटिंग". Every name on that card
   // has its own row now, and tests/round9196 fails on the next name that is added without one.
@@ -51596,6 +51599,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var r = document.createElement("div"); r.className = "row"; r.style.cssText = "align-items:center;gap:8px;flex-wrap:wrap";
         // Round 3391 (worker 4): the key was pinned at 12px by an inline style, so no stylesheet rule could
         // ever scale it with the Larger text setting. The class carries the same size and wrapping now.
+        // Round 9462 (w2): this card listed every entry by its raw key, so the one place a person can delete
+        // their own data for good offered rows reading "vp-prefs.v1", "vp-notes.v1", "vp-stats.v1" - the names
+        // the rest of the app uses for those stores (Settings, Notes, Watch stats) were in a map the card could
+        // not see. The name leads now, translated like the storage check card's own rows, the key stays beside
+        // it in small print for anyone matching what a support answer says, and an entry with no name reads
+        // "Other data" the same way the other card words it.
+        var nmName9462 = document.createElement("span"); nmName9462.className = "label";
+        var nmFriendly9462 = "";
+        try { nmFriendly9462 = window.__vpStoreName9462 ? window.__vpStoreName9462(it[0]) : ""; } catch (eName9462) { nmFriendly9462 = ""; }
+        nmName9462.textContent = nmFriendly9462 ? T(nmFriendly9462) : T("Other data");
         var nm = document.createElement("code"); nm.textContent = it[0]; nm.className = "vp-key3391";
         var sz = document.createElement("span"); sz.className = "hint"; sz.textContent = fmtB298(it[1]);
         var cl = document.createElement("button"); cl.type = "button"; cl.className = "chip";
@@ -51605,7 +51618,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // name of its own (found in a live Hindi pass: seven identical unnamed buttons in
         // this card), so a screen-reader user could not tell which entry each chip wipes -
         // permanent, with no undo. The accessible name now carries the entry's key.
-        cl.setAttribute("aria-label", (armed ? T("Tap again to clear") + " " : T("Clear {k}").replace("{k}", "")) .trim() + " " + it[0]);
+        cl.setAttribute("aria-label", (armed ? T("Tap again to clear") + " " : T("Clear {k}").replace("{k}", "")) .trim() + " " + (nmFriendly9462 ? T(nmFriendly9462) + " (" + it[0] + ")" : it[0]));
         cl.addEventListener("click", function () {
           if (arm298 !== it[0]) { arm298 = it[0]; paint298s(); return; }
           arm298 = "";
@@ -51618,7 +51631,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           toast(T("Cleared - reloading\u2026"));
           setTimeout(function () { location.reload(); }, 700);
         });
-        r.appendChild(nm); r.appendChild(sz); r.appendChild(cl);
+        r.appendChild(nmName9462); r.appendChild(nm); r.appendChild(sz); r.appendChild(cl);
         rows.appendChild(r);
       });
       if (items.length > 8) {
