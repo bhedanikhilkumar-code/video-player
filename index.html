@@ -2685,9 +2685,10 @@ summary { overflow-wrap: anywhere; }
    does not wrap. The big-text variant of this same row already wraps, so this is the same rule reaching the case it
    was written for. */
 .nav-caption { flex-wrap: wrap; row-gap: 4px; }
-/* The header controls that sit beyond the right edge at 160px are NOT this defect: they live in .row.head-actions,
-   which is overflow-x: auto, so they are reachable by swiping that row - the same ruling as the feature band and the
-   dock. Measured before adding a wrap rule here, and left alone. */
+/* Round 8384 supersedes the note that stood here. The header controls used to be left as a sideways-scrolling rail
+   because they were reachable by swiping, but a control past the right edge with only a fade to suggest it is hidden
+   is a hidden control, and the language and theme chips are the two a person looks for first. They wrap now, at every
+   width where the rail used to scroll. */
 </style>
 <style id="round8323-tall-controls">
 /* Round 8323 (worker 4): nineteen interactive controls were taller than 120px at a 160px viewport, each taller than
@@ -89313,5 +89314,17 @@ section.collapsible .note>:first-child{padding-right:42px}
   v.addEventListener("emptied", reset);
 })();
 </script>
+<style id="round8384-head-actions-wrap">
+/* Round 8384 (worker 4): below about 520px the header actions row is wider than the box it sits in, and it was left as a
+   sideways rail with a fade at the right edge. A fade is a hint, not a control: at a 320px layout the language and theme
+   chips - the two a person looks for first - sat past the right edge with nothing to click. The row wraps now, at every
+   width where it used to scroll, and whole chips wrap so no label is squeezed (the round 451 reason for the rail). */
+@media (max-width:699px) {
+  .head-actions { flex-wrap: wrap; overflow-x: visible; row-gap: 6px; }
+  .head-actions.more-right, .head-actions.hm-more-r, .head-actions.hm-more-l, .head-actions.hm-more-lr {
+    -webkit-mask-image: none; mask-image: none;
+  }
+}
+</style>
 </body>
           </html>
