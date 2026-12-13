@@ -5406,6 +5406,29 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     control.setAttribute("aria-describedby", id);
     return line;
   };
+  // Round 8398: the reason has to follow the control's state, and the app sets .disabled in 163 places. Rather than
+  // ask every one of them to remember a sentence, a card declares its reason once and this watches the card: any
+  // control that becomes disabled gets the sentence, any control that becomes enabled loses it, and the line goes
+  // away when nothing refers to it. One declaration per card, no call site touched.
+  window.vpWhyCard = function (card, sentence, reasonKey) {
+    if (!card || !window.MutationObserver) return null;
+    var sel = "button, [role=button], input, select, textarea, a[aria-disabled]";
+    function sync() {
+      Array.prototype.forEach.call(card.querySelectorAll(sel), function (c) {
+        var off = c.disabled === true || c.getAttribute("aria-disabled") === "true";
+        if (off) {
+          if (!c.getAttribute("aria-describedby")) window.vpWhyDisabled(c, reasonKey || card.id || "card", sentence);
+        } else if (/^why-/.test(c.getAttribute("aria-describedby") || "")) {
+          window.vpWhyEnabled(c);
+        }
+      });
+    }
+    var mo = new MutationObserver(sync);
+    mo.observe(card, { subtree: true, attributes: true, attributeFilter: ["disabled", "aria-disabled"] });
+    card.__vpWhyCard = mo;
+    sync();
+    return mo;
+  };
   window.vpWhyEnabled = function (control) {
     if (!control || !control.removeAttribute) return;
     var ref = control.getAttribute("aria-describedby");
