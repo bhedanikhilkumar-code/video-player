@@ -13511,7 +13511,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var miniMark320 = $("miniMark320");
     if (miniMark320) {
       miniMark320.addEventListener("click", function () {
-        if (!curId) { toast(T("Load a video first, then save a moment.")); return; }
+        if (!curId) { toastFail9064(T("Load a video first, then save a moment.")); return; }
         var t = Math.floor(curTime || 0);
         var arr = marks[curId] = marks[curId] || [];
         if (arr.some(function (x) { return x.t === t; })) { toast(T("This video already has that moment.")); return; }
@@ -14162,7 +14162,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Could not copy - use Share at this time": ["कॉपी नहीं हुआ - \"इसी समय से शेयर\" इस्तेमाल करें", "કૉપી ન થયું - \"આ સમયથી શેર કરો\" વાપરો"]
   });
   function yCopyLink() {
-    if (!curId) { toast(T("Load a video first, then copy its link.")); return; }
+    if (!curId) { toastFail9064(T("Load a video first, then copy its link.")); return; }
     var link = shareLink(), at = fmt(Math.floor(curTime));
     function ok() { toast(T("Link copied - opens at ") + at); }
     function bad() { window.toastFail9064(T("Could not copy - use Share at this time")); }
@@ -14230,7 +14230,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var ctl = document.getElementById("controls");
     if (document.querySelector("iframe") && !(ctl && ctl.hidden)) return;  // a link video is open: S saves a moment
     e.preventDefault();
-    toast(T("Load a video first, then save a moment."));
+    toastFail9064(T("Load a video first, then save a moment."));
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "d" && e.key !== "D") return;
@@ -14298,7 +14298,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   icSt.textContent = ".info-copy{padding:2px 9px;margin:-2px 0 -2px 4px;font-size:0.7812rem;line-height:1.45}";
   document.head.appendChild(icSt);
   function iCopyTitle() {
-    if (!curId) { toast(T("Load a video first, then copy its title and link.")); return; }
+    if (!curId) { toastFail9064(T("Load a video first, then copy its title and link.")); return; }
     var text = (infoTitle.textContent || titleFor(curId) || "Video") + "\nhttps://youtu.be/" + curId;
     var settled = false;
     function fin(ok) { if (settled) return; settled = true; if (ok) copyTick(infoCopyBtn); toast(ok ? T("Title and link copied") : T("Could not copy. Try again.")); }
@@ -14361,7 +14361,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // the share row under the player (or the W key). One tap here rides the same toggle as
   // the main Watch later button, so state, toast and Undo stay identical.
   var infoLaterBtn = $("infoLaterBtn");
-  if (infoLaterBtn) infoLaterBtn.addEventListener("click", function () { if (laterBtn && curId) laterBtn.click(); else toast(T("Load a video first, then save it for later.")); });
+  if (infoLaterBtn) infoLaterBtn.addEventListener("click", function () { if (laterBtn && curId) laterBtn.click(); else toastFail9064(T("Load a video first, then save it for later.")); });
   function infoLaterPaint() { if (infoLaterBtn) infoLaterBtn.textContent = T("🕒 Watch later"); infoLaterBtn.setAttribute("aria-label", T("Watch later")); }
   (window.__relang = window.__relang || []).push(infoLaterPaint);
   infoLaterPaint();
@@ -14376,7 +14376,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   infoYtBtn.type = "button"; infoYtBtn.className = "chip info-copy"; infoYtBtn.id = "infoYtBtn";
   if (infoQueueBtn && infoQueueBtn.parentNode) infoQueueBtn.parentNode.insertBefore(infoYtBtn, infoQueueBtn.nextSibling);
   infoYtBtn.addEventListener("click", function () {
-    if (!curId || !/^[A-Za-z0-9_-]{11}$/.test(curId)) { toast(T("Load a video first, then open it on YouTube.")); return; }
+    if (!curId || !/^[A-Za-z0-9_-]{11}$/.test(curId)) { toastFail9064(T("Load a video first, then open it on YouTube.")); return; }
     var t = Math.floor(curTime || 0);
     var url = "https://www.youtube.com/watch?v=" + curId + (t >= 5 ? "&t=" + t + "s" : "");
     var w = null;
@@ -22759,7 +22759,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   (function () {
     var b = $("infoPlBtn"); if (!b) return;
     b.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first, then add it to a playlist.")); return; }
+      if (!curId) { toastFail9064(T("Load a video first, then add it to a playlist.")); return; }
       plRowOpen({ id: curId, title: (typeof titleFor === "function" ? titleFor(curId) : "") || curId }, b);
     });
     (window.__relang = window.__relang || []).push(function () { b.textContent = T("Add to playlist"); });
@@ -24900,7 +24900,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   }
   if (chSpeedBtn) chSpeedBtn.addEventListener("click", function () {
     var n = chSpeedCurName();
-    if (!n) { toast(T("Load a video first, then set a channel speed.")); return; }
+    if (!n) { toastFail9064(T("Load a video first, then set a channel speed.")); return; }
     var k = chSpeedFind(n);
     if (k) {
       delete chSpeed[k]; chSpeedSave(); chSpeedRender();
@@ -25031,7 +25031,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   }
   if (chQualBtn) chQualBtn.addEventListener("click", function () {
     var n = chQualCurName();
-    if (!n) { toast(T("Load a video first, then set a channel quality.")); return; }
+    if (!n) { toastFail9064(T("Load a video first, then set a channel quality.")); return; }
     var k = chQualFind(n);
     if (k) {
       delete chQual[k]; chQualSave(); chQualRender();
@@ -27407,7 +27407,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     return null;
   }
   function momentLoop(m, next) {
-    if (!curId) { toast(T("Load a video first, then save a moment.")); return; }
+    if (!curId) { toastFail9064(T("Load a video first, then save a moment.")); return; }
     var a = Math.floor(m.t), b = momentLoopB(m, next);
     if (b == null || b - a < 1) { window.toastFail9064(T("No room to loop after this moment.")); return; }
     if (abEnabled && abA === a && abB === b) { abEnabled = false; updateAB(); toast(T("Moment loop off.")); return; }
@@ -27484,7 +27484,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   (function () {
     var addB = $("markAddBtn");
     if (addB) addB.addEventListener("click", async function () {
-      if (!curId) { toast(T("Load a video first, then save a moment.")); return; }
+      if (!curId) { toastFail9064(T("Load a video first, then save a moment.")); return; }
       var t = Math.floor(curTime || 0);
       var arr = marks[curId] = marks[curId] || [];
       if (arr.some(function (x) { return x.t === t; })) { toast(T("This video already has that moment.")); return; }
@@ -28129,7 +28129,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function studyPaint202() { $("studySheetBtn").textContent = T("Save study sheet (.md)"); }
   function studyEscape202(v) { return String(v || "").replace(/[\\`*_{}\[\]()<>#!|]/g, "\\$&"); }
   $("studySheetBtn").addEventListener("click", function () {
-    if (!curId) { toast(T("Load a video first, then write a note.")); return; }
+    if (!curId) { toastFail9064(T("Load a video first, then write a note.")); return; }
     noteFlush();
     var id = curId, note = typeof notes[id] === "string" ? notes[id].trim() : "";
     var moments = (Array.isArray(marks[id]) ? marks[id] : []).filter(function (m) { return m && typeof m.t === "number" && isFinite(m.t) && m.t >= 0; }).slice().sort(function (a,b) { return a.t-b.t; });
@@ -32281,7 +32281,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   }
   if (chVolBtn) chVolBtn.addEventListener("click", function () {
     var n = chVolCurName();
-    if (!n) { toast(T("Load a video first, then set a channel volume.")); return; }
+    if (!n) { toastFail9064(T("Load a video first, then set a channel volume.")); return; }
     var k = chVolFind(n);
     if (k) {
       delete chVol[k]; chVolSave(); chVolRender();
@@ -34892,7 +34892,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     }
     function spin() {
       var pb = $("playBtn");
-      if (!curId || !pb || pb.disabled) { toast(T("Load a video first, then tap the record.")); return; }
+      if (!curId || !pb || pb.disabled) { toastFail9064(T("Load a video first, then tap the record.")); return; }
       pb.click();
     }
     document.addEventListener("click", function (e) { var d = e.target.closest && e.target.closest(".vinyl-disc"); if (d) spin(); });
@@ -40200,7 +40200,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   }
   if (chCcBtn) chCcBtn.addEventListener("click", function () {
     var n = chCcCurName();
-    if (!n) { toast(T("Load a video first, then set channel captions.")); return; }
+    if (!n) { toastFail9064(T("Load a video first, then set channel captions.")); return; }
     var k = chCcFind(n);
     if (k) {
       delete chCc[k]; chCcSave(); chCcRender();
@@ -47228,7 +47228,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       anchor.parentNode.insertBefore(row, anchor.nextSibling);
     }
     function splitInto(n) {
-      if (!curId) { toast(T("Load a video first, then save a moment.")); return; }
+      if (!curId) { toastFail9064(T("Load a video first, then save a moment.")); return; }
       if (!(duration > 0)) { window.toastFail9064(T("Wait for the video to load its length.")); return; }
       var arr = marks[curId] = marks[curId] || [];
       var snap = arr.slice();
@@ -50752,7 +50752,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     recB.addEventListener("click", function () {
       if (rec) { stopRec294(true); return; }
-      if (!curId) { toast(T("Load a video first - a voice note belongs to a video.")); return; }
+      if (!curId) { toastFail9064(T("Load a video first - a voice note belongs to a video.")); return; }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") { toast(T("Recording is not supported in this browser.")); return; }
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
         media = stream; chunks = [];
@@ -52012,7 +52012,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       } catch (e) { window.toastFail9064(T("Could not make the share card.")); }
     }
     btn.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first, then make its card.")); return; }
+      if (!curId) { toastFail9064(T("Load a video first, then make its card.")); return; }
       var img = new Image(); img.crossOrigin = "anonymous";
       var done = false;
       function fin(t) { if (done) return; done = true; draw298c(t); }
@@ -52109,7 +52109,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       lastPaintId = curId;
     }
     addB.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first - a photo note belongs to a video.")); return; }
+      if (!curId) { toastFail9064(T("Load a video first - a photo note belongs to a video.")); return; }
       fileIn.click();
     });
     fileIn.addEventListener("change", function () {
@@ -52380,7 +52380,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var btn = $("abLinkBtn298"); if (!btn) return;
     function paint298l() { btn.textContent = "\uD83D\uDD17 " + T("Copy loop link"); }
     btn.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first, then copy the loop link.")); return; }
+      if (!curId) { toastFail9064(T("Load a video first, then copy the loop link.")); return; }
       if (abA == null || abB == null) { window.toastFail9064(T("Set A and B first, then copy the loop link.")); return; }
       var link = location.origin + location.pathname + "?v=" + curId + "&loop=" + abA + "-" + abB;
       vpCopySafe(link, function (ok) { if (ok) toast(T("Loop link copied - it opens this video with the same A-B loop.")); });
@@ -52423,7 +52423,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       btn.setAttribute("aria-label", T("Copy a link that opens this video with these moments"));
     }
     btn.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first, then copy the moments link.")); return; }
+      if (!curId) { toastFail9064(T("Load a video first, then copy the moments link.")); return; }
       var arr = marks[curId]; if (!arr || !arr.length) { toast(T("Save a moment first, then copy the link.")); return; }
       var link = location.origin + location.pathname + "?v=" + curId + "&marks=" + arr.map(function (m) { return m.t; }).join(",");
       vpCopySafe(link, function (ok) { if (ok) toast(T("Moments link copied - it opens this video with these moments marked.")); });
@@ -56406,7 +56406,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     row.appendChild(btn);
     function paint315d() { btn.textContent = T("\ud83d\udd16 Moment with the spoken line"); }
     btn.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first, then save a moment.")); return; }
+      if (!curId) { toastFail9064(T("Load a video first, then save a moment.")); return; }
       var ov = $("subOv314");
       var line = ov && !ov.hidden ? (ov.textContent || "").replace(/\s+/g, " ").trim() : "";
       if (!line) { window.toastFail9064(T("No subtitle line on screen - use Save this moment instead.")); return; }
@@ -58052,7 +58052,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     b.addEventListener("click", function () {
       var nb = $("noteBox");
-      if (!curId || !nb || nb.disabled) { toast(T("Load a video first, then write a note.")); return; }
+      if (!curId || !nb || nb.disabled) { toastFail9064(T("Load a video first, then write a note.")); return; }
       var items = sortedMarks();
       if (!items.length) { window.toastFail9064(T("No moments saved yet.")); return; }
       var lines = [T("Moments:")];
@@ -60583,7 +60583,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     (window.__relang = window.__relang || []).push(paint410); paint410();
     var dlg410 = null;
     qb.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first, then share from it.")); return; }
+      if (!curId) { toastFail9064(T("Load a video first, then share from it.")); return; }
       qAdoptPlaying292();
       var t = Math.max(0, Math.floor(curTime || 0));
       var link = location.origin + location.pathname + "?v=" + curId + (t >= 5 ? "&from=" + t : "");
@@ -63551,7 +63551,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       b.title = T("Add to playlist from the mini player");
     }
     b.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first, then add it to a playlist.")); return; }
+      if (!curId) { toastFail9064(T("Load a video first, then add it to a playlist.")); return; }
       plRowOpen({ id: curId, title: (typeof titleFor === "function" ? titleFor(curId) : "") || curId }, b);
     });
     (window.__relang = window.__relang || []).push(paint);
@@ -88776,7 +88776,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     txt.textContent = r ? T("Your rating") + ": " + r + "/5" : T("Rate this video");
   }
   function set(n) {
-    if (!id) { if (typeof window.toast === "function") window.toast(T("Load a video first, then rate it.")); return; }
+    if (!id) { if (typeof window.toast === "function") window.toastFail9064(T("Load a video first, then rate it.")); return; }
     if (map[id] === n) { delete map[id]; if (typeof window.toast === "function") window.toast(T("Rating removed")); }
     else { map[id] = n; if (typeof window.toast === "function") window.toast(T("Rating saved: ") + n + "/5"); }
     try { localStorage.setItem(KEY, JSON.stringify(map)); } catch (e) {}
@@ -90457,7 +90457,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     msg.textContent = loadedLine9152(store[curVid].name, store[curVid].cues.length) + dropNote9229(store[curVid]);
   });
   up.addEventListener("click", function () {
-    if (!curVid) { toast(T("Load a video first, then add its subtitle file.")); return; }
+    if (!curVid) { toastFail9064(T("Load a video first, then add its subtitle file.")); return; }
     fileIn.click();
   });
   fileIn.addEventListener("change", function () {
