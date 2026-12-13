@@ -5395,8 +5395,28 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // ("Load a video first", never "unavailable" or "not ready"), and it is wired with aria-describedby so it is
   // announced rather than merely sitting beside the control. One line per reason key, shared by every control
   // that uses it, removed again as soon as the last control using it is enabled.
+  // Round 8405: a sentence that reaches T() as a variable passes the literal-key guard (round 373) without ever being
+  // translated, which is how the first four reason lines shipped as English on a Hindi page with both guards green.
+  // Every sentence written here is registered so the guard test can ask which of them have no rows, and every line is
+  // remembered so a language switch repaints it - the app's own language pass cannot see these lines.
+  (function () {
+    if (window.__vpWhyRelang) return;
+    window.__vpWhyRelang = 1;
+    var repaint = function () {
+      (window.__vpWhyLines || []).forEach(function (rec) {
+        var line = document.getElementById(rec.id);
+        if (line && line.classList.contains("why")) line.textContent = T(rec.s);
+      });
+    };
+    (window.__relang = window.__relang || []).push(repaint);
+    // a line can be written before the saved language has been applied, so repaint once the page is up and once more
+    // after the first paint - the app's language pass only runs on a switch, not on the way in
+    if (document.readyState === "complete") setTimeout(repaint, 0); else window.addEventListener("load", repaint);
+    setTimeout(repaint, 400);
+  })();
   window.vpWhyDisabled = function (control, reasonKey, sentence) {
     if (!control || !control.setAttribute) return null;
+    if (sentence && (window.__vpWhyUsed = window.__vpWhyUsed || []).indexOf(sentence) < 0) window.__vpWhyUsed.push(sentence);
     var host = (control.closest && control.closest(".ctl-card, section, .card, .listen-card")) || control.parentElement || document.body;
     var key = String(reasonKey || "generic").replace(/[^\w-]/g, "") || "generic";
     var id = "why-" + key + (host.id ? "-" + host.id : "");
@@ -5409,6 +5429,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
     line.textContent = T(sentence || "Load a video first");
     control.setAttribute("aria-describedby", id);
+    var recs = window.__vpWhyLines = window.__vpWhyLines || [];
+    if (!recs.some(function (r) { return r.id === id; })) {
+      recs.push({ id: id, s: sentence || "Load a video first" });
+      // the saved language can be applied after the cards paint, so a line written in English is corrected once the
+      // page has settled. One deferred fix per line, not a timer loop.
+      // the node, not its id: several of these cards are built in a detached tree and attached later, so an id lookup
+      // at this moment finds nothing and the line would keep whatever language it was painted in
+      [250, 1200, 2500].forEach(function (d) {
+        setTimeout(function () {
+          if (line && line.parentNode) line.textContent = T(sentence || "Load a video first");
+        }, d);
+      });
+    }
     return line;
   };
   // Round 8398: the reason has to follow the control's state, and the app sets .disabled in 163 places. Rather than
@@ -5434,7 +5467,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           if (!ref) window.vpWhyDisabled(c, reasonKey || card.id || "card", said);
           else {
             var line = document.getElementById(ref);
-            if (line && line.classList.contains("why") && (line.textContent || "") !== said) line.textContent = said;
+            var want = T(said);
+            if (line && line.classList.contains("why") && (line.textContent || "") !== want) line.textContent = want;
           }
         } else if (/^why-/.test(c.getAttribute("aria-describedby") || "")) {
           window.vpWhyEnabled(c);
@@ -5507,6 +5541,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     window.vpWhyCard(lp, "Queue a media link first.", "queue-stop",
       "#mediaQueueStop347, #mediaQueueClear347, #mediaQueueResumeClear347");
   })();
+  // Guard hook for round 8405's test: the reason sentences with no Hindi or Gujarati row yet. It reports rather than
+  // warns, because a console warning on a Hindi page is the failure this round exists to stop.
+  window.__vpWhyMissingRows = function () {
+    var used = window.__vpWhyUsed || [];
+    var table = (typeof TR_MSG !== "undefined") ? TR_MSG : {};
+    return used.filter(function (x) { var row = table[x]; return !row || !row[0] || !row[1]; });
+  };
   window.vpWhyEnabled = function (control) {
     if (!control || !control.removeAttribute) return;
     var ref = control.getAttribute("aria-describedby");
@@ -6308,6 +6349,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   })();
   /* Later scripts live outside this closure; this lets them register Hindi and Gujarati text. */
   window.vpTrAdd = function (o) { try { Object.assign(TR_MSG, o); } catch (e) {} };
+  // Round 8405: the reason lines the disabled-control helper writes need rows of their own - they reach T() as
+  // variables, so the literal-key guard cannot see them.
+  window.vpTrAdd({
+    "Load a video first.": ["पहले वीडियो लोड करें.", "પહેલા વીડિયો લોડ કરો."],
+    "Add a second media link first.": ["पहले दूसरा मीडिया लिंक जोड़ें.", "પહેલા બીજી મીડિયા લિંક ઉમેરો."],
+    "Queue a media link first.": ["पहले कोई मीडिया लिंक कतार में डालें.", "પહેલા કોઈ મીડિયા લિંક કતારમાં ઉમેરો."],
+    "Preview a folder or paste a list first.": ["पहले फ़ोल्डर का पूर्वावलोकन करें या सूची चिपकाएँ.", "પહેલા ફોલ્ડરનું પૂર્વાવલોકન કરો અથવા યાદી પેસ્ટ કરો."],
+    "Select a link in the preview first.": ["पहले पूर्वावलोकन में एक लिंक चुनें.", "પહેલા પૂર્વાવલોકનમાં એક લિંક પસંદ કરો."],
+    "Open a file first.": ["पहले फ़ाइल खोलें.", "પહેલા ફાઇલ ખોલો."],
+    "This is the first file in the list.": ["यह सूची की पहली फ़ाइल है.", "આ યાદીની પહેલી ફાઇલ છે."],
+    "This is the last file in the list.": ["यह सूची की आख़िरी फ़ाइल है.", "આ યાદીની છેલ્લી ફાઇલ છે."]
+  });
   window.__vpIsPlaying = function () { return !!(playing && iframe && ready); };
   window.__vpCapturePlayback346 = function () {
     var v = $("lpVideo"), ref446=$("lcVideo445");
