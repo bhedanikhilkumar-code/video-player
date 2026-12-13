@@ -21,12 +21,17 @@ if (tips) for (const m of tips[1].matchAll(/"(#[-A-Za-z0-9_]+)"/g)) anchors.add(
 let work = src;
 anchors.forEach((a) => { work = work.split('"' + a + '"').join('""'); });
 
+// Round 9416/9424 added a third shape: a What's new row whose jump is a function, not an element.
+// The jump handler sees "#vpSubWhy9416" and calls window.__vpSubWhy9416(), which opens the card, so
+// there is no element carrying that id to find. A function the page defines is as real a target as
+// an element or a CSS rule; an anchor that resolves to none of the three is still a dead button.
 const bad = [];
 anchors.forEach((a) => {
   const id = a.slice(1);
   const quoted = work.includes('"' + id + '"') || work.includes("'" + id + "'");
   const css = new RegExp("#" + id + "[{:.,\\s\\[]").test(work);
-  if (!quoted && !css) bad.push(a);
+  const fn = new RegExp("window\\._{0,2}" + id + "\\s*=\\s*function").test(work);
+  if (!quoted && !css && !fn) bad.push(a);
 });
 if (bad.length) {
   console.error("anchors with no matching element anywhere in the source:\n" + bad.join("\n"));
