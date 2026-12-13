@@ -87541,6 +87541,11 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   // first lines were cut off above the top edge and the caption covered everything. The bar is fitted to the
   // picture now: it keeps the size the person chose, and only a line that cannot fit is drawn smaller, down to
   // half the chosen size, so what a person gets is smaller words they can read rather than big words cut off.
+  // Round 9294 (w2): the fit is measured once per paint, and that is only correct because the line does not change
+  // under it. Measured with a karaoke cue (inline <00:00:02> timestamps): cueText9226 drops the tags and the bar reads
+  // the whole line from the cue's first frame at one height (69px against a 109px limit at 390x844). If word-by-word
+  // highlighting is ever added, the fit has to move with the words - a size computed once for a line that then grows
+  // will overflow, which is exactly what round 9293 fixed for the picture changing under it.
   function fitSub9226() {
     var fb = document.getElementById("frameBox");
     if (!fb || ov.hidden) return;
