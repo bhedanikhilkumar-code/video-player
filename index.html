@@ -12392,7 +12392,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (endMs) { mins = 1; sleepClockTxt = sleepStopClock(endMs); }
     try { if (sleepEnd) localStorage.setItem("vp-sleep-end.v1", String(sleepEnd)); else localStorage.removeItem("vp-sleep-end.v1"); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
     markActive(sleepChips, String(mins)); sleepRender();
-    toast(endMs ? T("Sleep timer: until ") + sleepClockTxt : mins ? T("Sleep timer: ") + mins + " " + T("min") : T("Sleep timer off"));
+    toast(endMs ? T("Sleep timer: until ") + sleepClockTxt : mins ? T("Sleep timer: ") + mins + " " + T("min") : T("Sleep timer off"), 0, { kind: "sleep" });
     if (sleepEnd) { try { window.__vpSleepSess279 = { at: Date.now(), plays: (typeof stats === "object" && stats && typeof stats.plays === "number") ? stats.plays : 0, local: (window.__vpLocalPlays8801 || 0), vids: (function () { var m = {}; if (typeof stats === "object" && stats && stats.videos) Object.keys(stats.videos).forEach(function (id) { m[id] = (stats.videos[id] && stats.videos[id].plays) || 0; }); return m; })() }; } catch (e) {} } else window.__vpSleepSess279 = null;
     sleepTick = mins ? setInterval(checkSleep, 1000) : null;
   }
@@ -12718,12 +12718,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function sleepShrinkPaint() { if (!sleepShrink) return; sleepShrink.textContent = T("-10 min"); sleepShrink.hidden = !sleepEnd; }
   if (sleepShrink) sleepShrink.addEventListener("click", function () {
     if (!sleepEnd) return;
-    if (sleepEnd - Date.now() <= 660000) { toast(T("Less than 11 minutes left - use Off to stop the timer.")); return; }
+    if (sleepEnd - Date.now() <= 660000) { toast(T("Less than 11 minutes left - use Off to stop the timer."), 0, { kind: "sleep" }); return; }
     sleepEnd -= 600000;
     try { localStorage.setItem("vp-sleep-end.v1", String(sleepEnd)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
     if (sleepClockTxt) { sleepClockTxt = sleepStopClock(sleepEnd); try { vpSafeSet475("vp-sleep-clock.v1", JSON.stringify({ end: sleepEnd, txt: sleepClockTxt })); } catch (e) {} }
     sleepRender();
-    toast("-10 " + T("min") + " - " + T("Pauses in ") + fmt(Math.max(0, Math.ceil((sleepEnd - Date.now()) / 1000))));
+    toast("-10 " + T("min") + " - " + T("Pauses in ") + fmt(Math.max(0, Math.ceil((sleepEnd - Date.now()) / 1000))), 0, { kind: "sleep" });
   });
   (window.__relang = window.__relang || []).push(sleepShrinkPaint);
   Object.assign(TR_MSG, { "Sleep timer restored.": ["स्लीप टाइमर वापस आ गया.", "સ્લીપ ટાઈમર પાછું આવ્યું."] });
@@ -12732,14 +12732,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!sleepEnd) return;
     // Round 226 fix 1: +10 min had no ceiling, so tapping it repeatedly ran a timer past the
     // 720-minute limit the Custom minutes box enforces (80 taps made "Pauses in 13:50:00").
-    if (sleepEnd + 600000 - Date.now() > 720 * 60000) { toast(T("The timer can't run longer than 12 hours.")); return; }
+    if (sleepEnd + 600000 - Date.now() > 720 * 60000) { toast(T("The timer can't run longer than 12 hours."), 0, { kind: "sleep" }); return; }
     sleepEnd += 600000;
     try { localStorage.setItem("vp-sleep-end.v1", String(sleepEnd)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
     // Round 204 fix: extending a clock-time timer left the old clock time on the label and in
     // storage, so "Pauses in 24:00 (12:22 AM)" lied about the new stop time.
     if (sleepClockTxt) { sleepClockTxt = sleepStopClock(sleepEnd); try { vpSafeSet475("vp-sleep-clock.v1", JSON.stringify({ end: sleepEnd, txt: sleepClockTxt })); } catch (e) {} }
     sleepRender();
-    toast("+10 " + T("min") + " - " + T("Pauses in ") + fmt(Math.max(0, Math.ceil((sleepEnd - Date.now()) / 1000))));
+    toast("+10 " + T("min") + " - " + T("Pauses in ") + fmt(Math.max(0, Math.ceil((sleepEnd - Date.now()) / 1000))), 0, { kind: "sleep" });
   });
   // Round 226 fix 4: pressing Enter in the Custom minutes box did nothing (it is not a form), so a
   // typed 25 needed a trip to the Start timer button, unlike the Finish-within box above it.
@@ -12761,7 +12761,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // One limit for all three ways in, in the same words - and on the toast, not the card's label:
     // while a timer runs the one-second tick repaints that label, so an error written there is gone
     // before it is read.
-    if (d.getTime() - Date.now() > 720 * 60000) { toast(T("The timer can't run longer than 12 hours.")); return; }
+    if (d.getTime() - Date.now() > 720 * 60000) { toast(T("The timer can't run longer than 12 hours."), 0, { kind: "sleep" }); return; }
     sleepSet(0, d.getTime());
     try { vpSafeSet475("vp-sleep-clock.v1", JSON.stringify({ end: d.getTime(), txt: sleepClockTxt })); } catch (e) {}
   });
