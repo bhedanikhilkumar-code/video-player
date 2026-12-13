@@ -7237,7 +7237,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     updateQueueTime();
     if (typeof updateLaterTime === "function") updateLaterTime();
     if (typeof window.__vpBadgesTick === "function") window.__vpBadgesTick();
-      lenSay8995();
+      sortSay8995();
   }
 
   // Keep a history row (round 320 new 3): Recently watched trims itself - the 20-row
@@ -9452,6 +9452,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     return true;
   }
   Object.assign(TR_MSG, {
+    // Round 8996: how many rows a plays sort could not place - a never-played video is a missing fact, not
+    // a zero, and the sort leaves it at the end where nothing explained it.
+    "1 video has never been played - it sits at the end.": ["\u090f\u0915 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u092d\u0940 \u0928\u0939\u0940\u0902 \u091a\u0932\u093e\u092f\u093e \u0917\u092f\u093e - \u0935\u0939 \u0905\u0902\u0924 \u092e\u0947\u0902 \u0930\u0939\u0924\u093e \u0939\u0948.", "\u0a8f\u0a95 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a95\u0aad\u0ac0 \u0a9a\u0ab2\u0abe\u0ab5\u0acd\u0aaf\u0acb \u0aa8\u0aa5\u0ac0 - \u0aa4\u0ac7 \u0a85\u0a82\u0aa4\u0ac7 \u0ab0\u0ab9\u0ac7 \u0a9b\u0ac7."],
+    "{n} videos have never been played - they sit at the end, in the order you saved them.": ["{n} \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u092d\u0940 \u0928\u0939\u0940\u0902 \u091a\u0932\u093e\u090f \u0917\u090f - \u0935\u0947 \u0905\u0902\u0924 \u092e\u0947\u0902, \u0909\u0938\u0940 \u0915\u094d\u0930\u092e \u092e\u0947\u0902 \u0930\u0939\u0924\u0947 \u0939\u0948\u0902 \u091c\u093f\u0938 \u0915\u094d\u0930\u092e \u092e\u0947\u0902 \u0906\u092a\u0928\u0947 \u0938\u0947\u0935 \u0915\u093f\u092f\u0947.", "{n} \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a95\u0aad\u0ac0 \u0a9a\u0ab2\u0abe\u0ab5\u0acd\u0aaf\u0abe \u0aa8\u0aa5\u0ac0 - \u0aa4\u0ac7 \u0a85\u0a82\u0aa4\u0ac7, \u0aa4\u0aae\u0ac7 \u0ab8\u0abe\u0a9a\u0ab5\u0acd\u0aaf\u0abe \u0aa4\u0ac7 \u0a9c \u0a95\u0acd\u0ab0\u0aae\u0aae\u0abe\u0a82 \u0ab0\u0ab9\u0ac7 \u0a9b\u0ac7."]
+  });
+  Object.assign(TR_MSG, {
     // Round 8995: how many rows a length sort could not place, and what order those rows are in.
     "1 video has no length yet - it sits at the end.": ["\u090f\u0915 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0940 \u0932\u0902\u092c\u093e\u0908 \u0905\u092d\u0940 \u092a\u0924\u093e \u0928\u0939\u0940\u0902 - \u0935\u0939 \u0905\u0902\u0924 \u092e\u0947\u0902 \u0930\u0939\u0924\u093e \u0939\u0948.", "\u0a8f\u0a95 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0ab2\u0a82\u0aac\u0abe\u0a88 \u0ab9\u0a9c\u0ac0 \u0a96\u0aac\u0ab0 \u0aa8\u0aa5\u0ac0 - \u0aa4\u0ac7 \u0a85\u0a82\u0aa4\u0ac7 \u0ab0\u0ab9\u0ac7 \u0a9b\u0ac7."],
     "{n} videos have no length yet - they sit at the end, in the order you saved them.": ["{n} \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0940 \u0932\u0902\u092c\u093e\u0908 \u0905\u092d\u0940 \u092a\u0924\u093e \u0928\u0939\u0940\u0902 - \u0935\u0947 \u0905\u0902\u0924 \u092e\u0947\u0902, \u0909\u0938\u0940 \u0915\u094d\u0930\u092e \u092e\u0947\u0902 \u0930\u0939\u0924\u0947 \u0939\u0948\u0902 \u091c\u093f\u0938 \u0915\u094d\u0930\u092e \u092e\u0947\u0902 \u0906\u092a\u0928\u0947 \u0938\u0947\u0935 \u0915\u093f\u092f\u0947.", "{n} \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0ab2\u0a82\u0aac\u0abe\u0a88 \u0ab9\u0a9c\u0ac0 \u0a96\u0aac\u0ab0 \u0aa8\u0aa5\u0ac0 - \u0aa4\u0ac7 \u0a85\u0a82\u0aa4\u0ac7, \u0aa4\u0aae\u0ac7 \u0ab8\u0abe\u0a9a\u0ab5\u0acd\u0aaf\u0abe \u0aa4\u0ac7 \u0a9c \u0a95\u0acd\u0ab0\u0aae\u0aae\u0abe\u0a82 \u0ab0\u0ab9\u0ac7 \u0a9b\u0ac7."]
@@ -9517,34 +9523,44 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // gives the count the sort could not place, and says what order those rows are in - the order they were
   // saved - which is the question the person actually has. It shows only while a length sort is on, and it
   // goes away as soon as every row has a length.
-  function lenSay8995() {
-    // The length sort's own choice is the one the chip writes and every other sort clears, so it is read
-    // from there rather than from a flag this block cannot see. The chip's label lags one paint behind.
-    var ls8995 = {};
-    try { ls8995 = JSON.parse(localStorage.getItem("vp-lensort5645.v1") || "{}") || {}; } catch (e) { ls8995 = {}; }
+  function sortSay8995() {
+    // The sort's own choice is the one its chip writes and every other sort clears, so it is read from
+    // there rather than from a flag this block cannot see. The chips repaint the list before they record
+    // the new order, which is why the line is also refreshed after a sort click.
+    var read8995 = function (k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } };
+    var lensort8995 = read8995("vp-lensort5645.v1"), favdir8995 = read8995("vp-favdir5655.v1"), stats8995 = read8995("vp-stats.v1");
+    var playsOf8995 = function (id) { var v = stats8995 && stats8995.videos && stats8995.videos[id]; return v && v.plays ? v.plays : 0; };
     var lenOn8995 = function (v) { return v === "short" || v === "long"; };
+    var playsOn8995 = function (v) { return v === "most" || v === "least"; };
     var specs = [
-      { id: "favLenSay8995", for: "lhFavs", on: lenOn8995(ls8995.fav), view: favView },
-      { id: "laterLenSay8995", for: "lhLater", on: lenOn8995(ls8995.later), view: laterView },
-      { id: "histLenSay8995", for: "lhHist", on: lenOn8995(ls8995.hist), view: histView }
+      { id: "favLenSay8995", for: "lhFavs", view: favView,
+        kind: lenOn8995(lensort8995.fav) ? "len" : (playsOn8995(favdir8995.plays) ? "plays" : ""),
+        unplaced: function (r) { return !(queueRowDur(r.id) > 0); }, unplacedPlays: function (r) { return !(playsOf8995(r.id) > 0); } },
+      { id: "laterLenSay8995", for: "lhLater", view: laterView,
+        kind: lenOn8995(lensort8995.later) ? "len" : "",
+        unplaced: function (r) { return !(queueRowDur(r.id) > 0); }, unplacedPlays: function (r) { return !(playsOf8995(r.id) > 0); } },
+      { id: "histLenSay8995", for: "lhHist", view: histView,
+        kind: lenOn8995(lensort8995.hist) ? "len" : "",
+        unplaced: function (r) { return !(queueRowDur(r.id) > 0); }, unplacedPlays: function (r) { return !(playsOf8995(r.id) > 0); } }
     ];
     specs.forEach(function (sp) {
       var host = document.querySelector('.lib-listtools[data-for="' + sp.for + '"]');
       if (!host) return;
       var el = document.getElementById(sp.id);
       if (!el) { el = document.createElement("span"); el.id = sp.id; el.className = "hint"; host.appendChild(el); }
-      var n = sp.on ? sp.view().filter(function (r) { return !(queueRowDur(r.id) > 0); }).length : 0;
+      var n = sp.kind ? sp.view().filter(sp.kind === "len" ? sp.unplaced : sp.unplacedPlays).length : 0;
       if (!n) { el.hidden = true; el.textContent = ""; return; }
       el.hidden = false;
-      el.textContent = n === 1 ? T("1 video has no length yet - it sits at the end.") : T("{n} videos have no length yet - they sit at the end, in the order you saved them.").replace("{n}", n);
+      if (sp.kind === "plays") el.textContent = n === 1 ? T("1 video has never been played - it sits at the end.") : T("{n} videos have never been played - they sit at the end, in the order you saved them.").replace("{n}", n);
+      else el.textContent = n === 1 ? T("1 video has no length yet - it sits at the end.") : T("{n} videos have no length yet - they sit at the end, in the order you saved them.").replace("{n}", n);
     });
   }
-  // The length chip writes its choice after it has repainted the list, so the line is brought up to date
+  // The sort chips write their choice after they have repainted the list, so the line is brought up to date
   // once the click that changed it has finished. Every other sort chip clears that choice, so each one counts.
   document.addEventListener("click", function (e8995) {
     var t8995 = e8995.target;
     if (!t8995 || !t8995.id || !/Sort/.test(t8995.id)) return;
-    setTimeout(lenSay8995, 0);
+    setTimeout(sortSay8995, 0);
   });
   function filterNames8993(rows, active) {
     var out = [];
