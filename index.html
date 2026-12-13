@@ -75163,6 +75163,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // The length is learned instead from a detached element - measured: 24ms, no frame presented, the visible player
   // untouched - and recorded on the element. One function answers "how long is this file": the element's own
   // duration when it is finite, the recorded length when it is not, and nothing else asks the element directly.
+  // Round 8845: thirteen jump chips each asked the element how long the file is, so a length the app had
+  // already worked out elsewhere was invisible to them - the seek bar, the loop card and the restore path
+  // all ask one question, and these chips asked a second one. They ask the same one now.
+  function fileLen8845(v) {
+    if (typeof knownLen8812 === "function") return knownLen8812();
+    return (v && isFinite(v.duration) && v.duration > 0) ? v.duration : null;
+  }
   function knownLen8812() {
     if (!vid) return null;
     if (isFinite(vid.duration) && vid.duration > 0) return vid.duration;
@@ -76188,9 +76195,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // Round 91: the Forward 10 seconds button jumps the open file ahead, stopping at the end.
   var lpFw91 = $("lpFwd10Btn"); if (lpFw91) lpFw91.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.min(v.duration || 0, (v.currentTime || 0) + 10); toast(T("Forward 10 seconds"), 1000); });
   // Round 92: the Jump to the middle button moves the open file to its halfway point.
-  var lpMd92 = $("lpMidBtn"); if (lpMd92) lpMd92.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 2; toast(T("Jump to the middle"), 1000); });
+  var lpMd92 = $("lpMidBtn"); if (lpMd92) lpMd92.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = len8845 / 2; toast(T("Jump to the middle"), 1000); });
   // Round 93: the Jump near the end button moves the open file to one second before its end.
-  var lpEn93 = $("lpEndBtn"); if (lpEn93) lpEn93.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!isFinite(v.duration) || v.duration <= 0) return; v.currentTime = Math.max(0, v.duration - 1); toast(T("Jump near the end"), 1000); });
+  var lpEn93 = $("lpEndBtn"); if (lpEn93) lpEn93.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = Math.max(0, len8845 - 1); toast(T("Jump near the end"), 1000); });
   // Round 8815: one clock for the copy chips. Round 94 formatted the length with the hour in it and round 123's
   // total-length chip formatted its own m:ss, so on a 1:01:40 file that chip copied "30:50 / 61:40" while the
   // length chip, the position chip and the bar on the same screen all said 1:01:40. Both chips ask this now.
@@ -76228,9 +76235,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // Round 103: the Back 30 seconds button jumps the open file back, stopping at the start.
   var lpB30103 = $("lpBack30Btn"); if (lpB30103) lpB30103.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; seekLocalTo8842(v.currentTime - 30); toast(T("Back {n} seconds").replace("{n}", 30), 1000); });
   // Round 104: the Jump to a quarter button moves the open file to a quarter of its length.
-  var lpQt104 = $("lpQuarterBtn"); if (lpQt104) lpQt104.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 4; toast(T("Jump to a quarter"), 1000); });
+  var lpQt104 = $("lpQuarterBtn"); if (lpQt104) lpQt104.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = len8845 / 4; toast(T("Jump to a quarter"), 1000); });
   // Round 105: the Jump to three quarters button moves the open file to three quarters of its length.
-  var lpQ3105 = $("lpThreeQBtn"); if (lpQ3105) lpQ3105.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 3 / 4; toast(T("Jump to three quarters"), 1000); });
+  var lpQ3105 = $("lpThreeQBtn"); if (lpQ3105) lpQ3105.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = len8845 * 3 / 4; toast(T("Jump to three quarters"), 1000); });
   // Round 106: the Copy file size button copies the size of the open file.
   var lpCb106 = $("lpCopyBytesBtn"); if (lpCb106) lpCb106.addEventListener("click", function () { var f = (typeof localFiles !== "undefined" && localIndex >= 0) ? localFiles[localIndex] : null; if (!f || typeof f.size !== "number") return; var b = f.size, txt = b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(1) + " MB"; window.vpCopySay(txt); });
   // Round 107: the Copy file type button copies the type of the open file.
@@ -76248,9 +76255,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // Round 113: the Copy progress percent button copies how far the open file has played, as a percent.
   var lpCp113 = $("lpCopyPctBtn"); if (lpCp113) lpCp113.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; var txt = Math.round((v.currentTime || 0) / v.duration * 100) + "%"; window.vpCopySay(txt); });
   // Round 114: the Jump to 10 percent button moves the open file to a tenth of its length.
-  var lpTp114 = $("lpTenPctBtn"); if (lpTp114) lpTp114.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 10; toast(T("Jump to {n} percent").replace("{n}", 10), 1000); });
+  var lpTp114 = $("lpTenPctBtn"); if (lpTp114) lpTp114.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = len8845 / 10; toast(T("Jump to {n} percent").replace("{n}", 10), 1000); });
   // Round 115: the Jump to 90 percent button moves the open file to nine tenths of its length.
-  var lpNp115 = $("lpNinetyPctBtn"); if (lpNp115) lpNp115.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.9; toast(T("Jump to {n} percent").replace("{n}", 90), 1000); });
+  var lpNp115 = $("lpNinetyPctBtn"); if (lpNp115) lpNp115.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = len8845 * 0.9; toast(T("Jump to {n} percent").replace("{n}", 90), 1000); });
   // Round 116: the Stop and go to start button pauses the open file and returns to its start.
   var lpSt116 = $("lpPauseStartBtn"); if (lpSt116) lpSt116.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.pause(); v.currentTime = 0; toast(T("Stopped"), 1000); });
   // Round 117: the Volume up a little button raises the volume of the open file by 10 percent.
@@ -76340,17 +76347,17 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // Round 126: the Fast replay from start button plays the open file again from the start at 1.5x.
   var lpFr126 = $("lpFastStartBtn"); if (lpFr126) lpFr126.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(1.5); else v.playbackRate = 1.5; v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); toast(T("Speed") + ": 1.5x", 1000); });
   // Round 127: the Play from the middle button starts the open file from its halfway point.
-  var lpPm127 = $("lpPlayMidBtn"); if (lpPm127) lpPm127.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 2; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
+  var lpPm127 = $("lpPlayMidBtn"); if (lpPm127) lpPm127.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = len8845 / 2; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   // Round 128: the Play the last seconds button starts the open file about one second before its end.
-  var lpPl128 = $("lpPlayLastBtn"); if (lpPl128) lpPl128.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = Math.max(0, v.duration - 1); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
+  var lpPl128 = $("lpPlayLastBtn"); if (lpPl128) lpPl128.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = Math.max(0, len8845 - 1); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   // Round 129: the Play from a quarter button starts the open file a quarter of the way in.
   var lpPq129 = $("lpPlayQuarterBtn"); if (lpPq129) lpPq129.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 4; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   // Round 130: the Play from three quarters button starts the open file three quarters of the way in.
   var lpP3130 = $("lpPlayThreeQBtn"); if (lpP3130) lpP3130.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 3 / 4; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   // Round 131: the Pause at the middle button pauses the open file at its halfway point.
-  var lpPz131 = $("lpPauseMidBtn"); if (lpPz131) lpPz131.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.pause(); v.currentTime = v.duration / 2; });
+  var lpPz131 = $("lpPauseMidBtn"); if (lpPz131) lpPz131.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.pause(); v.currentTime = len8845 / 2; });
   // Round 132: the Pause near the end button pauses the open file one second before its end.
-  var lpPe132 = $("lpPauseEndBtn"); if (lpPe132) lpPe132.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.pause(); v.currentTime = Math.max(0, v.duration - 1); });
+  var lpPe132 = $("lpPauseEndBtn"); if (lpPe132) lpPe132.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.pause(); v.currentTime = Math.max(0, len8845 - 1); });
   // Round 133: the Unmute and play button turns the sound on and plays the open file.
   var lpUp133 = $("lpUnmuteStartBtn"); if (lpUp133) lpUp133.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   // Round 134: the Speed to three quarters button sets the speed of the open file to 0.75x.
@@ -76388,9 +76395,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // Round 150: the Volume to 10 percent button sets the volume of the open file to 10 percent.
   var lpV10150 = $("lpVol10Btn"); if (lpV10150) lpV10150.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; v.volume = 0.1; toast(T("Volume") + ": 10%", 1000); });
   // Round 151: the Jump to the middle button moves the open file to half of its length.
-  var lpHalf151 = $("lpHalfBtn"); if (lpHalf151) lpHalf151.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration / 2; toast(T("Jump to the middle"), 1000); });
+  var lpHalf151 = $("lpHalfBtn"); if (lpHalf151) lpHalf151.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = len8845 / 2; toast(T("Jump to the middle"), 1000); });
   // Round 152: the Jump to 20 percent button moves the open file to 20 percent of its length.
-  var lpJ20152 = $("lpJump20Btn"); if (lpJ20152) lpJ20152.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.2; toast(T("Jump to {n} percent").replace("{n}", 20), 1000); });
+  var lpJ20152 = $("lpJump20Btn"); if (lpJ20152) lpJ20152.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = len8845 * 0.2; toast(T("Jump to {n} percent").replace("{n}", 20), 1000); });
   // Round 153: the Jump to 40 percent button moves the open file to 40 percent of its length.
   var lpJ40153 = $("lpJump40Btn"); if (lpJ40153) lpJ40153.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.4; toast(T("Jump to {n} percent").replace("{n}", 40), 1000); });
   // Round 154: the Jump to 60 percent button moves the open file to 60 percent of its length.
@@ -76402,7 +76409,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // Round 157: the Jump to 70 percent button moves the open file to 70 percent of its length.
   var lpJ70157 = $("lpJump70Btn"); if (lpJ70157) lpJ70157.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.7; toast(T("Jump to {n} percent").replace("{n}", 70), 1000); });
   // Round 158: the Jump to 95 percent button moves the open file to 95 percent of its length.
-  var lpJ95158 = $("lpJump95Btn"); if (lpJ95158) lpJ95158.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.95; toast(T("Jump to {n} percent").replace("{n}", 95), 1000); });
+  var lpJ95158 = $("lpJump95Btn"); if (lpJ95158) lpJ95158.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = len8845 * 0.95; toast(T("Jump to {n} percent").replace("{n}", 95), 1000); });
   // Round 159: the Jump to 15 percent button moves the open file to 15 percent of its length.
   var lpJ15159 = $("lpJump15Btn"); if (lpJ15159) lpJ15159.addEventListener("click", function () { var v = $("lpVideo"); if (!v || !isFinite(v.duration) || v.duration <= 0) return; v.currentTime = v.duration * 0.15; toast(T("Jump to {n} percent").replace("{n}", 15), 1000); });
   // Round 160: the Jump to 35 percent button moves the open file to 35 percent of its length.
