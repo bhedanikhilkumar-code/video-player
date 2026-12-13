@@ -12864,13 +12864,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   $("sleepMinutes").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("sleepStart").click(); } });
   $("sleepStart").addEventListener("click", function() {
     var n = Number($("sleepMinutes").value);
-    if (!Number.isInteger(n) || n < 1 || n > 720) { sleepLabel.textContent = T("Choose 1 to 720 whole minutes."); return; }
+    // Round 9476 (w2): round 9023 moved the 12-hour refusal to a toast for a reason that applies here too - while a
+    // timer runs the one-second tick repaints this label, so a message written to it was gone before it could be
+    // read. Typing 999 with a timer running showed "Choose 1 to 720 whole minutes." for one second and then the
+    // countdown, which reads as the box having been ignored. The range note and the missing-time note both go to
+    // the sleep toast now, the same line the 12-hour refusal uses.
+    if (!Number.isInteger(n) || n < 1 || n > 720) { toast(T("Choose 1 to 720 whole minutes."), 0, { kind: "sleep" }); return; }
     sleepSet(n);
   });
   var sleepAtBtn = $("sleepAtBtn"), sleepAtIn = $("sleepAtTime");
   if (sleepAtBtn) sleepAtBtn.addEventListener("click", function () {
     var m = /^(\d{1,2}):(\d{2})$/.exec(sleepAtIn.value || "");
-    if (!m) { sleepLabel.textContent = T("Pick a time first."); return; }
+    if (!m) { toast(T("Pick a time first."), 0, { kind: "sleep" }); return; }
     var d = new Date(); d.setHours(Number(m[1]), Number(m[2]), 0, 0);
     if (d.getTime() <= Date.now() + 30000) d.setDate(d.getDate() + 1);
     // Round 9023: the Custom box refuses more than 720 minutes and the +10 min chip refuses to
