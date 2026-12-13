@@ -3951,8 +3951,8 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <p class="error" id="libError" role="alert" hidden></p>
       <p class="hint" id="backupLead9499">A backup is one file with your queue, favourites, playlists and settings. Export backup saves it; Import backup brings it back.</p>
       <div class="row lib-tools">
-        <button class="chip" id="libExport" type="button">Export backup</button> <button class="chip" id="libExpSet289" type="button">Export settings only</button>
-        <button class="chip" id="libCopyBackup" type="button">Copy backup</button>
+        <button class="chip" id="libExport" type="button">Export backup</button> <button class="chip" id="libExpSet289" type="button">Export settings, without lists</button>
+        <button class="chip" id="libCopyBackup" type="button">Copy backup to clipboard</button>
         <button class="chip" id="libImport" type="button">Import backup</button><button class="chip" id="libUndoImport" type="button" hidden>Undo last import</button>
         <button class="chip" id="libCheck" type="button">Check backup</button>
         <button class="chip" id="spoilerBtn" type="button" aria-pressed="false">🙈 Spoiler-free: off</button>
@@ -25238,7 +25238,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#statsClear", "Clear", "साफ़ करें"],
     ["#backupLead9499", "A backup is one file with your queue, favourites, playlists and settings. Export backup saves it; Import backup brings it back.", "बैकअप एक फ़ाइल है जिसमें आपकी कतार, पसंदीदा, प्लेलिस्ट और सेटिंग्स होती हैं. \"बैकअप निकालें\" उसे सेव करता है; \"बैकअप लाएं\" उसे वापस लाता है."],
     ["#libExport", "Export backup", "बैकअप निकालें"],
-    ["#libCopyBackup", "Copy backup", "बैकअप कॉपी करें"],
+    ["#libCopyBackup", "Copy backup to clipboard", "बैकअप क्लिपबोर्ड पर कॉपी करें"],
     ["#backupNowBtn", "Export backup now", "अभी बैकअप निकालें"],
     ["#backupLaterBtn", "Remind me later", "बाद में याद दिलाएं"],
     ["#plAddCurBtn", "Add current video", "अभी का वीडियो जोड़ें"],
@@ -25828,7 +25828,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#statsClear": "સાફ કરો", "#statsTxtBtn": "ટેક્સ્ટ ફાઇલમાં સેવ કરો",
  "#backupLead9499": "બેકઅપ એક ફાઇલ છે જેમાં તમારી કતાર, મનપસંદ, પ્લેલિસ્ટ અને સેટિંગ્સ હોય છે. \"બેકઅપ કાઢો\" એને સેવ કરે છે; \"બેકઅપ લાવો\" એને પાછું લાવે છે.",
  "#libExport": "બેકઅપ કાઢો",
- "#libCopyBackup": "બેકઅપ કોપી કરો",
+ "#libCopyBackup": "બેકઅપ ક્લિપબોર્ડ પર કોપી કરો",
  "#libImport": "બેકઅપ લાવો", "#libCheck": "બેકઅપ તપાસો",
  "#plSaveBtn": "કતારને પ્લેલિસ્ટ બનાવો",
  "#backupNowBtn": "હમણાં બેકઅપ કાઢો",
@@ -29617,7 +29617,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "Export all restore points": 0,
     "Export just one list": 0,
     "Export media playlists": 8202,
-    "Export settings only": 7552,
+    "Export settings, without lists": 7552,
     "Fade between songs": 0,
     "Fast replay button": 0,
     "Favourites grouped by channel": 324,
@@ -49408,7 +49408,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // no lists and passes it straight through, and the normal import applies the settings.
   // Hindi and Gujarati text, What's new and feature finder included.
   Object.assign(TR_MSG, {
-    "Export settings only": ["\u0938\u093f\u0930\u094d\u092b\u093c \u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938 \u090f\u0915\u094d\u0938\u092a\u094b\u0930\u094d\u091f \u0915\u0930\u0947\u0902", "\u0aab\u0a95\u0acd\u0aa4 \u0ab8\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0acd\u0ab8 \u0a8f\u0a95\u0acd\u0ab8\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0a95\u0ab0\u0acb"],
+    "Export settings, without lists": ["\u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938 \u090f\u0915\u094d\u0938\u092a\u094b\u0930\u094d\u091f \u0915\u0930\u0947\u0902, \u092c\u093f\u0928\u093e \u0932\u093f\u0938\u094d\u091f", "\u0ab8\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0acd\u0ab8 \u0a8f\u0a95\u0acd\u0ab8\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0a95\u0ab0\u0acb, \u0aaf\u0abe\u0aa6\u0ac0 \u0ab5\u0a97\u0ab0"],
     "Settings saved (no lists). Import this file on another device to carry the same settings over.": ["\u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938 \u0938\u0947\u0935 \u0939\u0941\u0908\u0902 (\u0932\u093f\u0938\u094d\u091f \u0915\u0947 \u092c\u093f\u0928\u093e). \u0926\u0942\u0938\u0930\u0947 \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 \u0935\u0939\u0940 \u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938 \u0932\u093e\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092f\u0939 \u092b\u093c\u093e\u0907\u0932 \u0907\u092e\u094d\u092a\u094b\u0930\u094d\u091f \u0915\u0930\u0947\u0902.", "\u0ab8\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0acd\u0ab8 \u0ab8\u0abe\u0a9a\u0ab5\u0abe\u0a88 (\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0ab5\u0a97\u0ab0). \u0aac\u0ac0\u0a9c\u0abe \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8 \u0aaa\u0ab0 \u0a8f \u0a9c \u0ab8\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0acd\u0ab8 \u0ab2\u0abe\u0ab5\u0ab5\u0abe \u0a86 \u0aab\u0abe\u0a87\u0ab2 \u0a87\u0aae\u0acd\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0a95\u0ab0\u0acb."]
   });
   (function () {
@@ -49424,7 +49424,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
       var msg = $("libBackupMsg"); if (msg) msg.textContent = T("Settings saved (no lists). Import this file on another device to carry the same settings over.");
     });
-    function paint() { btn.textContent = T("Export settings only"); }
+    function paint() { btn.textContent = T("Export settings, without lists"); }
     (window.__relang = window.__relang || []).push(paint); paint();
   })();
   // Round 324 new 2: Export just one list. A full backup carries everything and Export
@@ -49442,6 +49442,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "The queue": ["कतार", "કતાર"],
     "Playlist: {name}": ["प्लेलिस्ट: {name}", "પ્લેલિસ્ટ: {name}"],
     "Export this list": ["यह लिस्ट एक्सपोर्ट करें", "આ યાદી એક્સપોર્ટ કરો"],
+    "Export {list}": ["{list} एक्सपोर्ट करें", "{list} એક્સપોર્ટ કરો"],
     "That list is empty - nothing to export.": ["वह लिस्ट खाली है - एक्सपोर्ट करने जैसा कुछ नहीं.", "તે યાદી ખાલી છે - એક્સપોર્ટ કરવા જેવું કંઈ નથી."],
     "videos saved - import this file on another device to add them there.": ["वीडियो सेव हुए - उन्हें वहाँ जोड़ने के लिए यह फ़ाइल दूसरे डिवाइस पर इम्पोर्ट करें.", "વીડિયો સાચવ્યા - તેને ત્યાં ઉમેરવા આ ફાઇલ બીજા ડિવાઇસ પર ઇમ્પોર્ટ કરો."]
   });
@@ -49461,7 +49462,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       sel.textContent = "";
       lists().forEach(function (l) { var o = document.createElement("option"); o.value = l.k; o.textContent = l.label; sel.appendChild(o); });
       if (keep && sel.querySelector('option[value="' + keep + '"]')) sel.value = keep;
-      btn.textContent = T("Export this list");
+      var pickLabel = (sel.options[sel.selectedIndex] || {}).textContent || "";
+      btn.textContent = pickLabel ? T("Export {list}").replace("{list}", pickLabel) : T("Export this list");
       sel.setAttribute("aria-label", T("Export just one list"));
     }
     btn.addEventListener("click", function () {
@@ -85721,7 +85723,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       ["Likes and views on the card", "likes dislikes views counts now playing card return youtube dislike community estimate stats numbers", "#rydChk289"],
       ["Jump to live", "jump to live edge live stream behind catch up dvr skip to now realtime broadcast", "#liveBtn289"],
       ["Full screen on play", "full screen when video starts auto fullscreen on play every new video opens fullscreen automatic", "#autoFsChk289"],
-      ["Export settings only", "export settings only small backup file no lists move settings another device preferences file carry over", "#libExpSet289"],
+      ["Export settings, without lists", "export settings only without lists small backup file no lists move settings another device preferences file carry over", "#libExpSet289"],
       ["Export just one list", "export only one list favourites watch later queue playlist small backup file move share partial", "#libExpOne324"],
       ["Only these channels", "only these channels allow whitelist trusted approved kids safe study channels block everything else skip queue rule", "#allowCard290"],
       ["Daily play alarm", "daily play alarm every day same time wake up morning bhajan recurring repeat schedule play at clock time remembered", "#alarmRow290"],
@@ -90188,7 +90190,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   window.__vpWnew283("Likes and views on the card", "#rydChk289");
   window.__vpWnew283("Jump to live", "#liveBtn289");
   window.__vpWnew283("Full screen on play", "#autoFsChk289");
-  window.__vpWnew283("Export settings only", "#libExpSet289");
+  window.__vpWnew283("Export settings, without lists", "#libExpSet289");
   window.__vpWnew283("Only these channels", "#allowCard290");
   window.__vpWnew283("Daily play alarm", "#alarmRow290");
   window.__vpWnew283("Tidy the player row", "#tidyCard290");
