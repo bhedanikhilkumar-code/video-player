@@ -5203,7 +5203,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "less than last week": ["पिछले हफ़्ते से कम", "ગયા અઠવાડિયા કરતાં ઓછું"],
    "same as last week": ["पिछले हफ़्ते जितना ही", "ગયા અઠવાડિયા જેટલું જ"],
    "nothing to compare yet": ["तुलना के लिए अभी कुछ नहीं", "સરખામણી માટે હજી કંઈ નથી"],
-   "no stats from last week yet": ["पिछले हफ़्ते के आंकड़े अभी नहीं", "ગયા અઠવાડિયાના આંકડા હજી નથી"]
+   "no stats from last week yet": ["पिछले हफ़्ते के आंकड़े अभी नहीं", "ગયા અઠવાડિયાના આંકડા હજી નથી"],
+   // Round 9039: a week the device tracked and the person watched nothing in is not a missing
+   // week. The comparison states that plainly instead of saying it has no stats.
+   "no watching last week": ["पिछले हफ़्ते कुछ नहीं देखा", "ગયા અઠવાડિયે કંઈ જોયું નથી"]
   };
   Object.assign(TR_MSG, {"Calm motion: on": ["शांत गति: चालू", "શાંત ગતિ: ચાલુ"], "Calm motion: off": ["शांत गति: बंद", "શાંત ગતિ: બંધ"], "Calm motion (keep glass, stop animations)": ["शांत गति (ग्लास रखें, एनिमेशन रोकें)", "શાંત ગતિ (ગ્લાસ રાખો, એનિમેશન રોકો)"], "Keep glass, stop app motion. Device reduced motion always takes priority.": ["ग्लास रखें, ऐप की गति रोकें. डिवाइस की कम गति सेटिंग हमेशा पहले आती है.", "ગ્લાસ રાખો, એપની ગતિ રોકો. ડિવાઇસની ઓછી ગતિ સેટિંગ હંમેશા પહેલા આવે છે."], "Stops app animations, ripples, smooth scrolling and vibration. Video playback is unchanged. Your device's reduced-motion setting always takes priority.": ["ऐप के एनिमेशन, लहरें, स्मूथ स्क्रॉल और कंपन रोकता है. वीडियो पहले जैसा चलता है. डिवाइस की कम गति सेटिंग हमेशा पहले आती है.", "એપના એનિમેશન, તરંગો, સ્મૂથ સ્ક્રોલ અને વાઇબ્રેશન રોકે છે. વીડિયો પહેલાં જેવો ચાલે છે. ડિવાઇસની ઓછી ગતિ સેટિંગ હંમેશા પહેલા આવે છે."]});
   Object.assign(TR_MSG, {"Exit at end: on": ["अंत में बाहर: चालू", "અંતે બહાર: ચાલુ"], "Exit at end: off": ["अंत में बाहर: बंद", "અંતે બહાર: બંધ"], "Exit at end on - full screen closes by itself when the video finishes.": ["अंत में बाहर चालू - वीडियो खत्म होते ही फुल स्क्रीन अपने आप बंद.", "અંતે બહાર ચાલુ - વીડિયો પૂરો થતાં ફુલ સ્ક્રીન આપોઆપ બંધ."], "Exit at end off.": ["अंत में बाहर बंद.", "અંતે બહાર બંધ."], "Leave full screen when the video ends": ["वीडियो खत्म होने पर फुल स्क्रीन छोड़ें", "વીડિયો પૂરો થાય ત્યારે ફુલ સ્ક્રીન છોડો"]});
@@ -23069,7 +23072,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           lwSecs += Math.floor(stats.days[lwKey8508] || 0); twCmp8508 += twDay8508; cmpDays8508++;
         }
         var cmp;
-        if (lwSecs <= 0) cmp = T("no stats from last week yet");
+        // Round 9039: cmpDays8508 counts the days of last week this device was tracking, whether or
+        // not anything was watched. Days tracked and empty are a week with nothing in it; no days
+        // tracked at all is a week it cannot speak for. They read differently now.
+        if (lwSecs <= 0) cmp = cmpDays8508 > 0 ? T("no watching last week") : T("no stats from last week yet");
         else if (twCmp8508 <= 0) cmp = T("nothing to compare yet"); // Round 3446 fix: an empty week read "No watching \u00b7 100% less than last week" - a percentage of nothing. It says there is nothing to compare yet.
         // Round 7519 fix: the comparison counted raw seconds while the line prints the week through
         // the app's formatter, so 899 s against 930 s read "same as last week" with the two weeks a
