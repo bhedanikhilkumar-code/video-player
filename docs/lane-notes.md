@@ -335,10 +335,19 @@ The pattern that keeps producing real rounds is narrower than "two places show o
 whose two controls were written in different rounds and never compared. Guessing at candidates costs a sweep
 each; driving both controls and diffing what each says finds them.
 
-## A closed panel reports the style it had before the switch
 
-Sweeping Low-end mode for elements that keep their glass blur named two workbenches that "still" computed
-`blur(12px)` while three neighbours went to none. Both were closed `<details>`: while a panel is not rendered its
-computed style does not follow the class the switch adds, and neither an inline `backdrop-filter: none` nor an
-`!important` rule changes the reading. Opened, both report none. Nothing was wrong with the app; the measurement
-was reading an unrendered subtree. Open a panel before asking what it looks like.
+## Never measure what is not laid out, and never measure while it moves
+
+One rule, two ways it bites. A measurement only means something if the thing measured is on screen and still.
+
+- **Not laid out.** Sweeping Low-end mode for glass that survives it named two workbenches that "still" computed
+  `blur(12px)` while three neighbours went to none. Both were closed `<details>`: while a panel is not rendered its
+  computed style does not follow the class the switch adds, and neither an inline `background: none` nor an
+  `!important` rule changes the reading. Opened, both report none. The Help card in the design lane was the same
+  trap an hour earlier. If the only way to open a thing is a control, open it through that control and measure after.
+- **Still moving.** A row that scrolls to its control changes the scroll position, a pick that scrolls has a
+  duration, and a pick whose control is already on screen scrolls nowhere and leaves only its 2.4 s flash. A fixed
+  wait is a guess about an animation; waiting for stillness is a measurement.
+
+A computed style or a rect from something that is not currently laid out describes a state nobody sees, and a fix
+written against it is a fix for a defect that does not exist.
