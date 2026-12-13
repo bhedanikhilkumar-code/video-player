@@ -3,6 +3,10 @@
 // matches. Try another word." about a word that does match - two surfaces describing one empty state,
 // the louder one naming the wrong cause. The line names the filters now and the card names which one.
 // Round 5674.
+// Round 9003 moved the second half of this pin. This round had the line above the card say "Nothing
+// matches while these filters are on." while the card named the find box; the decision since (round 9001)
+// is that the card owns the answer, so the line above now goes quiet there instead of describing the same
+// empty state in words that call a text box a filter. The pin is that the line does not blame the word.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.evaluate(() => {
@@ -42,7 +46,8 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   let st = await state();
   assert.equal(st.rows, 0, 'no playlist card is on screen (' + st.rows + ')');
   assert.match(st.card, /No playlist matches both the search and the find box\./, 'the card names the find box (' + st.card + ')');
-  assert.match(st.msg, /Nothing matches while these filters are on\./, 'the line above names the filters, not the word (' + st.msg + ')');
+  assert.doesNotMatch(st.msg, /Try another word/, 'the line above does not blame the word (' + st.msg + ')');
+  assert.equal(st.msg, '', 'and it stays quiet while the card answers (' + st.msg + ')');
   assert.ok(!/Try another word/.test(st.msg), 'and stops blaming the word (' + st.msg + ')');
 
   // The card's own box is the way out, and clearing it brings the playlist back.
