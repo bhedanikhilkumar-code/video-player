@@ -91469,6 +91469,16 @@ html.gal288 .lib-item > .chip {
   (window.__relang = window.__relang || []).push(paint);
   row.parentNode.insertBefore(head, row.nextSibling);
   row.parentNode.insertBefore(tools, head.nextSibling);
+  // Round 9504 (w2): the spoiler and gallery hints sat right after the backup row, so splitting the list left
+  // them between the backup chips and the heading, describing a chip that had moved below it. They follow their
+  // own chips now, under the list tools.
+  var cursor = tools;
+  ["spoilerHint285", "galHint288"].forEach(function (id) {
+    var h = document.getElementById(id);
+    if (!h || !h.parentNode) return;
+    tools.parentNode.insertBefore(h, cursor.nextSibling);
+    cursor = h;
+  });
 })();
 </script>
 </body>
