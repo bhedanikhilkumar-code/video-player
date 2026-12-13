@@ -24,7 +24,8 @@ const DEVICE_ONLY = {
   'vp-goal-cheer.v1': 'whether this goal\'s cheer has been shown',
   'vp-import-restore435': 'a snapshot of the last import, and it lives in sessionStorage',
   'vp-remindsnd519.v1': 'a device choice: this device\'s chime',
-  'vp-remindntf521.v1': 'a device choice: this device\'s notification permission'
+  'vp-remindntf521.v1': 'a device choice: this device\'s notification permission',
+  'vp-dl-req.v1': 'which server address the last copy of a download request was saved under, so a re-download can start where it was left - the address is the free server\'s and stops working after fifteen minutes, so it means nothing on another device or after a restore'
 };
 
 // Stores the backup carries under a field of its own rather than under the storage key.
