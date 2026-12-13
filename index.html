@@ -51596,7 +51596,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       items.sort(function (a, b) { return b[1] - a[1]; });
       if (!items.length) { var p0 = document.createElement("p"); p0.className = "hint"; p0.textContent = T("Nothing stored yet."); rows.appendChild(p0); return; }
       items.slice(0, 8).forEach(function (it) {
-        var r = document.createElement("div"); r.className = "row"; r.style.cssText = "align-items:center;gap:8px;flex-wrap:wrap";
+        // Round 9463 (w2): the row was a wrapping flex line, so a name, key and size wider than the card pushed
+        // the Clear chip onto a second line at the left - and since the names differ in length, a permanent
+        // destructive chip sat at the right end of some rows and at the left of others, top to bottom. The row
+        // is a grid now: the name over the key and size in one cell that shrinks, and the Clear chip in a fixed
+        // second column, so the target is in the same place on every row whatever the name is called.
+        var r = document.createElement("div"); r.className = "row"; r.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center";
         // Round 3391 (worker 4): the key was pinned at 12px by an inline style, so no stylesheet rule could
         // ever scale it with the Larger text setting. The class carries the same size and wrapping now.
         // Round 9462 (w2): this card listed every entry by its raw key, so the one place a person can delete
@@ -51609,8 +51614,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var nmFriendly9462 = "";
         try { nmFriendly9462 = window.__vpStoreName9462 ? window.__vpStoreName9462(it[0]) : ""; } catch (eName9462) { nmFriendly9462 = ""; }
         nmName9462.textContent = nmFriendly9462 ? T(nmFriendly9462) : T("Other data");
+        nmName9462.style.cssText = "display:block;min-width:0;overflow-wrap:anywhere";
         var nm = document.createElement("code"); nm.textContent = it[0]; nm.className = "vp-key3391";
         var sz = document.createElement("span"); sz.className = "hint"; sz.textContent = fmtB298(it[1]);
+        var line9463 = document.createElement("span"); line9463.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0";
+        line9463.appendChild(nm); line9463.appendChild(sz);
         var cl = document.createElement("button"); cl.type = "button"; cl.className = "chip";
         var armed = arm298 === it[0];
         cl.textContent = armed ? T("Tap again to clear") : T("Clear");
@@ -51631,7 +51639,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           toast(T("Cleared - reloading\u2026"));
           setTimeout(function () { location.reload(); }, 700);
         });
-        r.appendChild(nmName9462); r.appendChild(nm); r.appendChild(sz); r.appendChild(cl);
+        var cell9463 = document.createElement("span"); cell9463.style.cssText = "display:block;min-width:0";
+        cell9463.appendChild(nmName9462); cell9463.appendChild(line9463);
+        r.appendChild(cell9463); r.appendChild(cl);
         rows.appendChild(r);
       });
       if (items.length > 8) {
