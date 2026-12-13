@@ -22669,6 +22669,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function renderStats() {
     var total = $("statsTotal"); if (!total) return;
     var ids = Object.keys(stats.videos);
+    // Round 9025: the count on this line and the "Most watched" list under it now use one rule - a
+    // video with a whole second of watching, the rule rounds 3484, 3489, 7533, 8556 and 9003 already
+    // put on the list, its note, the spreadsheet rows and the badges. A video opened and closed inside
+    // a second was counted above a list that left it out, so one card counted "videos" two ways.
+    var idsWatched9025 = ids.filter(function (id) { var v = stats.videos[id]; return Math.floor((v && v.secs) || 0) > 0; });
     // Round 3435 fix: a stats file that kept its plays but lost its per-video records printed
     // "1 hr watched · 3 plays · 0 videos" - three plays of no video, on the line that is meant to
     // summarise the watching. The video count is only shown when there is one to show.
@@ -22686,7 +22691,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // Round 8550: the same split one word over. The time includes local files, while the video count is
     // YouTube-only - a local file has a name and a size but no row - so "2 videos" read as every video the
     // device had watched. It names its source like the plays count beside it.
-    if (ids.length) totParts3485.push(ids.length + " " + T("YouTube") + " " + (ids.length === 1 ? T("video") : T("videos")));
+    if (idsWatched9025.length) totParts3485.push(idsWatched9025.length + " " + T("YouTube") + " " + (idsWatched9025.length === 1 ? T("video") : T("videos")));
     total.textContent = totParts3485.length ? totParts3485.join(" \u00b7 ") : T("Nothing counted yet. Watch a video and your stats appear here.");
     pruneDays();
     var hasAny = !(stats.plays === 0 && !ids.length);
@@ -23325,7 +23330,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // count - while the note above counted it in "Top 5 of N videos". Round 7557 took exactly that row off
     // the share cards, 3484 took "0 sec" off this row, and the list kept the video itself. The list and its
     // count are the videos with a whole second of watching now, which is what "Most watched" means.
-    var listIds8556 = ids.filter(function (id) { var v = stats.videos[id]; return Math.floor((v && v.secs) || 0) > 0; });
+    var listIds8556 = idsWatched9025;
     var noteEl = $("statsListNote");
     if (noteEl) {
       var topN = Math.min(5, listIds8556.length);
