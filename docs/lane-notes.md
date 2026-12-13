@@ -469,3 +469,17 @@ back, exactly as the English does.
 Devanagari matras are thin at body size in a screenshot and the eye fills them in, which is how a correct string becomes
 a confident finding. Grep the source for the string before calling it a typo. A commit that changes a correct string
 costs more than the bug it was meant to fix, and it teaches the next reader to distrust the rest of the round.
+
+## Round 9524 measurement: the app's white hairline nearly vanishes on light-mode cards
+
+Measured while scoping round 9524, recorded here as an observation, not fixed there - it is wider than that round's
+two rules and wider than tonight's scope.
+
+`.help-card` draws `border:1px solid var(--hairline)`, and in light mode `--hairline` resolves to rgba(255,255,255,.48),
+a white line. The card's own background is `var(--soft)` and the page behind it is near-white, so in light mode the
+card's edge is close to invisible: a 500% zoom of the card's top-left corner shows almost no line, while the same crop
+in dark mode shows a clean bright edge. Measured colours on the same page, same boot: help card rgba(255,255,255,.48)
+in both themes, deck card after round 9524 rgba(31,26,28,.12) light and rgba(255,255,255,.1) dark.
+
+Why it matters: any round that "matches the app's glass edge" on a light-mode white surface by copying
+rgba(255,255,255,.48) is deleting a border, not matching one. That white line reads on the player's dark surfaces.
