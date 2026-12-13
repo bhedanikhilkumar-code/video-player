@@ -3584,6 +3584,10 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <li id="sc11"><b>S</b> with a link open: save this moment</li>
             <li id="sc12"><b>,</b> / <b>.</b> with a link open: previous / next saved moment</li>
             <li id="sc13"><b>Ctrl+V</b>: paste a video link anywhere on the page</li>
+            <!-- Round 9434 (w2): Ctrl + K opens the feature finder and the list never named it, though the tip
+                 card says "Press the ? key to see every keyboard shortcut". A person who uses the finder every
+                 day is exactly the person who looks the key up here. -->
+            <li id="sc9434"><b>Ctrl + K</b>: open the search box that jumps to any feature (on a Mac, Cmd + K)</li>
             <li id="sc14"><b>&lt;</b> / <b>&gt;</b>: slower / faster playback speed</li>
             <li id="sc15"><b>P</b>: previous in queue</li>
             <li id="sc16"><b>W</b> with a link open: save the playing video to Watch later (press again to remove)</li>
@@ -26134,6 +26138,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#sc11", "<b>S</b> with a link open: save this moment", "<b>S</b> लिंक खुला होने पर: यह पल सेव करें"],
     ["#sc12", "<b>,</b> / <b>.</b> with a link open: previous / next saved moment", "<b>,</b> / <b>.</b> लिंक खुला होने पर: पिछला / अगला सेव पल"],
     ["#sc13", "<b>Ctrl+V</b>: paste a video link anywhere on the page", "<b>Ctrl+V</b>: पेज पर कहीं भी वीडियो लिंक पेस्ट करें"],
+    ["#sc9434", "<b>Ctrl + K</b>: open the search box that jumps to any feature (on a Mac, Cmd + K)", "<b>Ctrl + K</b>: कोई भी सुविधा ढूंढने वाला बॉक्स खोलें (मैक पर Cmd + K)"],
     ["#sc14", "<b>&lt;</b> / <b>&gt;</b>: slower / faster playback speed", "<b>&lt;</b> / <b>&gt;</b>: धीमी / तेज़ स्पीड"],
     ["#sc15", "<b>P</b>: previous in queue", "<b>P</b>: कतार में पिछला"],
     ["#sc16", "<b>W</b> with a link open: save the playing video to Watch later (press again to remove)", "<b>W</b> लिंक खुला होने पर: चल रहा वीडियो बाद में देखें में सेव करें (दोबारा दबाने पर हटेगा)"],
@@ -26183,6 +26188,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   var I18N_GU_HTML = {
  "#sc12": "<b>,</b> / <b>.</b> લિંક ખુલ્લી હોય ત્યારે: પાછલી / આગળની સેવ ક્ષણ",
  "#sc13": "<b>Ctrl+V</b>: પેજ પર ગમે ત્યાં વીડિયો લિંક પેસ્ટ કરો",
+ "#sc9434": "<b>Ctrl + K</b>: કોઈ પણ સુવિધા શોધતું બોક્સ ખોલો (મૅક પર Cmd + K)",
  "#sc14": "<b>&lt;</b> / <b>&gt;</b>: ધીમી / ઝડપી સ્પીડ",
  "#sc15": "<b>P</b>: કતારમાં પાછલો",
  "#sc16": "<b>W</b> લિંક ખુલ્લી હોય ત્યારે: ચાલતો વીડિયો પછી જુઓમાં સેવ કરો (ફરી દબાવતાં દૂર થશે)",
