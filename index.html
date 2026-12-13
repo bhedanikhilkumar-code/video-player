@@ -80166,7 +80166,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         val.textContent = fmtOffN(own8101.off);
         marks(own8101.off);
         if (!own8101.moved) say5533Set(function () { msg.textContent = T("The subtitle timing is already at its limit.") + " (" + fmtOffN(own8101.off) + ")"; });
-        else say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOffN(own8101.off) + "."; });
+        else say5533Set(function () {
+          // Round 9396 (w2): a shift can take cues out of the video, and this line said only that the timing moved,
+          // while the save chip beside it has named the lost cues since round 8152 - a person whose last cue vanished
+          // read "shifted by -3.0 s" and nothing about it.
+          var gone8101 = window.__vpSubGone314 ? window.__vpSubGone314() : 0;
+          msg.textContent = T("Subtitles shifted by ") + fmtOffN(own8101.off) + "." + (gone8101 ? " " + T("Cues removed before the start:") + " " + gone8101 : "");
+        });
         return;
       }
       say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return;
@@ -80189,7 +80195,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       var own9391 = window.__vpSubOff314 ? window.__vpSubOff314("abs", t) : null;
       if (own9391) {
         val.textContent = fmtOffN(own9391.off); marks(own9391.off);
-        say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOffN(own9391.off) + "."; });
+        say5533Set(function () {
+          var gone9391 = window.__vpSubGone314 ? window.__vpSubGone314() : 0;
+          msg.textContent = T("Subtitles shifted by ") + fmtOffN(own9391.off) + "." + (gone9391 ? " " + T("Cues removed before the start:") + " " + gone9391 : "");
+        });
         return;
       }
       say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return;
