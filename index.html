@@ -88253,10 +88253,15 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     if (typeof off !== "number" || !isFinite(off) || !off) return Promise.resolve(null);
     return hash9366(text).then(function (h) {
       if (!h) return null;
-      var o = store9366(); o[h] = Math.round(off * 10) / 10;
+      var o = store9366();
+      // Round 9367 (w2): the store was capped at 24 files and dropped the oldest on every save, so a person who
+      // still had an older .srt on disk could load it after 24 more saves and get the double shift back with no
+      // sign why - the record that would have recognised it was gone. The cap is 200 now, and eviction is by least
+      // recently used: a file the app recognises on load is moved to the end of the store (see __vpSrtFromApp9366),
+      // so the entries that fall off are the ones nobody has loaded since. 200 hashes are about 13 KB.
+      delete o[h]; o[h] = Math.round(off * 10) / 10;
       var keys = Object.keys(o);
-      // The store keeps the last 24 files this app wrote; older entries fall off so it cannot grow without end.
-      if (keys.length > 24) keys.slice(0, keys.length - 24).forEach(function (k) { delete o[k]; });
+      if (keys.length > 200) keys.slice(0, keys.length - 200).forEach(function (k) { delete o[k]; });
       try { localStorage.setItem(SRTW9366, JSON.stringify(o)); } catch (e) {}
       return o[h];
     }).catch(function () { return null; });
@@ -88265,7 +88270,12 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     return hash9366(text).then(function (h) {
       if (!h) return null;
       var o = store9366();
-      return typeof o[h] === "number" ? o[h] : null;
+      if (typeof o[h] !== "number") return null;
+      // Round 9367 (w2): a file the app recognises is one a person is still using, so it goes to the end of the
+      // store and is the last to be dropped when the cap is reached.
+      var off = o[h]; delete o[h]; o[h] = off;
+      try { localStorage.setItem(SRTW9366, JSON.stringify(o)); } catch (e) {}
+      return off;
     }).catch(function () { return null; });
   };
   function cues8150(en) {
