@@ -495,3 +495,15 @@ What the jump does say, and what the test pins now: it puts vp-find-flash on the
 pick, and clears it 2400ms later. That is the target itself, so the assertion is "the card flashed, its section did
 not" - which is also the only way to tell a jump to the card from a jump to the section holding it. When a jump or a
 navigation moves something, assert the thing it chose, not where the page happened to be when you looked.
+
+## A state-changing key needs its own page
+
+Measuring the twelve shortcut rows marked "with a link open", I pressed all twelve in a row on one page and got ten
+"NOTHING CHANGED" - which reads like ten dead keys. It was not. S had already saved a moment and moved the page into a
+state the later keys answer differently in, and every key after it was measured against a page the previous key had
+changed. Pressing each key on its own fresh page: 11 of 12 change something a person can see or find later, and the
+twelfth ("," / "." previous and next saved moment) correctly does nothing because no moment was saved.
+
+The rule: a key that changes state cannot be measured in a sequence. Boot a fresh page per key, or measure a
+before/after that you can attribute to that key alone. The same applies to any control that toggles, saves or
+navigates - a batch of them on one page measures the batch, not the controls.
