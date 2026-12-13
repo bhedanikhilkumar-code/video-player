@@ -35748,6 +35748,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "That is not a YouTube history file. Use watch-history.json from Google Takeout.": ["यह YouTube हिस्ट्री फ़ाइल नहीं है. Google Takeout की watch-history.json इस्तेमाल करें.", "આ YouTube હિસ્ટ્રી ફાઇલ નથી. Google Takeout ની watch-history.json વાપરો."],
     "That file is too big (limit 40 MB).": ["यह फ़ाइल बहुत बड़ी है (सीमा 40 MB).", "આ ફાઇલ બહુ મોટી છે (મર્યાદા 40 MB)."],
     "Nothing new to add in that range.": ["इस अवधि में जोड़ने के लिए कुछ नया नहीं है.", "આ સમયગાળામાં ઉમેરવા માટે કંઈ નવું નથી."],
+    // Round 9570 (w2): one video read "1 videos found" in the import panel and "1 videos added to queue" in the
+    // drop toast. Both counts pick the form that fits, the way the queue already does elsewhere.
+    "1 video found": ["1 वीडियो मिला", "1 વિડિયો મળ્યો"],
     "videos found": ["वीडियो मिले", "વીડિયો મળ્યા"],
     "new in this range": ["इस अवधि में नए", "આ સમયગાળામાં નવા"],
     "Imported from history file": ["हिस्ट्री फ़ाइल से जोड़े", "હિસ્ટ્રી ફાઇલમાંથી ઉમેર્યા"],
@@ -35784,7 +35787,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var u = usable(), n = Math.min(u.all.length, u.room);
       // Round 7377 fix: with Watch later full the summary still only counted the videos found, so the panel showed a
       // disabled "Add to Watch later (0)" and never said why. The reason is in the summary now.
-      sum.textContent = found.length + " " + T("videos found") + " - " + u.all.length + " " + T("new in this range")
+      sum.textContent = (found.length === 1 ? T("1 video found") : found.length + " " + T("videos found")) + " - " + u.all.length + " " + T("new in this range")
         + (u.toLater && u.room === 0 && u.all.length ? " · " + T("Watch later is full at 50 videos - remove one first.") : "");
       addB.hidden = false; addB.disabled = n === 0;
       addB.textContent = (u.toLater ? T("Add to Watch later") : T("Add to favourites")) + " (" + n + ")";
@@ -37297,7 +37300,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         toast(T("Playing the dropped link"));
       } else {
         var firstNew = lib.queue.length, n = queueAdd(ids.map(function (id) { return "https://youtu.be/" + id; }).join(" "));
-        toast(n + " " + T("videos added to queue") + (queueAddLastSkipped ? " - " + (queueAddLastSkipped === 1 ? T("1 was already in the queue, skipped") : queueAddLastSkipped + " " + T("were already in the queue, skipped")) : "") + (queueAddLastFull ? " - " + T("The queue is full at 50 videos.") : ""));
+        toast((n === 1 ? T("1 video added to queue") : n + " " + T("videos added to queue")) + (queueAddLastSkipped ? " - " + (queueAddLastSkipped === 1 ? T("1 was already in the queue, skipped") : queueAddLastSkipped + " " + T("were already in the queue, skipped")) : "") + (queueAddLastFull ? " - " + T("The queue is full at 50 videos.") : ""));
         if (!iframe && n) playQueueAt(firstNew);
       }
     });
