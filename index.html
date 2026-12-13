@@ -84833,6 +84833,20 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     var fold6009 = window.__vpFoldHi;
     var q = fold6009((input.value || "").trim());
     shown = items.filter(function (it) { return !q || fold6009(it.label).indexOf(q) >= 0 || (it.kw && fold6009(it.kw).indexOf(q) >= 0); });
+    // Round 8988: filtering alone left the order to the catalogue, so a phrase that names a feature opened
+    // whichever earlier row happened to carry the same words - "skip silence" opened "File player keys",
+    // "keyboard shortcuts" opened "Excerpt history keyboard shortcuts". The row that names the phrase is the
+    // answer: a label that starts with it first, then a label that contains it, then a row that only carries
+    // the words in its search text. Stable inside each tier, so nothing else moves.
+    if (q) {
+      var tier8988 = [[], [], []];
+      shown.forEach(function (it8988) {
+        var lab8988 = fold6009(it8988.label);
+        var at8988 = lab8988.indexOf(q);
+        tier8988[at8988 === 0 ? 0 : (at8988 > 0 ? 1 : 2)].push(it8988);
+      });
+      shown = tier8988[0].concat(tier8988[1], tier8988[2]);
+    }
     // Round 508 new 1: your own videos join the results (see the main closure block).
     var vids508 = [];
     if (q && window.__vpPalVideos508) { try { vids508 = window.__vpPalVideos508(q); } catch (e) { vids508 = []; } }
