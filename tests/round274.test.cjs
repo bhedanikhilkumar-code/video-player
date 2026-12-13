@@ -17,7 +17,11 @@ function definition(start, after) {
   return html.slice(i, j);
 }
 const listeners = {}, opened = [], messages = [];
-const win = { T: s => s, addEventListener: (name, fn) => { listeners[name] = fn; }, toast: s => messages.push(s) };
+// Round 9064 sends a failed open through window.toastFail9064 rather than the plain toast the
+// drop path used when this test was written, so the stub carries it and it records into the same
+// messages list. What the test asserts - one notice for an all-invalid drop, none otherwise - is
+// unchanged.
+const win = { T: s => s, addEventListener: (name, fn) => { listeners[name] = fn; }, toast: s => messages.push(s), toastFail9064: s => messages.push(s) };
 const env = vm.createContext({ window: win, T: win.T, toast: win.toast, document: {}, URL,
   replaceQueue8862: (list, skipped) => opened.push({ list: Array.from(list), skipped }) });
 vm.runInContext(definition('window.__vpFileKey8857 = function', '\n') + '\n' +
