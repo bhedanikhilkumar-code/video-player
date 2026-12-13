@@ -69,6 +69,22 @@ require('./round538-harness.cjs')(async ({ p }) => {
   const saved = require('node:fs').readFileSync(await dl.path(), 'utf8');
   assert.match(saved, /NOTE vp-shift=2\.5/, 'and the saved file says the shift it carries: ' + JSON.stringify(saved.slice(0, 60)));
 
-  console.log('Round 9391: typed 12.3 -> ' + a.row.trim() + ' (cue ' + a.cue[1] + '), -3 -> ' + b.row.trim() + ', 999 -> ' + c.row.trim() + ', "abc" answered, Enter -> ' + e.row.trim() + ', saved note carries 2.5');
+  // Round 9392: a shift typed while a file is open moves the line on screen under the person's eyes, without them
+  // pressing anything else. Paused at 2.0 s the only cue (0.5-1.5 s) is not on screen; typed +1.0 it covers 1.5-2.5 s
+  // and the line must appear, with the row already reading the new number; typed +2.0 it must go again.
+  await p.evaluate(() => { const v = document.getElementById('lpVideo'); v.muted = true; v.pause(); v.currentTime = 2.0; });
+  await p.waitForTimeout(700);
+  const before = await p.evaluate(() => ({ hidden: document.getElementById('subOv314').hidden, row: document.getElementById('lpSubSyncVal').textContent }));
+  assert.equal(before.hidden, true, 'at 2.0 s with no shift the line is not on screen (' + JSON.stringify(before) + ')');
+  await type('1.0');
+  const shown = await p.evaluate(() => ({ hidden: document.getElementById('subOv314').hidden, text: document.getElementById('subOv314').textContent.trim(), row: document.getElementById('lpSubSyncVal').textContent }));
+  assert.equal(shown.hidden, false, 'typing +1.0 puts the line on screen without another press (' + JSON.stringify(shown) + ')');
+  assert.equal(shown.text, 'hello', 'the line is the cue that now covers this moment (' + shown.text + ')');
+  assert.equal(shown.row.trim(), '+1.0 s', 'and the row reads the new number already (' + shown.row.trim() + ')');
+  await type('2.0');
+  const gone = await p.evaluate(() => ({ hidden: document.getElementById('subOv314').hidden, row: document.getElementById('lpSubSyncVal').textContent }));
+  assert.equal(gone.hidden, true, 'typing +2.0 takes it off again (' + JSON.stringify(gone) + ')');
+
+  console.log('Round 9392: line shown/hidden under the eyes; round 9391: typed 12.3 -> ' + a.row.trim() + ' (cue ' + a.cue[1] + '), -3 -> ' + b.row.trim() + ', 999 -> ' + c.row.trim() + ', "abc" answered, Enter -> ' + e.row.trim() + ', saved note carries 2.5');
   process.exit(0);
 });
