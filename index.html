@@ -19367,9 +19367,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var kept = stored.filter(function (x) { var l = x.toLowerCase(); return rsBase467.indexOf(l) < 0 || lowLocal.indexOf(l) >= 0; });
     var merged = rsList.slice();
     kept.forEach(function (x) { if (lowLocal.indexOf(x.toLowerCase()) < 0) merged.push(x); });
-    rsList = merged.slice(0, 6);
+    // Round 9081: on a refused write, show the same searches that a reload would show.
+    var next9081 = merged.slice(0, 6), saved9081 = true;
+    try { localStorage.setItem(RS_KEY, JSON.stringify(next9081)); }
+    catch (e) { saved9081 = false; }
+    rsList = saved9081 ? next9081 : stored;
     rsBase467 = rsList.map(function (x) { return x.toLowerCase(); });
-    vpSafeSet475(RS_KEY, JSON.stringify(rsList));
+    return saved9081;
   }
   window.addEventListener("storage", function (e) {
     if (e.key !== RS_KEY && e.key !== null) return;
@@ -19429,7 +19433,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var low = q.toLowerCase(), prev = rsList.length ? String(rsList[0]).toLowerCase() : "";
     if (prev && low.indexOf(prev) === 0) rsList = rsList.slice(1);
     rsList = [q].concat(rsList.filter(function (x) { return x.toLowerCase() !== low; })).slice(0, 6);
-    rsSave(); rsRender();
+    if (!rsSave()) storageWarn();
+    rsRender();
   }
   var rsDeb = null;
   if (libSearch) {
@@ -19444,9 +19449,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // a plain toast, while every other Clear in the app (Watch later, favourites, history,
     // moments) offers Undo. It now shows an Undo toast that restores the exact list.
     if (rsClrBtn) rsClrBtn.addEventListener("click", function () {
-      var snapR = rsList.slice(); rsList = []; rsSave(); rsRender();
+      var snapR = rsList.slice(); rsList = [];
+      var cleared9081 = rsSave(); rsRender();
+      if (!cleared9081) { toastFail9064(T("Could not save. Device storage may be full.")); return; }
       if (!snapR.length) { toast(T("Recent searches cleared.")); return; }
-      toastUndo(T("Recent searches cleared."), function () { rsList = snapR; rsSave(); rsRender(); }, T("Recent searches restored."));
+      toastUndo(T("Recent searches cleared."), function () {
+        rsList = snapR;
+        var restored9081 = rsSave(); rsRender();
+        if (restored9081) toast(T("Recent searches restored."));
+        else toastFail9064(T("Could not save. Device storage may be full."));
+      });
     });
   }
   (window.__relang = window.__relang || []).push(rsRender);
