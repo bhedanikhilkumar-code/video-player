@@ -3658,6 +3658,31 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <div class="listen-actions"><a class="chip" href="#link">Choose a video</a></div>
       <details class="listen-trouble"><summary>Still stops when you lock your phone?</summary><p>In the YouTube app, check Settings &gt; Background &amp; Downloads &gt; Background Play. Make sure it is on and you're signed in to the right Premium account. Background play is not available in the Shorts player.</p><p><a href="https://support.google.com/youtube/answer/6308116" target="_blank" rel="noopener noreferrer">Read YouTube's official help &#8599;</a></p><p>Availability depends on YouTube, your membership and your device. This card is help only; it doesn't unlock background playback.</p></details>
     </section>
+    <script>
+    // Round 9399 (w2): the listening card's YOUR VIDEO line is written for YouTube links only, so with a file from the
+    // device playing it still read "No video selected yet. Load one above." - the card's own heading says YOUR VIDEO and
+    // the app has known the file's name since it was picked. It names the file now, and goes back to the empty sentence
+    // when nothing is loaded.
+    (function () {
+      if (window.vpTrAdd) window.vpTrAdd({
+        "Your file: {name}": ["\u0906\u092a\u0915\u0940 \u092b\u093c\u093e\u0907\u0932: {name}", "\u0aa4\u0aae\u0abe\u0ab0\u0ac0 \u0aab\u0abe\u0a87\u0ab2: {name}"]
+      });
+      // The card sits above the player in the document, so the video element is not there yet when this script runs.
+      function setup9399() {
+        var bv = document.getElementById("backgroundVideo"), lv = document.getElementById("lpVideo");
+        if (!bv || !lv) return;
+        function paintLocal9399() {
+          var nm = (lv.dataset && lv.dataset.fileName276) || "";
+          if (nm && (lv.currentSrc || lv.src)) bv.textContent = window.T("Your file: {name}").replace("{name}", nm);
+        }
+        lv.addEventListener("loadstart", paintLocal9399);
+        lv.addEventListener("emptied", paintLocal9399);
+        (window.__relang = window.__relang || []).push(paintLocal9399);
+        paintLocal9399();
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup9399); else setup9399();
+    })();
+    </script>
     <section id="dl" aria-labelledby="dlHeading">
       <h2 id="dlHeading">Downloader (non-YouTube sites)</h2>
       <div class="input-row">
