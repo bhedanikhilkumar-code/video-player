@@ -60,8 +60,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // plus every one of last month's days, so the count is built from the same arithmetic rather than
   // pinned to today's date. The rest of the line - the yesterday figure, the separator, the 320-wide
   // stacking - is unchanged.
+  // Round 9603: the usual-day figure is computed rather than pinned. Round 9043 made every duration
+  // line floor its minutes, so the average of this seed - 4 days at 1500 s and one at 600 s for every
+  // day of last month the line counts - reads 13 min where it read 14 while the card rounded. The
+  // arithmetic is the same; the expectation follows the rule the line prints by.
   const yDays = 4 + cut;
-  assert.equal(en.yest.text, 'Yesterday: 16 min \u00b7 usual day 14 min (' + yDays + ' days)', 'yesterday names the days behind its usual figure, got "' + en.yest.text + '"');
+  const usualMin = Math.floor(Math.floor((4 * 1500 + cut * 600) / yDays) / 60);
+  assert.equal(en.yest.text, 'Yesterday: 16 min \u00b7 usual day ' + usualMin + ' min (' + yDays + ' days)', 'yesterday names the days behind its usual figure, got "' + en.yest.text + '"');
   assert.equal(en.yest.sepsShown, 1, 'the yesterday dot shows again');
   assert.ok(/^Vs last month: [+-]?\d+% \u00b7 \w+ 1-\d+ \u00b7 \d+ (hr|min)/.test(en.cmp.text), 'vs last month reads exactly as before, got "' + en.cmp.text + '"');
   assert.equal(en.cmp.sepsShown, 2, 'both vs-last-month dots show again');
