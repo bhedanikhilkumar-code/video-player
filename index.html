@@ -77119,6 +77119,33 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (ytOpen) return say("No subtitle file is loaded here, and this app cannot see whether the video has captions of its own. Turn CC on and check.");
     return say("Load a video first, then add its subtitles.");
   };
+  // Round 9424 (w2): "captions too small" is a person saying the text is hard to read, and it returned no rows at
+  // all. Two size controls can be the answer - the size of a subtitle file's line, and the size of the video's own
+  // captions - so one row reads which of them is on screen and names it, the same way the "not showing" row above
+  // does, instead of offering both and making the person guess. When an own subtitle file is on screen over the
+  // video's captions, the row says which of the two is the one they are looking at.
+  if (window.vpTrAdd) window.vpTrAdd({
+    "Captions too small": ["कैप्शन बहुत छोटे हैं", "કૅપ્શન બહુ નાના છે"],
+    "The subtitles here are the file you loaded. Subtitle size in the Subtitles panel sets how big they are.": ["यहां सबटाइटल आपकी लोड की फ़ाइल के हैं. सबटाइटल पैनल में सबटाइटल का आकार तय करता है कि वे कितने बड़े दिखें.", "અહીં સબટાઇટલ તમારી લોડ કરેલી ફાઇલના છે. સબટાઇટલ પેનલમાં સબટાઇટલનું સાઇઝ નક્કી કરે છે કે તે કેટલા મોટા દેખાય."],
+    "Your own subtitle file is on screen over the video's captions. Own subtitle size sets how big that line is.": ["वीडियो के कैप्शन के ऊपर आपकी अपनी सबटाइटल फ़ाइल दिख रही है. अपने सबटाइटल का आकार उस लाइन का आकार तय करता है.", "વિડિયોના કૅપ્શનની ઉપર તમારી પોતાની સબટાઇટલ ફાઇલ દેખાય છે. પોતાના સબટાઇટલનું સાઇઝ એ લાઇનનું સાઇઝ નક્કી કરે છે."],
+    "Your own subtitle file is showing. Own subtitle size sets how big its line is.": ["आपकी अपनी सबटाइटल फ़ाइल दिख रही है. अपने सबटाइटल का आकार उसकी लाइन का आकार तय करता है.", "તમારી પોતાની સબટાઇટલ ફાઇલ દેખાય છે. પોતાના સબટાઇટલનું સાઇઝ તેની લાઇનનું સાઇઝ નક્કી કરે છે."],
+    "The video's own captions are showing. Caption size sets how big they are.": ["वीडियो के अपने कैप्शन दिख रहे हैं. कैप्शन का आकार तय करता है कि वे कितने बड़े दिखें.", "વિડિયોના પોતાના કૅપ્શન દેખાય છે. કૅપ્શનનું સાઇઝ નક્કી કરે છે કે તે કેટલા મોટા દેખાય."],
+    "Nothing is on screen to size yet. Turn CC on for the video's own captions, or load a subtitle file.": ["अभी स्क्रीन पर आकार देने के लिए कुछ नहीं है. वीडियो के अपने कैप्शन के लिए CC चालू करें, या सबटाइटल फ़ाइल लोड करें.", "અત્યારે સ્ક્રીન પર સાઇઝ આપવા માટે કંઈ નથી. વિડિયોના પોતાના કૅપ્શન માટે CC ચાલુ કરો, અથવા સબટાઇટલ ફાઇલ લોડ કરો."]
+  });
+  window.__vpSizeWhy9424 = function () {
+    var say = function (k) { toast(T(k), 4600); };
+    var v = document.getElementById("lpVideo");
+    var hasTrack = !!(v && v.querySelector("track"));
+    var ownLoaded = !!(window.__vpOwnLoaded8205 && window.__vpOwnLoaded8205());
+    var ownShown = !(window.__vpOwnShown314 && window.__vpOwnShown314() === false);
+    var ccBtn = document.getElementById("ccBtn");
+    var ccOn = !!(ccBtn && ccBtn.getAttribute("aria-pressed") === "true");
+    if (hasTrack) return say("The subtitles here are the file you loaded. Subtitle size in the Subtitles panel sets how big they are.");
+    if (ownLoaded && ownShown && ccOn) return say("Your own subtitle file is on screen over the video's captions. Own subtitle size sets how big that line is.");
+    if (ownLoaded && ownShown) return say("Your own subtitle file is showing. Own subtitle size sets how big its line is.");
+    if (ccOn) return say("The video's own captions are showing. Caption size sets how big they are.");
+    return say("Nothing is on screen to size yet. Turn CC on for the video's own captions, or load a subtitle file.");
+  };
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
     if (!f) return;
@@ -82535,6 +82562,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         // Round 145 (Toast spring): pop a real toast as the demo (see favCtlJump).
         if (sel === "#vpToast") { if (window.toast) window.toast(T("Toast spring") + " \u00b7 " + T("Toast timer line")); return; }
         if (sel === "#vpSubWhy9416") { if (window.__vpSubWhy9416) window.__vpSubWhy9416(); return; }
+        if (sel === "#vpSizeWhy9424") { if (window.__vpSizeWhy9424) window.__vpSizeWhy9424(); return; }
         if (sel === "#vpAskBg") { if (window.vpConfirm) window.vpConfirm(T("Glass dialogs"), T("Got it")); return; }
     if (sel === "#vpBreak") { if (window.__vpRestCardDemo) window.__vpRestCardDemo(); return; }
     if (sel === "#tourReplayBtn") { var tb = document.getElementById("tourReplayBtn"); if (tb) tb.click(); return; }
@@ -84402,6 +84430,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       ["Save corrected subtitles", "save corrected subtitles srt download fixed sync shifted timing own subtitle file keep corrected", "#subSaveBtn316"],
       ["Copy the spoken line", "copy spoken line subtitle current text quote film clipboard what did they say", "#subLineBtn316"],
       ["Subtitles not showing", "subtitles not showing captions not showing no subtitles no captions subtitle missing captions missing text not appearing blank screen cc not working why no subtitles troubleshoot", "#vpSubWhy9416"],
+      ["Captions too small", "captions too small subtitles too small subtitle text too small caption text too small text too small hard to read subtitles cannot read subtitles can not read captions cannot read captions unreadable subtitles tiny captions too tiny subtitle text hard to read", "#vpSizeWhy9424"],
       ["Speed suggestion for long videos", "speed suggestion long video hour lecture movie watch faster 1.25x 1.5x 2x offer prompt save time", "#ctl-speed"],
       ["Scan a QR code", "scan qr code camera open shared link from another device phone point reader", "#qrScanBtn311"],
       ["Snooze the alarm", "snooze daily alarm ten more minutes ring again later morning postpone", "#alarmSnoozeBtn311"],
