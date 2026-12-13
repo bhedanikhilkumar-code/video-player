@@ -54034,6 +54034,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // them translated, the rule round 314 fix 1 settled).
   Object.assign(TR_MSG, {
     "💾 Save as .srt": ["💾 .srt सेव करें", "💾 .srt સેવ કરો"],
+    "Save the subtitles as a .srt file with the timing shift baked into the cue times - a .srt file has no place to write the shift down.": ["\u0938\u092c\u091f\u093e\u0907\u091f\u0932 \u0915\u094b .srt \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902, \u091f\u093e\u0907\u092e\u093f\u0902\u0917 \u0936\u093f\u095e\u093c\u094d\u091f \u0915\u094d\u0930\u0915\u0947 \u0938\u092e\u092f \u092e\u0947\u0902 \u0939\u0940 \u0939\u094b\u0924\u093e \u0939\u0948 - .srt \u092e\u0947\u0902 \u0936\u093f\u095e\u093c\u094d\u091f \u0932\u093f\u0916\u0928\u0947 \u0915\u0940 \u091c\u0917\u0939 \u0928\u0939\u0940\u0902 \u0939\u0948.", "\u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2 .srt \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0acb, \u0a9f\u0abe\u0a87\u0aae\u0abf\u0a82\u0a97 \u0ab6\u0abf\u0aab\u0acd\u0a9f \u0ab8\u0aae\u0aaf\u0aa8\u0ac0 \u0a85\u0a82\u0aa6\u0ab0 \u0a9c \u0a9b\u0ac7 - .srt \u0aae\u0abe\u0a82 \u0ab6\u0abf\u0aab\u0acd\u0a9f \u0ab2\u0a96\u0ab5\u0abe\u0aa8\u0ac0 \u0a9c\u0a97\u0acd\u0aaf\u0abe \u0aa8\u0aa5\u0ac0."],
     "Save corrected subtitles as .srt": ["ठीक की हुई सबटाइटल .srt सेव करें", "ઠીક કરેલી સબટાઇટલ .srt સેવ કરો"],
     "Downloads this video's subtitle file with your timing shifts applied.": ["इस वीडियो की सबटाइटल फ़ाइल आपके टाइमिंग बदलावों के साथ डाउनलोड करता है.", "આ વીડિયોની સબટાઇટલ ફાઇલ તમારા ટાઇમિંગ ફેરફારો સાથે ડાઉનલોડ કરે છે."],
     "Corrected subtitles saved.": ["ठीक की हुई सबटाइटल सेव हुई.", "ઠીક કરેલી સબટાઇટલ સેવ થઈ."],
@@ -88206,6 +88207,19 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
         msg.dataset.for = curVid; msg.textContent = loadedLine9152(store[curVid].name, cues.length) + noteLine9364;
         toast(loadedLine9152(store[curVid].name, cues.length) + noteLine9364);
       }
+      // Round 9366 (w2): a .srt file cannot say what shift is baked into it, so this device remembers the hash of
+      // what it wrote. A file that matches comes in at the timing it was saved with, and the row says the same
+      // sentence the .vtt note earns - the person does not need to know which of the two told the app.
+      else if (window.__vpSrtFromApp9366) {
+        var wantName9366 = store[curVid] && store[curVid].name;
+        window.__vpSrtFromApp9366(text314).then(function (off9366) {
+          if (off9366 === null || !store[curVid] || store[curVid].name !== wantName9366) return;
+          store[curVid].off = 0; paint();
+          var line9366 = " " + T("This file already carries the timing saved in it, so the shift is at zero.") + " (" + (off9366 > 0 ? "+" : "") + off9366.toFixed(1) + " s)";
+          msg.dataset.for = curVid; msg.textContent = loadedLine9152(store[curVid].name, store[curVid].cues.length) + line9366;
+          toast(loadedLine9152(store[curVid].name, store[curVid].cues.length) + line9366);
+        }).catch(function () {});
+      }
     };
     rd.onerror = function () { refuse314 = "File could not be read."; msg.dataset.for = ""; msg.textContent = T(refuse314); toast(T(refuse314)); };
     rd.readAsArrayBuffer(f);
@@ -88219,6 +88233,41 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   // 00:00:00,000", a cue of no length, which most players drop and some readers choke on. A cue that ends
   // at or before zero is gone from the video entirely; it is left out of the file now, and a cue that
   // straddles zero keeps its start at zero. The numbering follows what is left.
+  // Round 9366 (w2): .srt has no comment syntax, so a shifted .srt cannot say inside itself that its timing is
+  // baked in the way the .vtt note does (round 9364). The app keeps the fact on this device instead: the content
+  // hash of the file it wrote, with the shift it wrote at. A hash, not the name - a name is a presentation detail
+  // that anyone can change, and it was already rejected once for that. On load, a file whose hash matches one this
+  // app wrote is taken as it is, and the row says so. The .vtt note stays: it travels with the file, which a hash
+  // kept here cannot.
+  var SRTW9366 = "vp-srtwritten.v1";
+  function hash9366(text) {
+    try {
+      if (typeof crypto === "undefined" || !crypto.subtle || !crypto.subtle.digest) return Promise.resolve(null);
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text))).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+      });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function store9366() { try { var o = JSON.parse(localStorage.getItem(SRTW9366) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  window.__vpSrtWritten9366 = function (text, off) {
+    if (typeof off !== "number" || !isFinite(off) || !off) return Promise.resolve(null);
+    return hash9366(text).then(function (h) {
+      if (!h) return null;
+      var o = store9366(); o[h] = Math.round(off * 10) / 10;
+      var keys = Object.keys(o);
+      // The store keeps the last 24 files this app wrote; older entries fall off so it cannot grow without end.
+      if (keys.length > 24) keys.slice(0, keys.length - 24).forEach(function (k) { delete o[k]; });
+      try { localStorage.setItem(SRTW9366, JSON.stringify(o)); } catch (e) {}
+      return o[h];
+    }).catch(function () { return null; });
+  };
+  window.__vpSrtFromApp9366 = function (text) {
+    return hash9366(text).then(function (h) {
+      if (!h) return null;
+      var o = store9366();
+      return typeof o[h] === "number" ? o[h] : null;
+    }).catch(function () { return null; });
+  };
   function cues8150(en) {
     var out = [];
     en.cues.forEach(function (c) {
@@ -88239,6 +88288,8 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     // as the characters "&amp;" and "&lt;" - correct in the .vtt chip beside it, wrong in this file, where every
     // other player shows them as typed. The line is decoded here and only here.
     var out = cues8150(en).map(function (c, i) { return (i + 1) + "\n" + stamp316(c.s) + " --> " + stamp316(c.e) + "\n" + cueText9226(c.t); }).join("\n\n") + "\n";
+    // Round 9366 (w2): record what was written, so this device can recognise its own file when it is loaded back.
+    if (en.off && window.__vpSrtWritten9366) window.__vpSrtWritten9366(out, en.off);
     var blob = new Blob([out], { type: "text/srt" });
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
     // Round 8105 fix (w2): every save was called "subtitles-corrected.srt", so a second save at a
@@ -88293,7 +88344,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   (window.__relang = window.__relang || []).push(function () {
     if (sameHint316) sameHint316.textContent = T("Both save chips write the same cues with the same timing - the own subtitle row as .srt, the sync row as .vtt.");
     if (lineBtn316) { lineBtn316.textContent = T("📋 Copy line"); lineBtn316.setAttribute("aria-label", T("Copy the subtitle line on screen")); }
-    if (saveBtn316) { saveBtn316.textContent = T("💾 Save as .srt"); saveBtn316.setAttribute("aria-label", T("Save the subtitles as a .srt file with the timing shift applied.")); saveBtn316.title = T("Save the subtitles as a .srt file with the timing shift applied."); }
+    if (saveBtn316) { saveBtn316.textContent = T("💾 Save as .srt"); saveBtn316.setAttribute("aria-label", T("Save the subtitles as a .srt file with the timing shift baked into the cue times - a .srt file has no place to write the shift down.")); saveBtn316.title = T("Save the subtitles as a .srt file with the timing shift baked into the cue times - a .srt file has no place to write the shift down."); }
   });
   paint();
 })();
