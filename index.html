@@ -5332,6 +5332,28 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // caption search each folded both sides; the shortcut sheet's finder did not, so one word found
   // 24 rows in one box and none in the other. One fold now, and all three finders ask it.
   window.__vpFoldHi = function (t) { return String(t || "").toLowerCase().replace(/[\u0901\u0902\u093C\u0A81\u0A82\u0ABC\u200C\u200D]/g, ""); };
+  // Round 9527 (w2): the palette indexes card titles as the page draws them, and a reader who knows the English
+  // title - from a screenshot, from a friend - typed it and got nothing while the card sat on screen in Hindi.
+  // Measured before this: on a Hindi page "Favourites duel", "Handout options", "Trends", "Goals" and "Subtitle
+  // workbench" each returned no rows. Every one of those translations comes from TR_MSG, so the way back is built
+  // from TR_MSG too and cannot drift from it. Two English titles can translate to the same drawn string, so the
+  // table keeps a list per string and the caller gets every English candidate, not whichever was written last.
+  var revMsg9527 = null;
+  window.__vpEnglishFromDrawn9527 = function (drawn) {
+    if (!revMsg9527) {
+      revMsg9527 = {};
+      Object.keys(TR_MSG).forEach(function (k) {
+        var v = TR_MSG[k]; if (!v) return;
+        [v[0], v[1]].forEach(function (s) {
+          if (!s) return;
+          var key = window.__vpFoldHi(s);
+          var list = revMsg9527[key] || (revMsg9527[key] = []);
+          if (list.indexOf(k) < 0) list.push(k);
+        });
+      });
+    }
+    return (revMsg9527[window.__vpFoldHi(drawn)] || []).join(" ");
+  };
   // Round 9200 (w2): one sentence cannot serve every count in Hindi or Gujarati - a count of one put a plural
   // after it ("1 મળ્યા", "1 मिले"), and the same line with the plural in it reads wrong for eight. A count line
   // asks for its sentence by count and gets the one that agrees, so the next line that needs this asks for it
@@ -86630,6 +86652,16 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         if (!t || t.length < 3 || t.length > 80) return;
         if (simpleOn && d.offsetParent === null) return;
         var en = (s.getAttribute && s.getAttribute("data-en5975")) || "";
+        if (!en && window.__vpEnglishFromDrawn9527) {
+          en = window.__vpEnglishFromDrawn9527(t);
+          // A title that carries state ("Manage app storage (4 entries · 4.1 KB)") has no translation of its own,
+          // so the English comes from the title without the trailing bracket - as a keyword only. The label stays
+          // exactly as drawn, which is the guarantee round 9526 made.
+          if (!en) {
+            var bare9527 = t.replace(/\s*\([^)]*\)\s*$/, "").trim();
+            if (bare9527 && bare9527 !== t) en = window.__vpEnglishFromDrawn9527(bare9527);
+          }
+        }
         out.push({ label: t, kw: t + (en ? " " + en : ""), group: "Cards", key: "cardtitle:" + d.id, run: jump("#" + d.id) });
       });
     })();
