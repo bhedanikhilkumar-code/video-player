@@ -13,7 +13,12 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     // Round 9029: same as round 3441 - the play count now reads "60 YouTube बार", so the word after the
     // number is the source, not the count. The regex that expected the count word to sit against the
     // separator returned null and the test crashed instead of reporting.
-    const word = r.tot.match(/YouTube (\S+)/)[1];
+    // Round 9030: this used to index the match straight away, so a total line it did not recognise threw
+    // "Cannot read properties of null" - a crash that reads like a broken page and tells the next person
+    // nothing. It names what it looked for and what it found, the way round 3441 fails.
+    const src = r.tot.match(/YouTube (\S+)/);
+    assert.ok(src, lang + ' total line names the source of its play count ("YouTube <count word>"), got ' + JSON.stringify(r.tot));
+    const word = src[1];
     assert.ok(r.rows.every((t) => !/\dx\b/.test(t)), lang + ' rows must not use "Nx", got ' + JSON.stringify(r.rows));
     assert.ok(r.rows[0].includes('12 ' + word), lang + ' row reuses the total line word "' + word + '", got ' + JSON.stringify(r.rows));
   }
