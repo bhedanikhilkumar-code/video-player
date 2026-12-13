@@ -83752,7 +83752,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // later, the readout, Reset and Save synced subtitles - was not in the finder. Searching "subtitle
       // timing" or "out of sync" found nothing at all, though F6 to F9 do the same work from the
       // keyboard. It reuses the row's own label, so no new string.
-      ["Subtitle sync (timing)", "subtitle timing sync shift earlier later offset align out of sync cues local video f6 f7 f8 f9", "#lpSubSync"],
+      // Round 9411 (w2): the finder matches a phrase by substring, and this entry held single words - so "subtitle timing"
+      // found it and "subtitle shift", "sync subtitles", "subtitle offset", "subtitles earlier" and "subtitles later" found
+      // nothing at all, which are the phrases a person with out-of-sync subtitles types. The phrases are here now.
+      ["Subtitle sync (timing)", "subtitle timing subtitle shift shift subtitles sync subtitles subtitle offset subtitles earlier subtitles later subtitles out of sync out of sync timing offset align cues local video f6 f7 f8 f9", "#lpSubSync"],
       // Round 9409 (w2): round 9391 added a box to type the exact shift, and nothing named it here - searching "type the
       // timing" or "12.3" found the row but never the thing that takes the number. The finder is how a person discovers a
       // control they have not used, so a new control that is not in it is one most people will not find.
