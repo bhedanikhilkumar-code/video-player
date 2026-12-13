@@ -11276,6 +11276,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (sel === "#vpAskBg") { if (window.vpConfirm) window.vpConfirm(T("Glass dialogs"), T("Got it")); return; }
     if (sel === "#vpBreak") { if (window.__vpRestCardDemo) window.__vpRestCardDemo(); return; }
     if (sel === "#tourReplayBtn") { var tb = document.getElementById("tourReplayBtn"); if (tb) tb.click(); return; }
+    // Round 9426 (w2): two rows added this morning answer with a sentence instead of jumping to a control - the
+    // subtitles-not-showing answer and the captions-too-small answer. The feature finder learned both selectors
+    // when they were added; this copy of the same jump, which the What's new card taps, did not, so its rows for
+    // those two features found no element and said "This one shows up only when it can be used." - the same fault
+    // in the same place as rounds 145, 189 and 354.
+    if (sel === "#vpSubWhy9416") { if (window.__vpSubWhy9416) window.__vpSubWhy9416(); return; }
+    if (sel === "#vpSizeWhy9424") { if (window.__vpSizeWhy9424) window.__vpSizeWhy9424(); return; }
     var el = null; try { el = document.querySelector(sel); } catch (e) {}
     // Round 354 fix 1: a target that is not in the page at all (the Startup self-check
     // banner on a healthy start, the Watch later fold row before the list passes 30)
@@ -47297,6 +47304,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       wnewRender();
     } catch (e) {}
   };
+  // Round 9425 (w2): pass the round the entry came from as `order`. An entry that declares nothing sorts after
+  // every declared one, so a new feature that skips it looks like the card forgot it - declare the number.
   window.__vpWnew283 = function (name, sel, order) {
     try {
       for (var wi = WNEW.length - 1; wi >= 0; wi--) { if (WNEW[wi] && WNEW[wi][0] === name) WNEW.splice(wi, 1); }
