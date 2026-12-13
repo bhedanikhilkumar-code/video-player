@@ -5396,7 +5396,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     toastEl.classList.remove("show");
     // Round 9263: a note that was waiting takes the stage now, so a burst of notes is read one after another
     // instead of only the last one being seen. Focus is left to the note that takes over - it keeps its own
-    // close button, and a note carrying a live Undo never waits in the queue in the first place.
+    // close button, and since round 9283 a note carrying a live Undo holds the screen: the next note waits behind it.
     if (toastQueue9263.length) { toastNext9263(); return; }
     if (!toastEl.contains(document.activeElement)) return;
     var back = toastEl._back3449;
@@ -5426,8 +5426,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // landed on the same element in the same task, so the sentence a person needed was never on screen at all:
   // measured, the element held the queue's note and the drill's was gone. Notes wait their turn now - one at a
   // time, each for its own time, in the order they were painted, so the first one painted is the first one seen.
-  // A note carrying a live Undo still replaces at once (round 165: an Undo belongs to the newest action and has
-  // to stay reachable), and toastUndo paints at once for the same reason. The queue is capped, and a full queue
+  // Round 9283 (w2): a note carrying a live Undo no longer replaces at once - it holds the screen for its own
+  // ten seconds and the next note queues behind it, so a chip never sits under words it does not describe. That
+  // reverses round 165, which carried the chip forward so it stayed reachable; it is reachable either way. The queue is capped, and a full queue
   // drops the oldest note that is only a mechanical confirmation - never one that names a consequence.
   var toastQueue9263 = [], TOAST_CAP9263 = 3;
   function toastDropOldest9263() {
@@ -5437,8 +5438,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function toast(msg, ms, opts) {
     if (!msg) return;
     var keep = !!(opts && opts.keep), now = !!(opts && opts.now), kind = (opts && opts.kind) || "";
-    var liveUndo = toastEl && toastEl.classList.contains("show") && toastHasUndo9263;
-    if (!now && !liveUndo && toastEl && toastEl.classList.contains("show")) {
+    // Round 9283 (w2): a live Undo no longer jumps the queue. It used to, and the note that jumped in carried the
+    // chip with it, so an Undo that restores a list sat under "Audio, 1x". The Undo note keeps the screen for its
+    // own ten seconds and the new note waits its turn; the chip is reachable the whole time.
+    if (!now && toastEl && toastEl.classList.contains("show")) {
       // Round 9281 (w2): the queue made a run of help keys read one press late - H, E, I then T showed each answer
       // after the next press, so a person asking three questions about the same file read three answers to the
       // previous question. A note of the same kind as the one on screen now replaces it in place and restarts its
@@ -5516,13 +5519,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // rides onto the new toast instead of dying with the old text, and a carried
     // Undo keeps the note up at least six seconds so the button stays reachable.
     // A used Undo removes itself first, so it never carries.
+    // Round 9283 (w2): this reverses round 165 on purpose. 165 carried a live Undo chip onto whatever note came next
+    // so it stayed reachable, and that part worked - but the chip ended up under words it does not describe. A chip
+    // under "Audio, 1x" that undoes a list save is a button that lies, which is worse than one that is late. A chip
+    // never outlives the note it was created for. Round 207's offer chips still hand themselves back so they can be
+    // shown again on a later visit.
     var carry = [];
     if (toastEl.classList.contains("show")) {
-      carry = Array.prototype.slice.call(toastEl.querySelectorAll(".vp-undo"));
-      // Round 207 fix: a one-time offer chip (the Low-end "Turn on") is not an Undo and belongs to its own text. It used to
-      // ride onto the next note, so "Vinyl look on" showed a Turn on button that switched Low-end mode on. An offer that
-      // is replaced before it was used is handed back (its flag reset) so it can be shown again on a later visit.
-      carry = carry.filter(function (cb) { if (!cb.classList.contains("vp-offer")) return true; if (typeof cb._displaced === "function") cb._displaced(); return false; });
+      Array.prototype.slice.call(toastEl.querySelectorAll(".vp-offer")).forEach(function (cb) { if (typeof cb._displaced === "function") cb._displaced(); });
     }
     var text3391 = document.createElement("span");
     text3391.className = "vp-toast-text3391";
@@ -5530,7 +5534,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     toastEl.replaceChildren(text3391);
     toastEl._undo = null;
     carry.forEach(function (cb) { toastEl.appendChild(cb); });
-    toastHasUndo9263 = carry.length > 0;
+    toastHasUndo9263 = false;
     toastEl._undo = carry[0] || null;
     if (toastClose) toastEl.appendChild(toastClose);
     // Round 145 (Toast spring): re-adding .show with a forced reflow restarts the
