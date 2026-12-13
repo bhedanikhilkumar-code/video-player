@@ -5741,6 +5741,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // still waits its turn exactly as before (round 3287). Use this helper for every failure note - the toast
   // cannot tell a failure from a confirmation on its own, and matching the words would have to match in
   // three languages. Do not turn a failure back into a queued note: the queue is for things that can wait.
+  // A refusal is a failure too, and it belongs here: a refusal tells the person why the thing they just
+  // pressed did not happen, and that reason is only useful at the moment they pressed it. Phrasing does not
+  // decide it and neither does where it is raised - "Load a video first." and "Nothing to copy yet." are
+  // refusals, "Files sorted by date, newest first." is a confirmation and stays in the queue, and a state
+  // the person did not ask for ("No notes yet." on a card they just opened) is not a refusal either.
   function toastFail9064(msg, ms) { try { toast(msg, ms, { fail: true }); } catch (e) {} }
   window.toastFail9064 = toastFail9064;
   window.toastUndo = toastUndo;
@@ -6309,7 +6314,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var i = findIn(lib.later, id);
     // Round 258 fix: Watch later has no room past 50 and the next load cut the list back to 50,
     // so the 51st save looked fine and the oldest saved video vanished at the next open.
-    if (i < 0 && lib.later.length >= 50) { toast(T("Watch later is full (50 videos). Remove one first.")); return; }
+    if (i < 0 && lib.later.length >= 50) { window.toastFail9064(T("Watch later is full (50 videos). Remove one first.")); return; }
     var snapLat8267 = lib.later.slice();
     if (i >= 0) lib.later.splice(i, 1); else lib.later.unshift({ id: id, title: titleFor(id), ts: Date.now() });
     var okLat8267 = saveLib(); renderLib();
@@ -7221,7 +7226,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function queueRowAction() {
     return { label: "\u2795", aria: function () { return T("Add to queue"); }, cls: "q-add-chip", fn: function (item) {
       if (findIn(lib.queue, item.id) >= 0) { toast(T("Already in the queue")); return; }
-      if (lib.queue.length >= 50) { toast(T("The queue is full (50 videos).")); return; }
+      if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full (50 videos).")); return; }
       // Round 7379 fix: the row was rebuilt as {id, title}, so a pinned favourite or Watch later video arrived in the
       // queue unpinned and the queue's own clean-up chips (Drop 30+ min, Dedupe, Keep next 10) could remove it. The
       // pin and note travel with the row now.
@@ -7396,7 +7401,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
   var watchedBtn = $("watchedBtn");
   if (watchedBtn) watchedBtn.addEventListener("click", function () {
-    if (!curId) { toast(T("Load a video first.")); return; }
+    if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
     var hi = findIn(lib.hist, curId);
     if (hi >= 0 && lib.hist[hi].done) {
       lib.hist[hi].done = false;
@@ -7467,7 +7472,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       toast(T("Surprise! Playing: ") + (pick.title || pick.id));
     });
     $("vpEndedLater").addEventListener("click", function () {
-      if (!lib.later.length) { toast(T("Nothing in Watch later yet.")); return; }
+      if (!lib.later.length) { window.toastFail9064(T("Nothing in Watch later yet.")); return; }
       endedCardHide();
       var pick = lib.later[0];
       linkInput.value = "https://youtu.be/" + pick.id; loadBtn.click();
@@ -7567,13 +7572,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   if (laterTxtBtn) laterTxtBtn.addEventListener("click", function () {
     // Round 228 fix: the text file listed raw lib.later - filtered-out and view-sorted rows
     // came out different from the card. It now saves the same visible list the card shows.
-    if (!lib.later.length) { toast(T("Nothing in Watch later yet.")); return; }
+    if (!lib.later.length) { window.toastFail9064(T("Nothing in Watch later yet.")); return; }
     // Round 7366 fix: the guard above reads the stored list, but the file is built from the filtered view, so a
     // filter hiding every row (Only unwatched, Hide shorts, a length filter) downloaded an empty file while the
     // toast still said Watch later was saved. The view itself is checked now.
     // Round 5643: same for Watch later - the search narrows the file now too.
     var lv7366 = libSearchNarrow5638(laterView(), laterList);
-    if (!lv7366.length) { toast(T("Nothing to save - the filters hide every video in Watch later.")); return; }
+    if (!lv7366.length) { window.toastFail9064(T("Nothing to save - the filters hide every video in Watch later.")); return; }
     var text = lv7366.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n";
     try {
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-watch-later.txt";
@@ -7634,10 +7639,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // so the backlog cleans up after a watching run. Undo brings the whole list back.
   var laterClrWBtn = $("laterClrWBtn");
   if (laterClrWBtn) laterClrWBtn.addEventListener("click", function () {
-    if (!lib.later.length) { toast(T("Nothing in Watch later yet.")); return; }
+    if (!lib.later.length) { window.toastFail9064(T("Nothing in Watch later yet.")); return; }
     var kept = [], nW = 0, pinKept7451 = 0;
     lib.later.forEach(function (it) { if (it.pin === true) { pinKept7451++; kept.push(it); return; } var hi = findIn(lib.hist, it.id); if (hi >= 0 && lib.hist[hi].done === true) nW++; else kept.push(it); });
-    if (!nW) { toast(T("No watched videos in Watch later.") + (pinKept7451 ? " \u00b7 " + pinKept7451 + " " + T("pinned videos were kept") : "")); return; }
+    if (!nW) { window.toastFail9064(T("No watched videos in Watch later.") + (pinKept7451 ? " \u00b7 " + pinKept7451 + " " + T("pinned videos were kept") : "")); return; }
     var snapLW = lib.later.slice();
     lib.later = kept; var okLib7438_1 = saveLib(); renderLib();
     if (okLib7438_1 !== false) toastUndo((nW === 1 ? T("1 watched video removed") : nW + " " + T("watched videos removed")) + (pinKept7451 ? " \u00b7 " + pinKept7451 + " " + T("pinned videos were kept") : ""), function () { lib.later = snapLW; saveLib(); renderLib(); }, T("Watch later list restored"));
@@ -7648,7 +7653,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   if (laterTrimBtn) laterTrimBtn.addEventListener("click", function () {
     var cutoff = Date.now() - 30 * 864e5, kept = [], nOld = 0;
     lib.later.forEach(function (it) { if (it.ts > 0 && it.ts < cutoff && !it.pin && !laterSnoozed(it)) nOld++; else kept.push(it); });
-    if (!nOld) { toast(T("Nothing parked over 30 days.")); return; }
+    if (!nOld) { window.toastFail9064(T("Nothing parked over 30 days.")); return; }
     var snapLT = lib.later.slice();
     lib.later = kept; var okLib7438_3 = saveLib(); renderLib();
     if (okLib7438_3 !== false) toastUndo(nOld === 1 ? T("1 old video removed") : nOld + " " + T("old videos removed"), function () { lib.later = snapLT; saveLib(); renderLib(); }, T("Watch later list restored"));
@@ -8038,11 +8043,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   (window.__relang = window.__relang || []).push(favClrWPaint);
   favClrWPaint();
   if (favClrWBtn) favClrWBtn.addEventListener("click", function () {
-    if (!lib.favs.length) { toast(T("No favourites yet. Load a video and tap Add to favourites.")); return; }
+    if (!lib.favs.length) { window.toastFail9064(T("No favourites yet. Load a video and tap Add to favourites.")); return; }
     var kept = [], nW = 0, pinKept7452 = 0;
     lib.favs.forEach(function (it) { if (it.pin === true) { pinKept7452++; kept.push(it); return; } var hi = findIn(lib.hist, it.id); if (it.done === true || (hi >= 0 && lib.hist[hi].done === true)) nW++; else kept.push(it); });
     var pinSuffix7452 = pinKept7452 ? " \u00b7 " + pinKept7452 + " " + T("pinned videos were kept") : "";
-    if (!nW) { toast(T("No watched videos in favourites.") + pinSuffix7452); return; }
+    if (!nW) { window.toastFail9064(T("No watched videos in favourites.") + pinSuffix7452); return; }
     var snapFW = lib.favs.slice();
     lib.favs = kept; var okLib7438_2 = saveLib(); renderLib();
     if (okLib7438_2 !== false) toastUndo(nW === 1 ? T("1 watched video removed") + pinSuffix7452 : nW + " " + T("watched videos removed") + pinSuffix7452, function () { lib.favs = snapFW; saveLib(); renderLib(); }, T("Favourites restored"));
@@ -8061,7 +8066,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
   var favClearBtn = $("favClearBtn");
   if (favClearBtn) favClearBtn.addEventListener("click", function () {
-    if (!lib.favs.length) { toast(T("No favourites yet. Load a video and tap Add to favourites.")); return; }
+    if (!lib.favs.length) { window.toastFail9064(T("No favourites yet. Load a video and tap Add to favourites.")); return; }
     var snapF = lib.favs.slice();
     // Round 7392 fix: a pinned favourite went with the Clear too, without a word, while every other bulk clean-up in
     // the app protects a pin. The wipe stays (Clear means clear); the toast names the pinned rows that went.
@@ -8545,7 +8550,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
   var laterSurpriseBtn = $("laterSurpriseBtn");
   if (laterSurpriseBtn) laterSurpriseBtn.addEventListener("click", function () {
-    if (!lib.later.length) { toast(T("Nothing saved in Watch later yet.")); return; }
+    if (!lib.later.length) { window.toastFail9064(T("Nothing saved in Watch later yet.")); return; }
     var done = {}; lib.hist.forEach(function (h) { if (h && h.id && h.done) done[h.id] = 1; });
     var pool = lib.later.filter(function (x) { return x && x.id && x.id !== curId && !done[x.id] && !neverHas316(x.id); });
     if (!pool.length) pool = lib.later.filter(function (x) { return x && x.id && x.id !== curId && !neverHas316(x.id); });
@@ -8647,7 +8652,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 7391 fix: this wiped a pinned (kept) history row too, while Clear this day, Remove older and Remove
     // quick opens all leave one alone. Pinned rows stay and the toast says how many were kept.
     var kept7391 = snap.filter(function (x) { return x && x.keep320 === true; });
-    if (snap.length && kept7391.length === snap.length) { toast(T("Every row in history is pinned - unpin one first.")); return; }
+    if (snap.length && kept7391.length === snap.length) { window.toastFail9064(T("Every row in history is pinned - unpin one first.")); return; }
     lib.hist = kept7391.slice(); try { localStorage.removeItem("vp-resume.v1"); } catch(e) {} $("resumeBox").hidden = true; var okLib7433_4 = saveLib(); renderLib();
     if (snap.length) if (okLib7433_4 !== false) toastUndo(T("History cleared") + (kept7391.length ? " \u00b7 " + kept7391.length + " " + T("pinned videos were kept") : ""), function () {
       lib.hist = snap; saveLib();
@@ -8871,7 +8876,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // The qAfter spot IS the first upcoming row: clear from there, move the pointer with
     // its row when a pin keeps it, clear it when its row is cut, and let Undo restore it.
     var base = qPos >= 0 ? qPos + 1 : (qAfter >= 0 ? qAfter : -1);
-    if (base < 0 || base >= lib.queue.length) { toast(T("Nothing upcoming in the queue")); return; }
+    if (base < 0 || base >= lib.queue.length) { window.toastFail9064(T("Nothing upcoming in the queue")); return; }
     var snap = lib.queue.slice(), sp = qPos, sa = qAfter, qAfterNew = qAfter;
     // Round 297 new 3: pinned queue rows survive clean-up chips.
     var tail = lib.queue.slice(base), kept = [];
@@ -11765,15 +11770,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   (window.__relang = window.__relang || []).push(renderAbNudge); renderAbNudge();
   abNudge.addEventListener("click", function (e) {
     var b = e.target.closest("button[data-np]"); if (!b) return;
-    if (!curId || !(duration > 0)) { toast(T("Load a video first.")); return; }
+    if (!curId || !(duration > 0)) { window.toastFail9064(T("Load a video first.")); return; }
     var point = b.dataset.np, d = Number(b.dataset.ns);
     if (point === "a") {
-      if (abA == null) { toast(T("Set A and B first to fine-tune.")); return; }
+      if (abA == null) { window.toastFail9064(T("Set A and B first to fine-tune.")); return; }
       var na = Math.max(0, abA + d);
       if (abB != null && na > abB - 0.5) na = Math.max(0, abB - 0.5);
       abA = Math.round(na * 2) / 2; updateAB(); manualSeek(abA);
     } else {
-      if (abB == null) { toast(T("Set A and B first to fine-tune.")); return; }
+      if (abB == null) { window.toastFail9064(T("Set A and B first to fine-tune.")); return; }
       var nb = Math.min(duration, abB + d);
       if (abA != null && nb < abA + 0.5) nb = Math.min(duration, abA + 0.5);
       abB = Math.round(nb * 2) / 2; updateAB(); manualSeek(Math.max(abA != null ? abA : 0, abB - 0.5));
@@ -12010,7 +12015,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           // Restore only this loop. Another tab may have edited this video's other loops.
           var live421 = (practiceLoops[id] || []).slice();
           if (live421.some(function (lp) { return lp.a === x.a && lp.b === x.b; })) { toast(T("This loop is already saved.")); return; }
-          if (live421.length >= 12 || (!practiceLoops[id] && Object.keys(practiceLoops).length >= 200)) { toast(T("You can save 12 loops per video. Remove one first.")); return; }
+          if (live421.length >= 12 || (!practiceLoops[id] && Object.keys(practiceLoops).length >= 200)) { window.toastFail9064(T("You can save 12 loops per video. Remove one first.")); return; }
           var before421 = practiceLoops[id];
           live421.splice(Math.min(i, live421.length), 0, x); practiceLoops[id] = live421;
           if (!savePracticeLoops()) { if (before421) practiceLoops[id] = before421; else delete practiceLoops[id]; renderPracticeLoops(); return; }
@@ -12022,12 +12027,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
   $("practiceForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!curId || abA == null || abB == null || abB <= abA || !(duration > 0) || abB > duration) { toast(T("Set A and B first, then save your practice loop.")); return; }
+    if (!curId || abA == null || abB == null || abB <= abA || !(duration > 0) || abB > duration) { window.toastFail9064(T("Set A and B first, then save your practice loop.")); return; }
     var name = $("practiceName").value.trim().slice(0, 40);
-    if (!name) { toast(T("Name your loop first.")); $("practiceName").focus(); return; }
+    if (!name) { window.toastFail9064(T("Name your loop first.")); $("practiceName").focus(); return; }
     var arr = practiceLoops[curId] || [];
     if (arr.some(function (x) { return x.a === abA && x.b === abB; })) { toast(T("This loop is already saved.")); return; }
-    if (arr.length >= 12 || (!practiceLoops[curId] && Object.keys(practiceLoops).length >= 200)) { toast(T("You can save 12 loops per video. Remove one first.")); return; }
+    if (arr.length >= 12 || (!practiceLoops[curId] && Object.keys(practiceLoops).length >= 200)) { window.toastFail9064(T("You can save 12 loops per video. Remove one first.")); return; }
     var next = arr.concat([{ name: name, a: abA, b: abB }]); practiceLoops[curId] = next;
     if (!savePracticeLoops()) { if (arr.length) practiceLoops[curId] = arr; else delete practiceLoops[curId]; return; }
     $("practiceName").value = ""; renderPracticeLoops(); toast(T("Practice loop saved"));
@@ -13129,7 +13134,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var t = Math.floor(curTime || 0);
         var arr = marks[curId] = marks[curId] || [];
         if (arr.some(function (x) { return x.t === t; })) { toast(T("This video already has that moment.")); return; }
-        if (arr.length >= 30) { toast(T("Moment list is full (30).")); return; }
+        if (arr.length >= 30) { window.toastFail9064(T("Moment list is full (30).")); return; }
         /* Round 7427: marksSave() reports a refused write; only claim the moment when it went through. */arr.push({ t: t, name: "" });
         var miniOk7427 = marksSave(); renderMarks();
         if (miniOk7427 !== false) toast(T("Moment saved") + " \u00b7 " + fmt(t));
@@ -13175,7 +13180,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         miniAb324.title = miniAb324.getAttribute("aria-label");
       }
       miniAb324.addEventListener("click", function () {
-        if (!curId) { toast(T("Load a video first.")); return; }
+        if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
         if (abA != null && abB != null) { clearAB(); toast(T("Loop cleared.")); miniAbPaint324(); return; }
         var t = Math.floor(curTime || 0);
         if (abA == null) {
@@ -13713,7 +13718,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     usLastT = t; usLastAt = now;
   }
   function usUndoSeek() {
-    if (!curId || usUndo < 0) { toast(T("Nothing to jump back to yet.")); return; }
+    if (!curId || usUndo < 0) { window.toastFail9064(T("Nothing to jump back to yet.")); return; }
     var back = usUndo;
     usUndo = curTime; usIgnoreUntil = Date.now() + 1500;
     usLastT = curTime; usLastAt = Date.now();
@@ -13948,7 +13953,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function eQueueThis() {
     if (!curId) { toast(T("Play a video first, then add it to the queue.")); return; }
     if (findIn(lib.queue, curId) >= 0) { toast(T("Already in the queue")); return; }
-    if (lib.queue.length >= 50) { toast(T("The queue is full (50 videos).")); return; }
+    if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full (50 videos).")); return; }
     var id = curId;
     lib.queue.push({ id: id, title: titleFor(id) });
     var okLib7433_2 = saveLib(); renderLib();
@@ -14496,7 +14501,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // nothing. Its siblings in the same row say why (the two notification chips name the blocked permission), and
       // the sentence for this case already exists for the queue's own playlist chips. It says it now, and leaves the
       // state alone.
-      if (!names.length) { toast(T("This one needs a saved playlist. No saved playlists yet, so make one first.")); return; }
+      if (!names.length) { window.toastFail9064(T("This one needs a saved playlist. No saved playlists yet, so make one first.")); return; }
       // Round 311 fix 3: the first tap from off landed back on off (the off case was
       // folded into the wrap-around), so the feed could never turn on. Off now steps
       // to the first playlist, each tap steps on, and the last one wraps back to off.
@@ -16758,7 +16763,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var drop = {}; ids.forEach(function (id) { drop[id] = 1; });
     var snapH = lib.hist.slice();
     lib.hist = lib.hist.filter(function (x) { return (x && x.keep320 === true) || !(x && x.id && drop[x.id]); });
-    if (lib.hist.length === snapH.length) { toast(T("That day only has kept rows - unpin them first.")); return; }
+    if (lib.hist.length === snapH.length) { window.toastFail9064(T("That day only has kept rows - unpin them first.")); return; }
     var okLib7437_6 = saveLib(); renderLib();
     if (okLib7437_6 !== false) toastUndo(T("Day removed from history."), function () { lib.hist = snapH; saveLib(); renderLib(); }, T("History restored"));
   }
@@ -16964,7 +16969,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     text += " · " + known + "/" + qPicked.length + " " + T("lengths known");
     if (el.textContent !== text) el.textContent = text;
   }
-  function qPickNeed() { if (!qPicked.length) { toast(T("Pick some videos first.")); return false; } return true; }
+  function qPickNeed() { if (!qPicked.length) { window.toastFail9064(T("Pick some videos first.")); return false; } return true; }
   if (qPickBtn) qPickBtn.addEventListener("click", function () {
     prefs.qPick = !qPickOn(); if (!prefs.qPick) qPicked = [];
     savePrefs(); renderLib(); vpPop(qPickBtn);
@@ -18514,7 +18519,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         hit.click();
         if (!wasPl5549) toast(T("Opened the first match."));
       }
-      else toast(T("No match to open."));
+      else window.toastFail9064(T("No match to open."));
       rsRemember(termEnter5661);
     });
   }
@@ -20617,8 +20622,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     "Playlist removed": ["प्लेलिस्ट हटाई", "પ્લેલિસ્ટ કાઢી"]
   });
   function libToPlaylist(list, base) {
-    if (!list || !list.length) { toast(T("Nothing to save yet.")); return; }
-    if (playlists.length >= PL_MAX) { toast(T("Your saved playlists are full. Delete one first.")); return; }
+    if (!list || !list.length) { window.toastFail9064(T("Nothing to save yet.")); return; }
+    if (playlists.length >= PL_MAX) { window.toastFail9064(T("Your saved playlists are full. Delete one first.")); return; }
     var nm = cleanName(base), root = nm, k = 2; while (plFind(nm) >= 0) { nm = root.slice(0, 34) + " (" + k + ")"; k++; }
     var items = list.slice(0, 50).map(function (x) { return { id: x.id, title: x.title || "" }; });
     var pl = { name: nm, items: items };
@@ -20656,7 +20661,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   function histPlPaint202() { var b = $("histPlBtn"); if (b) b.textContent = T("Save unfinished as playlist"); }
   $("histPlBtn").addEventListener("click", function () {
     var items = lib.hist.filter(function (x) { return x && !x.done && typeof x.t === "number" && x.t >= 10; });
-    if (!items.length) { toast(T("No unfinished videos with a saved position yet.")); return; }
+    if (!items.length) { window.toastFail9064(T("No unfinished videos with a saved position yet.")); return; }
     libToPlaylist(items, T("Continue watching"));
   });
   (window.__relang = window.__relang || []).push(histPlPaint202); histPlPaint202();
@@ -22177,7 +22182,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var btn = $("dlHistCopy"); if (!btn) return;
     btn.addEventListener("click", function () {
       var h = []; try { h = window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist"))); } catch (e) { h = []; }
-      if (!h.length) { toast(T("Nothing to copy yet.")); return; }
+      if (!h.length) { window.toastFail9064(T("Nothing to copy yet.")); return; }
       var text = h.map(function (x, i) { return (i + 1) + ". " + (x.title ? String(x.title) + (x.kind === "mp3" ? " (MP3)" : x.kind === "audio" ? " (audio)" : "") + " - " : (x.kind === "mp3" ? "(MP3) " : x.kind === "audio" ? "(audio) " : "")) + x.url; }).join("\n");
       window.vpCopySafe(text, function (ok) { toast(ok ? T("Download list copied.") : T("Could not copy. Try again.")); });
     });
@@ -22200,7 +22205,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var btn = $("dlHistTxtBtn"); if (!btn) return;
     btn.addEventListener("click", function () {
       var h = []; try { h = window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist"))); } catch (e) { h = []; }
-      if (!h.length) { toast(T("Nothing to copy yet.")); return; }
+      if (!h.length) { window.toastFail9064(T("Nothing to copy yet.")); return; }
       var text = h.map(function (x, i) { return (i + 1) + ". " + (x.title ? String(x.title) + (x.kind === "mp3" ? " (MP3)" : x.kind === "audio" ? " (audio)" : "") + " - " : (x.kind === "mp3" ? "(MP3) " : x.kind === "audio" ? "(audio) " : "")) + x.url; }).join("\n") + "\n";
       try {
         var a = document.createElement("a");
@@ -24357,7 +24362,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       toastUndo(T("Channel removed"), function () { if (chanFind(goneC.n) < 0 && vpChans.length < 30) { vpChans.splice(Math.min(i, vpChans.length), 0, goneC); vpChansSave(); chanRowRender(); chanStarRender(); } }, T("Channel restored"));
     }
     else {
-      if (vpChans.length >= 30) { toast(T("You can keep up to 30 channels. Remove one first.")); return; }
+      if (vpChans.length >= 30) { window.toastFail9064(T("You can keep up to 30 channels. Remove one first.")); return; }
       vpChans.push(c); vpChansSave(); chanStarRender(); chanRowRender(); toast(T("Channel saved"));
     }
   });
@@ -24967,7 +24972,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       window.vpAsk(T("Name this look"), "", {}).then(function (nm) {
         nm = (nm || "").trim().slice(0, 20);
         if (!nm) return;
-        if (prefs.looks301.length >= 4 && !prefs.looks301.some(function (x) { return x.name.toLowerCase() === nm.toLowerCase(); })) { toast(T("Four looks are saved already - hold one to remove it first.")); return; }
+        if (prefs.looks301.length >= 4 && !prefs.looks301.some(function (x) { return x.name.toLowerCase() === nm.toLowerCase(); })) { window.toastFail9064(T("Four looks are saved already - hold one to remove it first.")); return; }
         prefs.looks301 = prefs.looks301.filter(function (x) { return x.name.toLowerCase() !== nm.toLowerCase(); });
         prefs.looks301.push({ name: nm, theme: prefs.theme, accent: prefs.accent, accentCustom: prefs.accentCustom, palette534: prefs.palette534 || "" });
         savePrefs(); looksPaint301();
@@ -26463,7 +26468,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       q452.setAttribute("aria-label", T("Queue") + ": " + (item.title || item.id));
       q452.addEventListener("click", function () {
         if (findIn(lib.queue, item.id) >= 0) { toast(T("Already in the queue")); return; }
-        if (lib.queue.length >= 50) { toast(T("The queue is full at 50 videos.")); return; }
+        if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full at 50 videos.")); return; }
         lib.queue.push({ id: item.id, title: item.title || titleFor(item.id) });
         var okLib7442_11 = saveLib(); renderLib();
         if (okLib7442_11 !== false) toastUndo(T("Added to queue"), function () { var qiU = findIn(lib.queue, item.id); if (qiU >= 0) { lib.queue.splice(qiU, 1); saveLib(); renderLib(); } }, T("Removed from queue"));
@@ -26556,7 +26561,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (lib.queue.length + add.length >= 50) { full7404++; return; }
       add.push({ id: h.id, title: h.title || "" });
     });
-    if (!add.length) { toast(T("No continue watching videos to add - they are all queued (or the queue is full).")); return; }
+    if (!add.length) { window.toastFail9064(T("No continue watching videos to add - they are all queued (or the queue is full).")); return; }
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7442_2 = saveLib(); renderLib();
     if (okLib7442_2 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7404 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7404) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
@@ -26580,7 +26585,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (!continueEligible266(h)) return;
       pool.push({ id: h.id, title: h.title || "" });
     });
-    if (!pool.length) { toast(T("No continue watching videos to shuffle.")); return; }
+    if (!pool.length) { window.toastFail9064(T("No continue watching videos to shuffle.")); return; }
     // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
     lib.queue = plShuffled(pool);
@@ -26613,7 +26618,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (!continueEligible266(h)) return;
       hit.push(h);
     });
-    if (!hit.length) { toast(T("No continue watching videos to clear.")); return; }
+    if (!hit.length) { window.toastFail9064(T("No continue watching videos to clear.")); return; }
     var snap = hit.map(function (h) { return [h, h.t]; });
     hit.forEach(function (h) { h.t = 0; });
     var okLib7437_11 = saveLib(); renderLib();
@@ -26641,7 +26646,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (!continueEligible266(h)) return;
       hit.push(h);
     });
-    if (!hit.length) { toast(T("Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here.")); return; }
+    if (!hit.length) { window.toastFail9064(T("Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here.")); return; }
     var text = hit.map(function (h, i) { return (i + 1) + ". " + (h.title || h.id) + " (" + T("left at ") + fmt(h.t) + ")\nhttps://youtu.be/" + h.id; }).join("\n\n") + "\n";
     try {
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-continue.txt";
@@ -26945,7 +26950,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function momentLoop(m, next) {
     if (!curId) { toast(T("Load a video first, then save a moment.")); return; }
     var a = Math.floor(m.t), b = momentLoopB(m, next);
-    if (b == null || b - a < 1) { toast(T("No room to loop after this moment.")); return; }
+    if (b == null || b - a < 1) { window.toastFail9064(T("No room to loop after this moment.")); return; }
     if (abEnabled && abA === a && abB === b) { abEnabled = false; updateAB(); toast(T("Moment loop off.")); return; }
     abA = a; abB = b; abEnabled = true; abLoopCount = 0; updateAB(); manualSeek(a); send("playVideo");
     toast(T("Looping ") + fmt(a) + " - " + fmt(b) + ". " + T("Tap the chip again to stop the loop."));
@@ -27024,7 +27029,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var t = Math.floor(curTime || 0);
       var arr = marks[curId] = marks[curId] || [];
       if (arr.some(function (x) { return x.t === t; })) { toast(T("This video already has that moment.")); return; }
-      if (arr.length >= 30) { toast(T("Moment list is full (30).")); return; }
+      if (arr.length >= 30) { window.toastFail9064(T("Moment list is full (30).")); return; }
       var name = await vpAsk(T("Name this moment"), fmt(t));
       if (name === null) return;
       arr.push({ t: t, name: name.trim().slice(0, 40) });
@@ -27052,7 +27057,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     }
     b.addEventListener("click", function () {
       var vid = curId, snap = (vid && marks[vid]) ? marks[vid].map(function (m) { return { t: m.t, name: m.name }; }) : [];
-      if (!snap.length) { toast(T("No moments to clear for this video.")); return; }
+      if (!snap.length) { window.toastFail9064(T("No moments to clear for this video.")); return; }
       delete marks[vid]; marksSave(); renderMarks();
       toastUndo(T("Moments cleared") + " (" + snap.length + ")", function () {
         marks[vid] = snap; marksSave(); if (curId === vid) renderMarks();
@@ -27090,7 +27095,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     }
     function shift(d) {
       var vid = curId, arr = vid && marks[vid];
-      if (!arr || !arr.length) { toast(T("No moments to clear for this video.")); return; }
+      if (!arr || !arr.length) { window.toastFail9064(T("No moments to clear for this video.")); return; }
       var snap = arr.map(function (m) { return m.t; });
       var lo = Math.min.apply(null, snap), hi = Math.max.apply(null, snap);
       if (d < 0 && lo + d < 0) { window.toastFail9064(T("Cannot move earlier: the first moment is within 5s of the start.")); return; }
@@ -27276,7 +27281,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var b = $("markTxtBtn"); if (!b) return;
     b.addEventListener("click", function () {
       var ids = Object.keys(marks).filter(function (k) { return marks[k] && marks[k].length; });
-      if (!ids.length) { toast(T("No moments saved yet.")); return; }
+      if (!ids.length) { window.toastFail9064(T("No moments saved yet.")); return; }
       function titleFor(id) {
         // Round 223 fix 4: a video that only lives in a saved playlist (or a search/recent list
         // entry) had no title here, so its block in the text file started with a bare video id.
@@ -27482,7 +27487,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (!cb) return;
     cb.addEventListener("click", function () {
       var items = sortedMarks();
-      if (!items.length) { toast(T("No moments to copy yet.")); return; }
+      if (!items.length) { window.toastFail9064(T("No moments to copy yet.")); return; }
       var text = items.map(function (m) { var f = fmt(m.t); return f + (m.name && m.name !== f ? " " + m.name : ""); }).join("\n");
       function ok() { toast(T("Moments copied")); }
       function fallback() {
@@ -27669,7 +27674,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     noteFlush();
     var id = curId, note = typeof notes[id] === "string" ? notes[id].trim() : "";
     var moments = (Array.isArray(marks[id]) ? marks[id] : []).filter(function (m) { return m && typeof m.t === "number" && isFinite(m.t) && m.t >= 0; }).slice().sort(function (a,b) { return a.t-b.t; });
-    if (!note && !moments.length) { toast(T("Add a note or save a moment for this video first.")); return; }
+    if (!note && !moments.length) { window.toastFail9064(T("Add a note or save a moment for this video first.")); return; }
     var out = ["# " + studyEscape202(titleFor(id) || id), "", "https://www.youtube.com/watch?v=" + id, ""];
     if (note) out.push("## " + T("My notes"), "", studyEscape202(note), "");
     if (moments.length) {
@@ -27698,7 +27703,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     b.addEventListener("click", function () {
       noteFlush();
       var ids = Object.keys(notes).filter(function (id) { return typeof notes[id] === "string" && notes[id].trim(); });
-      if (!ids.length) { toast(T("No notes saved yet.")); return; }
+      if (!ids.length) { window.toastFail9064(T("No notes saved yet.")); return; }
       var snap = {}; ids.forEach(function (id) { snap[id] = notes[id]; delete notes[id]; });
       notesSave(); renderNotes(); if (typeof renderLib === "function") renderLib();
       toastUndo(T("All notes cleared") + " (" + ids.length + ")", function () {
@@ -27809,7 +27814,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         add.push({ t: sec, name: e.rest.replace(/^[\s\-\u2013:.,;)\]]+/, "").trim().slice(0, 40) || fmt(sec) });
       });
       if (!arr.length && !add.length) delete marks[id];
-      if (!add.length) { toast(T("No new times in this note to save as moments.")); return; }
+      if (!add.length) { window.toastFail9064(T("No new times in this note to save as moments.")); return; }
       add.forEach(function (x) { arr.push(x); });
       arr.sort(function (a, c) { return a.t - c.t; });
       marksSave(); renderMarks();
@@ -28110,7 +28115,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var nb = $("noteTxtBtn");
     if (nb) nb.addEventListener("click", function () {
       var ids = Object.keys(notes).filter(function (id) { return typeof notes[id] === "string" && notes[id].trim(); });
-      if (!ids.length) { toast(T("No notes saved yet.")); return; }
+      if (!ids.length) { window.toastFail9064(T("No notes saved yet.")); return; }
       dl(ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + notes[id].trim(); }).join("\n\n----\n\n") + "\n", "video-player-notes.txt", "Notes saved as a text file");
     });
     // Round 214 new 4: Copy all notes - notes could leave the app only as a downloaded file,
@@ -28122,21 +28127,21 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var nca = $("notesCopyAllBtn");
     if (nca) nca.addEventListener("click", function () {
       var ids = Object.keys(notes).filter(function (id) { return typeof notes[id] === "string" && notes[id].trim(); });
-      if (!ids.length) { toast(T("No notes saved yet.")); return; }
+      if (!ids.length) { window.toastFail9064(T("No notes saved yet.")); return; }
       var text = ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + notes[id].trim(); }).join("\n\n----\n\n") + "\n";
       if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { toast(ok ? T("All notes copied") : T("Could not copy. Try again.")); });
       else window.toastFail9064(T("Could not copy. Try again."));
     });
     var fb = $("favTxtBtn");
     if (fb) fb.addEventListener("click", function () {
-      if (!lib.favs.length) { toast(T("No favourites yet.")); return; }
+      if (!lib.favs.length) { window.toastFail9064(T("No favourites yet.")); return; }
       // Round 7367 fix: the guard above reads the stored list, but the file is built from the filtered view, so a
       // filter hiding every row (Hide shorts, Only unwatched, Only rated, a length filter) downloaded an empty
       // file while the toast still said the favourites were saved. The view itself is checked now.
       // Round 5643: the file followed the chips and the sort but not the search, so it listed
       // favourites the card was hiding. It saves the rows on screen now.
       var fv7367 = libSearchNarrow5638(favView(), favList);
-      if (!fv7367.length) { toast(T("Nothing to save - the filters hide every video in Favourites.")); return; }
+      if (!fv7367.length) { window.toastFail9064(T("Nothing to save - the filters hide every video in Favourites.")); return; }
       dl(fv7367.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n", "video-player-favourites.txt", "Favourites saved as a text file");
     });
     // History as a text file (round 112): the same numbered titles-and-links list as
@@ -28154,7 +28159,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // so a filter hiding every row (Only unwatched, Hide shorts, a length filter) downloaded an empty file
       // while the toast still said the history was saved. The view itself is checked now.
       var hv7364 = histView();
-      if (!hv7364.length) { toast(T("Nothing to save - the filters hide every video in history.")); return; }
+      if (!hv7364.length) { window.toastFail9064(T("Nothing to save - the filters hide every video in history.")); return; }
       dl(hv7364.map(function (x, i) {
         var s = (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id;
         if (x.ts) { var d = new Date(x.ts); var hxLoc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : undefined; s += "\n" + T("Watched") + " " + d.toLocaleDateString(hxLoc) + ", " + d.toLocaleTimeString(hxLoc, { hour: "2-digit", minute: "2-digit" }); if (x.done) s += " - " + T("Finished"); }
@@ -28583,7 +28588,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       lyricsUi.show = !lyricsUi.show; lyricsUiSave();
       lyrForId = null; lyricsPaintBtns(); lyricsPaintOv();
       toast(lyricsUi.show ? T("Lyrics shown") : T("Lyrics hidden"));
-      if (lyricsUi.show && curId && !lyricsLinesFor(curId).length) toast(T("No lyrics saved for this video yet."));
+      if (lyricsUi.show && curId && !lyricsLinesFor(curId).length) window.toastFail9064(T("No lyrics saved for this video yet."));
     });
     $("lyricsScrollBtn").addEventListener("click", function () {
       lyricsUi.scroll = !lyricsUi.scroll; lyricsUiSave();
@@ -30348,9 +30353,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   }
   if (premBtn) premBtn.addEventListener("click", function () {
     var m = /^(\d{1,2}):(\d{2})$/.exec(premIn.value || "");
-    if (!m) { toast(T("Pick a time first.")); return; }
+    if (!m) { window.toastFail9064(T("Pick a time first.")); return; }
     var ctl = document.getElementById("controls");
-    if (!ctl || ctl.hidden) { toast(T("Load a video first.")); return; }
+    if (!ctl || ctl.hidden) { window.toastFail9064(T("Load a video first.")); return; }
     var d = new Date(); d.setHours(Number(m[1]), Number(m[2]), 0, 0);
     if (d.getTime() <= Date.now() + 5000) d.setDate(d.getDate() + 1);
     premAt = d.getTime();
@@ -30474,13 +30479,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     $("laterPlanQueueBtn").addEventListener("click", function () {
       if (!planState || !planState.ids.length) return;
       var room = 50 - lib.queue.length, added = 0;
-      if (room <= 0) { toast(T("The queue is full (50 videos).")); return; }
+      if (room <= 0) { window.toastFail9064(T("The queue is full (50 videos).")); return; }
       planState.ids.forEach(function (id) {
         if (added >= room) return;
         if (findIn(lib.queue, id) >= 0) return;
         lib.queue.push({ id: id, title: titleFor(id) || "" }); added++;
       });
-      if (!added) { toast(T("Those videos are already in the queue (or the queue is full at 50).")); return; }
+      if (!added) { window.toastFail9064(T("Those videos are already in the queue (or the queue is full at 50).")); return; }
       var mins = Math.max(1, Math.round(planState.total / 60));
       var okLib7442_12 = saveLib(); renderLib();
       if (okLib7442_12 !== false) toast(T("Added ") + added + " " + (added === 1 ? T("video") : T("videos")) + T(" to the queue.") + " ~" + mins + " " + T("min"));
@@ -34147,7 +34152,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     };
     b.addEventListener("click", function () {
       var r = window.vpChaptersText(sortedMarks());
-      if (!r.n) { toast(T("No moments to copy yet.")); return; }
+      if (!r.n) { window.toastFail9064(T("No moments to copy yet.")); return; }
       copy(r.text, function () {
         var m = T("Chapters copied - paste them into the video description");
         if (r.n < 3) m += ". " + T("YouTube needs at least 3 chapters.");
@@ -34181,7 +34186,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     function lab() { b.textContent = "</> " + T("Copy embed code"); }
     (window.__relang = window.__relang || []).push(lab); lab();
     b.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       var title = String(infoTitle.textContent || "YouTube video").replace(/[<>"&]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100) || "YouTube video";
       var src = "https://www.youtube-nocookie.com/embed/" + curId + (curTime >= 5 ? "?start=" + Math.floor(curTime) : "");
       var text = '<iframe width="560" height="315" src="' + src + '" title="' + title + '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
@@ -34199,7 +34204,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     function lab() { b.textContent = "[ ] " + T("Copy as Markdown link"); }
     (window.__relang = window.__relang || []).push(lab); lab();
     b.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       var title = String(infoTitle.textContent || "YouTube video").replace(/\s+/g, " ").trim().replace(/([\\\[\]])/g, "\\$1") || "YouTube video";
       var text = "[" + title + (curTime >= 1 ? " (" + fmt(curTime) + ")" : "") + "](https://youtu.be/" + curId + (curTime >= 1 ? "?t=" + Math.floor(curTime) : "") + ")";
       function ok() { toast(T("Markdown link copied")); }
@@ -34320,7 +34325,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     cpBtn.addEventListener("click", function () {
       if (!curId) return;
       var box = $("lyricsBox"), text = box ? box.value.trim() : "";
-      if (!text) { toast(T("No lyrics to copy yet.")); return; }
+      if (!text) { window.toastFail9064(T("No lyrics to copy yet.")); return; }
       function cpOk() { toast(T("Lyrics copied")); }
       function cpFb() {
         try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) cpOk(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
@@ -34353,7 +34358,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     function sPaint() { sBtn.textContent = T("Copy summary"); sBtn.setAttribute("aria-label", T("Copy title, channel, length, current time and link")); }
     (window.__relang = window.__relang || []).push(sPaint); sPaint();
     sBtn.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       var lines = [String(infoTitle.textContent || titleFor(curId) || "Video")];
       var ch = $("infoChannel"); if (ch && ch.textContent.trim()) lines.push(ch.textContent.trim());
       // The length chip already carries its "Length" label in the current language -
@@ -34397,7 +34402,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var it = $("infoTitle");
     if (it && window.MutationObserver) new MutationObserver(function () { probe(curId); }).observe(it, { childList: true, characterData: true, subtree: true });
     tBtn.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       probe(curId);
       var w = null; try { w = window.open(best[curId] || url(curId, "hqdefault"), "_blank", "noopener"); } catch (e) {}
       toast(T(w ? "Thumbnail opened" : "Allow pop-ups to open the thumbnail."));
@@ -34691,7 +34696,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         if (lib.queue.length + add.length >= 50) return;
         add.push({ id: x.id, title: x.title || titleFor(x.id) || "" });
       });
-      if (!add.length) { toast(T("No unwatched videos from this channel in your lists.")); return; }
+      if (!add.length) { window.toastFail9064(T("No unwatched videos from this channel in your lists.")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
       var okLib7436_6 = saveLib(); renderLib();
       if (okLib7436_6 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
@@ -34947,9 +34952,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     function paint() { btn.textContent = T("🎲 Surprise me"); btn.setAttribute("aria-label", T("Play a random playlist")); }
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
-      if (typeof playlists === "undefined" || !Array.isArray(playlists)) { toast(T("No playlist has any videos yet.")); return; }
+      if (typeof playlists === "undefined" || !Array.isArray(playlists)) { window.toastFail9064(T("No playlist has any videos yet.")); return; }
       var pool = playlists.filter(function (p) { return p && Array.isArray(p.items) && p.items.length; });
-      if (!pool.length) { toast(T("No playlist has any videos yet.")); return; }
+      if (!pool.length) { window.toastFail9064(T("No playlist has any videos yet.")); return; }
       var pl = pool[Math.floor(Math.random() * pool.length)];
       var snap = lib.queue.slice(), sp = qPos;
       lib.queue = pl.items.slice(0, 50).map(function (x) { return { id: x.id, title: x.title || titleFor(x.id) || "" }; });
@@ -35046,7 +35051,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     function paint() { btn.textContent = T("\uD83C\uDFB0 Random 5"); btn.setAttribute("aria-label", T("Random 5 favourites to the queue")); }
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
-      if (lib.queue.length >= 50) { toast(T("The queue is full (50 videos).")); return; }
+      if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full (50 videos).")); return; }
       var pool = lib.favs.filter(function (x) { return x && x.id && x.id !== curId && findIn(lib.queue, x.id) < 0; });
       if (!pool.length) { toast(T("Every favourite is already queued or playing.")); return; }
       for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
@@ -35086,7 +35091,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         if (lib.queue.length + add.length >= 50) { full7403++; return; }
         add.push({ id: h.id, title: h.title || titleFor(h.id) || "" });
       });
-      if (!add.length) { toast(T("Nothing in history was last watched yesterday (or it is all queued already).")); return; }
+      if (!add.length) { window.toastFail9064(T("Nothing in history was last watched yesterday (or it is all queued already).")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
       var okLib7442_6 = saveLib(); renderLib();
       if (okLib7442_6 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7403 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7403) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
@@ -35321,8 +35326,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     src.addEventListener("change", paint);
     $("calClose").addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); });
     go.addEventListener("click", function () {
-      var p = plan(); if (!p.list.length) { toast(T("Nothing in that list to schedule.")); return; }
-      var st = when.value ? new Date(when.value) : null; if (!st || isNaN(st.getTime())) { toast(T("Pick a start time first.")); return; }
+      var p = plan(); if (!p.list.length) { window.toastFail9064(T("Nothing in that list to schedule.")); return; }
+      var st = when.value ? new Date(when.value) : null; if (!st || isNaN(st.getTime())) { window.toastFail9064(T("Pick a start time first.")); return; }
       var ics = window.__vpBuildIcs(p.list.slice(0, 50), st, p.mins, T("Watch session") + ": " + (p.list.length === 1 ? "1 " + T("video") : p.list.length + " " + T("videos")));
       var url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" })), a = document.createElement("a");
       a.href = url; a.download = "watch-session.ics"; document.body.appendChild(a); a.click(); a.remove();
@@ -35439,7 +35444,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         r.addEventListener("click", function () {
           var list = b.list === "favs" ? lib.favs : lib.later;
           if (findIn(list, b.item.id) >= 0) { toast(T("Already in that list.")); return; }
-          if (b.list === "later" && lib.later.length >= 50) { toast(T("Watch later is full (50 videos).")); return; }
+          if (b.list === "later" && lib.later.length >= 50) { window.toastFail9064(T("Watch later is full (50 videos).")); return; }
           var it = b.item; if (b.list === "later") it.ts = it.ts || Date.now();
           binItems = binItems.filter(function (x) { return x !== b; }); binSave();
           list.unshift(it); var okLib7442_13 = saveLib(); renderLib(); paint(); if (okLib7442_13 !== false) toast(T("Restored"));
@@ -35548,7 +35553,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     src.addEventListener("change", function () { chosen = {}; paint(); decorate(); try { ul().scrollIntoView({ block: "start" }); } catch (e) {} });
     allB.addEventListener("click", function () { ul().querySelectorAll("li[data-vid]").forEach(function (li) { chosen[li.getAttribute("data-vid")] = true; }); decorate(); count(); });
     noneB.addEventListener("click", function () { chosen = {}; decorate(); count(); });
-    function need() { if (!ids().length) { toast(T("Tick some videos first.")); return true; } return false; }
+    function need() { if (!ids().length) { window.toastFail9064(T("Tick some videos first.")); return true; } return false; }
     qB.addEventListener("click", function () {
       // Round 7353: the select panel's add and move stopped at the 50-video caps without a word, and a
       // full queue was reported as "Already in that list." - the rows that did not fit are counted now.
@@ -35630,7 +35635,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         if (typeof d === "number" && d > 1800 && !x.pin) { n++; if (i < sa) qAfterNew--; else if (i === sa) qAfterNew = -1; return false; }
         return true;
       });
-      if (!n) { toast(T("No upcoming video with a learned length over 30 minutes.")); return; }
+      if (!n) { window.toastFail9064(T("No upcoming video with a learned length over 30 minutes.")); return; }
       lib.queue = keep; qAfter = qAfterNew; resetShuffle(); var okLib7438_13 = saveLib(); renderLib(); showLibErr("");
       if (okLib7438_13 !== false) toastUndo(T("Queue trimmed: long videos removed") + " " + n, function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
     });
@@ -35701,7 +35706,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // adopt no-ops and qPos + 1 is 0, so rows you already watched were parked into
       // Watch later along with the upcoming tail. Park from the remembered row on.
       var start = (qPos >= 0) ? qPos + 1 : ((typeof qAfter === "number" && qAfter >= 0) ? qAfter : 0), up = lib.queue.slice(start);
-      if (!up.length) { toast(T("No upcoming videos to park.")); return; }
+      if (!up.length) { window.toastFail9064(T("No upcoming videos to park.")); return; }
       // Round 297 fix 4: parking the rest never moved the qAfter removal pointer - the
       // same hole as Drop 30+ min (round 296 fix 3). With the playing video outside the
       // queue, parking rows above the remembered one shifted the later rows down while
@@ -36533,11 +36538,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     function paint() { btn.textContent = T("🔖 Loop to moment"); btn.setAttribute("aria-label", T("Loop to moment")); }
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
-      if (!curId || abA == null || abB == null || !(abB > abA)) { toast(T("Set A and B first, then save the loop as a moment.")); return; }
+      if (!curId || abA == null || abB == null || !(abB > abA)) { window.toastFail9064(T("Set A and B first, then save the loop as a moment.")); return; }
       var arr = marks[curId] = marks[curId] || [];
       var tA = Math.round(abA * 10) / 10;
       if (arr.some(function (x) { return Math.abs(x.t - tA) < 0.2; })) { toast(T("A moment at this time already exists.")); return; }
-      if (arr.length >= 30) { toast(T("This video already has 30 moments. Remove one first.")); return; }
+      if (arr.length >= 30) { window.toastFail9064(T("This video already has 30 moments. Remove one first.")); return; }
       arr.push({ t: tA, name: ("Loop " + fmt(abA) + " - " + fmt(abB)).slice(0, 40) });
       /* Round 7428: the fourth moment writer - marksSave() reports a refused write, so the chip must not claim the moment landed. */var loopOk7428 = marksSave(); renderMarks();
       if (loopOk7428 !== false) toast(T("Loop saved as a moment:") + " " + fmt(abA));
@@ -36561,7 +36566,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var pool = [], i;
       for (i = Math.max(0, start278); i < lib.queue.length; i++) { if (!neverHas316(lib.queue[i].id)) pool.push(i); }
       if (!pool.length && lib.queue.length) { for (i = 0; i < lib.queue.length; i++) { if (!neverHas316(lib.queue[i].id)) pool.push(i); } }
-      if (!pool.length) { toast(T("Nothing upcoming in the queue to pick from.")); return; }
+      if (!pool.length) { window.toastFail9064(T("Nothing upcoming in the queue to pick from.")); return; }
       var pick = pool[Math.floor(Math.random() * pool.length)];
       var it = lib.queue[pick];
       toast(T("Playing a random pick:") + " " + (it.title || it.id));
@@ -36600,7 +36605,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         if (lib.queue.length + add.length >= 50) return;
         add.push({ id: x.id, title: x.title || titleFor(x.id) || "" });
       });
-      if (!add.length) { toast(T("No short videos (5 minutes or less) with a learned length in Watch later.")); return; }
+      if (!add.length) { window.toastFail9064(T("No short videos (5 minutes or less) with a learned length in Watch later.")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
       var okLib7436_8 = saveLib(); renderLib();
       if (okLib7436_8 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
@@ -36650,7 +36655,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       txt = txt.split("\n").filter(function (l) { return l && l.indexOf("#") !== 0; }).join(" ");
       var ids = [], seen = {};
       txt.split(/[\s,]+/).forEach(function (tok) { var id = parseVideoId(tok); if (id && !seen[id]) { seen[id] = 1; ids.push(id); } });
-      if (!ids.length) { toast(T("No YouTube link in that drop.")); return; }
+      if (!ids.length) { window.toastFail9064(T("No YouTube link in that drop.")); return; }
       if (ids.length === 1) {
         // Preserve the timestamp carried by a dropped share link, just like Load video.
         var droppedStart = linkStartSeconds(txt);
@@ -36698,7 +36703,7 @@ Object.assign(TR_MSG, {"Video task checklist": ["वीडियो की क�
 function taskLines(){var text=(curId&&notes[curId])||'';if(typeof text!=='string')text='';return text.split('\n').map(function(line,i){var m=/^(\s*[-*]\s+\[)([ xX])(\]\s*)(.*)$/.exec(line);return m?{index:i,done:m[2].toLowerCase()==='x',label:m[4],prefix:m[1],suffix:m[3]}:null;}).filter(Boolean);}
 function paint(){card.querySelector('summary').textContent=T('Video task checklist');card.querySelector('.r239-desc').textContent=T('Turn this video into a lesson: add tasks, tick them off, and keep your progress in its private note.');card.querySelector('.r239-foot').textContent=T('Checklist uses the same 600-character note and is included in your backup.');$('taskInput').placeholder=T('New task');$('taskInput').setAttribute('aria-label',T('New task'));$('taskInput').disabled=!curId;$('taskAdd').textContent=T('Add task');$('taskAdd').disabled=!curId;$('taskReset').textContent=T('Reopen completed tasks');var rows=taskLines(),done=rows.filter(function(t){return t.done;}).length;$('taskReset').hidden=!done;$('taskProgress').textContent=!curId?T('Load a video first.'):rows.length?T('Tasks completed')+': '+done+'/'+rows.length:T('No tasks yet. Add one below or write - [ ] in the note.');$('taskRows').textContent='';rows.forEach(function(t){var label=document.createElement('label');label.className='row hint';label.style.padding='8px 0';var cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;var span=document.createElement('span');span.textContent=t.label;span.style.textDecoration=t.done?'line-through':'none';label.append(cb,span);$('taskRows').appendChild(label);cb.onchange=function(){noteFlush();var latest=taskLines().filter(function(x){return x.index===t.index;})[0];if(!latest)return;var lines=notes[curId].split('\n');lines[t.index]=latest.prefix+(cb.checked?'x':' ')+latest.suffix+latest.label;write(lines.join('\n'));};});}
 function write(text){if(!curId)return;var b=$('noteBox');b.value=text;b.dispatchEvent(new Event('input'));noteFlush();renderNotes();paint();}
-$('taskForm').onsubmit=function(e){e.preventDefault();if(!curId)return;noteFlush();var text=$('taskInput').value.replace(/[\r\n]/g,' ').trim();if(!text)return;var old=notes[curId]||'',next=old+(old&&!old.endsWith('\n')?'\n':'')+'- [ ] '+text;if(next.length>600){toast(T('Task is too long for this note. Shorten it or make room first.'));return;}write(next);$('taskInput').value='';$('taskInput').focus();};
+$('taskForm').onsubmit=function(e){e.preventDefault();if(!curId)return;noteFlush();var text=$('taskInput').value.replace(/[\r\n]/g,' ').trim();if(!text)return;var old=notes[curId]||'',next=old+(old&&!old.endsWith('\n')?'\n':'')+'- [ ] '+text;if(next.length>600){window.toastFail9064(T('Task is too long for this note. Shorten it or make room first.'));return;}write(next);$('taskInput').value='';$('taskInput').focus();};
 $('taskReset').onclick=function(){if(!curId)return;noteFlush();var id=curId,old=notes[id]||'',next=old.replace(/^(\s*[-*]\s+\[)[xX](\])/gm,'$1 $2');write(next);toastUndo(T('Checklist reset'),function(){if(notes[id]!==next)return;notes[id]=old;notesSave();renderNotes();paint();});};
 var oldSave=notesSave;notesSave=function(){var result=oldSave();if(!busy){busy=true;paint();busy=false;}return result;};var oldRender=renderNotes;renderNotes=function(){oldRender();paint();};(window.__relang=window.__relang||[]).push(paint);paint();})();
 
@@ -36784,7 +36789,7 @@ function paint(){var f={};lib.favs.forEach(function(x){f[x.id]=1;});n=lib.later.
 b.textContent=T('Also in Favourites:')+' '+n+' - '+T('remove from Watch later');}
 b.addEventListener('click',function(){var f={};lib.favs.forEach(function(x){f[x.id]=1;});var snap=lib.later.slice();
 var pinKept7369=snap.filter(function(x){return f[x.id]&&x.pin===true;}).length;
-lib.later=snap.filter(function(x){return !(f[x.id]&&x.pin!==true);});var gone=snap.length-lib.later.length;if(!gone){if(pinKept7369)toast(T('The overlapping videos are all pinned - unpin them first.'));return;}var okLib7442_17 = saveLib();renderLib();
+lib.later=snap.filter(function(x){return !(f[x.id]&&x.pin!==true);});var gone=snap.length-lib.later.length;if(!gone){if(pinKept7369)window.toastFail9064(T('The overlapping videos are all pinned - unpin them first.'));return;}var okLib7442_17 = saveLib();renderLib();
 if (okLib7442_17 !== false) toastUndo(T('Removed from Watch later:')+' '+gone+(pinKept7369?' · '+pinKept7369+' '+T('pinned videos were kept'):''),function(){lib.later=snap;saveLib();renderLib();},T('Watch later list restored'));});
 var mo=window.MutationObserver?new MutationObserver(function(){mo.disconnect();paint();attach();}):null;
 function attach(){if(!mo)return;['laterList','favList'].forEach(function(id){var e=$(id);if(e)mo.observe(e,{childList:true});});}
@@ -38330,7 +38335,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (window.__vpQuiet293 && window.__vpQuiet293()) { toast(T("Quiet hours are on - your Play at time passed silently.")); return; }
         if (curId) { send("playVideo"); }
         else if (lib.queue.length) { playQueueAt(qPos >= 0 && qPos < lib.queue.length ? qPos : 0); }
-        else { toast(T("Nothing to play - load a video or fill the queue first.")); return; }
+        else { window.toastFail9064(T("Nothing to play - load a video or fill the queue first.")); return; }
         toast(T("Playing now - your Play at time came."));
         if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       }, target - Date.now());
@@ -38379,7 +38384,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     var btn = $("chanImportBtn"), file = $("chanImportFile"); if (!btn || !file) return;
     function paint() { btn.textContent = "\uD83D\uDCE5 " + T("Import YouTube subscriptions"); }
-    btn.addEventListener("click", function () { toast(T("Pick the subscriptions.csv from a Google Takeout export. It is read on this device only.")); file.click(); });
+    btn.addEventListener("click", function () { window.toastFail9064(T("Pick the subscriptions.csv from a Google Takeout export. It is read on this device only.")); file.click(); });
     file.addEventListener("change", function () {
       var f = file.files && file.files[0]; file.value = "";
       if (!f) return;
@@ -38405,7 +38410,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           vpChans.push({ n: name, u: url }); added++;
         });
         if (!rows) { toast(T("That file could not be read as a subscriptions list.")); return; }
-        if (!added) { toast(T("No new channels in that file.")); return; }
+        if (!added) { window.toastFail9064(T("No new channels in that file.")); return; }
         vpChansSave(); chanRowRender(); chanStarRender();
         toastUndo(T("Channels imported: {n}").replace("{n}", added) + (skipped ? " " + T("Some did not fit - saved channels stop at 30.") : ""),
           function () { vpChans.splice(0, vpChans.length); before.forEach(function (c) { vpChans.push(c); }); vpChansSave(); chanRowRender(); chanStarRender(); },
@@ -39310,7 +39315,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var held = false, prevSpeed = 1;
     function rushOn() {
       if (held) return;
-      if (!ready || !curId) { toast(T("Load a video first.")); return; }
+      if (!ready || !curId) { window.toastFail9064(T("Load a video first.")); return; }
       held = true; prevSpeed = prefs.speed;
       window.__vpHoldRushT = Date.now(); // round 253 fix 5: this rush is borrowed, not chosen
       send("setPlaybackRate", [rushRate()]);
@@ -39649,7 +39654,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (typeof d === "number" && d > 0 && d < 61 && !x.pin) { n++; if (i < sa) qAfterNew--; else if (i === sa) qAfterNew = -1; return false; }
         return true;
       });
-      if (!n) { toast(T("No upcoming Short (under a minute) with a learned length.")); return; }
+      if (!n) { window.toastFail9064(T("No upcoming Short (under a minute) with a learned length.")); return; }
       lib.queue = keep; qAfter = qAfterNew; resetShuffle(); var okLib7438_14 = saveLib(); renderLib(); showLibErr("");
       if (okLib7438_14 !== false) toastUndo(T("Queue trimmed: Shorts removed") + " " + n, function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
     });
@@ -40045,7 +40050,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (h.id === curId || findIn(lib.queue, h.id) >= 0 || lib.queue.length + add.length >= 50) return;
         add.push({ id: h.id, title: h.title || titleFor(h.id) || "" });
       });
-      if (!add.length) { toast(T("Nothing in history was watched today (or it is all queued already).")); return; }
+      if (!add.length) { window.toastFail9064(T("Nothing in history was watched today (or it is all queued already).")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
       var okLib7436_9 = saveLib(); renderLib();
       if (okLib7436_9 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
@@ -40409,7 +40414,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       function take(x) { if (!x || !x.id || seen[x.id]) return; seen[x.id] = 1; if (m[x.id] >= 4) pool.push({ id: x.id, title: x.title || titleFor(x.id) || "", r: m[x.id] | 0 }); }
       lib.favs.forEach(take); lib.hist.forEach(take); lib.queue.forEach(take); lib.later.forEach(take);
       playlists.forEach(function (pl) { pl.items.forEach(take); });
-      if (pool.length < 2) { toast(T("Rate at least 2 videos 4 or 5 stars first.")); return; }
+      if (pool.length < 2) { window.toastFail9064(T("Rate at least 2 videos 4 or 5 stars first.")); return; }
       if (playlists.length >= PL_MAX) { toast(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
       pool.sort(function (a, b) { return b.r - a.r; });
       var base = T("Top rated"), nm = base, n = 2;
@@ -40703,7 +40708,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (typeof x.why === "string" && x.why.trim()) r.why = x.why;
         lib.queue.push(r); n++;
       });
-      if (!n) { toast(T("The queue is full at 50 videos. Remove some first.")); return; }
+      if (!n) { window.toastFail9064(T("The queue is full at 50 videos. Remove some first.")); return; }
       var okLib7442_15 = saveLib(); renderLib(); paint();
       if (okLib7442_15 !== false) toastUndo((n === 1 ? T("1 video added to the queue") : T("{n} favourites added to the queue").replace("{n}", n)) + (full7400 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7400) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); paint(); }, T("Queue restored"));
     }
@@ -41358,7 +41363,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if(x.video)li.appendChild(btn("Replay source",function(){source(x);}));ul.appendChild(li);
       });
     }
-    $("rcForm261").addEventListener("submit",function(e){e.preventDefault();var q=$("rcQ261").value.trim(),a=$("rcA261").value.trim();if(!q||!a){toast(T("Write both a question and an answer."));return;}if(!editing&&read().length>=200){toast(T("Cards are full (200). Delete one first."));return;}
+    $("rcForm261").addEventListener("submit",function(e){e.preventDefault();var q=$("rcQ261").value.trim(),a=$("rcA261").value.trim();if(!q||!a){window.toastFail9064(T("Write both a question and an answer."));return;}if(!editing&&read().length>=200){window.toastFail9064(T("Cards are full (200). Delete one first."));return;}
       if(editing&&!read().some(function(x){return x.key===editing;})){toast(T("This card was deleted elsewhere. Copy your text before cancelling the edit."));return;}
       var item={key:editing||Date.now().toString(36)+Math.random().toString(36).slice(2),q:q,a:a,video:$("rcAttach261").checked&&curId?curId:"",title:$("rcAttach261").checked&&curId?String(titleFor(curId)||""):"",t:Math.floor(curTime||0),due:0,step:0};
       if(change(function(list){var i=list.findIndex(function(x){return x.key===editing;});if(i>=0){item.video=list[i].video;item.title=list[i].title;item.t=list[i].t;item.due=list[i].due;item.step=list[i].step;list[i]=item;}else list.push(item);})){reset();paint();toast(T("Card saved"));}
@@ -41394,7 +41399,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var x=current();$("rvStage261").hidden=!x;if(!x)return;
       $("rvProgress261").textContent=T("Card {a} of {b}").replace("{a}",index+1).replace("{b}",total);$("rvQ261").textContent=x.q;$("rvA261").textContent=x.a;$("rvA261").hidden=!revealed;$("rvReveal261").hidden=revealed;$("rvAgain261").disabled=$("rvGood261").disabled=!revealed;$("rvAgain261").hidden=practice;$("rvSource261").hidden=!x.video;$("rvSchedule261").textContent=practice?T("Practice does not change due dates."):T("Next review in {n} days").replace("{n}",days[x.step]);
     }
-    function start(all){practice=all;session=filtered().filter(function(x){return all||x.due<=Date.now();}).sort(function(a,b){return a.due-b.due;}).slice(0,50).map(function(x){return x.key;});total=session.length;index=0;revealed=false;completed=false;if(!total)toast(T("No due cards. Add cards or practice all."));paint();}
+    function start(all){practice=all;session=filtered().filter(function(x){return all||x.due<=Date.now();}).sort(function(a,b){return a.due-b.due;}).slice(0,50).map(function(x){return x.key;});total=session.length;index=0;revealed=false;completed=false;if(!total)window.toastFail9064(T("No due cards. Add cards or practice all."));paint();}
     function rate(good){if(!revealed)return;var x=current();if(!x)return;if(!practice&&!recall261.change(function(a){var c=a.find(function(c){return c.key===x.key;});if(!c)return;c.due=Date.now()+(good?days[c.step]*86400000:600000);c.step=good?Math.min(6,c.step+1):0;}))return;session.shift();index++;revealed=false;completed=!session.length;paint();if(!completed)$("rvReveal261").focus();}
     $("rvStart261").addEventListener("click",function(){start(false);});$("rvAll261").addEventListener("click",function(){start(true);});$("rvReveal261").addEventListener("click",function(){revealed=true;paint();$("rvGood261").focus();});$("rvAgain261").addEventListener("click",function(){rate(false);});$("rvGood261").addEventListener("click",function(){rate(true);});$("rvEnd261").addEventListener("click",function(){session=[];completed=false;paint();});$("rvSource261").addEventListener("click",function(){var x=current();if(x)recall261.source(x);});$("rvOnly261").addEventListener("change",function(){session=[];completed=false;paint();});card.addEventListener("toggle",function(){if(card.open)paint();});recall261.listen(paint);(window.__relang=window.__relang||[]).push(paint);paint();
   })();
@@ -41420,7 +41425,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function paint(){card.querySelector('summary').textContent=T('Deck exchange');card.querySelector('.r239-desc').textContent=T('Import or export a TSV file: Question, Answer, Video, Time. Quoted multiline fields are supported. Imports only add cards, never replace them.');[['dxChoose261','Choose TSV file'],['dxExport261','Export cards as TSV'],['dxAdd261','Add previewed cards']].forEach(function(x){$(x[0]).textContent=T(x[1]);});$('dxAdd261').disabled=!pending.length;$('dxStatus261').textContent=T('Ready to add {a}; skipped {b} invalid, duplicate or over-limit rows.').replace('{a}',pending.length).replace('{b}',skipped);var ul=$('dxPreview261');ul.textContent='';pending.slice(0,5).forEach(function(x){var li=document.createElement('li');li.textContent=x.q;ul.appendChild(li);});}
     $('dxChoose261').addEventListener('click',function(){$('dxFile261').click();});$('dxFile261').addEventListener('change',async function(){var f=this.files&&this.files[0];this.value='';if(!f)return;pending=[];skipped=0;paint();if(f.size>300*1024){$('dxStatus261').textContent=T('Choose a TSV file under 300 KB.');return;}try{preview(parse((await f.text()).replace(/^\uFEFF/,'')));}catch(e){$('dxStatus261').textContent=T('Could not read this TSV file.');}});
     $('dxAdd261').addEventListener('click',function(){var added=[];if(!pending.length)return;if(recall261.change(function(a){pending.forEach(function(x){if(a.length>=200||a.some(function(y){return x.q===y.q&&x.a===y.a;}))return;a.push(x);added.push(x);});})){pending=[];paint();toastUndo(T('Imported {n} cards').replace('{n}',added.length),function(){recall261.change(function(a){added.forEach(function(x){var i=a.findIndex(function(y){return y.key===x.key&&y.q===x.q&&y.a===x.a;});if(i>=0)a.splice(i,1);});});},T('Imported cards removed'));}});
-    $('dxExport261').addEventListener('click',function(){var a=recall261.read();if(!a.length){toast(T('No cards to export.'));return;}function quote(s){return '"'+String(s).replace(/"/g,'""')+'"';}var rows=[['Question','Answer','Video','Time']].concat(a.map(function(x){return [x.q,x.a,x.video?'https://youtu.be/'+x.video:'',x.t];}));var text='\uFEFF'+rows.map(function(r){return r.map(quote).join('\t');}).join('\r\n');var u=URL.createObjectURL(new Blob([text],{type:'text/tab-separated-values;charset=utf-8'})),el=document.createElement('a');el.href=u;el.download='recall-cards.tsv';document.body.appendChild(el);el.click();el.remove();setTimeout(function(){URL.revokeObjectURL(u);},10000);toast(T('TSV file saved'));});(window.__relang=window.__relang||[]).push(paint);paint();
+    $('dxExport261').addEventListener('click',function(){var a=recall261.read();if(!a.length){window.toastFail9064(T('No cards to export.'));return;}function quote(s){return '"'+String(s).replace(/"/g,'""')+'"';}var rows=[['Question','Answer','Video','Time']].concat(a.map(function(x){return [x.q,x.a,x.video?'https://youtu.be/'+x.video:'',x.t];}));var text='\uFEFF'+rows.map(function(r){return r.map(quote).join('\t');}).join('\r\n');var u=URL.createObjectURL(new Blob([text],{type:'text/tab-separated-values;charset=utf-8'})),el=document.createElement('a');el.href=u;el.download='recall-cards.tsv';document.body.appendChild(el);el.click();el.remove();setTimeout(function(){URL.revokeObjectURL(u);},10000);window.toastFail9064(T('TSV file saved'));});(window.__relang=window.__relang||[]).push(paint);paint();
   })();
 
   // Round 261: user-supplied captions as a searchable, timestamped reader. No caption fetching.
@@ -41454,7 +41459,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function decode(buf){var u=new Uint8Array(buf);if(u[0]===255&&u[1]===254)return new TextDecoder('utf-16le').decode(u.subarray(2));if(u[0]===254&&u[1]===255)return new TextDecoder('utf-16be').decode(u.subarray(2));try{return new TextDecoder('utf-8',{fatal:true}).decode(u);}catch(e){}try{return new TextDecoder('windows-1252').decode(u);}catch(e){return '';}}
     function parse(text){var out=[];text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split(/\n\s*\n/).forEach(function(block){var lines=block.trim().split('\n');if(/^(NOTE|STYLE|REGION)(\s|$)/.test(lines[0]||''))return;var at=lines.findIndex(function(l){return /-->/.test(l);});if(at<0)return;var m=lines[at].match(/^\s*((?:\d{1,3}:)?\d{1,3}:[0-5]\d[.,]\d{1,3})\s*-->\s*((?:\d{1,3}:)?\d{1,3}:[0-5]\d[.,]\d{1,3})(?:\s|$)/);if(!m)return;var a=time(m[1]),b=time(m[2]),s=lines.slice(at+1).join('\n').replace(/<[^>]{0,200}>/g,'').replace(/&(amp|lt|gt|nbsp|quot|apos|#\d+|#x[0-9a-f]+);/gi,function(all,key){var named={amp:'&',lt:'<',gt:'>',nbsp:' ',quot:'"',apos:"'"};key=key.toLowerCase();if(named[key]!=null)return named[key];var n=key[1]==='x'?parseInt(key.slice(2),16):Number(key.slice(1));return n>0&&n<=1114111&&!(n>=55296&&n<=57343)?String.fromCodePoint(n):all;}).trim();if(Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>a&&b<=172800&&s)out.push({start:a,end:b,text:s});});return out.sort(function(a,b){return a.start-b.start||a.end-b.end;});}
     function clock(){var v=$('lpVideo');return $('trTarget261').value==='local'?(v&&v.currentTime||0):curTime||0;}
-    function seek(t){if($('trTarget261').value==='local'){var v=$('lpVideo');if(!v||!Number.isFinite(v.duration)||v.duration<=0){toast(T('Load the matching video first.'));return false;}v.currentTime=Math.min(t,v.duration);var p=v.play();if(p&&p.catch)p.catch(function(){});return true;}if(!curId||!ready||!duration){toast(T('Load the matching video first.'));return false;}manualSeek(t);send('playVideo');return true;}
+    function seek(t){if($('trTarget261').value==='local'){var v=$('lpVideo');if(!v||!Number.isFinite(v.duration)||v.duration<=0){window.toastFail9064(T('Load the matching video first.'));return false;}v.currentTime=Math.min(t,v.duration);var p=v.play();if(p&&p.catch)p.catch(function(){});return true;}if(!curId||!ready||!duration){window.toastFail9064(T('Load the matching video first.'));return false;}manualSeek(t);send('playVideo');return true;}
     function pause(){if($('trTarget261').value==='local'){var v=$('lpVideo');if(v)v.pause();}else send('pauseVideo');}
     function filtered(q){var fq=window.__vpFoldHi(q);return cues.map(function(c,i){return {cue:c,index:i};}).filter(function(x){return !fq||window.__vpFoldHi(x.cue.text).indexOf(fq)>=0;});}
     function highlight(){var t=clock();card.querySelectorAll('[data-cue261]').forEach(function(b){var c=cues[Number(b.dataset.cue261)];b.setAttribute('aria-current',c&&t>=c.start&&t<c.end?'true':'false');});}
@@ -41489,7 +41494,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function normal(s){return s.normalize('NFC').toLocaleLowerCase().replace(/[^\p{L}\p{N}\p{M}\s]/gu,'').replace(/\s+/g,' ').trim();}
     function paint(){var cues=transcript261.read(),x=cues[index];card.querySelector('summary').textContent=T('Listening practice');card.querySelector('.r239-desc').textContent=T('Load your own captions in Transcript reader. Play a line, type what you hear, then compare. The matching video stays in the normal player.');[['lsPlay261','Play this line'],['lsStop261','Stop line'],['lsInputL261','Type what you hear'],['lsCheck261','Compare answer'],['lsPrev261','Previous line'],['lsNext261','Next line'],['lsReset261','Restart the exercise']].forEach(function(a){$(a[0]).textContent=T(a[1]);});$('lsWork261').hidden=!x;$('lsLine261').textContent=x?T('Line {a} of {b} · {t}').replace('{a}',index+1).replace('{b}',cues.length).replace('{t}',fmt(x.start)+' - '+fmt(x.end)):T('Load captions in Transcript reader first.');$('lsAnswer261').hidden=!checked;$('lsAnswer261').textContent=x?x.text:'';$('lsResult261').textContent=result?T(result):'';$('lsPrev261').disabled=index===0;$('lsNext261').disabled=index>=cues.length-1;$('lsStop261').disabled=!running;}
     function move(to){stop();drafts[index]=$('lsInput261').value;index=to;checked=false;result='';$('lsInput261').value=drafts[to]||'';paint();}
-    $('lsPlay261').addEventListener('click',function(){stop();var x=transcript261.read()[index];if(!x||!transcript261.seek(x.start))return;running=true;paint();timer=setInterval(function(){if(document.hidden||transcript261.clock()>=x.end){stop();paint();}},100);});$('lsStop261').addEventListener('click',function(){stop();paint();});$('lsCheck261').addEventListener('click',function(){var x=transcript261.read()[index];if(!x)return;if(!$('lsInput261').value.trim()){toast(T('Write something before comparing.'));return;}stop();checked=true;result=normal($('lsInput261').value)===normal(x.text)?'Matches after ignoring case, punctuation and spacing.':'Compare your text with the caption below.';paint();});$('lsPrev261').addEventListener('click',function(){if(index>0)move(index-1);});$('lsNext261').addEventListener('click',function(){if(index<transcript261.read().length-1)move(index+1);});$('lsReset261').addEventListener('click',function(){drafts={};$('lsInput261').value='';move(0);});transcript261.listen(function(){if(running){send('pauseVideo');var v=$('lpVideo');if(v)v.pause();}drafts={};$('lsInput261').value='';move(0);});document.addEventListener('visibilitychange',function(){if(document.hidden&&running){stop();paint();}});card.addEventListener('toggle',function(){if(!card.open){stop();paint();}});(window.__relang=window.__relang||[]).push(paint);paint();
+    $('lsPlay261').addEventListener('click',function(){stop();var x=transcript261.read()[index];if(!x||!transcript261.seek(x.start))return;running=true;paint();timer=setInterval(function(){if(document.hidden||transcript261.clock()>=x.end){stop();paint();}},100);});$('lsStop261').addEventListener('click',function(){stop();paint();});$('lsCheck261').addEventListener('click',function(){var x=transcript261.read()[index];if(!x)return;if(!$('lsInput261').value.trim()){window.toastFail9064(T('Write something before comparing.'));return;}stop();checked=true;result=normal($('lsInput261').value)===normal(x.text)?'Matches after ignoring case, punctuation and spacing.':'Compare your text with the caption below.';paint();});$('lsPrev261').addEventListener('click',function(){if(index>0)move(index-1);});$('lsNext261').addEventListener('click',function(){if(index<transcript261.read().length-1)move(index+1);});$('lsReset261').addEventListener('click',function(){drafts={};$('lsInput261').value='';move(0);});transcript261.listen(function(){if(running){send('pauseVideo');var v=$('lpVideo');if(v)v.pause();}drafts={};$('lsInput261').value='';move(0);});document.addEventListener('visibilitychange',function(){if(document.hidden&&running){stop();paint();}});card.addEventListener('toggle',function(){if(!card.open){stop();paint();}});(window.__relang=window.__relang||[]).push(paint);paint();
   })();
 
   Object.assign(TR_MSG, {
@@ -41539,7 +41544,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var q = libSearch.value.trim().slice(0, 80); list = readList();
         if (!q) { toast(T("Type a search first, then save it.")); return; }
         if (list.some(function (x) { return x.toLowerCase() === q.toLowerCase(); })) { toast(T("That search is already saved.")); return; }
-        if (list.length >= MAXN) { toast(T("Saved searches are full (10). Remove one first.")); return; }
+        if (list.length >= MAXN) { window.toastFail9064(T("Saved searches are full (10). Remove one first.")); return; }
         var next = list.slice(); next.unshift(q); if (persist(next)) { paint(); toast(T("Search saved")); }
       });
       row.appendChild(save);
@@ -41824,12 +41829,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         $("cbPlay259").addEventListener("click", function () { hide(); linkInput.value = "https://youtu.be/" + bar.vid; loadBtn.click(); });
         $("cbQ259").addEventListener("click", function () {
           hide(); if (findIn(lib.queue, bar.vid) >= 0) { toast(T("Already in the queue")); return; }
-          if (lib.queue.length >= 50) { toast(T("The queue is full at 50 videos.")); return; }
+          if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full at 50 videos.")); return; }
           lib.queue.push({ id: bar.vid, title: "" }); var okLib7432_5 = saveLib(); renderLib(); if (okLib7432_5 !== false) toast(T("Added to the queue"));
         });
         $("cbL259").addEventListener("click", function () {
           hide(); if (findIn(lib.later, bar.vid) >= 0) { toast(T("Already in Watch later")); return; }
-          if (lib.later.length >= 50) { toast(T("Watch later is full (50 videos).")); return; }
+          if (lib.later.length >= 50) { window.toastFail9064(T("Watch later is full (50 videos).")); return; }
           lib.later.unshift({ id: bar.vid, title: "" }); var okLib7432_6 = saveLib(); renderLib(); if (okLib7432_6 !== false) toast(T("Saved to Watch later"));
         });
         $("cbX259").addEventListener("click", hide);
@@ -41999,7 +42004,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         seen[h.id] = 1;
         add.push({ id: h.id, title: h.title || titleFor(h.id) || "" });
       });
-      if (!add.length) { toast(T("Nothing in history was watched this week (or it is all queued already).")); return; }
+      if (!add.length) { window.toastFail9064(T("Nothing in history was watched this week (or it is all queued already).")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
       var okLib7436_10 = saveLib(); renderLib();
       if (okLib7436_10 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
@@ -42185,8 +42190,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function refresh(){var a=transcript261.read(),box=$('czCue262');box.textContent='';a.forEach(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+fmt(x.start)+' '+x.text.slice(0,65);box.appendChild(o);});clear();source();paint();}
     function show(){var box=$('czPreviewBox262');box.textContent='';var q=document.createElement('p'),a=document.createElement('p');q.textContent=T('Question')+': '+pending.q;a.textContent=T('Answer')+': '+pending.a;box.append(q,a);}
     $('czCue262').onchange=function(){clear();source();};$('czPhrase262').oninput=clear;$('czAttach262').onchange=clear;
-    $('czPreview262').onclick=function(){clear();var x=source(),phrase=$('czPhrase262').value.trim(),i=x?x.text.indexOf(phrase):-1;if(!x||x.text.length>300||!phrase||i<0){toast(T('Pick a line under 301 characters and enter a phrase that occurs in it.'));return;}pending={q:x.text.slice(0,i)+'____'+x.text.slice(i+phrase.length),a:phrase,t:x.start,video:$('czAttach262').checked&&$('trTarget261').value==='youtube'&&curId?curId:'',title:curId?String(titleFor(curId)||''):''};if(pending.q.length>300){pending=null;toast(T('Pick a line under 301 characters and enter a phrase that occurs in it.'));return;}show();$('czAdd262').disabled=false;};
-    $('czAdd262').onclick=function(){if(!pending){toast(T('Preview the card first.'));return;}var a=recall261.read();if(a.length>=200){toast(T('Cards are full (200). Delete one first.'));return;}if(a.some(function(x){return x.q===pending.q&&x.a===pending.a;})){toast(T('This question and answer are already saved.'));return;}var x=Object.assign({key:'cz'+Date.now().toString(36)+Math.random().toString(36).slice(2),due:0,step:0},pending);if(recall261.change(function(list){list.push(x);})){toast(T('Card saved'));clear();}};
+    $('czPreview262').onclick=function(){clear();var x=source(),phrase=$('czPhrase262').value.trim(),i=x?x.text.indexOf(phrase):-1;if(!x||x.text.length>300||!phrase||i<0){window.toastFail9064(T('Pick a line under 301 characters and enter a phrase that occurs in it.'));return;}pending={q:x.text.slice(0,i)+'____'+x.text.slice(i+phrase.length),a:phrase,t:x.start,video:$('czAttach262').checked&&$('trTarget261').value==='youtube'&&curId?curId:'',title:curId?String(titleFor(curId)||''):''};if(pending.q.length>300){pending=null;window.toastFail9064(T('Pick a line under 301 characters and enter a phrase that occurs in it.'));return;}show();$('czAdd262').disabled=false;};
+    $('czAdd262').onclick=function(){if(!pending){window.toastFail9064(T('Preview the card first.'));return;}var a=recall261.read();if(a.length>=200){window.toastFail9064(T('Cards are full (200). Delete one first.'));return;}if(a.some(function(x){return x.q===pending.q&&x.a===pending.a;})){window.toastFail9064(T('This question and answer are already saved.'));return;}var x=Object.assign({key:'cz'+Date.now().toString(36)+Math.random().toString(36).slice(2),due:0,step:0},pending);if(recall261.change(function(list){list.push(x);})){window.toastFail9064(T('Card saved'));clear();}};
     transcript261.listen(refresh);(window.__relang=window.__relang||[]).push(paint);refresh();
   })();
   WNEW.unshift(['Cloze card builder','#cloze262']);WNEW.length=Math.min(10,WNEW.length);wnewRender();
@@ -42973,8 +42978,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!previewDue267(prefs.previewSec, prevFrom267, curTime)) return;
       prevDone267 = curId;
       var nb = $("nextBtn");
-      if (nb && !nb.disabled && lib.queue.length > 0) { toast(T("Preview over - next video.")); nb.click(); }
-      else { send("pauseVideo"); toast(T("Preview over - no next video in the queue.")); }
+      if (nb && !nb.disabled && lib.queue.length > 0) { window.toastFail9064(T("Preview over - next video.")); nb.click(); }
+      else { send("pauseVideo"); window.toastFail9064(T("Preview over - no next video in the queue.")); }
     } catch (e) {}
   }, 500);
   Object.assign(TR_MSG, {
@@ -43076,11 +43081,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       c.addEventListener("click", function () {
         prefs.announce = o[0] === 1; savePrefs(); paint(); annId268 = null;
         if (!prefs.announce && window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
-        if (prefs.announce && !(window.speechSynthesis && window.SpeechSynthesisUtterance)) toast(T("This browser cannot speak.")); else toast(T(prefs.announce ? "Voice announcements are on." : "Voice announcements are off."));
+        if (prefs.announce && !(window.speechSynthesis && window.SpeechSynthesisUtterance)) window.toastFail9064(T("This browser cannot speak.")); else window.toastFail9064(T(prefs.announce ? "Voice announcements are on." : "Voice announcements are off."));
       });
       chips.appendChild(c); return c;
     });
-    test.addEventListener("click", function () { if (!speak268(announceLine268(titleFor(curId) || "HD Video Player", T("Now playing: {t}")))) toast(T("This browser cannot speak.")); });
+    test.addEventListener("click", function () { if (!speak268(announceLine268(titleFor(curId) || "HD Video Player", T("Now playing: {t}")))) window.toastFail9064(T("This browser cannot speak.")); });
     row.appendChild(chips); row.appendChild(test);
     function paint() {
       hint.textContent = T("Reads the title out loud when a new video starts, and lowers the video for a moment. Uses your device's voice; nothing is sent anywhere.") + " " + T("When a new chapter starts it says the chapter name too.") + " " + T("And when the up-next countdown is long enough, it names the next video before it starts, so an unwanted pick can be cancelled in time.");
@@ -44169,12 +44174,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     addB.addEventListener("click", function () {
       var c = curChan(); if (!c) return; var b = get();
       if (isBlocked271(c, b)) return;
-      if (b.length >= 30) { toast(T("Blocked list is full (30).")); return; }
+      if (b.length >= 30) { window.toastFail9064(T("Blocked list is full (30).")); return; }
       b.push(c); put(b); toast(T("{name} blocked.").replace("{name}", c)); paint();
     });
     rm.addEventListener("click", function () {
       var b = get(), snap = lib.queue.slice(), sp = qPos, drop = queued();
-      if (!drop.length) { toast(T("No queued videos from blocked channels.")); return; }
+      if (!drop.length) { window.toastFail9064(T("No queued videos from blocked channels.")); return; }
       var ids = {}; drop.forEach(function (q) { ids[q.id] = 1; });
       var keepCur = qPos >= 0 ? lib.queue[qPos] : null;
       lib.queue = lib.queue.filter(function (q, i) { return i === qPos || !(ids[q.id] && isBlockedAt(q)); });
@@ -44267,7 +44272,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function addWord() {
       var v = inp.value.replace(/\s+/g, " ").trim(); if (!v) return; var w = get();
       if (w.some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) { inp.value = ""; return; }
-      if (w.length >= 10) { toast(T("Word list is full (10).")); return; }
+      if (w.length >= 10) { window.toastFail9064(T("Word list is full (10).")); return; }
       w.push(v); put(w); inp.value = ""; paint();
     }
     add.addEventListener("click", addWord);
@@ -44728,8 +44733,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     (window.__relang = window.__relang || []).push(paint);
     btn.addEventListener("click", function () {
-      if (!vid.currentSrc) { toast(T("Pick a file first, then cast it.")); return; }
-      vid.remote.prompt().catch(function () { toast(T("No cast device took the video. Is the TV on the same wifi?")); });
+      if (!vid.currentSrc) { window.toastFail9064(T("Pick a file first, then cast it.")); return; }
+      vid.remote.prompt().catch(function () { window.toastFail9064(T("No cast device took the video. Is the TV on the same wifi?")); });
     });
     vid.remote.addEventListener("connecting", function () { state = "ing"; paint(); });
     vid.remote.addEventListener("connect", function () { state = "on"; paint(); toast(T("Cast to TV") + " ✓"); });
@@ -45634,9 +45639,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       chip.setAttribute("aria-pressed", String(on()));
     }
     chip.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Loop memory removed for this video.")); paint(); return; }
-      if (abA == null || abB == null) { toast(T("Set A and B first to remember them.")); return; }
+      if (abA == null || abB == null) { window.toastFail9064(T("Set A and B first to remember them.")); return; }
       mem[curId] = { a: Math.round(abA * 2) / 2, b: Math.round(abB * 2) / 2 }; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       else toast(T("Loop remembered - it comes back when this video loads again."));
@@ -45694,7 +45699,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       chip.setAttribute("aria-pressed", String(on()));
     }
     chip.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Speed memory removed for this video.")); paint(); return; }
       mem[curId] = prefs.speed; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
@@ -45778,7 +45783,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       chip.setAttribute("aria-pressed", String(on()));
     }
     chip.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Rotation memory removed for this video.")); paint(); return; }
       mem[curId] = [0, 90, 180, 270].indexOf(prefs.rot) >= 0 ? prefs.rot : 0; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
@@ -45833,7 +45838,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       chip.setAttribute("aria-pressed", String(on()));
     }
     chip.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Picture look memory removed for this video.")); paint(); return; }
       mem[curId] = { b: prefs.picBright, c: prefs.picContrast, s: prefs.picSat }; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
@@ -46244,7 +46249,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // front too - it toggles the file, exactly like the built-in Space/K route above.
     if (act === "play") {
       if (lpOn403) { if (lpv403.paused || lpv403._vpSoftPaused346) { var xpp404 = lpv403.play(); if (xpp404 && xpp404.catch) xpp404.catch(function () {}); } else lpv403.pause(); return true; }
-      if (!curId) { toast(T("Load a video first.")); return true; }
+      if (!curId) { window.toastFail9064(T("Load a video first.")); return true; }
       if (playBtn && !playBtn.disabled) playBtn.click();
       return true;
     }
@@ -46261,7 +46266,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (lpOn403 && (act === "next" || act === "prev")) {
       var qb5911 = $(act === "next" ? "lpNext" : "lpPrev");
       if (qb5911 && !qb5911.disabled) { qb5911.click(); return true; }
-      toast(T("No other file in the list."));
+      window.toastFail9064(T("No other file in the list."));
       return true;
     }
     // Round 5910 fix (w2): cinema mode is a page mode, not a player API, so a bound key
@@ -46273,7 +46278,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (lpOn403 && act === "cc") {
       var tt5909 = lpv403.textTracks, shown5909 = 0, i5909;
       for (i5909 = 0; i5909 < tt5909.length; i5909++) { if (tt5909[i5909].mode === "showing") shown5909++; }
-      if (!tt5909.length) { toast(T("Load a subtitle file first.")); return true; }
+      if (!tt5909.length) { window.toastFail9064(T("Load a subtitle file first.")); return true; }
       for (i5909 = 0; i5909 < tt5909.length; i5909++) { tt5909[i5909].mode = shown5909 ? "disabled" : "showing"; }
       toast(shown5909 ? T("Subtitles off") : T("Subtitles on"));
       return true;
@@ -46295,13 +46300,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 5905 fix (w2): with a device file in front the actions that belong to the YouTube
     // player (round 403) still stay off it, but the key is the reader's own, so the press says
     // why instead of doing nothing at all.
-    if (lpOn403 && act !== "speed" && act !== "sleep") { toast(T("That action needs a YouTube video.")); return true; }
+    if (lpOn403 && act !== "speed" && act !== "sleep") { window.toastFail9064(T("That action needs a YouTube video.")); return true; }
     // Round 405 fix 1: run the existing Moments buttons, not a parallel hop (below).
     if (act === "marknext" || act === "markprev") {
       var mb405 = $(act === "marknext" ? "markNextBtn" : "markPrevBtn");
       if (mb405 && !mb405.disabled) mb405.click();
-      else if (!curId) toast(T("Load a video first."));
-      else toast(T("No saved moments on this video yet."));
+      else if (!curId) window.toastFail9064(T("Load a video first."));
+      else window.toastFail9064(T("No saved moments on this video yet."));
       return true;
     }
     // Round 458 new 1: copy the at-this-time share link from your own key. Same rule as
@@ -46311,7 +46316,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (act === "copytime") {
       var sb458 = $("shareBtn");
       if (curId && sb458 && !sb458.disabled) sb458.click();
-      else toast(T("Load a video first."));
+      else window.toastFail9064(T("Load a video first."));
       return true;
     }
     // Round 462 new 2: save a moment from your own key. The own-keys list could hop to
@@ -46323,7 +46328,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (act === "savemark") {
       var ma462 = $("markAddBtn");
       if (ma462 && !ma462.disabled) ma462.click();
-      else toast(T("Load a video first."));
+      else window.toastFail9064(T("Load a video first."));
       return true;
     }
     // Round 474 new 1: Cinema mode from your own key. Fifteen actions were bindable and
@@ -46340,8 +46345,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (act === "youtube") { var yt474 = $("infoYtBtn"); if (yt474) yt474.click(); return true; }
     if (act === "speed") { vpSpeedCycle401(); return true; }
     if (act === "sleep") { vpSleepCycle401(); return true; }
-    if (act === "fav") { if (curId) toggleFav(curId); else toast(T("Load a video first.")); return true; }
-    if (act === "later") { if (curId) toggleLater(curId); else toast(T("Load a video first.")); return true; }
+    if (act === "fav") { if (curId) toggleFav(curId); else window.toastFail9064(T("Load a video first.")); return true; }
+    if (act === "later") { if (curId) toggleLater(curId); else window.toastFail9064(T("Load a video first.")); return true; }
     var btn = act === "mute" ? muteBtn : act === "fs" ? fsBtn : act === "loop" ? loopBtn :
       act === "next" ? nextBtn : act === "prev" ? $("prevQueueBtn") : $("ccBtn");
     if (!btn) return false;
@@ -46504,7 +46509,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // here, so a binding made here for the same letter would never fire while its chip kept
         // claiming the key. Refuse it and name the action that owns it.
         var kmOwn6107 = typeof window.__vpKeyOwner === "function" ? window.__vpKeyOwner(k) : null;
-        if (kmOwn6107) { var kl6107 = /^[A-Z]$/.test(k) ? "Shift+" + k : k.toUpperCase(); toast(T("{KEY} is already the key for {WHAT} in Customize shortcuts. Change it there first.").replace("{KEY}", kl6107).replace("{WHAT}", kmOwn6107)); return; }
+        if (kmOwn6107) { var kl6107 = /^[A-Z]$/.test(k) ? "Shift+" + k : k.toUpperCase(); window.toastFail9064(T("{KEY} is already the key for {WHAT} in Customize shortcuts. Change it there first.").replace("{KEY}", kl6107).replace("{WHAT}", kmOwn6107)); return; }
         var builtin5905 = xkBuiltinName280(k);
         Object.keys(prefs.xkeys280).forEach(function (a) { if (prefs.xkeys280[a] === k) delete prefs.xkeys280[a]; });
         prefs.xkeys280[act404] = k; savePrefs(); paint();
@@ -46555,7 +46560,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       btn.addEventListener("click", onForget);
     }
     async function onForget() {
-      if (!curId) { toast(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       if (!(await vpConfirm(T("Forget this video completely?") + " " + T("Its saved moments, note, resume position, per-video memories and history rows go. Favourite, Watch later, queue and playlist spots, the star rating and watch stats stay."), T("Forget everything")))) return;
       var id = curId;
       var snap = {};
@@ -46632,7 +46637,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     function splitInto(n) {
       if (!curId) { toast(T("Load a video first, then save a moment.")); return; }
-      if (!(duration > 0)) { toast(T("Wait for the video to load its length.")); return; }
+      if (!(duration > 0)) { window.toastFail9064(T("Wait for the video to load its length.")); return; }
       var arr = marks[curId] = marks[curId] || [];
       var snap = arr.slice();
       var added = 0;
@@ -46640,10 +46645,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var t = Math.round(duration * k / n);
         if (t < 2 || t > duration - 2) continue;
         if (arr.some(function (x) { return Math.abs(x.t - t) < 2; })) continue;
-        if (arr.length >= 30) { toast(T("Moment list is full (30).")); break; }
+        if (arr.length >= 30) { window.toastFail9064(T("Moment list is full (30).")); break; }
         arr.push({ t: t, name: T("Part") + " " + (k + 1) }); added++;
       }
-      if (!added) { toast(T("No part markers were needed - those spots already have moments.")); if (!arr.length) delete marks[curId]; return; }
+      if (!added) { window.toastFail9064(T("No part markers were needed - those spots already have moments.")); if (!arr.length) delete marks[curId]; return; }
       arr.sort(function (a, b) { return a.t - b.t; });
       marksSave(); renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks();
       var vid = curId;
@@ -48813,7 +48818,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     noBtn.addEventListener("click", function () { panel.hidden = true; clearSetup347(); setBtn.focus(); });
     okBtn.addEventListener("click", function () {
       var a = in1.value.trim(), b = in2.value.trim();
-      if (!/^\d{4,6}$/.test(a)) { toast(T("PIN needs 4 to 6 digits.")); return; }
+      if (!/^\d{4,6}$/.test(a)) { window.toastFail9064(T("PIN needs 4 to 6 digits.")); return; }
       if (a !== b) { toast(T("The two PINs do not match.")); return; }
       var salt = String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8);
       if (!writeLock({ s: salt, h: hash(salt, a) })) return;
@@ -49394,7 +49399,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     addB.addEventListener("click", function () {
       var c = curChan(); if (!c) return; var o = get();
       if (isBlocked271(c, o.allow)) return;
-      if (o.allow.length >= 30) { toast(T("Allowed list is full (30).")); return; }
+      if (o.allow.length >= 30) { window.toastFail9064(T("Allowed list is full (30).")); return; }
       o.allow.push(c); put(o); toast(T("{name} allowed.").replace("{name}", c)); paint();
     });
     rm.addEventListener("click", function () {
@@ -49406,7 +49411,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var au = infoCache[q.id] && infoCache[q.id].author || chanMap[q.id];
         return !au || isBlocked271(au, o.allow);
       });
-      if (keep.length === lib.queue.length) { toast(T("No queued videos from other channels.")); return; }
+      if (keep.length === lib.queue.length) { window.toastFail9064(T("No queued videos from other channels.")); return; }
       lib.queue = keep; qPos = keepCur ? lib.queue.indexOf(keepCur) : -1; qAfter = -1; var okLib7443_8 = saveLib(); renderLib();
       if (okLib7443_8 !== false) toastUndo((snap.length - lib.queue.length) === 1 ? T("1 video removed from the queue.") : T("{n} videos removed from the queue.").replace("{n}", snap.length - lib.queue.length), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
       paint();
@@ -49579,7 +49584,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         }
         else if (curId) { send("playVideo"); }
         else if (lib.queue.length) { playQueueAt(qPos >= 0 && qPos < lib.queue.length ? qPos : 0); }
-        else { toast(T("Nothing to play - load a video or fill the queue first.")); return; }
+        else { window.toastFail9064(T("Nothing to play - load a video or fill the queue first.")); return; }
         try { $("player").scrollIntoView({ block: "start" }); } catch (e) {}
         toast(T("Your daily alarm is playing."));
         if (window.__vpAlarmJustRang311) { try { window.__vpAlarmJustRang311(); } catch (e311) {} }
@@ -49644,7 +49649,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function paint293() { tb.textContent = "\uD83D\uDD0A " + T("Test the alarm sound"); tb.disabled = testing293; }
     tb.addEventListener("click", function () {
       if (testing293) return;
-      if (!curId && !lib.queue.length) { toast(T("Load a video or fill the queue first - the alarm needs something to play.")); return; }
+      if (!curId && !lib.queue.length) { window.toastFail9064(T("Load a video or fill the queue first - the alarm needs something to play.")); return; }
       testing293 = true; paint293();
       var restoreId = curId, restoreT = curTime;
       toast(T("Testing the alarm sound for 5 seconds..."));
@@ -49994,7 +49999,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     b.addEventListener("click", function () {
       if (ov) { close(); return; }
       var items = lib.queue.filter(function (x) { return x && validId(x.id); });
-      if (!items.length) { toast(T("The queue is empty. Add some videos first.")); return; }
+      if (!items.length) { window.toastFail9064(T("The queue is empty. Add some videos first.")); return; }
       var url = linkOf(items);
       var svg = "";
       try {
@@ -50948,7 +50953,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
             toastUndo(T("Practice loop removed"), function () {
               var back407 = (practiceLoops[id] || []).slice(), undoBefore419 = practiceLoops[id];
               if (back407.some(function (row) { return row.a === lp.a && row.b === lp.b; })) { toast(T("This loop is already saved.")); return; }
-              if (back407.length >= 12 || (!practiceLoops[id] && Object.keys(practiceLoops).length >= 200)) { toast(T("You can save 12 loops per video. Remove one first.")); return; }
+              if (back407.length >= 12 || (!practiceLoops[id] && Object.keys(practiceLoops).length >= 200)) { window.toastFail9064(T("You can save 12 loops per video. Remove one first.")); return; }
               back407.splice(Math.min(ix407, back407.length), 0, lp); practiceLoops[id] = back407;
               if (!savePracticeLoops()) { if (undoBefore419) practiceLoops[id] = undoBefore419; else delete practiceLoops[id]; paint296(); renderPracticeLoops(); return; }
               renderPracticeLoops(); toast(T("Practice loop restored"));
@@ -50988,10 +50993,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var btn = $("parkBtn296"); if (!btn) return;
     function paint296() { btn.textContent = T("🅿 Park this video"); btn.setAttribute("aria-label", T("Park this video in Watch later and play the next one")); }
     btn.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       var i = findIn(lib.later, curId);
       if (i < 0) {
-        if (lib.later.length >= 50) { toast(T("Watch later is full (50 videos). Remove one first.")); return; }
+        if (lib.later.length >= 50) { window.toastFail9064(T("Watch later is full (50 videos). Remove one first.")); return; }
         lib.later.unshift({ id: curId, title: titleFor(curId), ts: Date.now() });
         saveLib(); renderLib(); fetchTitle(curId);
         if (typeof window.__vpSavePop === "function") window.__vpSavePop("later", curId);
@@ -51715,7 +51720,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.min = p[0];
           b.addEventListener("click", function () {
             if (!p[0]) { window.__vpLoopMinEnd298 = 0; window.__vpLoopMinVal298 = 0; paint298m(); return; }
-            if (abA == null || abB == null) { toast(T("Set A and B first.")); paint298m(); return; }
+            if (abA == null || abB == null) { window.toastFail9064(T("Set A and B first.")); paint298m(); return; }
             abLoopLimit = 0; abLoopCount = 0; abEnabled = true; renderAbLoops(); updateAB();
             window.__vpLoopMinEnd298 = Date.now() + p[0] * 60000; window.__vpLoopMinVal298 = p[0];
             toast(T("Loop stops after {n} min.").replace("{n}", p[0]));
@@ -51753,7 +51758,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function paint298l() { btn.textContent = "\uD83D\uDD17 " + T("Copy loop link"); }
     btn.addEventListener("click", function () {
       if (!curId) { toast(T("Load a video first, then copy the loop link.")); return; }
-      if (abA == null || abB == null) { toast(T("Set A and B first, then copy the loop link.")); return; }
+      if (abA == null || abB == null) { window.toastFail9064(T("Set A and B first, then copy the loop link.")); return; }
       var link = location.origin + location.pathname + "?v=" + curId + "&loop=" + abA + "-" + abB;
       vpCopySafe(link, function (ok) { if (ok) toast(T("Loop link copied - it opens this video with the same A-B loop.")); });
     });
@@ -53119,7 +53124,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function escH(e) { if (e.key === "Escape") hide(); }
     function show() {
       if (on) return;
-      if (!localOn()) { toast(T("Open a file in the local player first.")); return; }
+      if (!localOn()) { window.toastFail9064(T("Open a file in the local player first.")); return; }
       // Round 305 fix: the docked mini player is promoted to the browser top layer
       // (showPopover), which paints above ANY z-index, so a docked video stayed fully
       // visible, light and all, over the "black" screen. Hand the video back to the
@@ -53462,7 +53467,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       paint();
       (window.__relang = window.__relang || []).push(paint);
       b.addEventListener("click", function () {
-        if (!curId) { toast(T("Nothing is playing right now.")); return; }
+        if (!curId) { window.toastFail9064(T("Nothing is playing right now.")); return; }
         var box = b.closest(".plv-box");
         var row = box && box.querySelector('[data-vid="' + curId + '"]');
         if (!row) { toast(T("The playing video is not in this list - clear the search or length filter if it should be.")); return; }
@@ -53608,7 +53613,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     saveB.addEventListener("click", function () {
       if (!curId) { toast(T("Load a YouTube video first - a text note belongs to a video.")); return; }
       var txt = String(ta.value || "").trim();
-      if (!txt) { toast(T("Write something first.")); return; }
+      if (!txt) { window.toastFail9064(T("Write something first.")); return; }
       var arr = tnotes[curId] = notesFor(curId);
       var note = { t: Math.max(0, Math.floor(curTime || 0)), x: txt.slice(0, 280), w: Date.now() };
       arr.push(note); while (arr.length > 20) arr.shift();
@@ -53906,7 +53911,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         .then(function (rows) {
           if (curId !== vid) return;
           var row = (rows || []).filter(function (x) { return x && x.category === "poi_highlight" && Array.isArray(x.segment) && x.segment.length >= 1; })[0];
-          if (!row) { toast(T("No highlight is marked for this video yet.")); return; }
+          if (!row) { window.toastFail9064(T("No highlight is marked for this video yet.")); return; }
           var t = Math.max(0, Number(row.segment[0]) || 0);
           // Round 308 fix 2: chapter rows resume playback after their jump, but this
           // jump left a paused video paused - the highlight sat there frozen. Start
@@ -54101,7 +54106,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     panel.appendChild(momBtn307);
     function paintMom307() { momBtn307.textContent = T("\ud83d\udcbe Save chapters as moments"); }
     momBtn307.addEventListener("click", function () {
-      if (!curId || state !== "ok" || !rows.length) { toast(T("No chapters to save - this video has no community chapters.")); return; }
+      if (!curId || state !== "ok" || !rows.length) { window.toastFail9064(T("No chapters to save - this video has no community chapters.")); return; }
       var arr = marks[curId] = marks[curId] || [];
       var added = 0;
       rows.forEach(function (r) {
@@ -54140,7 +54145,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       nextBtn309.textContent = T("Next chapter") + " \u23ed";
     }
     function chapNav309(dir) {
-      if (!curId || state !== "ok" || !rows.length) { toast(T("No community chapters for this video.")); return; }
+      if (!curId || state !== "ok" || !rows.length) { window.toastFail9064(T("No community chapters for this video.")); return; }
       if (!ready) { toast(T("The player is not ready yet - try in a moment.")); return; }
       var cur = curTime, target = -1, name = "";
       if (dir < 0) {
@@ -54175,7 +54180,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var copyBtn411 = document.createElement("button"); copyBtn411.type = "button"; copyBtn411.className = "chip"; copyBtn411.id = "chapCopyBtn411";
     function paintCopy411() { copyBtn411.textContent = "\u{1F4CB} " + T("Copy chapter list"); copyBtn411.setAttribute("aria-label", T("Copy chapter list")); }
     copyBtn411.addEventListener("click", function () {
-      if (!curId || state !== "ok" || !rows.length) { toast(T("No chapters to copy - this video has no community chapters.")); return; }
+      if (!curId || state !== "ok" || !rows.length) { window.toastFail9064(T("No chapters to copy - this video has no community chapters.")); return; }
       var text = rows.map(function (r) { return fmt(Math.max(0, Math.floor(r.a))) + " " + (r.name || T("Chapter")); }).join("\n");
       vpCopySafe(text, function (ok) { toast(ok ? T("Chapter list copied.") : T("Could not copy. Try again.")); });
     });
@@ -54188,7 +54193,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       pauseBtn307.classList.toggle("active", pauseArmed307);
     }
     pauseBtn307.addEventListener("click", function () {
-      if (!curId || state !== "ok" || !rows.length) { toast(T("No community chapters for this video.")); return; }
+      if (!curId || state !== "ok" || !rows.length) { window.toastFail9064(T("No community chapters for this video.")); return; }
       pauseArmed307 = !pauseArmed307; paintPause307();
       if (pauseArmed307) toast(T("Will pause when this chapter ends."));
     });
@@ -54228,7 +54233,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           if (!curId || !ready) return;
           var a = Math.max(0, Math.floor(r.a));
           var bEnd = isFinite(r.b) ? Math.floor(r.b) : (duration > 0 ? Math.floor(duration) : NaN);
-          if (!isFinite(bEnd) || bEnd <= a) { toast(T("Wait for the video length first.")); return; }
+          if (!isFinite(bEnd) || bEnd <= a) { window.toastFail9064(T("Wait for the video length first.")); return; }
           abA = a; abB = bEnd; abEnabled = true; abLoopCount = 0; updateAB();
           manualSeek(abA, "chapLoop307"); send("playVideo");
           toast(T("Looping: ") + fmt(abA) + " - " + fmt(abB));
@@ -54525,7 +54530,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     btn.addEventListener("click", function () {
       var v = $("lpVideo");
-      if (!v || v.hidden || !v.currentSrc) { toast(T("Open and play a local file first.")); return; }
+      if (!v || v.hidden || !v.currentSrc) { window.toastFail9064(T("Open and play a local file first.")); return; }
       var peaks = window.__vpWavePeaks309 ? window.__vpWavePeaks309() : null;
       if (!peaks || !peaks.length) { toast(T("The sound shape is not ready yet - very large files are skipped, so try again in a moment.")); return; }
       if (!(v.duration > 0) || !isFinite(v.duration)) { toast(T("The file length is not known yet.")); return; }
@@ -54646,8 +54651,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         .then(function (rows) {
           if (curId !== vid) return;
           var row = (rows || []).filter(function (x) { return x && x.category === "poi_highlight" && Array.isArray(x.segment) && x.segment.length >= 1; })[0];
-          if (!row) { toast(T("No highlight is marked for this video yet.")); return; }
-          if (!(duration > 40)) { toast(T("Wait for the video length first.")); return; }
+          if (!row) { window.toastFail9064(T("No highlight is marked for this video yet.")); return; }
+          if (!(duration > 40)) { window.toastFail9064(T("Wait for the video length first.")); return; }
           var t = Math.max(0, Number(row.segment[0]) || 0);
           var a = Math.max(0, Math.floor(t - 20));
           var b = Math.min(Math.floor(duration), Math.ceil(t + 20));
@@ -54851,7 +54856,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // queue" in Hindi and Gujarati. This sentence keeps its own key now.
       add310(lib.queue, T("from the queue")); add310(lib.later, T("Watch later")); add310(lib.favs, T("Favourites"));
       (playlists || []).forEach(function (p) { add310(p && p.items, T("a playlist")); });
-      if (!pools.length) { toast(T("Your lists are empty - save a few videos first.")); return; }
+      if (!pools.length) { window.toastFail9064(T("Your lists are empty - save a few videos first.")); return; }
       var seen310 = {}, uniq310 = [];
       pools.forEach(function (x) { if (seen310[x.id]) return; seen310[x.id] = 1; uniq310.push(x); });
       uniq310 = uniq310.filter(function (x) { return !neverHas316(x.id); });
@@ -54864,7 +54869,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // closure - the chip threw ReferenceError on every tap and never played anything.
       // Do the same steps with this closure's own queue functions instead.
       if (findIn(lib.queue, pick310.id) < 0) {
-        if (lib.queue.length >= 50) { toast(T("The queue is full at 50 videos. Remove some first.")); return; }
+        if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full at 50 videos. Remove some first.")); return; }
         lib.queue.unshift({ id: pick310.id, title: pick310.title || "" });
       }
       var qi310 = findIn(lib.queue, pick310.id);
@@ -54916,7 +54921,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
   }
   if (neverBtn316) neverBtn316.addEventListener("click", function () {
-    if (!curId) { toast(T("Load a video first.")); return; }
+    if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
     if (!Array.isArray(prefs.never316)) prefs.never316 = [];
     var ix = prefs.never316.indexOf(curId);
     if (ix >= 0) { prefs.never316.splice(ix, 1); toast(T("This video can be suggested again.")); }
@@ -55101,7 +55106,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       drag310 = null; sel310.hidden = true;
       if (!(vid310.duration > 0)) return;
       var t0 = lo * vid310.duration, t1 = hi * vid310.duration;
-      if (t1 - t0 < 0.5) { toast(T("Drag a longer stretch - a loop needs at least half a second.")); return; }
+      if (t1 - t0 < 0.5) { window.toastFail9064(T("Drag a longer stretch - a loop needs at least half a second.")); return; }
       var a310 = $("lpSetA"), b310 = $("lpSetB"); if (!a310 || !b310) return;
       try { vid310.currentTime = t0; } catch (err) {}
       a310.click();
@@ -55288,7 +55293,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         }
         else if (curId) send("playVideo");
         else if (lib.queue.length) playQueueAt(qPos >= 0 && qPos < lib.queue.length ? qPos : 0);
-        else { toast(T("Nothing to play - load a video or fill the queue first.")); return; }
+        else { window.toastFail9064(T("Nothing to play - load a video or fill the queue first.")); return; }
         toast(T("The snoozed alarm is playing."));
         ringShow311();
       }, 10 * 60 * 1000);
@@ -55646,7 +55651,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function dec315(t) { try { var b = t.replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(decodeURIComponent(escape(atob(b)))); } catch (e) { return null; } }
     function paint315b() { btn.textContent = T("\ud83c\udff1 Copy pack link"); }
     btn.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       var mm = (marks && marks[curId]) || [], nt = (typeof notes === "object" && notes && notes[curId]) || "", lp = (typeof practiceLoops === "object" && practiceLoops && practiceLoops[curId]) || [];
       if (!mm.length && !nt.trim() && !lp.length) { toast(T("Save a moment, note or loop first - the pack carries them.")); return; }
       var link = location.origin + location.pathname + "?v=" + curId + "&pack=" + enc315({ m: mm, n: nt, l: lp });
@@ -55742,7 +55747,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var t = lastT, id = lastId; lastId = null; btn.hidden = true;
       toast(T("Back to the last video from {t}.").replace("{t}", fmt(t)));
       if (findIn(lib.queue, id) < 0) {
-        if (lib.queue.length >= 50) { toast(T("The queue is full at 50 videos. Remove some first.")); return; }
+        if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full at 50 videos. Remove some first.")); return; }
         lib.queue.unshift({ id: id, title: titleFor(id) || "" });
       }
       saveLib(); renderLib(); playQueueAt(findIn(lib.queue, id));
@@ -55776,11 +55781,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!curId) { toast(T("Load a video first, then save a moment.")); return; }
       var ov = $("subOv314");
       var line = ov && !ov.hidden ? (ov.textContent || "").replace(/\s+/g, " ").trim() : "";
-      if (!line) { toast(T("No subtitle line on screen - use Save this moment instead.")); return; }
+      if (!line) { window.toastFail9064(T("No subtitle line on screen - use Save this moment instead.")); return; }
       var t = Math.floor(curTime || 0);
       var arr = marks[curId] = marks[curId] || [];
       if (arr.some(function (x) { return x.t === t; })) { toast(T("This video already has that moment.")); return; }
-      if (arr.length >= 30) { toast(T("Moment list is full (30).")); return; }
+      if (arr.length >= 30) { window.toastFail9064(T("Moment list is full (30).")); return; }
       arr.push({ t: t, name: line.slice(0, 40) });
       var spokenOk7429 = marksSave(); renderMarks(); if (spokenOk7429 !== false) toast(T("Moment saved with the spoken line."));
       if (window.__vpMarkComet) setTimeout(function () { window.__vpMarkComet(t); }, 60);
@@ -55901,8 +55906,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var ids = [], seen = {};
       [lib.favs, lib.later].forEach(function (lst) { lst.forEach(function (x) { if (x && /^[A-Za-z0-9_-]{11}$/.test(x.id) && !seen[x.id]) { seen[x.id] = 1; ids.push(x.id); } }); });
       playlists.forEach(function (p) { p.items.forEach(function (x) { if (x && /^[A-Za-z0-9_-]{11}$/.test(x.id) && !seen[x.id]) { seen[x.id] = 1; ids.push(x.id); } }); });
-      if (!ids.length) { toast(T("Nothing saved to check yet - save a video first.")); return; }
-      if (navigator.onLine === false) { toast(T("You are offline - the check needs internet.")); return; }
+      if (!ids.length) { window.toastFail9064(T("Nothing saved to check yet - save a video first.")); return; }
+      if (navigator.onLine === false) { window.toastFail9064(T("You are offline - the check needs internet.")); return; }
       box328.hidden = false; cancel328.hidden = false; clear328.hidden = true; list328.textContent = "";
       run = { stop: false };
       var fine = 0, dead = [], unk = 0;
@@ -56901,7 +56906,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     bNone.addEventListener("click", function () { plPicked333 = []; decorate333(); paint333(); });
     bDone.addEventListener("click", function () { prefs.plMany333 = false; plPicked333 = []; savePrefs(); plvPaint(); });
     bQueue.addEventListener("click", function () {
-      if (!plPicked333.length) { toast(T("Open a playlist's Videos box, then tap videos to pick them.")); return; }
+      if (!plPicked333.length) { window.toastFail9064(T("Open a playlist's Videos box, then tap videos to pick them.")); return; }
       var snapQ = lib.queue.slice(), added = 0, fullQ7411 = 0;
       // Round 7411: the queue cap cut this add short with no word - five picked videos into a queue with
       // room for two said only "Added to the queue (2)". The rows the cap kept out are counted and named.
@@ -56913,16 +56918,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var okPick7453_4 = saveLib(); renderLib();
       var outQ7411 = fullQ7411 ? " " + fullQ7411 + " " + T("left out - the queue holds 50 videos.") : "";
       if (added) { if (okPick7453_4 !== false) toastUndo(T("Added to the queue") + " (" + added + ")" + outQ7411, function () { lib.queue = snapQ; saveLib(); renderLib(); }, T("Queue restored")); }
-      else toast(T("Already in the queue, or the queue is full at 50."));
+      else window.toastFail9064(T("Already in the queue, or the queue is full at 50."));
     });
     bPl.addEventListener("click", function () {
-      if (!plPicked333.length) { toast(T("Open a playlist's Videos box, then tap videos to pick them.")); return; }
+      if (!plPicked333.length) { window.toastFail9064(T("Open a playlist's Videos box, then tap videos to pick them.")); return; }
       var seen = {}, items = [];
       plPicked333.forEach(function (p) { if (!seen[p.id]) { seen[p.id] = 1; items.push({ id: p.id, title: titleFor(p.id) }); } });
       plRowOpen({ multi: items }, bPl);
     });
     bRm.addEventListener("click", function () {
-      if (!plPicked333.length) { toast(T("Open a playlist's Videos box, then tap videos to pick them.")); return; }
+      if (!plPicked333.length) { window.toastFail9064(T("Open a playlist's Videos box, then tap videos to pick them.")); return; }
       var byPl = [], locked = [];
       plPicked333.forEach(function (p) {
         if (p.pl.lock === true) { if (locked.indexOf(p.pl.name) < 0) locked.push(p.pl.name); return; }
@@ -57048,7 +57053,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       });
       var okPick7453_5 = saveLib(); renderLib();
       if (added) { if (okPick7453_5 !== false) toastUndo(T("Added to the queue") + " (" + added + ")", function () { lib.queue = snapQ; saveLib(); renderLib(); }, T("Queue restored")); }
-      else toast(T("Already in the queue, or the queue is full at 50."));
+      else window.toastFail9064(T("Already in the queue, or the queue is full at 50."));
     });
     bPl.addEventListener("click", function () {
       if (!contPicked333.length) { toast(T("Tap videos to pick them.")); return; }
@@ -57421,7 +57426,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var nb = $("noteBox");
       if (!curId || !nb || nb.disabled) { toast(T("Load a video first, then write a note.")); return; }
       var items = sortedMarks();
-      if (!items.length) { toast(T("No moments saved yet.")); return; }
+      if (!items.length) { window.toastFail9064(T("No moments saved yet.")); return; }
       var lines = [T("Moments:")];
       items.forEach(function (m) { lines.push("[" + fmt(m.t) + "]" + (m.name ? " " + m.name : "")); });
       var add = lines.join("\n"), cur = nb.value || "";
@@ -58757,13 +58762,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     btn.addEventListener("click", function () {
       if (prefs.dlAlert355) { prefs.dlAlert355 = false; savePrefs(); paint(); toast(T("Download alerts off.")); return; }
-      if (!("Notification" in window)) { toast(T("This browser cannot send notifications.")); return; }
+      if (!("Notification" in window)) { window.toastFail9064(T("This browser cannot send notifications.")); return; }
       if (Notification.permission === "granted") { prefs.dlAlert355 = true; savePrefs(); paint(); toast(T("Notifications allowed. You will get one alert when a download batch finishes.")); return; }
       if (Notification.permission === "denied") { toast(T("Notifications are blocked - allow them in the browser settings to use this.")); return; }
       Notification.requestPermission().then(function (r) {
         if (r === "granted") { prefs.dlAlert355 = true; savePrefs(); paint(); toast(T("Notifications allowed. You will get one alert when a download batch finishes.")); }
         else toast(T("Notifications are blocked - allow them in the browser settings to use this."));
-      }).catch(function () { toast(T("This browser cannot send notifications.")); });
+      }).catch(function () { window.toastFail9064(T("This browser cannot send notifications.")); });
     });
     window.__vpDlQDrained355 = function (done, failed) {
       if (!prefs.dlAlert355 || !("Notification" in window) || Notification.permission !== "granted") return;
@@ -58802,13 +58807,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     btn.addEventListener("click", function () {
       if (prefs.qEndAlert355) { prefs.qEndAlert355 = false; savePrefs(); paint(); toast(T("Playback ended alerts off.")); return; }
-      if (!("Notification" in window)) { toast(T("This browser cannot send notifications.")); return; }
+      if (!("Notification" in window)) { window.toastFail9064(T("This browser cannot send notifications.")); return; }
       if (Notification.permission === "granted") { prefs.qEndAlert355 = true; savePrefs(); paint(); toast(T("Notifications allowed. You will get one alert when playback ends.")); return; }
       if (Notification.permission === "denied") { toast(T("Notifications are blocked - allow them in the browser settings to use this.")); return; }
       Notification.requestPermission().then(function (r) {
         if (r === "granted") { prefs.qEndAlert355 = true; savePrefs(); paint(); toast(T("Notifications allowed. You will get one alert when playback ends.")); }
         else toast(T("Notifications are blocked - allow them in the browser settings to use this."));
-      }).catch(function () { toast(T("This browser cannot send notifications.")); });
+      }).catch(function () { window.toastFail9064(T("This browser cannot send notifications.")); });
     });
     window.__vpPlaybackEnded355 = function (kind) {
       if (!prefs.qEndAlert355 || !("Notification" in window) || Notification.permission !== "granted") return;
@@ -58910,7 +58915,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       chip.setAttribute("aria-pressed", String(on()));
     }
     chip.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Zoom memory removed for this video.")); paint(); return; }
       mem[curId] = zoomNow(); touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
@@ -59345,7 +59350,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (!archOpen388) return;
     fillList(ul, archData388, T("Nothing archived yet. Tap 📥 on a Watch later row to park a video here."), T("Unarchive"), function (item) {
       var i = archIdx388(item.id); if (i < 0) return;
-      if (findIn(lib.later, item.id) < 0 && lib.later.length >= 50) { toast(T("Watch later is full (50 videos). Remove one first.")); return; }
+      if (findIn(lib.later, item.id) < 0 && lib.later.length >= 50) { window.toastFail9064(T("Watch later is full (50 videos). Remove one first.")); return; }
       var it = archData388.splice(i, 1)[0]; delete it.archTs; var okArch7449a = saveArch388();
       if (findIn(lib.later, it.id) < 0) { lib.later.push(it); var okLib7443_3 = saveLib(); }
       renderLib(); renderArch388(); paintArch388();
@@ -59363,7 +59368,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // off the shelf in silence - the toast still said "Archived." and its Undo only brought the
       // new video back, so a saved video was gone for good. A full shelf now refuses the new
       // entry and says so, the way Watch later refuses at 50.
-      if (archData388.length >= 200) { toast(T("The archive is full at 200 videos. Remove one first.")); return; }
+      if (archData388.length >= 200) { window.toastFail9064(T("The archive is full at 200 videos. Remove one first.")); return; }
       var snapLat = lib.later.slice();
       var moved = lib.later.splice(lIdx, 1)[0];
       var entry = {}; for (var k in moved) if (Object.prototype.hasOwnProperty.call(moved, k)) entry[k] = moved[k];
@@ -59499,7 +59504,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       archPicked392 = [];
       var okArch7449e = saveArch388(); var okLib7438_9 = saveLib(); renderLib(); renderArch388(); paint392();
       if (moved) if (okLib7438_9 !== false && okArch7449e !== false) toastUndo(T("Back in Watch later (") + moved + ")", function () { archData388 = snapA; lib.later = snapL; saveArch388(); saveLib(); renderLib(); renderArch388(); paint392(); }, T("Archived rows brought back"));
-      if (full) toast(T("Some stayed archived - Watch later is full (50 videos)."));
+      if (full) window.toastFail9064(T("Some stayed archived - Watch later is full (50 videos)."));
     });
     bDel.addEventListener("click", function () {
       if (!archPicked392.length) { toast(T("Tap videos to pick them.")); return; }
@@ -62032,12 +62037,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     (window.__relang = window.__relang || []).push(paint449); paint449();
     expB.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       var mk = read449("vp-marks.v1")[curId] || [];
       var nt = read449("vp-notes.v1")[curId] || "";
       var vm = read449("vp-vmem.v1")[curId] || null;
       var ly = read449("vp-lyrics.v1")[curId] || "";
-      if ((!Array.isArray(mk) || !mk.length) && !nt && !vm && !ly) { toast(T("Nothing saved for this video yet - add a moment, note or lyrics first.")); return; }
+      if ((!Array.isArray(mk) || !mk.length) && !nt && !vm && !ly) { window.toastFail9064(T("Nothing saved for this video yet - add a moment, note or lyrics first.")); return; }
       var data = { kind: "vp-video-passport", v: 1, id: curId, title: titleOf449(curId), saved: new Date().toISOString() };
       if (Array.isArray(mk) && mk.length) data.marks = mk;
       if (typeof nt === "string" && nt) data.note = nt;
@@ -62484,7 +62489,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     q456.addEventListener("click", function () {
       var r = resumeRec; if (!r || !r.id) return;
       if (findIn(lib.queue, r.id) >= 0) { toast(T("Already in the queue")); return; }
-      if (lib.queue.length >= 50) { toast(T("The queue is full at 50 videos.")); return; }
+      if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full at 50 videos.")); return; }
       lib.queue.push({ id: r.id, title: r.title || titleFor(r.id) });
       var okLib7443_18 = saveLib(); renderLib();
       if (okLib7443_18 !== false) toastUndo(T("Added to queue"), function () { var qi2 = findIn(lib.queue, r.id); if (qi2 >= 0) { lib.queue.splice(qi2, 1); saveLib(); renderLib(); } }, T("Removed from queue"));
@@ -63160,7 +63165,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       var statsHead = $("lhStats").parentNode;
       statsHead.parentNode.insertBefore(card478, statsHead);
       qAll.addEventListener("click", function () {
-        var pool = pool478(); if (!pool.length) { toast(T("Nothing matches these rules yet.")); return; }
+        var pool = pool478(); if (!pool.length) { window.toastFail9064(T("Nothing matches these rules yet.")); return; }
         var n = queueAdd(pool.map(function (x) { return x.id; }).join(" "));
         // Round 7419: the queue cap cut this add short with no word, and a full queue was reported as
         // "already in your queue". queueAdd counts both; the rows the cap kept out are named now.
@@ -63169,11 +63174,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       });
       pl479.addEventListener("click", function () {
         var pool = pool478();
-        if (!pool.length) { toast(T("Nothing matches these rules yet.")); return; }
+        if (!pool.length) { window.toastFail9064(T("Nothing matches these rules yet.")); return; }
         libToPlaylist(pool, T("Smart list"));
       });
       shuf.addEventListener("click", function () {
-        var pool = pool478(); if (!pool.length) { toast(T("Nothing matches these rules yet.")); return; }
+        var pool = pool478(); if (!pool.length) { window.toastFail9064(T("Nothing matches these rules yet.")); return; }
         var items = plShuffled(pool).slice(0, 50);
         var snap478 = lib.queue.slice(), sp478 = qPos, sa478 = qAfter;
         lib.queue = items; qPos = -1; resetShuffle(); var okLib7443_19 = saveLib(); renderLib(); showLibErr("");
@@ -63325,7 +63330,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       infoRn481.title = T("Rename video");
     }
     infoRn481.addEventListener("click", function () {
-      if (typeof curId === "undefined" || !curId) { toast(T("Load a video first.")); return; }
+      if (typeof curId === "undefined" || !curId) { window.toastFail9064(T("Load a video first.")); return; }
       renameVideo480(curId);
     });
     (window.__relang = window.__relang || []).push(infoRnPaint481);
@@ -64608,7 +64613,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // One English word cannot mean two things in one table, so the strength row says Mild.
     var sBtns = [[1, "Mild"], [2, "Medium"], [3, "Strong"]].map(function (p) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.s = String(p[0]); b.dataset.t = p[1];
-      b.addEventListener("click", function () { var k = cur.split("-")[0]; if (k === "off") { toast(T("Choose Red-weak, Green-weak or Blue-weak first.")); return; } set(k + "-" + p[0] + (/-sim$/.test(cur) ? "-sim" : "")); });
+      b.addEventListener("click", function () { var k = cur.split("-")[0]; if (k === "off") { window.toastFail9064(T("Choose Red-weak, Green-weak or Blue-weak first.")); return; } set(k + "-" + p[0] + (/-sim$/.test(cur) ? "-sim" : "")); });
       strRow.appendChild(b); return b;
     });
     var kBtns = KINDS.map(function (p) {
@@ -64617,7 +64622,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       chips.appendChild(b); return b;
     });
     var simBtn = document.createElement("button"); simBtn.type = "button"; simBtn.className = "chip"; simBtn.id = "cvdSim503";
-    simBtn.addEventListener("click", function () { if (cur === "off") { toast(T("Choose Red-weak, Green-weak or Blue-weak first.")); return; } set(/-sim$/.test(cur) ? cur.replace(/-sim$/, "") : cur + "-sim"); });
+    simBtn.addEventListener("click", function () { if (cur === "off") { window.toastFail9064(T("Choose Red-weak, Green-weak or Blue-weak first.")); return; } set(/-sim$/.test(cur) ? cur.replace(/-sim$/, "") : cur + "-sim"); });
     strRow.appendChild(simBtn);
     function set(v) { cur = v; try { if (v === "off") localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch (e) {} paint(); if (/-sim$/.test(v)) { toast(T("Simulating how this looks to a viewer with this colour weakness.")); return; } toast(v === "off" ? T("Colour-vision assist: off") : T("Colour-vision assist: ") + T(KINDS.filter(function (x) { return x[0] === v.split("-")[0]; })[0][1])); }
     function paint() {
@@ -66292,13 +66297,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     }
     document.getElementById("remNtf521").addEventListener("click", function () {
       if (ntfOn521()) { ntfSet521(false); paintNtf521(); ntfClose521(); toast(T("Reminder notifications off.")); return; }
-      if (!("Notification" in window)) { toast(T("This browser cannot send notifications.")); return; }
+      if (!("Notification" in window)) { window.toastFail9064(T("This browser cannot send notifications.")); return; }
       if (Notification.permission === "granted") { ntfSet521(true); paintNtf521(); toast(T("Notifications allowed. You will get one alert when a reminder is due.")); return; }
       if (Notification.permission === "denied") { toast(T("Notifications are blocked - allow them in the browser settings to use this.")); return; }
       Notification.requestPermission().then(function (r) {
         if (r === "granted") { ntfSet521(true); paintNtf521(); toast(T("Notifications allowed. You will get one alert when a reminder is due.")); }
         else toast(T("Notifications are blocked - allow them in the browser settings to use this."));
-      }).catch(function () { toast(T("This browser cannot send notifications.")); });
+      }).catch(function () { window.toastFail9064(T("This browser cannot send notifications.")); });
     });
     (window.__relang = window.__relang || []).push(paintNtf521); paintNtf521();
     function showDue517(r) {
@@ -68203,7 +68208,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       showPlayerRetry(false);
       if (typeof showPlayerYt === "function") showPlayerYt(false);
       clearTimeout(loadWatchdog);
-      if (!(typeof playNext === "function" && playNext())) toast(T("No next video in the queue."));
+      if (!(typeof playNext === "function" && playNext())) window.toastFail9064(T("No next video in the queue."));
     });
     (window.__relang = window.__relang || []).push(function () { if (!skipBtn541.hidden) paintSkip541(); });
   })();
@@ -75536,7 +75541,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     // list (5578). A file that might play - a video the picker does not list, an unlabelled recording - still comes
     // through, which is what round 274 built this door for.
     var kept8642 = a.filter(window.__vpFilePlayable5577);
-    if (!kept8642.length) { toast(T("That file cannot be played here.")); return false; }
+    if (!kept8642.length) { window.toastFail9064(T("That file cannot be played here.")); return false; }
     replaceQueue8862(dedupePicked8627(kept8642), a.length - kept8642.length);
     return true;
   };
@@ -78115,7 +78120,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
         else toast(r.text, 2200);
         return;
       }
-      if (r.state === "novideo" || r.state === "nocues") { toast(T("Load a subtitle file first."), 2200); return; }
+      if (r.state === "novideo" || r.state === "nocues") { window.toastFail9064(T("Load a subtitle file first."), 2200); return; }
       toast(T("No subtitle line on screen right now."), 2200);
     });
   })();
@@ -78760,8 +78765,8 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       } catch (e) { toast(T(TAINT)); }
     }
     b.addEventListener("click", function () {
-      if (!v.getAttribute("src")) { toast(T("Open a video first, then save a frame.")); return; }
-      if (!(v.videoWidth > 0) || v.readyState < 2) { toast(T("Wait for the picture to load, then save a frame.")); return; }
+      if (!v.getAttribute("src")) { window.toastFail9064(T("Open a video first, then save a frame.")); return; }
+      if (!(v.videoWidth > 0) || v.readyState < 2) { window.toastFail9064(T("Wait for the picture to load, then save a frame.")); return; }
       var name = baseName7598() + "-" + stamp7598(v.currentTime || 0) + ".png";
       var cv = document.createElement("canvas");
       cv.width = v.videoWidth; cv.height = v.videoHeight;
@@ -78829,7 +78834,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     function fail7600(i) { toast(T("Frame {i} of {n} could not be captured. Nothing was saved.").replace("{i}", i).replace("{n}", STRIP_N7600)); }
     sb.addEventListener("click", function () {
       if (curA7600 === null || curB7600 === null) return;
-      if (!(v.videoWidth > 0) || v.readyState < 2) { toast(T("Wait for the picture to load, then save a frame.")); return; }
+      if (!(v.videoWidth > 0) || v.readyState < 2) { window.toastFail9064(T("Wait for the picture to load, then save a frame.")); return; }
       var a = curA7600, b = curB7600, len = b - a;
       if (!(len > 0)) { toast(T("The loop is already as small as it can get.")); return; }
       var wasAt = v.currentTime, wasPaused = v.paused;
@@ -79284,7 +79289,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     function paint7547() { chip.textContent = "\uD83D\uDCCC " + T("Remember this loop") + ": " + (on7547() ? T("on") : T("off")); chip.setAttribute("aria-pressed", String(on7547())); }
     chip.addEventListener("click", function () {
       if (on7547()) { lpLoopSave7547(null, null); paint7547(); toast(T("Loop memory removed for this video.")); return; }
-      if (loopA == null || loopB == null) { toast(T("Set A and B first to remember them.")); return; }
+      if (loopA == null || loopB == null) { window.toastFail9064(T("Set A and B first to remember them.")); return; }
       if (!lpLoopSave7547(loopA, loopB)) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
       toast(T("Loop remembered - it comes back when this video loads again.")); paint7547();
     });
@@ -79574,7 +79579,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     btn.addEventListener("click", function () {
       if (busy) return;
       var f = (localIndex >= 0 && localIndex < localFiles.length) ? localFiles[localIndex] : null;
-      if (!f || vid.hidden) { toast(T("Choose a local file first.")); return; }
+      if (!f || vid.hidden) { window.toastFail9064(T("Choose a local file first.")); return; }
       if (!ACw) { msg.textContent = T("This browser cannot save the sound."); return; }
       if (f.size > 25 * 1048576) { msg.textContent = T("This file is over 25 MB - too big to save its sound on the device."); return; }
       busy = true; btn.disabled = true; msg.textContent = T("Reading the sound...");
@@ -82747,7 +82752,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   if (btn) btn.addEventListener("click", function () {
     var items = readLib().queue.filter(function (x) { return x && validId(x.id); });
     var msg = document.getElementById("queueModeMsg");
-    if (!items.length) { if (window.toast) window.toast(T("The queue is empty. Add some videos first.")); return; }
+    if (!items.length) { if (window.toast) window.toastFail9064(T("The queue is empty. Add some videos first.")); return; }
     var shown7399 = Math.min(items.length, 50), left7399 = items.length > shown7399 ? " " + T("A share link carries 50 videos; {n} are left out.").replace("{n}", items.length - shown7399) : "";
     var url = encodeQ(items);
     copyText(url, function (ok) {
@@ -82874,7 +82879,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   btn.addEventListener("click", function () {
     var l = readLib();
     var items = (Array.isArray(l.later) ? l.later : []).filter(function (x) { return x && validId(x.id); });
-    if (!items.length) { if (window.toast) window.toast(T("Watch later is empty. Add some videos first.")); return; }
+    if (!items.length) { if (window.toast) window.toastFail9064(T("Watch later is empty. Add some videos first.")); return; }
     var shown7399 = Math.min(items.length, 50), left7399 = items.length > shown7399 ? " " + T("A share link carries 50 videos; {n} are left out.").replace("{n}", items.length - shown7399) : "";
     var url = encodeWl(items);
     copyText(url, function (ok) {
@@ -82998,7 +83003,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   btn.addEventListener("click", function () {
     var l = readLib();
     var items = (Array.isArray(l.favs) ? l.favs : []).filter(function (x) { return x && validId(x.id); });
-    if (!items.length) { if (window.toast) window.toast(T("Favourites are empty. Add some videos first.")); return; }
+    if (!items.length) { if (window.toast) window.toastFail9064(T("Favourites are empty. Add some videos first.")); return; }
     // Round 7399: a link carries at most 50 videos, but the sender was told the count of the whole list - a
     // favourites list of 60 said "add these 60 videos" for a link that could only hold 50. The count is the
     // link's now, and the videos it leaves out are named.
@@ -83600,7 +83605,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // a different row. A refusal that does not say why is the same family as a pick that says nothing.
       if (p.length >= 8) {
         var full8410 = T("Pin not added - 8 is the most. Unpin one to make room.");
-        if (window.toast) window.toast(full8410);
+        if (window.toast) window.toastFail9064(full8410);
         var liveFull = document.getElementById("vpPalLive");
         if (liveFull) liveFull.textContent = full8410 + " " + it.label;
         return;
@@ -86439,7 +86444,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
  window.addEventListener("dragover",function(e){if(files(e)){e.preventDefault();e.dataTransfer.dropEffect="copy";}});
  window.addEventListener("dragleave",function(e){if(files(e)){depth=Math.max(0,depth-1);if(!depth)hide();}});
  window.addEventListener("blur",hide);window.addEventListener("keydown",function(e){if(e.key==="Escape")hide();});
- window.addEventListener("drop",function(e){if(!files(e))return;e.preventDefault();hide();var all=[].slice.call(e.dataTransfer.files||[]);if(window.vpOpenFiles){window.vpOpenFiles(all);return;}var ok=all.filter(window.__vpFilePlayable5577);if(!ok.length){window.toast(T("That file cannot be played here."));return;}
+ window.addEventListener("drop",function(e){if(!files(e))return;e.preventDefault();hide();var all=[].slice.call(e.dataTransfer.files||[]);if(window.vpOpenFiles){window.vpOpenFiles(all);return;}var ok=all.filter(window.__vpFilePlayable5577);if(!ok.length){window.toastFail9064(T("That file cannot be played here."));return;}
    // Round 5578: when a drop mixed playable files with ones that are not media, the refused
    // files vanished without a word - the user believed everything they dropped had been opened.
    // The app now says how many it left out.
@@ -89846,7 +89851,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     return pad(h, 2) + ":" + pad(m, 2) + ":" + pad(se, 2) + "," + pad(ms, 3);
   }
   if (saveBtn316) saveBtn316.addEventListener("click", function () {
-    var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; }
+    var en = entry(); if (!en) { window.toastFail9064(T("Load a subtitle file first.")); return; }
     // Round 9227 (w2): .srt is plain text, so the escapes a WebVTT file uses to write & and < were being saved
     // as the characters "&amp;" and "&lt;" - correct in the .vtt chip beside it, wrong in this file, where every
     // other player shows them as typed. The line is decoded here and only here.
@@ -89883,7 +89888,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   // that was already set, which reads as if the tap did something. They say the timing is at its limit
   // now, the same words the sync row beside the panel uses.
   function shift314(d) {
-    var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; }
+    var en = entry(); if (!en) { window.toastFail9064(T("Load a subtitle file first.")); return; }
     var next = Math.max(-60, Math.min(60, Math.round((en.off + d) * 10) / 10));
     if (next === en.off) { toast(T("The subtitle timing is already at its limit.") + " (" + en.off.toFixed(1) + " s)"); return; }
     en.off = next; paint(); subOffKeep314(en.off); repaint314();
@@ -89899,7 +89904,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   fwd.addEventListener("click", function () { shift314(0.5); });
   back5.addEventListener("click", function () { shift314(-5); });
   fwd5.addEventListener("click", function () { shift314(5); });
-  reset314.addEventListener("click", function () { var en = entry(); if (!en) { toast(T("Load a subtitle file first.")); return; } en.off = 0; msg.dataset.for = ""; paint(); subOffKeep314(0); repaint314();
+  reset314.addEventListener("click", function () { var en = entry(); if (!en) { window.toastFail9064(T("Load a subtitle file first.")); return; } en.off = 0; msg.dataset.for = ""; paint(); subOffKeep314(0); repaint314();
     if (window.__vpSubSyncApplyFrom314) window.__vpSubSyncApplyFrom314(0);
     toast(T("Timing shifted by {n}s").replace("{n}", "0.0")); });
   offBtn.addEventListener("click", function () { shown = !shown; if (!shown) { ov.hidden = true; lastLine = ""; } paint(); if (shown) repaint314(); /* Round 8141 (w2): turning them back on left the line hidden until the next timeupdate, so a paused file showed nothing and the chip said "on" */ toast(T(shown ? "Own subtitles: on" : "Own subtitles: off")); });
