@@ -19168,7 +19168,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var pool = libMatchRows5669(q, hit, wantC5669);
     if (!pool.length) { toast(libMatchHidden5669(q, hit, wantC5669) ? T("These filters are hiding every match.") : T("Nothing matches to copy.")); return; }
     var text = pool.map(function (it, i) { return (i + 1) + ". " + (it.title || titleFor(it.id) || ("Video " + it.id)) + " - https://youtu.be/" + it.id; }).join("\n");
-    (window.vpCopySafe || function (t, cb) { cb(false); })(text, function (ok) { toast(ok ? pool.length + " " + T("matches copied") : T("Could not copy. Try again.")); });
+    // Round 9076: a refused clipboard write answers this click, even while an unrelated note is up.
+    (window.vpCopySafe || function (t, cb) { cb(false); })(text, function (ok) {
+      if (ok) toast(pool.length + " " + T("matches copied"));
+      else toastFail9064(T("Could not copy. Try again."));
+    });
   });
 
   // Round 358 new 1: save search matches to Watch later. Queue matches parks every hit in
