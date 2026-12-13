@@ -36,10 +36,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(first.length, 10, 'the card shows ten rows');
   assert.deepEqual(second, first, 'two loads of the same build show the same ten rows');
 
+  // Round 9432 (w2): the declared block grew - a newer round declared its entry - so this pin checks the order
+  // the rounds are in rather than the three names that were on top when it was written.
   const names = first.map((t) => t.replace(/^New/, '').replace(/→$/, '').trim());
-  assert.match(names[0], /^Captions too small/, 'the newest declared entry is first: ' + JSON.stringify(names));
-  assert.match(names[1], /^Subtitles not showing/, 'then the next one: ' + JSON.stringify(names));
-  assert.match(names[2], /^Copy caption on screen/, 'then the one before it: ' + JSON.stringify(names));
+  const ord = {};
+  (await p.evaluate(() => window.__vpWnewOrderCheck3285().ords)).forEach((x) => { ord[x[0]] = x[1]; });
+  assert.ok(ord[names[0]] >= ord[names[1]] && ord[names[1]] >= ord[names[2]], 'the card opens on the newest rounds: ' + JSON.stringify(names.slice(0, 4)) + ' as ' + JSON.stringify(names.slice(0, 4).map((n2) => ord[n2])));
+  assert.equal(names[0], 'Own subtitle look', 'the newest declared entry is first: ' + JSON.stringify(names));
 
   // An entry that declares nothing must not land on top by arriving late.
   await p.evaluate(() => { window.__vpWnew283('Zzz late arrival with no order', '#lpSubCopy9412'); });
