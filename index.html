@@ -43954,6 +43954,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (typeof window.__lpRms275 !== "function" || !window.__lpNode) return;
       if (vid.paused || vid.ended || !vid.currentSrc || vid.readyState < 2) return;
       var r = window.__lpRms275();
+      // Round 9379 (w2): the analyser sits after the element's own volume, so a listener who turned the volume down
+      // measured as a quiet file and the match lifted the gain to undo them - the same recording came out at gain
+      // 0.82 with the volume at 1.0 and 1.78 at 0.05, so turning the sound down made the app turn it back up. The
+      // measurement is divided by the element's volume first, so what is matched is the file's loudness and not the
+      // listener's setting.
+      var vol9379 = vid.muted ? 0 : Math.max(vid.volume, 0.02);
+      if (vol9379 <= 0) return;
+      r = r / vol9379;
       if (r < 0.004) return;
       var want = 0.06 / r;
       want = Math.min(2, Math.max(0.4, want));
