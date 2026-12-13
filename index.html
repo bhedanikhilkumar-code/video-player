@@ -3248,7 +3248,8 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <span class="ts-go" aria-hidden="true">→</span>
       </button>
       <details class="tips">
-        <summary id="tipsSum">Tips: queue and time links</summary>
+        <summary id="tipsSum">Tips: one link, a queue, or a start time</summary>
+        <p id="tipsP0">Paste one link and tap Load video. It plays in the player below.</p>
         <p id="tipsP1">To queue several videos, paste their links separated by spaces and tap Add to queue. They play one after another.</p>
         <p id="tipsP2">You can also start at a set second: Share at this time copies a link that carries it.</p>
       </details>
@@ -25257,7 +25258,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#reportMail", "Send by email", "ईमेल से भेजें"],
     ["#reportCopy", "Copy report", "रिपोर्ट कॉपी"],
     ["#phText", "Enter a link above to play a video here", "ऊपर लिंक डालें और वीडियो यहां चलाएं"],
-    ["#tipsSum", "Tips: queue and time links", "टिप्स: कतार और समय वाले लिंक"],
+    ["#tipsSum", "Tips: one link, a queue, or a start time", "टिप्स: एक लिंक, कतार, या शुरू होने का समय"],
+    ["#tipsP0", "Paste one link and tap Load video. It plays in the player below.", "एक लिंक पेस्ट करें और \"वीडियो चलाएं\" दबाएं. वह नीचे प्लेयर में चलता है."],
     ["#tipsP1", "To queue several videos, paste their links separated by spaces and tap Add to queue. They play one after another.", "कई वीडियो कतार में डालने के लिए उनके लिंक स्पेस से अलग करके पेस्ट करें और \"कतार में डालें\" दबाएं. वे एक के बाद एक चलेंगे."],
     ["#tipsP2", "You can also start at a set second: Share at this time copies a link that carries it.", "आप तय सेकंड से भी शुरू कर सकते हैं: \"इसी समय से शेयर\" ऐसा लिंक कॉपी करता है जो वह सेकंड साथ ले जाता है."],
     ["#qrHintP", "Point a phone camera at the code to open this video at this time.", "इस वीडियो को इसी समय पर खोलने के लिए फोन का कैमरा कोड की ओर पॉइंट करें."],
@@ -25844,7 +25846,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#reportMail": "ઈમેલથી મોકલો",
  "#reportCopy": "રિપોર્ટ કોપી કરો",
  "#phText": "ઉપર લિંક નાખો અને વીડિયો અહીં ચલાવો",
- "#tipsSum": "ટિપ્સ: કતાર અને સમયવાળી લિંક",
+ "#tipsSum": "ટિપ્સ: એક લિંક, કતાર, અથવા શરૂ થવાનો સમય",
+ "#tipsP0": "એક લિંક પેસ્ટ કરો અને \"વીડિયો ચલાવો\" દબાવો. એ નીચે પ્લેયરમાં ચાલે છે.",
  "#tipsP1": "ઘણા વીડિયો કતારમાં નાખવા, લિંક્સ સ્પેસથી અલગ કરીને પેસ્ટ કરો અને \"કતારમાં ઉમેરો\" દબાવો. તેઓ એક પછી એક ચાલશે.",
  "#tipsP2": "તમે નક્કી સેકન્ડથી પણ શરૂ કરી શકો: \"આ સમયથી શેર કરો\" એવી લિંક કોપી કરે છે જે એ સેકન્ડ સાથે લઈ જાય છે.",
  "#qrHintP": "આ વીડિયો આ જ સમયે ખોલવા ફોનનો કેમેરા કોડ તરફ પોઇન્ટ કરો.",
