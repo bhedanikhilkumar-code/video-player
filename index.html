@@ -7872,6 +7872,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "left out - the queue holds 50 videos.": ["छोड़े गए - कतार में 50 वीडियो ही रहते हैं.", "બાકી રહ્યા - કતારમાં 50 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb જ રહે છે."],
     "more did not fit - Watch later is full at 50.": ["और नहीं आए - बाद में देखें 50 पर भर गया है.", "વધુ ન ફિટ થયા - પછી જુઓ 50 પર ભરાઈ ગયું છે."],
     "stayed - Watch later is full at 50.": ["रुके रहे - बाद में देखें 50 पर भर गया है.", "રહી ગયા - પછી જુઓ 50 પર ભરાઈ ગયું છે."],
+    "pinned video was kept": ["पिन किया वीडियो रखा गया", "પિન કરેલો વિડિયો રાખ્યો"],
     "pinned videos were kept": ["पिन किए वीडियो रखे गए", "પિન કરેલા \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb રાખ્યા"]
   });
   // Round 5951 fix (w2): the import and restore summaries - restore points, chapter lists at their 50-file
@@ -7976,10 +7977,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!lib.later.length) { window.toastFail9064(T("Nothing in Watch later yet.")); return; }
     var kept = [], nW = 0, pinKept7451 = 0;
     lib.later.forEach(function (it) { if (it.pin === true) { pinKept7451++; kept.push(it); return; } var hi = findIn(lib.hist, it.id); if (hi >= 0 && lib.hist[hi].done === true) nW++; else kept.push(it); });
-    if (!nW) { window.toastFail9064(T("No watched videos in Watch later.") + (pinKept7451 ? " \u00b7 " + pinKept7451 + " " + T("pinned videos were kept") : "")); return; }
+    if (!nW) { window.toastFail9064(T("No watched videos in Watch later.") + (pinKept7451 ? " \u00b7 " + pinKept7451 + " " + (pinKept7451 === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : "")); return; }
     var snapLW = lib.later.slice();
     lib.later = kept; var okLib7438_1 = saveLib(); renderLib();
-    if (okLib7438_1 !== false) toastUndo((nW === 1 ? T("1 watched video removed") : nW + " " + T("watched videos removed")) + (pinKept7451 ? " \u00b7 " + pinKept7451 + " " + T("pinned videos were kept") : ""), function () { lib.later = snapLW; saveLib(); renderLib(); }, T("Watch later list restored"));
+    if (okLib7438_1 !== false) toastUndo((nW === 1 ? T("1 watched video removed") : nW + " " + T("watched videos removed")) + (pinKept7451 ? " \u00b7 " + pinKept7451 + " " + (pinKept7451 === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () { lib.later = snapLW; saveLib(); renderLib(); }, T("Watch later list restored"));
   });
   // Round 213 new: Trim old drops videos parked more than 30 days ago. Pinned and snoozed
   // rows stay, and Undo restores the whole list exactly like Clear watched does.
@@ -8380,7 +8381,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!lib.favs.length) { window.toastFail9064(T("No favourites yet. Load a video and tap Add to favourites.")); return; }
     var kept = [], nW = 0, pinKept7452 = 0;
     lib.favs.forEach(function (it) { if (it.pin === true) { pinKept7452++; kept.push(it); return; } var hi = findIn(lib.hist, it.id); if (it.done === true || (hi >= 0 && lib.hist[hi].done === true)) nW++; else kept.push(it); });
-    var pinSuffix7452 = pinKept7452 ? " \u00b7 " + pinKept7452 + " " + T("pinned videos were kept") : "";
+    var pinSuffix7452 = pinKept7452 ? " \u00b7 " + pinKept7452 + " " + (pinKept7452 === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : "";
     if (!nW) { window.toastFail9064(T("No watched videos in favourites.") + pinSuffix7452); return; }
     var snapFW = lib.favs.slice();
     lib.favs = kept; var okLib7438_2 = saveLib(); renderLib();
@@ -8988,7 +8989,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var kept7391 = snap.filter(function (x) { return x && x.keep320 === true; });
     if (snap.length && kept7391.length === snap.length) { window.toastFail9064(T("Every row in history is pinned - unpin one first.")); return; }
     lib.hist = kept7391.slice(); try { localStorage.removeItem("vp-resume.v1"); } catch(e) {} $("resumeBox").hidden = true; var okLib7433_4 = saveLib(); renderLib();
-    if (snap.length) if (okLib7433_4 !== false) toastUndo(T("History cleared") + (kept7391.length ? " \u00b7 " + kept7391.length + " " + T("pinned videos were kept") : ""), function () {
+    if (snap.length) if (okLib7433_4 !== false) toastUndo(T("History cleared") + (kept7391.length ? " \u00b7 " + kept7391.length + " " + (kept7391.length === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () {
       lib.hist = snap; saveLib();
       try { if (res != null) localStorage.setItem("vp-resume.v1", res); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
       renderLib();
@@ -37351,11 +37352,11 @@ window.__vpPracticePaint534=paint;card.addEventListener('keydown',function(e){if
 // who pressed the key the list had just taught them got silence. The aliases answer the arrow questions.
 if(k==='+'||k==='=')k='ArrowUp';else if(k==='-'||k==='_')k='ArrowDown';if(keys.indexOf(k)<0)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)answer(k);},true);$('practiceNext').onclick=function(){if(!solved)return;pos++;solved=false;wrong=-1;paint();$('practicePad').focus();};$('practiceReset').onclick=function(){pos=0;solved=false;wrong=-1;paint();};(window.__relang=window.__relang||[]).push(paint);paint();})();
 
-Object.assign(TR_MSG, {"Scratch pad": ["स्क्रैच पैड", "સ્ક્રૅચ પૅડ"], "One free note, not tied to any video - ideas, links to check, anything. Saved on this device as you type.": ["एक खाली नोट, किसी वीडियो से नहीं जुड़ा - आइडिया, देखने के लिंक, कुछ भी. टाइप करते ही इस डिवाइस पर सेव होता है.", "એક મુક્ત નોંધ, કોઈ વીડિયો સાથે બંધાયેલી નહીં - આઇડિયા, જોવાની લિંક, કંઈ પણ. ટાઇપ કરતાં જ આ ડિવાઇસ પર સેવ થાય છે."], "Scratch pad cleared": ["स्क्रैच पैड साफ़ हुआ", "સ્ક્રૅચ પૅડ સાફ થયું"], "Scratch pad restored": ["स्क्रैच पैड वापस आया", "સ્ક્રૅચ પૅડ પાછું આવ્યું"], "words": ["शब्द", "શબ્દો"]});
+Object.assign(TR_MSG, {"Scratch pad": ["स्क्रैच पैड", "સ્ક્રૅચ પૅડ"], "One free note, not tied to any video - ideas, links to check, anything. Saved on this device as you type.": ["एक खाली नोट, किसी वीडियो से नहीं जुड़ा - आइडिया, देखने के लिंक, कुछ भी. टाइप करते ही इस डिवाइस पर सेव होता है.", "એક મુક્ત નોંધ, કોઈ વીડિયો સાથે બંધાયેલી નહીં - આઇડિયા, જોવાની લિંક, કંઈ પણ. ટાઇપ કરતાં જ આ ડિવાઇસ પર સેવ થાય છે."], "Scratch pad cleared": ["स्क्रैच पैड साफ़ हुआ", "સ્ક્રૅચ પૅડ સાફ થયું"], "Scratch pad restored": ["स्क्रैच पैड वापस आया", "સ્ક્રૅચ પૅડ પાછું આવ્યું"], "word": ["शब्द", "શબ્દ"], "words": ["शब्द", "શબ્દો"]});
 (function(){var box=$('scratchBox');if(!box)return;var KEY='vp-scratch.v1';try{box.value=JSON.parse(localStorage.getItem(KEY)||'""');}catch(e){}
 var cnt=$('scratchCount'),clr=$('scratchClearBtn');
 function words(){var w=box.value.trim();return w?w.split(/\s+/).length:0;}
-function paint(){$('scratchH').textContent=T('Scratch pad');$('scratchHint').textContent=T('One free note, not tied to any video - ideas, links to check, anything. Saved on this device as you type.');clr.textContent=T('Clear');var n=words();cnt.textContent=n?n+' '+T('words'):'';clr.hidden=!box.value;}
+function paint(){$('scratchH').textContent=T('Scratch pad');$('scratchHint').textContent=T('One free note, not tied to any video - ideas, links to check, anything. Saved on this device as you type.');clr.textContent=T('Clear');var n=words();cnt.textContent=n?n+' '+T(n===1?'word':'words'):'';clr.hidden=!box.value;}
 box.addEventListener('input',function(){try{localStorage.setItem(KEY,JSON.stringify(box.value));}catch(e){if(typeof storageWarn==='function')storageWarn();}paint();});
 clr.addEventListener('click',function(){var old=box.value;box.value='';var okClr7462=true;try{localStorage.setItem(KEY,'""');}catch(e){okClr7462=false;if(typeof storageWarn==='function')storageWarn();}if(okClr7462===false){box.value=old;paint();return;}paint();toastUndo(T('Scratch pad cleared'),function(){box.value=old;try{localStorage.setItem(KEY,JSON.stringify(old));}catch(e){if(typeof storageWarn==='function')storageWarn();}paint();},T('Scratch pad restored'));});
 (window.__relang=window.__relang||[]).push(paint);paint();})();
@@ -37376,7 +37377,7 @@ var keep=snap.filter(function(x){return x.keep320===true||!old7390(x);}),gone=sn
 if(!gone){toast(snap.some(function(x){return x.keep320===true&&old7390(x);})?T('Every old row is pinned - unpin one first.'):T('Nothing that old in history.'));return;}
 lib.hist=keep;var okLib7440_3 = saveLib();renderLib();
 var pinKept7390=snap.filter(function(x){return x.keep320===true&&old7390(x);}).length;
-if (okLib7440_3 !== false) toastUndo(T('Removed older history:')+' '+gone+(pinKept7390?' \u00b7 '+pinKept7390+' '+T('pinned videos were kept'):''),function(){lib.hist=snap;saveLib();renderLib();},T('History restored'));});
+if (okLib7440_3 !== false) toastUndo(T('Removed older history:')+' '+gone+(pinKept7390?' \u00b7 '+pinKept7390+' '+(pinKept7390===1?T('pinned video was kept'):T('pinned videos were kept')):''),function(){lib.hist=snap;saveLib();renderLib();},T('History restored'));});
 (window.__relang=window.__relang||[]).push(paint);paint();})();
 Object.assign(TR_MSG, {"Remove quick opens (under 30 s)": ["बस खोले गए हटाएँ (30 सेकंड से कम)", "ફક્ત ખોલેલા દૂર કરો (30 સેકન્ડથી ઓછા)"], "Removed quick opens:": ["बस खोले गए हटाए:", "ફક્ત ખોલેલા દૂર કર્યા:"], "No quick opens in history.": ["हिस्ट्री में ऐसा कुछ नहीं है।", "હિસ્ટ્રીમાં આવું કંઈ નથી."], "Quick opens cleanup": ["जल्दी खोले गए की सफ़ाई", "ઝડપથી ખોલેલાની સફાઈ"]});
 (function(){var row=$('histTidy');if(!row)return;
@@ -37390,7 +37391,7 @@ var keep=snap.filter(function(x){return x.keep320===true||!(x.done!==true&&(x.t|
 if(!gone){toast(snap.some(function(x){return x.keep320===true&&x.done!==true&&(x.t||0)<30&&!x.fav;})?T('The quick opens are all pinned - unpin them first.'):T('No quick opens in history.'));return;}
 lib.hist=keep;var okLib7440_4 = saveLib();renderLib();
 var pinKept7368=snap.filter(function(x){return x.keep320===true&&x.done!==true&&(x.t||0)<30&&!x.fav;}).length;
-if (okLib7440_4 !== false) toastUndo(T('Removed quick opens:')+' '+gone+(pinKept7368?' · '+pinKept7368+' '+T('pinned videos were kept'):''),function(){lib.hist=snap;saveLib();renderLib();},T('History restored'));});
+if (okLib7440_4 !== false) toastUndo(T('Removed quick opens:')+' '+gone+(pinKept7368?' · '+pinKept7368+' '+(pinKept7368===1?T('pinned video was kept'):T('pinned videos were kept')):''),function(){lib.hist=snap;saveLib();renderLib();},T('History restored'));});
 (window.__relang=window.__relang||[]).push(paint);paint();})();
 Object.assign(TR_MSG, {"History as CSV": ["हिस्ट्री CSV में", "હિસ્ટ્રી CSV માં"], "History saved as CSV": ["हिस्ट्री CSV में सेव हुई", "હિસ્ટ્રી CSV માં સચવાઈ"]});
 (function(){var row=$('histTidy');if(!row)return;
@@ -37416,7 +37417,7 @@ b.textContent=T('Also in Favourites:')+' '+n+' - '+T('remove from Watch later');
 b.addEventListener('click',function(){var f={};lib.favs.forEach(function(x){f[x.id]=1;});var snap=lib.later.slice();
 var pinKept7369=snap.filter(function(x){return f[x.id]&&x.pin===true;}).length;
 lib.later=snap.filter(function(x){return !(f[x.id]&&x.pin!==true);});var gone=snap.length-lib.later.length;if(!gone){if(pinKept7369)window.toastFail9064(T('The overlapping videos are all pinned - unpin them first.'));return;}var okLib7442_17 = saveLib();renderLib();
-if (okLib7442_17 !== false) toastUndo(T('Removed from Watch later:')+' '+gone+(pinKept7369?' · '+pinKept7369+' '+T('pinned videos were kept'):''),function(){lib.later=snap;saveLib();renderLib();},T('Watch later list restored'));});
+if (okLib7442_17 !== false) toastUndo(T('Removed from Watch later:')+' '+gone+(pinKept7369?' · '+pinKept7369+' '+(pinKept7369===1?T('pinned video was kept'):T('pinned videos were kept')):''),function(){lib.later=snap;saveLib();renderLib();},T('Watch later list restored'));});
 var mo=window.MutationObserver?new MutationObserver(function(){mo.disconnect();paint();attach();}):null;
 function attach(){if(!mo)return;['laterList','favList'].forEach(function(id){var e=$(id);if(e)mo.observe(e,{childList:true});});}
 attach();(window.__relang=window.__relang||[]).push(paint);paint();})();
