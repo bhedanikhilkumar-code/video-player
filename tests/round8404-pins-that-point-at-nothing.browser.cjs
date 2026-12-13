@@ -55,7 +55,16 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForTimeout(700);
   await openPal();
   rows = await pinnedRows();
-  assert.deepEqual(rows, [], 'in simple mode that row is not in the list, so nothing is pinned on screen (' + JSON.stringify(rows) + ')');
+  // Round 8992 changed this half: a pin the mode hides is still listed in the Pinned group, with the
+  // line saying the mode is why it is not in the list below. A pin a person cannot see is a setting they
+  // cannot undo, so dropping it from the group silently was the same defect this round is about.
+  assert.deepEqual(rows, ['Saved cues for this file'], 'in simple mode the pin is still listed under Pinned (' + JSON.stringify(rows) + ')');
+  assert.equal(await p.evaluate(() => {
+    const caps = [...document.querySelectorAll('#vpPalList .vp-pal-grp')];
+    const cap = caps.find((g) => (g.firstChild ? g.firstChild.textContent.trim() : '') === 'Pinned');
+    const sub = cap && cap.querySelector('.vp-pal-grpsub');
+    return sub ? sub.textContent.trim() : '';
+  }), 'Simple mode hides this - the pin is kept.', 'and the group says why the row is not in the list below');
   pins = await stored();
   assert.deepEqual(pins, ['feat:#pcSaved509'], 'but the pin is kept, not eaten (' + JSON.stringify(pins) + ')');
   await closePal();
