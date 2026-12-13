@@ -22,16 +22,45 @@ assert.equal(panelCount.live, 'polite', 'the list filter\'s count is not announc
 assert.equal(panelEmpty.role, 'status', 'the list filter\'s "no match" note is not a status region');
 assert.equal(panelEmpty.live, 'polite', 'the list filter\'s "no match" note is not announced politely');
 
-// 2. Typing in that box really does change the count the region announces.
-const typed = await p.evaluate(() => {
+// 2. Typing in that box really does change the count the region announces - and the number it
+// announces is the number of rows the list is actually showing, not just a sentence that looks
+// right. Round 9199 (w2) gave a single match its own sentence ("Showing one of 64 shortcuts."),
+// which the old "Showing \d+ of \d+" regex could not read, so it failed on a list that was correct.
+const countLine = (word) => p.evaluate((q) => {
   const i = document.getElementById('scFind');
-  i.value = 'mute';
+  i.value = q;
   i.dispatchEvent(new Event('input', { bubbles: true }));
   const c = document.getElementById('scFindCount');
-  return { hidden: c.hasAttribute('hidden'), text: (c.textContent || '').trim() };
-});
+  const box = document.getElementById('scBox');
+  const mine = document.getElementById('xkList280');
+  const rows = Array.prototype.slice.call(box.querySelectorAll('ul li'));
+  const keys = mine ? Array.prototype.slice.call(mine.children) : [];
+  return {
+    hidden: c.hasAttribute('hidden'),
+    text: (c.textContent || '').trim(),
+    shown: rows.filter((li) => !li.hidden).length + keys.filter((k) => !k.hidden).length,
+    total: rows.length + keys.length
+  };
+}, word);
+const readCount = (r) => {
+  const m = r.text.match(/^Showing (one|\d+) of (\d+) shortcuts?\.$/);
+  assert.ok(m, 'the count region does not say what is left: ' + r.text);
+  return { shown: m[1] === 'one' ? 1 : Number(m[1]), total: Number(m[2]) };
+};
+
+const typed = await countLine('mute');
 assert.equal(typed.hidden, false, 'the count stayed hidden after typing');
-assert.match(typed.text, /Showing \d+ of \d+ shortcuts\./, 'the count region does not say what is left: ' + typed.text);
+const one = readCount(typed);
+assert.equal(one.shown, typed.shown, 'the count says ' + one.shown + ' but ' + typed.shown + ' rows are showing: ' + typed.text);
+assert.equal(one.total, typed.total, 'the count says ' + one.total + ' in the list but it holds ' + typed.total + ': ' + typed.text);
+assert.equal(typed.shown, 1, 'the word "mute" no longer matches exactly one shortcut, so the single-match sentence is no longer covered');
+
+// The other sentence, for a word that matches more than one row.
+const many = await countLine('volume');
+const manyCount = readCount(many);
+assert.ok(many.shown > 1, 'the word "volume" no longer matches several shortcuts, so the many-match sentence is no longer covered');
+assert.equal(manyCount.shown, many.shown, 'the count says ' + manyCount.shown + ' but ' + many.shown + ' rows are showing: ' + many.text);
+assert.equal(manyCount.total, many.total, 'the count says ' + manyCount.total + ' in the list but it holds ' + many.total + ': ' + many.text);
 
 // 3. The sheet's own box, which is a separate filter inside the modal.
 await p.evaluate(() => {
