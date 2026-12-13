@@ -440,3 +440,21 @@ apply reports success.
 The removed-lines diff is the check that catches this, and it has to be read even when every test is green: a test asks
 whether the page works, never whether someone else's fix is still in the tree. Seven lines leaving a file is the whole
 signal, and it is invisible to anything but that diff.
+
+## A measurement inside an inactive section is meaningless, not merely wrong
+
+Two reports went out wrong for the same reason: a card was measured while the section holding it was not the active
+one. In the first, five cards read as having no text at all - `innerText` is empty for anything that is not laid out,
+even though `textContent` had the sentences the whole time. In the second, the theme fitting room's trial panel was
+read as "all the card's buttons hide and a new control appears somewhere else", which was the opposite of the truth:
+the buttons stay, and the panel is `position: fixed` near the top of the window - measured at y 90 while the card sat
+at y 6933 - so it is nowhere near the card and never inside its screenshot.
+
+The rule: activate the section before measuring anything inside it, and treat "hidden" as a property of the section
+rather than of the card. `offsetParent` is null for every element in a display:none subtree, so a check built on it
+reports whatever the reader expects to find. When a card's text matters, read `textContent`; when its layout matters,
+open the section and look at pixels.
+
+The theme case is the one to remember: the element screenshot of the card could not show the trial panel at all,
+because a fixed panel belongs to the window and not to the card. A picture of the right card can still be a picture of
+the wrong thing.
