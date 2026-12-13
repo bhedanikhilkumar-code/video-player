@@ -39,6 +39,16 @@ require('./round538-harness.cjs')(async ({ p }) => {
   assert.ok(reached !== undefined, 'a six-second pause is still skipped through: ' + JSON.stringify(six));
   assert.ok(six[six.length - 1] >= 10.5 && six[six.length - 1] < 14, 'and playback carries on after it, not racing to the end: ' + JSON.stringify(six.slice(-4)));
 
+  // Round 9382: the remaining overshoot (up to one hop) is a decision, not an unfinished job - a seek-back that hunts
+  // the exact end of a pause would land in the silence as often as in the speech and oscillate on the very pauses the
+  // feature exists to skip. The reasoning has to stay beside the hop for that to remain true.
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const at = html.indexOf('var nt = dur ? Math.min(vid.currentTime + 1.6');
+  assert.ok(at > 0, 'the hop is where this test expects it');
+  const above = html.slice(Math.max(0, at - 1200), at);
+  assert.match(above, /decision, not an unfinished job/i, 'the comment says the overshoot is a decision');
+  assert.match(above, /oscillate/i, 'and names what a seek-back would do instead');
+
   console.log('Round 9381: three-second pause lands at ' + three[firstJump] + ' (pause ends 7.0), six-second pause reaches ' + reached + ', ends ' + six[six.length - 1]);
   process.exit(0);
 });

@@ -43914,6 +43914,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // pause. The hop is just past the silence the app has already heard (1.6 s), and the clock it measures that
         // silence from moves with the hop, so the landing stays within a step of the real end instead of overshooting
         // by a whole jump. Long pauses still fly by: a six-second gap takes four ticks, not one.
+        // Round 9382 (w2): the last 1.6 s of overshoot is a decision, not an unfinished job. Seeking back to hunt the
+        // exact end of a pause would land in the silence again as often as in the speech, and the app would oscillate
+        // on the very pauses it is meant to skip - a feature that sometimes re-plays half a second is worse than one
+        // that lands a second late. It stays as it is unless someone measures a better rule.
         var nt = dur ? Math.min(vid.currentTime + 1.6, dur - 0.6) : vid.currentTime + 1.6;
         silenceTarget276 = nt; vid.currentTime = nt;
         silentSince = nt;
