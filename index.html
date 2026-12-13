@@ -3009,8 +3009,25 @@ function vpSurfacePut(el) { if (!el) return; var home = vpSurfaceHome(); if (el.
 // Round 9290 (w2): three overlays were carried into the fullscreen surface and the caption bar was not - so in full
 // screen the bar stayed inside #frameBox, which full screen leaves where it was in the page: measured 390x844, the
 // video at 12..856 and the bar at 1527..1596, 700px below the screen. The words a deaf or hard-of-hearing viewer
-// needs were the one thing full screen removed. The bar joins the same list.
-document.addEventListener("fullscreenchange", function () { vpSurfacePut(document.querySelector(".vp-lock-veil")); vpSurfacePut(document.getElementById("eyeOverlay268")); vpSurfacePut(document.getElementById("vpLimit")); var ov9290 = document.getElementById("subOv314"); if (ov9290) { var fs9290 = document.fullscreenElement; var home9290 = fs9290 || document.getElementById("frameBox"); if (home9290 && ov9290.parentNode !== home9290) home9290.appendChild(ov9290); } if (window.__vpSubFit9226) window.__vpSubFit9226(); if (window.__vpSubCapVar9226) window.__vpSubCapVar9226(); });
+// needs were the one thing full screen removed.
+// Round 9291 (w2): and the reason it was forgotten is that the list was never a list - it was three calls inside one
+// line. An overlay that lives inside a container full screen leaves behind is not on screen, so every one of them
+// belongs here. This is the list; add to it rather than to the handler, because the next surface will be forgotten
+// exactly the way the caption bar was.
+var VP_FS_IDS = ["eyeOverlay268", "vpLimit", "subOv314"];
+var VP_FS_SELECTORS = [".vp-lock-veil"];
+// subOv314 belongs back inside the player frame when full screen ends, not on the body like the others.
+var VP_FS_HOME = { subOv314: "frameBox" };
+document.addEventListener("fullscreenchange", function () {
+  VP_FS_SELECTORS.forEach(function (sel) { vpSurfacePut(document.querySelector(sel)); });
+  VP_FS_IDS.forEach(function (id) {
+    var el = document.getElementById(id); if (!el) return;
+    var home = document.fullscreenElement || (VP_FS_HOME[id] ? document.getElementById(VP_FS_HOME[id]) : null);
+    if (!home) return;
+    if (el.parentNode !== home) home.appendChild(el);
+  });
+  if (window.__vpSubFit9226) window.__vpSubFit9226(); if (window.__vpSubCapVar9226) window.__vpSubCapVar9226();
+});
 window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full screen is not available in this browser."));}catch(e){}};
   var el=(v&&v.closest)?(v.closest("#lpFullWrap")||v):v;
   try{if(el&&el.requestFullscreen){var p=el.requestFullscreen();if(p&&p.catch)p.catch(no);}
