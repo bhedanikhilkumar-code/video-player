@@ -4558,6 +4558,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "your last video": ["आपका आखिरी वीडियो", "તમારો છેલ્લો વીડિયો"],
    "Pauses in ": ["रुकने का समय ", "રોકાવાનો સમય "],
    "Sleep timer finished - paused. Press Play to continue.": ["स्लीप टाइमर पूरा - रोक दिया. जारी रखने के लिए चलाएं दबाएं.", "સ્લીપ ટાઈમર પૂરો - રોકાયું. ચાલુ રાખવા ચલાવો દબાવો."],
+   "Sleep timer finished.": ["\u0938\u094d\u0932\u0940\u092a \u091f\u093e\u0907\u092e\u0930 \u092a\u0942\u0930\u093e.", "\u0ab8\u0acd\u0ab2\u0ac0\u0aaa \u0a9f\u0abe\u0a87\u0aae\u0ab0 \u0aaa\u0ac2\u0ab0\u0ac1\u0a82."],
    "Choose 1 to 720 whole minutes.": ["1 से 720 के बीच पूरे मिनट चुनें.", "1 થી 720 વચ્ચે આખા મિનિટ પસંદ કરો."],
    "Stopped at the end of the video (sleep timer).": ["वीडियो के अंत में रोका गया (स्लीप टाइमर).", "વીડિયોના અંતે રોકાયું (સ્લીપ ટાઈમર)."],
    "Jump to:": ["यहां जाएं:", "અહીં જાઓ:"],
@@ -12285,7 +12286,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       sessMsg279 = " " + T(sVids279 === 1 ? "This session: {m} min, 1 video" : "This session: {m} min, {n} videos").replace("{m}", sMin279).replace("{n}", sVids279);
       window.__vpSleepSess279 = null;
     }
-    sleepLabel.textContent = T("Sleep timer finished - paused. Press Play to continue.") + sessMsg279;
+    // Round 9016: the line said the timer "paused" and to "Press Play to continue" even when nothing was
+    // playing at the end - a person who fell asleep to a video shorter than the timer met a sentence about
+    // a pause that never happened, and Press Play would have replayed a finished video rather than resumed
+    // it. Round 8809 already made the chip that carries the recap conditional on the timer having stopped
+    // something playing (sleepStoppedPlay8477); the sentence follows the same fact now.
+    sleepLabel.textContent = T(sleepStoppedPlay8477 ? "Sleep timer finished - paused. Press Play to continue." : "Sleep timer finished.") + sessMsg279;
     if (typeof sleepRepeatPaint === "function") sleepRepeatPaint();
     if (typeof sleepMorePaint === "function") sleepMorePaint();
   }
