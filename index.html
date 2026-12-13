@@ -42689,6 +42689,25 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Each new video starts muted or at this volume. Remember keeps the last level. YouTube player only.": ["हर नया वीडियो म्यूट या इस आवाज़ पर शुरू होता है. \"याद रखें\" पिछला स्तर रखता है. केवल YouTube प्लेयर.", "દરેક નવો વીડિયો મ્યૂટ અથવા આ અવાજ પર શરૂ થાય છે. \"યાદ રાખો\" છેલ્લું સ્તર રાખે છે. ફક્ત YouTube પ્લેયર."],
     "Start sound: {m}": ["शुरुआती आवाज़: {m}", "શરૂઆતનો અવાજ: {m}"]
   });
+  // Round 9490 (w2): the words the six copy-state chips put on the clipboard - "Muted", "Paused",
+  // "Metadata", "Not seeking" - were English even in Hindi and Gujarati, and vpCopySay translates only
+  // its "Copied:" lead-in, so the toast read "कॉपी हुआ: Muted". The chips now pass their value through T(),
+  // and these are the rows it needs. ("Muted", "Playing", "Paused", "Ended" already had rows.)
+  Object.assign(TR_MSG, {
+    "Sound on ({n}%)": ["\u0906\u0935\u093e\u091c\u093c \u091a\u093e\u0932\u0942 ({n}%)", "\u0a85\u0ab5\u0abe\u0a9c \u0a9a\u0abe\u0ab2\u0ac1 ({n}%)"],
+    "Nothing": ["\u0915\u0941\u091b \u0928\u0939\u0940\u0902", "\u0a95\u0a82\u0a88 \u0aa8\u0ab9\u0ac0\u0a82"],
+    "Metadata": ["\u092e\u0947\u091f\u093e\u0921\u0947\u091f\u093e", "\u0aae\u0ac7\u0a9f\u0abe\u0aa1\u0ac7\u0a9f\u0abe"],
+    "Current frame": ["\u092e\u094c\u091c\u0942\u0926\u093e \u092b\u093c\u094d\u0930\u0947\u092e", "\u0ab9\u0abe\u0ab2\u0aa8\u0ac1\u0a82 \u0aab\u0acd\u0ab0\u0ac7\u0aae"],
+    "Next frame": ["\u0905\u0917\u0932\u093e \u092b\u093c\u094d\u0930\u0947\u092e", "\u0a86\u0a97\u0ab3\u0aa8\u0ac1\u0a82 \u0aab\u0acd\u0ab0\u0ac7\u0aae"],
+    "Enough to play": ["\u091a\u0932\u093e\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0915\u093e\u092b\u093c\u0940", "\u0a9a\u0ab2\u0abe\u0ab5\u0ab5\u0abe \u0aae\u0abe\u0a9f\u0ac7 \u0aaa\u0ac2\u0ab0\u0aa4\u0ac1\u0a82"],
+    "Empty": ["\u0916\u093e\u0932\u0940", "\u0a96\u0abe\u0ab2\u0ac0"],
+    "Idle": ["\u0928\u093f\u0937\u094d\u0915\u094d\u0930\u093f\u092f", "\u0aa8\u0abf\u0ab7\u0acd\u0a95\u0acd\u0ab0\u0abf\u0aaf"],
+    "Loading": ["\u0932\u094b\u0921 \u0939\u094b \u0930\u0939\u093e \u0939\u0948", "\u0ab2\u0acb\u0aa1 \u0aa5\u0a88 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7"],
+    "No source": ["\u0915\u094b\u0908 \u0938\u094d\u0930\u094b\u0924 \u0928\u0939\u0940\u0902", "\u0a95\u0acb\u0a88 \u0ab8\u0acd\u0ab0\u0acb\u0aa4 \u0aa8\u0aa5\u0ac0"],
+    "Seeking": ["\u0906\u0917\u0947-\u092a\u0940\u091b\u0947 \u091c\u093e \u0930\u0939\u093e \u0939\u0948", "\u0a86\u0a97\u0ab3-\u0aaa\u0abe\u0a9b\u0ab3 \u0a9c\u0a88 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7"],
+    "Not seeking": ["\u0928\u0939\u0940\u0902 \u091c\u093e \u0930\u0939\u093e", "\u0a9c\u0a88 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0aa5\u0ac0"],
+    "None": ["\u0915\u0941\u091b \u0928\u0939\u0940\u0902", "\u0a95\u0a82\u0a88 \u0aa8\u0ab9\u0ac0\u0a82"],
+  });
   (function () {
     var anchor = $("nightVolRow"); if (!anchor || !anchor.parentNode) return;
     var row = document.createElement("div"); row.className = "row"; row.id = "startSoundRow"; row.style.marginTop = "8px";
@@ -77712,7 +77731,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
   // the picture is really on.
   var lpCm330 = $("lpCopyFrameBtn"); if (lpCm330) lpCm330.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var fs7606 = (typeof window.__vpFrameStep7604 === "function") ? window.__vpFrameStep7604() : 1 / Number(($("lpFps") || {}).value || 30); if (!(fs7606 > 0)) fs7606 = 1 / 30; var txt = String(Math.round((v.currentTime || 0) / fs7606)); window.vpCopySay(txt); });
   // Round 331: the Copy sound state button copies whether the open video is muted or has sound on, with the volume.
-  var lpCx331 = $("lpCopyMuteBtn"); if (lpCx331) lpCx331.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = (v.muted || v.volume === 0) ? "Muted" : "Sound on (" + Math.round(v.volume * 100) + "%)"; window.vpCopySay(txt); });
+  var lpCx331 = $("lpCopyMuteBtn"); if (lpCx331) lpCx331.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = (v.muted || v.volume === 0) ? T("Muted") : T("Sound on ({n}%)").replace("{n}", String(Math.round(v.volume * 100))); window.vpCopySay(txt); });
   // Round 332: the Copy quality label button copies a quality label for the open video such as 720p, from its picture height.
   var lpCz332 = $("lpCopyQualBtn"); if (lpCz332) lpCz332.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!v.videoHeight) return; var txt = Math.round(v.videoHeight) + "p"; window.vpCopySay(txt); });
   // Round 333: the Copy time and length button copies the current time and the total length together, like 1:05 / 3:20.
@@ -77726,11 +77745,11 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
   // Round 337: the Copy loop state button copies the practice loop status text, like A 0:01 / B 0:02.
   var lpCk337 = $("lpCopyLoopBtn"); if (lpCk337) lpCk337.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!String(document.getElementById("lpLoopMsg").textContent || "").trim()) return; var txt = String(document.getElementById("lpLoopMsg").textContent || "").trim(); window.vpCopySay(txt); });
   // Round 338: the Copy play state button copies the play state as one word: Playing, Paused or Ended.
-  var lpCk338 = $("lpCopyPlayStateBtn"); if (lpCk338) lpCk338.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = (v.ended ? "Ended" : (v.paused ? "Paused" : "Playing")); window.vpCopySay(txt); });
+  var lpCk338 = $("lpCopyPlayStateBtn"); if (lpCk338) lpCk338.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = T(v.ended ? "Ended" : (v.paused ? "Paused" : "Playing")); window.vpCopySay(txt); });
   // Round 339: the Copy ready state button copies how much of the media the browser has ready: Nothing, Metadata, Current frame, Next frame or Enough to play.
-  var lpCk339 = $("lpCopyReadyBtn"); if (lpCk339) lpCk339.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = ["Nothing","Metadata","Current frame","Next frame","Enough to play"][Math.max(0, Math.min(4, v.readyState | 0))]; window.vpCopySay(txt); });
+  var lpCk339 = $("lpCopyReadyBtn"); if (lpCk339) lpCk339.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = T(["Nothing","Metadata","Current frame","Next frame","Enough to play"][Math.max(0, Math.min(4, v.readyState | 0))]); window.vpCopySay(txt); });
   // Round 340: the Copy network state button copies what the browser is doing with the media: Empty, Idle, Loading or No source.
-  var lpCk340 = $("lpCopyNetBtn"); if (lpCk340) lpCk340.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = ["Empty","Idle","Loading","No source"][Math.max(0, Math.min(3, v.networkState | 0))]; window.vpCopySay(txt); });
+  var lpCk340 = $("lpCopyNetBtn"); if (lpCk340) lpCk340.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = T(["Empty","Idle","Loading","No source"][Math.max(0, Math.min(3, v.networkState | 0))]); window.vpCopySay(txt); });
   // Round 341: the Copy error state button copies the media error as a label: None, Aborted, Network, Decode or Unsupported.
   // Round 7619: this chip copied one bare word - "Unsupported" - so a person handing a failure to someone
   // else sent no file name and no detail, and the reply it invites is "what did it say?". It copies the file,
@@ -77760,11 +77779,11 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     window.vpCopySay(txt, name341 + " - " + word341, 1800);
   });
   // Round 342: the Copy preload setting button copies the preload setting of the player: Auto, Metadata or None.
-  var lpCk342 = $("lpCopyPreloadBtn"); if (lpCk342) lpCk342.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = ({auto:"Auto",metadata:"Metadata",none:"None"}[String(v.preload || "auto").toLowerCase()] || "Auto"); window.vpCopySay(txt); });
+  var lpCk342 = $("lpCopyPreloadBtn"); if (lpCk342) lpCk342.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = T({auto:"Auto",metadata:"Metadata",none:"None"}[String(v.preload || "auto").toLowerCase()] || "Auto"); window.vpCopySay(txt); });
   // Round 343: the Copy repeat flag button copies whether the whole video repeats: On or Off.
   var lpCk343 = $("lpCopyLoopFlagBtn"); if (lpCk343) lpCk343.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = (v.loop ? "On" : "Off"); window.vpCopySay(txt); });
   // Round 344: the Copy seeking state button copies whether the player is jumping to a new time right now: Seeking or Not seeking.
-  var lpCk344 = $("lpCopySeekBtn"); if (lpCk344) lpCk344.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = (v.seeking ? "Seeking" : "Not seeking"); window.vpCopySay(txt); });
+  var lpCk344 = $("lpCopySeekBtn"); if (lpCk344) lpCk344.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = T(v.seeking ? "Seeking" : "Not seeking"); window.vpCopySay(txt); });
   // Round 125: the Slow replay from start button plays the open file again from the start at 0.75x.
   var lpSr125 = $("lpSlowStartBtn"); if (lpSr125) lpSr125.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.75); else v.playbackRate = 0.75; v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); toast(T("Speed") + ": 0.75x", 1000); });
   // Round 126: the Fast replay from start button plays the open file again from the start at 1.5x.
