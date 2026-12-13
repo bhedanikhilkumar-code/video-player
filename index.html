@@ -87848,6 +87848,12 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
   function make() {
     var st = null;
     try { st = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) {}
+    // Round 9031: the panel trims its own copy of the days to the kept window, but that trim is not
+    // written back until the next save, so this card read days the month card no longer had - one run
+    // read "at least 120 days watched in a row" here and "at least 100" on the month card, and the 120
+    // fell to 100 after a reload with nothing watched in between. The window is the rule both share.
+    var cut9031 = window.__vpWindowCut8543 ? window.__vpWindowCut8543() : "";
+    if (cut9031 && st && st.days) Object.keys(st.days).forEach(function (k) { if (k < cut9031) delete st.days[k]; });
     if (!st || !st.days || ((!st.plays) && !Object.keys(st.videos || {}).length)) {
       if (typeof window.toast === "function") window.toast(T("Watch a little first - your week card appears once you have watched something."));
       return;
