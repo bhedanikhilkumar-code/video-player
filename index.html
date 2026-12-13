@@ -73881,10 +73881,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (wasPlaying) { localIndex = -1; stopLocalPlayback5844(); setStickyMsg5570(function () { return T("Removed {name} from the selection while it was open. Playback stopped.").replace("{name}", name); }); }
     else if (i < localIndex) localIndex--;
     // Round 8826: removing another row changes the position (5844), not the open file's state.
-    // updateLocalButtons repaints the position only when that line still owns the status (8810, 8811),
-    // leaving the finished message (7688) in place until playback or a seek actually clears it.
-    lpPickPaint(); renderLocalQueue(); lpTotalPaint();
-    if (typeof updateLocalButtons === "function") updateLocalButtons();
+    // Round 8876: updateLocalButtons already paints the rows and total, so Remove must not repaint them first.
+    // It repaints the position only when that line still owns the status (8810, 8811), leaving the finished
+    // message (7688) in place until playback or a seek clears it.
+    lpPickPaint(); updateLocalButtons();
     var list = $("lpQueue"), target = null;
     if (localFiles.length && list) { var btns = list.querySelectorAll('button[data-file-index]'); target = btns[Math.min(i, localFiles.length - 1)]; }
     // Round 5844: when the last file goes the list itself is hidden (the wrap hides on an empty selection),
