@@ -583,9 +583,15 @@ not the app. Recorded here so nobody counts them as verified:
   device and the file's tracks have nothing to do with it. The limit is the browser: headless Chrome here has
   `AudioContext.setSinkId`, `navigator.mediaDevices` and `video.setSinkId`, but no `selectAudioOutput` and no output
   device to offer. Measured: the Speaker chip is on the page with a file open, `@` presses it, and the answer is the
-  honest "This tab's sound could not be moved there." Not measured: a successful move, which needs a device to move to.
-- `` ` `` with a file open - cast to a screen. Needs the Remote Playback API and a device offering itself; the harness
-  has neither, and the button stays hidden.
+  honest "This tab's sound could not be moved there." Not measured: a successful move. A person with a second output
+  device can move the sound; this harness cannot, which is a sentence about the harness and not about the app.
+- `` ` `` with a file open - cast to a screen. **Half measured in round 9574**, and this note was wrong too: it said the
+  harness has neither the Remote Playback API nor a device, but this Chrome does have the API - the video carries a
+  `remote` object with a `prompt` function - so the Cast button is on the page, not hidden. What the harness lacks is a
+  cast device. Measured: with no file open the key says nothing; with a file open the Cast button is on the page and the
+  key presses it, and a browser with no device answers "No cast device took the video. Is the TV on the same wifi?".
+  Not measured: an actual cast. A person with a TV on the same wifi can cast; this harness cannot, which is a sentence
+  about the harness and not about the app.
 - `(` and `)` with a file open - previous / next frame step size. **Measured in round 9572**, with one correction to
   what that round first claimed. The row is honest, and it has two halves:
   - Before the file has played, nothing is measured, so the list sits on its own 30 fps default and the hint says the
