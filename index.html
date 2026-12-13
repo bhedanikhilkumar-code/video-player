@@ -1104,6 +1104,13 @@ h3#smSavedT262 { font-size:0.9375rem; margin:1.33em 0; }
 .qr-img svg { width:180px; height:180px; }
 .qr-hint { margin:0!important; text-align:center; }
 .lib-tools { margin:0 0 4px; }
+/* Round 9502 (w2): once the backup chips said what they do (rounds 9499 and 9500), their labels made the
+   wrapping row uneven - 110px beside 195px, then 191px beside 96px, so the card read as a stack of odd widths
+   rather than a grid. Half the row is not enough for labels this long on a card this narrow (measured: at a
+   1280px window the row is 294px, so a half is 142px, and "Export settings, without lists" needs 195px, so the
+   pair wrapped its label onto a second line and then the pairs stopped pairing at all). So each chip takes the
+   whole row: one per line, every label on one line, and the card reads as a list. */
+.lib-tools > .chip { flex: 1 1 100%; }
 .lib-tools-msg { margin:0!important; flex-basis:100%; }
 .q-move { display:flex; flex-direction:column; gap:4px; margin-left:4px; }
 .q-mv { min-height:30px!important; padding:2px 10px!important; font-size:0.875rem!important; line-height:1!important; }
