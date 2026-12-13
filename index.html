@@ -43909,8 +43909,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (vid.currentTime - silentSince <= 1.5) return;
         // Silent for 1.5s: hop 3s per tick until the sound returns or the file ends.
         if (dur && vid.currentTime >= dur - 0.6) { silentSince = null; return; }
-        var nt = dur ? Math.min(vid.currentTime + 3, dur - 0.6) : vid.currentTime + 3;
+        // Round 9381 (w2): the hop was three seconds from wherever the tick landed, so a three-second pause that
+        // began at 4.0 s left the player at 9.0 s - two seconds of speech after the pause were skipped as well as the
+        // pause. The hop is just past the silence the app has already heard (1.6 s), and the clock it measures that
+        // silence from moves with the hop, so the landing stays within a step of the real end instead of overshooting
+        // by a whole jump. Long pauses still fly by: a six-second gap takes four ticks, not one.
+        var nt = dur ? Math.min(vid.currentTime + 1.6, dur - 0.6) : vid.currentTime + 1.6;
         silenceTarget276 = nt; vid.currentTime = nt;
+        silentSince = nt;
       } else silentSince = null;
     }, 250);
     paint();
