@@ -1,6 +1,8 @@
 // Round 6106 fix (w2): the file player's H reminder printed the default J and L even after the
 // reader moved back / forward 10 seconds to other keys in Customize shortcuts, so it named two
 // keys that no longer did anything. It now fills in the keys the reader actually has.
+// Round 9541 (w2): the move here is a swap of the two (J / L), because the card now refuses any key
+// the shortcut list itself gives a job to - V is search-with-your-voice.
 const assert = require('node:assert/strict');
 const fs = require('fs');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
@@ -37,16 +39,16 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   };
   const before = await hint();
   assert.match(before, /J\/L 10s/, 'the reminder starts on the default keys: ' + before);
-  // move back 10 seconds from J to V in Customize shortcuts
+  // swap back 10 seconds with forward 10 seconds in Customize shortcuts
   await p.evaluate(() => {
     const c = document.getElementById('keymapCard'); if (c && !c.open) c.open = true;
     const b = document.querySelector('#kmGrid .km-key[data-act="back"]'); if (b) b.click();
   });
-  await p.keyboard.press('v');
+  await p.keyboard.press('l');
   await p.waitForTimeout(200);
-  assert.equal(await p.evaluate(() => localStorage.getItem('vp-keymap.v1')), '{"back":"v"}', 'the remap is saved');
+  assert.equal(await p.evaluate(() => localStorage.getItem('vp-keymap.v1')), '{"back":"l","fwd":"j"}', 'the swap is saved');
   const after = await hint();
   assert.ok(!/J\/L/.test(after), 'the reminder no longer names the dead key: ' + after);
-  assert.match(after, /V\/L 10s/, 'the reminder names the key you moved back 10 seconds to: ' + after);
+  assert.match(after, /L\/J 10s/, 'the reminder names the key you moved back 10 seconds to: ' + after);
   console.log('PASS the file player key reminder follows a remapped key');
 });
