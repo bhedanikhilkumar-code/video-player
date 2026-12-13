@@ -90058,36 +90058,15 @@ section.collapsible .note>:first-child{padding-right:42px}
 }
 </style>
 <style id="round8386-chip-44">
-/* Round 8386 (worker 4): a chip is a control a person presses, and the chip family sat at 40px tall app-wide - the
-   largest cluster in a whole-page sweep that found 171 of 1017 visible controls under 44px in one dimension. The app's
-   own line is 44 for what you must hit, 40 for what you read first, so every pressable chip is 44 now. The named
-   selectors below are the places that set a smaller height on purpose: each one is raised to the same floor rather than
-   left as an exception, because every one of them is a control a person presses. The density modes that go larger
-   (big tap 52px, music 56px, file queue 48px) are untouched, and the labels are untouched: the chips grow, the labels
-   do not fold. */
-.chip,
-.lib-head .chip,
-.lib-empty-acts .chip,
-.pl-more-menu .chip,
-.plv-acts .chip,
-.lpMiniBar447 .chip,
-.lib-scope .chip,
-.r239-card button,
-.r239-card .chip,
-html.compact-lists .chip,
-html.gal288 .lib-item > .chip {
-  min-height: 44px;
-}
-</style>
-<style id="round8386-chip-44">
-/* Round 8386 (worker 4): a chip is a control a person presses, and the chip family sat at 40px tall app-wide - the
-   largest cluster in a whole-page sweep that found 171 of 1017 visible controls under 44px in one dimension. The app's
-   own line is 44 for what you must hit, 40 for what you read first, so every pressable chip is 44 now. The named
-   selectors below are the places that set a smaller height on purpose: each one is raised to the same floor rather than
-   left as an exception, because every one of them is a control a person presses. The density modes that go larger
-   (big tap 52px, music 56px, file queue 48px) are untouched, and the labels are untouched: the chips grow, the labels
-   do not fold. */
-.chip,
+/* Round 8386 (worker 4): a chip is a control a person presses, and the chip family rendered 40px tall in the places
+   listed below. The named selectors are those places, each raised to the 44px floor rather than left as an exception,
+   because every one of them is a control a person presses. The density modes that go larger (big tap 52px, music 56px,
+   file queue 48px) are untouched, and the labels are untouched: the chips grow, the labels do not fold.
+   Round 8389 removed the bare `.chip` selector that stood first in this list. It read 44 and, coming later in the
+   document than `.chip { min-height: 46px }`, it overrode the declared 46 for every chip that had no rule of its own:
+   measured on a 1280px window, 142 chips that read 46 before that rule read 44 after it. The declaration and the rows
+   now agree - 46 where the base says 46, 44 in the places named here, and the text boxes and selects that carry the
+   chip class keep their own 40. */
 .lib-head .chip,
 .lib-empty-acts .chip,
 .pl-more-menu .chip,
@@ -90106,6 +90085,9 @@ html.gal288 .lib-item > .chip {
    what found it. */
 #lpLinkRow303 { flex-wrap: wrap; }
 #lpLinkRow303 input { min-width: 0; flex: 1 1 140px; }
+/* Round 8389: with the bare selector gone, one pressable chip was left under the floor - the workspace "Collapse all"
+   button in the nav caption row, 30px tall on a desktop window and hidden on a phone. It is a button, so 44. */
+#secAllBtn { min-height: 44px; }
 </style>
 <style id="round8387-badges-and-narrow-chips">
 /* Round 8387 (worker 4): two sizes were left on the tap-target axis after the chip height floor (round 8386).
