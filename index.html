@@ -38090,10 +38090,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Unavailable video check": ["अनुपलब्ध वीडियो जाँच", "ઉપલબ્ધ ન હોય તેવા વીડિયોની તપાસ"],
     "Finds saved videos that were deleted, made private or blocked, using their thumbnails.": ["सेव किए ऐसे वीडियो ढूँढता है जो हटा दिए गए, प्राइवेट या ब्लॉक हो गए, उनके थंबनेल से.", "સેવ કરેલા એવા વીડિયો શોધે છે જે કાઢી નંખાયા, પ્રાઇવેટ કે બ્લોક થયા, તેમના થમ્બનેલથી."],
     "Could not reach YouTube pictures - check your connection and try again.": ["YouTube की तस्वीरें नहीं मिलीं - कनेक्शन देखें और फिर कोशिश करें.", "YouTube ની તસવીરો મળી નહીં - કનેક્શન તપાસો અને ફરી પ્રયત્ન કરો."],
+    // Round 9564 (w2): the rest of this card's counts were plural whatever the count, so one video read
+    // "1 videos checked" and one removal read "Unavailable videos removed: 1". Each count picks its form.
     "videos checked. None look unavailable.": ["वीडियो जाँचे गए. कोई अनुपलब्ध नहीं दिखा.", "વીડિયો તપાસ્યા. કોઈ ઉપલબ્ધ ન હોય તેવો નથી."],
-    "could not be checked - the connection dropped.": ["जाँचे नहीं जा सके - कनेक्शन टूटा.", "તપાસી શકાયા નહીં - કનેક્શન તૂટ્યું."],
+    "video checked. None looks unavailable.": ["वीडियो जाँचा गया. कोई अनुपलब्ध नहीं दिखा.", "વિડિયો તપાસ્યો. કોઈ ઉપલબ્ધ ન હોય તેવો નથી."],
+    "videos could not be checked - the connection dropped.": ["वीडियो जाँचे नहीं जा सके - कनेक्शन टूटा.", "વિડિયો તપાસી શકાયા નહીં - કનેક્શન તૂટ્યું."],
+    "video could not be checked - the connection dropped.": ["वीडियो जाँचा नहीं जा सका - कनेक्शन टूटा.", "વિડિયો તપાસી શકાયો નહીં - કનેક્શન તૂટ્યું."],
     "look unavailable:": ["अनुपलब्ध लगते हैं:", "ઉપલબ્ધ ન હોય તેવા લાગે છે:"],
     "Remove them from my lists": ["इन्हें मेरी लिस्ट से हटाएँ", "તેમને મારી યાદીમાંથી કાઢો"],
+    "Unavailable video removed:": ["अनुपलब्ध वीडियो हटाया:", "ઉપલબ્ધ ન હોય તેવો વિડિયો કાઢ્યો:"],
     "Unavailable videos removed:": ["अनुपलब्ध वीडियो हटाए:", "ઉપલબ્ધ ન હોય તેવા વીડિયો કાઢ્યા:"],
     "Lists restored": ["लिस्ट वापस आईं", "યાદી પાછી આવી"],
     "Thumbnail check only: a private video and a deleted one look the same.": ["सिर्फ़ थंबनेल जाँच: प्राइवेट और हटाया गया वीडियो एक जैसे दिखते हैं.", "ફક્ત થમ્બનેલ તપાસ: પ્રાઇવેટ અને કાઢેલો વીડિયો સરખા દેખાય છે."],
@@ -38124,12 +38129,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     busy=true;found=[];$('dvGo').disabled=true;$('dvRows').textContent='';setDv(T('Checking')+' 0/'+list.length);
     check('dQw4w9WgXcQ').then(function(r){if(r!=='ok'){busy=false;$('dvGo').disabled=false;setDv(T('Could not reach YouTube pictures - check your connection and try again.'));return;}
       var i=0,fin=0,unk=0;function next(){if(i>=list.length)return Promise.resolve();var v=list[i++];return check(v.id).then(function(s){fin++;if(s==='dead')found.push(v);if(s==='unknown')unk++;setDv(T('Checking')+' '+fin+'/'+list.length);return next();});}
-      Promise.all([next(),next(),next(),next()]).then(function(){busy=false;$('dvGo').disabled=false;var cleanN=fin-unk;doneMsg=cleanN+' '+T('videos checked. None look unavailable.')+(unk?' '+unk+' '+T('could not be checked - the connection dropped.'):'');paint(true);});});}
+      Promise.all([next(),next(),next(),next()]).then(function(){busy=false;$('dvGo').disabled=false;var cleanN=fin-unk;doneMsg=cleanN+' '+(cleanN===1?T('video checked. None looks unavailable.'):T('videos checked. None look unavailable.'))+(unk?' '+unk+' '+(unk===1?T('video could not be checked - the connection dropped.'):T('videos could not be checked - the connection dropped.')):'');paint(true);});});}
   function removeFound(){var ids={};found.forEach(function(v){ids[v.id]=1;});var snap=JSON.parse(JSON.stringify({queue:lib.queue,favs:lib.favs,later:lib.later,playlists:playlists}));var curId=(qPos>=0&&lib.queue[qPos])?lib.queue[qPos].id:null;
     var keep=function(x){return !(x&&ids[x.id]);};lib.queue=lib.queue.filter(keep);lib.favs=lib.favs.filter(keep);lib.later=lib.later.filter(keep);playlists.forEach(function(p){p.items=(p.items||[]).filter(keep);});
     qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;
-    var n=found.length;found=[];var okLib7440_5 = saveLib();savePlaylists();renderLib();renderPlaylists();doneMsg='';paint(true);setDv(T('Unavailable videos removed:')+' '+n);
-    if (okLib7440_5 !== false) toastUndo(T('Unavailable videos removed:')+' '+n,function(){lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;playlists.splice(0,playlists.length);snap.playlists.forEach(function(p){playlists.push(p);});qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;saveLib();savePlaylists();renderLib();renderPlaylists();},T('Lists restored'));}
+    var n=found.length;found=[];var okLib7440_5 = saveLib();savePlaylists();renderLib();renderPlaylists();doneMsg='';paint(true);setDv((n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n);
+    if (okLib7440_5 !== false) toastUndo((n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n,function(){lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;playlists.splice(0,playlists.length);snap.playlists.forEach(function(p){playlists.push(p);});qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;saveLib();savePlaylists();renderLib();renderPlaylists();},T('Lists restored'));}
   function paint(after){card.querySelector('summary').textContent=T('Unavailable video check');card.querySelector('.r239-desc').textContent=T('Finds saved videos that were deleted, made private or blocked, using their thumbnails.');$('dvGo').textContent=T('Check now');
     var box=$('dvRows');box.textContent='';
     if(!busy&&!after&&(dvCount||!$('dvMsg').textContent))setDv(gather().length+' '+(gather().length===1?T('saved video to check'):T('saved videos to check')),true);
