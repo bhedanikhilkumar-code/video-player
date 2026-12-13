@@ -2,7 +2,13 @@
    remembered. The Subtitle sync row beside it showed the same number with nothing under it, so two
    rows describing one state disagreed about what had happened. Measured on the tree before the fix:
    after a reload with +1.0 s restored, the sync row read "+1.0 s" and its own line was empty, while
-   the own row said "Subtitles loaded: round8110.srt (1 lines) (Remembered for this video.)". */
+   the own row said "Subtitles loaded: round8110.srt (1 lines) (Remembered for this video.)".
+   Reading this test: the fixture pins the picked file's lastModified. Playwright stamps a picked
+   file with the moment of the pick, so a test that pins nothing hands the app two different files
+   across a reload - and round 8153 keys the remembered correction by name, size and timestamp, so
+   the app is right to treat them as different. A fixture that changes the file between boots is
+   measuring itself. If this test goes red, check the pin before checking the app.
+*/
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
