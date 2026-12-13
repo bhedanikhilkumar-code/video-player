@@ -10,6 +10,14 @@
 // Undo still replaces at once (round 165 - an Undo belongs to the newest action and has to stay reachable), and
 // the queue is capped so a burst drops a mechanical confirmation before it drops a consequence.
 //
+// Round 9075: two sentences in this file had outlived their decisions. The drill sentence was being cut again -
+// not by the queue this round built, but by the queue's own note: "Added 1 video - 1 file replaced" is raised
+// through toastUndo, which paints with {now:true} and therefore jumped the line, so the person saw the import
+// note and never the sentence about their drill. toastUndo now lets a note painted in the same task be seen
+// first, and attaches its Undo button when it takes the line. The last step here also asserted round 165's
+// replace-at-once, which round 9283 deliberately superseded - a live Undo now holds the screen - so that step
+// follows the shipped rule instead of the one it was written against.
+//
 // For whoever writes the next one of these: a MutationObserver callback batches per task, so reading the toast
 // element's current text after two notes painted in one task returns only the last one - the exact reading that
 // made this defect invisible for a year of rounds. Read each mutation's added node instead, as this test does.
@@ -113,15 +121,21 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(burst.includes('keep note'), 'the consequence note survives the burst (' + JSON.stringify(burst) + ')');
   assert.ok(!burst.includes('m2'), 'a mechanical note was dropped for it (' + JSON.stringify(burst) + ')');
 
-  // 4. round 165 still holds: a note with a live Undo is replaced at once, and the Undo rides onto the new note.
+  // 4. round 9283 holds: a note carrying a live Undo keeps the screen and the next note waits its turn behind it,
+  //    with the Undo reachable the whole time. Round 165's replace-at-once was superseded when the chip was being
+  //    dragged off its own note; the waiting note is not lost, it follows when the Undo note ends.
   await p.evaluate(() => { window.toastUndo('cleared the list', () => {}, 'restored'); });
   await p.waitForTimeout(150);
   assert.equal(await shown(), 'cleared the list', 'the Undo note is up');
   await p.evaluate(() => { window.toast('after the undo', 400); });
   await p.waitForTimeout(150);
-  assert.equal(await shown(), 'after the undo', 'a live Undo is not left waiting behind another note');
-  assert.equal(await p.evaluate(() => !!(document.getElementById('vpToast') || {}).querySelector && !!document.getElementById('vpToast').querySelector('.vp-undo')), true,
-    'and the Undo button came with it');
+  assert.equal(await shown(), 'cleared the list', 'a live Undo keeps the line');
+  assert.equal(await p.evaluate(() => !!document.getElementById('vpToast').querySelector('.vp-undo')), true,
+    'and its Undo button is still on screen');
+  await p.waitForFunction(() => {
+    const t = document.querySelector('#vpToast .vp-toast-text3391');
+    return t && /after the undo/.test(t.textContent || '');
+  }, null, { timeout: 15000 });
 
-  console.log('PASS notes wait their turn, the drill sentence is seen first, a full queue drops a confirmation and keeps a consequence, and a live Undo still replaces at once');
+  console.log('PASS notes wait their turn, the drill sentence is seen first, a full queue drops a confirmation and keeps a consequence, and a live Undo holds the line until its turn ends');
 });
