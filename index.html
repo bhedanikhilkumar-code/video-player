@@ -6020,6 +6020,35 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // that for the two subtitle answers, and the Watch later fold chip's reason from round 9459 never reached the
   // What's new card at all. One function answers for both now, defined here because this block runs at boot and
   // the two jumps live in blocks that run when they are first used.
+  // Round 9472 (w2): four more choice rows - the daily goal, the weekly goal, the equalizer presets and the voice
+  // pitch - had the same fault as the seven in round 9470: alternative chips with no name saying what they are
+  // alternatives for. Each has a label element beside it already (the goals have their own spans, the equalizer
+  // presets sit under the Equalizer heading, the pitch row under its own label), so each row is a group labelled
+  // by that element rather than by a new string. The pitch row's label is built in script with no id, so it gets
+  // one here. Runs again on load because the cards are built by later blocks.
+  (function () {
+    function wire9472() {
+      [["goalChips", "goalLab"], ["wgoalChips", "wgoalLab"], ["lpEqPresets", "lpEqH"]].forEach(function (pr) {
+        var row = document.getElementById(pr[0]), lab = document.getElementById(pr[1]);
+        if (!row || !lab || row.getAttribute("role") === "group") return;
+        row.setAttribute("role", "group");
+        row.setAttribute("aria-labelledby", pr[1]);
+      });
+      var pitch = document.getElementById("lpPitchRow");
+      if (pitch && pitch.getAttribute("role") !== "group") {
+        // The pitch label is the row's own first child, built in script with no id of its own.
+        var lab2 = pitch.querySelector(".label") || pitch.firstElementChild;
+        if (lab2 && lab2.tagName === "SPAN") {
+          if (!lab2.id) lab2.id = "lpPitchLab9472";
+          pitch.setAttribute("role", "group");
+          pitch.setAttribute("aria-labelledby", lab2.id);
+        }
+      }
+    }
+    wire9472();
+    window.addEventListener("load", wire9472);
+    setTimeout(wire9472, 0);
+  })();
   // Round 9470 (w2): seven rows of alternative chips in the sound workbench - low-cut, high-cut, the mains notch,
   // crossfeed, channel offset, polarity and band audition - read as "Low-cut off, 20 Hz low-cut, 80 Hz low-cut" with
   // nothing saying they are alternatives for one setting. The card's own summary is that name, so each row is a
