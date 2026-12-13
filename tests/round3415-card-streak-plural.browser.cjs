@@ -25,12 +25,15 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   });
   for (const [name, lines] of [['month card', out.month], ['week card', out.week]]) {
     assert.ok(lines && lines.length, 'the ' + name + ' drew text');
-    const streakLine = lines.filter((l) => /days in a row/.test(l));
+  // Round 9028: the cards say "N days watched in a row". Round 4467 gave the picture its own words so the
+  // card's run of days is not read as the app's goal streak, which keeps "days in a row"; these four
+  // pins still looked for the old wording and were red on a clean origin/main.
+    const streakLine = lines.filter((l) => /days watched in a row/.test(l));
     assert.equal(streakLine.length, 1, 'the ' + name + ' draws one streak line, got ' + JSON.stringify(streakLine));
     // Round 3429: this test used to demand the plural. A 26 day run is one streak, so English says
     // "26 day streak"; the plural read as 26 separate streaks. The Hindi and Gujarati wording never
     // changed - both languages name the noun once, whatever the count.
-    assert.equal(streakLine[0], '26 days in a row', 'the ' + name + ' says "26 days in a row" for one 26-day run, got "' + streakLine[0] + '"');
+    assert.equal(streakLine[0], '26 days watched in a row', 'the ' + name + ' says "26 days watched in a row" for one 26-day run, got "' + streakLine[0] + '"');
   }
-  console.log('PASS both cards say "26 days in a row" for one 26-day run');
+  console.log('PASS both cards say "26 days watched in a row" for one 26-day run');
 });
