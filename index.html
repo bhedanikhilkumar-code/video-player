@@ -1122,15 +1122,22 @@ h3#smSavedT262 { font-size:0.9375rem; margin:1.33em 0; }
 .faq summary { font-weight:600; font-size:0.9375rem; cursor:pointer; }
 .faq p { margin:8px 0 2px; font-size:0.875rem; color:var(--ink2); }
 .help-card { border:1px solid var(--hairline); border-radius:14px; padding:14px; margin:12px 0 0; background:var(--soft); display:flex; flex-direction:column; gap:8px; }
-/* Round 9524 (w2): the study deck's cards and its workbenches drew an opaque --hairline (rgb 230,226,227 light,
-   59,52,56 dark) while every other card in the app draws the same translucent hairline. Two cards next to each other
-   in one deck read as two different kinds of surface. Border colour only: no radius, no shadow, no background. */
-/* A white hairline is the app's glass edge, but it only reads where the surface behind it differs from the card. These
-   cards sit on the page background, so a white line on a near-white page deletes the edge - measured, the card corner
-   vanished. The line is still translucent, and still one colour per theme, just tinted to the theme's ink so it reads. */
-:root .r239-card, :root .lp-workbench { border-color: rgba(31,26,28,.12); }
-:root[data-theme="dark"] .r239-card, :root[data-theme="dark"] .lp-workbench { border-color: rgba(255,255,255,.1); }
-:root.high-contrast[data-theme] .r239-card, :root.high-contrast[data-theme] .lp-workbench { border-color: var(--ink2); }
+/* Round 9524/9525 (w2): every card built by mkCard() inherits --line, and --line is var(--hairline), so every
+   .r239-card in the app drew the opaque hairline (rgb 230,226,227 light, 59,52,56 dark) while the app's own card idiom
+   is a translucent edge. .lp-workbench carried the same opaque line. Three workbenches build their own <style> with an
+   id selector - #playbackCues509, #captionClips501, #frameArchive496 - and an id rule outranks a class rule, so their
+   ids are named here too. Border colour only: no radius, no shadow, no background. */
+/* A white hairline is the app's glass edge, but it only reads where the surface behind it differs from the card.
+   These cards sit on the page background, so a white line on a near-white page deletes the edge - measured, the card
+   corner vanished. The line is still translucent, and still one colour per theme, just tinted to the theme's ink. */
+:root .r239-card, :root .lp-workbench,
+:root #playbackCues509, :root #captionClips501, :root #frameArchive496 { border-color: rgba(31,26,28,.12); }
+:root[data-theme="dark"] .r239-card, :root[data-theme="dark"] .lp-workbench,
+:root[data-theme="dark"] #playbackCues509, :root[data-theme="dark"] #captionClips501,
+:root[data-theme="dark"] #frameArchive496 { border-color: rgba(255,255,255,.1); }
+:root.high-contrast[data-theme] .r239-card, :root.high-contrast[data-theme] .lp-workbench,
+:root.high-contrast[data-theme] #playbackCues509, :root.high-contrast[data-theme] #captionClips501,
+:root.high-contrast[data-theme] #frameArchive496 { border-color: var(--ink2); }
 .help-card h3 { color:var(--ink2); font-size:0.75rem; text-transform:uppercase; letter-spacing:.06em; }
 .report-text { width:100%; min-height:150px; resize:vertical; border:1px solid var(--hairline); border-radius:12px; background:var(--chipbg); color:var(--ink); padding:10px 12px; font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; }
 html.big-text .wrap { font-size:1.125rem; }
