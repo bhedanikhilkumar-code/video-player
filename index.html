@@ -18367,6 +18367,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var histShown5651 = filt(histList, histView(), "hist", "History") || 0;
     if (plList && typeof playlists !== "undefined" && playlists) {
       var scoped = inScope("playlists"), n = 0, plTotal5635 = 0, plHid5658 = 0;
+      var plFilterEl9000 = $("plFilterIn"), plFindText9000 = !!(plFilterEl9000 && String(plFilterEl9000.value || "").trim());
       Array.prototype.forEach.call(plList.children, function (li) {
         if (li.querySelector && li.querySelector(".lib-empty")) return;
         var plIndex = Number(li.dataset.playlistIndex);
@@ -18402,7 +18403,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // cards other features add to that list are left alone and the line still reads as the
       // card's own empty state.
       var plEmpty5635 = $("plNomatch5635");
-      if (q && scoped && !n && plTotal5635) {
+      // Round 9001: the card's own find box answers this state. It sits where the results would be, names
+      // the box or boxes that actually exclude rows, and says "both boxes" only when lifting either one
+      // would bring a playlist back. The line above the card goes quiet while the find box has text rather
+      // than printing the same sentence a second time - and, before this, printing the wrong one.
+      if (q && scoped && !n && plTotal5635 && !plFindText9000) {
         if (!plEmpty5635) {
           plEmpty5635 = document.createElement("p");
           plEmpty5635.id = "plNomatch5635";

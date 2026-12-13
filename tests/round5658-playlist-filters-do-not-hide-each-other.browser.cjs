@@ -5,6 +5,11 @@
 // on the row, counts only what both leave visible, and the card says when the two together are
 // what emptied it.
 // Round 5658.
+// Round 9001 moved one assertion in here. This round had the line above the card (plNomatch5635) say
+// "No playlist matches both the search and the find box."; the decision since is that the card owns that
+// answer - it sits where the results would be - and the line above goes quiet while the find box has
+// text. So the sentence is pinned on the card's own line (#plFilterMsg) and the line above is pinned
+// empty, which is what the person now sees.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.evaluate(() => {
@@ -46,7 +51,8 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   await p.waitForTimeout(700);
   st = await look();
   assert.deepEqual(st.shown, [], 'the two boxes together leave nothing on screen (' + JSON.stringify(st.shown) + ')');
-  assert.equal(st.card, 'No playlist matches both the search and the find box.', 'and the card says the two together are why (' + st.card + ')');
+  assert.equal(st.card, '', 'the line above the card stays quiet while the card answers (' + st.card + ')');
+  assert.equal(st.findMsg, 'No playlist matches both the search and the find box.', 'and the card says the two together are why (' + st.findMsg + ')');
   assert.doesNotMatch(st.summary, /Playlists 1/, 'the summary no longer counts a playlist that is not on screen (' + st.summary + ')');
 
   // Clearing the find box brings the search's match back.
