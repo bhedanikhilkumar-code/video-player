@@ -37431,7 +37431,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   // this device, rides the backup, Reset restores the defaults.
   Object.assign(TR_MSG, {
     "Customize shortcuts": ["शॉर्टकट बदलें", "શૉર્ટકટ બદલો"],
-    "Tap an action, then press the key you want for it. A key that another action uses swaps with it.": ["किसी एक्शन पर टैप करें, फिर उसके लिए मनचाही कुंजी दबाएं. जो कुंजी किसी और एक्शन की है, वह आपस में बदल जाती है.", "કોઈ ક્રિયા પર ટૅપ કરો, પછી તેના માટે ગમતી કી દબાવો. બીજી ક્રિયાની કી હોય તો બંને અદલાબદલી થાય છે."],
+"Tap an action, then press the key you want for it. A key that another action uses swaps with it, and a key the player already uses for another job stays where it is.": ["किसी एक्शन पर टैप करें, फिर उसके लिए मनचाही कुंजी दबाएं. जो कुंजी किसी और एक्शन की है, वह आपस में बदल जाती है, और जो कुंजी प्लेयर में किसी और काम की है, वह वहीं रहती है.", "કોઈ ક્રિયા પર ટૅપ કરો, પછી તેના માટે ગમતી કી દબાવો. બીજી ક્રિયાની કી હોય તો બંને અદલાબદલી થાય છે, અને પ્લેયરમાં બીજા કામ માટે રાખેલી કી ત્યાં જ રહે છે."],
     "Press a key...": ["कोई कुंजी दबाएं...", "કોઈ કી દબાવો..."],
     "Repeat toggle": ["दोहराना चालू/बंद", "ફરી ચલાવવું ચાલુ/બંધ"],
     "Save to favourites": ["पसंदीदा में सेव करें", "મનપસંદમાં સાચવો"],
@@ -37507,7 +37507,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   var armed=null,msg=$('kmMsg');
   function show(k){return k===' '?'Space':k.length===1&&/[a-z]/.test(k)?k.toUpperCase():k;}
   (window.__vpStepHooks=window.__vpStepHooks||[]).push(function(){paint();});
-  function paint(){card.querySelector('summary').textContent=T('Customize shortcuts');card.querySelector('.r239-desc').textContent=T('Tap an action, then press the key you want for it. A key that another action uses swaps with it.');$('kmReset').textContent=T('Reset shortcuts');var g=$('kmGrid');g.textContent='';
+  function paint(){card.querySelector('summary').textContent=T('Customize shortcuts');card.querySelector('.r239-desc').textContent=T('Tap an action, then press the key you want for it. A key that another action uses swaps with it, and a key the player already uses for another job stays where it is.');$('kmReset').textContent=T('Reset shortcuts');var g=$('kmGrid');g.textContent='';
     ACTS.forEach(function(a){var n=document.createElement('span');n.className='km-name';n.textContent=kmLabel534(a[2]);var b=document.createElement('button');b.type='button';b.className='chip km-key'+(map[a[0]]!==a[1]?' is-changed':'')+(armed===a[0]?' is-armed':'');b.dataset.act=a[0];b.textContent=armed===a[0]?T('Press a key...'):show(map[a[0]]);b.setAttribute('aria-label',T(a[2])+': '+show(map[a[0]]));b.setAttribute('aria-pressed',armed===a[0]?'true':'false');b.addEventListener('click',function(){armed=armed===a[0]?null:a[0];msg.textContent='';paint();});g.appendChild(n);g.appendChild(b);});paintSheetKeys();}
   // Round 9541 (w2): the refusal list (KEPT, below) was typed by hand and the shortcut sheet has grown far past it -
   // "[" and "]" for the 30-second jump, V for search-with-your-voice and the whole symbol row were all missing, so
