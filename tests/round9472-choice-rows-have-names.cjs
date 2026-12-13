@@ -7,11 +7,12 @@
 //   #goalChips    - the daily goal chips, named by #goalLab  ("Daily goal:")
 //   #wgoalChips   - the weekly goal chips, named by #wgoalLab ("Weekly goal:")
 //   #lpEqPresets  - the equalizer preset chips, under the "Equalizer" heading #lpEqH
-//   #lpPitchRow   - the voice pitch chips, named by their own label, which script builds with no id
 // Because every name is the label element itself, it follows the language for free.
 const assert = require('node:assert/strict');
 
-const ROWS = ['goalChips', 'wgoalChips', 'lpEqPresets', 'lpPitchRow'];
+// The voice pitch row is not in this list: its chips span is already a named group, so naming the row too made a
+// screen reader say "Voice pitch, Voice pitch". Round 9473 removed that and checks the pitch set is named once.
+const ROWS = ['goalChips', 'wgoalChips', 'lpEqPresets'];
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot();
@@ -44,5 +45,5 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   }
 
   assert.deepEqual(errors, []);
-  console.log('PASS the goal, equalizer preset and voice pitch choice rows are named groups, in English, Hindi and Gujarati');
+  console.log('PASS the goal and equalizer preset choice rows are named groups, in English, Hindi and Gujarati');
 }).catch((e) => { console.error(e); process.exitCode = 1; });
