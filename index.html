@@ -89569,5 +89569,55 @@ section.collapsible .note>:first-child{padding-right:42px}
   }
 }
 </style>
+<style id="round8386-chip-44">
+/* Round 8386 (worker 4): a chip is a control a person presses, and the chip family sat at 40px tall app-wide - the
+   largest cluster in a whole-page sweep that found 171 of 1017 visible controls under 44px in one dimension. The app's
+   own line is 44 for what you must hit, 40 for what you read first, so every pressable chip is 44 now. The named
+   selectors below are the places that set a smaller height on purpose: each one is raised to the same floor rather than
+   left as an exception, because every one of them is a control a person presses. The density modes that go larger
+   (big tap 52px, music 56px, file queue 48px) are untouched, and the labels are untouched: the chips grow, the labels
+   do not fold. */
+.chip,
+.lib-head .chip,
+.lib-empty-acts .chip,
+.pl-more-menu .chip,
+.plv-acts .chip,
+.lpMiniBar447 .chip,
+.lib-scope .chip,
+.r239-card button,
+.r239-card .chip,
+html.compact-lists .chip,
+html.gal288 .lib-item > .chip {
+  min-height: 44px;
+}
+</style>
+<style id="round8386-chip-44">
+/* Round 8386 (worker 4): a chip is a control a person presses, and the chip family sat at 40px tall app-wide - the
+   largest cluster in a whole-page sweep that found 171 of 1017 visible controls under 44px in one dimension. The app's
+   own line is 44 for what you must hit, 40 for what you read first, so every pressable chip is 44 now. The named
+   selectors below are the places that set a smaller height on purpose: each one is raised to the same floor rather than
+   left as an exception, because every one of them is a control a person presses. The density modes that go larger
+   (big tap 52px, music 56px, file queue 48px) are untouched, and the labels are untouched: the chips grow, the labels
+   do not fold. */
+.chip,
+.lib-head .chip,
+.lib-empty-acts .chip,
+.pl-more-menu .chip,
+.plv-acts .chip,
+.lpMiniBar447 .chip,
+.lib-scope .chip,
+.r239-card button,
+.r239-card .chip,
+html.compact-lists .chip,
+html.gal288 .lib-item > .chip {
+  min-height: 44px;
+}
+/* The link row is an input plus a chip, and at 200% font in a 320px layout the two together are 428px in a 268px box -
+   the chip cannot shrink and the input keeps its intrinsic width, so the row pushed its content out instead of wrapping.
+   The chips do not change width here; this row was already over before the height floor, and the sweep for the floor is
+   what found it. */
+#lpLinkRow303 { flex-wrap: wrap; }
+#lpLinkRow303 input { min-width: 0; flex: 1 1 140px; }
+</style>
 </body>
           </html>
