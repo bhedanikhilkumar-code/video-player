@@ -351,3 +351,26 @@ One rule, two ways it bites. A measurement only means something if the thing mea
 
 A computed style or a rect from something that is not currently laid out describes a state nobody sees, and a fix
 written against it is a fix for a defect that does not exist.
+
+## Read the actual control before measuring it
+
+Three sweeps in one day were wrong for the same reason: the thing measured was not the thing a person touches.
+
+- The Calm motion sweep set a checkbox id that does not exist, then reported 29 animations still running - under a
+  class that had never been applied. With the real switch (`#a11yCalm`) the count is zero and the surface is clean.
+- The accent row was checked for `aria-pressed`; its dots mark themselves with a class, so every reading said "no
+  colour chosen" including the ones that were fine.
+- The Low-end glass sweep read computed styles from closed `<details>` and nearly shipped a fix for a blur nobody
+  sees.
+
+Before sweeping a setting, find the control by the id the code actually binds and read the attribute it actually
+sets. A sweep is only as good as that lookup, and a wrong lookup produces a confident, wrong finding.
+
+## A persistence sweep has to say which kind of reset it found
+
+Toggling every checkbox, reloading and comparing found five that came back different. All five were options inside a
+form - a routine's sound toggle, a recall card's attach box, the clip and queue builder choices - which reset because
+they belong to an item you save, not to the app. None was a switch forgetting its setting.
+
+The distinction belongs in the line, not in the head of whoever ran it: a per-form option that resets by design is
+not a defect, and a ruled-out list that does not say which kind each hit was cannot be trusted later.
