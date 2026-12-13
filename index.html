@@ -84674,7 +84674,15 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       }
       p.push(it.key);
     }
-    try { localStorage.setItem(PINKEY, JSON.stringify(p)); } catch (e) {}
+    // Round 9078: report a refused pin write before repainting or announcing success.
+    try { localStorage.setItem(PINKEY, JSON.stringify(p)); }
+    catch (e) {
+      var failed9078 = T("Could not save. Device storage may be full.");
+      if (window.toastFail9064) window.toastFail9064(failed9078);
+      var liveFailed9078 = document.getElementById("vpPalLive");
+      if (liveFailed9078) liveFailed9078.textContent = failed9078 + " - " + it.label;
+      return;
+    }
     render();
     // Round 8409: pinning lifts the row into the Pinned group at the top, and the highlight stayed on the
     // same index - so it landed on whichever row slid under it. A keyboard user pinning with Shift+Enter
