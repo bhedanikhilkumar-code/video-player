@@ -12748,6 +12748,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!m) { sleepLabel.textContent = T("Pick a time first."); return; }
     var d = new Date(); d.setHours(Number(m[1]), Number(m[2]), 0, 0);
     if (d.getTime() <= Date.now() + 30000) d.setDate(d.getDate() + 1);
+    // Round 9023: the Custom box refuses more than 720 minutes and the +10 min chip refuses to
+    // extend past it, but a clock time had no ceiling - 09:00 picked at 13:00 armed a twenty-hour
+    // timer, and the +10 chip beside it then refused to touch a timer the card had just accepted.
+    // One limit for all three ways in, in the same words - and on the toast, not the card's label:
+    // while a timer runs the one-second tick repaints that label, so an error written there is gone
+    // before it is read.
+    if (d.getTime() - Date.now() > 720 * 60000) { toast(T("The timer can't run longer than 12 hours.")); return; }
     sleepSet(0, d.getTime());
     try { vpSafeSet475("vp-sleep-clock.v1", JSON.stringify({ end: d.getTime(), txt: sleepClockTxt })); } catch (e) {}
   });
