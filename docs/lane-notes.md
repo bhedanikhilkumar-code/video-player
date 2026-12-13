@@ -572,3 +572,20 @@ whatever is chosen. So `textContent` of the group is "SmallMediumLarge" at every
 until the class was read. A control that shows its state with styling needs the class read, not the words.
 
 Both are the same lesson as the `#vpToast` node itself: read the state, not the sentence about the state.
+
+## Four sheet rows that need a state this harness does not have
+
+These rows are honest as far as reading the code goes, but nothing has measured them, and the reason is the harness,
+not the app. Recorded here so nobody counts them as verified:
+
+- `@` with a file open - choose the speaker. Needs a file with more than one audio track; the fixture is a single
+  silent video, so there is no speaker list to choose from.
+- `` ` `` with a file open - cast to a screen. Needs the Remote Playback API and a device offering itself; the harness
+  has neither, and the button stays hidden.
+- `(` and `)` with a file open - previous / next frame step size. Needs a video whose frame rate the browser reports;
+  the recorded fixture is a canvas capture, and the step-size row it drives is worth its own look before it is claimed.
+- `Ctrl + Z` / `Ctrl + Shift + Z` in the frame editor and the audio excerpt editor. Needs an open editor with an edit
+  applied, which is a different card and a different state from the player.
+
+Until one of those states exists, "the row does what it says" is a reading of the code, not a measurement - and the
+three rows I did measure tonight (V / W / Y, F6 / F7 with Shift, Insert) are the ones with evidence behind them.
