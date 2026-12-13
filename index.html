@@ -5674,8 +5674,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!toastQueue9263.length) return;
     var n = toastQueue9263.shift();
     toastPaint9263(n.msg, n.ms, n.keep, n.kind);
+    if (n.after) { try { n.after(); } catch (e) {} }
   }
   var toastKind9263 = "", toastHasUndo9263 = false;
+  var paintedAt9263 = 0;
   // Round 9062 (w7): the note a pick cut, put back once the answer has had the line. It comes back only
   // when nothing else has taken the line or is waiting for it, so a restore never jumps a queue.
   function toastRestore9062(nodes) {
@@ -5780,6 +5782,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     placeToast3391(true);
     toastEl.classList.remove("show"); void toastEl.offsetWidth;
     toastEl.classList.add("show");
+    paintedAt9263 = performance.now();   // round 9075: a note painted in this same task has not had a frame to be read yet
     // Round 9273: the room the caption bar takes is measured as the note goes up, and again if the page is
     // scrolled while it is showing - a bar scrolled into the note's strip must not be landed on.
     if (window.__vpSubCapVar9226) window.__vpSubCapVar9226();
@@ -5859,8 +5862,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Undo (Alt+Z)": ["पहले जैसा करें (Alt+Z)", "પાછું લાવો (Alt+Z)"]
   });
   // A toast with an Undo button for destructive clears; stays up longer so the button is reachable.
+  // Round 9075: `now` paints at once, which is right for an Undo that must stay reachable - but when the note on
+  // screen was painted in this same task, the person has not had a frame to read it. An Undo arriving with the
+  // queue's "Added 1 video" note cut "Drill ended - the ladder is off..." before it was ever seen. A note painted
+  // in this same task now gets its turn: the Undo note waits behind it and its button is attached when it takes
+  // the line, so the Undo is still there for the person who wants it.
   function toastUndo(msg, undoFn, doneMsg) {
+    if (toastEl && toastEl.classList.contains("show") && performance.now() - paintedAt9263 < 50) {
+      toastQueue9263.push({ msg: msg, ms: 10000, keep: true, kind: "", after: function () { attachUndo9075(msg, undoFn, doneMsg); } });
+      return null;
+    }
     toast(msg, 10000, { now: true });
+    return attachUndo9075(msg, undoFn, doneMsg);
+  }
+  function attachUndo9075(msg, undoFn, doneMsg) {
     if (!toastEl) return;
     // Round 189 fix: toast() carries a still-showing Undo onto the new note, so
     // a second undo-toast right after another (Merge into straight after Sort
