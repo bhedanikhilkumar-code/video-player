@@ -589,3 +589,19 @@ not the app. Recorded here so nobody counts them as verified:
 
 Until one of those states exists, "the row does what it says" is a reading of the code, not a measurement - and the
 three rows I did measure tonight (V / W / Y, F6 / F7 with Shift, Insert) are the ones with evidence behind them.
+
+## A function moved between closures throws at boot, and the page reports nothing
+
+Round 9558's first version replaced a self-contained formatter with a call to a new shared helper. The helper lived
+inside the transcript reader's closure; the listening card that called it is a sibling IIFE in the same script block,
+not a child of it, so the call threw on the first paint - at boot.
+
+What that looked like from outside: no error in the harness's `errors` array, the reader fine, and five cue pickers
+permanently empty. A throw inside a boot-time IIFE aborts the rest of that block, so everything registered after it
+never registered, and the symptom appears in a card nobody connected to the change. Three probes went into blaming the
+harness for pickers that "had always been empty".
+
+The tell was a pre-existing test of a neighbour: `round5541-long-cue-not-cut` passed on main and failed on the patch,
+waiting for a picker that never filled. Run the neighbours of anything you touch before believing a measurement, and
+treat "no errors and an empty control" as a boot-time throw until it is ruled out - the error is often swallowed
+because the throw happened in a block that had already done its own work.
