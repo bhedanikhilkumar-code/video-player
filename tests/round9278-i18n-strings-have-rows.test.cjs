@@ -56,7 +56,9 @@ while (at !== -1) {
   at = src.indexOf('var TR_MSG = {', at + block.length);
 }
 let a;
-const assign = /Object\.assign\(TR_MSG,\s*\{/g;
+// Round 9288 (w2): rows also arrive through window.vpTrAdd({...}), which is Object.assign(TR_MSG, o) - 20 blocks
+// of them. Without this the guard called those keys missing when they had been translated for rounds.
+const assign = /(?:Object\.assign\(TR_MSG,\s*\{|window\.vpTrAdd\(\s*\{)/g;
 while ((a = assign.exec(src))) for (const k of keysOf(blockAt(a.index))) rows.add(k);
 // A local table merged into TR_MSG at runtime supplies real rows: Object.keys(t).forEach(... TR_MSG[k] = t[k] ...)
 const merged = /Object\.keys\((\w+)\)\.forEach\(/g;
