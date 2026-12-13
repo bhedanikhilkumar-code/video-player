@@ -12602,6 +12602,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   if (sleepMore) sleepMore.addEventListener("click", function () {
     if (sleepEnd) return;
     sleepSet(10);
+    // Round 9017: the drift-off sound the timer started kept playing when the person asked to keep
+    // watching - ten more minutes of video under rain they had picked for falling asleep, not for
+    // watching. The chip that resumes playback stops it, the same way the timer stops it when it ends.
+    if (window.__vpAmb270 && window.__vpAmb270.playing()) window.__vpAmb270.stop(false);
     if (!playing && !playBtn.disabled) playBtn.click();
     // Round 8830: "Keep watching 10 more min" carries on with the file the timer stopped. Before this the chip set
     // a fresh timer and left the local file paused, so the person watched nothing for the ten minutes they asked for.
