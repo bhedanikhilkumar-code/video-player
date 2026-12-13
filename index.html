@@ -80854,9 +80854,21 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
   function rows() { return Array.prototype.slice.call(box.querySelectorAll("ul li")); }
   function paint() {
     var q = window.__vpFoldHi((input.value || "").trim()), shown = 0;
+    // Round 9457 (w2): the box matched the whole sentence, so a one-letter query matched every row whose
+    // wording happened to contain that letter - "m" showed 35 of the 64 rows and "f" showed 47, and the
+    // person asking what M does got most of the list back. A single key is a question about a key, so a
+    // one-character query is matched against the key caps in the row (<b>) and nothing else. Longer
+    // queries still search the sentence, which is how "volume" finds the three rows that mention it.
+    var oneKey9457 = /^[\x21-\x7E]$/.test(q);
+    var keyHit9457 = function (li) {
+      return Array.prototype.some.call(li.querySelectorAll("b"), function (b) {
+        return window.__vpFoldHi(b.textContent).indexOf(q) >= 0;
+      });
+    };
     rows().forEach(function (li) {
-      var hit = !q || window.__vpFoldHi(li.textContent).indexOf(q) >= 0
-        || window.__vpFoldHi(li.getAttribute("data-en5975") || "").indexOf(q) >= 0;
+      var hit = !q || (oneKey9457 ? keyHit9457(li)
+        : (window.__vpFoldHi(li.textContent).indexOf(q) >= 0
+          || window.__vpFoldHi(li.getAttribute("data-en5975") || "").indexOf(q) >= 0));
       li.hidden = !hit;
       if (hit) shown++;
     });
