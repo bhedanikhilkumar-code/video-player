@@ -56,7 +56,7 @@ run(async({p,boot,pick,files,errors})=>{
       return {t:+v.currentTime.toFixed(3),dur:String(v.duration),now:bar.getAttribute('aria-valuenow'),seeks:window.__seeks.slice(),mark:v.dataset.barResolve8809||null};});
   };
   const st=()=>p.evaluate(()=>{const v=document.querySelector('#lpVideo'),bar=document.querySelector('#lpSeekBar');
-    return {t:+v.currentTime.toFixed(3),dur:String(v.duration),now:bar.getAttribute('aria-valuenow'),seeks:window.__seeks.slice()};});
+    return {t:+v.currentTime.toFixed(3),dur:String(v.duration),known:v.dataset.lenKnown8812||null,now:bar.getAttribute('aria-valuenow'),seeks:window.__seeks.slice()};});
 
   // 1. POSITIVE CONTROL: the same press on a file whose length is known must land at half.
   await pick([files[0]]); await p.waitForTimeout(800);
@@ -79,8 +79,16 @@ run(async({p,boot,pick,files,errors})=>{
   assert.equal(s.now,null,'and the bar asserts no fraction: valuenow='+s.now);
 
   s=await pressMiddle();
-  assert.ok(isFinite(+s.dur)&&+s.dur>0,'pressing the bar resolved the length ('+s.dur+')');
-  assert.ok(Math.abs(s.t-(+s.dur)/2)<0.09,'and the playhead landed where the press was made, at half ('+s.t+' of '+s.dur+')');
+  // Round 8848: the press resolves the length offscreen, so the answer arrives a moment after the press.
+  await p.waitForFunction(()=>{const el=document.querySelector('#lpVideo');return (Number.isFinite(el.duration)&&el.duration>0)||Number(el.dataset.lenKnown8812)>0;},null,{timeout:8000});
+  s=await st();
+  // Round 8848: this pin asserted a mechanism, not a behaviour. The press resolves the length on the offscreen
+  // element, so the visible element's own duration can stay Infinity while the app knows the length - the bar,
+  // the chips and the loop card all ask that one answer. What a person gets is that the length is known and the
+  // playhead lands at the pressed fraction, and that is what this now asks.
+  const len8810=(isFinite(+s.dur)&&+s.dur>0)?+s.dur:Number(s.known);
+  assert.ok(len8810>5&&len8810<7,'pressing the bar resolved the length ('+s.dur+' on the element, '+s.known+' known to the app)');
+  assert.ok(Math.abs(s.t-len8810/2)<0.09,'and the playhead landed where the press was made, at half ('+s.t+' of '+len8810+')');
   assert.ok(Math.abs(+s.now-50)<=2,'the bar reports that position afterwards: valuenow='+s.now);
   assert.deepEqual(s.seeks.filter(v=>/Infinity|NaN/.test(v)),[],'and no seek to a non-number was issued: '+JSON.stringify(s.seeks));
 
