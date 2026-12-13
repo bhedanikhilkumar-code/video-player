@@ -73860,6 +73860,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // re-fetched, so the queue's "the player still holds it" would be a promise this list cannot keep.
   function stopLocalPlayback5844() {
     saveLocalPositionNow(); releaseLocalMediaSession8831();
+    // Round 8877: Remove unloads this source just like Close; its picked track and pending reads go too.
+    clearSub(); setSubNote443(null); subFile.value = "";
     // Round 8840: unloading drops the open-file key, not the saved progress or chapter data.
     posKey = null; chRender(); vid.pause();
     if (document.pictureInPictureElement === vid && document.exitPictureInPicture) document.exitPictureInPicture().catch(function () {});
