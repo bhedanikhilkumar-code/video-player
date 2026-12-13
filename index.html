@@ -9451,11 +9451,82 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     return true;
   }
   Object.assign(TR_MSG, {
+    // Round 8993: the sentence that names the filters which are actually excluding rows. The names are the
+    // chips' own labels, so the card and the chips read the same words.
+    "No saved videos match these filters: ": ["\u0907\u0928 \u092b\u093c\u093f\u0932\u094d\u091f\u0930\u094b\u0902 \u0938\u0947 \u0915\u094b\u0908 \u0938\u0947\u0935 \u0935\u0940\u0921\u093f\u092f\u094b \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0924\u093e: ", "\u0a86 \u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0\u0acd\u0a9d \u0ab8\u0abe\u0aa5\u0ac7 \u0a95\u0acb\u0a88 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aae\u0ab3\u0aa4\u0acb \u0aa8\u0aa5\u0ac0: "],
+    ". Turn one off to see the full list.": [" \u092a\u0942\u0930\u0940 \u0938\u0942\u091a\u0940 \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u090f\u0915 \u092c\u0902\u0926 \u0915\u0930\u0947\u0902.", " \u0a86\u0a96\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9c\u0acb\u0ab5\u0abe \u0aae\u0abe\u0a9f\u0ac7 \u0a8f\u0a95 \u0aac\u0a82\u0aa7 \u0a95\u0ab0\u0acb."],
+    " and ": [" \u0914\u0930 ", " \u0a85\u0aa8\u0ac7 "]
+  });
+  Object.assign(TR_MSG, {
     // Round 8971: the two lists' "Only rated" chips hide rows, so an empty list under one of them has
     // to say the rating filter is why - the same sentence favourites has carried since round 238.
     "Nothing saved here has a star rating yet. Turn the filter off to see the full list.": ["\u0905\u092d\u0940 \u092f\u0939\u093e\u0902 \u0915\u093f\u0938\u0940 \u0938\u0947\u0935 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u094b \u0938\u094d\u091f\u093e\u0930 \u0930\u0947\u091f\u093f\u0902\u0917 \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940. \u092a\u0942\u0930\u0940 \u0938\u0942\u091a\u0940 \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092b\u093c\u093f\u0932\u094d\u091f\u0930 \u092c\u0902\u0926 \u0915\u0930\u0947\u0902.", "\u0a85\u0ab9\u0ac0\u0a82 \u0ab9\u0a9c\u0ac0 \u0a95\u0acb\u0a88 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac7 \u0ab8\u0acd\u0a9f\u0abe\u0ab0 \u0ab0\u0ac7\u0a9f\u0abf\u0a82\u0a97 \u0aae\u0ab3\u0ac0 \u0aa8\u0aa5\u0ac0. \u0a86\u0a96\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9c\u0acb\u0ab5\u0abe \u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0 \u0aac\u0a82\u0aa7 \u0a95\u0ab0\u0acb."],
     "No video here has a star rating yet. Turn the filter off to see the full list.": ["\u0905\u092d\u0940 \u092f\u0939\u093e\u0902 \u0915\u093f\u0938\u0940 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u094b \u0938\u094d\u091f\u093e\u0930 \u0930\u0947\u091f\u093f\u0902\u0917 \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940. \u092a\u0942\u0930\u0940 \u0938\u0942\u091a\u0940 \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092b\u093c\u093f\u0932\u094d\u091f\u0930 \u092c\u0902\u0926 \u0915\u0930\u0947\u0902.", "\u0a85\u0ab9\u0ac0\u0a82 \u0ab9\u0a9c\u0ac0 \u0a95\u0acb\u0a88 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac7 \u0ab8\u0acd\u0a9f\u0abe\u0ab0 \u0ab0\u0ac7\u0a9f\u0abf\u0a82\u0a97 \u0aae\u0ab3\u0ac0 \u0aa8\u0aa5\u0ac0. \u0a86\u0a96\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9c\u0acb\u0ab5\u0abe \u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0 \u0aac\u0a82\u0aa7 \u0a95\u0ab0\u0acb."]
   });
+  // Round 8993: with more than one filter on, the empty card said "these filters" and named none of them,
+  // so finding the chip that mattered meant turning four off one at a time to watch the list come back.
+  // Each active filter is tried with the others lifted: the ones that bring rows back are the ones actually
+  // excluding rows, and only those are named. A filter that excludes nothing is not named even while it is
+  // on. When that cannot be worked out - no single lift brings a row back, so every filter is needed - every
+  // active filter is named in the order its chip sits, rather than guessing which one is guilty.
+  function chipName8993(id, fallback) {
+    var b = document.getElementById(id);
+    var t = b ? String(b.textContent || "") : "";
+    t = t.split(": " + T("on")).join("").split(": " + T("off")).join("").trim();
+    return t || T(fallback);
+  }
+  function durOf8993(r) {
+    var d = infoCache[r.id] && infoCache[r.id].dur;
+    if (!(typeof d === "number" && d > 0)) { var hi = findIn(lib.hist, r.id); d = hi >= 0 ? lib.hist[hi].dur : 0; }
+    if (!(typeof d === "number" && d > 0) && typeof r.dur === "number" && r.dur > 0) d = r.dur;
+    return (typeof d === "number" && d > 0) ? d : 0;
+  }
+  function shortsOk8993(r) { var d = durOf8993(r); return !(d > 0 && d <= 60); }
+  function favFilters8993() {
+    var a = [];
+    if (typeof window.__favLenOk304 === "function" && typeof window.__favLenActive304 === "function" && window.__favLenActive304()) a.push({ id: "favLenBtn304", name: chipName8993("favLenBtn304", "Length"), ok: function (r) { return window.__favLenOk304(r); } });
+    if (prefs.favRated === true) a.push({ id: "favRatedBtn", name: chipName8993("favRatedBtn", "Only rated"), ok: function (r) { return vpRateOf(r.id) > 0; } });
+    if (prefs.favUnwatched === true) a.push({ id: "favUnwBtn", name: chipName8993("favUnwBtn", "Only unwatched"), ok: function (r) { var hi = findIn(lib.hist, r.id); return !(r.done === true || (hi >= 0 && lib.hist[hi].done === true)); } });
+    if (prefs.favHideShorts === true) a.push({ id: "favShortsBtn", name: chipName8993("favShortsBtn", "Hide shorts"), ok: shortsOk8993 });
+    return a;
+  }
+  function laterFilters8993() {
+    var a = [];
+    if (laterLenActive()) a.push({ id: "laterLenBtn", name: chipName8993("laterLenBtn", "Length"), ok: function (r) { return laterLenOk(r.id); } });
+    if (prefs.laterRated333 === true) a.push({ id: "laterRatedBtn333", name: chipName8993("laterRatedBtn333", "Only rated"), ok: function (r) { return vpRateOf(r.id) > 0; } });
+    if (prefs.laterUnwatched) a.push({ id: "laterUnwBtn", name: chipName8993("laterUnwBtn", "Only unwatched"), ok: function (r) { var hi = findIn(lib.hist, r.id); return !(hi >= 0 && lib.hist[hi].done); } });
+    if (prefs.laterHideShorts330 === true) a.push({ id: "laterShortsBtn330", name: chipName8993("laterShortsBtn330", "Hide shorts"), ok: shortsOk8993 });
+    return a;
+  }
+  function histFilters8993() {
+    var a = [];
+    if (typeof window.__histLenOk304 === "function" && typeof window.__histLenActive304 === "function" && window.__histLenActive304()) a.push({ id: "histLenBtn304", name: chipName8993("histLenBtn304", "Length"), ok: function (r) { return window.__histLenOk304(r); } });
+    if (prefs.histRated333 === true) a.push({ id: "histRatedBtn333", name: chipName8993("histRatedBtn333", "Only rated"), ok: function (r) { return vpRateOf(r.id) > 0; } });
+    if (prefs.histUnwatched === true) a.push({ id: "histUnwBtn", name: chipName8993("histUnwBtn", "Only unwatched"), ok: function (r) { return !(r && r.done === true); } });
+    if (prefs.histHideShorts === true) a.push({ id: "histShortsBtn", name: chipName8993("histShortsBtn", "Hide shorts"), ok: function (r) { var d = queueRowDur(r.id); return !(d > 0 && d <= 60); } });
+    return a;
+  }
+  function filterNames8993(rows, active) {
+    var out = [];
+    active.forEach(function (f) {
+      var others = active.filter(function (g) { return g !== f; });
+      var any = rows.some(function (r) { return others.every(function (g) { return g.ok(r); }); });
+      if (any) out.push(f.name);
+    });
+    if (!out.length) out = active.map(function (f) { return f.name; });
+    return out;
+  }
+  // The names are read in the order the chips sit on the page, so the sentence and the row agree.
+  function chipOrder8993(a, b) {
+    var ea = document.getElementById(a.id), eb = document.getElementById(b.id);
+    if (!ea || !eb) return 0;
+    return (ea.compareDocumentPosition(eb) & 4) ? -1 : 1;
+  }
+  function filterSentence8993(rows, active) {
+    var names = filterNames8993(rows, active.slice().sort(chipOrder8993));
+    var list = names.length > 1 ? names.slice(0, -1).join(", ") + T(" and ") + names[names.length - 1] : names[0];
+    return T("No saved videos match these filters: ") + list + T(". Turn one off to see the full list.");
+  }
   function laterEmptyMsg() {
     // Round 8976: same rule as favourites - a word that matches nothing here is not a chip's doing.
     if (libSearch && libSearch.value.trim() && libWordHidesAll8436(lib.later)) return "";
@@ -9466,7 +9537,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // on its own it names itself instead of leaving the person to guess which chip emptied the list.
     var filters5602 = Number(prefs.laterHideShorts330 === true) + Number(laterLenActive()) + Number(!!prefs.laterUnwatched) + Number(prefs.laterRated333 === true);
     if (lib.later.length && filters5602 > 0 && libWordHidesAll8436(lib.later)) return T("No saved videos match these filters.");
-    if (lib.later.length && filters5602 > 1) return T("No saved videos match these filters.");
+    if (lib.later.length && filters5602 > 1) return filterSentence8993(lib.later, laterFilters8993());
     if (prefs.laterHideShorts330 === true && lib.later.length) return T("Everything saved here is a short clip. Turn Hide shorts off to see the full list.");
     // Round 8986: the learning sentence is only the cause when a saved row's length is still unknown -
     // playing it again is what would put it in a range. With every length known, playing a video changes
@@ -9499,7 +9570,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 5606: an empty filtered view does not mean there are no favourites.
     var favFilters5606 = Number(typeof window.__favLenActive304 === "function" && window.__favLenActive304()) + Number(prefs.favRated === true) + Number(prefs.favUnwatched === true) + Number(prefs.favHideShorts === true);
     if (lib.favs.length && favFilters5606 > 0 && libWordHidesAll8436(lib.favs)) return T("No saved videos match these filters.");
-    return (lib.favs.length && favFilters5606 > 1) ? T("No saved videos match these filters.") : (typeof window.__favLenActive304 === "function" && window.__favLenActive304() && lib.favs.length) ? T("No favourite is in this length range - turn the length filter off to see the full list.") : (prefs.favRated === true && lib.favs.length) ? T("No favourite has a star rating yet. Turn the filter off to see the full list.") : (prefs.favUnwatched === true && lib.favs.length) ? T("Every favourite is watched. Turn the filter off to see the full list.") : (prefs.favHideShorts === true && lib.favs.length) ? T("Everything here is a short clip. Turn Hide shorts off to see the full list.") : T("No favourites yet. Load a video and tap Add to favourites.");
+    return (lib.favs.length && favFilters5606 > 1) ? filterSentence8993(lib.favs, favFilters8993()) : (typeof window.__favLenActive304 === "function" && window.__favLenActive304() && lib.favs.length) ? T("No favourite is in this length range - turn the length filter off to see the full list.") : (prefs.favRated === true && lib.favs.length) ? T("No favourite has a star rating yet. Turn the filter off to see the full list.") : (prefs.favUnwatched === true && lib.favs.length) ? T("Every favourite is watched. Turn the filter off to see the full list.") : (prefs.favHideShorts === true && lib.favs.length) ? T("Everything here is a short clip. Turn Hide shorts off to see the full list.") : T("No favourites yet. Load a video and tap Add to favourites.");
   }
   function histEmptyMsg5607() {
     // Round 8976: same rule as favourites and Watch later.
@@ -9515,7 +9586,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var filters8971 = Number(len) + Number(unwatched) + Number(shorts) + Number(rated8971);
     if (filters8971 > 0 && libWordHidesAll8436(lib.hist)) return T("No saved videos match these filters.");
     // Round 5607: plain and grouped history must not blame one filter for an empty intersection.
-    if (filters8971 > 1) return T("No saved videos match these filters.");
+    if (filters8971 > 1) return filterSentence8993(lib.hist, histFilters8993());
     if (len) return T("Nothing here is in this length range - turn the length filter off to see the full list.");
     if (unwatched) return T("Everything here is watched. Turn the filter off to see the full list.");
     if (shorts) return T("Everything here is a short clip. Turn Hide shorts off to see the full list.");

@@ -84,7 +84,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await click('#histShortsBtn');
   h = await list('#histList');
   assert.equal(h.rows, 0, 'still nothing shown with two filters on (' + h.rows + ')');
-  assert.match(h.empties.join(' | '), /No saved videos match these filters\./,
+  assert.match(h.empties.join(' | '), /No saved videos match these filters: Only rated\. Turn one off to see the full list\./,
     'two filters get the shared sentence (' + h.empties.join(' | ') + ')');
   assert.doesNotMatch(h.empties.join(' | '), /star rating/,
     'and the rating chip is not singled out for an empty intersection');
