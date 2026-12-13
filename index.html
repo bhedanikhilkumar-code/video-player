@@ -42893,7 +42893,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Nothing": ["\u0915\u0941\u091b \u0928\u0939\u0940\u0902", "\u0a95\u0a82\u0a88 \u0aa8\u0ab9\u0ac0\u0a82"],
     "Metadata": ["\u092e\u0947\u091f\u093e\u0921\u0947\u091f\u093e", "\u0aae\u0ac7\u0a9f\u0abe\u0aa1\u0ac7\u0a9f\u0abe"],
     "Current frame": ["\u092e\u094c\u091c\u0942\u0926\u093e \u092b\u093c\u094d\u0930\u0947\u092e", "\u0ab9\u0abe\u0ab2\u0aa8\u0ac1\u0a82 \u0aab\u0acd\u0ab0\u0ac7\u0aae"],
-    "Next frame": ["\u0905\u0917\u0932\u093e \u092b\u093c\u094d\u0930\u0947\u092e", "\u0a86\u0a97\u0ab3\u0aa8\u0ac1\u0a82 \u0aab\u0acd\u0ab0\u0ac7\u0aae"],
+    // Round 9040: this row repeated "Next frame", which the frame-review bundle below also defines with
+    // different Gujarati words ("આગલો ફ્રેમ", matching its own "પાછલો ફ્રેમ" for Previous). Two global rows
+    // for one key is a silent last-one-wins, and round 373 could not tell which was meant. The bundle's
+    // pair is the one that renders, so this one goes and nothing visible changes.
     "Enough to play": ["\u091a\u0932\u093e\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0915\u093e\u092b\u093c\u0940", "\u0a9a\u0ab2\u0abe\u0ab5\u0ab5\u0abe \u0aae\u0abe\u0a9f\u0ac7 \u0aaa\u0ac2\u0ab0\u0aa4\u0ac1\u0a82"],
     "Empty": ["\u0916\u093e\u0932\u0940", "\u0a96\u0abe\u0ab2\u0ac0"],
     "Idle": ["\u0928\u093f\u0937\u094d\u0915\u094d\u0930\u093f\u092f", "\u0aa8\u0abf\u0ab7\u0acd\u0a95\u0acd\u0ab0\u0abf\u0aaf"],
