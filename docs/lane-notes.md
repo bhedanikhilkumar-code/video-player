@@ -319,3 +319,18 @@ times, and each time the app was right and the measurement was wrong.
 The rule: a signature must include every state the action can change - scroll, focus, classes on the target,
 toasts, live regions, storage, dialogs - and it must be read after the page is still, from a state the reset
 actually restored. A fixed wait is a guess about an animation; waiting for stillness is a measurement.
+
+## Shapes ruled out, so the next run does not walk them again
+
+Three sweeps of the settings and shortcut surfaces came up empty. Written down so the next run starts past
+them: every visible aria-pressed control that writes a setting repaints itself (the one hit was the Cast chip
+writing a usage counter, not a setting); no two settings rows share a label, and only two selects paint from
+`prefs` at all, so there is no second store to disagree with; toggling Left-handed layout does repaint the
+gesture pad's two sides and its aria-label; the list's own find box and the ? sheet's box agree exactly on the
+same query (52, 4 and 0 of 63); rebinding a key in Customize shortcuts rewrites both the panel row and the
+sheet's copy; and of 714 What's new entries only three point at a selector the finder does not carry, each
+findable through its row's own entry.
+
+The pattern that keeps producing real rounds is narrower than "two places show one setting": it is one fact
+whose two controls were written in different rounds and never compared. Guessing at candidates costs a sweep
+each; driving both controls and diffing what each says finds them.
