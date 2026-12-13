@@ -39,7 +39,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await btn.click();
   await p.waitForTimeout(300);
   assert.deepEqual(await copied(), [], 'nothing is copied without a subtitle file');
-  await waitNote(/Load a subtitle file first, then copy a line\./, 'the chip says what to do first');
+  await waitNote(/Load a subtitle file first\./, 'the chip says what to do first, in the words the own-subtitle row already uses');
 
   await p.locator('#lpSubFile').setInputFiles(path.join(__dirname, 'f6-sync.vtt'));
   await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); const t = v && v.querySelector('track'); return !!(t && t.track && t.track.cues && t.track.cues.length); });
@@ -59,7 +59,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await btn.click();
   await p.waitForTimeout(300);
   assert.deepEqual(await copied(), [], 'a gap between lines copies nothing');
-  await waitNote(/No caption is on screen right now\./, 'and says why');
+  await waitNote(/No subtitle line on screen right now\./, 'and says why, in the own-subtitle row\'s words');
 
   // Subtitles off: the track is still loaded, but the browser draws nothing.
   await p.evaluate(() => { window.__cp.length = 0; lpVideo.currentTime = 1.0; });
@@ -69,7 +69,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await btn.click();
   await p.waitForTimeout(300);
   assert.deepEqual(await copied(), [], 'subtitles off copies nothing');
-  await waitNote(/No caption is on screen right now\./, 'and says the same thing with captions off');
+  await waitNote(/No subtitle line on screen right now\./, 'and says the same thing with captions off');
 
   // The finder: the phrase that had no row at all in round 9412 now leads to this control, first.
   await p.evaluate(() => document.getElementById('palBtn').click());
