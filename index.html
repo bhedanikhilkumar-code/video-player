@@ -9529,13 +9529,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // the new order, which is why the line is also refreshed after a sort click.
     var read8995 = function (k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } };
     var lensort8995 = read8995("vp-lensort5645.v1"), favdir8995 = read8995("vp-favdir5655.v1"), stats8995 = read8995("vp-stats.v1");
+    var rate8995 = read8995("vp-rate.v1");
+    var rated8995 = function (id) { var v = rate8995 ? rate8995[id] : 0; return typeof v === "number" && v > 0; };
     var playsOf8995 = function (id) { var v = stats8995 && stats8995.videos && stats8995.videos[id]; return v && v.plays ? v.plays : 0; };
     var lenOn8995 = function (v) { return v === "short" || v === "long"; };
     var playsOn8995 = function (v) { return v === "most" || v === "least"; };
+    var rateOn8995 = function (v) { return v === "best" || v === "lowest"; };
     var specs = [
       { id: "favLenSay8995", for: "lhFavs", view: favView,
-        kind: lenOn8995(lensort8995.fav) ? "len" : (playsOn8995(favdir8995.plays) ? "plays" : ""),
-        unplaced: function (r) { return !(queueRowDur(r.id) > 0); }, unplacedPlays: function (r) { return !(playsOf8995(r.id) > 0); } },
+        kind: lenOn8995(lensort8995.fav) ? "len" : (playsOn8995(favdir8995.plays) ? "plays" : (rateOn8995(favdir8995.rate) ? "rate" : "")),
+        unplaced: function (r) { return !(queueRowDur(r.id) > 0); }, unplacedPlays: function (r) { return !(playsOf8995(r.id) > 0); }, unplacedRate: function (r) { return !rated8995(r.id); } },
       { id: "laterLenSay8995", for: "lhLater", view: laterView,
         kind: lenOn8995(lensort8995.later) ? "len" : "",
         unplaced: function (r) { return !(queueRowDur(r.id) > 0); }, unplacedPlays: function (r) { return !(playsOf8995(r.id) > 0); } },
@@ -9548,10 +9551,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (!host) return;
       var el = document.getElementById(sp.id);
       if (!el) { el = document.createElement("span"); el.id = sp.id; el.className = "hint"; host.appendChild(el); }
-      var n = sp.kind ? sp.view().filter(sp.kind === "len" ? sp.unplaced : sp.unplacedPlays).length : 0;
+      var n = sp.kind ? sp.view().filter(sp.kind === "len" ? sp.unplaced : (sp.kind === "plays" ? sp.unplacedPlays : sp.unplacedRate)).length : 0;
       if (!n) { el.hidden = true; el.textContent = ""; return; }
       el.hidden = false;
-      if (sp.kind === "plays") el.textContent = n === 1 ? T("1 video has never been played - it sits at the end.") : T("{n} videos have never been played - they sit at the end, in the order you saved them.").replace("{n}", n);
+      if (sp.kind === "rate") el.textContent = n === 1 ? T("1 unrated video stayed at the end") : n + " " + T("unrated videos stayed at the end");
+      else if (sp.kind === "plays") el.textContent = n === 1 ? T("1 video has never been played - it sits at the end.") : T("{n} videos have never been played - they sit at the end, in the order you saved them.").replace("{n}", n);
       else el.textContent = n === 1 ? T("1 video has no length yet - it sits at the end.") : T("{n} videos have no length yet - they sit at the end, in the order you saved them.").replace("{n}", n);
     });
   }
