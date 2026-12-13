@@ -84,8 +84,9 @@ test('scripts that need Playwright or the browser harness are named .browser.cjs
   // round538-harness.cjs as text to guard the harness's own source, so it needs no browser and stays in
   // the Node lane: that guard is what reports a broken harness, and a broken harness takes the whole
   // Chrome lane down with it, so the report has to come from somewhere that still runs. Every script
-  // that requires Playwright or a harness is still required to be named .browser.cjs.
-  const loadsBrowser = /require\(\s*(['"])(?:playwright|[^'"]*round445-harness(?:\.cjs)?|[^'"]*round538-harness(?:\.cjs)?)\1\s*\)/;
+  // that requires Playwright or a harness is still required to be named .browser.cjs - round445,
+  // round518 and round538 all launch Chromium, so all three are named here.
+  const loadsBrowser = /require\(\s*(['"])(?:playwright|[^'"]*round445-harness(?:\.cjs)?|[^'"]*round518-harness(?:\.cjs)?|[^'"]*round538-harness(?:\.cjs)?)\1\s*\)/;
   const bad = fs.readdirSync(dir).filter(f => f.endsWith('.test.cjs'))
     .filter(f => loadsBrowser.test(fs.readFileSync(path.join(dir, f), 'utf8')));
   assert.deepEqual(bad, []);
