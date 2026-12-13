@@ -14,7 +14,9 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     const ids = ['statsTotal', 'statsToday', 'statsYest', 'statsWeek', 'statsMonth', 'statsMonthCmp', 'statsLastMonth', 'statsPerPlay', 'statsBest', 'statsAvg', 'statsWend', 'statsSince', 'statsHoursSum', 'statsPeakHour', 'statsInsight', 'statsTopChan', 'goalStatus', 'wgoalStatus'];
     return ids.map((i) => document.getElementById(i)).filter((e) => e && !e.hidden && e.textContent.trim())
       .sort((a, b) => (a.compareDocumentPosition(b) & 4) ? -1 : 1)
-      .map((e) => e.textContent.trim());
+      // Round 9029: folded the way the copy and the saved file fold, so a non-breaking space on the card
+      // is not read as a line missing from the export (the same cause round 9026 fixed next door).
+      .map((e) => String(e.textContent).replace(/\s+/g, ' ').trim());
   });
   assert.ok(card.length >= 10, 'the card shows several lines, got ' + card.length);
   const copyText = await p.evaluate(() => {

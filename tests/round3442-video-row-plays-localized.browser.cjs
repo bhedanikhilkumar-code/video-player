@@ -10,7 +10,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   };
   for (const lang of ['hi', 'gu']) {
     const r = await seed(lang);
-    const word = r.tot.match(/\d+ (\S+) ·/)[1];
+    // Round 9029: same as round 3441 - the play count now reads "60 YouTube बार", so the word after the
+    // number is the source, not the count. The regex that expected the count word to sit against the
+    // separator returned null and the test crashed instead of reporting.
+    const word = r.tot.match(/YouTube (\S+)/)[1];
     assert.ok(r.rows.every((t) => !/\dx\b/.test(t)), lang + ' rows must not use "Nx", got ' + JSON.stringify(r.rows));
     assert.ok(r.rows[0].includes('12 ' + word), lang + ' row reuses the total line word "' + word + '", got ' + JSON.stringify(r.rows));
   }
