@@ -40,6 +40,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     if (/\/tasks$/.test(route.request().url()) && first) { first = false; return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ error: { code: 'extract_failed' } }) }); }
     return new Promise(() => {});
   });
+  // Round 922 persists a queue that is still waiting or running, so state 1's twenty hanging rows came back on
+  // the reload above and the queue was already full before this state queued anything: qAdd refused every link,
+  // no task was ever posted, and the error answer below went unused. The fixture starts this state from an empty
+  // queue, which is the state the second half of the round is about.
+  await p.evaluate(() => localStorage.removeItem('vp-dl-queue.v1'));
   await boot();
   await openDl();
   await queue(many(1, 20));
