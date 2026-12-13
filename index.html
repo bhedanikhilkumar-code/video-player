@@ -74695,26 +74695,39 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       if (!el || jump8805.indexOf(el.id) < 0) return;
       var v = vid;
       if (!v) return;
-      if (isFinite(v.duration) && v.duration > 0) return;          // the length is known: the chip does its own work
+      if (fileLen8845(v)) return;                                   // the length is known: the chip does its own work
       ev.stopPropagation(); ev.preventDefault();                    // take the press, resolve, then press again
-      var settled = false;
+      var settled = false, poll8846 = 0, backstop8846 = 0;
+      // Round 8846: the press waits for the length instead of going to get it. It used to seek the visible
+      // element past the end, which put the playhead at the end of the file for a frame - measured on a 35 s
+      // headerless file, the bar painted 100% and "0:34 / 0:34" with the playhead at 34.92 before the chip's
+      // own 50% and "0:17". Nothing on this path seeks any more: the length comes from the offscreen probe
+      // when the element has no duration, or from the element's own metadata when it has not loaded yet, and
+      // the jump lands when either answers. A wait and a failure say different things - the sentence is for a
+      // file that never answers, and the player's own failure line speaks for a file that failed.
+      function settle8846() { settled = true; clearTimeout(backstop8846); clearInterval(poll8846); v.removeEventListener("durationchange", resolved); v.removeEventListener("error", quiet8846); }
       function resolved() {
         if (settled) return;
-        if (!(isFinite(v.duration) && v.duration > 0)) return;
-        settled = true;
-        v.removeEventListener("durationchange", resolved);
-        clearTimeout(timer);
+        if (!fileLen8845(v)) return;
+        settle8846();
         el.click();
       }
-      var timer = setTimeout(function () {
+      function gaveUp() {
         if (settled) return;
-        settled = true;
-        v.removeEventListener("durationchange", resolved);
+        settle8846();
         setStickyMsg5570(function () { return T("The length is not known yet - play a moment, then try again."); }, "The length is not known yet - play a moment, then try again.");
-      }, 400);
+      }
+      function quiet8846() { if (!settled) settle8846(); }          // the element failed: the player's own line says why
       v.addEventListener("durationchange", resolved);
-      v.currentTime = 1e101;
-      resolved();                                                   // it may already be known by the time the seek is issued
+      v.addEventListener("error", quiet8846);
+      if (v.duration === Infinity && typeof learnLenDetached8812 === "function") learnLenDetached8812();
+      backstop8846 = setTimeout(gaveUp, 5000);
+      poll8846 = setInterval(function () {
+        if (settled) return;
+        if (fileLen8845(v)) { resolved(); return; }
+        if (v.dataset.lenDetached8812 === "gaveup") gaveUp();
+      }, 30);
+      resolved();                                                   // it may already be known by the time the probe is started
     }, true);
   })();
   // Round 8806: a file whose header carries no length - a MediaRecorder webm, or anything still being written -
