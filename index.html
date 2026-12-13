@@ -61889,10 +61889,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // mark, so a person resuming could not see which action the scan would land on next. The cell the
       // scan will continue from stays marked while paused, and carries data-paused so it reads as paused
       // rather than running (dashed outline on the plain background, not the solid one on the chip).
-      actions.forEach(function(a,i){var cell=grid.children[i];putText(cell,a.name());var at=running&&index===i;cell.setAttribute("data-current",String(at));cell.setAttribute("data-paused",String(at&&paused));cell.setAttribute("aria-current",at?"true":"false");cell.setAttribute("aria-disabled",String(!a.ok()));});
+      actions.forEach(function(a,i){var cell=grid.children[i];putText(cell,a.name());var at=running&&index===i;cell.setAttribute("data-current",String(at));cell.setAttribute("data-paused",String(at&&paused));cell.setAttribute("aria-current",at?"true":"false");cell.setAttribute("aria-disabled",String(!(a.ok()&&hasSource())));});
       putText(start,T("Start scanning"));putText(stop,T("Stop scanning"));start.disabled=running||!hasSource();stop.disabled=!running;choose.disabled=!running;
       choose.textContent=!running?T("Choose highlighted action"):paused?T("Resume scanning"):T("Choose: {action}").replace("{action}",actions[index].name());
-      $("switchStatus431").textContent=T(lastStatus);
+      // Round 9071: with nothing open every control in this card is disabled, and the line said only that
+      // scanning was off - the person this card exists for had no way to learn that a video is what is
+      // missing. The line names it now, the way the neighbouring cards name their own missing piece, and
+      // no cell in the grid offers an action that cannot run.
+      $("switchStatus431").textContent=T(!hasSource()?"Load a video first, then scanning works.":lastStatus);
       // Round 9183 (w2): the "Announce choices to a screen reader" box saved a preference nothing read,
       // so unticking it changed nothing and ticking it changed nothing either. The chosen action is
       // announced only while the box is ticked; the status line above keeps its own role="status" and
@@ -61947,6 +61951,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "Rest time (seconds)": ["रुकने का समय (सेकंड)", "સ્થિર રહેવાનો સમય (સેકન્ડ)"],
       "Rest a mouse or pen pointer on an action until the bar fills. It runs once, then waits for you to leave the button. Moving away cancels. Touch, clicks and keyboard still work normally. Leaving this tab or closing this card turns it off.": ["माउस या पेन का पॉइंटर एक्शन पर तब तक रोकें जब तक पट्टी भर न जाए. एक्शन एक बार होगा; दोबारा करने के लिए बटन से बाहर जाएँ. बाहर हटने पर रद्द होता है. टच, क्लिक और कीबोर्ड सामान्य चलते हैं. टैब छोड़ने या कार्ड बंद करने पर यह बंद हो जाता है.", "માઉસ કે પેનનું પોઇન્ટર ક્રિયા પર પટ્ટી ભરાય ત્યાં સુધી સ્થિર રાખો. ક્રિયા એક વાર થશે; ફરી કરવા બટનથી બહાર જાઓ. દૂર જતાં રદ થાય છે. ટચ, ક્લિક અને કીબોર્ડ સામાન્ય રીતે ચાલે છે. ટૅબ છોડતાં કે કાર્ડ બંધ કરતાં આ બંધ થાય છે."],
       "Pointer rest is off. Buttons still work with a click or keyboard.": ["पॉइंटर से चुनना बंद है. बटन क्लिक या कीबोर्ड से अभी भी चलते हैं.", "પોઇન્ટરથી પસંદ કરવું બંધ છે. બટનો ક્લિક કે કીબોર્ડથી હજી કામ કરે છે."],
+      "Load a video first, then pointer rest works.": ["पहले वीडियो चलाएं, फिर पॉइंटर रोककर चुनना चलेगा.", "પહેલા વીડિયો ચલાવો, પછી પોઇન્ટર સ્થિર રાખીને પસંદ કરવું ચાલશે."],
+      "Load a video first, then scanning works.": ["पहले वीडियो चलाएं, फिर स्कैन चलेगा.", "પહેલા વીડિયો ચલાવો, પછી સ્કૅન ચાલશે."],
       "Pointer rest is on. Move onto an action to begin.": ["पॉइंटर से चुनना चालू है. शुरू करने के लिए किसी एक्शन पर जाएँ.", "પોઇન્ટરથી પસંદ કરવું ચાલુ છે. શરૂ કરવા કોઈ ક્રિયા પર જાઓ."],
       "Chosen: {action}. Leave the button before choosing again.": ["चुना: {action}. फिर चुनने से पहले बटन से बाहर जाएँ.", "પસંદ કર્યું: {action}. ફરી પસંદ કરતાં પહેલાં બટનથી બહાર જાઓ."]
     });
@@ -61975,8 +61981,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       putText(dwellCard432.querySelector('.dwell-help432'),T("Rest a mouse or pen pointer on an action until the bar fills. It runs once, then waits for you to leave the button. Moving away cancels. Touch, clicks and keyboard still work normally. Leaving this tab or closing this card turns it off."));
       putText(dwellCard432.querySelector('label'),T("Rest time (seconds)"));
       var enable = $("dwellEnable432"); putText(enable,T(dwellOn432?"Turn off pointer rest":"Enable pointer rest"));enable.setAttribute('aria-pressed',String(dwellOn432));enable.disabled=!hasSource();
-      dwellActions432.forEach(function(a,i){var b=dwellGrid432.children[i];putText(b.querySelector('span'),a.name());b.disabled=!a.ok();});
-      $("dwellStatus432").textContent = dwellMessage432 || T(dwellOn432?"Pointer rest is on. Move onto an action to begin.":"Pointer rest is off. Buttons still work with a click or keyboard.");
+      dwellActions432.forEach(function(a,i){var b=dwellGrid432.children[i];putText(b.querySelector('span'),a.name());b.disabled=!(a.ok()&&hasSource());});
+      // Round 9071: same as the single-switch card - with nothing open this card is a grid of dead buttons
+      // under a line that never said a video was missing, and two of its cells still answered a click with
+      // "Action chosen" for an action that could not run.
+      $("dwellStatus432").textContent = !hasSource() ? T("Load a video first, then pointer rest works.") : (dwellMessage432 || T(dwellOn432?"Pointer rest is on. Move onto an action to begin.":"Pointer rest is off. Buttons still work with a click or keyboard."));
     }
     function armDwell432(b,a,e) {
       if(!dwellOn432 || b.disabled || dwellFired432===b || (e.pointerType!=="mouse"&&e.pointerType!=="pen") || dwellBlocked432())return;
