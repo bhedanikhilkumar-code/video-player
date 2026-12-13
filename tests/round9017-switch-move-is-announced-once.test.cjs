@@ -1,4 +1,4 @@
-// Round 9017: one move of the highlight is heard once, not twice.
+// Round 9017 (switch announce): one move of the highlight is heard once, not twice.
 //
 // With "Announce choices to a screen reader" ticked, every move was spoken twice: the focused Choose
 // button's own name changed to "Choose: Back 10 seconds", and the scan's timer wrote the same action
