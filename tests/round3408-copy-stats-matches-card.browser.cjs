@@ -22,7 +22,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(text && text.length > 40, 'the stats were copied, got ' + JSON.stringify(text));
   const keys = Object.keys(out);
   assert.ok(keys.length >= 8, 'the card shows several summary lines, got ' + keys.length);
-  const missing = keys.filter((k) => text.indexOf(out[k]) === -1);
+  // Round 9026: the card breaks a line with a non-breaking space so a figure and its unit do not split,
+  // and the copy turns every run of whitespace into one space. Comparing the card's raw text asked the
+  // copied file to carry that nbsp, so the two lines that use one read as missing from a copy that had
+  // them word for word. The comparison folds whitespace the same way the copy does; the line still has
+  // to appear whole.
+  const flat = (s) => String(s).replace(/\s+/g, ' ').trim();
+  const missing = keys.filter((k) => text.indexOf(flat(out[k])) === -1);
   assert.deepEqual(missing.map((k) => k + ': ' + out[k]), [], 'every summary line on the card is in the copied text');
   console.log('PASS the copied stats carry the same summary lines as the card (' + keys.length + ' lines)');
 });
