@@ -43,8 +43,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     return { value: sel.value, toast: ((t && t.textContent) || '').replace(/\s+/g, ' ').trim() };
   });
 
-  // The list starts on the file's own rate.
-  assert.equal((await size()).value, '30', 'the step-size list starts on the file\'s 30 fps');
+  // A file that has never played has no measured frame, so the list sits on its own 30 fps default. This clip is also
+  // 30 fps, which is exactly why it cannot tell that default from a reading of the file - the 25 fps half below does.
+  assert.equal((await size()).value, '30', 'the step-size list starts on its 30 fps default');
 
   // At the file's rate, one step forward is one frame.
   await at(1.0);
@@ -81,6 +82,43 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const stepBack = (await now()) - 1.0;
   assert.ok(near(stepBack, 1 / 30, 0.006), 'the step follows the size back to 30 fps, moved ' + stepBack.toFixed(4) + 's');
 
+  // The half the 30 fps clip cannot prove: a 25 fps file that has played long enough for the player to measure it.
+  await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
+  await boot();
+  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 });
+  await p.locator('#lpFile').setInputFiles(path.join(__dirname, 'round9572-25fps.mp4'));
+  await p.waitForFunction(() => {
+    const v = document.getElementById('lpVideo');
+    return v && Number.isFinite(v.duration) && v.duration > 0 && v.videoWidth > 0;
+  }, null, { timeout: 20000 });
+  const measured = () => p.evaluate(() => {
+    const sel = document.getElementById('lpFps');
+    return {
+      value: sel.value,
+      text: sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].textContent,
+      hint: (document.getElementById('lpFrameHint') || {}).textContent,
+    };
+  });
+  const cold = await measured();
+  assert.equal(cold.value, '30', 'a 25 fps file that has not played still shows the 30 fps default');
+  assert.match(cold.hint, /approximate/, 'and the hint says the steps are approximate: ' + cold.hint);
+  await p.evaluate(async () => {
+    const v = document.getElementById('lpVideo');
+    v.muted = true;
+    try { await v.play(); } catch (e) {}
+  });
+  await p.waitForTimeout(2500);
+  const warm = await measured();
+  assert.equal(warm.value, 'file', 'after playing, the list picks the file itself');
+  assert.match(warm.text, /From this file \(25 fps\)/, 'and names the rate it measured: ' + warm.text);
+  assert.match(warm.hint, /this file's own frame/, 'and the hint stops apologising: ' + warm.hint);
+  await p.evaluate(() => { const v = document.getElementById('lpVideo'); v.pause(); v.currentTime = 1.0; });
+  await p.waitForTimeout(300);
+  await press('.');
+  await p.waitForTimeout(300);
+  const stepMeasured = (await now()) - 1.0;
+  assert.ok(near(stepMeasured, 1 / 25, 0.006), 'one step is one frame of a 25 fps file, moved ' + stepMeasured.toFixed(4) + 's');
+
   assert.deepEqual(errors, []);
-  console.log('PASS the frame-step row: "(" and ")" pick the size and the step follows it');
+  console.log('PASS the frame-step row: "(" and ")" pick the size, and a played file steps its own frames');
 }).catch((e) => { console.error(e); process.exitCode = 1; });

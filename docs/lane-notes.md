@@ -582,10 +582,16 @@ not the app. Recorded here so nobody counts them as verified:
   silent video, so there is no speaker list to choose from.
 - `` ` `` with a file open - cast to a screen. Needs the Remote Playback API and a device offering itself; the harness
   has neither, and the button stays hidden.
-- `(` and `)` with a file open - previous / next frame step size. **Measured in round 9572**: the only video fixture was
-  a canvas capture whose frame rate the browser does not report, so a step could not be told from a guess. A two-second
-  30 fps clip (tests/round9572-30fps.mp4) makes it countable - the list starts on the file's own 30 fps, `)` moves it to
-  60 and says so, `.` steps 1/60 s, `(` moves it back and `.` steps 1/30 s. The row is honest.
+- `(` and `)` with a file open - previous / next frame step size. **Measured in round 9572**, with one correction to
+  what that round first claimed. The row is honest, and it has two halves:
+  - Before the file has played, nothing is measured, so the list sits on its own 30 fps default and the hint says the
+    steps are approximate. `)` moves the size to 60 and toasts it, `.` then steps 1/60 s, `(` moves it back to 1/30 s.
+  - After the file has played, the player measures the frame from the file (requestVideoFrameCallback, median gap), adds
+    "From this file (25 fps)" and picks it, and one step is exactly 1/25 s.
+  The 30 fps clip (tests/round9572-30fps.mp4) proves the first half and cannot prove the second: 30 is also the list's
+  default, so it passes whether the code reads the file or its own constant. The 25 fps clip
+  (tests/round9572-25fps.mp4) separates them, which is the whole reason it exists. Writing the first version of this
+  note as "the list starts on the file's own 30 fps" was the same mistake the clip was meant to catch.
 - `Ctrl + Z` / `Ctrl + Shift + Z` in the frame editor and the audio excerpt editor. Needs an open editor with an edit
   applied, which is a different card and a different state from the player.
 
