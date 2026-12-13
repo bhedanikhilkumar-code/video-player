@@ -5424,11 +5424,36 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       });
     }
     var mo = new MutationObserver(sync);
-    mo.observe(card, { subtree: true, attributes: true, attributeFilter: ["disabled", "aria-disabled"] });
+    mo.observe(card, { subtree: true, childList: true, attributes: true, attributeFilter: ["disabled", "aria-disabled"] });
     card.__vpWhyCard = mo;
     sync();
     return mo;
   };
+  // Round 8399: where a card already keeps a line that names the missing piece - the scanning card's status line, the
+  // pointer-rest card's status line - the work is not new copy but a reference, so the sentence is announced on the
+  // control instead of sitting above it unread. Same watcher as vpWhyCard, but it points at the card's own line.
+  window.vpWhyLink = function (card, selector, lineId) {
+    if (!card || !window.MutationObserver) return null;
+    function sync() {
+      // the line and the controls are often built after this call, so both are looked up on every pass
+      if (!document.getElementById(lineId)) return;
+      Array.prototype.forEach.call(card.querySelectorAll(selector), function (c) {
+        var off = c.disabled === true || c.getAttribute("aria-disabled") === "true";
+        if (off) { if (c.getAttribute("aria-describedby") !== lineId) c.setAttribute("aria-describedby", lineId); }
+        else if (c.getAttribute("aria-describedby") === lineId) c.removeAttribute("aria-describedby");
+      });
+    }
+    var mo = new MutationObserver(sync);
+    mo.observe(card, { subtree: true, childList: true, attributes: true, attributeFilter: ["disabled", "aria-disabled"] });
+    sync();
+    return mo;
+  };
+  // Round 8399: the pointer-rest control is disabled whenever no video is loaded, and the card's own status line
+  // already says why. Point the control at it so the sentence is announced on the control, not just printed above it.
+  (function () {
+    var player = document.getElementById("player");
+    if (player && window.vpWhyLink) window.vpWhyLink(player, "#dwellEnable432", "dwellStatus432");
+  })();
   window.vpWhyEnabled = function (control) {
     if (!control || !control.removeAttribute) return;
     var ref = control.getAttribute("aria-describedby");
