@@ -9,7 +9,7 @@ require('./round538-harness.cjs')(async ({p,boot})=>{
   await boot();
   const list=p.locator('#laterList');
   assert.equal(await list.locator('.lib-open').count(),0);
-  assert.equal((await list.textContent()).trim(),'No saved videos match these filters.');
+  assert.equal((await list.textContent()).trim(),'No saved videos match these filters: Only unwatched and Hide shorts. Turn one off to see the full list.');
   if(process.env.VP_EMPTY_SHOT){
     await p.evaluate(()=>{if(document.getElementById("library").classList.contains("sec-collapsed"))document.querySelector("#library .sec-toggle").click();});
     await p.addStyleTag({content:"*{animation:none!important;transition:none!important}"});

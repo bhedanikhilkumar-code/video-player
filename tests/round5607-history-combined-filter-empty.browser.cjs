@@ -8,7 +8,7 @@ require('./round538-harness.cjs')(async ({p,boot})=>{
   });
   await boot();
   const list=p.locator('#histList');
-  const message='No saved videos match these filters.';
+  const message='No saved videos match these filters: Only unwatched and Hide shorts. Turn one off to see the full list.';
   assert.equal(await list.locator('.lib-open').count(),0);
   assert.equal((await list.textContent()).trim(),message);
   await p.locator('#histGroupBtn327').evaluate(e=>e.click());

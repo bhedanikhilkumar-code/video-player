@@ -18,6 +18,6 @@ require('./round538-harness.cjs')(async ({p,boot})=>{
   assert.equal(await list.locator('.lib-open').count(),1);
   await toggle.evaluate(e=>e.click());
   await p.locator("#favRatedBtn").evaluate(e=>e.click());
-  assert.equal((await list.textContent()).trim(),"No saved videos match these filters.");
+  assert.equal((await list.textContent()).trim(),"No saved videos match these filters: Hide shorts and Only rated. Turn one off to see the full list.");
   console.log('PASS Favourites distinguishes an empty shelf from favourites hidden as shorts');
 });
