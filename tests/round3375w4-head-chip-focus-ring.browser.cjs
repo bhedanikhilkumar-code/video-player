@@ -18,7 +18,7 @@ const probe=async(w,h)=>{
   const pad=parseFloat(cs.outlineOffset)||0; // the ring's outer edge sits this far from the box; a negative offset puts it inside
   return {outline:cs.outline,chip:chip.id||chip.tagName,
    ringTop:Math.round((r.top-pad)-hr.top),ringBottom:Math.round(hr.bottom-(r.bottom+pad)),
-   rowH:Math.round(nr.height),chipH:Math.round(r.height),headH:Math.round(hr.height),
+   rowH:Math.round(nr.height),chipH:Math.round(r.height),headH:Math.round(hr.height),ringW:parseFloat(cs.outlineWidth)||0,
    cardTopBefore,cardTopAfter:Math.round(document.querySelector('main section').getBoundingClientRect().top),
    scrolls:row.scrollWidth>row.clientWidth+4};
  });
@@ -28,7 +28,9 @@ for(const [w,h] of [[320,568],[390,844]]){
  const g=await probe(w,h);
  seen.push(w+'px: '+g.chip+' ring '+g.ringTop+'/'+g.ringBottom+'px inside the header, row '+g.rowH+'px, chips '+g.chipH+'px');
  assert.equal(g.scrolls,false,'the header chip row no longer scrolls sideways at '+w);
- assert.match(g.outline,/2px/,'the focused header chip still draws its ring at '+w);
+ // the ring is 3px now, so this asserts the property - a ring at least 2px wide, drawn as a solid line - instead of a
+ // width that another round is free to change
+ assert.ok(g.ringW>=2&&/solid/.test(g.outline),'the focused header chip still draws its ring at '+w+' ('+g.outline+')');
  assert.ok(g.ringTop>=0,'the focus ring is not cut at the top of the header at '+w+' (it sits '+g.ringTop+'px above)');
  assert.ok(g.ringBottom>=0,'the focus ring is not cut at the bottom of the header at '+w+' (it sits '+g.ringBottom+'px below)');
  assert.equal(g.cardTopAfter,g.cardTopBefore,'focusing a header chip does not move the page below it at '+w+' ('+g.cardTopAfter+'px vs '+g.cardTopBefore+'px)');
