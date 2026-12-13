@@ -63858,14 +63858,25 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   (function () {
     var colRow = document.getElementById("subLookCol503"), bgRow = document.getElementById("subLookBg503"), lab = document.getElementById("subLookLab503"), row = document.getElementById("subLook503"), sample = document.getElementById("subLookSample503");
     if (!colRow || !bgRow) return;
-    var KEY = "vp-sublook.v1", c = "w", b = "glass";
+    // Round 9431 (w2): this row's backing chips used to keep their own store and their own words (Frosted,
+    // Solid black, Outline only) while the Subtitles panel's row set the same backing from vp-lp.v1 ccBg with
+    // different words - so one choice showed two answers. The panel's words win because they say what a person
+    // sees, and this row reads and writes that one store now. The colour has no other control, so it stays here
+    // in vp-sublook.v1, and the backing is written there too as the old word for it, so the key stays truthful
+    // for a backup and for anything that still reads it.
+    var KEY = "vp-sublook.v1", c = "w";
     function readSubLook504() {
-      c='w'; b='glass'; try { var sv=localStorage.getItem(KEY); if (/^(w|y|c|g)-(glass|solid|clear)$/.test(sv||'')) { c=sv.charAt(0); b=sv.slice(2); } } catch(e) {}
+      c='w'; try { var sv=localStorage.getItem(KEY); if (/^(w|y|c|g)-(glass|solid|clear)$/.test(sv||'')) c=sv.charAt(0); } catch(e) {}
     }
     readSubLook504();
     window.addEventListener('storage',function(e){if(e.key===KEY||e.key===null){readSubLook504();paint();}});
     var COLS = [["w", "White", "#ffffff"], ["y", "Yellow", "#ffe600"], ["c", "Cyan", "#4dfbff"], ["g", "Green", "#6dff6d"]];
-    var BGS = [["glass", "Frosted"], ["solid", "Solid black"], ["clear", "Outline only"]];
+    var BGS = [["", "Shaded"], ["none", "Outline only"], ["solid", "Solid black"]];
+    function bgNow503() {
+      if (window.__vpSubBgGet) return window.__vpSubBgGet();
+      try { var s2 = JSON.parse(localStorage.getItem("vp-lp.v1") || "{}") || {}; return (s2.ccBg === "none" || s2.ccBg === "solid") ? s2.ccBg : ""; } catch (e) { return ""; }
+    }
+    function oldBgWord503(bg) { return bg === "none" ? "clear" : bg === "solid" ? "solid" : "glass"; }
     var st = document.createElement("style");
     st.textContent = "html #subOv314,#subLookSample503{color:var(--vp-subcol,#fff)}html #subOv314{background:var(--vp-subbg,rgba(10,10,18,.62));text-shadow:var(--vp-subsh,0 1px 3px rgba(0,0,0,.9))}"
       + "html.high-contrast #subOv314{background:#000;color:var(--vp-subcol,#fff)}"
@@ -63874,35 +63885,45 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     function mk(host, list, kind) {
       return list.map(function (p) {
         var x = document.createElement("button"); x.type = "button"; x.className = "chip"; x.dataset.v = p[0]; x.dataset.t = p[1];
-        x.addEventListener("click", function () { if (kind === "c") c = p[0]; else b = p[0]; set(); toast(T("Own subtitle look: ") + T(p[1])); });
+        x.addEventListener("click", function () {
+          if (kind === "c") { c = p[0]; set(); toast(T("Own subtitle look: ") + T(p[1])); return; }
+          if (window.__vpSubBgSet) window.__vpSubBgSet(p[0]);
+          toast(T("Own subtitle look: ") + T(p[1]));
+        });
         host.appendChild(x); return x;
       });
     }
     var cBtns = mk(colRow, COLS, "c"), bBtns = mk(bgRow, BGS, "b");
-    function set() { try { if (c === "w" && b === "glass") localStorage.removeItem(KEY); else localStorage.setItem(KEY, c + "-" + b); } catch (e) {} paint(); }
+    function set() { try { var bg = bgNow503(); if (c === "w" && bg === "") localStorage.removeItem(KEY); else localStorage.setItem(KEY, c + "-" + oldBgWord503(bg)); } catch (e) {} paint(); }
+    window.__vpSubLookOldKey503 = set;
     function paint() {
-      var col = COLS.filter(function (p) { return p[0] === c; })[0][2], r = document.documentElement.style;
+      var col = COLS.filter(function (p) { return p[0] === c; })[0][2], r = document.documentElement.style, b = bgNow503();
       r.setProperty("--vp-subcol", col);
-      r.setProperty("--vp-subbg", b === "solid" ? "#000" : b === "clear" ? "transparent" : "rgba(10,10,18,.62)");
-      r.setProperty("--vp-subsh", b === "clear" ? "-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,0 0 5px #000" : "0 1px 3px rgba(0,0,0,.9)");
+      r.setProperty("--vp-subbg", b === "solid" ? "#000" : b === "none" ? "transparent" : "rgba(10,10,18,.62)");
+      r.setProperty("--vp-subsh", b === "none" ? "-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,0 0 5px #000" : "0 1px 3px rgba(0,0,0,.9)");
       lab.textContent = T("Own subtitle look");
       row.setAttribute("aria-label", T("Own subtitle look: text colour and backing for your own subtitle line"));
       sample.textContent = T("Aa 123");
       cBtns.forEach(function (x) { x.textContent = T(x.dataset.t); var on = x.dataset.v === c; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
       bBtns.forEach(function (x) { x.textContent = T(x.dataset.t); var on = x.dataset.v === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+      window.__vpSubLookBgPaint503 = paint;
     }
     var add = {
       "Own subtitle look": ["अपने सबटाइटल का रूप", "પોતાના સબટાઇટલનો દેખાવ"],
       "Own subtitle look: ": ["अपने सबटाइटल का रूप: ", "પોતાના સબટાઇટલનો દેખાવ: "],
       "Own subtitle look: text colour and backing for your own subtitle line": ["अपने सबटाइटल का रूप: आपकी सबटाइटल लाइन का रंग और पीछे की पट्टी", "પોતાના સબટાઇટલનો દેખાવ: તમારી સબટાઇટલ લાઇનનો રંગ અને પાછળની પટ્ટી"],
       "White": ["सफ़ेद", "સફેદ"], "Yellow": ["पीला", "પીળો"], "Cyan": ["आसमानी", "આસમાની"], "Green": ["हरा", "લીલો"],
-      "Frosted": ["धुंधला शीशा", "ઝાંખો કાચ"], "Solid black": ["ठोस काला", "ઘન કાળો"], "Outline only": ["सिर्फ़ किनारी", "માત્ર કિનાર"],
+      "Solid black": ["ठोस काला", "ઘન કાળો"], "Outline only": ["सिर्फ़ किनारी", "માત્ર કિનાર"],
       "Aa 123": ["अआ 123", "અઆ 123"]
     };
     Object.keys(add).forEach(function (k) { if (!TR_MSG[k]) TR_MSG[k] = add[k]; });
     (window.__relang = window.__relang || []).push(paint);
     paint();
-    window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Own subtitle look", "#subLook503"); }, 12420); });
+    // Round 9431 (w2): this entry announced a look row whose backing chips said Frosted / Solid black / Outline
+    // only from their own store, so the row could answer differently from the Subtitles panel about one backing.
+    // The row offers the panel's three words and writes the panel's store now, and the entry stays - rewritten to
+    // carry the round that changed it - so the person who never opened either row still finds the control.
+    window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Own subtitle look", "#subLook503", 9431); }, 12420); });
   })();
   // Round 504: sampled scene navigation for device videos, not a fixed-interval contact sheet.
   // A separate muted decoder leaves the playing video's clock and controls untouched.
@@ -76343,17 +76364,59 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       // hidden overlay instead of the class it drives.
       var ov = document.getElementById("subOv314");
       if (ov) {
-        ov.style.background = cur === "none" ? "transparent" : cur === "solid" ? "#000" : "";
+        // Round 9431 (w2): this paint runs when the own-subtitle look row changes the backing now, so the inline
+        // value it writes must not beat the high-contrast rule that keeps a black box there - the theme's answer
+        // is the one a person asked for when they turned contrast up.
+        var hcBg = document.documentElement.classList.contains("high-contrast");
+        ov.style.background = hcBg ? "" : cur === "none" ? "transparent" : cur === "solid" ? "#000" : "";
         ov.style.textShadow = cur === "none"
           ? "0 0 3px #000, 0 0 3px #000, 1px 1px 2px #000, -1px -1px 2px #000"
           : cur === "solid" ? "none" : "";
       }
       lab.textContent = T("Subtitle background");
       [].forEach.call(row.children, function (c, i) { c.textContent = T(BG[i][1]); var on = c.dataset.value === cur; c.classList.toggle("active", on); c.setAttribute("aria-pressed", String(on)); });
+      if (window.__vpSubLookBgPaint503) window.__vpSubLookBgPaint503();
     }
+    // Round 9431 (w2): the subtitle backing has one owner. Two rows set it - this one and the own-subtitle look
+    // row - and each kept its own store and its own words, so a person could pick Outline only here and see
+    // "Frosted" still pressed there. This setter is the only writer of lp.ccBg and paint() is the only painter of
+    // both rows; anything else that wants to set the backing calls __vpSubBgSet rather than keeping a copy.
+    window.__vpSubBgGet = function () { return cur; };
+    window.__vpSubBgSet = function (v) {
+      cur = (v === "none" || v === "solid") ? v : "";
+      if (cur) lp.ccBg = cur; else delete lp.ccBg;
+      saveLp();
+      // The look row keeps the colour in vp-sublook.v1 and that key records the backing as its old word, so a
+      // change here refreshes it through the look row's own writer instead of keeping a second copy of the word.
+      if (window.__vpSubLookOldKey503) window.__vpSubLookOldKey503();
+      paint();
+    };
+    // Round 9431 (w2): the backing lives in vp-lp.v1 now, so a choice made in another open tab has to reach this
+    // one. The look row's own listener only hears vp-sublook.v1, which is the colour's key - this one owns the
+    // store, so it is the one that follows a change made elsewhere.
+    window.addEventListener("storage", function (e) {
+      if (e.key !== LK && e.key !== null) return;
+      var v2 = "";
+      try { var s2 = JSON.parse(localStorage.getItem(LK) || "{}") || {}; v2 = (s2.ccBg === "none" || s2.ccBg === "solid") ? s2.ccBg : ""; } catch (err) {}
+      if (v2 === cur) return;
+      cur = v2; paint();
+    });
+    // One-time carry-over: before this round the look row kept the backing in vp-sublook.v1, so a person who
+    // chose Solid black or Outline only there would silently fall back to the default when the look row starts
+    // reading this store. Read the old key once, when this store holds no choice, map its three words, write the
+    // result here, and leave the old key alone - it still holds the colour, and a backup carries it.
+    (function () {
+      if (cur) return;
+      var old = null; try { old = localStorage.getItem("vp-sublook.v1"); } catch (e) { old = null; }
+      if (!old || !/^(w|y|c|g)-(glass|solid|clear)$/.test(old)) return;
+      var was = old.slice(2);
+      var mapped = was === "clear" ? "none" : was === "solid" ? "solid" : "";
+      if (!mapped) return;
+      lp.ccBg = mapped; saveLp(); cur = mapped;
+    })();
     BG.forEach(function (o) {
       var b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.dataset.value = o[0];
-      b.addEventListener("click", function () { cur = o[0]; if (cur) lp.ccBg = cur; else delete lp.ccBg; saveLp(); paint(); });
+      b.addEventListener("click", function () { if (window.__vpSubBgSet) window.__vpSubBgSet(o[0]); });
       row.appendChild(b);
     });
     subSizes.parentNode.insertBefore(row, subSizes.nextSibling); subSizes.parentNode.insertBefore(lab, row);
