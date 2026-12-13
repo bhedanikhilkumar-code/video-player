@@ -557,3 +557,18 @@ first attempt throwing rather than by reading a spec:
 `tests/youtube-stub-9332.cjs` has this as `recordCommands(p)`, opt in per test: `window.__vpStubCmds534` collects what the
 app sent, and `window.__vpStubReply534(data)` sends a reply the app will believe. That is how M (mute) and N (next in
 queue) were finally measured - a command that leaves the page, and a chip or a frame that changes when the reply lands.
+
+## A toast lags the key, and a chip keeps its state in a class
+
+Two signals that look like "the key did nothing" and are not.
+
+The toast text is a few hundred milliseconds behind the key press. Reading it 300ms after each of four Insert presses
+showed the same stale line three times and then the first press's message on the fourth, which reads as three dead
+presses and a delayed one. With 700ms waits the same presses showed Small -> Medium -> Large -> Small. Clear the toast
+before each press and read it after the transition, or read the state the toast is describing instead of the toast.
+
+The subtitle-size chips carry their state in an `active` class, not in their text - all three labels read the same
+whatever is chosen. So `textContent` of the group is "SmallMediumLarge" at every moment, and the Insert key looked inert
+until the class was read. A control that shows its state with styling needs the class read, not the words.
+
+Both are the same lesson as the `#vpToast` node itself: read the state, not the sentence about the state.
