@@ -13371,7 +13371,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // Round 57: W switches night sound on or off through its button, so quiet scenes stay audible and loud ones calm.
       else if (k === "w" || k === "W") { var lpNight57 = $("lpNightBtn"); if (lpNight57 && !lpNight57.hidden && !lpNight57.disabled) { lpNight57.click(); toast(lpNight57.textContent, 1500); } else lpH = false; }
       // Round 58: Y turns the loaded subtitles off through the Subtitles off button, only while subtitles are on.
-      else if (k === "y" || k === "Y") { var lpSubOff58 = $("lpSubOff"); if (lpSubOff58 && !lpSubOff58.hidden && !lpSubOff58.disabled) lpSubOff58.click(); else lpH = false; }
+      // Round 9325 (w2): the sheet lists Y as "subtitles on / off" with a file open, but with the app's own subtitle
+      // file loaded - the overlay this player draws itself - Y did nothing: it only knew the <track> off button,
+      // and that button is hidden when the subtitles are the app's own. Round 8141 taught C the same lesson, so
+      // Y presses the own-subtitle chip when it is there, and the key toggles the way the sheet says.
+      else if (k === "y" || k === "Y") { var ownY9325 = document.getElementById("subOff314"); if (ownY9325 && !ownY9325.hidden) ownY9325.click(); else { var lpSubOff58 = $("lpSubOff"); if (lpSubOff58 && !lpSubOff58.hidden && !lpSubOff58.disabled) lpSubOff58.click(); else lpH = false; } }
       // Round 59: V switches mono sound on or off through its button, for one-speaker rooms and single-ear listening.
       else if (k === "v" || k === "V") { var lpMono59 = $("lpMonoBtn"); if (lpMono59 && !lpMono59.hidden && !lpMono59.disabled) { lpMono59.click(); toast(lpMono59.textContent, 1500); } else lpH = false; }
       // Round 60: the semicolon switches skip silence and the apostrophe switches loudness match, through their own buttons.
