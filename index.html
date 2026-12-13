@@ -5421,11 +5421,21 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // the rows that need a second link and one for the controls that need any link at all, and a card-wide sentence
     // would put the wrong words on the other group.
     var sel = only || "button, [role=button], input, select, textarea, a[aria-disabled]";
+    // Round 8403: the sentence may also be a function of the control's state. The file row needs it: Prev is disabled
+    // both when no file is open and when the reader is already on the first file, and a fixed sentence would be wrong
+    // half the time. A function is evaluated on every pass, and because the answer can change while the control stays
+    // disabled, the line's own text is rewritten when it does.
     function sync() {
       Array.prototype.forEach.call(card.querySelectorAll(sel), function (c) {
         var off = c.disabled === true || c.getAttribute("aria-disabled") === "true";
-        if (off) {
-          if (!c.getAttribute("aria-describedby")) window.vpWhyDisabled(c, reasonKey || card.id || "card", sentence);
+        var said = typeof sentence === "function" ? sentence(c) : sentence;
+        if (off && said) {
+          var ref = c.getAttribute("aria-describedby");
+          if (!ref) window.vpWhyDisabled(c, reasonKey || card.id || "card", said);
+          else {
+            var line = document.getElementById(ref);
+            if (line && line.classList.contains("why") && (line.textContent || "") !== said) line.textContent = said;
+          }
         } else if (/^why-/.test(c.getAttribute("aria-describedby") || "")) {
           window.vpWhyEnabled(c);
         }
