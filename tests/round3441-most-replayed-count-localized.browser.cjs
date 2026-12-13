@@ -16,7 +16,11 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     // Round 9029: the total line names the source of its play count (round 8825), so the count word is
     // no longer the one straight after the number - "60 YouTube बार" - and the old slice read "YouTube".
     // The word to match is the one the line uses for the count itself.
-    const word = [r.tot.match(/YouTube (\S+)/)[1]];
+    // Round 9030: same guard as round 3442 - a total line without the source word fails with a sentence
+    // rather than a null dereference.
+    const src = r.tot.match(/YouTube (\S+)/);
+    assert.ok(src, lang + ' total line names the source of its play count ("YouTube <count word>"), got ' + JSON.stringify(r.tot));
+    const word = [src[1]];
     assert.ok(word.some((w) => r.ins.includes('60 ' + w)), lang + ' insight reuses the total line word, got "' + r.ins + '" vs "' + r.tot + '"');
   }
   const en = await seed('en', 60);
