@@ -214,6 +214,12 @@ window.vpReducedMotion = function () {
     border-radius: 12px; border: 1px solid var(--teal); background: var(--teal); color: var(--teal-ink);
   }
   .btn:disabled { opacity: .55; cursor: not-allowed; }
+  /* Round 9072: a disabled .btn was faded but a disabled .chip anywhere outside #lp was drawn exactly
+     like a live one - full opacity, normal ink, cursor: pointer - so the app invited a click it would
+     ignore. Measured with nothing open: 35 visible chips across thirteen cards. The hover border goes
+     quiet with it, because a teal border on a dead chip says the same wrong thing. */
+  .chip:disabled { opacity: .45; cursor: not-allowed; }
+  .chip:disabled:hover { border-color: var(--hairline); }
   .btn:active, .chip:active { transform: scale(.98); }
   .chip {
     min-height: 46px; padding: 8px 16px; border-radius: 12px; font-size:0.9375rem; cursor: pointer;
