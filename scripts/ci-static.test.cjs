@@ -92,3 +92,30 @@ test('scripts that need Playwright or the browser harness are named .browser.cjs
     .filter(f => loadsBrowser.test(fs.readFileSync(path.join(dir, f), 'utf8')));
   assert.deepEqual(bad, []);
 });
+
+test('a tests/*.cjs that nothing requires is a test, and it must be named .test.cjs or .browser.cjs', () => {
+  const dir = path.join(root, 'tests');
+  // Round 9047: scripts/ci-regressions.py runs only *.test.cjs in the Node job and only *.browser.cjs in
+  // the Chrome job, so a test named plain .cjs runs in neither - not failing, not passing, just never run.
+  // Eleven tests of one lane sat that way, and the check above could not see them: it reads *.test.cjs
+  // only, so it catches a browser test with the wrong suffix and says nothing about a test with no suffix
+  // at all. A shared harness or fixture is plain .cjs on purpose and something requires it; a file nothing
+  // requires is a test, and it has to carry a name a job runs.
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.cjs'));
+  const sources = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8'));
+  const required = new Set();
+  for (const src of sources) {
+    for (const m of src.matchAll(/require\(\s*['"]\.\/([^'"]+\.cjs)['"]\s*\)/g)) required.add(m[1]);
+  }
+  const invisible = files.filter(f => !/\.(test|browser)\.cjs$/.test(f) && !required.has(f));
+  // Three files predate this check and run in no job. Each is its own lane's to rename, so they are named
+  // here rather than fixed from another lane; the list is asserted both ways, so renaming one fails here
+  // until its name comes off it, and a new invisible test cannot hide behind the list.
+  const known = [
+    'round7682-check-diff-treats-a-rename-as-one-change.cjs',
+    'round9474-hindi-strings-are-words.cjs',
+    'round9487-stores-classified.cjs',
+  ];
+  assert.deepEqual(invisible.filter(f => !known.includes(f)), [], 'nothing requires these and no CI job runs them');
+  assert.deepEqual(known.filter(f => !invisible.includes(f)), [], 'these run now - take them off the known list');
+});
