@@ -5369,6 +5369,38 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     Object.keys(vars || {}).forEach(function (k) { out = out.split("{" + k + "}").join(String(vars[k])); });
     return out;
   };
+  // Round 8397: a greyed control that says nothing is a dead end - a reader is told it is unavailable and nothing
+  // else, and the app has 111 of them across ten cards with not one reason between them. This is the one way of
+  // saying why, so a new card cannot invent its own phrasing: the sentence names the control to use first
+  // ("Load a video first", never "unavailable" or "not ready"), and it is wired with aria-describedby so it is
+  // announced rather than merely sitting beside the control. One line per reason key, shared by every control
+  // that uses it, removed again as soon as the last control using it is enabled.
+  window.vpWhyDisabled = function (control, reasonKey, sentence) {
+    if (!control || !control.setAttribute) return null;
+    var host = (control.closest && control.closest(".ctl-card, section, .card, .listen-card")) || control.parentElement || document.body;
+    var key = String(reasonKey || "generic").replace(/[^\w-]/g, "") || "generic";
+    var id = "why-" + key + (host.id ? "-" + host.id : "");
+    var line = document.getElementById(id);
+    if (!line) {
+      line = document.createElement("p");
+      line.className = "hint why";
+      line.id = id;
+      host.appendChild(line);
+    }
+    line.textContent = T(sentence || "Load a video first");
+    control.setAttribute("aria-describedby", id);
+    return line;
+  };
+  window.vpWhyEnabled = function (control) {
+    if (!control || !control.removeAttribute) return;
+    var ref = control.getAttribute("aria-describedby");
+    control.removeAttribute("aria-describedby");
+    if (!ref) return;
+    var line = document.getElementById(ref);
+    if (!line || !line.classList.contains("why")) return;
+    if (document.querySelector('[aria-describedby~="' + ref + '"]')) return;
+    line.parentNode && line.parentNode.removeChild(line);
+  };
   // Round 234 fix: the 'done by' clocks (Watch later, playlists, favourites, Continue watching)
   // showed only a time, so a list that would run past midnight read 'done by 4:00 PM' as if it
   // were today. When the finish falls on another calendar day the short weekday is put in front
