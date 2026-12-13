@@ -3776,7 +3776,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <div id="dlSubs"></div>
       </div>
       <div id="dlQWrap" hidden>
-        <div class="lib-head"><h3 id="lhDlQ">Download queue</h3><button class="chip" id="dlQStart" type="button" hidden>Start downloads</button><button class="chip" id="dlQRetry" type="button" hidden>Retry failed</button><button class="chip" id="dlQClearFin" type="button" hidden>Clear finished</button><button class="chip" id="dlQCopyBtn" type="button" hidden>Copy list</button><button class="chip" id="dlQTxtBtn" type="button" hidden>Save as text file</button><button class="chip" id="dlQClear" type="button">Clear</button></div>
+        <div class="lib-head"><h3 id="lhDlQ">Download queue</h3><button class="chip" id="dlQStart" type="button" hidden>Start downloads</button><button class="chip" id="dlQRetry" type="button" hidden>Retry failed</button><button class="chip" id="dlQClearFin" type="button" hidden>Clear finished</button><button class="chip" id="dlQCopyBtn" type="button" hidden>Copy list</button><button class="chip" id="dlQTxtBtn" type="button" hidden>Save as text file</button><button class="chip" id="dlQClear" type="button" hidden>Clear</button></div>
         <ul class="lib-list" id="dlQ"></ul>
         <p class="hint" id="dlQHintP">Items download one after another. Your browser may ask once to allow multiple downloads. Each finished file also gets a Save link (kept for 15 minutes - the address is the free server's, and this app only hands it on).</p>
       </div>
@@ -75234,7 +75234,15 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     qStartBtn.textContent = T("Start downloads");
   }
   if (qStartBtn) qStartBtn.addEventListener("click", function () { qNext(); });
-  function qRetryRender() { if (!qRetryBtn) return; qRetryBtn.hidden = !Q.some(function (q) { return q.status === "error"; }); qRetryBtn.textContent = T("Retry failed"); qStartRender924(); }
+  function qRetryRender() { if (!qRetryBtn) return; qRetryBtn.hidden = !Q.some(function (q) { return q.status === "error"; }); qRetryBtn.textContent = T("Retry failed"); qStartRender924(); qClearRender925(); }
+  // Round 925: Clear was the one chip in the queue head that stayed on screen when it had nothing to take.
+  // An empty queue offers nothing to clear, and Clear deliberately keeps running rows, so a queue whose only
+  // row is running offers nothing either - pressing it there did nothing and said nothing. It follows the same
+  // rule as Start, Retry, Clear finished, Copy list and Save as text file: on screen only when it can act.
+  function qClearRender925() {
+    var b = $("dlQClear"); if (!b) return;
+    b.hidden = !Q.some(function (q) { return q.status !== "running"; });
+  }
   // Round 214 new 1: "Clear finished" - Clear removed every waiting row too, and the queue is
   // capped at 20, so after a batch you had to tap x on each finished row to make room. This chip
   // drops only done/error rows, keeps waiting and running ones, and offers Undo like Clear does.
