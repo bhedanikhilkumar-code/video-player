@@ -9,6 +9,14 @@
 // background = the most common colour in the rect; ink = the pixel farthest from it, which is the glyph core rather than
 // a blended edge. scoreRect returns null when the rect holds no ink (nothing but the background), so a rect that paints
 // nothing is skipped and counted rather than scored as a failure.
+//
+// Round 8394: a rect only measures its own text when the point under its centre lands on that element or on something
+// inside it (ownPaint below). A chip scrolled out of an overflow-x row still reports a rect while its text is clipped
+// away, and the point under it then lands on the row - an ancestor, which contains the chip. A check that accepted an
+// ancestor scored a neighbour's antialiased edge as the chip's text: 1.54:1 reported on a pair that is really 7.05:1.
+// Reproducing that in a control needs a border, not padding: overflow clips a scroller's content at the padding edge,
+// and Chrome paints content right up to it, so a plain padded scroller never puts the centre over the ancestor. Give
+// the scroller a border and scroll until the chip's centre sits in the border band, and the case appears.
 const { decodePNG } = require('./w4-measure.cjs');
 
 function lum(c) {
