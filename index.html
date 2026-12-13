@@ -84791,6 +84791,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         if (seenH[t]) return;
         var box = h.closest("[id]");
         if (!box) return;
+        // Round 8989: a heading whose card Simple mode hides is not on the page, and indexing it made the
+        // finder show a row for a control the mode has taken away - the case round 8405 exists to name. The
+        // Features rows make the same test above, so a heading now follows the card it titles.
+        if (simpleOn && box.offsetParent === null) return;
         seenH[t] = 1;
         var id = box.id;
         var en9220 = (h.getAttribute && h.getAttribute("data-en5975")) || "";
@@ -84825,7 +84829,12 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   // survivor carries every dropped row's search words and stable key, so a name is still found by the
   // words that found it and a pin or a recent pick on a dropped key still resolves.
   function dedupe8402(list) {
-    function rank8402(it) { return it.group === "Sections" ? 0 : (it.group === "Features" ? 1 : 2); }
+    // Round 8989: round 9215 turned every page heading into a "Cards" row, and this rank gave everything
+    // that was not Sections or Features the top place - so a heading that repeats a feature's name ("Sleep
+    // timer") took the name from the Features row that opens the control, which is the row 8402 decided to
+    // keep. A Cards row only scrolls to a card, so it stands down to a Features row, the way a Sections row
+    // does; a row that acts on the spot still wins outright.
+    function rank8402(it) { return it.group === "Sections" ? 0 : (it.group === "Cards" ? 1 : (it.group === "Features" ? 2 : 3)); }
     // Round 8407: a row can carry its state in the label ("Per-video volume: off") and still be the same
     // name as the Features row that shares it, so the merge key is the name when there is one.
     function name8407(it) { return it.name || it.label; }
