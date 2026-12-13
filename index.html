@@ -42817,7 +42817,23 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function invalidate(){pending=null;message='';paint();}
     function refresh(){var a=transcript261.read();['caOne263','caTwo263'].forEach(function(id){var box=$(id);box.textContent='';a.forEach(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+fmt(x.start)+' '+x.text.slice(0,45);box.appendChild(o);});});$('caOne263').value='0';$('caTwo263').value=String(a.length-1);$('caTimeOne263').value=a.length?a[0].start:'';$('caTimeTwo263').value=a.length?a[a.length-1].start:'';if(!own)undo=null;invalidate();}
     ['caOne263','caTwo263','caTimeOne263','caTimeTwo263'].forEach(function(id){$(id).addEventListener('input',invalidate);});
-    $('caPreview263').onclick=function(){var a=transcript261.read(),x=a[Number($('caOne263').value)],y=a[Number($('caTwo263').value)],first=Number($('caTimeOne263').value),last=Number($('caTimeTwo263').value);pending=null;if(!x||!y||y.start<=x.start||!$('caTimeOne263').value||!$('caTimeTwo263').value||!Number.isFinite(first)||!Number.isFinite(last)||first<0||last<=first){message='Choose two increasing line starts and video times. Timing scale must be between 0.25 and 4.';paint();return;}scale=(last-first)/(y.start-x.start);if(scale<.25||scale>4){message='Choose two increasing line starts and video times. Timing scale must be between 0.25 and 4.';paint();return;}var next=a.map(function(c){return {start:Math.round((first+(c.start-x.start)*scale)*1000)/1000,end:Math.round((first+(c.end-x.start)*scale)*1000)/1000,text:c.text};});if(next.some(function(c){return c.start<0||c.end>172800||c.end<=c.start;})){message='Correction would put captions outside 0 to 48 hours. Nothing changed.';paint();return;}pending=next;message='Scale {n}x. First 8 corrected lines shown.';paint();};
+      // Round 9540 (w2): the calibration card answered three different faults with one sentence, and half of that
+  // sentence was about a scale it had not computed yet - so two identical line starts, times the wrong way round and two
+  // equal times all read "Choose two increasing line starts and video times. Timing scale must be between 0.25 and 4."
+  // Each case names itself now, and the negative-time sentence is the one round 9534 added for the workbench.
+  function calWhy263(x,y,first,last,rawFirst,rawLast){
+    if(!x||!y)return 'Pick both lines from the transcript.';
+    if(y.start<=x.start)return 'The second line has to start after the first.';
+    if(!rawFirst||!rawLast||!Number.isFinite(first)||!Number.isFinite(last))return 'Enter both video times.';
+    if(first<0)return 'A time cannot be negative.';
+    if(last<=first)return 'The second video time has to be after the first.';
+    return '';
+  }
+  function calScaleWhy263(scale){
+    if(scale<.25||scale>4)return 'Those two points give a timing scale outside 0.25 to 4.';
+    return '';
+  }
+  $('caPreview263').onclick=function(){var a=transcript261.read(),x=a[Number($('caOne263').value)],y=a[Number($('caTwo263').value)],first=Number($('caTimeOne263').value),last=Number($('caTimeTwo263').value);pending=null;var whyC263=calWhy263(x,y,first,last,$('caTimeOne263').value,$('caTimeTwo263').value);if(whyC263){message=whyC263;paint();return;}scale=(last-first)/(y.start-x.start);var whyS263=calScaleWhy263(scale);if(whyS263){message=whyS263;paint();return;}var next=a.map(function(c){return {start:Math.round((first+(c.start-x.start)*scale)*1000)/1000,end:Math.round((first+(c.end-x.start)*scale)*1000)/1000,text:c.text};});if(next.some(function(c){return c.start<0||c.end>172800||c.end<=c.start;})){message='Correction would put captions outside 0 to 48 hours. Nothing changed.';paint();return;}pending=next;message='Scale {n}x. First 8 corrected lines shown.';paint();};
     $('caApply263').onclick=function(){if(!pending)return;var next=pending;undo=transcript261.read();own=true;transcript261.replace(next);own=false;pending=null;message='Calibration applied. Export VTT to keep it.';paint();};
     $('caUndo263').onclick=function(){if(!undo)return;var old=undo;undo=null;own=true;transcript261.replace(old);own=false;invalidate();};
     transcript261.listen(refresh);(window.__relang=window.__relang||[]).push(paint);refresh();
@@ -42882,6 +42898,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     'Enter the time to split at.':['जिस समय बांटना है वह भरें.','જે સમયે વિભાજિત કરવું છે તે ભરો.'],
     'The split time has to be inside the line.':['बंटवारे का समय पंक्ति के अंदर होना चाहिए.','વિભાજનનો સમય પંક્તિની અંદર હોવો જોઈએ.'],
     'The list is at 2000 lines, the most this card can hold.':['सूची 2000 पंक्तियों पर है, जो इस कार्ड की सीमा है.','યાદી 2000 પંક્તિ પર છે, જે આ કાર્ડની મર્યાદા છે.']
+  });
+  // Round 9540 (w2): the calibration refusal sentences, one per condition, in all three languages.
+  Object.assign(TR_MSG, {
+    'Pick both lines from the transcript.':['ट्रांसक्रिप्ट से दोनों पंक्तियां चुनें.','ટ્રાન્સક્રિપ્ટમાંથી બંને પંક્તિ પસંદ કરો.'],
+    'The second line has to start after the first.':['दूसरी पंक्ति पहली के बाद शुरू होनी चाहिए.','બીજી પંક્તિ પહેલી પછી શરૂ થવી જોઈએ.'],
+    'Enter both video times.':['दोनों वीडियो समय भरें.','બંને વિડિયો સમય ભરો.'],
+    'The second video time has to be after the first.':['दूसरा वीडियो समय पहले के बाद होना चाहिए.','બીજો વિડિયો સમય પહેલા પછી હોવો જોઈએ.'],
+    'Those two points give a timing scale outside 0.25 to 4.':['इन दो बिंदुओं से समय अनुपात 0.25 से 4 के बाहर आता है.','આ બે બિંદુથી સમય ગુણોત્તર 0.25 થી 4 બહાર આવે છે.']
   });
   WNEW.unshift(['Cue split and merge','#structure263']);WNEW.length=Math.min(10,WNEW.length);wnewRender();
 
