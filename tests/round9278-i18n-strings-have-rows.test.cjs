@@ -34,11 +34,17 @@ const blockAt = (start) => {
   }
   return '';
 };
+// Round 9284 (w2): this only counted double-quoted keys, and 155 of the rows it called missing are written with
+// single quotes ('Apply offset': [...], 'Balance': [...]) - the same table, a different quoting style. It reads both
+// now, which took the count from 227 to 72.
 const keysOf = (block) => {
   const out = new Set();
-  const re = /"((?:[^"\\]|\\.)*)"\s*:/g;
+  const re = /(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")\s*:/g;
   let m;
-  while ((m = re.exec(block))) out.add(JSON.parse('"' + m[1] + '"'));
+  while ((m = re.exec(block))) {
+    if (m[1] !== undefined) out.add(m[1].replace(/\\'/g, "'").replace(/\\\\/g, '\\'));
+    else out.add(JSON.parse('"' + m[2] + '"'));
+  }
   return out;
 };
 
