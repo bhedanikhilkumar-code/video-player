@@ -75,18 +75,22 @@ require('./round538-harness.cjs')(async ({ p, c, errors }) => {
   assert.equal(land.vh, 390, 'landscape: the viewport is 390 CSS px tall (' + land.vh + ')');
   assert.ok(land.sheet.inView, 'landscape: the whole sheet is on screen, title and first action included (' + JSON.stringify(land.sheet) + ')');
   // a capped sheet scrolls inside itself, so each action is reached the way a person reaches it - by scrolling
-  // the sheet to that row - rather than being expected to sit in the visible band without one
+  // to that row - rather than being expected to sit in the visible band without one. Since round 9113 the sheet
+  // holds still and the actions scroll in their own box between the title and Cancel, so the scroll goes to that
+  // box: the same reach, aimed at the element that now scrolls, not a relaxed assertion.
   const reached = await p.evaluate(() => {
     const s = document.querySelector('.lpa-sheet281');
+    const list = s.querySelector('.lpa-acts281') || s;
     const inside = (r) => r.left >= -0.5 && r.right <= innerWidth + 0.5 && r.top >= -0.5 && r.bottom <= innerHeight + 0.5;
     const out = [];
-    for (const x of [].slice.call(s.querySelectorAll('button'))) {
-      s.scrollTop = Math.max(0, x.offsetTop - 8);
+    for (const x of [].slice.call(list.querySelectorAll('button'))) {
+      const br = x.getBoundingClientRect(), lr = list.getBoundingClientRect();
+      list.scrollTop = Math.max(0, list.scrollTop + (br.top - lr.top) - (lr.height - br.height) / 2);
       const r = x.getBoundingClientRect();
       const hit = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2));
       out.push({ text: (x.textContent || '').trim().slice(0, 20), w: Math.round(r.width), h: Math.round(r.height), t: Math.round(r.top), inView: inside(r), own: hit ? (hit === x || x.contains(hit)) : false });
     }
-    s.scrollTop = 0;
+    list.scrollTop = 0;
     return out;
   });
   for (const b of reached) {
@@ -95,7 +99,7 @@ require('./round538-harness.cjs')(async ({ p, c, errors }) => {
     assert.ok(b.w >= 44 && b.h >= 44, 'landscape: "' + b.text + '" keeps its 44x44 floor (' + b.w + 'x' + b.h + ')');
   }
   rows.push('390x844: sheet ' + portrait.sheet.h + ' tall at ' + portrait.sheet.t + '..' + portrait.sheet.b + ' (content ' + portrait.sheet.sh + ' in ' + portrait.sheet.ch + ', uncapped and unchanged)');
-  rows.push('844x390 after rotating: sheet ' + land.sheet.h + ' tall at ' + land.sheet.t + '..' + land.sheet.b + ' (content ' + land.sheet.sh + ' in ' + land.sheet.ch + '), ' + reached.length + ' actions reachable by scrolling the sheet');
+  rows.push('844x390 after rotating: sheet ' + land.sheet.h + ' tall at ' + land.sheet.t + '..' + land.sheet.b + ' (content ' + land.sheet.sh + ' in ' + land.sheet.ch + '), ' + reached.length + ' actions reachable by scrolling the list');
   assert.deepEqual((errors || []).filter(e => /error/i.test(String(e))), [], 'no page errors');
   console.log('PASS the long-press sheet fits a sideways phone\n  ' + rows.join('\n  '));
 });
