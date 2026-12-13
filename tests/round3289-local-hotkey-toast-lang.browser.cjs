@@ -9,6 +9,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), http = require('http'), assert = require('node:assert/strict'), path = require('path');
 const root = path.resolve(__dirname, '..');
+const { waitForNote } = require('./toast-reading.cjs');
 const server = http.createServer((q, r) => {
   const file = path.join(root, new URL(q.url, 'http://local').pathname.replace(/^\//, '') || 'index.html');
   try { r.setHeader('Content-Type', file.endsWith('.html') ? 'text/html' : file.endsWith('.js') ? 'application/javascript' : 'application/octet-stream'); r.end(fs.readFileSync(file)); }
@@ -31,23 +32,21 @@ const server = http.createServer((q, r) => {
     await page.waitForFunction(() => window.__vpMainOk325 === true);
     await page.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());
     await page.waitForFunction(() => lpVideo.readyState >= 2);
-    const toastText = () => page.evaluate(() => (document.getElementById('vpToast') || {}).textContent || '');
     // O toggles repeat on the file: the toast must be the Hindi entry, not raw English.
+    // Round 9280 (w2): notes queue since round 9263, so a fixed 250ms wait read the previous note - pressing O then H
+    // then E then I read O's words three times over and this pin stood red on main for a translation that works.
+    // Each press waits for its own words instead.
     await page.keyboard.press('o');
-    await page.waitForTimeout(250);
-    assert.match(await toastText(), /फ़ाइल दोहराएँ: चालू/); // FAILS without the fix (raw "Repeat file: on")
+    assert.match(await waitForNote(page, /फ़ाइल दोहराएँ: चालू/), /फ़ाइल दोहराएँ: चालू/); // FAILS without the fix (raw "Repeat file: on")
     // H lists the keys: the Hindi entry exists at round 3683 but the toast never used it.
     await page.keyboard.press('h');
-    await page.waitForTimeout(250);
-    assert.match(await toastText(), /कीज़:/); // FAILS without the fix (raw "Keys: ...")
+    assert.match(await waitForNote(page, /कीज़:/), /कीज़:/); // FAILS without the fix (raw "Keys: ...")
     // E announces the time left: needs the new "Left: " entry (बाक़ी = remaining).
     await page.keyboard.press('e');
-    await page.waitForTimeout(250);
-    assert.match(await toastText(), /^बाक़ी: \d/); // FAILS without the fix (raw "Left: ...")
+    assert.match(await waitForNote(page, /^बाक़ी: \d/), /^बाक़ी: \d/); // FAILS without the fix (raw "Left: ...")
     // I on an audio-only file says "Audio": the entry exists (round 48522) but was unused.
     await page.keyboard.press('i');
-    await page.waitForTimeout(250);
-    assert.match(await toastText(), /ऑडियो/); // FAILS without the fix (raw "Audio")
+    assert.match(await waitForNote(page, /ऑडियो/), /ऑडियो/); // FAILS without the fix (raw "Audio")
     assert.deepEqual(errors, []);
     console.log('PASS local-file hotkey toasts O/H/E/I speak the picked language');
   } finally {
