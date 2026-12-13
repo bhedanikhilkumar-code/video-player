@@ -602,8 +602,12 @@ not the app. Recorded here so nobody counts them as verified:
   default, so it passes whether the code reads the file or its own constant. The 25 fps clip
   (tests/round9572-25fps.mp4) separates them, which is the whole reason it exists. Writing the first version of this
   note as "the list starts on the file's own 30 fps" was the same mistake the clip was meant to catch.
-- `Ctrl + Z` / `Ctrl + Shift + Z` in the frame editor and the audio excerpt editor. Needs an open editor with an edit
-  applied, which is a different card and a different state from the player.
+- `Ctrl + Z` / `Ctrl + Shift + Z` in the frame editor and the audio excerpt editor. **Half measured in round 9575.** The
+  frame editor half works and is reachable: capture a frame, add one mark through the card's own coordinate path
+  ("Marks: 1 of 60"), Ctrl+Z takes it to 0 and Ctrl+Shift+Z puts it back. The audio excerpt half is still unmeasured:
+  its Undo button stayed disabled in every state this fixture could build - a typed start value, the whole-file preset,
+  the half preset - so its history records through an interaction not yet found. That is a gap in the measurement, not
+  a claim about the card.
 
 Until one of those states exists, "the row does what it says" is a reading of the code, not a measurement - and the
 three rows I did measure tonight (V / W / Y, F6 / F7 with Shift, Insert) are the ones with evidence behind them.
