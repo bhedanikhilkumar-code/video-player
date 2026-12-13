@@ -24918,7 +24918,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { c.addEventListener(ev, function () { clearTimeout(holdT301); }); });
         c.addEventListener("click", function () {
           if (held301) { held301 = false; return; }
-          prefs.theme = lk.theme; prefs.accent = lk.accent; prefs.accentCustom = lk.accentCustom; prefs.palette534 = lk.palette534 || "";
+          // Round 9447 (w2): a look saved by an older build or carried in an edited backup can name a colour this
+          // build no longer has - the loader only checks that the name is a short lowercase word. Wearing it then set
+          // an accent no dot matches: the row showed no colour chosen at all, and the app quietly fell back to its
+          // default tint. An unknown colour now wears as the default, which is the colour the app actually shows.
+          var accentOK943 = lk.accent === "custom" || lk.accent === "video" || ACCENTS.some(function (o) { return o[0] === lk.accent; });
+          prefs.theme = lk.theme; prefs.accent = accentOK943 ? lk.accent : "default"; prefs.accentCustom = lk.accentCustom; prefs.palette534 = lk.palette534 || "";
           savePrefs(); applyAccent(); applyTheme();
           toast(T("Look on: {name}").replace("{name}", lk.name));
         });
