@@ -105,6 +105,24 @@ window.__vpCleanChapters3301 = function (m) {
 window.vpReducedMotion = function () {
   return document.documentElement.classList.contains("calm-motion") || !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 };
+// Round 9063 (w7): a browser that refuses storage - private mode, or a locked-down phone - threw a
+// SecurityError on every one of the app's 299 startup reads, and went on throwing on every write after
+// that, so the whole session was spent asking a question that had already been refused. One probe at the
+// start settles it for this page load: if the very first read is refused, the app keeps that answer in
+// memory and hands every caller a storage that refuses the same way, without touching the real one again.
+// A refusal still throws exactly as before, so a read that cannot happen is never mistaken for a setting
+// that was never made - every default, and the backup, behave as they did. Nothing is kept across loads:
+// unblock storage, reload, and the app saves normally.
+(function () {
+  var blocked9063 = false, refused9063 = null;
+  try { localStorage.getItem("vp-storage-probe9063"); } catch (e) { blocked9063 = true; refused9063 = e; }
+  if (!blocked9063) return;
+  window.__vpStorageBlocked9063 = true;
+  var refuse9063 = function () { throw refused9063; };
+  var facade9063 = { getItem: refuse9063, setItem: refuse9063, removeItem: refuse9063, clear: refuse9063, key: refuse9063 };
+  try { Object.defineProperty(facade9063, "length", { get: refuse9063 }); } catch (e) {}
+  try { Object.defineProperty(window, "localStorage", { configurable: true, get: function () { return facade9063; } }); } catch (e) {}
+})();
 (function () {
   try {
     var p = JSON.parse(localStorage.getItem("vp-prefs.v1") || "null"), t = p && p.theme;
