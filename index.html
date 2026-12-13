@@ -3221,7 +3221,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <div class="actions">
         <button class="btn" id="loadBtn">Load video</button>
         <button class="chip" id="queueBtn">+ Add to queue</button>
-        <button class="chip" id="queueNextBtn" type="button">+ Queue as next</button>
+        <button class="chip" id="queueNextBtn" type="button">+ Play next</button>
         <button class="chip" id="pasteLinkBtn" type="button">Paste</button>
         <button class="chip" id="clearLinkBtn" type="button" hidden>Clear link</button>
         <button class="chip" id="cleanLinkBtn" type="button" hidden>Clean link</button>
@@ -8798,8 +8798,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!iframe) playQueueAt(at);
     if (newIds.length > add.length) showLibErr(T("The queue holds up to 50 videos. Extra links were skipped."));
   });
-  (window.__relang = window.__relang || []).push(function () { if (queueNextBtn) queueNextBtn.textContent = T("+ Queue as next"); });
-  if (queueNextBtn) queueNextBtn.textContent = T("+ Queue as next");
+  (window.__relang = window.__relang || []).push(function () { if (queueNextBtn) queueNextBtn.textContent = T("+ Play next"); });
+  if (queueNextBtn) queueNextBtn.textContent = T("+ Play next");
   var pasteLinkBtn = $("pasteLinkBtn");
   if (pasteLinkBtn && navigator.clipboard && navigator.clipboard.readText) {
     pasteLinkBtn.addEventListener("click", function () {
@@ -9158,7 +9158,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   sortAzPaint();
   // Translations for round 158 (inside the main app closure, so TR_MSG takes them).
   Object.assign(TR_MSG, {
-    "+ Queue as next": ["+ \u0905\u0917\u0932\u0947 \u0928\u0902\u092c\u0930 \u092a\u0930 \u0921\u093e\u0932\u0947\u0902", "+ \u0a86\u0a97\u0ab3\u0aa8\u0abe \u0aa8\u0a82\u0aac\u0ab0\u0ac7 \u0a89\u0aae\u0ac7\u0ab0\u0acb"],
+    "+ Play next": ["+ \u0905\u0917\u0932\u093e \u091a\u0932\u093e\u090f\u0902", "+ \u0a86\u0a97\u0ab3 \u0a9a\u0ab2\u0abe\u0ab5\u0acb"],
     "Queued to play next": ["\u0905\u0917\u0932\u0947 \u092e\u0947\u0902 \u091a\u0932\u0928\u0947 \u0915\u094b \u0915\u0924\u093e\u0930 \u092e\u0947\u0902 \u0921\u093e\u0932\u093e", "\u0a86\u0a97\u0ab3 \u0a9a\u0ab2\u0abe\u0ab5\u0ab5\u0abe \u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82 \u0a89\u0aae\u0ac7\u0ab0\u0acd\u0aaf\u0ac1\u0a82"],
     "videos queued to play next": ["\u0935\u0940\u0921\u093f\u092f\u094b \u0905\u0917\u0932\u0947 \u092e\u0947\u0902 \u091a\u0932\u0928\u0947 \u0915\u094b \u0915\u0924\u093e\u0930 \u092e\u0947\u0902", "\u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a86\u0a97\u0ab3 \u0a9a\u0ab2\u0abe\u0ab5\u0ab5\u0abe \u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82"],
     "Queue as next": ["\u0905\u0917\u0932\u0947 \u0928\u0902\u092c\u0930 \u092a\u0930 \u0915\u0924\u093e\u0930 \u092e\u0947\u0902", "\u0a86\u0a97\u0ab3\u0aa8\u0abe \u0aa8\u0a82\u0aac\u0ab0\u0ac7 \u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82"],
@@ -85602,7 +85602,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       ["Search frost", "search frost palette ctrl k frosted glass backdrop blur dim behind search spring entrance card veil", "#palBtn"],
       ["Glass sliders", "glass sliders volume slider fill liquid accent track frosted thumb dimmer equalizer balance boost iphone drag glow", "#vol"],
       ["Heading tiles", "heading tiles section icons frosted glass tile heading icon settings style iphone tinted squares link player downloader file help library", "#linkHeading"],
-      ["Queue as next", "queue as next insert after current play next up first link add before rest lined up", "#queueNextBtn"],
+      ["Play next", "play next queue as next insert after current play next up first link add before rest lined up", "#queueNextBtn"],
       ["Sort queue by length", "sort queue length shortest longest first order duration arrange quick short evening long", "#sortLenQueueBtn"],
       ["Card float", "card float hover lift glass cards raise shadow edge float desktop mouse pointer mac gentle", "#ctl-sound"],
       ["Accent bloom", "accent bloom app color colour dot ring pop glow picked swatch theme tint match video custom", "#accentRow"],
