@@ -16,10 +16,10 @@ await pick('Slow.srt');await pick('Newest.srt');await finish('Newest.srt');asser
 await pick('Toggle.srt');await finish('Toggle.srt');assert.equal(await p.locator('#lpVideo track').count(),1);
 await p.locator('#lpSubOff').click();assert.equal(await p.locator('#lpVideo track').count(),1,'the loaded file stays after Subtitles off');
 assert.equal(await p.evaluate(()=>document.querySelector('#lpVideo track').track.mode),'hidden','the track is hidden, not removed');
-assert.equal((await p.locator('#lpSubOff').textContent()).trim(),'Subtitles on','the same chip offers to bring them back');
+assert.equal((await p.locator('#lpSubOff').textContent()).trim(),'Subtitles: off','the chip names the state it is now in');
 assert.match(await p.locator('#lpSubMsg').textContent(),/turned off/);
 await p.locator('#lpSubOff').click();assert.equal(await p.evaluate(()=>document.querySelector('#lpVideo track').track.mode),'showing','the second tap brings the same file back');
-assert.equal((await p.locator('#lpSubOff').textContent()).trim(),'Subtitles off');
+assert.equal((await p.locator('#lpSubOff').textContent()).trim(),'Subtitles: on');
 // Both stale success and stale failure are ignored after selecting a different file.
 await pick('Old-source.srt');await p.locator('#lpFile').setInputFiles(files.slice(1));await finish('Old-source.srt',true);assert.equal(await p.locator('#lpSubMsg').textContent(),'');
 await pick('Before-close.srt');await p.locator('#lpClose').click();await finish('Before-close.srt');assert.equal(await p.locator('#lpVideo track').count(),0);assert.equal(await p.locator('#lpSubMsg').textContent(),'');assert.deepEqual(errors,[]);console.log('PASS: latest local subtitle pick wins, Off toggles the loaded track, and source-switch/Close discard stale success and failure callbacks.');

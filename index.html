@@ -3766,7 +3766,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <div class="lib-head"><h3 id="lpSubH">Subtitles file</h3></div>
         <div class="row">
           <button class="chip" id="lpSubBtn" type="button">Load .srt / .vtt / .ass / .ssa / .lrc file</button>
-          <button class="chip" id="lpSubOff" type="button" hidden>Subtitles off</button>
+          <button class="chip" id="lpSubOff" type="button" aria-pressed="true" hidden>Subtitles: off</button>
           <button class="chip" id="lpSubRm5958" type="button" hidden>Remove subtitle file</button>
         </div>
         <input id="lpSubFile" type="file" accept=".srt,.vtt,.ass,.ssa,.lrc,text/vtt" hidden>
@@ -7524,6 +7524,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Only the first 6000 characters of that file were read - split a longer list into smaller files.": ["उस फ़ाइल के सिर्फ़ पहले 6000 अक्षर पढ़े गए - लंबी सूची को छोटी फ़ाइलों में बांटें.", "તે ફાઇલના ફક્ત પહેલા 6000 અક્ષર વાંચ્યા - લાંબી યાદીને નાની ફાઇલોમાં વહેંચો."],
     "That file could not be read. Pick it again, or copy the links into the box.": ["वह फ़ाइल पढ़ी नहीं जा सकी. उसे फिर चुनें, या लिंक बॉक्स में कॉपी करें.", "તે ફાઇલ વાંચી શકાઈ નહીં. તેને ફરી પસંદ કરો, અથવા લિંક બોક્સમાં કૉપી કરો."],
     "Subtitles off": ["सबटाइटल बंद", "સબટાઇટલ બંધ"],
+    "Subtitles: off": ["सबटाइटल: बंद", "સબટાઇટલ: બંધ"],
+    "Subtitles: on": ["सबटाइटल: चालू", "સબટાઇટલ: ચાલુ"],
     "The quick opens are all pinned - unpin them first.": ["तेज़ खोलने वाले सब पिन किए हैं - पहले उनकी पिन हटाएं.", "ઝડપી ખોલનારા બધા પિન થયેલા છે - પહેલા તેમની પિન હટાવો."],
     "The overlapping videos are all pinned - unpin them first.": ["एक जैसे दिखने वाले सभी वीडियो पिन किए हैं - पहले उनकी पिन हटाएं.", "એકસરખા દેખાતા બધા \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb પિન થયેલા છે - પહેલા તેમની પિન હટાવો."]
   });
@@ -25396,7 +25398,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#lpCopyTimeBtn", "Copy current time", "मौजूदा समय कॉपी करें"],
     ["#lpRestartBtn", "Restart file", "फ़ाइल फिर शुरू करें"],
     ["#lpSoundResetBtn", "Reset sound", "साउंड रीसेट करें"],
-    ["#lpSubOff", "Subtitles off", "सबटाइटल बंद"],
+    ["#lpSubOff", "Subtitles: off", "सबटाइटल: बंद"],
     ["#lpSubSizeLab", "Subtitle size", "सबटाइटल का आकार"],
     ["#lpChH", "Chapters", "अध्याय"],
     ["#lpChAdd", "+ Add chapter here", "+ यहां अध्याय जोड़ें"],
@@ -26031,7 +26033,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#lpCopyTimeBtn": "હાલનો સમય કૉપિ કરો",
  "#lpRestartBtn": "ફાઇલ ફરી શરૂ કરો",
  "#lpSoundResetBtn": "સાઉન્ડ રીસેટ કરો",
- "#lpSubOff": "સબટાઇટલ બંધ",
+ "#lpSubOff": "સબટાઇટલ: બંધ",
  "#lpSubSizeLab": "સબટાઇટલની સાઇઝ",
  "#lpChH": "ચેપ્ટર",
  "#lpChAdd": "+ અહીં ચેપ્ટર ઉમેરો",
@@ -77072,12 +77074,16 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     if (!subOff) return;
     if (!subTrack) { subOff.hidden = true; return; }
     subOff.hidden = false;
-    subOff.textContent = subHidden ? T("Subtitles on") : T("Subtitles off");
-    // Round 5964 fix (w2): this chip's label says what the next tap does, so the state must not also
-    // ride on aria-pressed - a screen reader read "Subtitles off, pressed" while the captions were on
-    // screen. The words alone say what a tap will do, and the status line under the row says what the
-    // captions are doing now.
-    subOff.removeAttribute("aria-pressed");
+    subOff.textContent = subHidden ? T("Subtitles: off") : T("Subtitles: on");
+    subOff.setAttribute("aria-pressed", subHidden ? "false" : "true");
+    // Round 9429 (w2), overturning round 5964: this chip said what the next tap would do ("Subtitles off"
+    // while the captions were on), and 5964 therefore took aria-pressed off it so a screen reader would not
+    // read "Subtitles off, pressed". That reasoning weighed consistency inside this one chip and missed what
+    // the person reads: someone watching captions who sees "Subtitles off" reads it as a fact about the app,
+    // not as an instruction - and the own-subtitle chip beside it and the CC chip both name the state. All
+    // three describe state now, and because a control that shows its state must say so to a screen reader,
+    // aria-pressed is back. Do not flip this back to the action without answering that: the action reading
+    // is only safe when it is the only reading, and here two neighbours read as state.
   }
   (window.__relang = window.__relang || []).push(subTogglePaint);
   // The C key flips every track by hand, so it goes through this chip while a picked subtitle file is
