@@ -1,3 +1,8 @@
+// Round 9045 moved this test's tie fixture, not its subject: since round 9043 the chart floors its
+// minutes, so the pair this test seeded - 300.4 s and 299.6 s, both "5 min" while the chart rounded -
+// now prints "5 min" and "4 min" and is a peak the chart can tell apart. The tie is still made the way
+// it always was, by two hours the chart draws identically; the pair is now 305.4 s and 300.2 s.
+//
 // Round 9042: the peak-hour line picked one hour out of two the chart draws identically. Round 8532
 // made exact ties say "Peak hours ... each", but the comparison was on the raw seconds while the
 // chart prints whole minutes: an hour of 300 s and an hour of 299 s both read "5 min" on the chart
@@ -32,8 +37,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     });
   };
 
-  // 300 s and 299 s both print "5 min" on the chart.
-  const same = await read({ 20: 300.4, 9: 299.6 });
+  // Round 9045: the chart floors since round 9043, so the tie is two hours inside the same floored
+  // minute - 305.4 s and 300.2 s both print "5 min" - rather than 300.4 s and 299.6 s, which now
+  // print "5 min" and "4 min" and are a peak the chart can tell apart.
+  const same = await read({ 20: 305.4, 9: 300.2 });
   assert.deepEqual(same.tips, ['9 AM: 5 min', '8 PM: 5 min'], 'the chart prints both hours the same, got ' + JSON.stringify(same.tips));
   assert.match(same.peak, /^Peak hours: /, 'two hours the chart cannot tell apart are a tie, got ' + JSON.stringify(same.peak));
   assert.match(same.peak, /9 AM/ , 'and both are named, got ' + JSON.stringify(same.peak));
