@@ -43848,7 +43848,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     var vid = $("lpVideo"), btn = $("lpSilBtn"), hint = $("lpSilHint");
     if (!vid || !btn) return;
-    var analyser = null, buf = null, silentSince = null, silenceTarget276 = null;
+    var analyser = null, buf = null, silentSince = null, silenceTarget276 = null, peak9378 = 0;
     function tap() {
       if (analyser || !window.__lpCtx || !window.__lpMeterSource276) return;
       try { analyser = window.__lpCtx.createAnalyser(); analyser.fftSize = 2048; window.__lpMeterSource276.connect(analyser); buf = new Uint8Array(analyser.fftSize); } catch (e) {}
@@ -43878,6 +43878,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     btn.addEventListener("click", function () { prefs.sil275 = !prefs.sil275; savePrefs(); silentSince = null; paint(); });
     // Round 9377 (w2): the line under the chip names the muted state, so it follows the sound as it changes.
     vid.addEventListener("volumechange", function () { silentSince = null; paint(); });
+    vid.addEventListener("loadstart", function () { peak9378 = 0; silentSince = null; });
     vid.addEventListener("seeking", function () {
       if (silenceTarget276 !== null && Math.abs(vid.currentTime - silenceTarget276) < 0.3) return;
       silenceTarget276 = null; silentSince = null;
@@ -43893,7 +43894,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (vid.muted || vid.volume === 0) { silentSince = null; return; }
       if (vid.seeking) return;
       var dur = isFinite(vid.duration) ? vid.duration : 0;
-      if (r < 0.008) {
+      // Round 9378 (w2): a fixed 0.008 floor read a quiet listener's sound as silence - at volume 0.05 this file's
+      // tone measures 0.0055, below the floor, so the app hopped through the tone as well as the pause - and a file
+      // with no audio track, or one silent throughout, measures 0 so it raced to the end. Silence is judged against
+      // the loudest this file has played since it loaded, and a file that has never played anything is never skipped.
+      if (r > peak9378) peak9378 = r;
+      if (peak9378 >= 0.004 && r < peak9378 * 0.35) {
         if (silentSince === null) { silentSince = vid.currentTime; return; }
         if (vid.currentTime - silentSince <= 1.5) return;
         // Silent for 1.5s: hop 3s per tick until the sound returns or the file ends.
