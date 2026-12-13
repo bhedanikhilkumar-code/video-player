@@ -87567,7 +87567,20 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     var h = ov.scrollHeight;
     if (h <= limit) return;
     var next = Math.max(size * 0.5, size * limit / h);
-    ov.style.fontSize = (Math.round(next * 10) / 10) + "px";
+    // Round 9301 (w2): the estimate assumes the height scales with the font, and it does not - the bar's padding and
+    // border do not shrink with the words, so the linear answer lands on the floor while a larger size still fits.
+    // Measured with two 300-character cues at 390x844: 239px at 14px against a 109px limit, so the estimate asks for
+    // 6.4px, stops at the 7px floor, and the bar then stands 69px - 40px of the room it is allowed, unused, with the
+    // words smaller than they needed to be. Four steps up from the estimate find the largest size that still fits.
+    var lo = next, hi = size, best = next;
+    if (next < size) {
+      for (var step = 0; step < 4; step++) {
+        var mid = (lo + hi) / 2;
+        ov.style.fontSize = mid + "px";
+        if (ov.scrollHeight <= limit) { best = mid; lo = mid; } else { hi = mid; }
+      }
+    }
+    ov.style.fontSize = (Math.round(best * 10) / 10) + "px";
   }
   // Round 9273: the note sat on the caption bar - "Subtitles loaded: ..." covered two rows of the line it was
   // reporting on. The app already answers this shape three times with a CSS variable (--vp-kb for the keyboard,
