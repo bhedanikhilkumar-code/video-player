@@ -23429,7 +23429,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // Round 7643 fix: same gap on this line - 5 hr 1 min against 5 hr printed "+0%". When the
         // two figures differ but the percentage rounds to nothing it reads "+<1%" or "-<1%", so the
         // sign still says which way and the size never claims there was no change.
-        var pctTxt7643 = (pct === 0 && curS !== prevS) ? (curS > prevS ? "+" : "-") + T("<1%") : (pct > 0 ? "+" : "") + pct + "%";
+        // Round 9603: a sign glued to a threshold is not a figure. "+<1%" read as a typo where the line
+        // meant "less than one percent more", and "-<1%" the same the other way. A gap too small to round
+        // says which way in words now - "<1% more", "<1% less" - the way the week line above it already
+        // does. A gap that does round keeps its sign, because "+7%" is a figure; the two forms differ
+        // because one is a number and the other is a threshold, and round 9603 left the numbers alone.
+        var pctTxt7643 = (pct === 0 && curS !== prevS) ? T(curS > prevS ? "{p} more" : "{p} less").replace("{p}", T("<1%")) : (pct > 0 ? "+" : "") + pct + "%";
         var mLoc2 = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
         mcmpEl.hidden = false;
         // Round 3456 fix: the compared days ran straight into the time with no separator, so the
@@ -29598,6 +29603,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   Object.assign(TR_MSG, {
     "This month": ["\u0907\u0938 \u092e\u0939\u0940\u0928\u0947", "\u0a86 \u0aae\u0ab9\u0abf\u0aa8\u0ac7"], "Vs last month": ["पिछले महीने से", "ગયા મહિનેથી"], "This month vs last month in Watch stats": ["स्टैट्स में इस महीने की पिछले से तुलना", "સ્ટેટ્સમાં આ મહિનાની ગયા મહિનેથી સરખામણી"],
     "This month in Watch stats": ["देखने के आंकड़े में इस महीने", "જોવાના આંકડામાં આ મહિને"]
+  });
+  // Round 9603: the month comparison printed a sign glued to a threshold - "+<1%" or "-<1%" when the
+  // gap rounded to nothing - which is not a figure, and the week line above it had already settled the
+  // same question with words. The direction is a word now and the size keeps its place: "{p} more" and
+  // "{p} less", with "<1%" standing in for a gap too small to round. One convention for both sizes, so
+  // the line does not use a sign for 66% and a word for 0.4%.
+  Object.assign(TR_MSG, {
+    "{p} more": ["{p} ज़्यादा", "{p} વધુ"],
+    "{p} less": ["{p} कम", "{p} ઓછું"]
   });
   // Round 243 fix 2: three What's new names from round 242 and two command-palette strings had no
   // Hindi/Gujarati entry, so the What's new card, feature finder and command palette showed them
