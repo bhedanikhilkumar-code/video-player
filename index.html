@@ -21755,7 +21755,13 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     // out by more than a thousand times in the one place a person looks before clearing something.
     // IndexedDB is its own part of the line now, beside the caches, and the parts are joined so the
     // line stays one sentence whichever of them this browser reports.
-    function fmt8127(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+    // Round 9485 (w2): this line and the size column under it on the same card rounded differently - the total to whole
+    // KB with a floor of 1 ("2 KB"), the entries to one decimal under 10 KB ("1.5 KB") - so one card showed two shapes
+    // for one kind of number, and a total of nothing would have read "1 KB". One shape for both, defined once.
+    function fmt8127(n) {
+      if (typeof window.__vpSize9485 === "function") return window.__vpSize9485(n);
+      return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+    }
     if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (est) {
       var d = (est && est.usageDetails) || {}, parts = [];
       var cached = Number(d.caches);
@@ -51694,7 +51700,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (!card || !rows) return;
     var arm298 = "";
     // Round 7659: a photo note is stored as an ASCII data URL, so its length is its size; doubling it read as twice the photo.
-    function fmtB298(chars) { var bytes = chars; return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + " KB"; }
+    // Round 9485 (w2): the one size shape, for this card's entries and for the total line above them (fmt8127 asks for it).
+    window.__vpSize9485 = function (bytes) {
+      bytes = Math.max(0, Number(bytes) || 0);
+      return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + " KB";
+    };
+    function fmtB298(chars) { return window.__vpSize9485(chars); }
     function paint298s() {
       if (sum) sum.textContent = T("Manage app storage");
       if (hint) hint.textContent = T("The biggest entries, biggest first. Clearing is permanent - export a backup first.");
