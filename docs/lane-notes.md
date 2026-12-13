@@ -374,3 +374,15 @@ they belong to an item you save, not to the app. None was a switch forgetting it
 
 The distinction belongs in the line, not in the head of whoever ran it: a per-form option that resets by design is
 not a defect, and a ruled-out list that does not say which kind each hit was cannot be trusted later.
+
+## A key that does nothing where nothing needs doing is not a dead key
+
+Pressing every key the shortcut list documents, with a file open, and calling the ones with no visible change dead
+named four. Three were working exactly as they should on that fixture: `\` sets the speed back to 1x and it was
+already 1x, `F8` zeroes the subtitle timing and it was already zero, and `]` moves forward thirty seconds on a
+two-second fixture whose end is the end. Only the fourth was worth looking at.
+
+Before calling a key dead, ask what it would have changed and whether that thing was already in the state the key
+produces. The shortcut list names the state each key sets; the fixture decides whether pressing it can show
+anything. A short fixture, a speed that is already default and a timing that is already zero are three ways to make
+a working key look broken.
