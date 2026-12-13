@@ -43839,6 +43839,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // finder and What's new included.
   Object.assign(TR_MSG, {
     "Skip silence": ["सन्नाटा छोड़ें", "શાંત ભાગ છોડો"],
+    "The sound is muted, so quiet parts cannot be heard and nothing is skipped - turn the sound up to skip them.": ["\u0906\u0935\u093e\u091c\u093c \u092c\u0902\u0926 \u0939\u0948, \u0907\u0938\u0932\u093f\u090f \u0916\u093e\u092e\u094b\u0936 \u0939\u093f\u0938\u094d\u0938\u0947 \u0938\u0941\u0928\u093e\u0908 \u0928\u0939\u0940\u0902 \u0926\u0947\u0924\u0947 \u0914\u0930 \u0915\u0941\u091b \u0938\u094d\u0915\u093f\u092a \u0928\u0939\u0940\u0902 \u0939\u094b\u0924\u093e - \u0938\u094d\u0915\u093f\u092a \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0906\u0935\u093e\u091c\u093c \u092c\u0922\u093c\u093e\u090f\u0902.", "\u0a85\u0ab5\u0abe\u0a9c \u0aac\u0a82\u0aa7 \u0a9b\u0ac7, \u0a8f\u0a9f\u0ab2\u0ac7 \u0ab6\u0abe\u0a82\u0aa4 \u0aad\u0abe\u0a97 \u0ab8\u0abe\u0a82\u0aad\u0ab3\u0abe\u0aaf \u0aa8\u0aa5\u0ac0 \u0a85\u0aa8\u0ac7 \u0a95\u0a82\u0a88 \u0ab8\u0acd\u0a95\u0abf\u0aaa \u0aa5\u0aa4\u0ac1\u0a82 \u0aa8\u0aa5\u0ac0 - \u0ab8\u0acd\u0a95\u0abf\u0aaa \u0a95\u0ab0\u0ab5\u0abe \u0a85\u0ab5\u0abe\u0a9c \u0ab5\u0aa7\u0abe\u0ab0\u0acb."],
     "⏭ Skip silence: off": ["⏭ सन्नाटा छोड़ें: बंद", "⏭ શાંત ભાગ છોડો: બંધ"],
     "⏭ Skip silence: on": ["⏭ सन्नाटा छोड़ें: चालू", "⏭ શાંત ભાગ છોડો: ચાલુ"],
     "This file could not be played. It may be damaged, or in a format this browser cannot open.": ["यह फ़ाइल चल नहीं सकी. हो सकता है यह खराब हो या इस ब्राउज़र में खुलने वाले फ़ॉर्मैट में न हो.", "આ ફાઇલ ચાલી શકી નહીં. કદાચ તે બગડેલી છે અથવા આ બ્રાઉઝર ખોલી શકે તેવા ફોર્મેટમાં નથી."],
@@ -43863,10 +43864,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       btn.textContent = prefs.sil275 ? T("⏭ Skip silence: on") : T("⏭ Skip silence: off");
       btn.setAttribute("aria-pressed", prefs.sil275 ? "true" : "false");
       btn.classList.toggle("active", prefs.sil275);
-      if (hint) { hint.hidden = false; hint.textContent = T("Quiet stretches of 1.5 seconds or more in a local file are skipped on their own - long pauses in lectures and voice notes fly by. Works on files you open here, not on YouTube videos."); }
+      if (hint) {
+        hint.hidden = false;
+        // Round 9377 (w2): with the sound muted (or the volume at zero) the analyser reads nothing, so every
+        // stretch looked silent and the app hopped three seconds at a time through the whole file - it skipped the
+        // quiet parts, and then the parts that were not quiet. It says so under the chip while the sound is off.
+        var deaf9377 = vid.muted || vid.volume === 0;
+        hint.textContent = T("Quiet stretches of 1.5 seconds or more in a local file are skipped on their own - long pauses in lectures and voice notes fly by. Works on files you open here, not on YouTube videos.")
+          + (deaf9377 && prefs.sil275 ? " " + T("The sound is muted, so quiet parts cannot be heard and nothing is skipped - turn the sound up to skip them.") : "");
+      }
     }
     (window.__relang = window.__relang || []).push(paint);
     btn.addEventListener("click", function () { prefs.sil275 = !prefs.sil275; savePrefs(); silentSince = null; paint(); });
+    // Round 9377 (w2): the line under the chip names the muted state, so it follows the sound as it changes.
+    vid.addEventListener("volumechange", function () { silentSince = null; paint(); });
     vid.addEventListener("seeking", function () {
       if (silenceTarget276 !== null && Math.abs(vid.currentTime - silenceTarget276) < 0.3) return;
       silenceTarget276 = null; silentSince = null;
@@ -43877,6 +43888,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var r = window.__lpRms275();
       if (r < 0) { silentSince = null; return; }
       if (vid.paused || vid.ended || !vid.currentSrc || vid.readyState < 2) { silentSince = null; return; }
+      // Round 9377 (w2): a muted element feeds silence into the analyser, so every stretch read as silent and the
+      // interval hopped 3 s at a time to the end of the file. Nothing is skipped while the app cannot hear it.
+      if (vid.muted || vid.volume === 0) { silentSince = null; return; }
       if (vid.seeking) return;
       var dur = isFinite(vid.duration) ? vid.duration : 0;
       if (r < 0.008) {
