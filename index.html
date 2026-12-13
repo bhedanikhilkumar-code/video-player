@@ -19226,7 +19226,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     function hit(it) { return it && it.id && libSearchHit202(it, q); }
     var wantC5669 = { queue: 1, favs: 1, later: 1, hist: 1, pl: 1, arch: 1 };
     var pool = libMatchRows5669(q, hit, wantC5669);
-    if (!pool.length) { toast(libMatchHidden5669(q, hit, wantC5669) ? T("These filters are hiding every match.") : T("Nothing matches to copy.")); return; }
+    // Round 9079: an empty match action needs an immediate answer, just like a refused write.
+    if (!pool.length) { toastFail9064(libMatchHidden5669(q, hit, wantC5669) ? T("These filters are hiding every match.") : T("Nothing matches to copy.")); return; }
     var text = pool.map(function (it, i) { return (i + 1) + ". " + (it.title || titleFor(it.id) || ("Video " + it.id)) + " - https://youtu.be/" + it.id; }).join("\n");
     // Round 9076: a refused clipboard write answers this click, even while an unrelated note is up.
     (window.vpCopySafe || function (t, cb) { cb(false); })(text, function (ok) {
@@ -19320,7 +19321,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     function hit2(it) { return it && it.id && libSearchHit202(it, q); }
     var wantP5669 = { queue: 1, favs: 1, later: 1, hist: 1, pl: 1, arch: 1 };
     var pool = libMatchRows5669(q, hit2, wantP5669);
-    if (!pool.length) { toast(libMatchHidden5669(q, hit2, wantP5669) ? T("These filters are hiding every match.") : T("Nothing matches to save.")); return; }
+    if (!pool.length) { toastFail9064(libMatchHidden5669(q, hit2, wantP5669) ? T("These filters are hiding every match.") : T("Nothing matches to save.")); return; }
     var nm = cleanName(await vpAsk(T("Name the playlist for these matches"), q.slice(0, 40)));
     if (!nm) return;
     if (plFind(nm) >= 0) { plSay(T("A playlist with that name already exists.")); toast(T("A playlist with that name already exists.")); return; }
