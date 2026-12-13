@@ -86614,6 +86614,25 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         out.push({ label: t, kw: t + (en9220 ? " " + en9220 : ""), group: "Cards", key: "head:" + id, run: jump("#" + id) });
       });
     })();
+    // Round 9526 (w2): round 9215 indexed every heading, but a details card's own title lives in its <summary>,
+    // which is neither a heading nor a FEATS row - so a card built with createElement and a summary could not be
+    // found by typing its own title. Measured before the change: 113 rendered cards, 8 of them returned nothing
+    // that named them ("Favourites duel", "Trends", "Goals", "Handout options" returned no rows at all). The label
+    // is the summary exactly as the page draws it, state suffix and all ("Media link queue (0/50)"), because that
+    // is the string a person reads and types; dedupe8402 merges it into a Features row that already carries the
+    // name, so a card with a hand-written row still shows one row, and jump("#id") lands on the card, not on the
+    // section around it.
+    (function indexCardTitles9526() {
+      Array.prototype.forEach.call(document.querySelectorAll("details[id]"), function (d) {
+        var s = d.querySelector(":scope > summary");
+        if (!s) return;
+        var t = (s.textContent || "").replace(/\s+/g, " ").trim();
+        if (!t || t.length < 3 || t.length > 80) return;
+        if (simpleOn && d.offsetParent === null) return;
+        var en = (s.getAttribute && s.getAttribute("data-en5975")) || "";
+        out.push({ label: t, kw: t + (en ? " " + en : ""), group: "Cards", key: "cardtitle:" + d.id, run: jump("#" + d.id) });
+      });
+    })();
     var deduped8404 = dedupe8402(out);
     deduped8404.forEach(function (it) { if (it.key) catalogue8404[it.key] = 1; (it.altKeys || []).forEach(function (k) { catalogue8404[k] = 1; }); });
     return deduped8404;
