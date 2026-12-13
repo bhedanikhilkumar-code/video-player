@@ -6015,6 +6015,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // announced four identical buttons. Round 358 fixed the same thing on the storage card, where the row's own
   // key made a name; here the list's heading is the thing that says what is being cleared, and it is already
   // translated, so the label is built from it and cannot drift when a heading is renamed.
+  // Round 9467 (w2): the finder and the What's new card each kept their own copy of the sentence a missing
+  // target says, so a reason learned in one place had to be taught again in the other - round 9426 did exactly
+  // that for the two subtitle answers, and the Watch later fold chip's reason from round 9459 never reached the
+  // What's new card at all. One function answers for both now, defined here because this block runs at boot and
+  // the two jumps live in blocks that run when they are first used.
+  window.__vpWhyMissing9467 = function (sel) {
+    if (sel === "#laterFoldBtn324") return T("This chip appears when Watch later holds more than 30 videos - it folds the long list.");
+    return T("This one shows up only when it can be used.");
+  };
   (function () {
     var HEADS9466 = { clearQueueBtn: "lhQueue", laterClearBtn: "lhLater", clearHistBtn: "lhHist", statsClear: "lhStats" };
     function name9466() {
@@ -11353,7 +11362,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // banner on a healthy start, the Watch later fold row before the list passes 30)
     // made the tap silently do nothing - the round-209/320 feedback only covered
     // elements that exist but are hidden. Say plainly why nothing moved here too.
-    if (!el) { toast(T("This one shows up only when it can be used.")); return; }
+    if (!el) { toast(window.__vpWhyMissing9467 ? window.__vpWhyMissing9467(sel) : T("This one shows up only when it can be used.")); return; }
     // Round 353 fix 2: the visibility check ran BEFORE the collapsed-section/details
     // expansion below, so a target sitting inside a collapsed section (Help's App lock row,
     // the Help search box) failed the check and the tap just toasted "This one shows up only
@@ -83723,9 +83732,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         // hunting for a control that was not on the page. Its two siblings (the undo-import chip and the
         // mini-player chips) already say why they are missing, so this one says when it appears and what it does.
         if (!el) {
-          if (window.toast) window.toast(sel === "#laterFoldBtn324"
-            ? T("This chip appears when Watch later holds more than 30 videos - it folds the long list.")
-            : T("This one shows up only when it can be used."));
+          if (window.toast) window.toast(window.__vpWhyMissing9467(sel));
           return;
         }
         // Reveal all folded containers before testing reachability.
