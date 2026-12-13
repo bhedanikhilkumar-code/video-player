@@ -72933,12 +72933,14 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (typeof qClearFinRender === "function") qClearFinRender();
     if (typeof qCopyRender === "function") qCopyRender();
   }
-  function qAdd(body, title) {
+  function qAdd(body, title, deferPaint) {
     /* Round 8261: this sentence named "Clear finished items first", and that chip is hidden whenever nothing is finished
        (qClearFinRender) - which is the ordinary way a queue of twenty gets there, since twenty pending items are the
        common shape. It names a control that exists in the state it is printed in. */
     if (Q.length >= 20) { showErr(Q.some(function (q) { return q.status === "done" || q.status === "error"; }) ? "The queue is full (20 items). Clear finished items first." : "The queue is full (20 items). Remove an item to make room."); return false; }
-    Q.push({ id: ++qSeq, body: body, title: title, status: "waiting", progress: 0 }); qRender(); qNext(); return true;
+    Q.push({ id: ++qSeq, body: body, title: title, status: "waiting", progress: 0 });
+    if (!deferPaint && !qNext()) qRender();
+    return true;
   }
   function qNext() {
     if (qRun) return;
@@ -72970,6 +72972,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         if (done > 0 && window.__vpDlQDrained355) window.__vpDlQDrained355(done, failed);
       }
     });
+    return true;
   }
   // Round 204 new: one chip retries every failed download at once - a cold-started free server
   // used to mean tapping Retry on each row of a failed batch.
@@ -73057,9 +73060,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   $("dlQAllBtn").addEventListener("click", function () {
     showErr(""); var ls = links(urlIn.value), kind = $("dlBulkMp3").checked ? "mp3" : "video", added = 0, skipped = 0;
     if (!ls.length) return showErr("Paste one or more links first (separated by spaces).");
-    ls.forEach(function (u) { if (isYT(u)) { skipped++; return; } var b536 = { type: "download", url: u, kind: kind }; if (kind === "mp3") b536.quality = mp3Q536; if (qAdd(b536, null)) added++; });
+    ls.forEach(function (u) { if (isYT(u)) { skipped++; return; } var b536 = { type: "download", url: u, kind: kind }; if (kind === "mp3") b536.quality = mp3Q536; if (qAdd(b536, null, true)) added++; });
     statusEl.textContent = T("Added ") + added + T(" to the queue.") + (skipped ? T(" Skipped ") + skipped + T(" YouTube link(s) (not downloadable).") : "");
-    if (added) warm();
+    // Round 8875: queue the whole batch before painting; starting it already paints the running row.
+    if (added) { if (!qNext()) qRender(); warm(); }
   });
   function qFromInfo(kind) {
     if (!info) return; showErr("");
