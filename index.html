@@ -4911,7 +4911,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Next": ["आगे", "આગળ"],
    "Got it": ["समझ गया", "સમજાયું"],
    "Reset all settings to their defaults? This covers volume, speed, loop, theme, language, queue modes, the sleep timer and downloader choices. Your queue, favourites, playlists, history and stats are kept.": ["सभी सेटिंग डिफ़ॉल्ट पर रीसेट करें? इसमें वॉल्यूम, स्पीड, लूप, थीम, भाषा, कतार मोड, स्लीप टाइमर और डाउनलोडर विकल्प शामिल हैं. आपकी कतार, पसंदीदा, प्लेलिस्ट, इतिहास और आंकड़े बने रहते हैं.", "બધી સેટિંગ ડિફોલ્ટ પર રીસેટ કરો? આમાં વોલ્યુમ, સ્પીડ, લૂપ, થીમ, ભાષા, કતાર મોડ, સ્લીપ ટાઇમર અને ડાઉનલોડર પસંદગી સામેલ છે. તમારી કતાર, પસંદગી, પ્લેલિસ્ટ, ઇતિહાસ અને આંકડા જળવાઈ રહે છે."],
-   "Reset all settings to their defaults? This covers volume, speed, loop, theme, language, queue modes, the sleep timer, saver choices, downloader choices, list sort orders, fade, focus and mini player choices. Your queue, favourites, playlists, history and stats are kept.": ["सभी सेटिंग डिफ़ॉल्ट पर रीसेट करें? इसमें वॉल्यूम, स्पीड, लूप, थीम, भाषा, कतार मोड, स्लीप टाइमर, सेवर विकल्प, डाउनलोडर विकल्प, लिस्ट सॉर्ट क्रम, फ़ेड, फ़ोकस और मिनी प्लेयर विकल्प शामिल हैं. आपकी कतार, पसंदीदा, प्लेलिस्ट, इतिहास और आंकड़े बने रहते हैं.", "બધી સેટિંગ ડિફોલ્ટ પર રીસેટ કરો? આમાં વોલ્યુમ, સ્પીડ, લૂપ, થીમ, ભાષા, કતાર મોડ, સ્લીપ ટાઇમર, સેવર પસંદગી, ડાઉનલોડર પસંદગી, યાદી સૉર્ટ ક્રમ, ફેડ, ફોકસ અને મિની પ્લેયર પસંદગી સામેલ છે. તમારી કતાર, પસંદગી, પ્લેલિસ્ટ, ઇતિહાસ અને આંકડા જળવાઈ રહે છે."],
+   "Reset all settings to their defaults? This covers volume, speed, loop, theme, language, queue modes, the sleep timer, saver choices, downloader choices, list sort orders, fade, focus and mini player choices. Your queue, favourites, playlists, history and stats are kept, and so are the things you made yourself: your saved looks, picture presets and the names you gave videos.": ["सभी सेटिंग डिफ़ॉल्ट पर रीसेट करें? इसमें वॉल्यूम, स्पीड, लूप, थीम, भाषा, कतार मोड, स्लीप टाइमर, सेवर विकल्प, डाउनलोडर विकल्प, लिस्ट सॉर्ट क्रम, फ़ेड, फ़ोकस और मिनी प्लेयर विकल्प शामिल हैं. आपकी कतार, पसंदीदा, प्लेलिस्ट, इतिहास और आंकड़े बने रहते हैं, और आपकी अपनी बनाई चीज़ें भी: आपके सेव किए लुक, तस्वीर प्रीसेट और वीडियो को दिए आपके नाम.", "બધી સેટિંગ ડિફોલ્ટ પર રીસેટ કરો? આમાં વોલ્યુમ, સ્પીડ, લૂપ, થીમ, ભાષા, કતાર મોડ, સ્લીપ ટાઇમર, સેવર પસંદગી, ડાઉનલોડર પસંદગી, યાદી સૉર્ટ ક્રમ, ફેડ, ફોકસ અને મિની પ્લેયર પસંદગી સામેલ છે. તમારી કતાર, પસંદગી, પ્લેલિસ્ટ, ઇતિહાસ અને આંકડા જળવાઈ રહે છે, અને તમે જાતે બનાવેલી વસ્તુઓ પણ: તમારા સાચવેલા લુક, ચિત્ર પ્રીસેટ અને વિડિયોને આપેલાં તમારાં નામ."],
    "Small": ["छोटा", "નાનું"],
    "Medium": ["मध्यम", "મધ્યમ"],
    "Subtitles turned off.": ["सबटाइटल बंद किए गए.", "સબટાઇટલ બંધ કર્યા."],
@@ -80979,8 +80979,25 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     // tests/round9193 is the guard: it fails on the next store that is written and not named.
     "vp-lock288.v1", "vp-plresume.v1", "vp-land-auto.v1"];
   btn.addEventListener("click", async function () {
-    if (!await vpConfirm(T("Reset all settings to their defaults? This covers volume, speed, loop, theme, language, queue modes, the sleep timer, saver choices, downloader choices, list sort orders, fade, focus and mini player choices. Your queue, favourites, playlists, history and stats are kept."))) return;
+    if (!await vpConfirm(T("Reset all settings to their defaults? This covers volume, speed, loop, theme, language, queue modes, the sleep timer, saver choices, downloader choices, list sort orders, fade, focus and mini player choices. Your queue, favourites, playlists, history and stats are kept, and so are the things you made yourself: your saved looks, picture presets and the names you gave videos."))) return;
+    // Round 9453 (w2): Reset to default cleared everything in vp-prefs.v1, and three things in there are
+    // not settings - they are what the person made and named: their saved looks (round 301), their picture
+    // presets (round 266) and the names they gave videos (round 480). Round 9209's guard drew the line
+    // ("Reset to default clears the settings and keeps what the person made") for the stores that live in
+    // their own keys, and these three were on the wrong side of it only because they are kept inside the
+    // preferences blob: a reader with four looks, six presets and twenty renamed videos pressed OK for a
+    // fresh theme and lost all of it, while their notes and tags survived. They are carried across the
+    // reset now, and the dialog says so.
+    var kept9453 = {};
+    try {
+      var before9453 = JSON.parse(localStorage.getItem("vp-prefs.v1") || "{}") || {};
+      ["looks301", "picturePresets", "customNames480"].forEach(function (k9453) {
+        var v9453 = before9453[k9453];
+        if (Array.isArray(v9453) ? v9453.length : (v9453 && typeof v9453 === "object" ? Object.keys(v9453).length : 0)) kept9453[k9453] = v9453;
+      });
+    } catch (e9453) {}
     KEYS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    if (Object.keys(kept9453).length) { try { localStorage.setItem("vp-prefs.v1", JSON.stringify(kept9453)); } catch (e9453b) {} }
     location.reload();
   });
 })();
