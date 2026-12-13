@@ -74666,6 +74666,18 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       .then(function (s) {
         fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file"));
         histAdd({ url: info.url, title: info.title, kind: kind, t: Date.now() });
+        // Round 920: the address carries the task's own id, so a second download of the same request was a
+        // different file with no saved place at all - the person started at zero and nothing said why. Each
+        // copy keeps its own place under its own address; a fresh copy starts from the last place saved for
+        // the same request (source, kind, format, quality, range), so a re-download picks up where the
+        // previous copy was left, and two copies on the device do not overwrite each other.
+        var req920 = "dl|" + body.url + "|" + body.kind + "|" + (body.format || "best") + "|" + (body.quality || "") + "|" + (body.from == null ? "" : body.from) + "|" + (body.to == null ? "" : body.to);
+        try {
+          var addr920 = "dl|" + API + s.file, pm920 = JSON.parse(localStorage.getItem("vp-lp-pos.v1") || "{}");
+          var rq920 = JSON.parse(localStorage.getItem("vp-dl-req.v1") || "{}"), prev920 = rq920[req920];
+          if (prev920 && pm920[prev920] > 0 && !(pm920[addr920] > 0)) { pm920[addr920] = pm920[prev920]; localStorage.setItem("vp-lp-pos.v1", JSON.stringify(pm920)); }
+          rq920[req920] = addr920; localStorage.setItem("vp-dl-req.v1", JSON.stringify(rq920));
+        } catch (e920) {}
         lastFile = API + s.file; $("dlPlayBtn").hidden = false; var a = document.createElement("a"); a.href = API + s.file; a.download = s.name || ""; document.body.appendChild(a); a.click(); a.remove();
       }).catch(fail);
   }
