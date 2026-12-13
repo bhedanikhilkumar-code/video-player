@@ -386,3 +386,20 @@ Before calling a key dead, ask what it would have changed and whether that thing
 produces. The shortcut list names the state each key sets; the fixture decides whether pressing it can show
 anything. A short fixture, a speed that is already default and a timing that is already zero are three ways to make
 a working key look broken.
+
+## When two formatters disagree, find out whether the difference is the point
+
+Sweeping every duration formatter with the same values found five that printed minutes and seconds with no hour
+field, and two that disagree on purpose: `fmtWatch` rounds to the nearest minute and `fmtWatchFloor8528` floors. The
+goal line uses both in one sentence - "Today's goal: 59 min / 1 hr" - and reads right, because the progress should
+not claim an hour it has not reached while the target should be the round number the person chose.
+
+So a difference between two formatters is a defect only when both print the same kind of thing. Rounding a
+progress figure and flooring a target are different jobs that happen to take a duration; a position and a length
+are the same job and must agree at the same boundary. Before unifying two formatters, name what each one prints and
+who reads it. If the answer differs, the difference is the point and belongs in a note rather than in a patch.
+
+The guard from that sweep carries the same idea: it flags a formatter that divides by 60 and builds a clock string
+without handling hours, and it exempts three shapes on purpose - one that divides seconds into hours itself, one
+that asks the shared hour-aware clock, and one that builds its hour field from the minutes. An exemption with a
+reason is not a hole in the guard; an exemption without one is.
