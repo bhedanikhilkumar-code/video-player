@@ -83756,7 +83756,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // Round 9409 (w2): round 9391 added a box to type the exact shift, and nothing named it here - searching "type the
       // timing" or "12.3" found the row but never the thing that takes the number. The finder is how a person discovers a
       // control they have not used, so a new control that is not in it is one most people will not find.
-      ["Type the subtitle timing", "type the subtitle timing number seconds exact tenths 12.3 offset box instead of tapping shift", "#lpSubTypedIn"],
+      // Round 9410 (w2): the finder matches a phrase by substring, not by single words, so the keywords have to carry the
+      // phrases a person types and not only the words they are made of. "exact shift" found nothing while "12.3" found the
+      // row, because "exact" and "shift" were apart in the list. Both spellings of the phrase are here now.
+      ["Type the subtitle timing", "type the subtitle timing type the timing type the shift exact shift exact timing exact seconds number tenths 12.3 offset box instead of tapping nudge", "#lpSubTypedIn"],
       ["Subtitle background style", "subtitle background style box outline solid black readable cue shade captions local video", "#lpSubBgs"],
       ["Pause after an amount of video", "pause after plus minutes +5m timer stop video in minutes relative from now pause at", "#pauseAtInput"],
       ["Jump forward or back by an amount", "jump relative plus minus forward back skip amount +30 -1m from current time seek offset", "#jumpInput"],
