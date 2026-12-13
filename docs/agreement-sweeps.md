@@ -116,6 +116,25 @@ The sweep this asks for: for each sentence written for an empty, blocked or
 refused case, name the state that would show it, then check that some reachable
 action leads there. One instance so far; the sweep is not finished.
 
+## 6. A red pin you did not write
+
+A test that fails on its first assertion is a test whose other assertions you have not read.
+Round 9069 was one: a pin went red on main and its first line looked like someone else's
+problem, because it said the announce box was off by default while round 9183 had shipped it
+ticked. That part was true and not mine. Its later assertion said scanning "still writes the
+highlighted action into the live region", which was exactly what my previous round had removed.
+Stopping at the first red would have left a pin on main describing a page that no longer exists,
+with my change as the cause and another round's number in the header.
+
+The rule: when a pin you did not write goes red, read every assertion in it before deciding it
+is not yours. Run it, read the whole file, and check each sentence against the change you just
+landed. The first red is only the first thing the pin disagreed with.
+
+The proof that a pin was already red is cheap and worth doing first: run it against a clean
+checkout of main with `VP_TEST_HTML` pointing at main's own `index.html`. That separates "the app
+broke" from "the pin's premise broke", and it also tells you which assertions the app still
+satisfies.
+
 ## Why this shape works
 
 Each of these asks a question whose answer is yes or no and whose two halves
