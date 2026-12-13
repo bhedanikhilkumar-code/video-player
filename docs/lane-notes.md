@@ -507,3 +507,14 @@ twelfth ("," / "." previous and next saved moment) correctly does nothing becaus
 The rule: a key that changes state cannot be measured in a sequence. Boot a fresh page per key, or measure a
 before/after that you can attribute to that key alone. The same applies to any control that toggles, saves or
 navigates - a batch of them on one page measures the batch, not the controls.
+
+## The transcript reader follows the link player's clock, not the local file's
+
+The reader's "Current line" and its mismatch sentence are computed from the YouTube player's reported time, because that
+is the player the card was built for. Open a local file, load the same cues, put the local video at a moment inside a cue,
+and press "Current line" - it says "No subtitle at the current time." That is true of the link player (which is at 0:00 or
+wherever it was left), and false of the local video the person is watching. Measured: at 0.8s and 1.2s on the local file
+the button said nothing was there, and with the link player's stub reporting 30s it said the same sentence.
+
+So a reading of "the reader is lying about the current line" is usually the wrong player being read. Check which player
+the card is asking before calling it a defect.
