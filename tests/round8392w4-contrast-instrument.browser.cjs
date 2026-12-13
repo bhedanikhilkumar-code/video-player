@@ -5,7 +5,7 @@
 // fail - painted on flat and on a gradient background, and the instrument has to score each within a small tolerance.
 // It also has to report the low pair as a finding against the 4.5 threshold, which is the failure direction that matters.
 const assert = require('node:assert');
-const { decodePNG, ratio, scoreRect } = require('./w4-contrast.cjs');
+const { decodePNG, ratio, scoreRect, ownPaint } = require('./w4-contrast.cjs');
 
 const PAIRS = [
   { id: 'high', ink: [0, 0, 0], bg: [255, 255, 255], want: 21.0, pass: true, note: 'black on white' },
@@ -21,6 +21,9 @@ require('./round538-harness.cjs')(async ({ p }) => {
   await p.setViewportSize({ width: 400, height: 400 });
   await p.setContent('<!doctype html><html><body style="margin:0;background:#fff;font-family:system-ui">' +
     '<div id="wrap" style="padding:10px">' + rows +
+    '<div id="clipRow" style="display:flex;gap:6px;width:140px;border:10px solid #fff;box-sizing:border-box;overflow-x:auto;background:#fff">' +
+    '<a class="chipx" style="flex:none;width:90px;color:#111;background:#eee">first chip</a>' +
+    '<a class="chipx" style="flex:none;width:90px;color:#111;background:#eee">second chip</a></div>' +
     '<div class="row" id="grad" style="background:linear-gradient(90deg,#111,#eee)">' +
     '<span style="color:#fff;font:400 16px/1.4 system-ui">Contrast on a gradient</span></div></div></body></html>');
   await p.waitForTimeout(300);
@@ -66,6 +69,31 @@ require('./round538-harness.cjs')(async ({ p }) => {
   console.log('  empty rect: ' + JSON.stringify(empty));
   assert.ok(empty.noInk || empty.off, 'a rect with no ink must be reported as such, not scored');
 
+  // a rect clipped away by a scrolling ancestor must not be scored. The chip scrolled out of the row still reports a
+  // rect, its text is not painted, and the point under it lands on the row - an ancestor, which the old
+  // ancestor-accepting check passed. That is exactly how a neighbour's antialiased edge read as 1.54:1 dim text.
+  const clip = await p.evaluate(() => {
+    const row = document.getElementById('clipRow');
+    // scroll so the first chip's own centre sits inside the row's border band. Overflow clips a scroller's content
+    // at the padding edge, so a chip whose centre has crossed into the border is not painted there: the point under
+    // its centre belongs to the row, an ancestor, and the old ancestor-accepting check called that the chip's text.
+    row.scrollLeft = 50;
+    const chips = row.querySelectorAll('.chipx');
+    const read = (el) => {
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2));
+      return { self: !!hit && (hit === el || el.contains(hit)), anc: !!hit && hit.contains(el), tag: hit ? hit.tagName.toLowerCase() + (hit.id ? '#' + hit.id : '') : 'none' };
+    };
+    return { out: read(chips[0]), in: read(chips[1]) };
+  });
+  console.log('  clipped row: out-of-view chip hits ' + clip.out.tag + ' (self=' + clip.out.self + ', ancestor=' + clip.out.anc +
+    '), visible chip hits ' + clip.in.tag + ' (self=' + clip.in.self + ')');
+  assert.equal(ownPaint(clip.in.self, clip.in.anc), true, 'a visible chip must pass: the point lands on its own text');
+  assert.equal(ownPaint(clip.out.self, clip.out.anc), false, 'a chip scrolled out of view must not be scored');
+  assert.equal(clip.out.self || clip.out.anc, true,
+    'the control has to be a rect the OLD ancestor-accepting check would have passed, or it proves nothing');
+
   console.log('PASS: the contrast instrument scores a 21:1, a 4.54:1 and a 2.2:1 pair correctly, reports the 2.2 as a ' +
-    'finding against 4.5, reads a gradient background from the paint, and refuses to score a rect with no ink');
+    'finding against 4.5, reads a gradient background from the paint, refuses to score a rect with no ink, and ' +
+    'refuses to score a rect that a scrolling ancestor has clipped away');
 });
