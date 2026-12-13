@@ -22,7 +22,11 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(text && text.length > 40, 'the text file was built');
   const shown = Object.keys(cardLines).filter((k) => cardLines[k]);
   assert.ok(shown.length >= 6, 'the card shows several summary lines, got ' + shown.length);
-  const missing = shown.filter((k) => text.indexOf(cardLines[k]) === -1);
+  // Round 9029: the card separates a figure from its unit with U+00A0 so the two do not split across
+  // lines, while the copy and the saved file fold every run of whitespace into one space. Comparing
+  // the card's raw text asked the export to carry the nbsp, so a line that was there read as missing.
+  const flat = (s) => String(s).replace(/\s+/g, ' ').trim();
+  const missing = shown.filter((k) => text.indexOf(flat(cardLines[k])) === -1);
   assert.deepEqual(missing.map((k) => k + ': ' + cardLines[k]), [], 'every summary line on the card is in the saved text file');
   console.log('PASS the saved text file carries the same summary lines as the card (' + shown.length + ' lines)');
 });

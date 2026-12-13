@@ -13,7 +13,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   for (const lang of ['hi', 'gu']) {
     const r = await seed(lang, 60);
     assert.ok(!/\d+x\)/.test(r.ins), lang + ' most replayed must not use "60x", got "' + r.ins + '"');
-    const word = r.tot.match(/\d+ (\S+)/g).map((x) => x.split(' ')[1]);
+    // Round 9029: the total line names the source of its play count (round 8825), so the count word is
+    // no longer the one straight after the number - "60 YouTube बार" - and the old slice read "YouTube".
+    // The word to match is the one the line uses for the count itself.
+    const word = [r.tot.match(/YouTube (\S+)/)[1]];
     assert.ok(word.some((w) => r.ins.includes('60 ' + w)), lang + ' insight reuses the total line word, got "' + r.ins + '" vs "' + r.tot + '"');
   }
   const en = await seed('en', 60);
