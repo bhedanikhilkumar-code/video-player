@@ -5456,6 +5456,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var player = document.getElementById("player");
     if (player && window.vpWhyLink) window.vpWhyLink(player, "#dwellEnable432", "dwellStatus432");
   })();
+  // Round 8400: the same wiring for the rest of the player. Every control the sweep found disabled there lives in one
+  // of these two cards - the scan cells in the grid and the scanning buttons, and the pointer-rest cells - and both
+  // cards already maintain a status line that names the missing piece. There is no transport group to write copy for:
+  // the labels "Play or pause", "Back 10 seconds" and the volume actions are the names of scan cells, not buttons.
+  (function () {
+    // both cards are built after this runs, so the watcher goes on the player section and the selectors reach the
+    // cards once they exist - a declaration that looked the cards up now would find nothing and install nothing
+    var player = document.getElementById("player");
+    if (!player || !window.vpWhyLink) return;
+    window.vpWhyLink(player, "#switchCard431 [aria-disabled=\"true\"], #switchCard431 button:disabled", "switchStatus431");
+    window.vpWhyLink(player, "#dwellCard432 [aria-disabled=\"true\"], #dwellCard432 button:disabled", "dwellStatus432");
+  })();
   window.vpWhyEnabled = function (control) {
     if (!control || !control.removeAttribute) return;
     var ref = control.getAttribute("aria-describedby");
