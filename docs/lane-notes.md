@@ -518,3 +518,22 @@ the button said nothing was there, and with the link player's stub reporting 30s
 
 So a reading of "the reader is lying about the current line" is usually the wrong player being read. Check which player
 the card is asking before calling it a defect.
+
+## Two sheet keys that need a stub hook before they can be measured
+
+M (mute) and N (next in queue) could not be measured with `tests/youtube-stub-9332.cjs` as it stands, and the reason
+is in the harness, not in the app.
+
+Mute is painted from what the embed reports: the infoDelivery handler sets `muted` and swaps the chip between "🔊 Mute"
+and "🔇 Unmute", and `#miniMute` mirrors it in `aria-pressed`. The stub's infoDelivery carries only `currentTime`,
+`duration` and `playerState`, so pressing M posts "mute" into the iframe and nothing comes back. Measured: the chip
+text and `#miniMute`'s `aria-pressed` stayed put after M, which says nothing about whether the key sent the command.
+
+N clicks `nextBtn`, and that button does work: clicking it directly moved the time label from "0:01 / 3:20" to
+"0:00 / 0:00" as the next queued video loaded. Pressing N afterwards left the same label, which again says nothing -
+the stub answers `onReady` and `infoDelivery` once, for the first video, and never for the one loaded next, so the
+player has no duration and no new video id to show a difference.
+
+To measure either one, the stub needs to echo `muted` in infoDelivery and answer for a second video id when the app
+loads one. Until then, "my signal did not move" is a fact about the harness. Six wrong findings tonight came from
+reading a signal that did not mean what I thought it meant; this pair is the same trap with the harness as the cause.
