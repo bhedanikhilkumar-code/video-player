@@ -89755,5 +89755,20 @@ html.gal288 .lib-item > .chip {
 #lpLinkRow303 { flex-wrap: wrap; }
 #lpLinkRow303 input { min-width: 0; flex: 1 1 140px; }
 </style>
+<style id="round8387-badges-and-narrow-chips">
+/* Round 8387 (worker 4): two sizes were left on the tap-target axis after the chip height floor (round 8386).
+   The badge chips are 36px tall - thirteen controls at once, all of them pressable (cursor: pointer, they toggle a
+   badge on and off). They are 44 now, and the badge's own font and icon sizes are untouched.
+   The narrow ones are width: the stats card's month arrows and two short-labelled chips ("All" in the library scope
+   group, "Off" in the auto-backup group) measure 39-42px wide because their label is two or three characters. A 44px
+   minimum width costs them nothing a person can see - the label stays where it was, centred in a slightly wider pill -
+   and the rows that hold them are checked for overflow at 320px in tests/round8387w4-badges-and-narrow-chips.browser.cjs.
+   The library scope chips need !important because the page sets their min-width inline (39px on "All", measured), so a
+   plain rule loses to the style attribute; every other chip here takes the plain rule. */
+.badge-chip { min-height: 44px; }
+#acPrev, #acNext { min-width: 44px; min-height: 44px; }
+#libScope .chip { min-width: 44px !important; }
+#autoBkChips296 .chip { min-width: 44px; }
+</style>
 </body>
           </html>
