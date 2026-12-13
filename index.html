@@ -9522,6 +9522,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!ea || !eb) return 0;
     return (ea.compareDocumentPosition(eb) & 4) ? -1 : 1;
   }
+  // Round 8994: the card under a list names the filters now, so the line above the lists does not say the
+  // same fact again in different words. One sentence about one fact per screen.
+  function filterCardSpeaks8994() {
+    return [[lib.favs, favEmptyMsg5608], [lib.later, laterEmptyMsg], [lib.hist, histEmptyMsg5607]].some(function (pr8994) {
+      var txt = pr8994[1]();
+      return !!txt && txt.indexOf(T("No saved videos match these filters: ")) === 0;
+    });
+  }
   function filterSentence8993(rows, active) {
     var names = filterNames8993(rows, active.slice().sort(chipOrder8993));
     var list = names.length > 1 ? names.slice(0, -1).join(", ") + T(" and ") + names[names.length - 1] : names[0];
@@ -18632,7 +18640,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var tagMiss8974 = (q && !shown) ? libTagMissHint8974(q) : "";
     var sq5636 = q ? sqParse259(q) : null;
     var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" matching rows.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T((deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? "Nothing matches while these filters are on." : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word.")))))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
+    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + T(" matching rows.") + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T((deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? (filterCardSpeaks8994() ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word.")))))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
     qfHid5634Last = qfHid5634;
     qfHidAny5673Last = qfHidAny5673;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
