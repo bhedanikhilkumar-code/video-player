@@ -483,3 +483,15 @@ in both themes, deck card after round 9524 rgba(31,26,28,.12) light and rgba(255
 
 Why it matters: any round that "matches the app's glass edge" on a light-mode white surface by copying
 rgba(255,255,255,.48) is deleting a border, not matching one. That white line reads on the player's dark surfaces.
+
+## Pin the target, not the resting position, when the layout settles late
+
+Round 9526's first test read the card's position on screen after a fixed wait, and it failed and passed on the same
+code: the finder's jump scrolls at once, but a section that builds its content on the way open keeps moving the card
+afterwards - measured, the page was already at the right offset while the card came down from 7608px to 11px over
+about a second and a half. A pixel read at a fixed time measures the layout settling, not the jump.
+
+What the jump does say, and what the test pins now: it puts vp-find-flash on the element it landed on, 80ms after the
+pick, and clears it 2400ms later. That is the target itself, so the assertion is "the card flashed, its section did
+not" - which is also the only way to tell a jump to the card from a jump to the section holding it. When a jump or a
+navigation moves something, assert the thing it chose, not where the page happened to be when you looked.
