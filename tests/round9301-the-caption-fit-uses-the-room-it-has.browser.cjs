@@ -8,6 +8,11 @@
 //
 // Four steps up from the estimate now find the largest size that still fits. The bar must use most of its limit and
 // never exceed it.
+//
+// The lesson, for the next fit written anywhere in this app: an estimate that ignores the fixed parts of a box - the
+// padding, the border, the line-height floor - will always undershoot, and a test that only asks "does it fit" cannot
+// see it. Assert how much of the allowance is actually used, not only that the allowance is not exceeded. That is why
+// this test's second assertion is 85% of the limit rather than 100% of it.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
