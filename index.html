@@ -3673,7 +3673,12 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         if (!bv || !lv) return;
         function paintLocal9399() {
           var nm = (lv.dataset && lv.dataset.fileName276) || "";
-          if (nm && (lv.currentSrc || lv.src)) bv.textContent = window.T("Your file: {name}").replace("{name}", nm);
+          // Round 9400 (w2): unloading the file - the selection row's Remove, or Close - clears the name and the source,
+          // and this line went on naming the file as if it were still playing. The empty sentence comes back with it.
+          // The name in the dataset is the authority: it is set when a file is opened and deleted when it is unloaded,
+          // while currentSrc can still hold the old address at the moment emptied fires.
+          if (nm) bv.textContent = window.T("Your file: {name}").replace("{name}", nm);
+          else bv.textContent = window.T("No video selected yet. Load one above.");
         }
         lv.addEventListener("loadstart", paintLocal9399);
         lv.addEventListener("emptied", paintLocal9399);
