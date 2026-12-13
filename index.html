@@ -12297,6 +12297,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (drift300 && window.__vpAmb270 && window.__vpAmb270.startAs) {
       if (window.__vpAmb270.playing()) window.__vpAmb270.stop(false);
       if (window.__vpAmb270.startAs(drift300, 30)) {
+        // Round 9018: recorded so the sleep card's own chips know this sound is theirs to change.
+        window.__vpDriftTimer9018 = Date.now();
         var dName300 = drift300 === "rain" ? T("Rain") : drift300 === "ocean" ? T("Ocean") : T("White noise");
         toast(T("Drift-off sound: {name} for 30 minutes.").replace("{name}", dName300));
       }
@@ -12579,7 +12581,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var sleepAfterChips300 = $("sleepAfterChips300"), sleepAfterHint300 = $("sleepAfterHint300");
   if (sleepAfterChips300) [["", "Off"], ["rain", "Rain"], ["ocean", "Ocean"], ["white", "White noise"]].forEach(function (o) {
     var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.k = o[0]; b.dataset.n = o[1];
-    b.addEventListener("click", function () { prefs.sleepAfter300 = o[0]; savePrefs(); sleepAfterRender300(); });
+    b.addEventListener("click", function () {
+      prefs.sleepAfter300 = o[0]; savePrefs(); sleepAfterRender300();
+      // Round 9018: a chip picked while the timer's drift sound is already playing changed only the next
+      // timer's choice - Off left the sound running, and a different sound left the old one playing under a
+      // card that showed the new one chosen. The choice applies to the sound that is playing now, within
+      // the thirty minutes the timer asked for. A sound the person started from the sound panel is left
+      // alone: only the timer's own sound is recorded here (see the end of the timer below).
+      var startedAt = window.__vpDriftTimer9018 || 0;
+      if (startedAt && Date.now() - startedAt < 31 * 60000 && window.__vpAmb270 && window.__vpAmb270.playing()) {
+        if (!o[0]) { window.__vpAmb270.stop(true); window.__vpDriftTimer9018 = 0; }
+        else { window.__vpAmb270.stop(false); window.__vpAmb270.startAs(o[0], 30); }
+      }
+    });
     sleepAfterChips300.appendChild(b);
   });
   function sleepAfterRender300() {
