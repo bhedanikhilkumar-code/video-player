@@ -10,6 +10,16 @@
 // merged at runtime counts as rows. That took the count from 260 to 228, and the die glyph's T() wrapper is gone
 // with it: it is not a sentence, so it never goes through the translator.
 //
+// Five ways a row gets written, each one invisible to the measurement before it - the app never changed once while
+// this count fell from 261 to 0:
+//   1. a string inside a comment line is not a call site;
+//   2. the leading literal of a concatenation (T("🎲 " + x)) is not a key - only a literal that is the whole
+//      argument of T(...) is looked up;
+//   3. keys of a local table merged into TR_MSG at runtime (Object.keys(t).forEach(k => TR_MSG[k] = t[k]));
+//   4. rows written with single quotes ('Balance': [...]) as well as double quotes;
+//   5. rows added through window.vpTrAdd({...}), which is Object.assign(TR_MSG, o).
+// If a sixth way appears, the count will jump up again and the fix belongs here, not in a batch of rows.
+//
 // The guard compares the two sets in both directions:
 //   - every T() call-site string with no row must be on the exception list, and
 //   - every string on the exception list must still have no row.
