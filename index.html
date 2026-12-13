@@ -51703,6 +51703,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Clear {k}": ["\u0939\u091F\u093E\u090F\u0902 {k}", "\u0A95\u0ABE\u0AA2\u0ACB {k}"],
     "Tap again to clear": ["\u0939\u091f\u093e\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092b\u093f\u0930 \u091f\u0948\u092a \u0915\u0930\u0947\u0902", "\u0a95\u0abe\u0aa2\u0ab5\u0abe \u0aab\u0ac0 \u0a9f\u0ac7\u0aaa \u0a95\u0ab0\u0acb"],
     "Cleared - reloading\u2026": ["\u0939\u091f\u093e \u0926\u093f\u092f\u093e - \u0930\u0940\u0932\u094b\u0921 \u0939\u094b \u0930\u0939\u093e\u2026", "\u0a95\u0abe\u0aa2\u0ac0 \u0aa8\u0abe\u0a96\u0ac0 - \u0ab0\u0ac0\u0ab2\u0acb\u0aa1 \u0aa5\u0a88 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82\u2026"],
+    "entry": ["\u090f\u0902\u091f\u094d\u0930\u0940", "\u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0"],
+    "entries": ["\u090f\u0902\u091f\u094d\u0930\u0940", "\u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0"],
     "more entries": ["\u0914\u0930 \u090f\u0902\u091f\u094d\u0930\u0940", "\u0ab5\u0aa7\u0ac1 \u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0"],
     "Nothing stored yet.": ["\u0905\u092d\u0940 \u0915\u0941\u091b \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u0948.", "\u0ab9\u0a9c\u0ac0 \u0a95\u0a82\u0a88 \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0ac1\u0a82 \u0aa8\u0aa5\u0ac0."]
   });
@@ -51725,6 +51727,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + " KB";
     };
     function fmtB298(chars) { return window.__vpSize9485(chars); }
+    // Round 9488 (w2): the card listed the eight biggest entries and said nothing about the whole - a person
+    // opening Settings to find out how much this app is holding had to add the column up themselves, and the count
+    // of what is stored at all never appeared. The summary carries both now, in the same size shape as the column.
     function paint298s() {
       if (sum) sum.textContent = T("Manage app storage");
       if (hint) hint.textContent = T("The biggest entries, biggest first. Clearing is permanent - export a backup first.");
@@ -51738,6 +51743,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         }
       } catch (e) {}
       items.sort(function (a, b) { return b[1] - a[1]; });
+      if (sum) sum.textContent = T("Manage app storage") + (items.length ? " \u00b7 " + items.length + " " + T(items.length === 1 ? "entry" : "entries") + " \u00b7 " + window.__vpSize9485(total) : "");
       if (!items.length) { var p0 = document.createElement("p"); p0.className = "hint"; p0.textContent = T("Nothing stored yet."); rows.appendChild(p0); return; }
       items.slice(0, 8).forEach(function (it) {
         // Round 9463 (w2): the row was a wrapping flex line, so a name, key and size wider than the card pushed
