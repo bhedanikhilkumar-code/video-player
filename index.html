@@ -4822,6 +4822,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "The queue is full (20 items). Remove an item to make room.": ["कतार भर गई (20 आइटम). जगह बनाने के लिए कोई आइटम हटाएं.", "કતાર ભરાઈ ગઈ (20 આઇટમ). જગ્યા કરવા માટે કોઈ આઇટમ કાઢો."],
    "Waiting": ["इंतज़ार में", "રાહમાં"],
    "Save": ["सेव", "સેવ"],
+   "Save link may have expired. Check Save to try it.": ["सेव लिंक की अवधि शायद समाप्त हो गई है। जाँचने के लिए सेव दबाएँ।", "સેવ લિંક કદાચ સમાપ્ત થઈ ગઈ છે. તપાસવા માટે સેવ દબાવો."],
+   "Save link is no longer available. Download again from this row.": ["सेव लिंक अब उपलब्ध नहीं है। इसी पंक्ति से फिर डाउनलोड करें।", "સેવ લિંક હવે ઉપલબ્ધ નથી. આ જ પંક્તિમાંથી ફરી ડાઉનલોડ કરો."],
+   "Could not check the Save link. Try Save again.": ["सेव लिंक की जाँच नहीं हो सकी। फिर सेव दबाएँ।", "સેવ લિંક તપાસી શકાઈ નહીં. ફરી સેવ દબાવો."],
+   "Checking Save link…": ["सेव लिंक की जाँच हो रही है…", "સેવ લિંક તપાસી રહ્યા છીએ…"],
+   "Download again": ["फिर डाउनलोड करें", "ફરી ડાઉનલોડ કરો"],
    "Paste is not available in this browser. Paste the link yourself.": ["इस ब्राउज़र में पेस्ट उपलब्ध नहीं. लिंक खुद पेस्ट करें.", "આ બ્રાઉઝરમાં પેસ્ટ ઉપલબ્ધ નથી. લિંક જાતે પેસ્ટ કરો."],
    "Clipboard permission was denied. Paste the link yourself.": ["क्लिपबोर्ड की इजाज़त नहीं मिली. लिंक खुद पेस्ट करें.", "ક્લિપબોર્ડની મંજૂરી ન મળી. લિંક જાતે પેસ્ટ કરો."],
    "Copied": ["कॉपी हुआ", "કોપી થયું"],
@@ -72823,9 +72828,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // user tap Retry. Now the start request retries by itself a few times with growing
   // pauses, and the poll loop tolerates a longer blip, while the status line says what
   // is happening. Giving up still shows the same error and Retry chip as before.
-  function runTask(body, onProg, onWake) {
+  function runTask(body, onProg, onWake, onPost) {
     var tries = 0;
     function post() {
+      if (onPost) onPost();
       return api("/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
         .catch(function (e) {
           if (++tries > 3) throw e;
@@ -72990,6 +72996,52 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     urlIn.setRangeText(t, urlIn.selectionStart, urlIn.selectionEnd, "end");
   });
   function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } }
+  // Round 8878: the server ages files from task creation, not from completion. The local
+  // clock only changes the label; the file route answers whether this copy is still there.
+  var saveAgeTimer8878 = 0, saveTTL8878 = 15 * 60 * 1000;
+  function saveAgePaint8878() {
+    clearTimeout(saveAgeTimer8878);
+    var now = Date.now(), next = Infinity;
+    Q.forEach(function (it) {
+      if (it.status !== "done" || !it.started8878 || !it._saveAge8878) return;
+      var left = it.started8878 + saveTTL8878 - now;
+      it._saveAge8878.textContent = left <= 0 && !it.saveState8878 ? " " + T("Save link may have expired. Check Save to try it.") : "";
+      if (left > 0) next = Math.min(next, left);
+    });
+    if (isFinite(next)) saveAgeTimer8878 = setTimeout(saveAgePaint8878, next);
+  }
+  window.addEventListener("focus", saveAgePaint8878);
+  document.addEventListener("visibilitychange", saveAgePaint8878);
+  function saveQueued8878(it) {
+    if (it.saveState8878 === "checking" || it.saveState8878 === "gone") return;
+    var url = it.file, c = new AbortController(), timer = setTimeout(function () { c.abort(); }, 12000);
+    it.saveState8878 = "checking"; qRender();
+    fetch(url, { method: "HEAD", cache: "no-store", redirect: "error", signal: c.signal }).then(function (response) {
+      if (Q.indexOf(it) < 0 || it.file !== url) return;
+      if (response.status === 404 || response.status === 410) { it.saveState8878 = "gone"; return; }
+      if (!response.ok) throw new Error("Save link check failed");
+      it.saveState8878 = "";
+      clearTimeout(timer); timer = setTimeout(function () { c.abort(); }, 180000);
+      // The bytes come through this page and are handed to the browser's own downloader, so a
+      // file that disappears between the check and the download cannot replace the app.
+      return fetch(url, { cache: "no-store", signal: c.signal }).then(function (file) {
+        if (file.status === 404 || file.status === 410) { it.saveState8878 = "gone"; return; }
+        if (!file.ok) throw new Error("Save download failed");
+        return file.blob();
+      }).then(function (blob) {
+        if (Q.indexOf(it) < 0 || it.file !== url) return;
+        var href = URL.createObjectURL(blob), link = document.createElement("a");
+        link.href = href; link.download = it.name || ""; link.rel = "noopener";
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(function () { URL.revokeObjectURL(href); }, 60000);
+      });
+    }).catch(function () {
+      if (Q.indexOf(it) >= 0 && it.file === url) it.saveState8878 = "retry";
+    }).finally(function () {
+      clearTimeout(timer);
+      if (Q.indexOf(it) >= 0 && it.file === url) qRender();
+    });
+  }
   function qRender() {
     qWrap.hidden = !Q.length; qEl.innerHTML = "";
     Q.forEach(function (it) {
@@ -72998,14 +73050,29 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       var st = document.createElement("span"); st.className = "st";
       if (it.status === "waiting") st.textContent = T("Waiting");
       else if (it.status === "running") st.textContent = T("Downloading ") + (it.progress || 0) + "%";
-      else if (it.status === "done") { var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; a.textContent = T("Save"); st.appendChild(a); }
+      else if (it.status === "done") {
+        it._saveAge8878 = null;
+        if (it.saveState8878 === "gone") st.textContent = T("Save link is no longer available. Download again from this row.");
+        else if (it.saveState8878 === "checking") st.textContent = T("Checking Save link…");
+        else {
+          var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; a.textContent = T("Save");
+          a.addEventListener("click", function (e) { e.preventDefault(); saveQueued8878(it); }); st.appendChild(a);
+          var age = document.createElement("span"); it._saveAge8878 = age; st.appendChild(age);
+          if (it.saveState8878 === "retry") st.appendChild(document.createTextNode(" " + T("Could not check the Save link. Try Save again.")));
+        }
+      }
       else { st.className = "st err"; st.textContent = T(it.err || "Failed"); }
       it._st = st;
       var right = document.createElement("span"); right.className = "row"; right.style.gap = "8px"; right.appendChild(st);
       if (it.status === "error") { var rb = document.createElement("button"); rb.className = "chip"; rb.type = "button"; rb.textContent = T("Retry"); rb.addEventListener("click", function () { it.status = "waiting"; it.err = ""; qRender(); qNext(); }); right.appendChild(rb); }
+      if (it.status === "done" && it.saveState8878 === "gone") {
+        var again = document.createElement("button"); again.className = "chip"; again.type = "button"; again.textContent = T("Download again");
+        again.addEventListener("click", function () { it.status = "waiting"; it.file = ""; it.saveState8878 = ""; if (!qNext()) qRender(); }); right.appendChild(again);
+      }
       if (it.status !== "running") { var xb = document.createElement("button"); xb.className = "chip"; xb.type = "button"; xb.textContent = "x"; xb.setAttribute("aria-label", T("Remove from queue")); xb.addEventListener("click", function () { Q = Q.filter(function (q) { return q !== it; }); qRender(); }); right.appendChild(xb); }
       li.appendChild(l); li.appendChild(right); qEl.appendChild(li);
     });
+    saveAgePaint8878();
     qRetryRender();
     if (typeof qClearFinRender === "function") qClearFinRender();
     if (typeof qCopyRender === "function") qCopyRender();
@@ -73027,7 +73094,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // Round 204 fix: progress ticks rebuilt the whole queue list many times a second - churning
     // the DOM, dropping keyboard focus and re-reading every row to screen-reader users. Now only
     // the running row's status text updates between full renders (state changes still render fully).
-    runTask(it.body, function (p) { it.progress = p; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = T("Downloading ") + p + "%"; else qRender(); }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }).then(function (s) {
+    runTask(it.body, function (p) { it.progress = p; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = T("Downloading ") + p + "%"; else qRender(); }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); }).then(function (s) {
       it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done");
       histAdd({ url: it.body.url, title: it.title || hostOf(it.body.url), kind: it.body.kind, t: Date.now() });
       var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; document.body.appendChild(a); a.click(); a.remove();
