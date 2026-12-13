@@ -5524,6 +5524,22 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // after the next press, so a person asking three questions about the same file read three answers to the
       // previous question. A note of the same kind as the one on screen now replaces it in place and restarts its
       // time. A note carrying a live Undo is still never cut, and a note of another kind still waits its turn.
+      // Round 9062 (w7): a note that answers something the person just picked takes the line at once,
+      // even while another note is showing. Round 8406's finder explanation ("This one needs a saved
+      // playlist...") was raised and never seen: the Low-end offer held the line for its full six to
+      // twelve seconds and the answer queued behind it, so the pick read as silence. Round 3287 still
+      // holds - an offer fired on a timer waits a showing note out, and a note is never lost before it
+      // is read - so the note that was cut is set aside and put back on the line, its own nodes untouched
+      // so its buttons keep the listeners they were given, once the answer has had its time. A note
+      // carrying a live Undo is still never cut; the offer's own action chip is classed vp-offer, so it
+      // is not mistaken for one.
+      if (window.__vpPickAnswer9062 && !toastEl.querySelector(".vp-undo:not(.vp-offer)")) {
+        var held9062 = Array.prototype.slice.call(toastEl.childNodes);
+        var heldMs9062 = ms || 2200;
+        toastPaint9263(msg, ms, keep, kind);
+        setTimeout(function () { toastRestore9062(held9062); }, heldMs9062);
+        return;
+      }
       if (kind && kind === toastKind9263) { toastPaint9263(msg, ms, keep, kind); return; }
       toastQueue9263.push({ msg: msg, ms: ms, keep: keep, kind: kind });
       while (toastQueue9263.length > TOAST_CAP9263) toastDropOldest9263();
@@ -5537,6 +5553,21 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     toastPaint9263(n.msg, n.ms, n.keep, n.kind);
   }
   var toastKind9263 = "", toastHasUndo9263 = false;
+  // Round 9062 (w7): the note a pick cut, put back once the answer has had the line. It comes back only
+  // when nothing else has taken the line or is waiting for it, so a restore never jumps a queue.
+  function toastRestore9062(nodes) {
+    if (!toastEl || !nodes || !nodes.length) return;
+    if (toastEl.classList.contains("show")) return;
+    if (toastQueue9263.length) return;
+    while (toastEl.firstChild) toastEl.removeChild(toastEl.firstChild);
+    for (var i = 0; i < nodes.length; i++) toastEl.appendChild(nodes[i]);
+    var backMs9062 = 6000;
+    toastEl.style.setProperty("--tms", backMs9062 + "ms");
+    toastEl.classList.add("show");
+    toastEl.classList.remove("vp-drain"); void toastEl.offsetWidth; toastEl.classList.add("vp-drain");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast3449, backMs9062);
+  }
   function toastPaint9263(msg, ms, keep, kind) {
     if (!msg) return;
     toastKind9263 = kind || "";
@@ -85167,7 +85198,12 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     var it = shown[i]; if (!it) return;
     if (!it.noRec) writeRec(it.label);
     close();
-    try { it.run(); } catch (e) {}
+    // Round 9062 (w7): while a pick is being handled, the note it raises takes the line instead of
+    // queueing behind whatever is showing (round 8406: the finder's explanation was raised and never
+    // seen while the Low-end offer held the line). Set for the run only, and read by the toast through
+    // window so there is one reader both closures see.
+    window.__vpPickAnswer9062 = true;
+    try { it.run(); } catch (e) {} finally { window.__vpPickAnswer9062 = false; }
     if (it.en && it.key && it.key.indexOf("feat:") === 0 && window.__vpWnewUse3285) {
       try { window.__vpWnewUse3285(it.en, it.key.slice(5)); } catch (e) {}
     }
