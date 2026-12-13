@@ -75066,6 +75066,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         .map(function (it) { return { body: it.body, title: it.title || "" }; });
       if (keep.length) localStorage.setItem(qKey922, JSON.stringify(keep));
       else localStorage.removeItem(qKey922);
+      // Round 923: the came-back sentence describes rows that are still waiting, so it goes when they do -
+      // otherwise a person who removes them all is still told they are waiting.
+      if (!keep.length && qCameBack922) { qCameBack922 = 0; if (!busy && !errEl.textContent) statusEl.textContent = T(DEF_DL_STATUS); }
     } catch (e922) {}
   }
   function qRestore922() {
@@ -75120,6 +75123,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (qRun) return;
     var it = null; for (var i = 0; i < Q.length; i++) if (Q[i].status === "waiting") { it = Q[i]; break; }
     if (!it) return;
+    // Round 923: the queue is moving again, so nothing is waiting to be started and the came-back sentence
+    // must not come back on the next language pass.
+    qCameBack922 = 0;
     qRun = true; it.status = "running"; it.progress = 0; qRender(); queueLine9061();
     // Round 204 fix: progress ticks rebuilt the whole queue list many times a second - churning
     // the DOM, dropping keyboard focus and re-reading every row to screen-reader users. Now only
