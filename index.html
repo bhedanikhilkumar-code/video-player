@@ -60423,7 +60423,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var inputs = [$("ivWork419"), $("ivRest419"), $("ivPrepare419"), $("ivRounds419")];
     var plan = null, running = false, base = 0, began = 0, timer = null, index = -1, audio = null, totalRounds = 0;
     function elapsed() { return base + (running ? Math.max(0, Date.now() - began) : 0); }
-    function fmt(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60).toString().padStart(2, "0") + ":" + (s % 60).toString().padStart(2, "0"); }
+    // Round 9483 (w2): the interval face printed minutes and seconds with no hour field, so a one-hour interval
+    // read "60:00" while the countdown timer in the next card read "1:00:00" for the same span. It follows the
+    // countdown's shape now - the same zero-padded mm:ss under an hour, with the hour in front above it.
+    function fmt(ms) {
+      var s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+      return (h > 0 ? h + ":" + (m < 10 ? "0" : "") + m : (m < 10 ? "0" : "") + m) + ":" + (ss < 10 ? "0" : "") + ss;
+    }
     function unlockSound() { if (!$("ivSound419").checked) return; try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") { var p = audio.resume(); if (p && p.catch) p.catch(function () {}); } } catch (e) {} }
     function cue(done) { if (!$("ivSound419").checked || !audio || audio.state !== "running" || document.hidden) return; try { var o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = done ? 1046 : 784; g.gain.setValueAtTime(0.16, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.3); o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.32); o.onended = function () { o.disconnect(); g.disconnect(); }; } catch (e) {} }
     function stopTick() { if (timer) clearInterval(timer); timer = null; }
@@ -65011,7 +65017,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (document.readyState === "complete" || document.readyState === "interactive") { place(); render(); } else window.addEventListener("DOMContentLoaded", function () { place(); render(); });
     var H = function (id) { return document.getElementById(id); };
     function readMap(k) { try { var m = JSON.parse(localStorage.getItem(k) || "{}"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
-    function fmt(t) { t = Math.max(0, Math.floor(t)); var m = Math.floor(t / 60), s = t % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
+    // Round 9483 (w2): "Continue from 60:00" for a video left at the hour mark, beside rows that say "1:00:00".
+    function fmt(t) {
+      if (typeof window.__vpClock8816 === "function") return window.__vpClock8816(Math.max(0, t || 0), false);
+      t = Math.max(0, Math.floor(t)); var m = Math.floor(t / 60), s = t % 60; return m + ":" + (s < 10 ? "0" : "") + s;
+    }
     function handleFor(name) {
       if (!window.indexedDB) return Promise.resolve(null);
       return new Promise(function (res) {
@@ -65264,7 +65274,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     btn2.type = "button"; btn2.className = "chip"; btn2.id = "rswBtn506";
     fxRow2.appendChild(btn2);
     var bg = null, sel = 0, focusBefore508 = null;
-    function fmt2(t) { t = Math.max(0, Math.floor(t || 0)); var m = Math.floor(t / 60), s = t % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
+    // Round 9483 (w2): this is the "Continue 1:02:30" line in the resume sheet, a position like any other, but it
+    // printed m:ss only - a video left at the hour mark said "Continue 60:00" beside a library row saying "1:00:00".
+    function fmt2(t) {
+      if (typeof window.__vpClock8816 === "function") return window.__vpClock8816(Math.max(0, t || 0), false);
+      t = Math.max(0, Math.floor(t || 0)); var m = Math.floor(t / 60), s = t % 60; return m + ":" + (s < 10 ? "0" : "") + s;
+    }
     function items() {
       var out = [], seen = {};
       (lib.hist || []).forEach(function (x) {
@@ -73900,7 +73915,14 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     return p.reduce(function (a, x) { return a * 60 + x; }, 0);
   }
   function mb(n) { return n ? " (~" + (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + " MB)" : ""; }
-  function dur(s) { if (!s) return ""; s = Math.round(s); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  // Round 9483 (w2): a download's length printed m:ss with no hour field, so a two-hour file read "120:00" on the
+  // download card while every other length in the app reads "2:00:00". It asks the shared clock, keeping this
+  // shape as the fallback for a first paint before that block has run.
+  function dur(s) {
+    if (!s) return "";
+    if (typeof window.__vpClock8816 === "function") return window.__vpClock8816(Math.max(0, s), false);
+    s = Math.round(s); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+  }
 
   function warm() { if (warmed) return; warmed = true; try { fetch(API + "/health", { mode: "no-cors" }).catch(function () { warmed = false; }); } catch (e) { warmed = false; } }
   urlIn.addEventListener("focus", warm);
@@ -90859,6 +90881,11 @@ section.collapsible .note>:first-child{padding-right:42px}
   function paintExit() { if (exit) exit.textContent = T("\u21a9 Back to the page"); }
   var hint7598 = null, hintTimer7598 = 0;
   function clock7598(s) {
+    // Round 9483 (w2): the landscape stage's seek hint was the last position readout still printing m:ss with no
+    // hour field, so a film past the hour read "123:45 / 130:00" here while the same file read "2:03:45" in the
+    // main player and in the loop card. Round 8816 made one hour-aware clock for the loop card's surfaces; this
+    // asks for it, with the old shape kept as the fallback for a first paint before that block has run.
+    if (typeof window.__vpClock8816 === "function") return window.__vpClock8816(Math.max(0, s || 0), false);
     s = Math.max(0, Math.round(s || 0));
     var m = Math.floor(s / 60), r = s % 60;
     return m + ":" + (r < 10 ? "0" : "") + r;
