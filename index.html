@@ -51743,7 +51743,23 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         }
       } catch (e) {}
       items.sort(function (a, b) { return b[1] - a[1]; });
-      if (sum) sum.textContent = T("Manage app storage") + (items.length ? " \u00b7 " + items.length + " " + T(items.length === 1 ? "entry" : "entries") + " \u00b7 " + window.__vpSize9485(total) : "");
+      // Round 9489 (w2): at phone width the separator before the size dangled at the line break - "8 entries ·" then
+      // "7.8 KB" alone - and a dot at the end of a line reads like a cut-off list. The count and the size are one
+      // unit in brackets now, and the unit wraps whole rather than splitting at its own dot.
+      if (sum) {
+        // The title and the count have to sit in one line of text, or the flex row gives the title a narrow column
+        // and splits "Manage app storage" in half while the count sits beside it.
+        sum.textContent = "";
+        var head298 = document.createElement("span");
+        head298.appendChild(document.createTextNode(T("Manage app storage")));
+        if (items.length) {
+          var tail298 = document.createElement("span");
+          tail298.style.whiteSpace = "nowrap";
+          tail298.textContent = " (" + items.length + " " + T(items.length === 1 ? "entry" : "entries") + " \u00b7 " + window.__vpSize9485(total) + ")";
+          head298.appendChild(tail298);
+        }
+        sum.appendChild(head298);
+      }
       if (!items.length) { var p0 = document.createElement("p"); p0.className = "hint"; p0.textContent = T("Nothing stored yet."); rows.appendChild(p0); return; }
       items.slice(0, 8).forEach(function (it) {
         // Round 9463 (w2): the row was a wrapping flex line, so a name, key and size wider than the card pushed
