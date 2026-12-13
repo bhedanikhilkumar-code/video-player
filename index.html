@@ -3158,7 +3158,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
     <div class="row head-actions"><button class="chip" id="installBtn" type="button" aria-label="Install app" hidden><span class="install-label">Install app</span></button><button class="chip" id="simpleModeBtn" type="button" aria-pressed="false">Simple mode: off</button><button class="chip" id="carBtn287" type="button" aria-pressed="false">🚗 Car mode: off</button><button class="chip" id="langBtn" type="button" aria-label="Switch language">हिंदी</button><button class="chip" id="themeBtn" type="button" aria-label="Change theme">Theme: Auto</button></div>
   </header>
 
-  <div class="nav-caption"><span>YOUR WORKSPACE</span><button class="chip sec-all-btn" id="secAllBtn" type="button">Collapse all</button><span>Swipe to explore &rarr;</span></div>
+  <div class="nav-caption"><span>YOUR WORKSPACE</span><button class="chip sec-all-btn" id="secAllBtn" type="button">Collapse all</button><span>Scroll to explore &rarr;</span></div>
   <div class="feat-nav feat-band" id="featBand"><nav class="feat-scroll" id="featNav" aria-label="All features">
     <a class="feat" href="#link">Link</a>
     <a class="feat" href="#player">Player</a>
@@ -25641,7 +25641,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#installBtn .install-label", "Install app", "ऐप इंस्टॉल करें"],
     ["footer", "Paste a link, queue a few videos, and watch them your way.", "लिंक पेस्ट करें, कुछ वीडियो कतार में डालें और अपने तरीके से देखें."],
     [".nav-caption span:first-child", "YOUR WORKSPACE", "आपका वर्कस्पेस"],
-    [".nav-caption span:last-child", "Swipe to explore →", "देखने के लिए स्वाइप करें →"],
+    [".nav-caption span:last-child", "Scroll to explore →", "देखने के लिए स्क्रॉल करें →"],
     [".dl-more summary", "About downloads", "डाउनलोड के बारे में"],
     [".dl-more p", "The server is on a free plan, so the first request can take up to a minute. Some sites (such as Vimeo and Facebook) block free servers. Only download content you have the right to download.", "सर्वर फ्री प्लान पर है, इसलिए पहला रिक्वेस्ट एक मिनट तक ले सकता है. कुछ साइटें (जैसे Vimeo और Facebook) फ्री सर्वर को रोकती हैं. सिर्फ वही कंटेंट डाउनलोड करें जिसका हक आपके पास है."],
     ["#aboutNoteTitle", "Good to know", "जानना ज़रूरी"],
@@ -26272,7 +26272,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#installBtn .install-label": "એપ ઇન્સ્ટોલ કરો",
  "footer": "લિંક પેસ્ટ કરો, થોડા વીડિયો કતારમાં નાખો અને તમારી રીતે જુઓ.",
  ".nav-caption span:first-child": "તમારું વર્કસ્પેસ",
- ".nav-caption span:last-child": "જોવા સ્વાઇપ કરો →",
+ ".nav-caption span:last-child": "જોવા સ્ક્રોલ કરો →",
  ".dl-more summary": "ડાઉનલોડ વિશે",
  ".dl-more p": "સર્વર ફ્રી પ્લાન પર છે, એટલે પહેલી વિનંતી એક મિનિટ લઈ શકે. કેટલીક સાઇટ્સ (જેમ કે Vimeo અને Facebook) ફ્રી સર્વરને રોકે છે. ફક્ત એ જ કન્ટેન્ટ ડાઉનલોડ કરો જેનો અધિકાર તમારી પાસે છે.",
  "#aboutNoteTitle": "જાણવા જેવું",
@@ -90737,6 +90737,22 @@ section.collapsible .note>:first-child{padding-right:42px}
   if (window.ResizeObserver) new ResizeObserver(mark).observe(nav);
   mark();
   setTimeout(mark, 400);
+  // Round 9494 (w2): at desktop width the strip is 1869px of links in a 1132px box with its scrollbar
+  // hidden, and a plain wheel over it scrolled the page instead - so 737px of links, from Downloader to
+  // Help, could not be reached with a mouse at all. The caption under it said "Swipe to explore", which a
+  // laptop cannot do. A vertical wheel over the strip now moves the strip while it has somewhere to go,
+  // and once it is at either end the page scrolls as it always did.
+  nav.addEventListener("wheel", function (e) {
+    if (e.ctrlKey || e.metaKey) return;
+    var max = nav.scrollWidth - nav.clientWidth;
+    if (max < 3) return;
+    var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (!d) return;
+    var next = Math.max(0, Math.min(max, nav.scrollLeft + d));
+    if (Math.round(next) === Math.round(nav.scrollLeft)) return;
+    nav.scrollLeft = next;
+    e.preventDefault();
+  }, { passive: false });
 })();
 </script>
 <style id="headfade-3363">
