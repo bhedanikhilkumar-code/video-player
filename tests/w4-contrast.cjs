@@ -44,4 +44,11 @@ function scoreRect(img, rect) {
   return { ratio: Math.round(best * 100) / 100, bg, ink, coverage: 1 - bgN / ((x1 - x0) * (y1 - y0)) };
 }
 const isLarge = (fs, fw) => fs >= 24 || (fs >= 18.66 && fw >= 700);
-module.exports = { decodePNG, lum, ratio, scoreRect, isLarge };
+// Does the point under a text rect land on that element's own paint?
+//
+// A rect only shows its own text when the point under its centre lands on the element or on something inside it.
+// A chip scrolled out of an overflow-x row still reports a rect, its text is clipped away, and the point under it
+// lands on the row - an ancestor, which contains the chip. A capture that accepted an ancestor scored the
+// neighbour's antialiased edge as the chip's text and reported 1.54:1 on a pair that is really 7.05:1.
+const ownPaint = (hitIsSelf, hitIsAncestor) => !!hitIsSelf && !(hitIsAncestor && !hitIsSelf);
+module.exports = { decodePNG, lum, ratio, scoreRect, isLarge, ownPaint };
