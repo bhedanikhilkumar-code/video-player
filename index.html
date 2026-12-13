@@ -9530,6 +9530,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var read8995 = function (k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } };
     var lensort8995 = read8995("vp-lensort5645.v1"), favdir8995 = read8995("vp-favdir5655.v1"), stats8995 = read8995("vp-stats.v1");
     var rate8995 = read8995("vp-rate.v1");
+    var ldir8995 = read8995("vp-ldir5655.v1"), hsort8995 = read8995("vp-hsort5654.v1");
+    var raw8995 = function (k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+    var lsort8995 = raw8995("vp-latersort.v1"), histsort8995 = raw8995("vp-histsort.v1");
     var rated8995 = function (id) { var v = rate8995 ? rate8995[id] : 0; return typeof v === "number" && v > 0; };
     var playsOf8995 = function (id) { var v = stats8995 && stats8995.videos && stats8995.videos[id]; return v && v.plays ? v.plays : 0; };
     var lenOn8995 = function (v) { return v === "short" || v === "long"; };
@@ -9540,11 +9543,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         kind: lenOn8995(lensort8995.fav) ? "len" : (playsOn8995(favdir8995.plays) ? "plays" : (rateOn8995(favdir8995.rate) ? "rate" : "")),
         unplaced: function (r) { return !(queueRowDur(r.id) > 0); }, unplacedPlays: function (r) { return !(playsOf8995(r.id) > 0); }, unplacedRate: function (r) { return !rated8995(r.id); } },
       { id: "laterLenSay8995", for: "lhLater", view: laterView,
-        kind: lenOn8995(lensort8995.later) ? "len" : "",
-        unplaced: function (r) { return !(queueRowDur(r.id) > 0); }, unplacedPlays: function (r) { return !(playsOf8995(r.id) > 0); } },
+        kind: lenOn8995(lensort8995.later) ? "len" : (playsOn8995(ldir8995.plays) ? "plays" : (lsort8995 === "rate" ? "rate" : "")),
+        unplaced: function (r) { return !(queueRowDur(r.id) > 0); }, unplacedPlays: function (r) { return !(playsOf8995(r.id) > 0); }, unplacedRate: function (r) { return !rated8995(r.id); } },
       { id: "histLenSay8995", for: "lhHist", view: histView,
-        kind: lenOn8995(lensort8995.hist) ? "len" : "",
-        unplaced: function (r) { return !(queueRowDur(r.id) > 0); }, unplacedPlays: function (r) { return !(playsOf8995(r.id) > 0); } }
+        kind: lenOn8995(lensort8995.hist) ? "len" : (playsOn8995(hsort8995.plays) ? "plays" : (histsort8995 === "rate" ? "rate" : "")),
+        unplaced: function (r) { return !(queueRowDur(r.id) > 0); }, unplacedPlays: function (r) { return !(playsOf8995(r.id) > 0); }, unplacedRate: function (r) { return !rated8995(r.id); } }
     ];
     specs.forEach(function (sp) {
       var host = document.querySelector('.lib-listtools[data-for="' + sp.for + '"]');
