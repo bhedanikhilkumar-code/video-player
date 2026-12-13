@@ -42072,6 +42072,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function mismatchSentence261(m){return T('No subtitle at {t}. The first line starts at {f}, but this video ends at {e}, so the timing does not match.').replace('{t}',fmt(m.now)).replace('{f}',fmt(m.first)).replace('{e}',fmt(m.len));}
     function paintMismatch261(){var el=$('trMismatch261');if(!el)return;var m=mismatch261();el.textContent=m?mismatchSentence261(m):'';el.hidden=!m;}
     listeners.push(paintMismatch261);(window.__relang=window.__relang||[]).push(paintMismatch261);
+    // Round 9544 (w2): Playback target starts on the link player, so with a local file open and cues loaded the
+    // reader answered "No subtitle at the current time." - true of the link player at 0:00, and read as the card
+    // being broken while the file played at 0:00.8 inside the second cue. With no link video open, opening a local
+    // file now puts the target on it, and the select shows "Local file" so the person sees which player is read.
+    var targetChosen534=false;
+    function followLocal534(){var v=$('lpVideo'),sel=$('trTarget261');if(!v||!sel)return;if(targetChosen534)return;if(sel.value!=='youtube')return;if(typeof curId!=='undefined'&&curId)return;if(!(Number.isFinite(v.duration)&&v.duration>0))return;sel.value='local';paint();}
+    (function(){var sel=$('trTarget261');if(sel)sel.addEventListener('change',function(){targetChosen534=true;});})();
+    (function(){var v=$('lpVideo');if(!v)return;v.addEventListener('durationchange',followLocal534);v.addEventListener('loadedmetadata',followLocal534);followLocal534();})();
     (function(){var v=$('lpVideo');if(v)v.addEventListener('durationchange',paintMismatch261);})();
     function seek(t){if($('trTarget261').value==='local'){var v=$('lpVideo');if(!v||!Number.isFinite(v.duration)||v.duration<=0){window.toastFail9064(T('Load the matching video first.'));return false;}v.currentTime=Math.min(t,v.duration);var p=v.play();if(p&&p.catch)p.catch(function(){});return true;}if(!curId||!ready||!duration){window.toastFail9064(T('Load the matching video first.'));return false;}manualSeek(t);send('playVideo');return true;}
     function pause(){if($('trTarget261').value==='local'){var v=$('lpVideo');if(v)v.pause();}else send('pauseVideo');}
