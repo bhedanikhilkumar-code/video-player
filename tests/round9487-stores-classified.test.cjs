@@ -7,6 +7,10 @@
 //
 // A key that is deliberately left out is listed here with the reason, and the list is checked the other way too: an
 // entry that is now carried by the backup fails, so the list cannot rot.
+// Round 9601: only the file name moved. This script loads no browser and no harness, so it belongs in the
+// Node job, which runs *.test.cjs; named plain .cjs it ran in no job at all. Not one line of the test itself
+// changed. It is renamed now because it is green: it was red on 'vp-dl-req.v1' until the storage lane
+// classified that store as device-only, and a red test renamed into the Node job turns that job red.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

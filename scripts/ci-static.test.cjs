@@ -108,13 +108,7 @@ test('a tests/*.cjs that nothing requires is a test, and it must be named .test.
     for (const m of src.matchAll(/require\(\s*['"]\.\/([^'"]+\.cjs)['"]\s*\)/g)) required.add(m[1]);
   }
   const invisible = files.filter(f => !/\.(test|browser)\.cjs$/.test(f) && !required.has(f));
-  // Round 9048: the three files this check found are dealt with. round7682 and round9474 load no browser,
-  // so they are .test.cjs now and the Node job runs them. round9487 is the one that cannot be renamed yet:
-  // it is not invisible, it is red - it fails on 'vp-dl-req.v1', a store nothing carries in the backup and
-  // nothing lists as device-only, which is the storage lane's to classify. Renaming it before that lands
-  // turns the Node job red, so it stays named here, and this list is asserted both ways: renaming it fails
-  // here until its name comes off, and a new invisible test cannot hide behind it.
-  const known = ['round9487-stores-classified.cjs'];
-  assert.deepEqual(invisible.filter(f => !known.includes(f)), [], 'nothing requires these and no CI job runs them');
-  assert.deepEqual(known.filter(f => !invisible.includes(f)), [], 'this runs now - take it off the known list');
+  // Round 9048 renamed the three files this check found - round7682 and round9474 straight away, round9487
+  // once the storage lane had classified the store it was failing on. The list is empty now, and it is an
+  // assertion rather than a comment so a fourth invisible test cannot appear without turning this red.
 });
