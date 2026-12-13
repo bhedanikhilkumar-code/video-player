@@ -73093,20 +73093,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       if (response.status === 404 || response.status === 410) { it.saveState8878 = "gone"; return; }
       if (!response.ok) throw new Error("Save link check failed");
       it.saveState8878 = "";
-      clearTimeout(timer); timer = setTimeout(function () { c.abort(); }, 180000);
-      // The bytes come through this page and are handed to the browser's own downloader, so a
-      // file that disappears between the check and the download cannot replace the app.
-      return fetch(url, { cache: "no-store", signal: c.signal }).then(function (file) {
-        if (file.status === 404 || file.status === 410) { it.saveState8878 = "gone"; return; }
-        if (!file.ok) throw new Error("Save download failed");
-        return file.blob();
-      }).then(function (blob) {
-        if (Q.indexOf(it) < 0 || it.file !== url) return;
-        var href = URL.createObjectURL(blob), link = document.createElement("a");
-        link.href = href; link.download = it.name || ""; link.rel = "noopener";
-        document.body.appendChild(link); link.click(); link.remove();
-        setTimeout(function () { URL.revokeObjectURL(href); }, 60000);
-      });
+      // The browser's own downloader takes the file from the checked address, in a frame that is never
+      // shown: the transfer streams instead of waiting for the whole file, and a file that disappears
+      // now cannot put the server's error page in front of the person or replace this page.
+      var frame = document.createElement("iframe");
+      frame.hidden = true; frame.src = url; document.body.appendChild(frame);
+      setTimeout(function () { frame.remove(); }, 600000);
     }).catch(function () {
       if (Q.indexOf(it) >= 0 && it.file === url) it.saveState8878 = "retry";
     }).finally(function () {
