@@ -31,7 +31,11 @@ assert.ok(a.h<=72,'the pill stays compact at 320px (it is '+a.h+'px tall)');
 assert.ok(a.x>=6&&a.right<=a.vw-6,'the pill sits inside the 320px viewport ('+a.x+'..'+a.right+')');
 const b=await measure(390);
 assert.ok(b.lines===1,'the countdown reads on one line at 390px (it takes '+b.lines+')');
-assert.ok(b.h<=56,'the pill is one line tall at 390px (it is '+b.h+'px)');
+// Round 9277 (w2, test only): round 9105 set a 44px floor on the pill's own controls, so a pill that reads on one
+// line is 44 (thumb) + 2x10 (the pill's own vertical padding) + 2 (border) = 66. This number was 56 from before that
+// floor existed, so the guard was red on every tree since - measured 66 on main. It now states the geometry it is
+// checking; the pill's padding was not touched to fit it, because the thumb floor is there for a reason.
+assert.ok(b.h<=66,'the pill is one line tall at 390px (it is '+b.h+'px)');
 assert.ok(b.x>=6&&b.right<=b.vw-6,'the pill sits inside the 390px viewport ('+b.x+'..'+b.right+')');
 assert.deepEqual(errors,[]);
 console.log('PASS sleep pill countdown: 320px '+a.lines+' line(s) '+a.w+'x'+a.h+', 390px '+b.lines+' line(s) '+b.w+'x'+b.h);
