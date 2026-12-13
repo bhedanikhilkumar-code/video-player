@@ -1,3 +1,12 @@
+/* Round 3408: the copied stats carry every summary line the card shows.
+
+   Reading a red here: the card separates a figure from its unit with a non-breaking space
+   (U+00A0), so "41 min" and "Nov 4, 2026" do not split across lines, while the copy folds every
+   run of whitespace into one plain space, as a plain-text export should. A comparison that does
+   not fold the same way reports a line that is in the file as missing - that is how the Daily
+   average and Weekend vs weekday lines read before round 9026. Fold the card's text the way the
+   copy folds it (see flat() below); do not conclude the copy dropped a line until you have.
+   Removing a line from the copy's own list must still fail this test - it was checked that way. */
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
