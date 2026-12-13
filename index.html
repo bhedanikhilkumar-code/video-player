@@ -28150,6 +28150,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "App color: pick your own": ["ऐप का रंग: अपना रंग चुनें", "એપનો રંગ: પોતાનો રંગ પસંદ કરો"],
     "App color: ": ["ऐप का रंग: ", "એપનો રંગ: "],
     "Subtitles 0.5 seconds earlier": ["उपशीर्षक 0.5 सेकंड पहले", "સબટાઇટલ 0.5 સેકંડ વહેલા"],
+    "Subtitle timing in seconds - type a number, then press Set the timing": ["\u0938\u092c\u091f\u093e\u0907\u091f\u0932 \u091f\u093e\u0907\u092e\u093f\u0902\u0917 \u0938\u0947\u0915\u0902\u0921 \u092e\u0947\u0902 - \u0938\u0902\u0916\u094d\u092f\u093e \u0932\u093f\u0916\u0947\u0902, \u092b\u093f\u0930 Set the timing \u0926\u092c\u093e\u090f\u0902", "\u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2 \u0a9f\u0abe\u0a87\u0aae\u0abf\u0a82\u0a97 \u0ab8\u0ac7\u0a95\u0a82\u0aa1\u0aae\u0abe\u0a82 - \u0a86\u0a82\u0a95\u0aa1\u0acb \u0ab2\u0a96\u0acb, \u0aaa\u0a9b\u0ac0 Set the timing \u0aa6\u0aac\u0abe\u0a93"],
+    "seconds": ["\u0938\u0947\u0915\u0902\u0921", "\u0ab8\u0ac7\u0a95\u0a82\u0aa1"],
+    "Set the timing": ["\u091f\u093e\u0907\u092e\u093f\u0902\u0917 \u0938\u0947\u091f \u0915\u0930\u0947\u0902", "\u0a9f\u0abe\u0a87\u0aae\u0abf\u0a82\u0a97 \u0ab8\u0ac7\u0a9f \u0a95\u0ab0\u0acb"],
+    "Set the subtitle timing to the number in the box": ["\u092c\u0949\u0915\u094d\u0938 \u092e\u0947\u0902 \u0932\u093f\u0916\u0940 \u0938\u0902\u0916\u094d\u092f\u093e \u092a\u0930 \u0938\u092c\u091f\u093e\u0907\u091f\u0932 \u091f\u093e\u0907\u092e\u093f\u0902\u0917 \u0938\u0947\u091f \u0915\u0930\u0947\u0902", "\u0aac\u0acb\u0a95\u0acd\u0ab8\u0aae\u0abe\u0a82 \u0ab2\u0a96\u0ac7\u0ab2 \u0a86\u0a82\u0a95\u0aa1\u0abe \u0aaa\u0ab0 \u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2 \u0a9f\u0abe\u0a87\u0aae\u0abf\u0a82\u0a97 \u0ab8\u0ac7\u0a9f \u0a95\u0ab0\u0acb"],
+    "Type a number of seconds, like 12.5 or -3.": ["\u0938\u0947\u0915\u0902\u0921 \u092e\u0947\u0902 \u0938\u0902\u0916\u094d\u092f\u093e \u0932\u093f\u0916\u0947\u0902, \u091c\u0948\u0938\u0947 12.5 \u092f\u093e -3.", "\u0ab8\u0ac7\u0a95\u0a82\u0aa1\u0aae\u0abe\u0a82 \u0a86\u0a82\u0a95\u0aa1\u0acb \u0ab2\u0a96\u0acb, \u0a9c\u0ac7\u0aae \u0a95\u0ac7 12.5 \u0a85\u0aa5\u0ab5\u0abe -3."],
     "Reset subtitle timing": ["उपशीर्षक समय रीसेट करें", "સબટાઇટલ સમય રીસેટ કરો"],
     "Subtitles 0.5 seconds later": ["उपशीर्षक 0.5 सेकंड बाद", "સબટાઇટલ 0.5 સેકંડ મોડા"],
     "Subtitles 5 seconds earlier": ["उपशीर्षक 5 सेकंड पहले", "સબટાઇટલ 5 સેકંડ પહેલાં"],
@@ -80007,13 +80012,25 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   var later = document.createElement("span"); later.className = "chip-pair"; later.id = "lpSubLater";
   earlier.appendChild(minus5); earlier.appendChild(minus);
   later.appendChild(plus); later.appendChild(plus5);
-  row.appendChild(earlier); row.appendChild(val); row.appendChild(later); row.appendChild(reset);
+  // Round 9391 (w2): a subtitle grabbed for a different release is often a specific amount out - 12.3 seconds, not
+  // twelve taps of a half-second chip - and the row could only step. The typed box takes the number the person
+  // already knows, in tenths, inside the same one-minute ceiling the chips keep.
+  var typedWrap = document.createElement("span"); typedWrap.className = "chip-pair"; typedWrap.id = "lpSubTyped";
+  var typed = document.createElement("input"); typed.type = "number"; typed.id = "lpSubTypedIn";
+  typed.step = "0.1"; typed.min = "-60"; typed.max = "60"; typed.inputMode = "decimal";
+  var typedGo = document.createElement("button"); typedGo.className = "chip"; typedGo.type = "button"; typedGo.id = "lpSubTypedGo";
+  typedWrap.appendChild(typed); typedWrap.appendChild(typedGo);
+  row.appendChild(earlier); row.appendChild(val); row.appendChild(later); row.appendChild(typedWrap); row.appendChild(reset);
   // Round 523 fix 2: repaint the sync button labels on a language switch too.
   (window.__relang = window.__relang || []).push(function () {
     minus.setAttribute("aria-label", T("Subtitles 0.5 seconds earlier"));
     plus.setAttribute("aria-label", T("Subtitles 0.5 seconds later"));
     minus5.setAttribute("aria-label", T("Subtitles 5 seconds earlier"));
     plus5.setAttribute("aria-label", T("Subtitles 5 seconds later"));
+    typed.setAttribute("aria-label", T("Subtitle timing in seconds - type a number, then press Set the timing"));
+    typed.placeholder = T("seconds");
+    typedGo.textContent = T("Set the timing");
+    typedGo.setAttribute("aria-label", T("Set the subtitle timing to the number in the box"));
   });
   var saveSub = document.createElement("button"); saveSub.className = "chip"; saveSub.type = "button"; saveSub.id = "lpSubSaveBtn";
   row.appendChild(saveSub);
@@ -80147,6 +80164,29 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (window.__vpSubOff314) window.__vpSubOff314("abs", next);
   }
   function marks(at) { var o = typeof at === "number" ? at : offset; [minus, minus5].forEach(function (b) { b.setAttribute("aria-disabled", o <= -60 ? "true" : "false"); }); [plus, plus5].forEach(function (b) { b.setAttribute("aria-disabled", o >= 60 ? "true" : "false"); }); }
+  // Round 9391 (w2): the typed value takes the same road as a chip - the track's offset when there is a track, the
+  // own-subtitle store when the file is a local one - so both surfaces move together and the correction is saved for
+  // this video, exactly as a tap would save it. Tenths, and the same one-minute ceiling.
+  function typedSet9391() {
+    var raw = String(typed.value == null ? "" : typed.value).replace(",", ".").trim();
+    var n = Number(raw);
+    if (raw === "" || !isFinite(n)) { say5533Set(function () { msg.textContent = T("Type a number of seconds, like 12.5 or -3."); }); return; }
+    var t = Math.max(-60, Math.min(60, Math.round(n * 10) / 10));
+    if (!subText || !track()) {
+      var own9391 = window.__vpSubOff314 ? window.__vpSubOff314("abs", t) : null;
+      if (own9391) {
+        val.textContent = fmtOffN(own9391.off); marks(own9391.off);
+        say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOffN(own9391.off) + "."; });
+        return;
+      }
+      say5533Set(function () { msg.textContent = T("Load a subtitle file first, then adjust."); }); return;
+    }
+    if (t !== offset) { offset = t; apply(); subOffSave6006(offset); if (window.__vpSubOff314) window.__vpSubOff314("abs", t); }
+    paintVal();
+    say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOff() + "."; });
+  }
+  typedGo.addEventListener("click", typedSet9391);
+  typed.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); typedSet9391(); } });
   minus.addEventListener("click", function () { bump(-0.5); });
   plus.addEventListener("click", function () { bump(0.5); });
   minus5.addEventListener("click", function () { bump(-5); });
