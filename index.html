@@ -19144,7 +19144,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (typeof it.why === "string" && it.why.trim()) itQ7381.why = it.why;
       add.push(itQ7381);
     });
-    if (!add.length) { showLibErr(T(full ? "The queue is full (50 videos)." : (pool.length ? "Everything that matches is already in the queue." : (libMatchHidden5669(q, hit, wantQ5669) ? "These filters are hiding every match." : "Everything that matches is already in the queue.")))); return; }
+    // Round 9077: distinguish no matches from matches already in the destination list.
+    if (!add.length) {
+      showLibErr(T(full ? "The queue is full (50 videos)." : pool.length ? "Everything that matches is already in the queue." :
+        libMatchHidden5669(q, hit, wantQ5669) ? "These filters are hiding every match." :
+        libMatchRows5669(q, hit, { queue: 1 }).length ? "Everything that matches is already in the queue." : "No matches."));
+      return;
+    }
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); if (!x.title && typeof fetchTitle === "function") fetchTitle(x.id); });
     var okLib7442_1 = saveLib(); renderLib();
@@ -19232,7 +19238,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (typeof it.why === "string" && it.why.trim()) itL7380.why = it.why;
       add358.push(itL7380);
     });
-    if (!add358.length) { showLibErr(T(full358 ? "Watch later is full (50 videos). Remove one first." : (pool358.length ? "Everything that matches is already in Watch later." : (libMatchHidden5669(q, hit358, wantL5669) ? "These filters are hiding every match." : "Everything that matches is already in Watch later.")))); return; }
+    if (!add358.length) {
+      showLibErr(T(full358 ? "Watch later is full (50 videos). Remove one first." : pool358.length ? "Everything that matches is already in Watch later." :
+        libMatchHidden5669(q, hit358, wantL5669) ? "These filters are hiding every match." :
+        libMatchRows5669(q, hit358, { later: 1 }).length ? "Everything that matches is already in Watch later." : "No matches."));
+      return;
+    }
     showLibErr("");
     add358.forEach(function (x) { lib.later.push(x); if (!x.title && typeof fetchTitle === "function") fetchTitle(x.id); });
     var okLib7442_7 = saveLib(); renderLib();
