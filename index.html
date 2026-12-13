@@ -83865,7 +83865,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // Hindi phone who types "download" reaches the Downloader row they can see in English everywhere else.
       var words = (label + " " + (a.getAttribute("data-en5975") || "")).replace(/\s+/g, " ").trim();
       if (document.documentElement.classList.contains("simple-mode") && a.offsetParent === null) {
-        if (label) { hidden8405.push({ label: label, name: (a.getAttribute("data-en5975") || ""), kw: words }); catalogue8404["sec:" + (a.getAttribute("href") || label)] = 1; }
+        if (label) { hidden8405.push({ label: label, name: (a.getAttribute("data-en5975") || ""), kw: words, key: "sec:" + (a.getAttribute("href") || label) }); catalogue8404["sec:" + (a.getAttribute("href") || label)] = 1; }
         return;
       }
       if (label) out.push({ label: label, kw: words, group: "Sections", key: "sec:" + (a.getAttribute("href") || label), run: function () { a.click(); } });
@@ -86190,7 +86190,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // the prune below may only drop a pin whose row does not exist anywhere - a pin on a feature that is
       // hidden right now (simple mode, a setting, a filtered query) is a real pin whose row is off screen.
       catalogue8404["feat:" + f[2]] = 1;
-      if (simpleOn) { var fel = null; try { fel = document.querySelector(f[2]); } catch (e) {} if (fel && fel.offsetParent === null) { hidden8405.push({ label: T(f[0]), name: f[0], kw: f[1] + (WORDS361[f[0]] ? " " + WORDS361[f[0]] : "") }); return; } }
+      if (simpleOn) { var fel = null; try { fel = document.querySelector(f[2]); } catch (e) {} if (fel && fel.offsetParent === null) { hidden8405.push({ label: T(f[0]), name: f[0], kw: f[1] + (WORDS361[f[0]] ? " " + WORDS361[f[0]] : ""), key: "feat:" + f[2] }); return; } }
       out.push({ label: T(f[0]), en: f[0], kw: f[1] + (WORDS361[f[0]] ? " " + WORDS361[f[0]] : ""), group: "Features", key: "feat:" + f[2], run: jump(f[2]) });
     });
     // Round 8411: the Player group mixed two kinds of row with nothing to tell them apart - "Exit at end" and
@@ -86246,6 +86246,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   // below needs them: "No matches." for a command that exists and is only hidden right now reads exactly
   // like a typo, so a person retypes a name that was right the first time.
   var hidden8405 = [];
+  if (window.vpTrAdd) window.vpTrAdd({"Simple mode hides this - the pin is kept.": ["\u0938\u093f\u0902\u092a\u0932 \u092e\u094b\u0921 \u0907\u0938\u0947 \u091b\u093f\u092a\u093e\u0924\u093e \u0939\u0948 - \u092a\u093f\u0928 \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0939\u0948.", "\u0ab8\u0abf\u0aae\u0acd\u0aaa\u0ab2 \u0aae\u0acb\u0aa1 \u0a86\u0aa8\u0ac7 \u0a9b\u0ac1\u0aaa\u0abe\u0ab5\u0ac7 \u0a9b\u0ac7 - \u0aaa\u0abf\u0aa8 \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0acb \u0a9b\u0ac7."]});
   function prunePins8404() {
     var pins = readPins();
     var keep = pins.filter(function (k) { return catalogue8404[k] === 1; });
@@ -86356,6 +86357,24 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         // search. The row glyph, the unpin path and this group read the same helper now.
         var m = byKey8402(k);
         if (m && pitems.indexOf(m) < 0) pitems.push({ label: m.label, group: "Pinned", run: m.run, key: m.key });
+        // Round 8992: a pin whose row Simple mode hides was dropped from Pinned without a word, so the pin
+        // outlived the way to undo it. The row is listed with the line that says the mode is why it is not in
+        // the list below, and picking it takes the person to the switch that brings it back - it does not
+        // flip the setting itself.
+        else if (!m) {
+          for (var hp8992 = 0; hp8992 < hidden8405.length; hp8992++) {
+            if (hidden8405[hp8992].key !== k) continue;
+            (function (h8992) {
+              if (!pitems.some(function (x8992) { return x8992.key === k; })) pitems.push({ label: h8992.label, group: "Pinned", key: k, hiddenPin8992: true, run: function () {
+                var b8992 = document.getElementById("simpleModeBtn");
+                if (!b8992) return;
+                if (b8992.scrollIntoView) b8992.scrollIntoView({ block: "center", behavior: window.vpReducedMotion() ? "auto" : "smooth" });
+                try { b8992.focus(); } catch (e) {}
+              } });
+            })(hidden8405[hp8992]);
+            break;
+          }
+        }
       });
       var ritems = [];
       readRec().forEach(function (m) {
@@ -86432,7 +86451,14 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         // only takes you to the control, and the group is the only place to say that once instead of in
         // 236 translated labels. The line is inside the caption, which is decoration - the group's own
         // label is what assistive tech announces.
-        if (it.group === "Features") {
+        // Round 8992: the Pinned group says why one of its rows is not in the list below, so the line is
+        // read once for the group rather than repeated on every row.
+        if (it.group === "Pinned" && shown.some(function (s8992) { return s8992.group === "Pinned" && s8992.hiddenPin8992; })) {
+          var subP8992 = document.createElement("span");
+          subP8992.className = "vp-pal-grpsub";
+          subP8992.textContent = T("Simple mode hides this - the pin is kept.");
+          g.appendChild(subP8992);
+        } else if (it.group === "Features") {
           var sub = document.createElement("span");
           sub.className = "vp-pal-grpsub";
           sub.textContent = T("Takes you to the control.");
