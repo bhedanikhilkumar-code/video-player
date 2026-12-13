@@ -75573,6 +75573,11 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       // fill, because a fill is a proportion and there is none; the bar still seeks, which is all it promises.
       // Round 8812: the fraction is painted from the one answer to "how long is this file", so a length learned
       // from a detached probe counts here too, and a file the element never measures is not stuck without a bar.
+      // Round 8847: while the load probe is working the length out it has moved the playhead past the end, and
+      // this paint would report that position as the person's - measured at load on a 35 s headerless webm, the
+      // bar held 100% and "0:34 / 0:34" with the playhead at 34.92 before the probe put it back to 0. The paint
+      // waits for the probe to settle; the element's own length and the probe's contract are untouched.
+      if (vid.dataset.lenProbe8806 === "running") return;
       var len3366 = (typeof knownLen8812 === "function") ? knownLen8812() : ((isFinite(vid.duration) && vid.duration > 0) ? vid.duration : null);
       if (!len3366) {
         lpSeekFill.style.width = "0%";
