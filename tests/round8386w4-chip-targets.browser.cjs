@@ -66,7 +66,7 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
     return { n: pressable.length, min: Math.min(...heights), short, folded, wrapping, rows: rows.length, overflowing };
   });
 
-  for (const [width, size, big] of [[320, 16, false], [390, 16, false], [320, 32, false], [320, 16, true]]) {
+  for (const [width, size, big] of [[320, 16, false], [390, 16, false], [320, 32, false], [320, 16, true], [1280, 16, false]]) {
     await load(width, size, big);
     const m = await scan();
     const where = 'at ' + width + 'px' + (size === 32 ? ' with a 32px default' : '') + (big ? ' with bigger text on' : '');
@@ -81,7 +81,29 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
     assert.deepStrictEqual(m.overflowing, [], where + ' no row of chips may push its content out of its own box');
   }
 
+  // ---- the floor must not overwrite a declaration that is already higher ----
+  // The first version of this floor was a bare `.chip { min-height: 44px }`, and because it came later in the document
+  // than `.chip { min-height: 46px }` it silently took the declared 46 down to 44 for every chip with no rule of its own:
+  // 142 chips on a 1280px window, measured. So the block must raise the places that render small and must not name the
+  // bare class, and there must be exactly one such block - the duplicate that shipped alongside it is how the stale copy
+  // survived.
+  await load(1280, 16, false);
+  const structural = await p.evaluate(() => {
+    const blocks = [...document.querySelectorAll('style[id="round8386-chip-44"]')];
+    const bare = [];
+    for (const b of blocks) {
+      const sheet = b.sheet;
+      if (!sheet) continue;
+      for (const rule of sheet.cssRules) if (rule.selectorText && rule.selectorText.split(',').map((x) => x.trim()).includes('.chip')) bare.push(rule.cssText.slice(0, 60));
+    }
+    return { blocks: blocks.length, bare };
+  });
+  console.log('  floor block: ' + structural.blocks + ' copy, bare .chip rules: ' + structural.bare.length);
+  assert.equal(structural.blocks, 1, 'there must be exactly one floor block, not a duplicate');
+  assert.deepStrictEqual(structural.bare, [], 'the floor must not name the bare .chip class, or it overwrites the declared 46px');
+
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: 16, fixed: 13 } }).catch(() => {});
-  console.log('PASS: every pressable chip is at least 44px tall at 320px and 390px, with bigger text off and on, labels stay ' +
-    'on one line, and the rows that hold them still wrap instead of overflowing');
+  console.log('PASS: every pressable chip is at least 44px tall at 320px, 390px and 1280px, with bigger text off and on, ' +
+    'labels stay on one line, the rows that hold them still wrap instead of overflowing, and the floor block raises the ' +
+    'small places without overwriting the declared 46px base');
 });
