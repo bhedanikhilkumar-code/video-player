@@ -113,9 +113,16 @@ require('./round538-harness.cjs')(async ({p,c,errors}) => {
   // Round 9112 caps the sheet to the viewport at every size, so "no ceiling is applied" can no longer be read off
   // max-height: none. The property that assertion stood for is that the cap does not bite on a phone where the
   // sheet already fits - it keeps its natural height and nothing scrolls inside it.
-  assert.ok(w.ch >= w.sh - 1, '320x568: the ceiling does not bite - content ' + w.sh + ' in ' + w.ch + ', nothing scrolls');
+  // Since round 9113 the sheet itself does not scroll above 200px of height - the actions scroll in their own
+  // box inside it. The property this assertion stands for is unchanged: on a phone where the sheet already fits,
+  // nothing scrolls at all, so it is read off the box that would scroll.
+  const list = await p.evaluate(() => {
+    const l = document.querySelector('.lpa-sheet281 .lpa-acts281') || document.querySelector('.lpa-sheet281');
+    return { sh: l.scrollHeight, ch: l.clientHeight };
+  });
+  assert.ok(list.ch >= list.sh - 1, '320x568: the ceiling does not bite - the action list holds ' + list.sh + ' in ' + list.ch + ', nothing scrolls');
   assert.ok(w.rect.h >= 440, '320x568: the sheet keeps its natural height (' + w.rect.h + ')');
-  rows.push('320x568: sheet ' + w.rect.w + 'x' + w.rect.h + ' at ' + w.rect.t + '..' + w.rect.b + ' (unchanged, ceiling does not bite: ' + w.sh + ' in ' + w.ch + ')');
+  rows.push('320x568: sheet ' + w.rect.w + 'x' + w.rect.h + ' at ' + w.rect.t + '..' + w.rect.b + ' (unchanged, ceiling does not bite: list ' + list.sh + ' in ' + list.ch + ')');
   assert.deepEqual((errors || []).filter(e => /error/i.test(String(e))), [], 'no page errors');
   console.log('PASS the long-press sheet fits a short screen\n  ' + rows.join('\n  '));
 });

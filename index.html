@@ -46195,12 +46195,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       sheet = document.createElement("div"); sheet.className = "lpa-sheet281"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-label", T("Quick actions"));
       sheet._vid = id; sheet._src = src; sheet._title = titleFor(id) || (T("Video ") + id);
       var h = document.createElement("p"); h.className = "lpa-title"; sheet.appendChild(h);
-      var mk = function (a) { var b = document.createElement("button"); b.type = "button"; b.className = "chip lpa-btn"; b.setAttribute("data-a", a); b.addEventListener("click", function () { act(a); }); sheet.appendChild(b); return b; };
+      var acts = document.createElement("div"); acts.className = "lpa-acts281"; sheet.appendChild(acts);
+      var mk = function (a) { var b = document.createElement("button"); b.type = "button"; b.className = "chip lpa-btn"; b.setAttribute("data-a", a); b.addEventListener("click", function () { act(a); }); acts.appendChild(b); return b; };
       mk("play"); mk("next");
       if (findIn(lib.queue, id) < 0) mk("queue");
       mk("later"); mk("fav");
       if (src) mk("rem");
-      mk("cancel").classList.add("lpa-cancel");
+      var cancelBtn = mk("cancel"); cancelBtn.classList.add("lpa-cancel"); sheet.appendChild(cancelBtn);
       back.addEventListener("click", closeSheet);
       document.body.appendChild(back); document.body.appendChild(sheet);
       paintSheet();
@@ -46238,6 +46239,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + ".lpa-sheet281 .lpa-cancel{opacity:.85}/* Round 8721: the long-press action sheet is a bottom sheet with seven actions, and at 320x160 it is 468px tall on a 160px screen anchored 18px up from the bottom - it sat at top -326, so the first three actions were above the screen and nothing scrolled. Below 200px of width or height it is capped to the screen and scrolls inside itself, so every action and Cancel can be reached. */@media (max-width:200px),(max-height:200px){.lpa-sheet281{max-height:calc(100dvh - 24px);overflow:auto}}"
       + "/* Round 9112: the cap above reaches only 200px of width or height, and a phone held sideways is 844x390 - neither condition matches, so the sheet kept its 435px height inside a 390px viewport and its top 63px, the title and the top of the first action, sat above the screen edge. Measured on merged main 3ba2a6eb: 449 tall at 377..826 in portrait, 435 tall at -63..372 rotated. The cap now applies whenever the sheet would be taller than the viewport. */"
       + ".lpa-sheet281{max-height:calc(100vh - 36px);overflow:auto;max-height:calc(100dvh - 36px)}"
+      + "/* Round 9113: this sheet is a flex column capped to the viewport, and everything in it - the title, the seven actions, Cancel - was one scroller. A capped flex column takes the room it lacks out of its children before it scrolls, so on a phone held sideways (844x390: 354px of sheet for 414px of content) the title, the only child with no minimum, collapsed to a 0px box with its text still inside it, and the seven actions pushed Cancel to 371..417 against a sheet ending at 372 - one pixel of the escape hatch on screen and its centre not hittable. Portrait 390x844 was fine, so this only ever bit the capped case. The actions now scroll in their own box: the title keeps its height above it and Cancel sits below it, always on screen, and the sheet itself no longer scrolls. */"
+      + ".lpa-sheet281{overflow:hidden}"
+      + ".lpa-sheet281>*{flex:0 0 auto}"
+      + ".lpa-sheet281 .lpa-acts281{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0;flex:1 1 auto;overscroll-behavior:contain}"
+      + "/* Below 200px of height the arithmetic does not fit: the sheet is vh-36 tall, and a 19px title, 46px Cancel, 32px of padding and the 8px gaps take 113 of it, which leaves too little for one 44px action - at 160px of viewport the list would be 3px tall. There the sheet is one scroller again, as it was before this round, so the title, the actions and Cancel move together and Cancel is reached at the end of the scroll. The backdrop tap closes the sheet at any size, so the escape hatch is never only the button. The title is the side of that trade kept on purpose: it names the video a destructive action applies to, so do not fix this by hiding the title - hide the Cancel instead, or lower the threshold, and check the arithmetic above before either. */"
+      + "@media (max-height:200px){.lpa-sheet281{overflow:auto}.lpa-sheet281 .lpa-acts281{overflow:visible;flex:0 0 auto;min-height:auto}}"
       + "html.high-contrast .lpa-sheet281{background:#000;border-color:#fff}"
       + "@media (prefers-reduced-motion:reduce){.lpa-sheet281{transition:none}}";
     document.head.appendChild(st);
