@@ -77417,7 +77417,15 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     POS.forEach(function (o) {
       var b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.dataset.value = o[0];
       b.addEventListener("click", function () {
-        cur = o[0]; if (cur) lp.ccPos = cur; else delete lp.ccPos; saveLp(); paint();
+        cur = o[0]; if (cur) lp.ccPos = cur; else delete lp.ccPos; saveLp();
+        // Round 9468 (w2): "Subtitles on top" pins this row's line at 7% and wins over these chips, so tapping
+        // High while it was on marked High as the chosen position and moved nothing - two controls on one card,
+        // the losing one still reporting itself as chosen. Choosing a position turns the top chip off through
+        // that chip's own click, so the control the person just touched is the one that takes effect and the two
+        // cannot both read as chosen.
+        var topB9468 = document.getElementById("subTopBtn329");
+        if (topB9468 && topB9468.getAttribute("aria-pressed") === "true") topB9468.click();
+        paint();
         applyOwn356();
         applyCues(); setTimeout(applyCues, 800);
       });
