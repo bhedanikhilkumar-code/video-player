@@ -74782,7 +74782,14 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
           var addr920 = "dl|" + API + s.file, pm920 = JSON.parse(localStorage.getItem("vp-lp-pos.v1") || "{}");
           var rq920 = JSON.parse(localStorage.getItem("vp-dl-req.v1") || "{}"), prev920 = rq920[req920];
           if (prev920 && pm920[prev920] > 0 && !(pm920[addr920] > 0)) { pm920[addr920] = pm920[prev920]; localStorage.setItem("vp-lp-pos.v1", JSON.stringify(pm920)); }
-          rq920[req920] = addr920; localStorage.setItem("vp-dl-req.v1", JSON.stringify(rq920));
+          // Round 921: this map grew with every request ever downloaded and nothing ever left it. The newest
+          // thirty are enough to seed a re-download of anything a person still comes back to; the rest are
+          // addresses the server dropped fifteen minutes after their task. Re-adding the key moves it to the end,
+          // so the newest survives and the oldest is the one that goes.
+          delete rq920[req920]; rq920[req920] = addr920;
+          var keys921 = Object.keys(rq920);
+          for (var i921 = 0; i921 < keys921.length - 30; i921++) delete rq920[keys921[i921]];
+          localStorage.setItem("vp-dl-req.v1", JSON.stringify(rq920));
         } catch (e920) {}
         lastFile = API + s.file; $("dlPlayBtn").hidden = false; var a = document.createElement("a"); a.href = API + s.file; a.download = s.name || ""; document.body.appendChild(a); a.click(); a.remove();
       }).catch(fail);
