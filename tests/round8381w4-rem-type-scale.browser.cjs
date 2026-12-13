@@ -165,6 +165,62 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   // the regions that are rendered in this page state, and therefore the ones this pass can speak for
   const ALWAYS = ['card', 'sheet', 'search'];
 
+  // ---- the two regions that live inside the Help card's body ----
+  // The report preview and the settings list are inside a .sec-body, which is a grid row that is 0fr and hidden until the
+  // card is opened. Opening it by removing the hidden attribute lays the content out inside a collapsed row and clips it
+  // by design, which reads as dozens of clipped text nodes that are not defects (see the synthetic-entry-point rule in
+  // tests/w4-measure.cjs). So it is opened through its own toggle, and the card is checked to have grown to fit its body
+  // before anything inside it is measured.
+  async function openHelpCard() {
+    const opened = await p.evaluate(() => {
+      const rep = document.getElementById('reportText');
+      const sec = rep && rep.closest('section');
+      if (!sec) return { ok: false, why: 'no section around the report preview' };
+      const btn = sec.querySelector('.sec-toggle');
+      const body = sec.querySelector('.sec-body');
+      // the shared page setup strips the collapsed class off every section, which leaves the class and the body's hidden
+      // attribute disagreeing - a state the app never produces. Put the collapsed state back first, so the card's own
+      // toggle opens it the way a person does: class off and body shown together.
+      if (body && body.hidden && !sec.classList.contains('sec-collapsed')) sec.classList.add('sec-collapsed');
+      const wasCollapsed = sec.classList.contains('sec-collapsed');
+      if (btn && wasCollapsed) btn.click();
+      return { ok: !!btn, hadToggle: !!btn, wasCollapsed };
+    });
+    assert.ok(opened.ok, 'the Help card must expose its own toggle, or the body cannot be opened the way the app opens it');
+    await p.waitForTimeout(1200);
+    const grew = await p.evaluate(() => {
+      const rep = document.getElementById('reportText');
+      const sec = rep.closest('section');
+      const body = sec.querySelector('.sec-body');
+      const sr = sec.getBoundingClientRect();
+      const br = body ? body.getBoundingClientRect() : null;
+      return { secH: Math.round(sr.height), bodyH: br ? Math.round(br.height) : -1, collapsed: sec.classList.contains('sec-collapsed'),
+        reportW: Math.round(rep.getBoundingClientRect().width) };
+    });
+    console.log('  Help card opened through its toggle: section ' + grew.secH + 'px, body ' + grew.bodyH + 'px, collapsed ' +
+      grew.collapsed + ', report preview ' + grew.reportW + 'px wide');
+    assert.equal(grew.collapsed, false, 'the Help card did not open through its own toggle');
+    assert.ok(grew.secH >= grew.bodyH - 2, 'the Help card must grow to fit its body before anything inside it is measured (' +
+      grew.secH + 'px card vs ' + grew.bodyH + 'px body)');
+    assert.ok(grew.reportW > 1, 'the report preview must be laid out once the card is open');
+  }
+
+  for (const [size, big] of [[32, false], [32, true]]) {
+    await loadAt(size, big);
+    await openHelpCard();
+    const inside = await measure(true);
+    const where = 'at a 32px default' + (big ? ' with bigger text on' : '') + ' inside the opened Help card';
+    for (const name of ['report', 'settings']) {
+      const v = inside.regions[name];
+      console.log('  ' + where + ' ' + name + ': clipped ' + v.clipped.length + ', overflow ' + v.overflowing.length +
+        ', overlaps ' + v.overlaps.length);
+      assert.ok(v.rendered, 'the ' + name + ' region is not rendered ' + where + ', so measuring it would prove nothing');
+      assert.deepStrictEqual(v.clipped, [], where + ' no text may be clipped in the ' + name);
+      assert.deepStrictEqual(v.overflowing, [], where + ' nothing may overflow its box in the ' + name);
+      assert.deepStrictEqual(v.overlaps, [], where + ' no two text blocks may overlap in the ' + name);
+    }
+  }
+
   for (const big of [false, true]) {
     await loadAt(32, big);
     const report = await measure(true);
@@ -283,7 +339,8 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
 
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: 16, fixed: 13 } }).catch(() => {});
   console.log('PASS: the type scale follows the browser default - identical at 16px, doubled at 32px, and nothing clips, ' +
-    'overflows or overlaps in any region that is rendered at that default; at a 320px layout the page does not scroll ' +
-    'sideways and no rendered region needs a sideways or two-way scroll; the offline panel, brought up by going offline, ' +
-    'does not either');
+    'overflows or overlaps in any region that is rendered at that default, including the report preview and the settings ' +
+    'list once the Help card is opened through its own toggle and checked to have grown to fit its body; at a 320px ' +
+    'layout the page does not scroll sideways and no rendered region needs a sideways or two-way scroll; the offline ' +
+    'panel, brought up by going offline, does not either');
 });
