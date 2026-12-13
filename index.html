@@ -83549,6 +83549,12 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // separate "Actions" captions with "Player" sitting between them. Each group is one run of rows now.
     out.push({ label: chipState8407("fsExitBtn", "Exit at end: off"), name: T("Leave full screen when the video ends"), kw: "leave full screen when the video ends exit at end fullscreen end of video finish", group: "Player", key: "act:fsExitBtn", run: click("fsExitBtn") });
     out.push({ label: chipState8407("pvVolBtn", "Per-video volume: off"), name: T("Per-video volume"), kw: "per video volume remember own loud quiet", group: "Player", key: "act:pvVolBtn", run: click("pvVolBtn") });
+    window.vpTrAdd({
+      "This chip appears when Watch later holds more than 30 videos - it folds the long list.": [
+        "\u092f\u0939 \u091a\u093f\u092a \u0924\u092c \u0926\u093f\u0916\u0924\u0940 \u0939\u0948 \u091c\u092c \u092c\u093e\u0926 \u092e\u0947\u0902 \u0926\u0947\u0916\u0947\u0902 \u092e\u0947\u0902 30 \u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0935\u0940\u0921\u093f\u092f\u094b \u0939\u094b\u0902 - \u092f\u0939 \u0932\u0902\u092c\u0940 \u0938\u0942\u091a\u0940 \u0915\u094b \u092e\u094b\u0921\u093c\u0924\u0940 \u0939\u0948.",
+        "\u0a86 \u0a9a\u0abf\u0aaa \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0aa6\u0ac7\u0a96\u0abe\u0aaf \u0a9b\u0ac7 \u0a9c\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0aaa\u0a9b\u0ac0 \u0a9c\u0ac1\u0a93\u0aae\u0abe\u0a82 30 \u0aa5\u0ac0 \u0ab5\u0aa7\u0ac1 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab9\u0acb\u0aaf - \u0aa4\u0ac7 \u0ab2\u0abe\u0a82\u0aac\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0\u0aa8\u0ac7 \u0aab\u0acb\u0ab2\u0acd\u0aa1 \u0a95\u0ab0\u0ac7 \u0a9b\u0ac7."
+      ]
+    });
     // Feature finder (round 52): jump straight to a control anywhere on this long page.
     // Picking one opens its folded section if needed, scrolls it into view and flashes it.
     function jump(sel) {
@@ -83563,7 +83569,16 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         var el = document.querySelector(sel);
         // Round 354 fix 1: same silent dead jump as favCtlJump - a target missing from
         // the page entirely said nothing. Explain it with the same words.
-        if (!el) { if (window.toast) window.toast(T("This one shows up only when it can be used.")); return; }
+        // Round 9459 (w2): the Watch later fold chip is the one finder result a person can press and learn
+        // nothing from - it only exists once the list holds more than 30 videos, so the generic line left them
+        // hunting for a control that was not on the page. Its two siblings (the undo-import chip and the
+        // mini-player chips) already say why they are missing, so this one says when it appears and what it does.
+        if (!el) {
+          if (window.toast) window.toast(sel === "#laterFoldBtn324"
+            ? T("This chip appears when Watch later holds more than 30 videos - it folds the long list.")
+            : T("This one shows up only when it can be used."));
+          return;
+        }
         // Reveal all folded containers before testing reachability.
         var sec = el.closest ? el.closest("section.sec-collapsed") : null;
         if (sec && window.vpExpandSection) window.vpExpandSection(sec.id);
