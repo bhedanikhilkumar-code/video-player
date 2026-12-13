@@ -578,8 +578,12 @@ Both are the same lesson as the `#vpToast` node itself: read the state, not the 
 These rows are honest as far as reading the code goes, but nothing has measured them, and the reason is the harness,
 not the app. Recorded here so nobody counts them as verified:
 
-- `@` with a file open - choose the speaker. Needs a file with more than one audio track; the fixture is a single
-  silent video, so there is no speaker list to choose from.
+- `@` with a file open - choose the speaker. **Half measured in round 9573**, and the note that was here was wrong: it
+  said the row needed "a file with more than one audio track", but the row moves this tab's sound to another OUTPUT
+  device and the file's tracks have nothing to do with it. The limit is the browser: headless Chrome here has
+  `AudioContext.setSinkId`, `navigator.mediaDevices` and `video.setSinkId`, but no `selectAudioOutput` and no output
+  device to offer. Measured: the Speaker chip is on the page with a file open, `@` presses it, and the answer is the
+  honest "This tab's sound could not be moved there." Not measured: a successful move, which needs a device to move to.
 - `` ` `` with a file open - cast to a screen. Needs the Remote Playback API and a device offering itself; the harness
   has neither, and the button stays hidden.
 - `(` and `)` with a file open - previous / next frame step size. **Measured in round 9572**, with one correction to
