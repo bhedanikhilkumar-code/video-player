@@ -43963,6 +43963,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (vol9379 <= 0) return;
       r = r / vol9379;
       if (r < 0.004) return;
+      // Round 9380 (w2): the target and the clamp below are deliberate, by decision, and should not be "improved"
+      // without one. 0.06 is a conservative target: a match that under-serves a genuinely quiet recording is better
+      // than one that lifts the noise floor of a bad one, which is the outcome a person hears as hiss between the
+      // words. The 0.4-2 clamp is what stops the app doing something dramatic to a file it does not understand -
+      // a near-silent track would otherwise ask for a gain of twenty. Both numbers were weighed and kept.
       var want = 0.06 / r;
       want = Math.min(2, Math.max(0.4, want));
       level = level * 0.92 + want * 0.08;
