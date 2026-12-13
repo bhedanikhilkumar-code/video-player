@@ -4,9 +4,12 @@ const fs = require("fs"), assert = require("assert"), cp = require("child_proces
 if (process.argv[2] === "child") {
   const src = fs.readFileSync(__dirname + "/../index.html", "utf8");
   const a = src.indexOf("  function tsec(s)"), b = src.indexOf("  function entry()", a);
-  const parse = new Function(src.slice(a, b) + "; return parse;")();
+  // The slice between tsec and entry now carries a window.__vpShapes9230 helper that the page
+  // defines at load time, so the child runs it against a bare window instead of dying on the
+  // missing global before it reaches the parsers. The parsers and their assertions are untouched.
+  const parse = new Function("var window = {}; var document = {}; " + src.slice(a, b) + "; return parse;")();
   const c = src.indexOf("  function vttToSec"), d = src.indexOf("    return out;\n  }", c) + "    return out;\n  }".length;
-  const parseCues = new Function(src.slice(c, d) + "; return parseCues;")();
+  const parseCues = new Function("var window = {}; var document = {}; " + src.slice(c, d) + "; return parseCues;")();
   const hdr = "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n";
   const p1 = parse(hdr + "<i>Hi</i> {\\an8}there"), p2 = parseCues(hdr + "<i>Hi</i> there");
   if (p1.length !== 1 || p1[0].t !== "Hi there" || p2.length !== 1 || p2[0].text !== "Hi there") process.exit(2);
