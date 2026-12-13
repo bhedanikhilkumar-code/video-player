@@ -7103,6 +7103,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   laterPickPaint();
 
   function renderLib() {
+    // Round 9010: a sort, a filter chip or Mix order rebuilds every list, and the row the person was on was
+    // replaced under them - focus fell to the page body even though the same row was still on screen, moved.
+    // The row is remembered by its id and the control by its own words, and focus goes back to that row
+    // wherever the new order put it. Identity, not position.
+    var keep9010 = null;
+    try {
+      var af9010 = document.activeElement;
+      var kr9010 = af9010 && af9010.closest ? af9010.closest(".lib-item") : null;
+      if (kr9010 && kr9010.getAttribute("data-vid")) keep9010 = { vid: kr9010.getAttribute("data-vid"), label: String(af9010.textContent || "").trim(), cls: af9010.className };
+    } catch (e9010) { keep9010 = null; }
     // Round 257 fix: cards that read the lists (Dust off favourites, List overlap) register here so an open card repaints when a list changes elsewhere.
     // Round 397 fix 2: one throwing card hook used to swallow the whole loop, so every
     // card registered after it silently stopped repainting on list changes - the __relang
@@ -7271,6 +7281,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (typeof updateLaterTime === "function") updateLaterTime();
     if (typeof window.__vpBadgesTick === "function") window.__vpBadgesTick();
       sortSay8995();
+    if (keep9010) {
+      try {
+        var back9010 = document.querySelector('.lib-item[data-vid="' + keep9010.vid + '"]');
+        if (back9010) {
+          var pick9010 = null;
+          var cands9010 = back9010.querySelectorAll("button");
+          for (var c9010 = 0; c9010 < cands9010.length; c9010++) {
+            if (String(cands9010[c9010].textContent || "").trim() === keep9010.label) { pick9010 = cands9010[c9010]; break; }
+          }
+          if (!pick9010 && cands9010.length) pick9010 = cands9010[0];
+          if (pick9010) pick9010.focus();
+        }
+      } catch (e9010b) {}
+    }
   }
 
   // Keep a history row (round 320 new 3): Recently watched trims itself - the 20-row
