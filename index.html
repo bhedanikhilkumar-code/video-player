@@ -84745,20 +84745,22 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
           return;
         }
       } else { m = items.filter(function (it) { return it.label === s; })[0]; legacy = true; }
-      if (m && out.indexOf(m) < 0) { out.push(m); keys.push(m.key || s); }
+      if (!m) return;
+      // Round 9082: inherited keys share one slot, not just one rendered row.
+      if (out.indexOf(m) >= 0) { dropped = true; return; }
+      if (m.key && m.key !== s) legacy = true;
+      out.push(m); keys.push(m.key || s);
     });
     if (legacy || dropped) { try { localStorage.setItem(RECKEY, JSON.stringify(keys.slice(0, 5))); } catch (e) {} }
     return out;
   }
-  function writeRec(lab) {
+  function writeRec(it) {
     try {
-      var m = items.filter(function (it) { return it.label === lab; })[0];
-      var k = (m && m.key) || lab;
+      var k = it.key || it.label;
       var r = readRecRaw().map(function (s) {
-        if (/^(sec|act|feat|head):/.test(s)) return s;
-        var mm = items.filter(function (it) { return it.label === s; })[0];
+        var mm = /^(sec|act|feat|head):/.test(s) ? byKey8402(s) : items.filter(function (it) { return it.label === s; })[0];
         return mm && mm.key ? mm.key : s;
-      }).filter(function (x) { return x !== k; });
+      }).filter(function (x, i, a) { return x !== k && a.indexOf(x) === i; });
       r.unshift(k);
       localStorage.setItem(RECKEY, JSON.stringify(r.slice(0, 5)));
     } catch (e) {}
@@ -87527,7 +87529,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
 
   function pick(i) {
     var it = shown[i]; if (!it) return;
-    if (!it.noRec) writeRec(it.label);
+    if (!it.noRec) writeRec(it);
     close();
     // Round 9062 (w7): while a pick is being handled, the note it raises takes the line instead of
     // queueing behind whatever is showing (round 8406: the finder's explanation was raised and never
