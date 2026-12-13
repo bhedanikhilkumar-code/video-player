@@ -87618,6 +87618,12 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   window.__vpPip9292 = { on: pipOn9292, off: pipOff9292, track: function () { return pipTrack9292; } };
   window.__vpSubFit9226 = fitSub9226;
   window.addEventListener("resize", function () { fitSub9226(); subCapVar9226(); });
+  // Round 9293 (w2): the fit ran on a window resize and on each new cue, and a file that swaps resolution mid-play
+  // changes the picture the bar is fitted to without either of those happening - the video element fires its own
+  // resize when videoWidth and videoHeight change. The bar re-fits then too, rather than staying sized for a picture
+  // that is no longer on screen until the next cue happens to arrive.
+  var lpVid9293 = document.getElementById("lpVideo");
+  if (lpVid9293) lpVid9293.addEventListener("resize", function () { fitSub9226(); subCapVar9226(); });
   // Round 8111 new (w2): two chips save the same cues at the same timing in two formats - this row
   // writes .srt, the Subtitle sync row writes .vtt - and nothing on the panel said so, so a person
   // choosing between them had to guess or save both. One line under this row states the fact, and
