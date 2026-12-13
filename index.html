@@ -22983,8 +22983,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function fmtWatchSeconds7515(s) {
     s = Math.floor(s);
     if (s < 60) return s;
-    var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
-    if (m === 60) { h += 1; m = 0; }
+    // Round 9043: the lines floor their minutes now, so the seconds a badge compares have to floor the
+    // same way, or a badge unlocks on an hour the card does not show.
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
     return h * 3600 + m * 60;
   }
   // Round 8528: the figure printed beside a goal, floored to the whole minute actually watched, and the
@@ -23002,8 +23003,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function fmtWatch(s) {
     s = Math.floor(s);
     if (s < 60) return s + " " + T("sec");
-    var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
-    if (m === 60) { h += 1; m = 0; }
+    // Round 9043: the minutes floor. Rounding them up carried a day of 59:31 into "1 hr" while the goal
+    // line under it read "59 min" for the same day - two conventions on one screen, and the panel's job
+    // is to report the watching that happened, not the hour it nearly reached.
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
     // Round 3410 fix: a whole number of hours read "2 hr 0 min" on every line that uses this
     // formatter (the total, Today, Best day, the video rows, the copied and saved stats).
     // The minutes are dropped when there are none.
@@ -87459,7 +87462,7 @@ html.low-fx :focus-visible { box-shadow: none !important; }
   function u463(k) { return (typeof window.T === "function" ? window.T(k) : k); }
   function fmt(s) {
     s = Math.floor(s); if (s < 60) return s + " " + u463("sec");
-    var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); if (m === 60) { h++; m = 0; }
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); // Round 9043: floors with the card's lines.
     // Round 3411 fix: a whole number of hours read "2 hr 0 min" on the insights line and in both
     // card images (the cards carry their own copy of the formatter). The minutes are dropped
     // when there are none, the same as the app's own watch-time line.
@@ -88291,8 +88294,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
   function fmt(s) {
     s = Math.floor(s);
     if (s < 60) return s + " " + T("sec");
-    var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
-    if (m === 60) { h += 1; m = 0; }
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); // Round 9043: floors with the card's lines.
     return h > 0 ? h + " " + T("hr") + (m > 0 ? " " + m + " " + T("min") : "") : m + " " + T("min");
   }
   function render() {
@@ -88399,8 +88401,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
   function fmtW(s) {
     s = Math.floor(s);
     if (s < 60) return s + " " + T("sec");
-    var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
-    if (m === 60) { h += 1; m = 0; }
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); // Round 9043: floors with the card's lines.
     return h > 0 ? h + " " + T("hr") + (m > 0 ? " " + m + " " + T("min") : "") : m + " " + T("min");
   }
   function dayKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
