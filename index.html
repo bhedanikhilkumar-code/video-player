@@ -7237,6 +7237,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     updateQueueTime();
     if (typeof updateLaterTime === "function") updateLaterTime();
     if (typeof window.__vpBadgesTick === "function") window.__vpBadgesTick();
+      lenSay8995();
   }
 
   // Keep a history row (round 320 new 3): Recently watched trims itself - the 20-row
@@ -9451,6 +9452,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     return true;
   }
   Object.assign(TR_MSG, {
+    // Round 8995: how many rows a length sort could not place, and what order those rows are in.
+    "1 video has no length yet - it sits at the end.": ["\u090f\u0915 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0940 \u0932\u0902\u092c\u093e\u0908 \u0905\u092d\u0940 \u092a\u0924\u093e \u0928\u0939\u0940\u0902 - \u0935\u0939 \u0905\u0902\u0924 \u092e\u0947\u0902 \u0930\u0939\u0924\u093e \u0939\u0948.", "\u0a8f\u0a95 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0ab2\u0a82\u0aac\u0abe\u0a88 \u0ab9\u0a9c\u0ac0 \u0a96\u0aac\u0ab0 \u0aa8\u0aa5\u0ac0 - \u0aa4\u0ac7 \u0a85\u0a82\u0aa4\u0ac7 \u0ab0\u0ab9\u0ac7 \u0a9b\u0ac7."],
+    "{n} videos have no length yet - they sit at the end, in the order you saved them.": ["{n} \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0940 \u0932\u0902\u092c\u093e\u0908 \u0905\u092d\u0940 \u092a\u0924\u093e \u0928\u0939\u0940\u0902 - \u0935\u0947 \u0905\u0902\u0924 \u092e\u0947\u0902, \u0909\u0938\u0940 \u0915\u094d\u0930\u092e \u092e\u0947\u0902 \u0930\u0939\u0924\u0947 \u0939\u0948\u0902 \u091c\u093f\u0938 \u0915\u094d\u0930\u092e \u092e\u0947\u0902 \u0906\u092a\u0928\u0947 \u0938\u0947\u0935 \u0915\u093f\u092f\u0947.", "{n} \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0ab2\u0a82\u0aac\u0abe\u0a88 \u0ab9\u0a9c\u0ac0 \u0a96\u0aac\u0ab0 \u0aa8\u0aa5\u0ac0 - \u0aa4\u0ac7 \u0a85\u0a82\u0aa4\u0ac7, \u0aa4\u0aae\u0ac7 \u0ab8\u0abe\u0a9a\u0ab5\u0acd\u0aaf\u0abe \u0aa4\u0ac7 \u0a9c \u0a95\u0acd\u0ab0\u0aae\u0aae\u0abe\u0a82 \u0ab0\u0ab9\u0ac7 \u0a9b\u0ac7."]
+  });
+  Object.assign(TR_MSG, {
     // Round 8993: the sentence that names the filters which are actually excluding rows. The names are the
     // chips' own labels, so the card and the chips read the same words.
     "No saved videos match these filters: ": ["\u0907\u0928 \u092b\u093c\u093f\u0932\u094d\u091f\u0930\u094b\u0902 \u0938\u0947 \u0915\u094b\u0908 \u0938\u0947\u0935 \u0935\u0940\u0921\u093f\u092f\u094b \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0924\u093e: ", "\u0a86 \u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0\u0acd\u0a9d \u0ab8\u0abe\u0aa5\u0ac7 \u0a95\u0acb\u0a88 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aae\u0ab3\u0aa4\u0acb \u0aa8\u0aa5\u0ac0: "],
@@ -9506,6 +9512,40 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (prefs.histHideShorts === true) a.push({ id: "histShortsBtn", name: chipName8993("histShortsBtn", "Hide shorts"), ok: function (r) { var d = queueRowDur(r.id); return !(d > 0 && d <= 60); } });
     return a;
   }
+  // Round 8995: a length sort can only place the rows whose length is known. With four of nine known, the
+  // other five sat at the bottom in an order the person could not predict and nothing said why. The line
+  // gives the count the sort could not place, and says what order those rows are in - the order they were
+  // saved - which is the question the person actually has. It shows only while a length sort is on, and it
+  // goes away as soon as every row has a length.
+  function lenSay8995() {
+    // The length sort's own choice is the one the chip writes and every other sort clears, so it is read
+    // from there rather than from a flag this block cannot see. The chip's label lags one paint behind.
+    var ls8995 = {};
+    try { ls8995 = JSON.parse(localStorage.getItem("vp-lensort5645.v1") || "{}") || {}; } catch (e) { ls8995 = {}; }
+    var lenOn8995 = function (v) { return v === "short" || v === "long"; };
+    var specs = [
+      { id: "favLenSay8995", for: "lhFavs", on: lenOn8995(ls8995.fav), view: favView },
+      { id: "laterLenSay8995", for: "lhLater", on: lenOn8995(ls8995.later), view: laterView },
+      { id: "histLenSay8995", for: "lhHist", on: lenOn8995(ls8995.hist), view: histView }
+    ];
+    specs.forEach(function (sp) {
+      var host = document.querySelector('.lib-listtools[data-for="' + sp.for + '"]');
+      if (!host) return;
+      var el = document.getElementById(sp.id);
+      if (!el) { el = document.createElement("span"); el.id = sp.id; el.className = "hint"; host.appendChild(el); }
+      var n = sp.on ? sp.view().filter(function (r) { return !(queueRowDur(r.id) > 0); }).length : 0;
+      if (!n) { el.hidden = true; el.textContent = ""; return; }
+      el.hidden = false;
+      el.textContent = n === 1 ? T("1 video has no length yet - it sits at the end.") : T("{n} videos have no length yet - they sit at the end, in the order you saved them.").replace("{n}", n);
+    });
+  }
+  // The length chip writes its choice after it has repainted the list, so the line is brought up to date
+  // once the click that changed it has finished. Every other sort chip clears that choice, so each one counts.
+  document.addEventListener("click", function (e8995) {
+    var t8995 = e8995.target;
+    if (!t8995 || !t8995.id || !/Sort/.test(t8995.id)) return;
+    setTimeout(lenSay8995, 0);
+  });
   function filterNames8993(rows, active) {
     var out = [];
     active.forEach(function (f) {
