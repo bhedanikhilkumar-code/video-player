@@ -19208,6 +19208,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "📋 Copy matches": ["📋 मिलान कॉपी करें", "📋 મેળ કૉપી કરો"],
     "Copy search matches": ["खोज के मिलान कॉपी करें", "શોધ મેળ કૉપી કરો"],
     "Copy every video matching the search as a numbered list": ["खोज से मेल खाते हर वीडियो को क्रमांकित सूची के रूप में कॉपी करें", "શોધ સાથે મેળ ખાતો દરેક વીડિયો ક્રમાંકિત યાદી તરીકે કૉપી કરો"],
+    "1 match copied": ["1 मिलान कॉपी हुआ", "1 મેળ કૉપી થયો"],
     "matches copied": ["मिलान कॉपी हुए", "મેળ કૉપી થયા"],
     "These filters are hiding every match.": ["\u092f\u0947 \u092b\u093c\u093f\u0932\u094d\u091f\u0930 \u0939\u0930 \u092e\u0948\u091a \u091b\u093f\u092a\u093e \u0930\u0939\u0947 \u0939\u0948\u0902.", "\u0a86 \u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0 \u0aa6\u0ab0\u0ac7\u0a95 \u0aae\u0ac7\u0a9a \u0a9b\u0ac1\u0aaa\u0abe\u0ab5\u0ac7 \u0a9b\u0ac7."],
     "Nothing matches to copy.": ["कॉपी करने के लिए कुछ नहीं मिला.", "કૉપી કરવા કંઈ મળ્યું નથી."]
@@ -19232,7 +19233,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var text = pool.map(function (it, i) { return (i + 1) + ". " + (it.title || titleFor(it.id) || ("Video " + it.id)) + " - https://youtu.be/" + it.id; }).join("\n");
     // Round 9076: a refused clipboard write answers this click, even while an unrelated note is up.
     (window.vpCopySafe || function (t, cb) { cb(false); })(text, function (ok) {
-      if (ok) toast(pool.length + " " + T("matches copied"));
+      if (ok) toast(pool.length === 1 ? T("1 match copied") : pool.length + " " + T("matches copied"));
       else toastFail9064(T("Could not copy. Try again."));
     });
   });
@@ -52483,6 +52484,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Cleared - reloading\u2026": ["\u0939\u091f\u093e \u0926\u093f\u092f\u093e - \u0930\u0940\u0932\u094b\u0921 \u0939\u094b \u0930\u0939\u093e\u2026", "\u0a95\u0abe\u0aa2\u0ac0 \u0aa8\u0abe\u0a96\u0ac0 - \u0ab0\u0ac0\u0ab2\u0acb\u0aa1 \u0aa5\u0a88 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82\u2026"],
     "entry": ["\u090f\u0902\u091f\u094d\u0930\u0940", "\u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0"],
     "entries": ["\u090f\u0902\u091f\u094d\u0930\u0940", "\u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0"],
+    "1 more entry": ["1 और एंट्री", "1 વધુ એન્ટ્રી"],
     "more entries": ["\u0914\u0930 \u090f\u0902\u091f\u094d\u0930\u0940", "\u0ab5\u0aa7\u0ac1 \u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0"],
     "Nothing stored yet.": ["\u0905\u092d\u0940 \u0915\u0941\u091b \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u0948.", "\u0ab9\u0a9c\u0ac0 \u0a95\u0a82\u0a88 \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0ac1\u0a82 \u0aa8\u0aa5\u0ac0."]
   });
@@ -52603,7 +52605,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (items.length > 8) {
         var restC = 0; items.slice(8).forEach(function (it) { restC += it[1]; });
         var pr = document.createElement("p"); pr.className = "hint";
-        pr.textContent = "+ " + (items.length - 8) + " " + T("more entries") + " \u00b7 " + fmtB298(restC);
+        var restN9571 = items.length - 8;
+        pr.textContent = "+ " + (restN9571 === 1 ? T("1 more entry") : restN9571 + " " + T("more entries")) + " \u00b7 " + fmtB298(restC);
         rows.appendChild(pr);
       }
     }
