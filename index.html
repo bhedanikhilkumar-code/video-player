@@ -29190,6 +29190,21 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     });
     wnewWatch8321.observe(sec, { attributes: true, attributeFilter: ["class", "style"], subtree: true });
   }
+  // Round 9425 (w2): the card promises "the latest additions to the app" and showed whichever scripts
+  // fired last - 417 announcements run on one load, so the top ten was an accident of script layout and two
+  // loads of the same build disagreed with each other. Recency is declared now: an entry carries the round
+  // it came from as its order, and the card sorts on that. An entry that declares nothing sorts after every
+  // declared one and, among the undeclared, by name - so the order is the same on every load, and nothing
+  // reaches the top just by being announced late.
+  function wnewOrder3285() {
+    return WNEW.slice().sort(function (a, b) {
+      var oa = (a && typeof a[2] === "number" && isFinite(a[2])) ? a[2] : 0;
+      var ob = (b && typeof b[2] === "number" && isFinite(b[2])) ? b[2] : 0;
+      if (oa !== ob) return ob - oa;
+      var na = String((a && a[0]) || ""), nb = String((b && b[0]) || "");
+      return na < nb ? -1 : (na > nb ? 1 : 0);
+    });
+  }
   function wnewRender() {
     var h = $("whatsNewH"), hint = $("whatsNewHint"), ul = $("whatsNewList");
     if (!h || !ul) return;
@@ -29207,7 +29222,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // which kept the card's buttons unstable for clicks on slow devices. Skip the rebuild
     // when the shown rows, the earlier-additions fold and the language are identical.
     var sig3293 = [T("What's new"), T("New"), T("Jump to it"), T("Show earlier additions"),
-      WNEW.slice(0, 10).map(function (x) { return x[0] + ">" + x[1]; }).join("|"),
+      wnewOrder3285().slice(0, 10).map(function (x) { return x[0] + ">" + x[1]; }).join("|"),
       window.__vpWnewPinned3285 ? window.__vpWnewPinned3285[0] + ">" + window.__vpWnewPinned3285[1] : "",
       WNEW_ARCH.map(function (x) { return x[0] + ">" + x[1]; }).join("|")].join("\u0001");
     if (ul.getAttribute("data-sig3293") === sig3293 && ul.children.length) return;
@@ -29222,9 +29237,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // Round 212 fix: the card is meant to show the 10 newest additions, but the list
     // had grown to 13 rows because new entries were added faster than old ones were
     // dropped. The render now hard-caps at 10 no matter how long WNEW gets.
-    var wnewShow3285 = WNEW.slice(0, 10);
+    var wnewShow3285 = wnewOrder3285().slice(0, 10);
     if (window.__vpWnewPinned3285) {
-      wnewShow3285 = [window.__vpWnewPinned3285].concat(WNEW.slice(0, 10).filter(function (x) { return x[0] !== window.__vpWnewPinned3285[0]; })).slice(0, 10);
+      wnewShow3285 = [window.__vpWnewPinned3285].concat(wnewShow3285.filter(function (x) { return x[0] !== window.__vpWnewPinned3285[0]; })).slice(0, 10);
     }
     wnewKeyed5546(ul, wnewShow3285, true);
     // Round 475 new 1: the card hard-caps at 10 rows and every later announcement pushed
@@ -47244,17 +47259,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       wnewRender();
     } catch (e) {}
   };
-  window.__vpWnew283 = function (name, sel) {
+  window.__vpWnew283 = function (name, sel, order) {
     try {
       for (var wi = WNEW.length - 1; wi >= 0; wi--) { if (WNEW[wi] && WNEW[wi][0] === name) WNEW.splice(wi, 1); }
-      WNEW.unshift([name, sel]);
-      if (WNEW.length > 10) {
-        WNEW.splice(10).forEach(function (old) {
-          for (var ai = WNEW_ARCH.length - 1; ai >= 0; ai--) { if (WNEW_ARCH[ai] && WNEW_ARCH[ai][0] === old[0]) WNEW_ARCH.splice(ai, 1); }
-          WNEW_ARCH.unshift(old);
-        });
-        WNEW_ARCH.length = Math.min(30, WNEW_ARCH.length);
-      }
+      WNEW.push([name, sel, (typeof order === "number" && isFinite(order)) ? order : null]);
+      // Round 9425: the fold is the same fold, filled from the declared order instead of from whatever
+      // arrived last - rows past the tenth go into it newest first, as before.
+      var ord3285 = wnewOrder3285();
+      WNEW_ARCH.length = 0;
+      for (var oi = 10; oi < ord3285.length && WNEW_ARCH.length < 30; oi++) WNEW_ARCH.push(ord3285[oi]);
       if (wnewEver3285.indexOf(name) < 0) wnewEver3285.push(name);
       if (wnewWanted3285.indexOf(name) >= 0) window.__vpWnewPinned3285 = [name, sel];
       wnewRender();
@@ -57979,7 +57992,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Queue position on the mini player", "#miniQPos356"); }, 1480); });
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Subtitle position", "#lpSubPos356"); }, 1450); });
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Subtitle font", "#lpSubFont356"); }, 1420); });
-  window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Copy caption on screen", "#lpSubCopy9412"); }, 6600); });
+  window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Copy caption on screen", "#lpSubCopy9412", 9413); }, 6600); });
+  // Round 9425 (w2): the two help rows this lane added after that one, each declaring the round it came from
+  // so the card can put them where they belong instead of wherever the timer happened to land.
+  window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Subtitles not showing", "#vpSubWhy9416", 9416); }, 6700); });
+  window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Captions too small", "#vpSizeWhy9424", 9424); }, 6800); });
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Playback ended alert", "#qEndAlertBtn355"); }, 1390); });
   // Round 357 new 1: Remember the zoom per video. Rotation (279), picture look (279),
   // speed (299) and EQ per video all have memory chips, but Picture zoom kept one
