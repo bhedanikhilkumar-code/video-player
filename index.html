@@ -20897,6 +20897,21 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     }
     return o;
   }
+  // Round 9487 (w2): every store the app writes is either carried by this backup or listed here with the reason it
+  // is not. A setting left out by accident is a person losing their setup on a new phone, which is the complaint
+  // rounds 282, 296, 6083, 7383, 8248 and 8854 each closed one store at a time. The list is the other half of that
+  // rule: the next store gets classified on purpose, not by nobody noticing. tests/round9487-stores-classified.cjs
+  // holds the same list and fails when a written store is in neither place.
+  //   vp-sleep-end.v1, vp-sleep-clock.v1 - the countdown armed right now, measured against this device's clock
+  //   vp-dlim-grant.v1                   - today's daily-limit grant, which is about this day on this device
+  //   vp-backup-last.v1                  - when this device last made a backup
+  //   vp-errlog.v1                       - diagnostics from this device's sessions
+  //   vp-dl-url                         - the last download link, offered as a shortcut on this device
+  //   vp-greet296.v1                     - whether today's greeting has been shown
+  //   vp-later-nudge.v1                  - whether the Watch later nudge has been shown
+  //   vp-goal-cheer.v1                   - whether this goal's cheer has been shown
+  //   vp-import-restore435               - a snapshot of the last import, and it lives in sessionStorage
+  //   vp-remindsnd519.v1, vp-remindntf521.v1 - device choices: this device's chime and its notification permission
   function vpBuildBackup282() {
     if (typeof noteFlush === "function") noteFlush();
     if (typeof lyricsFlush === "function") lyricsFlush();
