@@ -3962,6 +3962,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       </div>
       <p class="hint" id="backupAge" role="status"></p>
       <div class="row" id="autoBkRow296" style="margin-top:6px;align-items:center;gap:8px;flex-wrap:wrap"><span class="label" id="autoBkLab296">Automatic backup</span><span class="chips" id="autoBkChips296"></span></div>
+      <p class="hint" id="autoBkHint9501">When the last backup is that old, the app downloads a new backup file by itself. It waits until you have saved at least three videos.</p>
       <p class="hint" id="dataSize" role="status"></p>
       <p class="hint" id="dataWhere8128" hidden></p>
       <p class="hint" id="dataUnread8136" hidden></p>
@@ -25237,6 +25238,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#statsTxtBtn", "Save as text file", "टेक्स्ट फ़ाइल में सेव करें"],
     ["#statsClear", "Clear", "साफ़ करें"],
     ["#backupLead9499", "A backup is one file with your queue, favourites, playlists and settings. Export backup saves it; Import backup brings it back.", "बैकअप एक फ़ाइल है जिसमें आपकी कतार, पसंदीदा, प्लेलिस्ट और सेटिंग्स होती हैं. \"बैकअप निकालें\" उसे सेव करता है; \"बैकअप लाएं\" उसे वापस लाता है."],
+    ["#autoBkHint9501", "When the last backup is that old, the app downloads a new backup file by itself. It waits until you have saved at least three videos.", "जब पिछला बैकअप इतना पुराना हो जाए, ऐप खुद एक नई बैकअप फ़ाइल डाउनलोड कर देता है. कम से कम तीन वीडियो सेव होने तक यह रुका रहता है."],
     ["#libExport", "Export backup", "बैकअप निकालें"],
     ["#libCopyBackup", "Copy backup to clipboard", "बैकअप क्लिपबोर्ड पर कॉपी करें"],
     ["#backupNowBtn", "Export backup now", "अभी बैकअप निकालें"],
@@ -25827,6 +25829,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#gpWheelHint": "કંપ્યુટર પર પેડ પર માઉસ વ્હીલ ફેરવીને અવાજ બદલો.",
  "#statsClear": "સાફ કરો", "#statsTxtBtn": "ટેક્સ્ટ ફાઇલમાં સેવ કરો",
  "#backupLead9499": "બેકઅપ એક ફાઇલ છે જેમાં તમારી કતાર, મનપસંદ, પ્લેલિસ્ટ અને સેટિંગ્સ હોય છે. \"બેકઅપ કાઢો\" એને સેવ કરે છે; \"બેકઅપ લાવો\" એને પાછું લાવે છે.",
+ "#autoBkHint9501": "જ્યારે છેલ્લું બેકઅપ આટલું જૂનું થાય, એપ પોતે નવી બેકઅપ ફાઇલ ડાઉનલોડ કરે છે. ઓછામાં ઓછા ત્રણ વીડિયો સેવ થાય ત્યાં સુધી એ થોભે છે.",
  "#libExport": "બેકઅપ કાઢો",
  "#libCopyBackup": "બેકઅપ ક્લિપબોર્ડ પર કોપી કરો",
  "#libImport": "બેકઅપ લાવો", "#libCheck": "બેકઅપ તપાસો",
