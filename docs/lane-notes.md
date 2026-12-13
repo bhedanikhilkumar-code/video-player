@@ -403,3 +403,24 @@ The guard from that sweep carries the same idea: it flags a formatter that divid
 without handling hours, and it exempts three shapes on purpose - one that divides seconds into hours itself, one
 that asks the shared hour-aware clock, and one that builds its hour field from the minutes. An exemption with a
 reason is not a hole in the guard; an exemption without one is.
+
+## An offer has to be checked against the surface it appears on
+
+The transcript reader now says why a subtitle file cannot line up with the video: the first line starts at 0:10 and
+this video ends at 0:02, so the timing does not match. The next question was whether the same sentence should also
+say what to do about it, because the player has a subtitle timing control that takes any value from -60 to 60
+seconds. Measured: typing -10 there shifts the player's captions (the app confirms "Subtitles shifted by -10.0 s.")
+and leaves the reader's card saying the identical sentence, with the identical numbers, because the reader reads the
+file's own timestamps and the shift belongs to the player.
+
+So no clause was added. It would send a person to a control that changes nothing on the card they were reading. The
+arithmetic agrees for that file: its two lines span twelve seconds on a two-second video, so no shift brings them
+inside, and the file is simply timed for a different cut.
+
+The rule: before a sentence tells someone what to do, check that the control it names changes the thing the sentence
+is about, on the surface where the sentence appears. A diagnosis that stops is better than an offer that leaves the
+same words on screen.
+
+The line itself repaints when the video is loaded after the file, when the playback target changes, and on a
+language switch. All three were measured rather than assumed, because a line built from a video's length is only as
+good as the moment it is rebuilt.
