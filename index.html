@@ -6585,7 +6585,26 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       }
       return;
     }
-    items.forEach(function (item, idx) { ul.appendChild(buildItem(item, actionLabel, function () { onAction(item, idx); }, onOpen ? function () { onOpen(item, idx); } : null, ul === queueList && idx === qPos, extraAction, showAge)); });
+    items.forEach(function (item, idx) { ul.appendChild(buildItem(item, actionLabel, function () {
+      // Round 9008: removing a row threw focus to the top of the page, so a person working down a list
+      // with the keyboard lost their place and had to tab back in from the start. When the button that
+      // was pressed had focus, focus goes to the row that took its place - the last row if the one
+      // removed was the last.
+      var hadFocus9008 = !!(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("lib-act"));
+      onAction(item, idx);
+      if (!hadFocus9008) return;
+      var left9008 = ul.querySelectorAll(".lib-item");
+      if (!left9008.length) {
+        // Nothing left: the list's own empty line is where the person's attention should be, so it takes
+        // focus rather than the top of the page.
+        var empty9008 = ul.querySelector(".lib-empty");
+        if (empty9008) { try { empty9008.tabIndex = -1; empty9008.focus(); } catch (e) {} }
+        return;
+      }
+      var target9008 = left9008[Math.min(idx, left9008.length - 1)];
+      var act9008 = target9008.querySelector(".lib-act") || target9008.querySelector("button");
+      if (act9008) { try { act9008.focus(); } catch (e) {} }
+    }, onOpen ? function () { onOpen(item, idx); } : null, ul === queueList && idx === qPos, extraAction, showAge)); });
   }
   // Round 209 fix: the main Add to queue path took duplicates - the same link twice in
   // one paste, or a video already sitting in the queue - while every other add path
