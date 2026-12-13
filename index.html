@@ -57958,6 +57958,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Queue position on the mini player", "#miniQPos356"); }, 1480); });
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Subtitle position", "#lpSubPos356"); }, 1450); });
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Subtitle font", "#lpSubFont356"); }, 1420); });
+  window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Copy caption on screen", "#lpSubCopy9412"); }, 6600); });
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Playback ended alert", "#qEndAlertBtn355"); }, 1390); });
   // Round 357 new 1: Remember the zoom per video. Rotation (279), picture look (279),
   // speed (299) and EQ per video all have memory chips, but Picture zoom kept one
@@ -77014,6 +77015,61 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // gets the same answer as the key.
     toast(subHidden ? T("Subtitles off") : T("Subtitles on"), 1500);
   });
+  // Round 9413 (w2): "copy subtitles" found nothing in the feature finder because there was nothing to
+  // find - no control in the app copied caption text, so no row could lead to one. This chip copies the
+  // line the browser is drawing at this moment, read from the same <track> the captions come from, and
+  // says on its own face what it copies: one line, not the whole subtitle file. Subtitles off, a gap
+  // between lines and no file loaded each answer for themselves instead of copying nothing quietly.
+  if (window.vpTrAdd) window.vpTrAdd({
+    "Copy caption on screen": ["स्क्रीन पर दिख रहा कैप्शन कॉपी करें", "સ્ક્રીન પર દેખાતું કૅપ્શન કૉપિ કરો"],
+    "Copy the caption line the video is showing right now - one line, not the whole subtitle file.": ["वीडियो पर अभी जो कैप्शन लाइन दिख रही है उसे कॉपी करें - एक लाइन, पूरी सबटाइटल फ़ाइल नहीं.", "વિડિયો પર અત્યારે જે કૅપ્શન લાઇન દેખાય છે તે કૉપિ કરો - એક લાઇન, આખી સબટાઇટલ ફાઇલ નહીં."],
+    "No caption is on screen right now.": ["अभी स्क्रीन पर कोई कैप्शन नहीं है.", "અત્યારે સ્ક્રીન પર કોઈ કૅપ્શન નથી."],
+    "Load a subtitle file first, then copy a line.": ["पहले सबटाइटल फ़ाइल लोड करें, फिर लाइन कॉपी करें.", "પહેલા સબટાઇટલ ફાઇલ લોડ કરો, પછી લાઇન કૉપિ કરો."]
+  });
+  (function () {
+    var panelSizes = document.getElementById("lpSubSizes"), videoEl = document.getElementById("lpVideo");
+    if (!panelSizes || !panelSizes.parentNode) return;
+    var row = document.createElement("div"); row.className = "row"; row.id = "lpSubCopyRow9412";
+    var btn = document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "lpSubCopy9412";
+    row.appendChild(btn);
+    var hint8205 = document.getElementById("lpSubSizeHint8205");
+    var anchor9412 = (hint8205 && hint8205.parentNode) ? hint8205 : panelSizes;
+    anchor9412.parentNode.insertBefore(row, anchor9412.nextSibling);
+    // What is on screen, from the track the browser is drawing: the cue whose start and end hold the
+    // current time. A hidden or disabled track draws nothing, so nothing is copied from it.
+    function line9412() {
+      if (!videoEl || !(videoEl.currentSrc || videoEl.src)) return { state: "novideo" };
+      var tt = subTrack && subTrack.track;
+      if (!tt || !tt.cues || !tt.cues.length) return { state: "nocues" };
+      if (subHidden || tt.mode === "disabled" || tt.mode === "hidden") return { state: "hidden" };
+      var t = videoEl.currentTime || 0, out = [];
+      for (var i = 0; i < tt.cues.length; i++) {
+        var c = tt.cues[i];
+        if (!c || !(c.startTime <= t && t < c.endTime)) continue;
+        var line = String(c.text || "").replace(/\s+/g, " ").trim();
+        if (line && out.indexOf(line) < 0) out.push(line);
+      }
+      return out.length ? { state: "ok", text: out.join("\n") } : { state: "none" };
+    }
+    window.__vpSubLine9412 = line9412;
+    function paint9412() {
+      btn.textContent = T("Copy caption on screen");
+      btn.setAttribute("aria-label", T("Copy the caption line the video is showing right now - one line, not the whole subtitle file."));
+    }
+    (window.__relang = window.__relang || []).push(paint9412);
+    paint9412();
+    btn.addEventListener("click", function () {
+      var r = line9412();
+      if (r.state === "ok") {
+        var shown = r.text.length > 60 ? r.text.slice(0, 57) + "..." : r.text;
+        if (window.vpCopySay) window.vpCopySay(r.text, shown, 2200);
+        else toast(r.text, 2200);
+        return;
+      }
+      if (r.state === "novideo" || r.state === "nocues") { toast(T("Load a subtitle file first, then copy a line."), 2200); return; }
+      toast(T("No caption is on screen right now."), 2200);
+    });
+  })();
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
     if (!f) return;
@@ -83767,6 +83823,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       ["Pause after an amount of video", "pause after plus minutes +5m timer stop video in minutes relative from now pause at", "#pauseAtInput"],
       ["Jump forward or back by an amount", "jump relative plus minus forward back skip amount +30 -1m from current time seek offset", "#jumpInput"],
       ["Save synced subtitles", "save synced subtitles download corrected timing shifted srt vtt file local video sync download subtitles save the subtitles file get subtitles out", "#lpSubSaveBtn"],
+      ["Copy caption on screen", "copy caption on screen copy captions copy subtitles copy caption text clipboard the caption line on screen current cue subtitle line right now local file", "#lpSubCopy9412"],
       ["Volume and sound", "volume sound awaaz mute loud louder", "#ctl-sound"],
       ["Per-video volume", "per video volume remember own loud quiet", "#pvVolBtn"],
       ["Fade in", "fade in soft start volume rise gentle slowly night", "#fadeInRow"],
