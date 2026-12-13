@@ -20708,6 +20708,10 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   // It now rides the backup raw keys like its neighbours and is cleared by the reset.
   VP_RAW_KEYS["vp-stall295.v1"] = /^[01]$/;
   VP_RAW_KEYS["vp-autobk.v1"] = /^(0|7|30)$/;
+  // Round 9461 (w2): the map itself, for the guard that exports a backup and requires every store in it to be
+  // in the file. Without this the test would keep its own copy of the list, and a store added here tomorrow
+  // would ride no backup and fail nothing.
+  window.__vpRawKeys9461 = VP_RAW_KEYS;
   VP_RAW_KEYS["vp-lpspeeds.v1"] = /^\{[\s\S]{0,4000}\}$/;
   VP_RAW_KEYS["vp-lpvols.v1"] = /^\{[\s\S]{0,4000}\}$/;
   VP_RAW_KEYS["vp-lpeqs.v1"] = /^\{[\s\S]{0,4000}\}$/;
