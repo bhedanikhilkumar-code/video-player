@@ -1,17 +1,20 @@
 // Round 9278: every string the app translates has a row in the string table, and the exception list cannot rot.
 //
 // The translator is an exact lookup with no fallback (index.html, function T): a key with no TR_MSG row renders the
-// English text on a Hindi or Gujarati screen. Measured on the merged tree there were 260 such keys - strings a
-// person meets in English on a Hindi screen - and nothing in the tree noticed.
+// English text on a Hindi or Gujarati screen. Nothing in the tree noticed such keys.
 //
-// This guard compares the two sets in both directions:
-//   - every T() call-site string that has no row must be on the exception list, and
+// Round 9279 corrected the extraction this guard uses. The first version counted two kinds of string that are not
+// keys at all: the leading literal of a concatenation (`T("🎲 " + T("Surprise anywhere"))` never looks up "🎲 "),
+// and the keys of a local table merged into TR_MSG at runtime (`Object.keys(add).forEach(k => TR_MSG[k] = add[k])`
+// - "Aa 123" has a row that way). Only a literal that is the whole argument of T(...) is a key, and a local table
+// merged at runtime counts as rows. That took the count from 260 to 228, and the die glyph's T() wrapper is gone
+// with it: it is not a sentence, so it never goes through the translator.
+//
+// The guard compares the two sets in both directions:
+//   - every T() call-site string with no row must be on the exception list, and
 //   - every string on the exception list must still have no row.
 // So the list can only shrink by someone adding rows and deleting their keys, and a key left on it after its row
 // landed fails here instead of becoming a permanent exemption.
-//
-// The two entries that are not sentences - a die glyph and the font-size sample - are on the list on purpose: they
-// are not words and never get rows. Anything else on the list is work still owed.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -46,22 +49,28 @@ while (at !== -1) {
   for (const k of keysOf(block)) rows.add(k);
   at = src.indexOf('var TR_MSG = {', at + block.length);
 }
-const assign = /Object\.assign\(TR_MSG,\s*\{/g;
 let a;
+const assign = /Object\.assign\(TR_MSG,\s*\{/g;
 while ((a = assign.exec(src))) for (const k of keysOf(blockAt(a.index))) rows.add(k);
+// A local table merged into TR_MSG at runtime supplies real rows: Object.keys(t).forEach(... TR_MSG[k] = t[k] ...)
+const merged = /Object\.keys\((\w+)\)\.forEach\(/g;
+let g;
+while ((g = merged.exec(src))) {
+  if (src.slice(g.index + g[0].length, g.index + g[0].length + 400).indexOf('TR_MSG[') === -1) continue;
+  const decl = new RegExp('(?:var|let|const)\\s+' + g[1] + '\\s*=\\s*\\{', 'g');
+  let d;
+  while ((d = decl.exec(src))) for (const k of keysOf(blockAt(d.index + d[0].length - 1))) rows.add(k);
+}
 
+// Only a literal that is the whole argument of T(...) is a key; T("a " + b) looks up the joined string.
 const calls = new Set();
-const callRe = /(?<![\w.$])T\(\s*("((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')/g;
-const litRe = /(?<![\w.$])T\(\s*("((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')/;
+const litRe = /(?<![\w.$])T\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')\s*\)/g;
 for (const line of src.split('\n')) {
   const s = line.trim();
   if (s.startsWith('//') || s.startsWith('*') || s.startsWith('/*')) continue;
-  const m = litRe.exec(line);
-  if (!m) continue;
-  let rest = line;
-  let mm;
-  const re = new RegExp(callRe.source, 'g');
-  while ((mm = re.exec(rest))) calls.add(mm[2] !== undefined ? JSON.parse('"' + mm[2] + '"') : mm[3]);
+  const re = new RegExp(litRe.source, 'g');
+  let m;
+  while ((m = re.exec(line))) calls.add(m[1] !== undefined ? JSON.parse('"' + m[1] + '"') : m[2]);
 }
 
 const missing = new Set([...calls].filter((k) => !rows.has(k)));
