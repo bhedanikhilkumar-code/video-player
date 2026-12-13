@@ -79911,6 +79911,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     "Copy the shortcut list": ["शॉर्टकट सूची कॉपी करें", "શોર્ટકટ યાદી કૉપી કરો"],
     "Copy the keyboard shortcut list as text": ["कीबोर्ड शॉर्टकट की सूची टेक्स्ट में कॉपी करें", "કીબોર્ડ શોર્ટકટની યાદી ટેક્સ્ટમાં કૉપી કરો"],
     "There is no shortcut list to copy.": ["कॉपी करने के लिए कोई शॉर्टकट सूची नहीं है.", "કૉપી કરવા માટે કોઈ શોર્ટકટ યાદી નથી."],
+    "No shortcut matches that, so there is nothing to copy.": ["इससे मिलता कोई शॉर्टकट नहीं, तो कॉपी करने के लिए कुछ नहीं है.", "એનાથી મળતું કોઈ શોર્ટકટ નથી, તો કૉપી કરવા માટે કંઈ નથી."],
     "Copied {n} shortcuts.": ["{n} शॉर्टकट कॉपी हुए.", "{n} શોર્ટકટ કૉપી થયા."],
     "Copied {n} matching shortcuts.": ["{n} मिलते शॉर्टकट कॉपी हुए.", "{n} મળતા શોર્ટકટ કૉપી થયા."],
     "Copied {n} shortcut.": ["{n} शॉर्टकट कॉपी हुआ.", "{n} શોર્ટકટ કૉપી થયો."],
@@ -79954,7 +79955,14 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
   });
   btn.addEventListener("click", function () {
     var list = rows(), own = ownLine();
-    if (!list.length) { setSay(function () { msg.textContent = T("There is no shortcut list to copy."); }); return; }
+    // Round 9428 (w2): a search that matched nothing said "There is no shortcut list to copy." - which reads as
+    // the list being gone, with 62 rows sitting behind the find box. The sentence names the search when a search
+    // is what emptied it, and keeps its own words for a list that really is empty.
+    if (!list.length) {
+      var filtered9428 = (function () { var f = document.getElementById("scFind"); return !!(f && (f.value || "").trim()); })();
+      setSay(function () { msg.textContent = filtered9428 ? T("No shortcut matches that, so there is nothing to copy.") : T("There is no shortcut list to copy."); });
+      return;
+    }
     var lines = own ? list.concat([own]) : list;
     var text = T("Keyboard shortcuts") + "\n\n" + lines.join("\n");
     (window.vpCopySafe || function (t, cb) { cb(false); })(text, function (ok) {
