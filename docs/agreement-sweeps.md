@@ -63,6 +63,33 @@ pickers do not: the visible chip beside them is the control.
 
 Result at round 8209: no unnamed fields, no images without alt.
 
+## 4. Focus against the thing that has it
+
+An action that can remove, hide or move the row a person is standing on has to
+answer one question before it runs: where does focus go when the thing it was on
+is gone? Four rounds answered it the same way, and each was a separate red found
+by driving the page rather than reading it:
+
+- round 9008 - a row's Remove button dropped focus to the page body. Focus goes
+  to the row that took the removed row's place, or the list's empty line when the
+  list runs out.
+- round 9009 - Undo put the row back and left focus on the body. It goes to the
+  restored row, looked up by its id: a restore can reorder the list, so the index
+  it had before is not where it comes back.
+- round 9010 - a sort, a filter chip or Mix order rebuilt the list and dropped
+  focus, though the same row was still on screen. Focus follows the row by id and
+  the control by its own words, and only when the person was in a row - following
+  someone and grabbing them are different acts.
+- round 9011 - "Mark watched up to here" hides the row it sits on. The button
+  vanished with the row and the next Tab started at the top of the page.
+
+The shape to measure: focus the control, drive it, then read `document.activeElement`
+and press Tab once. A body element, or a row two rows away, is the defect.
+
+A sweep over every row chip in the queue, Watch later, favourites and history
+found nothing further after those four: chips that only change a label keep
+focus, and chips that open an editor hand focus to the field, which is right.
+
 ## Why this shape works
 
 Each of these asks a question whose answer is yes or no and whose two halves
