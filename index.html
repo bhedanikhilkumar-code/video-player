@@ -15131,7 +15131,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   if (dtChips) [5, 10, 15, 30].forEach(function (v) {
     var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.v = v; b.textContent = v + "s"; b.setAttribute("aria-pressed", "false");
     b.setAttribute("aria-label", T("Double-tap skip") + " " + v + " " + T("seconds"));
-    b.addEventListener("click", function () { prefs.seekStep = v; savePrefs(); dtRender(); var m = $("gpMsg"); if (m) m.textContent = T("Double-tap skip") + ": " + v + "s"; });
+    b.addEventListener("click", function () { prefs.seekStep = v; savePrefs(); dtRender();
+      // Round 9519 (w2): the shortcut cards name the step, and they were only built when their card painted - so with
+      // the card already open, changing the step here left "Back 10 seconds" beside a setting of thirty. The change
+      // now tells them to repaint.
+      (window.__vpStepHooks || []).forEach(function (f) { try { f(); } catch (e) {} });
+      var m = $("gpMsg"); if (m) m.textContent = T("Double-tap skip") + ": " + v + "s"; });
     dtChips.appendChild(b);
   });
   dtRender();
@@ -37034,6 +37039,7 @@ function liveAct534(i){var t=actions[i],s=step534();if(t==='Back 10 seconds')ret
 var keys=['K','J','L','M','F','C','ArrowUp','ArrowDown'],actions=['Play or pause','Back 10 seconds','Forward 10 seconds','Mute or unmute','Fullscreen toggle','Captions toggle','Volume up','Volume down'],pos=0,solved=false,wrong=-1;
 function display(k){return k==='ArrowUp'?'↑':k==='ArrowDown'?'↓':k;}
 function answer(k){if(pos>=keys.length||solved)return;var idx=keys.indexOf(k);if(idx<0)return;if(idx===pos){solved=true;wrong=-1;}else wrong=idx;paint();}
+(window.__vpStepHooks=window.__vpStepHooks||[]).push(function(){paint();});
 function paint(){card.querySelector('summary').textContent=T('Keyboard practice');card.querySelector('.r239-desc').textContent=T('Learn player shortcuts safely. Tap an answer or focus the practice pad and press a key. Playback does not change.');$('practiceProgress').textContent=Math.min(pos+(solved?1:0),8)+'/8 '+T('questions completed');$('practiceQuestion').textContent=pos>=8?T('Practice complete'):T('Which shortcut does this?')+' '+liveAct534(pos);$('practicePad').textContent=T('Practice pad - press a shortcut here');$('practiceChoices').textContent='';if(pos<8){[pos,(pos+3)%8,(pos+5)%8].sort(function(a,b){return a-b;}).forEach(function(i){var b=document.createElement('button');b.className='chip';b.type='button';b.textContent=display(keys[i]);b.disabled=solved;b.setAttribute('aria-label',keys[i]);b.onclick=function(){answer(keys[i]);};$('practiceChoices').appendChild(b);});}$('practiceFeedback').textContent=solved?T('Correct. The real player was not changed.'):wrong>=0?T('Try again. This shortcut is for:')+' '+T(actions[wrong]):'';$('practiceNext').textContent=T('Next question');$('practiceNext').disabled=!solved;$('practiceNext').hidden=pos>=8;$('practiceReset').textContent=T('Restart practice');}
 card.addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey||e.target.id!=='practicePad')return;var k=e.code&&/^Key[A-Z]$/.test(e.code)?e.code.slice(3):e.key;if(keys.indexOf(k)<0)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)answer(k);},true);$('practiceNext').onclick=function(){if(!solved)return;pos++;solved=false;wrong=-1;paint();$('practicePad').focus();};$('practiceReset').onclick=function(){pos=0;solved=false;wrong=-1;paint();};(window.__relang=window.__relang||[]).push(paint);paint();})();
 
@@ -37305,6 +37311,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   host.appendChild(card);
   var armed=null,msg=$('kmMsg');
   function show(k){return k===' '?'Space':k.length===1&&/[a-z]/.test(k)?k.toUpperCase():k;}
+  (window.__vpStepHooks=window.__vpStepHooks||[]).push(function(){paint();});
   function paint(){card.querySelector('summary').textContent=T('Customize shortcuts');card.querySelector('.r239-desc').textContent=T('Tap an action, then press the key you want for it. A key that another action uses swaps with it.');$('kmReset').textContent=T('Reset shortcuts');var g=$('kmGrid');g.textContent='';
     ACTS.forEach(function(a){var n=document.createElement('span');n.className='km-name';n.textContent=kmLabel534(a[2]);var b=document.createElement('button');b.type='button';b.className='chip km-key'+(map[a[0]]!==a[1]?' is-changed':'')+(armed===a[0]?' is-armed':'');b.dataset.act=a[0];b.textContent=armed===a[0]?T('Press a key...'):show(map[a[0]]);b.setAttribute('aria-label',T(a[2])+': '+show(map[a[0]]));b.setAttribute('aria-pressed',armed===a[0]?'true':'false');b.addEventListener('click',function(){armed=armed===a[0]?null:a[0];msg.textContent='';paint();});g.appendChild(n);g.appendChild(b);});paintSheetKeys();}
   function assign(act,k){var a=ACTS.filter(function(x){return x[0]===act;})[0];if(!a)return;var old=map[act];if(k===old){return;}
