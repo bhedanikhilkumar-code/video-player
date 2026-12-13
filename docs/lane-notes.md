@@ -605,3 +605,38 @@ The tell was a pre-existing test of a neighbour: `round5541-long-cue-not-cut` pa
 waiting for a picker that never filled. Run the neighbours of anything you touch before believing a measurement, and
 treat "no errors and an empty control" as a boot-time throw until it is ruled out - the error is often swallowed
 because the throw happened in a block that had already done its own work.
+## Read the attribute, not the label; and a queue moves a pointer, it does not pop
+
+Round 9568 measured M and N with the echo in the stub, found both honest, and nearly wrote up two defects that were
+not there. Both are worth a line because the next person will read the same two things and reach the same wrong
+conclusion.
+
+The file player's mute chip keeps the label "Mute or unmute" after M. Read as text it looks like a control that never
+says its state, while the YouTube chip beside it flips between "Mute" and "Unmute". It is a state-free accessible name
+with `aria-pressed` carrying the state, which is the correct shape for a toggle and is what a screen reader announces.
+I was reading `textContent` and calling the absence of a state word a defect. The YouTube chip is the other legal
+shape - a name that changes with the state. Both report the state; only one does it in words.
+
+After N the queue still held two items, which reads like N failing to advance. The queue is a list with a position
+pointer (`qPos`), not a stack that pops: the played item stays in the list and the pointer moves. The things a person
+actually sees - the frame's id, the up-next card, the info card - all moved, and the up-next card hid itself when
+nothing followed. Length was the one number that could not move.
+
+So: a toggle's state lives in the attribute when its name is state-free; and before calling a list "not advanced",
+find out whether it pops or moves a pointer, and measure what a person sees rather than the array's length.
+
+## The stub's own two traps, found building the echo
+
+Round 9567 taught the stub to answer the app. Two things broke the measurement first, both in the stub, and both would
+have produced a confident wrong finding:
+
+- The app rebuilds the iframe when it loads another video, and a rebuilt frame is a new element with a real
+  `contentWindow` again. The app's guard is `e.source !== iframe.contentWindow`, so every reply was dropped in silence
+  and the app kept showing the previous video's length. A stub that shadows `contentWindow` has to re-shadow the
+  element that is on the page now, every time the app loads something.
+- Once the echo answered commands, the app's own `onReady` handshake sent `setVolume`, the echo answered it, and that
+  answer carried the stub's old length and overwrote the one just reported - the app showed 3:20 for a video answered
+  as 5:21. The stub's state has to be the new video's state before it echoes anything.
+
+Both looked like app defects for a few minutes each. A measurement harness that answers can also answer wrong, and the
+first suspicion should be the thing that was just changed.
