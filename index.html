@@ -3006,7 +3006,11 @@ function vpSurfacePut(el) { if (!el) return; var home = vpSurfaceHome(); if (el.
   var open = false; try { open = el.matches(":popover-open"); } catch (e) {}
   home.appendChild(el);
   if (open) { try { if (el.showPopover && !el.matches(":popover-open")) el.showPopover(); } catch (e) {} } }
-document.addEventListener("fullscreenchange", function () { vpSurfacePut(document.querySelector(".vp-lock-veil")); vpSurfacePut(document.getElementById("eyeOverlay268")); vpSurfacePut(document.getElementById("vpLimit")); });
+// Round 9290 (w2): three overlays were carried into the fullscreen surface and the caption bar was not - so in full
+// screen the bar stayed inside #frameBox, which full screen leaves where it was in the page: measured 390x844, the
+// video at 12..856 and the bar at 1527..1596, 700px below the screen. The words a deaf or hard-of-hearing viewer
+// needs were the one thing full screen removed. The bar joins the same list.
+document.addEventListener("fullscreenchange", function () { vpSurfacePut(document.querySelector(".vp-lock-veil")); vpSurfacePut(document.getElementById("eyeOverlay268")); vpSurfacePut(document.getElementById("vpLimit")); var ov9290 = document.getElementById("subOv314"); if (ov9290) { var fs9290 = document.fullscreenElement; var home9290 = fs9290 || document.getElementById("frameBox"); if (home9290 && ov9290.parentNode !== home9290) home9290.appendChild(ov9290); } if (window.__vpSubFit9226) window.__vpSubFit9226(); if (window.__vpSubCapVar9226) window.__vpSubCapVar9226(); });
 window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full screen is not available in this browser."));}catch(e){}};
   var el=(v&&v.closest)?(v.closest("#lpFullWrap")||v):v;
   try{if(el&&el.requestFullscreen){var p=el.requestFullscreen();if(p&&p.catch)p.catch(no);}
