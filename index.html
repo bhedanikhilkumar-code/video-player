@@ -80653,14 +80653,22 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     var apply6061 = function () {
       var q = window.__vpFoldHi((find6061.value || "").trim()), shown = 0;
       appRows6061().forEach(function (li) {
-        var hit = !q || window.__vpFoldHi(li.textContent).indexOf(q) >= 0
-          || window.__vpFoldHi(li.getAttribute("data-en5975") || "").indexOf(q) >= 0;
+        // Round 9460 (w2): the sheet carried its own copy of the panel's filter, so round 9457's rule - a
+        // one-letter query asks about a key, not about every sentence containing that letter - reached only
+        // the panel. Pressing ? and typing "m" still returned 35 of the 64 rows. The panel defines one
+        // matcher at boot and the sheet asks it, so the two places cannot answer the same question
+        // differently; if that matcher is ever missing, the sheet falls back to its old words rather than
+        // hiding the whole list.
+        var hit = window.__vpScHit9460 ? window.__vpScHit9460(li, q)
+          : (!q || window.__vpFoldHi(li.textContent).indexOf(q) >= 0
+            || window.__vpFoldHi(li.getAttribute("data-en5975") || "").indexOf(q) >= 0);
         li.hidden = !hit;
         if (hit) shown++;
       });
       var ownHits = 0, ownWords = [];
       mine6061().forEach(function (c) {
-        if (!q || window.__vpFoldHi(c.textContent).indexOf(q) >= 0) { ownHits++; ownWords.push(c.textContent.replace("\u00d7", "").replace(/\s+/g, " ").trim()); }
+        var chipHit9460 = window.__vpScChipHit9460 ? window.__vpScChipHit9460(c, q) : (!q || window.__vpFoldHi(c.textContent).indexOf(q) >= 0);
+        if (chipHit9460) { ownHits++; ownWords.push(c.textContent.replace("\u00d7", "").replace(/\s+/g, " ").trim()); }
       });
       // Round 6066 fix (w2): the panel hides the key chips the word filtered out; this line kept
       // listing every key, so a search for "!" showed the reader a key that did not match. The line
@@ -80851,6 +80859,26 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     "Copy the matching rows": ["मिलती पंक्तियां कॉपी करें", "મળતી પંક્તિઓ કૉપી કરો"]
   });
   var count = document.getElementById("scFindCount");
+  // Round 9460 (w2): one matcher for the two places the shortcut list is filtered - this panel and the ?
+  // sheet. It is defined here because this block runs at boot and the sheet is built on demand; the sheet
+  // asks for it, so a rule learned in one place holds in the other (rounds 9457 and 9458 learned two).
+  window.__vpScHit9460 = function (row, q) {
+    if (!q) return true;
+    if (/^[\x21-\x7E]$/.test(q)) {
+      return Array.prototype.some.call(row.querySelectorAll("b"), function (b) {
+        return window.__vpFoldHi(b.textContent).indexOf(q) >= 0;
+      });
+    }
+    return window.__vpFoldHi(row.textContent).indexOf(q) >= 0
+      || window.__vpFoldHi(row.getAttribute("data-en5975") || "").indexOf(q) >= 0;
+  };
+  window.__vpScChipHit9460 = function (chip, q) {
+    if (!q) return true;
+    if (/^[\x21-\x7E]$/.test(q)) {
+      return window.__vpFoldHi(String(chip.textContent || "").split(" = ")[0].replace(/^Shift\+/, "")).indexOf(q) >= 0;
+    }
+    return window.__vpFoldHi(chip.textContent).indexOf(q) >= 0;
+  };
   function rows() { return Array.prototype.slice.call(box.querySelectorAll("ul li")); }
   function paint() {
     var q = window.__vpFoldHi((input.value || "").trim()), shown = 0;
@@ -80859,16 +80887,10 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     // person asking what M does got most of the list back. A single key is a question about a key, so a
     // one-character query is matched against the key caps in the row (<b>) and nothing else. Longer
     // queries still search the sentence, which is how "volume" finds the three rows that mention it.
-    var oneKey9457 = /^[\x21-\x7E]$/.test(q);
-    var keyHit9457 = function (li) {
-      return Array.prototype.some.call(li.querySelectorAll("b"), function (b) {
-        return window.__vpFoldHi(b.textContent).indexOf(q) >= 0;
-      });
-    };
+    // Round 9460 (w2): the rule lives in one matcher now, shared with the ? sheet, which had kept its own
+    // copy of the old filter.
     rows().forEach(function (li) {
-      var hit = !q || (oneKey9457 ? keyHit9457(li)
-        : (window.__vpFoldHi(li.textContent).indexOf(q) >= 0
-          || window.__vpFoldHi(li.getAttribute("data-en5975") || "").indexOf(q) >= 0));
+      var hit = window.__vpScHit9460(li, q);
       li.hidden = !hit;
       if (hit) shown++;
     });
@@ -80881,9 +80903,8 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       // reader's own keys sat under it still matching the whole chip - "m" kept "K = Cinema mode on / off"
       // because of the m inside the action name, so the same box answered the same question two ways. A
       // one-letter query is matched against the key on the chip, and "Shift+X" is the X key, not an S.
-      var hit = !q || (oneKey9457
-        ? window.__vpFoldHi(String(c.textContent || "").split(" = ")[0].replace(/^Shift\+/, "")).indexOf(q) >= 0
-        : window.__vpFoldHi(c.textContent).indexOf(q) >= 0);
+      // Round 9460 (w2): the rule is the shared matcher the ? sheet uses too.
+      var hit = window.__vpScChipHit9460(c, q);
       c.hidden = !hit;
       if (hit) shown++;
     });
