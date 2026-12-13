@@ -19100,7 +19100,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var pickWant5670 = { queue: 1 };
     qPicked = libMatchRows5669(q, pickHit5670, pickWant5670);
     renderLib();
-    if (!qPicked.length) toast(libMatchHidden5669(q, pickHit5670, pickWant5670) ? T("These filters are hiding every match.") : T("No queue videos match this search."));
+    // Round 9080: reply to a refused match action before unrelated notes.
+    if (!qPicked.length) toastFail9064(libMatchHidden5669(q, pickHit5670, pickWant5670) ? T("These filters are hiding every match.") : T("No queue videos match this search."));
   });
   (window.__relang = window.__relang || []).push(qPickSearchPaint);
   qPickSearchPaint();
@@ -19324,8 +19325,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!pool.length) { toastFail9064(libMatchHidden5669(q, hit2, wantP5669) ? T("These filters are hiding every match.") : T("Nothing matches to save.")); return; }
     var nm = cleanName(await vpAsk(T("Name the playlist for these matches"), q.slice(0, 40)));
     if (!nm) return;
-    if (plFind(nm) >= 0) { plSay(T("A playlist with that name already exists.")); toast(T("A playlist with that name already exists.")); return; }
-    if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); toast(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
+    if (plFind(nm) >= 0) { plSay(T("A playlist with that name already exists.")); toastFail9064(T("A playlist with that name already exists.")); return; }
+    if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); toastFail9064(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
     var items233 = pool.slice(0, 50).map(function (x) { return { id: x.id, title: x.title || titleFor(x.id) || "" }; });
     // Round 7394 fix: a search that matched more than 50 videos made a 50-video playlist and said nothing about the
     // rest, while the .m3u and JSON playlist imports next door have always named their cap drops.
