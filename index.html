@@ -55959,6 +55959,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var st = document.createElement("style");
     st.textContent = "#lpLoopBand7587{position:absolute;z-index:1;pointer-events:none;border-left:2px solid #ffb524;border-right:2px solid #ffb524;border-radius:3px;background-color:rgba(255,181,36,.16);background-image:repeating-linear-gradient(45deg,rgba(255,181,36,.62) 0 5px,rgba(255,181,36,.10) 5px 11px);box-shadow:inset 0 1px 0 rgba(255,181,36,.55),inset 0 -1px 0 rgba(255,181,36,.55)}" +
       "#lpLoopBand7587[hidden]{display:none}" +
+      // Round 9553 (w2): the mark that shows where A sits before B is set.
+      "#lpLoopAMark7587{position:absolute;z-index:2;width:3px;margin-left:-1px;border-radius:1px;background:#ffb524;box-shadow:0 0 0 1px rgba(0,0,0,.28);pointer-events:none}" +
+      "#lpLoopAMark7587[hidden]{display:none}" +
       ".lp-loop-handle{position:absolute;width:16px;height:26px;margin:-13px 0 0 -8px;padding:0;border:0;border-radius:8px;background:#ffb524;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:ew-resize;z-index:3;touch-action:none}" +
       ".lp-loop-handle::after{content:'';position:absolute;top:6px;width:2px;height:14px;background:rgba(0,0,0,.42);border-radius:1px}#lpLoopAHandle7587::after{left:5px}#lpLoopBHandle7587::after{left:9px;box-shadow:-4px 0 0 rgba(0,0,0,.42)}" +
       ".lp-loop-handle[hidden]{display:none}" +
@@ -55969,6 +55972,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // over the played and the unplayed part of the bar alike, and it is marked along the top and bottom too.
     var band = document.createElement("div"); band.id = "lpLoopBand7587"; band.hidden = true; band.setAttribute("aria-hidden", "true");
     wrap.appendChild(band);
+    // Round 9553 (w2): with only A set the bar showed nothing at all - the band and both handles need the pair, so
+    // the first Set A press had no answer on the bar and pressing it again moved the point with nothing to see.
+    var aMark = document.createElement("div"); aMark.id = "lpLoopAMark7587"; aMark.hidden = true; aMark.setAttribute("aria-hidden", "true");
+    wrap.appendChild(aMark);
     function mk(id, label) {
       var h = document.createElement("div"); h.id = id; h.className = "lp-loop-handle"; h.hidden = true;
       h.setAttribute("role", "slider"); h.setAttribute("tabindex", "0"); h.setAttribute("aria-label", label);
@@ -56004,9 +56011,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function cl(f) { return Math.min(1, Math.max(0, f)); }
     function paint() {
       var dur = vid.duration || 0;
-      if (!(dur > 0) || curA === null || curB === null) { band.hidden = true; hA.hidden = true; hB.hidden = true; return; }
-      var g = geom(); if (!(g.width > 0)) { band.hidden = true; hA.hidden = true; hB.hidden = true; return; }
-      var fa = cl(curA / dur), fb = cl(curB / dur);
+      if (!(dur > 0) || curA === null) { band.hidden = true; hA.hidden = true; hB.hidden = true; aMark.hidden = true; return; }
+      var g = geom(); if (!(g.width > 0)) { band.hidden = true; hA.hidden = true; hB.hidden = true; aMark.hidden = true; return; }
+      var fa = cl(curA / dur);
+      // Round 9553 (w2): A on its own is marked where it sits, so the first press has an answer and the next one
+      // visibly moves the mark instead of replacing a point nobody could see. B still completes the band.
+      if (curB === null) {
+        band.hidden = true; hA.hidden = true; hB.hidden = true;
+        aMark.hidden = false;
+        aMark.style.left = (g.left + fa * g.width) + "px"; aMark.style.top = g.top + "px"; aMark.style.height = g.height + "px";
+        return;
+      }
+      aMark.hidden = true;
+      var fb = cl(curB / dur);
       band.hidden = false; band.style.left = (g.left + fa * g.width) + "px"; band.style.width = Math.max(1, (fb - fa) * g.width) + "px";
       band.style.top = g.top + "px"; band.style.height = g.height + "px";
       hA.hidden = false; hB.hidden = false;
