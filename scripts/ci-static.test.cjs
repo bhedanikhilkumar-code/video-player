@@ -108,14 +108,13 @@ test('a tests/*.cjs that nothing requires is a test, and it must be named .test.
     for (const m of src.matchAll(/require\(\s*['"]\.\/([^'"]+\.cjs)['"]\s*\)/g)) required.add(m[1]);
   }
   const invisible = files.filter(f => !/\.(test|browser)\.cjs$/.test(f) && !required.has(f));
-  // Three files predate this check and run in no job. Each is its own lane's to rename, so they are named
-  // here rather than fixed from another lane; the list is asserted both ways, so renaming one fails here
-  // until its name comes off it, and a new invisible test cannot hide behind the list.
-  const known = [
-    'round7682-check-diff-treats-a-rename-as-one-change.cjs',
-    'round9474-hindi-strings-are-words.cjs',
-    'round9487-stores-classified.cjs',
-  ];
+  // Round 9048: the three files this check found are dealt with. round7682 and round9474 load no browser,
+  // so they are .test.cjs now and the Node job runs them. round9487 is the one that cannot be renamed yet:
+  // it is not invisible, it is red - it fails on 'vp-dl-req.v1', a store nothing carries in the backup and
+  // nothing lists as device-only, which is the storage lane's to classify. Renaming it before that lands
+  // turns the Node job red, so it stays named here, and this list is asserted both ways: renaming it fails
+  // here until its name comes off, and a new invisible test cannot hide behind it.
+  const known = ['round9487-stores-classified.cjs'];
   assert.deepEqual(invisible.filter(f => !known.includes(f)), [], 'nothing requires these and no CI job runs them');
-  assert.deepEqual(known.filter(f => !invisible.includes(f)), [], 'these run now - take them off the known list');
+  assert.deepEqual(known.filter(f => !invisible.includes(f)), [], 'this runs now - take it off the known list');
 });
