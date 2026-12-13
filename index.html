@@ -18501,7 +18501,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     function libAnySaved5633() {
       var n5633 = (lib.queue ? lib.queue.length : 0) + (lib.favs ? lib.favs.length : 0) + (lib.later ? lib.later.length : 0) + (lib.hist ? lib.hist.length : 0);
       if (typeof archData388 !== "undefined" && Array.isArray(archData388)) n5633 += archData388.length;
-      if (typeof playlists !== "undefined" && Array.isArray(playlists)) playlists.forEach(function (pl5633) { n5633 += (pl5633 && pl5633.items && pl5633.items.length) || 0; });
+      // Round 9002: a named playlist is something saved even while it holds no videos. This counted only a
+      // playlist's items, so a library of eight named lists read as nothing saved and a search that matched
+      // none of them was told "Nothing saved yet to search. Play or save a video first." - advice to fill a
+      // library the person already has. Only this line asks the question, so it is answered here.
+      if (typeof playlists !== "undefined" && Array.isArray(playlists)) playlists.forEach(function (pl5633) { n5633 += Math.max(1, (pl5633 && pl5633.items && pl5633.items.length) || 0); });
       return n5633 > 0;
     }
     function libHasPart5631(ul) {
