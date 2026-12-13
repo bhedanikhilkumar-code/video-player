@@ -90,6 +90,32 @@ A sweep over every row chip in the queue, Watch later, favourites and history
 found nothing further after those four: chips that only change a label keep
 focus, and chips that open an editor hand focus to the field, which is right.
 
+## 5. A sentence for a state the page cannot reach
+
+A message written for an empty case is only worth its bytes if the empty case can
+happen. Copy as chapters (`#markChapBtn`) carries "No moments to copy yet." for a
+video with no moments, and the button is disabled whenever the moment count is
+zero, so the sentence can never be shown: the person meets a dead button instead
+of the explanation. It stays in the source rather than being deleted, because
+deleting it would be a guess about a state nobody here has measured.
+
+Measured at round 9016 with a picked file loaded: the whole moment row sits in
+`#ctl-marks` inside `#controls`, which is `hidden` with `display: none` in that
+state, and `#markAddBtn` measures 0x0. Moments hang off `curId`, which only the
+link loader sets, so a picked file has no moment list at all. The row is
+link-only, and the harness blocks every non-origin request, so no iframe player
+ever loads. Until something can measure a link video, that sentence is unmeasured
+dead copy, not a defect either way.
+
+Its neighbours in the same row are reachable, which is why this is one line and
+not a class: the two shift buttons refuse with their own sentence when a moment
+would cross the start or the end of the video, and both are enabled as soon as
+one moment exists.
+
+The sweep this asks for: for each sentence written for an empty, blocked or
+refused case, name the state that would show it, then check that some reachable
+action leads there. One instance so far; the sweep is not finished.
+
 ## Why this shape works
 
 Each of these asks a question whose answer is yes or no and whose two halves
