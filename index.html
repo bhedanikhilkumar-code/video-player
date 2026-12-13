@@ -89953,5 +89953,22 @@ html.gal288 .lib-item > .chip {
 #libScope .chip { min-width: 44px !important; }
 #autoBkChips296 .chip { min-width: 44px; }
 </style>
+<style id="round8388-calendar-seven-columns">
+/* Round 8388 (worker 4): the activity calendar's day grid was sized by "as many 44px columns as fit", so at a 320px
+   layout it drew FIVE columns - and the weekday header row (M T W T F S S) is the first row of that same grid, so the
+   last two labels spilled onto the next row with the 1st of the month, and every week broke after Friday. Measured at
+   320px: five 44.4px tracks, first row reading "M T W T F", second row "S S - - 1". At 360 and 390 it drew seven tracks
+   but the day cells kept their own content width (35px for one digit, 44px for two), so the cells overflowed their tracks
+   and the grid's own box came out 5-9px wider than the card - ragged columns rather than a clipped day.
+   A calendar needs seven columns at every width: that is what makes it a calendar, and it is what the weekday header
+   promises. The tracks are seven equal fr now, and the cells are told to fit their track instead of sizing to their
+   content. At 320px a day cell is 31px wide rather than 44, which is the arithmetic of seven columns in 234px - above the
+   24px WCAG floor, below the app's 44 chip line, and the honest cost of a calendar that lines up. */
+#actCalCard #acGrid.ac-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+#actCalCard #acGrid.ac-grid > * { min-width: 0; }
+/* the day cells are square because of aspect-ratio, and the app's 44px height floor then pushes that square to 44px
+   wide - which is what overflowed a 31px track. The height floor stays (a thumb wants the height); the square does not. */
+#actCalCard #acGrid.ac-grid > .ac-d { aspect-ratio: auto; }
+</style>
 </body>
           </html>
