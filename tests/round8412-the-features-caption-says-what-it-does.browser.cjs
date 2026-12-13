@@ -35,7 +35,13 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   for (const lang of ['hi', 'gu']) {
     await boot(lang);
     const cc = await caps();
-    const f = cc[cc.length - 1]; // the Features caption is the last group in the list
+    // Round 8990: this read the last caption, which was the Features one only while Features happened to be
+    // the last group. Round 9215 added the Cards group of page headings, and in Hindi that group now sits
+    // after Features, so the position found a caption with no sentence and the pin went red on main while
+    // the app was doing exactly what it should. The caption is found by its own name now.
+    const featName = await p.evaluate(() => window.T('Features'));
+    const f = cc.find((x) => x.label === featName);
+    assert.ok(f, lang + ': the Features caption is in the list (' + JSON.stringify(cc.map((x) => x.label)) + ')');
     const sub = f.sub || '';
     assert.ok(sub.length > 0, lang + ': the caption carries a sentence (' + JSON.stringify(cc.map((x) => x.sub)) + ')');
     assert.notEqual(sub, SENTENCE, lang + ': and it is in the page\'s language, not English (' + sub + ')');
