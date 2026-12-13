@@ -41808,6 +41808,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "No subtitle file loaded.": ["कोई सबटाइटल फ़ाइल नहीं खुली.", "કોઈ સબટાઇટલ ફાઇલ ખોલી નથી."],
     "Use a subtitle file under 2 MB.": ["2 MB से छोटी सबटाइटल फ़ाइल लें.", "2 MB થી નાની સબટાઇટલ ફાઇલ લો."],
     "No readable subtitle lines found.": ["पढ़ने योग्य सबटाइटल पंक्तियां नहीं मिलीं.", "વાંચી શકાય તેવી સબટાઇટલ પંક્તિ મળી નથી."], "No readable subtitle lines found in {f}. Nothing changed - {old} is still open.": ["{f} में पढ़ने योग्य सबटाइटल पंक्तियां नहीं मिलीं. कुछ नहीं बदला - {old} अभी भी खुली है.", "{f} માં વાંચી શકાય તેવી સબટાઇટલ પંક્તિ મળી નથી. કંઈ બદલાયું નથી - {old} હજી ખુલ્લી છે."], "No readable subtitle lines found in {f}. No file is open.": ["{f} में पढ़ने योग्य सबटाइटल पंक्तियां नहीं मिलीं. कोई फ़ाइल नहीं खुली है.", "{f} માં વાંચી શકાય તેવી સબટાઇટલ પંક્તિ મળી નથી. કોઈ ફાઇલ ખુલ્લી નથી."],
+    "No readable subtitle lines found in {f}. The lines on the card are the ones from before.": ["{f} में पढ़ने योग्य सबटाइटल पंक्तियां नहीं मिलीं. कार्ड पर वही पंक्तियां हैं जो पहले थीं.", "{f} માં વાંચી શકાય તેવી સબટાઇટલ પંક્તિ મળી નથી. કાર્ડ પર એ જ પંક્તિઓ છે જે પહેલાં હતી."],
+    "Could not read {f}. No file is open.": ["{f} पढ़ नहीं सके. कोई फ़ाइल नहीं खुली है.", "{f} વાંચી શકાઈ નથી. કોઈ ફાઇલ ખુલ્લી નથી."],
+    "Could not read {f}. The lines on the card are the ones from before.": ["{f} पढ़ नहीं सके. कार्ड पर वही पंक्तियां हैं जो पहले थीं.", "{f} વાંચી શકાઈ નથી. કાર્ડ પર એ જ પંક્તિઓ છે જે પહેલાં હતી."],
+    "Could not read {f}. Nothing changed - {old} is still open.": ["{f} पढ़ नहीं सके. कुछ नहीं बदला - {old} अभी भी खुली है.", "{f} વાંચી શકાઈ નથી. કંઈ બદલાયું નથી - {old} હજી ખુલ્લી છે."],
+    "{f} is over 2 MB, so it was not used. No file is open.": ["{f} 2 MB से बड़ी है, इसलिए इस्तेमाल नहीं हुई. कोई फ़ाइल नहीं खुली है.", "{f} 2 MB થી મોટી છે, તેથી વપરાઈ નથી. કોઈ ફાઇલ ખુલ્લી નથી."],
+    "{f} is over 2 MB, so it was not used. The lines on the card are the ones from before.": ["{f} 2 MB से बड़ी है, इसलिए इस्तेमाल नहीं हुई. कार्ड पर वही पंक्तियां हैं जो पहले थीं.", "{f} 2 MB થી મોટી છે, તેથી વપરાઈ નથી. કાર્ડ પર એ જ પંક્તિઓ છે જે પહેલાં હતી."],
+    "{f} is over 2 MB, so it was not used. Nothing changed - {old} is still open.": ["{f} 2 MB से बड़ी है, इसलिए इस्तेमाल नहीं हुई. कुछ नहीं बदला - {old} अभी भी खुली है.", "{f} 2 MB થી મોટી છે, તેથી વપરાઈ નથી. કંઈ બદલાયું નથી - {old} હજી ખુલ્લી છે."],
     "Could not read subtitle file.": ["सबटाइटल फ़ाइल पढ़ नहीं सके.", "સબટાઇટલ ફાઇલ વાંચી શકાઈ નથી."],
     "{n} lines · page {a} of {b}": ["{n} पंक्तियां · पन्ना {a}/{b}", "{n} પંક્તિ · પાનું {a}/{b}"],
     // Round 5544 fix: one line read "1 lines". Same slip as the subtitle search counter
@@ -41821,6 +41828,33 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // a broken file and not a failed app - and the numbers say which it is. Both times are the ones already on screen.
     "No subtitle at {t}. The first line starts at {f}, but this video ends at {e}, so the timing does not match.": ["{t} पर सबटाइटल नहीं है. पहली पंक्ति {f} से शुरू होती है, पर यह वीडियो {e} पर खत्म होता है, इसलिए समय मेल नहीं खाता.", "{t} પર સબટાઇટલ નથી. પહેલી પંક્તિ {f} થી શરૂ થાય છે, પણ આ વિડિયો {e} પર પૂરો થાય છે, તેથી સમય મેળ ખાતો નથી."]
   });
+  // Round 9522 (w2): four cards in this deck had each written their own version of "the file you just chose is not the
+  // file on the card", and two of them only ever said it for one of their three failures. One helper decides which of the
+  // nine sentences applies - what failed, and whether something is open, is the same file, or is a different file - so a
+  // fifth card calls it instead of inventing a line. An unknown kind throws: a plausible generic sentence is worse than a
+  // loud stop, because it looks like an answer.
+  function fileNoteKey263(kind, failed, open) {
+    if (kind !== 'read' && kind !== 'empty' && kind !== 'big') throw new Error('fileNoteKey263: unknown kind ' + kind);
+    var state = !open ? 'none' : (open === failed ? 'same' : 'other');
+    var table = {
+      empty: {
+        none: 'No readable subtitle lines found in {f}. No file is open.',
+        same: 'No readable subtitle lines found in {f}. The lines on the card are the ones from before.',
+        other: 'No readable subtitle lines found in {f}. Nothing changed - {old} is still open.'
+      },
+      read: {
+        none: 'Could not read {f}. No file is open.',
+        same: 'Could not read {f}. The lines on the card are the ones from before.',
+        other: 'Could not read {f}. Nothing changed - {old} is still open.'
+      },
+      big: {
+        none: '{f} is over 2 MB, so it was not used. No file is open.',
+        same: '{f} is over 2 MB, so it was not used. The lines on the card are the ones from before.',
+        other: '{f} is over 2 MB, so it was not used. Nothing changed - {old} is still open.'
+      }
+    };
+    return table[kind][state];
+  }
   var transcript261=(function(){
     var cues=[],page=0,fileName='',listeners=[],notice='',noticeFile='',PAGE=40,fileRead263=0;
     var card=mkCard('transcriptCard261','deckExchange261','<div class="row"><button type="button" class="chip" id="trChoose261"></button><label for="trTarget261" id="trTargetL261"></label><select id="trTarget261"><option value="youtube"></option><option value="local"></option></select></div><input id="trFile261" type="file" accept=".srt,.vtt,text/vtt,text/plain" hidden><p id="trName261" class="hint"></p><label id="trSL261" for="trSearch261"></label><input type="search" id="trSearch261"><div class="row"><button type="button" class="chip" id="trCurrent261"></button><button type="button" class="chip" id="trPrev261"></button><button type="button" class="chip" id="trNext261"></button></div><p id="trStatus261" class="hint" role="status"></p><p id="trNotice261" class="hint" role="status"></p><p id="trMismatch261" class="hint" role="status" hidden></p><div id="trLines261" class="desk-list261"></div>');if(!card)return null;
@@ -41852,11 +41886,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var cueText5592=document.createElement('span');cueText5592.textContent=x.cue.text;
         if(query5592)markRun5582(cueText5592,[query5592]);b.appendChild(cueText5592);
         b.addEventListener('click',function(){seek(x.cue.start);});list.appendChild(b);});highlight();}
-    $('trChoose261').addEventListener('click',function(){$('trFile261').click();});$('trFile261').addEventListener('change',async function(){var f=this.files&&this.files[0];this.value='';if(!f)return;var request=++fileRead263;if(f.size>2*1024*1024){notice='Use a subtitle file under 2 MB.';paint();return;}try{var raw=await f.arrayBuffer();if(request!==fileRead263)return;var a=parse(decode(raw));
+    $('trChoose261').addEventListener('click',function(){$('trFile261').click();});$('trFile261').addEventListener('change',async function(){var f=this.files&&this.files[0];this.value='';if(!f)return;var request=++fileRead263;if(f.size>2*1024*1024){noticeFile=f.name;notice=fileNoteKey263('big',f.name,fileName);paint();return;}try{var raw=await f.arrayBuffer();if(request!==fileRead263)return;var a=parse(decode(raw));
       // Round 9518 (w2): a file that failed to parse left the previous file's name, count and lines on the card under the
       // words "No readable subtitle lines found." - true of the new file, and read as if it described the list. The
       // sentence now names the file that failed and says what is still open.
-      if(!a.length){noticeFile=f.name;notice=fileName?'No readable subtitle lines found in {f}. Nothing changed - {old} is still open.':'No readable subtitle lines found in {f}. No file is open.';paint();return;}notice=a.length>2000?'Only the first 2000 subtitle lines were loaded.':'';noticeFile='';cues=a.slice(0,2000);fileName=f.name;page=0;$('trSearch261').value='';paint();listeners.forEach(function(fn){fn();});}catch(e){if(request!==fileRead263)return;notice='Could not read subtitle file.';paint();}});
+      if(!a.length){noticeFile=f.name;notice=fileNoteKey263('empty',f.name,fileName);paint();return;}notice=a.length>2000?'Only the first 2000 subtitle lines were loaded.':'';noticeFile='';cues=a.slice(0,2000);fileName=f.name;page=0;$('trSearch261').value='';paint();listeners.forEach(function(fn){fn();});}catch(e){if(request!==fileRead263)return;noticeFile=f.name;notice=fileNoteKey263('read',f.name,fileName);paint();}});
     $('trSearch261').addEventListener('input',function(){page=0;paint();});$('trPrev261').addEventListener('click',function(){if(page>0)page--;paint();});$('trNext261').addEventListener('click',function(){page++;paint();});$('trCurrent261').addEventListener('click',function(){var t=clock(),i=cues.findIndex(function(c){return t>=c.start&&t<c.end;});if(i<0){var mm261=mismatch261();toast(mm261?mismatchSentence261(mm261):T('No subtitle at the current time.'));return;}$('trSearch261').value='';page=Math.floor(i/PAGE);paint();var b=card.querySelector('[data-cue261="'+i+'"]');if(b)b.scrollIntoView({block:'nearest'});});$('trTarget261').addEventListener('change',function(){listeners.forEach(function(fn){fn();});highlight();});var timer=null;card.addEventListener('toggle',function(){clearInterval(timer);if(card.open){highlight();timer=setInterval(function(){if(card.open&&!document.hidden)highlight();},500);}});(window.__relang=window.__relang||[]).push(paint);paint();return {decode:decode,read:function(){return cues.map(function(x){return Object.assign({},x);});},parse:parse,replace:function(a){cues=a.map(function(x){return Object.assign({},x);}).sort(function(a,b){return a.start-b.start||a.end-b.end;});page=0;paint();listeners.forEach(function(fn){fn();});},seek:seek,pause:pause,clock:clock,listen:function(fn){listeners.push(fn);}};
   })();
 
@@ -42561,10 +42595,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 9513 (w2): Apply offset stayed enabled with no second file to offset, so pressing it changed nothing and
     // said nothing while the card's own line asked for the second file. The button now waits for the file it acts on.
     $('paApply262').disabled=!second.length;$('paMsg262').textContent=notice?T(notice).replace('{f}',noticeFile).replace('{old}',name):!a.length||!second.length?T('Open both subtitle files to compare.'):T(a.length===1?'{n} line · page {a} of {b}':'{n} lines · page {a} of {b}').replace('{n}',a.length).replace('{a}',page+1).replace('{b}',pages);var box=$('paRows262');box.textContent='';if(!second.length)return;a.slice(page*40,page*40+40).forEach(function(x){var row=document.createElement('div'),b=document.createElement('button'),p=document.createElement('p');row.style.cssText='border:1px solid var(--hairline);border-radius:18px;padding:12px;margin:10px 0;overflow-wrap:anywhere';b.type='button';b.className='chip';b.style.cssText='white-space:normal;text-align:start';b.textContent=fmt(x.start)+' '+x.text;b.onclick=function(){transcript261.seek(x.start);};var found=[];for(var i=0;i<second.length;i++){var y=second[i];if(y.start+offset>=x.end)break;if(y.end+offset>x.start){found.push(y.text);if(found.length>=8)break;}}p.textContent=found.length?found.join('\n'):T('No overlapping second line.');p.style.whiteSpace='pre-wrap';p.className='hint';row.append(b,p);box.appendChild(row);});}
-    $('paChoose262').onclick=function(){$('paFile262').click();};$('paFile262').onchange=async function(){var f=this.files&&this.files[0];this.value='';if(!f)return;var request=++fileRead263;if(f.size>2*1024*1024){notice='Use a subtitle file under 2 MB.';paint();return;}try{var raw=await f.arrayBuffer();if(request!==fileRead263)return;var a=transcript261.parse(transcript261.decode(raw));
+    $('paChoose262').onclick=function(){$('paFile262').click();};$('paFile262').onchange=async function(){var f=this.files&&this.files[0];this.value='';if(!f)return;var request=++fileRead263;if(f.size>2*1024*1024){noticeFile=f.name;notice=fileNoteKey263('big',f.name,name);paint();return;}try{var raw=await f.arrayBuffer();if(request!==fileRead263)return;var a=transcript261.parse(transcript261.decode(raw));
       // Round 9520 (w2): same defect as the transcript reader's, one card over - a second file that could not be read
       // left the previous second file's name and its pairings on the card under "No readable subtitle lines found."
-      if(!a.length){noticeFile=f.name;notice=name?'No readable subtitle lines found in {f}. Nothing changed - {old} is still open.':'No readable subtitle lines found in {f}. No file is open.';paint();return;}second=a.slice(0,2000);name=f.name;noticeFile='';page=0;notice=a.length>2000?'Only the first 2000 subtitle lines were loaded.':'';paint();}catch(e){if(request!==fileRead263)return;notice='Could not read subtitle file.';paint();}};
+      if(!a.length){noticeFile=f.name;notice=fileNoteKey263('empty',f.name,name);paint();return;}second=a.slice(0,2000);name=f.name;noticeFile='';page=0;notice=a.length>2000?'Only the first 2000 subtitle lines were loaded.':'';paint();}catch(e){if(request!==fileRead263)return;noticeFile=f.name;notice=fileNoteKey263('read',f.name,name);paint();}};
     $('paApply262').onclick=function(){var v=Number($('paOffset262').value);if(!Number.isFinite(v)||v<-600||v>600){toast(T('Use an offset from -600 to 600 seconds.'));return;}offset=v;paint();};$('paSearch262').oninput=function(){page=0;paint();};$('paPrev262').onclick=function(){page--;paint();};$('paNext262').onclick=function(){page++;paint();};transcript261.listen(function(){page=0;paint();});(window.__relang=window.__relang||[]).push(paint);paint();
   })();
   WNEW.unshift(['Parallel transcripts','#parallel262']);WNEW.length=Math.min(10,WNEW.length);wnewRender();
