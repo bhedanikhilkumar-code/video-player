@@ -582,8 +582,10 @@ not the app. Recorded here so nobody counts them as verified:
   silent video, so there is no speaker list to choose from.
 - `` ` `` with a file open - cast to a screen. Needs the Remote Playback API and a device offering itself; the harness
   has neither, and the button stays hidden.
-- `(` and `)` with a file open - previous / next frame step size. Needs a video whose frame rate the browser reports;
-  the recorded fixture is a canvas capture, and the step-size row it drives is worth its own look before it is claimed.
+- `(` and `)` with a file open - previous / next frame step size. **Measured in round 9572**: the only video fixture was
+  a canvas capture whose frame rate the browser does not report, so a step could not be told from a guess. A two-second
+  30 fps clip (tests/round9572-30fps.mp4) makes it countable - the list starts on the file's own 30 fps, `)` moves it to
+  60 and says so, `.` steps 1/60 s, `(` moves it back and `.` steps 1/30 s. The row is honest.
 - `Ctrl + Z` / `Ctrl + Shift + Z` in the frame editor and the audio excerpt editor. Needs an open editor with an edit
   applied, which is a different card and a different state from the player.
 
