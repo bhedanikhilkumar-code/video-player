@@ -25,6 +25,15 @@
  * was measured on. The counts below are anchored to 194b71e, the merge of round 8352, the tree the last sweep ran on.
  * They are here so a rerun does not report old news, not to be quoted as current.
  *
+ * A SYNTHETIC ENTRY POINT MEASURES A STATE NOBODY SEES. Open a region through the app's own control, never by editing the
+ * DOM into the shape you want it in. Round 8384 is the case that named it: the report preview sits in a `.sec-body`, which
+ * is a grid row - `.sec-body { grid-template-rows: 1fr }`, `section.sec-collapsed > .sec-body { grid-template-rows: 0fr }`,
+ * `.sec-body > .sec-body-in { overflow: hidden; min-height: 0 }` - so a body of 31,555px inside a 162px card was a
+ * collapsed accordion clipped by design, and the 25 "clipped text" hits were mine: I removed the body's hidden attribute
+ * while the section was still collapsed. A collapsed row clipped by design is not a defect, and the way to tell is to open
+ * it through its own toggle and check that the card's height grew to fit the body. Same family as a probe that sets a
+ * stability class, or clicks a control before it enables: the instrument was wrong, not the app.
+ *
  * TARGET SIZES: 44 FOR WHAT YOU MUST HIT, 40 FOR WHAT YOU READ FIRST, NOTHING BELOW 24. Measured across 841 visible
  * controls (rendered, effective opacity at least 0.9, hit area taken as the wrapping label where there is one): 154 are
  * under the app's own 44 line, 0 are under the WCAG 2.5.8 floor of 24. The primary actions are all at 44 or above - play
