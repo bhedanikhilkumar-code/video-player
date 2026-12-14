@@ -1343,3 +1343,13 @@ page: the reader's own input handler takes 6-25 ms per keystroke, a Next page cl
 Playwright's actionability check per keystroke and per click. So there is no performance defect here, and the earlier
 numbers were measuring the harness. Anyone tempted to "make the deck faster" should time it in the page first - the deck
 is already fast, and the only cost worth knowing is the 2000-option selects built once per file load.
+
+## Round 9634: five cue selects, reused instead of rebuilt
+
+Asked to measure whether any of the five cue selects is rebuilt on something other than a file change. None is. With 2,000 cues loaded, a reader search keystroke, a reader page change, an offset apply and a language repaint each left all five untouched: a MutationObserver on `edCue262`, `czCue262`, `caOne263`, `caTwo263` and `csLine263` recorded zero childList changes for every one of those four actions. A workbench line edit is the positive control, and it rebuilds all five (2,001 records each, one per option plus the select's own batch).
+
+That control turned the measurement into a finding. Changing one line's text does not change the cue count, and the rebuild was 2,000 `appendChild` calls per select. Measured in the page, 2,000-cue file, one line edited: 503 ms of script and 1,419 ms to settle, against 7 ms and 101 ms on a 14-cue file. On its own, rebuilding one select of 2,000 options costs 615-702 ms; rewriting its 2,000 labels in place costs 3-8 ms. A DocumentFragment does not help (650 / 632 / 615 ms): the cost is the option elements, not the appends.
+
+`fillCueBox262` reuses the options already in the select, rewrites only the labels that differ, trims or appends the difference when the count did change, and is now called by all four refresh functions behind the five selects. After: 86 ms of script, 932 ms to settle on the same 2,000 cues.
+
+What remains is not these selects. Roughly 850 ms still follows a one-line edit on a 2,000-cue file, it scales with cue count, and it sits outside the cards this lane owns; the reader's own row rebuild is the first place to look.
