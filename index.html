@@ -36658,7 +36658,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "selected": ["चुने गए", "પસંદ કર્યા"],
     "Tick some videos first.": ["पहले कुछ वीडियो टिक करें.", "પહેલા થોડા વીડિયો ટિક કરો."],
     "Removed": ["हटाए", "કાઢ્યા"],
-    "Moved": ["ले गए", "ખસેડ્યા"],
+    // Round 9319: the count lives inside its sentence, and nothing moved is a state with its own words.
+    "Moved {n}": ["ले गए: {n}", "ખસેડ્યા: {n}"],
+    "Nothing was moved.": ["कुछ नहीं ले जाया गया.", "કંઈ ખસેડ્યું નથી."],
+    "Nothing was moved - those videos were already in the other list, and they are no longer in this one.": ["कुछ नहीं ले जाया गया - वे वीडियो पहले से दूसरी सूची में थे, और अब इस सूची में नहीं हैं.", "કંઈ ખસેડ્યું નથી - તે વિડિયો પહેલેથી બીજી યાદીમાં હતા, અને હવે આ યાદીમાં નથી."],
     "Restored the selection": ["चयन वापस आया", "પસંદગી પાછી આવી"]
   });
   (function () {
@@ -36721,9 +36724,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (okLib7440_10 !== false) toastUndo(T("Removed") + " " + n, function () { restore(s); }, T("Restored the selection"));
     });
     mvB.addEventListener("click", function () {
-      if (need()) return; var s = snapLists(), from = src.value, to = from === "later" ? "fav" : "later", rows = pickRows(), moved = 0, stayed7353 = 0, dest = to === "later" ? lib.later : lib.favs, srcL = listObj(from);
+      if (need()) return; var s = snapLists(), from = src.value, to = from === "later" ? "fav" : "later", rows = pickRows(), moved = 0, already9319 = 0, stayed7353 = 0, dest = to === "later" ? lib.later : lib.favs, srcL = listObj(from);
       rows.forEach(function (x) {
-        if (findIn(dest, x.id) >= 0) { srcL.splice(findIn(srcL, x.id), 1); return; }
+        // Round 9319: a ticked video that was already in the other list was taken out of this one and not
+        // counted, so moving a selection that was already over there emptied the list and said "Moved 0".
+        if (findIn(dest, x.id) >= 0) { srcL.splice(findIn(srcL, x.id), 1); already9319++; return; }
         if (to === "later" && dest.length >= 50) { stayed7353++; return; }
         srcL.splice(findIn(srcL, x.id), 1);
         // Round 7370 fix: the moved row was rebuilt as {id, title}, so a pinned row lost its pin and a favourite
@@ -36735,7 +36740,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         if (to === "later") it.ts = Date.now(); dest.push(it); moved++;
       });
       chosen = {}; var okLib7440_11 = saveLib(); renderLib(); count();
-      if (okLib7440_11 !== false) toastUndo(T("Moved") + " " + moved + (stayed7353 ? " - " + stayed7353 + " " + T("stayed - Watch later is full at 50.") : ""), function () { restore(s); }, T("Restored the selection"));
+      // Round 9319: the note is one row with its count inside it, and the case where nothing moved names the
+      // state and says what actually happened - the videos were already in the other list and are no longer in
+      // this one - instead of printing "Moved 0" over a list that had just been emptied.
+      var movedTxt9319 = moved ? T("Moved {n}").replace("{n}", moved) : (already9319 ? T("Nothing was moved - those videos were already in the other list, and they are no longer in this one.") : T("Nothing was moved."));
+      if (okLib7440_11 !== false) toastUndo(movedTxt9319 + (stayed7353 ? " - " + stayed7353 + " " + T("stayed - Watch later is full at 50.") : ""), function () { restore(s); }, T("Restored the selection"));
     });
   })();
   (function () { var st = document.createElement("style"); st.textContent = ".sel-cb{position:absolute;top:10px;left:10px;z-index:3;width:24px;height:24px;margin:0;border-radius:6px;box-shadow:0 0 0 2px rgba(255,255,255,.9);accent-color:var(--teal,#3f8f7d)}"; document.head.appendChild(st); })();
