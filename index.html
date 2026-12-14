@@ -56699,13 +56699,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var sel310 = document.createElement("div"); sel310.id = "lpLoopSel310"; sel310.hidden = true; sel310.setAttribute("aria-hidden", "true");
     bar310.appendChild(sel310);
     var drag310 = null;
+    // Round 8883: the shift-drag practice loop asked the element for the length in three places, and Infinity passes
+    // "> 0", so on a file whose length only the app knows the drag started and both marks were then multiplied by
+    // Infinity - the loop landed at the current position and the toast still said it was set. One reader now.
+    function len310() {
+      if (typeof window.__vpFileLen8849 === "function") return window.__vpFileLen8849(vid310);
+      return (isFinite(vid310.duration) && vid310.duration > 0) ? vid310.duration : null;
+    }
     function frac310(e) { var r = bar310.getBoundingClientRect(); return r.width > 0 ? Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) : 0; }
     function paintSel310(f0, f1) {
       var lo = Math.min(f0, f1), hi = Math.max(f0, f1);
       sel310.hidden = false; sel310.style.left = (lo * 100) + "%"; sel310.style.width = Math.max(1, (hi - lo) * 100) + "%";
     }
     bar310.addEventListener("pointerdown", function (e) {
-      if (!e.shiftKey || !(vid310.duration > 0)) return;
+      if (!e.shiftKey || !len310()) return;
       drag310 = frac310(e);
       try { bar310.setPointerCapture(e.pointerId); } catch (err) {}
       paintSel310(drag310, drag310);
@@ -56715,8 +56722,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (drag310 === null) return;
       var f1 = frac310(e), lo = Math.min(drag310, f1), hi = Math.max(drag310, f1);
       drag310 = null; sel310.hidden = true;
-      if (!(vid310.duration > 0)) return;
-      var t0 = lo * vid310.duration, t1 = hi * vid310.duration;
+      var lenNow310 = len310();
+      if (!lenNow310) return;
+      var t0 = lo * lenNow310, t1 = hi * lenNow310;
       if (t1 - t0 < 0.5) { window.toastFail9064(T("Drag a longer stretch - a loop needs at least half a second.")); return; }
       var a310 = $("lpSetA"), b310 = $("lpSetB"); if (!a310 || !b310) return;
       try { vid310.currentTime = t0; } catch (err) {}
