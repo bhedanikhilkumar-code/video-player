@@ -39,15 +39,19 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   for (const [name, lines] of [['week card', en.week], ['month card', en.month]]) {
     assert.ok(lines && lines.length, 'the ' + name + ' drew text');
     assert.equal(lines.filter((l) => /day streak/.test(l)).length, 0, 'the ' + name + ' no longer borrows the goal streak words, got ' + JSON.stringify(lines.filter((l) => /streak/.test(l))));
-    const runLine = lines.filter((l) => /days in a row/.test(l));
+    // The cards draw "days watched in a row" (index.html:90315 and :51992): the run they count is a run
+    // of days with watching on them, and the longer phrase says so. This filter looked for the shorter
+    // phrase, which no card draws, so it found nothing on a card that was drawing the right line.
+    const runLine = lines.filter((l) => /days (watched in a row|in a row)/.test(l));
     assert.equal(runLine.length, 1, 'the ' + name + ' names the run it counts, got ' + JSON.stringify(runLine));
-    assert.equal(runLine[0], '3 days in a row', 'the ' + name + ' counts the three watched days, got ' + JSON.stringify(runLine[0]));
+    assert.equal(runLine[0], '3 days watched in a row', 'the ' + name + ' counts the three watched days, got ' + JSON.stringify(runLine[0]));
   }
 
   const hi = await run('hi');
   const hiWeek = hi.week.filter((l) => /\u0926\u093f\u0928 \u0932\u0917\u093e\u0924\u093e\u0930/.test(l));
   assert.equal(hiWeek.length, 1, 'the Hindi week card says the run in Hindi, got ' + JSON.stringify(hi.week.filter((l) => /3 /.test(l))));
-  assert.equal(hiWeek[0], '3 \u0926\u093f\u0928 \u0932\u0917\u093e\u0924\u093e\u0930', 'the Hindi line is translated, got ' + JSON.stringify(hiWeek[0]));
+  // The Hindi row follows the English one: "days watched in a row" is \u0926\u093f\u0928 \u0932\u0917\u093e\u0924\u093e\u0930 \u0926\u0947\u0916\u0947 (index.html:4551).
+  assert.equal(hiWeek[0], '3 \u0926\u093f\u0928 \u0932\u0917\u093e\u0924\u093e\u0930 \u0926\u0947\u0916\u0947', 'the Hindi line is translated, got ' + JSON.stringify(hiWeek[0]));
   const hiMonth = hi.month.filter((l) => /\u0aa6\u0abf\u0ab5\u0ab8 \u0ab8\u0aa4\u0aa4/.test(l) || /\u0926\u093f\u0928 \u0932\u0917\u093e\u0924\u093e\u0930/.test(l));
   assert.equal(hiMonth.length, 1, 'the month card is translated too, got ' + JSON.stringify(hi.month.filter((l) => /3 /.test(l))));
 });
