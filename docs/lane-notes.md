@@ -1645,3 +1645,29 @@ When two surfaces parse the same file, their notices about what they lost have t
 transcript reader saying "Skipped 1 subtitle line" while the own-subtitle row beside it said "(2 lines)" and
 nothing more, on the same file: one of them was hiding a line the person's captions had. Either both name what
 they dropped or the difference is a bug, not a wording choice.
+
+## The app said it did something it did not
+
+This is the class worth hunting deliberately, because nobody reports it: the person assumes they misclicked. Three shapes have now cost rounds in this lane, and each one hides behind a correct-looking note.
+
+1. **A claim before the write.** The note is printed, then the write that it describes happens (or does not). Round 8245 on the downloads list, round 9315 on the Recently removed bin: "Bin emptied" over a refused write, with the rows still in storage.
+2. **A claim after a swallowed no-op.** The action runs without an exception, changes nothing, and the note is printed anyway. Round 9316: saving a playlist refilled the list from the merge's own copies, so the Undo's playlist object was detached; pressing Undo edited a detached object, wrote nothing, repainted nothing, and said "Playlist restored". The measurements that pinned it: the Undo button's own title named the right note, no setItem was attempted at all, and the card's first cover never moved.
+3. **A claim after a refused write on a path with no guard.** The guard exists on the forward action but not on its Undo (round 9316's first attempt at the playlist undo, and the playlist Undo family generally).
+
+How to find them:
+- Grep for the shape `x.length = 0; merged.forEach(p => x.push(p))` and for `x = merged.x` in every store. Each one detaches every object a card or an Undo closure is holding. Playlists had it twice (the save path and the cross-tab listener); the library store replaces its four arrays with merged copies, which is safe for Undos that assign the property but not for a closure that mutates a row in place.
+- Ask of every toast with a done message: which write does this sentence describe, and what tells the caller it landed? `saveLib()` sets the shared refusal flag the Undo helper reads; `savePlaylists()`, `binSave()` and the per-file stores did not, so their Undos claimed success over refusals.
+- Ask of every control: what does it change in the store, and can that change be lost by a merge that runs between the capture and the use?
+- Measure before building: the playlist undo looked like a refused-write bug and was actually a silent no-op. One probe with the store instrumented (count the setItem attempts) separates the two.
+
+## The gate's --commit flag needs a two-step landing
+
+`scripts/prepush-check.sh --commit SHA` refuses any file the worktree changed that the commit does not carry, which is the right check - round 549's commit body promised an allowlist test the commit did not carry, and the gate passed because it inspected the worktree. It cannot be enforced in this lane yet, and the reason is mechanical, not a matter of discipline:
+
+- Before the commit exists there is no sha to pass.
+- `commit_patch.py` creates the commit through the API and merges it in the same call, so after it returns, origin/main is the merge commit and the gate's base check ("origin/main must still be the commit the patch was applied on") can never pass again.
+- Run on the commit's own tree instead, and the gate correctly refuses the untracked test files this lane keeps for later rounds, and refuses a detached worktree outright because it differs from current main by every other lane's files.
+
+What this lane does instead: `commit_patch.py` prints the commit's own file list from the compare API, and the run checks it against the exact paths the round depends on - the patch module, the test path, and any doc it edits. That is the same fact `--commit` reads, and it is stronger in one respect: the run knows which files it needs, while the gate only knows what changed.
+
+The change that would let the flag be enforced: a two-step landing tool - create the commit, run the gate with `--base <parent> --commit <sha>` while the tree is still that commit's tree, then merge only if it passes. That belongs to whoever owns the landing tool, not to the lanes that call it.

@@ -43154,7 +43154,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // one repair the copies agree and savePlaylists() writes nothing.
       var basePl7473 = plBase7473 || [];
       var mergedPl7473 = plMerge7473(next, basePl7473, playlists).slice(0, PL_MAX);
-      playlists.length = 0; mergedPl7473.forEach(function (p) { playlists.push(p); });
+      // Round 9318: the same refill round 9316 fixed on the save path - here it runs when another tab writes, so
+      // every playlist object this tab's cards and Undo closures hold went stale mid-session. An Undo pressed after
+      // the other tab's save then edited a detached copy and reported success while nothing changed. The objects
+      // are kept and updated in place; the merged content and order are unchanged.
+      var livePl9318 = {};
+      playlists.forEach(function (p) { if (p && typeof p.name === "string" && !(p.name in livePl9318)) livePl9318[p.name] = p; });
+      var nextPl9318 = mergedPl7473.map(function (m) {
+        var live = livePl9318[m.name];
+        if (!live) return m;
+        Object.keys(live).forEach(function (k) { if (!(k in m)) delete live[k]; });
+        Object.keys(m).forEach(function (k) { live[k] = m[k]; });
+        return live;
+      });
+      playlists.length = 0; nextPl9318.forEach(function (p) { playlists.push(p); });
       var agreePl7473 = JSON.stringify(mergedPl7473) === JSON.stringify(next);
       plBase7473 = plSnap7473();
       renderPlaylists();
