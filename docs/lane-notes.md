@@ -2379,3 +2379,18 @@ means.
 Repeat (#lpRepeatBtn) is a local-file setting and passes its measurable half: click, `lrepeat` goes 0 -> 1, the label
 reads "Repeat all: on", and both hold after a reload. What is not measured is the behaviour at the end of a file - that
 is the advance-or-repeat decision, and it needs a file played to its end rather than a state read.
+
+## The per-file memory still wins over the new default
+
+Round 9714 made the stored Speed setting the default for a local file. The other half of that decision is the one
+Main asked for: the opt-in per-file memory has to beat the default, because it is applied later, on the file's own
+metadata. Measured in three steps with the default at 1.25 and per-file memory on:
+
+- a file with no memory opens at 1.25
+- after that file is set to 2x, a second file with no memory also opens at 1.25 - this is the step that makes the next
+  one mean something, since without it "reopening gives 2" could be the default rather than the memory
+- reopening the first file comes back at 2
+
+`tests/round9717-per-file-speed-memory-beats-the-default.browser.cjs` pins it, and it was proved red by turning the
+memory pref off: the third assertion fails with "the remembered file wins over the default (got 1.25)". A test that
+only ever passed would not have told anyone whether it was measuring the memory or the default.
