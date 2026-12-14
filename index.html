@@ -42659,6 +42659,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Type a name for this profile.": ["इस प्रोफ़ाइल के लिए नाम लिखें.", "આ પ્રોફાઇલ માટે નામ લખો."],
     "A profile with that name already exists.": ["इस नाम की प्रोफ़ाइल पहले से है.", "આ નામની પ્રોફાઇલ પહેલેથી છે."],
     "Six profiles are saved already. Delete one before saving another.": ["छह प्रोफ़ाइल पहले से सेव हैं. नई सेव करने से पहले एक हटाएं.", "છ પ્રોફાઇલ પહેલેથી સેવ છે. નવી સેવ કરતાં પહેલાં એક કાઢો."],
+    "Enter both line numbers.": ["दोनों पंक्ति संख्याएं लिखें.", "બંને પંક્તિ નંબર લખો."],
+    "The first line is line 1 or later.": ["पहली पंक्ति 1 या उसके बाद की होती है.", "પહેલી પંક્તિ 1 કે તેના પછીની હોય છે."],
+    "The last line has to be the same as the first or after it.": ["आख़िरी पंक्ति पहली के बराबर या उसके बाद होनी चाहिए.", "છેલ્લી પંક્તિ પહેલી જેટલી કે તેના પછીની હોવી જોઈએ."],
+    "This file has {n} lines, so the last line cannot be past that.": ["इस फ़ाइल में {n} पंक्तियां हैं, इसलिए आख़िरी पंक्ति उससे आगे नहीं हो सकती.", "આ ફાઇલમાં {n} પંક્તિઓ છે, એટલે છેલ્લી પંક્તિ તેનાથી આગળ ન હોઈ શકે."],
     "Compare your text with the caption below.": ["नीचे के सबटाइटल से अपना पाठ मिलाएं.", "નીચેના સબટાઇટલ સાથે તમારું લખાણ સરખાવો."],
     "Load captions in Transcript reader first.": ["पहले ट्रांसक्रिप्ट रीडर में सबटाइटल खोलें.", "પહેલાં લખાણ વાચકમાં સબટાઇટલ ખોલો."],
     "Line {a} of {b} · {t}": ["पंक्ति {a}/{b} · {t}", "પંક્તિ {a}/{b} · {t}"],
@@ -43614,10 +43618,24 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function paint(){card.querySelector('summary').textContent=T('Transcript handout');card.querySelector('.r239-desc').textContent=T('Turn a selected range of your own captions into a readable text handout. Keep exact timestamps or join lines into paragraphs at pauses of 1.5 seconds. Preview before copying or downloading. Nothing is uploaded.');[['hoOptionsL263','Handout options'],['hoTitleL263','Handout title (optional)'],['hoFirstL263','First line number'],['hoLastL263','Last line number'],['hoTimesL263','Keep exact timestamps'],['hoJoinL263','Join captions into paragraphs'],['hoPreview263','Create handout preview'],['hoSave263','Save handout text'],['hoCopy263','Copy handout text']].forEach(function(x){$(x[0]).textContent=T(x[1]);});$('hoSave263').disabled=$('hoCopy263').disabled=!pending;$('hoPreview263').disabled=!transcript261.read().length;
       // Round 9514 (w2): the handout card offered a preview it could not build and never named the file to open. Same
       // line, same condition as the two cards before it, so the deck reads one way rather than three.
-      var hoNeed263=$('hoNeed263');if(hoNeed263){var hoLines263=transcript261.read().length;hoNeed263.hidden=hoLines263>0;hoNeed263.textContent=hoLines263>0?'':T('No subtitle lines yet. Open a file in the transcript reader above; the handout is built from the lines you open there.');}var content=text();$('hoText263').hidden=!pending;$('hoText263').textContent=content.slice(0,20000);$('hoShort263').textContent=content.length>20000?T('Preview shortened. Copy and download include the whole selected range.'):'';$('hoMsg263').textContent=pending?T('Handout ready: {n} lines.').replace('{n}',pending.cues.length):message?T(message):'';}
+      var hoNeed263=$('hoNeed263');if(hoNeed263){var hoLines263=transcript261.read().length;hoNeed263.hidden=hoLines263>0;hoNeed263.textContent=hoLines263>0?'':T('No subtitle lines yet. Open a file in the transcript reader above; the handout is built from the lines you open there.');}var content=text();$('hoText263').hidden=!pending;$('hoText263').textContent=content.slice(0,20000);$('hoShort263').textContent=content.length>20000?T('Preview shortened. Copy and download include the whole selected range.'):'';$('hoMsg263').textContent=pending?T('Handout ready: {n} lines.').replace('{n}',pending.cues.length):message?T(message).replace('{n}',hoCount263):'';}
     function clear(){pending=null;message='';paint();}
     ['hoTitle263','hoFirst263','hoLast263','hoTimes263','hoJoin263'].forEach(function(id){$(id).addEventListener('input',clear);});
-    $('hoPreview263').onclick=function(){var a=transcript261.read(),first=Number($('hoFirst263').value),last=Number($('hoLast263').value);if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last<first||last>a.length){pending=null;message='Choose a valid first and last line from the loaded transcript.';paint();return;}pending={cues:a.slice(first-1,last),title:$('hoTitle263').value.trim(),times:$('hoTimes263').checked,join:$('hoJoin263').checked};paint();};
+    // Round 9632 (w2): five conditions, one sentence. "Choose a valid first and last line from the loaded transcript."
+    // answered an empty box, a first line below 1, a last line before the first, and a last line past the end of the
+    // file - so a person asking for line 40 of a 12-line file was told their choice was not valid, with no number to
+    // check it against. Third card in this deck with that shape after the cloze builder (9629) and the profiles card
+    // (9631); the count is the one case here that has a number to give, and it gives it.
+    var hoCount263=0;
+    function hoWhy263(a,first,last){
+      if(!a.length)return 'Load a subtitle file first.';
+      if(!Number.isInteger(first)||!Number.isInteger(last))return 'Enter both line numbers.';
+      if(first<1)return 'The first line is line 1 or later.';
+      if(last<first)return 'The last line has to be the same as the first or after it.';
+      if(last>a.length){hoCount263=a.length;return 'This file has {n} lines, so the last line cannot be past that.';}
+      return '';
+    }
+    $('hoPreview263').onclick=function(){var a=transcript261.read(),first=Number($('hoFirst263').value),last=Number($('hoLast263').value);var why263=hoWhy263(a,first,last);if(why263){pending=null;message=why263;paint();return;}pending={cues:a.slice(first-1,last),title:$('hoTitle263').value.trim(),times:$('hoTimes263').checked,join:$('hoJoin263').checked};paint();};
     $('hoSave263').onclick=function(){if(!pending)return;var url=URL.createObjectURL(new Blob(['\uFEFF'+text()],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=(pending.title||'transcript-handout').replace(/[\\/:*?"<>|\x00-\x1F]/g,'-').slice(0,60)+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},10000);toast(T('Handout text saved.'));};$('hoCopy263').onclick=async function(){if(!pending)return;try{await navigator.clipboard.writeText(text());toast(T('Handout copied.'));}catch(e){toast(T('Clipboard unavailable. Save the text file instead.'));}};
     transcript261.listen(function(){var n=transcript261.read().length;$('hoFirst263').max=$('hoLast263').max=n;$('hoFirst263').value=n?'1':'';$('hoLast263').value=n?String(n):'';clear();});(window.__relang=window.__relang||[]).push(paint);paint();
   })();
