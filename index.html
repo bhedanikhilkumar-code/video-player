@@ -75557,6 +75557,11 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     showErr(""); var ls = links(urlIn.value), kind = $("dlBulkMp3").checked ? "mp3" : "video", added = 0, skipped = 0;
     if (!ls.length) return showErr("Paste one or more links first (separated by spaces).");
     ls.forEach(function (u) { if (isYT(u)) { skipped++; return; } var b536 = { type: "download", url: u, kind: kind }; if (kind === "mp3") b536.quality = mp3Q536; if (qAdd(b536, null, true)) added++; });
+    // Round 9304: the skipped count is the only place a person learns a pasted link was refused, and this sentence
+    // went to a line the queue takes in the same tick (9061) whenever anything was added - and was not written at all
+    // when the queue was already running. The skip count goes to a toast, which survives both. The line keeps the
+    // all-skipped case, where nothing starts and it is the only thing on screen.
+    if (skipped && added) toast(T("Skipped ") + skipped + T(" YouTube link(s) (not downloadable)."));
     if (!qRun) statusEl.textContent = T("Added ") + added + T(" to the queue.") + (skipped ? T(" Skipped ") + skipped + T(" YouTube link(s) (not downloadable).") : "");
     // Round 8875: queue the whole batch before painting; starting it already paints the running row.
     if (added) { if (!qNext()) qRender(); warm(); }
