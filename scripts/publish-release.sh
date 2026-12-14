@@ -38,6 +38,19 @@ if npm view "$NAME@$VERSION" version --registry="$REGISTRY" >dist/registry-versi
   test "$(tr -d '\r\n' < dist/registry-version.txt)" = "$VERSION"
 else
   if ! grep -q E404 dist/registry-error.log; then cat dist/registry-error.log; exit 1; fi
+  # latest-guard: start
+  # A queued run for an older tag can finish after a newer version has published. Publishing
+  # then would move the registry's latest tag backwards, so refuse and say why.
+  if LATEST=$(npm view "$NAME" dist-tags.latest --registry="$REGISTRY" 2>dist/latest-error.log); then
+    LATEST=$(printf '%s' "$LATEST" | tr -d '\r\n')
+    if [ -n "$LATEST" ] && [ "$(printf '%s\n%s\n' "$LATEST" "$VERSION" | sort -V | tail -1)" != "$VERSION" ]; then
+      echo "Not publishing $VERSION: latest is already $LATEST, so publishing this version would move the latest tag backwards." >&2
+      exit 1
+    fi
+  else
+    if ! grep -q E404 dist/latest-error.log; then cat dist/latest-error.log; exit 1; fi
+  fi
+  # latest-guard: end
   npm publish ./dist/video-player --registry="$REGISTRY"
 fi
 mkdir -p dist/registry-check
