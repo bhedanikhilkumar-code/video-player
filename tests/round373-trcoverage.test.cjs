@@ -5,6 +5,9 @@
    Hindi and Gujarati. T() falls back to the key itself, so a missing row never throws;
    only a scan like this sees it. Language-neutral strings (punctuation, emoji) are
    allowlisted - they read the same in every language. */
+// Round 9662 (w2): this file is also run by scripts/ci-static.test.cjs, so the prepush gate checks it on
+// every merge instead of only when a lane sweeps its own tests. The rule lives here and only here; the gate
+// invokes this file. Keep it under a second - the gate is meant to stay quick enough that nobody skips it.
 const fs = require("fs");
 const path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");

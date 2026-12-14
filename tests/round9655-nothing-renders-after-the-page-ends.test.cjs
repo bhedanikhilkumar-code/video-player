@@ -13,3 +13,4 @@ const after = html.slice(end + '</html>'.length);
 assert.equal(after.trim(), '', 'nothing but whitespace may follow </html> - a browser renders it as page text (found ' + JSON.stringify(after.trim().slice(0, 120)) + ')');
 // The block that was actually there, named once so the failure is recognisable if it comes back.
 assert.ok(!/REMOVED\s*=\s*r'''/.test(html), 'no patch-script fragment ("REMOVED = r\'\'\'") in index.html');
+console.log('PASS nothing but whitespace follows </html> (' + after.trim().length + ' characters after it)');
