@@ -10,6 +10,10 @@ for (const m of src.matchAll(/"((?:[^"\\]|\\.){2,120})":\s*\[\s*"/g)) trKeys.add
 // Round 505 fix 4: also count single-quoted rows ('Name': ['...', '...']). Round 504 wrote its
 // scene-navigator rows that way; they are real runtime rows the audit could not see.
 for (const m of src.matchAll(/'((?:[^'\\]|\\.){2,120})':\s*\[\s*'/g)) trKeys.add(m[1]);
+// And rows written one at a time as TR_MSG["Name"] = [...] (round 9044's shape). Four feature names are
+// written that way today, so the audit reported live rows as missing.
+for (const m of src.matchAll(/TR_MSG\[\s*"((?:[^"\\]|\\.){2,120})"\s*\]\s*=\s*\[/g)) trKeys.add(m[1]);
+for (const m of src.matchAll(/TR_MSG\[\s*'((?:[^'\\]|\\.){2,120})'\s*\]\s*=\s*\[/g)) trKeys.add(m[1]);
 
 const names = new Set();
 for (const m of src.matchAll(/__vpWnew283\(\s*"((?:[^"\\]|\\.)+)"/g)) names.add(m[1]);
