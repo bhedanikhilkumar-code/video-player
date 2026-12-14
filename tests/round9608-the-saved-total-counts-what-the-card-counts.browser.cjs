@@ -41,7 +41,9 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     });
   };
   const cardCount = (s) => { const m = s.match(/(\d+)\s+\S*\s*(videos?|वीडियो|વીડિયો)/); return m ? Number(m[1]) : null; };
-  const fileCount = (s) => { const m = s.match(/(\d+)\s+(videos?|वीडियो|વીડિયો)\s*$/); return m ? Number(m[1]) : null; };
+  // Round 9609 put the set's name into the count ("3 watched videos"), so the reader allows the word between
+  // the number and the word it counts; the assertion is unchanged - the file counts what the card counts.
+  const fileCount = (s) => { const m = s.match(/(\d+)\s+[^\d·]*?(videos?|वीडियो|વીડિયો)\s*$/); return m ? Number(m[1]) : null; };
 
   const en = await run('en');
   assert.ok(en.card, 'the card total is on screen, got "' + en.card + '"');
