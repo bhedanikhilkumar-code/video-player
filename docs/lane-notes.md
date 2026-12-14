@@ -2251,3 +2251,30 @@ Three groups, because they are three different answers:
 The method note that matters: a scan that only looks for strings with no Devanagari cannot see a sentence that is
 half translated, which is exactly where the one defect was. Both scans are needed, and the mixed-script one is the
 one that found something.
+
+## The settings audit, started: two halves per setting
+
+The defect class here is a setting that survives a reload and changes nothing, or changes the page and does not
+survive. Neither shows up in a translation sweep or a line count, so each setting is driven twice: change it, read what
+it claims to control, reload, and read both again.
+
+Checked so far, five settings, both halves each:
+
+- **Theme** (`#themeBtn`): Auto -> Day/Night, `theme=daynight` in prefs, body background went from rgb(244,241,239) to
+  rgb(19,16,18), both still true after a reload. Passes.
+- **Language** (`#langBtn`): हिंदी -> ગુજરાતી, `lang=hi` stored, `<html lang>` became `hi` and the button's next-option
+  label stayed Gujarati after the reload. Passes.
+- **Music mode** (`#musicModeBtn`): off -> on, body gains `music-mode`, and the class is still there after a reload. No
+  `vp-prefs.v1` key changes, so it is stored somewhere else - the behaviour is what proves it persisted. Passes.
+- **Simple mode** (`#simpleModeBtn`): off -> on, `simpleMode=true`, body gains `simple-mode`, still on after a reload.
+  Passes.
+- **Car mode** (`#carBtn287`): on, then off again after a reload, with no pref key. Read the code before calling it a
+  defect: car mode is an overlay with a screen wake lock, held in a local `on` flag, and its label promises nothing
+  about persistence. Session-only is the design, not a bug.
+
+Not counted, and worth naming so nobody re-tests it as a setting: `#tlMode538`, "Candidate theme" in the theme lab,
+changes neither the page nor `theme` - it is the lab's preview selector, not the setting.
+
+Where this stops, honestly: there are over a hundred visible controls across the expanded cards, and five have been
+driven through both halves. The rest need the same treatment, one at a time, and each needs its own reader for "the
+thing the setting claims to control" - which is the real work, not the clicking.
