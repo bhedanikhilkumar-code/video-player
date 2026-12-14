@@ -23510,12 +23510,20 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // yet" for a day from before the first tracked day. Shared by the 7-day chart, the calendar and,
   // since round 7581, the two saved files, so every surface describes the same day the same way.
   // Round 7581 moved it out of renderStats to the module, where the save handlers can reach it.
-  function statsDayWords3476(key, secs) {
+  function statsDayWords3476(key, secs, rawSecs) {
     if (secs > 0) return fmtWatch(secs);
+    // Round 9606: watching that floors to nothing is not the same as no watching.
+    if (rawSecs > 0) return T("under a minute");
     if (stats.firstDay && key < stats.firstDay) return T("not tracked yet");
     return T("No watching");
   }
+  // Round 9606: a day can hold watching and still floor to nothing, and every day-shaped line called
+  // that "No watching" - a false statement about a day that was watched. The card's own rule at a
+  // boundary is to state the fact rather than print the value it floors to (the disabled-reason line,
+  // and the sub-one-percent month gap). A day with watching under the floor says "under a minute"; a
+  // day with nothing at all keeps "No watching".
   Object.assign(TR_MSG, {
+    "under a minute": ["एक मिनट से कम", "એક મિનિટથી ઓછું"],
     "Sort by plays": ["सबसे ज़्यादा चले पहले", "સૌથી વધુ ચલાવેલા પહેલા"],
     "Top 5 of {n} videos. The spreadsheet has all of them.": ["{n} में से टॉप 5 वीडियो. स्प्रेडशीट में सभी हैं.", "{n} માંથી ટોપ 5 વીડિયો. સ્પ્રેડશીટમાં બધા છે."],
     "Order the top videos by play count instead of watch time": ["टॉप वीडियो देखने के समय के बजाय चलने की गिनती से क्रमाएं", "ટૉપ વીડિયો જોવાના સમયને બદલે ચલાવવાની ગણતરીથી ગોઠવો"],
@@ -23590,11 +23598,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var hasAny = !(stats.plays === 0 && !ids.length);
     var todayEl = $("statsToday"), daysEl = $("statsDays");
     if (todayEl) {
-      var tSecs = Math.floor(stats.days[dayKey(new Date())] || 0);
+      var tRaw9606 = stats.days[dayKey(new Date())] || 0;
+      var tSecs = Math.floor(tRaw9606);
       // Round 3437 fix: a day with nothing watched read "Today: 0 sec" here while the chart under it
       // and the calendar said "No watching" about the same day. The line uses the chart's words now,
       // so one state has one name on the panel; a day with watching still shows its time.
-      todayEl.textContent = hasAny ? T("Today") + ": " + (tSecs > 0 ? fmtWatch(tSecs) : T("No watching")) : "";
+      // Round 9606: "No watching" about a day holding 0.4 s was false; it says "under a minute".
+      todayEl.textContent = hasAny ? T("Today") + ": " + (tSecs > 0 ? fmtWatch(tSecs) : (tRaw9606 > 0 ? T("under a minute") : T("No watching"))) : "";
       todayEl.hidden = !hasAny;
     }
     if (daysEl) {
@@ -23605,7 +23615,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         var arr = [];
         for (var off = 6; off >= 0; off--) {
           var dt = dayAgo(off);
-          arr.push({ key: dayKey(dt), secs: Math.floor(stats.days[dayKey(dt)] || 0),
+          arr.push({ key: dayKey(dt), secs: Math.floor(stats.days[dayKey(dt)] || 0), raw: stats.days[dayKey(dt)] || 0,
             // Round 3413 fix: the chart used one-letter weekday names, so Tuesday and Thursday
             // both read "T" and Saturday and Sunday both read "S" and two bars were unreadable.
             // English uses the three-letter name now; Hindi and Gujarati already have distinct
@@ -23628,12 +23638,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           // Round 3476 fix: a day from before the app was first used was described as "No watching",
           // which says the user watched nothing when the truth is that nothing was tracked yet. Such a
           // day says so now, in the tooltip and in the read-aloud label, here and in the calendar.
-          bar.title = x.full + ": " + statsDayWords3476(x.key, x.secs);
+          bar.title = x.full + ": " + statsDayWords3476(x.key, x.secs, x.raw);
           var lab = document.createElement("span"); lab.textContent = x.label;
           col.appendChild(bar); col.appendChild(lab); daysEl.appendChild(col);
         });
         daysEl.setAttribute("role", "img");
-        daysEl.setAttribute("aria-label", T("Watch time, last 7 days: ") + arr.map(function (x) { return x.full + " " + statsDayWords3476(x.key, x.secs); }).join(", "));
+        daysEl.setAttribute("aria-label", T("Watch time, last 7 days: ") + arr.map(function (x) { return x.full + " " + statsDayWords3476(x.key, x.secs, x.raw); }).join(", "));
       }
     }
     var weekEl = $("statsWeek");
@@ -23645,7 +23655,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // before. It counts Monday up to today now, and compares that with the same weekdays of last
         // week - the way the month line compares the same days of the month.
         var weekDow = (new Date().getDay() + 6) % 7;
-        var twSecs = 0, twCmp8508 = 0, lwSecs = 0, cmpDays8508 = 0, cmpNote9602 = "";
+        var twSecs = 0, twCmp8508 = 0, lwSecs = 0, cmpDays8508 = 0, cmpNote9602 = "", twRaw9606 = 0;
         // Round 8508 fix: the comparison counted the same weekdays of last week even when those days
         // came before the device started tracking, so a phone that began on a Wednesday read "100%
         // more than last week" against days it had never seen. A weekday is compared only when last
@@ -23653,8 +23663,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // than the week so far - the rule rounds 7594 and 7621 put on the month line and on the
         // month report's week rows.
         for (var wi = 0; wi <= weekDow; wi++) {
-          var twDay8508 = Math.floor(stats.days[dayKey(dayAgo(wi))] || 0);
-          twSecs += twDay8508;
+          var twRaw8508 = stats.days[dayKey(dayAgo(wi))] || 0;
+          var twDay8508 = Math.floor(twRaw8508);
+          twSecs += twDay8508; twRaw9606 += twRaw8508;
           var lwKey8508 = dayKey(dayAgo(wi + 7));
           if (stats.firstDay && lwKey8508 < stats.firstDay) continue;
           lwSecs += Math.floor(stats.days[lwKey8508] || 0); twCmp8508 += twDay8508; cmpDays8508++;
@@ -23698,7 +23709,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // "week"), so the sentence lost its meaning. The total and the comparison are separate
         // unbreakable items now, and a narrow screen gives each its own line with the dot hidden.
         // Round 3445 fix: a week with nothing watched read "0 sec" where the Today line and the charts say "No watching".
-        statsItems3464(weekEl, "", [T("This week") + ": " + (twSecs > 0 ? fmtWatch(twSecs) : T("No watching")), cmp], " \u00b7 ");
+        // Round 9606: a week whose days each floor to nothing but which holds watching says so.
+        statsItems3464(weekEl, "", [T("This week") + ": " + (twSecs > 0 ? fmtWatch(twSecs) : (twRaw9606 > 0 ? T("under a minute") : T("No watching"))), cmp], " \u00b7 ");
         if (cmpNote9602) {
           // Round 9602: the compared figure rides beside the comparison as its own piece, so it wraps to
           // its own line at 320 px instead of being cut off inside an unbreakable one.
@@ -23818,8 +23830,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // included.
     var yestEl = $("statsYest");
     if (yestEl) {
-      var ySecs = Math.floor(stats.days[dayKey(dayAgo(1))] || 0);
-      var yShow = hasAny && ySecs > 0;
+      var yRaw9606 = stats.days[dayKey(dayAgo(1))] || 0;
+      var ySecs = Math.floor(yRaw9606);
+      // Round 9606: yesterday with 0.4 s hid the whole line, so the panel said nothing about a day that
+      // was watched - the same falsehood as "No watching", said by omission.
+      var yShow = hasAny && yRaw9606 > 0;
       yestEl.hidden = !yShow; yestEl.textContent = "";
       if (yShow) {
         // Round 3412 fix: the "usual day" average left yesterday out but counted today, which is
@@ -23833,7 +23848,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // Round 3472 fix: at 320 wide the line wrapped inside "usual day 25 min", so the figure left
         // the words that explain it. The day and its usual figure are separate unbreakable items now,
         // and a narrow screen gives each its own line with the dot hidden. The text is unchanged.
-        var yItems3472 = [T("Yesterday") + ": " + fmtWatch(ySecs)];
+        var yItems3472 = [T("Yesterday") + ": " + (ySecs > 0 ? fmtWatch(ySecs) : T("under a minute"))];
         // Round 8503 fix: the figure read "usual day 30 min" with nothing saying how many days it
         // averaged, on a card whose daily average reads "22 min . 6 days" over a different span - two
         // figures a reader could not reconcile, one of them drawn from as little as a single day. It
@@ -24095,7 +24110,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         for (var ci2 = 0; ci2 < 98; ci2++) {
           var cd = new Date(calStart.getTime()); cd.setDate(cd.getDate() + ci2);
           if (cd > calToday) break;
-          var cSecs = Math.floor(stats.days[dayKey(cd)] || 0);
+          var cRaw9606 = stats.days[dayKey(cd)] || 0;
+          var cSecs = Math.floor(cRaw9606);
           // Round 3475 fix: with a daily goal set, the levels scaled straight onto four squares, so a day
           // at 76% of the goal drew the same full square as a day that met it, while the legend says a
           // full square is the goal. Below-goal days share three levels now and the full square is only
@@ -24115,7 +24131,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           var cell = document.createElement("i");
           var cls = lv ? "l" + lv : ""; if (dayKey(cd) === calTodayKey) cls = (cls + " today").trim();
           if (cls) cell.className = cls;
-          cell.title = cd.toLocaleDateString(calLoc, { weekday: "short", day: "numeric", month: "short" }) + ": " + statsDayWords3476(dayKey(cd), cSecs);
+          cell.title = cd.toLocaleDateString(calLoc, { weekday: "short", day: "numeric", month: "short" }) + ": " + statsDayWords3476(dayKey(cd), cSecs, cRaw9606);
           // Round 245 fix 4: the day's minutes only lived in a title tooltip, which a phone never shows,
           // so the Watch calendar squares could not be read on touch screens. They now carry an
           // aria-label and a tap shows the same text under the grid.
@@ -24895,11 +24911,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     lines.push(T("Last 7 days") + ":");
     for (var off = 6; off >= 0; off--) {
       var dt = dayAgo(off);
-      var dSecs = Math.floor(stats.days[dayKey(dt)] || 0);
+      var dRaw9606 = stats.days[dayKey(dt)] || 0;
+      var dSecs = Math.floor(dRaw9606);
       // Round 7581 fix: a day from before the first tracked day was written as "No watching", the
       // words the app uses for a day it watched and saw nothing - while the chart and the calendar
       // say "not tracked yet" about that same day (round 3476). The file asks the same helper they do.
-      lines.push(dt.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" }) + ": " + statsDayWords3476(dayKey(dt), dSecs));
+      lines.push(dt.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" }) + ": " + statsDayWords3476(dayKey(dt), dSecs, dRaw9606));
     }
     // Round 3460 feature: the saved file listed the last seven days and the videos, but nothing
     // summed the months, which is the span a person looks back over. A "By month" section lists
