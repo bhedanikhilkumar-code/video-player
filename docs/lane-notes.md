@@ -1315,3 +1315,13 @@ Two implementation notes: the count sentence keeps {n} as its key and paint() fi
 before T() produced an untranslated sentence in Hindi and Gujarati - caught by rendering all three, not by the guards;
 and the first version of the test pressed Preview with no file loaded, so it measured the "load a file" case for every
 assertion.
+
+"Guard passed, render wrong" is a class, not an accident. Round 9632 composed its English sentence with the number
+already substituted and handed the result to T(): the translation guards passed because the key existed with rows, and
+Hindi and Gujarati showed the English sentence. The rule from here: a sentence with a number keeps {n} in the key and
+paint fills it, so the key stays the sentence every language is written against. When a guard says a string is
+translated, that means a row exists - not that the row is the one being printed.
+
+The same shape in a test: a fixture that leaves the page in the wrong state makes every assertion measure the wrong
+thing. Round 9632's first test pressed Preview with no file loaded, so all four assertions measured the "load a file"
+case and the file's own subject never ran.
