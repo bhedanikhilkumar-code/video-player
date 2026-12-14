@@ -100,12 +100,15 @@ try {
   // 4. The index.html road still works - the change the old gate was written for.
   fs.writeFileSync(HTML, '<title>HD Video Player</title><!-- a comment -->\n<p>a line of app</p>\n');
   const p4 = patchFile('patch4.py', 'old="<title>HD Video Player</title>"\n');
-  r = gate(['--repo', work, p4], root);
+  const BG4 = path.join(work, 'tests', 'round8513-inline-scripts-parse.browser.cjs');
+  fs.writeFileSync(BG4, 'console.log("PASS all 97 inline script blocks in index.html parse");\n');
+  r = gate(['--repo', work, '--with-load', p4], root);
   assert.equal(r.status, 0, 'an authored index.html change passes: ' + r.stdout + r.stderr);
   assert.match(r.stdout, /removed lines checked: 1/, 'it checked the one removed line');
   assert.match(r.stdout, /index\.html  \+1 -1/, 'the stat line names index.html with its counts');
   assert.doesNotMatch(r.stdout, /index\.html is not in the changed set/, 'and it does not claim index.html is absent');
   rows.push('index.html, authored: exit 0, 1 removed line checked, stat line index.html +1 -1');
+  fs.unlinkSync(BG4);
   reset();
 
   // 5. A brand-new test file has no removals to author, and must not be treated as an error.
@@ -319,6 +322,45 @@ try {
   assert.doesNotMatch(r.stderr, /node_modules/, 'and says nothing about node_modules');
   rows.push('--commit with a real uncommitted file, node_modules present: exit 1, names only the real file');
   fs.rmSync(path.join(work, 'node_modules'), { recursive: true, force: true });
+  reset();
+
+  // 19. --with-load has to find the guard under the name the repository gives it, and has to fail when it cannot. The
+  //     guard was renamed to .browser.cjs when the repository started separating browser tests by suffix, and the gate
+  //     kept looking for .test.cjs: every --with-load run since said "no guard in this repo - skipped" and passed, which
+  //     is the one answer an explicit request for a page load must never give.
+  const D = path.join(work, 'tests', 'd.test.cjs');
+  fs.writeFileSync(D, '// a new test\nassert.ok(true);\n');
+  const BGUARD = path.join(work, 'tests', 'round8513-inline-scripts-parse.browser.cjs');
+  const MARK2 = path.join(root, 'guard2-ran.txt');
+  fs.writeFileSync(BGUARD, 'require("node:fs").writeFileSync(' + JSON.stringify(MARK2) + ', "ran");\nconsole.log("PASS all 97 inline script blocks in index.html parse");\n');
+  r = gate(['--repo', work, '--with-load'], root);
+  assert.equal(r.status, 0, '--with-load runs a guard named .browser.cjs: ' + r.stdout + r.stderr);
+  assert.equal(fs.existsSync(MARK2), true, 'and the browser-named guard actually ran');
+  rows.push('--with-load finds the guard under its .browser.cjs name and runs it');
+  fs.unlinkSync(BGUARD);
+  r = gate(['--repo', work, '--with-load'], root);
+  assert.equal(r.status, 1, '--with-load with no guard fails instead of skipping: ' + r.stdout + r.stderr);
+  assert.match(r.stderr, /--with-load was asked for/, 'and says the page load was asked for and could not run');
+  rows.push('--with-load with no guard in the repository: exit 1, not a silent skip');
+  fs.unlinkSync(D);
+  fs.rmSync(MARK2, { force: true });
+  reset();
+
+  // 20. A change to the boot path requires the page load, and the gate refuses without it. The flag used to be
+  //     something a lane had to remember; this keys the requirement to what changed, so it cannot be forgotten.
+  fs.writeFileSync(HTML, '<title>HD Video Player</title><!-- a boot-path edit -->\n<p>a line of app</p>\n');
+  const p20 = patchFile('patch20.py', 'old="<title>HD Video Player</title>"\n');
+  r = gate(['--repo', work, p20], root);
+  assert.equal(r.status, 1, 'an index.html change without --with-load is refused: ' + r.stdout + r.stderr);
+  assert.match(r.stderr, /index\.html is on the boot path/, 'and says why');
+  assert.match(r.stderr, /--with-load/, 'and names the flag that satisfies it');
+  rows.push('index.html changed, no --with-load: exit 1, says it is the boot path');
+  const BG2 = path.join(work, 'tests', 'round8513-inline-scripts-parse.browser.cjs');
+  fs.writeFileSync(BG2, 'console.log("PASS all 97 inline script blocks in index.html parse");\n');
+  r = gate(['--repo', work, '--with-load', p20], root);
+  assert.equal(r.status, 0, 'the same change with --with-load passes: ' + r.stdout + r.stderr);
+  rows.push('index.html changed with --with-load: exit 0');
+  fs.unlinkSync(BG2);
   reset();
 
   console.log('PASS the pre-push gate follows the files that changed\n  ' + rows.join('\n  '));
