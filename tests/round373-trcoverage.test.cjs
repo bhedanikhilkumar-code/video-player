@@ -129,13 +129,27 @@ const used = new Set();
 for (const m of all.matchAll(/[^A-Za-z0-9_.]T\(\s*"((?:\\.|[^"]){2,120})"\s*\)/g)) { const k = unescD(m[1]); if (k !== null) used.add(k); }
 for (const m of all.matchAll(/[^A-Za-z0-9_.]T\(\s*'((?:\\.|[^']){2,120})'\s*\)/g)) used.add(unescS(m[1]));
 
+// Round 9679 (w2): __vpCountLine takes two literals - the one and the many - and they are translation keys like
+// any other. They reach the table through the helper rather than through T(), so this scan could not see them:
+// the sentence round 9678 added for a dropped caption line went in with no Hindi and Gujarati rows, and the only
+// thing that caught it was an anchor in my own edit failing to match. Counted here now, for every lane at once.
+for (const m of all.matchAll(/__vpCountLine\(\s*"((?:\\.|[^"]){2,200})"\s*,\s*"((?:\\.|[^"]){2,200})"/g)) {
+  const a = unescD(m[1]), b = unescD(m[2]);
+  if (a !== null) used.add(a);
+  if (b !== null) used.add(b);
+}
+for (const m of all.matchAll(/__vpCountLine\(\s*'((?:\\.|[^']){2,200})'\s*,\s*'((?:\\.|[^']){2,200})'/g)) {
+  used.add(unescS(m[1]));
+  used.add(unescS(m[2]));
+}
+
 // language-neutral strings: no letters in any script - same read in every language
 const neutral = (s) => !/[\p{L}]/u.test(s);
 
 const missing = [...used].filter((k) => !keys.has(k) && !neutral(k)).sort();
 if (missing.length) {
-  console.error("FAIL: " + missing.length + " T() keys have no translation row:");
+  console.error("FAIL: " + missing.length + " literal keys have no translation row (T() or the count helper):");
   missing.forEach((k) => console.error(" - " + JSON.stringify(k)));
   process.exit(1);
 }
-console.log("Round 373 translation coverage: all " + used.size + " literal T() keys have a translation row (" + keys.size + " rows).");
+console.log("Round 373 translation coverage: all " + used.size + " literal keys have a translation row (" + keys.size + " rows).");
