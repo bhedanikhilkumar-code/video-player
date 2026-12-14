@@ -15,7 +15,7 @@
 #
 # exit: 0 ready to push, 1 the gate says no, 2 bad arguments.
 #
-# Four rules, and nothing else:
+# Five rules, and nothing else:
 #   1. base      origin/main must still be the commit the patch was applied on. A patch applied to an
 #                older tree and pushed against a newer main is how a lane silently reverts someone else.
 #                A short sha of that commit is accepted, as long as it is at least 7 characters: comparing
@@ -42,6 +42,16 @@
 #                names the block and the line the parser stopped at. --with-load also runs the fuller guard,
 #                tests/round8513-inline-scripts-parse.test.cjs, which loads the page for real; that half
 #                launches a browser, so it is off by default and a landing stays fast and slot-free.
+#
+#   5. static    scripts/ci-static.test.cjs has to pass. It is the repository's own check on how tests
+#                are named and what they are allowed to do - a test that requires the browser harness and
+#                is named .test.cjs lands in the Node job and counts as a node test, which is how three of
+#                them reached main in one morning and left the suite reading 123/124. The check existed
+#                and worked; nothing in the lane's own flow ran it, and the lane that adds it is not the
+#                only one that can forget. It costs about 4.5 seconds on a cold clone and about 1.5 on top
+#                of the rest of this gate, it needs no browser and no dependencies, and it fails here
+#                naming the file rather than in CI after the push. Set PREPUSH_SKIP_STATIC=1 to skip it
+#                for a single run when a lane is mid-edit and knows why.
 #
 # It prints the changed set file by file with its added and removed counts, and says plainly when
 # index.html is not in that set. A round that claims an app fix while changing only a test file shows up
@@ -198,6 +208,31 @@ if [ -f "$PARSE_ONLY" ]; then
   fi
 else
   say "no $PARSE_ONLY in this repo - the parse check is skipped"
+fi
+# 5. static: the repository's own static checks, which is where a test's name is compared with what the test
+# needs. No browser, no dependencies, no network - it reads the tree. The output is filtered to the failing test
+# names and the head of the first failure, because that is where the offending file is named: the check's own
+# assertion prints the list of files that are named for the wrong job.
+STATIC_SUITE=scripts/ci-static.test.cjs
+if [ "${PREPUSH_SKIP_STATIC:-}" = "1" ]; then
+  say "static checks skipped by PREPUSH_SKIP_STATIC=1 - CI will still run them"
+elif [ -f "$STATIC_SUITE" ]; then
+  if node --test "$STATIC_SUITE" > "$TMPD/static.log" 2>&1; then
+    say "OK - the static checks pass: $(grep -m1 '^# pass ' "$TMPD/static.log" | tr -s ' ' | sed 's/^# pass //') of them ($STATIC_SUITE)"
+  else
+    echo "prepush-check: the static checks failed ($STATIC_SUITE):" >&2
+    grep -E '^not ok ' "$TMPD/static.log" | sed 's/^/  /' >&2
+    grep -E '^# (pass|fail) ' "$TMPD/static.log" | tr -s ' ' | sed 's/^/  /' >&2
+    # The file the lane has to fix is inside the failure's diff, quoted: print those names on their own line so the
+    # answer is in the gate's output and not something a lane has to read a TAP block to find.
+    echo "  the failure names these files:" >&2
+    grep -oE "'[^']*\.cjs'" "$TMPD/static.log" | tr -d "'" | grep -v '^scripts/' | sort -u | head -10 | sed 's/^/    /' >&2
+    echo "  first failure, in full:" >&2
+    awk '/^not ok /{f=1} f' "$TMPD/static.log" | sed -n '1,14p' | sed 's/^/  /' >&2
+    no "NO - the static checks failed; fix the file named above, or the rule $STATIC_SUITE states about it"
+  fi
+else
+  say "no $STATIC_SUITE in this repo - the static check is skipped"
 fi
 if [ "$WITH_LOAD" -eq 1 ]; then
   LOAD_TEST=tests/round8513-inline-scripts-parse.test.cjs
