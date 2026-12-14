@@ -2394,3 +2394,15 @@ metadata. Measured in three steps with the default at 1.25 and per-file memory o
 `tests/round9717-per-file-speed-memory-beats-the-default.browser.cjs` pins it, and it was proved red by turning the
 memory pref off: the third assertion fails with "the remembered file wins over the default (got 1.25)". A test that
 only ever passed would not have told anyone whether it was measuring the memory or the default.
+
+## A shape change breaks its guards, and they belong in the same commit
+
+Round 9324 changed the shape of `vpMergeSave467` - a refused write now returns the stored value from the catch instead of falling through to `return latest`. Rounds 271 and 272 pinned that exact line, so both went red on main the moment 9324 merged, and the fix had to be a second commit.
+
+This is the same rule as "when a round changes a sentence, its guards are part of the round", one level down: a round that changes a function's shape owns the source-shape tests that quote it. Grep for the function's own text before committing, not only for its user-visible sentences - `grep -rln "vpMergeSave467" tests/` would have found both guards in the same minute.
+
+And a guard should ask the property, not the line: "the helper warns on a refused write and does not swallow it" survives a change of shape; the exact old string does not. Rounds 271 and 272 ask that now, by slicing the helper's own source.
+
+## Round 9330: the review card asks its store
+
+The review card hangs off the same helper. Three sentences now ask it: "Added for review. First review tomorrow." when the row is in the store, "Review series finished." when the row is gone, "Next review in {n} days." when the row holds the new step. Before, all three spoke over a refused write - the card said a video was in review that the device had not taken, and a series was finished that was still there.
