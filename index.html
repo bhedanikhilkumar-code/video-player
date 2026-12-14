@@ -29834,6 +29834,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   }
   // Parses LRC text ([mm:ss.xx] line). Empty beat lines are dropped with their times, so
   // lines and times stay aligned with the plain-text store's own line splitting.
+  // Round 9675 (w2): the two subtitle pickers offer .lrc and neither subtitle parser read one, so a person who
+  // picked their lyrics file was told "No readable subtitle lines found". The parser below already knows the
+  // format, so it is exposed once and both subtitle readers use it instead of growing a second copy.
+  window.__vpLrcParse = function (lrc) { return lrcParse(lrc); };
   function lrcParse(lrc) {
     var rows = [], offSec = 0, raw = String(lrc || "");
     var om = /^\s*\[offset:\s*([+-]?\d+)\s*\]/im.exec(raw);
@@ -42740,7 +42744,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // character reference the browser knows, named and numeric, and its content is text rather than markup - the "<" is
     // escaped first so a caption that contains "</textarea>" cannot end the element early.
     function unesc261(t){var x=document.createElement('textarea');x.innerHTML=String(t).replace(/</g,'&lt;');return x.value;}
-    function parse(text){var out=[],dropped=0,noText=0;text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/(^|\n)((?:[ \t]*\d+[ \t]*\n)?)(?=[ \t]*(?:\d{1,3}:)?\d{1,3}:\d{2}[.,]\d{1,3}[ \t]*-->)/g,'$1\n$2').split(/\n\s*\n/).forEach(function(block){
+    function parse(text){var out=[],dropped=0,noText=0;
+      // Round 9675 (w2): a .lrc file has no "-->" lines at all, so it reached the block parser and came back as a
+      // file with nothing in it. An .lrc line carries a start and no end: each line runs until the next one starts,
+      // and the last one gets five seconds, which is how the lyrics card plays the same file.
+      if(!/-->/.test(text)&&window.__vpLrcParse){var lrc975=window.__vpLrcParse(text);if(lrc975&&lrc975.times.length){lrc975.times.forEach(function(t,i){var e975=i+1<lrc975.times.length?lrc975.times[i+1]:t+5;out.push({start:t,end:e975>t?e975:t+1,text:lrc975.lines[i]});});out.dropped=0;out.noText=0;return out;}}text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/(^|\n)((?:[ \t]*\d+[ \t]*\n)?)(?=[ \t]*(?:\d{1,3}:)?\d{1,3}:\d{2}[.,]\d{1,3}[ \t]*-->)/g,'$1\n$2').split(/\n\s*\n/).forEach(function(block){
       // Round 9622 (w2): a block with text and no timing line was skipped without a word - the same silence round 9610
       // stopped for a cue whose own timing was unusable, one level up. A stray paragraph in the middle of a file, or the
       // second half of a caption that had a blank line in it, simply vanished and the count said nothing. Such a block
@@ -91491,6 +91499,16 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     // and the second cue never appeared at its own time. A timing line starts a cue, so every cue gets its own
     // paragraph before the split. An SRT number belongs to the cue under it, so it moves with the timing line.
     text = text.replace(/(^|\n)((?:[ \t]*\d+[ \t]*\n)?)(?=[ \t]*(?:\d{1,3}:)?\d{1,3}:\d{2}[.,]\d{1,3}[ \t]*-->)/g, "$1\n$2");
+    // Round 9675 (w2): the same .lrc case as the reader above - the picker offers the format, so the parser reads it.
+    if (!/-->/.test(text) && window.__vpLrcParse) {
+      var lrc975 = window.__vpLrcParse(text);
+      if (lrc975 && lrc975.times.length) {
+        var cuesL975 = lrc975.times.map(function (t, i) { var e = i + 1 < lrc975.times.length ? lrc975.times[i + 1] : t + 5; return { s: t, e: e > t ? e : t + 1, t: lrc975.lines[i] }; });
+        cuesL975.sort(function (x, y) { return x.s - y.s; });
+        parse.dropped9229 = { back: 0, blank: 0 };
+        return cuesL975.slice(0, 6000);
+      }
+    }
     var blocks = text.split(/\n[ \t]*\n/), cues = [], dropBack9229 = 0, dropBlank9229 = 0;
     blocks.forEach(function (b) {
       var lines = b.split("\n").map(function (l) { return l.trim(); }).filter(function (l) { return l !== ""; });
