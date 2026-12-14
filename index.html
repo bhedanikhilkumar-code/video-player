@@ -4918,7 +4918,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Skipped {n} YouTube link(s) (not downloadable).": ["{n} YouTube लिंक (डाउनलोड नहीं हो सकते) छोड़े.", "{n} YouTube લિંક (ડાઉનલોડ નથી થઈ શકતી) છોડી."],
    "Added {n} to the queue.": ["कतार में {n} जोड़े.", "કતારમાં {n} ઉમેર્યા."],
    "The offset of {o} seconds moves every line in the second file before the first file starts, so no line has a partner to overlap with.": ["{o} सेकंड का बदलाव दूसरी फ़ाइल की हर पंक्ति को पहली फ़ाइल के शुरू होने से पहले ले जाता है, इसलिए किसी पंक्ति के साथ मेल खाने वाली कोई पंक्ति नहीं बचती.", "{o} સેકન્ડનો ફેરફાર બીજી ફાઇલની દરેક પંક્તિને પહેલી ફાઇલ શરૂ થવા પહેલાં લઈ જાય છે, તેથી મેળ ખાતી કોઈ પંક્તિ બચતી નથી."],
-   "The last line ends at {l}, but this video ends at {e}. If this is the wrong video, change the playback target.": ["आख़िरी पंक्ति {l} पर ख़त्म होती है, पर यह वीडियो {e} पर ख़त्म होता है. अगर यह गलत वीडियो है, तो किस वीडियो में चलाएं वाला चयन बदलें.", "છેલ્લી પંક્તિ {l} પર પૂરી થાય છે, પણ આ વીડિયો {e} પર પૂરો થાય છે. જો આ ખોટો વીડિયો હોય, તો કયા વીડિયોમાં ચલાવવું તે બદલો."],
+   "A line ends at {l}, after this video ends at {e}. If this is the wrong video, change the playback target.": ["एक पंक्ति {l} पर ख़त्म होती है, जबकि यह वीडियो {e} पर ही ख़त्म हो जाता है. अगर यह गलत वीडियो है, तो किस वीडियो में चलाएं वाला चयन बदलें.", "એક પંક્તિ {l} પર પૂરી થાય છે, જ્યારે આ વીડિયો {e} પર જ પૂરો થઈ જાય છે. જો આ ખોટો વીડિયો હોય, તો કયા વીડિયોમાં ચલાવવું તે બદલો."],
    "Skipped 1 subtitle line whose timing or text could not be used.": ["1 सबटाइटल पंक्ति छोड़ी गई, जिसका समय या लिखावट इस्तेमाल नहीं हो सकी.", "1 સબટાઇટલ પંક્તિ છોડી, જેનો સમય કે લખાણ વાપરી શકાયું નહીં."],
    "Skipped {n} subtitle lines whose timing or text could not be used.": ["{n} सबटाइटल पंक्तियाँ छोड़ी गईं, जिनका समय या लिखावट इस्तेमाल नहीं हो सकी.", "{n} સબટાઇટલ પંક્તિઓ છોડી, જેનો સમય કે લખાણ વાપરી શકાયું નહીં."],
    "Gesture pad. Left-handed layout: double-tap the left side to go forward {a} seconds, the right side to go back {b} seconds on the swapped pad. Swipe up or down to change the volume.": ["जेस्चर पैड. बाएं हाथ का लेआउट: बाईं ओर डबल-टैप से {a} सेकंड आगे, दाईं ओर डबल-टैप से {b} सेकंड पीछे. आवाज़ के लिए ऊपर/नीचे स्वाइप करें.", "જેસ્ચર પૅડ. ડાબા હાથનું લેઆઉટ: ડાબી બાજુ ડબલ-ટૅપથી {a} સેકંડ આગળ, જમણી બાજુ ડબલ-ટૅપથી {b} સેકંડ પાછળ. અવાજ માટે ઉપર/નીચે સ્વાઇપ કરો."],
@@ -42533,7 +42533,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // on - the file belongs to a different video - read the same as a correct file. This names both numbers and points
     // at the picker instead of calling the file wrong, because a longer file is usually the wrong video, not a bad one.
     function overrun261(){var len=targetLen261();if(!cues.length||!len)return null;if(mismatch261())return null;var last=0;cues.forEach(function(c){if(c.end>last)last=c.end;});if(last<=len+1)return null;return {last:last,len:len};}
-    function overrunSentence261(o){return T('The last line ends at {l}, but this video ends at {e}. If this is the wrong video, change the playback target.').replace('{l}',fmt(o.last)).replace('{e}',fmt(o.len));}
+    // Round 9616 (w2): the number in this sentence is the furthest end across all cues, and the sentence pinned it to
+    // "the last line" - two facts from different places in one claim. With a file whose third cue runs past the video
+    // and whose last cue ends inside it, the card said the last line ended at the overrunning time, which sends a
+    // person looking in the wrong place. The line is named by the time the card itself prints for that end, and the
+    // sentence no longer says anything about which line it is, so it stays true when two lines overrun.
+    function overrunSentence261(o){return T('A line ends at {l}, after this video ends at {e}. If this is the wrong video, change the playback target.').replace('{l}',fmt(o.last)).replace('{e}',fmt(o.len));}
     function paintMismatch261(){var el=$('trMismatch261');if(!el)return;var m=mismatch261(),o=m?null:overrun261();el.textContent=m?mismatchSentence261(m):o?overrunSentence261(o):'';el.hidden=!m&&!o;}
     listeners.push(paintMismatch261);(window.__relang=window.__relang||[]).push(paintMismatch261);
     // Round 9544 (w2): Playback target starts on the link player, so with a local file open and cues loaded the
