@@ -57222,6 +57222,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "1 line has no length.": ["1 लाइन की कोई लंबाई नहीं है.", "1 લાઇનની કોઈ લંબાઈ નથી."],
     // Round 9692 (w2): a file loaded while the captions are off says so, and names the chip that turns them on.
     "Captions are off. The Subtitles chip turns them back on.": ["कैप्शन बंद हैं. \"सबटाइटल\" चिप उन्हें फिर चालू करती है.", "કૅપ્શન બંધ છે. \"સબટાઇટલ\" ચિપ તેમને ફરી ચાલુ કરે છે."],
+    // Round 9694 (w2): the own-subtitle row's version of the same sentence, naming its own chip.
+    "Your own subtitles are off. The Own subtitles chip turns them back on.": ["आपके अपने सबटाइटल बंद हैं. \"अपने सबटाइटल\" चिप उन्हें फिर चालू करती है.", "તમારા પોતાના સબટાઇટલ બંધ છે. \"પોતાના સબટાઇટલ\" ચિપ તેમને ફરી ચાલુ કરે છે."],
     "{n} lines have no length.": ["{n} लाइनों की कोई लंबाई नहीं है.", "{n} લાઇનોની કોઈ લંબાઈ નથી."],
     // Round 9683 (w2): a timing line typed with a single arrow is not a line without timing - it has one that could
     // not be read, and the row says so in its own words rather than borrowing the sentence for a stray paragraph.
@@ -92042,6 +92044,8 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   fileIn.addEventListener("change", function () {
     var f = fileIn.files && fileIn.files[0]; fileIn.value = "";
     if (!f || !curVid) return;
+    // Read the off choice before the load path repaints the row, so a file picked while the line is off keeps it off.
+    var keepShown9694 = shown;
     refuse314 = null;
     // Round 9255 (w2): this row refuses a file over 600 KB, and the row above it takes the same file up to 2 MB - so the
     // refusal named a limit and left the person holding a file they had already chosen, with the way forward one control
@@ -92078,12 +92082,16 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       if (past9230) drop9230 = { past: past9230, back: (drop9230 && drop9230.back) || 0, zero: (drop9230 && drop9230.zero) || 0, blank: (drop9230 && drop9230.blank) || 0, noTime: (drop9230 && drop9230.noTime) || 0, badTime: (drop9230 && drop9230.badTime) || 0, trunc: !!(drop9230 && drop9230.trunc) };
       store[curVid] = { cues: cues, off: note9364 !== null ? 0 : subOffSaved314(), name: f.name.length > 40 ? f.name.slice(0, 37) + "…" : f.name, drop: drop9230 };
       if (window.__vpDropTrack9231) window.__vpDropTrack9231("Subtitles replaced by your own file.");
-      shown = true; msg.dataset.for = ""; paint();
+      // Round 9694 (w2): the same rule as round 9692 for the row above - a file picked while the person's own
+      // subtitles are off kept turning them back on. The off choice is theirs; the row says below that the file
+      // arrived with the line still off, and names the chip that turns it back on.
+      shown = keepShown9694; msg.dataset.for = ""; paint();
       // Round 8109 fix (w2): a correction that comes back with the file arrived silently - the row
       // read "+1.0 s" with nothing saying why, while the <track> path's own wording is "Subtitles
       // shifted by +1.0 s. (Remembered for this file.)". It says so here too.
       var rem8109 = store[curVid].off ? " " + T("(Remembered for this video.)") : "";
-      var drop9229 = shiftNote9259(store[curVid]) + dropNote9229(store[curVid]);
+      var drop9229 = shiftNote9259(store[curVid]) + dropNote9229(store[curVid])
+        + (shown ? "" : " " + T("Your own subtitles are off. The Own subtitles chip turns them back on."));
       if (rem8109 || drop9229) { msg.dataset.for = curVid; msg.textContent = loadedLine9152(store[curVid].name, cues.length) + drop9229 + rem8109; }
       toast(loadedLine9152(store[curVid].name, cues.length) + drop9229 + rem8109);
       if (note9364 !== null) {

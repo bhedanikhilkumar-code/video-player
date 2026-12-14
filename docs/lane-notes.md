@@ -1850,3 +1850,25 @@ shows the singular branch arriving with 1aa7361, and the plural string was the o
 tests (7 occurrences). So nothing regressed and no behaviour was lost - the four guards were reading a sentence that
 changed for a good reason. Each now accepts either form, and all four pass. Whether the note should name the kept video
 instead of counting it is a product question for main, not a bug these tests found.
+
+## Own subtitles off, the same rule one row down
+
+A file picked while the person's own subtitles were off turned them back on, exactly as the track row did before round
+9692. The off choice is kept now, the overlay stays hidden, and the row says "Subtitles loaded: x (n lines) Your own
+subtitles are off. The Own subtitles chip turns them back on." Pressing that chip shows the new file's line, not the one
+from the file it replaced - which the test pins, because a stale overlay behind a hidden element is the kind of thing
+that only shows up when someone turns it back on.
+
+## Decision: a tidy-up note counts the pins it kept, it does not name them
+
+main settled this on round 9693 and the reasoning is worth keeping: every other tidy-up note in that area counts
+("Removed quick opens: 1 · 1 pinned video was kept"), so naming the video in one of them would make that one the odd
+note out; and a person clearing watched videos needs to know nothing was lost, not which row survived - the pin is still
+there to look at. Do not reopen it.
+
+## Pattern: when a round changes a sentence, its guards are part of the round
+
+Round 9565 made "1 pinned videos were kept" say "1 pinned video was kept", updated the code and the Hindi and Gujarati
+rows, and left four guards matching the old shape - round7368, round7369, round7451 and round7452, all red on main and
+nothing catching it but a battery. Any round that changes a sentence should grep the tests for that sentence's shape in
+the same commit. The plural-to-singular case is the easy one to miss because the words are almost the same.
