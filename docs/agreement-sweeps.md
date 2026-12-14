@@ -183,6 +183,24 @@ break is in place:
 
 If the deliberate break does not turn the pin red, the pin is the thing to fix.
 
+## 9. A sweep that came back clean: finder ranking
+
+Worth writing down so the next agent does not run it again. For each of the 195 controls the
+finder guard checks, type the words printed on the control and read the first row. Fifty-four of
+195 do not put that control's own row first. Both causes are naming, not ordering:
+
+- **Rows share a target.** Four rows land on the Choose files button ("Cancelled file picks keep
+  your queue", "Local playlist keys", "Open with", "Glass file picker"), because their subject is a
+  behaviour with no control of its own and that button is where you go to see it. Typing "Choose
+  files" cannot pick one of four rows out of a set that all reach the same button.
+- **Feature rows are named after the feature.** The row for the play/pause button is "Play pause
+  button", for Cast it is "Cast to TV", for the queue's top-rated chip it is "Queue top rated from
+  Watch later". The chip's words find them; they just do not rank them first.
+
+Not one of the 54 has a row whose label equals the control's printed words, so an
+exact-label-first rule changes nothing. The lever would be renaming visible palette labels, which
+costs more than the ranking it buys. Left alone, measured.
+
 ## Why this shape works
 
 Each of these asks a question whose answer is yes or no and whose two halves
