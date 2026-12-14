@@ -1217,3 +1217,10 @@ When a control is correctly disabled, the sentence explaining why is still worth
 Three times in one day the app's behaviour was right and the words around it were not: a dead search that printed
 advice for a missing file, a second file that paired short and said nothing, and a calibration card that told a person
 with one line open that there were no lines. The disabled button is not evidence that the sentence above it is true.
+
+9622: round 9610 counted a cue whose own timing or text could not be used, and stopped one level too low. A block with
+text and no timing line was still dropped in silence, so a stray paragraph in the middle of a file - or the second half
+of a caption that had a blank line in it, which is a real SRT habit - vanished and the count said nothing. Such a block
+counts now. Not counted, and each for a reason: an empty block (a file that ends with a blank line), a NOTE/STYLE/REGION
+block (skipped by design), and the WEBVTT header (no timing line by design). The notice reuses the 9610 rows, so no new
+translation, and the parallel card's own note picks the count up because it reads the same parser.
