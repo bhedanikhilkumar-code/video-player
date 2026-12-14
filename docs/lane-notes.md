@@ -1810,3 +1810,15 @@ Probed against the app, not the source, and nothing to fix. Written down so the 
 - Latin-only visible text on Hindi and Gujarati pages, in the subtitles panel, the shortcut sheet and the transcript and
   own-subtitle cards: only file names, the fixture's own Latin cue text, "PiP", the units "12 kHz"/"1 kHz" and the
   Nightcore preset name. Nothing untranslated.
+
+## One card, two rows, one character apart
+
+On a Gujarati page the finder offered the shortcut sheet twice: the hand-written feature row read "કીબોર્ડ શૉર્ટકટ" and
+the row built from the card's own heading read "કીબોર્ડ શોર્ટકટ" - one character apart (ૉ against ો), so the finder's
+label-based dedupe could not see that both name the same control. The heading's row was the odd spelling; it now uses
+the form the feature row uses, and the Gujarati finder lists 5 rows for that card where it listed 6, matching Hindi's 5.
+
+Written down with a caveat: I could not get a test to go red on the old spelling. A guard that reads the finder and
+counts rows named the heading passes either way, because the heading-built row only appears in some states of the
+palette (it was there in the probe that found this and not in the test's own flow). The evidence for this fix is the
+before/after probe - six rows for the Gujarati card, then five - not a failing test.
