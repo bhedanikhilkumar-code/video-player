@@ -33,19 +33,49 @@ const CASES = [
   ['5', 'sc6 jump to 50%'], ['0', 'sc6 jump to 0%']
 ];
 
+// Round 9636 (w2): the pass below runs with a stubbed video open, and that is a state in which a row that needs
+// something open cannot fail. The row for G printed no condition and did nothing on an empty page, and this file
+// passed anyway. So the same keys are pressed once on an empty page first, before anything is loaded.
+//
+// A key that is silent on an empty page is not a defect by itself: the player's own keys have no clock, volume or
+// queue to act on until a video is open. What is a defect is a silent key whose row does not name the state it
+// needs. So the silent set has to be exactly PLAYER_ONLY below, and each entry carries the reason it may be silent.
+// The check runs both ways on purpose: a new row that prints no condition and does nothing on an empty page fails
+// here, and a listed row that starts working has to be taken off the list instead of quietly staying on it.
+const PLAYER_ONLY = [
+  ['j', 'back 10 seconds - the player clock'],
+  ['l', 'forward 10 seconds - the player clock'],
+  ['m', 'mute - the player volume'],
+  ['f', 'full screen - the player element'],
+  ['r', 'loop - the player'],
+  ['n', 'next in queue - the queue of playing videos'],
+  ['c', 'subtitles - the player tracks'],
+  ['u', 'back to the last seek - a seek has to have happened'],
+  ['[', 'back 30 seconds - the player clock'],
+  [']', 'forward 30 seconds - the player clock'],
+  ['PageUp', 'back 1 minute - the player clock'],
+  ['PageDown', 'forward 1 minute - the player clock'],
+  ['Home', 'start - the player clock'],
+  ['End', 'a second before the end - the player clock'],
+  ['+', 'volume up - the player volume'],
+  ['-', 'volume down - the player volume'],
+  ['ArrowUp', 'volume up - the player volume'],
+  ['ArrowDown', 'volume down - the player volume'],
+  ['ArrowLeft', 'back by the seek step - the player clock'],
+  ['ArrowRight', 'forward by the seek step - the player clock'],
+  ['Shift+ArrowLeft', 'back 1 second - the player clock'],
+  ['5', 'jump to 50% - the player clock'],
+  ['0', 'jump to 0% - the player clock']
+];
+
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   await boot();
   await p.setViewportSize({ width: 390, height: 844 });
-  await p.evaluate(() => {
-    document.getElementById('linkInput').value = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
-    document.getElementById('loadBtn').click();
-  });
-  await stubYouTube(p);
-  await p.waitForTimeout(1500);
+  await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { if (!d.open) d.open = true; }); });
 
   // Everything a person could notice from a key: a control's words or pressed state, a toast, the theme, where the
   // focus went, and the playing video's own clock.
-  await p.evaluate(() => {
+  const installSnap = () => p.evaluate(() => {
     window.__keySnap = () => {
       const out = [];
       document.querySelectorAll('[id]').forEach((el) => {
@@ -58,9 +88,45 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       out.push('FOCUS|' + ((document.activeElement && document.activeElement.id) || ''));
       out.push('PLAY|' + (window.playing ? '1' : '0'));
       out.push('TIME|' + (typeof window.curTime === 'number' ? window.curTime.toFixed(1) : ''));
+      out.push('PREFS|' + localStorage.getItem('vp-prefs.v1'));
       return out.join('\n');
     };
   });
+  await installSnap();
+
+  // Round 9636: the empty-page pass. Nothing is loaded, so a key that needs something open has nothing to act on.
+  const silentOnEmpty = [];
+  for (const [key, row] of CASES) {
+    await p.evaluate(() => {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      window.scrollTo(0, 0);
+      window.__beforeKey = window.__keySnap();
+    });
+    await p.keyboard.press(key);
+    await p.waitForTimeout(320);
+    const changed = await p.evaluate(() => {
+      const before = new Set(window.__beforeKey.split('\n'));
+      return window.__keySnap().split('\n').some((line) => !before.has(line));
+    });
+    if (!changed) silentOnEmpty.push(key + ' (' + row + ')');
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(80);
+  }
+  assert.deepEqual(
+    silentOnEmpty.map((x) => x.split(' ')[0]).sort(),
+    PLAYER_ONLY.map(([k]) => k).sort(),
+    'on an empty page the only silent keys are the player rows: ' + JSON.stringify(silentOnEmpty)
+  );
+
+  await boot();
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.evaluate(() => {
+    document.getElementById('linkInput').value = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+    document.getElementById('loadBtn').click();
+  });
+  await stubYouTube(p);
+  await p.waitForTimeout(1500);
+  await installSnap();
 
   // sc18 promises the focus: G moves it to the Jump to time box, which no snapshot of words and states shows.
   await p.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
