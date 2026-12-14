@@ -20498,7 +20498,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // nothing new is saved. Dark theme, High contrast, Calm and Low-end treatments below.
   Object.assign(TR_MSG, {
     "Playlist actions More menu": ["प्लेलिस्ट एक्शन का और मेनू", "પ્લેલિસ્ટ એક્શનનું વધુ મેનૂ"],
-    "More actions": ["और एक्शन", "વધુ એક્શન"]
+    // Round 9685 (w2): "एक्शन" / "એક્શન" is the English word written in the other script, which a translation should
+    // not do when the language has its own word for it. This row is shared by two controls - the fold summary over the
+    // statistics actions and the playlist menu button's accessible name - so the options wording is used in both.
+    "More actions": ["और विकल्प", "વધુ વિકલ્પો"]
   });
   var plMoreSt = document.createElement("style");
   plMoreSt.textContent = ".pl-more{display:inline-block}"
