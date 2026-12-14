@@ -36594,7 +36594,20 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (!binItems.length) { toast(T("Bin is already empty")); return; }
       var snapB7359 = binItems.slice();
       binItems = []; binSave(); paint();
-      toastUndo(T("Bin emptied"), function () { binItems = snapB7359; binSave(); paint(); }, T("Bin restored"));
+      // Round 9315: emptying the bin and its Undo both spoke before they knew - the shape round 8245 fixed on the
+      // downloads list. Emptying writes the bin away and Undo writes it back, and neither checked the write, so a
+      // refused write left the note saying the bin was emptied (or back) while storage still held the rows and the
+      // next reload disagreed with the note. Each speaks only once its own write is known to have landed; a refusal
+      // puts the app's one storage warning in front of the person instead of a claim.
+      var gone9315 = false;
+      try { var left9315 = JSON.parse(localStorage.getItem(BIN_KEY) || "[]"); gone9315 = Array.isArray(left9315) && left9315.length === 0; } catch (e9315) { gone9315 = false; }
+      if (!gone9315) { try { if (typeof storageWarn === "function") storageWarn(); } catch (eW9315) {} return; }
+      toastUndo(T("Bin emptied"), function () {
+        binItems = snapB7359; binSave(); paint();
+        var back9315 = false;
+        try { var now9315 = JSON.parse(localStorage.getItem(BIN_KEY) || "[]"); back9315 = Array.isArray(now9315) && now9315.length === snapB7359.length; } catch (eB9315) { back9315 = false; }
+        if (typeof window.__vpUndoWriteRefused8851 === "function") window.__vpUndoWriteRefused8851(!back9315);
+      }, T("Bin restored"));
     });
     paint();
   })();
