@@ -4571,6 +4571,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    // time - are empty until the list they count has something in it, and the pick answered with the generic
    // line. They are one group: a hidden empty paragraph or span is a line the page fills from a list.
    "This line fills in once there is something to count.": ["यह पंक्ति तब भरती है जब गिनने के लिए कुछ हो.", "આ લીટી ત્યારે ભરાય છે જ્યારે ગણવા જેવું કંઈ હોય."],
+   // Round 9678 (w2): the own-subtitle row counts a line it drops for having no timing line, in the same
+   // shape as the two counters beside it.
+   "1 line had no timing and was left out.": ["1 पंक्ति में समय नहीं था, इसलिए छोड़ दी गई.", "1 લીટીમાં સમય ન હતો, તેથી તે છોડી દીધી."],
+   "{n} lines had no timing and were left out.": ["{n} पंक्तियों में समय नहीं था, इसलिए छोड़ दी गईं.", "{n} લીટીઓમાં સમય ન હતો, તેથી તે છોડી દીધી."],
    // Round 9657 (w2): the greeting card is the one finder row whose whole destination is hidden - it appears
    // only once there is something to come back to - and the pick answered with the generic line.
    "This card appears once you have something to come back to - a queue, or a half-watched video.": ["यह कार्ड तब दिखता है जब लौटने के लिए कुछ हो - क्यू में कोई वीडियो या आधा देखा हुआ वीडियो.", "આ કાર્ડ ત્યારે દેખાય છે જ્યારે પાછા ફરવા જેવું કંઈ હોય - કતારમાં કોઈ વિડિયો કે અડધું જોયેલું વિડિયો."],
@@ -91516,13 +91520,19 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       if (lrc975 && lrc975.times.length) {
         var cuesL975 = lrc975.times.map(function (t, i) { var e = i + 1 < lrc975.times.length ? lrc975.times[i + 1] : t + 5; return { s: t, e: e > t ? e : t + 1, t: lrc975.lines[i] }; });
         cuesL975.sort(function (x, y) { return x.s - y.s; });
-        parse.dropped9229 = { back: 0, blank: 0 };
+        parse.dropped9229 = { back: 0, blank: 0, noTime: 0 };
         return cuesL975.slice(0, 6000);
       }
     }
-    var blocks = text.split(/\n[ \t]*\n/), cues = [], dropBack9229 = 0, dropBlank9229 = 0;
+    var blocks = text.split(/\n[ \t]*\n/), cues = [], dropBack9229 = 0, dropBlank9229 = 0, dropNoTime975 = 0, seenCue975 = false;
     blocks.forEach(function (b) {
       var lines = b.split("\n").map(function (l) { return l.trim(); }).filter(function (l) { return l !== ""; });
+      // Round 9678 (w2): a paragraph with words in it and no timing line is not part of any cue - a caption whose
+      // text carried a blank line in the middle, or a stray line between cues. It was dropped here in silence while
+      // the transcript reader said "Skipped 1 subtitle line", so the same file was described two ways. Counted now.
+      // Only after a cue has been seen: a file's header or its [Script Info] block is not a lost caption, and
+      // counting those made an .ass file report a line it never lost.
+      if (seenCue975 && lines.length && !lines.some(function (l) { return /-->/.test(l); })) dropNoTime975++;
       for (var i = 0; i < lines.length; i++) {
         var lm = lines[i].match(/^(.+?)\s*-->\s*(.+?)(?:\s+.*)?$/);
         if (!lm) continue;
@@ -91532,6 +91542,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
         // was dropped here without a word - the row then counted the lines that survived and said nothing about
         // the ones that did not, so a file of three lines read as a file of two. The parser owns what it drops
         // and hands the counts on; the row names them in the same words the <track> row already uses.
+        seenCue975 = true;
         if (z <= a) { dropBack9229++; return; }
         var tx = lines.slice(i + 1).join("\n").replace(/<(?:\/?(?:b|i|u|s|em|strong|ruby|rt|rp|c|v|lang|font)(?:[.\s][^<>]*)?|\d{1,3}:\d{2}(?::\d{2})?[.,]\d{1,3})>/gi, "").replace(/\{\\[^}]{0,200}\}/g, "");
         // Round 9624 (w2): this loader stripped markup and decoded nothing, so a caption reading "Wait&hellip;" showed
@@ -91542,7 +91553,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       }
     });
     cues.sort(function (x, y) { return x.s - y.s; });
-    parse.dropped9229 = { back: dropBack9229, blank: dropBlank9229 };
+    parse.dropped9229 = { back: dropBack9229, blank: dropBlank9229, noTime: dropNoTime975 };
     return cues.slice(0, 6000);
   }
   // Round 9229 (w2): the counts ride on the entry, not as a finished English sentence, so a language switch
@@ -91581,6 +91592,9 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     if (d.past) out += " " + window.__vpCountLine("1 line starts after the video ends.", "{n} lines start after the video ends.", d.past, { n: d.past });
     if (d.back) out += " " + window.__vpCountLine("1 line ends before it starts.", "{n} lines end before they start.", d.back, { n: d.back });
     if (d.blank) out += " " + window.__vpCountLine("1 line has no text.", "{n} lines have no text.", d.blank, { n: d.blank });
+    // Round 9678 (w2): the line the parser drops for having no timing line at all, in the words that say what
+    // happened rather than the reader's wider "timing or text could not be used".
+    if (d.noTime) out += " " + window.__vpCountLine("1 line had no timing and was left out.", "{n} lines had no timing and were left out.", d.noTime, { n: d.noTime });
     return out;
   }
   // Round 9231 (w2): the other direction of the same rule - a <track> file picked while this row holds one.
