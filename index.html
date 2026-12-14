@@ -25496,6 +25496,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function vpReadObj467(key) { try { var m = JSON.parse(localStorage.getItem(key) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
   function vpMergeSave467(key, cur, base, cap) {
     var latest = vpReadObj467(key);
+    var keptRaw9324 = JSON.stringify(latest);
     Object.keys(cur).concat(Object.keys(base)).forEach(function (k) {
       if (JSON.stringify(cur[k]) === base[k]) return;
       if (cur[k] !== undefined) latest[k] = cur[k]; else delete latest[k];
@@ -25505,8 +25506,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // Round 474 fix 1: rounds 467-472 routed the per-store saves through this merge
     // helper, whose empty catch silently dropped the storage-full warning rounds 271 and
     // 272 promised (tags, plan, review, lyrics sync). Warn again when the write fails.
-    try { localStorage.setItem(key, JSON.stringify(latest)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
-    return latest;
+    // Round 9324: the helper warned about a refused write and then returned the merged value anyway, so every
+    // caller put a change the device never took into its own store - and the card, the chip and the sentence
+    // after it all showed that change. It returns the value the store now holds: the merged one when the write
+    // landed, the stored one when it was refused. A caller that assigns the result is left with the truth.
+    try { localStorage.setItem(key, JSON.stringify(latest)); return latest; }
+    catch (e) {
+      if (typeof storageWarn === "function") storageWarn();
+      try { return JSON.parse(keptRaw9324); } catch (e2) { return cur; }
+    }
   }
   var CHSPD_KEY = "vp-chanspeed.v1", chSpeed = {}, chSpeedAppliedId = null;
   try {
@@ -39137,7 +39145,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     ab('Delete tag',function(){var name=sel,snap=JSON.parse(JSON.stringify(tags));Object.keys(tags).forEach(function(id){tags[id]=tags[id].filter(function(x){return x!==name;});if(!tags[id].length)delete tags[id];});sel=null;save();paint();toastUndo(T('Tag deleted:')+' '+name,function(){Object.keys(tags).forEach(function(k){delete tags[k];});Object.keys(snap).forEach(function(k){tags[k]=snap[k];});save();paint();},T('Tags restored'));});}
   $('tgAdd').addEventListener('click',function(){var id=$('tgVid').value,t=norm($('tgIn').value);if(!id){say(T('Pick a video first.'));return;}if(!t){say(T('Type a tag first.'));$('tgIn').focus();return;}
     var a=tags[id]||[];if(a.indexOf(t)>=0){say(T('Already has that tag.'));return;}if(a.length>=8){say(T('That video already has 8 tags.'));return;}if(!counts()[t]&&Object.keys(counts()).length>=40){say(T('You already use 40 different tags. Delete one first.'));return;}
-    a.push(t);tags[id]=a;save();$('tgIn').value='';sel=t;paint();say(T('Tagged:')+' '+t+' - '+titleOf(id));});
+    a.push(t);tags[id]=a;save();$('tgIn').value='';sel=t;paint();
+    // Round 9324: the sentence says the tag is on the video only when the save left it there. A refused write puts
+    // this store back to what the device holds, so the tag is gone from memory and the card shows it gone.
+    if((tags[id]||[]).indexOf(t)>=0)say(T('Tagged:')+' '+t+' - '+titleOf(id));});
   $('tgIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('tgAdd').click();}});
   card.addEventListener('toggle',function(){if(card.open)paint();});
   window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Tag from Recently watched","#tagsCard");},8120);});
