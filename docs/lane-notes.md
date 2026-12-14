@@ -1822,3 +1822,18 @@ Written down with a caveat: I could not get a test to go red on the old spelling
 counts rows named the heading passes either way, because the heading-built row only appears in some states of the
 palette (it was there in the probe that found this and not in the test's own flow). The evidence for this fix is the
 before/after probe - six rows for the Gujarati card, then five - not a failing test.
+
+## A file picked while the captions are off
+
+Picking another subtitle file used to turn the captions back on. The off choice is the person's decision and picking a
+file is not the same as asking to see it - the rule round 5958 settled from the other side (hiding is not a way to get
+rid of the file). The choice is kept now, and because a file that loads with nothing on screen reads as a failed pick,
+the track row says "Subtitles loaded: x (n lines) Captions are off. The Subtitles chip turns them back on." - so
+nothing is silent and nothing is overridden. The off state has to be read at the top of the file input's change
+handler: clearSub() resets it before the new track is built, which is why the first attempt at this changed nothing.
+
+On the Gujarati ૉ against ો find: the guard that could go red on it would have to drive the palette into the state where
+the heading-built row exists. It appeared in the probe that found this (all details open, then Ctrl+K) and not in the
+test's own flow (Escape, then Ctrl+K), which is why the test passed with the old spelling in place. That state
+difference is the fact to start from; the before/after probe - six rows for the Gujarati card, then five - is the
+evidence for the fix until then.
