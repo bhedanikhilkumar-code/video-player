@@ -49,9 +49,20 @@ const KEPT = new Map([
   ['vp-tags.v1', 'the tags the person wrote'],
   ['vp-vnotes.v1', 'the timestamped notes on videos'],
   ['vp-vphotos.v1', 'the photos attached to videos'],
+  ['vp-lp-pos.v1', 'where the person left each of their own files - a place, not a setting'],
+  ['vp-dl-req.v1', 'which address each download request last wrote to - the server drops those addresses about fifteen minutes after their task, so the map is bookkeeping, not something to keep'],
 ]);
 
-const undecided = [...touched].filter((k) => !reset.has(k) && !KEPT.has(k)).sort();
+// A probe asks storage whether it works and holds nothing: vp-storage-probe9063 is read once, inside a
+// try/catch, and never written or cleared. Probes are named here, and a key that is ever written or
+// cleared cannot be called a probe to get it out of this check.
+const PROBES = new Set(['vp-storage-probe9063']);
+for (const probe of PROBES) {
+  const written = new RegExp('localStorage\\.(?:setItem|removeItem)\\(\\s*"' + probe.replace(/\./g, '\\.') + '"');
+  assert.ok(!written.test(src), probe + ' is never written, so it holds nothing to keep or clear');
+}
+
+const undecided = [...touched].filter((k) => !reset.has(k) && !KEPT.has(k) && !PROBES.has(k)).sort();
 assert.deepEqual(undecided, [], 'every store the code touches is cleared by Reset to default or kept with a reason: ' + undecided.join(', '));
 
 const stale = [...KEPT.keys()].filter((k) => reset.has(k)).sort();

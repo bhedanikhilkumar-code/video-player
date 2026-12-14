@@ -23,10 +23,16 @@ assert.deepEqual(handle.match(/Math\.floor\(v \/ 60\)/g)||[],[],'and keeps no mi
 const tStart=src.indexOf('function ts(x){');
 assert.ok(tStart>0,'the typed-box formatter is in the source');
 const typed=src.slice(tStart,src.indexOf('\n',tStart));
-assert.ok(/__vpClock8816\(x,false\)/.test(typed),'ts asks the clock for whole seconds ('+typed.slice(0,90)+')');
+// A later round made the boxes ask the same clock with hundredths, which is a position a person set (0:12.34),
+// the way the cue pickers keep tenths. What this file pins is that they ask the one clock at all and keep
+// no minute math of their own - that is what produced 60:00 under a line saying 1:00:00.
+assert.ok(/__vpClock8816\(x,/.test(typed),'ts asks the one clock ('+typed.slice(0,90)+')');
 assert.deepEqual(typed.match(/Math\.floor\(x\/60\)/g)||[],[],'and the m:ss fallback that produced 60:00 is gone');
 
+// The number of asks is not the promise: later rounds add surfaces that ask the same clock, and a count
+// outgrown by a correct change turns this file red for doing its job. What must hold is one definition
+// and that the three surfaces above are among its callers.
 const mentions=(src.match(/__vpClock8816/g)||[]).length;
-assert.equal(mentions,4,'one definition and three asks - the handles, the boxes, and the guard in ts ('+mentions+')');
+assert.ok(mentions>=4,'the handles, the boxes and the guard all ask the one clock ('+mentions+' mentions)');
 
 console.log('PASS the loop card asks one clock: __vpClock8816 defined once and hour-aware, '+mentions+' mentions, the handle formatter and the typed boxes carrying no m:ss of their own');
