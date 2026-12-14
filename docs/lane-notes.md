@@ -2154,3 +2154,16 @@ The method's limit is written into the document instead of being left for a read
 labels still counts the verb and the postposition, which is why करें and बटन sit in the speed row beside गति and
 स्पीड. That is a property of counting words in Hindi labels, not a finding, and the example labels are printed
 beside every count so a reader can see which is which.
+
+## One word per term: the unification round
+
+Main decided the mapping (volume = वॉल्यूम / વોલ્યુમ, sound = आवाज़ / અવાજ, speed = गति / ગતિ, balance = संतुलन /
+સંતુલન) and the reasons are written at the top of `docs/term-consistency.md` so nobody has to re-derive them. 125
+entries changed, 262 words: 76 for volume, 159 for speed, 8 for balance, 6 for mono, 2 Gujarati spellings of
+વોલ્યુમ folded together.
+
+Two limits, both measured rather than assumed. Sentences longer than four English words keep आवाज़ for volume,
+because inside a sentence that word is usually the sound being described, not the control - a replacement there
+would be wrong, so it is left and listed instead of forced. And at 320 px with a 19 px root font the two Hindi chips
+"Volume up" and "Volume down" went from two lines to three, since वॉल्यूम is longer than आवाज़; the same Gujarati row
+already had a three-line chip before the change, and nothing overflows its row in either language.
