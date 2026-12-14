@@ -445,13 +445,19 @@ html.big-text :is(#whatsNewH,#a11yH,#settingsH,#rpH){font-size:0.9375rem}
    interval trainer - are set at a fixed 16px, so with "Larger text" on the body text grows to 18px and
    every card title stays where it was, the only text on the page that ignores the setting. They follow it. */
 html.big-text .r239-card>summary{font-size:1.1875rem}
-/* Round 9650 (w2): the four cards that hold a 2,000-option cue picker cost the whole page a layout whenever
-   anything reflows. Typing in the reader's search box measured 350-390 ms a keystroke on a 2,000-cue file with
-   them in the layout and 21-33 ms with them out of it, because each of their option lists is re-laid out by any
-   reflow on the page. content-visibility keeps an off-screen card out of layout until it is scrolled to, and the
-   intrinsic size stops the page height from jumping while it is skipped. Nothing about the cards changes when
-   they are on screen. */
-#subtitleEdit262,#cloze262,#calibration263,#structure263{content-visibility:auto;contain-intrinsic-size:auto 400px}
+/* Round 9650 (w2), widened in 9651: the cards that hold a 2,000-option cue picker cost the whole page a layout
+   whenever anything reflows, because each picker's option list is re-laid out by any reflow on the page. Typing in
+   the reader's search box on a 2,000-cue file measured 303-417 ms a keystroke with no card skipped, 93-166 ms with
+   only the four picker cards skipped, and 46-152 ms with every card but the reader skipped. Excluding the cards that
+   hold cue text to protect findability measured 284-381 ms - the whole win back - because that text lives in option
+   lists, which the browser's find-in-page never searched. So every card is skipped except the reader, which is the
+   one place a person reads and searches their captions. The intrinsic size stops the page height jumping while a
+   card is skipped. Nothing about a card changes once it is on screen. */
+details.r239-card{content-visibility:auto;contain-intrinsic-size:auto 400px}
+/* Round 9651 (w2): the reader is the one place a person reads and searches their own captions, so it is never
+   skipped - its text stays findable to the browser's own find-in-page. Every other card holds its cue text in
+   option lists, which find-in-page never searched, so skipping them protects nothing that was findable. */
+#transcriptCard261{content-visibility:visible}
 
 /* Round 3427 (worker 4): the toast is the app's only confirmation channel - "Copied the link", "Queue
    sorted", "Saved" - and it stayed at 14px with "Larger text" on while the page behind it grew. It is
