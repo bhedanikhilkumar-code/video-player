@@ -28611,6 +28611,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       text.split(/\r?\n/).forEach(function (ln) { var w = ln.trim(); if (/^[A-Za-z0-9_-]{11}$/.test(w) && /[0-9_-]/.test(w)) cands.push(w); });
       if (!cands.length) { msg.textContent = T("Paste at least one YouTube link."); return; }
       var seen = {}, added = 0, skipped = 0, left = [];
+      var snapQ9320 = lib.queue.slice(); // before anything is pushed, so a refused write can put the queue back
       lib.queue.forEach(function (x) { seen[x.id] = 1; });
       cands.forEach(function (c) {
         var id = parseVideoId(c);
@@ -28619,16 +28620,24 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         if (!id || seen[id] || lib.queue.length >= 50) { skipped++; return; }
         seen[id] = 1; lib.queue.push({ id: id, title: titleFor(id) }); added++; fetchTitle(id);
       });
-      if (added) { var okLib7445_7 = saveLib(); renderLib(); box.value = left.join("\n"); if (okLib7445_7 !== false) toast(T("Added {n} to the queue.").replace("{n}", added)); }
+      // Round 9320: with the device store full, saveLib() refused the write and the app's storage warning spoke -
+      // and this line still said "Added 1 to the queue." over a queue the device had not kept, so the row was there
+      // until the next reload and then gone. The line reads the write's own result now, and the rows that never
+      // landed come back out of the queue, so what is on screen is what the device holds.
+      var okLib7445_7 = true;
+      if (added) { okLib7445_7 = saveLib(); renderLib(); box.value = left.join("\n"); if (okLib7445_7 !== false) toast(T("Added {n} to the queue.").replace("{n}", added)); }
+      if (okLib7445_7 === false) { lib.queue = snapQ9320; renderLib(); }
       // Round 9312c: pasting links that were all already queued, or all unreadable, printed "Added 0 to the queue." -
       // the same zero count the download box had. Nothing added is a state, so it is named as one. Both counts on
       // this line also sat outside the translated sentence ("2" + " skipped (...)", "2" + " links kept (...)"), which
       // is English word order and lands elsewhere in Hindi and Gujarati - the shape round 9604 fixed one box over.
       // Each is one row with {n} where its own language puts it, and the kept-links sentence has a singular, because
       // it read "1 links kept in the box" for the one-link case. The .txt import runs this same handler.
-      msg.textContent = (added ? T("Added {n} to the queue.").replace("{n}", added) : T("Nothing was added."))
-        + (skipped ? " " + T("{n} skipped (not a YouTube link, already queued, or queue full).").replace("{n}", skipped) : "")
-        + (left.length && added ? " " + T(left.length === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", left.length) : "");
+      msg.textContent = okLib7445_7 === false
+        ? T("Could not save. Device storage may be full.")
+        : ((added ? T("Added {n} to the queue.").replace("{n}", added) : T("Nothing was added."))
+          + (skipped ? " " + T("{n} skipped (not a YouTube link, already queued, or queue full).").replace("{n}", skipped) : "")
+          + (left.length && added ? " " + T(left.length === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", left.length) : ""));
     });
     // Same list, but read from a .txt file picked on this device (nothing is uploaded).
     var fb = $("queueTxtImportBtn"), fi = $("queueTxtFile");
