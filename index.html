@@ -3612,7 +3612,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           <summary id="scSum">Keyboard shortcuts</summary>
           <p class="hint" id="scNote">These keys stay quiet while you are typing in a text box.</p>
           <input class="chip" id="scFind" type="search" placeholder="Find a shortcut" style="width:100%;box-sizing:border-box;margin:6px 0 8px">
-          <p class="hint" id="scFindEmpty" role="status" aria-live="polite" hidden>No shortcut matches that.</p>
+          <p class="hint" id="scFindEmpty" role="status" aria-live="polite" hidden>No shortcut matches that. Try another key or word.</p>
           <p class="hint" id="scFindCount" role="status" aria-live="polite" hidden></p>
           <ul>
             <li id="sc1"><b>Space</b> or <b>K</b>: play / pause</li>
@@ -26139,7 +26139,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#dlQHintP", "Items download one after another. Your browser may ask once to allow multiple downloads. Each finished file also gets a Save link (kept for 15 minutes - the address is the free server's, and this app only hands it on).", "आइटम एक के बाद एक डाउनलोड होते हैं. आपका ब्राउज़र कई डाउनलोड की अनुमति एक बार मांग सकता है. हर पूरी हुई फ़ाइल को एक Save लिंक भी मिलता है (15 मिनट तक - पता मुफ़्त सर्वर का है, यह ऐप सिर्फ़ आगे बढ़ाता है)."],
     ["#scSum", "Keyboard shortcuts", "कीबोर्ड शॉर्टकट"],
     ["#scNote", "These keys stay quiet while you are typing in a text box.", "जब आप किसी टेक्स्ट बॉक्स में टाइप कर रहे हों, तब ये कीज़ शांत रहती हैं."],
-    ["#scFindEmpty", "No shortcut matches that.", "इससे मिलता कोई शॉर्टकट नहीं."],
+    ["#scFindEmpty", "No shortcut matches that. Try another key or word.", "इससे मिलता कोई शॉर्टकट नहीं. कोई और कुंजी या शब्द आज़माएँ."],
     ["#musicBarT", "Make room for your music", "अपने म्यूज़िक के लिए जगह बनाएं"],
     ["#musicBarP", "A compact video, big controls and your queue together. Keep YouTube visible and your screen on.", "छोटा वीडियो, बड़े कंट्रोल और आपकी कतार एक साथ. YouTube दिखता रहे और स्क्रीन चालू रखें."],
     ["#a11yH", "Accessibility", "सुलभता"],
@@ -26729,7 +26729,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#dlQHintP": "આઇટમ એક પછી એક ડાઉનલોડ થાય છે. તમારું બ્રાઉઝર અનેક ડાઉનલોડની પરવાનગી એકવાર પૂછી શકે છે. દરેક પૂર્ણ ફાઇલને Save લિંક પણ મળે છે (15 મિનિટ સુધી - સરનામું મફત સર્વરનું છે, આ એપ ફક્ત આગળ આપે છે).",
  "#scSum": "કીબોર્ડ શોર્ટકટ",
  "#scNote": "જ્યારે તમે કોઈ ટેક્સ્ટ બોક્સમાં ટાઇપ કરતા હોવ, ત્યારે આ કીઝ શાંત રહે છે.",
- "#scFindEmpty": "એનાથી મળતું કોઈ શોર્ટકટ નથી.",
+ "#scFindEmpty": "એનાથી મળતું કોઈ શોર્ટકટ નથી. બીજી કી કે શબ્દ અજમાવો.",
  "#musicBarT": "તમારા મ્યુઝિક માટે જગ્યા બનાવો",
  "#musicBarP": "નાનો વીડિયો, મોટા કંટ્રોલ અને તમારી કતાર સાથે. YouTube દેખાય એવું રાખો અને સ્ક્રીન ચાલુ રાખો.",
  "#a11yH": "સુલભતા",
@@ -82461,7 +82461,10 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     // The panel's empty note is translated through its own selector table, not through T(), so the
     // sheet's note needs its words here or it stays English in Hindi and Gujarati.
     window.vpTrAdd({
-      "No shortcut matches that.": ["इससे मिलता कोई शॉर्टकट नहीं.", "એનાથી મળતું કોઈ શોર્ટકટ નથી."]
+      "No shortcut matches that.": ["इससे मिलता कोई शॉर्टकट नहीं.", "એનાથી મળતું કોઈ શોર્ટકટ નથી."],
+      // Round 9093: zero matches is a state to name with the next step in it, not a count to print -
+      // the sheet said "Showing 0 of 59 shortcuts." over its own no-match line.
+      "No shortcut matches that. Try another key or word.": ["इससे मिलता कोई शॉर्टकट नहीं. कोई और कुंजी या शब्द आज़माएँ.", "એનાથી મળતું કોઈ શોર્ટકટ નથી. બીજી કી કે શબ્દ અજમાવો."]
     });
     var find6061 = ov.querySelector("#scSheetFind"), none6061 = ov.querySelector("#scSheetFindNone"),
       count6061 = ov.querySelector("#scSheetFindCount"), list6061 = ov.querySelector(".sc-help-list"),
@@ -82469,7 +82472,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     [].forEach.call(list6061.children, function (li) { li.hidden = false; });
     find6061.setAttribute("placeholder", T("Find a shortcut"));
     find6061.setAttribute("aria-label", T("Find a shortcut"));
-    none6061.textContent = T("No shortcut matches that.");
+    none6061.textContent = T("No shortcut matches that. Try another key or word.");
     // Round 6065 fix (w2): the panel counts each key the reader bound; the sheet counted its one
     // "Your own keys" line as a single shortcut, so the same list read 59 of 59 in the panel and
     // 58 of 58 in the sheet. Both count the reader's keys now, and the line hides when none match.
@@ -82506,8 +82509,9 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       }
       shown += ownHits;
       none6061.hidden = !q || shown > 0;
-      count6061.hidden = !q;
-      if (q) count6061.textContent = window.__vpCountLine("Showing one of {t} shortcuts.", "Showing {n} of {t} shortcuts.", shown, { n: shown, t: appRows6061().length + mine6061().length });
+      // Round 9093: the empty hint carries the zero; the count line only speaks for what is left.
+      count6061.hidden = !q || !shown;
+      if (q && shown) count6061.textContent = window.__vpCountLine("Showing one of {t} shortcuts.", "Showing {n} of {t} shortcuts.", shown, { n: shown, t: appRows6061().length + mine6061().length });
       if (card6061) card6061.scrollTop = 0;
     };
     find6061.addEventListener("input", apply6061);
@@ -82756,8 +82760,8 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     }
     var total = rows().length + (mine ? mine.children.length : 0);
     if (count) {
-      count.hidden = !q;
-      if (q) count.textContent = window.__vpCountLine("Showing one of {t} shortcuts.", "Showing {n} of {t} shortcuts.", shown, { n: shown, t: total });
+      count.hidden = !q || !shown;
+      if (q && shown) count.textContent = window.__vpCountLine("Showing one of {t} shortcuts.", "Showing {n} of {t} shortcuts.", shown, { n: shown, t: total });
     }
   }
   input.addEventListener("input", paint);

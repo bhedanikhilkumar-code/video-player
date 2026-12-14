@@ -43,7 +43,9 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.waitForTimeout(300);
   const narrow = await p.evaluate(() => ({ count: document.getElementById('scSheetFindCount').textContent.trim(), ownHidden: (document.getElementById('scOwnKeys5915') || {}).hidden }));
   const panelNarrow = await p.evaluate(() => { const i = document.getElementById('scFind'); i.value = 'Ctrl+K'; i.dispatchEvent(new Event('input', { bubbles: true })); return document.getElementById('scFindCount').textContent.trim(); });
-  assert.match(narrow.count, new RegExp('^Showing 1 of ' + expected + ' shortcuts\\.$'), 'a word that matches one row still counts the reader\'s keys in the total, got: ' + narrow.count);
+  // Round 9093: round 9199 gave a single match its own sentence ("Showing one of 66 shortcuts."), so the
+  // pin accepts either form and still checks the total it is about.
+  assert.match(narrow.count, new RegExp('^Showing (?:1|one) of ' + expected + ' shortcuts\\.$'), 'a word that matches one row still counts the reader\'s keys in the total, got: ' + narrow.count);
   assert.equal(narrow.count, panelNarrow, 'and the panel says the same, got "' + panelNarrow + '"');
   assert.equal(narrow.ownHidden, true, 'and the own-keys line is not shown');
   assert.deepEqual(errors, []);
