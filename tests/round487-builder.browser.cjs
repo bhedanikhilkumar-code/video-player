@@ -11,7 +11,10 @@ require('./round445-harness.cjs')(async({p,c,boot})=>{
  assert.ok(await p.locator('#libSearchMsg').textContent().then(x=>x.includes('Showing')));
  await p.locator('#sbReset487').click();assert.equal(await p.locator('#sbQuery487').textContent(),'Any saved list');
  assert.notEqual(await p.locator('#libSearch').inputValue(),'','builder reset leaves applied search alone');
- await p.locator('#sbPhrase487').fill('is:fav "quoted"');assert.equal(await p.locator('#searchBuilder487 [role=status]').textContent(),'Matches: 0','operator-like user text stays literal');
+ await p.locator('#sbPhrase487').fill('is:fav "quoted"');// Round 9096: the status line no longer prints a zero count - a builder that matches nothing names the state and
+// the next step instead - so the literal-text case is read from that sentence. What it asserts is unchanged: the
+// words were taken literally and matched nothing, rather than being parsed as a filter.
+ assert.equal(await p.locator('#searchBuilder487 [role=status]').textContent(),'No saved video matches these rules. Change one, or reset the builder.','operator-like user text stays literal');
  await p.locator('#sbReset487').click();await p.locator('#sbWords487').fill('Rick');
  await p.setViewportSize({width:1100,height:1100});
  assert.ok(await p.locator('#searchBuilder487').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'sidebar layout does not overflow');
