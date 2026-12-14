@@ -1394,3 +1394,9 @@ The parser knew. Round 9610 made it count the lines it drops, and the branch tha
 Both file inputs that share this note use the same rule (the reader's and the parallel-compare card's), and the three states each read in Hindi and Gujarati.
 
 Checked while here: the rest of the deck's cards say "No subtitle lines yet. Open a file in the transcript reader above" when a file was rejected, which is true - nothing is open - so they were left alone.
+
+## Two sweeps that came back clean, with the numbers, so nobody repeats them
+
+Settings, 41 checkboxes and 3 selects in the settings panel: every checkbox writes to storage when it is toggled, and after one reload all 41 came back in the state they were left in. Two selects do not survive a reload and both are right not to. `tlPal538` is the theme trial's staging control - picking a palette there changes nothing until Try and then Keep, and it is refilled from the saved look on every load. `helpSymptom` is the help card's "what is happening?" picker, which starts at the top of its list each visit. Neither is a setting, and both reset on purpose.
+
+Customize shortcuts: the card refuses every ASCII letter, digit and symbol, and that is not a defect - it is the whole rule. The player's own handler owns those keys, and a key owned by one of the card's twelve actions swaps instead: giving "Faster speed" the D key produced "Faster speed: D - Dark theme toggle swapped with >" and both chips moved. A key outside ASCII is accepted straight away (क was taken as a new key for the dark theme toggle). I first read the refusals as a dead card, because I was pressing player keys and expecting them to be assignable - the surface was doing exactly what it says, and the probe was asking the wrong question.
