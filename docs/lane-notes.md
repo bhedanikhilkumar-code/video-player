@@ -2418,3 +2418,14 @@ The first attempt used `tests/round9377-three-second-silence.mp4` and read as "t
 twelve seconds long and carries no silence at all under `silencedetect`: the name is a label, not a measurement. So
 the rule earns its fifth example - before calling a setting dead, check that the fixture is the thing its name claims,
 with `ffmpeg -af silencedetect`, the same way the snapshot lesson says to check that the snapshot carries the field.
+
+## Visualizer: both halves, and loudness match: state only
+
+The visualizer is a full pass, measured with a file playing: the chip stores the setting, survives a reload, and when
+it is switched on the wrapper un-hides and the canvas actually paints - read from the pixels (`getImageData`, alpha
+above zero), not from the element being present. With the setting off the wrapper stays hidden and the canvas has
+nothing drawn on it, so the measurement can tell the two states apart.
+
+Loudness match is the state half only: the chip toggles, the label reads on, and it survives a reload. Its claim is
+about how loud the sound is, and measuring that means comparing the applied gain against the same file with the
+setting off - a different measurement from this one, and the notes say so rather than implying it was covered.
