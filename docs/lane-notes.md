@@ -2224,3 +2224,30 @@ Nine call sites still take the merged value and make a claim the helper no longe
 The five ch-son stores need a playing video to reach their save path (round 3250's fixture: route the embed to a stub that posts onReady/infoDelivery, then fill #linkInput and click #loadBtn). The first four need no playback.
 
 Every one of them is the same question round 9324 asked the tags card: which sentence follows this write, and does it ask the store first?
+
+## The Latin-only sweep, over the whole visible surface
+
+Read the rendered page in Hindi and in Gujarati across every state I can open with a verified control - no file, a
+file open, every card expanded, a subtitle loaded, a captured frame, the excerpt card, the finder - and collected
+every visible string that contains Latin letters and no Devanagari or Gujarati: 57 distinct strings on the Hindi page,
+58 on the Gujarati one, against 2,124 on the English page in the same states.
+
+Three groups, because they are three different answers:
+
+- **Correctly Latin, and left alone: all of them.** 23 are numbers with units or key letters (0.0 KB, 10s, 128k,
+  1.25x, 0 dB, 80 Hz, ¼ s, A +, B -), 8 are the app's own storage keys (vp-prefs.v1 and its neighbours, shown in the
+  storage panel), 2 are example URLs in placeholders, 1 is the file name of the open file, and the rest are the
+  brand ("HD Video Player"), "PiP", "QR", the language chip "EN", a preset name ("Nightcore") and the example
+  format in the TSV placeholder ("0:00 Intro 1:23 Chorus"). A Hindi reader wants none of those in Devanagari.
+- **Should be translated and was not: one row.** A sweep for strings that mix both scripts found the YouTube link
+  hint leaving two English words in Latin inside an otherwise Hindi sentence: "Shorts क्लिप, live स्ट्रीम, या Share
+  बटन से कॉपी किया हुआ", and the same row in Gujarati. Fixed to "लाइव स्ट्रीम" and "शेयर बटन" (ગુજરાતીમાં લાઇવ /
+  શેર), 3 lines and no overflow at 320 px with a 19 px root font, and the guards pass.
+- **Transliteration direction: nothing to change.** 69 Latin tokens appear inside mixed-script strings in Hindi, 75 in
+  Gujarati, and every one of them is a format, codec, brand or key name (PNG, WAV, JSON, RGB, MP3, kbps, SHA-256,
+  VTT, CSV, TSV, kHz, RIFF, PCM, Butterworth, Ctrl, Shift, Esc, Enter, YouTube, Shorts). No case turned up where a
+  Devanagari word would read better in Latin, or the reverse, beyond the two words fixed above.
+
+The method note that matters: a scan that only looks for strings with no Devanagari cannot see a sentence that is
+half translated, which is exactly where the one defect was. Both scans are needed, and the mixed-script one is the
+one that found something.
