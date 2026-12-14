@@ -52466,6 +52466,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var pend296 = null, loopLimit419 = 40, loopSearch419 = $("loopSearch419"), loopVideo419 = $("loopVideo419");
     loopSearch419.addEventListener("input", function () { loopLimit419 = 40; paint296(); });
     loopVideo419.addEventListener("change", function () { loopLimit419 = 40; paint296(); });
+    // Round 8430: Clear is off while there is nothing to clear - the search box and the video filter are both empty.
+    window.vpWhyCard(card, "Type a search or pick a video first.", "loop-clear419", "#loopClear419");
     $("loopClear419").addEventListener("click", function () { loopSearch419.value = ""; loopVideo419.value = ""; loopLimit419 = 40; paint296(); loopSearch419.focus(); });
     $("loopMore419").addEventListener("click", function () { loopLimit419 += 40; paint296(); });
     setInterval(function () {
@@ -62340,6 +62342,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var presetCard421 = document.createElement("details"); presetCard421.id = "circuitPresets421"; presetCard421.className = "r239-card";
     presetCard421.innerHTML = '<summary></summary><p class="hint" id="circuitPresetHint421"></p><label for="circuitPresetName421" id="circuitPresetLabel421"></label><input class="chip" id="circuitPresetName421" type="text" maxlength="40" autocomplete="off" style="display:block;width:100%;min-width:0;margin:8px 0"><button type="button" class="chip" id="circuitPresetSave421"></button><p class="hint" id="circuitPresetStatus421" role="status"></p><div id="circuitPresetList421"></div>';
     card.appendChild(presetCard421);
+    // Round 8430: Save preset is off while a circuit runs, while the draft is empty, and once 20 are saved.
+    window.vpWhyCard(presetCard421, function () {
+      if (active) return "Stop the circuit first.";
+      if (!rows.length) return "Add a loop to the circuit first.";
+      return "Presets are full (20). Remove one first.";
+    }, "circuit-save421", "#circuitPresetSave421");
     function readPresets421() { try { return cleanCircuitPresets421(JSON.parse(localStorage.getItem(presetKey421) || "[]")); } catch (e) { return []; } }
     function writePresets421(value) { try { localStorage.setItem(presetKey421, JSON.stringify(cleanCircuitPresets421(value))); return true; } catch (e) { presetState421 = "Could not save. Device storage may be full."; paintPresets421(); return false; } }
     function paintPresets421() {
@@ -62416,6 +62424,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var exchange422 = document.createElement("details"); exchange422.id = "circuitExchange422"; exchange422.className = "r239-card";
     exchange422.innerHTML = '<summary></summary><p class="hint" id="ceHint422"></p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="chip" id="ceExport422"></button><label class="chip" for="ceFile422" id="ceFileLabel422"></label></div><input type="file" id="ceFile422" accept=".json,application/json" style="display:block;width:100%;max-width:100%;margin:10px 0"><p class="hint" id="ceLimit422"></p><div id="cePreview422" style="overflow-wrap:anywhere"></div><p class="hint" role="status" id="ceStatus422"></p><div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="chip" id="ceAdd422" disabled></button><button type="button" class="chip" id="ceCancel422" hidden></button></div>';
     card.appendChild(exchange422);
+    // Round 8430: Export and Add previewed circuits say why they are off. One declaration per control, because the
+    // reason line is keyed by the reason key and a shared key would put the first control's sentence on both.
+    window.vpWhyCard(exchange422, "Save a circuit preset first.", "circuit-export422", "#ceExport422");
+    window.vpWhyCard(exchange422, function () {
+      if (active) return "Stop the circuit first.";
+      if (!importDraft422) return "Preview a circuit file first.";
+      return "Every previewed circuit is already saved.";
+    }, "circuit-add422", "#ceAdd422");
     var importDraft422 = null, importMessage422 = "", importGeneration422 = 0;
     function candidates422(all) { return (importDraft422 || []).filter(function (p) { return !all.some(function (x) { return x.video === p.video && x.name.toLowerCase() === p.name.toLowerCase(); }); }); }
     function paintExchange422() {
