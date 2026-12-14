@@ -50083,7 +50083,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     function seekBy(d) {
       var v = localVid();
-      if (v) { if (isFinite(v.duration)) v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + d)); return; }
+      if (v) {
+        // Round 8884: the car overlay's back and forward buttons asked the element for the length, and on a file whose
+        // length only the app knows that is Infinity - isFinite fails, so both buttons did nothing at all. It asks the
+        // published reader now. The overlay's layout is untouched.
+        var lenCar8884 = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(v) : ((isFinite(v.duration) && v.duration > 0) ? v.duration : null);
+        if (lenCar8884) v.currentTime = Math.max(0, Math.min(lenCar8884, v.currentTime + d));
+        return;
+      }
       if (!(duration > 0)) return;
       manualSeek(Math.max(0, Math.min(duration, curTime + d)), curTime);
     }
