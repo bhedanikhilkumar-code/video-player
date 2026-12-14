@@ -22,12 +22,20 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     await p.waitForTimeout(400);
   };
 
-  const empty = await count();
-  const none = await p.evaluate(() => window.T('No cards yet. Add your first question above.'));
-  assert.equal(empty, none, 'an empty deck says it has no cards: ' + JSON.stringify(empty));
-  assert.ok(!/^0\b/.test(empty), 'and never counts zero: ' + JSON.stringify(empty));
+  // Round 9646 follow-up: the count line was hidden rather than given the "no cards yet" sentence, because the list
+  // below it already says that - two copies of the same sentence read as a stutter. What is checked now is that the
+  // card says it once, and that no count of zero is printed anywhere in it.
+  const emptyHidden = await p.evaluate(() => document.getElementById('rcCount261').hidden);
+  assert.equal(emptyHidden, true, 'an empty deck shows no count line at all');
+  const said = await p.evaluate(() => {
+    const card = document.getElementById('recallCard261');
+    const none = window.T('No cards yet. Add your first question above.');
+    return { none, times: (card.innerText || '').split(none).length - 1 };
+  });
+  assert.equal(said.times, 1, 'and says it has no cards exactly once: ' + JSON.stringify(said));
 
   await add('What is one plus one?', 'Two');
+  assert.equal(await p.evaluate(() => document.getElementById('rcCount261').hidden), false, 'a deck with a card shows its count line again');
   assert.equal(await count(), await p.evaluate(() => window.T('1 card')), 'one card counts as one card');
   await add('What is two plus two?', 'Four');
   assert.equal(await count(), await p.evaluate(() => window.T('{n} cards').replace('{n}', '2')), 'two cards count as two');
