@@ -35,9 +35,16 @@ const lineOf = (pos) => {
 
 const dec = (x) => x.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
 
-// A row is always a key with a two-string value: Hindi first, Gujarati second.
-const OBJ = /"((?:\\.|[^"\\])*)"\s*:\s*\[\s*"((?:\\.|[^"\\])*)"\s*,\s*"((?:\\.|[^"\\])*)"\s*\]/g;
-const BRK = /TR_MSG\[\s*"((?:\\.|[^"\\])*)"\s*\]\s*=\s*\[\s*"((?:\\.|[^"\\])*)"\s*,\s*"((?:\\.|[^"\\])*)"\s*\]/g;
+// A row is always a key with a two-string value: Hindi first, Gujarati second. The file writes rows in both
+// quoting styles - an object row is "key": [...] or 'key': [...], and a bracket row is TR_MSG["key"] = [...] or
+// TR_MSG['key'] = [...] - so all four are read here. Round 9583: reading only the double-quoted ones is how two
+// rounds of this lane added rows that already existed in the other style, with different words, later in the file.
+const ROW_PATTERNS = [
+  { shape: "object", re: /"((?:\\.|[^"\\])*)"\s*:\s*\[\s*"((?:\\.|[^"\\])*)"\s*,\s*"((?:\\.|[^"\\])*)"\s*\]/g },
+  { shape: "object", re: /'((?:\\.|[^'\\])*)'\s*:\s*\[\s*'((?:\\.|[^'\\])*)'\s*,\s*'((?:\\.|[^'\\])*)'\s*\]/g },
+  { shape: "bracket", re: /TR_MSG\[\s*"((?:\\.|[^"\\])*)"\s*\]\s*=\s*\[\s*"((?:\\.|[^"\\])*)"\s*,\s*"((?:\\.|[^"\\])*)"\s*\]/g },
+  { shape: "bracket", re: /TR_MSG\[\s*'((?:\\.|[^'\\])*)'\s*\]\s*=\s*\[\s*'((?:\\.|[^'\\])*)'\s*,\s*'((?:\\.|[^'\\])*)'\s*\]/g },
+];
 
 const rows = new Map();
 let rowCount = 0;
@@ -47,8 +54,7 @@ const add = (m, shape) => {
   if (!rows.has(key)) rows.set(key, []);
   rows.get(key).push({ hi: dec(m[2]), gu: dec(m[3]), line: lineOf(m.index), shape });
 };
-for (const m of src.matchAll(OBJ)) add(m, "object");
-for (const m of src.matchAll(BRK)) add(m, "bracket");
+for (const { re, shape } of ROW_PATTERNS) for (const m of src.matchAll(re)) add(m, shape);
 
 // A scan that matched nothing would report a clean file for the wrong reason.
 if (rowCount < 12000) throw new Error("Round 9578: only " + rowCount + " translation rows found in " + file + " - the scan is not reading the file it thinks it is");

@@ -21,11 +21,16 @@ const src = fs.readFileSync(file, "utf8");
 const dec = (x) => x.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
 
 // Every shape a translation row is written in.
-const OBJ = /"((?:\\.|[^"\\])*)"\s*:\s*\[\s*"((?:\\.|[^"\\])*)"\s*,\s*"((?:\\.|[^"\\])*)"\s*\]/g;
-const BRK = /TR_MSG\[\s*"((?:\\.|[^"\\])*)"\s*\]\s*=\s*\[\s*"((?:\\.|[^"\\])*)"\s*,\s*"((?:\\.|[^"\\])*)"\s*\]/g;
+// Rows are written in both quoting styles in this file - an object row can be "key": [...] or 'key': [...] -
+// and a scan that reads only double quotes reports rows that already exist as missing. Round 9583.
+const ROW_PATTERNS = [
+  /"((?:\\.|[^"\\])*)"\s*:\s*\[\s*"((?:\\.|[^"\\])*)"\s*,\s*"((?:\\.|[^"\\])*)"\s*\]/g,
+  /'((?:\\.|[^'\\])*)'\s*:\s*\[\s*'((?:\\.|[^'\\])*)'\s*,\s*'((?:\\.|[^'\\])*)'\s*\]/g,
+  /TR_MSG\[\s*"((?:\\.|[^"\\])*)"\s*\]\s*=\s*\[\s*"((?:\\.|[^"\\])*)"\s*,\s*"((?:\\.|[^"\\])*)"\s*\]/g,
+  /TR_MSG\[\s*'((?:\\.|[^'\\])*)'\s*\]\s*=\s*\[\s*'((?:\\.|[^'\\])*)'\s*,\s*'((?:\\.|[^'\\])*)'\s*\]/g,
+];
 const keys = new Set();
-for (const m of src.matchAll(OBJ)) keys.add(dec(m[1]));
-for (const m of src.matchAll(BRK)) keys.add(dec(m[1]));
+for (const re of ROW_PATTERNS) for (const m of src.matchAll(re)) keys.add(dec(m[1]));
 if (keys.size < 10000) throw new Error("Round 9581: only " + keys.size + " translation keys read from " + file + " - the scan is not reading the file it thinks it is");
 
 function splitTop(text, sep) {
