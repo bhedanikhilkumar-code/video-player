@@ -17,7 +17,9 @@
 //      argument of T(...) is looked up;
 //   3. keys of a local table merged into TR_MSG at runtime (Object.keys(t).forEach(k => TR_MSG[k] = t[k]));
 //   4. rows written with single quotes ('Balance': [...]) as well as double quotes;
-//   5. rows added through window.vpTrAdd({...}), which is Object.assign(TR_MSG, o).
+//   5. rows added through window.vpTrAdd({...}), which is Object.assign(TR_MSG, o);
+//   6. rows written as TR_MSG["key"] = [...], which round 9593 found after this guard called three translated
+//      strings missing while the page rendered them in Hindi.
 // If a sixth way appears, the count will jump up again and the fix belongs here, not in a batch of rows.
 //
 // The guard compares the two sets in both directions:
@@ -79,6 +81,14 @@ while ((g = merged.exec(src))) {
   let d;
   while ((d = decl.exec(src))) for (const k of keysOf(blockAt(d.index + d[0].length - 1))) rows.add(k);
 }
+
+// Round 9593 (w2): the sixth way - a row written as TR_MSG["key"] = ["hindi", "gujarati"]. This guard read the
+// literal, the Object.assign merges, vpTrAdd and the runtime-merged local tables, but not a bracket row, so three
+// keys whose only row is a bracket row were reported missing. Measured on the page in Hindi before changing this:
+// all three render in Hindi, so the app was right and this reader was narrow.
+const bracket = /TR_MSG\[\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')\s*\]\s*=/g;
+let b;
+while ((b = bracket.exec(src))) rows.add(b[1] !== undefined ? JSON.parse('"' + b[1] + '"') : b[2].replace(/\\'/g, "'"));
 
 // Only a literal that is the whole argument of T(...) is a key; T("a " + b) looks up the joined string.
 const calls = new Set();
