@@ -4,6 +4,13 @@
 // fallbacks that already ask the reader first, and the two surfaces that describe the element to the operating
 // system - Media Session and the OS media keys - where the app's own length would be a lie to the lock screen.
 // Adding a line here is an argument, not a formality: say what the caller needs the element's own value for.
+//
+// Round 8880: this list only ever matched the name "vid.duration", so the local player's other element variables
+// (vid310, vid352, vid400, vid505) could read the element all day and the guard said nothing - which is how the stats
+// overlay's Buffered and Time rows stayed dead on a file the app can measure. The pattern now matches every one of
+// those names, and the entries below say what each remaining read is for. The three marked "not converted yet" are
+// real defects with what each does today written down; they are listed rather than hidden so the next round does not
+// convert them blind.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -43,6 +50,20 @@ const ALLOWED = [
     'the seek bar own keydown guard: same shape, Infinity passes it, and the bubble it drives places itself from the bar geometry rather than from a length'],
   ['if (lm7547 && typeof lm7547.a === "number" && typeof lm7547.b === "number" && vid.duration > 0 && lm7547.b <= vid.duration + 0.5) {', 1,
     'a saved practice loop: with Infinity both tests pass, so the loop does come back - converting this would be a change nobody can see'],
+  ['var dur = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(vid352) : ((isFinite(vid352.duration) && vid352.duration > 0) ? vid352.duration : null), buf = "-";', 1,
+    'the stats overlay asks the reader first; the element is only the fallback when the reader is missing'],
+  ['if (!e.shiftKey || !(vid310.duration > 0)) return;', 1,
+    'NOT CONVERTED YET: the shift-drag practice loop. Infinity passes "> 0", so the drag starts and the two marks are then multiplied by Infinity in end310 - on a file the app can measure the loop lands at the current position and the toast still says it was set. Its own round'],
+  ['if (!(vid310.duration > 0)) return;', 1,
+    'NOT CONVERTED YET: the same shift-drag practice loop, at the end of the drag; see the entry above'],
+  ['var t0 = lo * vid310.duration, t1 = hi * vid310.duration;', 1,
+    'NOT CONVERTED YET: the same shift-drag practice loop, where the fractions become Infinity; see the entry above'],
+  ['if (!(vid400.duration > 0) || vid400.readyState < 1) { row400.hidden = true; el400.textContent = ""; return; }', 1,
+    'NOT CONVERTED YET: the Ends at row. Infinity passes "> 0", so the row shows a finishing time computed from Infinity instead of staying hidden. Its own round'],
+  ['var left400 = Math.max(0, (vid400.duration - (vid400.currentTime || 0)) / rate400);', 1,
+    'NOT CONVERTED YET: the same Ends at row, where the countdown is Infinity; see the entry above'],
+  ['if (n) window.__vpLpHistNote505(n, vid505.duration);', 1,
+    'NOT CONVERTED YET: the history note records the length when the metadata arrives, which is before the offscreen learner has one. Its own guard is isFinite, so it never stores a wrong number - it stores no length at all (d stays 0), and the Recommended shelf then has no length for that file. Fixing it means updating d when the learner finishes without counting a second open; its own round'],
 ];
 
 test('every read of the element own duration is one of the argued ones', () => {
@@ -51,7 +72,7 @@ test('every read of the element own duration is one of the argued ones', () => {
   lines.forEach((l, i) => {
     const t = l.trim();
     if (t.startsWith('//') || t.startsWith('*')) return;
-    if (!/vid\.duration/.test(t)) return;
+    if (!/(^|[^A-Za-z0-9_$])vid[0-9]*[.]duration/.test(t)) return;
     found.set(t, (found.get(t) || []).concat(i + 1));
   });
   const allowed = new Map(ALLOWED.map((a) => [a[0], a]));
