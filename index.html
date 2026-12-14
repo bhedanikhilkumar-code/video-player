@@ -5622,6 +5622,23 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     window.vpWhyLink(player, "#switchCard431 [aria-disabled=\"true\"], #switchCard431 button:disabled", "switchStatus431");
     window.vpWhyLink(player, "#dwellCard432 [aria-disabled=\"true\"], #dwellCard432 button:disabled", "dwellStatus432");
   })();
+  // Round 8409: the notes card. The box and Add current time are shut only while nothing is open. Copy note, Clear
+  // note, Times to moments and Copy note with link also wait for words, so their sentence follows the state: the
+  // missing step first, then the box to type in. The box's own disabled state and its text are the whole condition,
+  // so nothing at the call sites changed. Revert edits is left out on purpose: it also waits for the note to differ
+  // from the saved one, which is a third fact and needs its own sentence.
+  (function () {
+    var card = document.getElementById("ctl-notes");
+    if (!card || !window.vpWhyCard) return;
+    window.vpWhyCard(card, "Load a video first.", "notes-open", "#noteBox, #noteTimeBtn");
+    function why() {
+      var b = document.getElementById("noteBox");
+      if (!b || b.disabled) return "Load a video first.";
+      // words typed: anything still disabled in this group is waiting on a video, not on the box
+      return b.value.trim() ? "Load a video first." : "Type your note first.";
+    }
+    window.vpWhyCard(card, why, "notes-typed", "#noteCopyBtn, #noteClearBtn, #noteToMarksBtn, #noteShareBtn");
+  })();
   // Round 8408: the lyrics card. Clear lyrics, Save as .lrc and Copy lyrics are disabled in two situations - nothing
   // is open, and a video is open with no lyrics typed - so their sentence follows the state: the missing step first,
   // then the box that makes it go away. The box and Show on video are disabled only while nothing is open, so they
@@ -6518,6 +6535,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Save a moment first.": ["पहले यह पल सेव करें.", "પહેલા આ ક્ષણ સેવ કરો."],
     // Round 8408: the lyrics card names the box that makes its own reason go away.
     "Type your lyrics first.": ["पहले गीत के बोल लिखें.", "પહેલા ગીતના શબ્દો લખો."],
+    // Round 8409: the notes card names the box that makes its own reason go away.
+    "Type your note first.": ["पहले अपना नोट लिखें.", "પહેલા તમારી નોંધ લખો."],
     "This is the last file in the list.": ["यह सूची की आख़िरी फ़ाइल है.", "આ યાદીની છેલ્લી ફાઇલ છે."]
   });
   window.__vpIsPlaying = function () { return !!(playing && iframe && ready); };
