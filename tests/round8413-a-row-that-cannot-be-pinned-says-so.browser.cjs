@@ -8,7 +8,7 @@
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.evaluate(() => {
-    localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en' }));
+    localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
     localStorage.removeItem('vp-pal-pins.v1');
     localStorage.setItem('vp-library.v1', JSON.stringify({ hist: [{ id: 'dQw4w9WgXcQ', title: 'Kitchen chemistry lesson', t: Date.now() }], favs: [], later: [], queue: [] }));
   });
@@ -41,7 +41,12 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   assert.match(s.actText, /Kitchen chemistry lesson/, 'and the highlight is on it (' + s.actText + ')');
   assert.equal(s.actHasPinGlyph, false, 'it carries no pin glyph, because it cannot be pinned (' + s.actHasPinGlyph + ')');
 
-  await clearToast();
+  // Round 9085: leave a real, unrelated theme note on screen before refusing the pin.
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('d');
+  assert.match(await p.locator('#vpToast.show .vp-toast-text3391').textContent(), /^Theme:/);
+  await p.keyboard.press('Control+k');
+  await p.fill('#vpPalIn', 'kitchen');
   await p.keyboard.press('Shift+Enter');
   await p.waitForTimeout(450);
   s = await snap();
