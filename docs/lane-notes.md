@@ -2406,3 +2406,15 @@ And a guard should ask the property, not the line: "the helper warns on a refuse
 ## Round 9330: the review card asks its store
 
 The review card hangs off the same helper. Three sentences now ask it: "Added for review. First review tomorrow." when the row is in the store, "Review series finished." when the row is gone, "Next review in {n} days." when the row holds the new step. Before, all three spoke over a refused write - the card said a video was in review that the device had not taken, and a series was finished that was still there.
+
+## Skip silence, and a fixture that was not what its name said
+
+Skip silence passes both halves once it is measured against a file that is actually silent: the chip stores
+`sil275`, survives a reload, and with it on the playhead is at 5.52 s after four seconds of playing where it is at 3.96 s
+with it off - it has skipped the four-second quiet stretch. The new fixture is `tests/round9718-silent-middle.mp4`,
+eight seconds of black video with a 440 Hz tone, silent (-91 dB) from 2 s to 6 s.
+
+The first attempt used `tests/round9377-three-second-silence.mp4` and read as "the setting does nothing". That file is
+twelve seconds long and carries no silence at all under `silencedetect`: the name is a label, not a measurement. So
+the rule earns its fifth example - before calling a setting dead, check that the fixture is the thing its name claims,
+with `ffmpeg -af silencedetect`, the same way the snapshot lesson says to check that the snapshot carries the field.
