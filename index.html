@@ -28815,7 +28815,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "📂 Import notes from file": ["📂 फ़ाइल से नोट्स लाएं", "📂 ફાઇલમાંથી નોંધો લાવો"],
     "That file is too big (100 KB at most).": ["वह फ़ाइल बहुत बड़ी है (अधिकतम 100 KB).", "તે ફાઇલ ઘણી મોટી છે (વધુમાં વધુ 100 KB)."],
     "That file has no notes to import.": ["उस फ़ाइल में लाने लायक नोट्स नहीं हैं.", "તે ફાઇલમાં લાવવા જેવી નોંધો નથી."],
-    "Notes imported: ": ["नोट्स लाए गए: ", "નોંધો લાવ્યા: "],
+    // Round 9317: nothing imported is a state, and the count lives inside its own sentence.
+    "No notes were imported.": ["कोई नोट्स नहीं लाए गए.", "કોઈ નોંધો લાવી નથી."],
+    "Notes imported: {n}": ["नोट्स लाए गए: {n}", "નોંધો લાવ્યા: {n}"],
     "Notes you edited after the import were kept: ": ["इम्पोर्ट के बाद बदले गए नोट्स रखे गए: ", "ઈમ્પોર્ટ પછી બદલેલી નોંધો રાખી: "],
     " (skipped, already have a note: ": [" (छोड़े, पहले से नोट है: ", " (છોડ્યા, પહેલેથી નોંધ છે: "],
     "Import notes from a file": ["फ़ाइल से नोट्स लाएं", "ફાઇલમાંથી નોંધો લાવો"]
@@ -28848,7 +28850,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           if (Object.keys(notes).length >= 200) { fullN3330++; return; }
           notes[it.id] = it.note; added.push(it.id);
         });
-        if (!added.length) { toast(T("Notes imported: ") + "0" + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : "") + (fullN3330 ? T(" (not added, notes list is full: ") + fullN3330 + ")" : "")); return; }
+        // Round 9317: importing a file whose notes are all already here (or when the notes list is full) printed
+        // "Notes imported: 0" - a zero where a state belongs, and the count sat outside the translated sentence.
+        // Nothing imported is a state and is named as one; the reasons that follow still say which ones were
+        // skipped and why.
+        if (!added.length) { toast(T("No notes were imported.") + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : "") + (fullN3330 ? T(" (not added, notes list is full: ") + fullN3330 + ")" : "")); return; }
         notesSave(); renderNotes(); if (typeof renderLib === "function") renderLib();
         // Round 229 fix: the Undo deleted every imported note by id, so a note you edited
         // after the import (one added line, then a tap on Undo) lost your edit with it.
@@ -28856,7 +28862,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // removes only notes that still read exactly as the import wrote them and says
         // how many edited ones were kept.
         var importedMap = {}; added.forEach(function (id) { importedMap[id] = notes[id]; });
-        toastUndo(T("Notes imported: ") + added.length + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : "") + (fullN3330 ? T(" (not added, notes list is full: ") + fullN3330 + ")" : ""), function () {
+        toastUndo(T("Notes imported: {n}").replace("{n}", added.length) + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : "") + (fullN3330 ? T(" (not added, notes list is full: ") + fullN3330 + ")" : ""), function () {
           var kept = 0;
           added.forEach(function (id) { if (notes[id] === importedMap[id]) delete notes[id]; else kept++; });
           notesSave(); renderNotes(); if (typeof renderLib === "function") renderLib();
