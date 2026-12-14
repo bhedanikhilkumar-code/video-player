@@ -42518,6 +42518,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Use a subtitle file under 2 MB.": ["2 MB से छोटी सबटाइटल फ़ाइल लें.", "2 MB થી નાની સબટાઇટલ ફાઇલ લો."],
     "No readable subtitle lines found.": ["पढ़ने योग्य सबटाइटल पंक्तियां नहीं मिलीं.", "વાંચી શકાય તેવી સબટાઇટલ પંક્તિ મળી નથી."], "No readable subtitle lines found in {f}. Nothing changed - {old} is still open.": ["{f} में पढ़ने योग्य सबटाइटल पंक्तियां नहीं मिलीं. कुछ नहीं बदला - {old} अभी भी खुली है.", "{f} માં વાંચી શકાય તેવી સબટાઇટલ પંક્તિ મળી નથી. કંઈ બદલાયું નથી - {old} હજી ખુલ્લી છે."], "No readable subtitle lines found in {f}. No file is open.": ["{f} में पढ़ने योग्य सबटाइटल पंक्तियां नहीं मिलीं. कोई फ़ाइल नहीं खुली है.", "{f} માં વાંચી શકાય તેવી સબટાઇટલ પંક્તિ મળી નથી. કોઈ ફાઇલ ખુલ્લી નથી."],
     "No readable subtitle lines found in {f}. The lines on the card are the ones from before.": ["{f} में पढ़ने योग्य सबटाइटल पंक्तियां नहीं मिलीं. कार्ड पर वही पंक्तियां हैं जो पहले थीं.", "{f} માં વાંચી શકાય તેવી સબટાઇટલ પંક્તિ મળી નથી. કાર્ડ પર એ જ પંક્તિઓ છે જે પહેલાં હતી."],
+    "Every subtitle line in {f} has a timing line but no text. No file is open.": ["{f} की हर सबटाइटल पंक्ति में समय है पर पाठ नहीं. कोई फ़ाइल नहीं खुली है.", "{f} ની દરેક સબટાઇટલ પંક્તિમાં સમય છે પણ ટેક્સ્ટ નથી. કોઈ ફાઇલ ખુલી નથી."],
+    "Every subtitle line in {f} has a timing line but no text. The lines on the card are the ones from before.": ["{f} की हर सबटाइटल पंक्ति में समय है पर पाठ नहीं. कार्ड पर वही पंक्तियां हैं जो पहले थीं.", "{f} ની દરેક સબટાઇટલ પંક્તિમાં સમય છે પણ ટેક્સ્ટ નથી. કાર્ડ પર પહેલાંની પંક્તિઓ છે."],
+    "Every subtitle line in {f} has a timing line but no text. Nothing changed - {old} is still open.": ["{f} की हर सबटाइटल पंक्ति में समय है पर पाठ नहीं. कुछ नहीं बदला - {old} अभी भी खुली है.", "{f} ની દરેક સબટાઇટલ પંક્તિમાં સમય છે પણ ટેક્સ્ટ નથી. કંઈ બદલાયું નથી - {old} હજી ખુલી છે."],
     "Could not read {f}. No file is open.": ["{f} पढ़ नहीं सके. कोई फ़ाइल नहीं खुली है.", "{f} વાંચી શકાઈ નથી. કોઈ ફાઇલ ખુલ્લી નથી."],
     "Could not read {f}. The lines on the card are the ones from before.": ["{f} पढ़ नहीं सके. कार्ड पर वही पंक्तियां हैं जो पहले थीं.", "{f} વાંચી શકાઈ નથી. કાર્ડ પર એ જ પંક્તિઓ છે જે પહેલાં હતી."],
     "Could not read {f}. Nothing changed - {old} is still open.": ["{f} पढ़ नहीं सके. कुछ नहीं बदला - {old} अभी भी खुली है.", "{f} વાંચી શકાઈ નથી. કંઈ બદલાયું નથી - {old} હજી ખુલ્લી છે."],
@@ -42546,13 +42549,24 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // fifth card calls it instead of inventing a line. An unknown kind throws: a plausible generic sentence is worse than a
   // loud stop, because it looks like an answer.
   function fileNoteKey263(kind, failed, open) {
-    if (kind !== 'read' && kind !== 'empty' && kind !== 'big' && kind !== 'many') throw new Error('fileNoteKey263: unknown kind ' + kind);
+    if (kind !== 'read' && kind !== 'empty' && kind !== 'dropped' && kind !== 'big' && kind !== 'many') throw new Error('fileNoteKey263: unknown kind ' + kind);
     var state = !open ? 'none' : (open === failed ? 'same' : 'other');
     var table = {
       empty: {
         none: 'No readable subtitle lines found in {f}. No file is open.',
         same: 'No readable subtitle lines found in {f}. The lines on the card are the ones from before.',
         other: 'No readable subtitle lines found in {f}. Nothing changed - {old} is still open.'
+      },
+      // Round 9638 (w2): a file whose lines all had no text - three timing lines and nothing under them - parsed to
+      // zero lines and got the sentence written for a file with nothing in it: "No readable subtitle lines found in
+      // x.vtt". The parser already counts the lines it dropped (round 9610 added the count for the case where some
+      // lines survive), and this branch threw that count away, so the person was told their file was empty when
+      // their captions were there and blank. These sentences are used only when every dropped line had a usable
+      // timing and no text; a file of lines that are not cues at all keeps the old sentence, which is true of it.
+      dropped: {
+        none: 'Every subtitle line in {f} has a timing line but no text. No file is open.',
+        same: 'Every subtitle line in {f} has a timing line but no text. The lines on the card are the ones from before.',
+        other: 'Every subtitle line in {f} has a timing line but no text. Nothing changed - {old} is still open.'
       },
       read: {
         none: 'Could not read {f}. No file is open.',
@@ -42594,13 +42608,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // character reference the browser knows, named and numeric, and its content is text rather than markup - the "<" is
     // escaped first so a caption that contains "</textarea>" cannot end the element early.
     function unesc261(t){var x=document.createElement('textarea');x.innerHTML=String(t).replace(/</g,'&lt;');return x.value;}
-    function parse(text){var out=[],dropped=0;text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split(/\n\s*\n/).forEach(function(block){
+    function parse(text){var out=[],dropped=0,noText=0;text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split(/\n\s*\n/).forEach(function(block){
       // Round 9622 (w2): a block with text and no timing line was skipped without a word - the same silence round 9610
       // stopped for a cue whose own timing was unusable, one level up. A stray paragraph in the middle of a file, or the
       // second half of a caption that had a blank line in it, simply vanished and the count said nothing. Such a block
       // counts as dropped now. Three things are not counted: an empty block (a file that ends with a blank line), a
       // NOTE/STYLE/REGION block, and the WEBVTT header, which has no timing line by design.
-      if(!block.trim())return;var lines=block.trim().split('\n');if(/^(NOTE|STYLE|REGION)(\s|$)/.test(lines[0]||''))return;var at=lines.findIndex(function(l){return /-->/.test(l);});if(at<0){if(!/^WEBVTT(\s|$)/.test(lines[0]||''))dropped++;return;}var m=lines[at].match(/^\s*((?:\d{1,3}:)?\d{1,3}:[0-5]\d[.,]\d{1,3})\s*-->\s*((?:\d{1,3}:)?\d{1,3}:[0-5]\d[.,]\d{1,3})(?:\s|$)/);if(!m){dropped++;return;}var a=time(m[1]),b=time(m[2]),s=unesc261(lines.slice(at+1).join('\n').replace(/<(?:\/?(?:b|i|u|s|em|strong|ruby|rt|rp|c|v|lang|font)(?:[.\s][^<>]*)?|\d{1,3}:\d{2}(?::\d{2})?[.,]\d{1,3})>/gi,''));if(Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>a&&b<=172800&&s)out.push({start:a,end:b,text:s});else dropped++;});out.dropped=dropped;return out.sort(function(a,b){return a.start-b.start||a.end-b.end;});}
+      if(!block.trim())return;var lines=block.trim().split('\n');if(/^(NOTE|STYLE|REGION)(\s|$)/.test(lines[0]||''))return;var at=lines.findIndex(function(l){return /-->/.test(l);});if(at<0){if(!/^WEBVTT(\s|$)/.test(lines[0]||''))dropped++;return;}var m=lines[at].match(/^\s*((?:\d{1,3}:)?\d{1,3}:[0-5]\d[.,]\d{1,3})\s*-->\s*((?:\d{1,3}:)?\d{1,3}:[0-5]\d[.,]\d{1,3})(?:\s|$)/);if(!m){dropped++;return;}var a=time(m[1]),b=time(m[2]),s=unesc261(lines.slice(at+1).join('\n').replace(/<(?:\/?(?:b|i|u|s|em|strong|ruby|rt|rp|c|v|lang|font)(?:[.\s][^<>]*)?|\d{1,3}:\d{2}(?::\d{2})?[.,]\d{1,3})>/gi,''));if(Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>a&&b<=172800&&s)out.push({start:a,end:b,text:s});else{dropped++;if(Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>a&&b<=172800&&!s)noText++;}});out.dropped=dropped;out.noText=noText;return out.sort(function(a,b){return a.start-b.start||a.end-b.end;});}
     function clock(){var v=$('lpVideo');return $('trTarget261').value==='local'?(v&&v.currentTime||0):curTime||0;}
     // Round 9508 (w2): what the chosen video can actually play, or 0 while that is still unknown. The card reads the
     // same two numbers the person does - the file's first line and the length of the video - instead of guessing.
@@ -42651,7 +42665,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 9518 (w2): a file that failed to parse left the previous file's name, count and lines on the card under the
       // words "No readable subtitle lines found." - true of the new file, and read as if it described the list. The
       // sentence now names the file that failed and says what is still open.
-      if(!a.length){noticeFile=f.name;notice=fileNoteKey263('empty',f.name,fileName);skippedCount263=0;paint();return;}// Round 9610 (w2): a cue whose end comes before its start, whose times cannot be read or whose text is empty was
+      if(!a.length){noticeFile=f.name;notice=fileNoteKey263(a.dropped&&a.noText===a.dropped?'dropped':'empty',f.name,fileName);skippedCount263=a.dropped||0;paint();return;}// Round 9610 (w2): a cue whose end comes before its start, whose times cannot be read or whose text is empty was
       // dropped by the parser without a word - a three-line file showed "2 lines" and the person was told nothing about
       // the line that vanished. The count now reaches the card's own notice line.
       skippedCount263=a.dropped||0;notice=a.length>2000?'Only the first 2000 subtitle lines were loaded.':skippedCount263?(skippedCount263===1?'Skipped 1 subtitle line whose timing or text could not be used.':'Skipped {n} subtitle lines whose timing or text could not be used.'):'';noticeFile='';cues=a.slice(0,2000);loaded263=cues.map(function(x){return {start:x.start,end:x.end,text:x.text};});fileName=f.name;page=0;$('trSearch261').value='';paint();listeners.forEach(function(fn){fn();});}catch(e){if(request!==fileRead263)return;noticeFile=f.name;notice=fileNoteKey263('read',f.name,fileName);paint();}});
@@ -43427,7 +43441,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     $('paChoose262').onclick=function(){$('paFile262').click();};$('paFile262').onchange=async function(){var f=this.files&&this.files[0];this.value='';if(!f)return;var request=++fileRead263;if(f.size>2*1024*1024){noticeFile=f.name;notice=fileNoteKey263('big',f.name,name);paint();return;}try{var raw=await f.arrayBuffer();if(request!==fileRead263)return;var a=transcript261.parse(transcript261.decode(raw));
       // Round 9520 (w2): same defect as the transcript reader's, one card over - a second file that could not be read
       // left the previous second file's name and its pairings on the card under "No readable subtitle lines found."
-      if(!a.length){noticeFile=f.name;notice=fileNoteKey263('empty',f.name,name);paint();return;}skipped262=a.dropped||0;second=a.slice(0,2000);name=f.name;noticeFile='';page=0;notice=a.length>2000?'Only the first 2000 subtitle lines were loaded.':'';paint();}catch(e){if(request!==fileRead263)return;noticeFile=f.name;notice=fileNoteKey263('read',f.name,name);paint();}};
+      if(!a.length){noticeFile=f.name;notice=fileNoteKey263(a.dropped&&a.noText===a.dropped?'dropped':'empty',f.name,name);paint();return;}skipped262=a.dropped||0;second=a.slice(0,2000);name=f.name;noticeFile='';page=0;notice=a.length>2000?'Only the first 2000 subtitle lines were loaded.':'';paint();}catch(e){if(request!==fileRead263)return;noticeFile=f.name;notice=fileNoteKey263('read',f.name,name);paint();}};
     $('paApply262').onclick=function(){var v=Number($('paOffset262').value);if(!Number.isFinite(v)||v<-600||v>600){toast(T('Use an offset from -600 to 600 seconds.'));return;}offset=v;paint();};$('paReset262').onclick=function(){offset=0;$('paOffset262').value='0';paint();};$('paSearch262').oninput=function(){page=0;paint();};$('paPrev262').onclick=function(){page--;paint();};$('paNext262').onclick=function(){page++;paint();};transcript261.listen(function(){page=0;paint();});(window.__relang=window.__relang||[]).push(paint);paint();
   })();
   WNEW.unshift(['Parallel transcripts','#parallel262']);WNEW.length=Math.min(10,WNEW.length);wnewRender();
