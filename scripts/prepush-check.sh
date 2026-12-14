@@ -73,6 +73,15 @@ say() { echo "prepush-check: $*"; }
 no() { echo "prepush-check: $*" >&2; exit 1; }
 badarg() { echo "prepush-check: $*" >&2; echo "usage: scripts/prepush-check.sh --repo DIR [--base SHA | --base-file FILE] [--with-load] [PATCH...]" >&2; exit 2; }
 
+# One definition of "a change this gate cares about". A lane keeps its modules in node_modules, either a real
+# install or a symlink to a shared directory, and no commit carries it. Every list this gate compares against a
+# commit drops those paths, through this function, so the rules cannot disagree about what a change is: rule 1b
+# compared a raw list to a commit and refused every lane that had run its browser tests in place, while rule 2
+# filtered them out and said so.
+drop_node_modules() {
+  awk -F/ '{ keep = 1; for (i = 1; i <= NF; i++) if ($i == "node_modules") keep = 0; if (keep) print }'
+}
+
 while [ $# -gt 0 ]; do
   case "$1" in
     --repo) [ $# -ge 2 ] || badarg "--repo needs a directory"; REPO=$2; shift 2 ;;
@@ -121,7 +130,7 @@ if [ -n "$COMMIT" ]; then
     no "the --commit sha '$COMMIT' is not a commit in this repository"
   fi
   git show --name-only --format= "$COMMIT" | sed '/^$/d' | sort -u > "$TMPD/incommit"
-  { git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sed '/^$/d' | sort -u > "$TMPD/uncommitted"
+  { git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sed '/^$/d' | sort -u | drop_node_modules > "$TMPD/uncommitted"
   MISSING=$(comm -23 "$TMPD/uncommitted" "$TMPD/incommit")
   if [ -n "$MISSING" ]; then
     echo "prepush-check: the worktree has changes the commit $COMMIT does not contain:" >&2
@@ -139,7 +148,7 @@ fi
   if [ "$HEAD" != "$CUR" ]; then git diff --name-only origin/main...HEAD; fi
   git ls-files --others --exclude-standard
 } | sed '/^$/d' | sort -u > "$TMPD/changed.all"
-awk -F/ '{ keep = 1; for (i = 1; i <= NF; i++) if ($i == "node_modules") keep = 0; if (keep) print }' "$TMPD/changed.all" | sort -u > "$TMPD/changed"
+drop_node_modules < "$TMPD/changed.all" > "$TMPD/changed"
 ALLN=$(wc -l < "$TMPD/changed.all" | tr -d ' ')
 KEEPN=$(wc -l < "$TMPD/changed" | tr -d ' ')
 if [ "$ALLN" -ne "$KEEPN" ]; then

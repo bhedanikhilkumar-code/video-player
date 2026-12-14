@@ -275,6 +275,52 @@ try {
   rows.push('a 4000-character removed line, unauthored: exit 1');
   reset();
 
+  // 18. The state most lanes are actually in: an untracked node_modules. --commit has to ignore it, because no
+  //     commit carries a module directory by design, and a check that lists it as a file the commit does not
+  //     contain refuses every lane that ran its browser tests in place. The other direction holds too: a real
+  //     uncommitted file is still refused, and named without module noise around it.
+  fs.mkdirSync(path.join(work, 'node_modules', 'left-pad'), { recursive: true });
+  fs.writeFileSync(path.join(work, 'node_modules', 'left-pad', 'index.js'), 'module.exports = 1;\n');
+  fs.appendFileSync(C, '// and one more line\n');
+  git(['add', 'tests/c.test.cjs'], work);
+  git(['commit', '-q', '-m', 'a committed new test'], work);
+  r = gate(['--repo', work, '--commit', 'HEAD'], root);
+  assert.equal(r.status, 0, 'an untracked node_modules is not a change the commit lacks: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /ok commit: every changed file is in HEAD/, 'it approves the commit');
+  assert.doesNotMatch(r.stdout + r.stderr, /node_modules\/left-pad/, 'and never names the module file');
+  rows.push('--commit with an untracked node_modules: exit 0, node_modules never named');
+  fs.writeFileSync(A, '// a test, revised\nconst a = 1;\nassert.equal(a, 1);\n');
+  r = gate(['--repo', work, '--commit', 'HEAD'], root);
+  assert.equal(r.status, 1, 'a real uncommitted file is still refused: ' + r.stdout + r.stderr);
+  assert.match(r.stderr, /tests\/a\.test\.cjs/, 'the refusal names the real file');
+  assert.doesNotMatch(r.stderr, /node_modules/, 'and says nothing about node_modules');
+  rows.push('--commit with a real uncommitted file, node_modules present: exit 1, names only the real file');
+  fs.rmSync(path.join(work, 'node_modules'), { recursive: true, force: true });
+  reset();
+
+  // 18. The state most lanes are actually in: an untracked node_modules. --commit has to ignore it, because no
+  //     commit carries a module directory by design, and a check that lists it as a file the commit does not
+  //     contain refuses every lane that ran its browser tests in place. The other direction holds too: a real
+  //     uncommitted file is still refused, and named without module noise around it.
+  fs.mkdirSync(path.join(work, 'node_modules', 'left-pad'), { recursive: true });
+  fs.writeFileSync(path.join(work, 'node_modules', 'left-pad', 'index.js'), 'module.exports = 1;\n');
+  fs.appendFileSync(C, '// and one more line\n');
+  git(['add', 'tests/c.test.cjs'], work);
+  git(['commit', '-q', '-m', 'a committed new test'], work);
+  r = gate(['--repo', work, '--commit', 'HEAD'], root);
+  assert.equal(r.status, 0, 'an untracked node_modules is not a change the commit lacks: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /ok commit: every changed file is in HEAD/, 'it approves the commit');
+  assert.doesNotMatch(r.stdout + r.stderr, /node_modules\/left-pad/, 'and never names the module file');
+  rows.push('--commit with an untracked node_modules: exit 0, node_modules never named');
+  fs.writeFileSync(A, '// a test, revised\nconst a = 1;\nassert.equal(a, 1);\n');
+  r = gate(['--repo', work, '--commit', 'HEAD'], root);
+  assert.equal(r.status, 1, 'a real uncommitted file is still refused: ' + r.stdout + r.stderr);
+  assert.match(r.stderr, /tests\/a\.test\.cjs/, 'the refusal names the real file');
+  assert.doesNotMatch(r.stderr, /node_modules/, 'and says nothing about node_modules');
+  rows.push('--commit with a real uncommitted file, node_modules present: exit 1, names only the real file');
+  fs.rmSync(path.join(work, 'node_modules'), { recursive: true, force: true });
+  reset();
+
   console.log('PASS the pre-push gate follows the files that changed\n  ' + rows.join('\n  '));
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
