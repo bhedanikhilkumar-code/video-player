@@ -42656,6 +42656,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Type the word or phrase to hide.": ["छिपाने वाला शब्द या वाक्यांश लिखें.", "છુપાવવાનો શબ્દ કે વાક્યાંશ લખો."],
     "That word or phrase is not in this line.": ["वह शब्द या वाक्यांश इस पंक्ति में नहीं है.", "એ શબ્દ કે વાક્યાંશ આ પંક્તિમાં નથી."],
     "This line is longer than 300 characters, so it cannot become a card.": ["यह पंक्ति 300 अक्षरों से लंबी है, इसलिए इसका कार्ड नहीं बन सकता.", "આ પંક્તિ 300 અક્ષરથી લાંબી છે, એટલે તેનું કાર્ડ ન બની શકે."],
+    "Type a name for this profile.": ["इस प्रोफ़ाइल के लिए नाम लिखें.", "આ પ્રોફાઇલ માટે નામ લખો."],
+    "A profile with that name already exists.": ["इस नाम की प्रोफ़ाइल पहले से है.", "આ નામની પ્રોફાઇલ પહેલેથી છે."],
+    "Six profiles are saved already. Delete one before saving another.": ["छह प्रोफ़ाइल पहले से सेव हैं. नई सेव करने से पहले एक हटाएं.", "છ પ્રોફાઇલ પહેલેથી સેવ છે. નવી સેવ કરતાં પહેલાં એક કાઢો."],
     "Compare your text with the caption below.": ["नीचे के सबटाइटल से अपना पाठ मिलाएं.", "નીચેના સબટાઇટલ સાથે તમારું લખાણ સરખાવો."],
     "Load captions in Transcript reader first.": ["पहले ट्रांसक्रिप्ट रीडर में सबटाइटल खोलें.", "પહેલાં લખાણ વાચકમાં સબટાઇટલ ખોલો."],
     "Line {a} of {b} · {t}": ["पंक्ति {a}/{b} · {t}", "પંક્તિ {a}/{b} · {t}"],
@@ -43284,7 +43287,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function summary(x){return x.speed+'x · '+x.volume+'% · '+T(x.cc?'Captions on':'Captions off');}
     function apply(x){var b=speedChips.querySelector('[data-value="'+x.speed+'"]');if(b)b.click();vol.value=x.volume;vol.dispatchEvent(new Event('input',{bubbles:true}));if(!!prefs.cc!==x.cc&&ccBtn)ccBtn.click();paint();}
     function paint(){card.querySelector('summary').textContent=T('Playback profiles');card.querySelector('.r239-desc').textContent=T('Save this YouTube player speed, volume and caption switch as a named profile. Applying a profile changes these controls only, not the local-file player. Up to 6 profiles, on this device and in backups.');$('prNameL262').textContent=T('Profile name');$('prSave262').textContent=T('Save current controls');$('prCurrent262').textContent=summary(current());var box=$('prList262');box.textContent='';var a=read();if(!a.length)box.textContent=T('No profiles saved yet.');a.forEach(function(x){var wrap=document.createElement('div'),h=document.createElement('h4'),p=document.createElement('p'),use=document.createElement('button'),del=document.createElement('button');h.textContent=x.name;p.textContent=summary(x);p.className='hint';use.className=del.className='chip';use.type=del.type='button';use.textContent=T('Apply profile');del.textContent=T('Remove');del.setAttribute('aria-label',T('Remove')+' '+x.name);use.onclick=function(){var old=current();apply(x);toastUndo(T('Profile applied.'),function(){apply(old);},T('Previous controls restored.'));};del.onclick=function(){if(save(read().filter(function(y){return y.name!==x.name;})))paint();};wrap.style.cssText='border:1px solid var(--hairline);border-radius:18px;padding:14px;margin:12px 0';wrap.append(h,p,use,document.createTextNode(' '),del);box.appendChild(wrap);});}
-    $('prSave262').onclick=function(){var name=$('prName262').value.trim(),a=read();if(!name||a.length>=6||a.some(function(x){return x.name.toLocaleLowerCase()===name.toLocaleLowerCase();})){toast(T('Choose a new name. Up to 6 profiles can be saved.'));return;}var x=current();x.name=name;a.push(x);if(save(a)){$('prName262').value='';paint();}};
+    // Round 9631 (w2): one sentence answered three faults here - no name typed, a name that is already saved, and the
+    // six-profile cap - so a person who had typed nothing was told about a limit, and a person with a duplicate was told
+    // to choose a new name without being told the name was the problem. Same shape as 9629 in the cloze builder.
+    function prWhy262(name,a){
+      if(!name)return 'Type a name for this profile.';
+      if(a.some(function(x){return String(x.name).toLocaleLowerCase()===name.toLocaleLowerCase();}))return 'A profile with that name already exists.';
+      if(a.length>=6)return 'Six profiles are saved already. Delete one before saving another.';
+      return '';
+    }
+    $('prSave262').onclick=function(){var name=$('prName262').value.trim(),a=read();var why262=prWhy262(name,a);if(why262){toast(T(why262));return;}var x=current();x.name=name;a.push(x);if(save(a)){$('prName262').value='';paint();}};
     card.addEventListener('toggle',function(){if(card.open)paint();});window.addEventListener('storage',function(e){if(e.key===KEY)paint();});(window.__relang=window.__relang||[]).push(paint);paint();
   })();
   WNEW.unshift(['Playback profiles','#profiles262']);WNEW.length=Math.min(10,WNEW.length);wnewRender();
