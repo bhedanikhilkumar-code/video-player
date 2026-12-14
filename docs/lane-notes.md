@@ -949,3 +949,25 @@ SUB_SIZES and the local `actions` list behind the practice panel's Try again lin
 lists needs scope-aware reading, because NAMES and names are each defined several times in different functions
 with different element types; a name-only scan would report false gaps. That is the next piece of coverage, not
 a translation gap.
+
+Round 9600: a guard over the named lists, scope-aware rather than name-aware.
+
+The lists (NAMES, names, labels, TIPS, LOOKS, PALS534, POS, FONTS359, SUB_SIZES) hand T() a label through
+`T(NAME[i])` or `T(NAME[i][1])`. Round 373 sees only a quoted argument inside T(; round 9581 reads inline
+arrays. So a sentence added to one of those lists had no guard on it.
+
+What made this worth doing carefully: NAMES is declared three times, names four, and `o`, `x`, `w`, `pr`, `r`
+are usually callback parameters, not lists. A name-only scan would read the wrong binding and report gaps that
+are not there. So the guard resolves each call site by walking outward from the enclosing function to the top
+of the script and taking the first scope that declares the name exactly once. A scope that declares it twice is
+ambiguous, so the site is left alone instead of guessed at; a parameter or property has no list to read, so
+there is nothing to check. 230 of the 356 sites resolve; the other 126 are outside the guard's reach, which the
+guard says out loud in its own output and guards with a floor, not an exception list.
+
+The element index matters here and the guard reads it: LOOKS holds ["vivid", "Vivid", "saturate(1.55)
+contrast(1.08)"], so T(LOOKS[i][1]) is the label and a scan that read every string in the list would demand a
+row for a css filter. A pair table read with a variable index cannot be resolved and is left alone.
+
+Result: 95 sentence labels from named lists, 0 without a row. Proof it reads what it claims, on a copy of the
+page: a fourth entry added to `labels` with no row makes the guard fail and name it at each of the four sites
+that read that list. On the tree it is green.
