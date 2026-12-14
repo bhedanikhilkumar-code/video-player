@@ -12187,6 +12187,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
             setTimeout(function () { try { lpSec532.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "start" }); } catch (e) { lpSec532.scrollIntoView(); } }, 80);
           }
         }
+        // Round 9658 (w2): a hidden target still has a place on the page, and the pick said why but left the person
+        // where they were. When the reason is the generic one - 165 of the finder rows land on a control that is
+        // hidden right now, most of them inside a card that is on screen - the pick lands on the nearest visible
+        // card around the control, so the words and the page agree about where it lives. The named reasons above
+        // already take the person somewhere themselves, so they are left alone.
+        if (whyHidden === T("This one shows up only when it can be used.")) {
+          var host9658 = el.parentElement;
+          while (host9658 && host9658 !== document.body && !(host9658.offsetParent !== null || (host9658.getClientRects && host9658.getClientRects().length))) host9658 = host9658.parentElement;
+          if (host9658 && host9658 !== document.body && window.vpLandOn) window.vpLandOn(host9658, false);
+        }
         toast(whyHidden);
         return;
       }
@@ -85612,6 +85622,16 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
                 if (window.vpExpandSection) window.vpExpandSection("lp");
                 setTimeout(function () { localSection543.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "start" }); }, 80);
               }
+            }
+            // Round 9658 (w2): a hidden target still has a place on the page, and the pick said why but left the person
+            // where they were. When the reason is the generic one - 165 of the finder rows land on a control that is
+            // hidden right now, most of them inside a card that is on screen - the pick lands on the nearest visible
+            // card around the control, so the words and the page agree about where it lives. The named reasons above
+            // already take the person somewhere themselves, so they are left alone.
+            if (whyHidden === T("This one shows up only when it can be used.")) {
+              var host9658 = el.parentElement;
+              while (host9658 && host9658 !== document.body && !(host9658.offsetParent !== null || (host9658.getClientRects && host9658.getClientRects().length))) host9658 = host9658.parentElement;
+              if (host9658 && host9658 !== document.body && window.vpLandOn) window.vpLandOn(host9658, unfolded);
             }
             if (window.toast) window.toast(whyHidden);
             return;
