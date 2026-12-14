@@ -1638,3 +1638,10 @@ check, and it shows the band where it belongs, at the top.
 
 Also checked and correct, because a low-resolution crop made it look wrong: the band's Gujarati label reads
 "પ્લેયર પર સીધા જાઓ" for "Skip to the player", not the "લેયર" (layer) it looked like.
+
+## Two readers, one file
+
+When two surfaces parse the same file, their notices about what they lost have to agree. Round 9678 found the
+transcript reader saying "Skipped 1 subtitle line" while the own-subtitle row beside it said "(2 lines)" and
+nothing more, on the same file: one of them was hiding a line the person's captions had. Either both name what
+they dropped or the difference is a bug, not a wording choice.
