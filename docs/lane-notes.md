@@ -2198,3 +2198,29 @@ read: the other table, the other file, the other way the same data is written. A
 the translated strings themselves and seeing which structures held them, not grepping for the structure I had
 already written a pattern for. It generalises past translations to anything counted by pattern - a guard that
 matches one call shape, a sweep that matches one element selector, a search that matches one phrasing.
+
+## A helper that warns and then returns the change anyway
+
+`vpMergeSave467` (round 467) merged a tab's changes into the stored object, tried the write, warned if it was refused - and then returned the merged object regardless. Every one of its callers assigns that return value into its own store, so a refused write still landed in memory: the card repainted from memory, the chip showed the change, and the sentence after it said the change was made. The store had nothing. The helper now returns the value the store now holds - the merged one when the write landed, the stored one when it was refused - so a caller that assigns the result is left with the truth, and a caller that wants to claim something can ask.
+
+## Round 9324: the tags card asks before it speaks
+
+The add path said "Tagged: alpha - <title>" over a tag the device had refused. It now asks the store: the sentence appears only when the tag is in `tags` after the save, which after a refusal it is not. The chips and the input already follow memory, so they were showing the tag that never was until the store was reloaded.
+
+## The remaining half, listed
+
+Nine call sites still take the merged value and make a claim the helper no longer guarantees. In this lane's order (the ones that need no playback first):
+
+1. tags `save()` (the tags card) - done in round 9324 for the add path. Its Rename/merge and Delete paths still put up "Tag renamed:"/"Tags merged:"/"Tag deleted:" with an Undo over a refusal.
+2. plan `save()` (the weekly plan) - no sentence; the weekday select repaints from memory, so the revert already tells the truth there.
+3. review `save()` (the review card) - "Added for review" and "Review series finished." both speak over a refused write.
+4. lyrics `lyricsSave()` - it returns true unconditionally (`try { ... return true } catch { ... }` cannot see a refusal, because the merge helper swallows it), so the "Lyrics saved" status at `lyricsFlush()` always claims a save. "Lyrics cleared" with its Undo has the same shape.
+5. ch-speed `chSpeedSave()` - chip repaints from memory; no sentence.
+6. ch-quality `chQualSave()` - same.
+7. ch-volume `chVolSave()` - same.
+8. channel map `chanMapSave()` - same.
+9. ch-captions `chCcSave()` - same.
+
+The five ch-son stores need a playing video to reach their save path (round 3250's fixture: route the embed to a stub that posts onReady/infoDelivery, then fill #linkInput and click #loadBtn). The first four need no playback.
+
+Every one of them is the same question round 9324 asked the tags card: which sentence follows this write, and does it ask the store first?
