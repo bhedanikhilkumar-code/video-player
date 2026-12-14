@@ -2083,3 +2083,17 @@ effects are skip silence, loudness match, the visualizer, the speaker choice, th
 file list, frame steps, cast, the subtitle chooser, balance centre, choosing more files, adding a chapter, the sound
 preset, speed 1x, undoing a note, the finder, closing what is open, pasting a link and undo in the editors - each needs
 the field that row talks about in the snapshot before a result means anything.
+
+## N and P say they need a link now
+
+The audit found two rows promising file-time behaviour for a queue action: N sat in the row beside M, F and R (all of
+which work with a file open) and P had no state at all, while every other queue-only row in the sheet already says
+"with a link open". Pressed with a file open and a queue saved, both change nothing - there is no queue item playing to
+move from. The fix is the wording, in English, Hindi and Gujarati, and in the English the finder searches on
+(data-en5975), not a new behaviour: "next file in the list" would be a feature, not a repair.
+
+The lesson from the same pass, with its three examples, because the next 26 keys each need this before a result means
+anything: a snapshot only proves a key broken if it carries the field that row talks about AND the state allows the
+promised change. ArrowUp read as broken because the volume was already at 100; 0 read as broken because the video was
+already at the start; F2 read as broken because the equalizer was already Flat. All three were my measurement, not the
+app.
