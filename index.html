@@ -57220,6 +57220,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 9682 (w2): a cue whose end equals its start is not one that "ends before it starts" - the row said it
     // was, so a file with a zero-length line was described wrongly. Two different faults, two sentences.
     "1 line has no length.": ["1 लाइन की कोई लंबाई नहीं है.", "1 લાઇનની કોઈ લંબાઈ નથી."],
+    // Round 9692 (w2): a file loaded while the captions are off says so, and names the chip that turns them on.
+    "Captions are off. The Subtitles chip turns them back on.": ["कैप्शन बंद हैं. \"सबटाइटल\" चिप उन्हें फिर चालू करती है.", "કૅપ્શન બંધ છે. \"સબટાઇટલ\" ચિપ તેમને ફરી ચાલુ કરે છે."],
     "{n} lines have no length.": ["{n} लाइनों की कोई लंबाई नहीं है.", "{n} લાઇનોની કોઈ લંબાઈ નથી."],
     // Round 9683 (w2): a timing line typed with a single arrow is not a line without timing - it has one that could
     // not be read, and the row says so in its own words rather than borrowing the sentence for a stray paragraph.
@@ -80038,6 +80040,10 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     if (ex.past) line += " " + window.__vpCountLine("1 line starts after the video ends.", "{n} lines start after the video ends.", ex.past, { n: ex.past });
     if (ex.back) line += " " + window.__vpCountLine("1 line ends before it starts.", "{n} lines end before they start.", ex.back, { n: ex.back });
     if (ex.zero) line += " " + window.__vpCountLine("1 line has no length.", "{n} lines have no length.", ex.zero, { n: ex.zero });
+    // Round 9692 (w2): a file can arrive while the captions are off, and then the row said "Subtitles loaded" and the
+    // screen showed nothing - it read as if the pick had failed. The file is loaded and the captions are off because
+    // that is what the person chose; the row says so and names the chip that turns them back on.
+    if (subNote443.kind === "loaded" && window.__vpSubHidden5957 && window.__vpSubHidden5957()) line += " " + T("Captions are off. The Subtitles chip turns them back on.");
     if (ex.blank) line += " " + window.__vpCountLine("1 line has no text.", "{n} lines have no text.", ex.blank, { n: ex.blank });
     subMsg.textContent = line;
   }
@@ -80226,6 +80232,9 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
   if (subFile) subFile.addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = "";
     if (!f) return;
+    // Round 9692 (w2): the off choice is read here, before clearSub() resets it, so a file picked while the captions
+    // are off keeps them off instead of turning them back on behind the person's back.
+    var keepHidden9692 = subHidden;
     cancelSubRead443();
     // Round 5902 fix (w2): a subtitle file picked before any video was open was dropped
     // without a word - no message, no track, and the pick was gone. It now says what to do.
@@ -80248,13 +80257,17 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       }
       clearSub();
       subUrl = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
+      // Round 9692 (w2): picking another file turned the captions back on. An explicit off is the person's decision,
+      // and picking a new file is not the same as asking to see it - round 5958 already settled that hiding is not a
+      // way to get rid of the file, and this is the same rule from the other side. The choice is kept, and the row
+      // says below that the file loaded with the captions still off, so nothing is silent and nothing is overridden.
       subTrack = document.createElement("track");
       subTrack.kind = "subtitles"; subTrack.label = f.name; subTrack.srclang = "en"; subTrack.src = subUrl; subTrack.default = true;
       vid.appendChild(subTrack);
-      try { for (var i = 0; i < vid.textTracks.length; i++) vid.textTracks[i].mode = (vid.textTracks[i] === subTrack.track) ? "showing" : "disabled"; } catch (e) {}
-      if (subTrack.track && subTrack.track.mode !== "showing") subTrack.track.mode = "showing";
+      try { for (var i = 0; i < vid.textTracks.length; i++) vid.textTracks[i].mode = (vid.textTracks[i] === subTrack.track) ? (keepHidden9692 ? "hidden" : "showing") : "disabled"; } catch (e) {}
+      if (subTrack.track && subTrack.track.mode !== (keepHidden9692 ? "hidden" : "showing")) subTrack.track.mode = keepHidden9692 ? "hidden" : "showing";
       subText9232 = vtt; subName9232 = f.name;
-      subHidden = false; subTogglePaint();
+      subHidden = keepHidden9692; subTogglePaint();
       toast(T("Subtitles loaded"));
       setSubNote443("loaded", f.name);
       if (window.__vpDropOwn9231) window.__vpDropOwn9231("Your own subtitles were replaced by this file.");
