@@ -971,3 +971,32 @@ row for a css filter. A pair table read with a variable index cannot be resolved
 Result: 95 sentence labels from named lists, 0 without a row. Proof it reads what it claims, on a copy of the
 page: a fourth entry added to `labels` with no row makes the guard fail and name it at each of the four sites
 that read that list. On the tree it is green.
+
+Round 9601: the translated workbench descriptions, measured at 320 px in all three languages.
+
+Method: the page at a 320 px viewport, the WAV samples workbench opened the way a person opens it (the
+details summary), the section unhidden the way a scan unhides it, then the paragraph's own box measured -
+clientWidth against scrollWidth for horizontal overflow, clientHeight against scrollHeight for clipping.
+A screenshot of each language scrolled to the longest paragraph confirms the numbers by eye.
+
+The longest paragraph (wsAtomComplement715, 2472 English characters) in a 210 px box inside a 240 px section:
+
+| language | rendered chars | lines | height | clientWidth/scrollWidth | clientHeight/scrollHeight |
+| --- | --- | --- | --- | --- | --- |
+| English | 2472 | 76 | 1629 px | 210/210 | 1629/1629 |
+| Hindi | 1888 | 47 | 1008 px | 210/210 | 1008/1008 |
+| Gujarati | 1776 | 45 | 965 px | 210/210 | 965/965 |
+
+Across all 409 data-ws paragraphs on the page: 0 with horizontal overflow, 0 clipped, page width 320/320, in
+English, Hindi and Gujarati. The tallest in Hindi and Gujarati is wsAtomTwin704 at 1029 px (48 lines); the
+tallest in English is wsAtomComplement715 at 1629 px (76 lines). The translations run shorter here, not longer:
+English fits about 32 characters to the line in this box and Devanagari about 40, so the same content needs
+fewer lines. Nothing was sized by eye against the English in a way the longer script now breaks.
+
+15 of the 409 stayed hidden at the point of the sweep - their section is only revealed once a scan produces
+that result - and were measured with the section forced visible instead: same result, no overflow, no clipping.
+
+One thing outside my lane, noticed while measuring and not caused by the translations: inside the player card,
+six range inputs (lpGain, lpZoom, lpEqB, lpEqM, lpEqT, lpBal) are 268 px wide and put 4 px of content past the
+268 px body, which clips them at overflow:hidden. Identical in all three languages, so it predates this work and
+belongs to whoever owns the volume and EQ controls.
