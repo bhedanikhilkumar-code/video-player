@@ -24303,14 +24303,19 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // wording the rest of the panel dropped in rounds 3445 and 3478. With no time and no plays it
         // says "No watching"; a video with plays but no time shows just its plays, since "No watching"
         // beside "3 plays" would contradict itself.
-        var nParts = [];
-        // Round 3484 fix: the test was on the raw seconds, so a video watched for 0.4 sec passed it
-        // and the row printed "0 sec" - the wording rounds 3445, 3478 and 3482 took off this list,
-        // since fmtWatch drops the fraction. The test is on the whole seconds now, so a sub-second
-        // video takes the same route as one never watched.
-        if (Math.floor(v.secs) > 0) nParts.push(fmtWatch(v.secs));
+        // Round 9607: the list is built from idsWatched9025, which keeps only a video holding a whole
+        // second, so the three branches that used to live here - "only the time when there is a whole
+        // second", "just its plays when there is no time", and the "No watching" fallback - could not be
+        // reached: the time is always there and it is always a whole second. The panel still says "under
+        // a minute" about a day that holds watching under the floor (round 9606); a ranking of videos by
+        // time simply has nothing to rank a video with no whole second by. The plays count stays, because
+        // a listed video can hold a whole second and no play. The video still has a home on the other two
+        // surfaces, each held to its own rule: the saved text file's Most watched list is a ledger and
+        // keeps the row, worded "No watching" or as its play count rather than as a zero-second figure
+        // (round 3484), while the spreadsheet writes no video row without a whole second, because its
+        // seconds column is summed (round 9003).
+        var nParts = [fmtWatch(v.secs)];
         if (v.plays > 0) nParts.push(v.plays + " " + (v.plays === 1 ? T("play") : T("plays")));
-        if (!nParts.length) nParts.push(T("No watching"));
         var nSpan = document.createElement("span"); nSpan.className = "stats-li-nums"; nSpan.textContent = nParts.join(" \u00b7 "); // Round 3442 fix: "2x" stayed Latin in Hindi and Gujarati; use the translated plays word like the total line.
         span.appendChild(tSpan); span.appendChild(nSpan);
         open.appendChild(img); open.appendChild(span);

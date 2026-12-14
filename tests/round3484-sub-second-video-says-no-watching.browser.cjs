@@ -1,3 +1,12 @@
+// Round 9607 moved this test's expectations, not its subject. The subject is that a video with under a
+// second of watching is never written up as a zero-second row. It still holds, and each surface holds it
+// by its own rule. The list above the button is a ranking (round 8556's filter, the videos the count in
+// 9025 adds up), so a sub-second video is not ranked at all. The saved text file's "Most watched" list is
+// a ledger, so it keeps the row and words it "No watching" or by its play count rather than "0 sec"
+// (3482's own fix). The spreadsheet writes no video row without a whole second, because its seconds
+// column is summed (round 9003). A ranking has nothing to rank a video with no whole second by; a ledger
+// records that the video was opened. That distinction is why the surfaces differ, and this test holds
+// each to its own rule.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -24,22 +33,24 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     const OB = window.Blob;
     window.Blob = function (parts, opts) { try { window.__blobText = String(parts[0]); } catch (e) {} return new OB(parts, opts); };
     document.getElementById('statsTxtBtn').click();
-    return { rows, txt: window.__blobText };
+    return { rows, txt: String(window.__blobText || '') };
   });
   const byTitle = (t) => out.rows.find((r) => r.title === t);
-  const tapped = byTitle('Tapped once'), barely = byTitle('Barely started');
-  assert.ok(tapped && barely, 'both short videos are listed, got ' + JSON.stringify(out.rows));
-  assert.doesNotMatch(tapped.all, /0 sec/, 'a video watched for less than a second does not say 0 sec on the card, got "' + tapped.all + '"');
-  assert.match(tapped.nums, /1 play/, 'it still shows its play count, got "' + tapped.nums + '"');
-  assert.doesNotMatch(barely.all, /0 sec/, 'nor does one barely started, got "' + barely.all + '"');
-  assert.match(barely.nums, /No watching/, 'it says no watching instead, got "' + barely.nums + '"');
-  assert.ok(out.txt && out.txt.length > 40, 'the text file was built');
   const line = (t) => (out.txt.split('\n').find((l) => /^\d+\. /.test(l) && l.includes(t)) || '');
-  const tappedLine = line('Tapped once'), barelyLine = line('Barely started');
-  assert.doesNotMatch(tappedLine, /0 sec/, 'the saved file does not say 0 sec for it either, got "' + tappedLine + '"');
-  assert.match(tappedLine, /1 play/, 'the saved file keeps its play count, got "' + tappedLine + '"');
-  assert.doesNotMatch(barelyLine, /0 sec/, 'the saved file does not say 0 sec for the barely started one, got "' + barelyLine + '"');
-  assert.match(barelyLine, /No watching/, 'the saved file says no watching for it, got "' + barelyLine + '"');
+  assert.equal(out.rows.length, 1, 'only the video with a whole second is ranked, got ' + JSON.stringify(out.rows));
+  assert.ok(byTitle('Watched'), 'and it is the one with 15 min, got ' + JSON.stringify(out.rows));
+  assert.equal(byTitle('Tapped once'), undefined, 'a video watched for less than a second is not ranked, got ' + JSON.stringify(out.rows));
+  assert.equal(byTitle('Barely started'), undefined, 'nor is one barely started, got ' + JSON.stringify(out.rows));
+  // The fallback that printed "No watching" on a row is gone with the branches that could reach it
+  // (round 9607), so no row of this list can carry it.
+  assert.equal(out.rows.filter((r) => /No watching/.test(r.all)).length, 0, 'no row of the ranking says No watching, got ' + JSON.stringify(out.rows));
+  assert.equal(out.rows.filter((r) => /0 sec/.test(r.all)).length, 0, 'and no row says 0 sec, got ' + JSON.stringify(out.rows));
+  assert.ok(out.txt.length > 40, 'the text file was built');
+  // The file is a ledger: the sub-second video keeps its row there, and the row says what the app does
+  // know - the play it got - rather than a zero-second figure. That is 3484's own fix, still standing.
+  assert.match(line('Tapped once'), /1 play/, 'the saved file keeps the sub-second video, worded by its play count, got "' + line('Tapped once') + '"');
+  assert.match(line('Barely started'), /No watching/, 'and the one with no play says No watching rather than 0 sec, got "' + line('Barely started') + '"');
+  assert.doesNotMatch(out.txt, /0 sec/, 'the file says 0 sec nowhere, got ' + JSON.stringify(out.txt.split('\n').slice(0, 8)));
   assert.match(line('Watched'), /15 min \u00b7 2 plays/, 'an ordinary video keeps its time and plays in the file, got "' + line('Watched') + '"');
-  console.log('PASS a video with under a second of watching says No watching, on the card and in the saved file');
+  console.log('PASS a video with under a second of watching is not ranked, and the saved file words its row without a zero-second figure');
 });
