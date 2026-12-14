@@ -66,6 +66,9 @@ console.log('PASS all ' + blocks + ' inline script blocks in index.html parse');
     const flags = await page.evaluate(() => ({ main: !!window.__vpMainOk325, queue: !!window.__vpLocalQueue443 }));
     assert.equal(flags.main, true, 'a real load sets the page ready flag');
     assert.equal(flags.queue, true, 'and the library queue is up beside it');
+    // Round 8434: boot is half the page. Open a source the way a person does and the page has to take it without errors.
+    await page.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());
+    await page.waitForFunction(() => window.lpVideo && lpVideo.readyState >= 2, null, { timeout: 60000 });
     assert.deepEqual(errors, [], 'a real load raises no page errors, got ' + JSON.stringify(errors));
   } finally {
     await browser.close();

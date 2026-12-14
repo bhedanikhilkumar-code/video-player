@@ -27,6 +27,9 @@ if(e&&/intercepts pointer events|not stable/.test(String(e.message))){try{const 
  await boot();await p.evaluate(()=>{localStorage.clear();localStorage.setItem('vp-tour.v1','1');localStorage.setItem('vp-prefs.v1',JSON.stringify({lang:'en',langPick360:true,lowFxHinted:true}));});await boot();
  const open=async()=>{if(await p.locator('#help').evaluate(e=>e.classList.contains('sec-collapsed')))await p.locator('#help .sec-toggle').click();if(!await p.locator('#themeLab538').evaluate(e=>e.open))await p.locator('#themeLab538 > summary').click();};
  const pref=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('vp-prefs.v1')));
- await test({p,c,boot,open,pref,origin,errors});assert.deepEqual(errors,[]);
+ // Round 8434: open a source the way a person does, so a walk of the page can run again with a video loaded. A page
+ // booted with no video is not the whole page - the finder walk found 52 controls it never named until it loaded one.
+ const openSource=async()=>{await p.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());await p.waitForFunction(()=>window.lpVideo&&lpVideo.readyState>=2,null,{timeout:60000});return p.evaluate(()=>({ready:lpVideo.readyState,dur:lpVideo.duration}));};
+ await test({p,c,boot,open,pref,origin,errors,openSource});assert.deepEqual(errors,[]);
  }finally{if(b)await b.close();if(s)await new Promise(r=>s.close(r));}
 };
