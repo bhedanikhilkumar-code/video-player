@@ -898,3 +898,35 @@ Batch 10 repeats the batch 9 convention split: `परिमित`/`પરિ�
 `प्रभाव`/`અસર` everywhere, never as a quality word, because the paragraph uses it for lost surviving-pair
 
 connectivity and says so twice. `choose(degree(v),3)` and `n*(n-1)/2` stay byte-identical.
+
+Terms added in batch 11 (twin classes, the simple complement).
+
+| English | Hindi | Gujarati |
+| --- | --- | --- |
+| twin class | जुड़वाँ वर्ग | જોડિયા વર્ગ |
+| open-neighborhood false twins | खुले-पड़ोस वाले झूठे जुड़वाँ | ખુલ્લા-પડોશવાળા ખોટા જોડિયા |
+| nonsingleton class | एक-से-अधिक आकार वाला वर्ग | એકથી વધુ કદવાળો વર્ગ |
+| diamond interval | हीरा अंतराल | હીરો અંતરાલ |
+| simple complement | सरल पूरक | સાદું પૂરક |
+| complement degree | पूरक डिग्री | પૂરક ડિગ્રી |
+| complement triangle | पूरक त्रिभुज | પૂરક ત્રિકોણ |
+| complement cycle rank | पूरक चक्र रैंक | પૂરક ચક્ર રેન્ક |
+| clique component | क्लिक घटक | ક્લિક ઘटक |
+| mixed triple | मिश्रित त्रिक | મિશ્ર ત્રિક |
+
+Batch 11 is the last of the 42. `K3,3` and `Kpq` stay in Latin letters, `m(m-1)/2` and `E-V+C` stay
+
+byte-identical, and `twin` keeps the batch 10 wording (`जुड़वाँ`/`જોડિયું`) so the two batches read as one
+
+text rather than two.
+
+
+The property guard (round 9586) went red-then-green as agreed. Against the tree before batch 1
+
+(f6cdd4d) it reports 35 dataset strings with no row; against this tree it reports 0, over 43 dataset
+
+properties and 12 functions that feed T(). The 42 workbench paragraphs are read from `data-ws` and handed
+
+to T() as a variable, which is why the property guard rather than a call-site scan is what covers them:
+
+a call-site scan sees `T(el.dataset.ws)` and nothing to check.
