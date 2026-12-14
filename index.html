@@ -42653,6 +42653,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Previous line": ["पिछली पंक्ति", "પાછલી પંક્તિ"], "Next line": ["अगली पंक्ति", "આગલી પંક્તિ"],
     "Restart the exercise": ["फिर शुरू करें", "ફરી શરૂ કરો"],
     "Matches after ignoring case, punctuation and spacing.": ["बड़े-छोटे अक्षर, विराम और खाली जगह छोड़कर मेल खाता है.", "નાના-મોટા અક્ષર, વિરામ અને ખાલી જગ્યા છોડીને મેળ ખાય છે."],
+    "Type the word or phrase to hide.": ["छिपाने वाला शब्द या वाक्यांश लिखें.", "છુપાવવાનો શબ્દ કે વાક્યાંશ લખો."],
+    "That word or phrase is not in this line.": ["वह शब्द या वाक्यांश इस पंक्ति में नहीं है.", "એ શબ્દ કે વાક્યાંશ આ પંક્તિમાં નથી."],
+    "This line is longer than 300 characters, so it cannot become a card.": ["यह पंक्ति 300 अक्षरों से लंबी है, इसलिए इसका कार्ड नहीं बन सकता.", "આ પંક્તિ 300 અક્ષરથી લાંબી છે, એટલે તેનું કાર્ડ ન બની શકે."],
     "Compare your text with the caption below.": ["नीचे के सबटाइटल से अपना पाठ मिलाएं.", "નીચેના સબટાઇટલ સાથે તમારું લખાણ સરખાવો."],
     "Load captions in Transcript reader first.": ["पहले ट्रांसक्रिप्ट रीडर में सबटाइटल खोलें.", "પહેલાં લખાણ વાચકમાં સબટાઇટલ ખોલો."],
     "Line {a} of {b} · {t}": ["पंक्ति {a}/{b} · {t}", "પંક્તિ {a}/{b} · {t}"],
@@ -43410,7 +43413,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function refresh(){var a=transcript261.read(),box=$('czCue262');box.textContent='';a.forEach(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+(window.__vpTimeExact261||fmt)(x.start)+' '+x.text.slice(0,65);box.appendChild(o);});clear();source();paint();}
     function show(){var box=$('czPreviewBox262');box.textContent='';var q=document.createElement('p'),a=document.createElement('p');q.textContent=T('Question')+': '+pending.q;a.textContent=T('Answer')+': '+pending.a;box.append(q,a);}
     $('czCue262').onchange=function(){clear();source();};$('czPhrase262').oninput=clear;$('czAttach262').onchange=clear;
-    $('czPreview262').onclick=function(){clear();var x=source(),phrase=$('czPhrase262').value.trim(),i=x?x.text.indexOf(phrase):-1;if(!x||x.text.length>300||!phrase||i<0){window.toastFail9064(T('Pick a line under 301 characters and enter a phrase that occurs in it.'));return;}pending={q:x.text.slice(0,i)+'____'+x.text.slice(i+phrase.length),a:phrase,t:x.start,video:$('czAttach262').checked&&$('trTarget261').value==='youtube'&&curId?curId:'',title:curId?String(titleFor(curId)||''):''};if(pending.q.length>300){pending=null;window.toastFail9064(T('Pick a line under 301 characters and enter a phrase that occurs in it.'));return;}show();$('czAdd262').disabled=false;};
+    // Round 9629 (w2): one run-on sentence answered four different faults here - no file, no phrase typed, a phrase that
+    // is not in the line, and a line over 300 characters - so a person who had simply not typed anything was told about a
+    // character limit they had never come near. Same shape as 9534, 9539 and 9540: each case names itself, and every
+    // sentence comes from this one function so the next case has a place to go.
+    function czWhy262(x,phrase,i){
+      if(!x)return 'Load a subtitle file first.';
+      if(!phrase)return 'Type the word or phrase to hide.';
+      if(x.text.length>300)return 'This line is longer than 300 characters, so it cannot become a card.';
+      if(i<0)return 'That word or phrase is not in this line.';
+      return '';
+    }
+    $('czPreview262').onclick=function(){clear();var x=source(),phrase=$('czPhrase262').value.trim(),i=x?x.text.indexOf(phrase):-1;var why262=czWhy262(x,phrase,i);if(why262){window.toastFail9064(T(why262));return;}pending={q:x.text.slice(0,i)+'____'+x.text.slice(i+phrase.length),a:phrase,t:x.start,video:$('czAttach262').checked&&$('trTarget261').value==='youtube'&&curId?curId:'',title:curId?String(titleFor(curId)||''):''};if(pending.q.length>300){pending=null;window.toastFail9064(T('This line is longer than 300 characters, so it cannot become a card.'));return;}show();$('czAdd262').disabled=false;};
     $('czAdd262').onclick=function(){if(!pending){window.toastFail9064(T('Preview the card first.'));return;}var a=recall261.read();if(a.length>=200){window.toastFail9064(T('Cards are full (200). Delete one first.'));return;}if(a.some(function(x){return x.q===pending.q&&x.a===pending.a;})){window.toastFail9064(T('This question and answer are already saved.'));return;}var x=Object.assign({key:'cz'+Date.now().toString(36)+Math.random().toString(36).slice(2),due:0,step:0},pending);if(recall261.change(function(list){list.push(x);})){window.toastFail9064(T('Card saved'));clear();}};
     transcript261.listen(refresh);(window.__relang=window.__relang||[]).push(paint);refresh();
   })();
