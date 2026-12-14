@@ -49644,7 +49644,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + "#vpCar287.car-with-video432.car-with-video432{padding:calc(30vh + 8px) 10px 0}"
       + "#vpCar287.car-with-video432.car-with-video432 .car-content432{max-height:calc(100dvh - 30vh - 10px);gap:6px}"
       + "#vpCar287.car-with-video432 .car-title{display:none}"
-      + "#vpCar287.car-with-video432 .car-vol{height:32px;flex:0 0 auto}"
+      // Round 9118: the with-video rule set the slider to 32px and the rule that restored 44 for it sat
+      // inside @media (min-height:401px), so every screen between 321 and 400px tall - a phone held sideways
+      // with the browser chrome up - kept a 32px slider on the one screen a driver uses. Measured on main
+      // 80bc96ce: 480x32 at 844x390 and 443x32 at 568x320, against 304x44 at 390x844. The stage's own 44px
+      // floor now holds at every height; the layout still fits, with the exit 335 of 390 and 294 of 320.
+      + "#vpCar287.car-with-video432 .car-vol{height:44px;flex:0 0 auto}"
       + "#vpCar287.car-with-video432 .car-exit{margin-top:0;padding:8px 20px;font-size:0.9375rem}"
       + "#vpCar287 .car-content432.car-content432{flex:0 0 auto;gap:12px}}"
       + "#vpCar287 .car-hint{opacity:.75;font-size:0.875rem;margin:0}"
