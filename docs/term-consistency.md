@@ -306,3 +306,23 @@ A word is listed when it covers at least 40% of the labels of two or more differ
 - `સાઉન્ડ`: sound (17/33), mono (3/4)
 - `કાર્ડ`: card (19/19), title (3/7)
 
+
+### Sentences the next person should decide
+
+English that names the volume control changed to वॉल्यूम / વોલ્યુમ; English that describes how loud something sounds
+kept आवाज़ / અવાજ. These are the ones where the English does not say which it is, so they were left alone and are
+listed here rather than guessed at. 13 of them:
+
+- `When on, the volume you pick is remembered for each video and comes back the next time you play it. Songs can stay loud and lectures quiet.`
+- `Per-video volume on - each video keeps its own volume on this device.`
+- `Per-video volume off - one volume for every video.`
+- `Volume {v}% remembered for {c}.`
+- `Remember a volume for this channel and it applies by itself when one of its videos plays. A volume saved for the video itself wins.`
+- `Swipe up or down: volume`
+- `Swipe up or down on the left third of the gesture pad to change picture brightness. The rest of the pad still changes volume.`
+- `Alarm volume follows the current volume.`
+- `Listen to device audio through a 300-3400 Hz band to audition it with less bass and treble. This does not isolate voices, remove noise or simulate a t`
+- `Gesture pad. Left-handed layout: double-tap the left side to go forward {a} seconds, the right side to go back {b} seconds on the swapped pad. Swipe u`
+- `Gesture pad. Double-tap the left side to go back {a} seconds, the right side to go forward {b} seconds. Swipe up or down to change the volume.`
+- ` seconds on the swapped pad. Swipe up or down to change the volume.`
+- ` seconds. Swipe up or down to change the volume.`
