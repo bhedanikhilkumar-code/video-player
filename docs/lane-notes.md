@@ -1080,3 +1080,27 @@ what was judged was the assembled sentence, not the fragments - the defect only 
 
 So the family is one site, not eighteen: the count splices were the defect, and the dash and full-stop joins
 were written as joins that already read as one sentence in both languages.
+
+Round 9609: swept for English written straight into the DOM, without T(). Clean.
+
+The guards only cover strings handed to T(). A label assigned as a literal never reaches them, so a Hindi
+screen would show English and no test would say so. Four shapes checked, prose only (a space, lowercase letters,
+8 to 140 characters, no CSS punctuation, no escapes):
+
+| shape | raw literal assignments | prose-like | real defect |
+| --- | --- | --- | --- |
+| textContent / innerText / placeholder / title | 286 | 1 | 0 |
+| createTextNode | 0 | 0 | 0 |
+| setAttribute("aria-label", "...") | 0 | 0 | 0 |
+| innerHTML | 0 | 0 | 0 |
+
+The single prose-like hit was `textContent = "Clear link"` at line 74865, inside a comment describing the write
+guard - not code. The real assignment is T("Clear link") at 89163.
+
+Static markup is a different route: 965 prose text nodes and 73 text attributes sit in the HTML itself. The page
+translates them at runtime, checked rather than assumed - "Simple mode: off" reads "सिंपल मोड: बंद" in Hindi and
+"સિમ્પલ મોડ: બંધ" in Gujarati, "Clear link" reads "लिंक हटाएं" / "લિંક કાઢો", and the app title stays English
+because it is a name.
+
+So there is no untranslated-literal class left that I can find: everything a person reads either goes through T(),
+or is static markup the runtime walker rewrites.
