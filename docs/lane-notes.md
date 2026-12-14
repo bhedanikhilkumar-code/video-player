@@ -1681,3 +1681,19 @@ The change that would let the flag be enforced: a two-step landing tool - create
   line break between them. Pinned in tests/round9681 with the file it was measured on.
 - The reader's search finds a cue in Devanagari, in Gujarati and in Latin, and folds case for the Latin one. The
   folding does not touch the marks in the other two scripts, which is the way a naive fold would break them.
+
+## A zero-length cue is not a backwards one
+
+Both subtitle rows said "1 line ends before it starts." for a file whose line had end equal to start. The rule that
+counts these lives once (`__vpShapes9230` for the browser's cues, the parser's own counters for this row), and it
+lumped `end <= start` into one number, so the sentence both surfaces share named the wrong fault. Split into `back`
+(end before start) and `zero` (no length at all), with a sentence of its own in English, Hindi and Gujarati. The
+fixture is a realistic file: three ordinary cues with a zero-length line in the middle.
+
+Two things the same hunt turned up and this round did not fix:
+- A file whose cue ends past 48 hours is read by the own row and refused by the reader (`b <= 172800` in its parser),
+  which then says "No readable subtitle lines found". A 99-hour timestamp is not a file anyone has, so the cap stays;
+  it is written here so the next person does not read the disagreement as a bug in one of them.
+- A block whose timing line is a single arrow (`00:00:01,000 -> 00:00:03,000`) is counted as a lost line by the reader
+  and by nothing in the own row, because that row only counts a timing-less paragraph after it has seen a cue, and a
+  typo like this usually sits in the first block. That is the next round.
