@@ -1872,3 +1872,19 @@ Round 9565 made "1 pinned videos were kept" say "1 pinned video was kept", updat
 rows, and left four guards matching the old shape - round7368, round7369, round7451 and round7452, all red on main and
 nothing catching it but a battery. Any round that changes a sentence should grep the tests for that sentence's shape in
 the same commit. The plural-to-singular case is the easy one to miss because the words are almost the same.
+
+## Coverage: the off-state thread, and four more shapes checked clean
+
+- The remembered subtitle shift is recomputed for a new file, not carried as a stale count: after a -5 s shift removed 2
+  cues from one file, loading another said "Cues removed before the start: 1 (Remembered for this video.)" - the number
+  belongs to the file that is open now.
+- The reader's paging on a 2000-line file: "2000 lines · page 1 of 50", 40 rows a page, Prev disabled on page one,
+  Next walking to page 2 with the right rows, and a one-line search reading "1 line · page 1 of 1" with both chips
+  disabled.
+- The caption-clip builder still reads a loaded file while the captions are off (the cues exist whether or not the track
+  draws), so round 9692's off state did not break it.
+- The shortcut sheet's find box keeps its query, its filtered rows and its count across closing and reopening the sheet,
+  and its copy chip relabels itself to "Copy the matching rows" while a query is in the box.
+- Both new sentences render correctly at 320 px with big text on a Hindi page: the track row reads "सबटाइटल लोड हुई:
+  round9681-hindi.vtt (3 लाइनें) कैप्शन बंद हैं. "सबटाइटल" चिप उन्हें फिर चालू करती है." in three lines, scrollWidth equal
+  to clientWidth, no clipping.
