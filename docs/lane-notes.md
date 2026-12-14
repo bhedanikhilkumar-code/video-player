@@ -871,3 +871,30 @@ Batch 9 keeps the two interval conventions apart in both languages: the finite-c
 named `परिमित`/`પરિમિત`, and the infinite-distance convention for disconnected graphs is named
 
 `अनंत-दूरी`/`અનંત-અંતર`, so the sentence that says one is not the other still reads as a contrast.
+
+Terms added in batch 10 (deletion impact, strict neighborhood inclusion, eccentric indices, line graphs).
+
+| English | Hindi | Gujarati |
+| --- | --- | --- |
+| impact | प्रभाव | અસર |
+| articulation copy | जोड़ प्रति | જોડ નકલ |
+| fragment | टुकड़ा | ટુકડો |
+| leaf deletion | पत्ती विलोपन | પાન વિલોપન |
+| strict neighborhood inclusion | सख्त पड़ोस समावेशन | ચુસ્ત પડોશ સમાવેશ |
+| twin | जुड़वाँ | જોડિયું |
+| dominance | प्रभुत्व | પ્રભુત્વ |
+| line graph | लाइन ग्राफ़ | લાઇન ગ્રાફ |
+| line vertex / line degree | लाइन शीर्ष / लाइन डिग्री | લાઇન શિરોબિંદુ / લાઇન ડિગ્રી |
+| line triangle | लाइन त्रिभुज | લાઇન ત્રિકોણ |
+| eccentric connectivity index | उत्केंद्र कनेक्टिविटी इंडेक्स | ઉત્કેન્દ્ર કનેક્ટિવિટી ઇન્ડેક્સ |
+| eccentric Zagreb index | उत्केंद्र ज़ाग्रेब इंडेक्स | ઉત્કેન્દ્ર ઝાગ્રેબ ઇન્ડેક્સ |
+| cover relation | कवर संबंध | કવર સંબંધ |
+| self loop | स्व-लूप | સ્વ-લૂપ |
+
+Batch 10 repeats the batch 9 convention split: `परिमित`/`પરિમિત` for the finite component-local indices and
+
+`अनंत`/`અનંત` for the infinite-distance convention the text says these are not. `impact` is translated as
+
+`प्रभाव`/`અસર` everywhere, never as a quality word, because the paragraph uses it for lost surviving-pair
+
+connectivity and says so twice. `choose(degree(v),3)` and `n*(n-1)/2` stay byte-identical.
