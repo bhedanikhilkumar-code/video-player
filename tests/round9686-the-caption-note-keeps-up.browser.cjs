@@ -6,6 +6,14 @@
 // this was not a double toggle - it was the note queue showing the first press's message while the second waited.
 // The four places that announce this state (the captions chip, the track row's off chip, the C key's own fallback and
 // the own-subtitle row's chip) now share one note kind, so the note on screen always describes the state the chip is in.
+//
+// THIS TEST HAS NOT BEEN SEEN FAILING. It was written against the fix and it passes. Removing the note kinds to watch it
+// fail was tried twice, and both runs died at the harness's page boot ("Target page, context or browser has been closed"
+// from boot()) before any assertion printed. What the guard rests on instead is one probe run against the unmodified
+// tree and then against the fixed one in the same session: unmodified, a double press read mode showing and chip
+// "Subtitles: on" at 120 ms while the note still said "Subtitles off" until about 1700 ms; fixed, the same probe read
+// "Subtitles on" at 120 ms. Re-proving it red (remove the four kinds, run this file) is worth doing when the harness
+// boots reliably.
 const assert = require('node:assert/strict');
 const path = require('node:path');
 
