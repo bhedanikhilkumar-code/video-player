@@ -1443,3 +1443,11 @@ The phrase was looked for with `indexOf`, so a caption reading "The Quick Brown 
 The search folds case now, and the answer keeps the line's own spelling rather than the typed one - hiding "brown" in "The Quick Brown Fox" answers "Brown", because the card is about the caption's text, not about the keyboard. A word that really is absent still says so.
 
 Found by pressing the card with seven spellings of one caption and reading the preview box rather than the toast: the toast keeps its last text, so a stale "not in this line" sat under a preview that had in fact been built. The box is the surface that answers the question; the toast only announces it.
+
+## Round 9647: the count line said the empty sentence twice
+
+Found by looking at the card instead of at the string: at 320 px with larger text on and the page in Hindi, the recall card printed "अभी कार्ड नहीं हैं. ऊपर पहला सवाल जोड़ें." twice - once where the count line sits and once in the list below it, which has always carried that sentence for an empty deck. Round 9643 had replaced "0 cards" with the sentence and left both on the page, so a fix for a count of nothing became a stutter.
+
+The rule from 9643 applied one step further: a zero count is not printed at all, so the count line is hidden when there are no cards and the list's own sentence is the only one. Nothing is said twice, and a deck with cards in it shows its count line as before.
+
+The rendered check is the part to keep: the string was right in all three languages and the card was wrong on the page. 320 px, larger text, Hindi, screenshot, read.

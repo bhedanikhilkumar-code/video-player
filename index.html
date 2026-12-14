@@ -42422,7 +42422,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var all=read(),q=$("rcSearch261").value.trim().toLowerCase(),list=all.filter(function(x){
         // Round 5596: match a phrase inside one displayed field, not across the question and answer.
         return !q||[x.q,x.a,x.video?x.title:""].some(function(field){return field.toLowerCase().indexOf(q)>=0;});
-      });$("rcCount261").textContent=q&&all.length?window.__vpCountLine("One of {total} cards found","Cards found: {n} of {total}",list.length,{n:list.length,total:all.length}):!all.length?T("No cards yet. Add your first question above."):all.length===1?T("1 card"):T("{n} cards").replace("{n}",all.length);var ul=$("rcList261");ul.textContent="";
+      });$("rcCount261").hidden=!all.length;$("rcCount261").textContent=q&&all.length?window.__vpCountLine("One of {total} cards found","Cards found: {n} of {total}",list.length,{n:list.length,total:all.length}):!all.length?T("No cards yet. Add your first question above."):all.length===1?T("1 card"):T("{n} cards").replace("{n}",all.length);var ul=$("rcList261");ul.textContent="";
       if(!list.length){var p=document.createElement("li");p.textContent=T(all.length?"No cards match.":"No cards yet. Add your first question above.");ul.appendChild(p);}
       list.forEach(function(x){var li=document.createElement("li"),h=document.createElement("strong"),a=document.createElement("p"),s=document.createElement("p");h.textContent=x.q;a.textContent=x.a;s.className="hint";
         if(x.video){var sourceTitle5591=document.createElement("span");sourceTitle5591.textContent=x.title||x.video;s.append(sourceTitle5591,document.createTextNode(" · "+fmt(x.t)));}else s.textContent=T("General card");
