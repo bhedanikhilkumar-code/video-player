@@ -1671,3 +1671,13 @@ How to find them:
 What this lane does instead: `commit_patch.py` prints the commit's own file list from the compare API, and the run checks it against the exact paths the round depends on - the patch module, the test path, and any doc it edits. That is the same fact `--commit` reads, and it is stronger in one respect: the run knows which files it needs, while the gate only knows what changed.
 
 The change that would let the flag be enforced: a two-step landing tool - create the commit, run the gate with `--base <parent> --commit <sha>` while the tree is still that commit's tree, then merge only if it passes. That belongs to whoever owns the landing tool, not to the lanes that call it.
+
+## Three more realistic checks that came back clean
+
+- The local player's own subtitle row reads every format it offers: .lrc, .ass, .ssa, .srt and .vtt all loaded with
+  the right line counts (3, 3, 2, 6, 2 on the files this lane keeps), so the third subtitle path is not behind the
+  other two after rounds 9675 and 9676.
+- A UTF-16LE SRT with a two-line cue reads in both surfaces, the two lines are both there, and the overlay keeps the
+  line break between them. Pinned in tests/round9681 with the file it was measured on.
+- The reader's search finds a cue in Devanagari, in Gujarati and in Latin, and folds case for the Latin one. The
+  folding does not touch the marks in the other two scripts, which is the way a naive fold would break them.
