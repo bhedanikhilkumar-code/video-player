@@ -46,7 +46,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(narrow.more, null, 'and no line about hidden rows, because none are hidden (' + JSON.stringify(narrow.more) + ')');
 
   const empty = await type('');
-  assert.ok(empty.rows > 1000, 'the empty box still lists the catalogue to browse (' + empty.rows + ')');
+  // Round 9114 capped the browse list per category, so the empty box no longer builds the whole catalogue; what this
+  // round pins is that the cap applies to a query only, and that the browse list is not the forty-row slice a search gets.
+  assert.ok(empty.rows > 41 && empty.rows < 400, 'the empty box still lists the catalogue to browse, category by category (' + empty.rows + ')');
   assert.equal(empty.more, null, 'with no count line, because nothing is held back (' + JSON.stringify(empty.more) + ')');
 
   assert.deepEqual(errors, []);

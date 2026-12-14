@@ -68,6 +68,15 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     window.__walk9098 = function () {
       const i = document.getElementById('vpPalIn');
       i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true }));
+      // Round 9114: the browse list shows each category's first forty and a row that reveals the rest, so the walk
+      // opens every category first. Otherwise this guard would quietly check forty rows per category and call the
+      // catalogue covered.
+      for (let guard9114 = 0; guard9114 < 20; guard9114++) {
+        const taps = [...document.querySelectorAll('.vp-pal-more-tap9114')];
+        if (!taps.length) break;
+        // One at a time: a click re-renders, so a node collected in the same tick belongs to the list it replaced.
+        taps[0].click();
+      }
       const rows = [...document.querySelectorAll('.vp-pal-item')].map((d) => ({ key: d.getAttribute('data-key') || '', label: d.getAttribute('aria-label') || d.textContent.trim() }));
       const CTRL = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/;
       // Round 9112: the list builds only the rows that fit on a phone screen, so "does this control's own words find its

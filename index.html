@@ -5278,6 +5278,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Subtitles (CC)": ["सबटाइटल (CC)", "સબટાઇટલ (CC)"],
    "A-B repeat loop": ["A-B रिपीट लूप", "A-B રિપીટ લૂપ"],
    "Sleep timer": ["स्लीप टाइमर", "સ્લીપ ટાઇમર"],
+   "Show the other {n} in {group}": ["{group} में बाकी {n} दिखाएं", "{group} માં બાકીના {n} બતાવો"],
    "{shown} of {total} match. Keep typing to narrow it.": ["{total} में से {shown} मिले. और लिखें तो सीमा छोटी होगी.", "{total} માંથી {shown} મળ્યા. વધુ લખો તો મર્યાદા નાની થશે."],
    "Sleep timer countdown on screen": ["स्लीप टाइमर उलटी गिनती स्क्रीन पर", "સ્લીપ ટાઇમર ઊલટી ગણતરી સ્ક્રીન પર"],
    "Gesture pad": ["जेस्चर पैड", "જેસ્ચર પેડ"],
@@ -88450,6 +88451,29 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // are built now, and a line under them says how many matched, so nothing is hidden quietly. This is a slice of
     // the same ranked list, so the first row and every row above the cut are exactly what they were. The empty box
     // is left whole: that list is the catalogue a person browses, and there is no query to narrow it with.
+    // Round 9114: the browse list was one flat run of 1873 rows - 5640 elements, 1246 ms to paint at a quarter speed -
+    // and a person at 320 px saw twelve of them. Each category now shows its first forty and ends with a row that says
+    // how many are behind it and reveals them on a tap. The caption keeps the category's true total, so nothing is
+    // hidden quietly, and the state is per open: a new search or a new palette starts folded again.
+    if (q) window.__vpPalOpen9114 = {};
+    if (!q) {
+      var cap9114 = 40, open9114 = window.__vpPalOpen9114 || {}, seen9114 = {}, capped9114 = [], full9114 = shown;
+      var gtot9114 = {};
+      full9114.forEach(function (it9114) { if (it9114.group) gtot9114[it9114.group] = (gtot9114[it9114.group] || 0) + 1; });
+      full9114.forEach(function (it9114) {
+        var g9114 = it9114.group || "";
+        if (!g9114 || open9114[g9114]) { capped9114.push(it9114); return; }
+        seen9114[g9114] = (seen9114[g9114] || 0) + 1;
+        if (seen9114[g9114] <= cap9114) { capped9114.push(it9114); return; }
+        if (seen9114[g9114] === cap9114 + 1) {
+          var rest9114 = gtot9114[g9114] - cap9114;
+          capped9114.push({ label: T("Show the other {n} in {group}").replace("{n}", String(rest9114)).replace("{group}", T(g9114)), group: g9114, noRec: true, more9114: true, keepOpen9114: true, run: function () {
+            window.__vpPalOpen9114 = open9114; open9114[g9114] = true; render();
+          } });
+        }
+      });
+      shown = capped9114;
+    }
     var matched9112 = shown.length;
     var SHOWN9112 = 40;
     // The guard in tests/round9098 asks whether a control's own words reach its row, and the answer is about the
@@ -88504,7 +88528,9 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // so each caption carries its own count. The caption element keeps the group name alone - tests/round3343w4 asserts
     // the group label is exactly what the caption says - and the count is a separate muted span beside it.
     var gcount9107 = {};
-    shown.forEach(function (c9107) { gcount9107[c9107.group] = (gcount9107[c9107.group] || 0) + 1; });
+    // Round 9114: the caption says how many rows the category holds, so it counts the whole category, not the rows left
+    // after the cap - a caption reading "Features 40" would be the silent cut this round exists to avoid.
+    (typeof full9114 !== "undefined" && full9114 ? full9114 : shown).forEach(function (c9107) { gcount9107[c9107.group] = (gcount9107[c9107.group] || 0) + 1; });
     var lastGroup = null, gwrap = null;
     shown.forEach(function (it, i) {
       if (it.group !== lastGroup) {
@@ -88554,7 +88580,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         list.appendChild(gwrap);
       }
       var d = document.createElement("div");
-      d.className = "vp-pal-item";
+      d.className = "vp-pal-item" + (it.more9114 ? " vp-pal-more-tap9114" : "");
       d.id = "vpPalItem" + i;
       d.setAttribute("role", "option");
       // Round 9098: the row carries the key it was built from, so a test can ask which control a row
@@ -88625,7 +88651,9 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   function pick(i) {
     var it = shown[i]; if (!it) return;
     if (!it.noRec) writeRec(it);
-    close();
+    // Round 9114: a row that reveals the rest of its category is not a pick - it changes what the list shows, so the
+    // box stays open on the rows it just revealed.
+    if (!it.keepOpen9114) close();
     // Round 9062 (w7): while a pick is being handled, the note it raises takes the line instead of
     // queueing behind whatever is showing (round 8406: the finder's explanation was raised and never
     // seen while the Low-end offer held the line). Set for the run only, and read by the toast through
