@@ -665,3 +665,25 @@ have produced a confident wrong finding:
 
 Both looked like app defects for a few minutes each. A measurement harness that answers can also answer wrong, and the
 first suspicion should be the thing that was just changed.
+
+## The palette was never empty - my probe was
+
+I had a note against the Ctrl+K palette: it opens and the list draws, but a query for `[data-sel]` returned nothing,
+which looked like rows that exist on screen and nowhere in the DOM. It was my selector. The palette's rows are
+`.vp-pal-item`, built in `render()`; there is no `data-sel` attribute anywhere in `index.html`. Measured on the real
+page in Hindi (harness, fresh prefs, `lang: "hi"`), pressing Ctrl+K gives 1888 rows, and everything a reader meets is
+translated: the title reads खोजें, the close chip बंद करें, the placeholder and the spelled-out hint are Hindi, and the
+group captions go through `T(it.group)` so they read सेक्शन / एक्शन / प्लेयर / फ़ीचर / कार्ड rather than English. Typing
+"theme" narrows it to 13 rows and the live region says "13 परिणाम".
+
+Two things that made this worth writing down rather than just fixing:
+
+- The group captions are the one translation surface round 373 cannot see: `T(it.group)` hands `T()` a variable, not a
+  literal, so a group name with no row would read English in all three languages and no guard would say so. All eight
+  names ("Pinned", "Recently used", "Your videos", "Sections", "Actions", "Player", "Cards", "Features") do have rows
+  today - checked directly - but a new group added to `buildItems()` is invisible to every existing check.
+- The palette's "Copy the shortcut list" chip and its finder row read the sheet from the live DOM (`#scBox ul li`), not
+  from a hand-typed copy, so the sheet and the copy cannot drift apart. That is the pattern the rest of this lane keeps
+  having to be talked into.
+
+A probe that finds nothing is only worth a note when the probe itself was the suspect; here it was, twice over.
