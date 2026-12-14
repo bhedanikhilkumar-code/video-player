@@ -1000,3 +1000,24 @@ One thing outside my lane, noticed while measuring and not caused by the transla
 six range inputs (lpGain, lpZoom, lpEqB, lpEqM, lpEqT, lpBal) are 268 px wide and put 4 px of content past the
 268 px body, which clips them at overflow:hidden. Identical in all three languages, so it predates this work and
 belongs to whoever owns the volume and EQ controls.
+
+Round 9602: the two measurement attempts I threw away, so the next person does not repeat them.
+
+The 320 px measurement above took three passes. The first two produced real numbers and both were wrong, which
+is why they are written down rather than quietly replaced.
+
+1. Forced `hidden` only, on the paragraph's ancestors, and measured. The paragraphs live inside a `<details>`
+   workbench, so their content had no rendered box: the elements were laid out at y = 21,453 on a page 6,405 px
+   tall, stacked past the end of the document, unreachable and unpainted. Every number looked plausible - real
+   widths, real line counts, zero overflow - because a box nobody can scroll to still has a layout.
+2. Opened the details but not the section. The section that holds each description stays `hidden` until a scan
+   produces that result, so every paragraph measured 0 x 0 and the guard-shaped question "does it overflow"
+   answered no for the worst possible reason.
+3. What the numbers come from: open the workbench, unhide the section, scroll it into view, and check with
+   `elementFromPoint` that the paragraph is the element painted at that point, before reading clientWidth and
+   scrollWidth. The painted check is the part that separates pass 3 from passes 1 and 2; without it a measurement
+   cannot tell a box a person reads from a box that merely has a size.
+
+The same rule already in these notes for guards applies to layout probes: a probe that reports is unverified
+until it has been pointed at a state where the answer is known. Here the known answer was "this element is the
+thing under the cursor at 320 px", and only the third pass could state it.
