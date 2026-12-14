@@ -39905,7 +39905,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var cnt=[0,0,0,0],byB=[[],[],[],[]];(lib.hist||[]).forEach(function(x){if(!x||typeof x.ts!=='number'||!validItem(x))return;var b=bucket(new Date(x.ts).getHours());cnt[b]++;byB[b].push(x);});
     var nb=bucket(new Date().getHours()),mx=Math.max(1,cnt[0],cnt[1],cnt[2],cnt[3]);
     NAMES.forEach(function(n,i){var r=document.createElement('div');r.className='ar-b'+(i===nb?' now':'');var l=document.createElement('span');l.textContent=T(n);var t=document.createElement('span');t.className='ar-t';var f=document.createElement('i');f.style.width=Math.round(cnt[i]/mx*100)+'%';t.appendChild(f);var c=document.createElement('span');c.textContent=String(cnt[i]);r.appendChild(l);r.appendChild(t);r.appendChild(c);B.appendChild(r);});
-    $('arNow').textContent=T('Now: {b}').replace('{b}',T(NAMES[nb]))+' · '+T('{n} in history').replace('{n}',cnt[nb]);
+    // Round 9612: this line read "Now: Evening · 0 in history" on a device whose history held nothing at
+    // this time of day - a zero where a state belongs, beside the paragraph below it that already says
+    // "Nothing in your history from this time of day yet." The count appears only when there is one; with
+    // none the line names the time of day and stops. The bars above keep their zeros: those are a
+    // distribution, and a bucket holding nothing is a real reading there.
+    $('arNow').textContent=T('Now: {b}').replace('{b}',T(NAMES[nb]))+(cnt[nb]>0?' · '+T('{n} in history').replace('{n}',cnt[nb]):'');
     var list=byB[nb].sort(function(a,b){return b.ts-a.ts;}).slice(0,5);
     if(!list.length){var p=document.createElement('p');p.className='hint';p.textContent=T('Nothing in your history from this time of day yet.');L.appendChild(p);return;}
     function play(x){var t=x.title||titleFor(x.id)||x.id;if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=50){$('arMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:t});}var i=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});}
