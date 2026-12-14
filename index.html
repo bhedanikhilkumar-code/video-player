@@ -5593,6 +5593,22 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     window.vpWhyLink(player, "#switchCard431 [aria-disabled=\"true\"], #switchCard431 button:disabled", "switchStatus431");
     window.vpWhyLink(player, "#dwellCard432 [aria-disabled=\"true\"], #dwellCard432 button:disabled", "dwellStatus432");
   })();
+  // Round 8408: the lyrics card. Clear lyrics, Save as .lrc and Copy lyrics are disabled in two situations - nothing
+  // is open, and a video is open with no lyrics typed - so their sentence follows the state: the missing step first,
+  // then the box that makes it go away. The box and Show on video are disabled only while nothing is open, so they
+  // take the fixed sentence.
+  (function () {
+    var card = document.getElementById("ctl-lyrics");
+    if (!card || !window.vpWhyCard) return;
+    window.vpWhyCard(card, "Load a video first.", "lyrics-open", "#lyricsBox, #lyricsShowBtn");
+    function why() {
+      var b = document.getElementById("lyricsBox");
+      if (!b || b.disabled) return "Load a video first.";
+      // words typed: anything still disabled in this group is waiting on a video, not on the box
+      return b.value.trim() ? "Load a video first." : "Type your lyrics first.";
+    }
+    window.vpWhyCard(card, why, "lyrics-typed", "#lyricsClearBtn, #lyricsLrcBtn, #lyricsCopyBtn");
+  })();
   // Round 8407: the saved-moments card. Five chips in it are disabled while the video has no moments yet, and they
   // are disabled again when no video is open at all - two different facts, so the sentence is a function of state.
   // "Save this moment" is the control that makes the first one true and it is the only chip in that row that stays
@@ -6471,6 +6487,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 8407: the saved-moments card names the control that makes its own reason go away - "Save this moment",
     // the one chip in that row that stays enabled while the video has no moments.
     "Save a moment first.": ["पहले यह पल सेव करें.", "પહેલા આ ક્ષણ સેવ કરો."],
+    // Round 8408: the lyrics card names the box that makes its own reason go away.
+    "Type your lyrics first.": ["पहले गीत के बोल लिखें.", "પહેલા ગીતના શબ્દો લખો."],
     "This is the last file in the list.": ["यह सूची की आख़िरी फ़ाइल है.", "આ યાદીની છેલ્લી ફાઇલ છે."]
   });
   window.__vpIsPlaying = function () { return !!(playing && iframe && ready); };
