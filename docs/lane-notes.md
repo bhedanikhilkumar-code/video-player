@@ -1562,3 +1562,27 @@ A test that pins a sentence should also be honest about which part of it is the 
 exists to check that the daily average divides by the days the totals span; the day count and the date
 that follows it are both part of the sentence it reads, and asserting the whole sentence is stronger
 than asserting the number alone.
+
+## The red tests on main, with a verdict each
+
+A sweep of the lane's non-browser tests against main found nine red. That is worth more than any single fix, so
+each one is written down here with what it turned out to be. A red that has been classified tells the next agent
+whether to trust the suite; a red that was only fixed tells them nothing.
+
+- **round 8539, translation rows: real, fixed in 9664.** A Gujarati sentence carried the Devanagari vowel sign
+  U+0940 where the Gujarati U+0AC0 belongs, in the word for "save". The row is fixed and the test now runs in the
+  prepush gate, so the next one is caught on the merge.
+- **round 3204, caption parser on a "<" flood: stale subject, replaced in 9665.** The rule (a file of 300,000
+  "<" characters must not freeze the page) is still true. The test read the parser out of index.html by its exact
+  first line, that line grew a dropped-cue count in round 9622, and the parser then grew past one line - so the
+  test found nothing, threw, and reported the parser as broken. The rule is now checked where a person meets it:
+  tests/round9665 hands the file to the app's own caption reader and requires an answer in bounded time.
+- **round 3205, own-subtitle and search parsers on a "<" and "{" flood: stale subject, not yet replaced.** Same
+  shape: the test slices the parser source between two marker lines and evals it, and the slice now calls a
+  helper (`unesc314`) defined outside it, so the child dies before reaching any parser. The parsers themselves
+  were not shown to be slow - the test never got to them.
+- **round 1167, 1175, 1183, 1287, 3167, finder rows for specific buttons: not yet read.**
+- **round 354, finder anchors: not yet read.**
+
+The lesson is the same one the store guard taught: a test that reads source by its exact shape is a test with an
+expiry date, and nothing tells you when it passed it. The ones that survive are the ones that drive the app.
