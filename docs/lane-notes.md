@@ -1156,3 +1156,13 @@ time the card prints for it and says nothing about which line it is: "A line end
 320 px on both fixtures in en / hi / gu: no overflow, the notice is 64 / 86 / 64 px tall. Note for next time: the
 mismatch sentence wins over the overrun sentence, so a fixture whose FIRST line starts past the video never reaches
 this line - the overrun fixture has to start inside the video.
+
+The end time this sentence names is not printed anywhere on the card: rows show start times only, so "A line ends at
+0:10" points at a fact the person has to work out from the row above or below. That is accepted on purpose, because
+the end is the number that is wrong, and naming the start would have pointed at two rows at once on any file whose
+cues start inside the same second. Do not "fix" it back to the start time: that trades one ambiguity for another,
+and the earlier attempt at it printed "The line at 0:00 ends at 0:10" on a file where two rows read 0:00.
+
+Also: the mismatch sentence wins over the overrun sentence, so a fixture whose first line starts past the video can
+never reach the overrun line. A test can assert that branch confidently and a person never sees it - the overrun
+fixture has to start inside the video.
