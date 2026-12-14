@@ -9228,6 +9228,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Watching since in Watch stats": ["देखने के आंकड़े में देखना शुरू", "જોવાના આંકડામાં જોવાનું શરૂ"],
     "Weekend vs weekday": ["वीकेंड बनाम वीकडे", "વીકેન્ડ સામે વીકડે"],
     "about the same": ["लगभग बराबर", "લગભગ સરખું"],
+    // Round 9611: when the two averages print the same minute, the line gives the gap in seconds a day
+    // instead of a percentage, so this row is needed before the line first renders, not only on a save.
+    "{n} sec more a day": ["{n} सेकंड प्रतिदिन ज़्यादा", "{n} સેકંડ રોજ વધુ"],
     "weekends": ["वीकेंड", "વીકેન્ડ"],
     "weekdays": ["वीकडे", "વીકડે"],
     "Weekend vs weekday in Watch stats": ["देखने के आंकड़े में वीकेंड बनाम वीकडे", "જોવાના આંકડામાં વીકેન્ડ સામે વીકડે"],
@@ -24070,6 +24073,20 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         var wdA = fmtWatchSeconds7515(wdSum / wdN), weA = fmtWatchSeconds7515(weSum / weN);
         var wdRaw8531 = wdSum / wdN, weRaw8531 = weSum / weN;
         var wpct = wdRaw8531 > 0 ? Math.round((weRaw8531 - wdRaw8531) / wdRaw8531 * 100) : 0;
+        // Round 9611: a percentage only appears when the two figures beside it show the gap it describes.
+        // Round 3431 said a gap under a printed minute must not be called a percentage; round 8531 answered
+        // that calling a real 3% gap "about the same" hid it. Both hold now: when the two averages print the
+        // same minute, the line says "about the same" and then gives the gap in the unit that actually
+        // separates them - seconds a day - so the size and the direction are still on screen. When the
+        // printed minutes differ, the percentage stays, because the figures show the gap it names.
+        var tie9611 = wdA === weA;
+        var more9611 = Math.round(Math.abs(weRaw8531 - wdRaw8531));
+        var cmp9611;
+        if (tie9611) {
+          cmp9611 = T("about the same") + (more9611 > 0 ? " - " + T(weRaw8531 > wdRaw8531 ? "weekends" : "weekdays") + " " + T("{n} sec more a day").replace("{n}", more9611) : "");
+        } else {
+          cmp9611 = wpct === 0 ? T("about the same") : (wpct > 0 ? "+" : "") + wpct + "%";
+        }
         // Round 3459 fix: the day counts printed as bare numbers in brackets ("weekends 25 min/day (2)"),
         // so nothing said what the 2 counted. Each count carries its word now, singular or plural.
         var weWord = " (" + weN + " " + (weN === 1 ? T("day") : T("days")) + ")", wdWord = " (" + wdN + " " + (wdN === 1 ? T("day") : T("days")) + ")";
@@ -24087,7 +24104,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // and insights lines beside it all say which window they cover. It names the window too,
         // with the same words.
         var wendNote7631 = (stats.firstDay && !window.__vpInWindow8543(stats.firstDay)) ? " \u00b7 " + T("in the last 100 days") : "";
-        statsItems3464(wendEl, "", [nb3463(T("Weekend vs weekday")) + ": " + nb3463(wpct === 0 ? T("about the same") : (wpct > 0 ? "+" : "") + wpct + "%"), weSide2, wdSide2 + nb3463(wendNote7631)], " \u00b7 ");
+        statsItems3464(wendEl, "", [nb3463(T("Weekend vs weekday")) + ": " + nb3463(cmp9611), weSide2, wdSide2 + nb3463(wendNote7631)], " \u00b7 ");
       } else wendEl.textContent = "";
     }
     // Watching since in Watch stats (round 229 new 2): the totals grow forever, but the
