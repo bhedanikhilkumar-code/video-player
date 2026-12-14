@@ -1303,3 +1303,15 @@ cloze builder in 9629 - the sweep for the rest is worth finishing.
 Testing note that cost two runs: the toast keeps its last text and stays on screen for a few seconds, so a test that
 reads it after a click can read the previous message. The helper waits for the toast to lose its "show" class before
 clicking, then reads the first text that appears.
+
+9632: the transcript handout answered five conditions with one sentence - "Choose a valid first and last line from the
+loaded transcript." - for an empty box, a first line below 1, a last line before the first, and a last line past the end.
+A person asking for line 40 of a 2-line file was told their choice was not valid, with no number to check it against.
+Each case names itself now, and the past-the-end case gives the count: "This file has 2 lines, so the last line cannot be
+past that." That is the cap-told-as-an-instruction shape you asked me to look for, in the third card of this deck (after
+9629 and 9631).
+
+Two implementation notes: the count sentence keeps {n} as its key and paint() fills it, because composing the English
+before T() produced an untranslated sentence in Hindi and Gujarati - caught by rendering all three, not by the guards;
+and the first version of the test pressed Preview with no file loaded, so it measured the "load a file" case for every
+assertion.
