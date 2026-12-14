@@ -1271,3 +1271,12 @@ back to zero - was shown whenever a file was loaded, so at zero it was a chip th
 there is a shift to undo now. The test reads the chip's own hidden flag rather than its painted box: in this harness
 state the row sits inside a container that is not displayed (offsetParent null with the video loaded and the message
 updated), so a box check would measure the container.
+
+Three probes that came back clean, so no round was written for them:
+- Typing "sem?" into the reader's search, the parallel card's search, the workbench's text field and the offset field
+  fires no single-key shortcut: playback rate, mute and the page hash all unchanged, and each field keeps what was typed
+  (the number field rejects letters, as it should).
+- Split and merge in the Cue split and merge card: splitting a 4-second line at word 1 put the two cues at 0:00.5 and
+  0:01.17 with the text split at the word, and the card said "Cue changes applied."
+- Undo in the workbench: enabled after an edit, restores the original line, and disables itself afterwards, so a second
+  press cannot happen.
