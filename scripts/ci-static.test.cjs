@@ -170,3 +170,24 @@ test('every store the code writes is cleared by Reset to default or named with a
   const stale = Object.keys(KEPT).filter((k) => !written.has(k));
   assert.deepEqual(stale, [], 'no exemption is left behind by code that moved');
 });
+
+test('the two index.html guards that have already caught a shipped defect run in the gate too', () => {
+  // Round 9662 (w2): both of these read index.html and both catch a class that has shipped once. They lived as
+  // standalone files that only ran when a lane swept its own tests, which is how the store guard rotted until
+  // round 9660. The gate runs them here instead of keeping a second copy of either rule: one owner each, and a
+  // few hundred milliseconds on top of the static checks.
+  const guards = [
+    ['tests/round373-trcoverage.test.cjs', 'every literal T() key has a Hindi and a Gujarati row'],
+    ['tests/round9655-nothing-renders-after-the-page-ends.test.cjs', 'nothing but whitespace follows </html>']
+  ];
+  for (const [file, what] of guards) {
+    let out = '';
+    try {
+      out = execFileSync(process.execPath, [path.join(root, file)], {stdio: 'pipe'}).toString();
+    } catch (e) {
+      const said = ((e.stdout || '') + (e.stderr || '')).toString().trim().split('\n').slice(-6).join('\n');
+      assert.fail(file + ' fails: ' + what + '\n' + said);
+    }
+    assert.ok(out.trim().length > 0, file + ' reports what it checked: ' + what);
+  }
+});
