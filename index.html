@@ -87064,7 +87064,13 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       ["Sync nudge", "lyrics timing shift earlier later offset nudge half second fix sync", "#lyrNudgeBack"],
       ["Night warm", "night warm picture sepia tint eyes late evening automatic colour", "#nightWarmBtn"],
       ["Progress line", "progress line bar bottom video fills watched mini player glance", "#progLineBtn"],
-      ["History as text file", "history recently watched save text file export download list links dates finished record", "#histTxtBtn"],
+      // Round 9097: the three list cards each carry a chip that says "Save as text file", and typing that label
+      // into the finder returned nothing at all - the history row was named "History as text file" and the other
+      // two lists had no row, so the words printed on the button were not words the finder answered. Each list
+      // has its row now, and each carries the chip's own words.
+      ["History as text file", "history recently watched save text file save as text file export download list links dates finished record", "#histTxtBtn"],
+      ["Save Watch later as a text file", "watch later save text file save as text file export download list links txt keep", "#laterTxtBtn"],
+      ["Save favourites as a text file", "favourites save text file save as text file export download list links txt keep", "#favTxtBtn"],
       ["Watch later total time", "watch later total time length duration how long backlog saved list plan evening", "#laterTime"],
       ["Favourites total time", "favourites total time length duration how long starred saved heart list rewatch evening plan", "#favTime"],
       ["Daily watch limit", "daily limit cap stop total watch time today enough rest pause sleep", "#dlimChips"],
