@@ -76043,7 +76043,12 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       dtap300 = 0;
       var r = vid.getBoundingClientRect(), fx = (e.clientX - r.left) / Math.max(1, r.width);
       if (fx < 0.35) { vid.currentTime = Math.max(0, vid.currentTime - 10); toast(T300("-10 seconds"), 900); }
-      else if (fx > 0.65) { if (isFinite(vid.duration)) vid.currentTime = Math.min(vid.duration, vid.currentTime + 10); toast(T300("+10 seconds"), 900); }
+      // Round 8853: the right-hand double tap jumped forward only when the element knew its own duration, and it
+      // showed "+10 seconds" whether or not it moved - on a file whose length only the offscreen learner knows, the
+      // tap said it had jumped and the playhead stayed where it was. It asks the app's length reader for the guard
+      // and the ceiling now, so the tap moves ten seconds and only claims it when it does - with no length known at all it still jumps, the way
+      // the left tap always has, and lets the element stop it at the end.
+      else if (fx > 0.65) { var len8853 = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(vid) : null; vid.currentTime = len8853 ? Math.min(len8853, vid.currentTime + 10) : vid.currentTime + 10; toast(T300("+10 seconds"), 900); }
       else if (vid.paused || vid._vpSoftPaused346) localPlay(); else vid.pause();
       e.preventDefault();
     } else dtap300 = now;
