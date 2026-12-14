@@ -1127,3 +1127,16 @@ The three subtitle cases, measured at 320 px with a local video loaded so the le
    at -25 s and -10 s, and every row reads "No overlapping second line." That answer is true, but nothing says the
    offset is what removed the overlap, so a person who mistyped the offset cannot tell it from a file that does not
    match at all. Not fixed here either, for the same reason: it wants a sentence that names the offset.
+
+Case 3 landed in round 9613, and its neighbour in 9614:
+
+- 9613: when the second file's last line, after the offset, still ends before the first file's first line starts,
+  the card's own line names the offset instead of leaving every row reading "No overlapping second line." The
+  English is "The offset of -30 seconds moves every line in the second file before the first file starts, so no
+  line has a partner to overlap with." The count goes in as one row with {o}, so Hindi and Gujarati put it where
+  their own word order does. The card stays silent at offset 0, because there is no offset to describe.
+- 9614: the offset field takes -600 to 600 and the only way back to zero was typing it. A "Reset offset" chip now
+  sits beside Apply and shows only while the offset is not zero, so it is never a control that changes nothing.
+  Measured at 320 px with an offset of -30: no overflow in any language (card scrollWidth - clientWidth 0, body
+  0), the chip is 44 px tall and one line at 108 / 130 / 129 px wide (en / hi / gu). At 320 px it wraps under
+  Apply in all three, since Apply plus Reset do not fit in 266 px together.
