@@ -445,6 +445,14 @@ html.big-text :is(#whatsNewH,#a11yH,#settingsH,#rpH){font-size:0.9375rem}
    interval trainer - are set at a fixed 16px, so with "Larger text" on the body text grows to 18px and
    every card title stays where it was, the only text on the page that ignores the setting. They follow it. */
 html.big-text .r239-card>summary{font-size:1.1875rem}
+/* Round 9650 (w2): the four cards that hold a 2,000-option cue picker cost the whole page a layout whenever
+   anything reflows. Typing in the reader's search box measured 350-390 ms a keystroke on a 2,000-cue file with
+   them in the layout and 21-33 ms with them out of it, because each of their option lists is re-laid out by any
+   reflow on the page. content-visibility keeps an off-screen card out of layout until it is scrolled to, and the
+   intrinsic size stops the page height from jumping while it is skipped. Nothing about the cards changes when
+   they are on screen. */
+#subtitleEdit262,#cloze262,#calibration263,#structure263{content-visibility:auto;contain-intrinsic-size:auto 400px}
+
 /* Round 3427 (worker 4): the toast is the app's only confirmation channel - "Copied the link", "Queue
    sorted", "Saved" - and it stayed at 14px with "Larger text" on while the page behind it grew. It is
    transient, so a person who cannot read it has no second chance at the same message. It follows the mode. */
