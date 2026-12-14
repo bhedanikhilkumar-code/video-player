@@ -2172,3 +2172,16 @@ Main's call on the two longer Hindi volume chips: keep them at three lines, no e
 row were already three lines, so the row is that tall either way, and reverting two chips to आवाज़ would put the split
 back for the sake of two lines. The distinction now written at the top of `docs/term-consistency.md` is the one to
 carry forward: the word changes where it names a control, not where it describes a sound.
+
+
+## The rows the first pass never reached
+
+The shortcut sheet and the player's own hints keep their translations in a different shape: rows of (id, English,
+Hindi) plus a Gujarati map keyed by the same ids. My first pass matched `"English": ["Hindi", "Gujarati"]` pairs and
+so it walked straight past 549 Hindi rows and 550 Gujarati ones - including every "Volume to N percent" button in the
+player, which still said आवाज़. That is a gap in my own round, found by looking for what the round had missed rather
+than by trusting its count.
+
+This round applies the same rules to those rows: 61 changed, 24 Hindi and 26 Gujarati words for volume, 3 and 3 for
+speed, 3 and 2 for balance. Volume changes only where the row names the control (a button, a slider, a level, a cap, a
+percent) - the same control-versus-sound rule as the sentence pass, not a word swap across the sheet.
