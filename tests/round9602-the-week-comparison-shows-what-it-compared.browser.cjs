@@ -47,17 +47,36 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(line.indexOf('55 min, 30 min'), -1, 'the note is not a second pair of figures, got ' + JSON.stringify(line));
 
   // At 320 px the note is a piece of its own: nothing clipped, and the sentence is not broken.
-  await p.setViewportSize({ width: 320, height: 720 });
-  await p.waitForTimeout(400);
-  const m = await p.evaluate(() => {
-    const el = document.getElementById('statsWeek');
-    const kids = Array.from(el.children).filter((c) => c.textContent.trim()).map((c) => ({ t: c.textContent.trim(), clipped: c.scrollWidth > c.clientWidth + 1 }));
-    return { clipped: kids.filter((k) => k.clipped).map((k) => k.t), sentences: kids.map((k) => k.t), docW: document.documentElement.scrollWidth };
-  });
+  // Round 9610 guard change: this block used to end with `documentElement.scrollWidth === 320`, a
+  // document-level number on a page whose feature strip is a horizontal scroller - 567 px of content
+  // against a 390 px viewport, with body overflow-x: clip, so nothing pans. That measured the page rather
+  // than the card this line lives in, and it would fail for a strip that has nothing to do with the week
+  // line. What this line can actually push sideways is the stats card, so the card's own box is measured
+  // against the viewport at both phone widths: its edges stay inside the viewport and its content does not
+  // overflow it. The line's own pieces are still checked for clipping at both widths.
+  const cardBox = async (width) => {
+    await p.setViewportSize({ width, height: 720 });
+    await p.waitForTimeout(400);
+    return p.evaluate((w) => {
+      const el = document.getElementById('statsWeek');
+      const card = document.getElementById('statsBox').parentElement;
+      const r = card.getBoundingClientRect();
+      const kids = Array.from(el.children).filter((c) => c.textContent.trim()).map((c) => ({ t: c.textContent.trim(), clipped: c.scrollWidth > c.clientWidth + 1 }));
+      return { w: w, inner: window.innerWidth, left: Math.round(r.left), right: Math.round(r.right), cardW: Math.round(r.width),
+        cardOverflows: card.scrollWidth > card.clientWidth + 1,
+        clipped: kids.filter((k) => k.clipped).map((k) => k.t), sentences: kids.map((k) => k.t) };
+    }, width);
+  };
+  const m = await cardBox(320);
   assert.deepEqual(m.clipped, [], 'nothing on the line is cut off at 320 px, got ' + JSON.stringify(m));
   assert.ok(m.sentences.indexOf('83% more than last week') !== -1, 'the sentence stays whole at 320 px, got ' + JSON.stringify(m.sentences));
   assert.ok(m.sentences.some((t) => t.indexOf('(3 days') === 0), 'the note has its own line at 320 px, got ' + JSON.stringify(m.sentences));
-  assert.equal(m.docW, 320, 'the line does not push the page sideways, got ' + m.docW);
+  assert.ok(m.left >= -1 && m.right <= m.inner + 1, 'the stats card stays inside the 320 px viewport, got left ' + m.left + ' and right ' + m.right + ' of ' + m.inner);
+  assert.equal(m.cardOverflows, false, 'and the card\'s own content does not overflow it at 320 px, card ' + m.cardW + ' px');
+  const m390 = await cardBox(390);
+  assert.ok(m390.left >= -1 && m390.right <= m390.inner + 1, 'the stats card stays inside the 390 px viewport, got left ' + m390.left + ' and right ' + m390.right + ' of ' + m390.inner);
+  assert.equal(m390.cardOverflows, false, 'and the card\'s own content does not overflow it at 390 px, card ' + m390.cardW + ' px');
+  assert.deepEqual(m390.clipped, [], 'nothing on the line is cut off at 390 px either, got ' + JSON.stringify(m390));
 
   console.log('PASS 9602: the week comparison names the figure it compared, and nothing is clipped at 320 px (' + JSON.stringify(line) + ')');
 });
