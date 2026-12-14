@@ -1744,3 +1744,14 @@ sentence, placed before the shape counts so the line reads as an explanation of 
 the cap says nothing. The caps themselves differ (2000 in the reader, 6000 in the row) and that is left alone: each is
 announced now, which is what was wrong. Fixture generated in the test rather than kept in the repo, since the point is
 its length.
+
+## A false lead worth writing down: the caption that looked too small on load
+
+With Large chosen and remembered, a file loaded after the page had already painted drew its caption at 14.2 px instead
+of 18 px, and the chip said Large. It read like the stored size never being applied to a newly built overlay. It is not:
+the fit pass from round 9272 shrinks a line that cannot fit the picture, down to half the chosen size, and a 240
+character caption in a 151 px tall picture at 320 px wide is exactly that case. Measured with a short line, the same
+load draws at 18 px, the size the chip names. Two edits were made and reverted on the way (applying the stored size at
+the load, then at the overlay's creation) - neither changed the reading, which is what sent me looking at the fit pass.
+Checked with big text on at 320 px and lines of 18, 240 and 480 characters: all three stay inside the picture frame.
+No change to the app this round.
