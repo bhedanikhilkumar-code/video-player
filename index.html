@@ -990,7 +990,7 @@ html.big-text .skip-link { font-size:1.0625rem; }
 :root { --vp-safe-t: env(safe-area-inset-top, 0px); --vp-safe-r: env(safe-area-inset-right, 0px); --vp-safe-b: env(safe-area-inset-bottom, 0px); --vp-safe-l: env(safe-area-inset-left, 0px); }
 body { font-size:0.9375rem; }
 .wrap { padding-top:max(16px, env(safe-area-inset-top, 0px)); }
-.site-head { display:flex; flex-wrap:nowrap; gap:16px; padding:18px 20px; margin-bottom:20px;
+.site-head { display:flex; flex-wrap:wrap; gap:16px; padding:18px 20px; margin-bottom:20px;
   border-radius:24px; box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 28px rgba(31,60,90,.09); }
 .brand { flex:1; gap:12px; min-width:200px; }
 .brand > div:last-child { min-width:0; }
@@ -2870,7 +2870,12 @@ html body #acMore { flex: 0 0 auto; min-width: 0; overflow-wrap: anywhere; }
 /* #dlHeading is a flex container, so its text sits in an anonymous flex item: break-word leaves that item's
    min-content alone and cannot shrink it, which is why the first attempt at this measured no change. anywhere does. */
 html body #dlHeading, html body #liveWipe448 h4 { overflow-wrap: anywhere; }
-html body .site-head > div { min-width: 0; }
+/* Round 9119: the line above is (0,1,3) and beats .brand's (0,1,0) min-width:200px, so from 1021 to 1039 - where
+   the wrapper is still 760 wide and the header's action row needs 616 - the brand shrank to its 46px logo and the
+   title broke one letter per line (0x374 at 1021 in English, 47x144 Hindi, 59x115 Gujarati). The brand's floor is
+   restored here at a specificity that wins, and .site-head now wraps when the two cannot share a row rather than at a
+   fixed 1020 boundary, so no language or width can reopen the gap. The title div keeps its own min-width:0. */
+html body .site-head > .brand { min-width: 200px; }
 </style>
 <style id="round8330-mini-room">
 /* Round 8330 (worker 4): with a clip loaded, the floating mini player sat on top of whatever the keyboard had just
