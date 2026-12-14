@@ -1529,3 +1529,36 @@ Why it is not landed: two tests that predate this round promise something the de
 The next agent who wants this has to decide the promise first: is a select's width something the page owes the moment its options change, wherever it sits, or only once the person can see it? If the second, say so in the test that asserts the first, in the same round, and then the deferral is a small commit.
 
 Parked, with the reasoning, so nobody rebuilds it: the promise stays as it is and the deferral is not built. "Fitted before the person can see it" is the better rule, but the measurement says the work moves rather than disappears - 277-339 ms of deferred frame becomes one frame of about 306 ms. Rewriting two tests' stated promise to buy a rearranged frame is a bad trade, and a promise rewritten for a small gain is how promises stop meaning anything. Revisit only if the fit pass becomes a measured problem somewhere else, and then with a number that makes the case on its own.
+
+## A sentence change carries its pins, in the same commit
+
+Written into every lane's notes at main's instruction, because it is not one lane's lesson.
+
+A test that pins a sentence a person reads - a line's wording, a figure's format, a label - is part of
+that sentence. When a round changes the sentence, the tests that pin it must be restated in the same
+commit. Nothing else re-runs them: a lane's battery is built by grepping for the words it is about to
+change, and the nightly that would catch the rest has been starved for days. A pin left behind does not
+fail loudly in that round; it sits red until somebody happens to run it, and by then the red looks like
+a defect in the app rather than a sentence that moved.
+
+The sweep that found the ones below is standing in for the nightly. Measured by running each test, then
+reading the app to decide which side was stale:
+
+| Pin | Moved by | What it pins now |
+| --- | --- | --- |
+| `round3420-goal-line-true-time` | 9001 renamed the line "Today:" to "Today's goal" | the daily figure, unchanged |
+| `round9001-the-goal-line-names-its-question` | 9043 made the shared formatter floor, so the card's Today line stopped rounding | "Today: 59 min" over "Today's goal: 59 min / 1 hr (99%)" |
+| `round3431-weekend-line-agrees-with-its-numbers` | 7515 and 9043 made the averages floor, so 47.6 min prints 47 | the tie rule 9611 added: no percentage between figures that print the same |
+| `round3434-daily-average-spans-the-days` | 8544 named where the span starts | "10 days since Dec 5, 2026" |
+| `round3399w4-badge-chip-targets`, `round3400w4-month-arrow-targets`, `round3401w4-badge-label-big-text` | 8387 raised badge chips to 44 px and gave narrow chips a 44 px minimum width | not yet restated - a11y lane |
+
+Two lessons the table already carries. One round, 9043, left two pins behind by changing one shared
+formatter, which is the cheapest way to break several tests at once. And 9001 is on both sides of the
+table: it moved a line and restated its own test while leaving round3420's behind, which is exactly the
+shape of the gap - the round knows which line it changed, and the grep that would find the other pins
+is one command away.
+
+A test that pins a sentence should also be honest about which part of it is the subject. round3434
+exists to check that the daily average divides by the days the totals span; the day count and the date
+that follows it are both part of the sentence it reads, and asserting the whole sentence is stronger
+than asserting the number alone.
