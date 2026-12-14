@@ -1496,3 +1496,11 @@ Cards holding cue text, found by loading a file with a distinctive line and aski
 The exclusion protects nothing findable. Cue text in those cards lives in option lists and textareas, and the browser's find-in-page never searched either - so skipping them takes away no search the person could have made, and costs the entire gain. The reader is the one place a person reads and searches their captions, and it is never skipped: `details.r239-card` carries the rule, `#transcriptCard261` turns it back off.
 
 The lesson for the next agent is in the numbers, not the rule: if you exclude the picker cards to be safe, you get 284-381 ms back and the round was for nothing.
+
+## Round 9652: the reader's rows are reused, not rebuilt
+
+The last big cost in the reader's search box was the rows themselves: 40 of them rebuilt on every keystroke, 34-109 ms of layout, against 0 ms for updating rows where they stand. They are a fixed pool now - the paint rewrites each row's time, its text span and its highlight, and only the rows the page needs are in the list at all.
+
+Two numbers for the whole chain on a 2,000-cue file, typing in the search box: 303-417 ms a keystroke before round 9650, 46-208 ms with the cards skipped, 2-22 ms now. The row rebuild was the largest single piece of it.
+
+The two things an in-place update gets wrong, and the reason the span is a fresh node on every paint: a row that stops matching must not come back wearing its old highlight, and a row that is highlighted must still run its own line when clicked. The handler is bound once, to the pooled button, and reads the row's own index at click time; the span is rebuilt each paint so the highlighter cannot leave a mark behind. Both are asserted in the test, the click by checking that the line it plays is the one under the pointer.
