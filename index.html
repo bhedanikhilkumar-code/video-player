@@ -36565,7 +36565,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   }
   binPrev = binSnap();
   var saveLibBin = saveLib;
-  saveLib = function () { binTrack(); return saveLibBin.apply(this, arguments); };
+  // Round 9321: binTrack() drops the bin row of a video that is back in a list, which is a write that destroys the
+  // only record of it - so it runs only after the list write it follows has landed. A refused save leaves the row.
+  saveLib = function () { var okBin9321 = saveLibBin.apply(this, arguments); if (okBin9321 !== false) binTrack(); return okBin9321; };
   (function () {
     var btn = $("binBtn"), panel = $("binPanel"); if (!btn || !panel) return;
     var listEl = $("binList"), emptyB = $("binEmpty"), closeB = $("binClose");
@@ -36591,8 +36593,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           if (findIn(list, b.item.id) >= 0) { toast(T("Already in that list.")); return; }
           if (b.list === "later" && lib.later.length >= 50) { window.toastFail9064(T("Watch later is full (50 videos).")); return; }
           var it = b.item; if (b.list === "later") it.ts = it.ts || Date.now();
-          binItems = binItems.filter(function (x) { return x !== b; }); binSave();
-          list.unshift(it); var okLib7442_13 = saveLib(); renderLib(); paint(); if (okLib7442_13 !== false) toast(T("Restored"));
+          // Round 9321: the bin row was deleted and saved before the video was put back, so a refused list write
+          // left the video nowhere - out of the bin (that write landed) and never in Favourites or Watch later - and
+          // the only word was the storage warning. The video goes back first; the bin row is removed by the save that
+          // keeps it, so a refusal leaves the row where the person can find it and the next tap still works.
+          list.unshift(it); var okLib7442_13 = saveLib();
+          if (okLib7442_13 === false) { list.shift(); renderLib(); paint(); window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
+          renderLib(); paint(); toast(T("Restored"));
         });
         row.appendChild(t); row.appendChild(r); listEl.appendChild(row);
       });

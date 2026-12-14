@@ -1962,3 +1962,25 @@ Gujarati against English:
 Limits, the same as the overflow sweep: leaf text elements only, the nine states reachable headlessly, no dialogs behind
 a file picker and no YouTube-only caption chips. A wrapped line inside a box that has room for it is not flagged - this
 counts lines, so it is the measure of the cost rather than a defect list.
+
+## The write that destroys something goes last
+
+A refused write must leave the person where they started, never with less than they had. That means ordering, not just wording: put the thing back first and delete the record of it last, so a refusal at any point loses nothing.
+
+The bin's Restore had it backwards (round 9321). It deleted the Recently removed row and saved that first, then put the video back and saved the list. On a full device the first write landed and the second was refused, so the video was in neither list - out of the bin, never in Favourites or Watch later - and the only record was the storage warning. It restores the video first now and removes the row only once the list that holds it has been saved.
+
+Read every store against the rule:
+- Queue (round 9320): rows pushed, then saved; a refusal rolls the rows back and says so. Nothing is destroyed first.
+- Bin restore (round 9321): fixed to restore-then-forget.
+- Notes, Clear all (round 9322): deleted the notes, saved unchecked, then claimed "All notes cleared". A refusal left the notes gone from memory, still in storage, and a reload brought them back over a note that said they were cleared.
+- Per-file stores and prefs: they overwrite a value rather than destroy a record, so the rule bites less, but the caller still cannot tell a refused write (vpMergeSave467 warns and returns the value anyway) - worth checking what each says.
+
+The general question for a new store: which write loses something if it lands alone, and can that write be moved after the one that saves the new state?
+
+## Where the ordering actually lived
+
+Fixing the handler was not enough. Every `saveLib()` call runs a wrapper that calls `binTrack()`, and `binTrack()` drops the bin row of any video that is back in a list - so the destroying write happened inside the save wrapper, before the list write was even attempted. The row was gone whatever the list write did. The wrapper now runs `binTrack()` only after a save that landed.
+
+## A full store cannot show this one
+
+The obvious fixture - fill localStorage until a one-byte key is refused, then tap Restore - does not reproduce it. The bin row holds the same video the favourite entry holds, so dropping the row frees about as much room as the entry needs, and the list write lands in the space the bin write just gave back. The failure needs the list write refused while the bin write is accepted, so the test refuses writes to the list's own key at the storage boundary and lets everything else through. Round 9321's test says so in its header, and that is the honest way to pin an ordering rule: the rule is about which write goes first, not about how full the device is.
