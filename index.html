@@ -23580,6 +23580,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   });
   (window.__relang = window.__relang || []).push(statsPlaysPaint);
   statsPlaysPaint();
+  // Round 9608: the videos that hold a whole second, asked in one place. The card's count, the
+  // spreadsheet's video rows and the saved text file's total all ask this question, and each used to
+  // write the filter out for itself - which is how the file came to count a different set from the card
+  // (round 9025 changed the card's copy and left the file's). One reader, three callers.
+  function watchedIds() {
+    return Object.keys(stats.videos).filter(function (id) { var v = stats.videos[id]; return Math.floor((v && v.secs) || 0) > 0; });
+  }
   function renderStats() {
     var total = $("statsTotal"); if (!total) return;
     var ids = Object.keys(stats.videos);
@@ -23587,7 +23594,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // video with a whole second of watching, the rule rounds 3484, 3489, 7533, 8556 and 9003 already
     // put on the list, its note, the spreadsheet rows and the badges. A video opened and closed inside
     // a second was counted above a list that left it out, so one card counted "videos" two ways.
-    var idsWatched9025 = ids.filter(function (id) { var v = stats.videos[id]; return Math.floor((v && v.secs) || 0) > 0; });
+    var idsWatched9025 = watchedIds();
     // Round 3435 fix: a stats file that kept its plays but lost its per-video records printed
     // "1 hr watched · 3 plays · 0 videos" - three plays of no video, on the line that is meant to
     // summarise the watching. The video count is only shown when there is one to show.
@@ -24866,7 +24873,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // a spreadsheet that summed the video column counted videos the app says were not watched. The
       // rule is the same one now: a video row is written only when the video holds a whole second. The
       // plays column loses nothing - the total row carries the app's own play count.
-      ids.filter(function (id) { var v = stats.videos[id]; return v && Math.floor(v.secs || 0) > 0; })
+      watchedIds()
         .map(function (id) { var v = stats.videos[id]; return { id: id, secs: v.secs || 0, plays: v.plays || 0, title: v.title || titleFor(id) || (T("Video ") + id) }; })
         .sort(function (x, y) { return y.secs - x.secs; })
         .forEach(function (v) { rows.push(["video", v.id, v.title, Math.floor(v.secs), v.plays, "https://youtu.be/" + v.id]); });
@@ -24903,7 +24910,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // includes local watching while plays counts YouTube plays only. The file kept the bare count, so an exported
     // line read as plays of the whole total. The file says what the card says.
     if (stats.plays > 0) tvParts3485.push(stats.plays + " " + T("YouTube") + " " + (stats.plays === 1 ? T("play") : T("plays")));
-    if (ids0.length) tvParts3485.push(ids0.length + " " + (ids0.length === 1 ? T("video") : T("videos")));
+    // Round 9608: this count and the card's are the same sentence about the same device, and they counted
+    // "videos" two ways - the card on the videos holding a whole second (round 9025), this file on every
+    // video the device remembers, so two videos opened and never watched made the card say 3 and the saved
+    // file say 5. The file counts the card's set now, through the one reader both use. The rows further
+    // down stay a ledger and still list the videos this count leaves out (rounds 3482 and 9607).
+    var nWatched9608 = watchedIds().length;
+    if (nWatched9608) tvParts3485.push(nWatched9608 + " " + (nWatched9608 === 1 ? T("video") : T("videos")));
     // Round 9038: the file used to open with its total and today whatever order the card was in. The
     // week line opens the panel now, so the file walks the card's own order and the total keeps its own
     // label where it lands.
