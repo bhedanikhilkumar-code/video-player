@@ -1147,3 +1147,12 @@ advice for a problem the person did not have. The card now asks for the second f
 otherwise says "No matching lines.", the transcript card's own row, so both cards answer a dead search alike.
 Measured with both files open in en / hi / gu: dead search prints "No matching lines." / "कोई मेल खाती पंक्ति नहीं." /
 "કોઈ મેળ ખાતી પંક્તિ નથી.", and a matching search brings the counter back ("1 line · page 1 of 1").
+
+9616: the overrun line pinned its number to the wrong thing. "The last line ends at {l}" took {l} from the furthest
+cue end across the whole file, so a file whose third cue ran 0:00.800 to 0:10.000 with a last cue ending at 0:01.500
+produced "The last line ends at 0:10" - the number right, the line named wrong. The sentence now names the end by the
+time the card prints for it and says nothing about which line it is: "A line ends at {l}, after this video ends at
+{e}. If this is the wrong video, change the playback target." True whether one line overruns or several. Measured at
+320 px on both fixtures in en / hi / gu: no overflow, the notice is 64 / 86 / 64 px tall. Note for next time: the
+mismatch sentence wins over the overrun sentence, so a fixture whose FIRST line starts past the video never reaches
+this line - the overrun fixture has to start inside the video.
