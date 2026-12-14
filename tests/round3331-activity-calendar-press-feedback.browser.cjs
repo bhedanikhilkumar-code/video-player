@@ -13,9 +13,24 @@ const scale=()=>p.evaluate(()=>{
 });
 const cell=p.locator('#acGrid .ac-d').first();
 await cell.waitFor();
-await cell.scrollIntoViewIfNeeded();
-await p.waitForTimeout(200);
-const box=await cell.boundingBox();
+// The card carries content-visibility:auto, so its contents are skipped until they come on screen and
+// the layout shifts by thousands of pixels when they do. One scroll and one measurement lands on a
+// position the page has already left behind, and the press then falls on empty space: the cell never
+// enters :active and a correct app reads as a dead cell. Scroll, wait, measure, and repeat until the
+// position holds still inside the viewport.
+const settle=async()=>{
+  let last=null;
+  for(let i=0;i<10;i++){
+    await cell.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await p.waitForTimeout(300);
+    const b=await cell.boundingBox();
+    const vh=p.viewportSize().height;
+    if(b&&b.y>40&&b.y+b.height<vh-40&&last!==null&&Math.abs(b.y-last)<2) return b;
+    last=b?b.y:null;
+  }
+  return await cell.boundingBox();
+};
+const box=await settle();
 assert.ok(box&&box.width>0,'the month grid renders a day cell');
 assert.equal(await scale(),1,'a resting day cell is not scaled');
 const press=async()=>{await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await p.waitForTimeout(150);const s=await scale();await p.mouse.move(2,2);await p.mouse.up();return s;};
