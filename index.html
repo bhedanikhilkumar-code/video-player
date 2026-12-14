@@ -4562,6 +4562,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "1 was already in the queue, skipped": ["1 पहले से कतार में था, छोड़ दिया", "1 પહેલેથી કતારમાં હતો, છોડ્યો"],
    "were already in the queue, skipped": ["पहले से कतार में थे, छोड़ दिए", "પહેલેથી કતારમાં હતા, છોડ્યા"],
    "This one shows up only when it can be used.": ["यह तभी दिखता है जब इसे इस्तेमाल किया जा सकता है.", "આ ત્યારે જ દેખાય જ્યારે તે વપરાઈ શકે."],
+   // Round 9659 (w2): the count lines - "Average watch per play", "Watch later done-by clock", the queue's total
+   // time - are empty until the list they count has something in it, and the pick answered with the generic
+   // line. They are one group: a hidden empty paragraph or span is a line the page fills from a list.
+   "This line fills in once there is something to count.": ["यह पंक्ति तब भरती है जब गिनने के लिए कुछ हो.", "આ લીટી ત્યારે ભરાય છે જ્યારે ગણવા જેવું કંઈ હોય."],
    // Round 9657 (w2): the greeting card is the one finder row whose whole destination is hidden - it appears
    // only once there is something to come back to - and the pick answered with the generic line.
    "This card appears once you have something to come back to - a queue, or a half-watched video.": ["यह कार्ड तब दिखता है जब लौटने के लिए कुछ हो - क्यू में कोई वीडियो या आधा देखा हुआ वीडियो.", "આ કાર્ડ ત્યારે દેખાય છે જ્યારે પાછા ફરવા જેવું કંઈ હોય - કતારમાં કોઈ વિડિયો કે અડધું જોયેલું વિડિયો."],
@@ -12192,7 +12196,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         // hidden right now, most of them inside a card that is on screen - the pick lands on the nearest visible
         // card around the control, so the words and the page agree about where it lives. The named reasons above
         // already take the person somewhere themselves, so they are left alone.
-        if (whyHidden === T("This one shows up only when it can be used.")) {
+        // Round 9659 (w2): the count lines are one group - a paragraph or span that is hidden and empty is a line
+        // the page fills from a list, and it fills in once there is something to count. One sentence for the group
+        // beats twenty sentences for the twenty rows, and it says the same thing each of those rows does.
+        if (whyHidden === T("This one shows up only when it can be used.") && (el.tagName === "P" || el.tagName === "SPAN") && !(el.textContent || "").trim()) whyHidden = T("This line fills in once there is something to count.");
+        if (whyHidden === T("This one shows up only when it can be used.") || whyHidden === T("This line fills in once there is something to count.")) {
           var host9658 = el.parentElement;
           while (host9658 && host9658 !== document.body && !(host9658.offsetParent !== null || (host9658.getClientRects && host9658.getClientRects().length))) host9658 = host9658.parentElement;
           if (host9658 && host9658 !== document.body && window.vpLandOn) window.vpLandOn(host9658, false);
@@ -85628,7 +85636,11 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
             // hidden right now, most of them inside a card that is on screen - the pick lands on the nearest visible
             // card around the control, so the words and the page agree about where it lives. The named reasons above
             // already take the person somewhere themselves, so they are left alone.
-            if (whyHidden === T("This one shows up only when it can be used.")) {
+            // Round 9659 (w2): the count lines are one group - a paragraph or span that is hidden and empty is a line
+            // the page fills from a list, and it fills in once there is something to count. One sentence for the group
+            // beats twenty sentences for the twenty rows, and it says the same thing each of those rows does.
+            if (whyHidden === T("This one shows up only when it can be used.") && (el.tagName === "P" || el.tagName === "SPAN") && !(el.textContent || "").trim()) whyHidden = T("This line fills in once there is something to count.");
+            if (whyHidden === T("This one shows up only when it can be used.") || whyHidden === T("This line fills in once there is something to count.")) {
               var host9658 = el.parentElement;
               while (host9658 && host9658 !== document.body && !(host9658.offsetParent !== null || (host9658.getClientRects && host9658.getClientRects().length))) host9658 = host9658.parentElement;
               if (host9658 && host9658 !== document.body && window.vpLandOn) window.vpLandOn(host9658, unfolded);

@@ -39,7 +39,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.ok(target.hostVisible, 'and the card around it is on screen (' + JSON.stringify(target.hostId) + ')');
 
   const res = await ask('watch later done-by clock');
-  assert.match(res.said, /shows up only when it can be used/, 'the pick still says why (' + res.said + ')');
+  // Round 9659 gave this line its group's own sentence (a count line fills in once there is something to count),
+  // so either reason is fine here - what this test is about is that the pick says why AND lands on the card.
+  assert.match(res.said, /fills in once there is something to count|shows up only when it can be used/, 'the pick still says why (' + res.said + ')');
   const hostInView = await p.evaluate(() => {
     const el = document.getElementById('laterTime');
     let host = el.parentElement;
