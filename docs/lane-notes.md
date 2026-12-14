@@ -1104,3 +1104,26 @@ because it is a name.
 
 So there is no untranslated-literal class left that I can find: everything a person reads either goes through T(),
 or is static markup the runtime walker rewrites.
+
+Round 9611: notes - scans read comments, and three subtitle measurements.
+
+Scans read comments. The literal-assignment sweep reported one prose hit, `textContent = "Clear link"`, and it
+was a comment describing the write guard, not code; round 373's scan had the same shape earlier when a comment
+of mine was read as a call site. Every scan in this lane strips nothing, so a sentence in a comment is a
+candidate. When a hit looks like prose nobody could see, read the line before believing it - and when writing a
+comment, do not put a whole English sentence in a form the scan is looking for unless you mean it as a fixture.
+
+The three subtitle cases, measured at 320 px with a local video loaded so the length is known:
+
+1. A cue whose end comes before its start. Before this round the reader said "2 lines" for a three-cue file and
+   nothing else - the cue was dropped silently. Round 9610 makes the parser count what it drops and the card's
+   notice line say it. Fixed and verified in all three languages.
+2. A cue that runs past the end of the video. A 2-second video with a cue at 10 to 40 seconds: the line is listed
+   like any other and the card says nothing. The card's mismatch notice (round 9508) covers only the case where
+   the first line starts after the length, so a later cue beyond the end is invisible. Not fixed here - the honest
+   fix needs a decision about what to say for a file that is simply longer than the video, which can be a wrong
+   video choice rather than a bad file.
+3. A second-file offset large enough to push cues before zero. Two cues at 5 s and 20 s with an offset of -30 land
+   at -25 s and -10 s, and every row reads "No overlapping second line." That answer is true, but nothing says the
+   offset is what removed the overlap, so a person who mistyped the offset cannot tell it from a file that does not
+   match at all. Not fixed here either, for the same reason: it wants a sentence that names the offset.
