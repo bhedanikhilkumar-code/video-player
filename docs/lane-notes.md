@@ -1459,3 +1459,11 @@ The notice from round 9638 ended with "No file is open." and the file-name line 
 The name line keeps its sentence; the notice drops its state clause, but only where the name line is saying it - that is, when nothing was open before. With another file still open the notice keeps its clause, because the name line names the file that stayed and the notice is the one saying the new one changed nothing. Both states are asserted now, so the shorter sentence cannot spread to the case that needs the longer one.
 
 Same rule as the stutter on the recall card: the card is not allowed to say the same thing twice, and the surface that answers the question keeps the words.
+
+## Round 9649: Apply said the line was updated when it was not
+
+Opening a line in the workbench and pressing Apply without touching anything said "Line updated. Save VTT to keep your changes." Two claims, both false: the line was not changed, and the file was not marked edited - measured by asking for another file straight afterwards, which raised no unsaved-edits warning.
+
+It says "Nothing changed on this line." now, and a real edit still says the line was updated. The check is a comparison of the cue's own start, end and text against the form, so it costs nothing and cannot drift from what the form shows.
+
+Found by pressing every button in the caption cards with a file open and no video, and reading what each one said. Two of them said nothing at all (Previous page and Next page on a single-page file, which is right), and one said something untrue.
