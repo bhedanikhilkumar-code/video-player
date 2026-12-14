@@ -17,14 +17,16 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     }));
   };
 
-  // Round 7529: the goal ring on the video counted the raw seconds of today against the goal, while
-  // the card (7518), the calendar square (7526), the today strip (7527) and the celebration (7528)
-  // count the seconds they print - 870 s of a 15 min goal already reads "15 min" and "Goal reached!".
-  // The ring sat at 96% beside a card saying the goal was reached, its own "Daily goal reached!"
-  // toast waited for 900 raw seconds, and it floored the percentage where the card rounds it.
+  // Round 7529 asked the ring to answer the same question as the goal line, and it was written when the
+  // line rounded its minutes: 870 s read "15 min" and "Goal reached!". Round 9043 floors the minutes and
+  // round 8528 states the rule, and round 8529 brought the ring onto it - the ring takes the same raw
+  // seconds as the line, floors its percentage the same way, and calls the goal reached at the same
+  // second. The property this test protects is the agreement, and it is asserted against that rule now:
+  // 870 s reads 14 min of 15, 96% and not reached, on the card and on the ring.
   const atGoal = await run(870);
   assert.equal(atGoal.hook, 'function', 'the goal ring view is exposed for this test, got ' + JSON.stringify(atGoal.hook));
-  assert.match(atGoal.goal, /Goal reached!/, 'sanity: 870 s prints 15 min of 15, so the card says reached, got ' + JSON.stringify(atGoal.goal));
+  assert.match(atGoal.goal, /14 min \/ 15 min \(96%\)/, 'sanity: 870 s floors to 14 min of 15, so 96%, got ' + JSON.stringify(atGoal.goal));
+  assert.doesNotMatch(atGoal.goal, /Goal reached!/, 'and the card does not call it reached, got ' + JSON.stringify(atGoal.goal));
 
   const v = await p.evaluate(() => ({
     under: window.__vpGring7529(866, 15),
@@ -35,14 +37,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     past: window.__vpGring7529(3000, 15),
   }));
   assert.equal(v.under.done, false, 'a day that still prints 14 min must not fill the ring, got ' + JSON.stringify(v.under));
-  assert.equal(v.under.pct, 93, 'the ring reads the percentage of the printed 14 min, like the card, got ' + JSON.stringify(v.under));
-  assert.equal(v.printed.done, true, 'the same 870 s the card calls reached fills the ring, got ' + JSON.stringify(v.printed));
-  assert.equal(v.printed.pct, 100, 'a reached goal reads 100%, got ' + JSON.stringify(v.printed));
-  assert.equal(v.printed.p, 1, 'a reached goal fills the arc, got ' + JSON.stringify(v.printed));
-  assert.equal(v.between.done, true, 'a printed 15 min is reached even under 900 raw seconds, got ' + JSON.stringify(v.between));
-  assert.equal(v.between.pct, 100, 'a printed 15 min reads 100% even under 900 raw seconds, got ' + JSON.stringify(v.between));
-  assert.equal(v.rounded.done, false, '29 printed min of a 30 min goal is not reached, got ' + JSON.stringify(v.rounded));
-  assert.equal(v.rounded.pct, 97, 'the percentage rounds like the card (96.7 reads 97) instead of flooring to 96, got ' + JSON.stringify(v.rounded));
+  assert.equal(v.under.pct, 96, 'the ring floors the raw seconds the card reads (866 of 900 is 96%), got ' + JSON.stringify(v.under));
+  assert.equal(v.printed.done, false, '870 s is short of the goal and the ring does not call it reached, got ' + JSON.stringify(v.printed));
+  assert.equal(v.printed.pct, 96, 'and it reads 96%, the same as the card, got ' + JSON.stringify(v.printed));
+  assert.equal(v.between.done, false, '890 s is still short of 900, got ' + JSON.stringify(v.between));
+  assert.equal(v.between.pct, 98, 'and reads 98%, got ' + JSON.stringify(v.between));
+  assert.equal(v.rounded.done, false, '1740 s of a 30 min goal is not reached, got ' + JSON.stringify(v.rounded));
+  assert.equal(v.rounded.pct, 96, 'and floors to 96% rather than rounding to 97, got ' + JSON.stringify(v.rounded));
   assert.equal(v.zero.pct, 0, 'an empty day reads 0%, got ' + JSON.stringify(v.zero));
   assert.equal(v.zero.done, false, 'an empty day is not reached, got ' + JSON.stringify(v.zero));
   assert.equal(v.past.pct, 100, 'past the goal stays at 100%, got ' + JSON.stringify(v.past));
