@@ -1724,3 +1724,13 @@ the list name). Both now read "और विकल्प" / "વધુ વિક
 green after; its other assertions (which actions fold, the head height, the wide layout) did not move. Checked by
 reading the three surfaces in both languages after the change: the fold summary, the playlist button's aria-label and
 the playlist menu's aria-label.
+
+## The caption note one press behind
+
+Pressing C twice at a person's pace left the note reading "Subtitles off" for a second and a half while the track was
+already showing again and the chip said "Subtitles: on". Measured before changing anything: the toggle fires once per
+press and the track mode is right within one frame, so this was a note queued behind the first one, not a double
+toggle. The four places that announce this state - the captions chip, the track row's off chip, the C key's fallback
+and the own-subtitle row's chip - now share `kind: "subtoggle"`, so the note on screen describes the state the chip is
+in. The own row's load note stays on screen until something replaces it, so its note behind a load note is a different
+question and the test checks the state there instead.
