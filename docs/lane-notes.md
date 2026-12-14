@@ -1999,3 +1999,21 @@ with big text, and one page view of the states that carry a file costs 27 of tho
 longer language does. The only fixes available - tighter line height or less padding - would make Hindi harder to read
 everywhere to buy back scroll on a page that is fine, so there is no round for it. Gujarati's total is 32 elements and
 34 lines, of which the chip above was 3.
+
+## General rule: a prune that hangs off a save belongs inside the successful write
+
+Round 9321's ordering was not in the click handler, and the next person will look there and find nothing. The row was being dropped by the save wrapper itself - on main it is the line
+
+    saveLib = function () { binTrack(); return saveLibBin.apply(this, arguments); };
+
+just after `binPrev = binSnap();` in the Recently removed block. `binTrack()` drops the bin row of any video that is back in a list, so it ran before the list write was attempted and the row was gone whatever that write did. It now runs only after a save that landed.
+
+Every store that hangs a prune, a rollback or a cleanup off a save has this shape. Check the wrapper, not only the handler that calls it: if the wrapper's work can destroy something, it has to be gated on the save's result.
+
+## Ask this before writing the test: does the refused write free the room the next one needs?
+
+A store filled to the last byte cannot show a lost-update defect when the destroying write frees about as much room as the surviving write needs. The bin row and the favourite entry hold the same video, so dropping the row gave the list write the room it needed and both the old and the new order succeeded on a genuinely full device. That limits the whole quota sweep: for each remaining store, ask whether the refused write frees space the next write then uses. Where it does, refuse the specific key at the storage boundary and say in the test header why the full-store fixture was the wrong tool.
+
+## Clear all notes: the note and the write it describes
+
+Round 9322 is the same rule one step earlier than a lost video: the notes were deleted, saved without reading the result, and "All notes cleared" went up over a write the device refused - so the screen said the notes were gone, the store still had them, and a reload brought them back under that note. The chip now reads its save: a refusal puts the notes back and says "Could not save. Device storage may be full.", and the Undo hands its own save's result to the shared refused-write flag so "Notes restored" cannot sit over a refusal either. Two claims, one write, both now ask it.
