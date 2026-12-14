@@ -1789,3 +1789,24 @@ skipped NOTE, STYLE and REGION since round 9622 and said nothing on the same fil
 row was the one that was wrong. The row skips them by the same rule now, and a stray paragraph between cues is still
 named as a lost caption. Fixture: a converted .vtt with header lines, a NOTE before the first cue, a NOTE between the
 cues and a STYLE block at the end.
+
+## Coverage: the shapes that came back clean
+
+Probed against the app, not the source, and nothing to fix. Written down so the next agent does not re-probe them:
+
+- .ass with [Script Info], a [V4+ Styles] block (Format and Style lines), a Dialogue and a Comment event: 2 cues in
+  both surfaces, no invented losses. round9676's own .ass fixture still reads 3 in both.
+- .lrc with [ar:], [ti:], [offset:-500] and a chorus line carrying two stamps: 4 cues in both, the offset applied, and
+  the only note was the correct "1 line starts after the video ends".
+- .srt whose caption text itself contains "-->": both surfaces read both cues with the text intact - the block
+  splitter is not fooled by an arrow in the words.
+- Unnumbered cues, every cue numbered "1", mixed CRLF and LF in one file, mixed dot and comma millisecond separators,
+  extra blank lines between cues: all read correctly in both surfaces, no notices.
+- A cue whose text is only tags (<i></i>, an empty <font>): both surfaces agree - 1 cue loaded, 2 named as having no
+  text, each in its own words.
+- The sync row's typed box: 12.3 with Enter applies +12.3 s (Enter works, not only the Go chip), 90 clamps to 60.0 s,
+  "abc" leaves the shift alone.
+- The reader's current-line chip with a filter that matches nothing: it clears the search and brings every row back.
+- Latin-only visible text on Hindi and Gujarati pages, in the subtitles panel, the shortcut sheet and the transcript and
+  own-subtitle cards: only file names, the fixture's own Latin cue text, "PiP", the units "12 kHz"/"1 kHz" and the
+  Nightcore preset name. Nothing untranslated.
