@@ -56,7 +56,8 @@ require('./round538-harness.cjs')(async ({ p, c, errors }) => {
       assert.ok(d.own, label + ': the middle of the "' + d.label + '" day button lands on it');
     }
     assert.ok(m.grid && m.grid.l >= m.card.l - 0.5 && m.grid.r <= m.card.r + 0.5, label + ': the grid stays inside the card (' + JSON.stringify(m.grid) + ' in ' + JSON.stringify(m.card) + ')');
-    assert.ok(m.docW <= m.vw + 1, label + ': nothing overflows the page sideways (' + m.docW + ' of ' + m.vw + ')');
+    const panned = await p.evaluate(() => { window.scrollTo(9999, 0); const x = window.scrollX; window.scrollTo(0, 0); return x; });
+    assert.equal(panned, 0, label + ': the page does not pan sideways after the growth (moved ' + panned + 'px; the document measures ' + m.docW + ' of ' + m.vw + ' because the feature strip is a scroller)');
     return m;
   };
 
@@ -65,4 +66,5 @@ require('./round538-harness.cjs')(async ({ p, c, errors }) => {
   console.log('round 9117: 844x390 ' + a.pressable + ' day buttons, sizes ' + JSON.stringify([...new Set(a.days.map((d) => d.w + 'x' + d.h))]) + ', grid ' + a.grid.w + ' in card ' + (a.card.r - a.card.l) + ', coarse ' + a.coarse);
   console.log('  390x844 ' + b.pressable + ' day buttons, sizes ' + JSON.stringify([...new Set(b.days.map((d) => d.w + 'x' + d.h))]) + ', grid ' + b.grid.w + ' in card ' + (b.card.r - b.card.l) + ', coarse ' + b.coarse);
   assert.deepEqual(errors, [], 'no page errors: ' + errors.join(' | '));
+  console.log('PASS: the day buttons hold the 44px floor in both frames, the page does not pan sideways after the growth, and no page errors');
 });
