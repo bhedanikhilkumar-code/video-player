@@ -62,6 +62,7 @@ set -u
 REPO=$(pwd)
 BASE=""
 BASEFILE=""
+COMMIT=""
 NPATCH=0
 WITH_LOAD=0
 TMPD=$(mktemp -d 2>/dev/null || mktemp -d -t prepush-check)
@@ -79,6 +80,7 @@ while [ $# -gt 0 ]; do
     --base-file) [ $# -ge 2 ] || badarg "--base-file needs a path"; BASEFILE=$2; shift 2 ;;
     --with-load) WITH_LOAD=1; shift ;;
     -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
+    --commit) shift; COMMIT=$(printf '%s' "${1:-}" | tr -d '[:space:]'); shift ;;
     --) shift; while [ $# -gt 0 ]; do printf '%s\n' "$1" >> "$TMPD/patches"; NPATCH=$((NPATCH+1)); shift; done ;;
     -*) badarg "unknown option $1" ;;
     *) printf '%s\n' "$1" >> "$TMPD/patches"; NPATCH=$((NPATCH+1)); shift ;;
@@ -108,6 +110,25 @@ if [ -n "$BASE" ]; then
     "$REC"*) say "ok base: patched on $REC, and origin/main $CUR is that commit" ;;
     *) no "main moved since the patch was applied: patched on $REC, origin/main is $CUR - reset and re-apply" ;;
   esac
+fi
+
+# 1b. the tree has to be the commit. The gate inspects the working tree, so a file the run depends on that was never
+# committed makes it approve a commit that does not contain that file - round 549 widened an allowlist test, said so in
+# the commit body, and the file was not in the commit while the gate passed. With --commit SHA the gate reads that
+# commit's own file list and refuses any file the tree changed that the commit does not carry.
+if [ -n "$COMMIT" ]; then
+  if ! git rev-parse --verify -q "$COMMIT^{commit}" >/dev/null 2>&1; then
+    no "the --commit sha '$COMMIT' is not a commit in this repository"
+  fi
+  git show --name-only --format= "$COMMIT" | sed '/^$/d' | sort -u > "$TMPD/incommit"
+  { git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sed '/^$/d' | sort -u > "$TMPD/uncommitted"
+  MISSING=$(comm -23 "$TMPD/uncommitted" "$TMPD/incommit")
+  if [ -n "$MISSING" ]; then
+    echo "prepush-check: the worktree has changes the commit $COMMIT does not contain:" >&2
+    printf '%s\n' "$MISSING" | sed 's/^/  /' | head -10 >&2
+    no "NO - commit every file this run depends on; the gate would otherwise approve a tree the commit does not contain"
+  fi
+  say "ok commit: every changed file is in $COMMIT"
 fi
 
 {
