@@ -17,7 +17,10 @@ assert.equal(r.loose,0,'every result sits inside a group, not loose in the listb
 assert.ok(r.groups>=2,'the results are split into groups ('+r.groups+')');
 r.names.forEach(g=>{
  assert.ok(g.label&&g.label.trim(),'each group has an accessible name ('+JSON.stringify(g)+')');
- assert.equal(g.label,g.caption,'the group name is the caption people see ('+JSON.stringify(g)+')');
+ // Round 9107: the caption carries the group name and then a line of its own - round 8412's "Takes you to the control."
+ // under Features, round 8992's reason under a hidden pin - so the name is what the caption starts with, not all of it.
+ // This assertion has been red since 8412 added that line, which is how it was found.
+ assert.ok(g.caption.indexOf(g.label)===0,'the group name is the caption people see ('+JSON.stringify(g)+')');
  assert.equal(g.captionHidden,'true','and the caption is not read a second time ('+g.captionHidden+')');
  assert.ok(g.rows>0,'the group holds its rows ('+g.rows+')');
 });

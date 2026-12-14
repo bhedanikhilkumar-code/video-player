@@ -19,6 +19,12 @@
 // that select - which is both what a person reads and a stricter assertion than the one it replaces. A select whose
 // options are values ("0.5x", "30 fps", "1") is still excluded as a value label, by the same rule as before.
 //
+// Round 9107 turned the guard round: it walks the page the other way too, and asks whether a control that is on screen
+// is reached by a row at all. A row that names nothing and a control no row names are the same invisibility from
+// either end - and the first walk could never see the second, because it starts from the index. The palette's own
+// filter box and Close button are not page features and are skipped by rule; the three section collapse toggles are
+// named below as deliberately unindexed, since they are icon buttons sitting beside their own headings.
+//
 // Every row the guard does not check is counted by reason and asserted, so coverage cannot shrink quietly:
 //   checked      rows whose target is a control (button, link, input, select, textarea, summary) with plain words
 //                on it. Rounds 9099, 9100, 9105 and 9106 are what brought this number up by fixing the words on 70.
@@ -37,7 +43,6 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // The rows whose control only exists in a state this boot does not reach. Each one is named, so a new row that
   // names nothing has to be added here on purpose.
   const NOT_AT_BOOT = [
-    'act:backTop',                  // an action, not a control: it scrolls the window
     'feat:#laterFoldBtn324',        // the fold chip, which appears past 30 saved videos
     'feat:.pl-item',                // a playlist row, which exists once a playlist does
     'feat:#favList .moment-badge',  // the moments mark, which exists once a moment is saved
@@ -101,6 +106,39 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
         res.checked++;
         if (!finds(r.key, bare)) res.fails.push({ key: r.key, typed: bare, rowLabel: r.label });
       });
+      // The same question from the other end: is every control on screen reached by a row, or by a row that reaches a
+      // card it sits in? A control the page draws and works, that no row and no row-targeted ancestor reaches, cannot be
+      // found by name at all - it is invisible to search and to every category.
+      const reached = new Set();
+      rows.forEach((r) => {
+        const pfx = r.key.indexOf(':') > 0 ? r.key.slice(0, r.key.indexOf(':')) : r.key;
+        let sel = null;
+        if (pfx === 'act') sel = '#' + r.key.slice(4);
+        else if (pfx === 'feat') sel = r.key.slice(5);
+        else if (pfx === 'head' || pfx === 'cardtitle') sel = '#' + r.key.slice(r.key.indexOf(':') + 1);
+        if (!sel) return;
+        try { document.querySelectorAll(sel).forEach((e) => reached.add(e)); } catch (e) {}
+      });
+      const onScreen = (e) => {
+        const rect = e.getBoundingClientRect();
+        if (!rect.width || !rect.height) return false;
+        const cs = getComputedStyle(e);
+        if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+        let op = 1;
+        for (let n = e; n && n !== document.body; n = n.parentElement) {
+          const co = parseFloat(getComputedStyle(n).opacity);
+          if (!isNaN(co)) op *= co;
+        }
+        return op > 0.05;
+      };
+      const controls = [...document.querySelectorAll('button,a,input,select,textarea,summary')].filter(onScreen);
+      res.controls = controls.length;
+      res.unreached = controls.filter((e) => {
+        if (e.closest('#vpPal')) return false;          // the finder's own box and Close button are not page features
+        if (reached.has(e)) return false;
+        for (let a = e.parentElement; a; a = a.parentElement) if (reached.has(a)) return false;
+        return true;
+      }).map((e) => (e.id ? '#' + e.id : '.' + String(e.className || '').split(' ')[0] + ':' + e.tagName));
       return res;
     };
     return window.__walk9098();
@@ -114,9 +152,15 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(out.hidden, 1074, 'rows whose control is off screen at boot (' + out.hidden + ')');
   assert.equal(out.container, 257, 'rows whose target is a card, a section or a field (' + out.container + ')');
   assert.equal(out.value, 258, 'rows whose control prints a value or a symbol (' + out.value + ')');
-  assert.equal(out.nolabel, 11, 'rows whose control has no words on it at all, a bare icon (' + out.nolabel + ')');
+  assert.equal(out.nolabel, 12, 'rows whose control has no words on it at all, a bare icon (' + out.nolabel + ')');
   assert.equal(out.checked, 195, 'and this many controls are checked (' + out.checked + ')');
   assert.equal(out.select, 0, 'no select is on screen at boot, so no select is walked here (' + out.select + ')');
+  // The other direction, named. The three section toggles are icon buttons beside their own headings and the
+  // "Collapse or expand all sections" action covers the need, so they are deliberately not indexed; anything else
+  // that appears here is a control nobody can find by name.
+  const UNINDEXED = ['.sec-toggle:BUTTON', '.sec-toggle:BUTTON', '.sec-toggle:BUTTON'];
+  assert.deepEqual(out.unreached.slice().sort(), UNINDEXED.slice().sort(), 'every control on screen is reached by a row, or by a row that reaches the card it sits in (' + JSON.stringify(out.unreached) + ')');
+  assert.equal(out.controls, 1020, 'controls on screen at boot (' + out.controls + ')');
 
   // ---- second pass: with a file open, every control the first pass could not see ----
   const fixture = require('./round590-opening.test.cjs');
@@ -153,9 +197,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(withFile.hidden, 567, 'and this many are still off screen (' + withFile.hidden + ')');
   assert.equal(withFile.container, 590, 'cards and fields (' + withFile.container + ')');
   assert.equal(withFile.value, 283, 'controls printing a value or a symbol (' + withFile.value + ')');
-  assert.equal(withFile.nolabel, 22, 'bare icons (' + withFile.nolabel + ')');
+  assert.equal(withFile.nolabel, 23, 'bare icons (' + withFile.nolabel + ')');
   assert.equal(withFile.total, 1873, 'the index with a file open (' + withFile.total + ')');
+  assert.deepEqual(withFile.unreached.slice().sort(), UNINDEXED.slice().sort(), 'and with a file open, every control on screen is reached by a row or by a row that reaches its card (' + JSON.stringify(withFile.unreached) + ')');
+  assert.equal(withFile.controls, 1514, 'controls on screen with a file open (' + withFile.controls + ')');
 
   assert.deepEqual(errors, []);
-  console.log('PASS every finder row that names a control answers to the words on that control (' + out.checked + ' checked at boot, ' + withFile.checked + ' with a file open and ' + withFile.selectOpts + ' select options, ' + STILL_UNFOUND.length + ' still to fix)');
+  console.log('PASS every finder row that names a control answers to the words on that control (' + out.checked + ' checked at boot, ' + withFile.checked + ' with a file open and ' + withFile.selectOpts + ' select options, ' + STILL_UNFOUND.length + ' still to fix), and every control on screen is reached by a row (' + out.controls + ' at boot, ' + withFile.controls + ' with a file open, ' + UNINDEXED.length + ' named as deliberately unindexed)');
 }).catch((e) => { console.error(e); process.exitCode = 1; });
