@@ -5637,6 +5637,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     window.vpWhyLink(player, "#switchCard431 [aria-disabled=\"true\"], #switchCard431 button:disabled", "switchStatus431");
     window.vpWhyLink(player, "#dwellCard432 [aria-disabled=\"true\"], #dwellCard432 button:disabled", "dwellStatus432");
   })();
+  // Round 8413: the transport's Play button, the one control left in the player's own cards that is shut with nothing
+  // open. It is the biggest button on the page and it said nothing about why.
+  (function () {
+    var card = document.getElementById("ctl-transport");
+    if (!card || !window.vpWhyCard) return;
+    window.vpWhyCard(card, "Load a video first.", "transport", "#playBtn");
+  })();
   // Round 8409: the notes card. The box and Add current time are shut only while nothing is open. Copy note, Clear
   // note, Times to moments and Copy note with link also wait for words, so their sentence follows the state: the
   // missing step first, then the box to type in. The box's own disabled state and its text are the whole condition,
