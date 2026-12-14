@@ -189,7 +189,9 @@ assert.ok(unguarded.length <= 71, 'round 7440: unguarded library toasts over the
   'toastUndo(T("Removed from Watch later") + " " + gr.rows.length',
   "toastUndo(T('Removed older history:')",
   "toastUndo(T('Removed quick opens:')",
-  "toastUndo(T('Unavailable videos removed:')",
+  // The removal count now picks its singular or plural form on the same line (round 9683), so the claim
+  // is the ternary rather than a bare T() call; the guard this file is about sits in front of it either way.
+  "toastUndo((n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))",
   "toastUndo(T('Extra copies removed:')",
   "toastUndo(T('Favourites removed:')",
   'toastUndo(T("Playing history in shuffled order: ")',
