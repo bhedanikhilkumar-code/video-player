@@ -1206,3 +1206,9 @@ time and was simply never in any lane's landing path. It costs what it costs, me
 scripts/ci-static.test.cjs alone (4.5 s on a fresh clone, so the first run is not the slow one), and the whole gate goes
 from 1.5 s to about 6 s. It needs no browser and no dependencies, it names the offending test file in its failure
 output, and PREPUSH_SKIP_STATIC=1 skips it for one run when a lane is mid-edit and knows why.
+
+9621: the calibration card needs two anchors and explained the shortfall with the sentence written for an empty
+transcript, so a person who had just opened a one-line file read "No subtitle lines yet. Open a file in the transcript
+reader above" and was sent to open a file that was already open. Three states now, one sentence each: empty keeps its
+row, one line says a line is open and that calibration compares two, two lines say nothing. Measured at 320 px in
+en / hi / gu: no overflow, the line is 86 px and three lines tall in all three.
