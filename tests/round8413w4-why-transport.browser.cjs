@@ -35,7 +35,7 @@ require('./round538-harness.cjs')(async ({ p }) => {
   // and 48 of them still say nothing about why. Each later round wires a card and lowers this number; the assertion
   // stops it going up in the meantime. The number may only ever be lowered by a round that wires more controls, and
   // when it reaches 0 this becomes an equality with 0 and the backlog is closed.
-  const RATCHET = 26;
+  const RATCHET = 24;
   console.log('  player cards: ' + sweep.total + ' controls, ' + sweep.disabled + ' disabled, ' + sweep.silent.length +
     ' without a reason (ratchet ' + RATCHET + ')');
   if (sweep.silent.length < RATCHET) console.log('  ' + (RATCHET - sweep.silent.length) + ' fewer than the ratchet: lower RATCHET to ' + sweep.silent.length + ' in the same commit as the fix');
