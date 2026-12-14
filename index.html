@@ -20305,7 +20305,22 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var mergedPlRaw7473 = JSON.stringify(merged7473);
         if (mergedPlRaw7473 !== raw7473) {
           localStorage.setItem(PL_KEY, mergedPlRaw7473);
-          playlists.length = 0; merged7473.forEach(function (p) { playlists.push(p); });
+          // Round 9316: this line used to empty playlists and refill it with the merge's own copies, so every
+          // object a handler was holding became detached - and the handlers that hold one are the Undos. Pressing
+          // Undo after Reverse order, Shuffle order, Duplicates removed, Remove watched, Keep the first N, Merge or
+          // Split then edited a copy nobody reads: the list and the store stayed as they were, and the note said
+          // "Playlist restored". The objects are kept now and updated in place, so a captured reference is still
+          // the playlist the app shows and saves. The merged content and order are unchanged.
+          var live9316 = {};
+          playlists.forEach(function (p) { if (p && typeof p.name === "string" && !(p.name in live9316)) live9316[p.name] = p; });
+          var next9316 = merged7473.map(function (m) {
+            var live = live9316[m.name];
+            if (!live) return m;
+            Object.keys(live).forEach(function (k) { if (!(k in m)) delete live[k]; });
+            Object.keys(m).forEach(function (k) { live[k] = m[k]; });
+            return live;
+          });
+          playlists.length = 0; next9316.forEach(function (p) { playlists.push(p); });
         }
         plBase7473 = plSnap7473();
         plFail7345 = false; return true;
