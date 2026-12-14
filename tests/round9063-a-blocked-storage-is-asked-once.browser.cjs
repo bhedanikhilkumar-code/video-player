@@ -25,6 +25,15 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
       configurable: true,
       get() { window.__realAccess9063++; throw new DOMException('blocked', 'SecurityError'); },
     });
+    // Round 9063b: collect every toast text from the first moment, so the assertion asks what the app said rather
+    // than what happens to be on screen when the test gets around to looking.
+    window.__toasts9063 = [];
+    (function poll() {
+      const t = document.getElementById('vpToast');
+      const s = t && t.querySelector('.vp-toast-text3391');
+      if (s) { const x = s.textContent; if (x && window.__toasts9063[window.__toasts9063.length - 1] !== x) window.__toasts9063.push(x); }
+      setTimeout(poll, 100);
+    })();
   });
 
   // A: storage refused. The app must notice once, keep playing, and still say the sentence.
@@ -46,13 +55,14 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   const played = await p.evaluate(() => { try { return { t: +lpVideo.currentTime.toFixed(2), paused: lpVideo.paused }; } catch (e) { return { err: String(e) }; } });
   assert.ok(played.t > 0.5 && played.paused === false, 'a refused storage does not stop playback (' + JSON.stringify(played) + ')');
 
-  await p.waitForFunction(() => /Could not save: browser storage is full or blocked/.test((function () {
-    const t = document.getElementById('vpToast');
-    const s = t && t.querySelector('.vp-toast-text3391');
-    return s ? s.textContent : '';
-  })()), null, { timeout: 15000 });
-  const said = await p.evaluate(lineText);
-  assert.match(said, /Your latest changes may be lost/, 'it still says once that changes will be lost (' + said + ')');
+  // Round 9063b: the sentence is shown about a second after boot and lasts six seconds. The steps above (loading a
+  // file and playing it) take longer than that, so waiting for it here read a toast the Low-end hint had already
+  // replaced, and the test timed out over a sentence the app had said correctly. The recorder has every toast text,
+  // so this asks what the app said and that it said it once.
+  const said = await p.evaluate(() => (window.__toasts9063 || []).filter(t => /Could not save: browser storage is full or blocked/.test(t)));
+  const all = await p.evaluate(() => window.__toasts9063 || []);
+  assert.equal(said.length, 1, 'it still says once that changes will be lost (' + JSON.stringify(all) + ')');
+  assert.match(said[0] || '', /Your latest changes may be lost/, 'and it is the full sentence (' + said[0] + ')');
 
   // B: storage allowed again. A setting saved now must survive a reload, so nothing carried over.
   const base = p.url();
