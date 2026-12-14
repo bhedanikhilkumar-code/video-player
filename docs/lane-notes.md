@@ -1734,3 +1734,13 @@ toggle. The four places that announce this state - the captions chip, the track 
 and the own-subtitle row's chip - now share `kind: "subtoggle"`, so the note on screen describes the state the chip is
 in. The own row's load note stays on screen until something replaces it, so its note behind a load note is a different
 question and the test checks the state there instead.
+
+## 6500 lines, 6000 loaded, nothing said
+
+The own-subtitle row keeps the first 6000 cues and dropped the rest in silence: a 6500-line file read "Subtitles
+loaded: x (6000 lines)" with 500 lines gone. The transcript reader, given the same file, says "Only the first 2000
+subtitle lines were loaded." - two surfaces, one file, one of them silent. The row now says the same fact in its own
+sentence, placed before the shape counts so the line reads as an explanation of the number above it, and a file under
+the cap says nothing. The caps themselves differ (2000 in the reader, 6000 in the row) and that is left alone: each is
+announced now, which is what was wrong. Fixture generated in the test rather than kept in the repo, since the point is
+its length.
