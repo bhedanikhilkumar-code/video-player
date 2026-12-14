@@ -53,7 +53,7 @@ require('./round538-harness.cjs')(async ({p,c,errors}) => {
         reachable: hit ? (hit === e || e.contains(hit)) : false,
         hitId: hit ? (hit.id || hit.className || hit.tagName).toString().slice(0, 24) : null };
     };
-    return { vw: innerWidth, vh: innerHeight, docSW: document.documentElement.scrollWidth,
+    return { vw: innerWidth, vh: innerHeight,
       shown: pill.classList.contains('show') && +getComputedStyle(pill).opacity > 0.05,
       pill: { l: Math.round(pb.left), r: Math.round(pb.right), t: Math.round(pb.top), b: Math.round(pb.bottom), w: Math.round(pb.width), h: Math.round(pb.height),
         sw: pill.scrollWidth, cw: pill.clientWidth, inView: inView(pb), overflows: pill.scrollWidth > pill.clientWidth + 1 },
@@ -79,7 +79,10 @@ require('./round538-harness.cjs')(async ({p,c,errors}) => {
   assert.ok(m.go.w >= 80, 'the label has room to be read (' + m.go.w + 'px wide)');
   assert.ok(m.off.reachable, 'the X is the thing under its own centre, so it can be tapped (' + m.off.hitId + ')');
   assert.ok(m.plus.reachable, '+10 is the thing under its own centre (' + m.plus.hitId + ')');
-  assert.equal(m.docSW, 160, 'and the page does not scroll sideways (' + m.docSW + ')');
+  // Round 8417 restatement: the pill's own right edge, not the document. documentElement.scrollWidth on this page is
+  // always wider than the screen because #featNav is a horizontal scroller and body has overflow-x: clip, so it never
+  // described the pill; the page-level claim belongs to round 8417 and is not repeated here.
+  assert.ok(m.pill.r <= m.vw, 'the pill ends inside the 160px screen (' + m.pill.l + '..' + m.pill.r + ' of ' + m.vw + ')');
   rows.push('160x284: pill ' + m.pill.w + 'x' + m.pill.h + ' at ' + m.pill.l + '..' + m.pill.r + ', content ' + m.pill.sw + ' in ' + m.pill.cw + ', label ' + m.go.w + 'x' + m.go.h + ' "' + m.go.text + '", +10 at ' + m.plus.l + '..' + m.plus.r + ', X at ' + m.off.l + '..' + m.off.r + ' reachable');
 
   // tapping the X from there still cancels
@@ -104,6 +107,7 @@ require('./round538-harness.cjs')(async ({p,c,errors}) => {
     assert.equal(x.pill.overflows, false, w + 'x' + h + ': nothing overflows the pill (' + x.pill.sw + ' in ' + x.pill.cw + ')');
     for (const part of [x.go, x.plus, x.off]) assert.ok(part.inView && part.inPill, w + 'x' + h + ': ' + part.id + ' is inside the pill and on screen (' + JSON.stringify(part) + ')');
     assert.ok(x.off.reachable, w + 'x' + h + ': the X is tappable (' + x.off.hitId + ')');
+    assert.ok(x.pill.r <= x.vw, w + 'x' + h + ': the pill ends inside the screen (' + x.pill.l + '..' + x.pill.r + ' of ' + x.vw + ')');
     rows.push(w + 'x' + h + ': pill ' + x.pill.w + 'x' + x.pill.h + ', X at ' + x.off.l + '..' + x.off.r + ', all inside');
   }
   assert.deepEqual((errors || []).filter(e => /error/i.test(String(e))), [], 'no page errors');

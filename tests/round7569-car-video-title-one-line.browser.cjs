@@ -3,6 +3,9 @@
 // With a video up one line is enough to know what is playing, and the controls keep their room.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({p,c,origin }) => {
+  // Round 8417 restatement: each control's and the title's own right edge, not the document. documentElement.scrollWidth
+  // on this page is always wider than the screen because #featNav is a horizontal scroller and body has overflow-x: clip,
+  // so it never described the car stage; the page-level claim belongs to round 8417 and is not repeated here.
   const dump = () => p.evaluate(() => {
     const ov = document.getElementById('vpCar287');
     const title = ov.querySelector('.car-title');
@@ -11,12 +14,13 @@ require('./round538-harness.cjs')(async ({p,c,origin }) => {
     ov.querySelectorAll('button, input').forEach((el) => {
       const b = el.getBoundingClientRect();
       if (!b.width || !b.height) return;
-      items.push({ id: el.id || el.className, top: Math.round(b.top), bottom: Math.round(b.bottom), inView: b.top >= 0 && b.bottom <= innerHeight });
+      items.push({ id: el.id || el.className, top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right), inView: b.top >= 0 && b.bottom <= innerHeight });
     });
-    return { vh: innerHeight, docOverflow: document.documentElement.scrollWidth - innerWidth,
+    return { vh: innerHeight, vw: innerWidth, titleR: Math.round(tr.right),
       titleLines: Math.round(tr.height / (parseFloat(getComputedStyle(title).lineHeight) || 20)),
       titleClamp: getComputedStyle(title).webkitLineClamp,
-      cut: items.filter((i) => !i.inView).map((i) => i.id + ' ' + i.top + '..' + i.bottom) };
+      cut: items.filter((i) => !i.inView).map((i) => i.id + ' ' + i.top + '..' + i.bottom),
+      cutSide: items.filter((i) => i.left < -0.5 || i.right > innerWidth + 0.5).map((i) => i.id + ' ' + i.left + '..' + i.right) };
   });
   for (const [w, h, lang, tag] of [[320, 568, 'hi', '320 Hindi'], [320, 568, 'gu', '320 Gujarati'], [390, 844, 'hi', '390 Hindi']]) {
     await p.setViewportSize({ width: w, height: h });
@@ -37,7 +41,8 @@ require('./round538-harness.cjs')(async ({p,c,origin }) => {
     const d = await dump();
     assert.ok(d.titleLines <= 1, `the title is one line with the video up at ${tag} (${d.titleLines} lines, clamp ${d.titleClamp})`);
     assert.deepEqual(d.cut, [], `every car-mode control is on screen with the video up at ${tag} (cut off: ${d.cut.join(', ')})`);
-    assert.equal(d.docOverflow, 0, `nothing overflows sideways at ${tag} (${d.docOverflow})`);
+    assert.deepEqual(d.cutSide, [], `every car-mode control ends inside the screen at ${tag} (past the edge: ${d.cutSide.join(', ')})`);
+    assert.ok(d.titleR <= d.vw, `the car-mode title ends inside the screen at ${tag} (${d.titleR} of ${d.vw})`);
     await p.evaluate(() => document.querySelector('#vpCar287 .car-exit').click());
     await p.waitForTimeout(300);
   }
