@@ -17168,7 +17168,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     lockVeil = document.createElement("div");
     lockVeil.className = "vp-lock-veil";
     lockVeil.setAttribute("role", "group");
-    lockVeil.setAttribute("aria-label", T("Touch locked") + ". " + T("hold to unlock"));
+    // Round 9608 (w2): the veil's label was built from two fragments, and the second one starts lowercase, so a
+    // screen reader heard "Touch locked. hold to unlock". The sentence already exists as one row; use it.
+    lockVeil.setAttribute("aria-label", T("Touch locked. Hold the lock to unlock."));
     var pill = document.createElement("div");
     pill.className = "vp-lock-pill";
     pill.setAttribute("role", "button");
