@@ -2278,3 +2278,10 @@ changes neither the page nor `theme` - it is the lab's preview selector, not the
 Where this stops, honestly: there are over a hundred visible controls across the expanded cards, and five have been
 driven through both halves. The rest need the same treatment, one at a time, and each needs its own reader for "the
 thing the setting claims to control" - which is the real work, not the clicking.
+
+Where the next batch should start, so it does not repeat the dead end: with every card expanded, there is still no
+control whose label matches accent, motion, calm, contrast, text size or font. Either those settings live behind a
+tab that has to be opened first, or their labels are worded differently. A matcher that scans the nearest label also
+matches the whole page when the control has no label, so bound the label's length or it returns the page's first
+button as a hit for every keyword. The four settings found by id - themeBtn, langBtn, musicModeBtn, simpleModeBtn,
+carBtn287 - are the ones that sit in the header, which is why they were reachable at all.
