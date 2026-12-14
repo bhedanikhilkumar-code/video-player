@@ -1888,3 +1888,21 @@ the same commit. The plural-to-singular case is the easy one to miss because the
 - Both new sentences render correctly at 320 px with big text on a Hindi page: the track row reads "सबटाइटल लोड हुई:
   round9681-hindi.vtt (3 लाइनें) कैप्शन बंद हैं. "सबटाइटल" चिप उन्हें फिर चालू करती है." in three lines, scrollWidth equal
   to clientWidth, no clipping.
+
+## Fetching main in this box
+
+A bare `git fetch origin` pulls every lane branch and does not return - two 30-second timeouts killed a landing
+mid-flight. Fetch main by name, which keeps the full history and returns in about a second:
+
+    git fetch origin +refs/heads/main:refs/remotes/origin/main
+
+`--depth 1` is the wrong shortcut: it can drop the objects `git merge-base --is-ancestor` and `git rev-list --parents`
+need, and the merge proof depends on those.
+
+This worktree is shallow at a boundary dated 2026-12-12, one line in `.git/shallow`, and it stays that way:
+`git fetch --unshallow origin` and the main-only variant each ran past 105 seconds before being killed, because the
+missing tail is expensive to pack. Do not spend slots retrying it. The failure direction is safe -
+`merge-base --is-ancestor` exits non-zero when history is missing, and non-zero is read as "not proven", never as
+"merged". If a proof ever needs one old commit, fetch that object alone with `git fetch origin <sha>`.
+
+Do not clone this repository for a scratch test: the history is large and a clone hit the two-minute bash limit.
