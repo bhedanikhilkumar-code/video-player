@@ -93115,10 +93115,3 @@ html.gal288 .lib-item > .chip {
 </script>
 </body>
           </html>
-
-REMOVED = r'''
-    function offDwell432() { dwellOn432 = false; cancelDwell432(); dwellFired432 = null; dwellMessage432 = null; paintDwell432(); }
-        cancelDwell432();dwellFired432=b;a.run();dwellMessage432=T("Chosen: {action}. Leave the button before choosing again.").replace('{action}',a.name());paintDwell432();
-      b.addEventListener('pointerleave',function(){if(dwellTarget432===b)cancelDwell432();if(dwellFired432===b)dwellFired432=null;});
-      b.addEventListener('click',function(){cancelDwell432();dwellFired432=b;if(a.ok()&&!dwellBlocked432()){a.run();dwellMessage432=T("Action chosen: {action}").replace('{action}',a.name());paintDwell432();}});
-'''
