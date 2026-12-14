@@ -2319,3 +2319,19 @@ Two things this batch taught that cost time to learn:
 - A palette query is not a finder gap until you have tried the row's own words. "easy read" found nothing and looked
   like a missing row; the row is called "Easier reading" and its aliases are "accessibility reading easier letters
   letter spacing word line height dyslexia legibility text comfortable" - searching "easier" lands on the control.
+
+## Seek step, the fourteenth setting, and the rows that land on a card
+
+Seek step passes both halves and is the cleanest measurement of the batch: clicking the 30s chip in `#dtSeekChips` sets
+`seekStep=30`, the pref survives a reload, and ArrowRight with a file open moves the playhead exactly 30.00 s (it was
+10.00 s before). The chips are the control, not a select.
+
+Two things to know before the next batch reaches for the palette:
+
+- Not every finder row lands on a control. "Speed" and "Caption size" both land focus on `BODY`: the row opens the
+  card, and the setting has to be driven from inside it. Driving `document.activeElement` after Enter works for rows
+  that focus a checkbox (`#a11yBig`, `#a11yHc`, `#a11yEasy`, `#a11yLow`, `#a11yCompact`, `#a11yTrans`, `#a11yTap`) and
+  fails silently for the ones that open a card - no error, no change, and a pref that stays at its default.
+- Grepping the finder table for a control's id is not how to prove a row is missing. "Double-tap skip" has no row
+  mentioning `#dtSeekChips`, and searching the palette for "double-tap" still finds "Double-tap seek". Search by the
+  words, not by the id, or the audit invents a gap for worker 5 to chase.
