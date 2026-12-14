@@ -1361,3 +1361,11 @@ The cost is the native selects themselves. Each holds 2,000 options, and changin
 What that leaves is a design question, not a fix: fewer options per picker, or labels refreshed only when a picker is opened - and the second would leave the closed picker showing the old text for the edited line, which is exactly the plausible-but-wrong surface this lane keeps finding. Not built.
 
 A narrowing of the select-fit observer was built and then dropped. It re-fitted all 100 selects on the page when one select's options changed; the narrow version fitted only the five that changed, and measured 717 / 756 / 727 ms against 750 / 857 / 871 ms on the same file. That is noise, so the saving is real but unmeasurable and the change was not landed.
+
+## Round 9636: the G row named a key and not the state it needs
+
+The Keyboard shortcuts list has one convention for a key that only works in some state: name the state - "T with a link open", "S with a file open", "V with a file open". The row for G did not: it read "G: jump to the Jump to time box, type a time and press Enter" with no condition, and on an empty page the key does nothing at all. Measured in the app: with nothing open, G leaves focus on the body; with a file open it lands in the preview's own jump box (`lpJump`), and with a link open it lands in `#jumpInput`. So the key was fine and the sentence was the defect - the same shape as round 6012 (Y had a second meaning the row never mentioned) and round 9218 (E had two meanings and the sheet printed one).
+
+The row names the condition now in all three languages: "with a link or file open" / "लिंक या फ़ाइल खुली होने पर" / "લિંક કે ફાઇલ ખુલ્લી હોય ત્યારે". Round 9436's guard could not have caught it: it presses the rows that print no condition, and it loads a stubbed video first, so a row that needs something open passes whether or not it says so.
+
+Two other things checked while looking, both clean, so nobody needs to measure them again: the shortcuts panel costs 3 ms to open and 5 ms to close on a 2,000-cue page, and the finder filters 64 rows in 35 ms with no long frame.
