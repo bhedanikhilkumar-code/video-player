@@ -1937,3 +1937,28 @@ Adopted from worker 7 via main: `git merge-base --is-ancestor <head> <merge>` is
 against origin/main, because the merge commit is the exact object being proved and it is always local - a shallow or
 lagging origin/main cannot make it answer wrong. Check each sha exists first (`git cat-file -e`), fetch that one sha if
 it does not, then ask the ancestry question.
+
+## Line count: how much taller Hindi and Gujarati make the same page
+
+Method: the same nine states as the overflow sweep, at 320 px with big text on, in English, Hindi and Gujarati. Every
+visible leaf element with text gets its line count from its own box (height divided by its computed line height) and is
+matched across languages by its position in the DOM, so the comparison is the same element in the same state, not two
+different pages. Data in /tmp/lines-{en,hi,gu}.json when the run was taken.
+
+Hindi against English:
+- 34 distinct elements grow, every one of them by exactly one line - no element in Hindi takes two extra lines.
+- Per state the page gets 12 to 28 lines taller (297 to 593 px): page 15 lines / 363 px, all details open 12 / 297,
+  player with a subtitle and a shift 27 / 593, captions off after a file replacement 27 / 593, reader with a file
+  27 / 590, finder open 27 / 590, shortcut sheet with a query 28 / 591, statistics 27 / 590.
+- Widest offenders, all +1 line: "You can also start at a set second" (+21 px), "Downloader (non-YouTube sites)" (+30),
+  "No subtitle file loaded." (+30), the MP3 quality hint (+27), "Help and FAQ" (+24), "Queue links as MP3 only" (+24).
+
+Gujarati against English:
+- 32 distinct elements grow, 34 extra lines in all, and one element carries three of them: the statistics panel's
+  "Sort by plays: off" chip becomes "સૌથી વધુ ચલાવેલા પહેલા: બંધ" - +3 lines and +60 px. It is the worst single
+  offender in either language.
+- Per state: page 15 lines / 387 px, finder 22 / 507, everything else 12 to 14 lines / 286 to 317 px.
+
+Limits, the same as the overflow sweep: leaf text elements only, the nine states reachable headlessly, no dialogs behind
+a file picker and no YouTube-only caption chips. A wrapped line inside a box that has room for it is not flagged - this
+counts lines, so it is the measure of the cost rather than a defect list.
