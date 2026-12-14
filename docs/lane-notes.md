@@ -1175,3 +1175,11 @@ already carries the pairing counter and the offset sentence, and a skip notice i
 wording is the transcript card's own rows, so the two cards say the same thing and no new translation was needed.
 Measured at 320 px with a one-bad-cue second file in en / hi / gu: no overflow (card scrollWidth - clientWidth 0), the
 note is 43 px tall and wraps to two lines in all three.
+
+9618: the offset sentence covered one direction only. 9613 named the offset when it pushed every line of the second
+file before the first file starts; a large positive offset pushes them all past the end of the transcript and the card
+went back to a bare counter over rows reading "No overlapping second line." - the same answer a person reads as a
+verdict on the file. The card now names the offset whichever way it moved the lines: "The offset of {o} seconds moves
+every line in the second file after the first file ends, so no line has a partner to overlap with." Measured at 320 px
+with the two fixtures in en / hi / gu: no overflow, the line is 86 / 86 / 64 px tall. A partial overlap still shows the
+counter, which the test pins in both directions.
