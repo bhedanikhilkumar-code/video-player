@@ -76116,7 +76116,9 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
         }
         return;
       }
-      var d = isFinite(vid.duration) ? vid.duration : 0;
+      // Round 8860: the dock's line showed "0:12 / 10:59" only when the element knew its duration; on a file whose
+      // length only the app knows it showed the name alone.
+      var d = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(vid) : null || 0;
       // A 60-character file name wrapped to three lines at 18px and pushed the frame's waveform row out of the
       // box, so the name is shortened in the middle - both ends still identify the file - and the full name
       // stays on the line as its title. The time always keeps its place at the end.
