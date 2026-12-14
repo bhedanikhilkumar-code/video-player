@@ -86908,9 +86908,9 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       ["Save a playlist as .m3u", "save playlist m3u extinf vlc kodi other players music importers export file", "#lhPlaylists"],
       ["Pop notes at their time", "note pop time reminder line shows itself watching remember marked part overlay", "#notePopBtn"],
       ["Moments tour", "moments tour play each saved moment automatically eight seconds revision recap hands free walk through", "#markTourBtn"],
-      ["Chapter previous and next", "chapter previous next local file jump boundary section skip forward back buttons", "#lpChPrev"],
+      ["Chapter previous and next", "chapter previous next local file jump boundary section skip forward back buttons previous chapter next chapter", "#lpChPrev"],
       ["Chapters from a typed list", "chapters paste typed list local file import bulk add 0:00 lines lecture", "#lpChPasteBox"],
-      ["Copy the chapter list", "copy chapters text list local file clipboard export description", "#lpChCopy"],
+      ["Copy the chapter list", "copy chapters text list local file clipboard export description copy the chapter list copy chapter list", "#lpChCopy"],
       ["Import an .m3u playlist", "import m3u m3u8 playlist file vlc kodi youtube music links back other phone import playlist", "#plImportBtn"],
       ["Portrait video rotate suggestion", "portrait video rotate suggestion upright tall phone video sideways auto detect turn 90 head tilt", "#lpRotSuggest"],
       ["Reason on a favourite", "favourite reason why note remember what it was for saved purpose favourites row pencil", "#favList"],
@@ -87067,7 +87067,11 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       ["Watching since in Watch stats", "watching since first day tracked start date how long using days counted stats", "#statsSince"],
       ["Weekend vs weekday in Watch stats", "weekend vs weekday watch stats saturday sunday compare average habit shape days", "#statsWend"],
       ["Daily average in Watch stats", "daily average watch stats per day ordinary typical habit mean minutes", "#statsAvg"],
-      ["Save picked files as a text file", "save picked selected local files list text file txt download keep note folder sizes names", "#lpTxtBtn"],
+      // Round 9105: these six file-player chips print their own words, and their rows carried only the feature name -
+      // "Save list as text file" against a row called "Save picked files as a text file". The words are read off the
+      // page by the second pass of tests/round9098, which is what found them: the first pass boots with no file open
+      // and counted these controls as off screen.
+      ["Save picked files as a text file", "save picked selected local files list text file txt download keep note folder sizes names save list as text file", "#lpTxtBtn"],
       ["Clear all of Continue watching", "clear all continue watching remove every half watched stale rotation reset positions undo wipe", "#contClearBtn"],
       ["Shuffle play Continue watching", "shuffle play continue watching resume unfinished random mix evening half watched start play", "#contShufBtn"],
       ["Favourite from the mini player", "favourite star mini player floating docked save like keep playing video bookmark heart", "#miniFav"],
@@ -87090,9 +87094,9 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       ["Only unwatched favourites", "only unwatched favourites filter hide watched finished starred list picking evening", "#favUnwBtn"],
       ["Total size of picked local files", "total size sum picked local files storage space how big batch folder MB GB", "#lpTotalLine"],
       ["Reset look and feel", "reset look feel theme accent card style text size contrast motion visual effects default appearance only", "#resetLookBtn"],
-      ["Sort picked files by date", "sort date newest oldest picked local files recent shot today camera roll order", "#lpDateBtn"],
-      ["Sort picked files by size", "sort size largest smallest picked local files big heavy clip order size", "#lpSizeBtn"],
-      ["Sort picked files A to Z", "sort picked selected local files alphabetically name order tidy folder track numbers", "#lpSortBtn"],
+      ["Sort picked files by date", "sort date newest oldest picked local files recent shot today camera roll order sort by date", "#lpDateBtn"],
+      ["Sort picked files by size", "sort size largest smallest picked local files big heavy clip order size sort by size", "#lpSizeBtn"],
+      ["Sort picked files A to Z", "sort picked selected local files alphabetically name order tidy folder track numbers sort a to z", "#lpSortBtn"],
       ["Copy the download queue", "copy download queue waiting batch links clipboard share move another device status", "#dlQCopyBtn"],
       ["Save a history day as a playlist", "save history day date heading as playlist keep themed evening replay named list", ".hist-day-p"],
       ["Shuffle play favourites", "shuffle play favourites random mix starred saved videos evening start play all", "#favShufBtn"],
