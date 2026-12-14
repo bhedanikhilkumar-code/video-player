@@ -74832,9 +74832,16 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // Round 9059: the error line was translated once, when the failure happened, so a switch mid-failure left it
     // in the old language while the chips, the status line, the queue and the recent list all moved.
     if (lastErrMsg) errEl.textContent = T(lastErrMsg);
-    if (!busy && box.hidden && !errEl.textContent) statusEl.textContent = qCameBack922
-      ? (qCameBack922 === 1 ? T("1 queued download came back and is waiting. Tap Start downloads.") : T("{n} queued downloads came back and are waiting. Tap Start downloads.").replace("{n}", qCameBack922))
-      : T(DEF_DL_STATUS);
+    // Round 927: the queue owns the status line while it runs (9061), but this pass wrote the default sentence over
+    // it whenever the formats box was closed - so switching language mid-batch replaced "Downloading 2 / 5" with the
+    // card's opening line and the person lost the only place the batch's position was shown. A running queue repaints
+    // its own line in the new language instead.
+    if (!busy && box.hidden && !errEl.textContent) {
+      if (typeof qRun !== "undefined" && qRun) queueLine9061();
+      else statusEl.textContent = qCameBack922
+        ? (qCameBack922 === 1 ? T("1 queued download came back and is waiting. Tap Start downloads.") : T("{n} queued downloads came back and are waiting. Tap Start downloads.").replace("{n}", qCameBack922))
+        : T(DEF_DL_STATUS);
+    }
     if (typeof Q !== "undefined") qRender();
     histRender();
   };
