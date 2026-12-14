@@ -46268,7 +46268,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // interval hopped 3 s at a time to the end of the file. Nothing is skipped while the app cannot hear it.
       if (vid.muted || vid.volume === 0) { silentSince = null; return; }
       if (vid.seeking) return;
-      var dur = isFinite(vid.duration) ? vid.duration : 0;
+      // Round 8869: skip silence's end guard asked the element, so on a file whose length only the app knows the hop
+      // had no end to stop at and could run past the last of the file.
+      var dur = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(vid) : null || 0;
       // Round 9378 (w2): a fixed 0.008 floor read a quiet listener's sound as silence - at volume 0.05 this file's
       // tone measures 0.0055, below the floor, so the app hopped through the tone as well as the pause - and a file
       // with no audio track, or one silent throughout, measures 0 so it raced to the end. Silence is judged against
