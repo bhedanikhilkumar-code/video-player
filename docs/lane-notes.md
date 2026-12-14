@@ -1257,3 +1257,10 @@ Two measurements from the same pass that found no defect and are worth keeping a
 reader caps at 2000 and says so both at load and at save ("Saved: big-edited.vtt - Only the first 2000 subtitle lines
 were loaded."), and every checkbox in Settings survives a reload; the boxes that do not are per-card options (handout
 join, clip audio, mix skip), which is what they are.
+
+9626: round 9614's rule, one card over. The companion-caption card for a local video has the other -600 to 600 offset
+field in the app, and its Reset chip was on screen and enabled at an offset of zero - a control that changes nothing -
+with the bare word "Reset" beside a number field. It now says "Reset offset" (the 9614 row, no new translation) and
+shows only while there is an offset to clear. Measured at 320 px in en and hi: hidden and unpainted at zero, visible and
+painted after -2, card overflow 0 once the click ripple has finished. That ripple is the reason the first version of the
+test failed: it measured the card 700 ms after the click, while the shared ripple span was still inside the chip.
