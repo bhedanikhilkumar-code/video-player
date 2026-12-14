@@ -1,3 +1,7 @@
+// Round 9618: the subject is unchanged - the goal line says "No watching" on a brand-new install where it
+// used to say "0 sec", and keeps the real time once there is watching - and the line's label moved in round
+// 9001, which named its own question ("Today's goal") and restated its own test but not this one. The two
+// assertions had been red on main since then on the prefix alone.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -29,10 +33,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const gu = await run('gu', empty, 0);
   assert.doesNotMatch(gu.goal, /0 \u0ab8\u0ac7\u0a95\u0a82\u0aa1/, 'Gujarati does not say 0 seconds, got "' + gu.goal + '"');
   const emptyEn = await run('en', empty, 0);
-  assert.match(emptyEn.goal, /^Today: No watching \/ 15 min \(0%\)/, 'a brand-new install says the same on the goal line, got "' + emptyEn.goal + '"');
+  assert.match(emptyEn.goal, /^Today's goal: No watching \/ 15 min \(0%\)/, 'a brand-new install says the same on the goal line, got "' + emptyEn.goal + '"');
   assert.doesNotMatch(emptyEn.wgoal, /0 sec/, 'the weekly goal line does not say 0 sec, got "' + emptyEn.wgoal + '"');
   assert.match(emptyEn.wgoal, /No watching \/ 5 hr \(0%\)/, 'it says no watching against the weekly goal, got "' + emptyEn.wgoal + '"');
   const watched = await run('en', { [dk(now)]: 1200 }, 1200);
-  assert.match(watched.goal, /^Today: 20 min \/ 15 min \(100%\)/, 'a day with watching keeps its time, got "' + watched.goal + '"');
+  assert.match(watched.goal, /^Today's goal: 20 min \/ 15 min \(100%\)/, 'a day with watching keeps its time, got "' + watched.goal + '"');
   assert.doesNotMatch(watched.goal, /No watching/, 'and does not say no watching');
 });
