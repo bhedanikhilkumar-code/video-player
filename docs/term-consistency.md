@@ -1,5 +1,45 @@
 # Term consistency in the Hindi and Gujarati strings
 
+## The decision, and why
+
+One word per term, decided by Main, with the reason beside it so the next person does not re-derive it:
+
+- **volume = वॉल्यूम / વોલ્યુમ**, and **sound = आवाज़ / અવાજ**. This is the direction that matters: the two controls
+  stop sharing a word. वॉल्यूम is what Hindi Android and Google's own Hindi interface use for a volume control,
+  and आवाज़ is the ordinary word for sound in general. Gujarati the same way, and સાઉન્ડ must not carry "mono".
+- **speed = गति / ગતિ.** गति was already the majority (68 of 107 labels) and is the ordinary word. स्पीड stays only
+  where the string names a speed value in a technical readout and गति would be wrong; 22 such keys are listed at
+  the end of this section.
+- **balance = संतुलन / સંતુલન.** બૅલેન્સ is a transliteration with nothing to recommend it over the Hindi word.
+
+### What the round changed, in counts
+
+Measured on the 11,890-key table before and after the change, counting words replaced in short labels (English of
+four words or fewer) plus, for speed, the sentences too:
+
+| term | language | words replaced | entries touched |
+| --- | --- | --- | --- |
+| volume (आवाज़ -> वॉल्यूम, અવાજ -> વોલ્યુમ) | hi / gu | 39 / 37 | 76 |
+| volume spelling (વૉલ્યુમ -> વોલ્યુમ) | gu | 2 | 2 |
+| speed (स्पीड -> गति, સ્પીડ -> ગતિ) | hi / gu | 82 / 77 | see below |
+| balance (बैलेंस -> संतुलन, બૅલેન્સ -> સંતુલન) | hi / gu | 4 / 4 | 8 |
+| mono (साउंड -> आवाज़, સાઉન્ડ -> અવાજ) | hi / gu | 3 / 3 | 6 |
+
+125 entries in the table changed in total. The guards that own the table pass after the change: the key-coverage
+guard (4,892 literal keys) and the English-phrases guard (12,010 rows).
+
+### What was deliberately left, and where it is listed
+
+- Sentences longer than four English words keep आवाज़ for volume, because inside a sentence आवाज़ is often the
+  sound being described rather than the control ("ripples follow the volume you set"), and a word-for-word
+  replacement there would be wrong. Those are the second pass, and they need a reader of the language, not a count.
+- The 22 speed keys that name a value keep स्पीड / સ્પીડ, as decided: `Speed {n}x`, `{n}x speed`, `Speed back to {n}x`,
+  `Playlist speed: {n}x`, `Rush speed set to {n}x`, `Start speed: {m}` and their neighbours.
+- At 320 px with a 19 px root font the two Hindi chips for "Volume up" and "Volume down" grew from two lines to
+  three, because वॉल्यूम is longer than आवाज़. The same row in Gujarati already had a three-line chip before the
+  change, and no element in either language overflows its row at that size.
+
+
 Built mechanically from the translation table, not by reading the translations. Every English key in the
 table was paired with its Hindi and Gujarati rows; the table was read out of the source at commit
 `73d1e69` and holds 11890 keys.
