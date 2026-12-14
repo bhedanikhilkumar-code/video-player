@@ -2285,3 +2285,37 @@ tab that has to be opened first, or their labels are worded differently. A match
 matches the whole page when the control has no label, so bound the label's length or it returns the page's first
 button as a hit for every keyword. The four settings found by id - themeBtn, langBtn, musicModeBtn, simpleModeBtn,
 carBtn287 - are the ones that sit in the header, which is why they were reachable at all.
+
+## Settings audit, second batch: the finder is how you reach them
+
+Thirteen settings now driven through both halves, with zero failures on either. The first batch found the header
+controls by id; the rest were reached the way a person would, by searching the command palette and pressing Enter,
+which lands focus on the control itself.
+
+| setting | control | what it claims to control | after reload |
+| --- | --- | --- | --- |
+| theme | `#themeBtn` | body background rgb(244,241,239) -> rgb(19,16,18) | still dark |
+| language | `#langBtn` | `<html lang>` en -> hi, label cycle | still hi |
+| music mode | `#musicModeBtn` | body class `music-mode` | still on |
+| simple mode | `#simpleModeBtn` | body class `simple-mode` | still on |
+| calm motion | palette "Calm motion" -> `#calm...` | html class `calm-motion` | still on |
+| high contrast | palette -> `#a11yHc` | html class `high-contrast` | still on |
+| larger text | palette -> `#a11yBig` | html class `big-text` | still on |
+| accent | palette "App color" -> colour chip | `data-accent="blue"`, `--teal` #3a8a77 -> #2f6fd0 | still blue |
+| compact lists | palette -> `#a11yCompact` | html class `compact-lists` | still on |
+| reduce transparency | palette -> `#a11yTrans` | html class `low-trans` | still on |
+| big tap targets | palette -> `#a11yTap` | html class `big-tap` | still on |
+| easier reading | palette "easier reading" -> `#a11yEasy` | html class `easy-read` | still on |
+| low-end mode | palette "low-end" -> `#a11yLow` | html class `low-fx` | still on |
+
+Car mode is the fourteenth, and it is session-only by design: an overlay with a screen wake lock in a local flag, and
+its label promises nothing about persistence.
+
+Two things this batch taught that cost time to learn:
+
+- Each setting needs its own reader for "the thing it claims to control". My first pass read `body` font-size for
+  larger text and `--accent` for the accent colour and got "no effect" both times; the app uses an `html` class
+  (`big-text`) and a `data-accent` attribute with a `--teal` variable. The setting was fine, the reader was wrong.
+- A palette query is not a finder gap until you have tried the row's own words. "easy read" found nothing and looked
+  like a missing row; the row is called "Easier reading" and its aliases are "accessibility reading easier letters
+  letter spacing word line height dyslexia legibility text comfortable" - searching "easier" lands on the control.
