@@ -6727,6 +6727,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
      the reader had just emptied and would not appear for the third video saved in the same session. */
   var libWriteRefused8851 = false;
   function saveLib() { var ok = saveLibInner(); libWriteRefused8851 = (ok === false); if (ok) { try { document.dispatchEvent(new Event("vp-lib-change")); } catch (e) {} } return ok; }
+  // Round 9305: the downloader's recent list lives outside this closure, writes its own store, and then offers Undo.
+  // Its undo had no way to tell this path its write had been refused, so the note said "Recent downloads restored"
+  // over a restore the device never took - the list showed it and the next open showed it undone, which is exactly
+  // what 8851 fixed for the library's own undos. This setter lets that undo read the write's result the same way.
+  window.__vpUndoWriteRefused8851 = function (v) { libWriteRefused8851 = !!v; };
   function findIn(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return i; return -1; }
   function titleFor(id) {
     var cnT480 = customName480(id); if (cnT480) return cnT480;
@@ -75005,7 +75010,14 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     try { localStorage.removeItem(HK); gone8245 = localStorage.getItem(HK) === null; } catch (eG8245) { gone8245 = false; }
     histRender();
     if (!gone8245) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW8245) {} return; }
-    if (snap) window.vpToastUndo(T("Recent downloads cleared"), function () { try { localStorage.setItem(HK, snap); } catch (e) {} histRender(); }, T("Recent downloads restored"));
+    if (snap) window.vpToastUndo(T("Recent downloads cleared"), function () {
+      // Round 9305: the undo checks that the restore reached the device, so a refused write cannot leave the note
+      // claiming the list came back. The toast helper turns a refused write into its own failure sentence.
+      var back9305 = false;
+      try { localStorage.setItem(HK, snap); back9305 = localStorage.getItem(HK) !== null; } catch (e9305) { back9305 = false; }
+      if (typeof window.__vpUndoWriteRefused8851 === "function") window.__vpUndoWriteRefused8851(!back9305);
+      histRender();
+    }, T("Recent downloads restored"));
   });
   histRender();
   // Round 204 fix: the default status line was captured at load time, so on a page opened in
