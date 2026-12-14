@@ -62263,6 +62263,26 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       $("circuitNext421").textContent = T("Next circuit loop"); $("circuitNext421").disabled = !active;
       $("circuitClear421").textContent = T("Clear"); $("circuitClear421").disabled = active || !rows.length;
     }
+
+    // Round 8429: the circuit card's four controls say why they are off. They are off in the same idle state for three
+    // different reasons - nothing to start or clear yet, no saved loop to add, or a circuit already running and holding
+    // the draft - so the sentence is a function of the control and the card's state rather than one line for the card.
+    // One declaration per control: the reason line is keyed by the reason key, so controls with different sentences
+    // cannot share a key without the first one's words landing on all of them.
+    function circuitWhy(id, idle) {
+      window.vpWhyCard(card, function () {
+        if (active) return id === "circuitNext421" ? "" : "Stop the circuit first.";
+        return idle();
+      }, "circuit-" + id, "#" + id);
+    }
+    circuitWhy("circuitAdd421", function () {
+      if (rows.length >= 12) return "A circuit holds 12 loops at most.";
+      if (!(practiceLoops[curId] || []).length) return "Save a loop for this item first.";
+      return "Add a loop first.";
+    });
+    circuitWhy("circuitGo421", function () { return "Add a loop first."; });
+    circuitWhy("circuitNext421", function () { return "Start the circuit first."; });
+    circuitWhy("circuitClear421", function () { return "Add a loop first."; });
     $("circuitAdd421").addEventListener("click", function () {
       var lp = picker.value !== "" && (practiceLoops[curId] || [])[Number(picker.value)];
       if (!lp || active || rows.length >= 12) return;
