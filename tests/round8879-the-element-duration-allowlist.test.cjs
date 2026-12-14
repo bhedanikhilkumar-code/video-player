@@ -76,3 +76,23 @@ test('every read of the element own duration is one of the argued ones', () => {
     assert.equal((found.get(text) || []).length, count, 'expected ' + count + ' of "' + text.slice(0, 60) + '" (' + why + '), found ' + JSON.stringify(found.get(text) || []));
   }
 });
+
+// Round 8886: the local player's forty forward chips read the element's duration as a clamp -
+// Math.min(v.duration || 0, (v.currentTime || 0) + N). Infinity is the identity of that clamp, so the press moves by N
+// and the element clamps at the real end itself; with no media loaded duration is NaN, and "|| 0" then leaves the
+// playhead at 0 where it already was. Converting them would change nothing a person can see, so they are argued by
+// name instead, and this list fails when a forward chip reads the element without an argument being written for it.
+const FORWARD_CLAMP_CHIPS = ['lpFwd10Btn', 'lpFwd5Btn', 'lpFwd15Btn', 'lpFwd20Btn', 'lpFwd60Btn', 'lpFwd3Btn', 'lpFwd2Btn', 'lpFwd25Btn', 'lpFwd45Btn', 'lpFwd90Btn', 'lpFwd120Btn', 'lpFwd40Btn', 'lpFwd35Btn', 'lpFwd50Btn', 'lpFwd75Btn', 'lpFwd150Btn', 'lpFwd180Btn', 'lpFwd240Btn', 'lpFwd300Btn', 'lpFwd600Btn', 'lpFwd360Btn', 'lpFwd420Btn', 'lpFwd480Btn', 'lpFwd540Btn', 'lpFwd660Btn', 'lpFwd720Btn', 'lpFwd780Btn', 'lpFwd840Btn', 'lpFwd900Btn', 'lpFwd960Btn', 'lpFwd1200Btn', 'lpFwd1500Btn', 'lpFwd1800Btn', 'lpFwd2400Btn', 'lpFwd3000Btn', 'lpFwd3600Btn', 'lpFwd4200Btn', 'lpFwd4800Btn', 'lpFwd5400Btn', 'lpFwd6000Btn'];
+
+test('every forward chip that clamps with the element duration is named here', () => {
+  const lines = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').split('\n');
+  const found = new Set();
+  for (const l of lines) {
+    const t = l.trim();
+    if (t.startsWith('//') || t.startsWith('*')) continue;
+    if (!/v[.]duration/.test(t)) continue;
+    const m = /\$\("(lp(?:Fw|Back|Bk)[A-Za-z0-9]*)"\)/.exec(t);
+    if (m) found.add(m[1]);
+  }
+  assert.deepEqual([...found].sort(), FORWARD_CLAMP_CHIPS.slice().sort(), 'forward chips reading the element duration: ' + JSON.stringify([...found].sort()));
+});
