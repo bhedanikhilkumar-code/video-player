@@ -17,30 +17,36 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       return o;
     });
   };
-  const day = (text, pct) => 'Today: ' + text + ' / 15 min (' + pct + '%)';
+  // The line is labelled "Today's goal" on the card and on the strip (index.html:24545 and :31736);
+  // this helper said "Today:", which no line has said since the goal line took its own label.
+  const day = (text, pct) => "Today's goal: " + text + ' / 15 min (' + pct + '%)';
   const week = (text, pct) => 'This week: ' + text + ' / 3 hr (' + pct + '%)';
 
-  // Round 7518: 890 s against a 15 min goal printed "15 min / 15 min (99%)" - two equal figures with
-  // a percentage that denied it - and 899.6 s printed "(100%)" without "Goal reached!" or the streak.
+  // Round 7518 asked for figures and share that agree, and it was written when the formatter rounded:
+  // 890 s printed "15 min / 15 min" and the round made the share 100% and the day reached. Round 9043
+  // floors the minutes now, and round 8528 states the rule that follows from it: the share is the
+  // seconds actually watched, floored (goalPct8528), so one second short of a 15 min goal reads
+  // "14 min / 15 min (99%)" and is not reached. 899.6 s is that day. The property this test protects
+  // is unchanged - 100% and "Goal reached" always arrive together - so it pins the floored line now.
   const thin = await run(899.6, { goalMin: 15 });
-  assert.ok(thin.goalStatus.startsWith(day('15 min', 100)), 'the printed figures are equal so the share is 100%, got ' + JSON.stringify(thin.goalStatus));
-  assert.match(thin.goalStatus, /Goal reached!/, '100% of the goal says it was reached, got ' + JSON.stringify(thin.goalStatus));
-  assert.match(thin.goalStatus, /1 day streak/, 'and the day counts toward the streak it prints, got ' + JSON.stringify(thin.goalStatus));
+  assert.ok(thin.goalStatus.startsWith(day('14 min', 99)), '899.6 s floors to 14 min of 15, so 99%, got ' + JSON.stringify(thin.goalStatus));
+  assert.doesNotMatch(thin.goalStatus, /Goal reached!/, 'one second short of the goal is not reached, got ' + JSON.stringify(thin.goalStatus));
+  assert.doesNotMatch(thin.goalStatus, /day streak/, 'and the day does not count toward the streak, got ' + JSON.stringify(thin.goalStatus));
 
   const near = await run(890, { goalMin: 15 });
-  assert.ok(near.goalStatus.startsWith(day('15 min', 100)), '890 s prints 15 min, so it is 100%, got ' + JSON.stringify(near.goalStatus));
-  assert.match(near.goalStatus, /Goal reached!/, 'got ' + JSON.stringify(near.goalStatus));
+  assert.ok(near.goalStatus.startsWith(day('14 min', 98)), '890 s floors to 14 min of 15, so 98%, got ' + JSON.stringify(near.goalStatus));
+  assert.doesNotMatch(near.goalStatus, /Goal reached!/, 'got ' + JSON.stringify(near.goalStatus));
 
   // Under the printed figure the line still says what it shows.
   const under = await run(855, { goalMin: 15 });
-  assert.ok(under.goalStatus.startsWith(day('14 min', 93)), '855 s prints 14 min of 15, so 93%, got ' + JSON.stringify(under.goalStatus));
+  assert.ok(under.goalStatus.startsWith(day('14 min', 95)), '855 s is 14 min of 15, so 95%, got ' + JSON.stringify(under.goalStatus));
   assert.doesNotMatch(under.goalStatus, /Goal reached!/, 'and it was not reached, got ' + JSON.stringify(under.goalStatus));
   assert.doesNotMatch(under.goalStatus, /day streak/, 'nor does it count a streak day, got ' + JSON.stringify(under.goalStatus));
 
   // The weekly line follows the same rule: 10790 s prints 3 hr of a 3 hr goal.
   const weekly = await run(10790, { weekGoalMin: 180 });
-  assert.ok(weekly.wgoalStatus.startsWith(week('3 hr', 100)), 'the week prints 3 hr of 3 hr, so 100%, got ' + JSON.stringify(weekly.wgoalStatus));
-  assert.match(weekly.wgoalStatus, /Goal reached!/, 'got ' + JSON.stringify(weekly.wgoalStatus));
+  assert.ok(weekly.wgoalStatus.startsWith(week('2 hr 59 min', 99)), '10790 s floors to 2 hr 59 min of 3 hr, so 99%, got ' + JSON.stringify(weekly.wgoalStatus));
+  assert.doesNotMatch(weekly.wgoalStatus, /Goal reached!/, 'and the week is not reached either, got ' + JSON.stringify(weekly.wgoalStatus));
   const weeklyUnder = await run(10760, { weekGoalMin: 180 });
   assert.ok(weeklyUnder.wgoalStatus.startsWith(week('2 hr 59 min', 99)), '10760 s prints 2 hr 59 min of 3 hr, so 99%, got ' + JSON.stringify(weeklyUnder.wgoalStatus));
   assert.doesNotMatch(weeklyUnder.wgoalStatus, /Goal reached!/, 'got ' + JSON.stringify(weeklyUnder.wgoalStatus));
