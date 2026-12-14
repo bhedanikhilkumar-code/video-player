@@ -28399,8 +28399,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         if (!id || seen[id] || lib.queue.length >= 50) { skipped++; return; }
         seen[id] = 1; lib.queue.push({ id: id, title: titleFor(id) }); added++; fetchTitle(id);
       });
-      if (added) { var okLib7445_7 = saveLib(); renderLib(); box.value = left.join("\n"); if (okLib7445_7 !== false) toast(T("Added ") + added + T(" to the queue.")); }
-      msg.textContent = T("Added ") + added + T(" to the queue.") + (skipped ? " " + skipped + T(" skipped (not a YouTube link, already queued, or queue full).") : "") + (left.length && added ? " " + left.length + " " + T("links kept in the box - make room in the queue and add again.") : "");
+      if (added) { var okLib7445_7 = saveLib(); renderLib(); box.value = left.join("\n"); if (okLib7445_7 !== false) toast(T("Added {n} to the queue.").replace("{n}", added)); }
+      msg.textContent = T("Added {n} to the queue.").replace("{n}", added) + (skipped ? " " + skipped + T(" skipped (not a YouTube link, already queued, or queue full).") : "") + (left.length && added ? " " + left.length + " " + T("links kept in the box - make room in the queue and add again.") : "");
     });
     // Same list, but read from a .txt file picked on this device (nothing is uploaded).
     var fb = $("queueTxtImportBtn"), fi = $("queueTxtFile");
