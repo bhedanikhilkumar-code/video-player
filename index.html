@@ -76375,7 +76375,9 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     });
     vid.addEventListener("timeupdate", function () {
       if (!lp.fade) { fadeZone285 = false; return; }
-      var dur = isFinite(vid.duration) ? vid.duration : 0;
+      // Round 8866: the fade-out near the end of a file asked the element, and isFinite(Infinity) is false, so on a
+      // file whose length only the app knows the fade never armed at all.
+      var dur = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(vid) : null || 0;
       if (!dur || vid.paused || vid.seeking) return;
       var left = dur - vid.currentTime;
       var g = outGain285(); if (!g || !window.__lpCtx) return;
