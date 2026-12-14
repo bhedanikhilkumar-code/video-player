@@ -130,6 +130,9 @@ if [ -n "$COMMIT" ]; then
   fi
   say "ok commit: every changed file is in $COMMIT"
 fi
+if [ -z "$COMMIT" ]; then
+  say "WARNING: no --commit given - this run is not tied to a commit, so a file the commit does not carry can pass here"
+fi
 
 {
   git diff --name-only origin/main
