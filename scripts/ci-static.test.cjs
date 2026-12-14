@@ -112,3 +112,61 @@ test('a tests/*.cjs that nothing requires is a test, and it must be named .test.
   // once the storage lane had classified the store it was failing on. The list is empty now, and it is an
   // assertion rather than a comment so a fourth invisible test cannot appear without turning this red.
 });
+
+test('every store the code writes is cleared by Reset to default or named with a reason', () => {
+  // Round 9661 (w2): this rule lived only inside a browser test (round 9193), which meant it ran when
+  // somebody remembered to sweep - and by round 9660 main was red on it with two stores nobody had noticed:
+  // the per-file position memory the reset walked past, and a download record it should leave alone. The
+  // rule is a read of index.html, so it belongs here, where the prepush gate runs it on every merge for a
+  // few milliseconds. The browser half of round 9193 stays where it is: pressing Reset and checking what
+  // survives needs a page.
+  function resetList() {
+    let found = new Set();
+    const re = /(?:var|const|let)\s+KEYS\s*=\s*\[/g;
+    let m;
+    while ((m = re.exec(html))) {
+      const end = html.indexOf('];', m.index + m[0].length);
+      const body = html.slice(m.index + m[0].length, end);
+      const keys = new Set((body.match(/"(vp-[A-Za-z0-9._-]+)"/g) || []).map((s) => s.slice(1, -1)));
+      if (keys.has('vp-prefs.v1') && keys.has('vp-favsort.v1')) found = keys;
+    }
+    return found;
+  }
+  function writtenKeys() {
+    const out = new Set();
+    let m;
+    const re1 = /localStorage\.setItem\(\s*"(vp-[A-Za-z0-9._-]+)"/g;
+    while ((m = re1.exec(html))) out.add(m[1]);
+    const re2 = /(?:var|const|let)\s+(?:KEY|LK|PK)\s*=\s*"(vp-[A-Za-z0-9._-]+)"/g;
+    while ((m = re2.exec(html))) out.add(m[1]);
+    return out;
+  }
+  // Content and transient stores: clearing them would destroy something the reader made, or the value is
+  // not a choice at all. One reason each, because a bare name here is how the last six got missed.
+  const KEPT = {
+    'vp-library.v1': 'content: favourites, watch later, history and playlists',
+    'vp-activity.v1': 'content: the activity log',
+    'vp-archive388.v1': 'content: archived items',
+    'vp-stats.v1': 'content: watch statistics',
+    'vp-recall.v1': 'content: spaced-repetition state',
+    'vp-rate.v1': 'content: the ratings the reader gave',
+    'vp-saved-searches.v1': 'content: searches they saved',
+    'vp-media-shelf346.v1': 'content: the media shelf',
+    'vp-tips.v1': 'content: which tips were shown',
+    'vp-tour.v1': 'transient: the tour was already taken',
+    'vp-goal-cheer.v1': 'transient: a one-off cheer already shown',
+    'vp-later-nudge.v1': 'transient: a one-off nudge already shown',
+    'vp-lang-offer.v1': 'transient: the language offer was answered',
+    'vp-offline-told.v1': 'transient: a one-off notice already shown',
+    'vp-a2hs.v1': 'transient: the add-to-home-screen hint was dismissed',
+    'vp-nowplaying.v1': 'transient: a per-tab token, not a choice',
+    'vp-dl-req.v1': 'derived: which download request produced which file, written again by the next download'
+  };
+  const reset = resetList();
+  const written = writtenKeys();
+  assert.ok(reset.size > 50, 'the reset list was found (' + reset.size + ' keys)');
+  const uncovered = [...written].filter((k) => !reset.has(k) && !KEPT[k]).sort();
+  assert.deepEqual(uncovered, [], 'every store the code writes is cleared by the reset or named with a reason');
+  const stale = Object.keys(KEPT).filter((k) => !written.has(k));
+  assert.deepEqual(stale, [], 'no exemption is left behind by code that moved');
+});
