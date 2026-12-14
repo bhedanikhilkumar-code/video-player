@@ -85527,7 +85527,9 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // is showing - the chip is the state - so the row and the chip agree and the pick reads as flipping a
     // known state. The row keeps its name for merging with the Features row that shares it, and the
     // descriptive words move to the keywords so "leave full screen" still finds it.
-    out.push({ label: T("Collapse or expand all sections"), group: "Actions", key: "act:secAllBtn", run: click("secAllBtn") });
+    // Round 9098: this row carried no searchable words at all, so the chip's own label - "Collapse all" -
+    // found nothing while the row for the same control sat in the index under a longer name.
+    out.push({ label: T("Collapse or expand all sections"), kw: "collapse all expand all sections fold open close every section tidy list shorten page", group: "Actions", key: "act:secAllBtn", run: click("secAllBtn") });
     var inst = document.getElementById("installBtn");
     if (inst && !inst.hidden) out.push({ label: T("Install app"), group: "Actions", key: "act:installBtn", run: click("installBtn") });
     out.push({ label: T("Back to top"), group: "Actions", key: "act:backTop", run: function () { window.scrollTo({ top: 0, behavior: window.vpReducedMotion() ? "auto" : "smooth" }); } });
@@ -88161,6 +88163,9 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       d.className = "vp-pal-item";
       d.id = "vpPalItem" + i;
       d.setAttribute("role", "option");
+      // Round 9098: the row carries the key it was built from, so a test can ask which control a row
+      // reaches without clicking it. No visible change; tests/round9098 reads it.
+      if (it.key) d.setAttribute("data-key", it.key);
       // Round 9087: only the hidden pin points to the reason, not the whole group.
       if (it.hiddenPin8992) d.setAttribute("aria-describedby", "vpPalHiddenPinWhy");
       var sp = document.createElement("span");
