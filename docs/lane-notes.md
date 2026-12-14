@@ -1247,3 +1247,13 @@ reload calls across 172 browser tests were running on that default, so any of th
 like a bug in whatever it was testing. The harness now gives reload the same 60 seconds its own boot() gives the same
 navigation, once, instead of 172 files each needing to know. Lesson: when a test fails before its first assertion, read
 what it was waiting for and how long it was allowed to wait - a flaky-looking failure is usually a number.
+
+Re-run of this lane's own recent tests on ba1f7c5, one at a time, because the browser suite is not run wholesale by
+anything: 9614, 9615, 9616, 9617, 9618, 9621, 9622, 9623, 9624 all PASS, and so do the older ones this lane's rounds
+touched - 9509, 9510, 9512, 9519, 9520, 9521, 9522, 9523 - plus the loader's 9229 and 9234. 9519 was the one red test,
+and it was red for a timeout rather than a behaviour (round 9625).
+
+Two measurements from the same pass that found no defect and are worth keeping as numbers: with a 2100-line file the
+reader caps at 2000 and says so both at load and at save ("Saved: big-edited.vtt - Only the first 2000 subtitle lines
+were loaded."), and every checkbox in Settings survives a reload; the boxes that do not are per-card options (handout
+join, clip audio, mix skip), which is what they are.
