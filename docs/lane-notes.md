@@ -2017,3 +2017,20 @@ A store filled to the last byte cannot show a lost-update defect when the destro
 ## Clear all notes: the note and the write it describes
 
 Round 9322 is the same rule one step earlier than a lost video: the notes were deleted, saved without reading the result, and "All notes cleared" went up over a write the device refused - so the screen said the notes were gone, the store still had them, and a reload brought them back under that note. The chip now reads its save: a refusal puts the notes back and says "Could not save. Device storage may be full.", and the Undo hands its own save's result to the shared refused-write flag so "Notes restored" cannot sit over a refusal either. Two claims, one write, both now ask it.
+
+## Line count inside the caption surfaces: clean
+
+Measured the same way as the page sweep, but on the two surfaces this lane owns: the transcript reader card and the
+subtitles card, with a local file playing, a subtitle loaded with a -5 s shift, an own subtitle file loaded and a reader
+file open - 49 visible text elements each, at 320 px with big text, in English, Hindi and Gujarati.
+
+No element in either card is taller than its siblings by more than a line, and nothing overflows: every element's
+scrollWidth equals its clientWidth in all three languages. The tallest things in the reader are its hint paragraph and
+the mismatch sentence (4 to 5 lines, 106 to 132 px); in the subtitles card they are the "both save chips write the same
+cues" hint and the subtitles-only-when-the-video-has-them hint (3 to 4 lines, 79 to 106 px). Every chip in the card is
+two lines and 48 px tall in all three languages, with one exception of one line: the own-subtitle size chip is 3 lines
+(58 px English, 62 Hindi, 68 Gujarati) because it carries the size word at the end.
+
+The one place English is the taller language: the reader's hint paragraph is 5 lines in English (132 px) against 4 in
+Hindi and Gujarati (106 px), because the English sentence is the longer one. Worth knowing before anyone treats the
+Hindi +1 line pattern as universal - it is not, on this surface it goes the other way for that string.
