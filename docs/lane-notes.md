@@ -2354,3 +2354,15 @@ stashing the index.html change and running it: it fails with "a local file opens
 passes with the fix. Its header states what it cannot measure: the embedded player's half needs a real iframe, and the
 app ignores messages whose source is not the player, so what is pinned for that path is the shared getter rather than
 a live postMessage.
+
+## Subtitle size, and the caption size that belongs to the player
+
+Subtitle size is the sixteenth setting through both halves and the only one of the two size settings that can be
+measured without a player: Insert cycles the stored index 1 -> 2 -> 0, the subtitle overlay's font-size follows
+14px -> 18px -> 11px, and after a reload with the same file and subtitle it comes back at 0 and 11px. Passes.
+
+Caption size (`#ccSizeBtn307`) is not the same setting and does not fail the same test. Its own toast says "Turn CC on
+first - the size applies to the captions", and its code sends `setOption(["captions","fontSize", ...])` to the embedded
+player. Its claim is the embedded captions, so a local subtitle staying put is correct behaviour, not a defect - the
+local one is subtitle size above. Recording it so nobody later reads "caption size did not change the local subtitles"
+as a finding.
