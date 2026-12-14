@@ -46920,6 +46920,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   });
   (function(){
     var v=$('lpVideo'),anchor=$('lpPickRow');if(!v||!anchor)return;
+    // Round 8888: the clip editor's guards asked the element for the length, so on a file whose length only the app
+    // knows every clip action answered "Choose a local video first." with the video loaded, and a typed time past the
+    // real end was accepted. They ask the published reader now; the editor's layout and its recording are untouched.
+    function clipLen8888() { return (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(v) : ((isFinite(v.duration) && v.duration > 0) ? v.duration : null); }
     var box=document.createElement('details');box.className='lp-workbench';box.id='clipCut277';
     box.innerHTML='<summary></summary><p class="hint" data-i="Cut the part between two marked points of the playing local file into its own WebM video. Recording runs in real time; keep this tab open. Local files only; nothing is uploaded."></p><div class="row" style="flex-wrap:wrap"><button type="button" class="chip" id="clipA277"></button><button type="button" class="chip" id="clipB277"></button><button type="button" class="chip" id="clipGo277" data-i="Save clip"></button><button type="button" class="chip" id="clipCancel277" data-i="Cancel" hidden></button><button type="button" class="chip" id="clipStop7610" data-i="Stop and keep" hidden></button><a class="chip" id="clipSave277" download="clip.webm" data-i="Save clip" hidden></a><a class="chip" id="clipCap277" download="clip.vtt" data-i="Save clip captions" hidden></a><button type="button" class="chip" id="clipWatchGo588" data-i="Watch clip" hidden></button><input type="text" class="note-box" id="clipAT277" size="7" placeholder="0:00" inputmode="text" style="width:7em"><input type="text" class="note-box" id="clipBT277" size="7" placeholder="0:30" inputmode="text" style="width:7em"><label class="hint" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="clipAudio277"><span data-i="Clip: audio only"></span></label><label class="hint" style="display:inline-flex;gap:6px;align-items:center"><span data-i="Clip format"></span><select id="clipFmt586" aria-label="Clip format"><option value="webm">WebM</option><option value="mp4">MP4</option></select></label><label class="hint" style="display:inline-flex;gap:6px;align-items:center"><span data-i="Clip size"></span><select id="clipRes587" aria-label="Clip size"><option value="0" data-i="Original">Original</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option><option value="240">240p</option></select></label></div><div class="row" style="flex-wrap:wrap"><button type="button" class="chip" id="clipAddB585" data-i="Add range to batch"></button><button type="button" class="chip" id="clipBatchGo585" data-i="Record batch"></button><label class="hint" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="clipMerge586"><span data-i="Merge batch into one clip"></span></label></div><details class="mark-paste" id="clipTypedBox586"><summary data-i="Add typed ranges"></summary><p class="hint" data-i="One range per line, like 0:10 - 0:20."></p><textarea class="note-box" id="clipTypedTa586" rows="3" style="width:100%" aria-label="Add typed ranges"></textarea><div class="row"><button type="button" class="chip" id="clipTypedAdd586" data-i="Add these ranges"></button></div></details><ul id="clipBatchList585"></ul><div class="row" style="flex-wrap:wrap" id="clipBatchOut585"></div><div id="clipWatchBox588"></div><p class="hint" id="clipState277" role="status"></p>';
     anchor.after(box);
@@ -47042,7 +47046,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     addB.addEventListener('click',function(){
       if(batchBusy)return;
-      if(!v.currentSrc||!isFinite(v.duration)){state.textContent=T('Choose a local video first.');return;}
+      if(!v.currentSrc||!clipLen8888()){state.textContent=T('Choose a local video first.');return;}
       if(tA==null||tB==null||tB<=tA){state.textContent=T('Set both ends of the clip first.');return;}
       if(tB-tA>600){state.textContent=T('The clip can be at most 10 minutes.');return;}
       if(batch.length>=10){state.textContent=T('The batch can hold at most 10 ranges.');return;}
@@ -47053,7 +47057,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // without two times are ignored; unusable ranges are counted and skipped.
     $('clipTypedAdd586').addEventListener('click',function(){
       if(batchBusy)return;
-      if(!v.currentSrc||!isFinite(v.duration)||v.duration<=0){state.textContent=T('Choose a local video first.');return;}
+      if(!v.currentSrc||!clipLen8888()){state.textContent=T('Choose a local video first.');return;}
       var ta=$('clipTypedTa586'),added=0,skipped=0;
       ta.value.split('\n').forEach(function(line){
         // A leading list marker ("1. ", "2) ") is numbering, not a time - drop it
@@ -47065,7 +47069,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if(!nums||nums.length<2)return;
         var a0=window.vpParseTime?window.vpParseTime(nums[0]):NaN,b0=window.vpParseTime?window.vpParseTime(nums[1]):NaN;
         if(!isFinite(a0)||!isFinite(b0)||b0<=a0||b0-a0>600||b0>v.duration+0.5||batch.length>=10){skipped++;return;}
-        batch.push({a:a0,b:Math.min(b0,v.duration),audio:!!$('clipAudio277').checked});added++;
+        batch.push({a:a0,b:Math.min(b0,clipLen8888()||b0),audio:!!$('clipAudio277').checked});added++;
       });
       if(added)ta.value='';
       state.textContent=added?T('Added {n} ranges to the batch.').replace('{n}',added)+(skipped?' '+T('{n} skipped (outside the file, too long, or batch full).').replace('{n}',skipped):''):T('No usable ranges in the list. One range per line, like 0:10 - 0:20, inside this file and at most 10 minutes each.');
@@ -47111,7 +47115,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if(batchBusy)return;
       if(rec){state.textContent=T('Wait for the current clip to finish first.');return;}
       if(!batch.length){state.textContent=T('Add range to batch')+'.';return;}
-      if(!v.currentSrc||!isFinite(v.duration)||v.duration<=0){state.textContent=T('Choose a local video first.');return;}
+      if(!v.currentSrc||!clipLen8888()){state.textContent=T('Choose a local video first.');return;}
       if(typeof capF!=='function'||typeof MediaRecorder==='undefined'){state.textContent=T('Recording is not supported in this browser.');return;}
       batchBusy=true;clearSave();batchOut.textContent='';batchUrls.forEach(function(u){try{URL.revokeObjectURL(u);}catch(e){}});batchUrls=[];
       go.disabled=true;addB.disabled=true;batchGo.disabled=true;cancel.hidden=false;
@@ -47147,9 +47151,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       };
       next();
     });
-    a.addEventListener('click',function(){if(!v.currentSrc||!isFinite(v.duration)){state.textContent=T('Choose a local video first.');return;}tA=v.currentTime;paint();});
-    b.addEventListener('click',function(){if(!v.currentSrc||!isFinite(v.duration)){state.textContent=T('Choose a local video first.');return;}tB=v.currentTime;paint();});
-    [['clipAT277',function(t){tA=t;}],['clipBT277',function(t){tB=t;}]].forEach(function(pair){var el=$(pair[0]);el.addEventListener('change',function(){var raw=el.value.trim();if(!raw){pair[1](null);paint();return;}var t=typeof window.vpParseTime==='function'?window.vpParseTime(raw):NaN;if(!isFinite(t)||t<0||!isFinite(v.duration)||t>v.duration){state.textContent=T('Type a time like 1:23, inside the file.');paint();return;}pair[1](t);state.textContent='';paint();});});
+    a.addEventListener('click',function(){if(!v.currentSrc||!clipLen8888()){state.textContent=T('Choose a local video first.');return;}tA=v.currentTime;paint();});
+    b.addEventListener('click',function(){if(!v.currentSrc||!clipLen8888()){state.textContent=T('Choose a local video first.');return;}tB=v.currentTime;paint();});
+    [['clipAT277',function(t){tA=t;}],['clipBT277',function(t){tB=t;}]].forEach(function(pair){var el=$(pair[0]);el.addEventListener('change',function(){var raw=el.value.trim();if(!raw){pair[1](null);paint();return;}var t=typeof window.vpParseTime==='function'?window.vpParseTime(raw):NaN;if(!isFinite(t)||t<0||!clipLen8888()||t>clipLen8888()){state.textContent=T('Type a time like 1:23, inside the file.');paint();return;}pair[1](t);state.textContent='';paint();});});
     cancel.addEventListener('click',function(){var r=rec;stopRec();restoreRate();chunks=[];if(r){try{r.stop();}catch(e){}}state.textContent=T('Clip cancelled.');});
     // Round 7610: stop keeps what has been captured. Cancel still throws it away, so the two are not the
     // same promise: this one says how much it kept, in the same line the reader is already watching.
@@ -47163,7 +47167,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     v.addEventListener('loadstart',function(){var r=rec;stopRec();savedRate=null;if(r){try{r.stop();}catch(e){}}chunks=[];tA=tB=null;clearSave();batchBusy=false;addB.disabled=false;batchGo.disabled=false;batch.length=0;batchUrls.forEach(function(u){try{URL.revokeObjectURL(u);}catch(e){}});batchUrls=[];batchOut.textContent='';state.textContent='';paint();});
     go.addEventListener('click',function(){
-      if(!v.currentSrc||!isFinite(v.duration)||v.duration<=0){state.textContent=T('Choose a local video first.');return;}
+      if(!v.currentSrc||!clipLen8888()){state.textContent=T('Choose a local video first.');return;}
       if(tA==null||tB==null||tB<=tA){state.textContent=T('Set both ends of the clip first.');return;}
       if(tB-tA>600){state.textContent=T('The clip can be at most 10 minutes.');return;}
       if(typeof capF!=='function'||typeof MediaRecorder==='undefined'){state.textContent=T('Recording is not supported in this browser.');return;}
