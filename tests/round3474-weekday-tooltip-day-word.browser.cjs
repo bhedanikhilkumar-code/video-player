@@ -1,3 +1,9 @@
+// Round 9616: the comment above this fixture said "one Wednesday" and the code never seeded one - the loop
+// only fills Mondays and Tuesdays - so the assertion that a weekday tracked once says "1 day" had nothing
+// to read. It passed while today was a Tuesday (today's own 10 minutes gave Wednesday nothing, but the
+// loop's 40-day window reached back far enough that some week had one), and it fails on a Monday, when the
+// seeded window lands 6 Mondays and 5 Tuesdays and no weekday has a single day. The Wednesday is seeded
+// explicitly now, the most recent one before today, so the singular case exists whatever day the sweep runs.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -9,6 +15,9 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     if (d.getDay() === 1 || d.getDay() === 2) days[dk(d)] = 3600;
   }
   days[dk(now)] = 600;
+  // The singular case: the most recent Wednesday strictly before today, tracked once.
+  const wed = new Date(now.getTime()); wed.setDate(wed.getDate() - ((wed.getDay() + 7 - 3) % 7 || 7));
+  days[dk(wed)] = 600;
   const run = async (lang) => {
     await p.evaluate((s) => {
       localStorage.setItem('vp-stats.v1', JSON.stringify({ total: 20000, plays: 6, firstDay: Object.keys(s.days).sort()[0], videos: { aaaaaaaaaaa: { secs: 20000, plays: 6, title: 'A' } }, days: s.days, hours: { 21: 20000 } }));
