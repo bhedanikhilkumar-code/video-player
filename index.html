@@ -75656,6 +75656,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     qRetryRender();
     if (typeof qClearFinRender === "function") qClearFinRender();
     if (typeof qCopyRender === "function") qCopyRender();
+    // Round 9311: the Save as text file chip beside Copy list was painted once at load and again on a language pass,
+    // but never from the queue's own render - so at load the queue was empty, the chip was hidden, and it stayed
+    // hidden however many links were queued. The feature was unreachable unless the person happened to switch
+    // language. Copy list was wired in here; this is the same call it needed.
+    if (typeof qTxtRender === "function") qTxtRender();
     qSave922();
   }
   // Round 922: the queue lived only in memory, so a reload - or a phone dropping the tab - lost every item
