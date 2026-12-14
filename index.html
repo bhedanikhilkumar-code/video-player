@@ -87709,6 +87709,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         if (it.group === "Pinned" && shown.some(function (s8992) { return s8992.group === "Pinned" && s8992.hiddenPin8992; })) {
           var subP8992 = document.createElement("span");
           subP8992.className = "vp-pal-grpsub";
+          subP8992.id = "vpPalHiddenPinWhy";
           subP8992.textContent = T("Simple mode hides this - the pin is kept.");
           g.appendChild(subP8992);
         } else if (it.group === "Features") {
@@ -87729,6 +87730,8 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       d.className = "vp-pal-item";
       d.id = "vpPalItem" + i;
       d.setAttribute("role", "option");
+      // Round 9087: only the hidden pin points to the reason, not the whole group.
+      if (it.hiddenPin8992) d.setAttribute("aria-describedby", "vpPalHiddenPinWhy");
       var sp = document.createElement("span");
       sp.textContent = it.label;
       d.appendChild(sp);
