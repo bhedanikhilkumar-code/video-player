@@ -56585,8 +56585,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     function geom() { var br = bar.getBoundingClientRect(), wr = wrap.getBoundingClientRect(); return { left: br.left - wr.left, top: br.top - wr.top, width: br.width, height: br.height }; }
     function cl(f) { return Math.min(1, Math.max(0, f)); }
+    // Round 8859: the A/B bar asked the element how long the file is. On a file whose length only the app knows the
+    // element answers Infinity, and Infinity is not a refusal here, it is arithmetic: the band came out one pixel
+    // wide at the left edge, both handles were placed at 0, the end handle announced an infinite maximum, and a drop
+    // at 15% of the bar was multiplied by Infinity and then clamped to the far end of the loop. The loop itself was
+    // set the whole time, because Set A and Set B have asked the app's reader since 8813. It asks that reader now.
+    function loopBarLen8859() {
+      if (typeof window.__vpFileLen8849 === "function") return window.__vpFileLen8849(vid);
+      return (isFinite(vid.duration) && vid.duration > 0) ? vid.duration : null;
+    }
     function paint() {
-      var dur = vid.duration || 0;
+      var dur = loopBarLen8859() || 0;
       if (!(dur > 0) || curA === null) { band.hidden = true; hA.hidden = true; hB.hidden = true; aMark.hidden = true; return; }
       var g = geom(); if (!(g.width > 0)) { band.hidden = true; hA.hidden = true; hB.hidden = true; aMark.hidden = true; return; }
       var fa = cl(curA / dur);
@@ -56620,7 +56629,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     };
     function fracOf(e) { var br = bar.getBoundingClientRect(); return br.width > 0 ? cl((e.clientX - br.left) / br.width) : 0; }
     function apply(which, t) {
-      var dur = vid.duration || 0; if (!(dur > 0) || curA === null || curB === null) return;
+      var dur = loopBarLen8859() || 0; if (!(dur > 0) || curA === null || curB === null) return;
       var gap = 0.5, lim = Math.max(0, dur - 0.05), a = curA, b = curB, back = vid.currentTime;
       if (which === "a") { var na = Math.min(Math.max(0, t), b - gap); if (Math.abs(na - a) < 0.004) return; a = na; }
       else { var nb = Math.max(Math.min(lim, t), a + gap); if (Math.abs(nb - b) < 0.004) return; b = nb; }
@@ -56637,13 +56646,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     var drag = null;
     function down(which, e) {
-      if (!(vid.duration > 0) || curA === null || curB === null) return;
+      var len8859 = loopBarLen8859() || 0;
+      if (!(len8859 > 0) || curA === null || curB === null) return;
       e.preventDefault(); e.stopPropagation();
       drag = which;
       try { (which === "a" ? hA : hB).setPointerCapture(e.pointerId); } catch (err) {}
-      apply(which, fracOf(e) * vid.duration);
+      apply(which, fracOf(e) * len8859);
     }
-    function move(e) { if (!drag) return; e.preventDefault(); apply(drag, fracOf(e) * vid.duration); }
+    function move(e) { if (!drag) return; e.preventDefault(); apply(drag, fracOf(e) * (loopBarLen8859() || 0)); }
     function up() { if (!drag) return; drag = null; paint(); }
     [[hA, "a"], [hB, "b"]].forEach(function (pair) {
       var h = pair[0], w = pair[1];
@@ -56660,6 +56670,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         apply(w, cur + d);
       });
     });
+    // Round 8859: a loop restored from storage is on the card before the length arrives, so the bar follows the
+    // length the moment the app learns it instead of staying wrong until the next loop change.
+    window.__vpLoopPaint8859 = paint;
     window.addEventListener("resize", paint);
     paint();
     if (window.__vpWnew283) window.__vpWnew283("Drag the loop handles on the waveform", "#lpLoopBox");
@@ -78001,6 +78014,8 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     // Round 8858: the chapter marks and the "now in chapter" outline are drawn from the file's length, so they
     // follow it when the app learns it instead of staying absent until the next chapter render.
     if (typeof window.__vpChapLenKnown8858 === "function") window.__vpChapLenKnown8858();
+    // Round 8859: the loop card's A/B bar is drawn from the same length, so it follows it too.
+    if (typeof window.__vpLoopPaint8859 === "function") window.__vpLoopPaint8859();
   }
   function applyPendingRestore8812() {
     if (!vid) return;
