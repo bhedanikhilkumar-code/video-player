@@ -4931,6 +4931,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Skipped ": ["छोड़े ", "છોડ્યા "],
    " YouTube link(s) (not downloadable).": [" YouTube लिंक (डाउनलोड नहीं हो सकते).", " YouTube લિંક (ડાઉનલોડ નથી થઈ શકતી)."],
    "Skipped {n} YouTube link(s) (not downloadable).": ["{n} YouTube लिंक (डाउनलोड नहीं हो सकते) छोड़े.", "{n} YouTube લિંક (ડાઉનલોડ નથી થઈ શકતી) છોડી."],
+   // Round 9312b: nothing added is a state, and the refused count with its singular.
+   "Nothing was added. Skipped {n} YouTube link(s) (not downloadable).": ["कुछ नहीं जोड़ा गया. {n} YouTube लिंक (डाउनलोड नहीं हो सकते) छोड़े.", "કંઈ ઉમેરાયું નથી. {n} YouTube લિંક (ડાઉનલોડ થઈ શકતી નથી) છોડી."],
+   "Nothing was added. Skipped 1 YouTube link (not downloadable).": ["कुछ नहीं जोड़ा गया. 1 YouTube लिंक (डाउनलोड नहीं हो सकता) छोड़ा.", "કંઈ ઉમેરાયું નથી. 1 YouTube લિંક (ડાઉનલોડ થઈ શકતી નથી) છોડી."],
    // Round 9312a: the state that was printed as a zero count, and its singular.
    "All {failed} downloads failed.": ["सभी {failed} डाउनलोड विफल हुए.", "બધા {failed} ડાઉનલોડ નિષ્ફળ થયા."],
    "The download failed.": ["डाउनलोड विफल हुआ.", "ડાઉનલોડ નિષ્ફળ થયું."],
@@ -75943,8 +75946,14 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     // Gujarati put it elsewhere, so "Skipped 3 YouTube link(s)" read as "छोड़े 3 YouTube लिंक" and "Added 3 to the
     // queue" as "जोड़े गए 3 कतार में". Each sentence is now one row with {n} where the count goes, and the row decides
     // where that is in its own language.
-    if (skipped && added) toast(T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped));
-    if (!qRun) statusEl.textContent = T("Added {n} to the queue.").replace("{n}", added) + (skipped ? " " + T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped) : "");
+    // Round 9312b: when every pasted link was refused the line said "Added 0 to the queue." - a number that tells
+    // a person nothing they cannot see, and one that drags a plural with it in Hindi and Gujarati. Nothing added is
+    // a state, so it is named as one, and it goes to a toast because the queue takes the status line in the same
+    // tick whenever anything is added. The refused count is the news, so it stays, with a singular sentence of its
+    // own - "Skipped 1 YouTube link(s)" is not what a person should have to read.
+    if (!added && skipped) toast(T(skipped === 1 ? "Nothing was added. Skipped 1 YouTube link (not downloadable)." : "Nothing was added. Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped));
+    else if (skipped && added) toast(T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped));
+    if (!qRun && added) statusEl.textContent = T("Added {n} to the queue.").replace("{n}", added) + (skipped ? " " + T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped) : "");
     // Round 8875: queue the whole batch before painting; starting it already paints the running row.
     if (added) { if (!qNext()) qRender(); warm(); }
   });
