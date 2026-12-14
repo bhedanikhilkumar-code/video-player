@@ -38591,7 +38591,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // YouTube answers a missing video with a 404 that still carries a small grey 120x90 picture, so an
   // image that loads is not proof: a real thumbnail is at least 320 wide (medium) or 480 wide (high).
   function check(id){return probe('https://i.ytimg.com/vi/'+id+'/mqdefault.jpg?vpc='+Date.now(),320).then(function(a){if(a==='ok')return 'ok';if(a==='timeout')return 'unknown';return probe('https://i.ytimg.com/vi/'+id+'/hqdefault.jpg?vpc='+Date.now(),480).then(function(b){return b==='ok'?'ok':b==='bad'?'dead':'unknown';});});}
-  function run(){if(busy)return;var list=gather();if(!list.length){setDv(T('Nothing saved to check yet.'));return;}
+  function run(){if(busy)return;var list=gather();if(!list.length){setDv(T('Nothing saved to check yet - save a video first.'));return;}
     busy=true;found=[];$('dvGo').disabled=true;$('dvRows').textContent='';setDv(T('Checking')+' 0/'+list.length);
     check('dQw4w9WgXcQ').then(function(r){if(r!=='ok'){busy=false;$('dvGo').disabled=false;setDv(T('Could not reach YouTube pictures - check your connection and try again.'));return;}
       var i=0,fin=0,unk=0;function next(){if(i>=list.length)return Promise.resolve();var v=list[i++];return check(v.id).then(function(s){fin++;if(s==='dead')found.push(v);if(s==='unknown')unk++;setDv(T('Checking')+' '+fin+'/'+list.length);return next();});}
@@ -38603,7 +38603,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (okLib7440_5 !== false) toastUndo((n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n,function(){lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;playlists.splice(0,playlists.length);snap.playlists.forEach(function(p){playlists.push(p);});qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;saveLib();savePlaylists();renderLib();renderPlaylists();},T('Lists restored'));}
   function paint(after){card.querySelector('summary').textContent=T('Unavailable video check');card.querySelector('.r239-desc').textContent=T('Finds saved videos that were deleted, made private or blocked, using their thumbnails.');$('dvGo').textContent=T('Check now');
     var box=$('dvRows');box.textContent='';
-    if(!busy&&!after&&(dvCount||!$('dvMsg').textContent))setDv(gather().length+' '+(gather().length===1?T('saved video to check'):T('saved videos to check')),true);
+    // Round 9313: with nothing saved this line read "0 saved videos to check" - a zero where a state belongs.
+    // The card already had the sentence for the state (run() says it when Check now finds nothing), and that
+    // sentence carries the next step, so the line uses the same one. dvCount stays true: this is still the line
+    // a language pass may repaint.
+    if(!busy&&!after&&(dvCount||!$('dvMsg').textContent)){var dvN9313=gather().length;setDv(dvN9313?(dvN9313+' '+(dvN9313===1?T('saved video to check'):T('saved videos to check'))):T('Nothing saved to check yet - save a video first.'),true);}
     if(after&&!found.length&&doneMsg){setDv(doneMsg);return;}
     if(found.length){setDv(found.length+' '+(found.length===1?T('looks unavailable:'):T('look unavailable:')));
       found.forEach(function(v){var p=document.createElement('p');p.className='hint';p.style.margin='4px 0';p.textContent=(v.title||v.id)+' - '+v.where.map(function(w){return T(w);}).join(', ');box.appendChild(p);});
