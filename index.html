@@ -61985,7 +61985,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var style = document.createElement("style"); style.textContent = '.interval-grid419{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.interval-grid419 label{display:grid;gap:5px;min-width:0;font-size:.85rem}.interval-grid419 input{width:100%;min-width:0}#ivError419:empty{display:none}/* Round 3383: the caption is .85rem and the card input rule makes the field inherit it, so these four inputs sat at 13.6px and the Larger text setting never reached them - the class raised every other input to 16px and this card rule won. With the setting on they follow it, captions included. */html.big-text #intervalCard419 .interval-grid419 label{font-size:1rem}html.big-text #intervalCard419 .interval-grid419 input{font-size:1rem}'; document.head.appendChild(style);
     var go = $("ivGo419"), skip = $("ivSkip419"), reset = $("ivReset419"), face = $("ivFace419"), stage = $("ivStage419"), progress = $("ivProgress419");
     var inputs = [$("ivWork419"), $("ivRest419"), $("ivPrepare419"), $("ivRounds419")];
-    var plan = null, running = false, base = 0, began = 0, timer = null, index = -1, audio = null, totalRounds = 0;
+    var plan = null, running = false, base = 0, began = 0, timer = null, index = -1, audio = null, totalRounds = 0, lastComplete = false;
     function elapsed() { return base + (running ? Math.max(0, Date.now() - began) : 0); }
     // Round 9483 (w2): the interval face printed minutes and seconds with no hour field, so a one-hour interval
     // read "60:00" while the countdown timer in the next card read "1:00:00" for the same span. It follows the
@@ -62001,6 +62001,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var spent = elapsed(), next = -1, total = plan ? plan[plan.length - 1].end : 0;
       if (plan) { next = 0; while (next < plan.length && spent >= plan[next].end) next++; }
       var complete = !!plan && next === plan.length;
+      lastComplete = complete;
       if (complete && running) { base = total; running = false; stopTick(); }
       if (next !== index) { if (index >= 0 && !silent) cue(complete); index = next; }
       var text = !plan ? T("Ready") : complete ? T("Intervals complete") : T(plan[index].kind) + (plan[index].round ? " · " + T("Round") + " " + plan[index].round + " / " + totalRounds : "");
@@ -62021,6 +62022,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if ($("ivError419").textContent) $("ivError419").textContent = T("Use whole seconds: exercise 5-3600, rest 0-3600, prepare 0-60, rounds 1-99.");
       tick(true);
     }
+
+    // Round 8428: Skip and Reset are off until Start has built a plan, and Skip is off again once every round is done.
+    // The card already says "Ready" and "Intervals complete" on its stage line, so the reasons use those words.
+    window.vpWhyCard(card, function (c) {
+      if (c.id === "ivSkip419" && lastComplete) return "Intervals complete - press Start to run them again.";
+      return "Press Start first.";
+    }, "interval-idle", "#ivSkip419, #ivReset419");
     go.addEventListener("click", function () {
       if (running) { base = elapsed(); running = false; stopTick(); tick(true); return; }
       if (!plan || index === plan.length) {
