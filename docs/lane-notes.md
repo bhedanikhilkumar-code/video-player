@@ -771,3 +771,20 @@ where they exist, transliterated where Hindi has no settled word, and reused fro
 | Sperner | स्पर्नर | સ્પર્નર |
 | incomparable | अतुलनीय | અતુલનીય |
 | isolated | अलग | એકલું |
+
+Terms added in batch 5 (the atom-coatom incidence graph). Transliterated where Hindi has no settled word.
+
+| English | Hindi | Gujarati |
+| --- | --- | --- |
+| bridge | ब्रिज | બ્રિજ |
+| nonbridge edge | गैर-ब्रिज किनारा | બિન-બ્રિજ કિનાર |
+| articulation | आर्टिक्युलेशन | આર્ટિક્યુલેશન |
+| cut copy | कट प्रति | કટ નકલ |
+| incident edges | आपतित किनारे | આપત કિનાર |
+| cycle rank | चक्र रैंक | ચક્ર રેન્ક |
+| cyclic / acyclic | चक्रीय / अचक्रीय | ચક્રીય / અચક્રીય |
+| forest | फ़ॉरेस्ट | ફોરેસ્ટ |
+| loop | लूप | લૂપ |
+| perfect match | पूरा मिलान | પૂરી મેચિંગ |
+| shortfall | कमी | ઘટ |
+| balanced / imbalance | संतुलित / असंतुलन | સંતુલિત / અસંતુલન |
