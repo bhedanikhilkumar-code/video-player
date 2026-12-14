@@ -75519,6 +75519,23 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // ---- Download queue ----
   var Q = [], qRun = false, qSeq = 0, qEl = $("dlQ"), qWrap = $("dlQWrap"), batchResults8873 = new Map();
   function links(txt) { return ((txt || "").match(/https?:\/\/[^\s,]+/gi) || []).filter(function (v, i, a) { return a.indexOf(v) === i; }); }
+  // Round 9309: the two doors disagreed about what a link is. The info button prepends https:// when the scheme is
+  // missing, so "example.com/a.mp4" works one button away, while Queue links refused it as though nothing had been
+  // pasted. The bulk path now reads a link the way the info path does - same prepend, same URL check - and keeps
+  // only what passes it, so text that genuinely holds no link still gets the no-links sentence.
+  function linkCandidates9309(txt) {
+    var out = [], seen = {};
+    (txt || "").split(/[\s,]+/).forEach(function (tok) {
+      if (!tok) return;
+      var u = tok;
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      var ok = false;
+      try { var pu = new URL(u); ok = (pu.protocol === "http:" || pu.protocol === "https:") && pu.hostname.indexOf(".") > 0 && !/\s/.test(u); } catch (e) { ok = false; }
+      if (!ok || seen[u]) return;
+      seen[u] = 1; out.push(u);
+    });
+    return out;
+  }
   urlIn.addEventListener("paste", function (e) {
     var t = e.clipboardData && e.clipboardData.getData("text"); if (!t || !/\s/.test(t.trim())) return;
     e.preventDefault(); t = t.replace(/\s+/g, " ").trim();
@@ -75817,7 +75834,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     if (snap.length - Q.length > 0) window.vpToastUndo(T("Download queue cleared"), function () { Q = snap; qRender(); }, T("Download queue restored"));
   });
   $("dlQAllBtn").addEventListener("click", function () {
-    showErr(""); var ls = links(urlIn.value), kind = $("dlBulkMp3").checked ? "mp3" : "video", added = 0, skipped = 0;
+    showErr(""); var ls = linkCandidates9309(urlIn.value), kind = $("dlBulkMp3").checked ? "mp3" : "video", added = 0, skipped = 0;
     // Round 9308: one sentence answered two faults. An empty box and a box full of text with no link in it
     // both got "Paste one or more links first", which tells the second person to do what they already did.
     // The empty box keeps that sentence; text that holds no link is told what a link has to look like.
