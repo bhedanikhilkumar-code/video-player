@@ -1212,3 +1212,8 @@ transcript, so a person who had just opened a one-line file read "No subtitle li
 reader above" and was sent to open a file that was already open. Three states now, one sentence each: empty keeps its
 row, one line says a line is open and that calibration compares two, two lines say nothing. Measured at 320 px in
 en / hi / gu: no overflow, the line is 86 px and three lines tall in all three.
+
+When a control is correctly disabled, the sentence explaining why is still worth reading against the state it is in.
+Three times in one day the app's behaviour was right and the words around it were not: a dead search that printed
+advice for a missing file, a second file that paired short and said nothing, and a calibration card that told a person
+with one line open that there were no lines. The disabled button is not evidence that the sentence above it is true.
