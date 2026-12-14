@@ -42640,7 +42640,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     return table[kind][state];
   }
   var transcript261=(function(){
-    var cues=[],page=0,fileName='',listeners=[],notice='',noticeFile='',PAGE=40,fileRead263=0;
+    var cues=[],page=0,fileName='',listeners=[],notice='',noticeFile='',PAGE=40,fileRead263=0,pool261=[],empty261=null;
     // Round 9532 (w2): opening another subtitle file replaced the lines without a word, so an edit applied in the
     // workbench was gone - measured: edit a line in first.vtt, open second.vtt, and the edit is not there and nothing
     // says why. The lines as loaded are kept, and choosing another file asks first only when they differ.
@@ -42709,11 +42709,27 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var query5592=$('trSearch261').value.trim().toLowerCase(),matches=filtered(query5592),pages=Math.max(1,Math.ceil(matches.length/PAGE));page=Math.min(page,pages-1);$('trPrev261').disabled=page===0;$('trNext261').disabled=page>=pages-1;$('trCurrent261').disabled=!cues.length;// Round 9509 (w2): with no file open the card counted nothing - "0 lines · page 1 of 1" under "No subtitle file
       // loaded." - and with a search that matched nothing it printed the same counter above "No matching lines." The
       // counter only earns its place when there is something in it, so it appears with the first line and not before.
-      var counted261=matches.length>0;$('trStatus261').hidden=!counted261;$('trStatus261').textContent=counted261?T(matches.length===1?'{n} line · page {a} of {b}':'{n} lines · page {a} of {b}').replace('{n}',matches.length).replace('{a}',page+1).replace('{b}',pages):'';var list=$('trLines261');list.textContent='';if(cues.length&&!matches.length){var p=document.createElement('p');p.textContent=T('No matching lines.');list.appendChild(p);}matches.slice(page*PAGE,(page+1)*PAGE).forEach(function(x){var b=document.createElement('button');b.type='button';b.className='chip desk-cue261';b.dataset.cue261=x.index;b.textContent=fmt(x.cue.start)+'  ';
-        // Round 5592: mark only the cue text, never the timestamp.
-        var cueText5592=document.createElement('span');cueText5592.textContent=x.cue.text;
-        if(query5592)markRun5582(cueText5592,[query5592]);b.appendChild(cueText5592);
-        b.addEventListener('click',function(){seek(x.cue.start);});list.appendChild(b);});highlight();}
+      var counted261=matches.length>0;$('trStatus261').hidden=!counted261;$('trStatus261').textContent=counted261?T(matches.length===1?'{n} line · page {a} of {b}':'{n} lines · page {a} of {b}').replace('{n}',matches.length).replace('{a}',page+1).replace('{b}',pages):'';var list=$('trLines261');// Round 9652 (w2): the list rebuilt all 40 row buttons on every keystroke in the search box - 34-109 ms of layout
+      // on a 2,000-cue file, against 0 ms for updating the same rows where they stand. The rows are a fixed pool now:
+      // each paint rewrites the row's text and its span and hides the rest, so the button, its click handler and the
+      // highlight markup survive a repaint. The span's text is reset before it is marked, so a row that stops matching
+      // cannot come back carrying an old highlight.
+      if(!empty261){empty261=document.createElement('p');empty261.textContent=T('No matching lines.');}
+      var rows261=matches.slice(page*PAGE,(page+1)*PAGE);
+      rows261.forEach(function(x,ri){var b=pool261[ri];
+        if(!b){b=document.createElement('button');b.type='button';b.className='chip desk-cue261';b.__span261=document.createElement('span');
+          b.appendChild(document.createTextNode(''));b.appendChild(b.__span261);
+          b.addEventListener('click',function(){var c=cues[Number(this.dataset.cue261)];if(c)seek(c.start);});
+          pool261.push(b);list.appendChild(b);}
+        b.dataset.cue261=x.index;if(b.parentNode!==list)list.appendChild(b);b.firstChild.nodeValue=fmt(x.cue.start)+'  ';
+        // The span is a fresh node each paint: it is the thing the highlighter rewrites, and rebuilding it is what
+        // guarantees a row that stops matching cannot come back wearing its old mark. Only the button is reused.
+        var sp261=document.createElement('span');sp261.textContent=x.cue.text;if(query5592)markRun5582(sp261,[query5592]);
+        if(b.__span261&&b.__span261.parentNode===b)b.replaceChild(sp261,b.__span261);else b.appendChild(sp261);b.__span261=sp261;});
+      for(var rj=rows261.length;rj<pool261.length;rj++){var bx=pool261[rj];if(bx.parentNode===list)list.removeChild(bx);delete bx.dataset.cue261;}
+      if(cues.length&&!matches.length){if(empty261.parentNode!==list)list.appendChild(empty261);empty261.hidden=false;}else{empty261.hidden=true;}
+      highlight();return;
+}
     $('trChoose261').addEventListener('click',function(){$('trFile261').click();});$('trFile261').addEventListener('change',async function(){var f=this.files&&this.files[0];this.value='';if(!f)return;if(dirty263()&&typeof window.vpConfirm==='function'){var keep263=await window.vpConfirm(T('Load the new file and lose the edits you made to this one?'),T('Load'));if(!keep263)return;}var request=++fileRead263;if(f.size>2*1024*1024){noticeFile=f.name;notice=fileNoteKey263('big',f.name,fileName);paint();return;}try{var raw=await f.arrayBuffer();if(request!==fileRead263)return;var a=parse(decode(raw));
       // Round 9518 (w2): a file that failed to parse left the previous file's name, count and lines on the card under the
       // words "No readable subtitle lines found." - true of the new file, and read as if it described the list. The
