@@ -75496,7 +75496,10 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     var n = 0;
     Q.forEach(function (q) { if (q.status === "error") { q.status = "waiting"; q.err = ""; q.progress = 0; n++; } });
     qRender();
-    if (n) { statusEl.textContent = T("Retrying {n} failed downloads.").replace("{n}", n); qNext(); }
+    // Round 9302: this sentence was written to the status line and replaced in the same tick, because qNext hands
+    // the line to the queue at once (9061) - so "Retrying 5 failed downloads." was never on screen. The count is what
+    // the person wants after tapping the chip, so it goes where the queue taking the line cannot erase it.
+    if (n) { toast(T("Retrying {n} failed downloads.").replace("{n}", n)); qNext(); }
   });
   (window.__relang = window.__relang || []).push(qRetryRender);
   $("dlQClear").addEventListener("click", function () {
