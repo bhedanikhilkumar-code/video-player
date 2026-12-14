@@ -1697,3 +1697,12 @@ Two things the same hunt turned up and this round did not fix:
 - A block whose timing line is a single arrow (`00:00:01,000 -> 00:00:03,000`) is counted as a lost line by the reader
   and by nothing in the own row, because that row only counts a timing-less paragraph after it has seen a cue, and a
   typo like this usually sits in the first block. That is the next round.
+
+## The single arrow
+
+A timing line typed with one arrow (`00:00:01,000 -> 00:00:03,000`) is dropped by both subtitle surfaces. The reader
+counted it; the own-subtitle row did not, because its "stray paragraph" count only fires after the first cue has been
+seen (a guard added for .ass headers) and a typo like this usually sits in the first cue. The row now looks for a
+broken arrow in the block and counts it as a timing it could not read, with its own sentence, in English, Hindi and
+Gujarati - a stray paragraph keeps the older "had no timing" sentence, and an .ass header is still not counted.
+Fixture: the typo in the first block, and the same typo mid-file behind a WEBVTT header.
