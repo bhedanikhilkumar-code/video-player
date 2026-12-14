@@ -1287,3 +1287,9 @@ who had typed nothing was told about a character limit, and a misspelled phrase 
 length. Each case names itself now from one function, the same shape rounds 9534, 9539 and 9540 gave the workbench, the
 split card and the calibration card. This card was simply missed by those rounds; worth checking the rest of the deck for
 the same lumped-sentence shape when there is time.
+
+9630: the cloze preview was silent for a screen reader. Pressing Preview fills the box under the card with the question
+and the answer; sighted that is the whole result, and with a screen reader there was nothing to hear because the box was
+not a live region. It is aria-live="polite" now - the pattern this deck already uses for the sentence a person builds
+(the word order lab's built line) and the same level the app's status lines use through role="status". The card is not
+restructured around it: one attribute, and the same button still fills and clears the region.
