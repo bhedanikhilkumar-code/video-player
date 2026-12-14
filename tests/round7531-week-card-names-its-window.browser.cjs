@@ -2,12 +2,20 @@ const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const ago = (n) => dk(new Date(Date.now() - n * 86400000));
-  // A rolling seven days and the calendar week cover different days on a Friday: today and three
-  // days back are in both, six days back (last weekend) is only in the rolling window, and eight
-  // days back is in neither. Rolling = 600 + 600 + 600 = 1800 s (30 min); the calendar week from
-  // Monday = 600 + 600 = 1200 s (20 min).
-  const days = { [ago(0)]: 600, [ago(3)]: 600, [ago(6)]: 600, [ago(8)]: 9000 };
+  // A rolling seven days and the calendar week cover different days, and which days those are moves
+  // with the weekday: this test used to seed "today, three days back and six days back", which only
+  // splits the two windows the way its assertions expect on a Friday. The days are placed against
+  // this week's Monday now and the expected figures are counted from the same dates, so the case
+  // holds on every day of the week.
+  const monday = new Date(); monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const sundayBefore = new Date(monday.getTime() - 86400000);
+  const days = { [ago(0)]: 600, [dk(monday)]: 600, [dk(sundayBefore)]: 600, [ago(8)]: 9000 };
   const total = 10800;
+  const within = (from, to) => Object.keys(days).filter((k) => k >= dk(from) && k <= dk(to)).reduce((a, k) => a + days[k], 0);
+  const rollingSecs = within(new Date(Date.now() - 6 * 86400000), new Date());
+  const weekSecs = within(monday, new Date());
+  const mins = (s2) => (s2 % 60 === 0 ? (s2 / 60) + ' min' : (s2 / 60).toFixed(1) + ' min');
   await p.evaluate((s) => {
     localStorage.setItem('vp-stats.v1', JSON.stringify(s));
     localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true, badgesSeed: true, badges: {} }));
@@ -31,8 +39,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(out.seen.length > 3, 'the week card drew text, got ' + out.seen.length + ' lines');
   assert.equal(out.seen.filter((l) => /watched this week/.test(l)).length, 0, 'the week card no longer claims "this week", got ' + JSON.stringify(out.seen.filter((l) => /week/.test(l))));
   assert.equal(out.seen.filter((l) => /watched in the last 7 days/.test(l)).length, 1, 'the week card names its own seven days, got ' + JSON.stringify(out.seen.filter((l) => /last 7/.test(l))));
-  assert.ok(out.seen.includes('30 min'), 'the picture counts the rolling seven days (30 min), got ' + JSON.stringify(out.seen.filter((l) => /min/.test(l))));
-  assert.match(out.week, /This week: 20 min/, 'sanity: the app line beside it counts the calendar week (20 min), got ' + JSON.stringify(out.week));
+  assert.ok(out.seen.includes(mins(rollingSecs)), 'the picture counts the rolling seven days (' + mins(rollingSecs) + '), got ' + JSON.stringify(out.seen.filter((l) => /min/.test(l))));
+  assert.ok(out.week.indexOf('This week: ' + mins(weekSecs)) === 0, 'sanity: the app line beside it counts the calendar week (' + mins(weekSecs) + '), got ' + JSON.stringify(out.week));
 
   await p.evaluate(() => { localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'hi', langPick360: true, lowFxHinted: true, badgesSeed: true, badges: {} })); });
   await boot();
