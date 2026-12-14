@@ -1381,3 +1381,16 @@ Where this shows up next: any guard that presses a key, opens a panel or reloads
 ## The workbench undo holds
 
 Checked while measuring the edit card, and recorded so nobody re-measures it: one edit then Undo restores the line's text and both of its times exactly, and two edits then one Undo goes back to the first edit rather than to the file. The label preview in the picker follows the text in both cases.
+
+## Round 9638: a file of blank captions called itself an empty file
+
+A real SRT produces this: a timing line with nothing under it, or a line that is only spaces. Measured with two files of three such cues - `tests/round9638-blank.vtt` and `tests/round9638-spaces.vtt` - the reader said "No readable subtitle lines found in x.vtt. No file is open." That is the sentence written for a file with no lines at all, and it was shown for a file whose three captions are there and blank. The person's next step is different in each case: fix the file, or type the text in.
+
+The parser knew. Round 9610 made it count the lines it drops, and the branch that fires when nothing survives threw that count away. It counts two things now: lines dropped at all, and lines dropped with a usable timing and no text. The second count is what decides the sentence, so a file of lines that are not cues at all keeps the old one, which is true of it:
+
+- every line dropped for having no text: "Every subtitle line in {f} has a timing line but no text. No file is open." (and the two other states, previous lines kept or another file still open)
+- anything else: "No readable subtitle lines found in {f}."
+
+Both file inputs that share this note use the same rule (the reader's and the parallel-compare card's), and the three states each read in Hindi and Gujarati.
+
+Checked while here: the rest of the deck's cards say "No subtitle lines yet. Open a file in the transcript reader above" when a file was rejected, which is true - nothing is open - so they were left alone.
