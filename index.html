@@ -88355,6 +88355,28 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     paint();
   }
 
+  // Round 9103: a row that goes somewhere hands focus to the control it names. The palette says "Takes you to
+  // the control", and returning focus to the Search button in the header while the page scrolled to the panel left
+  // a keyboard user's next Tab walking from the header, not from what they picked. Rows that do something (act:)
+  // and the six demo targets still return focus to whatever opened the palette, which is where a person who just
+  // ran a command wants to be.
+  var DEMO_TARGETS9103 = ["#vpToast", "#vpSubWhy9416", "#vpSizeWhy9424", "#vpAskBg", "#vpBreak", "#tourReplayBtn"];
+  function focusTarget9103(sel) {
+    if (!sel || DEMO_TARGETS9103.indexOf(sel) >= 0) return;
+    var el = null;
+    try { el = document.querySelector(sel); } catch (e) { return; }
+    // offsetParent is null for a details element inside a positioned section, so ask the same two questions
+    // the jump above asks before it decides a target is on screen.
+    if (!el || (el.offsetParent === null && !(el.getClientRects && el.getClientRects().length))) return;
+    if (!/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName) && !el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+    try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
+  }
+  function targetOf9103(it) {
+    if (!it || !it.key) return null;
+    if (it.key.indexOf("feat:") === 0) return it.key.slice(5);
+    if (it.key.indexOf("head:") === 0 || it.key.indexOf("cardtitle:") === 0) return "#" + it.key.slice(it.key.indexOf(":") + 1);
+    return null;
+  }
   function pick(i) {
     var it = shown[i]; if (!it) return;
     if (!it.noRec) writeRec(it);
@@ -88365,6 +88387,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // window so there is one reader both closures see.
     window.__vpPickAnswer9062 = true;
     try { it.run(); } catch (e) {} finally { window.__vpPickAnswer9062 = false; }
+    focusTarget9103(targetOf9103(it));
     if (it.en && it.key && it.key.indexOf("feat:") === 0 && window.__vpWnewUse3285) {
       try { window.__vpWnewUse3285(it.en, it.key.slice(5)); } catch (e) {}
     }
