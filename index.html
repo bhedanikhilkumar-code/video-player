@@ -1212,6 +1212,11 @@ button,.chip,.btn,a,summary,input[type=range],select,label{touch-action:manipula
   .lib-item[draggable="true"]{cursor:auto}
 }
 body{overflow-x:clip}
+  /* Round 8419: body's clip is propagated to the viewport at layout, and after a viewport resize - a phone turning - the
+     page can be panned sideways by the whole feature strip's width even though the rule is still in force (measured:
+     177px at 390, 247px at 320, on a page loaded wide and then resized). Restating body's clip and forcing a reflow do
+     not bring it back; a clip on the root does, because the root is what the viewport scrolls. */
+  html{overflow-x:clip}
 .faq summary{min-height:44px;display:flex;align-items:center}
 .info-meta a,.info-yt{min-height:40px;display:inline-flex;align-items:center}
 .dl-chk{min-height:44px;display:flex;align-items:center;gap:8px}
