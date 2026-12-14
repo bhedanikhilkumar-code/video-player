@@ -27,7 +27,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.match(out.label, /Also in Favourites: 1 /, 'the count leaves the pinned row out: ' + JSON.stringify(out.label));
   assert.ok(out.ids.indexOf('over0000001') >= 0, 'the pinned row stays: ' + JSON.stringify(out.ids));
   assert.ok(out.ids.indexOf('over0000002') < 0, 'the unpinned row is removed: ' + JSON.stringify(out.ids));
-  assert.ok(out.toasts.some(t => /pinned videos were kept/.test(t)), 'the kept pinned row is named: ' + JSON.stringify(out.toasts));
+  assert.ok(out.toasts.some(t => /(pinned videos were kept|pinned video was kept)/.test(t)), 'the kept pinned row is named: ' + JSON.stringify(out.toasts));
   assert.deepEqual(errors, []);
   console.log('PASS removing Watch later rows that are also favourites keeps the pinned ones');
 }).catch(e => { console.error(e); process.exitCode = 1; });

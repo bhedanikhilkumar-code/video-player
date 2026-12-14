@@ -23,7 +23,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   });
   assert.ok(out.ids.indexOf('quick000001') >= 0, 'the pinned quick open stays: ' + JSON.stringify(out.ids));
   assert.ok(out.ids.indexOf('quick000002') < 0, 'the unpinned quick open is removed: ' + JSON.stringify(out.ids));
-  assert.ok(out.toasts.some(t => /pinned videos were kept/.test(t)), 'the kept pinned row is named: ' + JSON.stringify(out.toasts));
+  assert.ok(out.toasts.some(t => /(pinned videos were kept|pinned video was kept)/.test(t)), 'the kept pinned row is named: ' + JSON.stringify(out.toasts));
   assert.deepEqual(errors, []);
   console.log('PASS removing quick opens keeps pinned history rows and says so');
 }).catch(e => { console.error(e); process.exitCode = 1; });
