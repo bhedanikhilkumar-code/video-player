@@ -62769,7 +62769,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if(dwellTarget432){dwellTarget432.style.removeProperty('--dwell-progress');dwellTarget432.removeAttribute('data-dwelling');}
       dwellTarget432 = null;
     }
-    function offDwell432() { dwellOn432 = false; cancelDwell432(); dwellFired432 = null; dwellMessage432 = null; paintDwell432(); }
+    var dwellWait9091 = null;
+    function offDwell432() { dwellOn432 = false; cancelDwell432(); dwellFired432 = null; dwellWait9091 = null; dwellMessage432 = null; paintDwell432(); }
     function dwellBlocked432() { return document.hidden || !!document.querySelector('dialog[open],[aria-modal="true"]:popover-open'); }
     function paintDwell432() {
       if(!dwellCard432)return;
@@ -62791,7 +62792,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if(!dwellOn432 || dwellBlocked432() || !dwellCard432.open || !a.ok() || !b.contains(document.elementFromPoint(dwellX432,dwellY432))){cancelDwell432();return;}
         var progress=Math.min(1,(performance.now()-dwellSince432)/Number($("dwellTime432").value));b.style.setProperty('--dwell-progress',(progress*100)+'%');
         if(progress<1){dwellTimer432=setTimeout(tick,40);return;}
-        cancelDwell432();dwellFired432=b;a.run();dwellMessage432=T("Chosen: {action}. Leave the button before choosing again.").replace('{action}',a.name());paintDwell432();
+        cancelDwell432();dwellFired432=b;a.run();dwellWait9091=b;dwellMessage432=T("Chosen: {action}. Leave the button before choosing again.").replace('{action}',a.name());paintDwell432();
       }
       dwellTimer432=setTimeout(tick,40);
     }
@@ -62799,10 +62800,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var b=document.createElement('button');b.type='button';b.className='dwell-action432';b.appendChild(document.createElement('span'));dwellGrid432.appendChild(b);
       b.addEventListener('pointerenter',function(e){armDwell432(b,a,e);});
       b.addEventListener('pointermove',function(e){if(dwellTarget432===b && Math.hypot(e.clientX-dwellX432,e.clientY-dwellY432)>16)armDwell432(b,a,e);});
-      b.addEventListener('pointerleave',function(){if(dwellTarget432===b)cancelDwell432();if(dwellFired432===b)dwellFired432=null;});
+      // Round 9091: clear the leave instruction once the pointer actually leaves.
+      b.addEventListener('pointerleave',function(){if(dwellTarget432===b)cancelDwell432();if(dwellFired432===b)dwellFired432=null;if(dwellWait9091===b){dwellWait9091=null;dwellMessage432=null;paintDwell432();}});
       b.addEventListener('pointercancel',cancelDwell432);
       b.addEventListener('pointerdown',function(){cancelDwell432();dwellFired432=b;});
-      b.addEventListener('click',function(){cancelDwell432();dwellFired432=b;if(a.ok()&&!dwellBlocked432()){a.run();dwellMessage432=T("Action chosen: {action}").replace('{action}',a.name());paintDwell432();}});
+      b.addEventListener('click',function(){cancelDwell432();dwellFired432=b;if(a.ok()&&!dwellBlocked432()){a.run();dwellWait9091=null;dwellMessage432=T("Action chosen: {action}").replace('{action}',a.name());paintDwell432();}});
     });
     $("dwellEnable432").addEventListener('click',function(){if(dwellOn432){offDwell432();return;}if(!hasSource()||dwellBlocked432())return;dwellOn432=true;dwellMessage432=null;dwellFired432=null;paintDwell432();revealDwell432();});
     $("dwellTime432").addEventListener('change',cancelDwell432);
@@ -92861,3 +92863,10 @@ html.gal288 .lib-item > .chip {
 </script>
 </body>
           </html>
+
+REMOVED = r'''
+    function offDwell432() { dwellOn432 = false; cancelDwell432(); dwellFired432 = null; dwellMessage432 = null; paintDwell432(); }
+        cancelDwell432();dwellFired432=b;a.run();dwellMessage432=T("Chosen: {action}. Leave the button before choosing again.").replace('{action}',a.name());paintDwell432();
+      b.addEventListener('pointerleave',function(){if(dwellTarget432===b)cancelDwell432();if(dwellFired432===b)dwellFired432=null;});
+      b.addEventListener('click',function(){cancelDwell432();dwellFired432=b;if(a.ok()&&!dwellBlocked432()){a.run();dwellMessage432=T("Action chosen: {action}").replace('{action}',a.name());paintDwell432();}});
+'''
