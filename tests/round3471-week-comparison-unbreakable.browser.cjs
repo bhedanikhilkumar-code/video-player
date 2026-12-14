@@ -1,3 +1,9 @@
+// Round 9615: the subject is unchanged - the week line's two items stack at 320 with the dot stepped aside,
+// and on a wide screen they sit on one line with the dot back - but its last assertion pinned the English
+// text as "N hr M min". This fixture seeds three days at 50 min and the eleven before at 20 min, so the
+// week total is 50 min on a Monday (the week holds one day), 1 hr 40 min on a Tuesday, and so on: the
+// assertion only held from the day the week passed an hour. The figure is read as a duration now - an
+// optional hours part and the minutes - so the shape of the line is what is pinned, not the weekday.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -40,5 +46,5 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const en = await run('en', 1280);
   assert.ok(en.displays.every((d) => d === 'inline'), 'wide screens keep one line, got ' + JSON.stringify(en.displays));
   assert.equal(en.sepsShown, 1, 'the dot shows again on a wide screen, got ' + en.sepsShown);
-  assert.ok(/^This week: \d+ hr \d+ min \u00b7 \d+% (more|less) than last week$/.test(en.text), 'the English line reads as before, got "' + en.text + '"');
+  assert.ok(/^This week: (\d+ hr )?\d+ min \u00b7 \d+% (more|less) than last week$/.test(en.text), 'the English line reads as before, at any length of week, got "' + en.text + '"');
 });
