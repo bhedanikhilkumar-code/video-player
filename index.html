@@ -57164,6 +57164,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // was, so a file with a zero-length line was described wrongly. Two different faults, two sentences.
     "1 line has no length.": ["1 लाइन की कोई लंबाई नहीं है.", "1 લાઇનની કોઈ લંબાઈ નથી."],
     "{n} lines have no length.": ["{n} लाइनों की कोई लंबाई नहीं है.", "{n} લાઇનોની કોઈ લંબાઈ નથી."],
+    // Round 9683 (w2): a timing line typed with a single arrow is not a line without timing - it has one that could
+    // not be read, and the row says so in its own words rather than borrowing the sentence for a stray paragraph.
+    "1 line had a timing that could not be read.": ["1 लाइन का टाइमिंग पढ़ा नहीं जा सका.", "1 લાઇનનું ટાઇમિંગ વાંચી શકાયું નહીં."],
+    "{n} lines had a timing that could not be read.": ["{n} लाइनों का टाइमिंग पढ़ा नहीं जा सका.", "{n} લાઇનોનું ટાઇમિંગ વાંચી શકાયું નહીં."],
     "1 line ends before it starts.": ["1 लाइन खत्म होने से पहले ही शुरू होती है.", "1 લાઇન પૂરી થવાના સમય પહેલાં જ શરૂ થાય છે."],
     "{n} lines end before they start.": ["{n} लाइनें खत्म होने से पहले ही शुरू होती हैं.", "{n} લાઇનો પૂરી થવાના સમય પહેલાં જ શરૂ થાય છે."]
   });
@@ -91585,11 +91589,11 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       if (lrc975 && lrc975.times.length) {
         var cuesL975 = lrc975.times.map(function (t, i) { var e = i + 1 < lrc975.times.length ? lrc975.times[i + 1] : t + 5; return { s: t, e: e > t ? e : t + 1, t: lrc975.lines[i] }; });
         cuesL975.sort(function (x, y) { return x.s - y.s; });
-        parse.dropped9229 = { back: 0, zero: 0, blank: 0, noTime: 0 };
+        parse.dropped9229 = { back: 0, zero: 0, blank: 0, noTime: 0, badTime: 0 };
         return cuesL975.slice(0, 6000);
       }
     }
-    var blocks = text.split(/\n[ \t]*\n/), cues = [], dropBack9229 = 0, dropZero9229 = 0, dropBlank9229 = 0, dropNoTime975 = 0, seenCue975 = false;
+    var blocks = text.split(/\n[ \t]*\n/), cues = [], dropBack9229 = 0, dropZero9229 = 0, dropBlank9229 = 0, dropNoTime975 = 0, dropBadTime9683 = 0, seenCue975 = false;
     blocks.forEach(function (b) {
       var lines = b.split("\n").map(function (l) { return l.trim(); }).filter(function (l) { return l !== ""; });
       // Round 9678 (w2): a paragraph with words in it and no timing line is not part of any cue - a caption whose
@@ -91597,7 +91601,16 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       // the transcript reader said "Skipped 1 subtitle line", so the same file was described two ways. Counted now.
       // Only after a cue has been seen: a file's header or its [Script Info] block is not a lost caption, and
       // counting those made an .ass file report a line it never lost.
-      if (seenCue975 && lines.length && !lines.some(function (l) { return /-->/.test(l); })) dropNoTime975++;
+      // Round 9683 (w2): a timing line typed with a single arrow ("00:00:01,000 -> 00:00:03,000") left the block with
+      // no timing line, so it was dropped in silence here - and because a typo like this usually sits in the first
+      // block, the "only after a cue has been seen" guard meant it was never counted at all. The reader called the
+      // same line skipped. A block that carries a broken arrow is a lost caption wherever it sits; a file header
+      // (WEBVTT, [Script Info]) has no arrow and is still not counted.
+      var brokenArrow9683 = lines.some(function (l) { return /^\s*(?:\d{1,3}:)?\d{1,3}:\d{2}[.,]\d{1,3}\s*->(?!-)/.test(l); });
+      if (lines.length && !lines.some(function (l) { return /-->/.test(l); })) {
+        if (brokenArrow9683) dropBadTime9683++;
+        else if (seenCue975) dropNoTime975++;
+      }
       for (var i = 0; i < lines.length; i++) {
         var lm = lines[i].match(/^(.+?)\s*-->\s*(.+?)(?:\s+.*)?$/);
         if (!lm) continue;
@@ -91619,7 +91632,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       }
     });
     cues.sort(function (x, y) { return x.s - y.s; });
-    parse.dropped9229 = { back: dropBack9229, zero: dropZero9229, blank: dropBlank9229, noTime: dropNoTime975 };
+    parse.dropped9229 = { back: dropBack9229, zero: dropZero9229, blank: dropBlank9229, noTime: dropNoTime975, badTime: dropBadTime9683 };
     return cues.slice(0, 6000);
   }
   // Round 9229 (w2): the counts ride on the entry, not as a finished English sentence, so a language switch
@@ -91665,6 +91678,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     // Round 9678 (w2): the line the parser drops for having no timing line at all, in the words that say what
     // happened rather than the reader's wider "timing or text could not be used".
     if (d.noTime) out += " " + window.__vpCountLine("1 line had no timing and was left out.", "{n} lines had no timing and were left out.", d.noTime, { n: d.noTime });
+    if (d.badTime) out += " " + window.__vpCountLine("1 line had a timing that could not be read.", "{n} lines had a timing that could not be read.", d.badTime, { n: d.badTime });
     return out;
   }
   // Round 9231 (w2): the other direction of the same rule - a <track> file picked while this row holds one.
@@ -91943,7 +91957,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       var dur9230 = 0;
       try { var lv9230 = document.getElementById("lpVideo"); if (lv9230 && !lv9230.hidden && lv9230.src) dur9230 = lv9230.duration || 0; } catch (e) {}
       var drop9230 = parse.dropped9229 || null, past9230 = window.__vpShapes9230 ? window.__vpShapes9230(cues, dur9230).past : 0;
-      if (past9230) drop9230 = { past: past9230, back: (drop9230 && drop9230.back) || 0, zero: (drop9230 && drop9230.zero) || 0, blank: (drop9230 && drop9230.blank) || 0, noTime: (drop9230 && drop9230.noTime) || 0 };
+      if (past9230) drop9230 = { past: past9230, back: (drop9230 && drop9230.back) || 0, zero: (drop9230 && drop9230.zero) || 0, blank: (drop9230 && drop9230.blank) || 0, noTime: (drop9230 && drop9230.noTime) || 0, badTime: (drop9230 && drop9230.badTime) || 0 };
       store[curVid] = { cues: cues, off: note9364 !== null ? 0 : subOffSaved314(), name: f.name.length > 40 ? f.name.slice(0, 37) + "…" : f.name, drop: drop9230 };
       if (window.__vpDropTrack9231) window.__vpDropTrack9231("Subtitles replaced by your own file.");
       shown = true; msg.dataset.for = ""; paint();
