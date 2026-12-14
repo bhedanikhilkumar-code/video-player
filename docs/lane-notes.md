@@ -1335,3 +1335,11 @@ reads "Ready to add 2; skipped 1 invalid, duplicate or over-limit rows." The tot
 are a menu rather than a claim - nothing in the sentence says which reason applied, so it cannot mislead about the count
 or about a reason it did not give. A person who wants to know why has the file in front of them; a person who wants to
 know how many got in has the number. Left as one count, as you said, and this note is the "say so" part.
+
+A measurement of the reader with a 2000-line file, and a correction to my own numbers. Wall times through the harness:
+load and settle 2197 ms with five selects each holding 2000 options; typing four characters into the reader's search
+3255 ms; a Next page click 405-480 ms. All three looked like a responsiveness defect until they were measured inside the
+page: the reader's own input handler takes 6-25 ms per keystroke, a Next page click takes 5 ms, and the rest is
+Playwright's actionability check per keystroke and per click. So there is no performance defect here, and the earlier
+numbers were measuring the harness. Anyone tempted to "make the deck faster" should time it in the page first - the deck
+is already fast, and the only cost worth knowing is the 2000-option selects built once per file load.
