@@ -1608,3 +1608,18 @@ done here, because the gate is already at 4.9 s and neither is a user-visible de
 
 The lesson is the same one the store guard taught: a test that reads source by its exact shape is a test with an
 expiry date, and nothing tells you when it passed it. The ones that survive are the ones that drive the app.
+
+## The shortcut sheet and the caption card at 320 px, in Hindi and Gujarati, with larger text
+
+Measured on the rendered page, not read off the source: with "larger text" on and the window at 320 px, the
+shortcut sheet's card is 26..294 px wide and nothing inside it overflows that box in either language; the caption
+card is the same. 94 key caps in each language, and no two of them overlap on the same line.
+
+One thing that looks like a defect and is not, so nobody chases it: an element screenshot of the sheet shows the
+sticky feature band and the floating volume and sleep pills painted across the list. Those are `position: sticky`
+and `fixed` elements over the viewport, so they appear over any element box Playwright captures - they are not
+inside the card and they do not overlap it for a reader. A viewport screenshot taken while scrolling is the honest
+check, and it shows the band where it belongs, at the top.
+
+Also checked and correct, because a low-resolution crop made it look wrong: the band's Gujarati label reads
+"પ્લેયર પર સીધા જાઓ" for "Skip to the player", not the "લેયર" (layer) it looked like.
