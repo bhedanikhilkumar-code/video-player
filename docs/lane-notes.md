@@ -1435,3 +1435,11 @@ The other half of the blank-caption state: a file that is open and has exactly o
 Nothing was wrong. The reader says "1 line · page 1 of 1" and names the file; the workbench, handout, cloze, profiles and deck exchange say nothing about the line count until asked; the parallel-compare card asks for a second file, which is true. A scan for the phrases that would give a wrong state away - "no lines", "open a file", "at least two", "both files", "no cue" - returned only cards about other things: the local player's own "Open a file first" for a media file that is genuinely not open, the gallery's "save at least two frames", the queue's "add a second media link". None of them is about subtitles.
 
 The singular in the reader's own status is the part that would have broken first, and round 9641's fix is what makes it read "1 line" rather than "1 lines".
+
+## Round 9646: the cloze card refused a word that was in the line
+
+The phrase was looked for with `indexOf`, so a caption reading "The Quick Brown Fox jumps." answered "That word or phrase is not in this line" to "brown" and to "quick brown". Both are in the line. A person typing a caption word types it in lower case, and a refusal that points at a word sitting right there is the worst kind: it sends them to check the one thing that is not wrong.
+
+The search folds case now, and the answer keeps the line's own spelling rather than the typed one - hiding "brown" in "The Quick Brown Fox" answers "Brown", because the card is about the caption's text, not about the keyboard. A word that really is absent still says so.
+
+Found by pressing the card with seven spellings of one caption and reading the preview box rather than the toast: the toast keeps its last text, so a stale "not in this line" sat under a preview that had in fact been built. The box is the surface that answers the question; the toast only announces it.
