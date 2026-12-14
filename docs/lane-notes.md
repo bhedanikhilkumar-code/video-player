@@ -1293,3 +1293,13 @@ and the answer; sighted that is the whole result, and with a screen reader there
 not a live region. It is aria-live="polite" now - the pattern this deck already uses for the sentence a person builds
 (the word order lab's built line) and the same level the app's status lines use through role="status". The card is not
 restructured around it: one attribute, and the same button still fills and clears the region.
+
+9631: the playback-profile card answered three faults with one sentence - "Choose a new name. Up to 6 profiles can be
+saved." - for an empty name, a name already saved, and the six-profile cap. A person who had typed nothing was told about
+a limit; a person whose name was taken was told to choose a new one without being told the old one was the problem. Each
+case names itself now (empty name, duplicate, cap) from one function. Second card in this lane with that shape after the
+cloze builder in 9629 - the sweep for the rest is worth finishing.
+
+Testing note that cost two runs: the toast keeps its last text and stays on screen for a few seconds, so a test that
+reads it after a click can read the previous message. The helper waits for the toast to lose its "show" class before
+clicking, then reads the first text that appears.
