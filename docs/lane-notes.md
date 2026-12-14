@@ -1427,3 +1427,11 @@ The {n} sweep has a second half: render each sentence with a 0 in it, then ask t
 One reached the page. The recall card's count line had a sentence for one card and a sentence for many, and none for none, so an empty deck showed "0 cards" above an empty list - the same shape as the deck exchange's "skipped 0 rows" from round 9633, and the card already had the right sentence for the state ("No cards yet. Add your first question above."), which is what its own list says.
 
 On the grammar question, since Hindi and Gujarati do not treat zero the way English does: the rule this lane follows is that a zero count is not printed at all, so there is nothing for a language to inflect. Where a count can legitimately be zero, the sentence is the "none yet" one; where it cannot, the caller guards it. That is one rule to state and one state to test per card, rather than a per-key decision about singular and plural at zero.
+
+## The one-line file, walked through the deck
+
+The other half of the blank-caption state: a file that is open and has exactly one line. Loaded `round9641-one-line.vtt` and read every card's own status and hint text on the page, looking for a card that claims there is nothing there or asks for something the file cannot give.
+
+Nothing was wrong. The reader says "1 line · page 1 of 1" and names the file; the workbench, handout, cloze, profiles and deck exchange say nothing about the line count until asked; the parallel-compare card asks for a second file, which is true. A scan for the phrases that would give a wrong state away - "no lines", "open a file", "at least two", "both files", "no cue" - returned only cards about other things: the local player's own "Open a file first" for a media file that is genuinely not open, the gallery's "save at least two frames", the queue's "add a second media link". None of them is about subtitles.
+
+The singular in the reader's own status is the part that would have broken first, and round 9641's fix is what makes it read "1 line" rather than "1 lines".
