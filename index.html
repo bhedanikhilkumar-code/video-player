@@ -88236,6 +88236,14 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       });
     })();
     var deduped8404 = dedupe8402(out);
+    // Round 9113: the filter folded every row's label and search text on every keystroke - 1873 rows, twice each, for
+    // one character - so a query that matched a single row still paid the same cost as one that matched 1809. Folded
+    // copies are made once here, when the row is built, and read from there. The palette is rebuilt every time it
+    // opens, so this is once per open, not once per key.
+    deduped8404.forEach(function (it9113) {
+      it9113.foldLabel9113 = window.__vpFoldHi(it9113.label);
+      it9113.foldKw9113 = it9113.kw ? window.__vpFoldHi(it9113.kw) : "";
+    });
     deduped8404.forEach(function (it) { if (it.key) catalogue8404[it.key] = 1; (it.altKeys || []).forEach(function (k) { catalogue8404[k] = 1; }); });
     return deduped8404;
   }
@@ -88339,7 +88347,11 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // Both sides are folded before the comparison, so either spelling finds the same rows.
     var fold6009 = window.__vpFoldHi;
     var q = fold6009((input.value || "").trim());
-    shown = items.filter(function (it) { return !q || fold6009(it.label).indexOf(q) >= 0 || (it.kw && fold6009(it.kw).indexOf(q) >= 0); });
+    // Rows built at open carry their folded text (round 9113); the ones assembled per render - pins, recents, your own
+    // videos - are folded here and then, because they are a handful.
+    function foldLabel9113(it) { return it.foldLabel9113 != null ? it.foldLabel9113 : fold6009(it.label); }
+    function foldKw9113(it) { return it.foldKw9113 != null ? it.foldKw9113 : (it.kw ? fold6009(it.kw) : ""); }
+    shown = items.filter(function (it) { return !q || foldLabel9113(it).indexOf(q) >= 0 || foldKw9113(it).indexOf(q) >= 0; });
     // Round 8988: filtering alone left the order to the catalogue, so a phrase that names a feature opened
     // whichever earlier row happened to carry the same words - "skip silence" opened "File player keys",
     // "keyboard shortcuts" opened "Excerpt history keyboard shortcuts". The row that names the phrase is the
@@ -88358,10 +88370,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       }
       var tier8988 = [[], [], [], [], [], [], [], []];
       shown.forEach(function (it8988) {
-        var lab8988 = fold6009(it8988.label);
+        var lab8988 = foldLabel9113(it8988);
         var at8988 = lab8988.indexOf(q);
         var t8988 = lab8988 === q ? 0 : (at8988 === 0 ? 1 : (at8988 > 0 ? 2 : 3));
-        var bound8988 = atWord6009(t8988 === 3 ? fold6009(it8988.kw || "") : lab8988, q);
+        var bound8988 = atWord6009(t8988 === 3 ? foldKw9113(it8988) : lab8988, q);
         tier8988[t8988 * 2 + (bound8988 ? 0 : 1)].push(it8988);
       });
       shown = [];
