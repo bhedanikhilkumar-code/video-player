@@ -23,7 +23,16 @@ console.log('round271 new1 ok');
 // Round 474: rounds 467-472 routed these saves through the shared merge helper, whose
 // empty catch silently dropped the warning. The contract now lives in the helper.
 {
-  assert.ok(html.includes('catch (e) { if (typeof storageWarn === "function") storageWarn(); }\n    return latest;'), 'merge helper must warn on a failed save');
+  // Round 9324 changed the helper's shape: it returns the value the store now holds, so the catch returns a value
+  // instead of falling through to `return latest`. The round-474 contract this line guards is unchanged - a refused
+  // write is warned about and not swallowed - so the guard asks that, not the old line's exact text.
+  {
+    const h0 = html.indexOf('function vpMergeSave467(');
+    const h1 = html.indexOf('\n  }', h0);
+    const helper = html.slice(h0, h1);
+    assert.ok(/catch \(e\) \{[\s\S]*?storageWarn\(\)/.test(helper), 'merge helper must warn on a failed save');
+    assert.ok(!/catch \(e\) \{\}/.test(helper), 'merge helper must not swallow the error');
+  }
   for (const v of ['tags', 'plan', 'rv']) {
     assert.ok(html.includes('function save(){' + v + '=vpMergeSave467('), v + ' save must route through the merge helper');
   }

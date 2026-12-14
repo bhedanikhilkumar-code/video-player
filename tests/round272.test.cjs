@@ -13,7 +13,16 @@ for (const [fn, key] of [['saveStats', 'STATS_KEY'], ['binSave', 'BIN_KEY'], ['v
 // Round 474: lyrSyncSave routes through the round-467 merge helper; the warning contract
 // lives there (the empty catch in the helper was the regression this round fixed).
 assert.ok(html.includes('function lyrSyncSave() { lyrSync = vpMergeSave467('), 'lyrSyncSave must route through the merge helper');
-assert.ok(html.includes('catch (e) { if (typeof storageWarn === "function") storageWarn(); }\n    return latest;'), 'merge helper must warn on a failed save');
+// Round 9324 changed the helper's shape: it returns the value the store now holds, so the catch returns a value
+// instead of falling through to `return latest`. The round-474 contract this line guards is unchanged - a refused
+// write is warned about and not swallowed - so the guard asks that, not the old line's exact text.
+{
+  const h0 = html.indexOf('function vpMergeSave467(');
+  const h1 = html.indexOf('\n  }', h0);
+  const helper = html.slice(h0, h1);
+  assert.ok(/catch \(e\) \{[\s\S]*?storageWarn\(\)/.test(helper), 'merge helper must warn on a failed save');
+  assert.ok(!/catch \(e\) \{\}/.test(helper), 'merge helper must not swallow the error');
+}
 console.log('round272 fix1 ok');
 // Fix 2: stats cross-tab.
 assert.ok(html.includes('window.addEventListener("pagehide", function () { if (statsDirty) { statsDirty = false; saveStats(); } });'));
