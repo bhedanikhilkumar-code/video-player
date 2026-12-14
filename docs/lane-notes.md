@@ -2167,3 +2167,8 @@ because inside a sentence that word is usually the sound being described, not th
 would be wrong, so it is left and listed instead of forced. And at 320 px with a 19 px root font the two Hindi chips
 "Volume up" and "Volume down" went from two lines to three, since वॉल्यूम is longer than आवाज़; the same Gujarati row
 already had a three-line chip before the change, and nothing overflows its row in either language.
+
+Main's call on the two longer Hindi volume chips: keep them at three lines, no exception. The Gujarati chips in that
+row were already three lines, so the row is that tall either way, and reverting two chips to आवाज़ would put the split
+back for the sake of two lines. The distinction now written at the top of `docs/term-consistency.md` is the one to
+carry forward: the word changes where it names a control, not where it describes a sound.

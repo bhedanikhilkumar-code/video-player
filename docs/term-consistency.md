@@ -33,6 +33,11 @@ guard (4,892 literal keys) and the English-phrases guard (12,010 rows).
 - Sentences longer than four English words keep आवाज़ for volume, because inside a sentence आवाज़ is often the
   sound being described rather than the control ("ripples follow the volume you set"), and a word-for-word
   replacement there would be wrong. Those are the second pass, and they need a reader of the language, not a count.
+  The rule to carry forward: **the word changes where it names a control, not where it describes a sound.**
+- The two Hindi chips for "Volume up" and "Volume down" stay at three lines rather than reverting to आवाज़. The
+  Gujarati chips in that row were already three lines, so the row is that tall either way, and putting आवाज़ back
+  in two chips would restore exactly the split this round removed. Consistency costs two extra lines once; a split
+  costs a reader a moment of doubt every time.
 - The 22 speed keys that name a value keep स्पीड / સ્પીડ, as decided: `Speed {n}x`, `{n}x speed`, `Speed back to {n}x`,
   `Playlist speed: {n}x`, `Rush speed set to {n}x`, `Start speed: {m}` and their neighbours.
 - At 320 px with a 19 px root font the two Hindi chips for "Volume up" and "Volume down" grew from two lines to
