@@ -135,6 +135,54 @@ checkout of main with `VP_TEST_HTML` pointing at main's own `index.html`. That s
 broke" from "the pin's premise broke", and it also tells you which assertions the app still
 satisfies.
 
+## 7. A pin that states a property instead of a count
+
+Round 9428 pinned the shortcut copy with the numbers of its day: "shift" matched two
+rows and the sheet held 62. The sheet grew to 64, "shift" matched three, and the pin
+went red reading a correct copy as a lie - it expected "Copied 2 matching shortcuts."
+against a note saying 3. Nothing in the app had changed: the box showed three rows, the
+note said 3, and the copied text was the heading plus those same three rows. A number
+written into a pin records one moment, and the page moves on without it.
+
+The repair states the relationship the number stood for, and takes both sides from the
+page:
+
+- the note's number equals the number of rows the search leaves on screen,
+- that number equals the one the count line shows,
+- every copied line is one of those rows, in order.
+
+That last clause is what makes it a guard rather than a snapshot. A copy that reaches
+for a row the search hid can still agree with its own note and pass a check of numbers
+alone; compared against the rows on screen, it fails.
+
+The rule: when a pin asserts a count, ask what relationship the count stands for, and
+assert that instead. Derive both sides from the page, never from the list's length on
+the day it was written.
+
+## 8. Proving a guard can fail
+
+A guard nobody has seen fail is a claim. Round 9094's pin passed the moment it was
+written, which proves only that the page was already right.
+
+Break the behavior on purpose, run the pin, and watch it name the disagreement. For the
+copy, one line made the selection append a row it never showed:
+
+```js
+if (list.length) list = list.concat([list[0]]);
+```
+
+The pin failed with "Copied 4 matching shortcuts. over 3 rows", which is the sentence a
+reader of the failure needs. Then restore the line; the proof belongs in the commit
+message, not in the tree.
+
+Two ways a guard passes without guarding anything, both worth checking for while the
+break is in place:
+
+- it asserts something that is true by construction, so no break can reach it;
+- it over-matches, because a substring or a loose pattern is satisfied by half the page.
+
+If the deliberate break does not turn the pin red, the pin is the thing to fix.
+
 ## Why this shape works
 
 Each of these asks a question whose answer is yes or no and whose two halves
