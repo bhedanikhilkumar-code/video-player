@@ -22,8 +22,12 @@ const KB = 1024, MB = 1024 * 1024, DAY = 864e5;
 const cases = [
   { label: 'text file import size', sentence: 'That file is too big. Use a text file under 200 KB.',
     check: /f\.size > ([\d\s*]+)\)/, unit: KB, checkUnit: 1, sameLine: true },
+  // Round 9577 (w2): round 9255 put a sentence between this check and its refusal ("the row above takes it up to
+  // 2 MB"), so the check and the sentence are three lines apart in the same block instead of on one line. The limit
+  // still agrees - 600 KB stated, 600 * 1024 enforced - so this case looks through the lines around the sentence
+  // rather than the sentence's own line alone.
   { label: 'subtitle size (own subtitles)', sentence: 'That file is too large for subtitles (600 KB max).',
-    check: /f\.size > ([\d\s*]+)\)/, unit: KB, checkUnit: 1, sameLine: true },
+    check: /f\.size > ([\d\s*]+)\)/, unit: KB, checkUnit: 1, nearLine: 4 },
   { label: 'subtitle size (loaded subtitles)', sentence: 'That subtitle file is too large (over 2 MB).',
     check: /f\.size > ([\d\s*]+)\)/, unit: MB, checkUnit: 1, sameLine: true },
   { label: 'chapters in one file', sentence: 'A file can hold up to 20 chapters. Delete one first.',
@@ -43,7 +47,18 @@ for (const c of cases) {
   // The sentence appears twice: once in the code that shows it and once in the translation table.
   // The code line is the one that also carries the check, so look for that pair first.
   const paired = c.sameLine ? lines.find((l) => l.includes(c.sentence) && c.check.test(l)) : null;
-  const m = paired ? paired.match(c.check) : (c.sameLine ? null : src.match(c.check));
+  let near = null;
+  if (c.nearLine) {
+    // The sentence is also in the translation table, and that copy has no check near it - so every copy is tried, not
+    // only the first one found.
+    lines.forEach((l, at) => {
+      if (near || !l.includes(c.sentence)) return;
+      for (let i = Math.max(0, at - c.nearLine); i <= Math.min(lines.length - 1, at + c.nearLine); i++) {
+        if (c.check.test(lines[i])) { near = lines[i]; break; }
+      }
+    });
+  }
+  const m = paired ? paired.match(c.check) : near ? near.match(c.check) : (c.sameLine || c.nearLine ? null : src.match(c.check));
   if (!m) {
     failures.push(c.label + (src.includes(c.sentence)
       ? ': the sentence is there but the check that enforces it is not beside it any more'
