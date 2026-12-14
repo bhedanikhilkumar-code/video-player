@@ -23660,7 +23660,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // day with nothing at all keeps "No watching".
   Object.assign(TR_MSG, {
     "under a minute": ["एक मिनट से कम", "એક મિનિટથી ઓછું"],
-    "Sort by plays": ["सबसे ज़्यादा चले पहले", "સૌથી વધુ ચલાવેલા પહેલા"],
+    // Round 9698 (w2): the Gujarati chip read "સૌથી વધુ ચલાવેલા પહેલા" ("most played first"), which in the statistics
+    // fold at 320 px with big text made the chip six lines tall while the chips beside it took four. "ચલાવેલા પ્રમાણે"
+    // is "by plays", the same sort key the English chip names, and it fits the row. The Hindi row is unchanged: it is
+    // one word longer than English and reads as tall as its neighbours already.
+    "Sort by plays": ["सबसे ज़्यादा चले पहले", "ચલાવેલા પ્રમાણે"],
     "Top 5 of {n} videos. The spreadsheet has all of them.": ["{n} में से टॉप 5 वीडियो. स्प्रेडशीट में सभी हैं.", "{n} માંથી ટોપ 5 વીડિયો. સ્પ્રેડશીટમાં બધા છે."],
     "Order the top videos by play count instead of watch time": ["टॉप वीडियो देखने के समय के बजाय चलने की गिनती से क्रमाएं", "ટૉપ વીડિયો જોવાના સમયને બદલે ચલાવવાની ગણતરીથી ગોઠવો"],
     "Top videos now ordered by play count.": ["टॉप वीडियो अब चलने की गिनती से क्रम में हैं.", "ટૉપ વીડિયો હવે ચલાવવાની ગણતરીથી ક્રમમાં છે."],
