@@ -2097,3 +2097,44 @@ anything: a snapshot only proves a key broken if it carries the field that row t
 promised change. ArrowUp read as broken because the volume was already at 100; 0 read as broken because the video was
 already at the start; F2 read as broken because the equalizer was already Flat. All three were my measurement, not the
 app.
+
+## Second pass over the shortcut sheet: the stateful keys
+
+The first pass pressed 35 rows and found N and P. This pass pressed the rows whose promise only holds in a particular
+state, and set that state before pressing. Each line names the field the result was read from, because a key that
+"changed nothing" in a snapshot that does not carry its field proves nothing (see the three false failures above).
+
+Verified, with the field each was read from:
+
+- `\` - playback speed back to 1x: the speed readout went from 2x to 1.
+- `?` with a file open - next sound preset: the preset chip read "Bass boost" after the press.
+- `"` with a file open - add a chapter at the current time: the chapter count went 0 to 1.
+- Ctrl+K - the finder opened; Escape closed it. Both read from the finder's own element, not from the page.
+- `$` with files picked - save the file list: the download was named video-player-files.txt.
+- `:` with a file open - choose more files: the file chooser opened.
+- `;` skip silence, `'` loudness match, `!` music visualizer: each toggled its own switch, read from the switch.
+- `{` / `}` volume boost down / up, and `*` reset to 100%: read from the boost field, set away from the target first.
+- `(` / `)` frame step size, previous / next: read from the step readout, after moving it off the default.
+- `~` balance back to the centre: read from the balance field, set to a non-zero value first.
+- `` ` `` cast to a screen: the note said "This tab's sound could not be moved there". That is the device, not the key:
+  the row already says "where available", and the key reached the cast path.
+- `|` with a file open - load a subtitle: the chooser opened and the file loaded, twice (see below).
+- Alt+Z - undo the last thing a note offered: after X cleared the A-B loop the note read "Loop cleared" with
+  "Undo (Alt+Z)"; Alt+Z then produced "Loop back".
+
+Two rows read as broken and were not, and both were my measurement:
+
+- `|` looked like it did nothing once a subtitle was already loaded. It was a pending file chooser: the first chooser
+  from the earlier press was never answered, and an unanswered chooser swallows the next one. Handled properly, the
+  chooser opens on the second press as well, and the subtitle loads again.
+- Alt+Z looked like it produced a note without restoring anything, because the practice-loop box text was byte-identical
+  before and after. The box text is not the loop state; the note is. Read from the state the row talks about, the undo
+  works.
+
+That is the same lesson a third and fourth time, and worth stating as its own rule: a key can be blocked by something my
+own harness left open, so before calling a row dead, answer the dialog, clear the toast, and read the field - not a
+neighbour of it.
+
+Not pressed in this batch, and the next target: Ctrl+V (paste a link), and Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y (undo / redo
+in the frame editor and the audio excerpt editor), which need an edit in one of those editors to be in the state the row
+promises.
