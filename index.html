@@ -4911,6 +4911,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Import playlist": ["प्लेलिस्ट इम्पोर्ट करें", "પ્લેલિસ્ટ ઇમ્પોર્ટ કરો"],
    "Several links found. Tap Queue links to download them one after another.": ["कई लिंक मिले. उन्हें एक के बाद एक डाउनलोड करने के लिए लिंक कतार में दबाएं.", "ઘણી લિંક મળી. તેને એક પછી એક ડાઉનલોડ કરવા લિંક કતારમાં દબાવો."],
    "Paste one or more links first (separated by spaces).": ["पहले एक या ज़्यादा लिंक पेस्ट करें (स्पेस से अलग).", "પહેલા એક કે વધુ લિંક પેસ્ટ કરો (સ્પેસથી અલગ)."],
+   "No links in what you pasted. Each link has to start with https:// - separate several with a space.": ["जो पेस्ट किया उसमें कोई लिंक नहीं है. हर लिंक https:// से शुरू होना चाहिए - कई लिंक स्पेस से अलग करें.", "તમે પેસ્ટ કર્યું તેમાં કોઈ લિંક નથી. દરેક લિંક https:// થી શરૂ થવી જોઈએ - ઘણી લિંક સ્પેસથી અલગ કરો."],
    "Added to the queue.": ["कतार में जुड़ गया.", "કતારમાં ઉમેરાયું."],
    " Skipped ": [" छोड़े ", " છોડ્યા "],
    "Skipped ": ["छोड़े ", "છોડ્યા "],
@@ -75817,7 +75818,10 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
   });
   $("dlQAllBtn").addEventListener("click", function () {
     showErr(""); var ls = links(urlIn.value), kind = $("dlBulkMp3").checked ? "mp3" : "video", added = 0, skipped = 0;
-    if (!ls.length) return showErr("Paste one or more links first (separated by spaces).");
+    // Round 9308: one sentence answered two faults. An empty box and a box full of text with no link in it
+    // both got "Paste one or more links first", which tells the second person to do what they already did.
+    // The empty box keeps that sentence; text that holds no link is told what a link has to look like.
+    if (!ls.length) return showErr(urlIn.value.trim() ? "No links in what you pasted. Each link has to start with https:// - separate several with a space." : "Paste one or more links first (separated by spaces).");
     ls.forEach(function (u) { if (isYT(u)) { skipped++; return; } var b536 = { type: "download", url: u, kind: kind }; if (kind === "mp3") b536.quality = mp3Q536; if (qAdd(b536, null, true)) added++; });
     // Round 9304: the skipped count is the only place a person learns a pasted link was refused, and this sentence
     // went to a line the queue takes in the same tick (9061) whenever anything was added - and was not written at all
