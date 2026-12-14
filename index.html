@@ -77731,6 +77731,9 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     if (typeof lenKnown8810 === "function") lenKnown8810();
     if (typeof applyPendingRestore8812 === "function") applyPendingRestore8812();          // a bar press waiting for the length
     if (typeof paintSeekBar3366 === "function") paintSeekBar3366();
+    // Round 8858: the chapter marks and the "now in chapter" outline are drawn from the file's length, so they
+    // follow it when the app learns it instead of staying absent until the next chapter render.
+    if (typeof window.__vpChapLenKnown8858 === "function") window.__vpChapLenKnown8858();
   }
   function applyPendingRestore8812() {
     if (!vid) return;
@@ -79703,6 +79706,17 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
   // "1:01:40 / 1:01:40", and the row's own aria names ("Loop this chapter 61:40", "Rename chapter 61:40") said it
   // too, as did "Chapter added at" and the copied chapter list. It asks the player's one clock now.
   function chFmt(t) { t = Math.max(0, Math.floor(t)); return (typeof window.__vpClock8816 === "function") ? window.__vpClock8816(t, false) : (Math.floor(t / 60) + ":" + ((t % 60) < 10 ? "0" : "") + (t % 60)); }
+  // Round 8858: six chapter surfaces asked the element how long the file is - the marks on the seek bar, the "now in
+  // chapter" outline, the past-end rule on a chapter row, the chapter loop chip, the even split and the typed list.
+  // On a file whose length only the app knows (a headerless recording the offscreen learner measured) the element
+  // still answers Infinity, so every one of them behaved as if the file were empty: no marks on the bar, no outline
+  // on the row playing now, a loop chip that did nothing at all, "The file is shorter than one chapter." on an
+  // eleven-minute file, and pasted times past the end taken as chapters. They ask the player's one length reader
+  // now, the same one the seek bar, the jump chips and the keyboard ask.
+  function chLen8858() {
+    if (typeof window.__vpFileLen8849 === "function") return window.__vpFileLen8849(vid);
+    return (isFinite(vid.duration) && vid.duration > 0) ? vid.duration : null;
+  }
   function chRender() {
     if (!chList) return;
     chList.textContent = "";
@@ -79720,7 +79734,9 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       // and tapping it landed at 0:35 with nothing said. A chapter past the end of this file now goes to the end
       // and says why, in the card's own status line, so the time on the row and the place it takes you agree.
       go.addEventListener("click", function () {
-        var dur8154 = isFinite(vid.duration) ? vid.duration : 0;
+        // Round 8858: the past-end rule asked the element, so on a file whose length only the app knows it never
+        // fired and a chapter past the end was taken to the end in silence.
+        var dur8154 = chLen8858() || 0;
         if (dur8154 && ch.t > dur8154) {
           vid.currentTime = dur8154; localPlay();
           toast(T("Chapter {t} is past the end of this file, so it plays from the end.").replace("{t}", chFmt(ch.t)));
@@ -79742,9 +79758,12 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       lp307.title = T("Loop this chapter");
       if (typeof loopA !== "undefined" && loopA !== null && loopB !== null && Math.abs(loopA - ch.t) < 0.5) lp307.classList.add("active");
       lp307.addEventListener("click", function () {
-        if (!isFinite(vid.duration) || !vid.duration) return;
+        // Round 8858: this returned on a file whose length only the app knows, so the chip did nothing at all - no
+        // loop, no message, nothing to tell a person the chip had been pressed.
+        var len8858 = chLen8858();
+        if (!len8858) return;
         if (loopA !== null && loopB !== null && Math.abs(loopA - ch.t) < 0.5) { resetLocalLoop(); chRender(); return; }
-        var end = (i + 1 < list.length) ? list[i + 1].t : vid.duration;
+        var end = (i + 1 < list.length) ? list[i + 1].t : len8858;
         if (end - ch.t < 0.5) { setFailMsg5553("This chapter is too short to loop."); return; }
         loopA = ch.t; loopB = end; lpLoopCount = 0; loopText();
         vid.currentTime = ch.t; localPlay();
@@ -79773,11 +79792,11 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
   function chTicks() {
     var bar = $("lpSeekBar"); if (!bar) return;
     [].forEach.call(bar.querySelectorAll(".ch-tick"), function (x) { x.remove(); });
-    var list = chCur();
-    if (!list || !isFinite(vid.duration) || !vid.duration) return;
+    var list = chCur(), len8858 = chLen8858();
+    if (!list || !len8858) return;
     list.forEach(function (ch) {
       var tick = document.createElement("i"); tick.className = "ch-tick";
-      tick.style.left = Math.min(100, Math.max(0, ch.t / vid.duration * 100)) + "%";
+      tick.style.left = Math.min(100, Math.max(0, ch.t / len8858 * 100)) + "%";
       bar.appendChild(tick);
     });
   }
@@ -79791,8 +79810,9 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
   function chNowPaint411(force) {
     if (!chList) return;
     var list = chCur(), curT = null;
-    if (list && list.length && isFinite(vid.duration) && vid.duration) {
-      list.forEach(function (ch) { if (ch.t < vid.duration && vid.currentTime >= ch.t && (curT === null || ch.t > curT)) curT = ch.t; });
+    var len8858 = chLen8858();
+    if (list && list.length && len8858) {
+      list.forEach(function (ch) { if (ch.t < len8858 && vid.currentTime >= ch.t && (curT === null || ch.t > curT)) curT = ch.t; });
     }
     if (!force && curT === chNowLastT411) return;
     chNowLastT411 = curT;
@@ -79802,6 +79822,10 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
     });
   }
+  // Round 8858: the marks and the outline are drawn from the length, so they follow it the moment the app learns it
+  // instead of staying absent until the next chapter render. A chapter added before the bar was touched is the
+  // ordinary case: the length arrives after the list is already on screen.
+  window.__vpChapLenKnown8858 = function () { chTicks(); chNowPaint411(true); };
   vid.addEventListener("timeupdate", function () { chNowPaint411(false); });
   vid.addEventListener("seeked", function () { chNowPaint411(false); });
   (function () {
@@ -79841,10 +79865,13 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       c.addEventListener("click", function () {
         var list = chCur();
         if (!list) { setFailMsg5553("Choose a local file first."); return; }
-        if (!isFinite(vid.duration) || vid.duration < m * 60) { setFailMsg5553("The file is shorter than one chapter."); return; }
+        // Round 8858: the split asked the element, so an eleven-minute file whose length only the app knows was
+        // answered with "The file is shorter than one chapter." and split into nothing.
+        var len8858 = chLen8858();
+        if (!len8858 || len8858 < m * 60) { setFailMsg5553("The file is shorter than one chapter."); return; }
         var step = m * 60, n = 0, t = 0;
         var fresh = [];
-        while (t <= vid.duration - 1 && fresh.length < 20) { fresh.push({ t: Math.floor(t), n: T("Part") + " " + (fresh.length + 1) }); t += step; }
+        while (t <= len8858 - 1 && fresh.length < 20) { fresh.push({ t: Math.floor(t), n: T("Part") + " " + (fresh.length + 1) }); t += step; }
         list.length = 0; fresh.forEach(function (x) { list.push(x); });
         chSave(); chRender();
         setStickyMsg5570(function () { return T("Chapters split every {n} min.").replace("{n}", m); });
@@ -79946,6 +79973,9 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     go.addEventListener("click", function () {
       var list = chCur();
       if (!list) { msg.textContent = T("Choose a local file first, then add chapters."); return; }
+      // Round 8858: a pasted time past the end was checked against the element's own duration, which is Infinity on
+      // a file whose length only the app knows, so it was taken as a chapter the row then could not reach.
+      var len8858 = chLen8858();
       // Round 6082 fix (w2): a line within two seconds of a chapter the file already had was
       // dropped without a word, so a pasted list of ten could land six chapters and say "Added 6"
       // as if the other four had never been there. Those lines are counted and reported now.
@@ -79956,7 +79986,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
         var sec = typeof window.vpParseTime === "function" ? window.vpParseTime(m[1]) : NaN;
         if (!isFinite(sec)) return;
         var name = (m[2] || "").trim().slice(0, 40);
-        if (isFinite(vid.duration) && vid.duration > 0 && sec > vid.duration) { pastEnd++; return; }
+        if (len8858 && sec > len8858) { pastEnd++; return; }
         if (list.some(function (x) { return Math.abs(x.t - sec) < 2; })) { near++; return; }
         if (list.length >= 20) { full++; return; }
         list.push({ t: sec, n: name }); added++;
