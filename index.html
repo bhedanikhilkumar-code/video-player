@@ -80007,7 +80007,10 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       var noteCues9225 = function () {
         var tt = subTrack && subTrack.track, cues = tt && tt.cues;
         if (!cues || !cues.length) return;
-        var shapes9230 = window.__vpShapes9230 ? window.__vpShapes9230(cues, vid.duration) : { past: 0, back: 0 };
+        // Round 8879: the cue note was handed the element's duration, which is Infinity on a file whose length only
+        // the app knows, so every cue counted as inside the file.
+        var lenCue = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(vid) : null;
+        var shapes9230 = (window.__vpShapes9230 && lenCue) ? window.__vpShapes9230(cues, lenCue) : { past: 0, back: 0 };
         var past9225 = shapes9230.past, back9225 = shapes9230.back, blank9225 = shapes9230.blank;
         setSubNote443("loaded", f.name, { n: cues.length, past: past9225, back: back9225, blank: blank9225 });
       };
