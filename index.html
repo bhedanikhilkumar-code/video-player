@@ -24909,6 +24909,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       "HD Video Player - Watch stats": ["HD वीडियो प्लेयर - देखने के आँकड़े", "HD \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb પ્લેયર - જોવાના આંકડા"],
       "Last 7 days": ["\u092a\u093f\u091b\u0932\u0947 7 \u0926\u093f\u0928", "\u0a9b\u0ac7\u0ab2\u0acd\u0ab2\u0abe 7 \u0aa6\u0abf\u0ab5\u0ab8"],
       "Most watched": ["सबसे ज़्यादा देखे गए", "સૌથી વધુ જોયેલા"],
+      // Round 9609: the saved total counts the videos that hold watching while its rows list every video
+      // the device remembers, so the count says which set it counts. Both languages carry the row.
+      "1 watched video": ["1 देखा गया वीडियो", "1 જોયેલો વીડિયો"],
+      "{n} watched videos": ["{n} देखे गए वीडियो", "{n} જોયેલા વીડિયો"],
       "top 10": ["\u091f\u0949\u092a 10", "\u0a9f\u0acb\u0aaa 10"],
     });
     var lines = [];
@@ -24928,7 +24932,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // file say 5. The file counts the card's set now, through the one reader both use. The rows further
     // down stay a ledger and still list the videos this count leaves out (rounds 3482 and 9607).
     var nWatched9608 = watchedIds().length;
-    if (nWatched9608) tvParts3485.push(nWatched9608 + " " + (nWatched9608 === 1 ? T("video") : T("videos")));
+    // Round 9609: the number above a ledger has to say what it leaves out. This file's rows list every
+    // video the device remembers (five on a device with two opened and never watched), and this count
+    // names the three that hold watching, so the line read as a summary of the rows under it and did not
+    // add up. The count keeps the card's set (9608) and says which set it is.
+    if (nWatched9608) tvParts3485.push(T(nWatched9608 === 1 ? "1 watched video" : "{n} watched videos").replace("{n}", nWatched9608));
     // Round 9038: the file used to open with its total and today whatever order the card was in. The
     // week line opens the panel now, so the file walks the card's own order and the total keeps its own
     // label where it lands.
