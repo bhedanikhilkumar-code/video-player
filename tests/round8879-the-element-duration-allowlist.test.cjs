@@ -37,6 +37,12 @@ const ALLOWED = [
     'the OS media-key seek: it is the operating system\'s own surface and reports the element to it'],
   ['mediaAction("seekto",function(d){if(isFinite(d.seekTime) && isFinite(vid.duration))vid.currentTime=Math.max(0,Math.min(vid.duration,d.seekTime));});', 1,
     'the OS media-key seek: as above'],
+  ['if (!vid.getAttribute("src") || !(vid.duration > 0) || !isFinite(time)) return;', 1,
+    'the local keyboard seek: Infinity passes "> 0", so this only refuses when there is no media at all; measured on main, ArrowRight moved the playhead 200 -> 210 on such a file'],
+  ['if (!(vid.duration > 0)) return;', 1,
+    'the seek bar own keydown guard: same shape, Infinity passes it, and the bubble it drives places itself from the bar geometry rather than from a length'],
+  ['if (lm7547 && typeof lm7547.a === "number" && typeof lm7547.b === "number" && vid.duration > 0 && lm7547.b <= vid.duration + 0.5) {', 1,
+    'a saved practice loop: with Infinity both tests pass, so the loop does come back - converting this would be a change nobody can see'],
 ];
 
 test('every read of the element own duration is one of the argued ones', () => {
