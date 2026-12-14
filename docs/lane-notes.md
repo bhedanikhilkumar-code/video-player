@@ -1584,7 +1584,12 @@ whether to trust the suite; a red that was only fixed tells them nothing.
   bounded, one cue each. A single file carrying both takes about 11.8 s - not a quadratic blowup but the cost of
   escaping 600k characters through the DOM. Worth knowing, not worth fixing: a 300 KB caption cue is already a
   pathological file, and the fix would be a byte-level unescape rather than the textarea.
-- **round 1167, 1175, 1183, 1287, 3167, finder rows for specific buttons: not yet read.**
+- **round 1167, 1175, 1183, 1287, 3167, finder rows for specific buttons: stale subject, replaced in 9667.** All
+  five were one-line checks that index.html still contains a feature row written out in full, keywords and all.
+  The rows still exist and the controls still exist; the keywords were rewritten when round 9410 gave every row
+  the phrases a person actually types, so the checks failed while the finder worked. They are replaced by one
+  guard that finds each row by its name and its selector, requires the selector to be a real control, and
+  requires the row to carry searchable words - the rule, not the wording. It runs in the gate.
 - **round 354, finder anchors: not yet read.**
 
 The lesson is the same one the store guard taught: a test that reads source by its exact shape is a test with an

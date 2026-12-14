@@ -126,7 +126,8 @@ test('the index.html guards that have already caught a shipped defect run in the
     ['tests/round373-trcoverage.test.cjs', 'every literal T() key has a Hindi and a Gujarati row'],
     ['tests/round9655-nothing-renders-after-the-page-ends.test.cjs', 'nothing but whitespace follows </html>'],
     ['tests/round9203-every-store-is-cleared-or-kept-on-purpose.test.cjs', 'every store the code touches is cleared by Reset to default or kept with a reason'],
-    ['tests/round8539-translation-rows.test.cjs', 'no translation row mixes the two scripts, leaves a column untranslated, repeats itself, or changes the placeholders']
+    ['tests/round8539-translation-rows.test.cjs', 'no translation row mixes the two scripts, leaves a column untranslated, repeats itself, or changes the placeholders'],
+    ['tests/round9667-finder-rows-name-their-controls.test.cjs', 'the finder keeps a named row for each of five controls and each row points at a real control']
   ];
   for (const [file, what] of guards) {
     let out = '';
