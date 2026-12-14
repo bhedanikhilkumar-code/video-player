@@ -91213,7 +91213,11 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     back5.hidden = fwd5.hidden = !en;
     // Round 5941 new (w2): the sync row has a Reset chip and this row did not, so putting a shifted
     // subtitle back where it started meant pressing the chips the same number of times again.
-    reset314.hidden = !en; reset314.textContent = T("Reset");
+    // Round 9627 (w2): the third offset surface in the app, and the same rule as 9614 and 9626 - a Reset chip at an
+    // offset of zero is a chip that changes nothing. This row steps the timing by half a second at a time up to a
+    // minute, so the chip is also the only way back to zero in one tap; it now shows exactly when there is a shift to
+    // undo, which also takes a chip out of a row that is crowded in Hindi and Gujarati at 320 px.
+    reset314.hidden = !en || !en.off; reset314.textContent = T("Reset");
     // Round 3411: the chip resets the subtitle timing, but its name was the bare word "Reset" in a row
     // of eleven chips. The visible text stays short; the accessible name says what it resets, in every
     // language the app ships.
