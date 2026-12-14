@@ -299,7 +299,32 @@ starts from the numbers instead of re-running the 96: fast, faster, quiet, loud,
 next video, autoplay, save, screenshot, bookmark, timer, sleep, delete, bigger text, streak, mirror, gap, theme,
 keyboard, reverse, normalize. Of the original 25 wrong first places, 24 remain after 9109 and 9111.
 
-## Why this shape works
+## 13. Profile before optimising, and the three states a walk can be in
+
+**The rule.** A keystroke that rebuilds a list does not need to scroll a row that is already on screen, and a forced
+layout on the typing path costs more than every filter in the app. Measured on the finder at 320 px with the CPU at a
+quarter speed: scrollIntoView was 46% of each keystroke, the filter and the ranking together were 3%, and the browser's
+own paint was most of what was left. The round that was planned - a word index over 1873 rows - would have optimised
+the 3%. Measuring the box and the row instead of calling scrollIntoView only moved the cost to getBoundingClientRect,
+which forces the same layout: 49%. Both are gone now; scrolling happens only when the keyboard moves the highlight,
+which is the only time the active row can be off screen.
+
+Cumulative on that surface, same 18 keystrokes: median 260 ms to 186 ms, worst 1800 ms to 310 ms, elements per
+keystroke 5492 to 134, the browse list 5640 nodes to 105.
+
+**Known, not fixed.** The What's-new card was 57% of the CPU in the first seconds after load, from the staggered
+announcements calling its render. It is a load-time cost, not a per-keystroke one, and it inflates any latency
+measurement taken soon after boot - separate an idle window from a keystroke window before trusting either.
+
+**The three states.** The finder walk in tests/round9098 measures a page in one state, and the page has at least three:
+- boot, no video: 1020 controls on screen, 195 rows checked, the only unreached controls are the three section toggles;
+- a local file open (#lpFile, the library player): 1514 controls, 319 rows checked, the same three toggles;
+- the transport up: a saved video picked from the finder loads the YouTube iframe and brings the player section up -
+  1716 controls, and again nothing unreached but the same three toggles.
+
+The limit worth recording: the iframe cannot answer without a network, so the transport state is reachable headlessly
+as a DOM state - the player, its dock and its controls all exist and are walked - but anything that appears only after
+a real playback handshake from YouTube is not covered by that walk, and Play stays disabled.
 
 Each of these asks a question whose answer is yes or no and whose two halves
 are already on the page. That is what makes it a sweep rather than a review:
