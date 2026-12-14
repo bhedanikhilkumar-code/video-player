@@ -22,17 +22,22 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // min" on the strip and "30 min / 15 min" on the card. That is the capped figure round 3420 took off
   // the card. The strip shows the time actually watched now.
   const over = await run(1800);
-  assert.match(over.card, /Today: 30 min \/ 15 min/, 'sanity: the card shows the time watched, got ' + JSON.stringify(over.card));
-  assert.match(over.strip, /Today: 30 min \/ 15 min/, 'the strip says the same as the card, got ' + JSON.stringify(over.strip));
+  // The card and the strip both label this line "Today's goal" (index.html:24545 and :31736); this
+  // test said "Today:", which no goal line has said since it took its own label.
+  assert.match(over.card, /Today's goal: 30 min \/ 15 min/, 'sanity: the card shows the time watched, got ' + JSON.stringify(over.card));
+  assert.match(over.strip, /Today's goal: 30 min \/ 15 min/, 'the strip says the same as the card, got ' + JSON.stringify(over.strip));
   assert.match(over.strip, /\(100%\)/, 'and the percentage still stops at 100%, got ' + JSON.stringify(over.strip));
 
+  // 950 s floors to 15 min against a 15 min goal (round 9043), so the line reads 15 min of 15 and says
+  // reached; it used to print 16 min, which is what rounding gave.
   const aBitOver = await run(950);
-  assert.match(aBitOver.strip, /Today: 16 min \/ 15 min/, 'got ' + JSON.stringify(aBitOver.strip));
+  assert.match(aBitOver.strip, /Today's goal: 15 min \/ 15 min/, 'got ' + JSON.stringify(aBitOver.strip));
 
   // At and under the goal nothing changes.
   const exact = await run(900);
-  assert.match(exact.strip, /Today: 15 min \/ 15 min \(100%\)/, 'got ' + JSON.stringify(exact.strip));
+  assert.match(exact.strip, /Today's goal: 15 min \/ 15 min \(100%\)/, 'got ' + JSON.stringify(exact.strip));
   const under = await run(600);
-  assert.match(under.strip, /Today: 10 min \/ 15 min \(67%\)/, 'got ' + JSON.stringify(under.strip));
+  // 600 s of a 900 s goal is 66.7%, and the share floors (round 8528), so the line reads 66%.
+  assert.match(under.strip, /Today's goal: 10 min \/ 15 min \(66%\)/, 'got ' + JSON.stringify(under.strip));
   assert.doesNotMatch(under.strip, /Goal reached!/, 'got ' + JSON.stringify(under.strip));
 });

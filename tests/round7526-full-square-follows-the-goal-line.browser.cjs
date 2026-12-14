@@ -22,13 +22,17 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // counts a day reached on the whole seconds it prints (round 7518). A day of 890 s against a 15 min
   // goal read "15 min / 15 min (100%) · Goal reached!" and drew a three-quarter square, under a legend
   // that says a full square is the goal. The square follows the same seconds as the line now.
+  // Round 9043 floors the minutes, so 890 s and 899.6 s both print 14 min of 15 and are not reached
+  // (round 8528 states that rule); the square is a three-quarter one for those days now, and the
+  // property this test protects is the agreement, not the old rounding.
   const near = await run(890);
-  assert.match(near.goal, /Goal reached!/, 'sanity: 890 s prints 15 min of 15, so the line says reached, got ' + JSON.stringify(near.goal));
-  assert.match(near.square, /\bl4\b/, 'the square for the same day is full, got ' + JSON.stringify(near.square));
+  assert.doesNotMatch(near.goal, /Goal reached!/, 'sanity: 890 s floors to 14 min of 15, so it is not reached, got ' + JSON.stringify(near.goal));
+  assert.doesNotMatch(near.square, /\bl4\b/, 'and the square for the same day is not full, got ' + JSON.stringify(near.square));
+  assert.match(near.square, /\bl3\b/, 'got ' + JSON.stringify(near.square));
 
   const thin = await run(899.6);
-  assert.match(thin.goal, /Goal reached!/, 'sanity: got ' + JSON.stringify(thin.goal));
-  assert.match(thin.square, /\bl4\b/, 'got ' + JSON.stringify(thin.square));
+  assert.doesNotMatch(thin.goal, /Goal reached!/, 'sanity: got ' + JSON.stringify(thin.goal));
+  assert.doesNotMatch(thin.square, /\bl4\b/, 'got ' + JSON.stringify(thin.square));
 
   const exact = await run(900);
   assert.match(exact.square, /\bl4\b/, 'an exact goal is still full, got ' + JSON.stringify(exact.square));

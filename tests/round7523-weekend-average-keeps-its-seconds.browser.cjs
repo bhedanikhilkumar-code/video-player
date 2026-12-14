@@ -31,8 +31,11 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.match(mixed, /weekends 5 min\/day/, '5 min stays 5 min, got ' + JSON.stringify(mixed));
   assert.match(mixed, /\+567%/, '5 min against 45 s is +567%, got ' + JSON.stringify(mixed));
 
-  // Whole minutes on both sides are untouched, and an even split still says so.
-  const minutes = await run(2880, 2856);
+  // Whole minutes on both sides are untouched, and an even split still says so. The seed is a genuinely
+  // even split now: 2880 s against 2856 s used to round to the same 48 min, and round 9043 floors the
+  // minutes, so that pair prints 48 and 47 and is not an even split any more. The intent - two equal
+  // averages read the same and are called the same - is what this case is for.
+  const minutes = await run(2880, 2880);
   assert.match(minutes, /weekends 48 min\/day \(1 day\)/, 'got ' + JSON.stringify(minutes));
   assert.match(minutes, /weekdays 48 min\/day \(1 day\)/, 'got ' + JSON.stringify(minutes));
   assert.match(minutes, /about the same/, 'got ' + JSON.stringify(minutes));
