@@ -42484,7 +42484,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Could not read this TSV file.": ["यह TSV फ़ाइल पढ़ नहीं सके.", "આ TSV ફાઇલ વાંચી શકાઈ નથી."],
     "Ready to add {a}.": ["{a} जोड़ने को तैयार.", "{a} ઉમેરવા તૈયાર."],
     "Ready to add {a}; skipped 1 invalid, duplicate or over-limit row.": ["{a} जोड़ने को तैयार; 1 गलत, दोहरी या सीमा से अधिक पंक्ति छोड़ी गई.", "{a} ઉમેરવા તૈયાર; 1 અમાન્ય, નકલી કે મર્યાદા બહારની પંક્તિ છોડી."],
-    "Ready to add {a}; skipped {b} invalid, duplicate or over-limit rows.": ["{a} जोड़ने को तैयार; {b} गलत, दोहरी या सीमा से अधिक पंक्तियां छोड़ीं.", "{a} ઉમેરવા તૈયાર; {b} ખોટી, બેવડી કે મર્યાદા બહારની પંક્તિ છોડી."],
+    "Ready to add {a}; skipped {b} invalid, duplicate or over-limit rows.": ["{a} जोड़ने को तैयार; {b} गलत, दोहरी या सीमा से अधिक पंक्तियां छोड़ीं.", "{a} ઉમેરવા તૈયાર; {b} અમાન્ય, નકલી કે મર્યાદા બહારની પંક્તિઓ છોડી."],
     "Imported {n} cards": ["{n} कार्ड लाए", "{n} કાર્ડ લાવ્યા"], "Imported cards removed": ["लाए कार्ड हटाए", "લાવેલા કાર્ડ કાઢ્યા"],
     "No cards to export.": ["सेव करने के लिए कार्ड नहीं हैं.", "સાચવવા માટે કાર્ડ નથી."],
     "TSV file saved": ["TSV फ़ाइल सेव हुई", "TSV ફાઇલ સાચવાઈ"]
@@ -42694,6 +42694,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Enter both line numbers.": ["दोनों पंक्ति संख्याएं लिखें.", "બંને પંક્તિ નંબર લખો."],
     "The first line is line 1 or later.": ["पहली पंक्ति 1 या उसके बाद की होती है.", "પહેલી પંક્તિ 1 કે તેના પછીની હોય છે."],
     "The last line has to be the same as the first or after it.": ["आख़िरी पंक्ति पहली के बराबर या उसके बाद होनी चाहिए.", "છેલ્લી પંક્તિ પહેલી જેટલી કે તેના પછીની હોવી જોઈએ."],
+    "This file has 1 line, so the last line cannot be past that.": ["इस फ़ाइल में 1 पंक्ति है, इसलिए आख़िरी पंक्ति उससे आगे नहीं हो सकती.", "આ ફાઇલમાં 1 પંક્તિ છે, એટલે છેલ્લી પંક્તિ તેનીથી આગળ ન હોઈ શકે."],
     "This file has {n} lines, so the last line cannot be past that.": ["इस फ़ाइल में {n} पंक्तियां हैं, इसलिए आख़िरी पंक्ति उससे आगे नहीं हो सकती.", "આ ફાઇલમાં {n} પંક્તિઓ છે, એટલે છેલ્લી પંક્તિ તેનાથી આગળ ન હોઈ શકે."],
     "Compare your text with the caption below.": ["नीचे के सबटाइटल से अपना पाठ मिलाएं.", "નીચેના સબટાઇટલ સાથે તમારું લખાણ સરખાવો."],
     "Load captions in Transcript reader first.": ["पहले ट्रांसक्रिप्ट रीडर में सबटाइटल खोलें.", "પહેલાં લખાણ વાચકમાં સબટાઇટલ ખોલો."],
@@ -43670,7 +43671,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if(!Number.isInteger(first)||!Number.isInteger(last))return 'Enter both line numbers.';
       if(first<1)return 'The first line is line 1 or later.';
       if(last<first)return 'The last line has to be the same as the first or after it.';
-      if(last>a.length){hoCount263=a.length;return 'This file has {n} lines, so the last line cannot be past that.';}
+      if(last>a.length){hoCount263=a.length;return a.length===1?'This file has 1 line, so the last line cannot be past that.':'This file has {n} lines, so the last line cannot be past that.';}
       return '';
     }
     $('hoPreview263').onclick=function(){var a=transcript261.read(),first=Number($('hoFirst263').value),last=Number($('hoLast263').value);var why263=hoWhy263(a,first,last);if(why263){pending=null;message=why263;paint();return;}pending={cues:a.slice(first-1,last),title:$('hoTitle263').value.trim(),times:$('hoTimes263').checked,join:$('hoJoin263').checked};paint();};
