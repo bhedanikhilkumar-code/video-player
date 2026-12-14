@@ -77,14 +77,21 @@ jobs:
           git archive HEAD | tar -x -C /tmp/vp-secret-scan
           docker run --rm -v /tmp/vp-secret-scan:/scan:ro ghcr.io/gitleaks/gitleaks:v8.24.3 dir /scan --config /scan/.gitleaks.toml --redact --no-banner --verbose
   browser:
-    # The browser suite is 3,409 scripts and a 20-shard job already runs about 33 minutes of
+    # The browser suite is over 4,700 scripts and a 20-shard job already runs about 33 minutes of
     # its 40-minute limit, so the shard count follows the event: a pull request runs a
-    # deterministic 1-in-10 sample plus one script per topic family the stride misses (831
-    # scripts, every family represented) in 6 shards of about 139, roughly 27 minutes a job;
-    # a push to main runs no browser job at all (the merge queue cannot absorb 20 jobs per
-    # merge); the nightly schedule and a manual dispatch run the whole suite in 20 shards.
+    # deterministic 1-in-10 sample in 4 shards of about 118, roughly 24 minutes a job; a push to
+    # main runs no browser job at all (the merge queue cannot absorb 20 jobs per merge); the
+    # nightly schedule and a manual dispatch run the whole suite in 20 shards, every family in it.
     # What each script does is unchanged.
-    name: Chrome browser regressions (${{ matrix.shard }}/${{ github.event_name == 'pull_request' && 6 || 20 }})
+    #
+    # 2026-12-14: the pull request sample used to add one script per topic family the stride
+    # missed, which came to 831 scripts because this suite has over a thousand families - the
+    # family cover was the sample, not the stride, and a pull request cost 13 jobs. Eight lanes
+    # pushing for a day left 900 runs queued with 6 jobs executing, so a pull request now takes
+    # the stride alone: 472 scripts in 4 shards, 11 jobs a run instead of 13, and the browser
+    # half from ~180 job-minutes to ~96. The nightly still runs every script in every family,
+    # and the node half - the gate - is unchanged on every event.
+    name: Chrome browser regressions (${{ matrix.shard }}/${{ github.event_name == 'pull_request' && 4 || 20 }})
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -92,7 +99,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        shard: ${{ fromJSON(github.event_name == 'pull_request' && '[0,1,2,3,4,5]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]') }}
+        shard: ${{ fromJSON(github.event_name == 'pull_request' && '[0,1,2,3]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]') }}
     env:
       NODE_PATH: /tmp/vp-test-tools/node_modules
       VP_VISUAL_MEDIA: /tmp/vp-ci-video.mp4
@@ -113,7 +120,7 @@ jobs:
           ffmpeg -hide_banner -loglevel error -f lavfi -i 'testsrc2=size=320x180:rate=15' -f lavfi -i 'sine=frequency=440' -t 20 -c:v libx264 -preset ultrafast -c:a aac -y "$VP_VISUAL_MEDIA"
       - name: Run each browser script sequentially within its isolated shard
         env:
-          SAMPLE: ${{ github.event_name == 'pull_request' && '--stride 10 --cover-families' || '' }}
+          SAMPLE: ${{ github.event_name == 'pull_request' && '--stride 10' || '' }}
         run: python3 scripts/ci-regressions.py browser --shard ${{ matrix.shard }} --shards ${{ strategy.job-total }} $SAMPLE
       - uses: actions/upload-artifact@v4
         if: always()
@@ -156,7 +163,7 @@ jobs:
           if event == 'pull_request':
               listed = subprocess.run([sys.executable, 'scripts/ci-regressions.py', 'browser',
                                        '--shard', '0', '--shards', '1', '--stride', '10',
-                                       '--cover-families', '--list'],
+                                       '--list'],
                                       capture_output=True, text=True, check=True).stdout.split()
               browser_scripts = [Path(line) for line in listed]
           elif event == 'push':
