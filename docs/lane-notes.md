@@ -1400,3 +1400,14 @@ Checked while here: the rest of the deck's cards say "No subtitle lines yet. Ope
 Settings, 41 checkboxes and 3 selects in the settings panel: every checkbox writes to storage when it is toggled, and after one reload all 41 came back in the state they were left in. Two selects do not survive a reload and both are right not to. `tlPal538` is the theme trial's staging control - picking a palette there changes nothing until Try and then Keep, and it is refilled from the saved look on every load. `helpSymptom` is the help card's "what is happening?" picker, which starts at the top of its list each visit. Neither is a setting, and both reset on purpose.
 
 Customize shortcuts: the card refuses every ASCII letter, digit and symbol, and that is not a defect - it is the whole rule. The player's own handler owns those keys, and a key owned by one of the card's twelve actions swaps instead: giving "Faster speed" the D key produced "Faster speed: D - Dark theme toggle swapped with >" and both chips moved. A key outside ASCII is accepted straight away (क was taken as a new key for the dark theme toggle). I first read the refusals as a dead card, because I was pressing player keys and expecting them to be assignable - the surface was doing exactly what it says, and the probe was asking the wrong question.
+
+## Round 9641: the copy added today, read on the page in three languages
+
+Every sentence this lane added today was rendered through the page's own `T()` in English, Hindi and Gujarati, with a real number or file name substituted, and read as a person would: the cloze refusals (9629), the profile refusals (9631), the handout refusals (9632), the deck exchange counts (9633) and the blank-caption note (9638).
+
+Two read wrong, both in sentences this lane wrote today:
+
+- "This file has {n} lines, so the last line cannot be past that" was right for five lines and wrong for one: "This file has 1 lines", "इस फ़ाइल में 1 पंक्तियां हैं", "આ ફાઇલમાં 1 પંક્તિઓ છે". The number was filled at paint, which is exactly why the guard passed and the page did not - the same lesson as round 9632's guard-passed-render-wrong. The handout picks a singular sentence now when the file has one line, the way the deck exchange and the profiles card already do.
+- The deck exchange's Gujarati plural row read "2 ખોટી, બેવડી કે મર્યાદા બહારની પંક્તિ છોડી": plural adjectives on a singular noun, and different words from the singular row beside it. It reads "2 અમાન્ય, નકલી કે મર્યાદા બહારની પંક્તિઓ છોડી" now.
+
+Everything else read correctly and was left alone, including the three states of the blank-caption note and both Hindi and Gujarati plural verbs.
