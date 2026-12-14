@@ -29030,6 +29030,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       });
     });
     nb.addEventListener("input", paint);
+    // Round 8435: Revert is off with no video, and again when the note is unchanged from what was loaded.
+    if (window.vpWhyCard && b.parentNode) window.vpWhyCard(b.parentNode, function () { return !curId ? "Load a video first." : "Edit the note first."; }, "note-revert", "#noteRevertBtn");
     (window.__relang = window.__relang || []).push(paint);
     var rn2 = renderNotes; renderNotes = function () { var r = rn2.apply(this, arguments); base = nb.value; baseId = curId || null; paint(); return r; };
     base = nb.value; baseId = curId || null; paint();
@@ -44925,6 +44927,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var bs = mk("rangeStart268", function () { if (!curId || !(duration > 0)) return; if (rangeSet268(0, curTime)) { toast(T("Play range saved.")); paint(); } });
     var be = mk("rangeEnd268", function () { if (!curId || !(duration > 0)) return; if (rangeSet268(1, curTime)) { toast(T("Play range saved.")); paint(); } });
     var bc = mk("rangeClear268", function () { var m = cleanRanges268(prefs.ranges268); if (curId && m[curId]) { delete m[curId]; prefs.ranges268 = m; savePrefs(); toast(T("Play range cleared.")); } paint(); });
+    // Round 8435: Clear range is off with no video, and again while this video has no range saved.
+    window.vpWhyCard(card, function () { return !curId ? "Load a video first." : "Set a range first."; }, "range-clear268", "#rangeClear268");
     function paint() {
       hint.textContent = T("Pick where this video starts and ends. It is remembered for this video and used every time it plays. Press play first.");
       bs.textContent = T("Start here"); be.textContent = T("End here"); bc.textContent = T("Clear range");
