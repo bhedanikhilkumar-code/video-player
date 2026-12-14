@@ -1411,3 +1411,11 @@ Two read wrong, both in sentences this lane wrote today:
 - The deck exchange's Gujarati plural row read "2 ખોટી, બેવડી કે મર્યાદા બહારની પંક્તિ છોડી": plural adjectives on a singular noun, and different words from the singular row beside it. It reads "2 અમાન્ય, નકલી કે મર્યાદા બહારની પંક્તિઓ છોડી" now.
 
 Everything else read correctly and was left alone, including the three states of the blank-caption note and both Hindi and Gujarati plural verbs.
+
+## Round 9642: every {n} sentence in this lane, rendered with a 1 in it
+
+The method, since this class has now cost two rounds: pull every translation key that carries {n}, {a} or {b} out of the source (307 of them), render each through the page's own `T()` with the placeholder filled with 1, and look for a plural that a one would sit in front of - "1 lines", "1 cards", "1 rows". 106 of the 307 do produce one, because the key is the plural half of a pair.
+
+The question is never the key, it is the caller: does it choose the singular key when the number is 1? In this lane it did everywhere except one. `Imported {n} cards` was called with no singular branch, so importing a one-card file said "Imported 1 cards" - and Hindi and Gujarati said the same thing in their own plural ("1 कार्ड लाए", "1 કાર્ડ લાવ્યા"). It reads "Imported 1 card" / "1 कार्ड लाया" / "1 કાર્ડ લાવ્યું" now.
+
+The rest were already right, checked by reading the call rather than trusting the name: the reader's line count and page count, the three "lines with no text / start after the video ends / end before they start" counts, the cards count, the copied-shortcuts count, the note word count and the subtitles-loaded line count all pass their own singular key to `__vpCountLine` or a `=== 1` branch. Those are recorded so the next sweep can start from the caller question instead of from zero.
