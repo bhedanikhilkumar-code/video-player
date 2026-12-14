@@ -5676,6 +5676,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       return b.value.trim() ? "Load a video first." : "Type your lyrics first.";
     }
     window.vpWhyCard(card, why, "lyrics-typed", "#lyricsClearBtn, #lyricsLrcBtn, #lyricsCopyBtn");
+    // Round 8414: the two chips the lyrics card builds for itself carry the same two conditions - Show on video and Big
+    // line need a video, Sync lines needs a video and lines - so they take the sentences already in this block.
+    window.vpWhyCard(card, "Load a video first.", "lyrics-open", "#lyricsBigBtn");
+    window.vpWhyCard(card, why, "lyrics-typed", "#lyricsSyncBtn");
   })();
   // Round 8407: the saved-moments card. Five chips in it are disabled while the video has no moments yet, and they
   // are disabled again when no video is open at all - two different facts, so the sentence is a function of state.
