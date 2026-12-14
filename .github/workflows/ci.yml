@@ -2,7 +2,15 @@ name: CI - real regressions and security
 on:
   push:
     branches: [main]
+  # 2026-12-14: temporary. A pull request starts CI when it opens, is reopened or leaves draft,
+  # not on every push. Eight lanes were pushing a dozen times per branch, so each push started a
+  # full run that the queue would never reach: 900 runs queued with 6 jobs executing. Restore the
+  # default trigger (drop the `types:` line, so every synchronize starts a run) once the queue has
+  # drained and a push no longer costs more than the runners can absorb. What a run does is
+  # unchanged: the node half still runs on every event, the browser half still samples 1-in-10 on
+  # a pull request, and a push to main, the nightly and a manual dispatch are untouched.
   pull_request:
+    types: [opened, reopened, ready_for_review]
   workflow_dispatch:
   # One full run a night: pull requests sample the browser suite and main pushes run none, so
   # this is where the whole browser suite actually runs every day.
@@ -143,6 +151,17 @@ jobs:
           pattern: '*-[0-9]*'
           path: collected-results
           merge-multiple: true
+      - name: Say which commit these checks describe
+        if: github.event_name == 'pull_request'
+        run: |
+          {
+            echo '### These checks describe commit ${{ github.event.pull_request.head.sha }}'
+            echo ''
+            echo 'A push to this branch does not start CI. The pull request trigger is narrowed to'
+            echo 'opened, reopened and ready_for_review while a 900-run queue drains, so a green tick'
+            echo 'here says nothing about a later commit on this branch. Close and reopen the pull'
+            echo 'request to run CI again on its current head.'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Report every executed script and enforce complete coverage
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}
