@@ -1352,4 +1352,12 @@ That control turned the measurement into a finding. Changing one line's text doe
 
 `fillCueBox262` reuses the options already in the select, rewrites only the labels that differ, trims or appends the difference when the count did change, and is now called by all four refresh functions behind the five selects. After: 86 ms of script, 932 ms to settle on the same 2,000 cues.
 
-What remains is not these selects. Roughly 850 ms still follows a one-line edit on a 2,000-cue file, it scales with cue count, and it sits outside the cards this lane owns; the reader's own row rebuild is the first place to look.
+## Round 9635 (measurement only): what the settle time that is left actually is
+
+The paragraph above guessed the reader's row rebuild. That guess was wrong, and checking it cost one probe: with the reader card hidden the edit still took 723 ms to lay out, and with the five cue selects hidden it fell to 107 ms. The reader is not involved at all.
+
+The cost is the native selects themselves. Each holds 2,000 options, and changing one option's label on all five costs 325-720 ms of layout, because Chrome re-lays out a select's whole option list when a single label changes. Fixed width, `contain: content` and `contain: size layout` each changed nothing (330-720 ms), so there is no cheap way to stop that layout from happening.
+
+What that leaves is a design question, not a fix: fewer options per picker, or labels refreshed only when a picker is opened - and the second would leave the closed picker showing the old text for the edited line, which is exactly the plausible-but-wrong surface this lane keeps finding. Not built.
+
+A narrowing of the select-fit observer was built and then dropped. It re-fitted all 100 selects on the page when one select's options changed; the narrow version fitted only the five that changed, and measured 717 / 756 / 727 ms against 750 / 857 / 871 ms on the same file. That is noise, so the saving is real but unmeasurable and the change was not landed.
