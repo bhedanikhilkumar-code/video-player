@@ -22,7 +22,13 @@ concurrency:
   # The nightly gets its own group: it shares refs/heads/main with ordinary pushes, and
   # cancel-in-progress would otherwise let the next merge kill the only full run of the day.
   group: ci-${{ github.workflow }}-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
-  cancel-in-progress: true
+  # Only a pull request supersedes its own older run: a PR's newer push makes its older run
+  # worthless, while main's newer merge does not make an older commit's result worthless, it only
+  # makes it older. So a push to main is never cancelled and its runs queue up, each one still
+  # proving something about the commit it ran on. 2026-12-14: with cancel-in-progress on main too,
+  # eight lanes merging cancelled every queued main run before it started, and main's record was
+  # empty rather than stale.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   node:
     name: Node regressions (${{ matrix.shard }}/4)
