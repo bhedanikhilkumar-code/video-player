@@ -5278,6 +5278,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Subtitles (CC)": ["सबटाइटल (CC)", "સબટાઇટલ (CC)"],
    "A-B repeat loop": ["A-B रिपीट लूप", "A-B રિપીટ લૂપ"],
    "Sleep timer": ["स्लीप टाइमर", "સ્લીપ ટાઇમર"],
+   "{shown} of {total} match. Keep typing to narrow it.": ["{total} में से {shown} मिले. और लिखें तो सीमा छोटी होगी.", "{total} માંથી {shown} મળ્યા. વધુ લખો તો મર્યાદા નાની થશે."],
    "Sleep timer countdown on screen": ["स्लीप टाइमर उलटी गिनती स्क्रीन पर", "સ્લીપ ટાઇમર ઊલટી ગણતરી સ્ક્રીન પર"],
    "Gesture pad": ["जेस्चर पैड", "જેસ્ચર પેડ"],
    "Share, QR and save": ["शेयर, QR और सेव", "શેર, QR અને સેવ"],
@@ -88409,9 +88410,30 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         return { label: v508.title + " · " + T(v508.list), group: "Your videos", noRec: true, run: function () { if (window.__vpPalPlay508) window.__vpPalPlay508(v508.id); } };
       }).concat(shown);
     }
+    // Round 9112: a person at 320 px sees about twelve rows, and the list was building every match - the single
+    // letter "s" built 1809 rows and 5492 elements and took 1.8 seconds on a quarter-speed CPU. Only the first rows
+    // are built now, and a line under them says how many matched, so nothing is hidden quietly. This is a slice of
+    // the same ranked list, so the first row and every row above the cut are exactly what they were. The empty box
+    // is left whole: that list is the catalogue a person browses, and there is no query to narrow it with.
+    var matched9112 = shown.length;
+    var SHOWN9112 = 40;
+    // The guard in tests/round9098 asks whether a control's own words reach its row, and the answer is about the
+    // ranking, not about how much of it fits on screen. This keeps the ranked keys so that question can still be
+    // asked while the list builds only the top rows. No visible change.
+    var ranked9112 = shown.map(function (it9112) { return it9112.key || ""; });
+    window.__vpPalRank9112 = function () { return ranked9112; };
+    if (q && shown.length > SHOWN9112) shown = shown.slice(0, SHOWN9112);
     if (act > shown.length - 1) act = shown.length - 1;
     if (act < 0) act = 0;
     list.innerHTML = "";
+    if (matched9112 > shown.length) {
+      // Not a silent cut: the count is the point, and it says what to do about it.
+      var more9112 = document.createElement("div");
+      more9112.className = "vp-pal-empty vp-pal-more9112";
+      more9112.textContent = T("{shown} of {total} match. Keep typing to narrow it.")
+        .replace("{shown}", String(shown.length)).replace("{total}", String(matched9112));
+      list.appendChild(more9112);
+    }
     // Round 9178 (w2): the hidden-command sentence was only reachable when nothing matched. A query that
     // names a command Simple mode hides can still match some other row on a stray keyword - "downloader"
     // matched "Heading tiles", whose word list happens to carry it - and then the screen showed an
@@ -88534,7 +88556,8 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       noteEl.textContent = T('Simple mode hides "{name}". Turn Simple mode off to use it.').replace("{name}", note8405.label);
       list.appendChild(noteEl);
     }
-    announce8403(shown.length, !!q);
+    // Round 9112: the live region announces how many rows matched, not how many were built.
+    announce8403(matched9112, !!q);
     if (note8405) {
       var liveEl = document.getElementById("vpPalLive");
       if (liveEl) liveEl.textContent += " " + T('Simple mode hides "{name}". Turn Simple mode off to use it.').replace("{name}", note8405.label);
