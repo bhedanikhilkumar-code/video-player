@@ -6,7 +6,11 @@ const start=h.indexOf('  var lpFpsPicked7604=false;');
 const from=h.indexOf('  function frameStep(d)',start);
 const code=h.slice(start,h.indexOf('\n',from));
 function run(extra){
-  const c={lpFpsPicked7604:true,window:{},paused:0,cancelled:0,controls:{lpFps:{value:'25'},lpJumpMsg:{}},
+  // Round 8850 gave frameStep a length guard it reads through loopLen8813, which falls back to the
+  // media duration; the slice carries neither helper, so the context supplies the length the file
+  // reports. Without it frameStep returns before it moves anything and this file read 5.0 for a step
+  // that works in the page.
+  const c={lpFpsPicked7604:true,window:{},paused:0,cancelled:0,loopLen8813:()=>90,controls:{lpFps:{value:'25'},lpJumpMsg:{}},
     vid:{duration:90,videoWidth:640,currentTime:5,pause(){throw Error('Delayed pause must not run');}},
     cancelSoft346:()=>c.cancelled++,origPause283:()=>c.paused++,resetLocalLoop(){},$:id=>c.controls[id]};
   Object.assign(c,extra);
