@@ -1059,3 +1059,24 @@ Seen while measuring and not a layout fault: the queue toast in Hindi reads "ज
 number is spliced between two translated fragments (T("Added ") + n + T(" to the queue.")). The words are
 translated and they fit, but the order is English order in a Hindi sentence. A whole-sentence row with the count
 as a placeholder is the fix, and it is a code change in the queue path rather than a row, so it wants routing.
+
+Round 9608: the clause-joining sweep - 58 assembled sentences rendered, one wrong.
+
+Method: every expression on the page that joins two T() fragments with a literal " - " or ". " was reduced to
+the fragments plus their literal separators (variables replaced by a middle dot) and evaluated in the page, so
+what was judged was the assembled sentence, not the fragments - the defect only shows in the join.
+
+58 expressions, rendered in English, Hindi and Gujarati:
+- 41 are the settings label-and-description pattern, "Label - one sentence about it.". The dash reads as a
+  separator in both scripts and the description is a whole sentence on its own. Left alone.
+- 15 are two full sentences joined with ". " ("Blank screen while listening. The black screen saves battery on
+  OLED phones."). Both halves are complete sentences in both scripts. Left alone.
+- 1 is the channel-speed label with two dashes in one line, which is how the English is written too. Reads.
+- 1 was wrong: the touch-lock veil's label was T("Touch locked") + ". " + T("hold to unlock"), and the second
+  fragment starts lowercase, so a screen reader heard "Touch locked. hold to unlock". The sentence already
+  exists as one row, "Touch locked. Hold the lock to unlock.", and the veil now uses it. Verified on the element
+  with touch lock engaged: "Touch locked. Hold the lock to unlock." / "टच लॉक हुआ. खोलने के लिए लॉक को दबाकर
+  रखें." / "ટચ લૉક થયું. ખોલવા લૉકને દબાવી રાખો."
+
+So the family is one site, not eighteen: the count splices were the defect, and the dash and full-stop joins
+were written as joins that already read as one sentence in both languages.
