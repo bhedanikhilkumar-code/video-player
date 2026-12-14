@@ -61720,6 +61720,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function start() { running = true; startAt = Date.now(); refreshTicks440(); paint(); toast(T("Stopwatch running")); }
     function pause() { base = elapsed(); running = false; if (timer) { clearInterval(timer); timer = null; } paint(); toast(T("Stopwatch paused")); }
     goBtn.addEventListener("click", function () { if (running) pause(); else start(); });
+
+    // Round 8427: Lap and Reset are off exactly while the stopwatch is idle - both are enabled by the same act, starting
+    // it - so one sentence covers the pair and the card's own words for the action are the sentence.
+    window.vpWhyCard(card, "Start the stopwatch first.", "stopwatch-idle", "#swLap417, #swReset417");
     lapBtn.addEventListener("click", function () {
       if (!running) return;
       var total = elapsed(), prev = laps.length ? laps[0].total : 0;
@@ -61888,6 +61892,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       paint(); toast(T("Timer reset"));
     });
     againBtn.addEventListener("click", function () { if (!running && lastMs > 0) start(lastMs); });
+
+    // Round 8427: Reset and Repeat are off for two different reasons - nothing has been started yet, or a timer is
+    // running and Repeat would restart it under the person's feet - so the sentence is a function of the state, the way
+    // the file row's Prev is. Reset never shows the running branch: a running timer enables it.
+    window.vpWhyCard(card, function (c) {
+      if (c.id === "tmAgain418" && running) return "Pause the timer first.";
+      return "Start the timer first.";
+    }, "timer-idle", "#tmReset418, #tmAgain418");
     minIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); goBtn.click(); } });
     document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
     paint();
