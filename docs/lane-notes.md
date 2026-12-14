@@ -2441,3 +2441,14 @@ moment I sampled it, on a file whose tone runs for the first two seconds, so I c
 rather than a decay from an empty reading. Calling this a pass on the gain half and leaving the "does it match
 loudness" half open is the honest split; measuring that needs the gain sampled while the tone is certainly playing,
 which is a different probe.
+
+## Loudness match, closed: the gain follows the sound
+
+The open half from the entry above is measured now. With the tone looped over the first 1.8 s of the fixture so the
+analyser is never reading silence, the RMS holds at 0.085-0.090 across the samples, the gain stays at 1.000 with the
+setting off, and with it on the gain walks down: 0.928, 0.908, 0.873, 0.859, 0.833 over two seconds. A steady sound and a
+gain that keeps moving means the setting is responding to loudness, not decaying from an empty reading.
+
+So loudness match is a pass on both halves: stored and restored across a reload, and the applied gain follows what the
+analyser hears while the sound is steady. The earlier 0.951 reading was the same behaviour sampled once, before the
+tone had been held under the analyser.
