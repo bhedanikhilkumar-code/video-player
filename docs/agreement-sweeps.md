@@ -228,6 +228,36 @@ Three harness facts that each cost a probe:
 - the chart PNG does not, it uses `canvas.toDataURL`, so the same trick needs
   `HTMLCanvasElement.prototype.toDataURL` instead.
 
+## 11. What a person types, round 9108
+
+Every row answers to the words printed on its control, so a person who knows the control's name can
+find it. This asked the other question: 96 plain words and phrases a person might type, with a file
+open and every section expanded, reading the top five rows for each. Nothing was changed - the
+numbers are the point, because the fix for a miss and the fix for a wrong first place are different.
+
+68 of 96 put the right row first. 25 put a wrong row first. 3 returned nothing.
+
+The three misses: "night mode" (the row is Change theme and the word never reaches it), "go back"
+(Back 10s and Back 30s exist, the phrase matches neither), "laggy" (no row uses the word).
+
+The 25 wrong first places have three causes, and only one of them is an alias problem:
+
+- **Deep analysis outranks playback, six times.** The editor and WAV inspector rows are named after
+  the word, so a label-prefix match beats the row the person means: "fast" lands on Fast replay
+  button with Speed up button 4th, "faster" on Faster exact WAV analysis, "normalize" on Normalize
+  one timestamp draft, "mirror" on Mirror timestamp drafts, "gap" on two WAV histogram rows,
+  "reverse" on Reverse draft offset direction.
+- **A substring accident, once.** "cut" lands on "Your own shortcut keys", because shortcut contains
+  cut. Listening cut list is 2nd.
+- **A lookalike wins, eighteen times.** Either the right row is in the top five but under a
+  lookalike (dim, rewind, keyboard, theme, quiet, subtitles, captions, bookmark, save, timer, sleep,
+  streak, loud), or no row says the word at all (translate, autoplay, next video, screenshot,
+  delete, bigger text).
+
+So 25 wrong to 3 missing: the wrong first place is the bigger problem, and it is the worse one to
+have, because the person gets an answer that looks right. Aliases would close the 3 misses and the
+6 no-row cases and would leave the 19 ranking cases untouched.
+
 ## Why this shape works
 
 Each of these asks a question whose answer is yes or no and whose two halves
