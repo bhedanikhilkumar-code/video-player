@@ -21,13 +21,22 @@ permissions:
 concurrency:
   # The nightly gets its own group: it shares refs/heads/main with ordinary pushes, and
   # cancel-in-progress would otherwise let the next merge kill the only full run of the day.
-  group: ci-${{ github.workflow }}-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
-  # Only a pull request supersedes its own older run: a PR's newer push makes its older run
-  # worthless, while main's newer merge does not make an older commit's result worthless, it only
-  # makes it older. So a push to main is never cancelled and its runs queue up, each one still
-  # proving something about the commit it ran on. 2026-12-14: with cancel-in-progress on main too,
-  # eight lanes merging cancelled every queued main run before it started, and main's record was
-  # empty rather than stale.
+  #
+  # A push to main gets a group of its own, keyed on the commit. GitHub cancels an existing
+  # *pending* run in a group whenever a newer run enters that group, whatever cancel-in-progress
+  # says: "any existing pending job or workflow in the same concurrency group will be canceled and
+  # the new queued job or workflow will take its place",
+  # https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
+  # cancel-in-progress only governs runs that are already executing. A main run is always pending
+  # behind a deep queue, so while main shared one group every merge cancelled the run from the
+  # merge before it, before it started: on 2026-12-14 every push-to-main run was cancelled within
+  # a minute or two of being created, none of them ever starting.
+  # #2487 turned cancel-in-progress off for push and changed nothing, for the reason above. One
+  # group per commit leaves nothing to supersede, and each main run still proves something about
+  # the commit it ran on.
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'schedule' && 'nightly' || (github.event_name == 'push' && github.sha || github.ref) }}
+  # A pull request still supersedes its own older run: its newer push makes the older run
+  # worthless, while main's newer merge only makes an older commit's result older.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   node:
