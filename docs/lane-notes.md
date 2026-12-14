@@ -687,3 +687,31 @@ Two things that made this worth writing down rather than just fixing:
   having to be talked into.
 
 A probe that finds nothing is only worth a note when the probe itself was the suspect; here it was, twice over.
+
+## The translation hole, in numbers, and how a guard of mine hid half of it
+
+`T()` has 8,802 call sites in `index.html`. 7,768 hand it a string literal, and round 373 covers those. The other
+1,034 hand it something else, and that is the hole, written down once so nobody has to rediscover it: 356 index into
+a list, 309 are conditionals, 199 hand over a plain variable, 88 a property, 28 a function call, and the rest are
+compound expressions or nothing at all. Four guards now cover three of those shapes - conditionals (round 9580),
+iterated pair tables (round 9581) and plain variables (round 9582) - and each is driven from the code it reads rather
+than from a list.
+
+The lesson that cost two rounds: a scan is only as wide as its pattern, and this file writes the same table two ways.
+A row is `"key": [...]` or `'key': [...]`, and `TR_MSG["key"] = [...]` or `TR_MSG['key'] = [...]`. Round 9578's
+duplicate guard read only the double-quoted pair, and the three scans built on it inherited that. So rounds 9580 and
+9581 reported 29 and 59 strings with "no row" when 69 of them had rows written single-quoted further down the file -
+the rows they added were dead text, and the later wording is what the app shows. Round 9583 deleted them and widened
+all four guards to the four shapes.
+
+The second lesson is about the guard itself. A guard that reports a leak is unverified until it has been pointed at a
+file it should pass. Mine was pointed at the file it should fail on, which only proves it can shout. The check that
+would have caught this in one minute is the other direction: does the same scan, run against the current tree, agree
+with what the app actually shows?
+
+The exact split, measured against the tree each round landed on, with a key counted as existing if it appears anywhere
+in either quoting style: round 9580 added 29 rows, 27 of whose keys already existed, 2 real ("pinned video was
+cleared too", "pinned videos were cleared too"). Round 9581 added 59 rows and every one of those keys already
+existed: 0 real. Of the 88, 69 conflicted (different words, later row wins) and 19 did not - 2 new and 17 exact
+duplicates. So the honest summary of those two rounds is a duplicate-row cleanup and a wider guard, plus two
+translation rows, not 88 translations.
