@@ -23,8 +23,14 @@ const read=async(w,on)=>{
    clipped:e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1,
    h:Math.round(e.getBoundingClientRect().height)};
  }));
- const docOver=await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
- return {applied,rows,docOver};
+ // Round 8417: the badge row's own box, not the document - see round 3400 for why the document number says nothing
+ // on a page whose feature strip is a horizontal scroller.
+ const row=await p.evaluate(()=>{
+  const b=document.querySelector('.badge-chip');
+  const r=b&&b.parentElement?b.parentElement.getBoundingClientRect():null;
+  return {w:r?Math.round(r.width):0,right:r?Math.round(r.right):0,vw:window.innerWidth};
+ });
+ return {applied,rows,row};
 };
 for(const w of [390,320]){
  const off=await read(w,false);
@@ -40,7 +46,8 @@ for(const w of [390,320]){
  assert.deepEqual(smallIcon,[],'every badge icon grows with its label at '+w+'px ('+JSON.stringify(smallIcon.slice(0,4))+')');
  const clipped=on.rows.filter(r=>r.clipped);
  assert.deepEqual(clipped,[],'the larger labels fit inside their chips at '+w+'px ('+JSON.stringify(clipped.slice(0,4))+')');
- assert.equal(on.docOver,0,'the badge row stays screen-wide with larger labels at '+w+'px');
+ assert.ok(on.row.w<=on.row.vw,'the badge row fits the screen with larger labels at '+w+'px ('+on.row.w+' of '+on.row.vw+')');
+ assert.ok(on.row.right<=on.row.vw,'the badge row ends inside the screen at '+w+'px ('+on.row.right+')');
 }
 assert.deepEqual(errors,[]);
 console.log('PASS achievement badge labels and icons follow larger text (12 -> 16px) at 320 and 390');
