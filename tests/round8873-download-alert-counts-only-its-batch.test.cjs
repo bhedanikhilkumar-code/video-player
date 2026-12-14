@@ -10,7 +10,10 @@ const jobs = [], alerts = [], snapshots = [];
 const env = { $(){}, window:{__vpDlQDrained355(done, failed){alerts.push([done, failed]);}},
   qRender(){snapshots.push(Array.from(env.Q, item=>[item.id,item.status]));},
   runTask(body){return new Promise((resolve,reject)=>jobs.push({body,resolve,reject}));},
-  histAdd(){}, ERR:{}, API:'/', document:{body:{appendChild(){}},createElement(){return{click(){},remove(){}};}} };
+  histAdd(){}, ERR:{}, API:'/', document:{body:{appendChild(){}},createElement(){return{click(){},remove(){}};}},
+  // Round 9061 gave qNext a line-of-text helper for the alert it raises; the slice does not carry it, and
+  // the assertions here are about which batch the alert counts, not about its wording.
+  queueLine9061(){}, queueResult9061(){} };
 vm.runInNewContext(init+'\n'+html.slice(start,end),env);
 const row = id => ({id, title:String(id), body:{url:String(id)}, status:'waiting'});
 const finish = async ok => {
