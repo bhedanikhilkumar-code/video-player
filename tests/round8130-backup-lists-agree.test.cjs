@@ -49,6 +49,7 @@ const NOT_CARRIED = {
   'vp-goal-cheer.v1': 'which daily goal was already cheered today',
   'vp-sleep-clock.v1': 'the sleep timer end time, absolute',
   'vp-sleep-end.v1': 'the sleep timer end time, absolute',
+  'vp-dl-req.v1': 'which address each download request last wrote to - the server drops those addresses about fifteen minutes after their task, so a restored copy would hand a new device a map of links that look real and are not',
 };
 // Stores carried by a line of their own in the export rather than by the two lists or the raw-key table.
 // Round 8248: vp-chapters-embedded.v1 is one of these - it keeps the markers that stop a deleted embedded chapter
@@ -59,10 +60,19 @@ const rawSet = new Set(rawKeys.map((r) => r.key));
 for (const m of src.matchAll(/VP_RAW_KEYS\["(vp-[^"]+)"\]/g)) rawSet.add(m[1]);
 const carried = new Set([...exported, ...rawSet, ...structural]);
 
+// A probe asks storage whether it works and holds nothing: vp-storage-probe9063 is read once, inside a
+// try/catch, and never written or cleared. A probe is named here, and the check below proves it is one -
+// a key that is ever written or cleared cannot be called a probe to get it out of this contract.
+const PROBES = new Set(['vp-storage-probe9063']);
+for (const probe of PROBES) {
+  const written = new RegExp('localStorage\\.(?:setItem|removeItem)\\(\\s*"' + probe.replace(/\./g, '\\.') + '"');
+  assert.ok(!written.test(src), probe + ' is never written, so it holds nothing to carry');
+}
+
 const literalStores = new Set([...src.matchAll(/localStorage\.(?:setItem|getItem|removeItem)\(\s*"(vp-[^"]+)"/g)].map((m) => m[1]));
 assert.ok(literalStores.size > 40, 'the app touches its stores by name: ' + literalStores.size);
 
-const unexplained = [...literalStores].filter((k) => !carried.has(k) && !(k in NOT_CARRIED)).sort();
+const unexplained = [...literalStores].filter((k) => !carried.has(k) && !(k in NOT_CARRIED) && !PROBES.has(k)).sort();
 assert.deepEqual(unexplained, [], 'every store is either carried by the backup or listed as deliberately not carried: ' + JSON.stringify(unexplained, null, 1));
 
 // And the reverse: a key the backup names but nothing writes is a promise to carry a store that does
