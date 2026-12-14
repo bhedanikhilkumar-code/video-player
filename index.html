@@ -88335,13 +88335,25 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // the words in its search text. Stable inside each tier, so nothing else moves.
     if (q) {
     // Round 9086: the exact label comes before a longer label that starts with it.
-      var tier8988 = [[], [], [], []];
+      // Round 9109: a word that starts a word outranks the same letters inside a longer one. "cut" was opening
+      // "Your own shortcut keys" because shortcut contains cut, with "Listening cut list" behind it, and that is the
+      // matcher's fault, not the catalogue's. The four tiers still decide first, so nothing moves across them; inside
+      // a tier a match at a word boundary comes first, so a row only loses its place to one that matched the word.
+      function atWord6009(hay, needle) {
+        var i = hay.indexOf(needle);
+        while (i >= 0) { if (i === 0 || !/[a-z0-9]/.test(hay.charAt(i - 1))) return true; i = hay.indexOf(needle, i + 1); }
+        return false;
+      }
+      var tier8988 = [[], [], [], [], [], [], [], []];
       shown.forEach(function (it8988) {
         var lab8988 = fold6009(it8988.label);
         var at8988 = lab8988.indexOf(q);
-        tier8988[lab8988 === q ? 0 : (at8988 === 0 ? 1 : (at8988 > 0 ? 2 : 3))].push(it8988);
+        var t8988 = lab8988 === q ? 0 : (at8988 === 0 ? 1 : (at8988 > 0 ? 2 : 3));
+        var bound8988 = atWord6009(t8988 === 3 ? fold6009(it8988.kw || "") : lab8988, q);
+        tier8988[t8988 * 2 + (bound8988 ? 0 : 1)].push(it8988);
       });
-      shown = tier8988[0].concat(tier8988[1], tier8988[2], tier8988[3]);
+      shown = [];
+      for (var ti8988 = 0; ti8988 < tier8988.length; ti8988++) shown = shown.concat(tier8988[ti8988]);
     }
     // Round 508 new 1: your own videos join the results (see the main closure block).
     var vids508 = [];
