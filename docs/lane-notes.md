@@ -1475,3 +1475,9 @@ Round 9635 ended with "the remaining cost is Chrome's native select layout and i
 The cards are off screen in exactly that case, so `content-visibility: auto` on the four cards that hold a picker (with `contain-intrinsic-size` so the page height does not jump while one is skipped) keeps them out of layout until they are scrolled to. Typing costs 75-194 ms now, and the rest of that is the reader's own rows, not the pickers. What the note above got wrong was the word "cannot": the layout was unavoidable, the *page* paying for it was not.
 
 Checked: the picker still holds all its options and is laid out when its card is scrolled to, 9634 and 9558 pass, and the guards pass.
+
+## The trade in round 9650, written down so nobody removes it
+
+`content-visibility: auto` keeps an off-screen card out of layout, and it also keeps its text out of the browser's find-in-page until it renders. That is worth writing down because the next person to read that CSS will wonder what it broke.
+
+What it can cost here is small, and it was checked rather than assumed. Those four cards hold cue pickers, and find-in-page does not search the text of an `<option>` - it never could find a cue inside a picker, before this change or after it. What stops being findable while a card is off screen is the card's own words: its title, its description, and its status line, 47 to 64 words each. Four cards, roughly 220 words of headings and hints, unfindable until the card is scrolled to on a page that is already thousands of lines long. That is the trade, and it is the reason to keep the rule rather than to take it out.
