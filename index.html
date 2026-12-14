@@ -28828,11 +28828,23 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       noteFlush();
       var ids = Object.keys(notes).filter(function (id) { return typeof notes[id] === "string" && notes[id].trim(); });
       if (!ids.length) { window.toastFail9064(T("No notes saved yet.")); return; }
+      // Round 9322: the notes were deleted, saved without reading the result, and then the note said "All notes
+      // cleared". On a full device the notes left the screen, stayed in the device store, and the next reload
+      // brought them back under a note that said they were cleared. A refusal puts them back and says so; the
+      // Undo tells the shared flag as well, so its "Notes restored" cannot appear over a refused write.
       var snap = {}; ids.forEach(function (id) { snap[id] = notes[id]; delete notes[id]; });
-      notesSave(); renderNotes(); if (typeof renderLib === "function") renderLib();
+      var okClear9322 = notesSave();
+      if (okClear9322 === false) {
+        Object.keys(snap).forEach(function (id) { notes[id] = snap[id]; });
+        renderNotes(); if (typeof renderLib === "function") renderLib();
+        window.toastFail9064(T("Could not save. Device storage may be full."));
+        return;
+      }
+      renderNotes(); if (typeof renderLib === "function") renderLib();
       toastUndo(T("All notes cleared") + " (" + ids.length + ")", function () {
         Object.keys(snap).forEach(function (id) { if (typeof notes[id] !== "string" || !notes[id].trim()) notes[id] = snap[id]; });
-        notesSave(); renderNotes(); if (typeof renderLib === "function") renderLib();
+        var okUndo9322 = notesSave(); renderNotes(); if (typeof renderLib === "function") renderLib();
+        if (typeof window.__vpUndoWriteRefused8851 === "function") window.__vpUndoWriteRefused8851(okUndo9322 === false);
       });
     });
     (window.__relang = window.__relang || []).push(paint); paint();
