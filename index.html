@@ -12004,13 +12004,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var lines = [];
       // Round 3454 fix: the copy chip skipped the insights line and the weekly goal line the card shows.
       window.__vpStatsLineOrder3458(["statsTotal", "statsToday", "statsYest", "statsWeek", "statsMonth", "statsMonthCmp", "statsLastMonth", "statsPerPlay", "statsBest", "statsAvg", "statsWend", "statsSince", "statsHoursSum", "statsPeakHour", "statsInsight", "statsTopChan", "goalStatus", "wgoalStatus"]).forEach(function (el) { if (!el.hidden && el.textContent.trim()) lines.push(el.textContent.trim()); });
-      if (!lines.length) { toast(T("Watch some videos first, then copy your stats.")); return; }
+      if (!lines.length) { toast(T("Watch some videos first, then copy your stats."), 2200, { now: true }); return; }
       // Round 8545: the copy chip builds its text from the same card lines the saved file does, and round
       // 8512 turned the weekend line's non-breaking spaces into ordinary ones in the file only - so a
       // paste in a chat carried invisible characters where the screen shows a space, and a search in the
       // pasted text for "12 min/day" found nothing. A paste is plain text too, like the file.
       var text = "📊 " + T("My watch stats") + "\n" + lines.join("\n").replace(/\u00a0/g, " ");
-      function done(ok) { toast(ok ? T("Stats copied") : T("Could not copy. Try again.")); }
+      function done(ok) { toast(ok ? T("Stats copied") : T("Could not copy. Try again."), 2200, { now: true }); }
       function fallback() {
         try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var ok2 = document.execCommand("copy"); ta.remove(); done(!!ok2); } catch (e) { done(false); }
       }
@@ -24953,13 +24953,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // card's total line does. No figure changes; the columns keep their names so a script reading the file still
   // finds them.
   Object.assign(TR_MSG, { "day rows are floored to whole seconds; the total row is the card's total; the plays column counts YouTube plays only": ["\u0926\u093f\u0928 \u0915\u0940 \u092a\u0902\u0915\u094d\u0924\u093f\u092f\u093e\u0902 \u092a\u0942\u0930\u0947 \u0938\u0947\u0915\u0902\u0921 \u092e\u0947\u0902 \u0932\u093f\u0916\u0940 \u0939\u0948\u0902; \u0915\u0941\u0932 \u092a\u0902\u0915\u094d\u0924\u093f \u0915\u093e\u0930\u094d\u0921 \u0915\u093e \u0915\u0941\u0932 \u0939\u0948; \u092a\u094d\u0932\u0947 \u0915\u0949\u0932\u092e \u092e\u0947\u0902 \u0938\u093f\u0930\u094d\u092b\u093c YouTube \u092a\u094d\u0932\u0947 \u0939\u0948\u0902.", "\u0aa6\u0abf\u0ab5\u0ab8\u0aa8\u0ac0 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf\u0a93 \u0aaa\u0ac2\u0ab0\u0abe \u0ab8\u0ac7\u0a95\u0a82\u0aa1\u0aae\u0abe\u0a82 \u0a9b\u0ac7; \u0a95\u0ac1\u0ab2 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf \u0a95\u0abe\u0ab0\u0acd\u0aa1\u0aa8\u0ac1\u0a82 \u0a95\u0ac1\u0ab2 \u0a9b\u0ac7; \u0aaa\u0acd\u0ab2\u0ac7 \u0a95\u0acb\u0ab2\u0aae\u0aae\u0abe\u0a82 \u0aab\u0a95\u0acd\u0aa4 YouTube \u0aaa\u0acd\u0ab2\u0ac7 \u0a9b\u0ac7."] });
-  function statsCsvPaint() { var b = $("statsCsvBtn"); if (b) b.textContent = T("Save as spreadsheet (.csv)"); }
+  // Round 9620: every chip in the Watch stats panel answers the tap that raised it, so its note takes the\n  // line at once instead of queueing behind whatever is showing. Round 9062 wrote that rule for a finder\n  // pick and only the finder honoured it: a person who opened the panel and tapped Month report read\n  // "Stats shown" for the panel\'s own two seconds and heard nothing about their tap, which is what made\n  // round 3486\'s test see the wrong sentence. The copy chip is the same chip as the other four.\n  function statsCsvPaint() { var b = $("statsCsvBtn"); if (b) b.textContent = T("Save as spreadsheet (.csv)"); }
   (function () {
     var b = $("statsCsvBtn"); if (!b) return;
     function cell(v) { v = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
     b.addEventListener("click", function () {
       var ids = Object.keys(stats.videos);
-      if (!stats.plays && !ids.length) { toast(T("No watch stats yet.")); return; }
+      if (!stats.plays && !ids.length) { toast(T("No watch stats yet."), 2200, { now: true }); return; }
       var rows = [["type", "date_or_video_id", "title", "seconds_watched", "plays", "link"]];
       // Round 8504 fix: the file carried no row for the total the card prints, and its day rows cover
       // only the days the device still keeps - pruneDays() drops anything older than 100 days - so a
@@ -25011,7 +25011,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       try {
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" })); a.download = "video-player-watch-stats.csv";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        toast(T("Watch stats saved as a spreadsheet file"));
+        toast(T("Watch stats saved as a spreadsheet file"), 2200, { now: true });
       } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
     });
   })();
@@ -25019,7 +25019,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   var statsTxtBtn = $("statsTxtBtn");
   if (statsTxtBtn) statsTxtBtn.addEventListener("click", function () {
     var ids0 = Object.keys(stats.videos);
-    if (!stats.plays && !ids0.length) { toast(T("No watch stats yet.")); return; }
+    if (!stats.plays && !ids0.length) { toast(T("No watch stats yet."), 2200, { now: true }); return; }
     var loc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
     // Round 254 fix 1: the saved text file's headings and the count words were hardcoded
     // English, so a Hindi or Gujarati phone exported a file whose labels it could not read
@@ -25150,7 +25150,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var txt8512 = (lines.join("\n") + "\n").replace(/\u00a0/g, " ");
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt8512], { type: "text/plain" })); a.download = "video-player-watch-stats.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      toast(T("Watch stats saved as a text file"));
+      toast(T("Watch stats saved as a text file"), 2200, { now: true });
     } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
   });
 
@@ -25203,7 +25203,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // "No watch stats yet." - the sentence the whole-panel exports use when the device has
       // nothing at all. A phone with months of history behind it read that as its stats being gone.
       // It now uses the month's own words, the same ones the month card shows.
-      if (total <= 0) { toast(T("No watching this month yet.")); return; }
+      if (total <= 0) { toast(T("No watching this month yet."), 2200, { now: true }); return; }
       var dl = function (k) { return new Date(y, m, k).toLocaleDateString(loc, { day: "numeric", month: "short" }); };
       var lines = [];
       lines.push(T("Month report") + " - " + new Date(y, m, 1).toLocaleDateString(loc, { month: "long", year: "numeric" }));
@@ -25256,7 +25256,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/plain" }));
         a.download = "video-player-month-report-" + dayKey(now).slice(0, 7) + ".txt";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        toast(T("Month report saved as a text file"));
+        toast(T("Month report saved as a text file"), 2200, { now: true });
       } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
     });
   })();
