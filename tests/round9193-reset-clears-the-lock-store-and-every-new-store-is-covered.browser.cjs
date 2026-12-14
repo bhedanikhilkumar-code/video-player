@@ -58,6 +58,7 @@ const KEPT = {
   'vp-offline-told.v1': 'transient: a one-off notice already shown',
   'vp-a2hs.v1': 'transient: the add-to-home-screen hint was dismissed',
   'vp-nowplaying.v1': 'transient: a per-tab token, not a choice',
+  'vp-dl-req.v1': 'derived: which download request produced which file, written again by the next download',
 };
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {

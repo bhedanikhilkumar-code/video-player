@@ -83007,6 +83007,12 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     // store a restore cannot bring back, which is a data-loss bug wearing a fix's clothes. round 8269
     // caught exactly that when the lock key first went in, and both lists carry all three keys now.
     // tests/round9193 is the guard: it fails on the next store that is written and not named.
+    // Round 9660 (w2): the guard round 9193 left behind found two stores the reset still walked past. The first is
+    // the per-file position memory (vp-lp-pos.v1) - the sibling of vp-lp.v1, which this list has always cleared, and
+    // it already rides the backup, so a fresh start no longer keeps yesterday's place in every device file. The
+    // second (vp-dl-req.v1) is not a choice: it is the record of which download request produced which file, so it
+    // stays, and tests/round9193 names it with that reason instead of clearing it.
+    "vp-lp-pos.v1",
     "vp-lock288.v1", "vp-plresume.v1", "vp-land-auto.v1"];
   btn.addEventListener("click", async function () {
     if (!await vpConfirm(T("Reset all settings to their defaults? This covers volume, speed, loop, theme, language, queue modes, the sleep timer, saver choices, downloader choices, list sort orders, fade, focus and mini player choices. Your queue, favourites, playlists, history and stats are kept, and so are the things you made and earned: your saved looks, picture presets, the names you gave videos, your badges and your best streaks."))) return;
