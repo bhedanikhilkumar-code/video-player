@@ -201,6 +201,33 @@ Not one of the 54 has a row whose label equals the control's printed words, so a
 exact-label-first rule changes nothing. The lever would be renaming visible palette labels, which
 costs more than the ranking it buys. Left alone, measured.
 
+## 10. The exports, round-tripped
+
+Every "save as" in the app writes a file, and the question worth asking is not whether the file is
+written but whether it opens correctly somewhere else. All five were measured and all five are
+clean, so this is a record rather than a fix.
+
+- **Backup.** Exported from a seeded profile, wiped every `vp-` key, reloaded so nothing was held
+  in memory, imported the file back: queue, Watch later, favourites, notes and stats all returned
+  identical. The file is JSON with 24 top-level keys.
+- **Spreadsheet.** Parsed back with a strict RFC4180 reader: six columns in every row, a title
+  holding a comma, a quote and a newline returns exactly as written, and a title starting `=` is
+  written with a leading apostrophe, which is the formula-injection guard, not corruption.
+- **m3u.** `#EXTM3U` header, one `#EXTINF` per row with the title flattened, and absolute
+  `https://www.youtube.com/watch?v=` URLs, so it is portable. A device file cannot reach a saved
+  list, so the file can never carry a local path.
+- **Chart PNG.** 960 by 480, 458 distinct colours, so not blank; delivered as a `data:` URL from
+  the canvas, not through `createObjectURL`.
+- **Text file.** Plain text, LF only, 30 lines, quotes in a title preserved.
+
+Three harness facts that each cost a probe:
+- the backup import asks through `vpConfirm` before it adds anything, so a test that only sets the
+  file sees nothing happen and an empty message; stub `vpConfirm` to resolve true;
+- the exports that build a Blob arrive through `URL.createObjectURL`, so overriding it is how you
+  read one without a download;
+- the chart PNG does not, it uses `canvas.toDataURL`, so the same trick needs
+  `HTMLCanvasElement.prototype.toDataURL` instead.
+
 ## Why this shape works
 
 Each of these asks a question whose answer is yes or no and whose two halves
