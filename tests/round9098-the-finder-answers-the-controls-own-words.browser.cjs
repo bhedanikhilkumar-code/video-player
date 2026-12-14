@@ -10,12 +10,20 @@
 // Round 9105 added the second pass: the first pass reads a page with no video open, so every control that only exists
 // once something is playing is counted as off screen and never walked. The second pass loads a file, opens every
 // folded section, and walks again - which is how 52 reachable controls were found that the first pass could not see.
-// Six of them are fixed in this round; the rest are listed below by key, and the count is asserted, so the list has to
-// be shortened on purpose rather than quietly.
+// Six of them were fixed in that round; the rest were listed by key and the count asserted.
+//
+// Round 9106 finished the list: the four chips outside the editor, the editor's timestamp and seek family, and the six
+// selects. A select is the one control whose printed text is not a name: it shows one option at a time, and its
+// textContent is every option run together, so the old walk typed "Linear fadeHalf-cosine fade..." and could not be
+// satisfied by any row. A select is now walked option by option - each option's words must find a row that reaches
+// that select - which is both what a person reads and a stricter assertion than the one it replaces. A select whose
+// options are values ("0.5x", "30 fps", "1") is still excluded as a value label, by the same rule as before.
 //
 // Every row the guard does not check is counted by reason and asserted, so coverage cannot shrink quietly:
 //   checked      rows whose target is a control (button, link, input, select, textarea, summary) with plain words
-//                on it. Rounds 9099 and 9100 are what brought this number up by fixing the words on 37 of them.
+//                on it. Rounds 9099, 9100, 9105 and 9106 are what brought this number up by fixing the words on 70.
+//   select       rows whose target is a select, walked once per row and counted here; selectOpts counts the options
+//                asserted, because one option per select is what a person sees and all of them are what they may type.
 //   container    the target is a card, section or field. Its "label" is a heading or an aria description.
 //   hidden       the control is on the page but not on screen at boot: a collapsed section, or held back by Simple
 //                mode. Its label cannot be read from a page that is not showing it.
@@ -50,36 +58,56 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.keyboard.press('Control+k');
   await p.waitForFunction(() => { const i = document.getElementById('vpPalIn'); return i && i.offsetParent !== null; }, null, { timeout: 10000 });
 
+  // One walker, called once per pass, so the two passes cannot drift apart in how they decide what a control is.
   const out = await p.evaluate(() => {
-    const i = document.getElementById('vpPalIn');
-    i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true }));
-    const rows = [...document.querySelectorAll('.vp-pal-item')].map((d) => ({ key: d.getAttribute('data-key') || '', label: d.getAttribute('aria-label') || d.textContent.trim() }));
-    const CTRL = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/;
-    const res = { total: rows.length, byPfx: {}, missing: [], hidden: 0, container: 0, value: 0, nolabel: 0, checked: 0, fails: [] };
-    rows.forEach((r) => {
-      const pfx = r.key.indexOf(':') > 0 ? r.key.slice(0, r.key.indexOf(':')) : r.key;
-      res.byPfx[pfx] = (res.byPfx[pfx] || 0) + 1;
-      let sel = null;
-      if (pfx === 'act') sel = '#' + r.key.slice(4);
-      else if (pfx === 'feat') sel = r.key.slice(5);
-      if (!sel) return;
-      let el = null; try { el = document.querySelector(sel); } catch (e) {}
-      if (!el) { res.missing.push(r.key); return; }
-      const rect = el.getBoundingClientRect();
-      if (!rect.width || !rect.height) { res.hidden++; return; }
-      if (!CTRL.test(el.tagName)) { res.container++; return; }
-      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      const bare = t.replace(/^[^A-Za-z0-9]+/, '').split(' - ')[0].trim();
-      if (!bare) { res.nolabel++; return; }
-      if (/\d/.test(bare) || /:\s*\S+\s*$/.test(bare) || !/[A-Za-z]{3}/.test(bare)) { res.value++; return; }
-      res.checked++;
-      i.value = bare; i.dispatchEvent(new Event('input', { bubbles: true }));
-      if (![...document.querySelectorAll('.vp-pal-item')].some((d) => d.getAttribute('data-key') === r.key)) res.fails.push({ key: r.key, typed: bare, rowLabel: r.label });
-    });
-    return res;
+    window.__walk9098 = function () {
+      const i = document.getElementById('vpPalIn');
+      i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true }));
+      const rows = [...document.querySelectorAll('.vp-pal-item')].map((d) => ({ key: d.getAttribute('data-key') || '', label: d.getAttribute('aria-label') || d.textContent.trim() }));
+      const CTRL = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/;
+      const finds = (key, words) => {
+        i.value = words; i.dispatchEvent(new Event('input', { bubbles: true }));
+        return [...document.querySelectorAll('.vp-pal-item')].some((d) => d.getAttribute('data-key') === key);
+      };
+      const res = { total: rows.length, byPfx: {}, missing: [], hidden: 0, container: 0, value: 0, nolabel: 0, checked: 0, select: 0, selectOpts: 0, fails: [], selectFails: [] };
+      rows.forEach((r) => {
+        const pfx = r.key.indexOf(':') > 0 ? r.key.slice(0, r.key.indexOf(':')) : r.key;
+        res.byPfx[pfx] = (res.byPfx[pfx] || 0) + 1;
+        let sel = null;
+        if (pfx === 'act') sel = '#' + r.key.slice(4);
+        else if (pfx === 'feat') sel = r.key.slice(5);
+        if (!sel) return;
+        let el = null; try { el = document.querySelector(sel); } catch (e) {}
+        if (!el) { res.missing.push(r.key); return; }
+        const rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) { res.hidden++; return; }
+        // A select prints its options, one at a time. Its options are the words; a select whose options are values
+        // (a speed, a size, a count) is a value label and is counted with them, exactly as it was before.
+        if (el.tagName === 'SELECT') {
+          const opts = [...el.options].map((o) => (o.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+          if (!opts.length || !opts.every((t) => !/\d/.test(t) && /[A-Za-z]{3}/.test(t))) { res.value++; return; }
+          res.select++;
+          opts.forEach((t) => {
+            res.selectOpts++;
+            if (!finds(r.key, t)) res.selectFails.push(r.key + ' :: ' + t);
+          });
+          return;
+        }
+        if (!CTRL.test(el.tagName)) { res.container++; return; }
+        const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        const bare = t.replace(/^[^A-Za-z0-9]+/, '').split(' - ')[0].trim();
+        if (!bare) { res.nolabel++; return; }
+        if (/\d/.test(bare) || /:\s*\S+\s*$/.test(bare) || !/[A-Za-z]{3}/.test(bare)) { res.value++; return; }
+        res.checked++;
+        if (!finds(r.key, bare)) res.fails.push({ key: r.key, typed: bare, rowLabel: r.label });
+      });
+      return res;
+    };
+    return window.__walk9098();
   });
 
   assert.deepEqual(out.fails, [], 'every control the index names answers to the words on it: ' + JSON.stringify(out.fails));
+  assert.deepEqual(out.selectFails, [], 'and every option on every select it names answers to its own words: ' + JSON.stringify(out.selectFails));
   assert.equal(out.total, 1870, 'the index is the size this guard was written against (' + out.total + ')');
   assert.deepEqual(out.byPfx, { feat: 1803, cardtitle: 28, sec: 16, head: 15, act: 8 }, 'the kinds of row are the ones written down (' + JSON.stringify(out.byPfx) + ')');
   assert.deepEqual(out.missing.slice().sort(), NOT_AT_BOOT.slice().sort(), 'the only rows naming nothing are the ones listed as not at boot (' + JSON.stringify(out.missing) + ')');
@@ -88,6 +116,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(out.value, 258, 'rows whose control prints a value or a symbol (' + out.value + ')');
   assert.equal(out.nolabel, 11, 'rows whose control has no words on it at all, a bare icon (' + out.nolabel + ')');
   assert.equal(out.checked, 195, 'and this many controls are checked (' + out.checked + ')');
+  assert.equal(out.select, 0, 'no select is on screen at boot, so no select is walked here (' + out.select + ')');
 
   // ---- second pass: with a file open, every control the first pass could not see ----
   const fixture = require('./round590-opening.test.cjs');
@@ -104,47 +133,23 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForTimeout(1000);
   await p.keyboard.press('Control+k');
   await p.waitForFunction(() => { const i = document.getElementById('vpPalIn'); return i && i.offsetParent !== null; }, null, { timeout: 10000 });
-  const withFile = await p.evaluate(() => {
-    const i = document.getElementById('vpPalIn');
-    i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true }));
-    const rows = [...document.querySelectorAll('.vp-pal-item')].map((d) => ({ key: d.getAttribute('data-key') || '', label: d.getAttribute('aria-label') || d.textContent.trim() }));
-    const CTRL = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/;
-    const res = { total: rows.length, hidden: 0, container: 0, value: 0, nolabel: 0, checked: 0, fails: [] };
-    rows.forEach((r) => {
-      const pfx = r.key.indexOf(':') > 0 ? r.key.slice(0, r.key.indexOf(':')) : r.key;
-      const sel = pfx === 'act' ? '#' + r.key.slice(4) : pfx === 'feat' ? r.key.slice(5) : null;
-      if (!sel) return;
-      let el = null; try { el = document.querySelector(sel); } catch (e) {}
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      if (!rect.width || !rect.height) { res.hidden++; return; }
-      if (!CTRL.test(el.tagName)) { res.container++; return; }
-      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      const bare = t.replace(/^[^A-Za-z0-9]+/, '').split(' - ')[0].trim();
-      if (!bare) { res.nolabel++; return; }
-      if (/\d/.test(bare) || /:\s*\S+\s*$/.test(bare) || !/[A-Za-z]{3}/.test(bare)) { res.value++; return; }
-      res.checked++;
-      i.value = bare; i.dispatchEvent(new Event('input', { bubbles: true }));
-      if (![...document.querySelectorAll('.vp-pal-item')].some((d) => d.getAttribute('data-key') === r.key)) res.fails.push(r.key);
-    });
-    return res;
-  });
+  const withFile = await p.evaluate(() => window.__walk9098());
 
-  // The rows still to be given their control's words. The editor's seek and timestamp family is the bulk of it and is
-  // the next round; #lpCopyBtn belongs to round 549's copy-chip work in the same card, so this round leaves it alone.
+  // The rows still to be given their control's words. Round 9106 fixed all but one: #lpCopyBtn belongs to round 549's
+  // copy-chip work in the same card, so this lane leaves it alone. The list is asserted in both directions, so it can
+  // only shrink on purpose - a key that starts answering fails as a stale entry rather than passing quietly.
   const STILL_UNFOUND = [
-    'feat:#galReview494', 'feat:#ccRead501', 'feat:#crCompare543', 'feat:#qmClips548',
-    'feat:#exFadeCurve788', 'feat:#exFadeEdges787', 'feat:#exPolarity789', 'feat:#exDc784', 'feat:#exChannels572', 'feat:#exDirection571',
-    'feat:#exTimestampMarkStart848', 'feat:#exSeekRecoveryMid904', 'feat:#exSeekRecoveryStart902', 'feat:#exSeekUndoMid901',
-    'feat:#exSeekNextStart900', 'feat:#exSeekPreviousStart899', 'feat:#exTimestampHalfPrevious937', 'feat:#exTimestampPrevious934',
-    'feat:#exTimestampDoubleStart931', 'feat:#exTimestampDouble929', 'feat:#exTimestampMiddleHalf927', 'feat:#exTimestampFirstHalf925',
-    'feat:#exTimestampFileStart922', 'feat:#exTimestampRecoverStart920', 'feat:#exTimestampRecoverStart919', 'feat:#exTimestampClearStart914',
-    'feat:#exTimestampNormalizeStart913', 'feat:#exTimestampRecoveryStart907', 'feat:#exTimestampRecoveryStart906', 'feat:#exTimestampRecoveryStart905',
-    'feat:#exTimestampRememberedStart892', 'feat:#exTimestampSelectedStart891', 'feat:#exTimestampSeekStart845',
     'feat:#lpCopyBtn',
   ];
-  assert.deepEqual([...new Set(withFile.fails)].sort(), STILL_UNFOUND.slice().sort(), 'with a file open, the only controls that do not answer to their words are the ones listed (' + JSON.stringify([...new Set(withFile.fails)]) + ')');
-  assert.equal(withFile.checked, 334, 'with a file open this many controls are checked (' + withFile.checked + ')');
+  const fails = [...new Set(withFile.fails.map((f) => f.key))].sort();
+  assert.deepEqual(fails, STILL_UNFOUND.slice().sort(), 'with a file open, the only controls that do not answer to their words are the ones listed (' + JSON.stringify(fails) + ')');
+  assert.deepEqual(withFile.selectFails, [], 'and every option on every select answers to its own words (' + JSON.stringify(withFile.selectFails) + ')');
+  // The two directions, named: the deepEqual above already fails when the lists differ, and these say which way.
+  STILL_UNFOUND.forEach((k) => assert.ok(fails.indexOf(k) >= 0, 'listed as still unfound, but it now answers to the words on its control - remove it from STILL_UNFOUND: ' + k));
+  fails.forEach((k) => assert.ok(STILL_UNFOUND.indexOf(k) >= 0, 'a row that does not answer to the words on its control and is not on the list: ' + k));
+  assert.equal(withFile.checked, 319, 'with a file open this many controls are checked (' + withFile.checked + ')');
+  assert.equal(withFile.select, 15, 'and this many rows reach a select, each walked option by option (' + withFile.select + ')');
+  assert.equal(withFile.selectOpts, 89, 'the options asserted across those selects (' + withFile.selectOpts + ')');
   assert.equal(withFile.hidden, 567, 'and this many are still off screen (' + withFile.hidden + ')');
   assert.equal(withFile.container, 590, 'cards and fields (' + withFile.container + ')');
   assert.equal(withFile.value, 283, 'controls printing a value or a symbol (' + withFile.value + ')');
@@ -152,5 +157,5 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(withFile.total, 1873, 'the index with a file open (' + withFile.total + ')');
 
   assert.deepEqual(errors, []);
-  console.log('PASS every finder row that names a control answers to the words on that control (' + out.checked + ' checked at boot, ' + withFile.checked + ' with a file open, ' + STILL_UNFOUND.length + ' still to fix)');
+  console.log('PASS every finder row that names a control answers to the words on that control (' + out.checked + ' checked at boot, ' + withFile.checked + ' with a file open and ' + withFile.selectOpts + ' select options, ' + STILL_UNFOUND.length + ' still to fix)');
 }).catch((e) => { console.error(e); process.exitCode = 1; });
