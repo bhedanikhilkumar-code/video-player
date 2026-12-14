@@ -24,7 +24,9 @@ await p.evaluate(()=>{const i=document.getElementById('scSheetFind');i.value='mu
 await p.waitForTimeout(200);
 const f=await rows();
 assert.ok(f.shown>0&&f.shown<10,'"mute" narrows the sheet to a few rows, got '+f.shown);
-assert.match(await p.evaluate(()=>document.getElementById('scSheetFindCount').textContent),new RegExp('^Showing \\d+ of '+listed+' shortcuts\\.$'),'the count says how many of the '+listed+' are left');
+// Round 9093: round 9199 gave a single match its own sentence ("Showing one of 64 shortcuts."), so a
+// one-row word no longer fits the digit form this line was written against. Both forms count the list.
+assert.match(await p.evaluate(()=>document.getElementById('scSheetFindCount').textContent),new RegExp('^Showing (?:\\d+|one) of '+listed+' shortcuts\\.$'),'the count says how many of the '+listed+' are left');
 assert.equal(await p.evaluate(()=>document.getElementById('scSheetFindNone').hidden),true,'no empty note while rows match');
 // no match says so
 await p.evaluate(()=>{const i=document.getElementById('scSheetFind');i.value='zzzz';i.dispatchEvent(new Event('input',{bubbles:true}));});

@@ -4,7 +4,12 @@
    before writing this: they agree today in every case tried - a word that matches many, one that
    matches nothing, one that matches exactly one row, an empty box, and with a key of the reader's own
    bound (the "Your own keys" line counts once and hides when it does not match). This is a guard, not
-   a fix: it fails if the count and the visible rows ever disagree, in either direction. */
+   a fix: it fails if the count and the visible rows ever disagree, in either direction.
+   Round 9093: two repairs. Round 9199 gave a single match its own sentence ("Showing one of 64
+   shortcuts."), which this pin read as the number 64, so the one-row cases were red on main before
+   this round touched anything; the count is parsed by its wording now. And a word that matches
+   nothing no longer prints a count - zero is named by the empty note, not by "Showing 0 of 64" - so
+   that case asks for the hidden count and the visible note instead of comparing a zero to the rows. */
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot, origin }) => {
   await boot();
@@ -21,9 +26,11 @@ require('./round538-harness.cjs')(async ({ p, boot, origin }) => {
     const visible = rows.filter((li) => li.getClientRects().length > 0);
     const count = document.getElementById('scSheetFindCount');
     const none = document.getElementById('scSheetFindNone');
-    const nums = (count.textContent || '').match(/\d+/g) || [];
+    const text = count.textContent || '';
+    const one = /^Showing one of/.test(text);
+    const nums = text.match(/\d+/g) || [];
     return {
-      text: count.textContent || '', shown: nums.length ? Number(nums[0]) : null, total: nums.length > 1 ? Number(nums[1]) : null,
+      text, shown: one ? 1 : (nums.length ? Number(nums[0]) : null), total: nums.length ? Number(nums[nums.length - 1]) : null,
       countHidden: count.hidden, visible: visible.length, rows: rows.length,
       emptyShown: !none.hidden,
       mismatchedText: q ? visible.filter((li) => !(li.textContent || '').toLowerCase().includes(q.toLowerCase())).length : 0,
@@ -32,6 +39,11 @@ require('./round538-harness.cjs')(async ({ p, boot, origin }) => {
 
   const check = (q, r) => {
     if (!q) { assert.equal(r.countHidden, true, 'an empty box shows no count'); assert.equal(r.visible, r.rows, 'an empty box hides nothing'); return; }
+    if (r.visible === 0) {
+      assert.equal(r.countHidden, true, 'nothing matched, so no zero count is printed for ' + JSON.stringify(q) + ': ' + r.text);
+      assert.equal(r.emptyShown, true, 'the empty note names the state for ' + JSON.stringify(q));
+      return;
+    }
     assert.equal(r.countHidden, false, 'a filter shows the count: ' + q);
     assert.equal(r.shown, r.visible, 'the count matches the visible rows for ' + JSON.stringify(q) + ': ' + r.text);
     assert.equal(r.total, r.rows, 'the total is every row, hidden or not, for ' + JSON.stringify(q));
