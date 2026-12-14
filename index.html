@@ -60268,7 +60268,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var show = !vid352.hidden && !!vid352.src && statsOn352();
       ov352.hidden = !show; ov352.setAttribute("aria-hidden", show ? "false" : "true");
       if (!show) return;
-      var dur = vid352.duration, buf = "-";
+      // Round 8880: the stats overlay asked the element for the length, and both rows that need it - Buffered and the
+      // Time line's total - went quiet on a file whose length only the app knows: Buffered read "-" and Time showed the
+      // position with no total. It asks the published reader now.
+      var dur = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(vid352) : ((isFinite(vid352.duration) && vid352.duration > 0) ? vid352.duration : null), buf = "-";
       try {
         var b = vid352.buffered;
         if (b.length && isFinite(dur) && dur > 0) buf = Math.min(100, Math.round(b.end(b.length - 1) / dur * 100)) + "%";
