@@ -1504,3 +1504,14 @@ The last big cost in the reader's search box was the rows themselves: 40 of them
 Two numbers for the whole chain on a 2,000-cue file, typing in the search box: 303-417 ms a keystroke before round 9650, 46-208 ms with the cards skipped, 2-22 ms now. The row rebuild was the largest single piece of it.
 
 The two things an in-place update gets wrong, and the reason the span is a fresh node on every paint: a row that stops matching must not come back wearing its old highlight, and a row that is highlighted must still run its own line when clicked. The handler is bound once, to the pooled button, and reads the row's own index at click time; the span is rebuilt each paint so the highlighter cannot leave a mark behind. Both are asserted in the test, the click by checking that the line it plays is the one under the pointer.
+
+## Round 9653: one select changing fitted every select, and what is left of it
+
+The fit pass was narrowed in round 5540 to fire only when a select's own options changed, but the pass it scheduled still measured every select on the page: about a hundred getComputedStyle reads and a hundred min-width writes, each write invalidating the layout the next read needs. On a 2,000-cue transcript that pass was the deferred frame after applying one line's text - 450-593 ms before, 277-339 ms now that only the changed selects are fitted.
+
+Two bugs came out of the narrowing, both caught by tests that already existed plus one new one:
+
+- returning at the first changed select in a mutation batch left four of the five pickers unfitted, because an edit changes all five at once. Every select the batch touched is queued now.
+- a select that arrived inside a panel that was still closed was no longer handed to the reveal observer, so nothing would ever fit it when the panel opened. The pending path does what the full pass does: observe the hidden ones, fit the visible ones.
+
+What is left of the ~300 ms is not the number of selects any more, it is one forced layout: reading a select's width inside a card that `content-visibility` is skipping forces that card to render, so the fit pass undoes the skipping for the cards it touches. The next round here is to leave off-screen cards' selects alone and fit them when the card comes into view, using the same observer the collapsed panels already use. Written down rather than attempted, because it changes when a select gets its width and that wants a full slot.

@@ -92226,6 +92226,7 @@ summary{min-height:28px;box-sizing:border-box}
         }
       }
       s.style.minWidth = px423 + "px"; s.style.maxWidth = "100%";
+
     } catch (e) {}
   }
   // Round 5545 (performance): the pass ran twice at startup - once on a 300ms timer and again after
@@ -92243,13 +92244,33 @@ summary{min-height:28px;box-sizing:border-box}
       fit(entries[i].target);
     }
   }) : null;
+  // Round 9653 (w2): the pass below was narrowed in 5540 to fire only when a select's own options changed, but it
+  // still re-fitted every select on the page - about a hundred getComputedStyle reads and a hundred min-width writes,
+  // each write invalidating the layout the next read needs. On a 2,000-cue transcript that pass was 509 ms of blocked
+  // main thread, measured as the deferred frame after one line's text was applied. The selects that actually changed
+  // are fitted now; a resize, a panel opening or a language change still asks for the whole page.
+  var pendingSel = new Set();
   function all() {
-    tm = null; if (!dirty) return; dirty = false;
+    tm = null;
+    if (pendingSel.size) {
+      var list = Array.from(pendingSel); pendingSel.clear();
+      // A select that arrived inside a panel that is still closed is handed to the reveal observer here too, the
+      // way the full pass does it - otherwise nothing would ever fit it when the panel opens.
+      list.forEach(function (s) {
+        if (!s.isConnected || s.tagName !== "SELECT") return;
+        if (hiddenForNow(s)) { if (reveal) reveal.observe(s); } else fit(s);
+      });
+    }
+    if (!dirty) return; dirty = false;
     document.querySelectorAll("select").forEach(function (s) {
       if (hiddenForNow(s)) { if (reveal) reveal.observe(s); } else fit(s);
     });
   }
   function later() { dirty = true; if (!tm) tm = setTimeout(all, 200); }
+  function laterSome(list) {
+    for (var i = 0; i < list.length; i++) pendingSel.add(list[i]);
+    if (!tm) tm = setTimeout(all, 200);
+  }
   document.addEventListener("change", function (e) { if (e.target && e.target.tagName === "SELECT") fit(e.target); }, true);
   // Round 5540 (performance): this observer used to re-fit EVERY select on ANY mutation anywhere on
   // the page, so a status line ticking or a queue row repainting re-measured all 100 selects on the
@@ -92258,22 +92279,31 @@ summary{min-height:28px;box-sizing:border-box}
   // width, so the observer now looks at what actually changed and stays quiet otherwise. A row that
   // changes width (a resize) is handled by the resize listener below instead of by luck.
   function selectChanged(m) {
-    var i, n, el;
+    var out = [], i, n, el, s;
     if (m.type === "childList") {
       for (i = 0; i < m.addedNodes.length; i++) {
         n = m.addedNodes[i]; el = n.nodeType === 1 ? n : n.parentElement;
-        if (el && el.closest && el.closest("select")) return true;                       // an option, or text inside one
-        if (n.nodeType === 1 && n.querySelector && n.querySelector("select")) return true; // a select arrived
+        s = el && el.closest ? el.closest("select") : null;
+        if (s) out.push(s);                                                              // an option, or text inside one
+        else if (n.nodeType === 1 && n.querySelectorAll) n.querySelectorAll("select").forEach(function (x) { out.push(x); }); // a select arrived
       }
       // Removing a sibling can widen the row a select sits in, so that still needs a re-fit.
-      if (m.removedNodes.length && m.target.nodeType === 1 && m.target.querySelector && m.target.querySelector(":scope > select")) return true;
-      return false;
+      if (m.removedNodes.length && m.target.nodeType === 1 && m.target.querySelector) {
+        s = m.target.querySelector(":scope > select");
+        if (s) out.push(s);
+      }
+      return out;
     }
     n = m.target; el = n.nodeType === 1 ? n : n.parentElement;
-    return !!(el && el.closest && el.closest("select"));
+    s = el && el.closest ? el.closest("select") : null;
+    return s ? [s] : out;
   }
   new MutationObserver(function (ms) {
-    for (var i = 0; i < ms.length && i < 400; i++) { if (selectChanged(ms[i])) { later(); return; } }
+    // Every select the batch touched is queued, not just the first one: an edit changes five pickers at once, and
+    // returning at the first hit would leave four of them unfitted.
+    var got = [];
+    for (var i = 0; i < ms.length && i < 400; i++) { got = got.concat(selectChanged(ms[i])); }
+    if (got.length) laterSome(got);
   }).observe(document.body, { subtree: true, childList: true, characterData: true });
   window.addEventListener("resize", later);
   // Round 5545: a select in a panel that opens later, or one the user reaches for, is fitted then.
