@@ -84894,7 +84894,8 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // toast, no word in the live region, nothing. The refusal says so, in the same words in both places.
     if (!it || !it.key) {
       var noPin8413 = T("This row cannot be pinned.");
-      if (window.toast) window.toast(noPin8413);
+      // Round 9085: a pin refusal must not wait behind an unrelated note.
+      if (window.toastFail9064) window.toastFail9064(noPin8413);
       var liveNoPin = document.getElementById("vpPalLive");
       if (liveNoPin) liveNoPin.textContent = noPin8413 + " " + (it && it.label ? it.label : "");
       return;
