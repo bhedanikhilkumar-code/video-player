@@ -4917,6 +4917,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Skipped ": ["छोड़े ", "છોડ્યા "],
    " YouTube link(s) (not downloadable).": [" YouTube लिंक (डाउनलोड नहीं हो सकते).", " YouTube લિંક (ડાઉનલોડ નથી થઈ શકતી)."],
    "Skipped {n} YouTube link(s) (not downloadable).": ["{n} YouTube लिंक (डाउनलोड नहीं हो सकते) छोड़े.", "{n} YouTube લિંક (ડાઉનલોડ નથી થઈ શકતી) છોડી."],
+   // Round 9312a: the state that was printed as a zero count, and its singular.
+   "All {failed} downloads failed.": ["सभी {failed} डाउनलोड विफल हुए.", "બધા {failed} ડાઉનલોડ નિષ્ફળ થયા."],
+   "The download failed.": ["डाउनलोड विफल हुआ.", "ડાઉનલોડ નિષ્ફળ થયું."],
    "Added {n} to the queue.": ["कतार में {n} जोड़े.", "કતારમાં {n} ઉમેર્યા."],
    "The offset of {o} seconds moves every line in the second file after the first file ends, so no line has a partner to overlap with.": ["{o} सेकंड का बदलाव दूसरी फ़ाइल की हर पंक्ति को पहली फ़ाइल के ख़त्म होने के बाद ले जाता है, इसलिए किसी पंक्ति के साथ मेल खाने वाली कोई पंक्ति नहीं बचती.", "{o} સેકન્ડનો ફેરફાર બીજી ફાઇલની દરેક પંક્તિને પહેલી ફાઇલ પૂરી થયા પછી લઈ જાય છે, તેથી મેળ ખાતી કોઈ પંક્તિ બચતી નથી."],
    "The offset of {o} seconds moves every line in the second file before the first file starts, so no line has a partner to overlap with.": ["{o} सेकंड का बदलाव दूसरी फ़ाइल की हर पंक्ति को पहली फ़ाइल के शुरू होने से पहले ले जाता है, इसलिए किसी पंक्ति के साथ मेल खाने वाली कोई पंक्ति नहीं बचती.", "{o} સેકન્ડનો ફેરફાર બીજી ફાઇલની દરેક પંક્તિને પહેલી ફાઇલ શરૂ થવા પહેલાં લઈ જાય છે, તેથી મેળ ખાતી કોઈ પંક્તિ બચતી નથી."],
@@ -75737,8 +75740,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var done = 0, failed = 0;
     for (var i = 0; i < Q.length; i++) { if (Q[i].status === "done") done++; else if (Q[i].status === "error") failed++; }
     if (!done && !failed) return;
+    // Round 9312a: a batch where every row failed printed "0 finished, 2 failed" - a zero where a result belongs,
+    // and a count that drags the wrong plural along in Hindi and Gujarati. Nothing finished is a state, so it is
+    // named as one, with a singular sentence of its own because "All 1 downloads failed" is not English. The failed
+    // count stays, because that is what the person has to act on.
     statusEl.textContent = failed
-      ? T("{done} finished, {failed} failed.").replace("{done}", done).replace("{failed}", failed)
+      ? (done ? T("{done} finished, {failed} failed.").replace("{done}", done).replace("{failed}", failed)
+        : failed === 1 ? T("The download failed.") : T("All {failed} downloads failed.").replace("{failed}", failed))
       : T("{done} downloads finished.").replace("{done}", done);
   }
   function qNext() {
