@@ -2366,3 +2366,16 @@ first - the size applies to the captions", and its code sends `setOption(["capti
 player. Its claim is the embedded captions, so a local subtitle staying put is correct behaviour, not a defect - the
 local one is subtitle size above. Recording it so nobody later reads "caption size did not change the local subtitles"
 as a finding.
+
+## Volume ceiling is the player's, repeat is the file's
+
+Volume ceiling (#volCeilRow267) stores `volCeil=50` and, with the volume at 100, a local file still plays at volume 1.
+That is not a defect: the setting's own words are "The YouTube volume never goes above this level, day or night. Your
+slider setting stays saved", and its code sends the capped volume to the embedded player. The claim is the player, and
+the player is where it applies. Recorded so the next reader does not mistake it for the speed case - the difference is
+that the speed setting promised nothing in particular and applied in one path, while this one says which player it
+means.
+
+Repeat (#lpRepeatBtn) is a local-file setting and passes its measurable half: click, `lrepeat` goes 0 -> 1, the label
+reads "Repeat all: on", and both hold after a reload. What is not measured is the behaviour at the end of a file - that
+is the advance-or-repeat decision, and it needs a file played to its end rather than a state read.
