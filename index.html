@@ -19409,7 +19409,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (want.pl && (libScope === "all" || libScope === "playlists") && typeof playlists !== "undefined" && playlists) {
       var parsed5669 = sqParse259(q);
       var itemFilters5669 = parsed5669 && (parsed5669.ops.length || (parsed5669.tags && parsed5669.tags.length) || (parsed5669.chans && parsed5669.chans.length));
-      playlists.forEach(function (pl) { (pl.items || []).forEach(function (it) { if (!itemFilters5669 || libItemFilters5609(it, parsed5669)) add(it); }); });
+      // Round 9089: the playlist's Find box also decides which rows can supply matches.
+      var plHidden9089 = Object.create(null);
+      Array.prototype.forEach.call(plList ? plList.children : [], function (row) {
+        if (row.dataset && row.dataset.plfhide === "1") plHidden9089[row.dataset.playlistIndex] = true;
+      });
+      playlists.forEach(function (pl, i) {
+        if (plHidden9089[i]) return;
+        (pl.items || []).forEach(function (it) { if (!itemFilters5669 || libItemFilters5609(it, parsed5669)) add(it); });
+      });
     }
     if (want.arch) libArchHits5544(hit).forEach(add);
     return out;
