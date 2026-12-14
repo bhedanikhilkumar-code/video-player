@@ -84824,8 +84824,9 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       return;
     }
     var keys8402 = rowKeys8402(it);
-    var pinned8402 = keys8402.filter(function (k) { return readPins().indexOf(k) >= 0; });
-    var p = readPins(), i = pinned8402.length ? p.indexOf(pinned8402[0]) : -1;
+    var p = distinctPins9083(readPins());
+    var pinned8402 = keys8402.filter(function (k) { return p.indexOf(k) >= 0; });
+    var i = pinned8402.length ? p.indexOf(pinned8402[0]) : -1;
     if (pinned8402.length) { p = p.filter(function (k) { return keys8402.indexOf(k) < 0; }); }
     else {
       // Round 8410: the ninth pin was refused with "Up to 8 pinned actions." and nothing else - the toast
@@ -87288,10 +87289,16 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   // like a typo, so a person retypes a name that was right the first time.
   var hidden8405 = [];
   if (window.vpTrAdd) window.vpTrAdd({"Simple mode hides this - the pin is kept.": ["\u0938\u093f\u0902\u092a\u0932 \u092e\u094b\u0921 \u0907\u0938\u0947 \u091b\u093f\u092a\u093e\u0924\u093e \u0939\u0948 - \u092a\u093f\u0928 \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0939\u0948.", "\u0ab8\u0abf\u0aae\u0acd\u0aaa\u0ab2 \u0aae\u0acb\u0aa1 \u0a86\u0aa8\u0ac7 \u0a9b\u0ac1\u0aaa\u0abe\u0ab5\u0ac7 \u0a9b\u0ac7 - \u0aaa\u0abf\u0aa8 \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0acb \u0a9b\u0ac7."]});
+  // Round 9083: aliases and repeats name one pin, so they share one row and one slot.
+  // Keep unresolved keys here: the catalogue decides separately which hidden rows still exist.
+  function distinctPins9083(pins) {
+    return pins.map(function (k) { var m = byKey8402(k); return m && m.key ? m.key : k; })
+      .filter(function (k, i, a) { return a.indexOf(k) === i; });
+  }
   function prunePins8404() {
     var pins = readPins();
-    var keep = pins.filter(function (k) { return catalogue8404[k] === 1; });
-    if (keep.length === pins.length) return;
+    var keep = distinctPins9083(pins.filter(function (k) { return catalogue8404[k] === 1; }));
+    if (keep.length === pins.length && keep.every(function (k, i) { return pins[i] === k; })) return;
     try { localStorage.setItem(PINKEY, JSON.stringify(keep)); } catch (e) {}
   }
   // Round 8402: five names were listed twice - Music mode, Sleep timer and Lyrics as a Sections row and
@@ -87392,7 +87399,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     if (q && window.__vpPalVideos508) { try { vids508 = window.__vpPalVideos508(q); } catch (e) { vids508 = []; } }
     if (!q) {
       var pitems = [];
-      readPins().forEach(function (k) {
+      distinctPins9083(readPins()).forEach(function (k) {
         // Round 8404: this read the primary key only, so a pin on a key round 8402 had handed to the row
         // that replaced it was missing from Pinned while the same row showed as pinned when found by
         // search. The row glyph, the unpin path and this group read the same helper now.
