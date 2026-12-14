@@ -1264,3 +1264,10 @@ with the bare word "Reset" beside a number field. It now says "Reset offset" (th
 shows only while there is an offset to clear. Measured at 320 px in en and hi: hidden and unpainted at zero, visible and
 painted after -2, card overflow 0 once the click ripple has finished. That ripple is the reason the first version of the
 test failed: it measured the card 700 ms after the click, while the shared ripple span was still inside the chip.
+
+9627: the third offset surface, and the last one carrying the shape 9614 and 9626 fixed. The subtitle sync row beside the
+local player steps a subtitle's timing by 0.5 s or 5 s up to a minute each way, and its Reset chip - the only one-tap way
+back to zero - was shown whenever a file was loaded, so at zero it was a chip that changes nothing. It shows exactly when
+there is a shift to undo now. The test reads the chip's own hidden flag rather than its painted box: in this harness
+state the row sits inside a container that is not displayed (offsetParent null with the video loaded and the message
+updated), so a box check would measure the container.
