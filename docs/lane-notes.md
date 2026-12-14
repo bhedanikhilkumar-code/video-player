@@ -2452,3 +2452,13 @@ gain that keeps moving means the setting is responding to loudness, not decaying
 So loudness match is a pass on both halves: stored and restored across a reload, and the applied gain follows what the
 analyser hears while the sound is steady. The earlier 0.951 reading was the same behaviour sampled once, before the
 tone had been held under the analyser.
+
+## Repeat, closed: it restarts the file
+
+The behaviour half left open earlier is measured on the eight-second fixture, playing from 0.6 s before the end:
+
+- repeat off: at the end the video is at 8.00 s, paused and `ended` - it stops.
+- repeat on: at the same point it is at 1.29 s, not paused, not ended - it restarted and is playing again.
+
+So repeat passes both halves: the chip stores `lrepeat` and survives a reload, and the file really does come back
+around instead of stopping. That closes the last state-only item in the settings audit.
