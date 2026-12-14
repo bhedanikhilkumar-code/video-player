@@ -14,10 +14,17 @@ const path = require('node:path');
 const SEL = /(vp-pal-grp|vp-pal-item)/;
 const IDX = /(\[\s*\d+\s*\]|\.at\(\s*-?\d+\s*\)|length\s*-\s*1)/;
 
+// Round 9526's pin finds its row by name: it filters the rows on their aria-label and takes the first
+// match. The [0] there is the end of a named lookup, not a position, so the filter/find result is
+// taken out of the line before the index rule looks at it. A [0] on a raw query result is still
+// reported, which is what the sample assertions below hold.
+const NAMED = /\.(?:filter|find)\(.*\)\s*\[\s*\d+\s*\]/g;
+
 function offendersIn(source, name) {
   const out = [];
   source.split('\n').forEach((line, i) => {
-    if (!SEL.test(line) || !IDX.test(line)) return;
+    const bare = line.replace(NAMED, '.namedLookup');
+    if (!SEL.test(bare) || !IDX.test(bare)) return;
     if (/^\s*(\/\/|\*)/.test(line)) return;
     out.push(name + ':' + (i + 1) + ' ' + line.trim().slice(0, 100));
   });
