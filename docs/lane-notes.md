@@ -1577,10 +1577,13 @@ whether to trust the suite; a red that was only fixed tells them nothing.
   first line, that line grew a dropped-cue count in round 9622, and the parser then grew past one line - so the
   test found nothing, threw, and reported the parser as broken. The rule is now checked where a person meets it:
   tests/round9665 hands the file to the app's own caption reader and requires an answer in bounded time.
-- **round 3205, own-subtitle and search parsers on a "<" and "{" flood: stale subject, not yet replaced.** Same
+- **round 3205, own-subtitle and search parsers on a "<" and "{" flood: stale subject, replaced in 9666.** Same
   shape: the test slices the parser source between two marker lines and evals it, and the slice now calls a
-  helper (`unesc314`) defined outside it, so the child dies before reaching any parser. The parsers themselves
-  were not shown to be slow - the test never got to them.
+  helper (`unesc314`) defined outside it, so the child died before reaching any parser. The rule is checked
+  through the own subtitle file input now: 300,000 "<" takes 3.2 s and 300,000 "{" takes 3.6 s on this box, both
+  bounded, one cue each. A single file carrying both takes about 11.8 s - not a quadratic blowup but the cost of
+  escaping 600k characters through the DOM. Worth knowing, not worth fixing: a 300 KB caption cue is already a
+  pathological file, and the fix would be a byte-level unescape rather than the textarea.
 - **round 1167, 1175, 1183, 1287, 3167, finder rows for specific buttons: not yet read.**
 - **round 354, finder anchors: not yet read.**
 
