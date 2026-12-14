@@ -1515,3 +1515,15 @@ Two bugs came out of the narrowing, both caught by tests that already existed pl
 - a select that arrived inside a panel that was still closed was no longer handed to the reveal observer, so nothing would ever fit it when the panel opened. The pending path does what the full pass does: observe the hidden ones, fit the visible ones.
 
 What is left of the ~300 ms is not the number of selects any more, it is one forced layout: reading a select's width inside a card that `content-visibility` is skipping forces that card to render, so the fit pass undoes the skipping for the cards it touches. The next round here is to leave off-screen cards' selects alone and fit them when the card comes into view, using the same observer the collapsed panels already use. Written down rather than attempted, because it changes when a select gets its width and that wants a full slot.
+
+## Round 9654: the deferred fit, measured and left out
+
+The round 9653 note named the next step: stop the fit pass from measuring a select inside a card that `content-visibility` is skipping, and let the reveal observer fit it when the card is actually on screen. It was built and measured, and it is written down here rather than landed.
+
+What was built: the mutation observer no longer calls the fit pass for a select whose options changed. It splits the batch into selects that arrived (fitted at once, they were just inserted) and selects that changed (handed to the same IntersectionObserver that the collapsed panels already use), so a changed select in a skipped card is fitted when the card comes into view.
+
+What it measured, on a 2,000-cue file, applying one line's text: 450-593 ms of deferred frame before round 9653, 277-339 ms after it, and with the deferral one frame of about 306 ms with no separate timer frame. The work does not disappear, it moves into the frame where the card is rendered - which is the frame that has to render the card anyway. That is a fair gain, and small.
+
+Why it is not landed: two tests that predate this round promise something the deferral breaks. Both append a select at the bottom of a long page and expect it measured and given its width within 700 ms - once when it appears, once when its options change. Under the deferral a select that is off the bottom of the page is not measured at all until it is scrolled to. That is the intended new behaviour, but it is a change to what the page promises, and the only way to keep those two tests green is to rewrite what they assert. Rewriting a promise to fit the code that broke it is the shape of a weakened test, so the code was reverted instead.
+
+The next agent who wants this has to decide the promise first: is a select's width something the page owes the moment its options change, wherever it sits, or only once the person can see it? If the second, say so in the test that asserts the first, in the same round, and then the deferral is a small commit.
