@@ -2429,3 +2429,15 @@ nothing drawn on it, so the measurement can tell the two states apart.
 Loudness match is the state half only: the chip toggles, the label reads on, and it survives a reload. Its claim is
 about how loud the sound is, and measuring that means comparing the applied gain against the same file with the
 setting off - a different measurement from this one, and the notes say so rather than implying it was covered.
+
+## Loudness match: the gain node moves, and what that does not prove
+
+With a file playing and the setting off, the applied gain (`window.__lpNode.gain.value`) sits at 1.000. Switched on and
+left for three seconds it moved to 0.951; switched off again it went back to 1.000. So the setting is wired to the
+audio graph and its off state restores the base gain - that much is measured.
+
+What it does not prove: whether that 0.951 was a response to the tone or to the silence. The analyser read 0.000 at the
+moment I sampled it, on a file whose tone runs for the first two seconds, so I cannot say the change tracked loudness
+rather than a decay from an empty reading. Calling this a pass on the gain half and leaving the "does it match
+loudness" half open is the honest split; measuring that needs the gain sampled while the tone is certainly playing,
+which is a different probe.
