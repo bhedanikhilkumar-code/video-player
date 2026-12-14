@@ -42699,6 +42699,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "No matching lines.": ["कोई मेल खाती पंक्ति नहीं.", "કોઈ મેળ ખાતી પંક્તિ નથી."],
     "Load the matching video first.": ["पहले मेल खाता वीडियो लोड करें.", "પહેલાં મેળ ખાતો વીડિયો લોડ કરો."],
     "Only the first 2000 subtitle lines were loaded.": ["केवल पहली 2000 सबटाइटल पंक्तियां लोड हुईं.", "ફક્ત પહેલી 2000 સબટાઇટલ પંક્તિ લોડ થઈ."],
+    // Round 9687 (w2): the own-subtitle row keeps 6000 cues and used to drop the rest without a word, so a file of
+    // 6500 lines read as "Subtitles loaded: x (6000 lines)" - 500 lines gone and nothing said. The reader names its
+    // own 2000-line cut; this row names its 6000-line one in the same words.
+    "Only the first 6000 subtitle lines were loaded.": ["केवल पहली 6000 सबटाइटल पंक्तियां लोड हुईं.", "ફક્ત પહેલી 6000 સબટાઇટલ પંક્તિ લોડ થઈ."],
     "No subtitle at the current time.": ["अभी के समय पर सबटाइटल नहीं है.", "હાલના સમયે સબટાઇટલ નથી."],
     // Round 9508 (w2): when every line starts after the video ends, the person is looking at a timing problem - not
     // a broken file and not a failed app - and the numbers say which it is. Both times are the ones already on screen.
@@ -91637,7 +91641,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       if (lrc975 && lrc975.times.length) {
         var cuesL975 = lrc975.times.map(function (t, i) { var e = i + 1 < lrc975.times.length ? lrc975.times[i + 1] : t + 5; return { s: t, e: e > t ? e : t + 1, t: lrc975.lines[i] }; });
         cuesL975.sort(function (x, y) { return x.s - y.s; });
-        parse.dropped9229 = { back: 0, zero: 0, blank: 0, noTime: 0, badTime: 0 };
+        parse.dropped9229 = { back: 0, zero: 0, blank: 0, noTime: 0, badTime: 0, trunc: false };
         return cuesL975.slice(0, 6000);
       }
     }
@@ -91680,7 +91684,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       }
     });
     cues.sort(function (x, y) { return x.s - y.s; });
-    parse.dropped9229 = { back: dropBack9229, zero: dropZero9229, blank: dropBlank9229, noTime: dropNoTime975, badTime: dropBadTime9683 };
+    parse.dropped9229 = { back: dropBack9229, zero: dropZero9229, blank: dropBlank9229, noTime: dropNoTime975, badTime: dropBadTime9683, trunc: cues.length > 6000 };
     return cues.slice(0, 6000);
   }
   // Round 9229 (w2): the counts ride on the entry, not as a finished English sentence, so a language switch
@@ -91719,6 +91723,8 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   }
   function dropNote9229(en) {
     var d = (en && en.drop) || {}, out = "";
+    // The cut comes first: it explains why the count above is not the number of lines in the file.
+    if (d.trunc) out += " " + T("Only the first 6000 subtitle lines were loaded.");
     if (d.past) out += " " + window.__vpCountLine("1 line starts after the video ends.", "{n} lines start after the video ends.", d.past, { n: d.past });
     if (d.back) out += " " + window.__vpCountLine("1 line ends before it starts.", "{n} lines end before they start.", d.back, { n: d.back });
     if (d.zero) out += " " + window.__vpCountLine("1 line has no length.", "{n} lines have no length.", d.zero, { n: d.zero });
@@ -91727,6 +91733,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     // happened rather than the reader's wider "timing or text could not be used".
     if (d.noTime) out += " " + window.__vpCountLine("1 line had no timing and was left out.", "{n} lines had no timing and were left out.", d.noTime, { n: d.noTime });
     if (d.badTime) out += " " + window.__vpCountLine("1 line had a timing that could not be read.", "{n} lines had a timing that could not be read.", d.badTime, { n: d.badTime });
+
     return out;
   }
   // Round 9231 (w2): the other direction of the same rule - a <track> file picked while this row holds one.
@@ -92005,7 +92012,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       var dur9230 = 0;
       try { var lv9230 = document.getElementById("lpVideo"); if (lv9230 && !lv9230.hidden && lv9230.src) dur9230 = lv9230.duration || 0; } catch (e) {}
       var drop9230 = parse.dropped9229 || null, past9230 = window.__vpShapes9230 ? window.__vpShapes9230(cues, dur9230).past : 0;
-      if (past9230) drop9230 = { past: past9230, back: (drop9230 && drop9230.back) || 0, zero: (drop9230 && drop9230.zero) || 0, blank: (drop9230 && drop9230.blank) || 0, noTime: (drop9230 && drop9230.noTime) || 0, badTime: (drop9230 && drop9230.badTime) || 0 };
+      if (past9230) drop9230 = { past: past9230, back: (drop9230 && drop9230.back) || 0, zero: (drop9230 && drop9230.zero) || 0, blank: (drop9230 && drop9230.blank) || 0, noTime: (drop9230 && drop9230.noTime) || 0, badTime: (drop9230 && drop9230.badTime) || 0, trunc: !!(drop9230 && drop9230.trunc) };
       store[curVid] = { cues: cues, off: note9364 !== null ? 0 : subOffSaved314(), name: f.name.length > 40 ? f.name.slice(0, 37) + "…" : f.name, drop: drop9230 };
       if (window.__vpDropTrack9231) window.__vpDropTrack9231("Subtitles replaced by your own file.");
       shown = true; msg.dataset.for = ""; paint();
