@@ -4915,6 +4915,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    " Skipped ": [" छोड़े ", " છોડ્યા "],
    "Skipped ": ["छोड़े ", "છોડ્યા "],
    " YouTube link(s) (not downloadable).": [" YouTube लिंक (डाउनलोड नहीं हो सकते).", " YouTube લિંક (ડાઉનલોડ નથી થઈ શકતી)."],
+   "Skipped {n} YouTube link(s) (not downloadable).": ["{n} YouTube लिंक (डाउनलोड नहीं हो सकते) छोड़े.", "{n} YouTube લિંક (ડાઉનલોડ નથી થઈ શકતી) છોડી."],
+   "Added {n} to the queue.": ["कतार में {n} जोड़े.", "કતારમાં {n} ઉમેર્યા."],
    "The queue is full (20 items). Clear finished items first.": ["कतार भर गई (20 आइटम). पहले पूरे हुए आइटम हटाएं.", "કતાર ભરાઈ ગઈ (20 આઇટમ). પહેલા પૂરા થયેલા આઇટમ કાઢો."],
    "The queue is full (20 items). Remove an item to make room.": ["कतार भर गई (20 आइटम). जगह बनाने के लिए कोई आइटम हटाएं.", "કતાર ભરાઈ ગઈ (20 આઇટમ). જગ્યા કરવા માટે કોઈ આઇટમ કાઢો."],
    "Waiting": ["इंतज़ार में", "રાહમાં"],
@@ -75587,8 +75589,12 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     // went to a line the queue takes in the same tick (9061) whenever anything was added - and was not written at all
     // when the queue was already running. The skip count goes to a toast, which survives both. The line keeps the
     // all-skipped case, where nothing starts and it is the only thing on screen.
-    if (skipped && added) toast(T("Skipped ") + skipped + T(" YouTube link(s) (not downloadable)."));
-    if (!qRun) statusEl.textContent = T("Added ") + added + T(" to the queue.") + (skipped ? T(" Skipped ") + skipped + T(" YouTube link(s) (not downloadable).") : "");
+    // Round 9604 (w2): the count went in between two translated fragments, which is English word order - Hindi and
+    // Gujarati put it elsewhere, so "Skipped 3 YouTube link(s)" read as "छोड़े 3 YouTube लिंक" and "Added 3 to the
+    // queue" as "जोड़े गए 3 कतार में". Each sentence is now one row with {n} where the count goes, and the row decides
+    // where that is in its own language.
+    if (skipped && added) toast(T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped));
+    if (!qRun) statusEl.textContent = T("Added {n} to the queue.").replace("{n}", added) + (skipped ? " " + T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped) : "");
     // Round 8875: queue the whole batch before painting; starting it already paints the running row.
     if (added) { if (!qNext()) qRender(); warm(); }
   });
