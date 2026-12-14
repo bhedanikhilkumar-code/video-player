@@ -5680,6 +5680,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // line need a video, Sync lines needs a video and lines - so they take the sentences already in this block.
     window.vpWhyCard(card, "Load a video first.", "lyrics-open", "#lyricsBigBtn");
     window.vpWhyCard(card, why, "lyrics-typed", "#lyricsSyncBtn");
+    // Round 8415: the rest of the chips the lyrics card builds. Auto lyrics needs a video; Copy this line and the two
+    // nudge chips need the lines synced, which the card already has words for in its own toast - the same sentence is
+    // used here rather than a second way of saying it.
+    window.vpWhyCard(card, "Load a video first.", "lyrics-open", "#lyricsAutoBtn");
+    function syncWhy() {
+      var b = document.getElementById("lyricsBox");
+      if (!b || b.disabled) return "Load a video first.";
+      return "Sync the lyrics first (Auto lyrics or Sync lines).";
+    }
+    window.vpWhyCard(card, syncWhy, "lyrics-sync", "#lyrLineBtn, #lyrNudgeBack, #lyrNudgeFwd");
   })();
   // Round 8407: the saved-moments card. Five chips in it are disabled while the video has no moments yet, and they
   // are disabled again when no video is open at all - two different facts, so the sentence is a function of state.
