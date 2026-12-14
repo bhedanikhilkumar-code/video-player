@@ -29196,6 +29196,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // for the ones seen to the end, so an outside record of a watching run is one tap.
     Object.assign(TR_MSG, {
       "History as text file": ["हिस्ट्री टेक्स्ट फ़ाइल में", "હિસ્ટ્રી ટેક્સ્ટ ફાઇલમાં"],
+      // Round 9656 (w2): the two list cards beside History each carry "Save as text file", and their finder
+      // rows were the only two rows in a 1,890-row list that stayed English on a Hindi or Gujarati page.
+      "Save Watch later as a text file": ["बाद में देखें टेक्स्ट फ़ाइल में", "પછી જુઓ ટેક્સ્ટ ફાઇલમાં"],
+      "Save favourites as a text file": ["पसंदीदा टेक्स्ट फ़ाइल में", "મનપસંદ ટેક્સ્ટ ફાઇલમાં"],
       "History saved as a text file": ["हिस्ट्री टेक्स्ट फ़ाइल में सेव हुई", "હિસ્ટ્રી ટેક્સ્ટ ફાઇલમાં સેવ થઈ"],
       "Finished": ["पूरा देखा", "પૂરું જોયું"]
     });
@@ -87876,6 +87880,12 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         // finder show a row for a control the mode has taken away - the case round 8405 exists to name. The
         // Features rows make the same test above, so a heading now follows the card it titles.
         if (simpleOn && box.offsetParent === null) return;
+        // Round 9656 (w2): the Welcome back card is hidden until it has something to say, and until it paints
+        // itself its heading is the static English the page ships with. The finder indexed that heading anyway,
+        // so a Hindi page showed one English row for a card that was not on the page, and picking it went to a
+        // heading nobody could see. A heading inside a card the page has hidden by state is not on the page, so
+        // it is not indexed. The finder is rebuilt every time it opens, so the card is indexed once it shows.
+        if (h.closest("[hidden]")) return;
         seenH[t] = 1;
         var id = box.id;
         var en9220 = (h.getAttribute && h.getAttribute("data-en5975")) || "";
