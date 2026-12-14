@@ -5533,6 +5533,22 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     window.vpWhyLink(player, "#switchCard431 [aria-disabled=\"true\"], #switchCard431 button:disabled", "switchStatus431");
     window.vpWhyLink(player, "#dwellCard432 [aria-disabled=\"true\"], #dwellCard432 button:disabled", "dwellStatus432");
   })();
+  // Round 8407: the saved-moments card. Five chips in it are disabled while the video has no moments yet, and they
+  // are disabled again when no video is open at all - two different facts, so the sentence is a function of state.
+  // "Save this moment" is the control that makes the first one true and it is the only chip in that row that stays
+  // enabled, so the sentence names it; with no video loaded the reason names the missing step, in the same words the
+  // card's own "Save this moment" toast uses.
+  (function () {
+    var card = document.getElementById("ctl-marks");
+    if (!card || !window.vpWhyCard) return;
+    function why() {
+      // the player's own open/closed state: the load path sets hidden = false and the close path sets it true again
+      var v = document.getElementById("lpVideo");
+      var loaded = !!(v && !v.hidden);
+      return loaded ? "Save a moment first." : "Load a video first.";
+    }
+    window.vpWhyCard(card, why, "moments", "#markCopyBtn, #markChapBtn, #markPrevBtn, #markNextBtn, #markNoteBtn339");
+  })();
   // Round 8404: the file row. Prev and Next are disabled both when nothing is open and when the reader is already at
   // that end of the list - two different facts - so their sentence is a function of state. "No file" is read from the
   // card's own Close files control, which the app disables in exactly that case. At the end of the list the reason is a
@@ -6392,6 +6408,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Select a link in the preview first.": ["पहले पूर्वावलोकन में एक लिंक चुनें.", "પહેલા પૂર્વાવલોકનમાં એક લિંક પસંદ કરો."],
     "Open a file first.": ["पहले फ़ाइल खोलें.", "પહેલા ફાઇલ ખોલો."],
     "This is the first file in the list.": ["यह सूची की पहली फ़ाइल है.", "આ યાદીની પહેલી ફાઇલ છે."],
+    // Round 8407: the saved-moments card names the control that makes its own reason go away - "Save this moment",
+    // the one chip in that row that stays enabled while the video has no moments.
+    "Save a moment first.": ["पहले यह पल सेव करें.", "પહેલા આ ક્ષણ સેવ કરો."],
     "This is the last file in the list.": ["यह सूची की आख़िरी फ़ाइल है.", "આ યાદીની છેલ્લી ફાઇલ છે."]
   });
   window.__vpIsPlaying = function () { return !!(playing && iframe && ready); };
