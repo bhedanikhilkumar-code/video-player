@@ -4931,6 +4931,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Skipped ": ["छोड़े ", "છોડ્યા "],
    " YouTube link(s) (not downloadable).": [" YouTube लिंक (डाउनलोड नहीं हो सकते).", " YouTube લિંક (ડાઉનલોડ નથી થઈ શકતી)."],
    "Skipped {n} YouTube link(s) (not downloadable).": ["{n} YouTube लिंक (डाउनलोड नहीं हो सकते) छोड़े.", "{n} YouTube લિંક (ડાઉનલોડ નથી થઈ શકતી) છોડી."],
+   // Round 9312c: nothing added is a state, and the panel's two counts live inside their own sentences.
+   "Nothing was added.": ["कुछ नहीं जोड़ा गया.", "કંઈ ઉમેરાયું નથી."],
+   "{n} skipped (not a YouTube link, already queued, or queue full).": ["{n} छोड़े गए (YouTube लिंक नहीं, पहले से कतार में, या कतार भरी).", "{n} છોડ્યા (YouTube લિંક નથી, પહેલેથી કતારમાં, અવા કતાર ભરાઈ)."],
+   "{n} links kept in the box - make room in the queue and add again.": ["{n} लिंक बॉक्स में रखे हैं - कतार में जगह बनाकर फिर जोड़ें.", "{n} લિંક બૉક્સમાં રાખ્યા છે - કતારમાં જગ્યા કરી ફરી ઉમેરો."],
+   "1 link kept in the box - make room in the queue and add again.": ["1 लिंक बॉक्स में रखा है - कतार में जगह बनाकर फिर जोड़ें.", "1 લિંક બૉક્સમાં રાખી છે - કતારમાં જગ્યા કરી ફરી ઉમેરો."],
    // Round 9312b: nothing added is a state, and the refused count with its singular.
    "Nothing was added. Skipped {n} YouTube link(s) (not downloadable).": ["कुछ नहीं जोड़ा गया. {n} YouTube लिंक (डाउनलोड नहीं हो सकते) छोड़े.", "કંઈ ઉમેરાયું નથી. {n} YouTube લિંક (ડાઉનલોડ થઈ શકતી નથી) છોડી."],
    "Nothing was added. Skipped 1 YouTube link (not downloadable).": ["कुछ नहीं जोड़ा गया. 1 YouTube लिंक (डाउनलोड नहीं हो सकता) छोड़ा.", "કંઈ ઉમેરાયું નથી. 1 YouTube લિંક (ડાઉનલોડ થઈ શકતી નથી) છોડી."],
@@ -5149,7 +5154,6 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Load a video first, then write a note.": ["पहले वीडियो चलाएं, फिर नोट लिखें.", "પહેલા વીડિયો ચલાવો, પછી નોંધ લખો."],
    "Write a note for this video...": ["इस वीडियो के लिए नोट लिखें...", "આ વીડિયો માટે નોંધ લખો..."],
    "Paste at least one YouTube link.": ["कम से कम एक YouTube लिंक पेस्ट करें.", "ઓછામાં ઓછી એક YouTube લિંક પેસ્ટ કરો."],
-   " skipped (not a YouTube link, already queued, or queue full).": [" छोड़े गए (YouTube लिंक नहीं, पहले से कतार में, या कतार भरी).", " છોડ્યા (YouTube લિંક નથી, પહેલેથી કતારમાં, અથવા કતાર ભરાઈ)."],
    "Moment saved": ["पल सेव हुआ", "ક્ષણ સેવ થઈ"],
    "No moments saved yet.": ["अभी कोई पल सेव नहीं है.", "હજી કોઈ ક્ષણ સેવ નથી."],
    "All moments saved as a text file": ["सारे पल टेक्स्ट फ़ाइल में सेव हुए", "બધા ક્ષણો ટેક્સ્ટ ફાઇલમાં સચવાયા"],
@@ -28551,7 +28555,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         seen[id] = 1; lib.queue.push({ id: id, title: titleFor(id) }); added++; fetchTitle(id);
       });
       if (added) { var okLib7445_7 = saveLib(); renderLib(); box.value = left.join("\n"); if (okLib7445_7 !== false) toast(T("Added {n} to the queue.").replace("{n}", added)); }
-      msg.textContent = T("Added {n} to the queue.").replace("{n}", added) + (skipped ? " " + skipped + T(" skipped (not a YouTube link, already queued, or queue full).") : "") + (left.length && added ? " " + left.length + " " + T("links kept in the box - make room in the queue and add again.") : "");
+      // Round 9312c: pasting links that were all already queued, or all unreadable, printed "Added 0 to the queue." -
+      // the same zero count the download box had. Nothing added is a state, so it is named as one. Both counts on
+      // this line also sat outside the translated sentence ("2" + " skipped (...)", "2" + " links kept (...)"), which
+      // is English word order and lands elsewhere in Hindi and Gujarati - the shape round 9604 fixed one box over.
+      // Each is one row with {n} where its own language puts it, and the kept-links sentence has a singular, because
+      // it read "1 links kept in the box" for the one-link case. The .txt import runs this same handler.
+      msg.textContent = (added ? T("Added {n} to the queue.").replace("{n}", added) : T("Nothing was added."))
+        + (skipped ? " " + T("{n} skipped (not a YouTube link, already queued, or queue full).").replace("{n}", skipped) : "")
+        + (left.length && added ? " " + T(left.length === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", left.length) : "");
     });
     // Same list, but read from a .txt file picked on this device (nothing is uploaded).
     var fb = $("queueTxtImportBtn"), fi = $("queueTxtFile");
@@ -37224,7 +37236,6 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   })();
 
   Object.assign(TR_MSG, {
-    "links kept in the box - make room in the queue and add again.": ["लिंक बॉक्स में रखे हैं - कतार में जगह बनाकर फिर जोड़ें.", "લિંક બૉક્સમાં રાખ્યા છે - કતારમાં જગ્યા કરી ફરી ઉમેરો."]
   });
 
   // This week's recap (round 237 new 1): Today's recap covers one day, but a week of watching - the
