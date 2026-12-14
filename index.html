@@ -19470,7 +19470,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!add.length) {
       showLibErr(T(full ? "The queue is full (50 videos)." : pool.length ? "Everything that matches is already in the queue." :
         libMatchHidden5669(q, hit, wantQ5669) ? "These filters are hiding every match." :
-        libMatchRows5669(q, hit, { queue: 1 }).length ? "Everything that matches is already in the queue." : "No matches."));
+        // Round 9090: a filter can hide matches in the destination as well.
+        libMatchRows5669(q, hit, { queue: 1 }).length ? "Everything that matches is already in the queue." :
+        libMatchHidden5669(q, hit, { queue: 1 }) ? "These filters are hiding every match." : "No matches."));
       return;
     }
     showLibErr("");
@@ -19565,7 +19567,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!add358.length) {
       showLibErr(T(full358 ? "Watch later is full (50 videos). Remove one first." : pool358.length ? "Everything that matches is already in Watch later." :
         libMatchHidden5669(q, hit358, wantL5669) ? "These filters are hiding every match." :
-        libMatchRows5669(q, hit358, { later: 1 }).length ? "Everything that matches is already in Watch later." : "No matches."));
+        libMatchRows5669(q, hit358, { later: 1 }).length ? "Everything that matches is already in Watch later." :
+        libMatchHidden5669(q, hit358, { later: 1 }) ? "These filters are hiding every match." : "No matches."));
       return;
     }
     showLibErr("");
