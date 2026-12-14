@@ -1706,3 +1706,11 @@ seen (a guard added for .ass headers) and a typo like this usually sits in the f
 broken arrow in the block and counts it as a timing it could not read, with its own sentence, in English, Hindi and
 Gujarati - a stray paragraph keeps the older "had no timing" sentence, and an .ass header is still not counted.
 Fixture: the typo in the first block, and the same typo mid-file behind a WEBVTT header.
+
+## The note one press behind
+
+F6, F7 and F8 raise a note with the new subtitle timing. The notes carried no kind, so the note queue treated every
+press as a different message: tap F7 twice and the note said "+0.5 s" for a second and a half while the readout beside
+it already said "+1.0 s". Round 9281 fixed exactly this for the other help keys by giving them a kind; these three were
+missed. They share `kind: "subsync"` now, so a repeated press replaces the note in place. Found by pressing the keys
+rather than reading them: the sheet's wording was right and the code was right, and the two surfaces disagreed anyway.
