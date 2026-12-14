@@ -81471,10 +81471,14 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       draw();
     });
     vid.addEventListener("timeupdate", function () {
-      if (!heatKey || !(vid.duration > 0) || vid.paused) return;
+      // Round 8856: the warm strip asked the element how long the file is, and Infinity passes a "> 0" test, so every
+      // tick was recorded as "at the start": measured on an eleven-minute headerless file, all the heat sat in bin 0
+      // and the jump chip then aimed at Infinity and moved nothing. It asks the player's length reader.
+      var lenHot = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(vid) : null;
+      if (!heatKey || !lenHot || vid.paused) return;
       var now = Date.now(); if (now - lastTick < 2000) return; lastTick = now;
       if (!heat) { heat = { b: [] }; for (var i = 0; i < NB; i++) heat.b.push(0); }
-      var bin = Math.min(NB - 1, Math.floor(vid.currentTime / vid.duration * NB));
+      var bin = Math.min(NB - 1, Math.floor(vid.currentTime / lenHot * NB));
       heat.b[bin] = (heat.b[bin] || 0) + 1;
       if (row.hidden) row.hidden = false;
       draw();
@@ -81488,11 +81492,12 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     }
     vid.addEventListener("pause", save); window.addEventListener("pagehide", save);
     jump.addEventListener("click", function () {
-      if (!heat || !(vid.duration > 0)) return;
+      var lenHot = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(vid) : null;
+      if (!heat || !lenHot) return;
       var bi = 0;
       for (var i = 0; i < NB; i++) if ((heat.b[i] || 0) > (heat.b[bi] || 0)) bi = i;
       if (!heat.b[bi]) return;
-      vid.currentTime = Math.min(Math.max(0, vid.duration - 0.5), (bi + 0.5) / NB * vid.duration);
+      vid.currentTime = Math.min(Math.max(0, lenHot - 0.5), (bi + 0.5) / NB * lenHot);
       var pp = vid.play(); if (pp && pp.catch) pp.catch(function () {});
     });
     window.addEventListener("resize", draw, { passive: true });
