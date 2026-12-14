@@ -1451,3 +1451,11 @@ Found by looking at the card instead of at the string: at 320 px with larger tex
 The rule from 9643 applied one step further: a zero count is not printed at all, so the count line is hidden when there are no cards and the list's own sentence is the only one. Nothing is said twice, and a deck with cards in it shows its count line as before.
 
 The rendered check is the part to keep: the string was right in all three languages and the card was wrong on the page. 320 px, larger text, Hindi, screenshot, read.
+
+## Round 9648: the reader said "no file is open" twice
+
+The notice from round 9638 ended with "No file is open." and the file-name line directly above it already said "No subtitle file loaded." At 320 px with larger text that is a whole line spent saying the same thing twice, and the line a person reads first is the one naming the file.
+
+The name line keeps its sentence; the notice drops its state clause, but only where the name line is saying it - that is, when nothing was open before. With another file still open the notice keeps its clause, because the name line names the file that stayed and the notice is the one saying the new one changed nothing. Both states are asserted now, so the shorter sentence cannot spread to the case that needs the longer one.
+
+Same rule as the stutter on the recall card: the card is not allowed to say the same thing twice, and the surface that answers the question keeps the words.

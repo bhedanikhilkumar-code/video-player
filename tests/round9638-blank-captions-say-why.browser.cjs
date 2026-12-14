@@ -23,8 +23,23 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     assert.match(text, /has a timing line but no text/, name + ': the notice names the reason: ' + JSON.stringify(text));
     assert.ok(text.indexOf(name) >= 0, name + ': and names the file: ' + JSON.stringify(text));
     assert.ok(!/No readable subtitle lines found/.test(text), name + ': it is not the sentence for an empty file: ' + JSON.stringify(text));
-    assert.match(text, /No file is open/, name + ': and says what is open now: ' + JSON.stringify(text));
+    // Round 9648: the name line says no file is open, so the notice does not say it a second time.
+    const nameLine = await p.evaluate(() => (document.getElementById('trName261').textContent || '').replace(/\s+/g, ' ').trim());
+    const noFile = await p.evaluate(() => window.T('No subtitle file loaded.'));
+    assert.equal(nameLine, noFile, name + ': the file-name line says nothing is open: ' + JSON.stringify(nameLine));
+    assert.ok(!/No file is open/.test(text), name + ': and the notice does not repeat it: ' + JSON.stringify(text));
   }
+
+  // Round 9648: with another file still open the notice keeps its state clause, because there is no name line
+  // saying it - the name line names the file that stayed open, and the sentence says the new one changed nothing.
+  await p.locator('#trFile261').setInputFiles(path.join(__dirname, 'round9618-good-cues.vtt'));
+  await p.waitForTimeout(1200);
+  await p.locator('#trFile261').setInputFiles(path.join(__dirname, 'round9638-blank.vtt'));
+  await p.waitForTimeout(1200);
+  const kept = await notice();
+  assert.match(kept, /Nothing changed - round9618-good-cues\.vtt is still open/, 'with a file open the notice names it: ' + JSON.stringify(kept));
+  const keptName = await p.evaluate(() => (document.getElementById('trName261').textContent || '').replace(/\s+/g, ' ').trim());
+  assert.equal(keptName, 'round9618-good-cues.vtt', 'and the file-name line names the file that stayed open: ' + JSON.stringify(keptName));
 
   for (const [lang, pattern] of [['hi', /[\u0900-\u097F]/], ['gu', /[\u0A80-\u0AFF]/]]) {
     await p.evaluate((l) => { const s = JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}'); s.lang = l; s.langPick360 = true; localStorage.setItem('vp-prefs.v1', JSON.stringify(s)); }, lang);
