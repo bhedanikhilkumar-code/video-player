@@ -807,3 +807,23 @@ Terms added in batch 6 (trees, distances and girth).
 | bucket | बकेट | બકેટ |
 | walk | वॉक | વૉક |
 | Wiener polarity index | वीनर पोलैरिटी इंडेक्स | વીનર પોલેરિટી ઇન્ડેક્સ |
+
+Terms added in batch 7 (rectangles, six-cycles, degree indices).
+
+| English | Hindi | Gujarati |
+| --- | --- | --- |
+| rectangle (four-cycle) | आयत | લંબચોરસ |
+| chord | कॉर्ड | કૉર્ડ |
+| induced cycle | प्रेरित चक्र | પ્રેરિત ચક્ર |
+| rotation / reversal | घुमाव / उलटाव | પરિભ્રમણ / ઉલટાવ |
+| inclusion-exclusion | समावेशन-बहिष्करण | સમાવેશ-બાહ્યકરણ |
+| closed walk | बंद वॉक | બંધ વૉક |
+| degree | डिग्री | ડિગ્રી |
+| Zagreb index | ज़ाग्रेब इंडेक्स | ઝાગ્રેબ ઇન્ડેક્સ |
+| biregular | द्वि-नियमित | દ્વિ-નિયમિત |
+| complete bipartite | पूरा द्विपक्षीय | પૂરો દ્વિપક્ષીય |
+| star | स्टार | સ્ટાર |
+| degree spread | डिग्री फैलाव | ડિગ્રી ફેલાવો |
+
+Formulas stay byte-identical: d(v)^2, H=F+2*M2, S=F-2*M2, M1=16 and the rest are copied, never translated. The
+prose around them is translated; the symbols are not touched.
