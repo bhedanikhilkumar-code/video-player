@@ -1906,3 +1906,34 @@ missing tail is expensive to pack. Do not spend slots retrying it. The failure d
 "merged". If a proof ever needs one old commit, fetch that object alone with `git fetch origin <sha>`.
 
 Do not clone this repository for a scratch test: the history is large and a clone hit the two-minute bash limit.
+
+## The overflow sweep: 320 px, big text, Hindi and Gujarati
+
+Method: at 320 px wide with big text on, walk every visible leaf element with text and compare its scrollWidth to its
+clientWidth (and scrollHeight to clientHeight where the box clips), plus its right edge to its parent's right edge.
+Elements inside a scrollable ancestor (overflow-x auto or scroll) are skipped, because a chip row that scrolls is not an
+overflow. Nine states per language: the page, all details open, a local file playing with a subtitle and a -5 s shift,
+a file replaced with the captions off, the reader with a file, the finder open, the shortcut sheet with a query in its
+find box, a long toast, and the statistics panel.
+
+Numbers: 22,314 text nodes walked per language, 44,628 in all.
+- Hindi: 0 clipped, 0 pushed off a parent edge, 13 overflowing - 9 of them the same element.
+- Gujarati: 0 clipped, 0 pushed, 9 overflowing - the same element every time.
+
+The worst list, which is also the whole list:
+1. #toTop, the back-to-top chip, overflows its own box by 3 px in both languages and in every state (9 of 9 each). It is
+   a fixed-size chip holding one decorative glyph, so this is the glyph's box, not a string that grew.
+2. Four Hindi <summary> rows overflow their own box by 3 px: "लाइब्रेरी के चित्र ऑफ़लाइन", "ऑफ़लाइन ऐप की मरम्मत",
+   "बैकअप लॉक करें", "⏰ देखने की याद". Same 3 px, and the Gujarati equivalents do not hit it, so it tracks the Hindi
+   text length in those rows rather than the marker alone.
+
+Nothing clips and nothing pushes a sibling off the edge in either language. The strings that were most likely to break
+were measured directly too: the track row's shift message and the captions-off sentence both wrap inside 268 px
+(53 px and 79 px tall, scrollWidth equal to clientWidth), and the toast's box is 292 px wide with no horizontal overflow.
+
+## Proving a merge: ask the merge, not main
+
+Adopted from worker 7 via main: `git merge-base --is-ancestor <head> <merge>` is the stronger question than asking
+against origin/main, because the merge commit is the exact object being proved and it is always local - a shallow or
+lagging origin/main cannot make it answer wrong. Check each sha exists first (`git cat-file -e`), fetch that one sha if
+it does not, then ask the ancestry question.
