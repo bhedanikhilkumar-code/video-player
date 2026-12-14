@@ -42740,7 +42740,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // character reference the browser knows, named and numeric, and its content is text rather than markup - the "<" is
     // escaped first so a caption that contains "</textarea>" cannot end the element early.
     function unesc261(t){var x=document.createElement('textarea');x.innerHTML=String(t).replace(/</g,'&lt;');return x.value;}
-    function parse(text){var out=[],dropped=0,noText=0;text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split(/\n\s*\n/).forEach(function(block){
+    function parse(text){var out=[],dropped=0,noText=0;text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/(^|\n)((?:[ \t]*\d+[ \t]*\n)?)(?=[ \t]*(?:\d{1,3}:)?\d{1,3}:\d{2}[.,]\d{1,3}[ \t]*-->)/g,'$1\n$2').split(/\n\s*\n/).forEach(function(block){
       // Round 9622 (w2): a block with text and no timing line was skipped without a word - the same silence round 9610
       // stopped for a cue whose own timing was unusable, one level up. A stray paragraph in the middle of a file, or the
       // second half of a caption that had a blank line in it, simply vanished and the count said nothing. Such a block
@@ -91465,6 +91465,11 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   }
   function parse(text) {
     text = text.replace(/^\uFEFF/, "").replace(/\r/g, "");
+    // Round 9674 (w2): a file whose cues are separated by one newline instead of a blank line - common in files
+    // that were edited by hand - read as one cue whose text was "Cue one 00:00:05.000 --> 00:00:07.000 Cue two",
+    // and the second cue never appeared at its own time. A timing line starts a cue, so every cue gets its own
+    // paragraph before the split. An SRT number belongs to the cue under it, so it moves with the timing line.
+    text = text.replace(/(^|\n)((?:[ \t]*\d+[ \t]*\n)?)(?=[ \t]*(?:\d{1,3}:)?\d{1,3}:\d{2}[.,]\d{1,3}[ \t]*-->)/g, "$1\n$2");
     var blocks = text.split(/\n[ \t]*\n/), cues = [], dropBack9229 = 0, dropBlank9229 = 0;
     blocks.forEach(function (b) {
       var lines = b.split("\n").map(function (l) { return l.trim(); }).filter(function (l) { return l !== ""; });
