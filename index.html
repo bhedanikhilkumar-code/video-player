@@ -11928,7 +11928,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "My watch stats": ["मेरे वॉच आंकड़े", "મારા વૉચ આંકડા"],
     "Watch some videos first, then copy your stats.": ["पहले कुछ वीडियो देखें, फिर आंकड़े कॉपी करें.", "પહેલા થોડા વીડિયો જુઓ, પછી આંકડા કૉપી કરો."],
     "Stats copied": ["आंकड़े कॉपी हुए", "આંકડા કૉપી થયા"],
-    "Could not copy. Try again.": ["कॉपी नहीं हो सका. फिर कोशिश करें.", "કૉપી થઈ શક્યું નહીં. ફરી પ્રયાસ કરો."]
+    "Could not copy. Try again.": ["कॉपी नहीं हो सका. फिर कोशिश करें.", "કૉપી થઈ શક્યું નહીં. ફરી પ્રયાસ કરો."],
+    // Round 9310: a text file that could not be written was reported as a copy that failed. Saving a file and
+    // copying to the clipboard are two faults with two different fixes, and the person who pressed Save never
+    // touched the clipboard.
+    "Could not save the text file. Try again.": ["टेक्स्ट फ़ाइल सेव नहीं हो सकी. फिर कोशिश करें.", "ટેક્સ્ટ ફાઇલ સાચવी શકાઈ નહીં. ફરી પ્રયાસ કરો."]
   });
   // Round 3458 fix: the copy chip and the saved text file listed the card's lines in a fixed order of
   // their own, which drifted from the card as lines were added (the two month comparison lines sat
@@ -23104,7 +23108,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         toast(T("Download list saved as a text file"));
-      } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+      } catch (e) { window.toastFail9064(T("Could not save the text file. Try again.")); }
     });
     (window.__relang = window.__relang || []).push(function () {
       btn.textContent = T("Save as text file"); btn.setAttribute("aria-label", T("Save recent downloads as a text file"));
@@ -75850,7 +75854,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-downloads.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Download queue saved as a text file"));
-    } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+    } catch (e) { window.toastFail9064(T("Could not save the text file. Try again.")); }
   });
   (window.__relang = window.__relang || []).push(qTxtRender);
   qTxtRender();
