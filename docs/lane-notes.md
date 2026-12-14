@@ -3,6 +3,21 @@
 Standing rules this lane has earned the hard way. Read the one that covers
 what you are about to add before you add it.
 
+## Hunt with a file a person would have, not a fixture you built to prove a point
+
+Four rounds of this lane swept surfaces with small synthetic inputs and found nothing. The first file built to
+look like a person's - an SRT with tags, an overlapping cue, a 200 ms cue, a cue that runs past the end of the
+video and an ASS positioning code - found two defects in one pass, and they pointed in opposite directions: the
+reader left the positioning code in the text, the own-subtitle overlay threw away a brace pair that was content.
+
+So the method, before sweeping any surface again: build the file a real person would load. For captions that means
+tags (`<i>`, `<c.yellow>`), cue settings (`line:85% align:start position:10%`), inline timestamps
+(`<00:00:05.000>`), a NOTE and a STYLE block, overlapping cues, a very short cue, a cue past the end, a
+positioning code, a CRLF line ending, and a BOM. For a settings card it means the states, not the defaults. For a
+list it means a list with one item, with none, and with more than the fold.
+
+Synthetic inputs confirm what you already believe. Realistic ones tell you what you missed.
+
 ## One sentence, one writer
 
 A sentence a person reads is a value. If more than one place writes it, the
