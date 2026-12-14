@@ -2138,3 +2138,19 @@ neighbour of it.
 Not pressed in this batch, and the next target: Ctrl+V (paste a link), and Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y (undo / redo
 in the frame editor and the audio excerpt editor), which need an edit in one of those editors to be in the state the row
 promises.
+
+## Term consistency, measured rather than read
+
+Main asked for the one thing in the translation work that does not need me to judge Hindi: whether one English
+term is rendered two or more ways, and whether one rendering covers two different English terms. The numbers are
+in `docs/term-consistency.md`, built from the 11,890-key table in the source at 73d1e69 with the method written
+beside them.
+
+The headline is small and real. Hindi has two words for "volume" (आवाज़ in 22 of 38 labels, वॉल्यूम in 17) and
+two for "speed" (गति in 68 of 107, स्पीड in 36), and Gujarati has અવાજ for both "volume" and "sound". Which word
+should win is a native speaker's call, not mine - what I can say is that both are in the app today, side by side.
+
+The method's limit is written into the document instead of being left for a reader to find: a count over short
+labels still counts the verb and the postposition, which is why करें and बटन sit in the speed row beside गति and
+स्पीड. That is a property of counting words in Hindi labels, not a finding, and the example labels are printed
+beside every count so a reader can see which is which.
