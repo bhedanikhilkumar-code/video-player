@@ -2335,3 +2335,22 @@ Two things to know before the next batch reaches for the palette:
 - Grepping the finder table for a control's id is not how to prove a row is missing. "Double-tap skip" has no row
   mentioning `#dtSeekChips`, and searching the palette for "double-tap" still finds "Double-tap seek". Search by the
   words, not by the id, or the audit invents a gap for worker 5 to chase.
+
+## The Speed setting is a default for every player, not just the embedded one
+
+Main settled the intent from the code: the remote path already pushes the stored speed on load, so a path that does
+not is the one that was missed, not a design. The local card opened a file at its own last rate (`lp.rate`, from
+vp-lp.v1) and never read `prefs.speed`.
+
+The fix is one getter, `__vpStoredSpeed9714`, read by both paths - the local `show()` when a file opens, and the
+embedded player's onReady - so the two cannot drift apart by someone editing one and not the other. The opt-in per-file
+memory still wins, because it is applied later, on the file's own metadata.
+
+Measured the same way twice, before and after: store 1.5, reload, open a local file, read `playbackRate`. Before: 1.
+After: 1.5. Stored 1 opens at 1, so the default is not "always 1.5".
+
+The test is `tests/round9714-the-stored-speed-is-a-default-for-every-player.browser.cjs`, and it was proved red by
+stashing the index.html change and running it: it fails with "a local file opens at the stored speed (got 1)" and
+passes with the fix. Its header states what it cannot measure: the embedded player's half needs a real iframe, and the
+app ignores messages whose source is not the player, so what is pinned for that path is the shared getter rather than
+a live postMessage.

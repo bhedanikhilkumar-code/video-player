@@ -10695,7 +10695,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (typeof startSoundApply === "function") startSoundApply();
       ccApply();
       if (typeof startSpeedApply === "function") startSpeedApply();
-      if (prefs.speed !== 1) { send("setPlaybackRate", [prefs.speed]); window.__vpRateAutoT = Date.now(); }
+      var startRate9714r = (typeof window.__vpStoredSpeed9714 === "function") ? window.__vpStoredSpeed9714() : prefs.speed;
+      if (startRate9714r !== 1) { send("setPlaybackRate", [startRate9714r]); window.__vpRateAutoT = Date.now(); }
       vmemApply();
     }
     // Round 470 fix 3: a video whose oembed answer carries no title (live streams, some
@@ -53632,6 +53633,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 3367 fix: this only recorded speeds picked from the chip row, so a speed chosen with one of the
     // preset buttons was never kept and the file came back at whatever speed the file before it left behind.
     // One writer for the map, called from the shared rate setter as well as from the chip row.
+    // Round 9714 (w2): the Speed setting was a default for the embedded player - the load path pushes the
+    // stored speed to it when the player is ready - and nothing else for a local file, which opened at the
+    // local card's own last rate. Same setting, two answers, depending on what you opened. One getter now
+    // owns "the speed a newly opened thing starts at", and both paths read it; the opt-in per-file memory
+    // still wins, because it is applied later, on the file's own metadata.
+    window.__vpStoredSpeed9714 = function () { return prefs.speed > 0 ? prefs.speed : 1; };
     window.__vpMemSpeed299 = function (r) {
       if (!prefs.lpSpdMem299) return;
       var nm = fname(); if (!nm) return;
@@ -77018,9 +77025,10 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     cancelPendingFrac8832();
     delete vid.dataset.fileName276; delete vid.dataset.fileModified7544;
     if (curUrl && curUrl.indexOf("blob:") === 0) URL.revokeObjectURL(curUrl);
-    $("lpClose").disabled=false; curUrl = url; vid.src = url; vid.hidden = false; ctl.hidden = false; vid.playbackRate = lp.rate;
+    var startRate9714 = (typeof window.__vpStoredSpeed9714 === "function") ? window.__vpStoredSpeed9714() : (lp.rate > 0 ? lp.rate : 1);
+    $("lpClose").disabled=false; curUrl = url; vid.src = url; vid.hidden = false; ctl.hidden = false; vid.playbackRate = startRate9714; lp.rate = startRate9714;
     if (typeof LP_DEF === "string" && sessionMsg) sessionMsg.textContent = T(LP_DEF); // round 303 fix 4: clear any earlier "could not be played" line now that a new file is loading
-    if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(lp.rate);
+    if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(startRate9714);
   }
   // Round 303 new 1 hook: the direct-link row lives in the main closure (where TR_MSG
   // is reachable); it plays through this one bridge so the real show() path is used.
