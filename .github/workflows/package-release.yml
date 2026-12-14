@@ -10,7 +10,10 @@ permissions:
   contents: write
   packages: write
 concurrency:
-  group: package-release-${{ inputs.tag }}
+  # One publish at a time for this package on this registry, whatever tag is being released.
+  # A tag-keyed group let two different tags run at once, which is how the npm latest tag can
+  # end up pointing at an older version when the older run finishes last.
+  group: publish-bhedanikhilkumar-code-video-player-to-npm-pkg-github
   queue: max
   cancel-in-progress: false
 jobs:
