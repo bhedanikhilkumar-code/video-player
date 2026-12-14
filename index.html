@@ -55619,6 +55619,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var chip = document.createElement("button"); chip.type = "button"; chip.className = "chip"; chip.id = "hiBtn306"; chip.disabled = true;
     spon.parentNode.insertBefore(chip, spon.nextSibling);
     var busy = false, lastVid = "";
+    // Round 8437: off until a YouTube video (an 11-character id) is loaded; the lookup also turns it off while it runs.
+    window.vpWhyCard(chip.parentNode, function () { return busy ? "Looking for the highlight - one moment." : "Load a YouTube video first."; }, "yt-hi306", "#hiBtn306");
     function paint306() {
       chip.textContent = T("\u2b50 Highlight");
       chip.setAttribute("aria-label", T("Jump to the video's most-liked moment, as marked by viewers"));
@@ -55802,6 +55804,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var btn = document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "chapBtn306"; btn.disabled = true;
     anchor.parentNode.insertBefore(btn, anchor.nextSibling);
     var panel = document.createElement("div"); panel.id = "chapPanel306"; panel.hidden = true;
+    // Round 8437: Chapters is off until a YouTube video (an 11-character id) is loaded.
+    window.vpWhyCard(btn.parentNode, "Load a YouTube video first.", "yt-chap306", "#chapBtn306");
     panel.style.cssText = "margin-top:6px;display:flex;flex-direction:column;gap:6px";
     var card = anchor.closest(".card") || anchor.parentNode.parentNode;
     if (card && card.parentNode) card.parentNode.insertBefore(panel, card.nextSibling); else anchor.parentNode.appendChild(panel);
@@ -56359,6 +56363,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var btn = document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "hiLoopBtn308"; btn.disabled = true;
     hi308.parentNode.insertBefore(btn, hi308.nextSibling);
     var busy = false, lastVid = "";
+    // Round 8437: off until a YouTube video (an 11-character id) is loaded; the lookup also turns it off while it runs.
+    window.vpWhyCard(btn.parentNode, function () { return busy ? "Looking for the highlight - one moment." : "Load a YouTube video first."; }, "yt-hiloop308", "#hiLoopBtn308");
     function paint() {
       btn.textContent = T("🔁 Loop highlight");
       btn.setAttribute("aria-label", T("Loop the video's most-liked moment, twenty seconds each way"));
