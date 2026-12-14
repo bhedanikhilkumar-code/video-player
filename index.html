@@ -42849,7 +42849,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function clock(){var v=$('lpVideo');return $('trTarget261').value==='local'?(v&&v.currentTime||0):curTime||0;}
     // Round 9508 (w2): what the chosen video can actually play, or 0 while that is still unknown. The card reads the
     // same two numbers the person does - the file's first line and the length of the video - instead of guessing.
-    function targetLen261(){if($('trTarget261').value==='local'){var v=$('lpVideo');return v&&Number.isFinite(v.duration)&&v.duration>0?v.duration:0;}return curId&&ready&&duration&&Number.isFinite(duration)?duration:0;}
+    // Round 8887: the transcript card's local target asked the element for the length in three places, so on a file
+    // whose length only the app knows the card treated the file as lengthless: a cue click answered "Load the
+    // matching video first." and the mismatch and overrun warnings could never fire. One reader answers all three.
+    function trLen8887() { var v = $('lpVideo'); return (v && typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(v) : null; }
+    function targetLen261(){if($('trTarget261').value==='local'){var v=$('lpVideo');var L8887=trLen8887(); return L8887?L8887:0;}return curId&&ready&&duration&&Number.isFinite(duration)?duration:0;}
     function mismatch261(){var len=targetLen261();if(!cues.length||!len||cues[0].start<len)return null;return {first:cues[0].start,len:len,now:clock()};}
     // Round 9558 (w2): every picker that names a cue printed its start floored to whole seconds, so a cue at 0.2s
     // and one at 0.6s both read "1. 0:00" and "2. 0:00" - in a picker the time is how two rows are told apart, and a
@@ -42875,11 +42879,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // being broken while the file played at 0:00.8 inside the second cue. With no link video open, opening a local
     // file now puts the target on it, and the select shows "Local file" so the person sees which player is read.
     var targetChosen534=false;
-    function followLocal534(){var v=$('lpVideo'),sel=$('trTarget261');if(!v||!sel)return;if(targetChosen534)return;if(sel.value!=='youtube')return;if(typeof curId!=='undefined'&&curId)return;if(!(Number.isFinite(v.duration)&&v.duration>0))return;sel.value='local';paint();}
+    function followLocal534(){var v=$('lpVideo'),sel=$('trTarget261');if(!v||!sel)return;if(targetChosen534)return;if(sel.value!=='youtube')return;if(typeof curId!=='undefined'&&curId)return;if(!trLen8887())return;sel.value='local';paint();}
     (function(){var sel=$('trTarget261');if(sel)sel.addEventListener('change',function(){targetChosen534=true;});})();
     (function(){var v=$('lpVideo');if(!v)return;v.addEventListener('durationchange',followLocal534);v.addEventListener('loadedmetadata',followLocal534);followLocal534();})();
     (function(){var v=$('lpVideo');if(v)v.addEventListener('durationchange',paintMismatch261);})();
-    function seek(t){if($('trTarget261').value==='local'){var v=$('lpVideo');if(!v||!Number.isFinite(v.duration)||v.duration<=0){window.toastFail9064(T('Load the matching video first.'));return false;}v.currentTime=Math.min(t,v.duration);var p=v.play();if(p&&p.catch)p.catch(function(){});return true;}if(!curId||!ready||!duration){window.toastFail9064(T('Load the matching video first.'));return false;}manualSeek(t);send('playVideo');return true;}
+    function seek(t){if($('trTarget261').value==='local'){var v=$('lpVideo');var L8887=trLen8887(); if(!v||!L8887){window.toastFail9064(T('Load the matching video first.'));return false;}v.currentTime=Math.min(t,L8887);var p=v.play();if(p&&p.catch)p.catch(function(){});return true;}if(!curId||!ready||!duration){window.toastFail9064(T('Load the matching video first.'));return false;}manualSeek(t);send('playVideo');return true;}
     function pause(){if($('trTarget261').value==='local'){var v=$('lpVideo');if(v)v.pause();}else send('pauseVideo');}
     function filtered(q){var fq=window.__vpFoldHi(q);return cues.map(function(c,i){return {cue:c,index:i};}).filter(function(x){return !fq||window.__vpFoldHi(x.cue.text).indexOf(fq)>=0;});}
     function highlight(){var t=clock();card.querySelectorAll('[data-cue261]').forEach(function(b){var c=cues[Number(b.dataset.cue261)];b.setAttribute('aria-current',c&&t>=c.start&&t<c.end?'true':'false');});}
