@@ -1280,3 +1280,10 @@ Three probes that came back clean, so no round was written for them:
   0:01.17 with the text split at the word, and the card said "Cue changes applied."
 - Undo in the workbench: enabled after an edit, restores the original line, and disables itself afterwards, so a second
   press cannot happen.
+
+9629: the cloze builder answered four faults with one sentence - "Pick a line under 301 characters and enter a phrase
+that occurs in it." - for no file, an empty phrase, a phrase not in the line, and a line over 300 characters. So a person
+who had typed nothing was told about a character limit, and a misspelled phrase was answered with advice about line
+length. Each case names itself now from one function, the same shape rounds 9534, 9539 and 9540 gave the workbench, the
+split card and the calibration card. This card was simply missed by those rounds; worth checking the rest of the deck for
+the same lumped-sentence shape when there is time.
