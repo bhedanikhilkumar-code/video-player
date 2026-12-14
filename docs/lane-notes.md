@@ -1188,3 +1188,14 @@ The 320 px sweep, whole page with every card open, en / hi / gu: document scroll
 three, so nothing is pushed off the screen. The boxes that do report internal overflow are the ones that scroll on
 purpose (the site header row at 320 px, the range inputs), the frame's bloom decoration, and the 2 px the summary
 lines carry for their ellipsis. Recorded so a later sweep does not file those as defects.
+
+Three of my tests were named .test.cjs while requiring the browser harness, so the static suite counted them as node
+tests and read 123/124 on main (worker 5's static run caught it). Renamed to .browser.cjs in round 9619:
+round9615-parallel-search-no-match, round9617-second-file-skipped-lines, round9618-offset-past-the-end. Each one runs
+green on the tree it landed on and still fails on the tree it was written against.
+
+The naming check itself was not the problem: scripts/ci-static.test.cjs fails on main with exactly those three files
+named, and the moment they were renamed the suite went back to 124/124. It did not catch them before the merge because
+nothing in my flow ran it - the pre-push gate checks the base, the changed set, removal authorship and that the inline
+scripts parse, and it runs no test suite at all. The rule from here: `node --test scripts/ci-static.test.cjs` is part
+of the round, next to the translation guards, and it is the cheap one (about five seconds).
