@@ -5518,6 +5518,24 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     window.vpWhyLink(player, "#switchCard431 [aria-disabled=\"true\"], #switchCard431 button:disabled", "switchStatus431");
     window.vpWhyLink(player, "#dwellCard432 [aria-disabled=\"true\"], #dwellCard432 button:disabled", "dwellStatus432");
   })();
+  // Round 8404: the file row. Prev and Next are disabled both when nothing is open and when the reader is already at
+  // that end of the list - two different facts - so their sentence is a function of state. "No file" is read from the
+  // card's own Close files control, which the app disables in exactly that case. At the end of the list the reason is a
+  // boundary rather than a missing step, so it states the fact instead of naming a control that does not exist.
+  (function () {
+    var lp = document.getElementById("lp");
+    if (!lp || !window.vpWhyCard) return;
+    function localWhy(dir) {
+      return function () {
+        var close = document.getElementById("lpClose");
+        if (!close || close.disabled) return "Open a file first.";
+        return dir < 0 ? "This is the first file in the list." : "This is the last file in the list.";
+      };
+    }
+    window.vpWhyCard(lp, localWhy(-1), "file-prev", "#lpPrev");
+    window.vpWhyCard(lp, localWhy(1), "file-next", "#lpNext");
+    window.vpWhyCard(lp, "Open a file first.", "file-close", "#lpClose");
+  })();
   // Round 8402: the media import card, two states again and both about the same preview: Discard needs a preview to
   // throw away, and Add/Queue need a row picked inside it. Read from the code that disables them
   // ($("mediaImportDiscard347").disabled = !rows.length && !text.value, and the other two on !rows.some(x => x.picked)).
