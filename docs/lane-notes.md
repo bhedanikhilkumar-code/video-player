@@ -827,3 +827,19 @@ Terms added in batch 7 (rectangles, six-cycles, degree indices).
 
 Formulas stay byte-identical: d(v)^2, H=F+2*M2, S=F-2*M2, M1=16 and the rest are copied, never translated. The
 prose around them is translated; the symbols are not touched.
+
+Terms added in batch 8 (rooted forests, blocks, cores).
+
+| English | Hindi | Gujarati |
+| --- | --- | --- |
+| rooted forest | जड़ वाला फ़ॉरेस्ट | મૂળવાળું ફોરેસ્ટ |
+| matrix-forest theorem | मैट्रिक्स-फ़ॉरेस्ट प्रमेय | મૅટ્રિક્સ-ફોરેસ્ટ પ્રમેય |
+| root | जड़ | મૂળ |
+| biconnected block | द्वि-संयोजित ब्लॉक | દ્વિ-જોડાયેલ બ્લોક |
+| block | ब्लॉक | બ્લોક |
+| two-core / k-core | दो-कोर / k-कोर | બે-કોર / k-કોર |
+| peel round | छीलने का दौर | છોલવાનો રાઉન્ડ |
+| degeneracy | अपक्षय | અપક્ષય |
+| shell number | शेल संख्या | શેલ સંખ્યા |
+| induced subgraph | प्रेरित उपग्राफ़ | પ્રેરિત ઉપગ્રાફ |
+| clique number | क्लिक संख्या | ક્લિક સંખ્યા |
