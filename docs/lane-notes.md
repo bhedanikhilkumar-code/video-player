@@ -1419,3 +1419,11 @@ The method, since this class has now cost two rounds: pull every translation key
 The question is never the key, it is the caller: does it choose the singular key when the number is 1? In this lane it did everywhere except one. `Imported {n} cards` was called with no singular branch, so importing a one-card file said "Imported 1 cards" - and Hindi and Gujarati said the same thing in their own plural ("1 कार्ड लाए", "1 કાર્ડ લાવ્યા"). It reads "Imported 1 card" / "1 कार्ड लाया" / "1 કાર્ડ લાવ્યું" now.
 
 The rest were already right, checked by reading the call rather than trusting the name: the reader's line count and page count, the three "lines with no text / start after the video ends / end before they start" counts, the cards count, the copied-shortcuts count, the note word count and the subtitles-loaded line count all pass their own singular key to `__vpCountLine` or a `=== 1` branch. Those are recorded so the next sweep can start from the caller question instead of from zero.
+
+## Round 9643: zero, rendered and then asked about
+
+The {n} sweep has a second half: render each sentence with a 0 in it, then ask the caller whether a zero can reach it. In this lane the zeroes are mostly unreachable, and deliberately: the shortcut finder shows "No shortcut matches that" instead of "Showing 0 of 64", a file with no usable lines is refused before it can be counted, and the reader's three line-fault clauses are only added when their count is non-zero.
+
+One reached the page. The recall card's count line had a sentence for one card and a sentence for many, and none for none, so an empty deck showed "0 cards" above an empty list - the same shape as the deck exchange's "skipped 0 rows" from round 9633, and the card already had the right sentence for the state ("No cards yet. Add your first question above."), which is what its own list says.
+
+On the grammar question, since Hindi and Gujarati do not treat zero the way English does: the rule this lane follows is that a zero count is not printed at all, so there is nothing for a language to inflect. Where a count can legitimately be zero, the sentence is the "none yet" one; where it cannot, the caller guards it. That is one rule to state and one state to test per card, rather than a per-key decision about singular and plural at zero.
