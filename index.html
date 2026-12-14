@@ -3648,7 +3648,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <li id="sc54"><b>Page Up</b> / <b>Page Down</b>: back / forward 1 minute</li>
             <li id="sc4"><b>Up / Down</b>: volume up / down</li>
             <li id="sc55"><b>+</b> / <b>-</b> (or <b>=</b> / <b>_</b>): volume up / down</li>
-            <li id="sc5"><b>M</b>: mute, <b>F</b>: full screen, <b>R</b>: loop on / off, <b>N</b>: next in queue</li>
+            <li id="sc5"><b>M</b>: mute, <b>F</b>: full screen, <b>R</b>: loop on / off, <b>N</b> with a link open: next in queue</li>
             <li id="sc6"><b>0 - 9</b>: jump to 0% - 90% of the video</li>
             <li id="sc7"><b>C</b>: subtitles on / off</li>
             <li id="sc8"><b>?</b>: show or hide this list (with no video open)</li>
@@ -3666,7 +3666,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
                  (and the audio one Ctrl + Y for redo), and the list of every shortcut never said so. -->
             <li id="sc9437"><b>Ctrl + Z</b> / <b>Ctrl + Shift + Z</b>: undo / redo in the frame editor and the audio excerpt editor (Ctrl + Y also redoes there)</li>
             <li id="sc14"><b>&lt;</b> / <b>&gt;</b>: slower / faster playback speed</li>
-            <li id="sc15"><b>P</b>: previous in queue</li>
+            <li id="sc15"><b>P</b> with a link open: previous in queue</li>
             <li id="sc16"><b>W</b> with a link open: save the playing video to Watch later (press again to remove)</li>
             <!-- Round 6012 fix (w2): with a subtitle file loaded and showing, Y turns the subtitles off
                  instead of copying the link, and the help said only the link meaning, so the key looked broken. -->
@@ -27281,7 +27281,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#sc54", "<b>Page Up</b> / <b>Page Down</b>: back / forward 1 minute", "<b>Page Up</b> / <b>Page Down</b>: 1 मिनट पीछे / आगे"],
     ["#sc4", "<b>Up / Down</b>: volume up / down", "<b>Up / Down</b>: आवाज़ बढ़ाएं / घटाएं"],
     ["#sc55", "<b>+</b> / <b>-</b> (or <b>=</b> / <b>_</b>): volume up / down", "<b>+</b> / <b>-</b> (या <b>=</b> / <b>_</b>): आवाज़ बढ़ाएं / घटाएं"],
-    ["#sc5", "<b>M</b>: mute, <b>F</b>: full screen, <b>R</b>: loop on / off, <b>N</b>: next in queue", "<b>M</b>: म्यूट, <b>F</b>: फुल स्क्रीन, <b>R</b>: लूप चालू / बंद, <b>N</b>: कतार में अगला"],
+    ["#sc5", "<b>M</b>: mute, <b>F</b>: full screen, <b>R</b>: loop on / off, <b>N</b> with a link open: next in queue", "<b>M</b>: म्यूट, <b>F</b>: फुल स्क्रीन, <b>R</b>: लूप चालू / बंद, <b>N</b> लिंक खुला हो तो: कतार में अगला"],
     ["#sc6", "<b>0 - 9</b>: jump to 0% - 90% of the video", "<b>0 - 9</b>: वीडियो के 0% - 90% पर जाएं"],
     ["#sc7", "<b>C</b>: subtitles on / off", "<b>C</b>: सबटाइटल चालू / बंद"],
     ["#sc8", "<b>?</b>: show or hide this list (with no video open)", "<b>?</b>: यह सूची दिखाएं / छिपाएं (कोई वीडियो खुला न हो तब)"],
@@ -27294,7 +27294,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#sc9434", "<b>Ctrl + K</b>: open the search box that jumps to any feature (on a Mac, Cmd + K)", "<b>Ctrl + K</b>: कोई भी सुविधा ढूंढने वाला बॉक्स खोलें (मैक पर Cmd + K)"],
     ["#sc9437", "<b>Ctrl + Z</b> / <b>Ctrl + Shift + Z</b>: undo / redo in the frame editor and the audio excerpt editor (Ctrl + Y also redoes there)", "<b>Ctrl + Z</b> / <b>Ctrl + Shift + Z</b>: फ्रेम एडिटर और ऑडियो एक्सेर्प्ट एडिटर में पहले जैसा करें / फिर से करें (वहां Ctrl + Y से भी फिर से होता है)"],
     ["#sc14", "<b>&lt;</b> / <b>&gt;</b>: slower / faster playback speed", "<b>&lt;</b> / <b>&gt;</b>: धीमी / तेज़ स्पीड"],
-    ["#sc15", "<b>P</b>: previous in queue", "<b>P</b>: कतार में पिछला"],
+    ["#sc15", "<b>P</b> with a link open: previous in queue", "<b>P</b> लिंक खुला हो तो: कतार में पिछला"],
     ["#sc16", "<b>W</b> with a link open: save the playing video to Watch later (press again to remove)", "<b>W</b> लिंक खुला होने पर: चल रहा वीडियो बाद में देखें में सेव करें (दोबारा दबाने पर हटेगा)"],
     ["#sc17", "<b>Y</b> with a link open: copy a link that opens this video at the current time", "<b>Y</b> लिंक खुला होने पर: इसी समय से खुलने वाली वीडियो लिंक कॉपी करें"],
     ["#sc18", "<b>G</b> with a link or file open: jump to the Jump to time box, type a time and press Enter", "<b>G</b> लिंक या फ़ाइल खुली होने पर: समय वाले बॉक्स में जाएं, समय लिखें और Enter दबाएं"],
@@ -27345,7 +27345,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#sc9434": "<b>Ctrl + K</b>: કોઈ પણ સુવિધા શોધતું બોક્સ ખોલો (મૅક પર Cmd + K)",
  "#sc9437": "<b>Ctrl + Z</b> / <b>Ctrl + Shift + Z</b>: ફ્રેમ એડિટર અને ઑડિયો એક્સર્પ્ટ એડિટરમાં પહેલાં જેવું કરો / ફરી કરો (ત્યાં Ctrl + Y થી પણ ફરી થાય છે)",
  "#sc14": "<b>&lt;</b> / <b>&gt;</b>: ધીમી / ઝડપી સ્પીડ",
- "#sc15": "<b>P</b>: કતારમાં પાછલો",
+ "#sc15": "<b>P</b> લિંક ખુલ્લી હોય તો: કતારમાં પાછલો",
  "#sc16": "<b>W</b> લિંક ખુલ્લી હોય ત્યારે: ચાલતો વીડિયો પછી જુઓમાં સેવ કરો (ફરી દબાવતાં દૂર થશે)",
  "#sc17": "<b>Y</b> લિંક ખુલ્લી હોય ત્યારે: આ સમયથી ખુલતી વીડિયો લિંક કૉપી કરો",
  "#sc18": "<b>G</b> લિંક કે ફાઇલ ખુલ્લી હોય ત્યારે: સમયવાળા બૉક્સમાં જાઓ, સમય લખો અને Enter દબાવો",
@@ -27395,7 +27395,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#sc29": "<b>/</b>: લાઇબ્રેરી શોધ પર જાઓ",
  "#sc3": "<b>J / L</b>: 10 સેકંડ પાછળ / આગળ",
  "#sc4": "<b>Up / Down</b>: અવાજ વધારો / ઘટાડો",
- "#sc5": "<b>M</b>: મ્યૂટ, <b>F</b>: ફુલ સ્ક્રીન, <b>R</b>: લૂપ ચાલુ / બંધ, <b>N</b>: કતારમાં આગળનો",
+ "#sc5": "<b>M</b>: મ્યૂટ, <b>F</b>: ફુલ સ્ક્રીન, <b>R</b>: લૂપ ચાલુ / બંધ, <b>N</b> લિંક ખુલ્લી હોય તો: કતારમાં આગળનો",
  "#sc6": "<b>0 - 9</b>: વીડિયોના 0% - 90% પર જાઓ",
  "#sc7": "<b>C</b>: સબટાઇટલ ચાલુ / બંધ",
  "#sc8": "<b>?</b>: આ યાદી બતાવો / છુપાવો (કોઈ વીડિયો ખુલ્લો ન હોય ત્યારે)",
