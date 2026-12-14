@@ -75473,7 +75473,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       // card is one entry; this is the work the person set up, and they find out when they come back to a page
       // that no longer has it. The app's own storage warning now says so at the moment the write is refused -
       // but only when there was something to keep, because a refused removal of an empty store loses nothing.
-      if (keep.length) { try { if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); } catch (eW9290) {} }
+      // Round 9306: a refused removal is not nothing. The old rows stay in the store, so the next reload brings
+      // back a queue the person had just cleared - the removal looked done on screen and came undone on the next
+      // open. 9294 warned only when there was something to keep; this asks the store what is actually there.
+      var stillThere9306 = false;
+      try { stillThere9306 = localStorage.getItem(qKey922) !== null; } catch (eG9306) { stillThere9306 = false; }
+      if (keep.length || stillThere9306) { try { if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); } catch (eW9290) {} }
     }
     // Round 923: the came-back sentence describes rows that are still waiting, so it goes when they do -
     // otherwise a person who removes them all is still told they are waiting.
