@@ -1166,3 +1166,12 @@ and the earlier attempt at it printed "The line at 0:00 ends at 0:10" on a file 
 Also: the mismatch sentence wins over the overrun sentence, so a fixture whose first line starts past the video can
 never reach the overrun line. A test can assert that branch confidently and a person never sees it - the overrun
 fixture has to start inside the video.
+
+9617: the second file's unusable lines vanished without a word. The parser drops a cue whose end comes before its
+start, whose times cannot be read or whose text is empty; round 9610 made the transcript card count those, and the
+parallel card reads the same parser and ignored the count, so a second file could pair as if it were shorter than it
+is. The count now gets its own line under the file name rather than sharing the status line, because the status line
+already carries the pairing counter and the offset sentence, and a skip notice in that slot would hide both. The
+wording is the transcript card's own rows, so the two cards say the same thing and no new translation was needed.
+Measured at 320 px with a one-bad-cue second file in en / hi / gu: no overflow (card scrollWidth - clientWidth 0), the
+note is 43 px tall and wraps to two lines in all three.
