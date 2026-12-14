@@ -1183,3 +1183,8 @@ verdict on the file. The card now names the offset whichever way it moved the li
 every line in the second file after the first file ends, so no line has a partner to overlap with." Measured at 320 px
 with the two fixtures in en / hi / gu: no overflow, the line is 86 / 86 / 64 px tall. A partial overlap still shows the
 counter, which the test pins in both directions.
+
+The 320 px sweep, whole page with every card open, en / hi / gu: document scrollWidth minus clientWidth is 0 in all
+three, so nothing is pushed off the screen. The boxes that do report internal overflow are the ones that scroll on
+purpose (the site header row at 320 px, the range inputs), the frame's bloom decoration, and the 2 px the summary
+lines carry for their ellipsis. Recorded so a later sweep does not file those as defects.
