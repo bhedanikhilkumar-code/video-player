@@ -75280,15 +75280,22 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // would put a row on screen that cannot do what it says. Only rows that had not finished are kept.
   var qKey922 = "vp-dl-queue.v1", qCameBack922 = 0;
   function qSave922() {
+    var keep = [];
     try {
-      var keep = Q.filter(function (it) { return it.status === "waiting" || it.status === "running"; })
+      keep = Q.filter(function (it) { return it.status === "waiting" || it.status === "running"; })
         .map(function (it) { return { body: it.body, title: it.title || "" }; });
       if (keep.length) localStorage.setItem(qKey922, JSON.stringify(keep));
       else localStorage.removeItem(qKey922);
-      // Round 923: the came-back sentence describes rows that are still waiting, so it goes when they do -
-      // otherwise a person who removes them all is still told they are waiting.
-      if (!keep.length && qCameBack922) { qCameBack922 = 0; if (!busy && !errEl.textContent) statusEl.textContent = T(DEF_DL_STATUS); }
-    } catch (e922) {}
+    } catch (e922) {
+      // Round 9290: a refused write here lost the whole waiting batch on the next reload and said nothing. The
+      // card is one entry; this is the work the person set up, and they find out when they come back to a page
+      // that no longer has it. The app's own storage warning now says so at the moment the write is refused -
+      // but only when there was something to keep, because a refused removal of an empty store loses nothing.
+      if (keep.length) { try { if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); } catch (eW9290) {} }
+    }
+    // Round 923: the came-back sentence describes rows that are still waiting, so it goes when they do -
+    // otherwise a person who removes them all is still told they are waiting.
+    if (!keep.length && qCameBack922) { qCameBack922 = 0; if (!busy && !errEl.textContent) statusEl.textContent = T(DEF_DL_STATUS); }
   }
   function qRestore922() {
     var saved = null;
