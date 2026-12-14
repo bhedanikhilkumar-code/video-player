@@ -32,8 +32,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.match(a.sum, /the 7 days before: /, 'and the window it compares with, got ' + JSON.stringify(a.sum));
   assert.match(a.desc, /last 7 days compare with the 7 before/, 'the description says the same, got ' + JSON.stringify(a.desc));
 
-  // 920 s against 899 s print as "15 min" on both sides, so the percentage has no gap to describe.
-  await seed({ '2027-05-10': 899, '2027-05-11': 920 }, 'en');
+  // A gap the printed figures do not show: round 9043 floors the minutes, so 903 s and 900 s both print
+  // "15 min", and a third of a percent is a share of 0%. The seed used to be 899 s against 920 s, which
+  // rounded to "15 min" on both sides before the flooring and now prints 14 min against 15 min.
+  await seed({ '2027-05-10': 900, '2027-05-11': 903 }, 'en');
   const b2 = await read();
   assert.match(b2.sum, /Last 7 days: 15 min \u00b7 the 7 days before: 15 min \(0%\)/, 'a gap the figures hide is 0%, got ' + JSON.stringify(b2.sum));
 
