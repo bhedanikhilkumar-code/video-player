@@ -748,3 +748,26 @@ Two rules that came out of the first batch. Numbers and units are copied, never 
 "64 गुणा 64" / "64 ગુણ્યા 64" - the digits stay, the word between them is translated. And an HTML entity is a
 character, not a number: "bin&#39;s" holds an apostrophe, so round 8137's digit check now strips entities before it
 counts, or a correct Hindi sentence fails for not reproducing a 39.
+
+Terms added in batch 4 (atoms and the interval-shape checks). Same rule: taken from the card's translated siblings
+where they exist, transliterated where Hindi has no settled word, and reused from here on.
+
+| English | Hindi | Gujarati |
+| --- | --- | --- |
+| atom | एटम | એટમ |
+| coatom | कोएटम | કોએટમ |
+| immediate successor | तुरंत उत्तराधिकारी | તાત્કાલિક અનુગામી |
+| immediate predecessor | तुरंत पूर्ववर्ती | તાત્કાલિક પૂર્વગામી |
+| union | संघ | સંઘ |
+| intersection | प्रतिच्छेदन | છેદ |
+| matching | मिलान | મેચિંગ |
+| layer | परत | સ્તર |
+| deficit | घाटा | ખાધ |
+| vertex copy | शीर्ष प्रति | શિરોબિંદુ નકલ |
+| edge | किनारा | કિનાર |
+| bipartite graph | द्विपक्षीय ग्राफ़ | દ્વિપક્ષીય ગ્રાફ |
+| width | चौड़ाई | પહોળાઈ |
+| antichain | एंटीचेन | એન્ટિચેઇન |
+| Sperner | स्पर्नर | સ્પર્નર |
+| incomparable | अतुलनीय | અતુલનીય |
+| isolated | अलग | એકલું |
