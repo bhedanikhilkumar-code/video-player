@@ -1779,3 +1779,13 @@ Round 9619 is the mirror case and is worth keeping beside this one: there the ap
 toast one frame too early, because the toast queue shows one note at a time. Same symptom (a hang or a wrong
 sentence), opposite cause. Which of the two it is comes from one probe that reads the boot flag and the note, not
 from a longer timeout.
+
+## A comment is not a lost caption
+
+A WebVTT file from a converter carries a header with Kind and Language, NOTE comments and often a STYLE block. The
+own-subtitle row counted each of those as a caption that had lost its timing: a two-cue file with two comments read
+"Subtitles loaded: notes.vtt (2 lines) 2 lines had no timing and were left out." Nothing was left out. The reader has
+skipped NOTE, STYLE and REGION since round 9622 and said nothing on the same file - the two surfaces disagreed, and the
+row was the one that was wrong. The row skips them by the same rule now, and a stray paragraph between cues is still
+named as a lost caption. Fixture: a converted .vtt with header lines, a NOTE before the first cue, a NOTE between the
+cues and a STYLE block at the end.

@@ -91687,7 +91687,12 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       // same line skipped. A block that carries a broken arrow is a lost caption wherever it sits; a file header
       // (WEBVTT, [Script Info]) has no arrow and is still not counted.
       var brokenArrow9683 = lines.some(function (l) { return /^\s*(?:\d{1,3}:)?\d{1,3}:\d{2}[.,]\d{1,3}\s*->(?!-)/.test(l); });
-      if (lines.length && !lines.some(function (l) { return /-->/.test(l); })) {
+      // Round 9689 (w2): a WebVTT file from a converter carries NOTE comments and a STYLE block, and every one of
+      // them was counted here as a caption that had lost its timing - a two-cue file with two comments read
+      // "2 lines had no timing and were left out." The transcript reader has skipped NOTE, STYLE and REGION since
+      // round 9622 for the same reason: they are not captions. Same rule here.
+      var meta9689 = /^(NOTE|STYLE|REGION)(\s|$)/.test(lines[0] || "");
+      if (lines.length && !meta9689 && !lines.some(function (l) { return /-->/.test(l); })) {
         if (brokenArrow9683) dropBadTime9683++;
         else if (seenCue975) dropNoTime975++;
       }
