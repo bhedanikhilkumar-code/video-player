@@ -843,3 +843,31 @@ Terms added in batch 8 (rooted forests, blocks, cores).
 | shell number | शेल संख्या | શેલ સંખ્યા |
 | induced subgraph | प्रेरित उपग्राफ़ | પ્રેરિત ઉપગ્રાફ |
 | clique number | क्लिक संख्या | ક્લિક સંખ્યા |
+
+Terms added in batch 9 (atom/coatom intervals, finite distance indices, GF(2) rank).
+
+| English | Hindi | Gujarati |
+| --- | --- | --- |
+| strict interval | सख्त अंतराल | ચુસ્ત અંતરાલ |
+| atom / coatom | एटम / कोएटम | એટમ / કોએટમ |
+| support | सपोर्ट | સપોર્ટ |
+| copy | प्रति | નકલ |
+| transmission | ट्रांसमिशन | ટ્રાન્સમિશન |
+| hyper-Wiener index | हाइपर-वीनर इंडेक्स | હાઇપર-વીનર ઇન્ડેક્સ |
+| degree distance | डिग्री दूरी | ડિગ્રી અંતર |
+| eccentric distance | उत्केंद्र दूरी | ઉત્કેન્દ્ર અંતર |
+| eccentricity | उत्केंद्रता | ઉત્કેન્દ્રતા |
+| connected component | जुड़ा घटक | જોડાયેલ ઘટક |
+| biadjacency matrix | द्वि-आसन्नता मैट्रिक्स | દ્વિ-આસન્નતા મેટ્રિક્સ |
+| rank over GF(2) | GF(2) पर रैंक | GF(2) પર રેન્ક |
+| row elimination | पंक्ति विलोपन | હરોળ વિલોપન |
+| nullity | शून्यता | શૂન્યતા |
+| linear dependence | रैखिक निर्भरता | રેખીય નિર્ભરતા |
+| edgeless | बिना किनारे वाला | કિનાર વગરનું |
+| incidence side | आपतन तरफ़ | આપતન બાજુ |
+
+Batch 9 keeps the two interval conventions apart in both languages: the finite-component distance sums are
+
+named `परिमित`/`પરિમિત`, and the infinite-distance convention for disconnected graphs is named
+
+`अनंत-दूरी`/`અનંત-અંતર`, so the sentence that says one is not the other still reads as a contrast.
