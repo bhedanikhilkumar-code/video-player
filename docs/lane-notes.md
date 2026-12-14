@@ -788,3 +788,22 @@ Terms added in batch 5 (the atom-coatom incidence graph). Transliterated where H
 | perfect match | पूरा मिलान | પૂરી મેચિંગ |
 | shortfall | कमी | ઘટ |
 | balanced / imbalance | संतुलित / असंतुलन | સંતુલિત / અસંતુલન |
+
+Terms added in batch 6 (trees, distances and girth).
+
+| English | Hindi | Gujarati |
+| --- | --- | --- |
+| spanning tree | स्पैनिंग ट्री | સ્પેનિંગ ટ્રી |
+| tree / forest | ट्री / फ़ॉरेस्ट | ટ્રી / ફોરેસ્ટ |
+| Laplacian | लाप्लासियन | લાપ્લેશિયન |
+| determinant | सारणिक | નિશ્ચાયક |
+| eccentricity | उत्केंद्रता | ઉત્કેન્દ્રતા |
+| diameter / radius | व्यास / त्रिज्या | વ્યાસ / ત્રિજ્યા |
+| reachable / unreachable pair | पहुँचने योग्य / अपहुँच जोड़ी | પહોંચી શકાય તેવી / અપહોંચ જોડી |
+| shortest-path distance | सबसे छोटे मार्ग की दूरी | સૌથી ટૂંકા માર્ગનું અંતર |
+| girth | गर्थ | ગર્થ |
+| simple cycle | सरल चक्र | સાદું ચક્ર |
+| parallel edges | समांतर किनारे | સમાંતર કિનાર |
+| bucket | बकेट | બકેટ |
+| walk | वॉक | વૉક |
+| Wiener polarity index | वीनर पोलैरिटी इंडेक्स | વીનર પોલેરિટી ઇન્ડેક્સ |
