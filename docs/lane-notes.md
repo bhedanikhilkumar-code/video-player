@@ -1325,3 +1325,13 @@ translated, that means a row exists - not that the row is the one being printed.
 The same shape in a test: a fixture that leaves the page in the wrong state makes every assertion measure the wrong
 thing. Round 9632's first test pressed Preview with no file loaded, so all four assertions measured the "load a file"
 case and the file's own subject never ran.
+
+9633: the deck exchange counted zero and one wrongly in one line - "skipped 0 invalid, duplicate or over-limit rows" when
+nothing was skipped, and "skipped 1 ... rows" when one was. Round 9604 fixed the same two shapes in the month recap.
+Three shapes now: "Ready to add {a}.", the singular, and the plural.
+
+On your instruction not to build the three-reason split yet, I measured it: a TSV with one invalid row and two good ones
+reads "Ready to add 2; skipped 1 invalid, duplicate or over-limit rows." The total is exactly right, and the three reasons
+are a menu rather than a claim - nothing in the sentence says which reason applied, so it cannot mislead about the count
+or about a reason it did not give. A person who wants to know why has the file in front of them; a person who wants to
+know how many got in has the number. Left as one count, as you said, and this note is the "say so" part.
