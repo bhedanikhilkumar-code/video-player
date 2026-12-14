@@ -1,3 +1,8 @@
+// Round 9614: the subject is unchanged - the daily average divides the lifetime total by the days the
+// totals span, not by the days that were watched - and the line names the span it divides by since round
+// 8544 ("10 days since Dec 5, 2026"), so a card carrying both this line and the "in the last 100 days"
+// notes cannot be read as one span described two ways. This test pinned the bare day count and had been
+// red on main since 8544 on the wording alone; the figures it protects were right the whole time.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -18,7 +23,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     since: (document.getElementById('statsSince') || {}).textContent || ''
   }));
   // Ten days from the first watched day up to today, three hours watched: 18 minutes a day.
-  assert.match(t.avg, /^Daily average: 18 min · 10 days$/, 'the daily average covers the ten days the totals span, got "' + t.avg + '"');
+  assert.match(t.avg, /^Daily average: 18 min \u00b7 10 days since /, 'the daily average covers the ten days the totals span and names where the span starts, got "' + t.avg + '"');
   assert.ok(!/· 3 days/.test(t.avg), 'the daily average is not an average of the three watched days, got "' + t.avg + '"');
   // The insight keeps its own figure: the average of the days actually watched.
   assert.match(t.insight, /Average per active day: 1 hr/, 'the per active day figure stays an average of watched days, got "' + t.insight + '"');
