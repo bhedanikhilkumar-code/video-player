@@ -16,7 +16,11 @@ const path = require('node:path');
 const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const dec = (s) => s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
 const INDIC = /[\u0900-\u097F\u0A80-\u0AFF]/;
-const digits = (s) => (s.match(/\d/g) || []).length;
+// Round 9587: an HTML entity is a character, not a stated number - "bin&#39;s" holds an apostrophe, not a 39 - so
+// entities come out before anything is counted. Without this the check asks a translation to reproduce an entity's
+// digits, which is how a correct Hindi sentence fails.
+const ENTITY = /&(?:#\d+|#x[0-9a-fA-F]+|[a-z]+);/g;
+const digits = (s) => (s.replace(ENTITY, "").match(/\d/g) || []).length;
 
 const rows = [];
 // "english": ["hindi", "gujarati"]
@@ -33,7 +37,7 @@ const seen = new Set();
 let checked = 0;
 for (const r of rows) {
   const en = dec(r.en);
-  if (!/\d/.test(en)) continue;
+  if (!/\d/.test(en.replace(ENTITY, ""))) continue;
   const hi = dec(r.hi), gu = dec(r.gu);
   if (!INDIC.test(hi) && !INDIC.test(gu)) continue;   // not a translation row at all
   const key = en + '|' + r.hi + '|' + r.gu;

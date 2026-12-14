@@ -715,3 +715,36 @@ cleared too", "pinned videos were cleared too"). Round 9581 added 59 rows and ev
 existed: 0 real. Of the 88, 69 conflicted (different words, later row wins) and 19 did not - 2 new and 17 exact
 duplicates. So the honest summary of those two rounds is a duplicate-row cleanup and a wider guard, plus two
 translation rows, not 88 translations.
+
+## Glossary for the workbench descriptions (batch 1)
+
+The 42 untranslated `data-ws` descriptions in the joint-profile workbench are not a new kind of text: 47 sibling
+descriptions in the same card are already translated, so the vocabulary exists and is taken from them rather than
+invented. Batch 1 fixes these terms; later batches reuse them, and a new term is added here in the batch that needs it.
+
+| English | Hindi | Gujarati |
+| --- | --- | --- |
+| histogram | हिस्टोग्राम | હિસ્ટોગ્રામ |
+| bin | बिन | બિન |
+| occupied (bin) | भरा | ભરેલો |
+| support (of a bin) | सपोर्ट | સપોર્ટ |
+| opposite channel | विपरीत चैनल | સામેની ચૅનલ |
+| positive counts | सकारात्मक गिनती | હકારાત્મક ગણતરી |
+| sample weight / mass | सैंपल भार | સૅમ્પલ વજન |
+| strict inclusion | सख्त समावेशन | ચુસ્ત સમવણી |
+| subset | उपसमुच्चय | ઉપસમૂહ |
+| interval | अंतराल | અંતરાલ |
+| profile | प्रोफाइल | પ્રોફાઇલ |
+| chain | श्रृंखला | શૃંખલા |
+| diamond | डायमंड | ડાયમંડ |
+| route | मार्ग | માર્ગ |
+| component | घटक | ઘટક |
+| interior (support) | आंतरिक | આંતરિક |
+| endpoint | सिरा | છેડો |
+| playback | प्लेबैक | પ્લેબૅક |
+| upload | अपलोड | અપલોડ |
+
+Two rules that came out of the first batch. Numbers and units are copied, never translated: "64 by 64" becomes
+"64 गुणा 64" / "64 ગુણ્યા 64" - the digits stay, the word between them is translated. And an HTML entity is a
+character, not a number: "bin&#39;s" holds an apostrophe, so round 8137's digit check now strips entities before it
+counts, or a correct Hindi sentence fails for not reproducing a 39.
