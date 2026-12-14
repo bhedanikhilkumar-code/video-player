@@ -1369,3 +1369,15 @@ The Keyboard shortcuts list has one convention for a key that only works in some
 The row names the condition now in all three languages: "with a link or file open" / "लिंक या फ़ाइल खुली होने पर" / "લિંક કે ફાઇલ ખુલ્લી હોય ત્યારે". Round 9436's guard could not have caught it: it presses the rows that print no condition, and it loads a stubbed video first, so a row that needs something open passes whether or not it says so.
 
 Two other things checked while looking, both clean, so nobody needs to measure them again: the shortcuts panel costs 3 ms to open and 5 ms to close on a 2,000-cue page, and the finder filters 64 rows in 35 ms with no long frame.
+
+## One rule, four surfaces: wait for the surface to stop moving, and read only the surface you are measuring
+
+Four probes today read a page while it was still moving, and each one gave a confident wrong answer: the ripple (still animating at 1.8 s), the reload (the 8-second default that is a sleep with a name), the toast (which keeps its last text, so reading it twice reads the same stale words), and the empty-page pass in round 9436 (a sticky bar and a status line repainting counted as the key acting, so `End` and `u` flipped between runs with no change to the code).
+
+The rule is one sentence: wait for the thing to stop moving, and read only the surface you are measuring. The second half is the one that cost three attempts to learn. A snapshot of the whole page is not a measurement of a key; it is a measurement of the page, and every timer on the page gets a vote. The narrow snapshot - theme, language, focus, open panels, saved preferences, whether anything is playing or has a clock - settled in one pass what three wider ones could not, and it was cheaper to take.
+
+Where this shows up next: any guard that presses a key, opens a panel or reloads a page, and any measurement of a value that a timer or an animation writes.
+
+## The workbench undo holds
+
+Checked while measuring the edit card, and recorded so nobody re-measures it: one edit then Undo restores the line's text and both of its times exactly, and two edits then one Undo goes back to the first edit rather than to the file. The label preview in the picker follows the text in both cases.
