@@ -1467,3 +1467,11 @@ Opening a line in the workbench and pressing Apply without touching anything sai
 It says "Nothing changed on this line." now, and a real edit still says the line was updated. The check is a comparison of the cue's own start, end and text against the form, so it costs nothing and cannot drift from what the form shows.
 
 Found by pressing every button in the caption cards with a file open and no video, and reading what each one said. Two of them said nothing at all (Previous page and Next page on a single-page file, which is right), and one said something untrue.
+
+## Round 9650: an off-screen picker was taxing the whole page
+
+Round 9635 ended with "the remaining cost is Chrome's native select layout and it cannot be fixed without a design change". That was true of the edit path and it was too broad a conclusion. Measured again on a 2,000-cue file, typing in the reader's search box cost 292-412 ms a keystroke with the four picker cards in the layout, 21-33 ms with them hidden: every reflow anywhere on the page re-lays out each picker's 2,000 options, so a search box at the top of the page was paying for four pickers far below it.
+
+The cards are off screen in exactly that case, so `content-visibility: auto` on the four cards that hold a picker (with `contain-intrinsic-size` so the page height does not jump while one is skipped) keeps them out of layout until they are scrolled to. Typing costs 75-194 ms now, and the rest of that is the reader's own rows, not the pickers. What the note above got wrong was the word "cannot": the layout was unavoidable, the *page* paying for it was not.
+
+Checked: the picker still holds all its options and is laid out when its card is scrolled to, 9634 and 9558 pass, and the guards pass.
