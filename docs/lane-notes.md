@@ -1232,3 +1232,10 @@ SRT tags that mean something (<b>, <i>, <u>, <s>, <em>, <strong>, <ruby>, <rt>, 
 <font ...>) and inline cue timestamps. The lesson worth keeping: a strip pattern that says "anything between two
 delimiters" is a pattern that eats text the file meant literally. The same pattern was in the subtitle loader for local
 videos, so both were fixed, and the loader's own tests (9229, 9234) still pass.
+
+9624: the reader decoded six named entities and left the rest as text, so "Wait&hellip; really?" read that way on the card
+and the export wrote it back. The decode now goes through a textarea, which knows every character reference the browser
+does, with "<" escaped first so a caption containing "</textarea>" cannot end the element early. Two other parsers in
+this lane had their own narrow tables - the local-video subtitle loader decoded nothing, and the subtitle search decoded
+four - and both use the same decode now. Proven in the browser on the reader and on the subtitle search (a word behind an
+angle bracket is found; the entity name itself matches nothing).

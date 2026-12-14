@@ -42550,13 +42550,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // replacement characters, so older Windows subtitle files came out as mojibake. Decode the
     // same way the main subtitle loader does: BOM first, strict UTF-8, then windows-1252.
     function decode(buf){var u=new Uint8Array(buf);if(u[0]===255&&u[1]===254)return new TextDecoder('utf-16le').decode(u.subarray(2));if(u[0]===254&&u[1]===255)return new TextDecoder('utf-16be').decode(u.subarray(2));try{return new TextDecoder('utf-8',{fatal:true}).decode(u);}catch(e){}try{return new TextDecoder('windows-1252').decode(u);}catch(e){return '';}}
+    // Round 9624 (w2): the reader decoded six named entities and left every other one as text, so a caption reading
+    // "Wait&hellip; really?" showed the entity name and the export wrote it back that way. A textarea decodes every
+    // character reference the browser knows, named and numeric, and its content is text rather than markup - the "<" is
+    // escaped first so a caption that contains "</textarea>" cannot end the element early.
+    function unesc261(t){var x=document.createElement('textarea');x.innerHTML=String(t).replace(/</g,'&lt;');return x.value;}
     function parse(text){var out=[],dropped=0;text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split(/\n\s*\n/).forEach(function(block){
       // Round 9622 (w2): a block with text and no timing line was skipped without a word - the same silence round 9610
       // stopped for a cue whose own timing was unusable, one level up. A stray paragraph in the middle of a file, or the
       // second half of a caption that had a blank line in it, simply vanished and the count said nothing. Such a block
       // counts as dropped now. Three things are not counted: an empty block (a file that ends with a blank line), a
       // NOTE/STYLE/REGION block, and the WEBVTT header, which has no timing line by design.
-      if(!block.trim())return;var lines=block.trim().split('\n');if(/^(NOTE|STYLE|REGION)(\s|$)/.test(lines[0]||''))return;var at=lines.findIndex(function(l){return /-->/.test(l);});if(at<0){if(!/^WEBVTT(\s|$)/.test(lines[0]||''))dropped++;return;}var m=lines[at].match(/^\s*((?:\d{1,3}:)?\d{1,3}:[0-5]\d[.,]\d{1,3})\s*-->\s*((?:\d{1,3}:)?\d{1,3}:[0-5]\d[.,]\d{1,3})(?:\s|$)/);if(!m){dropped++;return;}var a=time(m[1]),b=time(m[2]),s=lines.slice(at+1).join('\n').replace(/<(?:\/?(?:b|i|u|s|em|strong|ruby|rt|rp|c|v|lang|font)(?:[.\s][^<>]*)?|\d{1,3}:\d{2}(?::\d{2})?[.,]\d{1,3})>/gi,'').replace(/&(amp|lt|gt|nbsp|quot|apos|#\d+|#x[0-9a-f]+);/gi,function(all,key){var named={amp:'&',lt:'<',gt:'>',nbsp:' ',quot:'"',apos:"'"};key=key.toLowerCase();if(named[key]!=null)return named[key];var n=key[1]==='x'?parseInt(key.slice(2),16):Number(key.slice(1));return n>0&&n<=1114111&&!(n>=55296&&n<=57343)?String.fromCodePoint(n):all;}).trim();if(Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>a&&b<=172800&&s)out.push({start:a,end:b,text:s});else dropped++;});out.dropped=dropped;return out.sort(function(a,b){return a.start-b.start||a.end-b.end;});}
+      if(!block.trim())return;var lines=block.trim().split('\n');if(/^(NOTE|STYLE|REGION)(\s|$)/.test(lines[0]||''))return;var at=lines.findIndex(function(l){return /-->/.test(l);});if(at<0){if(!/^WEBVTT(\s|$)/.test(lines[0]||''))dropped++;return;}var m=lines[at].match(/^\s*((?:\d{1,3}:)?\d{1,3}:[0-5]\d[.,]\d{1,3})\s*-->\s*((?:\d{1,3}:)?\d{1,3}:[0-5]\d[.,]\d{1,3})(?:\s|$)/);if(!m){dropped++;return;}var a=time(m[1]),b=time(m[2]),s=unesc261(lines.slice(at+1).join('\n').replace(/<(?:\/?(?:b|i|u|s|em|strong|ruby|rt|rp|c|v|lang|font)(?:[.\s][^<>]*)?|\d{1,3}:\d{2}(?::\d{2})?[.,]\d{1,3})>/gi,''));if(Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>a&&b<=172800&&s)out.push({start:a,end:b,text:s});else dropped++;});out.dropped=dropped;return out.sort(function(a,b){return a.start-b.start||a.end-b.end;});}
     function clock(){var v=$('lpVideo');return $('trTarget261').value==='local'?(v&&v.currentTime||0):curTime||0;}
     // Round 9508 (w2): what the chosen video can actually play, or 0 while that is still unknown. The card reads the
     // same two numbers the person does - the file's first line and the length of the video - instead of guessing.
@@ -83462,6 +83467,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   var cues = [];
   function track() { return vid.querySelector("track"); }
   function vttToSec(s) { var p = s.replace(",", ".").split(":"), n = p.length; if (n < 2) return null; return (+p[n - 3] || 0) * 3600 + (+p[n - 2] || 0) * 60 + (parseFloat(p[n - 1]) || 0); }
+  function unescSearch8320(t) { var x = document.createElement("textarea"); x.innerHTML = String(t).replace(/</g, "&lt;"); return x.value; }
   function parseCues(txt) {
     var out = [];
     String(txt || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split(/\n\n+/).forEach(function (b) {
@@ -83470,7 +83476,9 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       if (ti < 0) return;
       var t = vttToSec(lines[ti].split("-->")[0].trim());
       if (t == null) return;
-      var text = lines.slice(ti + 1).join(" ").replace(/<[^>]{1,200}>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+      // Round 9624 (w2): the same two mistakes the reader had - any run between two angle brackets was markup, and only
+      // four named entities were decoded - so a caption with "5 < 10" or "&hellip;" was searched for the wrong words.
+      var text = unescSearch8320(lines.slice(ti + 1).join(" ").replace(/<\/?(?:b|i|u|s|em|strong|ruby|rt|rp|c|v|lang|font)(?:[.\s][^<>]*)?|<\d{1,3}:\d{2}(?::\d{2})?[.,]\d{1,3}>/gi, " ")).replace(/\s+/g, " ").trim();
       if (text) out.push({ t: t, text: text });
     });
     return out;
@@ -91033,6 +91041,8 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   }
   // Decode like every other subtitle reader in the app (rounds 203, 586): UTF-16 BOM first,
   // strict UTF-8, then windows-1252. A plain UTF-8 read turned older Windows files into mojibake here.
+  // Round 9624 (w2): the browser knows every character reference; six of them in a table does not.
+  function unesc314(t) { var x = document.createElement("textarea"); x.innerHTML = String(t).replace(/</g, "&lt;"); return x.value; }
   function decode314(buf) {
     var u = new Uint8Array(buf);
     try {
@@ -91088,7 +91098,10 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
         // the ones that did not, so a file of three lines read as a file of two. The parser owns what it drops
         // and hands the counts on; the row names them in the same words the <track> row already uses.
         if (z <= a) { dropBack9229++; return; }
-        var tx = lines.slice(i + 1).join("\n").replace(/<(?:\/?(?:b|i|u|s|em|strong|ruby|rt|rp|c|v|lang|font)(?:[.\s][^<>]*)?|\d{1,3}:\d{2}(?::\d{2})?[.,]\d{1,3})>/gi, "").replace(/\{[^}]{0,200}\}/g, "").trim();
+        var tx = lines.slice(i + 1).join("\n").replace(/<(?:\/?(?:b|i|u|s|em|strong|ruby|rt|rp|c|v|lang|font)(?:[.\s][^<>]*)?|\d{1,3}:\d{2}(?::\d{2})?[.,]\d{1,3})>/gi, "").replace(/\{[^}]{0,200}\}/g, "");
+        // Round 9624 (w2): this loader stripped markup and decoded nothing, so a caption reading "Wait&hellip;" showed
+        // the entity name on the video. Same decode as the transcript reader: every character reference, nothing else.
+        var tx = unesc314(tx).trim();
         if (tx) cues.push({ s: a, e: z, t: tx }); else dropBlank9229++;
         return;
       }
