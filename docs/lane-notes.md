@@ -1239,3 +1239,11 @@ does, with "<" escaped first so a caption containing "</textarea>" cannot end th
 this lane had their own narrow tables - the local-video subtitle loader decoded nothing, and the subtitle search decoded
 four - and both use the same decode now. Proven in the browser on the reader and on the subtitle search (a word behind an
 angle bracket is found; the entity name itself matches nothing).
+
+9625: round 9519 was failing on main, twice in a row, with "page.reload: Timeout 8000ms exceeded" - and it was the test's
+timeout, not the app. The harness sets an 8-second default on every action; a reload is a full page boot and this page
+needs about 8.2 seconds to reach domcontentloaded on this box (measured: 8154 ms on the same steps the test takes). 201
+reload calls across 172 browser tests were running on that default, so any of them could fail on a slow minute and look
+like a bug in whatever it was testing. The harness now gives reload the same 60 seconds its own boot() gives the same
+navigation, once, instead of 172 files each needing to know. Lesson: when a test fails before its first assertion, read
+what it was waiting for and how long it was allowed to wait - a flaky-looking failure is usually a number.
