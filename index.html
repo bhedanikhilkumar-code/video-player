@@ -85745,9 +85745,12 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       ["Sound reset key", "sound reset key f10 shortcut volume boost balance equalizer normal default back local file", "#sc52"],
       ["Reset sound button", "reset sound button volume boost balance equalizer normal default back local file", "#lpSoundResetBtn"],
       ["Restart file button", "restart file button start over beginning back to zero play again local file", "#lpRestartBtn"],
-      ["Copy time button", "copy time button current time clipboard timestamp position share local file", "#lpCopyTimeBtn"],
-      ["Mute button", "mute button unmute sound off on silent volume quiet local file", "#lpMuteBtn"],
-      ["Loop file button", "loop file button repeat this file again and again replay local file", "#lpLoopFileBtn"],
+      // Round 9099: these five player chips print their own words on screen, and the rows for them did not carry
+      // those words - typing "Copy current time" or "Mute or unmute" found nothing. Each row carries the words
+      // printed on the chip now, in both the markup's shorter form and the longer form the language pass sets.
+      ["Copy time button", "copy time button copy current time current time clipboard timestamp position share local file", "#lpCopyTimeBtn"],
+      ["Mute button", "mute button mute or unmute unmute sound off on silent volume quiet local file", "#lpMuteBtn"],
+      ["Loop file button", "loop file button loop this file repeat this file again and again replay local file", "#lpLoopFileBtn"],
       ["Copy name button", "copy file name button clipboard filename title local file", "#lpCopyNameBtn"],
       ["Back 10s button", "back 10 seconds button rewind skip backward local file", "#lpBack10Btn"],
       ["Forward 10s button", "forward 10 seconds button skip ahead fast forward local file", "#lpFwd10Btn"],
@@ -85760,7 +85763,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       ["Speed up button", "speed up a little button faster playback rate step local file", "#lpSpeedUpBtn"],
       ["Slow down button", "slow down a little button slower playback rate step local file", "#lpSpeedDownBtn"],
       ["Copy speed button", "copy playback speed button rate clipboard local file", "#lpCopySpeedBtn"],
-      ["Copy time left button", "copy time left button remaining clipboard local file", "#lpCopyLeftBtn"],
+      ["Copy time left button", "copy time left button copy time left copy time left in the video remaining clipboard local file", "#lpCopyLeftBtn"],
       ["Forward 30s button", "forward 30 seconds button skip ahead fast forward local file", "#lpFwd30Btn"],
       ["Back 30s button", "back 30 seconds button rewind skip backward local file", "#lpBack30Btn"],
       ["Quarter button", "jump to a quarter button 25 percent seek local file", "#lpQuarterBtn"],
@@ -85793,7 +85796,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       ["Copy time and length button", "copy time and length button position total duration clipboard local file", "#lpCopyPosBtn"],
       ["Copy file number button", "copy file number button position in list queue playing clipboard local file", "#lpCopyNumBtn"],
       ["Copy time in seconds button", "copy time in seconds button plain seconds decimal timestamp clipboard local file", "#lpCopySecBtn"],
-      ["Copy time left in seconds button", "copy time left in seconds button remaining plain seconds decimal clipboard local file", "#lpCopyLeftSecBtn"],
+      ["Copy time left in seconds button", "copy time left in seconds button copy time left in seconds copy time left in the video in seconds copy time left in the video, in seconds remaining plain seconds decimal clipboard local file", "#lpCopyLeftSecBtn"],
       ["Copy loop state button", "copy loop state button practice loop status text clipboard local file", "#lpCopyLoopBtn"],
       ["Copy play state button", "copy play state button playing paused ended one word clipboard local file", "#lpCopyPlayStateBtn"],
       ["Copy ready state button", "copy ready state button media ready metadata frame enough to play clipboard local file", "#lpCopyReadyBtn"],
