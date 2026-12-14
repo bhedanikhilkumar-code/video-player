@@ -1,10 +1,14 @@
+// Round 9617: the day seeded as "12 min, just under the goal" was 700 seconds, which is 11 min 40 s - it
+// printed 12 min while the formatter rounded and prints 11 min since round 9043 made it floor, so the
+// lookup for a "12 min" cell found nothing. The seed is 720 seconds now, which is twelve minutes under a
+// flooring formatter, so the comment, the lookup and the level all describe the same day again.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const now = new Date();
   const days = {};
   days[dk(new Date(now.getTime() - 1 * 86400000))] = 300;   // 5 min of a 15 min goal
-  days[dk(new Date(now.getTime() - 2 * 86400000))] = 700;   // 12 min, just under the goal
+  days[dk(new Date(now.getTime() - 2 * 86400000))] = 720;   // 12 min, just under the goal
   days[dk(new Date(now.getTime() - 3 * 86400000))] = 900;   // exactly the goal
   days[dk(new Date(now.getTime() - 4 * 86400000))] = 1500;  // past the goal
   const run = async (goalMin) => {
