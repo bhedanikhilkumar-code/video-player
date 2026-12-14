@@ -95,22 +95,35 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await installSnap();
 
   // Round 9636: the empty-page pass. Nothing is loaded, so a key that needs something open has nothing to act on.
+  // It reads a narrower snapshot than the pass below: on a page with nothing loaded, a clock, a status line or a
+  // sticky bar repainting is not the key acting, and the full-page text snapshot counts all of them. This one
+  // watches what a shortcut row actually claims - the theme, the language, the focus, which panels are open, the
+  // saved preferences, and whether anything is playing or has a clock.
+  await p.evaluate(() => {
+    window.__emptySnap = () => JSON.stringify({
+      theme: document.documentElement.getAttribute('data-theme'),
+      lang: document.documentElement.lang,
+      focus: (document.activeElement && document.activeElement.id) || '',
+      details: [...document.querySelectorAll('details')].map((d) => (d.open ? 1 : 0)).join(''),
+      prefs: localStorage.getItem('vp-prefs.v1'),
+      play: window.playing ? 1 : 0,
+      time: typeof window.curTime === 'number' ? window.curTime.toFixed(1) : '',
+      status: [...document.querySelectorAll('[role=status]')].map((n) => (n.textContent || '').trim()).join('|')
+    });
+  });
   const silentOnEmpty = [];
   for (const [key, row] of CASES) {
     await p.evaluate(() => {
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       window.scrollTo(0, 0);
-      window.__beforeKey = window.__keySnap();
+      window.__beforeKey = window.__emptySnap();
     });
     await p.keyboard.press(key);
-    await p.waitForTimeout(320);
-    const changed = await p.evaluate(() => {
-      const before = new Set(window.__beforeKey.split('\n'));
-      return window.__keySnap().split('\n').some((line) => !before.has(line));
-    });
+    await p.waitForTimeout(150);
+    const changed = await p.evaluate(() => window.__emptySnap() !== window.__beforeKey);
     if (!changed) silentOnEmpty.push(key + ' (' + row + ')');
     await p.keyboard.press('Escape');
-    await p.waitForTimeout(80);
+    await p.waitForTimeout(40);
   }
   assert.deepEqual(
     silentOnEmpty.map((x) => x.split(' ')[0]).sort(),
