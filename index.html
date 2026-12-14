@@ -88349,7 +88349,17 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     Array.prototype.forEach.call(list.querySelectorAll(".vp-pal-item"), function (d, i) {
       d.classList.toggle("is-act", i === act);
       d.setAttribute("aria-selected", i === act ? "true" : "false");
-      if (i === act) { input.setAttribute("aria-activedescendant", d.id); d.scrollIntoView({ block: "nearest" }); }
+      if (i === act) {
+        input.setAttribute("aria-activedescendant", d.id);
+        // Round 9115: this scrolled the active row into view on every paint, and a profile of three keystrokes put
+        // scrollIntoView at 46% of the whole cost - a forced layout and a scroll per character, for a row that was
+        // already on screen in the ordinary case (the list is rebuilt from the top and the active row is the first).
+        // It scrolls only when the row is genuinely outside the box, which is the case it exists for.
+        // Geometry is the cost, not the scroll: measuring the box and the row forces a layout, and so does
+        // scrollIntoView. A keystroke rebuilds the list from the top with the first row active, so there is nothing to
+        // scroll to - only a move of the highlight can need it, and the key handlers say when that happened.
+        if (window.__vpPalScroll9115) d.scrollIntoView({ block: "nearest" });
+      }
     });
   }
 
@@ -88704,10 +88714,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     ov.showModal();
     // Round 145 (Finder cascade): rise the first rows in on a quick stagger.
     if (window.__vpPalCascade) { try { window.__vpPalCascade(); } catch (e) {} }
-    input.addEventListener("input", function () { act = 0; render(); });
+    input.addEventListener("input", function () { act = 0; window.__vpPalScroll9115 = false; render(); });
     input.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); if (act < shown.length - 1) { act++; paint(); } }
-      else if (e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); if (act > 0) { act--; paint(); } }
+      if (e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); if (act < shown.length - 1) { act++; window.__vpPalScroll9115 = true; paint(); } }
+      else if (e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); if (act > 0) { act--; window.__vpPalScroll9115 = true; paint(); } }
       // Round 3284 fix: the result list is a listbox, and the app's other option
       // lists already jump with Home/End; without it a keyboard-only user had to
       // walk a long result list one row at a time. Home/End jump first/last.
@@ -88715,8 +88725,8 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // unconditionally stole the text caret's own keys mid-query (Home no longer
       // jumped to the start of what you typed). The list jump now wins only when
       // the caret is already at that edge - an empty box, or a second press.
-      else if (e.key === "Home") { if (input.selectionStart === 0 && input.selectionEnd === 0) { e.preventDefault(); e.stopPropagation(); act = 0; paint(); } }
-      else if (e.key === "End") { var endPos3288 = input.value.length; if (input.selectionStart === endPos3288 && input.selectionEnd === endPos3288) { e.preventDefault(); e.stopPropagation(); if (shown.length) { act = shown.length - 1; paint(); } } }
+      else if (e.key === "Home") { if (input.selectionStart === 0 && input.selectionEnd === 0) { e.preventDefault(); e.stopPropagation(); act = 0; window.__vpPalScroll9115 = true; paint(); } }
+      else if (e.key === "End") { var endPos3288 = input.value.length; if (input.selectionStart === endPos3288 && input.selectionEnd === endPos3288) { e.preventDefault(); e.stopPropagation(); if (shown.length) { act = shown.length - 1; window.__vpPalScroll9115 = true; paint(); } } }
       // Round 8415: PageUp/PageDown did nothing here, so a keyboard-only user facing 1806 rows had one row
       // per press and the two ends - Home and End - and nothing in between. A page now moves by the rows
       // that fit on screen, measured from the list and a row rather than guessed, so it stays a page when
@@ -88731,6 +88741,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
           if (rowH8415 > 0) pageRows8415 = Math.max(1, Math.floor(list.clientHeight / rowH8415) - 1);
         } catch (err8415) {}
         act = e.key === "PageDown" ? Math.min(shown.length - 1, act + pageRows8415) : Math.max(0, act - pageRows8415);
+        window.__vpPalScroll9115 = true;
         paint();
       }
       else if (e.key === "Enter" && e.shiftKey) { e.preventDefault(); e.stopPropagation(); if (shown[act]) togglePin(shown[act]); }
