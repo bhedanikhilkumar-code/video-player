@@ -2185,3 +2185,16 @@ than by trusting its count.
 This round applies the same rules to those rows: 61 changed, 24 Hindi and 26 Gujarati words for volume, 3 and 3 for
 speed, 3 and 2 for balance. Volume changes only where the row names the control (a button, a slider, a level, a cap, a
 percent) - the same control-versus-sound rule as the sentence pass, not a word swap across the sheet.
+
+## The rule the translation rounds earned: ask what shape the matcher did not read
+
+A round whose count comes from a matcher is only as complete as the matcher's shape. The first term round matched
+`"English": ["Hindi", "Gujarati"]` pairs, counted 125 entries, and was right about every entry it read while missing
+549 Hindi rows and 550 Gujarati rows that the app keeps as (id, English, Hindi) plus an id-keyed map. Nothing in the
+count said so; the count was a count of what the matcher saw.
+
+So the last step of any round like this is not to re-read the number, it is to ask what shape the matcher did not
+read: the other table, the other file, the other way the same data is written. Applied here that meant grepping for
+the translated strings themselves and seeing which structures held them, not grepping for the structure I had
+already written a pattern for. It generalises past translations to anything counted by pattern - a guard that
+matches one call shape, a sweep that matches one element selector, a search that matches one phrasing.

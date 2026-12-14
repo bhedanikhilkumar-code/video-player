@@ -49,6 +49,12 @@ Built mechanically from the translation table, not by reading the translations. 
 table was paired with its Hindi and Gujarati rows; the table was read out of the source at commit
 `73d1e69` and holds 11890 keys.
 
+## Before trusting a count from this document
+
+A round whose count comes from a matcher is only as complete as the matcher's shape. The first version of this
+document counted 125 entries and was right about each one, and still missed 549 Hindi and 550 Gujarati rows that the
+app keeps in a different shape. The last step of a round like this is to ask what shape the matcher did not read.
+
 ## Method, and what it does not prove
 
 - Only short labels are used: English keys of at most three words. Long sentences are excluded, because
