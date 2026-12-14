@@ -6,6 +6,10 @@
 // found one of those by hand. This asks it of the code: list the storage keys the code touches, and require
 // each to be in the reset's own list or in the kept list below with the reason it stays.
 //
+// Round 9663 (w2): the per-file position memory was kept here until round 9660 put it in the reset list -
+// its sibling vp-lp.v1 was already cleared and it rides the backup, so a fresh start should not keep it. The
+// entry is gone rather than reworded: this file's own rule is that a reason cannot outlive its store.
+//
 // Read 20 stores outside the reset. One was wrong - the review reminder schedule, a choice the person made -
 // and joins the reset. The other 19 are what the person keeps: their library, notes, ratings, tags, photos,
 // chapters, archive, downloads and stats, plus four records of actions already taken.
@@ -49,7 +53,6 @@ const KEPT = new Map([
   ['vp-tags.v1', 'the tags the person wrote'],
   ['vp-vnotes.v1', 'the timestamped notes on videos'],
   ['vp-vphotos.v1', 'the photos attached to videos'],
-  ['vp-lp-pos.v1', 'where the person left each of their own files - a place, not a setting'],
   ['vp-dl-req.v1', 'which address each download request last wrote to - the server drops those addresses about fifteen minutes after their task, so the map is bookkeeping, not something to keep'],
 ]);
 
