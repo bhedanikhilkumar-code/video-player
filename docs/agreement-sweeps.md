@@ -258,6 +258,47 @@ So 25 wrong to 3 missing: the wrong first place is the bigger problem, and it is
 have, because the person gets an answer that looks right. Aliases would close the 3 misses and the
 6 no-row cases and would leave the 19 ranking cases untouched.
 
+## 12. Aliases, and a rule that lost, round 9109 to 9111
+
+**The word boundary, 9109.** The matcher compared substrings, so "cut" opened "Your own shortcut keys" because
+shortcut contains cut. One plain fix, in the matcher and not in the catalogue: the four ranking tiers still decide
+first, and inside a tier a match that starts a word comes before one that starts inside a word. Re-run of all 96
+queries: exactly two changed, both better, the other 94 identical, wrong first places 25 to 24. The second one was
+found only because the first was fixed - "print" ranked "File integrity" second on the fingerprint in its search
+text. Nothing is dropped: the row that only carries the letters still appears, lower. That is the shape to reach for
+before any list of synonyms.
+
+**The playback-beats-analysis rule, rejected.** The proposal was one rule: when a word matches a row in the player and
+a row in the analysis cards, the player's row ranks first. It was measured three ways on the same 96, and it lost
+every time:
+
+- demote every row outside the player card: 39 of 96 moved, several worse ("subtitles" opened "Subtitles file",
+  "export" opened "Export swapped stereo", "fade" opened "Fade between songs", "restore", "download" and "search" all
+  moved to a less right answer);
+- demote the WAV inspector, the excerpt editor and the quiet map: 22 moved, still worse ("silence" opened "Choose
+  single-side excerpt silence" instead of "Skip silence", "copy" opened "Copy WAV sample summary");
+- demote only the WAV inspector: 12 moved, made "fast" worse and re-broke the "cut" fix above.
+
+The reason is the finding, and it is worth keeping: **the analysis card contains the playback controls a person
+means** - "Fast replay button" and "Listening cut list" both resolve inside the WAV inspector - so the surfaces are
+not separable by container, and demoting analysis demotes the right answer. Of the six words the rule was for, only
+"faster" would have improved. Do not retry this without a way to tell the two kinds of row apart that is not "which
+card is it in".
+
+**The aliases, 9111.** Three of the 96 returned nothing at all, and only three: "night mode", "go back", "laggy". Each
+got the words on the row that already does the thing - the theme switch, Back 10s, Low-end mode - and the re-run moved
+exactly those three, no other result changed.
+
+The other five of the eight were not misses at all. "screenshot" (7 rows), "delete" (25), "autoplay" (4) and "bigger
+text" (1) already return rows carrying the word, so they are ranking questions and an alias would be a second copy of
+a word that is already there. "translate" stays a miss on purpose: the app reads captions and never translates them,
+so there is no honest row to point at.
+
+**Known lookalikes, left alone.** These put a plausible row first and are recorded rather than fixed, so the next agent
+starts from the numbers instead of re-running the 96: fast, faster, quiet, loud, dim, subtitles, captions, rewind,
+next video, autoplay, save, screenshot, bookmark, timer, sleep, delete, bigger text, streak, mirror, gap, theme,
+keyboard, reverse, normalize. Of the original 25 wrong first places, 24 remain after 9109 and 9111.
+
 ## Why this shape works
 
 Each of these asks a question whose answer is yes or no and whose two halves
