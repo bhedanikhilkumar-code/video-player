@@ -74903,7 +74903,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     return out;
   };
   function histGet() { try { return window.__dlHistClean(JSON.parse(localStorage.getItem(HK))); } catch (e) { return []; } }
-  function histAdd(it) { var h = histGet().filter(function (x) { return !(x.url === it.url && x.kind === it.kind); }); h.unshift(it); try { localStorage.setItem(HK, JSON.stringify(h.slice(0, 10))); } catch (e) {} histRender(); }
+  // Round 928: a refused write here was a bare catch, so a finished download that storage would not keep simply
+  // never appeared on this card and nothing was said - the person saw a download finish and then an empty list.
+  // The card's own clear button (8245) already puts the app's storage warning in front of the person when a
+  // removal is refused, and the downloader's saveDlUrl already warns on a refused write; the add now does too.
+  function histAdd(it) { var h = histGet().filter(function (x) { return !(x.url === it.url && x.kind === it.kind); }); h.unshift(it); try { localStorage.setItem(HK, JSON.stringify(h.slice(0, 10))); } catch (e) { try { if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); } catch (eW928) {} } histRender(); }
   function histRender() {
     var h = histGet(); histWrap.hidden = !h.length; histEl.innerHTML = "";
     h.forEach(function (it) {
