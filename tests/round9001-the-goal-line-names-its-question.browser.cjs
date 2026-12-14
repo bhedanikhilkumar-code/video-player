@@ -3,7 +3,13 @@
    The goal line and the today strip both opened with "Today:", and both floor their figure (8528) while
    the card's own Today line rounds (7515). At 59 min 59 s of an hour goal the card read "Today: 1 hr" and,
    directly under it, "Today: 59 min / 1 hr (99%)" - two numbers under one word, with the rounding rule
-   that explains the gap nowhere on screen. The goal lines say "Today's goal" now. No figure changes. */
+   that explains the gap nowhere on screen. The goal lines say "Today's goal" now. No figure changes.
+
+   Round 9610: the gap this test described is closed at the other end. Round 9043 made the shared formatter
+   floor, so the card's Today line floors too: at 3599 s it reads "Today: 59 min" over "Today's goal: 59 min
+   / 1 hr (99%)", one figure under two names instead of two figures under one word. The test had been red on
+   main since 9043 on the headline it expected ("Today: 1 hr") and on the two-rules cases below; the label
+   it was written for, and the rule that the goal figure never claims more than the headline, are unchanged. */
 const assert = require('node:assert/strict');
 
 require('./round538-harness.cjs')(async ({ p, boot }) => {
@@ -31,7 +37,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.evaluate(seed, { lang: 'en', secs: 3599 });
   await boot();
   const en = await read();
-  assert.equal(en.today, 'Today: 1 hr', 'the card\'s Today line changed: ' + JSON.stringify(en.today));
+  assert.equal(en.today, 'Today: 59 min', 'the card\'s Today line changed: ' + JSON.stringify(en.today));
   assert.match(en.goal, /^Today's goal: 59 min \/ 1 hr \(99%\)/, 'the goal line does not name its own question: ' + JSON.stringify(en.goal));
   assert.ok(!/^Today:/.test(en.goal), 'the goal line still opens with the card\'s Today words: ' + JSON.stringify(en.goal));
   assert.match(en.strip, /Today's goal: 59 min \/ 1 hr \(99%\)/, 'the today strip does not name its own question: ' + JSON.stringify(en.strip));
@@ -52,15 +58,17 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.match(langs.hi.strip, /आज का लक्ष्य: 59 मि \/ 1 घं \(99%\)/, 'the Hindi strip does not name its question: ' + JSON.stringify(langs.hi.strip));
   assert.match(langs.gu.strip, /આજનું લક્ષ્ય: 59 મિ \/ 1 કલાક \(99%\)/, 'the Gujarati strip does not name its question: ' + JSON.stringify(langs.gu.strip));
 
-  // Round 9001: the invariant the two rounding rules create. The headline rounds and the goal floors, so
-  // the goal's figure can never claim more watching than the card's own Today figure - at any value, not
-  // just the one this test seeds. Both strings are parsed back to seconds and compared.
+  // Round 9001: the invariant the two lines share. The goal's figure can never claim more watching than
+  // the card's own Today figure - at any value, not just the one this test seeds. Round 9043 made both
+  // lines floor through one formatter, so the two figures are equal now rather than ordered; the check
+  // stays because it is what would catch a future round that let one of them round again. Both strings
+  // are parsed back to seconds and compared.
   const secsOf = (t) => {
     const h = /(\d+) hr/.exec(t), m = /(\d+) min/.exec(t), s = /(\d+) sec/.exec(t);
     if (s) return Number(s[1]);
     return (h ? Number(h[1]) * 3600 : 0) + (m ? Number(m[1]) * 60 : 0);
   };
-  const cases = [[3599, '1 hr', '59 min'], [119, '2 min', '1 min'], [30, '30 sec', '30 sec']];
+  const cases = [[3599, '59 min', '59 min'], [119, '1 min', '1 min'], [30, '30 sec', '30 sec']];
   for (const [secs, headWords, goalWords] of cases) {
     await p.evaluate(seed, { lang: 'en', secs: secs });
     await p.reload({ waitUntil: 'domcontentloaded' });
@@ -82,5 +90,5 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   console.log('EN ' + JSON.stringify([en.today, en.goal, en.strip]));
   console.log('HI ' + JSON.stringify([langs.hi.goal]));
   console.log('GU ' + JSON.stringify([langs.gu.goal]));
-  console.log('PASS 8555: the goal lines name their own question, and the card keeps one Today figure');
+  console.log('PASS 9001: the goal lines name their own question, and the card and the goal agree on one Today figure');
 });
