@@ -1140,3 +1140,10 @@ Case 3 landed in round 9613, and its neighbour in 9614:
   Measured at 320 px with an offset of -30: no overflow in any language (card scrollWidth - clientWidth 0, body
   0), the chip is 44 px tall and one line at 108 / 130 / 129 px wide (en / hi / gu). At 320 px it wraps under
   Apply in all three, since Apply plus Reset do not fit in 266 px together.
+
+9615: the parallel card's status line did two jobs. "No transcript lines" and "no second file" shared one arm, so with
+both files open a search that matched nothing emptied the list and printed "Open both subtitle files to compare." -
+advice for a problem the person did not have. The card now asks for the second file only when it is missing, and
+otherwise says "No matching lines.", the transcript card's own row, so both cards answer a dead search alike.
+Measured with both files open in en / hi / gu: dead search prints "No matching lines." / "कोई मेल खाती पंक्ति नहीं." /
+"કોઈ મેળ ખાતી પંક્તિ નથી.", and a matching search brings the counter back ("1 line · page 1 of 1").
