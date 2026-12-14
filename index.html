@@ -27678,6 +27678,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "Paused here. Tap a video when you're back.": ["यहीं रोक दिया. वापस आने पर कोई वीडियो टैप करें.", "અહીં રોકી દીધું. પાછા આવો ત્યારે કોઈ વીડિયો ટૅપ કરો."],
     "Still watching? will ask after ": ["अभी भी देख रहे हैं? ", "હજુ જુઓ છો? "],
     " auto-played videos with no tap.": [" बिना-टैप ऑटो-प्ले वीडियो बाद पूछेगा.", " વિના-ટૅપ ઑટો-પ્લે વીડિયો પછી પૂછશે."],
+    "Still watching? The player asks after {n} auto-played videos with no tap.": ["अभी भी देख रहे हैं? {n} बिना-टैप ऑटो-प्ले वीडियो के बाद प्लेयर पूछेगा.", "હજુ જુઓ છો? {n} વિના-ટૅપ ઑટો-પ્લે વીડિયો પછી પ્લેયર પૂછશે."],
     "Still watching? check off.": ["अभी भी देख रहे हैं? जांच बंद.", "હજુ જુઓ છો? ચેક બંધ."]
   });
   var SW_KEY = "vp-stillwatch.v1", stillN = 0, stillCount = 0, stillCard = null, stillTimer = 0, stillLeft = 0;
@@ -27736,7 +27737,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       b.addEventListener("click", function () {
         stillN = n; stillCount = 0; vpSafeSet475(SW_KEY, String(n));
         stillRender(); stillHide();
-        toast(n ? T("Still watching? will ask after ") + n + T(" auto-played videos with no tap.") : T("Still watching? check off."));
+        // Round 9607 (w2): the count was spliced between two fragments, and the Hindi fragment had lost its
+        // postposition ("वीडियो बाद" for "वीडियो के बाद"). The English had no subject either - "will ask" with nothing
+        // doing the asking. One row, one sentence, with {n} where the count goes. Present tense, because the sentence
+        // says what the setting does rather than what is about to happen.
+        toast(n ? T("Still watching? The player asks after {n} auto-played videos with no tap.").replace("{n}", n) : T("Still watching? check off."));
       });
       stillChipsEl.appendChild(b);
     });
