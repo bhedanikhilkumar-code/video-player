@@ -23,7 +23,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       window.__texts = [];
       P.fillText = function (t) { window.__texts.push(String(t)); return of.apply(this, arguments); };
       const b = document.getElementById(btn); if (b) b.click();
-      const line = window.__texts.find((t) => /days in a row/.test(t));
+      const line = window.__texts.find((t) => /days (watched in a row|in a row)/.test(t));
       drawn[btn] = line || '';
       P.fillText = of;
     }
@@ -34,7 +34,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // 7530 landed and the suite caught it.
   // Round 7530 named the run the cards count ("2 days in a row") so it cannot be read as the goal
   // streak; the count itself must still be the calendar's own streak.
-  assert.match(out.week, /^2 days in a row$/, 'the week card says the same run as the calendar, got "' + out.week + '"');
-  assert.match(out.month, /^2 days in a row$/, 'so does the month card, got "' + out.month + '"');
+  // The cards draw "days watched in a row" now (index.html:90315 and :51992), not "days in a row":
+  // the run they count is a run of days with watching on them, and the longer phrase says so. This
+  // test pinned the shorter one, so it read "" from a card that was drawing the right line.
+  assert.match(out.week, /^2 days watched in a row$/, 'the week card says the same run as the calendar, got "' + out.week + '"');
+  assert.match(out.month, /^2 days watched in a row$/, 'so does the month card, got "' + out.month + '"');
   console.log('PASS both cards show the calendar streak: ' + out.week);
 });

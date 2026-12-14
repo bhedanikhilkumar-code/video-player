@@ -57,7 +57,13 @@ require('./round538-harness.cjs')(async ({ p, origin, c }) => {
   await p.waitForTimeout(900);
   const copied = await p.evaluate(() => navigator.clipboard.readText());
   const body = copied.split('\n').slice(1);
-  const mismatch = lines.map((l, i) => ({ i, card: l, copied: body[i] })).filter((x) => x.card !== x.copied);
+  // Round 8540 compared the card's text to the pasted text character for character. Round 8512 made the
+  // saved file plain text and round 8545 did the same for the paste: the card shows its separators with
+  // non-breaking spaces, and a paste carries ordinary ones, which is the point of those two rounds - a
+  // search in a chat for "10 min/day" has to find the pasted line. The comparison is on the words, with
+  // the card's non-breaking spaces read as the ordinary ones the paste carries.
+  const plain = (x) => String(x == null ? '' : x).replace(/\u00a0/g, ' ');
+  const mismatch = lines.map((l, i) => ({ i, card: l, copied: body[i] })).filter((x) => plain(x.card) !== plain(x.copied));
   assert.equal(mismatch.length, 0, 'the copied text does not match the card at ' + mismatch.length + ' line(s):\n' + JSON.stringify(mismatch.slice(0, 4), null, 1) + '\ncounts ' + lines.length + ' vs ' + body.length);
   const toastOk = await p.evaluate(() => { const t = document.getElementById('vpToast'); return t ? t.textContent.trim() : '(none)'; });
   assert.ok(/stats copied/i.test(toastOk), 'a successful copy should say so: ' + toastOk);
