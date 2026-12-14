@@ -87458,7 +87458,8 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
           for (var hp8992 = 0; hp8992 < hidden8405.length; hp8992++) {
             if (hidden8405[hp8992].key !== k) continue;
             (function (h8992) {
-              if (!pitems.some(function (x8992) { return x8992.key === k; })) pitems.push({ label: h8992.label, group: "Pinned", key: k, hiddenPin8992: true, run: function () {
+              // Round 9084: going to the Simple mode switch is not a pick of the hidden command.
+              if (!pitems.some(function (x8992) { return x8992.key === k; })) pitems.push({ label: h8992.label, group: "Pinned", key: k, hiddenPin8992: true, noRec: true, run: function () {
                 var b8992 = document.getElementById("simpleModeBtn");
                 if (!b8992) return;
                 if (b8992.scrollIntoView) b8992.scrollIntoView({ block: "center", behavior: window.vpReducedMotion() ? "auto" : "smooth" });
