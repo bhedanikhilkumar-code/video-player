@@ -1984,3 +1984,18 @@ Fixing the handler was not enough. Every `saveLib()` call runs a wrapper that ca
 ## A full store cannot show this one
 
 The obvious fixture - fill localStorage until a one-byte key is refused, then tap Restore - does not reproduce it. The bin row holds the same video the favourite entry holds, so dropping the row frees about as much room as the entry needs, and the list write lands in the space the bin write just gave back. The failure needs the list write refused while the bin write is accepted, so the test refuses writes to the list's own key at the storage boundary and lets everything else through. Round 9321's test says so in its header, and that is the honest way to pin an ordering rule: the rule is about which write goes first, not about how full the device is.
+
+## The Gujarati plays chip, and why the broad Hindi growth is expected
+
+Fixed: "Sort by plays" in Gujarati read "સૌથી વધુ ચલાવેલા પહેલા" ("most played first"). In the statistics panel at 320 px
+with big text the chip was 114 px tall (six lines) beside chips of 89 px (four) - half again as tall as its row. It now
+reads "ચલાવેલા પ્રમાણે" ("by plays", the sort key the English chip names), which measures 89 px and four lines in both
+the page state and the open panel, the same as its neighbours. The accessible name still carries the full explanation,
+so the shorter visible label loses nothing for a screen reader. Hindi is unchanged: "सबसे ज़्यादा चले पहले" is one word
+longer than English and already reads as tall as its neighbours.
+
+Recorded as expected, not as a defect list: in Hindi 34 elements each take exactly one more line than English at 320 px
+with big text, and one page view of the states that carry a file costs 27 of those lines (about 590 px). That is what a
+longer language does. The only fixes available - tighter line height or less padding - would make Hindi harder to read
+everywhere to buy back scroll on a page that is fine, so there is no round for it. Gujarati's total is 32 elements and
+34 lines, of which the chip above was 3.
