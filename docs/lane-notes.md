@@ -2034,3 +2034,20 @@ two lines and 48 px tall in all three languages, with one exception of one line:
 The one place English is the taller language: the reader's hint paragraph is 5 lines in English (132 px) against 4 in
 Hindi and Gujarati (106 px), because the English sentence is the longer one. Worth knowing before anyone treats the
 Hindi +1 line pattern as universal - it is not, on this surface it goes the other way for that string.
+
+## Library rows and card titles: the titles clamp, and the one tall chip is not alone
+
+Seeded the library with five entries - a long English title, a long Hindi one, a long Gujarati one, a short one and a
+two-letter one - in queue, favourites, Watch later and history, then measured at 320 px with big text in all three
+languages: 1,604 visible text elements each.
+
+- Card titles clamp to exactly two lines in every language: 2 lines and 42 px for the longest English, Hindi and
+  Gujarati titles alike, so a long title costs the same in all three. The clamp is -webkit-line-clamp 2 on a
+  flow-root span with overflow hidden, and it does draw the ellipsis - checked in the pixels on the Hindi card, two lines
+  ending in "…" rather than a word cut in half.
+- The one tall chip in that area, the "Longest unwatched: <title>" button, is 6 to 8 lines (127 to 132 px) in all three
+  languages, and it is not out of place: the column it sits in holds 106, 406, 164 and 158 px siblings.
+- One more case of English being the taller language: the automatic-backup row is 136 px in English and 80 px in
+  Gujarati on the same state.
+
+So there is no plays-chip shape in the library rows or the card titles, and nothing to fix here.
