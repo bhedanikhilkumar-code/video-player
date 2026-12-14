@@ -1714,3 +1714,13 @@ press as a different message: tap F7 twice and the note said "+0.5 s" for a seco
 it already said "+1.0 s". Round 9281 fixed exactly this for the other help keys by giving them a kind; these three were
 missed. They share `kind: "subsync"` now, so a repeated press replaces the note in place. Found by pressing the keys
 rather than reading them: the sheet's wording was right and the code was right, and the two surfaces disagreed anyway.
+
+## "More actions" said the English word twice
+
+The row read "और एक्शन" / "વધુ એક્શન" - "action" written in Devanagari and Gujarati, which is the English word in
+another script rather than a translation. The row is shared by two controls: the fold summary over the statistics
+actions and the playlist menu button's accessible name (the visible chip says "More", the aria-label says this row plus
+the list name). Both now read "और विकल्प" / "વધુ વિકલ્પો". round3466 was red on the old wording before the change and
+green after; its other assertions (which actions fold, the head height, the wide layout) did not move. Checked by
+reading the three surfaces in both languages after the change: the fold summary, the playlist button's aria-label and
+the playlist menu's aria-label.
