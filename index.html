@@ -19659,7 +19659,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         // Round 5661: a chip whose word no longer matches is not re-recorded, so the row's own
         // repaint cannot ride on rsRemember any more - it is repainted here, where the box gains
         // the word and the row hides.
-        libSearch.value = term; applyLibSearch(); rsRender(); rsRemember(term);
+        // Round 9088: replay the input event so match actions follow a recent search too.
+        libSearch.value = term;
+        libSearch.dispatchEvent(new Event("input", { bubbles: true }));
+        if (rsDeb) { clearTimeout(rsDeb); rsDeb = null; }
+        rsRemember(term);
         try { libSearch.focus(); } catch (e) {}
       });
       chips.appendChild(b);
