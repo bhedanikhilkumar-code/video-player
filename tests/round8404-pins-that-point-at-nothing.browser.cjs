@@ -38,7 +38,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForTimeout(500);
   pins = await stored();
   assert.equal(pins.length, 3, 'a third pin is accepted once the ghosts are gone (' + JSON.stringify(pins) + ')');
-  assert.ok(pins.indexOf('act:backTop') >= 0, 'and it is the row that was pinned (' + JSON.stringify(pins) + ')');
+  // Round 9107 gave the row a key that names the control that exists: the old act:backTop pointed at no element on the
+ // page, which is the very defect this test was written for, so the stored key is act:toTop now.
+ assert.ok(pins.indexOf('act:toTop') >= 0, 'and it is the row that was pinned (' + JSON.stringify(pins) + ')');
   await closePal();
 
   // A pin on a key 8402 handed to the row that replaced it shows in the Pinned group.

@@ -70,8 +70,12 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
       i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true }));
       const rows = [...document.querySelectorAll('.vp-pal-item')].map((d) => ({ key: d.getAttribute('data-key') || '', label: d.getAttribute('aria-label') || d.textContent.trim() }));
       const CTRL = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/;
+      // Round 9112: the list builds only the rows that fit on a phone screen, so "does this control's own words find its
+      // row" is a question about the ranking, not about how much of it was drawn. The page exposes the ranked keys for
+      // exactly this, and the guard reads those; the rows on screen are a slice of the same list.
       const finds = (key, words) => {
         i.value = words; i.dispatchEvent(new Event('input', { bubbles: true }));
+        if (window.__vpPalRank9112) return window.__vpPalRank9112().indexOf(key) >= 0;
         return [...document.querySelectorAll('.vp-pal-item')].some((d) => d.getAttribute('data-key') === key);
       };
       const res = { total: rows.length, byPfx: {}, missing: [], hidden: 0, container: 0, value: 0, nolabel: 0, checked: 0, select: 0, selectOpts: 0, fails: [], selectFails: [] };
