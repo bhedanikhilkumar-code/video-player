@@ -63,7 +63,7 @@ const ALLOWED = [
   ['var left400 = Math.max(0, (vid400.duration - (vid400.currentTime || 0)) / rate400);', 1,
     'NOT CONVERTED YET: the same Ends at row, where the countdown is Infinity; see the entry above'],
   ['if (n) window.__vpLpHistNote505(n, vid505.duration);', 1,
-    'NOT CONVERTED YET: the history note records the length when the metadata arrives, which is before the offscreen learner has one. Its own guard is isFinite, so it never stores a wrong number - it stores no length at all (d stays 0), and the Recommended shelf then has no length for that file. Fixing it means updating d when the learner finishes without counting a second open; its own round'],
+    'the history note passes the length the element has when the metadata arrives; the note refuses a non-finite length itself, and the row is given the learned length by __vpLpHistLen505 (round 8881), so this read is only the case where the element already knows'],
 ];
 
 test('every read of the element own duration is one of the argued ones', () => {
