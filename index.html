@@ -87508,13 +87508,14 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // answer: a label that starts with it first, then a label that contains it, then a row that only carries
     // the words in its search text. Stable inside each tier, so nothing else moves.
     if (q) {
-      var tier8988 = [[], [], []];
+    // Round 9086: the exact label comes before a longer label that starts with it.
+      var tier8988 = [[], [], [], []];
       shown.forEach(function (it8988) {
         var lab8988 = fold6009(it8988.label);
         var at8988 = lab8988.indexOf(q);
-        tier8988[at8988 === 0 ? 0 : (at8988 > 0 ? 1 : 2)].push(it8988);
+        tier8988[lab8988 === q ? 0 : (at8988 === 0 ? 1 : (at8988 > 0 ? 2 : 3))].push(it8988);
       });
-      shown = tier8988[0].concat(tier8988[1], tier8988[2]);
+      shown = tier8988[0].concat(tier8988[1], tier8988[2], tier8988[3]);
     }
     // Round 508 new 1: your own videos join the results (see the main closure block).
     var vids508 = [];
