@@ -1837,3 +1837,16 @@ the heading-built row exists. It appeared in the probe that found this (all deta
 test's own flow (Escape, then Ctrl+K), which is why the test passed with the old spelling in place. That state
 difference is the fact to start from; the before/after probe - six rows for the Gujarati card, then five - is the
 evidence for the fix until then.
+
+## Four reds that were one stale expectation
+
+round7368, round7369, round7451 and round7452 all matched the note with /pinned videos were kept/, and all four were red
+on main. Round 9565 (commit 1aa7361, "one word, one pinned video") made that count singular when one row is kept - "1
+pinned video was kept" - and updated the code and the translation rows but not these four guards, so they were looking
+for a sentence the app no longer writes for that case.
+
+Settled before touching either side: the note has never named the kept video. `git log -S "pinned video was kept"`
+shows the singular branch arriving with 1aa7361, and the plural string was the only one at the commit that wrote these
+tests (7 occurrences). So nothing regressed and no behaviour was lost - the four guards were reading a sentence that
+changed for a good reason. Each now accepts either form, and all four pass. Whether the note should name the kept video
+instead of counting it is a product question for main, not a bug these tests found.

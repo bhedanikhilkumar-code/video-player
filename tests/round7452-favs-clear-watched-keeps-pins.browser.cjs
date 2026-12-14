@@ -33,7 +33,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.ok(!out.err, out.err);
   assert.deepEqual(out.favs.sort(), ['aaa00000002', 'aaa00000003'], 'the pinned favourite must stay: ' + JSON.stringify(out.favs));
   assert.ok(out.seen.some(function (t) { return /1 watched video removed/.test(t); }), 'the count names what went: ' + JSON.stringify(out.seen));
-  assert.ok(out.seen.some(function (t) { return /pinned videos were kept/.test(t); }), 'the kept pin is named: ' + JSON.stringify(out.seen));
+  assert.ok(out.seen.some(function (t) { return /(pinned videos were kept|pinned video was kept)/.test(t); }), 'the kept pin is named: ' + JSON.stringify(out.seen));
   assert.deepEqual(errors, []);
   console.log('PASS Clear watched in Favourites keeps a pinned row and says it was kept');
 }).catch(e => { console.error(e); process.exitCode = 1; });
