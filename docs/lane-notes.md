@@ -2051,3 +2051,35 @@ languages: 1,604 visible text elements each.
   Gujarati on the same state.
 
 So there is no plays-chip shape in the library rows or the card titles, and nothing to fix here.
+
+## The shortcut sheet, audited by pressing the keys (first pass)
+
+Method: a local file open with a subtitle loaded, each key pressed on a freshly reset state (paused, volume 50, rate 1,
+loop off, time 15 s, balance centred, a -5 s shift applied, the note line cleared), then the page compared field by
+field: paused, time, volume, muted, rate, loop, balance and its words, the subtitle shift and its chip, the equalizer
+preset, the subtitle size, the picture mode, the document classes, the focused element, open dialogs, the practice-loop
+box and the note text.
+
+Verified to do what its row says: Space and K (play/pause), J and L (10 s back and forward), Left and Right (the seek
+step), Up and Down (volume), + = - _ (volume), Shift+Left/Right (1 s), < and > (speed 0.75 and 1.25), F (full screen),
+R (loop, with "Repeat file: on"), Insert (next subtitle size, with its name), F2 (equalizer back to Flat, with "Flat"),
+F3 and F4 (balance -10 and +10, reading "Left 10%" and "Right 10%"), F6 and F7 (half a second each way, with the shift
+read out), F8 (shift back to 0.0 s), F10 (sound back to normal), C (subtitles off, and on again), X (clear the A-B
+loop), O (repeat), D (theme, "Theme: Dark"), Z (picture mode), G (focus lands in the jump box), / (focus lands in the
+library search), T ("0:15 / 0:30"), E ("Left: 0:15"), I ("320x240, 1x"), H (the keys note), A and B (setting A enables
+Set B - the visible change is on the other button).
+
+Rows whose promise needs a state the row does not name: N ("next in queue") and P ("previous in queue") are listed in
+the sheet beside M, F and R, which all work with a file open. With a file open and a queue saved, pressing N or P
+changes nothing - there is no queue item playing to move from - and neither row says "with a link open", which every
+other queue-only row in that sheet does say.
+
+Method lesson worth keeping: three of my first "failures" were false - ArrowUp at 100% volume, 0 while already at the
+start, and F2 while the equalizer was already Flat. A snapshot only proves a key broken if it carries the field that row
+talks about, and the state has to be set up so the promised change is possible.
+
+Still unmeasured, and the next pass: ; ' ! @ { } % ^ & $ ( ) * ` | ~ : " \ Alt+Z Ctrl+K Escape Ctrl+V Ctrl+Z. Their
+effects are skip silence, loudness match, the visualizer, the speaker choice, the volume boost, file sorting, saving the
+file list, frame steps, cast, the subtitle chooser, balance centre, choosing more files, adding a chapter, the sound
+preset, speed 1x, undoing a note, the finder, closing what is open, pasting a link and undo in the editors - each needs
+the field that row talks about in the snapshot before a result means anything.
