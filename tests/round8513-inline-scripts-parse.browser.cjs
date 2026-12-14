@@ -1,4 +1,4 @@
-// Run: node tests/round8513-inline-scripts-parse.test.cjs   (first, before any browser test)
+// Run: node tests/round8513-inline-scripts-parse.browser.cjs   (first, before any browser test)
 // Round 8513: on 12 Dec a commit added two rows to the Gujarati shortcut-sheet table and left one of
 // them without its trailing comma, with a doubled comma on the next. That one block could not parse, so
 // T was never defined and every later block threw: the page never initialised. The failure did not look
@@ -54,8 +54,15 @@ console.log('PASS all ' + blocks + ' inline script blocks in index.html parse');
     const ctx = await browser.newContext({ serviceWorkers: 'block' });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
-    await page.goto(origin + '/', { waitUntil: 'domcontentloaded', timeout: 20000 });
-    await page.waitForFunction(() => window.__vpMainOk325, null, { timeout: 8000 });
+    // Round 8432: this page needs 8 to 16 seconds to reach its ready flag on a loaded box, and the wait gave it 8, so a
+    // healthy page could fail here. A page that really does not boot used to surface as a Playwright timeout with no
+    // words about the page; it now says so, with the page errors that explain it.
+    await page.goto(origin + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    try {
+      await page.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
+    } catch (e) {
+      assert.fail('the page did not boot: the ready flag was not set within 60 seconds; page errors: ' + JSON.stringify(errors));
+    }
     const flags = await page.evaluate(() => ({ main: !!window.__vpMainOk325, queue: !!window.__vpLocalQueue443 }));
     assert.equal(flags.main, true, 'a real load sets the page ready flag');
     assert.equal(flags.queue, true, 'and the library queue is up beside it');

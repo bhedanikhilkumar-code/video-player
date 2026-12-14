@@ -8,7 +8,8 @@
 #   --repo DIR        work tree to check (default: the current directory)
 #   --base SHA        the commit the patch was applied on; fails if origin/main is no longer that commit
 #   --base-file FILE  the same, with the sha recorded in a file (one line)
-#   --with-load       also load the page in a browser (tests/round8513-inline-scripts-parse.test.cjs).
+#   --with-load       also load the page in a browser (tests/round8513-inline-scripts-parse.browser.cjs). Fails if
+#                     the guard is missing: an explicit request for a page load never passes by skipping it.
 #                     Off by default: that half launches a browser, and a landing should be fast and slot-free.
 #   PATCH...          patch scripts; a removed line has to appear in one of them, verbatim. Omit them when
 #                     the change removes nothing - the gate says it had none rather than asking for a dummy.
@@ -155,6 +156,21 @@ if [ "$ALLN" -ne "$KEEPN" ]; then
   say "ignored $((ALLN - KEEPN)) path(s) under node_modules"
 fi
 [ -s "$TMPD/changed" ] || no "nothing changed against origin/main in the working tree or this branch"
+# 2b. the boot path. index.html defines everything the page runs at start-up, and any script it loads by src does the
+# same. A parse check cannot say the page runs: a comment that swallowed a function definition still parses, the page
+# throws during boot, and every browser test then hangs for its full ceiling instead of failing. So a change to any of
+# these files requires the page load, and the gate refuses without it. There is deliberately no switch to turn this off:
+# a flag a lane has to remember is a flag that gets forgotten.
+if [ "$WITH_LOAD" -eq 0 ]; then
+  { echo index.html
+    [ -f index.html ] && grep -o '<script[^>]*src="[^"]*"' index.html | sed 's/.*src="//; s/"$//; s|^\./||; s|^/||'
+  } | sort -u > "$TMPD/bootfiles"
+  BOOTHIT=$(grep -Fxf "$TMPD/bootfiles" "$TMPD/changed" | head -3 | tr '\n' ' ')
+  if [ -n "$BOOTHIT" ]; then
+    echo "prepush-check: changed on the boot path: $BOOTHIT" >&2
+    no "NO - index.html is on the boot path (it defines what the page runs at start-up), and a change to it needs the page load: run again with --with-load, in your browser slot"
+  fi
+fi
 if [ "$HEAD" != "$CUR" ]; then
   say "note: the worktree is at $HEAD and origin/main is $CUR - the changed set is the difference, not this lane's commits alone"
 fi
@@ -268,8 +284,13 @@ else
   say "no $STATIC_SUITE in this repo - the static check is skipped"
 fi
 if [ "$WITH_LOAD" -eq 1 ]; then
-  LOAD_TEST=tests/round8513-inline-scripts-parse.test.cjs
-  if [ -f "$LOAD_TEST" ]; then
+  # The guard is named .browser.cjs in this repository and was named .test.cjs when the gate was written. Both are
+  # looked for, the repository's own name first.
+  LOAD_TEST=""
+  for cand in tests/round8513-inline-scripts-parse.browser.cjs tests/round8513-inline-scripts-parse.test.cjs; do
+    if [ -f "$cand" ]; then LOAD_TEST=$cand; break; fi
+  done
+  if [ -n "$LOAD_TEST" ]; then
     if [ -z "${NODE_PATH:-}" ]; then
       for cand in "$PWD/node_modules" "$HOME/node_modules"; do
         if [ -d "$cand/playwright" ]; then
@@ -291,7 +312,7 @@ if [ "$WITH_LOAD" -eq 1 ]; then
       no "NO - the page does not load ($LOAD_TEST)"
     fi
   else
-    say "no $LOAD_TEST in this repo - the page-load check is skipped"
+    no "NO - --with-load was asked for and the page-load guard (tests/round8513-inline-scripts-parse.browser.cjs) is not in this repo, so the page was not loaded"
   fi
 fi
 
