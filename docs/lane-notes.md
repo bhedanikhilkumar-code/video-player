@@ -1021,3 +1021,41 @@ is why they are written down rather than quietly replaced.
 The same rule already in these notes for guards applies to layout probes: a probe that reports is unverified
 until it has been pointed at a state where the answer is known. Here the known answer was "this element is the
 thing under the cursor at 320 px", and only the third pass could state it.
+
+Round 9603: tonight's other surfaces measured at 320 px, in en / hi / gu. Clean.
+
+Same third-pass method as the workbench measurement: make the surface show the way a person makes it show, then
+read the box. Where a surface needs a loaded file or a video before it exists, the container was forced visible
+and that is said here rather than glossed.
+
+Toast - the least room and the most variable content. Four composites, fired through the real toast():
+
+| message | width | margins | height | clientW/scrollW | clientH/scrollH |
+| --- | --- | --- | --- | --- | --- |
+| Skipped 3 YouTube link(s) (not downloadable). | 277 px | 22 px each side | 62 px | 292/292 | 64/64 |
+| Added 3 to the queue. Skipped 2 YouTube link(s) ... | 277 px | 22 px each side | 74 px | 292/292 | 77/77 |
+| Try again. This shortcut is for: Fullscreen toggle | 277 px | 22 px each side | 62 px | 292/292 | 64/64 |
+| Already in the queue - nothing new was added. | 269 px | 25 px each side | 62 px | 284/284 | 64/64 |
+
+Hindi and Gujarati are the same box with the same numbers; white-space normal, so the two-sentence composite
+wraps to three lines and still fits. Nothing is clipped and nothing leaves the viewport.
+
+Why-disabled lines (the disabled-reason sentences): 12 declared, 7 visible at boot and 5 forced - the lyric,
+note and moments cards only exist once a video is loaded. All 12 are 268 px or 234 px wide, one line of 21 px,
+white-space normal, text-overflow clip, no line clamp, and a clone with every clamp removed needs exactly the
+height they get. So none of them is silently ellipsised, which is what a height comparison alone would miss.
+
+The balance row that renders T("Left")/T("Right") + n + "%": 61 px in English, 56 px in Hindi, 56 px in
+Gujarati, with a 268 px hint of three lines and a night-sound button of 144 / 128 / 134 px. Everything fits;
+the translations are narrower than the English here too.
+
+Whole-page sweep of visible text elements: exactly one reports scrollWidth past clientWidth, `#toTop` (42 against
+45 px), and its overflow is visible so nothing is clipped. Same in all three languages, so it is not translation.
+
+Result: no overflow, no clipping and no line running past its box on any surface tonight's work touched, in any
+of the three languages. Nothing to land as a fix.
+
+Seen while measuring and not a layout fault: the queue toast in Hindi reads "जोड़े गए 3 कतार में." because the
+number is spliced between two translated fragments (T("Added ") + n + T(" to the queue.")). The words are
+translated and they fit, but the order is English order in a Hindi sentence. A whole-sentence row with the count
+as a placeholder is the fix, and it is a code change in the queue path rather than a row, so it wants routing.
