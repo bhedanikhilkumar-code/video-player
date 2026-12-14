@@ -708,3 +708,10 @@ The second lesson is about the guard itself. A guard that reports a leak is unve
 file it should pass. Mine was pointed at the file it should fail on, which only proves it can shout. The check that
 would have caught this in one minute is the other direction: does the same scan, run against the current tree, agree
 with what the app actually shows?
+
+The exact split, measured against the tree each round landed on, with a key counted as existing if it appears anywhere
+in either quoting style: round 9580 added 29 rows, 27 of whose keys already existed, 2 real ("pinned video was
+cleared too", "pinned videos were cleared too"). Round 9581 added 59 rows and every one of those keys already
+existed: 0 real. Of the 88, 69 conflicted (different words, later row wins) and 19 did not - 2 new and 17 exact
+duplicates. So the honest summary of those two rounds is a duplicate-row cleanup and a wider guard, plus two
+translation rows, not 88 translations.
