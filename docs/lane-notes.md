@@ -1224,3 +1224,11 @@ of a caption that had a blank line in it, which is a real SRT habit - vanished a
 counts now. Not counted, and each for a reason: an empty block (a file that ends with a blank line), a NOTE/STYLE/REGION
 block (skipped by design), and the WEBVTT header (no timing line by design). The notice reuses the 9610 rows, so no new
 translation, and the parallel card's own note picks the count up because it reads the same parser.
+
+9623: the caption reader deleted everything between a "<" and a ">". The markup strip was /<[^>]{0,200}>/g - any run
+between two angle brackets - so "The value is 5 < 10 and 20 > 15 today." loaded as "The value is 5  15 today." with
+nothing said, and the export then wrote the truncated text. The pattern now names the markup it removes: the WebVTT and
+SRT tags that mean something (<b>, <i>, <u>, <s>, <em>, <strong>, <ruby>, <rt>, <rp>, <c.class>, <v Name>, <lang xx>,
+<font ...>) and inline cue timestamps. The lesson worth keeping: a strip pattern that says "anything between two
+delimiters" is a pattern that eats text the file meant literally. The same pattern was in the subtitle loader for local
+videos, so both were fixed, and the loader's own tests (9229, 9234) still pass.
