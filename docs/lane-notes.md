@@ -1199,3 +1199,10 @@ named, and the moment they were renamed the suite went back to 124/124. It did n
 nothing in my flow ran it - the pre-push gate checks the base, the changed set, removal authorship and that the inline
 scripts parse, and it runs no test suite at all. The rule from here: `node --test scripts/ci-static.test.cjs` is part
 of the round, next to the translation guards, and it is the cheap one (about five seconds).
+
+The gate now runs the static checks (scripts/prepush-check.sh, rule 5), because the naming hole was not this lane's
+alone: three of my tests sat under the wrong suffix for a morning, and the check that catches them existed the whole
+time and was simply never in any lane's landing path. It costs what it costs, measured on this box: 4.3 to 4.7 s for
+scripts/ci-static.test.cjs alone (4.5 s on a fresh clone, so the first run is not the slow one), and the whole gate goes
+from 1.5 s to about 6 s. It needs no browser and no dependencies, it names the offending test file in its failure
+output, and PREPUSH_SKIP_STATIC=1 skips it for one run when a lane is mid-edit and knows why.
