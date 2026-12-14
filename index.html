@@ -75195,6 +75195,21 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       while (ks.length > 40) delete m[ks.shift()];
       try { localStorage.setItem(HK, JSON.stringify(m)); /* Round 8208: the Recommended shelf rendered once at boot, so a file opened in this session was recorded and not shown until a reload. */ document.dispatchEvent(new Event("vp-lphist505-change")); } catch (e) { if (window.vpStorageWarning276) window.vpStorageWarning276(); }
     };
+    // Round 8881: the note above runs when the metadata arrives, and on a file whose length only the app knows there is
+    // no length yet - its own guard then stores the open with d left at 0, and the Recommended shelf had no length for
+    // that file on any later open. This writes the length onto the row that already exists once the learner measures
+    // it, and it does not touch the open count: one open is still one p.
+    window.__vpLpHistLen505 = function (name, dur) {
+      if (typeof name !== "string" || !name) return;
+      if (typeof dur !== "number" || !isFinite(dur) || dur <= 0) return;
+      if (document.documentElement.classList.contains("vp-private")) return;
+      var m = readHist(), e = m[name];
+      if (!e || typeof e !== "object") return;
+      var d = Math.round(dur);
+      if (e.d === d) return;
+      e.d = d;
+      try { localStorage.setItem(HK, JSON.stringify(m)); document.dispatchEvent(new Event("vp-lphist505-change")); } catch (err) { if (window.vpStorageWarning276) window.vpStorageWarning276(); }
+    };
     var vid505 = document.getElementById("lpVideo");
     if (vid505) vid505.addEventListener("loadedmetadata", function () {
       var n = vid505.dataset && vid505.dataset.fileName276;
@@ -78208,6 +78223,9 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
     if (!vid || !(isFinite(d) && d > 0)) return;
     if (isFinite(vid.duration) && vid.duration > 0) return;          // the element wins over anything recorded
     vid.dataset.lenKnown8812 = String(d);
+    // Round 8881: the Recommended shelf's row for this file was written without a length, because the metadata
+    // arrives before this number does. The row follows the learned length now.
+    if (vid.dataset.fileName276 && typeof window.__vpLpHistLen505 === "function") window.__vpLpHistLen505(vid.dataset.fileName276, d);
     if (typeof lenKnown8810 === "function") lenKnown8810();
     if (typeof applyPendingRestore8812 === "function") applyPendingRestore8812();          // a bar press waiting for the length
     if (typeof paintSeekBar3366 === "function") paintSeekBar3366();
