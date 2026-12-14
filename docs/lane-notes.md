@@ -930,3 +930,22 @@ properties and 12 functions that feed T(). The 42 workbench paragraphs are read 
 to T() as a variable, which is why the property guard rather than a call-site scan is what covers them:
 
 a call-site scan sees `T(el.dataset.ws)` and nothing to check.
+
+Round 9599 widened the table guard (round 9581) without finding a hole.
+
+The guard read only `.forEach(function (name)` and skipped every other callback shape. This file walks pair
+tables with `.map(function (name)` in three places, so those were outside the guard's sight. It now reads
+forEach and map, with function and arrow callbacks, and the callback body is still bounded at the next table on
+the same line so one table's T() cannot be read as another's.
+
+Nothing changed in the product: 186 tables and 2849 labels before and after, every label with a row. The proof
+that the widening does what it claims is a mutation test on a copy of the page - a `.map` table carrying one
+untranslated label. The old guard passes that copy; the widened guard fails it and names the label.
+
+What the index family looks like from the end: 3375 labels handed to T() from inline pair tables (forEach and
+map), 0 without a row; the named-list producers (NAMES, names, labels, TIPS, LOOKS, PALS534, POS, FONTS359,
+SUB_SIZES and the local `actions` list behind the practice panel's Try again line) hand T() only machine values
+(element ids, css filters, hex colours, note names) or sentences that already have rows. A guard over those
+lists needs scope-aware reading, because NAMES and names are each defined several times in different functions
+with different element types; a name-only scan would report false gaps. That is the next piece of coverage, not
+a translation gap.

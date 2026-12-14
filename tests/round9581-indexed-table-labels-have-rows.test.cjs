@@ -7,6 +7,10 @@
    actually iterates, takes the element the callback hands to T(), and requires a row for it. Nothing is copied, so
    a label added to a table, or a table rewritten, is caught without editing this file.
 
+   Round 9599: the first version read only `.forEach(function (name)` and skipped every other callback shape, so the
+   tables built with `.map(function (name)` were never checked. It now reads forEach and map, and function and arrow
+   callbacks. No label was missing when this widened; the guard is wider so the next table cannot slip past it.
+
    It also checks that the element handed to T() is a sentence, not a key. A table that passes T() an id (an
    element id, a mode word like "undo") would otherwise look like a missing translation, and the honest report is
    that the producer is wrong, not that the table needs a row for a machine name.
@@ -55,7 +59,8 @@ function splitTop(text, sep) {
 }
 
 const LITERAL = /^\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*$/;
-const TABLE = /(\[\s*\[[\s\S]*?\]\s*\])\s*\.forEach\(\s*function\s*\(\s*([A-Za-z_$][\w$]*)\s*\)/g;
+// forEach and map, function and arrow callbacks: every shape this file uses to walk a pair table.
+const TABLE = /(\[\s*\[[\s\S]*?\]\s*\])\s*\.\s*(?:forEach|map)\s*\(\s*(?:function\s*\(\s*([A-Za-z_$][\w$]*)\s*\)|\(\s*([A-Za-z_$][\w$]*)\s*\)\s*=>|([A-Za-z_$][\w$]*)\s*=>)/g;
 const isSentence = (t) => /^[A-Z{]/.test(t) || t.includes(" ");
 
 const lines = src.split("\n");
@@ -65,7 +70,7 @@ const missing = [];
 const notSentences = [];
 for (let n = 0; n < lines.length; n += 1) {
   const line = lines[n];
-  if (!line.includes("forEach(function")) continue;
+  if (!/\.\s*(?:forEach|map)\s*\(/.test(line)) continue;
   const matches = [...line.matchAll(TABLE)];
   matches.forEach((m, i) => {
     // Only the callback's own body: up to the next table on the same line, so a second table's
@@ -73,7 +78,8 @@ for (let n = 0; n < lines.length; n += 1) {
     const from = m.index + m[0].length;
     const to = i + 1 < matches.length ? matches[i + 1].index : line.length;
     const body = line.slice(from, to);
-    const name = m[2];
+    const name = m[2] || m[3] || m[4];
+    if (!name) return;
     const idxs = new Set([...body.matchAll(new RegExp("(?<![\\w$.])T\\s*\\(\\s*" + name + "\\s*\\[\\s*(\\d+)\\s*\\]", "g"))].map((x) => Number(x[1])));
     if (!idxs.size) return;
     tables += 1;
@@ -103,8 +109,8 @@ for (let n = 0; n < lines.length; n += 1) {
   });
 }
 
-if (tables < 150) throw new Error("Round 9581: only " + tables + " iterated pair tables handing a pair element to T() found in " + file + " - the scan is not reading the file it thinks it is");
-if (labels < 2000) throw new Error("Round 9581: only " + labels + " table labels read in " + file + " - the scan is not reading the file it thinks it is");
+if (tables < 180) throw new Error("Round 9581: only " + tables + " iterated pair tables handing a pair element to T() found in " + file + " - the scan is not reading the file it thinks it is");
+if (labels < 2800) throw new Error("Round 9581: only " + labels + " table labels read in " + file + " - the scan is not reading the file it thinks it is");
 
 if (missing.length || notSentences.length) {
   const out = [];
