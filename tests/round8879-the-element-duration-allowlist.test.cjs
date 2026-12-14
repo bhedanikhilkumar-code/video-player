@@ -58,10 +58,8 @@ const ALLOWED = [
     'NOT CONVERTED YET: the same shift-drag practice loop, at the end of the drag; see the entry above'],
   ['var t0 = lo * vid310.duration, t1 = hi * vid310.duration;', 1,
     'NOT CONVERTED YET: the same shift-drag practice loop, where the fractions become Infinity; see the entry above'],
-  ['if (!(vid400.duration > 0) || vid400.readyState < 1) { row400.hidden = true; el400.textContent = ""; return; }', 1,
-    'NOT CONVERTED YET: the Ends at row. Infinity passes "> 0", so the row shows a finishing time computed from Infinity instead of staying hidden. Its own round'],
-  ['var left400 = Math.max(0, (vid400.duration - (vid400.currentTime || 0)) / rate400);', 1,
-    'NOT CONVERTED YET: the same Ends at row, where the countdown is Infinity; see the entry above'],
+  ['var len400 = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(vid400) : ((isFinite(vid400.duration) && vid400.duration > 0) ? vid400.duration : null);', 1,
+    'the Ends at row asks the reader first; the element is only the fallback when the reader is missing'],
   ['if (n) window.__vpLpHistNote505(n, vid505.duration);', 1,
     'the history note passes the length the element has when the metadata arrives; the note refuses a non-finite length itself, and the row is given the learned length by __vpLpHistLen505 (round 8881), so this read is only the case where the element already knows'],
 ];

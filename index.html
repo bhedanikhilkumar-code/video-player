@@ -61240,9 +61240,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     el400.className = "ends-at"; el400.id = "lpEndsAt400";
     row400.appendChild(el400); wrap400.appendChild(row400);
     function paintEnds400() {
-      if (!(vid400.duration > 0) || vid400.readyState < 1) { row400.hidden = true; el400.textContent = ""; return; }
+      // Round 8882: the Ends at row asked the element for the length, and Infinity passes "> 0", so on a file whose
+      // length only the app knows the row filled with a time computed from Infinity - "Invalid Date" - instead of
+      // showing when the file really ends. It asks the published reader now.
+      var len400 = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(vid400) : ((isFinite(vid400.duration) && vid400.duration > 0) ? vid400.duration : null);
+      if (!len400 || vid400.readyState < 1) { row400.hidden = true; el400.textContent = ""; return; }
       var rate400 = vid400.playbackRate > 0 ? vid400.playbackRate : 1;
-      var left400 = Math.max(0, (vid400.duration - (vid400.currentTime || 0)) / rate400);
+      var left400 = Math.max(0, (len400 - (vid400.currentTime || 0)) / rate400);
       el400.textContent = T("Ends at") + " " + doneByClock(new Date(Date.now() + left400 * 1000));
       row400.hidden = false;
     }
