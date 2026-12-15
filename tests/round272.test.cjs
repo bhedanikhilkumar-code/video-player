@@ -6,9 +6,15 @@ const html = require('./page-source.cjs')();
 // Fix 1: Watch stats, Recently removed, channel list and lyrics sync warn when a save fails.
 for (const [fn, key] of [['saveStats', 'STATS_KEY'], ['binSave', 'BIN_KEY'], ['vpChansSave', 'CHANS_KEY']]) {
   const i = html.indexOf('function ' + fn + '()'); assert.ok(i > 0, fn);
-  const line = html.slice(i, html.indexOf('\n', i));
-  assert.ok(line.includes('storageWarn()'), fn + ' must warn on a failed save');
-  assert.ok(!/catch \(e\) \{\} \}$/.test(line), fn + ' must not swallow the error');
+  // Round 9408: this read only the function's first line, which held while all three were one-liners. Round 9405 made
+  // vpChansSave longer - it keeps the bytes of a store it cannot read before writing - so the line check went red while
+  // the app still warned, which tests/round9408-a-refused-channel-save-still-warns proves by making the write fail.
+  // The contract is the warning, not the shape of the line, so the body is read - the same reading round 9324 forced on
+  // the merge helper below.
+  const end = html.indexOf('\n  }', i);
+  const body = html.slice(i, end > i ? end : html.indexOf('\n', i));
+  assert.ok(body.includes('storageWarn()'), fn + ' must warn on a failed save');
+  assert.ok(!/catch \(e\) \{\s*\}/.test(body), fn + ' must not swallow the error');
 }
 // Round 474: lyrSyncSave routes through the round-467 merge helper; the warning contract
 // lives there (the empty catch in the helper was the regression this round fixed).
