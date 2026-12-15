@@ -1005,3 +1005,20 @@ it needed the explicit hand-off.
 Test: `tests/round9192-the-frame-editor-undoes-on-ctrl-z.browser.cjs`. Pins the fresh-capture state, the field negative,
 the undo, and the redo. No app change this round. Not measured: `Ctrl+Y` in this card (the same handler maps it, and
 round 9191 proved the excerpt card's spelling; this card's is left unmeasured and said so).
+
+## 9193. Four documented keys driven on a local file, and the frame editor's Ctrl+Y
+
+The panel promises four things this round drove, each in the state it names, on a 150 s local clip:
+
+- `#sc26` Home / End: Home from 40 s -> 0.00 s; End -> 149.00 s of 150.00 s, which is "a second before the end" as
+  written.
+- `#sc54` Page Up / Page Down: from 30 s, Page Down -> 90.00 s and Page Up -> 30.00 s, a whole minute each way, clamped
+  by the player.
+- `#sc46` Insert "with a file open: next subtitle size": implemented (round 77 in the source, `k === "Insert"` clicking
+  the next `#lpSubSizes .chip`), and it walks the chips 1 -> 2 -> 0 with a subtitle file loaded. Worth naming for the next
+  reader: Insert is the subtitle size key, not an overwrite-mode key, and the panel says so.
+- The frame editor's `Ctrl+Y`, left unmeasured by round 9192: after a label placement and a `Ctrl+Z`, `Ctrl+Y` redoes it,
+  so both redo spellings hold in both editors.
+
+Test: `tests/round9193-the-documented-keys-do-what-they-say.browser.cjs`. Not measured: Insert with no file open (the
+"with a file open" half of the promise), and End's exact offset on a file whose duration is not a whole number of seconds.
