@@ -3,13 +3,14 @@
 // opened. This test stores a speed, reloads, opens a local file, and reads the rate the video actually
 // plays at.
 //
-// What this measures and what it does not: the local half is measured end to end. The remote half cannot be
-// driven from here - the app's message handler ignores anything whose source is not the player iframe, and
-// this harness blocks the external request that would create one - so what is pinned for it is the single
-// getter both paths read (`__vpStoredSpeed9714`), asserted below with the stored value. The getter is the
-// reason the two cannot drift apart again: the local open path and the onReady path both call it instead of
-// reading prefs.speed for themselves.
+// Both halves are measured. The local half end to end: a stored speed, a reload, a local file, and the rate it
+// plays at. The remote half through the fake player (tests/fake-player-iframe.cjs): the same stored speed, a
+// YouTube link, and the command the app actually sends when the player reports it is ready - setPlaybackRate
+// with the stored value. Round 9724 replaced the getter-only assertion this test started with; the getter is
+// still the one source both paths read, and now the player's side is proved by a message rather than by reading
+// that getter.
 const assert = require('node:assert/strict');
+const fake = require('./fake-player-iframe.cjs');
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const setSpeed = (v) => p.evaluate((s) => {
@@ -39,7 +40,19 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const rate = await p.evaluate(() => document.getElementById('lpVideo').playbackRate);
   assert.ok(Math.abs(rate - 1.5) < 0.001, 'a local file opens at the stored speed (got ' + rate + ')');
 
-  // the getter both paths read returns the same value
+  // the player's side: the same stored speed reaches the embedded player when it reports it is ready
+  await fake.install(p);
+  await p.evaluate(() => {
+    const i = document.getElementById('linkInput');
+    i.value = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+    i.dispatchEvent(new Event('input', { bubbles: true }));
+    document.getElementById('loadBtn').click();
+  });
+  const sent = await fake.waitForCommand(p, 'setPlaybackRate', 8000);
+  assert.ok(sent, 'the stored speed is sent to the player');
+  assert.deepEqual(sent.args, [1.5], 'the command carries the stored speed');
+
+  // and the shared getter, so the property that keeps the two paths together is pinned from its own side
   const stored = await p.evaluate(() => (typeof window.__vpStoredSpeed9714 === 'function' ? window.__vpStoredSpeed9714() : 'missing'));
   assert.equal(stored, 1.5, 'one getter owns the speed a newly opened thing starts at');
 
