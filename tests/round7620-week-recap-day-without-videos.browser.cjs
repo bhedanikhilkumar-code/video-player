@@ -23,6 +23,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // Round 7620: the day line counted the history rows only, so a day whose videos were played again
   // later read "Monday, May 10 - 15 min, 0 videos" - a day of watching reported as nothing watched.
   const day10 = out.find((l) => /^Monday, May 10/.test(l));
+  console.log('week recap lines: ' + JSON.stringify(out));
   assert.ok(day10, 'the recap lists the day, got ' + JSON.stringify(out.slice(0, 6)));
   assert.equal(day10, 'Monday, May 10 - 15 min', 'a day with no listed videos shows its time alone, got ' + JSON.stringify(day10));
   assert.ok(!out.some((l) => /\b0 videos\b/.test(l)), 'no day claims nothing was watched while showing a time, got ' + JSON.stringify(out));
