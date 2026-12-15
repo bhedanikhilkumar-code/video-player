@@ -362,6 +362,11 @@ elif [ -f "$STATIC_SUITE" ]; then
     grep -oE "'[^']*\.cjs'" "$TMPD/static.log" | tr -d "'" | grep -v '^scripts/' | sort -u | head -10 | sed 's/^/    /' >&2
     echo "  first failure, in full:" >&2
     awk '/^not ok /{f=1} f' "$TMPD/static.log" | sed -n '1,14p' | sed 's/^/  /' >&2
+    # Round 9171: the static check builds the package, the build strips comments, and the strip needs acorn. A lane that
+    # has never run npm install in its worktree sees a failure that reads like a code bug, so the gate says the command.
+    if grep -q 'the stripper needs the acorn parser' "$TMPD/static.log"; then
+      echo "  this worktree has no devDependencies: run 'npm install' here - acorn parses the strip, playwright runs the --with-load guards" >&2
+    fi
     no "NO - the static checks failed; fix the file named above, or the rule $STATIC_SUITE states about it"
   fi
 else

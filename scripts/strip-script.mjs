@@ -20,9 +20,19 @@ function acorn() {
   try {
     return require('acorn');
   } catch (err) {
-    throw new Error('strip: acorn is not installed, so the strip cannot run. Run `npm install` (it is a devDependency). Nothing was written.');
+    // A lane reads this message, not a stack trace, so it says what is missing, why, and the command that fixes it.
+    throw new Error([
+      'strip: the stripper needs the acorn parser, and this worktree does not have it installed.',
+      '  acorn is a devDependency of this repository (package.json), used by scripts/strip-script.mjs to find the',
+      '  comments it removes. Nothing is wrong with the code.',
+      '  Fix it by running, in this worktree:',
+      '      npm install',
+      '  That also installs playwright, which the --with-load guards need. Nothing was written.'
+    ].join('\n'));
   }
 }
+// The build asks this before it touches anything, so a missing parser costs a message rather than a half-written dist.
+export function checkParser() { acorn(); return true; }
 
 // Every range where a run of spaces or tabs at the start of a line is content, not layout.
 function protectedRanges(ast) {
