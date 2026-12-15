@@ -690,3 +690,30 @@ note rather than a title gives no clue which word matched. There is no highlight
 later, favourites, history) and the note preview, with the query escaped into markup rather than pasted as HTML, and a
 test that searches a word that appears only in a note and reads the markup. That is the next round in this lane, not a
 five-minute change.
+
+## Correction: the match highlighting exists, and my probe was the reason I said it did not
+
+The section above ("What the lane's search, chips and toasts actually do") says nothing in the library list highlights
+the matched word and that there is no highlight helper in the app. That is wrong, and the error is in the instrument, not
+in the app.
+
+The app marks the matched run with a span, `<span class="lshl5558">`, painted by `libHlPaint5558` (round 5558) which
+builds the marked run with `createTextNode` and `textContent` only - no HTML string is ever built from the query. A note
+that is the reason a row matched gets its own line, `.lib-notehit5559` ("Note: ..."), with the matched run marked inside
+it, and the line is only added for the words the title does not already hold (round 5617); tags, channels and playlists
+have the same shape (`.lib-taghit5560`, `.lib-plhit5562`, the channel line). So the parent's requirement - a title match
+marks in the title, a note-only match marks in the note line and not the title - is what the app already does.
+
+My probe looked for `<mark>` and `<b>` and found neither, and I read that as "no highlighting anywhere" without checking
+what element the app uses. Measured properly, with a seeded queue (Alpha clip / Beta song / Gamma film, a note "zebra
+crossing" on Alpha):
+
+- searching "beta": one visible row, `Beta song`, with a marked run `["Beta"]` in its title;
+- searching "zebra" with Include notes off: no visible row; with the chip on: `Alpha clip` visible, note line
+  "Note: zebra crossing" present, marked run `["zebra"]` inside that line;
+- searching "Alpha": the title run is marked and no note line appears, because the title already explains the row;
+- a query of `<img src=x onerror=alert(1)>`: no row, no element created inside any row, no script run.
+
+The lesson is the one this lane keeps relearning from a new side: a probe that looks for one spelling of a feature and
+finds nothing has not shown the feature is absent. Before recording a gap, read what the app actually emits - here, the
+class name in the renderer - rather than what the word for it suggests.
