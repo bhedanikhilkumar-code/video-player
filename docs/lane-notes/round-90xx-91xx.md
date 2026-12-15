@@ -473,3 +473,28 @@ Two things to know before touching this. The strip needs acorn, so it is a devDe
 `npm install` has not run - it does not fall back to a regex. And adding acorn with `npm install --no-save` pruned the
 box's playwright, because neither was in package.json; both are devDependencies now, which is why `npm install` keeps
 them both.
+
+### The site is not wired to the strip yet, and how to tell
+
+The strip is in the build (`npm run build:package` -> `dist/video-player`), and Cloudflare Pages serves the repository
+root instead. Measured at 19:24 on 2026-12-15, after the strip had landed: the live `index.html` is 1,004,366 bytes with
+512 round comments, and the live `app-1.d99ccf3a51.js` is 11,090,408 bytes with 2,610 - both exactly the repository
+files, both unstripped. So the 22% is in the npm tarball and the site still ships 3.0 MB until the Pages project is
+pointed at the artifact.
+
+`scripts/check-live-strip.mjs` answers the question in one command: `node scripts/check-live-strip.mjs` fetches the live
+page and every app script it names, counts the round comments a stripped copy cannot carry, and exits 1 with
+"NOT STRIPPED - the site is serving the repository files" until the deploy is wired. Bytes it prints are decoded; the
+wire carries about a fifth of that with brotli on.
+
+What has to change is in the Cloudflare dashboard, not in this repository: build command `npm run build:package`, build
+output directory `dist/video-player`. The repository has no wrangler.toml and no deploy workflow, so there is nothing
+here to edit - and adding a `pages_build_output_dir` to wrangler.toml while the dashboard's build command may be empty
+would risk deploying an empty directory, which is why it was not done blind.
+
+### One reading of the test sweep that is not a regression
+
+Of 1,835 unit tests run against a stripped tree, 1,703 pass and 132 fail. Every one of the 132 reads the page's source by
+comment markers (`page-source.cjs`, `// ... START`) and every one passes in the repository, where the markers are. They
+test the source, not the artifact: the browser suite guards the shipped bytes. Read the two numbers that way, or the
+sweep looks like a regression it is not.
