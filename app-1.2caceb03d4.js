@@ -33511,16 +33511,24 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       // Round 9202 (w2): five stores the code reads and writes had no name here, so the one card that promises a
       // name showed them as "Other data (vp-...)". They are found by listing the storage keys the code touches
       // rather than by reading this list, which is what tests/round9202 does on every run.
-      "vp-backup-last.v1": "Last backup", "vp-chapters-embedded.v1": "Chapters inside files",
+      "vp-backup-last.v1": "Last backup", "vp-chapters-embedded.v1": "Chapters inside files", "vp-corrupt-": "Recovered copy", "vp-dl-req.v1": "Download request", "vp-storage-probe9063": "Storage check",
       "vp-goal-cheer.v1": "Goal celebration", "vp-remind517.v1": "Reminder report", "vp-sleep-clock.v1": "Sleep timer" };
     // Round 9462 (w2): the same names, for the Manage app storage card, which listed every entry by its raw
     // key - so the one place a person can permanently delete their notes offered a row reading "vp-notes.v1".
-    window.__vpStoreName9462 = function (k) { return Object.prototype.hasOwnProperty.call(NAMES, k) ? NAMES[k] : ""; };
+    // Round 9407: the copies 9388-9405 keep of an unreadable store are named too, so the storage check card and this one
+    // word them the same way instead of calling them unknown data. The bare prefix is the key the source writes, and a
+    // full vp-corrupt-<store> key is one copy of that store.
+    window.__vpStoreName9462 = function (k) {
+      if (typeof k === "string" && k.indexOf("vp-corrupt-") === 0) return "Recovered copy";
+      return Object.prototype.hasOwnProperty.call(NAMES, k) ? NAMES[k] : "";
+    };
   // Round 9196 (w2): round 9195 named the stores on the storage check card and left those names in
   // English, so a Hindi or Gujarati page read "Speed memory" beside "सेटिंग". Every name on that card
   // has its own row now, and tests/round9196 fails on the next name that is added without one.
   Object.assign(TR_MSG, {
     "Speed memory": ["गति मेमरी", "ઝડપ મેમરી"],
+    "Recovered copy": ["बचाई गई कॉपी", "બચાવેલી કૉપી"],
+    "Download request": ["डाउनलोड अनुरोध", "ડાઉનલોડ વિનંતી"],
     "Rotation memory": ["घुमाव मेमरी", "પરિભ્રમણ મેમરી"],
     "Picture memory": ["पिक्चर मेमरी", "પિક્ચર મેમરી"],
     "Zoom memory": ["ज़ूम मेमरी", "ઝૂમ મેમરી"],
@@ -49790,7 +49798,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var nmName9462 = document.createElement("span"); nmName9462.className = "label";
         var nmFriendly9462 = "";
         try { nmFriendly9462 = window.__vpStoreName9462 ? window.__vpStoreName9462(it[0]) : ""; } catch (eName9462) { nmFriendly9462 = ""; }
-        nmName9462.textContent = nmFriendly9462 ? T(nmFriendly9462) : T("Other data");
+        // Round 9407: the copies rounds 9388-9405 keep of a store they could not read arrived here as "Other data" with a
+        // raw key beside them, so the one place a person can see and clear them never said what they were - while the
+        // sentence that made the copy said "A copy was kept." They read as what they are now, with the store they came
+        // from, and the raw key stays in small print for anyone matching a support answer.
+        var nmLabel9462 = nmFriendly9462 ? T(nmFriendly9462) : T("Other data");
+        if (it[0].indexOf("vp-corrupt-") === 0) {
+          var nmInner9407 = "";
+          try { nmInner9407 = window.__vpStoreName9462 ? window.__vpStoreName9462(it[0].slice(11)) : ""; } catch (eIn9407) { nmInner9407 = ""; }
+          nmLabel9462 = T("Recovered copy") + " \u00b7 " + (nmInner9407 ? T(nmInner9407) : T("Other data"));
+        }
+        nmName9462.textContent = nmLabel9462;
         nmName9462.style.cssText = "display:block;min-width:0;overflow-wrap:anywhere";
         var nm = document.createElement("code"); nm.textContent = it[0]; nm.className = "vp-key3391";
         var sz = document.createElement("span"); sz.className = "hint"; sz.textContent = fmtB298(it[1]);
