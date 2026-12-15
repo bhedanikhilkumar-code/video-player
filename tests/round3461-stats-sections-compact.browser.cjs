@@ -64,4 +64,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(hi.chip, 'पूरा व्यू');
   const gu = await seed('gu', true);
   assert.deepEqual(gu.titles, ['કુલ', 'વલણ', 'તમે ક્યારે જુઓ છો', 'લક્ષ્ય'], 'Gujarati section titles, got ' + JSON.stringify(gu.titles));
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS the compact stats sections read in Gujarati as ' + gu.titles.length + ' titles: '
+    + gu.titles.join(' / '));
 });

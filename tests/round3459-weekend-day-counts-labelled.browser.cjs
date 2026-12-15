@@ -19,13 +19,18 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(/\(1 day\)/.test(en.text), 'the single weekend day is counted with its word, got "' + en.text + '"');
   assert.ok(/\(2 days\)/.test(en.text), 'the two weekdays are counted with their word, got "' + en.text + '"');
   assert.ok(!/\(\d+\)/.test(en.text), 'no bare number in brackets is left, got "' + en.text + '"');
+  const texts = [en.text];
   for (const [lang, words] of [['hi', ['(1 दिन)', '(2 दिन)']], ['gu', ['(1 દિવસ)', '(2 દિવસ)']]]) {
     await p.evaluate((s) => {
       localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: s.lang, langPick360: true, lowFxHinted: true }));
     }, { lang });
     await boot();
     const t = await p.evaluate(() => document.getElementById('statsWend').textContent.replace(/\u00a0/g, ' '));
+    texts.push(t);
     words.forEach((w) => assert.ok(t.indexOf(w) !== -1, lang + ' counts carry the word ' + w + ', got "' + t + '"'));
     assert.ok(!/\(\d+\)/.test(t), lang + ' leaves no bare number, got "' + t + '"');
   }
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS the weekend day counts carry their word in ' + texts.length + ' languages, and English reads "'
+    + en.text.trim() + '"');
 });
