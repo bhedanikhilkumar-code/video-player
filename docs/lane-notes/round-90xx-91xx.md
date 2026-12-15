@@ -56,3 +56,33 @@ guarded library toast disappeared: 164 guarded, 165 when the caps were set").
 
 The rule this leaves: when a cap is written from a measurement, the next round that touches it re-measures, and the
 number goes to what the page does, not to what the round hopes the next round will do. Headroom is how 156 happened.
+
+## Round 9134: the toast ratchet counts claims, not neighbours
+
+The ratchet found candidates by looking within two lines of a `saveLib()` call. That is a way to find candidates, not a
+definition of what it is counting: a toast that reports a limit, a refusal or a state change is not claiming the write
+happened - it is the reason the person needs exactly when the write did not happen, so guarding it would hide the only
+explanation they get. Sitting near a save is a heuristic; the claim is the thing.
+
+So the seven sites the old scan called unguarded were classified by reading each toast and the save beside it:
+
+| site | text | verdict |
+| --- | --- | --- |
+| 17655 | "1 video added to queue" / "videos added to queue" | a claim, and already guarded - `if (okDay7454 === false) return;` is a one-line early return, which the check did not know |
+| 17993 | "Picked videos play next." / "Nothing playing from the queue - picked videos moved to the top." | a claim, genuinely unguarded - now waits for the write |
+| 18022 | `toast(msgPL7409)` | a reason: the branch is `else if (!added)`, so what reaches it is "Already in Watch later." or "Watch later is full (50 videos). Remove one first." |
+| 56875 | "Queue loop: starting again from the first video." | a state change: the loop restarted in memory, nothing was saved |
+| 57949, 58547, 58699 | "The queue is full at 50 videos." / "Already in the queue, or the queue is full at 50." | a limit and a refusal, shown when nothing was added |
+
+Two changes follow. The guard test knows the one-line early return (`if (x === false) return;`) as well as the braced
+form, which is why 17655 was on the list at all. And the scan now counts claims: the five reasons are named in a list
+with their quotes and the reason each is one, the cap is 0 unguarded claims, and the count of reasons is asserted at 5
+so the exclusion list cannot grow quietly. The floor stays, at the measured 167 guarded.
+
+Three halves were seen failing on purpose: dropping a guard from a claim fails the cap with the site named ("7457:
+toast(T(\"Will play next\"))"), adding a new unguarded claim beside a save fails it the same way ("57947:
+toast(T(\"Saved the picked order.\"))"), and deleting a guarded site fails the floor ("166 guarded, 167 when the caps
+were set").
+
+The rule this leaves: a detector that finds candidates by proximity is a search, not a definition. Name the ones you
+have read, quote them, and make the list's length an assertion.

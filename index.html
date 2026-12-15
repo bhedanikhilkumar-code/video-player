@@ -17990,7 +17990,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     Array.prototype.splice.apply(lib.queue, [at, 0].concat(sel));
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = at;
-    qPicked = []; resetShuffle(); saveLib(); renderLib();
+    qPicked = []; resetShuffle();
+    // Round 9134: this toast says what happened to the queue ("Picked videos play next.") and never asked whether the
+    // queue was written - a refused write on a full device left the sentence standing over a list that would be gone at
+    // the next open. The toast waits for the result now, and a refusal says so instead of promising the order.
+    var okPickNext9134 = saveLib(); renderLib();
+    if (okPickNext9134 === false) { window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
     toastUndo(cur ? T("Picked videos play next.") : T("Nothing playing from the queue - picked videos moved to the top."), function () { lib.queue = snapQ; qPos = snapP; qAfter = sa; qPicked = snapSel; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
   });
   if ($("qPickLaterBtn")) $("qPickLaterBtn").addEventListener("click", function () {

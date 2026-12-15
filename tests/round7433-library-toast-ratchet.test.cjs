@@ -15,10 +15,31 @@ const TOK = /toastUndo\(|toast\(/;
 function guardAt(lines, lineIdx, at, line) {
   if (line.slice(0, at).indexOf('!== false) ') >= 0) return true;
   const above = lines.slice(Math.max(0, lineIdx - 8), lineIdx).join('\n');
-  return /=== false\) \{/.test(above) && /return;/.test(above);
+  // Round 9134: the early return comes in two shapes - `if (x === false) { ...; return; }` and the one-liner
+  // `if (x === false) return;`. The second was being read as no guard at all, which is how a guarded site appeared in
+  // this file's unguarded list.
+  return /=== false\)/.test(above) && /return;/.test(above);
 }
 let sites = 0, guarded = 0;
 const unguarded = [];
+// Round 9134: sitting within two lines of a saveLib() call makes a toast a candidate, not a claim. A toast that reports
+// a limit, a refusal or a state change is not saying the write happened - it is the reason the person needs precisely
+// when the write did not happen, so guarding it would hide the only explanation they get. These five were classified by
+// reading each site and the save beside it; the quote is the toast's own text. Adding one here is a decision, not a
+// pattern match, and the count below stops the list growing quietly.
+const REASONS = [
+  'T("The queue is full at 50 videos.")',                    // a limit, shown when nothing was added
+  'T("Already in the queue, or the queue is full at 50.")',   // a refusal, shown when nothing was added
+  'T("Already in Watch later.")',                            // a refusal, the else branch of "Saved to Watch later."
+  'T("Watch later is full (50 videos). Remove one first.")',  // a limit, with the step that fixes it
+  'T("Queue loop: starting again from the first video.")',   // a state change: the loop restarted, nothing was saved
+  // This one is a variable, so it is named by its call rather than by its text. Read at its construction: the message is
+  // "Saved to Watch later." only when something was added, and this branch is `else if (!added)`, so what reaches it is
+  // "Already in Watch later." or "Watch later is full (50 videos). Remove one first." - a refusal or a limit, never a
+  // claim that the save happened.
+  'toast(msgPL7409);',
+];
+const reasons = [];
 lines.forEach(function (line, i) {
   const p = line.indexOf('saveLib()');
   if (p < 0) return;
@@ -30,17 +51,21 @@ lines.forEach(function (line, i) {
     const m = text.slice(from).search(TOK);
     if (m < 0) continue;
     const at = from + m;
-    if (guardAt(lines, i + k, at, text)) guarded++; else unguarded.push((i + 1) + ': ' + text.slice(at, at + 60));
+    const near = text.slice(at, at + 200);
+    if (guardAt(lines, i + k, at, text)) guarded++;
+    else if (REASONS.some(function (r) { return near.indexOf(r) >= 0; })) reasons.push((i + 1) + ': ' + text.slice(at, at + 60));
+    else unguarded.push((i + 1) + ': ' + text.slice(at, at + 60));
     break;
   }
 });
 assert.ok(sites > 300, 'expected the library write paths to be present, saw ' + sites);
-assert.ok(unguarded.length <= 7, 'new unguarded library toast(s): ' + unguarded.slice(0, 8).join(' | '));
+assert.ok(unguarded.length <= 0, 'new unguarded library toast(s): ' + unguarded.slice(0, 8).join(' | '));
 // Round 9133: the caps above had decayed into no-ops - the page does 7, and the file still allowed 156, then 148, then
 // 137, 120, 108, 94, 83, 71, 54, 34, 26, 17 and 12, one per round, none of them re-measured. A cap with headroom is a
 // comment. They are all 7 now, the number this page does, and the floor below stops the other half going quiet: a
 // guarded site that loses its toast entirely would otherwise take its own guard with it and no cap would move.
-assert.ok(guarded >= 165, 'a guarded library toast disappeared: ' + guarded + ' guarded, 165 when the caps were set');
+assert.ok(guarded >= 167, 'a guarded library toast disappeared: ' + guarded + ' guarded, 167 when the caps were set');
+assert.equal(reasons.length, 5, 'the classified reasons are the five this file names: ' + JSON.stringify(reasons));
 const fixed = [
   'toastUndo(T("Removed from Continue watching")',
   // The source carries the escape as text, so the claim needs the backslash doubled to match it rather than to
@@ -58,11 +83,11 @@ fixed.forEach(function (claim) {
     assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'claim lost its guard: ' + claim + ' | ' + line.trim().slice(0, 80));
   });
 });
-console.log('round7433 ok: ' + unguarded.length + ' library toasts still unchecked (cap 7), the five fixed claims stay guarded');
+console.log('round7433 ok: ' + unguarded.length + ' library toasts still unchecked (cap 0), the five fixed claims stay guarded');
 
 // Round 7434: the cap tightens with each batch, and the claims fixed in that batch join the
 // guarded list. Kept as an addition so the earlier round's assertions stay exactly as merged.
-assert.ok(unguarded.length <= 7, 'round 7434: unguarded library toasts over the 148 cap: ' + unguarded.slice(0, 8).join(' | '));
+assert.ok(unguarded.length <= 0, 'round 7434: unguarded library toasts over the 148 cap: ' + unguarded.slice(0, 8).join(' | '));
 [
   'toastUndo(T("Removed from Watch later."), function () { lib.later = snapLat;',
   'toastUndo(T("Removed from favourites"), function () { lib.favs = snapFv;',
@@ -78,10 +103,10 @@ assert.ok(unguarded.length <= 7, 'round 7434: unguarded library toasts over the 
     assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7434: claim lost its guard: ' + claim);
   });
 });
-console.log('round 7434 ok: ' + unguarded.length + ' library toasts still unchecked (cap 7) and the six new claims stay guarded');
+console.log('round 7434 ok: ' + unguarded.length + ' library toasts still unchecked (cap 0) and the six new claims stay guarded');
 
 // Round 7435: the queue chips and the sort chips. Same ratchet, one batch further.
-assert.ok(unguarded.length <= 7, 'round 7435: unguarded library toasts over the 137 cap: ' + unguarded.slice(0, 8).join(' | '));
+assert.ok(unguarded.length <= 0, 'round 7435: unguarded library toasts over the 137 cap: ' + unguarded.slice(0, 8).join(' | '));
 [
   'toastUndo(T("Removed from queue"), function () { lib.queue = snapQ;',
   'toastUndo(dir === 1 ? T("Watch later sorted: A to Z")',
@@ -101,10 +126,10 @@ assert.ok(unguarded.length <= 7, 'round 7435: unguarded library toasts over the 
     assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7435: claim lost its guard: ' + claim);
   });
 });
-console.log('round 7435 ok: ' + unguarded.length + ' library toasts still unchecked (cap 7) and the ten queue/sort claims stay guarded');
+console.log('round 7435 ok: ' + unguarded.length + ' library toasts still unchecked (cap 0) and the ten queue/sort claims stay guarded');
 
 // Round 7436: the pick-list add chips, the shuffle chips and the snooze chips.
-assert.ok(unguarded.length <= 7, 'round 7436: unguarded library toasts over the 120 cap: ' + unguarded.slice(0, 8).join(' | '));
+assert.ok(unguarded.length <= 0, 'round 7436: unguarded library toasts over the 120 cap: ' + unguarded.slice(0, 8).join(' | '));
 [
   'toastUndo(add.length === 1 ? T("1 video added to the queue")',
   'toastUndo(T("Playing Watch later in shuffled order: ")',
@@ -122,10 +147,10 @@ assert.ok(unguarded.length <= 7, 'round 7436: unguarded library toasts over the 
     assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7436: claim lost its guard: ' + claim);
   });
 });
-console.log('round 7436 ok: ' + unguarded.length + ' library toasts still unchecked (cap 7) and the pick-list/shuffle/snooze claims stay guarded');
+console.log('round 7436 ok: ' + unguarded.length + ' library toasts still unchecked (cap 0) and the pick-list/shuffle/snooze claims stay guarded');
 
 // Round 7437: the next-up chips, the queue move chips and the history/Continue watching clears.
-assert.ok(unguarded.length <= 7, 'round 7437: unguarded library toasts over the 108 cap: ' + unguarded.slice(0, 8).join(' | '));
+assert.ok(unguarded.length <= 0, 'round 7437: unguarded library toasts over the 108 cap: ' + unguarded.slice(0, 8).join(' | '));
 [
   'toast(T("Next up from the channel")',
   'toast(T("Next up from playlist")',
@@ -147,10 +172,10 @@ assert.ok(unguarded.length <= 7, 'round 7437: unguarded library toasts over the 
     assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7437: claim lost its guard: ' + claim);
   });
 });
-console.log('round 7437 ok: ' + unguarded.length + ' library toasts still unchecked (cap 7) and the next-up/move/clear claims stay guarded');
+console.log('round 7437 ok: ' + unguarded.length + ' library toasts still unchecked (cap 0) and the next-up/move/clear claims stay guarded');
 
 // Round 7438: the clean-up chips, the archive shelf and the queue trims.
-assert.ok(unguarded.length <= 7, 'round 7438: unguarded library toasts over the 94 cap: ' + unguarded.slice(0, 8).join(' | '));
+assert.ok(unguarded.length <= 0, 'round 7438: unguarded library toasts over the 94 cap: ' + unguarded.slice(0, 8).join(' | '));
 [
   'toastUndo(nW === 1 ? T("1 watched video removed")',
   'toastUndo(nOld === 1 ? T("1 old video removed")',
@@ -172,10 +197,10 @@ assert.ok(unguarded.length <= 7, 'round 7438: unguarded library toasts over the 
     assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7438: claim lost its guard: ' + claim);
   });
 });
-console.log('round 7438 ok: ' + unguarded.length + ' library toasts still unchecked (cap 7) and the clean-up/archive claims stay guarded');
+console.log('round 7438 ok: ' + unguarded.length + ' library toasts still unchecked (cap 0) and the clean-up/archive claims stay guarded');
 
 // Round 7439: the rating and play-count sorts, the playlist mark chips and the history clean-ups.
-assert.ok(unguarded.length <= 7, 'round 7439: unguarded library toasts over the 83 cap: ' + unguarded.slice(0, 8).join(' | '));
+assert.ok(unguarded.length <= 0, 'round 7439: unguarded library toasts over the 83 cap: ' + unguarded.slice(0, 8).join(' | '));
 [
   'toastUndo(dir === -1 ? T("Favourites sorted: best rated first")',
   'toastUndo(dir === -1 ? T("Recently watched sorted: best rated first")',
@@ -196,10 +221,10 @@ assert.ok(unguarded.length <= 7, 'round 7439: unguarded library toasts over the 
     assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7439: claim lost its guard: ' + claim);
   });
 });
-console.log('round 7439 ok: ' + unguarded.length + ' library toasts still unchecked (cap 7) and the sort/mark/history claims stay guarded');
+console.log('round 7439 ok: ' + unguarded.length + ' library toasts still unchecked (cap 0) and the sort/mark/history claims stay guarded');
 
 // Round 7440: the smart-list chips, the clean-up sweeps and the shuffled-play chips.
-assert.ok(unguarded.length <= 7, 'round 7440: unguarded library toasts over the 71 cap: ' + unguarded.slice(0, 8).join(' | '));
+assert.ok(unguarded.length <= 0, 'round 7440: unguarded library toasts over the 71 cap: ' + unguarded.slice(0, 8).join(' | '));
 [
   'toastUndo(T("Upcoming videos mixed")',
   'toastUndo(T("Removed from Watch later") + " " + gr.rows.length',
@@ -223,10 +248,10 @@ assert.ok(unguarded.length <= 7, 'round 7440: unguarded library toasts over the 
     assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7440: claim lost its guard: ' + claim);
   });
 });
-console.log('round 7440 ok: ' + unguarded.length + ' library toasts still unchecked (cap 7) and the smart-list/clean-up/shuffle claims stay guarded');
+console.log('round 7440 ok: ' + unguarded.length + ' library toasts still unchecked (cap 0) and the smart-list/clean-up/shuffle claims stay guarded');
 
 // Round 7442: the remaining pick-list add chips and the restore/park chips.
-assert.ok(unguarded.length <= 7, 'round 7442: unguarded library toasts over the 54 cap: ' + unguarded.slice(0, 8).join(' | '));
+assert.ok(unguarded.length <= 0, 'round 7442: unguarded library toasts over the 54 cap: ' + unguarded.slice(0, 8).join(' | '));
 [
   'toastUndo((add.length === 1 ? T("1 video added to the queue")',
   'toastUndo((add358.length === 1 ? "1 " + T("video saved to Watch later")',
@@ -248,10 +273,10 @@ assert.ok(unguarded.length <= 7, 'round 7442: unguarded library toasts over the 
     assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7442: claim lost its guard: ' + claim);
   });
 });
-console.log('round 7442 ok: ' + unguarded.length + ' library toasts still unchecked (cap 7) and the pick-list/restore claims stay guarded');
+console.log('round 7442 ok: ' + unguarded.length + ' library toasts still unchecked (cap 0) and the pick-list/restore claims stay guarded');
 
 // Round 7443: the queue card, bin and snooze chips.
-assert.ok(unguarded.length <= 7, 'round 7443: unguarded library toasts over the 34 cap: ' + unguarded.slice(0, 8).join(' | '));
+assert.ok(unguarded.length <= 0, 'round 7443: unguarded library toasts over the 34 cap: ' + unguarded.slice(0, 8).join(' | '));
 [
   'toastUndo(T("Queue replaced with the shuffled playlist")',
   'toast(T("Back in Watch later"));',
@@ -279,10 +304,10 @@ assert.ok(unguarded.length <= 7, 'round 7443: unguarded library toasts over the 
     assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7443: claim lost its guard: ' + claim);
   });
 });
-console.log('round 7443 ok: ' + unguarded.length + ' library toasts still unchecked (cap 7) and the queue/bin/snooze claims stay guarded');
+console.log('round 7443 ok: ' + unguarded.length + ' library toasts still unchecked (cap 0) and the queue/bin/snooze claims stay guarded');
 
 // Round 7444: the smart-list, calendar and pick-bar chips (single-line handlers).
-assert.ok(unguarded.length <= 7, 'round 7444: unguarded library toasts over the 26 cap: ' + unguarded.slice(0, 8).join(' | '));
+assert.ok(unguarded.length <= 0, 'round 7444: unguarded library toasts over the 26 cap: ' + unguarded.slice(0, 8).join(' | '));
 [
   "toastUndo(T('Mix replaced the queue:')",
   "toastUndo(T('Tag replaced the queue:')",
@@ -299,14 +324,14 @@ assert.ok(unguarded.length <= 7, 'round 7444: unguarded library toasts over the 
     assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7444: claim lost its guard: ' + claim);
   });
 });
-console.log('round 7444 ok: ' + unguarded.length + ' library toasts still unchecked (cap 7) and the smart-list/calendar claims stay guarded');
+console.log('round 7444 ok: ' + unguarded.length + ' library toasts still unchecked (cap 0) and the smart-list/calendar claims stay guarded');
 
 // Round 7445: the clear buttons, the history row remove, the paste-a-list add and the two
 // play-count sorts. What stays above the cap is deliberate: the toasts left are failure or
 // duplicate messages ("The queue is full at 50", "Already in the queue", "Some stayed
 // archived - Watch later is full") which must keep firing when the write fails, plus a few
 // playback notes that make no save claim ("Queue loop: starting again from the first video").
-assert.ok(unguarded.length <= 7, 'round 7445: unguarded library toasts over the 17 cap: ' + unguarded.slice(0, 8).join(' | '));
+assert.ok(unguarded.length <= 0, 'round 7445: unguarded library toasts over the 17 cap: ' + unguarded.slice(0, 8).join(' | '));
 [
   'toastUndo(T("Watch later list cleared")',
   'toastUndo(T("Queue cleared")',
@@ -324,9 +349,9 @@ assert.ok(unguarded.length <= 7, 'round 7445: unguarded library toasts over the 
     assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7445: claim lost its guard: ' + claim);
   });
 });
-console.log('round 7445 ok: ' + unguarded.length + ' library toasts still unchecked (cap 7), all of them failure or duplicate messages');
+console.log('round 7445 ok: ' + unguarded.length + ' library toasts still unchecked (cap 0), all of them failure or duplicate messages');
 
 // Round 7453: the five pick-bar "Added to the queue (n)" success branches are guarded now, so the
 // cap tightens by five.
-assert.ok(unguarded.length <= 7, 'round 7453: unguarded library toasts over the 12 cap: ' + unguarded.slice(0, 8).join(' | '));
-console.log('round 7453 ok: ' + unguarded.length + ' library toasts still unchecked (cap 7), all of them failure or duplicate messages');
+assert.ok(unguarded.length <= 0, 'round 7453: unguarded library toasts over the 12 cap: ' + unguarded.slice(0, 8).join(' | '));
+console.log('round 7453 ok: ' + unguarded.length + ' library toasts still unchecked (cap 0), all of them failure or duplicate messages');
