@@ -612,3 +612,23 @@ stayed put would fail. Proved red by removing the cache clear: fails "the row na
 
 The general shape, worth remembering in this module: `msg.dataset.for` is the row's cache key, and anything that changes
 what the sentence should say has to invalidate it. Two of three controls on this row did; the third was the bug.
+
+## Round 9758: the settings that paint outside their own row now survive a reload on paper
+
+Four settings in my lane change something other than their own row: "Easier reading" and "High contrast" put a class on
+the page that the caption line reads, "Subtitles on top" places the overlay, "Own subtitle size" sets its type. Each is
+stored, so each needs a paint that runs at boot. That half is what a click-through audit never reaches, and it had no
+test.
+
+`round9758-settings-that-paint-outside-their-row-survive-a-reload` turns all four on, reloads, loads a subtitle file, and
+reads the caption line's computed line-height, background, top offset and font size - then turns them off, reloads again,
+and checks the defaults come back. Measured before writing it: line-height 27px to 38px, background to solid black, top
+7%, size 20px to 26px, all held across the reload, and all four controls read their stored state.
+
+Proved red twice. First by disabling the easier-reading class in `applyA11y` (fails "easier reading applies on the click",
+which is the same function doing double duty), then by removing the module's boot `applyA11y()` call alone, which fails
+"easier reading is applied by the boot paint" - the assertion this round exists for.
+
+One thing the first version got wrong and the test now states: the size button cycles medium -> large -> small, not
+medium -> small. My assertion assumed the other order and failed on the app's real cycle, which is the right way for a
+test to learn a cycle.
