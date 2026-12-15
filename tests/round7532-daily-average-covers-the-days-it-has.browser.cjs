@@ -24,6 +24,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // today span, so both halves of the division come from the same window and multiply back to the
   // total line above.
   const old = await run(ago(200));
+  console.log('200-day-old install average line: "' + old + '"');
   const dayCount = Number((/·\s*(\d+)\s*days?/.exec(old) || [])[1]);
   assert.ok(dayCount > 0, 'the line names the days it divides by, got ' + JSON.stringify(old));
   assert.equal(dayCount, 201, 'the day count runs from the first tracked day to today, got ' + JSON.stringify(old));
@@ -33,6 +34,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   // A fresh install keeps the old answer: the span still runs from the first tracked day.
   const fresh = await run(ago(8));
+  console.log('nine-day-old install average line: "' + fresh + '"');
   const freshDays = Number((/·\s*(\d+)\s*days?/.exec(fresh) || [])[1]);
   assert.equal(freshDays, 9, 'a first day inside the kept window still spans first day to today, got ' + JSON.stringify(fresh));
   const freshMins = toMin(fresh);
