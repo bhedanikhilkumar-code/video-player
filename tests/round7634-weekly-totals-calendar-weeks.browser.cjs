@@ -22,6 +22,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   // Round 7634: the eight weeks are calendar weeks, and two days of watching in two different weeks
   // are two days - the card drew nothing at all and said there was not enough watching.
+  console.log('weekly card: hidden=' + out.hidden + ' | aria "' + out.aria + '" | tooltips ' + JSON.stringify(out.titles) + ' | main "' + out.main + '"');
   assert.equal(out.hidden, false, 'the card draws its weeks, got ' + JSON.stringify(out.main));
   assert.ok(!/Not enough watching/.test(out.main), 'two watched days are enough, got ' + JSON.stringify(out.main));
   assert.ok(/Mar 8 15 min/.test(out.aria), 'the week of the 8th holds the 13th, got ' + JSON.stringify(out.aria));

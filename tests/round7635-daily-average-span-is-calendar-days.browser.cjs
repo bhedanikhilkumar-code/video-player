@@ -24,6 +24,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // calendar days - 1 March to 15 March is fifteen of them whatever the clocks did.
   // Round 8544 names the date the span starts from ("15 days since Mar 1, 2027"), so the span is no longer
   // a bare count; the count is still fifteen calendar days, which is what this test is about.
+  console.log('daily average line: "' + out + '"');
   assert.match(out, /^Daily average: \d+ min \u00b7 15 days since Mar 1, 2027$/, 'the span is fifteen calendar days, got ' + JSON.stringify(out));
   assert.ok(!/14 days/.test(out), 'and not fourteen, got ' + JSON.stringify(out));
 });
