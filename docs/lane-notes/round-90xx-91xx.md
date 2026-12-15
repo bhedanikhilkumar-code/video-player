@@ -151,3 +151,22 @@ Two smaller things worth keeping:
 Three halves were seen failing on purpose: removing the picker's click handler fails "Enter on the picker reaches the
 file input"; a focus stop with no size fails "no stop on the keyboard path was invisible" ([{"id":"mutation9144",
 "tag":"span","visible":false}]); and the speed assertion is live, failing against 2 instead of 1.5 ("1 -> 1.5").
+
+## Round 9145: a finished batch says so when its card is shut
+
+The downloader's result sentence lives inside the downloader card. Two downloads completing behind a collapsed card:
+the line read "2 downloads finished." with the card still shut, the line out of the accessibility tree and off screen,
+no toast, and nothing else on the page saying a word. That is the third of the three outcomes - not "the card opens",
+not "a region announces it", but "a line nobody can see changed", and it is the one a person cannot recover from
+without opening the card and noticing.
+
+The queue now says the same sentence as a note when the card is shut, using the text the line already holds so the two
+cannot drift, and stays quiet when the card is open so one result is not announced twice. It also stays quiet while the
+page is hidden, where the existing background alert already covers it.
+
+The test lesson is worth more than the fix. My first version of the test passed on the broken app: the fake server
+answered "done" immediately, so the batch finished before the card could be shut, and the assertion "the note is empty
+when the card is open" was satisfied by a batch that had never run behind a shut card. The premise assertion caught it
+only after I made the server slow enough that the batch was still running when the card closed - the first poll reports
+progress and only the second finishes the task. A test whose scenario can complete before the condition under test
+begins is a test that passes for the wrong reason, and the only defence is asserting the premise, not just the result.
