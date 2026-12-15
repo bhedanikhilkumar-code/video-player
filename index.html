@@ -6278,7 +6278,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
   }
   window.toast = toast;
-  try { toastBuild(); } catch (e) {}
+  // Round 9348: this call sat in the parse, and building the live region there cost every visitor 1.7 seconds.
+  // Measured on an empty library, three cold runs each: 3633 ms before round 9140 built the region at load, 5396 ms
+  // after it, 3817 ms with the same build moved past the parse. The region is built at DOMContentLoaded instead -
+  // still empty, still before any note a person can cause - and toast() keeps its own lazy build as the fallback.
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", function () { try { toastBuild(); } catch (e) {} }); }
+  else { try { toastBuild(); } catch (e) {} }
   // Round 9064 (w7): a note that reports a failure the person has to know about takes the line at once,
   // ahead of whatever hint is showing. A failure that lands eight or twelve seconds after the tap reads as
   // a different event, and by then the person has walked away from the thing that failed. A hint is not a
