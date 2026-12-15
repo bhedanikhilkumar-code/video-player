@@ -1085,3 +1085,21 @@ breaking: a scratch file with the old two-line shape is flagged, and removing it
 
 Also taken from Main: `git branch -f "$BR" HEAD` exits 128 when BR is the checked-out branch. The landing script uses
 `git update-ref "refs/heads/$BR" "$(git rev-parse HEAD)"` followed by an assertion, which is right in both shapes.
+
+## Round 9785 - the two manual tools read the whole page, and what the sweep's numbers mean
+
+`check-markers.mjs` defaulted to `index.html` and, after the extraction, printed
+`SKIP: cannot read app-*.js at HEAD~3 or HEAD (no git history for it)` - a tool that had stopped checking the only file that
+changes. A hashed name changes on every edit, so comparing one file by name can never work: it compares the markers across
+the set of files the page loads at each ref now, and prints `PASS: all 3966 round markers in HEAD~2 are still in HEAD`.
+`MARKER_FILE` still targets one file when that is what a lane wants.
+
+`plural-sweep.py` read `index.html` alone and found 3 candidates there against 49 in the script. It sweeps every `app-*.js`
+and `index.html` now and names the file with each candidate: 56 today.
+
+What the 56 are: mostly false positives, and that is worth writing down before anyone treats the number as a work list. The
+sweep is a candidate finder, not an assertion - it looks for a plural noun inside a `T()` literal that is concatenated to
+something, and most hits are labels ("Copy as chapters", "Find dead videos") or sentences whose count is a fixed cap ("A
+playlist holds up to 50 videos"). A first pass over the first dozen found one genuine defect:
+`T("A playlist holds up to 50 videos - the other ") + over233 + " " + T("were left out.")` reads "the other 1 were left
+out" when a search matches 51 videos. That is a round of its own, and it is next.
