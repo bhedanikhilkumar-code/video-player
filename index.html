@@ -64110,6 +64110,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Lyrics added.": ["बोल जुड़े.", "બોલ ઉમેરાયા."],
     "Lyrics kept - this video already has them.": ["बोल रखे गए - इस वीडियो के पहले से हैं.", "બોલ રાખ્યા - આ વીડિયોના પહેલેથી છે."],
     "Passport imported.": ["पासपोर्ट आ गया.", "પાસપોર્ટ આવ્યો."],
+    "Remembered settings could not be saved - browser storage is full or blocked.": ["याद रखी सेटिंग्स सेव नहीं हो सकीं - ब्राउज़र स्टोरेज भरी या बंद है.", "યાદ રાખેલી સેટિંગ્સ સેવ થઈ શકી નથી - બ્રાઉઝર સ્ટોરેજ ભરેલી કે બંધ છે."],
     "Nothing new in this passport - everything in it is already here.": ["इस पासपोर्ट में कुछ नया नहीं - जो है वह सब पहले से यहां है.", "આ પાસપોર્ટમાં કંઈ નવું નથી - જે છે તે બધું પહેલેથી અહીં છે."]
   });
   (function () {
@@ -64427,7 +64428,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
           if (typeof d.memory.outro === "number" && isFinite(d.memory.outro) && d.memory.outro >= 1) mv.outro = Math.floor(d.memory.outro);
           if (Object.keys(mv).length) {
             if (vmem[id]) parts.push(T("Remembered settings kept - this video already has its own."));
-            else { vmem[id] = mv; vmem[id].ts = Date.now(); vmemSave(); parts.push(T("Remembered settings added.")); added++; }
+            else {
+              vmem[id] = mv; vmem[id].ts = Date.now();
+              // Round 9347: this said "Remembered settings added." whatever the write did - the store refused, the
+              // memory took back what it held (9344), and the line still claimed the settings were here.
+              if (vmemSave() === false) parts.push(T("Remembered settings could not be saved - browser storage is full or blocked."));
+              else { parts.push(T("Remembered settings added.")); added++; }
+            }
           }
         }
         if (typeof d.lyrics === "string" && d.lyrics.trim()) {
