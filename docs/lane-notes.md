@@ -18,7 +18,8 @@ row to this table; do not append to another lane's file, and do not rewrite what
 | [round-90xx-91xx.md](lane-notes/round-90xx-91xx.md) | 1 | The finder lane: the Search-everything box, its filter, sorting, match highlighting and rows. |
 | [w6.md](lane-notes/w6.md) | 1 | One section from the hang lane. |
 | [w8.md](lane-notes/w8.md) | 2 | Fetching main in this box, and measuring a surface after it has stopped moving. |
+| [w4.md](lane-notes/w4.md) | 1 | The player's visual design and accessibility: focus, contrast, tap targets, and the sweeps that measure them. |
 
-148 sections in all. The split was made by blaming each heading, following it to the merge commit that brought it
+149 sections in all. The split was made by blaming each heading, following it to the merge commit that brought it
 in, and reading the branch name off that pull request - so a section sits in the file its own branch names, not in
 the file its subject suggests. `git log` on any moved section recovers the same answer.

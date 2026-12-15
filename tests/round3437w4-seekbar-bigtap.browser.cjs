@@ -3,6 +3,9 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
 // Round 3437: under "Big tap" every slider in the local card grows from 38px to 80px, but the seek bar - the
 // control that card exists for - stayed an 8px strip, so the mode that is meant to make things easy to hit
 // left the hardest one alone. It keeps its thin look at normal size and gets a real target in big tap.
+// Round 8443 (worker 4): the target is no longer a mode. The bar is 24px tall at normal size as well, because the
+// pointerdown that seeks is on the bar itself and 24x24 is the WCAG 2.5.8 floor for everybody; the painted track is
+// still the same 8px strip in the middle. Big tap still grows the sliders beside it, and this file still proves it.
 await p.setViewportSize({width:390,height:844});
 await p.setInputFiles('#lpFile',fx.clip('long.mp4', 20));
 await p.waitForTimeout(1800);
@@ -14,7 +17,7 @@ const m=()=>p.evaluate(()=>{
   on:document.documentElement.classList.contains('big-tap')};});
 const off=await m();
 assert.equal(off.on,false,'Big tap starts off');
-assert.equal(off.barH,8,'the bar keeps its thin look at normal size ('+off.barH+'px)');
+assert.equal(off.barH,24,'the bar is a real target at normal size too, not only under Big tap ('+off.barH+'px)');
 const tap=await p.$('#a11yTap');
 assert.ok(tap,'the Big tap toggle is in the page');
 await tap.evaluate(e=>{if(!e.checked)e.click();});
@@ -41,5 +44,5 @@ await p.waitForTimeout(700);
 const t=await p.evaluate(()=>+document.getElementById('lpVideo').currentTime.toFixed(2));
 assert.ok(t>9&&t<16,'a tap near the top edge seeks to the middle of the file ('+t+'s of 25s)');
 assert.deepEqual(errors,[]);
-console.log('PASS Under Big tap the seek bar goes from '+off.barH+'px to '+on.barH+'px, its edges are hittable, and a tap there seeks ('+t+'s)');
+console.log('PASS the seek bar is '+off.barH+'px at normal size and '+on.barH+'px under Big tap, its edges are hittable, and a tap there seeks ('+t+'s)');
 });

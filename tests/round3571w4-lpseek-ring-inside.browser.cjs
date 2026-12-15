@@ -2,7 +2,10 @@
    that is itself teal - a ring the colour of what is behind it is not an indicator. Drawn outside the bar it
    lands on the video (measured: ring, companion and background all 251,0,0), so the bar grows and the ring
    goes inside its own background: 3px ring + 1px companion + 8px waveform + 1px companion + 3px ring = 16px,
-   18px in high contrast. The waveform keeps all 8px in every mode. Measured column by column from pixels. */
+   18px in high contrast. The waveform keeps all 8px in every mode. Measured column by column from pixels.
+   Round 8443 (worker 4): the bar is 24px in every mode now, because the slider is also the target a thumb has to
+   hit and 24x24 is the WCAG 2.5.8 floor, so the ring and the 8px track both live inside a 24px box with 8px
+   between the ring and the track. The measured rows below follow the box, not the other way round. */
 const zlib = require('zlib');
 const fx = require('./vp-fixtures.cjs');
 function decodePNG(buf){let pos=8,w=0,h=0,ct=6,idat=[];while(pos<buf.length){const len=buf.readUInt32BE(pos);const t=buf.toString('ascii',pos+4,pos+8);const d=buf.slice(pos+8,pos+8+len);if(t==='IHDR'){w=d.readUInt32BE(0);h=d.readUInt32BE(4);ct=d[9];}else if(t==='IDAT')idat.push(d);else if(t==='IEND')break;pos+=12+len;}const raw=zlib.inflateSync(Buffer.concat(idat));const bpp=ct===6?4:3,stride=w*bpp,out=Buffer.alloc(h*stride);let p=0;for(let y=0;y<h;y++){const f=raw[p++],row=raw.slice(p,p+stride);p+=stride;const prev=y>0?out.slice((y-1)*stride,y*stride):Buffer.alloc(stride);const cur=out.slice(y*stride,(y+1)*stride);for(let x=0;x<stride;x++){const a=x>=bpp?cur[x-bpp]:0,b=prev[x],c=x>=bpp?prev[x-bpp]:0;let v=row[x];if(f===1)v=(v+a)&255;else if(f===2)v=(v+b)&255;else if(f===3)v=(v+((a+b)>>1))&255;else if(f===4){const pa=Math.abs(b-c),pb=Math.abs(a-c),pc=Math.abs(a+b-2*c);v=(v+(pa<=pb&&pa<=pc?a:(pb<=pc?b:c)))&255;}cur[x]=v;}}return {w,h,px:(x,y)=>{const i=y*stride+x*bpp;return [out[i],out[i+1],out[i+2]];}};}
@@ -59,6 +62,11 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
       const ring = img.px(x, ringRow), comp = img.px(x, compRow);
       cols.push({ x, ring, comp, r: Math.max(ratio(ring, track), ratio(comp, track)) });
     }
+    // Round 8443 (worker 4): the ring is drawn on the wrapper, and the wrapper is taller than the bar - it also holds
+    // the "ends at" line and the hot-region canvas. Anchored to the wrapper's bottom edge the ring landed 37px under
+    // the bar, around the clock line, while every check below still passed: the rows it sampled were teal and the
+    // contrast it measured was real, just measured somewhere else. The ring's own row is carried out with the results
+    // so the check below can require it to sit inside the bar's box.
     const tealPx = cols.filter(c => isTeal(c.ring)).length;
     const worst = cols.reduce((m, c) => Math.min(m, c.r), 99);
     const thumb = await p.evaluate(() => { const t = document.querySelector('.lp-thumb'); if (!t) return null; const r = t.getBoundingClientRect(); const cs = getComputedStyle(t); return { hidden: t.hidden, display: cs.display, w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.left), bottom: Math.round(r.bottom) }; });
@@ -66,16 +74,17 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
     // lies within the bar's box has to be bubble content, not the bar's own track colour
     let bubbleIntact = null;
     if (thumb && !thumb.hidden && thumb.display !== 'none') { const px = img.px(thumb.x + Math.round(thumb.w / 2), geo.y + 6); bubbleIntact = !near(px, track, 6); }
-    results.push({ mode: prefs.name, geo, ringRow, compRow, columns: cols.length, tealColumns: tealPx, worst: Math.round(worst * 100) / 100, track, thumb, bubbleIntact, sample: cols.slice(0, 2) });
+    results.push({ mode: prefs.name, geo, ringRow, ringOffset: ringRow - geo.y, compRow, columns: cols.length, tealColumns: tealPx, worst: Math.round(worst * 100) / 100, track, thumb, bubbleIntact, sample: cols.slice(0, 2) });
   }
   console.log('RING ' + JSON.stringify(results));
 
   const problems = [];
   for (const r of results) {
-    const hc = r.mode === 'high contrast', big = r.mode === 'bigger targets';
-    const wantH = hc ? 18 : big ? 24 : 16;
-    const wantInset = hc ? 5 : big ? 8 : 4;
+    const hc = r.mode === 'high contrast';
+    const wantH = 24;
+    const wantInset = 8;
     if (r.geo.h !== wantH) problems.push(r.mode + ': the bar is ' + r.geo.h + 'px, expected ' + wantH);
+    if (r.ringOffset < -1 || r.ringOffset > r.geo.h - 1) problems.push(r.mode + ': the ring starts at row ' + r.ringOffset + ' of a ' + r.geo.h + 'px bar - it is drawn on the wrapper, not on the slider');
     if (!hc && r.geo.cvH !== 8) problems.push(r.mode + ': the waveform is ' + r.geo.cvH + 'px, it must keep 8');
     if (!hc && r.geo.cvTop !== wantInset) problems.push(r.mode + ': the waveform starts ' + r.geo.cvTop + 'px in, the ring needs ' + wantInset);
     if (r.geo.fillH !== 8) problems.push(r.mode + ': the fill is ' + r.geo.fillH + 'px tall, it must not run under the ring');
