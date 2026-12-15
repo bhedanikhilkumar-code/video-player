@@ -24,6 +24,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // second. The property this test protects is the agreement, and it is asserted against that rule now:
   // 870 s reads 14 min of 15, 96% and not reached, on the card and on the ring.
   const atGoal = await run(870);
+  console.log('870 s card: "' + atGoal.goal + '" | ring hook: ' + atGoal.hook);
   assert.equal(atGoal.hook, 'function', 'the goal ring view is exposed for this test, got ' + JSON.stringify(atGoal.hook));
   assert.match(atGoal.goal, /14 min \/ 15 min \(96%\)/, 'sanity: 870 s floors to 14 min of 15, so 96%, got ' + JSON.stringify(atGoal.goal));
   assert.doesNotMatch(atGoal.goal, /Goal reached!/, 'and the card does not call it reached, got ' + JSON.stringify(atGoal.goal));
@@ -36,6 +37,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     zero: window.__vpGring7529(0, 15),
     past: window.__vpGring7529(3000, 15),
   }));
+  console.log('ring: under=' + JSON.stringify(v.under) + ' printed=' + JSON.stringify(v.printed) + ' between=' + JSON.stringify(v.between) + ' rounded=' + JSON.stringify(v.rounded) + ' zero=' + JSON.stringify(v.zero) + ' past=' + JSON.stringify(v.past));
   assert.equal(v.under.done, false, 'a day that still prints 14 min must not fill the ring, got ' + JSON.stringify(v.under));
   assert.equal(v.under.pct, 96, 'the ring floors the raw seconds the card reads (866 of 900 is 96%), got ' + JSON.stringify(v.under));
   assert.equal(v.printed.done, false, '870 s is short of the goal and the ring does not call it reached, got ' + JSON.stringify(v.printed));
@@ -50,5 +52,6 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(v.past.p, 1, 'past the goal stays full, got ' + JSON.stringify(v.past));
 
   const under = await run(869);
+  console.log('869 s card: "' + under.goal + '"');
   assert.doesNotMatch(under.goal, /Goal reached!/, 'sanity: 869 s prints 14 min, so the card does not say reached, got ' + JSON.stringify(under.goal));
 });
