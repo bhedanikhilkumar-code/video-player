@@ -968,3 +968,17 @@ either button leaves the focus inside the card for the same reason. Test:
 
 Not measured, and said as such: `Ctrl+Y` for redo (the same handler maps it, the same focus rule now applies, but the
 test drives Ctrl+Shift+Z only); the frame editor's own Ctrl+Z, which this round did not touch.
+
+## 9191. Both spellings of redo, driven on the same fix
+
+The help panel says "Ctrl + Z / Ctrl + Shift + Z: undo / redo ... (Ctrl + Y also redoes there)". Round 9190 fixed the focus
+hand-off that made the redo dead after an undo; this round drives the second spelling on the same surface rather than
+assuming the one line covers it.
+
+State: the excerpt card open on a 20 s clip, the range edited 0-5 -> 0-8 s, then the chain run from the keyboard alone -
+`Ctrl+Z` (0-5), `Ctrl+Shift+Z` (0-8), `Ctrl+Z` (0-5), `Ctrl+Y` (0-8). Every step moves the range and every step leaves
+the focus inside the card, because the handler focuses the opposite button after each action. No app change this round:
+the same focus rule covers `Ctrl+Y`, and the test now asserts it.
+
+Test: `tests/round9190-the-excerpt-editor-undoes-on-ctrl-z.browser.cjs`, extended with the `Ctrl+Y` leg. Green on merged
+main. What is still not measured: the frame editor's own Ctrl+Z, which is the next round.
