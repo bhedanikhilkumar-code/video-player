@@ -51,7 +51,10 @@ const st=()=>p.evaluate(()=>{
     pos:(()=>{try{return JSON.parse(localStorage.getItem('vp-lp-pos.v1')||'{}');}catch(x){return {};}})(),
     errN:window.__errN||0};
 });
-const savedFor=(pos,name)=>Object.keys(pos).filter(k=>k.indexOf(name+'|')===0).map(k=>pos[k])[0];
+// Round 9384: a place is stored with the time of the activity that produced it, so read the number out of
+// either shape - a bare number is what every device held before this round.
+const numOf=e=>typeof e==='number'?e:(e&&typeof e.t==='number'?e.t:undefined);
+const savedFor=(pos,name)=>numOf(Object.keys(pos).filter(k=>k.indexOf(name+'|')===0).map(k=>pos[k])[0]);
 // The input is cleared between disk picks because re-assigning the identical file programmatically does not fire
 // change; a real pick in the dialog does, and that is the action modelled here.
 const repick=async f=>{await p.setInputFiles('#lpFile',[]);await p.waitForTimeout(150);await p.setInputFiles('#lpFile',[f]);};

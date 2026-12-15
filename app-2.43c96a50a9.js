@@ -298,7 +298,7 @@
         try {
           var addr920 = "dl|" + API + s.file, pm920 = JSON.parse(localStorage.getItem("vp-lp-pos.v1") || "{}");
           var rq920 = JSON.parse(localStorage.getItem("vp-dl-req.v1") || "{}"), prev920 = rq920[req920];
-          if (prev920 && pm920[prev920] > 0 && !(pm920[addr920] > 0)) { pm920[addr920] = pm920[prev920]; localStorage.setItem("vp-lp-pos.v1", JSON.stringify(pm920)); }
+          var n920 = function (e) { return typeof e === "number" ? e : (e && typeof e === "object" && typeof e.t === "number" ? e.t : 0); }; if (prev920 && n920(pm920[prev920]) > 0 && !(n920(pm920[addr920]) > 0)) { pm920[addr920] = pm920[prev920]; localStorage.setItem("vp-lp-pos.v1", JSON.stringify(pm920)); }
           // Round 921: this map grew with every request ever downloaded and nothing ever left it. The newest
           // thirty are enough to seed a re-download of anything a person still comes back to; the rest are
           // addresses the server dropped fifteen minutes after their task. Re-adding the key moves it to the end,

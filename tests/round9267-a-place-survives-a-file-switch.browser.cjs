@@ -73,7 +73,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.waitForTimeout(600);
   const afterEnd = await saved();
   assert.ok(!(keyB in afterEnd), 'a file watched to its end gives its place up (' + JSON.stringify(afterEnd) + ')');
-  assert.equal(afterEnd[keyA], 12, 'and it does not take the other file\'s place with it (' + JSON.stringify(afterEnd) + ')');
+  const e9267 = afterEnd[keyA]; const v9267 = typeof e9267 === 'number' ? e9267 : (e9267 && e9267.t);
+  assert.equal(v9267, 12, 'and it does not take the other file\'s place with it (' + JSON.stringify(afterEnd) + ')');
 
   console.log('PASS a saved place survives a switch to another file, still resumes, and a finished file still gives its place up');
 });

@@ -21,6 +21,7 @@ const DEVICE_ONLY = {
   'vp-sleep-clock.v1': 'the clock face of the countdown armed right now',
   'vp-dlim-grant.v1': 'today\'s daily-limit grant, which is about this day on this device',
   'vp-backup-last.v1': 'when this device last made a backup',
+  'vp-clear-restore.v1': 'the restore point for the last bulk clear - a transient undo, not data to carry to another device',
   'vp-errlog.v1': 'diagnostics from this device\'s sessions',
   'vp-dl-url': 'the last download link, offered as a shortcut on this device',
   'vp-greet296.v1': 'whether today\'s greeting has been shown',

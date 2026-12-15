@@ -63107,7 +63107,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       Object.keys(hist).forEach(function (k) { if (!hist[k] || typeof hist[k] !== "object") delete hist[k]; });
       Object.keys(pos).reverse().forEach(function (k) {
         if (items.length >= 4) return;
-        var name = k.split("|")[0], secs = Number(pos[k]);
+        // Round 9384: a place is stored with the time of the activity that produced it now, so the shelf reads the
+        // number out of either shape - a bare number is what every device held before this round. Without this the
+        // shelf silently lost every Continue row, because Number({t:35,a:...}) is NaN.
+        var entry9384 = pos[k], name = k.split("|")[0], secs = (typeof entry9384 === "number") ? entry9384 : ((entry9384 && typeof entry9384 === "object" && typeof entry9384.t === "number") ? entry9384.t : NaN);
         if (!name || seen[name] || !(secs > 0)) return;
         var d = hist[name] && hist[name].d, sub = T("Continue from ") + fmt(secs);
         if (d > 0) sub += " · " + Math.min(99, Math.round(secs * 100 / d)) + "%";
