@@ -762,3 +762,23 @@ Two harness traps worth keeping, both of which look like an app defect and are n
 - a page-initiated request for the pack is still a request event even when the worker answers it from the cache, so "no
   request" is the wrong assertion for offline. The right one is where the bytes came from: a resource entry with
   `transferSize: 0` is the cache.
+
+## Pinned rows and the sorts, measured (9181)
+
+A seeded favourites list of three rows (Zeta clip 300 s, Alpha song 100 s, Mike film 200 s, Zeta pinned) driven through
+the card's own chips, all clean:
+
+- the pin floats the row to the top under every sort, not just the default: A to Z gives Zeta, Alpha, Mike; A to Z again
+  gives Zeta, Mike, Alpha; length gives Zeta, Alpha, Mike;
+- each chip's label matches what it did - "Sort: A to Z", then "Sort: Z to A", and "Sort: shortest first" beside a
+  length order of 100 s then 200 s;
+- the chosen sort survives a reload with its label ("Sort: shortest first" and the same order after the reload);
+- the pin itself survives a reload and stays first, once the harness stops re-seeding.
+
+That last clause is the finding of the round and it is about the harness: my first run reported the pin lost on reload,
+and the cause was the seed. An `addInitScript` seed runs on every navigation, so the reload that the test is about
+re-seeded the library and wiped the pin the app had kept - the third time tonight a seed has measured itself instead of
+the app. The guard is one line: write the seed only when a sessionStorage flag is absent, and let the reload see what the
+app left behind.
+
+So: no defect in the pin or the sorts, and nothing changed in the app.
