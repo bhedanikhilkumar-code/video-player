@@ -20,6 +20,28 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     return { scrollTop: Math.round(list.scrollTop), active: act ? act.textContent.trim().slice(0, 30) : null, visible: !!(rb && rb.top >= lb.top - 1 && rb.bottom <= lb.bottom + 1) };
   });
 
+  // Round 9119: the assertions below describe what a person sees, and they were also true of the code before round
+  // 9115 - a test that cannot fail tells you nothing, which is the family this lane keeps finding. So the cost itself is
+  // asserted: during a keystroke the list must call neither scrollIntoView nor getBoundingClientRect, and a keyboard move
+  // must still call the scroll. Both are counted on the prototypes for the length of one event.
+  const measured = await p.evaluate(() => {
+    const i = document.getElementById('vpPalIn');
+    const oScroll = Element.prototype.scrollIntoView, oRect = Element.prototype.getBoundingClientRect;
+    let scrolls = 0, rects = 0;
+    Element.prototype.scrollIntoView = function () { scrolls++; return oScroll.apply(this, arguments); };
+    Element.prototype.getBoundingClientRect = function () { rects++; return oRect.apply(this, arguments); };
+    i.value = 's'; i.dispatchEvent(new Event('input', { bubbles: true }));
+    const typing = { scrolls, rects };
+    scrolls = 0; rects = 0;
+    i.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    const moving = { scrolls, rects };
+    Element.prototype.scrollIntoView = oScroll;
+    Element.prototype.getBoundingClientRect = oRect;
+    return { typing, moving };
+  });
+  assert.deepEqual(measured.typing, { scrolls: 0, rects: 0 }, 'a keystroke measures nothing and scrolls nothing (' + JSON.stringify(measured.typing) + ')');
+  assert.ok(measured.moving.scrolls > 0, 'while a keyboard move still scrolls the active row (' + JSON.stringify(measured.moving) + ')');
+
   // A query with forty rows, so there is somewhere to scroll to.
   await p.evaluate(() => { const i = document.getElementById('vpPalIn'); i.value = 's'; i.dispatchEvent(new Event('input', { bubbles: true })); });
   await p.waitForTimeout(300);
