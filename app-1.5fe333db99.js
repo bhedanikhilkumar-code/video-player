@@ -4126,7 +4126,7 @@
     shareMsg.textContent = findIn(lib.later, curId) >= 0 ? T("Saved to Watch later.") : T("Removed from Watch later.");
   });
   // Round 7392 fix: same for Watch later - the Clear wiped a pinned parked row silently; the toast names it now.
-  if (laterClearBtn) laterClearBtn.addEventListener("click", function () { var snap = lib.later.slice(); var pinL7392 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.later = []; var okLib7445_1 = saveLib(); renderLib(); if (snap.length) if (okLib7445_1 !== false) toastUndo(T("Watch later list cleared") + (pinL7392 ? " \u00b7 " + pinL7392 + " " + T(pinL7392 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later list restored")); });
+  if (laterClearBtn) laterClearBtn.addEventListener("click", function () { var snap = lib.later.slice(); var pinL7392 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.later = []; var okLib7445_1 = saveLib(); renderLib(); if (snap.length) if (okLib7445_1 !== false) toastUndo(T("Watch later list cleared") + (function(){var CLEARED = snap.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinL7392 ? " \u00b7 " + pinL7392 + " " + T(pinL7392 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later list restored")); });
   // Sort Watch later A to Z (round 227 new 5): the backlog parks videos in the order they
   // were saved, which is right for "what did I park first" but wrong for "where is that one
   // lecture" in a forty-video pile; the queue, playlists and favourites can already be
@@ -4606,7 +4606,7 @@
     // the app protects a pin. The wipe stays (Clear means clear); the toast names the pinned rows that went.
     var pinF7392 = snapF.filter(function (x) { return x && x.pin === true; }).length;
     lib.favs = []; var okLib7436_13 = saveLib(); renderLib();
-    if (okLib7436_13 !== false) toastUndo(T("Favourites cleared") + (pinF7392 ? " \u00b7 " + pinF7392 + " " + T(pinF7392 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { lib.favs = snapF; saveLib(); renderLib(); }, T("Favourites restored"));
+    if (okLib7436_13 !== false) toastUndo(T("Favourites cleared") + (function(){var CLEARED = snapF.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinF7392 ? " \u00b7 " + pinF7392 + " " + T(pinF7392 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { lib.favs = snapF; saveLib(); renderLib(); }, T("Favourites restored"));
   });
   (window.__relang = window.__relang || []).push(function () { if (favClearBtn) { favClearBtn.textContent = T("Clear"); favClearBtn.setAttribute("aria-label", T("Clear all favourites")); } });
   if (favClearBtn) favClearBtn.setAttribute("aria-label", T("Clear all favourites"));
@@ -5191,7 +5191,7 @@
     var kept7391 = snap.filter(function (x) { return x && x.keep320 === true; });
     if (snap.length && kept7391.length === snap.length) { window.toastFail9064(T("Every row in history is pinned - unpin one first.")); return; }
     lib.hist = kept7391.slice(); try { localStorage.removeItem("vp-resume.v1"); } catch(e) {} $("resumeBox").hidden = true; var okLib7433_4 = saveLib(); renderLib();
-    if (snap.length) if (okLib7433_4 !== false) toastUndo(T("History cleared") + (kept7391.length ? " \u00b7 " + kept7391.length + " " + (kept7391.length === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () {
+    if (snap.length) if (okLib7433_4 !== false) toastUndo(T("History cleared") + (function(){var CLEARED = snap.length - kept7391.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (kept7391.length ? " \u00b7 " + kept7391.length + " " + (kept7391.length === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () {
       lib.hist = snap; saveLib();
       try { if (res != null) localStorage.setItem("vp-resume.v1", res); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
       renderLib();
@@ -5434,7 +5434,7 @@
   // Round 7393 fix: this wiped a pinned queue row without a word, while Drop 30+ min, Remove duplicates, Clear
   // watched and Keep next 10 all leave a pinned row alone. The wipe stays (Clear means clear, Undo restores it) and
   // the toast names the pinned rows that went with it.
-  clearQueueBtn.addEventListener("click", function () { var snap = lib.queue.slice(), sp = qPos, sa = qAfter; var pinQ7393 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.queue = []; qPos = -1; qAfter = -1; showLibErr(""); var okLib7445_2 = saveLib(); renderLib(); if (snap.length) if (okLib7445_2 !== false) toastUndo(T("Queue cleared") + (pinQ7393 ? " \u00b7 " + pinQ7393 + " " + T(pinQ7393 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored")); });
+  clearQueueBtn.addEventListener("click", function () { var snap = lib.queue.slice(), sp = qPos, sa = qAfter; var pinQ7393 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.queue = []; qPos = -1; qAfter = -1; showLibErr(""); var okLib7445_2 = saveLib(); renderLib(); if (snap.length) if (okLib7445_2 !== false) toastUndo(T("Queue cleared") + (function(){var CLEARED = snap.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinQ7393 ? " \u00b7 " + pinQ7393 + " " + T(pinQ7393 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored")); });
   var dedupeQueueBtn = $("dedupeQueueBtn");
   if (dedupeQueueBtn) dedupeQueueBtn.addEventListener("click", function () {
     // Round 292 fix 5: rows before the qAfter removal pointer shifting down never moved
