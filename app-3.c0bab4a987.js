@@ -70,6 +70,7 @@
   // pill and everything the YouTube path owns are left exactly as they were.
   (function () {
     var phText = $("phText"), info = $("infoTitle");
+    phText.dir = "auto"; // Round 9212 (worker 8): the line leads with the file name, so the name decides its direction.
     if (!vid || !phText) return;
     var basePh = phText.textContent, wrote = null, lastLine = "";
     // Past an hour the minutes column would run on past 60 ("120:00" for a two hour file), so an hour gets its
@@ -108,7 +109,10 @@
       // A 60-character file name wrapped to three lines at 18px and pushed the frame's waveform row out of the
       // box, so the name is shortened in the middle - both ends still identify the file - and the full name
       // stays on the line as its title. The time always keeps its place at the end.
-      var shown = nm.length > 40 ? nm.slice(0, 24) + "\u2026" + nm.slice(-14) : nm;
+      // Round 9212 (worker 8): the shortening counts characters, not UTF-16 units, so an emoji is never cut in
+      // half and a combining mark never loses the letter it sits on. The middle shape is round 8860's.
+      function clip3438(s, head, tail) { var cp = Array.from(s), h = cp.slice(0, head), t = cp.slice(cp.length - tail), mk = function (ch) { return /^\p{M}$/u.test(ch); }; while (h.length && mk(h[h.length - 1])) h.pop(); while (t.length && mk(t[0])) t.shift(); return h.join("") + "\u2026" + t.join(""); }
+      var shown = nm.length > 40 ? clip3438(nm, 24, 14) : nm;
       var line = d > 0 ? shown + " \u00b7 " + fmtSec3438(vid.currentTime) + " / " + fmtSec3438(d) : shown;
       if (line !== lastLine) { phText.textContent = line; phText.title = nm; lastLine = line; }
       if (info && info.textContent !== nm) info.textContent = nm;
@@ -825,7 +829,7 @@
       var li=document.createElement("li"), b=document.createElement("button"), number=document.createElement("span"), name=document.createElement("span");
       b.type="button"; b.className="chip"+(i===localIndex?" active":""); b.dataset.fileIndex=i; b.__vpQueueFile445=f;if(f===focusedFile445)restore445=b;
       if(i===localIndex) b.setAttribute("aria-current","true");
-      number.className="file-number";number.textContent=String(i+1).padStart(2,"0");name.className="file-name";name.textContent=f.name;
+      number.className="file-number";number.textContent=String(i+1).padStart(2,"0");name.className="file-name";name.dir="auto";name.textContent=f.name;
       b.appendChild(number);b.appendChild(name);
       if (failedFiles8627.has(f)) { var bad7617 = document.createElement("span"); bad7617.className = "file-fail"; bad7617.textContent = "⚠ " + T("Could not play"); b.appendChild(bad7617); b.setAttribute("aria-label", T("{name} could not be played").replace("{name}", f.name)); }
       b.addEventListener("click",function(){playLocalAt(i,true);});
