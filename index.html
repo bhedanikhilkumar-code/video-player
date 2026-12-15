@@ -46749,6 +46749,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     box.innerHTML='<summary></summary><p class="hint" data-i="Create a timestamped picture of 6 or 12 scenes without moving playback. Local video files only; nothing is uploaded."></p><div class="row" style="flex-wrap:wrap"><label for="sheetCount276" data-i="Scenes"></label><select id="sheetCount276" class="chip"><option>6</option><option>12</option></select><button type="button" class="chip" id="sheetBuild276" data-i="Build contact sheet"></button><button type="button" class="chip" id="sheetCancel276" data-i="Cancel" hidden></button><a class="chip" id="sheetSave276" download="video-contact-sheet.png" data-i="Save contact sheet" hidden></a></div><p class="hint" id="sheetStatus276" role="status"></p><img id="sheetImage276" hidden style="display:block;max-width:100%;height:auto;border-radius:14px" alt="">';
     host.insertBefore(box,host.firstChild);box.querySelector('summary').textContent=T('Video contact sheet');
     var build=$('sheetBuild276'),cancel=$('sheetCancel276'),save=$('sheetSave276'),image=$('sheetImage276'),status=$('sheetStatus276');
+    // Round 8894: the contact sheet asked the element for the length twice - once to decide the video was usable
+    // and once to space its scenes - so a recording whose header never arrives answered "Choose a local video first"
+    // with the video open, and had it gone on the sample times would have been Infinity/count. Both ask the app's
+    // one length reader now.
+    function sheetLen8894() {
+      var len = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(v) : null;
+      if (isFinite(len) && len > 0) return len;
+      return (isFinite(v.duration) && v.duration > 0) ? v.duration : null;
+    }
     var run=0,worker=null,url=null,state='',progress='';
     function paint(){box.querySelector('summary').textContent=T('Video contact sheet');box.querySelectorAll('[data-i]').forEach(function(el){el.textContent=T(el.dataset.i);});image.alt=T('Timestamped video scenes');status.textContent=T(state)+(progress?' '+progress:'');}
     function clear(){if(url)URL.revokeObjectURL(url);url=null;save.hidden=true;save.removeAttribute('href');image.hidden=true;image.removeAttribute('src');}
@@ -46758,7 +46767,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     cancel.addEventListener('click',function(){stop();state='Contact sheet cancelled.';progress='';paint();});
     v.addEventListener('loadstart',function(){stop();clear();state='';progress='';paint();});
     build.addEventListener('click',async function(){
-      if(!v.currentSrc||!isFinite(v.duration)||!v.videoWidth||v.duration<=0){state='Choose a local video first.';paint();return;}
+      if(!v.currentSrc||!sheetLen8894()||!v.videoWidth){state='Choose a local video first.';paint();return;}
       stop();clear();var token=run,src=v.currentSrc,count=Number($('sheetCount276').value),w=document.createElement('video');worker=w;w.muted=true;w.preload='auto';w.crossOrigin='anonymous';w.playsInline=true;build.disabled=true;cancel.hidden=false;
       state='Building scenes';progress='0 / '+count;paint();
       try{
@@ -46766,7 +46775,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var cw=960,tile=320,th=Math.round(tile*w.videoHeight/w.videoWidth);th=Math.max(80,Math.min(320,th));
         var cv=document.createElement('canvas');cv.width=cw;cv.height=48+Math.ceil(count/3)*(th+32);var cx=cv.getContext('2d');cx.fillStyle='#101820';cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle='#fff';cx.font='18px system-ui';cx.fillText(T('Video contact sheet'),16,30);
         for(var i=0;i<count;i++){
-          var t=(i+0.5)*w.duration/count;await wait(w,'seeked',function(){w.currentTime=t;});if(token!==run)return;
+          var t=(i+0.5)*sheetLen8894()/count;await wait(w,'seeked',function(){w.currentTime=t;});if(token!==run)return;
           var x=(i%3)*tile,y=48+Math.floor(i/3)*(th+32);var scale=Math.min(tile/w.videoWidth,th/w.videoHeight),dw=w.videoWidth*scale,dh=w.videoHeight*scale;
           cx.drawImage(w,x+(tile-dw)/2,y+(th-dh)/2,dw,dh);cx.fillStyle='#fff';cx.font='16px system-ui';cx.fillText(time(t),x+12,y+th+22);progress=(i+1)+' / '+count;paint();
         }
