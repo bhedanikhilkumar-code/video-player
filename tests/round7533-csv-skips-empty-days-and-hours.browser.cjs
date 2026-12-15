@@ -34,6 +34,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.match(lines[0], /^type,date_or_video_id/, 'the header is the first row, got ' + JSON.stringify(lines[0]));
   const dayRows = lines.filter((l) => /^day,/.test(l));
   const hourRows = lines.filter((l) => /^hour,/.test(l));
+  console.log('csv: ' + lines.length + ' rows | day rows ' + JSON.stringify(dayRows) + ' | hour rows ' + JSON.stringify(hourRows) + ' | header "' + lines[0] + '"');
   assert.deepEqual(dayRows.map((l) => l.split(',')[1]), [ago(0)], 'only the day with watching keeps a row, got ' + JSON.stringify(dayRows));
   assert.deepEqual(hourRows.map((l) => l.split(',')[1]), ['21:00'], 'only the hour with watching keeps a row, got ' + JSON.stringify(hourRows));
   assert.equal(lines.filter((l) => /^(day|hour),/.test(l) && /,0,/.test(l)).length, 0, 'no day or hour row claims zero seconds, got ' + JSON.stringify(lines));
