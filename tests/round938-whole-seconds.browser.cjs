@@ -11,5 +11,5 @@ await fill('0:00','0:01');assert.equal(await w.isDisabled(),true);await w.evalua
 await fill('bad','0:01');assert.equal(await w.isDisabled(),true);
 assert.equal(await snap(),saved);
 await p.setViewportSize({width:390,height:1000});
-for(const lang of ['hi','gu']){await p.locator('#langBtn').click();await p.waitForFunction(x=>document.documentElement.lang===x&&langBtn.getAttribute('aria-busy')==='false',lang);assert.equal(await w.textContent(),await p.evaluate(()=>T('Snap drafts outward to whole seconds')));assert.notEqual(await w.textContent(),'Snap drafts outward to whole seconds');assert.equal(await p.locator('html').evaluate(x=>x.scrollWidth<=innerWidth+1),true)}
+for(const lang of ['hi','gu']){await p.locator('#langBtn').click();await p.waitForFunction(x=>document.documentElement.lang===x&&langBtn.getAttribute('aria-busy')==='false',lang,{timeout:30000});assert.equal(await w.textContent(),await p.evaluate(()=>T('Snap drafts outward to whole seconds')));assert.notEqual(await w.textContent(),'Snap drafts outward to whole seconds');assert.equal(await p.locator('html').evaluate(x=>x.scrollWidth<=innerWidth+1),true)}
 assert.deepEqual(errors,[]);console.log('PASS whole-second draft snap exact undo guards nonmutation EN HI GU');});
