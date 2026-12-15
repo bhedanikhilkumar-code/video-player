@@ -8665,6 +8665,21 @@ html.low-fx :focus-visible { box-shadow: none !important; }
   html:not(.low-fx) .btn:active, html:not(.low-fx) .chip:active, html:not(.low-fx) .feat:active {
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 0 0 4px rgba(45,212,191,.16), 0 2px 10px rgba(45,212,191,.22);
   }
+  /* Round 8460: in this branch - the one every reader with motion on is in - the press ring was a 1px white inset at
+     35% alpha, which measures 1.02:1 on the light pill and 2.53:1 on the dark one: under the 3:1 a state indicator
+     needs, so the default press indicator was effectively invisible in the light theme. The accent ring is added as the
+     innermost layer and the halo, the drop shadow and the scale are left exactly as they were, so the press keeps its
+     feel. A switched-on chip rings in its own text colour, because the accent on its tinted pill is 2.72:1 in the dark
+     theme - the same reason the quiet branches do it. The selector carries no :not(:disabled): the declarations are
+     !important, and importance already outranks every normal rule whatever its specificity, so the guard bought nothing
+     and cost the rule whenever the app disables a chip at runtime (app-1:8489 disables the jump-to-part chips when there
+     is no duration). */
+  html:not(.low-fx) .chip:active, html:not(.low-fx) .feat:active {
+    box-shadow: inset 0 0 0 2px var(--teal), inset 0 0 0 1px rgba(255,255,255,.35), 0 0 0 4px rgba(45,212,191,.16), 0 2px 10px rgba(45,212,191,.22) !important;
+  }
+  html:not(.low-fx) .chip.active:active {
+    box-shadow: inset 0 0 0 2px currentColor, inset 0 0 0 1px rgba(255,255,255,.35), 0 0 0 4px rgba(45,212,191,.16), 0 2px 10px rgba(45,212,191,.22) !important;
+  }
 }
 </style>
 <script>
