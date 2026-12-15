@@ -242,6 +242,26 @@ window.vpReducedMotion = function () {
   @supports (color: color-mix(in srgb, red 10%, black)) {
     :root:not([data-theme="dark"]):not([data-theme="midnight"]) .chip.active { color: color-mix(in srgb, var(--teal) 58%, #000); }
   }
+  /* Round 8459: the pressed ring was the app's only press signal that was not a transform, and it lived inside
+     @media (prefers-reduced-motion: no-preference) and behind html:not(.low-fx). A reader whose system asks for less
+     motion therefore got no press feedback at all - that branch does not apply, and the transform is stripped by the
+     reduced-motion rule below - and a low-fx reader got motion only. The two quiet branches get the same idea at no
+     cost: a plain 2px inset ring, no halo, no blur and no transition, so it appears at once and the box cannot move
+     (an inset shadow takes no space). The .btn ring is light because a teal ring disappears into the button's own
+     teal fill. A chip that is switched on wears an accent-tinted pill, so its ring is drawn in its own text colour -
+     the colour the theme already chose to be readable on that pill - because the accent itself is only 2.72:1 on the
+     dark one.
+     The selector carries :not(:disabled) so it outranks index.html:957 .chip:not(:disabled):hover, and the declarations
+     carry !important because the hover styling that paints a .btn and a chip is not this lane's to change: a press is
+     always a hover too, and an accessibility floor should not depend on which hover rule happens to win. */
+  @media (prefers-reduced-motion: reduce) {
+    html .chip:not(:disabled):active, html .feat:not(:disabled):active { box-shadow: inset 0 0 0 2px var(--teal) !important; }
+    html .chip.active:not(:disabled):active { box-shadow: inset 0 0 0 2px currentColor !important; }
+    html .btn:active { box-shadow: inset 0 0 0 2px rgba(255,255,255,.9) !important; }
+  }
+  html.low-fx .chip:not(:disabled):active, html.low-fx .feat:not(:disabled):active { box-shadow: inset 0 0 0 2px var(--teal) !important; }
+  html.low-fx .chip.active:not(:disabled):active { box-shadow: inset 0 0 0 2px currentColor !important; }
+  html.low-fx .btn:active { box-shadow: inset 0 0 0 2px rgba(255,255,255,.9) !important; }
   .hint { color: var(--ink2); font-size:0.8125rem; margin: 10px 0 0; }
   .error { color: var(--red); font-size:0.875rem; margin: 10px 0 0; font-weight: 600; }
   .tips { margin-top: 10px; font-size:0.875rem; color: var(--ink2); }
