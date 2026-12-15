@@ -342,3 +342,30 @@ Two couplings, both worth knowing before touching the gate again:
   step and the fixture did not grow the file it needs.
 - The new case copies the real `scripts/check-test-syntax.cjs` into the fixture rather than stubbing it, so the case
   exercises the shipped checker and cannot pass against a stub that agrees with itself.
+
+## Round 9160: the order changes - edit, do not commit, let land.py commit
+
+`scripts/land.py` is the enforced landing path now, and it changes the order this note described. One call runs the gate
+against a named base and refuses with the gate's own last lines if it says NO; it then creates the commit itself through
+`createCommitOnBranch` with `expectedHeadOid` set to the base, so a moved base fails instead of landing on the wrong
+tree; it refuses an unverified commit rather than calling it landed; it reuses an open PR when creation answers 5xx; and
+it prints `LANDED` with both shas only after proving the commit is on GitHub and a parent of the merge.
+
+So: edit the tree, do not commit, run land.py. It requires `HEAD` to equal `--base` and aborts otherwise ("the tree is at
+X, not at the base this landing was written against"), which is why a local commit before landing is now a mistake. The
+gate's `--commit` check still matters for a hand-made commit; the enforced path ties the commit by construction, because
+the commit is made from the files the gate just read.
+
+Page load is decided rather than remembered: `--with-load` is on when the changed set touches `index.html`, `sw.js` or
+`app-*`, and `--with-load` still forces it for a round that knows something the changed set does not say. That gap was
+worth a round of its own: land.py first passed no `--with-load` at all, so every `index.html` round was refused at the
+gate ("index.html is on the boot path"), and a `sw.js` round would have landed with the offline shell guard unexercised -
+the guard added in 9156 sits behind the same flag. Measured on a scratch branch at 4377ec3e with one comment line in
+index.html, not read: land.py aborted at the gate with that refusal, and nothing was pushed.
+
+A value cannot become a flag. argparse accepts `--patch=--with-load`, and the patch values were appended to the gate's
+command line verbatim, so a landing could have smuggled a flag past the gate's own rules (worker 8's find). land.py now
+rejects any `--patch` value beginning with `-`.
+
+`--gate-only` runs the gate and prints its OK lines without committing anything: the way to get the evidence when the
+question is only whether the tree would pass.
