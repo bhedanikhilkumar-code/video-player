@@ -2399,6 +2399,10 @@ html.big-tap #playerDock.is-mini #miniBar, html.big-tap #playerDock.is-mini #min
 /* Round 3364: the docked mini player's buttons were 40px tall and as narrow as 30px, under the
    44px a finger needs (measured 390x844 and 844x390). Every chip in the dock is finger sized. */
 #playerDock.is-mini #miniTools #miniVol { flex: 1 1 100%; order: 99; width: auto; min-width: 0; align-self: center; margin: 2px 2px 0; }
+/* Round 9122 (worker 8): with the dock settled, its chips are exactly 44x44 but #miniBar - the seek bar a thumb drags without
+   looking - was 318x20 at 360 and 302x20 at 320. It takes the same 44px floor here. A reading taken during the dock's
+   entrance transform shows the chips at 41.4 to 43.7; that is the animation, not the layout. */
+#playerDock.is-mini #miniBar { min-height: 44px; }
 #playerDock.is-mini #miniTools #miniPlay, #playerDock.is-mini #miniTools #miniSide, #playerDock.is-mini #miniTools #miniPrev, #playerDock.is-mini #miniTools #miniNext { min-width: 44px; padding-left: 6px; padding-right: 6px; }
 /* When the queue Previous/Next buttons show, Back and Close become compact icons so all six buttons fit on one line */
 #playerDock.is-mini #miniTools:has(#miniPrev:not([hidden])) #miniBack, #playerDock.is-mini #miniTools:has(#miniPrev:not([hidden])) #miniClose { font-size: 0; min-width: 44px; padding-left: 6px; padding-right: 6px; }
