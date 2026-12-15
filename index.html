@@ -2975,19 +2975,53 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-heig
 @keyframes vpSpIn{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
 @keyframes vpSpUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes vpSpBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#vpSplash .sp-still{font:500 13px/1.45 -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.74);max-width:min(320px,80vw);text-align:center;min-height:1.45em}
+#vpSplash.skipped{inset:0 0 auto 0;height:auto;flex-direction:row;gap:8px;padding:6px 12px;transform:none;pointer-events:none;background:#0a0d18;border-bottom:1px solid rgba(255,255,255,.12)}
+#vpSplash.skipped .sp-logo,#vpSplash.skipped .sp-name,#vpSplash.skipped .sp-bar{display:none}
+#vpSplash.skipped .sp-still{max-width:none;font-size:12px}
 @media (prefers-reduced-motion:reduce){#vpSplash *{animation:none!important}#vpSplash{transition:opacity .2s}}
 </style>
-<div id="vpSplash" aria-hidden="true"><div class="sp-logo"></div><div class="sp-name">HD Video Player</div><div class="sp-bar"><i></i></div></div>
+<div id="vpSplash" role="status"><div class="sp-logo"></div><div class="sp-name">HD Video Player</div><div class="sp-bar"><i></i></div><div class="sp-still" id="vpSplashStill"></div></div>
 <script>
 /* Launch splash (round 46): brief logo screen once per browser session; tap to skip. */
 (function(){var el=document.getElementById("vpSplash");if(!el)return;
 var seen=false;try{seen=sessionStorage.getItem("vp-splash")==="1";sessionStorage.setItem("vp-splash","1");}catch(e){}
 if(seen){el.remove();return;}
 function done(){if(el.classList.contains("out"))return;el.classList.add("out");setTimeout(function(){el.remove();},600);}
-el.addEventListener("click",done);
-document.addEventListener("DOMContentLoaded",function(){var src=document.querySelector(".brand .logo svg"),t=el.querySelector(".sp-logo");if(src&&t)t.innerHTML=src.outerHTML.replace(/id="/g,'id="sp-').replace(/url\(#/g,'url(#sp-');
-setTimeout(done,1300);});
-setTimeout(done,3000);})();
+var stillLine = document.getElementById("vpSplashStill");
+var stillWords = { en: "Still starting - the page is large. Controls will work in a moment.",
+  hi: "\u0905\u092d\u0940 \u0936\u0941\u0930\u0942 \u0939\u094b \u0930\u0939\u093e \u0939\u0948 - \u092a\u0947\u091c \u092c\u0921\u093c\u093e \u0939\u0948. \u0915\u0902\u091f\u094d\u0930\u094b\u0932 \u0915\u0941\u091b \u092a\u0932 \u092e\u0947\u0902 \u0915\u093e\u092e \u0915\u0930\u0947\u0902\u0917\u0947.",
+  gu: "\u0ab9\u0a9c\u0ac0 \u0ab6\u0ab0\u0ac2 \u0aae\u0abe\u0a82\u0a9f\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7 - \u0aaa\u0ac7\u0a9c \u0aae\u0acb\u0a9f\u0ac1\u0a82 \u0a9b\u0ac7. \u0a95\u0a82\u0a9f\u0acd\u0ab0\u0acb\u0ab2 \u0a95\u0acd\u0ab7\u0aa3\u0aae\u0abe\u0a82 \u0a95\u0abe\u0aae \u0a95\u0ab0\u0ab6\u0ac7." };
+var stillLang = "en";
+try { var pr9 = JSON.parse(localStorage.getItem("vp-prefs.v1") || "{}"); if (pr9.lang === "hi" || pr9.lang === "gu") stillLang = pr9.lang; } catch (e) {}
+// Round 9150: a tap skips the brand, and before this it also skipped the app's honesty - the person landed on a page
+// that looked ready and was not. Skipping now slims the same surface to a bar at the top of the page, in the same
+// region, saying the same sentence, and it still goes when the app answers. Nothing new to dismiss, nothing new to
+// announce: one element, one line, one region.
+el.addEventListener("click", function () {
+  if (window.__vpMainOk325 === true) return done();
+  el.classList.add("skipped");
+  if (stillLine) stillLine.textContent = stillWords[stillLang];
+});
+document.addEventListener("DOMContentLoaded",function(){var src=document.querySelector(".brand .logo svg"),t=el.querySelector(".sp-logo");if(src&&t)t.innerHTML=src.outerHTML.replace(/id="/g,'id="sp-').replace(/url\(#/g,'url(#sp-');});
+/* Round 9150: the splash used to leave on a timer, 1.3 s after DOMContentLoaded with a 3 s fallback, whether or not the
+   app was ready. Measured on a throttled 4G load it was gone at 4.0 s while the app only answered at 15.1 s, so for
+   eleven seconds a person saw a complete-looking page whose every control did nothing, and a screen reader heard nothing
+   at all because the splash was aria-hidden. It now stays until the app's own ready flag, says it is still starting past
+   six seconds (chosen from the measured numbers: the local load is 3.3 s, so a fast load never sees the line), and
+   yields to the boot self-check if the app never starts at all. */
+
+setTimeout(function () { if (el.classList.contains("out") || window.__vpMainOk325 === true) return; if (stillLine) stillLine.textContent = stillWords[stillLang]; }, 6000);
+var waited = 0;
+(function waitForReady() {
+  if (el.classList.contains("out")) return;
+  if (window.__vpMainOk325 === true) return done();
+  if (document.getElementById("vpBootWarn325")) return done();
+  waited += 200;
+  if (waited > 150000) return done();
+  setTimeout(waitForReady, 200);
+})();
+})();
 </script>
 <style>
 /* In-app glass dialog: replaces blocking browser prompt()/confirm() pop-ups. */
