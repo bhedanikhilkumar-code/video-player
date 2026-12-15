@@ -29,4 +29,6 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(gu.text.split(' \u00b7 ').length, 3, 'Gujarati has the same separator, got "' + gu.text + '"');
   assert.ok(/ 1-\d+$/.test(gu.text.split(' \u00b7 ')[1]), 'Gujarati day range stands alone, got "' + gu.text + '"');
   assert.ok(/^[^·]+$/.test(gu.text.split(' \u00b7 ')[2]), 'Gujarati time stands alone, got "' + gu.text + '"');
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS the Gujarati month comparison keeps its three parts apart: "' + gu.text.trim() + '"');
 });
