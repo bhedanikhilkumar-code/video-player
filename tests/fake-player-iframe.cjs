@@ -1,0 +1,96 @@
+// A fake YouTube player for the harness.
+//
+// What this is for: the app talks to the embedded player by postMessage, and the harness blocks the external
+// request that would create a real one - so every behaviour on that side (the stored speed pushed on ready, the
+// playback quality, the caption size, the volume command) has been unmeasurable. This serves a page from the
+// player's own origin in place of the real embed, records the commands the app sends, and answers the one
+// message the app waits for ("onReady").
+//
+// What this is not: a player. It does not decode, play, or report time. Every assertion built on it is about the
+// app's outgoing message - what the app sent, with what arguments - because that is the app's behaviour and the
+// only thing this lane owns. If a test needs to know how a real player would respond to a command, it is out of
+// scope for this helper and has to be said so in the test.
+//
+// Usage:
+//   const fake = require('./fake-player-iframe.cjs');
+//   await fake.install(p);                     // before the app loads a link
+//   await fake.clear(p);
+//   const cmds = await fake.commands(p);       // [{ func, args }] in the order the app sent them
+//
+// The origin matters: the app posts with targetOrigin https://www.youtube-nocookie.com and its message listener
+// accepts that origin or https://www.youtube.com, so the fake has to answer on one of those.
+
+const HTML = `<!doctype html>
+<html><head><meta charset="utf-8"><title>fake player</title></head>
+<body style="margin:0;background:#000">
+<script>
+window.__cmds = [];
+window.__ready = false;
+function reply(obj) { try { window.parent.postMessage(JSON.stringify(obj), '*'); } catch (e) {} }
+window.addEventListener('message', function (e) {
+  var d = e.data;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+  if (!d || typeof d !== 'object') return;
+  if (d.event === 'listening') { ready(); return; }
+  if (d.event === 'command') { window.__cmds.push({ func: d.func, args: d.args || [] }); return; }
+});
+function ready() {
+  if (window.__ready) return;
+  window.__ready = true;
+  reply({ event: 'onReady' });
+  // The protocol, not the media: a player reports that it started and what it is playing. The app only sends
+  // some commands (the playback quality among them) once it believes the player is playing, so without these
+  // two events those code paths are unreachable. Nothing here decodes or plays anything.
+  setTimeout(function () { reply({ event: 'onStateChange', info: 1 }); }, 60);
+  setTimeout(function () {
+    reply({ event: 'infoDelivery', info: { currentTime: 0, duration: 60, playerState: 1, videoData: { video_id: 'fake-id', title: 'Fake video', author: 'Fake channel' } } });
+  }, 120);
+}
+// The app may not send "listening" before it is ready to hear back; answer once on load as well.
+setTimeout(ready, 50);
+</script>
+</body></html>`;
+
+async function install(page) {
+  await page.route('https://www.youtube-nocookie.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: HTML })
+  );
+  await page.route('https://www.youtube.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: HTML })
+  );
+}
+
+function playerFrame(page) {
+  return page.frames().find((f) => /youtube(-nocookie)?\.com/.test(f.url()));
+}
+
+async function commands(page) {
+  const f = playerFrame(page);
+  if (!f) return [];
+  try {
+    return await f.evaluate(() => window.__cmds || []);
+  } catch (e) {
+    return [];
+  }
+}
+
+async function clear(page) {
+  const f = playerFrame(page);
+  if (!f) return;
+  try {
+    await f.evaluate(() => { window.__cmds = []; });
+  } catch (e) {}
+}
+
+async function waitForCommand(page, func, timeoutMs = 8000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const cmds = await commands(page);
+    const hit = cmds.find((c) => c.func === func);
+    if (hit) return hit;
+    await page.waitForTimeout(150);
+  }
+  return null;
+}
+
+module.exports = { HTML, install, commands, clear, waitForCommand, playerFrame };

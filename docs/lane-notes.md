@@ -2483,3 +2483,27 @@ The next useful thing for this surface is not more settings. It is a harness tha
 iframe's place - a page served from the harness origin, messaged as the player would be - so the onReady path, the
 quality and volume commands and the per-video memory can be measured the way the local path just was. That is a
 bigger piece of work than a round, and it is the honest next step.
+
+## A fake player, so the player's side of the settings can be measured
+
+The wall the audit met was the embedded player: the harness blocks the request that creates one, and the app's
+message handler ignores anything whose source is not the player iframe. `tests/fake-player-iframe.cjs` fixes that by
+serving a page from the player's own origin in place of the real embed, recording the commands the app sends and
+answering the two protocol messages the app waits for (`onReady`, and a state change saying it started).
+
+It is not a player and must not become one. It does not decode, play or report time; every assertion is about the
+app's outgoing command and its arguments, which is the app's behaviour and what this lane owns. If a test ever needs
+to know how a real player responds to a command, it is out of scope and has to say so.
+
+Measured with it, in `tests/round9724-the-player-side-of-the-settings.browser.cjs`, six scenarios:
+
+- the stored speed reaches the player: `setPlaybackRate [1.5]` when the setting is 1.5
+- a data saver asks for the lower quality: `setPlaybackQuality ["large"]`
+- the volume command carries the ceiling, not the slider: `setVolume [50]` with the slider at 100 and the ceiling at 50
+- a caption size change reaches the player: `setOption ["captions","fontSize",2]`
+- a quality lock asks for its quality, and the data saver wins over it: `setPlaybackQuality ["hd720"]` with the lock on,
+  and no such command when the data saver is also on
+- the per-video volume memory wins over the slider: `setVolume [30]` from the stored memory
+
+Seen failing: with the expected speed changed to 1.25 the first assertion fails and prints the real command list,
+which is how I know the test reads the app's messages rather than passing on an empty list.
