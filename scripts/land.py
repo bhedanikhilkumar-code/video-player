@@ -9,7 +9,7 @@ created is proved to be a parent of that merge.
 
     python3 scripts/land.py --branch NAME --base <40-char sha> --message-file FILE \
         --title-file FILE --body-file FILE --files PATH [PATH...] \
-        [--patch PATCH.py ...] [--delete PATH ...] [--repo-dir DIR] [--with-load] [--gate-only]
+        [--patch PATCH.py ...] [--delete PATH ...] [--test TEST.cjs ...] [--repo-dir DIR] [--with-load] [--gate-only]
 
 The order a lane works in changes with this script: edit the tree and do NOT commit - land.py requires HEAD to equal
 --base and creates the commit itself. Running the gate on its own is `--gate-only`, which decides the same flags and
@@ -20,6 +20,10 @@ $VP_GH_TOKEN_FILE when set, otherwise from the vault path this box uses.
 
 Steps, each of which stops the run on failure:
   1. gate     scripts/prepush-check.sh --repo DIR --base SHA [patches...]; a NO line or a non-zero exit stops here.
+  1b. test    every file named by --test, run with node in the repo; a non-zero exit stops here with its last lines.
+              A round that changes a tests/ file or a boot file must name at least one, because the gate proves the
+              repo and only the round's own test proves the round - and a test a person has to remember to run by
+              hand is a test that gets skipped at 3am, which is why the gate lives inside this script at all.
   2. commit   createCommitOnBranch against the named branch with expectedHeadOid = SHA, so a moved base fails instead of
               creating a commit on top of the wrong tree. GitHub signs these commits itself, so they show Verified.
   3. merge    create the PR, or reuse the open one for this branch when creation answers 5xx, then merge.
@@ -82,6 +86,9 @@ def main():
     ap.add_argument('--files', nargs='+', required=True)
     ap.add_argument('--patch', nargs='*', default=[])
     ap.add_argument('--delete', nargs='*', default=[])
+    ap.add_argument('--test', nargs='*', default=[],
+                    help="the round's own test(s), run with node before the commit; any failure refuses the landing. "
+                         "Required whenever --files names a tests/ path or a boot file")
     ap.add_argument('--repo-dir', default='.')
     ap.add_argument('--with-load', action='store_true',
                     help='run the gate page-load guard even when no boot file changed; the offline shell lives behind '
@@ -132,6 +139,25 @@ def main():
                 print('  ' + l)
         print('land: --gate-only, so nothing was committed')
         return
+
+    # 1b. The round's own test, before anything is committed. Worker 4 ran it by hand through its ship.sh and that was
+    # the only thing its ship.sh did that this script did not; a manual step is a step that gets skipped at 3am.
+    boot_files = [c for c in args.files if c == 'index.html' or c == 'sw.js' or os.path.basename(c).startswith('app-')]
+    needs = [c for c in args.files if c.startswith('tests/')] or boot_files
+    if needs and not args.test:
+        stop(2, 'this landing changes %s, so it needs --test naming the test that proves the round (nothing was '
+                'committed)' % ', '.join(needs[:3]))
+    for t in args.test:
+        if not os.path.exists(os.path.join(root, t)):
+            stop(2, 'the test %r does not exist (nothing was committed)' % t)
+        print('land: running ' + t)
+        run = subprocess.run(['node', t], cwd=root, capture_output=True, text=True)
+        with open('/tmp/land-test.log', 'w') as fh:
+            fh.write(run.stdout + run.stderr)
+        if run.returncode != 0:
+            tail = (run.stdout + run.stderr).strip().splitlines()[-12:]
+            stop(5, "the round's own test failed (exit %d), so nothing was committed. Its last lines:" % run.returncode, tail)
+        print('land: %s passed' % t)
 
     tok = token()
 
