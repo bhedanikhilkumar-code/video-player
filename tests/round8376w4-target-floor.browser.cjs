@@ -133,6 +133,28 @@ require('./round538-harness.cjs')(async ({ p, origin, openSource }) => {
   assert.deepStrictEqual(armedLoaded, ['button#r8443Probe hit 16x16'],
     'with a video open the collector must still report an injected 16x16 button');
 
-  console.log('PASS: every visible control keeps a hit area of at least 24x24, with nothing open and with a video ' +
-    'loaded, and an injected 16px button proves the measurement can see one in both states');
+  // Round 8444 (worker 4): a third state, and a different control. The local player's loop A/B handles are role=slider,
+  // tabindex=0, and they only exist once a loop pair is set - so the two passes above cannot see them, however wide
+  // they are. They were 16px wide. The pair is set through the app's own buttons, not by writing to its state.
+  await p.evaluate(() => { document.getElementById('lpSetA').click(); });
+  await p.waitForTimeout(400);
+  await p.evaluate(() => {
+    const v = document.getElementById('lpVideo');
+    v.currentTime = Math.max(0.4, (window.lpVideo.duration || 2) / 2);
+  });
+  await p.waitForTimeout(400);
+  await p.evaluate(() => { document.getElementById('lpSetB').click(); });
+  await p.waitForTimeout(900);
+  const looped = await p.evaluate(() => window.__r8376Collect());
+  const handles = looped.keys.filter((k) => k === 'div#lpLoopAHandle7587' || k === 'div#lpLoopBHandle7587');
+  console.log('  with a loop set: checked ' + looped.checked + ' visible controls, handles in the count: ' +
+    handles.join(', ') + ', ' + looped.small.length + ' under 24x24');
+  for (const s of looped.small.slice(0, 12)) console.log('    SMALL ' + s);
+  assert.equal(handles.length, 2,
+    'both loop handles must be in the count once a loop pair is set, otherwise this pass measures a bar without them');
+  assert.deepStrictEqual(looped.small, [],
+    'with a loop set the two drag handles must clear 24x24 as well: they are the controls a thumb drags along the bar');
+
+  console.log('PASS: every visible control keeps a hit area of at least 24x24, with nothing open, with a video ' +
+    'loaded, and with a loop pair set, and an injected 16px button proves the measurement can see one');
 });
