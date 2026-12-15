@@ -357,6 +357,20 @@ elif [ -f "$STATIC_SUITE" ]; then
 else
   say "no $STATIC_SUITE in this repo - the static check is skipped"
 fi
+# 7. syntax: every test file in the tree has to parse. On 2026-12-15 a patch module carried a whole test file inside
+# a Python string, one text.split('\n') had its escape turned into a real newline, and the corrupted file went to main -
+# the gate parsed index.html and never looked at the test file being changed, so the suite read red for a reason nobody
+# could see in the diff. This compiles each file without running it, so it costs about half a second.
+TEST_SYNTAX=scripts/check-test-syntax.cjs
+if [ -f "$TEST_SYNTAX" ]; then
+  if node "$TEST_SYNTAX" > "$TMPD/syntax.log" 2>&1; then
+    say "OK - $(grep -m1 '^check-test-syntax: ' "$TMPD/syntax.log" | sed 's/^check-test-syntax: //')"
+  else
+    echo "prepush-check: a test file does not parse, so the suite would read red for a reason the diff does not show:" >&2
+    grep -E '^  tests/' "$TMPD/syntax.log" | sed 's/^/  /' >&2
+    no "NO - a test file does not parse; the file and its error are named above"
+  fi
+fi
 CARD_TOASTS=scripts/check-card-toasts.cjs
 if [ -f "$CARD_TOASTS" ]; then
   if node "$CARD_TOASTS" > "$TMPD/cards.log" 2>&1; then
