@@ -24,6 +24,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   // Round 7649: the card names a video with no stored title ("Video bbbbbbbbbbb"), while the
   // spreadsheet wrote an empty title cell for it - the same row in two places, one of them blank.
+  console.log('card list: ' + JSON.stringify(out.list));
+  console.log('csv rows: ' + JSON.stringify(out.csv));
   assert.ok(out.list.some((r) => /^Video bbbbbbbbbbb/.test(r)), 'the card names the untitled video, got ' + JSON.stringify(out.list));
   const row = out.csv.find((r) => r.indexOf('video,bbbbbbbbbbb,') === 0);
   assert.ok(row, 'the spreadsheet has the row, got ' + JSON.stringify(out.csv));

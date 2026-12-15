@@ -39,6 +39,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const lines = csv.split('\r\n').filter((l) => l.trim());
   assert.match(lines[0], /^type,date_or_video_id/, 'the header is the first row, got ' + JSON.stringify(lines[0]));
   const videoRows = lines.filter((l) => /^video,/.test(l));
+  console.log('csv rows: ' + JSON.stringify(lines));
   assert.deepEqual(videoRows.map((l) => l.split(',')[1]), [watched], 'only the video with a whole second keeps a row, got ' + JSON.stringify(videoRows));
   assert.equal(lines.filter((l) => /^video,/.test(l) && l.split(',')[3] === '0').length, 0, 'no video row claims zero seconds, got ' + JSON.stringify(lines));
   assert.ok(!lines.some((l) => l.indexOf(barely) !== -1), 'the video with no whole second is nowhere in the file, got ' + JSON.stringify(lines));
