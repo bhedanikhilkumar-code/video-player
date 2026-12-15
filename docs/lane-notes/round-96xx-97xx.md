@@ -798,3 +798,29 @@ Found while running the neighbours: `round9511-deck-report-needs-a-file` is red 
 round's patch. It asserts "Ready to add 1; skipped 0 invalid, duplicate or over-limit rows.", the exact shape round 9633
 deliberately replaced ("Ready to add 1." when nothing was skipped). It is a stale test from before 9633, not a regression
 here; it needs its expectation updated to the current sentence, which is its own small round.
+
+## Round 9771 - the card-toast rule moves from memory into the gate
+
+The sweep is done: `deckExchange261` and `smart262` were the last two cards answering in toasts, and `clipCard` is the one
+real exemption. What was left was the reason this took a sweep at all - the rule was written down in rounds 8203 and 9759
+and four cards built after it still answered in toasts, because a rule that has to be remembered is a rule that will be
+forgotten.
+
+`scripts/check-card-toasts.cjs` is now a rule in `scripts/prepush-check.sh` (rule 6, five rules -> six). It reads each
+`mkCard` call, takes the status ids from the markup argument literal and the enclosing function of the call - not "the next
+mkCard" and not the module close, because those over-reach when one module holds several cards, and a gate that blocks a
+lane wrongly costs more than a card it never sees. A card whose enclosing function cannot be found is skipped and counted,
+never guessed at. Every offender is printed as `index.html:<line>: <card> owns a status line but answers in <call>: "<sentence>"`
+so nobody has to grep for it, and the summary reads "20 cards checked, 2 skipped, 0 offenders, 1 exempt".
+
+`toastUndo` stays exempt: it carries an Undo chip, and an undo has to live where a person can reach it. A card that
+genuinely cannot answer in its line carries `// check-card-toasts: exempt - <reason>` inside its function, and is counted
+as exempt rather than clean, so the count cannot be misread as "every card answers in its line".
+
+`clipCard` is that exemption, and the reason is measured, not assumed: its `#clipMsg` line is the clipboard prompt's
+setting ("On - checked when you return to the app.", or why the browser cannot read the clipboard), and the chips that
+answer live in the floating bar, which calls `hide()` on every click. A sentence written into `#clipMsg` would replace the
+setting's description with a result it does not describe, in a card the person may not have open.
+
+Proved red before landing: against `7b4ff79` (before rounds 9769 and 9770) the same script prints 9 offenders, so a green
+read is the file's state and not a matcher that finds nothing. Offender count on main after this round: 0.

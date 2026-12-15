@@ -24,7 +24,7 @@
 # a language switch slower than that is its own question, and the test should fail loudly there rather
 # than be handed a longer ceiling to hide in.
 #
-# Five rules, and nothing else:
+# Six rules, and nothing else:
 #   1. base      origin/main must still be the commit the patch was applied on. A patch applied to an
 #                older tree and pushed against a newer main is how a lane silently reverts someone else.
 #                A short sha of that commit is accepted, as long as it is at least 7 characters: comparing
@@ -61,6 +61,18 @@
 #                of the rest of this gate, it needs no browser and no dependencies, and it fails here
 #                naming the file rather than in CI after the push. Set PREPUSH_SKIP_STATIC=1 to skip it
 #                for a single run when a lane is mid-edit and knows why.
+#
+#   6. cards     a card that owns a status line must not answer its own refusals in a toast that fades.
+#                The rule was written down in rounds 8203 and 9759 and still did not propagate: four cards
+#                built after it answered in toasts anyway, and each one had to be found by hand. A rule
+#                that has to be remembered is a rule that will be forgotten, so this is the check instead
+#                of the memory. scripts/check-card-toasts.cjs reads each mkCard call, takes the status ids
+#                from its markup argument and the enclosing function of the call, and names every toast in
+#                that function by file, line and sentence - so the next person does not have to grep to
+#                find it. toastUndo is exempt, because an Undo chip has to live where a person can reach
+#                it. A card that genuinely cannot answer in its line carries a marker comment with its
+#                reason, and is counted as exempt rather than clean. It prints how many cards it checked,
+#                how many it skipped and how many offenders it found. No browser, no dependencies.
 #
 # It prints the changed set file by file with its added and removed counts, and says plainly when
 # index.html is not in that set. A round that claims an app fix while changing only a test file shows up
@@ -290,6 +302,23 @@ elif [ -f "$STATIC_SUITE" ]; then
   fi
 else
   say "no $STATIC_SUITE in this repo - the static check is skipped"
+fi
+CARD_TOASTS=scripts/check-card-toasts.cjs
+if [ -f "$CARD_TOASTS" ]; then
+  if node "$CARD_TOASTS" > "$TMPD/cards.log" 2>&1; then
+    say "OK - $(grep -m1 '^check-card-toasts: ' "$TMPD/cards.log" | sed 's/^check-card-toasts: //')"
+  else
+    echo "prepush-check: a card that owns a status line answers in a toast that fades:" >&2
+    grep -E '^index\.html:' "$TMPD/cards.log" | sed 's/^/  /' >&2
+    grep -m1 '^check-card-toasts: ' "$TMPD/cards.log" | sed 's/^/  /' >&2
+    if ! grep -qE '^index\.html:' "$TMPD/cards.log"; then
+      echo "  the check did not name a card, so it did not run: read its output below" >&2
+      sed -n '1,10p' "$TMPD/cards.log" | sed 's/^/  /' >&2
+    fi
+    no "NO - a card that owns a status line answers in a toast; each line above names the file, the line and the sentence"
+  fi
+else
+  say "no $CARD_TOASTS in this repo - the card-toast check is skipped"
 fi
 if [ "$WITH_LOAD" -eq 1 ]; then
   # The guard is named .browser.cjs in this repository and was named .test.cjs when the gate was written. Both are

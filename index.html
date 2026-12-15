@@ -43366,6 +43366,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       $("clipMsg").textContent = !canRead ? T("This browser does not let a page read the clipboard, so the prompt cannot work here.") : (prefs.clipLink ? T("On - checked when you return to the app.") : T("Off - the clipboard is never read."));
       if (bar && !bar.hidden) bar.paint();
     }
+    // check-card-toasts: exempt - this card's line describes the clipboard prompt's setting (on or off, or why the
+    // browser cannot read the clipboard); the chips that answer live in the floating bar, which hides itself on every
+    // click, so their answer has to appear where the click was. A sentence written into this line would replace the
+    // setting's description with a result it does not describe, in a card the person may not have open.
     function hide() { if (bar) bar.hidden = true; }
     function mkBar(id) {
       if (!bar) {
