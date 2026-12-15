@@ -70,3 +70,10 @@ So the browser suite is manual dispatch only. A 20-shard run at 26 to 28 minutes
 account can carry on a schedule, and a check that cannot finish reads as coverage while proving nothing. What runs
 on the schedule is the node half, the static checks, python and the secret scan; the browser suite runs when
 someone dispatches it.
+
+## The gate no longer rests on the scheduler alone
+
+Since 2026-12-16 the gate fires twice a day (02:00 and 14:00 IST) and also on a push to main that touches the
+workflow, the gate scripts, the manifests, `server/` or the security tests, where a merge run cancels the previous
+merge run while a gate group is never cancelled by merges, and the residual gap is accepted rather than closed with
+a credential: a day with no such merge and two dropped fires means the gate does not run that day.
