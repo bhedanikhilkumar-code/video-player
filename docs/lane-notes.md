@@ -1756,6 +1756,23 @@ the load, then at the overlay's creation) - neither changed the reading, which i
 Checked with big text on at 320 px and lines of 18, 240 and 480 characters: all three stay inside the picture frame.
 No change to the app this round.
 
+## An expectation that is only true on a Saturday is a red that manufactures itself
+
+Round 7531 seeded "today, three days back, six days back" so that one day sat inside the calendar week and
+another outside it, and asserted the split a Friday produces: 30 min rolling against 20 for the week. On
+a Tuesday the same seed puts a different number of days inside the week, so it read red against an app
+that was right. Round 8508 did the same with three expectations in a row - "This week: 2 hr" is six days
+of a week, "same as last week (N days)" only carries a note when the comparison covers fewer weekdays
+than the week so far, and "100% more than last week" does not follow from ten equal days at all. Both
+were found by the lane snapshot, not by the suite, because the suite's red only appears on six days out
+of seven.
+
+The rule: a date-dependent expectation is the same class as a timeout ceiling that manufactures reds. It
+is not the app, and it is not even reliably a red - it is a test whose verdict depends on when it ran.
+Place the seed against the calendar (this week's Monday, today's weekday) and compute the expected
+figures from the same dates inside the test, so the case holds on every day of the week. If a fixed
+number is genuinely part of the point, pin the clock instead of the seed.
+
 ## A test that hangs has not failed, and a commented-out function still parses
 
 Round 9620 changed eight toast calls in the watch stats panel. The patch script that applied it built the five line
