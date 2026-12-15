@@ -34,8 +34,9 @@ require('./round538-harness.cjs')(async ({ p }) => {
   // The sweep is a ratchet, not a pass: on the tree this round landed, 70 controls in the player cards are disabled
   // and 48 of them still say nothing about why. Each later round wires a card and lowers this number; the assertion
   // stops it going up in the meantime. The number may only ever be lowered by a round that wires more controls, and
-  // when it reaches 0 this becomes an equality with 0 and the backlog is closed.
-  const RATCHET = 7;
+  // Round 8440: it reached 0. The backlog is closed, so this is an equality with 0: any disabled control added to the
+  // player cards without a reason fails here, naming it.
+  const RATCHET = 0;
   console.log('  player cards: ' + sweep.total + ' controls, ' + sweep.disabled + ' disabled, ' + sweep.silent.length +
     ' without a reason (ratchet ' + RATCHET + ')');
   if (sweep.silent.length < RATCHET) console.log('  ' + (RATCHET - sweep.silent.length) + ' fewer than the ratchet: lower RATCHET to ' + sweep.silent.length + ' in the same commit as the fix');
