@@ -76235,7 +76235,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var now = Date.now(), next = Infinity;
     Q.forEach(function (it) {
       if (it.status !== "done" || !it.started8878 || !it._saveAge8878) return;
-      var left = it.started8878 + saveTTL8878 - now;
+      // Round 9138: the countdown runs from the last moment this row's file was known to be there, not only
+      // from the task's creation. A Save check that comes back 200 proves the file alive, so the warning it
+      // had already earned is a claim the row now knows is false - before this, a check that found the file
+      // cleared nothing and the row went on saying the link may have expired over a Save that had just worked.
+      var from = it.saveOk8878 || it.started8878;
+      var left = from + saveTTL8878 - now;
       it._saveAge8878.textContent = left <= 0 && !it.saveState8878 ? " " + T("Save link may have expired. Check Save to try it.") : "";
       if (left > 0) next = Math.min(next, left);
     });
@@ -76252,6 +76257,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       if (response.status === 404 || response.status === 410) { it.saveState8878 = "gone"; return; }
       if (!response.ok) throw new Error("Save link check failed");
       it.saveState8878 = "";
+      it.saveOk8878 = Date.now();
       // The browser's own downloader takes the file from the checked address, in a frame that is never
       // shown: the transfer streams instead of waiting for the whole file, and a file that disappears
       // now cannot put the server's error page in front of the person or replace this page.
@@ -76398,7 +76404,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     // Round 204 fix: progress ticks rebuilt the whole queue list many times a second - churning
     // the DOM, dropping keyboard focus and re-reading every row to screen-reader users. Now only
     // the running row's status text updates between full renders (state changes still render fully).
-    runTask(it.body, function (p) { it.progress = p; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = T("Downloading ") + p + "%"; else qRender(); }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); }).then(function (s) {
+    runTask(it.body, function (p) { it.progress = p; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = T("Downloading ") + p + "%"; else qRender(); }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }).then(function (s) {
       it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done");
       histAdd({ url: it.body.url, title: it.title || hostOf(it.body.url), kind: it.body.kind, t: Date.now() });
       var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; document.body.appendChild(a); a.click(); a.remove();
