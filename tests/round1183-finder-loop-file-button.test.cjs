@@ -6,7 +6,7 @@
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 
 const id = 'lpLoopFileBtn';
 assert.ok(src.includes('id="' + id + '"'), 'the control exists: ' + id);
