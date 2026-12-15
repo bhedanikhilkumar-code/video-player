@@ -12,5 +12,13 @@ await seed();await p.waitForTimeout(5100);await p.locator('#lpVideo').evaluate(v
 // Updating an existing file moves it to the newest end; finishing removes it.
 await p.locator('#lpVideo').evaluate(async v=>{v.currentTime=14;await v.play();v.pause();});map=await p.evaluate(()=>JSON.parse(localStorage.getItem('vp-lp-pos.v1')));assert.equal(Object.keys(map).at(-1),current);await p.locator('#lpVideo').evaluate(async v=>{v.currentTime=55;await v.play();v.pause();});map=await p.evaluate(()=>JSON.parse(localStorage.getItem('vp-lp-pos.v1')));assert.equal(map[current],undefined);
 // Invalid JSON and wrong-shaped stored values are not destroyed by a save.
-for(const raw of ['{broken','[]','null']){await p.evaluate(raw=>localStorage.setItem('vp-lp-pos.v1',raw),raw);await p.locator('#lpVideo').evaluate(async v=>{v.currentTime=8;await v.play();v.pause();});assert.equal(await p.evaluate(()=>localStorage.getItem('vp-lp-pos.v1')),raw);}assert.deepEqual(errors,[]);console.log('PASS: bounded 30-entry resume map on Pause and timeupdate, newest-file retention, finished-file cleanup, and corrupt-store protection.');
+for(const raw of ['{broken','[]','null']){await p.evaluate(raw=>localStorage.setItem('vp-lp-pos.v1',raw),raw);await p.locator('#lpVideo').evaluate(async v=>{v.currentTime=8;await v.play();v.pause();});
+/* Round 9389: two different cases, and they must not be treated as one. A value that cannot be PARSED ('{broken') is
+   copied to vp-corrupt-vp-lp-pos.v1 and the store is repaired, so the place keeps working and the bytes are not lost -
+   round 443's rule holds in the form that matters. A value that parses but is the wrong shape ('[]', 'null') is still
+   left exactly as it was: the save declines rather than clobbering something it does not understand. */
+const nowRaw=await p.evaluate(()=>localStorage.getItem('vp-lp-pos.v1'));
+if(raw==='{broken'){assert.equal(await p.evaluate(()=>localStorage.getItem('vp-corrupt-vp-lp-pos.v1')),raw,'the unreadable value is kept, not lost');assert.notEqual(nowRaw,raw);assert.doesNotThrow(()=>JSON.parse(nowRaw||'{}'),'and the store is readable again');}
+else{assert.equal(nowRaw,raw,'a value that parses but is the wrong shape is left alone');}
+}assert.deepEqual(errors,[]);console.log('PASS: bounded 30-entry resume map on Pause and timeupdate, newest-file retention, finished-file cleanup, and corrupt-store protection.');
 }finally{await b.close();s.close();}})().catch(e=>{console.error(e);s.close();process.exitCode=1;});

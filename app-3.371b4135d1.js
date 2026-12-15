@@ -5324,7 +5324,17 @@
     var saveLen8812 = (typeof knownLen8812 === "function") ? knownLen8812() : ((isFinite(vid.duration) && vid.duration > 0) ? vid.duration : null);
     if(!posKey||!saveLen8812)return;
     try {
-      var m = JSON.parse(localStorage.getItem(PK) || "{}");
+      // Round 9389: a store that went bad while the app was open used to kill every later save - the parse threw
+      // inside the catch and nothing was written, so the place was dead for the session and nothing said so.
+      // Measured: another tab wrote "{broken", the file played on six seconds, and the store still held "{broken".
+      // The raw bytes are copied to vp-corrupt-<store> first (never over 100 KB) and the save carries on.
+      var rawPos9389 = localStorage.getItem(PK), m = null, repaired9389 = false;
+      try { m = JSON.parse(rawPos9389 || "{}"); } catch (e9389) { m = {}; repaired9389 = true; }
+      if (repaired9389) {
+        var copied9389 = false;
+        if (rawPos9389 && rawPos9389.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + PK, rawPos9389); copied9389 = true; } catch (e2) {} }
+        if (window.__vpCorruptNotice9389) window.__vpCorruptNotice9389(PK, copied9389);
+      }
       if (!m || typeof m !== "object" || Array.isArray(m)) return;
       var pos8215 = Math.floor(vid.currentTime);
       // Round 9267: the entry was deleted first and only put back when the position was worth keeping, so a

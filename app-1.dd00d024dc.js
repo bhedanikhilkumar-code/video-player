@@ -36,6 +36,19 @@
       corrupt9388.push({ k: k, copied: copied });
     });
   } catch (e9388) {}
+  // Round 9389: the same sentence for a store that goes bad while the app is open. The boot scan above only sees
+  // damage that was there at load; a store another tab broke mid-session, or a quota-truncated value, is met by the
+  // feature's own next write, which calls this. One sentence, the same words, and the raw bytes kept first.
+  window.__vpCorruptNotice9389 = function (key, copied) {
+    try {
+      var say = window.toastFail9064 || window.toast;
+      if (typeof say !== "function") return;
+      var label = String(key).replace(/^vp-/, "").replace(/\.v1$/, "").replace(/-/g, " ");
+      var msg = T("Your saved {what} could not be read and was reset.").replace("{what}", label);
+      msg += " " + (copied ? T("A copy was kept.") : T("It was too large to keep a copy of."));
+      say(msg, 7000);
+    } catch (e) {}
+  };
   if (corrupt9388.length) {
     // The note channel is built later in the bundle, so the sentence waits for it rather than being lost.
     var announce9388 = function (tries) {
