@@ -92403,6 +92403,14 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       // them - the <track> row has named them since round 9225. The duration is the one the player is showing now.
       var dur9230 = 0;
       try { var lv9230 = document.getElementById("lpVideo"); if (lv9230 && !lv9230.hidden && lv9230.src) dur9230 = lv9230.duration || 0; } catch (e) {}
+      // Round 9748 (w2): the length above is read from the local file player only, so on this row - the YouTube one -
+      // it was always 0 and a cue that starts after the video ends was kept without a word, although the comment
+      // below says the length is the one the player is showing. For a link that player is the main one, and its
+      // length is the seek bar's own max (the main script writes it there on every clock update). It is asked
+      // second, only when no local file is in front. A max of 1 is the reset value, so it counts as unknown rather
+      // than as a one-second video.
+      var sk9748 = document.getElementById("seek");
+      if (!dur9230 && sk9748) { var mx9748 = Number(sk9748.max) || 0; if (mx9748 > 1) dur9230 = mx9748; }
       var drop9230 = parse.dropped9229 || null, past9230 = window.__vpShapes9230 ? window.__vpShapes9230(cues, dur9230).past : 0;
       if (past9230) drop9230 = { past: past9230, back: (drop9230 && drop9230.back) || 0, zero: (drop9230 && drop9230.zero) || 0, blank: (drop9230 && drop9230.blank) || 0, noTime: (drop9230 && drop9230.noTime) || 0, badTime: (drop9230 && drop9230.badTime) || 0, trunc: !!(drop9230 && drop9230.trunc) };
       store[curVid] = { cues: cues, off: note9364 !== null ? 0 : subOffSaved314(), name: f.name.length > 40 ? f.name.slice(0, 37) + "…" : f.name, drop: drop9230 };

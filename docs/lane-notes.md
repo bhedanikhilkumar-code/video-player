@@ -2715,3 +2715,23 @@ has the focus", which is the sentence the old version could never have failed on
 The lesson is the one this repo keeps teaching: a guard is only a guard once it has been seen red, and a sweep that never
 opens a source has measured the boot state. My other tests in this lane all open a source (fake player or a local file)
 before asserting; 9734 was the one that did not, and it was the one that was hollow.
+
+## Round 9748: the YouTube row counted past-the-end lines against a length it never read
+
+A cue that starts after the video ends can never be shown. The local file row has named those lines since round 9225
+("2 lines start after the video ends"). The YouTube row kept them and said nothing, and the reason was one line: the
+length it counted against came from `#lpVideo`, the local file player, so on a link it was always 0.
+
+Measured with one file holding a cue at 1-3 s and one at 10:00: on a 60 s video the row said "Subtitles loaded: x.srt
+(2 lines)" and stopped there; the local row said "2 lines start after the video ends" for the same file.
+
+The fix reads the main player's length - the seek bar's own `max`, which the main script writes on every clock update -
+but only when no local file is in front, and a max of 1 counts as unknown rather than as a one-second video.
+`round9748-the-youtube-row-names-lines-past-the-end` pins both directions with the same file: on a 60 s video the cue is
+named, on a 700 s video nothing is claimed. Proved red by reverting the fix, which fails the first of those.
+
+Two notes for the next attempt in this module. First, `duration` is not a global: the main script keeps it in a closure,
+so a `try { ... duration ... } catch {}` reads nothing and swallows the ReferenceError - my first version did exactly
+that and looked like it had done nothing, which was the truth. Second, the length is only known once the player has
+reported it, so anything that paints from it has to be able to repaint when it arrives; this row repaints on the next
+file pick, which is the moment it is used.
