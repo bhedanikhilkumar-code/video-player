@@ -1,0 +1,582 @@
+# Lane notes: cue selects, cloze cards, the caption reader and the sheet
+
+## Hunt with a file a person would have, not a fixture you built to prove a point
+
+Four rounds of this lane swept surfaces with small synthetic inputs and found nothing. The first file built to
+look like a person's - an SRT with tags, an overlapping cue, a 200 ms cue, a cue that runs past the end of the
+video and an ASS positioning code - found two defects in one pass, and they pointed in opposite directions: the
+reader left the positioning code in the text, the own-subtitle overlay threw away a brace pair that was content.
+
+So the method, before sweeping any surface again: build the file a real person would load. For captions that means
+tags (`<i>`, `<c.yellow>`), cue settings (`line:85% align:start position:10%`), inline timestamps
+(`<00:00:05.000>`), a NOTE and a STYLE block, overlapping cues, a very short cue, a cue past the end, a
+positioning code, a CRLF line ending, and a BOM. For a settings card it means the states, not the defaults. For a
+list it means a list with one item, with none, and with more than the fold.
+
+Synthetic inputs confirm what you already believe. Realistic ones tell you what you missed.
+
+## Round 9634: five cue selects, reused instead of rebuilt
+
+Asked to measure whether any of the five cue selects is rebuilt on something other than a file change. None is. With 2,000 cues loaded, a reader search keystroke, a reader page change, an offset apply and a language repaint each left all five untouched: a MutationObserver on `edCue262`, `czCue262`, `caOne263`, `caTwo263` and `csLine263` recorded zero childList changes for every one of those four actions. A workbench line edit is the positive control, and it rebuilds all five (2,001 records each, one per option plus the select's own batch).
+
+That control turned the measurement into a finding. Changing one line's text does not change the cue count, and the rebuild was 2,000 `appendChild` calls per select. Measured in the page, 2,000-cue file, one line edited: 503 ms of script and 1,419 ms to settle, against 7 ms and 101 ms on a 14-cue file. On its own, rebuilding one select of 2,000 options costs 615-702 ms; rewriting its 2,000 labels in place costs 3-8 ms. A DocumentFragment does not help (650 / 632 / 615 ms): the cost is the option elements, not the appends.
+
+`fillCueBox262` reuses the options already in the select, rewrites only the labels that differ, trims or appends the difference when the count did change, and is now called by all four refresh functions behind the five selects. After: 86 ms of script, 932 ms to settle on the same 2,000 cues.
+
+## Round 9635 (measurement only): what the settle time that is left actually is
+
+The paragraph above guessed the reader's row rebuild. That guess was wrong, and checking it cost one probe: with the reader card hidden the edit still took 723 ms to lay out, and with the five cue selects hidden it fell to 107 ms. The reader is not involved at all.
+
+The cost is the native selects themselves. Each holds 2,000 options, and changing one option's label on all five costs 325-720 ms of layout, because Chrome re-lays out a select's whole option list when a single label changes. Fixed width, `contain: content` and `contain: size layout` each changed nothing (330-720 ms), so there is no cheap way to stop that layout from happening.
+
+What that leaves is a design question, not a fix: fewer options per picker, or labels refreshed only when a picker is opened - and the second would leave the closed picker showing the old text for the edited line, which is exactly the plausible-but-wrong surface this lane keeps finding. Not built.
+
+A narrowing of the select-fit observer was built and then dropped. It re-fitted all 100 selects on the page when one select's options changed; the narrow version fitted only the five that changed, and measured 717 / 756 / 727 ms against 750 / 857 / 871 ms on the same file. That is noise, so the saving is real but unmeasurable and the change was not landed.
+
+## Round 9636: the G row named a key and not the state it needs
+
+The Keyboard shortcuts list has one convention for a key that only works in some state: name the state - "T with a link open", "S with a file open", "V with a file open". The row for G did not: it read "G: jump to the Jump to time box, type a time and press Enter" with no condition, and on an empty page the key does nothing at all. Measured in the app: with nothing open, G leaves focus on the body; with a file open it lands in the preview's own jump box (`lpJump`), and with a link open it lands in `#jumpInput`. So the key was fine and the sentence was the defect - the same shape as round 6012 (Y had a second meaning the row never mentioned) and round 9218 (E had two meanings and the sheet printed one).
+
+The row names the condition now in all three languages: "with a link or file open" / "लिंक या फ़ाइल खुली होने पर" / "લિંક કે ફાઇલ ખુલ્લી હોય ત્યારે". Round 9436's guard could not have caught it: it presses the rows that print no condition, and it loads a stubbed video first, so a row that needs something open passes whether or not it says so.
+
+Two other things checked while looking, both clean, so nobody needs to measure them again: the shortcuts panel costs 3 ms to open and 5 ms to close on a 2,000-cue page, and the finder filters 64 rows in 35 ms with no long frame.
+
+## Round 9638: a file of blank captions called itself an empty file
+
+A real SRT produces this: a timing line with nothing under it, or a line that is only spaces. Measured with two files of three such cues - `tests/round9638-blank.vtt` and `tests/round9638-spaces.vtt` - the reader said "No readable subtitle lines found in x.vtt. No file is open." That is the sentence written for a file with no lines at all, and it was shown for a file whose three captions are there and blank. The person's next step is different in each case: fix the file, or type the text in.
+
+The parser knew. Round 9610 made it count the lines it drops, and the branch that fires when nothing survives threw that count away. It counts two things now: lines dropped at all, and lines dropped with a usable timing and no text. The second count is what decides the sentence, so a file of lines that are not cues at all keeps the old one, which is true of it:
+
+- every line dropped for having no text: "Every subtitle line in {f} has a timing line but no text. No file is open." (and the two other states, previous lines kept or another file still open)
+- anything else: "No readable subtitle lines found in {f}."
+
+Both file inputs that share this note use the same rule (the reader's and the parallel-compare card's), and the three states each read in Hindi and Gujarati.
+
+Checked while here: the rest of the deck's cards say "No subtitle lines yet. Open a file in the transcript reader above" when a file was rejected, which is true - nothing is open - so they were left alone.
+
+## Round 9641: the copy added today, read on the page in three languages
+
+Every sentence this lane added today was rendered through the page's own `T()` in English, Hindi and Gujarati, with a real number or file name substituted, and read as a person would: the cloze refusals (9629), the profile refusals (9631), the handout refusals (9632), the deck exchange counts (9633) and the blank-caption note (9638).
+
+Two read wrong, both in sentences this lane wrote today:
+
+- "This file has {n} lines, so the last line cannot be past that" was right for five lines and wrong for one: "This file has 1 lines", "इस फ़ाइल में 1 पंक्तियां हैं", "આ ફાઇલમાં 1 પંક્તિઓ છે". The number was filled at paint, which is exactly why the guard passed and the page did not - the same lesson as round 9632's guard-passed-render-wrong. The handout picks a singular sentence now when the file has one line, the way the deck exchange and the profiles card already do.
+- The deck exchange's Gujarati plural row read "2 ખોટી, બેવડી કે મર્યાદા બહારની પંક્તિ છોડી": plural adjectives on a singular noun, and different words from the singular row beside it. It reads "2 અમાન્ય, નકલી કે મર્યાદા બહારની પંક્તિઓ છોડી" now.
+
+Everything else read correctly and was left alone, including the three states of the blank-caption note and both Hindi and Gujarati plural verbs.
+
+## Round 9642: every {n} sentence in this lane, rendered with a 1 in it
+
+The method, since this class has now cost two rounds: pull every translation key that carries {n}, {a} or {b} out of the source (307 of them), render each through the page's own `T()` with the placeholder filled with 1, and look for a plural that a one would sit in front of - "1 lines", "1 cards", "1 rows". 106 of the 307 do produce one, because the key is the plural half of a pair.
+
+The question is never the key, it is the caller: does it choose the singular key when the number is 1? In this lane it did everywhere except one. `Imported {n} cards` was called with no singular branch, so importing a one-card file said "Imported 1 cards" - and Hindi and Gujarati said the same thing in their own plural ("1 कार्ड लाए", "1 કાર્ડ લાવ્યા"). It reads "Imported 1 card" / "1 कार्ड लाया" / "1 કાર્ડ લાવ્યું" now.
+
+The rest were already right, checked by reading the call rather than trusting the name: the reader's line count and page count, the three "lines with no text / start after the video ends / end before they start" counts, the cards count, the copied-shortcuts count, the note word count and the subtitles-loaded line count all pass their own singular key to `__vpCountLine` or a `=== 1` branch. Those are recorded so the next sweep can start from the caller question instead of from zero.
+
+## Round 9643: zero, rendered and then asked about
+
+The {n} sweep has a second half: render each sentence with a 0 in it, then ask the caller whether a zero can reach it. In this lane the zeroes are mostly unreachable, and deliberately: the shortcut finder shows "No shortcut matches that" instead of "Showing 0 of 64", a file with no usable lines is refused before it can be counted, and the reader's three line-fault clauses are only added when their count is non-zero.
+
+One reached the page. The recall card's count line had a sentence for one card and a sentence for many, and none for none, so an empty deck showed "0 cards" above an empty list - the same shape as the deck exchange's "skipped 0 rows" from round 9633, and the card already had the right sentence for the state ("No cards yet. Add your first question above."), which is what its own list says.
+
+On the grammar question, since Hindi and Gujarati do not treat zero the way English does: the rule this lane follows is that a zero count is not printed at all, so there is nothing for a language to inflect. Where a count can legitimately be zero, the sentence is the "none yet" one; where it cannot, the caller guards it. That is one rule to state and one state to test per card, rather than a per-key decision about singular and plural at zero.
+
+## Round 9646: the cloze card refused a word that was in the line
+
+The phrase was looked for with `indexOf`, so a caption reading "The Quick Brown Fox jumps." answered "That word or phrase is not in this line" to "brown" and to "quick brown". Both are in the line. A person typing a caption word types it in lower case, and a refusal that points at a word sitting right there is the worst kind: it sends them to check the one thing that is not wrong.
+
+The search folds case now, and the answer keeps the line's own spelling rather than the typed one - hiding "brown" in "The Quick Brown Fox" answers "Brown", because the card is about the caption's text, not about the keyboard. A word that really is absent still says so.
+
+Found by pressing the card with seven spellings of one caption and reading the preview box rather than the toast: the toast keeps its last text, so a stale "not in this line" sat under a preview that had in fact been built. The box is the surface that answers the question; the toast only announces it.
+
+## Round 9647: the count line said the empty sentence twice
+
+Found by looking at the card instead of at the string: at 320 px with larger text on and the page in Hindi, the recall card printed "अभी कार्ड नहीं हैं. ऊपर पहला सवाल जोड़ें." twice - once where the count line sits and once in the list below it, which has always carried that sentence for an empty deck. Round 9643 had replaced "0 cards" with the sentence and left both on the page, so a fix for a count of nothing became a stutter.
+
+The rule from 9643 applied one step further: a zero count is not printed at all, so the count line is hidden when there are no cards and the list's own sentence is the only one. Nothing is said twice, and a deck with cards in it shows its count line as before.
+
+The rendered check is the part to keep: the string was right in all three languages and the card was wrong on the page. 320 px, larger text, Hindi, screenshot, read.
+
+## Round 9648: the reader said "no file is open" twice
+
+The notice from round 9638 ended with "No file is open." and the file-name line directly above it already said "No subtitle file loaded." At 320 px with larger text that is a whole line spent saying the same thing twice, and the line a person reads first is the one naming the file.
+
+The name line keeps its sentence; the notice drops its state clause, but only where the name line is saying it - that is, when nothing was open before. With another file still open the notice keeps its clause, because the name line names the file that stayed and the notice is the one saying the new one changed nothing. Both states are asserted now, so the shorter sentence cannot spread to the case that needs the longer one.
+
+Same rule as the stutter on the recall card: the card is not allowed to say the same thing twice, and the surface that answers the question keeps the words.
+
+## Round 9649: Apply said the line was updated when it was not
+
+Opening a line in the workbench and pressing Apply without touching anything said "Line updated. Save VTT to keep your changes." Two claims, both false: the line was not changed, and the file was not marked edited - measured by asking for another file straight afterwards, which raised no unsaved-edits warning.
+
+It says "Nothing changed on this line." now, and a real edit still says the line was updated. The check is a comparison of the cue's own start, end and text against the form, so it costs nothing and cannot drift from what the form shows.
+
+Found by pressing every button in the caption cards with a file open and no video, and reading what each one said. Two of them said nothing at all (Previous page and Next page on a single-page file, which is right), and one said something untrue.
+
+## Round 9650: an off-screen picker was taxing the whole page
+
+Round 9635 ended with "the remaining cost is Chrome's native select layout and it cannot be fixed without a design change". That was true of the edit path and it was too broad a conclusion. Measured again on a 2,000-cue file, typing in the reader's search box cost 292-412 ms a keystroke with the four picker cards in the layout, 21-33 ms with them hidden: every reflow anywhere on the page re-lays out each picker's 2,000 options, so a search box at the top of the page was paying for four pickers far below it.
+
+The cards are off screen in exactly that case, so `content-visibility: auto` on the four cards that hold a picker (with `contain-intrinsic-size` so the page height does not jump while one is skipped) keeps them out of layout until they are scrolled to. Typing costs 75-194 ms now, and the rest of that is the reader's own rows, not the pickers. What the note above got wrong was the word "cannot": the layout was unavoidable, the *page* paying for it was not.
+
+Checked: the picker still holds all its options and is laid out when its card is scrolled to, 9634 and 9558 pass, and the guards pass.
+
+## Round 9651: every card but the reader, and why not the cards that hold cue text
+
+Main asked for the wider skip with one exclusion - nothing showing the person's own subtitle text - and that exclusion turned out to be the same cards as the win, so it was measured before anything was changed.
+
+Cards holding cue text, found by loading a file with a distinctive line and asking the DOM which cards contain it (as text, in an option, or in a field): transcriptCard261, subtitleEdit262, cloze262, calibration263, structure263, wordOrder263, listeningCard261, and parallel262 and handout263 in their own states. Typing in the reader's search box on 2,000 cues:
+
+- no card skipped: 303-417 ms a keystroke
+- the four picker cards skipped (round 9650): 93-166 ms
+- every card except those nine skipped: 284-381 ms - the whole win back, because those nine are the four pickers
+- every card except the reader skipped: 46-208 ms on a loaded box
+
+The exclusion protects nothing findable. Cue text in those cards lives in option lists and textareas, and the browser's find-in-page never searched either - so skipping them takes away no search the person could have made, and costs the entire gain. The reader is the one place a person reads and searches their captions, and it is never skipped: `details.r239-card` carries the rule, `#transcriptCard261` turns it back off.
+
+The lesson for the next agent is in the numbers, not the rule: if you exclude the picker cards to be safe, you get 284-381 ms back and the round was for nothing.
+
+## Round 9652: the reader's rows are reused, not rebuilt
+
+The last big cost in the reader's search box was the rows themselves: 40 of them rebuilt on every keystroke, 34-109 ms of layout, against 0 ms for updating rows where they stand. They are a fixed pool now - the paint rewrites each row's time, its text span and its highlight, and only the rows the page needs are in the list at all.
+
+Two numbers for the whole chain on a 2,000-cue file, typing in the search box: 303-417 ms a keystroke before round 9650, 46-208 ms with the cards skipped, 2-22 ms now. The row rebuild was the largest single piece of it.
+
+The two things an in-place update gets wrong, and the reason the span is a fresh node on every paint: a row that stops matching must not come back wearing its old highlight, and a row that is highlighted must still run its own line when clicked. The handler is bound once, to the pooled button, and reads the row's own index at click time; the span is rebuilt each paint so the highlighter cannot leave a mark behind. Both are asserted in the test, the click by checking that the line it plays is the one under the pointer.
+
+## Round 9653: one select changing fitted every select, and what is left of it
+
+The fit pass was narrowed in round 5540 to fire only when a select's own options changed, but the pass it scheduled still measured every select on the page: about a hundred getComputedStyle reads and a hundred min-width writes, each write invalidating the layout the next read needs. On a 2,000-cue transcript that pass was the deferred frame after applying one line's text - 450-593 ms before, 277-339 ms now that only the changed selects are fitted.
+
+Two bugs came out of the narrowing, both caught by tests that already existed plus one new one:
+
+- returning at the first changed select in a mutation batch left four of the five pickers unfitted, because an edit changes all five at once. Every select the batch touched is queued now.
+- a select that arrived inside a panel that was still closed was no longer handed to the reveal observer, so nothing would ever fit it when the panel opened. The pending path does what the full pass does: observe the hidden ones, fit the visible ones.
+
+What is left of the ~300 ms is not the number of selects any more, it is one forced layout: reading a select's width inside a card that `content-visibility` is skipping forces that card to render, so the fit pass undoes the skipping for the cards it touches. The next round here is to leave off-screen cards' selects alone and fit them when the card comes into view, using the same observer the collapsed panels already use. Written down rather than attempted, because it changes when a select gets its width and that wants a full slot.
+
+## Round 9654: the deferred fit, measured and left out
+
+The round 9653 note named the next step: stop the fit pass from measuring a select inside a card that `content-visibility` is skipping, and let the reveal observer fit it when the card is actually on screen. It was built and measured, and it is written down here rather than landed.
+
+What was built: the mutation observer no longer calls the fit pass for a select whose options changed. It splits the batch into selects that arrived (fitted at once, they were just inserted) and selects that changed (handed to the same IntersectionObserver that the collapsed panels already use), so a changed select in a skipped card is fitted when the card comes into view.
+
+What it measured, on a 2,000-cue file, applying one line's text: 450-593 ms of deferred frame before round 9653, 277-339 ms after it, and with the deferral one frame of about 306 ms with no separate timer frame. The work does not disappear, it moves into the frame where the card is rendered - which is the frame that has to render the card anyway. That is a fair gain, and small.
+
+Why it is not landed: two tests that predate this round promise something the deferral breaks. Both append a select at the bottom of a long page and expect it measured and given its width within 700 ms - once when it appears, once when its options change. Under the deferral a select that is off the bottom of the page is not measured at all until it is scrolled to. That is the intended new behaviour, but it is a change to what the page promises, and the only way to keep those two tests green is to rewrite what they assert. Rewriting a promise to fit the code that broke it is the shape of a weakened test, so the code was reverted instead.
+
+The next agent who wants this has to decide the promise first: is a select's width something the page owes the moment its options change, wherever it sits, or only once the person can see it? If the second, say so in the test that asserts the first, in the same round, and then the deferral is a small commit.
+
+Parked, with the reasoning, so nobody rebuilds it: the promise stays as it is and the deferral is not built. "Fitted before the person can see it" is the better rule, but the measurement says the work moves rather than disappears - 277-339 ms of deferred frame becomes one frame of about 306 ms. Rewriting two tests' stated promise to buy a rearranged frame is a bad trade, and a promise rewritten for a small gain is how promises stop meaning anything. Revisit only if the fit pass becomes a measured problem somewhere else, and then with a number that makes the case on its own.
+
+## The red tests on main, with a verdict each
+
+A sweep of the lane's non-browser tests against main found nine red. That is worth more than any single fix, so
+each one is written down here with what it turned out to be. A red that has been classified tells the next agent
+whether to trust the suite; a red that was only fixed tells them nothing.
+
+- **round 8539, translation rows: real, fixed in 9664.** A Gujarati sentence carried the Devanagari vowel sign
+  U+0940 where the Gujarati U+0AC0 belongs, in the word for "save". The row is fixed and the test now runs in the
+  prepush gate, so the next one is caught on the merge.
+- **round 3204, caption parser on a "<" flood: stale subject, replaced in 9665.** The rule (a file of 300,000
+  "<" characters must not freeze the page) is still true. The test read the parser out of index.html by its exact
+  first line, that line grew a dropped-cue count in round 9622, and the parser then grew past one line - so the
+  test found nothing, threw, and reported the parser as broken. The rule is now checked where a person meets it:
+  tests/round9665 hands the file to the app's own caption reader and requires an answer in bounded time.
+- **round 3205, own-subtitle and search parsers on a "<" and "{" flood: stale subject, replaced in 9666.** Same
+  shape: the test slices the parser source between two marker lines and evals it, and the slice now calls a
+  helper (`unesc314`) defined outside it, so the child died before reaching any parser. The rule is checked
+  through the own subtitle file input now: 300,000 "<" takes 3.2 s and 300,000 "{" takes 3.6 s on this box, both
+  bounded, one cue each. A single file carrying both takes about 11.8 s - not a quadratic blowup but the cost of
+  escaping 600k characters through the DOM. Worth knowing, not worth fixing: a 300 KB caption cue is already a
+  pathological file, and the fix would be a byte-level unescape rather than the textarea.
+- **round 1167, 1175, 1183, 1287, 3167, finder rows for specific buttons: stale subject, replaced in 9667.** All
+  five were one-line checks that index.html still contains a feature row written out in full, keywords and all.
+  The rows still exist and the controls still exist; the keywords were rewritten when round 9410 gave every row
+  the phrases a person actually types, so the checks failed while the finder worked. They are replaced by one
+  guard that finds each row by its name and its selector, requires the selector to be a real control, and
+  requires the row to carry searchable words - the rule, not the wording. It runs in the gate.
+- **round 354, finder anchors: not red at all - my sweep's timeout, not a defect.** It passes in 35 s, and the
+  first sweep killed every test at 25 s. It is a false red I made, and it is worth writing down because the same
+  mistake would have sent the next agent to repair a working test.
+
+## The sweep, finished
+
+All 651 non-browser tests matching this lane's words were run against main with a 45-second budget each. After the
+seven fixes and replacements above, every one passes. The nine the first sweep reported were one real defect, seven
+stale tests and one false red, and the false red is the lesson: a sweep that kills a slow test reports it as broken.
+
+Two of the 651 are slow and need their own budget, so nobody reads them as red again:
+tests/round354-finder-anchors.test.cjs takes 35 s (it does a full-string `split`/`join` of the 10 MB source once
+per anchor - 1,337 of them), and tests/round9022-english-phrases-in-translations.test.cjs takes about 62 s. Both
+read index.html and both could be made fast enough for the gate; 354 in particular is a one-regex change. Not
+done here, because the gate is already at 4.9 s and neither is a user-visible defect.
+
+The lesson is the same one the store guard taught: a test that reads source by its exact shape is a test with an
+expiry date, and nothing tells you when it passed it. The ones that survive are the ones that drive the app.
+
+## The shortcut sheet and the caption card at 320 px, in Hindi and Gujarati, with larger text
+
+Measured on the rendered page, not read off the source: with "larger text" on and the window at 320 px, the
+shortcut sheet's card is 26..294 px wide and nothing inside it overflows that box in either language; the caption
+card is the same. 94 key caps in each language, and no two of them overlap on the same line.
+
+One thing that looks like a defect and is not, so nobody chases it: an element screenshot of the sheet shows the
+sticky feature band and the floating volume and sleep pills painted across the list. Those are `position: sticky`
+and `fixed` elements over the viewport, so they appear over any element box Playwright captures - they are not
+inside the card and they do not overlap it for a reader. A viewport screenshot taken while scrolling is the honest
+check, and it shows the band where it belongs, at the top.
+
+Also checked and correct, because a low-resolution crop made it look wrong: the band's Gujarati label reads
+"પ્લેયર પર સીધા જાઓ" for "Skip to the player", not the "લેયર" (layer) it looked like.
+
+## Two readers, one file
+
+When two surfaces parse the same file, their notices about what they lost have to agree. Round 9678 found the
+transcript reader saying "Skipped 1 subtitle line" while the own-subtitle row beside it said "(2 lines)" and
+nothing more, on the same file: one of them was hiding a line the person's captions had. Either both name what
+they dropped or the difference is a bug, not a wording choice.
+
+## Three more realistic checks that came back clean
+
+- The local player's own subtitle row reads every format it offers: .lrc, .ass, .ssa, .srt and .vtt all loaded with
+  the right line counts (3, 3, 2, 6, 2 on the files this lane keeps), so the third subtitle path is not behind the
+  other two after rounds 9675 and 9676.
+- A UTF-16LE SRT with a two-line cue reads in both surfaces, the two lines are both there, and the overlay keeps the
+  line break between them. Pinned in tests/round9681 with the file it was measured on.
+- The reader's search finds a cue in Devanagari, in Gujarati and in Latin, and folds case for the Latin one. The
+  folding does not touch the marks in the other two scripts, which is the way a naive fold would break them.
+
+## A zero-length cue is not a backwards one
+
+Both subtitle rows said "1 line ends before it starts." for a file whose line had end equal to start. The rule that
+counts these lives once (`__vpShapes9230` for the browser's cues, the parser's own counters for this row), and it
+lumped `end <= start` into one number, so the sentence both surfaces share named the wrong fault. Split into `back`
+(end before start) and `zero` (no length at all), with a sentence of its own in English, Hindi and Gujarati. The
+fixture is a realistic file: three ordinary cues with a zero-length line in the middle.
+
+Two things the same hunt turned up and this round did not fix:
+- A file whose cue ends past 48 hours is read by the own row and refused by the reader (`b <= 172800` in its parser),
+  which then says "No readable subtitle lines found". A 99-hour timestamp is not a file anyone has, so the cap stays;
+  it is written here so the next person does not read the disagreement as a bug in one of them.
+- A block whose timing line is a single arrow (`00:00:01,000 -> 00:00:03,000`) is counted as a lost line by the reader
+  and by nothing in the own row, because that row only counts a timing-less paragraph after it has seen a cue, and a
+  typo like this usually sits in the first block. That is the next round.
+
+## The single arrow
+
+A timing line typed with one arrow (`00:00:01,000 -> 00:00:03,000`) is dropped by both subtitle surfaces. The reader
+counted it; the own-subtitle row did not, because its "stray paragraph" count only fires after the first cue has been
+seen (a guard added for .ass headers) and a typo like this usually sits in the first cue. The row now looks for a
+broken arrow in the block and counts it as a timing it could not read, with its own sentence, in English, Hindi and
+Gujarati - a stray paragraph keeps the older "had no timing" sentence, and an .ass header is still not counted.
+Fixture: the typo in the first block, and the same typo mid-file behind a WEBVTT header.
+
+## The note one press behind
+
+F6, F7 and F8 raise a note with the new subtitle timing. The notes carried no kind, so the note queue treated every
+press as a different message: tap F7 twice and the note said "+0.5 s" for a second and a half while the readout beside
+it already said "+1.0 s". Round 9281 fixed exactly this for the other help keys by giving them a kind; these three were
+missed. They share `kind: "subsync"` now, so a repeated press replaces the note in place. Found by pressing the keys
+rather than reading them: the sheet's wording was right and the code was right, and the two surfaces disagreed anyway.
+
+## "More actions" said the English word twice
+
+The row read "और एक्शन" / "વધુ એક્શન" - "action" written in Devanagari and Gujarati, which is the English word in
+another script rather than a translation. The row is shared by two controls: the fold summary over the statistics
+actions and the playlist menu button's accessible name (the visible chip says "More", the aria-label says this row plus
+the list name). Both now read "और विकल्प" / "વધુ વિકલ્પો". round3466 was red on the old wording before the change and
+green after; its other assertions (which actions fold, the head height, the wide layout) did not move. Checked by
+reading the three surfaces in both languages after the change: the fold summary, the playlist button's aria-label and
+the playlist menu's aria-label.
+
+## The caption note one press behind
+
+Pressing C twice at a person's pace left the note reading "Subtitles off" for a second and a half while the track was
+already showing again and the chip said "Subtitles: on". Measured before changing anything: the toggle fires once per
+press and the track mode is right within one frame, so this was a note queued behind the first one, not a double
+toggle. The four places that announce this state - the captions chip, the track row's off chip, the C key's fallback
+and the own-subtitle row's chip - now share `kind: "subtoggle"`, so the note on screen describes the state the chip is
+in. The own row's load note stays on screen until something replaces it, so its note behind a load note is a different
+question and the test checks the state there instead.
+
+## 6500 lines, 6000 loaded, nothing said
+
+The own-subtitle row keeps the first 6000 cues and dropped the rest in silence: a 6500-line file read "Subtitles
+loaded: x (6000 lines)" with 500 lines gone. The transcript reader, given the same file, says "Only the first 2000
+subtitle lines were loaded." - two surfaces, one file, one of them silent. The row now says the same fact in its own
+sentence, placed before the shape counts so the line reads as an explanation of the number above it, and a file under
+the cap says nothing. The caps themselves differ (2000 in the reader, 6000 in the row) and that is left alone: each is
+announced now, which is what was wrong. Fixture generated in the test rather than kept in the repo, since the point is
+its length.
+
+## A false lead worth writing down: the caption that looked too small on load
+
+With Large chosen and remembered, a file loaded after the page had already painted drew its caption at 14.2 px instead
+of 18 px, and the chip said Large. It read like the stored size never being applied to a newly built overlay. It is not:
+the fit pass from round 9272 shrinks a line that cannot fit the picture, down to half the chosen size, and a 240
+character caption in a 151 px tall picture at 320 px wide is exactly that case. Measured with a short line, the same
+load draws at 18 px, the size the chip names. Two edits were made and reverted on the way (applying the stored size at
+the load, then at the overlay's creation) - neither changed the reading, which is what sent me looking at the fit pass.
+Checked with big text on at 320 px and lines of 18, 240 and 480 characters: all three stay inside the picture frame.
+No change to the app this round.
+
+## A comment is not a lost caption
+
+A WebVTT file from a converter carries a header with Kind and Language, NOTE comments and often a STYLE block. The
+own-subtitle row counted each of those as a caption that had lost its timing: a two-cue file with two comments read
+"Subtitles loaded: notes.vtt (2 lines) 2 lines had no timing and were left out." Nothing was left out. The reader has
+skipped NOTE, STYLE and REGION since round 9622 and said nothing on the same file - the two surfaces disagreed, and the
+row was the one that was wrong. The row skips them by the same rule now, and a stray paragraph between cues is still
+named as a lost caption. Fixture: a converted .vtt with header lines, a NOTE before the first cue, a NOTE between the
+cues and a STYLE block at the end.
+
+## Coverage: the shapes that came back clean
+
+Probed against the app, not the source, and nothing to fix. Written down so the next agent does not re-probe them:
+
+- .ass with [Script Info], a [V4+ Styles] block (Format and Style lines), a Dialogue and a Comment event: 2 cues in
+  both surfaces, no invented losses. round9676's own .ass fixture still reads 3 in both.
+- .lrc with [ar:], [ti:], [offset:-500] and a chorus line carrying two stamps: 4 cues in both, the offset applied, and
+  the only note was the correct "1 line starts after the video ends".
+- .srt whose caption text itself contains "-->": both surfaces read both cues with the text intact - the block
+  splitter is not fooled by an arrow in the words.
+- Unnumbered cues, every cue numbered "1", mixed CRLF and LF in one file, mixed dot and comma millisecond separators,
+  extra blank lines between cues: all read correctly in both surfaces, no notices.
+- A cue whose text is only tags (<i></i>, an empty <font>): both surfaces agree - 1 cue loaded, 2 named as having no
+  text, each in its own words.
+- The sync row's typed box: 12.3 with Enter applies +12.3 s (Enter works, not only the Go chip), 90 clamps to 60.0 s,
+  "abc" leaves the shift alone.
+- The reader's current-line chip with a filter that matches nothing: it clears the search and brings every row back.
+- Latin-only visible text on Hindi and Gujarati pages, in the subtitles panel, the shortcut sheet and the transcript and
+  own-subtitle cards: only file names, the fixture's own Latin cue text, "PiP", the units "12 kHz"/"1 kHz" and the
+  Nightcore preset name. Nothing untranslated.
+
+## One card, two rows, one character apart
+
+On a Gujarati page the finder offered the shortcut sheet twice: the hand-written feature row read "કીબોર્ડ શૉર્ટકટ" and
+the row built from the card's own heading read "કીબોર્ડ શોર્ટકટ" - one character apart (ૉ against ો), so the finder's
+label-based dedupe could not see that both name the same control. The heading's row was the odd spelling; it now uses
+the form the feature row uses, and the Gujarati finder lists 5 rows for that card where it listed 6, matching Hindi's 5.
+
+Written down with a caveat: I could not get a test to go red on the old spelling. A guard that reads the finder and
+counts rows named the heading passes either way, because the heading-built row only appears in some states of the
+palette (it was there in the probe that found this and not in the test's own flow). The evidence for this fix is the
+before/after probe - six rows for the Gujarati card, then five - not a failing test.
+
+## A file picked while the captions are off
+
+Picking another subtitle file used to turn the captions back on. The off choice is the person's decision and picking a
+file is not the same as asking to see it - the rule round 5958 settled from the other side (hiding is not a way to get
+rid of the file). The choice is kept now, and because a file that loads with nothing on screen reads as a failed pick,
+the track row says "Subtitles loaded: x (n lines) Captions are off. The Subtitles chip turns them back on." - so
+nothing is silent and nothing is overridden. The off state has to be read at the top of the file input's change
+handler: clearSub() resets it before the new track is built, which is why the first attempt at this changed nothing.
+
+On the Gujarati ૉ against ો find: the guard that could go red on it would have to drive the palette into the state where
+the heading-built row exists. It appeared in the probe that found this (all details open, then Ctrl+K) and not in the
+test's own flow (Escape, then Ctrl+K), which is why the test passed with the old spelling in place. That state
+difference is the fact to start from; the before/after probe - six rows for the Gujarati card, then five - is the
+evidence for the fix until then.
+
+## Four reds that were one stale expectation
+
+round7368, round7369, round7451 and round7452 all matched the note with /pinned videos were kept/, and all four were red
+on main. Round 9565 (commit 1aa7361, "one word, one pinned video") made that count singular when one row is kept - "1
+pinned video was kept" - and updated the code and the translation rows but not these four guards, so they were looking
+for a sentence the app no longer writes for that case.
+
+Settled before touching either side: the note has never named the kept video. `git log -S "pinned video was kept"`
+shows the singular branch arriving with 1aa7361, and the plural string was the only one at the commit that wrote these
+tests (7 occurrences). So nothing regressed and no behaviour was lost - the four guards were reading a sentence that
+changed for a good reason. Each now accepts either form, and all four pass. Whether the note should name the kept video
+instead of counting it is a product question for main, not a bug these tests found.
+
+## Own subtitles off, the same rule one row down
+
+A file picked while the person's own subtitles were off turned them back on, exactly as the track row did before round
+9692. The off choice is kept now, the overlay stays hidden, and the row says "Subtitles loaded: x (n lines) Your own
+subtitles are off. The Own subtitles chip turns them back on." Pressing that chip shows the new file's line, not the one
+from the file it replaced - which the test pins, because a stale overlay behind a hidden element is the kind of thing
+that only shows up when someone turns it back on.
+
+## Decision: a tidy-up note counts the pins it kept, it does not name them
+
+main settled this on round 9693 and the reasoning is worth keeping: every other tidy-up note in that area counts
+("Removed quick opens: 1 · 1 pinned video was kept"), so naming the video in one of them would make that one the odd
+note out; and a person clearing watched videos needs to know nothing was lost, not which row survived - the pin is still
+there to look at. Do not reopen it.
+
+## Pattern: when a round changes a sentence, its guards are part of the round
+
+Round 9565 made "1 pinned videos were kept" say "1 pinned video was kept", updated the code and the Hindi and Gujarati
+rows, and left four guards matching the old shape - round7368, round7369, round7451 and round7452, all red on main and
+nothing catching it but a battery. Any round that changes a sentence should grep the tests for that sentence's shape in
+the same commit. The plural-to-singular case is the easy one to miss because the words are almost the same.
+
+## Coverage: the off-state thread, and four more shapes checked clean
+
+- The remembered subtitle shift is recomputed for a new file, not carried as a stale count: after a -5 s shift removed 2
+  cues from one file, loading another said "Cues removed before the start: 1 (Remembered for this video.)" - the number
+  belongs to the file that is open now.
+- The reader's paging on a 2000-line file: "2000 lines · page 1 of 50", 40 rows a page, Prev disabled on page one,
+  Next walking to page 2 with the right rows, and a one-line search reading "1 line · page 1 of 1" with both chips
+  disabled.
+- The caption-clip builder still reads a loaded file while the captions are off (the cues exist whether or not the track
+  draws), so round 9692's off state did not break it.
+- The shortcut sheet's find box keeps its query, its filtered rows and its count across closing and reopening the sheet,
+  and its copy chip relabels itself to "Copy the matching rows" while a query is in the box.
+- Both new sentences render correctly at 320 px with big text on a Hindi page: the track row reads "सबटाइटल लोड हुई:
+  round9681-hindi.vtt (3 लाइनें) कैप्शन बंद हैं. "सबटाइटल" चिप उन्हें फिर चालू करती है." in three lines, scrollWidth equal
+  to clientWidth, no clipping.
+
+## The overflow sweep: 320 px, big text, Hindi and Gujarati
+
+Method: at 320 px wide with big text on, walk every visible leaf element with text and compare its scrollWidth to its
+clientWidth (and scrollHeight to clientHeight where the box clips), plus its right edge to its parent's right edge.
+Elements inside a scrollable ancestor (overflow-x auto or scroll) are skipped, because a chip row that scrolls is not an
+overflow. Nine states per language: the page, all details open, a local file playing with a subtitle and a -5 s shift,
+a file replaced with the captions off, the reader with a file, the finder open, the shortcut sheet with a query in its
+find box, a long toast, and the statistics panel.
+
+Numbers: 22,314 text nodes walked per language, 44,628 in all.
+- Hindi: 0 clipped, 0 pushed off a parent edge, 13 overflowing - 9 of them the same element.
+- Gujarati: 0 clipped, 0 pushed, 9 overflowing - the same element every time.
+
+The worst list, which is also the whole list:
+1. #toTop, the back-to-top chip, overflows its own box by 3 px in both languages and in every state (9 of 9 each). It is
+   a fixed-size chip holding one decorative glyph, so this is the glyph's box, not a string that grew.
+2. Four Hindi <summary> rows overflow their own box by 3 px: "लाइब्रेरी के चित्र ऑफ़लाइन", "ऑफ़लाइन ऐप की मरम्मत",
+   "बैकअप लॉक करें", "⏰ देखने की याद". Same 3 px, and the Gujarati equivalents do not hit it, so it tracks the Hindi
+   text length in those rows rather than the marker alone.
+
+Nothing clips and nothing pushes a sibling off the edge in either language. The strings that were most likely to break
+were measured directly too: the track row's shift message and the captions-off sentence both wrap inside 268 px
+(53 px and 79 px tall, scrollWidth equal to clientWidth), and the toast's box is 292 px wide with no horizontal overflow.
+
+## Proving a merge: ask the merge, not main
+
+Adopted from worker 7 via main: `git merge-base --is-ancestor <head> <merge>` is the stronger question than asking
+against origin/main, because the merge commit is the exact object being proved and it is always local - a shallow or
+lagging origin/main cannot make it answer wrong. Check each sha exists first (`git cat-file -e`), fetch that one sha if
+it does not, then ask the ancestry question.
+
+## Line count: how much taller Hindi and Gujarati make the same page
+
+Method: the same nine states as the overflow sweep, at 320 px with big text on, in English, Hindi and Gujarati. Every
+visible leaf element with text gets its line count from its own box (height divided by its computed line height) and is
+matched across languages by its position in the DOM, so the comparison is the same element in the same state, not two
+different pages. Data in /tmp/lines-{en,hi,gu}.json when the run was taken.
+
+Hindi against English:
+- 34 distinct elements grow, every one of them by exactly one line - no element in Hindi takes two extra lines.
+- Per state the page gets 12 to 28 lines taller (297 to 593 px): page 15 lines / 363 px, all details open 12 / 297,
+  player with a subtitle and a shift 27 / 593, captions off after a file replacement 27 / 593, reader with a file
+  27 / 590, finder open 27 / 590, shortcut sheet with a query 28 / 591, statistics 27 / 590.
+- Widest offenders, all +1 line: "You can also start at a set second" (+21 px), "Downloader (non-YouTube sites)" (+30),
+  "No subtitle file loaded." (+30), the MP3 quality hint (+27), "Help and FAQ" (+24), "Queue links as MP3 only" (+24).
+
+Gujarati against English:
+- 32 distinct elements grow, 34 extra lines in all, and one element carries three of them: the statistics panel's
+  "Sort by plays: off" chip becomes "સૌથી વધુ ચલાવેલા પહેલા: બંધ" - +3 lines and +60 px. It is the worst single
+  offender in either language.
+- Per state: page 15 lines / 387 px, finder 22 / 507, everything else 12 to 14 lines / 286 to 317 px.
+
+Limits, the same as the overflow sweep: leaf text elements only, the nine states reachable headlessly, no dialogs behind
+a file picker and no YouTube-only caption chips. A wrapped line inside a box that has room for it is not flagged - this
+counts lines, so it is the measure of the cost rather than a defect list.
+
+## The Gujarati plays chip, and why the broad Hindi growth is expected
+
+Fixed: "Sort by plays" in Gujarati read "સૌથી વધુ ચલાવેલા પહેલા" ("most played first"). In the statistics panel at 320 px
+with big text the chip was 114 px tall (six lines) beside chips of 89 px (four) - half again as tall as its row. It now
+reads "ચલાવેલા પ્રમાણે" ("by plays", the sort key the English chip names), which measures 89 px and four lines in both
+the page state and the open panel, the same as its neighbours. The accessible name still carries the full explanation,
+so the shorter visible label loses nothing for a screen reader. Hindi is unchanged: "सबसे ज़्यादा चले पहले" is one word
+longer than English and already reads as tall as its neighbours.
+
+Recorded as expected, not as a defect list: in Hindi 34 elements each take exactly one more line than English at 320 px
+with big text, and one page view of the states that carry a file costs 27 of those lines (about 590 px). That is what a
+longer language does. The only fixes available - tighter line height or less padding - would make Hindi harder to read
+everywhere to buy back scroll on a page that is fine, so there is no round for it. Gujarati's total is 32 elements and
+34 lines, of which the chip above was 3.
+
+## Line count inside the caption surfaces: clean
+
+Measured the same way as the page sweep, but on the two surfaces this lane owns: the transcript reader card and the
+subtitles card, with a local file playing, a subtitle loaded with a -5 s shift, an own subtitle file loaded and a reader
+file open - 49 visible text elements each, at 320 px with big text, in English, Hindi and Gujarati.
+
+No element in either card is taller than its siblings by more than a line, and nothing overflows: every element's
+scrollWidth equals its clientWidth in all three languages. The tallest things in the reader are its hint paragraph and
+the mismatch sentence (4 to 5 lines, 106 to 132 px); in the subtitles card they are the "both save chips write the same
+cues" hint and the subtitles-only-when-the-video-has-them hint (3 to 4 lines, 79 to 106 px). Every chip in the card is
+two lines and 48 px tall in all three languages, with one exception of one line: the own-subtitle size chip is 3 lines
+(58 px English, 62 Hindi, 68 Gujarati) because it carries the size word at the end.
+
+The one place English is the taller language: the reader's hint paragraph is 5 lines in English (132 px) against 4 in
+Hindi and Gujarati (106 px), because the English sentence is the longer one. Worth knowing before anyone treats the
+Hindi +1 line pattern as universal - it is not, on this surface it goes the other way for that string.
+
+## Library rows and card titles: the titles clamp, and the one tall chip is not alone
+
+Seeded the library with five entries - a long English title, a long Hindi one, a long Gujarati one, a short one and a
+two-letter one - in queue, favourites, Watch later and history, then measured at 320 px with big text in all three
+languages: 1,604 visible text elements each.
+
+- Card titles clamp to exactly two lines in every language: 2 lines and 42 px for the longest English, Hindi and
+  Gujarati titles alike, so a long title costs the same in all three. The clamp is -webkit-line-clamp 2 on a
+  flow-root span with overflow hidden, and it does draw the ellipsis - checked in the pixels on the Hindi card, two lines
+  ending in "…" rather than a word cut in half.
+- The one tall chip in that area, the "Longest unwatched: <title>" button, is 6 to 8 lines (127 to 132 px) in all three
+  languages, and it is not out of place: the column it sits in holds 106, 406, 164 and 158 px siblings.
+- One more case of English being the taller language: the automatic-backup row is 136 px in English and 80 px in
+  Gujarati on the same state.
+
+So there is no plays-chip shape in the library rows or the card titles, and nothing to fix here.
+
+## The shortcut sheet, audited by pressing the keys (first pass)
+
+Method: a local file open with a subtitle loaded, each key pressed on a freshly reset state (paused, volume 50, rate 1,
+loop off, time 15 s, balance centred, a -5 s shift applied, the note line cleared), then the page compared field by
+field: paused, time, volume, muted, rate, loop, balance and its words, the subtitle shift and its chip, the equalizer
+preset, the subtitle size, the picture mode, the document classes, the focused element, open dialogs, the practice-loop
+box and the note text.
+
+Verified to do what its row says: Space and K (play/pause), J and L (10 s back and forward), Left and Right (the seek
+step), Up and Down (volume), + = - _ (volume), Shift+Left/Right (1 s), < and > (speed 0.75 and 1.25), F (full screen),
+R (loop, with "Repeat file: on"), Insert (next subtitle size, with its name), F2 (equalizer back to Flat, with "Flat"),
+F3 and F4 (balance -10 and +10, reading "Left 10%" and "Right 10%"), F6 and F7 (half a second each way, with the shift
+read out), F8 (shift back to 0.0 s), F10 (sound back to normal), C (subtitles off, and on again), X (clear the A-B
+loop), O (repeat), D (theme, "Theme: Dark"), Z (picture mode), G (focus lands in the jump box), / (focus lands in the
+library search), T ("0:15 / 0:30"), E ("Left: 0:15"), I ("320x240, 1x"), H (the keys note), A and B (setting A enables
+Set B - the visible change is on the other button).
+
+Rows whose promise needs a state the row does not name: N ("next in queue") and P ("previous in queue") are listed in
+the sheet beside M, F and R, which all work with a file open. With a file open and a queue saved, pressing N or P
+changes nothing - there is no queue item playing to move from - and neither row says "with a link open", which every
+other queue-only row in that sheet does say.
+
+Method lesson worth keeping: three of my first "failures" were false - ArrowUp at 100% volume, 0 while already at the
+start, and F2 while the equalizer was already Flat. A snapshot only proves a key broken if it carries the field that row
+talks about, and the state has to be set up so the promised change is possible.
+
+Still unmeasured, and the next pass: ; ' ! @ { } % ^ & $ ( ) * ` | ~ : " \ Alt+Z Ctrl+K Escape Ctrl+V Ctrl+Z. Their
+effects are skip silence, loudness match, the visualizer, the speaker choice, the volume boost, file sorting, saving the
+file list, frame steps, cast, the subtitle chooser, balance centre, choosing more files, adding a chapter, the sound
+preset, speed 1x, undoing a note, the finder, closing what is open, pasting a link and undo in the editors - each needs
+the field that row talks about in the snapshot before a result means anything.
+
+## N and P say they need a link now
+
+The audit found two rows promising file-time behaviour for a queue action: N sat in the row beside M, F and R (all of
+which work with a file open) and P had no state at all, while every other queue-only row in the sheet already says
+"with a link open". Pressed with a file open and a queue saved, both change nothing - there is no queue item playing to
+move from. The fix is the wording, in English, Hindi and Gujarati, and in the English the finder searches on
+(data-en5975), not a new behaviour: "next file in the list" would be a feature, not a repair.
+
+The lesson from the same pass, with its three examples, because the next 26 keys each need this before a result means
+anything: a snapshot only proves a key broken if it carries the field that row talks about AND the state allows the
+promised change. ArrowUp read as broken because the volume was already at 100; 0 read as broken because the video was
+already at the start; F2 read as broken because the equalizer was already Flat. All three were my measurement, not the
+app.
