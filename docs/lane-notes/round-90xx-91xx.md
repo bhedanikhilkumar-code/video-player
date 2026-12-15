@@ -665,3 +665,28 @@ The check that catches this class, from worker 3, worth repeating because it is 
 `documentElement.lang`, one string the interface translates (its probe used the library search placeholder), and the
 header button's own label, before and after clicking the button. On the broken page all three failed at once; on the
 fixed page all three move. A regression in either the loader or the repaint shows up in those three readings.
+
+## What the lane's search, chips and toasts actually do (probed, 9177)
+
+A probe on the source page with a seeded library (`vp-library.v1` takes `{hist, favs, queue, later}`; an item needs an
+11-character `id` matching `/^[a-zA-Z0-9_-]{11}$/` and a `title`, and anything else is filtered out at load - a seed with
+`name` and a 12-character id loads as an empty library and every reading after it is meaningless).
+
+Working, measured:
+
+- searching "beta" in three queue rows says "Showing 1 of 3 matching rows. · Queue 1" and filters the list;
+- a note on a row, with Include notes off, gives "Nothing matches. Include notes is off, so your notes were not searched.";
+  clicking the chip (aria-pressed false -> true, "Include notes: off" -> "on") makes the same query match, the row shows
+  its note preview, and the line returns to "Showing 1 of 3";
+- a query that matches nothing says "Nothing matches. Try another word.", and on an empty device the same box says
+  "Nothing saved yet to search. Play or save a video first." rather than pretending nothing matched;
+- toasts are first in, first out with no drops: two calls 200 ms apart read "first message" then "second message" then the
+  queued tip of the day, one node at a time.
+
+One gap found, and it is a feature-sized round rather than a fix: **nothing in the library list highlights the matched
+word**. The line says "Showing 1 of 3 matching rows" but the row shows its title unchanged, so a search that matched a
+note rather than a title gives no clue which word matched. There is no highlight helper in the app at all (the only
+`<mark>`-shaped thing is the player's cue highlighting). Doing it properly means the four list renderers (queue, Watch
+later, favourites, history) and the note preview, with the query escaped into markup rather than pasted as HTML, and a
+test that searches a word that appears only in a note and reads the markup. That is the next round in this lane, not a
+five-minute change.
