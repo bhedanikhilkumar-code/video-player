@@ -2462,3 +2462,24 @@ The behaviour half left open earlier is measured on the eight-second fixture, pl
 
 So repeat passes both halves: the chip stores `lrepeat` and survives a reload, and the file really does come back
 around instead of stopping. That closes the last state-only item in the settings audit.
+
+## Where the settings audit ends, and why
+
+Twenty-two settings have been driven through both halves. The measured ones are the ones whose claim can be read from
+the page itself: theme, language, music mode, simple mode, calm motion, high contrast, larger text, accent, compact
+lists, reduce transparency, big tap targets, easier reading, low-end mode, seek step, subtitle size, skip silence,
+visualizer, loudness match, repeat, and the stored speed that turned out to be the one defect. Car mode, caption size
+and volume ceiling are scoped by their own words - a session overlay, the embedded captions, the YouTube volume - and
+pass because they do what they say, not because nothing was checked.
+
+What is left is not a gap in the method, it is a wall: the remaining settings are about the embedded player or about a
+tool that needs a live media pipeline. Data saver sends a playback quality to the player, resume-saved-media-links is
+about links rather than files, exit-at-end closes full screen, quality lock and per-video quality/volume are the
+player's. None of them can be measured in this harness, because the player's message handler ignores anything whose
+source is not the player iframe and the harness blocks the request that would create one. Saying that plainly is worth
+more than a list of settings marked "unverified" that reads like an audit nobody finished.
+
+The next useful thing for this surface is not more settings. It is a harness that can stand a fake player in the
+iframe's place - a page served from the harness origin, messaged as the player would be - so the onReady path, the
+quality and volume commands and the per-video memory can be measured the way the local path just was. That is a
+bigger piece of work than a round, and it is the honest next step.
