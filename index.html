@@ -25708,10 +25708,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var k = chQualFind(n);
     if (k) {
       delete chQual[k]; chQualSave(); chQualRender();
-      toast(T("Channel quality forgotten for {c}.").replace("{c}", n));
+      // Round 9335: the note asks the store, the same question round 9334 asked the speed chip. A refused write puts
+      // chQual back to what the device holds, so the quality is still remembered and the sentence must not say it went.
+      if (!chQualFind(n)) toast(T("Channel quality forgotten for {c}.").replace("{c}", n));
     } else {
       chQual[n] = prefs.quality; chQualSave(); chQualRender();
-      toast(T("Quality {q} remembered for {c}.").replace("{q}", chQualLabel(prefs.quality)).replace("{c}", n));
+      if (chQualFind(n)) toast(T("Quality {q} remembered for {c}.").replace("{q}", chQualLabel(prefs.quality)).replace("{c}", n));
     }
   });
   if (chQualClearBtn) chQualClearBtn.addEventListener("click", function () {
