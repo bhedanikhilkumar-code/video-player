@@ -1079,3 +1079,28 @@ guarding: a row that says "This one shows up only when it can be used." about so
 
 Test: `tests/round9196-every-whats-new-entry-points-at-something.browser.cjs`. Not measured: whether each entry's row
 actually performs its jump when tapped, and the toast text behind the two function-only ids.
+
+## 9197. Three of the first six What's new rows do nothing at all
+
+A bounded pass over the What's new card's own rows, as asked: open the card, click each row, and read what the jump does.
+The probe recorded, per row, the scroll position before and after, whether the target became visible, what took focus, and
+the text that arrived in `#vpToast` (the live note element - `#ux-toast` is a dead element that holds a stylesheet comment).
+
+Six rows, on a cold boot with nothing loaded:
+
+| row | target | what the jump did |
+| --- | --- | --- |
+| Auto-save moments | `#autoMomBtn291` | nothing: scroll 0 -> 0, target still invisible, no note |
+| Daily play alarm | `#alarmRow290` | nothing: scroll 0 -> 0, target still invisible, no note |
+| Queue QR code | `#qrQueueBtn291` | scrolled to 19300 and said "Load a video first - this one works on the playing video." |
+| Skip poorly rated videos | `#rydSkipChk291` | scrolled 18408 -> 12895 and the target became visible |
+| Speed up to catch live | `#liveCatchChk291` | scrolled 12895 -> 12637, target already visible |
+| Tidy the player row | `#tidyCard290` | nothing: scroll unchanged, target still invisible, no note |
+
+Three of six are silent. That is the "a finder row cannot act" shape: the tap moves nothing, focuses nothing, and says
+nothing. The jump code itself (`favCtlJump`) does open ancestor `<details>` and, when a target is not visible, toasts a
+reason - so the failure is upstream of that, in what the row's click runs or in whether the toast is suppressed for these
+three, and that is the first thing the next round reads rather than assumes.
+
+What this note does not claim: that the three targets are unreachable by other means (they are ordinary controls in cards),
+or that every row behaves this way (only the first six were driven).
