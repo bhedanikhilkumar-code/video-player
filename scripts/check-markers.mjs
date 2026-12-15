@@ -59,15 +59,33 @@ function show(ref, file) {
   }
 }
 
+// Round 9785 (w2): this defaulted to index.html, and after round 9353 moved the script into content-hashed app-*.js files
+// it printed "SKIP: cannot read app-*.js at HEAD~3 or HEAD (no git history for it)" - a tool that had quietly stopped
+// checking the only file that changes. Worse, a hashed name changes on every edit, so comparing one file by name can never
+// work: the markers have to be compared across the set of files the page loads at each ref.
+const PAGE_FILE = /^app-[0-9]+\.[0-9a-f]+\.js$/;
+function scriptFiles(ref) {
+  try {
+    return execFileSync('git', ['ls-tree', '--name-only', ref], { encoding: 'utf8' })
+      .split('\n').map((l) => l.trim()).filter((f) => f === 'index.html' || PAGE_FILE.test(f));
+  } catch (e) { return []; }
+}
+function pageText(ref) {
+  const files = scriptFiles(ref);
+  if (!files.length) return null;
+  return files.map((f) => show(ref, f) || '').join('\n');
+}
+
 const isCli = process.argv[1] && process.argv[1].endsWith('check-markers.mjs');
 if (isCli) {
-  const file = process.env.MARKER_FILE || 'index.html';
+  const one = process.env.MARKER_FILE || '';
   const head = process.argv[3] || 'HEAD';
   const base = process.argv[2] || `${head}^1`;
-  const baseText = show(base, file);
-  const headText = show(head, file);
+  let baseText, headText, what;
+  if (one) { baseText = show(base, one); headText = show(head, one); what = one; }
+  else { baseText = pageText(base); headText = pageText(head); what = 'the page and its ' + scriptFiles(head).length + ' script file(s)'; }
   if (baseText === null || headText === null) {
-    console.log(`SKIP: cannot read ${file} at ${base} or ${head} (no git history for it)`);
+    console.log(`SKIP: cannot read ${what} at ${base} or ${head}`);
     process.exit(0);
   }
   const r = report(baseText, headText, { base, head });

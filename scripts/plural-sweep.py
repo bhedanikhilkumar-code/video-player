@@ -13,6 +13,7 @@ than a label ("Chapters", "Cues removed before the start:" and "Duration (second
 in 9570 were reachable only through a state the fixture had to build - one already-queued link, one bookmarked video -
 so reachability is the half that costs time, not the search.
 """
+import os
 import re
 import sys
 
@@ -26,7 +27,29 @@ WORDS = re.compile(r'^[A-Za-z][A-Za-z0-9 \-\'.,:%()!?]*$')
 NOUN = re.compile(r'\b(' + PLURAL_NOUNS + r')\b', re.I)
 
 
-def main(path='index.html'):
+PAGE_FILE = re.compile(r'^app-[0-9]+\.[0-9a-f]+\.js$')
+
+
+def page_files():
+    """Every file the page loads: the script moved into content-hashed app-*.js files in round 9353, and this sweep
+    went on reading index.html alone - 3 candidates there against 49 in the script, so most of the code was unswept."""
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    names = sorted(n for n in os.listdir(here) if PAGE_FILE.match(n))
+    if os.path.exists(os.path.join(here, 'index.html')):
+        names.append('index.html')
+    return [os.path.join(here, n) for n in names]
+
+
+def main(*paths):
+    if not paths:
+        paths = page_files()
+    total = 0
+    for path in paths:
+        total += sweep(path)
+    print('candidates:', total)
+
+
+def sweep(path):
     src = open(path, encoding='utf-8').read()
     found = {}
     for m in CALL.finditer(src):
@@ -40,8 +63,8 @@ def main(path='index.html'):
             continue
         found.setdefault(value, []).append(src.count('\n', 0, m.start()) + 1)
     for value, lines in sorted(found.items()):
-        print('%-60r lines %s' % (value, lines[:6]))
-    print('candidates:', len(found))
+        print('%s %-58r lines %s' % (os.path.basename(path), value, lines[:6]))
+    return len(found)
 
 
 if __name__ == '__main__':
