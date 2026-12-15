@@ -95,10 +95,21 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(climbed > 1, 'the ladder climbed above 1x (' + climbed + ')');
   await clearPainted();
   await load(B);
-  const drillShown = await shown();
+  // Round 9376: the queue note now waits for the picked file's own outcome, so it is painted a moment after the
+  // drill sentence rather than in the same instant, and by the time this test can read the line the drill sentence
+  // has already had its turn. The intent of the pin is untouched - the drill sentence is still what the person sees
+  // first - so it is read from the order the notes were painted in rather than from one instant. Measured with the
+  // patched app, as a person sees it: "Drill ended - the ladder is off and the speed went back to 1x." at 5,650 ms
+  // and "Added 1 video · 1 file replaced" at 6,124 ms.
+  await p.waitForFunction(() => (window.__painted || []).some(t => /Added 1 video/.test(t)), null, { timeout: 15000 });
+  const order = await painted();
+  const iDrill = order.findIndex(t => /Drill ended/.test(t));
+  const iAdded = order.findIndex(t => /Added 1 video/.test(t));
+  assert.ok(iDrill >= 0, 'the drill sentence was painted at all (' + JSON.stringify(order) + ')');
+  assert.ok(iAdded > iDrill, 'the drill sentence is painted before the queue note, so it is what the person sees first (' + JSON.stringify(order) + ')');
+  const drillShown = order[iDrill];
   assert.match(drillShown, /Drill ended/, 'the drill sentence is what the person sees (' + JSON.stringify(drillShown) + ')');
-  await p.waitForTimeout(2600);
-  const afterDrill = await shown();
+  const afterDrill = order[iAdded];
   assert.match(afterDrill, /Added 1 video/, 'and the queue note follows it (' + JSON.stringify(afterDrill) + ')');
   const drillNotes = await painted();
   assert.ok(drillNotes.findIndex((t) => /Drill ended/.test(t)) < drillNotes.findIndex((t) => /Added 1 video/.test(t)),

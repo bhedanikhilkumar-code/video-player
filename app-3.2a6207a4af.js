@@ -1247,7 +1247,15 @@
     // hid the first one. With nothing to replace, only the skipped-file notice is needed.
     var skipNote = skipped ? T("Skipped files that cannot be played here: {n}.").replace("{n}", skipped) : "";
     if (!oldList.length) { if (skipNote) toast(skipNote); return; }
-    var said = [list.length === 1 ? T("Added 1 video") : T("Added {n} videos").replace("{n}", String(list.length))];
+    // Round 9376: "Added 1 video" is a claim about the files, and at this point the app has only looked at their
+    // names. A file that turned out not to be media was still counted as a video, so the notice said "Added 1 video"
+    // over a row the app had just marked "Could not play" - the screen claiming something it could not deliver. The
+    // notice waits for the first file's own outcome now: a file that loads speaks exactly as before, one that fails
+    // leaves the count out and keeps the part that is still true ("1 file replaced"), and when nothing is left to say
+    // it says nothing at all, because the row's own line is the specific message and names the way out.
+    var speak8862 = function (counted) {
+    var said = [];
+    if (counted !== false) said.push(list.length === 1 ? T("Added 1 video") : T("Added {n} videos").replace("{n}", String(list.length)));
     said.push(replaced === 0 ? T("nothing replaced") : (replaced === 1 ? T("1 file replaced") : T("{n} files replaced").replace("{n}", String(replaced))));
     if (skipNote) said.push(skipNote);
     var note = said.join(" · ");
@@ -1265,6 +1273,23 @@
       lpPickPaint(); renderLocalQueue(); lpTotalPaint(); updateLocalButtons();
       if (oldIndex >= 0 && oldList[oldIndex]) playLocalAt(oldIndex, wasPlaying);
     }, T("Selection restored."));
+    };
+    // The first file's own answer, once: loadedmetadata means it opened, error means it did not. The timer is the
+    // fallback for a file that is slow enough that neither has happened yet, and it keeps today's wording because
+    // nothing has contradicted it yet.
+    var spoke9376 = false;
+    var once9376 = function (ok) {
+      if (spoke9376) return;
+      spoke9376 = true;
+      clearTimeout(timer9376);
+      vid.removeEventListener("loadedmetadata", ok9376);
+      vid.removeEventListener("error", fail9376);
+      speak8862(ok);
+    };
+    var ok9376 = function () { once9376(true); }, fail9376 = function () { once9376(false); };
+    var timer9376 = setTimeout(function () { once9376(true); }, 2500);
+    vid.addEventListener("loadedmetadata", ok9376);
+    vid.addEventListener("error", fail9376);
   }
   window.vpOpenFiles = function (list) {
     var a = Array.prototype.slice.call(list || []);

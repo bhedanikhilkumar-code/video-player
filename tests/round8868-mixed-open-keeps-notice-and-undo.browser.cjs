@@ -16,6 +16,9 @@ require('./round445-harness.cjs')(async ({ p, pick, files, bytes }) => {
     assert.equal(accepted, true);
     assert.equal(await p.locator('#lpVideo').getAttribute('data-file-name276'), 'Replacement.mp4');
     const toast = p.locator('#vpToast');
+    // Round 9376: the notice now waits for the first file's own outcome, so it arrives a moment after the drop
+    // rather than inside it. Waiting for it is the difference between reading the notice and reading an empty line.
+    await p.waitForFunction(() => /1 file replaced/.test((document.getElementById('vpToast') || {}).textContent || ''), null, { timeout: 10000 });
     const note = await toast.textContent();
     assert.match(note, /1 file replaced/, `${door} names the replacement`);
     assert.match(note, /Skipped files that cannot be played here: 1\./, `${door} also names what was skipped`);
