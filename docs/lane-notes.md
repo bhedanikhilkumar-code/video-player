@@ -2598,3 +2598,13 @@ the progress key *before* a reload is written again by the page that is going aw
 
 That completes main's list: data saver, resume links, exit at end, quality lock, per-video quality and per-video volume
 are all measured now, and the fake player plus the fake media URL are both in the shared test directory.
+
+## The shared helpers: routes belong to the page, not the document
+
+Both helpers installed their route again after every reload, because I assumed a new document started with no routes.
+Measured: one install before the first navigation covers every reload after it. So the helpers now say so, and the
+three tests that use them install once - which also removes a duplicate handler per reload that was quietly serving the
+same bytes twice.
+
+Checked after the cleanup rather than assumed: round 9724 (seven player-side settings), round 9729 (exit at end, both
+directions) and round 9730 (resume saved media links, with its control) all still pass.

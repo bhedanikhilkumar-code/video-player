@@ -30,7 +30,6 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     // Clear the key after the reload, not before: the page being left records a position on pagehide from the
     // prefs it loaded with, so a clear before the reload is written again by the page that is going away.
     await p.evaluate((k) => localStorage.removeItem(k), KEY);
-    await fakeMedia.serve(p, URL_, FIXTURE);
   };
 
   const playSaved = async () => {
@@ -41,6 +40,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     }, null, { timeout: 20000 });
     await p.waitForTimeout(400);
   };
+
+  // Routes belong to the page, not the document, so one serve covers every reload below.
+  await fakeMedia.serve(p, URL_, FIXTURE);
 
   // 1. with the setting on, a position is recorded for the saved link
   await seed(true);
@@ -54,7 +56,6 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // 2. after a reload, the card offers that position and the video comes back there
   await p.reload();
   await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
-  await fakeMedia.serve(p, URL_, FIXTURE);
   await p.evaluate(() => { const b = document.getElementById('mediaResume347'); if (b) b.open = true; });
   await p.waitForTimeout(400);
   const button = await p.evaluate(() => {

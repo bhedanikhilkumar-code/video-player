@@ -15,6 +15,9 @@ const fake = require('./fake-player-iframe.cjs');
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const link = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 
+  // Routes belong to the page, not the document, so one install covers every reload below.
+  await fake.install(p);
+
   // Boot with the given prefs, load the link through the real link box, and return the commands the app sent.
   const run = async (prefsPatch, waitMs = 3500) => {
     await p.evaluate((patch) => {
@@ -24,7 +27,6 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     }, prefsPatch);
     await p.reload();
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
-    await fake.install(p);
     await p.evaluate((url) => {
       const i = document.getElementById('linkInput');
       i.value = url;
