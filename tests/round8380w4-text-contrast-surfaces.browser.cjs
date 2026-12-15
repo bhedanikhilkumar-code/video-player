@@ -19,7 +19,7 @@ const { decodePNG, settle } = require('./w4-measure.cjs');
 const srgb = (c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
 const lum = (c) => 0.2126 * srgb(c[0]) + 0.7152 * srgb(c[1]) + 0.0722 * srgb(c[2]);
 const ratio = (a, b) => { const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); };
-require('./round538-harness.cjs')(async ({ p, origin }) => {
+require('./round538-harness.cjs')(async ({ p, origin, openSource }) => {
   const targets = ['.switch-help431', '.dwell-help432', '.feat', '.chip', 'summary', '.hint', '.r239-desc', '.ch-item .chip'];
   for (const theme of ['light', 'dark']) {
     await p.setViewportSize({ width: 390, height: 844 });
@@ -32,16 +32,17 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
       document.querySelectorAll('details').forEach(d=>{d.open=true});
       document.querySelectorAll('.sec-collapsed').forEach(s=>s.classList.remove('sec-collapsed')); });
     await p.waitForTimeout(500);
-    for (const sel of targets) {
+    const measureTarget = async (sel) => {
       const tagged = await p.evaluate((sel) => {
         const all = [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length && !e.closest('[hidden]'));
         if (!all.length) return false;
         const e = all[0];
+        e.dataset.probePrev = e.id;
         e.id = '__probeT';
         e.scrollIntoView({ block: 'center' });
         return true;
       }, sel);
-      if (!tagged) { console.log('  ' + theme + ' ' + sel + ': absent'); continue; }
+      if (!tagged) { console.log('  ' + theme + ' ' + sel + ': absent'); return; }
       await settle(p, '__probeT');
       const g = await p.evaluate(() => {
         const e = document.getElementById('__probeT');
@@ -59,7 +60,11 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
           width: Math.ceil(Math.max(...xe) - Math.min(...xs)) + 4, height: Math.ceil(Math.max(...ye) - Math.min(...ys)) + 4 };
         const out = { clip, rects, size: parseFloat(getComputedStyle(e).fontSize), text: (e.textContent || '').trim().slice(0, 24),
           inView: Math.min(...ys) >= 0 && Math.max(...ye) <= 844 };
-        e.removeAttribute('id');
+        // Round 8446 (worker 4): the tag used to be removed with removeAttribute('id'), which did not restore the id
+        // the element already had - it deleted it. On the boot page nothing repainted afterwards, so no test noticed;
+        // the first state that loads a file repaints a line by id and threw "Cannot set properties of null (setting
+        // 'textContent')" twice, once per theme. The tag gives the id back now.
+        if (e.dataset.probePrev) { e.id = e.dataset.probePrev; delete e.dataset.probePrev; } else { e.removeAttribute('id'); }
         return out;
       });
       assert.ok(g, theme + ' ' + sel + ': the element has no text rects to sample');
@@ -89,7 +94,28 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
       const r = ratio(ink, bg);
       console.log('  ' + theme + ' ' + sel + ' (' + g.size + 'px, ' + counts.size + ' colours): ' + r.toFixed(2) + ':1');
       assert.ok(r >= need, theme + ' ' + sel + ' reads ' + r.toFixed(2) + ':1 against a ' + need + ':1 floor: "' + g.text + '"');
-    }
+    };
+    for (const sel of targets) await measureTarget(sel);
+
+    // Round 8446 (worker 4): the same instrument on the page a person is on while a file plays. Every target below
+    // exists only in that state, so the loop above could not see it however long it ran - the contrast sweeps in this
+    // lane, this one included, had only ever measured the boot page. #lpMuteBtn rather than the first .chip in the row:
+    // the first two are Prev and Next, which are disabled with one file open, and WCAG's contrast rule does not apply
+    // to an inactive control, so measuring them would report a floor the app is not bound by.
+    await openSource();
+    await p.waitForTimeout(1200);
+    await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
+    for (const sel of ['#lpEndsAtRow400', '#lpMuteBtn', '#lpLoopH']) await measureTarget(sel);
+
+    // And with a loop pair set: the line above the two handles carries the words, since the handles themselves are
+    // sliders whose only text is the aria-label.
+    await p.evaluate(() => { document.getElementById('lpSetA').click(); });
+    await p.waitForTimeout(400);
+    await p.evaluate(() => { const v = document.getElementById('lpVideo'); v.currentTime = Math.max(0.4, (v.duration || 2) / 2); });
+    await p.waitForTimeout(400);
+    await p.evaluate(() => { document.getElementById('lpSetB').click(); });
+    await p.waitForTimeout(800);
+    for (const sel of ['#lpLoopBox .hint', '#lpLoopBox .row']) await measureTarget(sel);
   }
   console.log('PASS: every sampled surface keeps its text above the 4.5:1 floor in both themes, with a clip that is proven ' +
     'to contain more than one colour before any ratio is computed');
