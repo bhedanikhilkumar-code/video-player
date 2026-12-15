@@ -924,3 +924,21 @@ exTimestamp839...) are the excerpt/timestamp fields, not the frame editor. Click
 So the next attempt starts from the saved-frame gallery rather than from the capture button: open a saved frame for
 editing, confirm `#exUndo830` and `#exRedo831` exist, change something, then drive Ctrl+Z and Ctrl+Shift+Z and read the
 picture back. That is the state this box has not produced yet, and the reading is unmeasured rather than clean.
+
+## Round 9189 - the excerpt editor's surface, reached
+
+The documented "Ctrl + Z / Ctrl + Shift + Z ... in the frame editor and the audio excerpt editor" lives on the excerpt
+editor's card, and that card is reached by clicking the **Audio excerpt exporter** summary. Once open, `#exUndo830`
+("Undo excerpt range edit") and `#exRedo831` exist and are on screen, the range fields read `#exStart549` 0 and
+`#exEnd549` 5, and the undo button is disabled until the editor's own history records a change. The handler is a
+document-level keydown that ignores INPUT/TEXTAREA/SELECT and contenteditable, maps `z` to undo (redo with Shift) and `y`
+to redo, and clicks the button only when it is enabled - so with the caret inside a field Ctrl+Z belongs to the field,
+which is the behaviour measured here.
+
+Not driven yet, and said plainly rather than faked: the positive half. The history records through
+`history830.record(start, end, duration)`, and a synthetic input+change on `#exEnd549` does not call it, so the undo stays
+disabled and Ctrl+Z has nothing to undo. The next attempt should find the action that calls `record` (most likely the
+player's own range selection or an apply control) and drive that, then read the range back after Ctrl+Z and
+Ctrl+Shift+Z. A visible card with a disabled undo button is exactly the "unmeasured surface that reads clean" trap this
+lane has hit before, so the test asserts the button exists and is on screen and leaves the undo itself out until it can be
+driven.
