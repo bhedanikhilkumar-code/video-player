@@ -22,9 +22,11 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   };
 
   const en = await draw('en');
+  console.log('saved image drew en: ' + JSON.stringify(en));
   assert.ok(en.some((t) => /12\s*AM/i.test(t)), 'English keeps its own hour labels, got ' + JSON.stringify(en.slice(0, 8)));
 
   const hi = await draw('hi');
+  console.log('saved image drew hi: ' + JSON.stringify(hi));
   // Round 7644: the saved image drew its hour labels from the system locale, so a Hindi phone
   // saved a chart with English day words in it - the defect round 3427 removed from the chart on
   // screen. The image uses the app's own day-part words now.
@@ -32,5 +34,6 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(hi.some((t) => /सुबह/.test(t)), 'the morning label is the app word, got ' + JSON.stringify(hi));
 
   const gu = await draw('gu');
+  console.log('saved image drew gu: ' + JSON.stringify(gu));
   assert.ok(!gu.some((t) => /\b\d{1,2}\s*[ap]\.?m\b/i.test(t)), 'no English day words in a Gujarati image, got ' + JSON.stringify(gu));
 });

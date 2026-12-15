@@ -19,6 +19,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // Round 7647: every bar in the two-week trend drew at least 4px, so a day with no watching looked
   // like a day with a few seconds - the defect round 3405 removed from the hour chart and the week
   // chart, still on this one. An empty day draws a flat baseline now.
+  console.log('trend bars: ' + JSON.stringify(bars.map((b) => b.t + ' = ' + b.h)));
   assert.equal(bars.length, 14, 'fourteen bars, got ' + bars.length);
   const empty = bars.filter((b) => /No watching$/.test(b.t));
   assert.ok(empty.length === 12, 'twelve empty days, got ' + JSON.stringify(bars.map((b) => b.t)));
