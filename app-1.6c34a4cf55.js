@@ -18188,6 +18188,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   });
   Object.assign(TR_MSG, {
     "Copy this backup": ["यह बैकअप कॉपी करें", "આ બેકઅપ કોપી કરો"],
+    "That backup is larger than 10 MB, so this app cannot import it.": ["वह बैकअप 10 MB से बड़ा है, इसलिए यह ऐप उसे आयात नहीं कर सकता।", "એ બેકઅપ 10 MB થી મોટું છે, તેથી આ ઐપ તેને આયાત કરી શકતું નથી."],
     "Backup copied - paste it anywhere to keep it safe.": ["\u092c\u0948\u0915\u0905\u092a \u0915\u0949\u092a\u0940 \u0939\u0941\u0906 - \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0915\u0939\u0940\u0902 \u092d\u0940 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902.", "\u0aac\u0ac7\u0a95\u0a85\u0aaa \u0a95\u0ac9\u0aaa\u0ac0 \u0aa5\u0aaf\u0acb - \u0ab8\u0ac1\u0ab0\u0a95\u0acd\u0ab7\u0abf\u0aa4 \u0ab0\u0abe\u0a96\u0ab5\u0abe \u0a97\u0aae\u0ac7 \u0aaa\u0ac7\u0ab8\u0acd\u0a9f \u0a95\u0ab0\u0acb."],
     "Ratings included: ": ["\u0930\u0947\u091f\u093f\u0902\u0917 \u0936\u093e\u092e\u093f\u0932: ", "\u0ab0\u0ac7\u0a9f\u0abf\u0a82\u0a97 \u0ab8\u0abe\u0aae\u0ac7\u0ab2: "],
     "Ratings restored: ": ["\u0930\u0947\u091f\u093f\u0902\u0917 \u0935\u093e\u092a\u0938 \u092e\u093f\u0932\u0940\u0902: ", "\u0ab0\u0ac7\u0a9f\u0abf\u0a82\u0a97 \u0aaa\u0abe\u0a9b\u0ac0 \u0aae\u0ab3\u0ac0: "]
@@ -18254,7 +18255,10 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   $("libImportFile").addEventListener("change", function () {
     var f = this.files[0]; this.value = "";
     if (!f) return;
-    if (f.size > 10 * 1024 * 1024) { libBackupMsg.textContent = T("That file could not be read. Use a backup file made by this app."); return; }
+    // Round 9410: an oversized backup was refused with "That file could not be read. Use a backup file made by this app."
+    // - which is false, since it is one of this app's own backups, just a large one, and it leaves the person with nothing
+    // to act on. It says the real reason now.
+    if (f.size > 10 * 1024 * 1024) { libBackupMsg.textContent = T("That backup is larger than 10 MB, so this app cannot import it."); return; }
     var rd = new FileReader();
     rd.onload = function () {
       var impSnap = null; try { impSnap = {}; for (var si = 0; si < localStorage.length; si++) { var sk = localStorage.key(si); impSnap[sk] = localStorage.getItem(sk); } } catch (e) { impSnap = null; }
@@ -34788,7 +34792,8 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
     if(bypass){bypass=false;return;}
     var f=input.files&&input.files[0];if(!f)return;
     e.stopImmediatePropagation(); input.value='';
-    if(f.size > 10 * 1024 * 1024){libBackupMsg.textContent=T('That file could not be read. Use a backup file made by this app.');return;}
+    // Round 9410: same true reason as the handler above - this is one of the app's own backups, only too large to read back.
+    if(f.size > 10 * 1024 * 1024){libBackupMsg.textContent=T('That backup is larger than 10 MB, so this app cannot import it.');return;}
     var go=function(){bypass=true;try{var dt=new DataTransfer();dt.items.add(f);input.files=dt.files;}catch(er){}input.dispatchEvent(new Event('change'));};
     var rd=new FileReader();
     rd.onload=function(){var d=null;try{d=parseBackupSecurity(rd.result);}catch(er){libBackupMsg.textContent=T('That file could not be read. Use a backup file made by this app.');return;}
