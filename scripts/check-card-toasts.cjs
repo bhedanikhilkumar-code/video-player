@@ -7,7 +7,11 @@
 //
 // What it reads, and why it is bounded this way:
 //   - a card is a `mkCard('id', ...)` call. Its status lines are the ids inside the markup argument literal that end in
-//     Msg, Note, Status, Hint or Notice - the five ways the cards in this file name that line.
+//     Msg, Note, Status, Hint or Notice - the five ways the cards in this file name that line - plus every id whose tag
+//     carries role="status" or aria-live. Round 9777 (w2): the name test alone missed lines that behave as status lines
+//     and are named for their job instead - listeningCard261's #lsLine261, reviewDesk261's #rvDue261, spreadCard's
+//     #spInfo. Renaming markup to satisfy a regex is the tail wagging the dog, so the attribute decides. It found three
+//     cards answering in toasts that the name test could not see, and all three answer in their line now.
 //   - the code that answers lives after the literal, so the check takes the enclosing function of the mkCard call and
 //     brace-matches it. That is exact for a balanced file, and it is why this does not use "the next mkCard" or "the next
 //     module close": those over-reach when one module holds several cards, and a gate that blocks a lane wrongly costs
@@ -100,9 +104,14 @@ while ((m = re.exec(src))) {
   if (args.length < 3) { skipped.push({ line: lineOf(src, m.index), why: 'fewer than three arguments' }); continue; }
   const id = args[0].text.trim();
   const markup = args[2].text;
-  const statusIds = (markup.match(/id="([A-Za-z0-9_\-]+)"/g) || [])
+  const byName = (markup.match(/id="([A-Za-z0-9_\-]+)"/g) || [])
     .map((x) => x.slice(4, -1))
     .filter((x) => STATUS.test(x));
+  const byRole = (markup.match(/<[a-zA-Z][^<>]*>/g) || [])
+    .filter((tag) => /role="status"|aria-live=/.test(tag))
+    .map((tag) => (tag.match(/id="([A-Za-z0-9_\-]+)"/) || [])[1])
+    .filter(Boolean);
+  const statusIds = [...new Set(byName.concat(byRole))];
   if (!statusIds.length) { cards.push({ id, line: lineOf(src, m.index), statusIds, toasts: 0, noStatus: true }); continue; }
   const scope = enclosingFunction(src, m.index);
   if (!scope) { skipped.push({ id, line: lineOf(src, m.index), why: 'enclosing function not found' }); continue; }
