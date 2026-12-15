@@ -52,7 +52,13 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(rows[0].t, 150, 'and its stated string time is read as 150: ' + JSON.stringify(rows[0]));
 
   // 4. one copy of the rule in the page
-  const src = await p.evaluate(() => fetch('/index.html').then(r => r.text()));
+  const src = await p.evaluate(async () => {
+  const page = await (await fetch('/index.html')).text();
+  const names = [...page.matchAll(/<script src="([^"]+\.js)"/g)].map(m => m[1]);
+  let all = page;
+  for (const n of names) all += await (await fetch('/' + n)).text();
+  return all;
+});
   // the safe-range constant belongs to this rule alone, so counting it counts the rule
   const copies = (src.match(/9007199254740991/g) || []).length;
   assert.equal(copies, 1, 'the stated-time rule exists once, in the helper: ' + copies);

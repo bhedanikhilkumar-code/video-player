@@ -86,8 +86,8 @@ assert.ok(!LONE_LATIN.test('YouTube\u0A8F'), 'a name beside a word is left alone
 assert.ok(!LONE_LATIN.test('.m3u\u0AAE\u0ABE\u0A82'), 'a file extension beside a word is left alone');
 
 // 2. Every pair in the app.
-const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
-const html = require('./page-source.cjs')();
+const file = process.argv[2] || null;
+const html = file ? fs.readFileSync(file, 'utf8') : require('./page-source.cjs')();
 const pairs = pairsOf(html);
 assert.ok(pairs.length > 10000, 'the tables were read (' + pairs.length + ' Hindi/Gujarati pairs)');
 

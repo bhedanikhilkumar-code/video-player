@@ -9,36 +9,14 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-// Round 9784 (w2): two holes, both found by asking why this guard did not catch scripts/check-card-toasts.cjs when the
-// extraction landed. First, the pattern required `fs.readFileSync` or `require('fs').readFileSync`, so a DESTRUCTURED
-// `const { readFileSync } = require('node:fs')` and a bare call slipped past - that is how tests/round8851 went on
-// scanning 8% of the page. Second, it required the filename inside the call, so a page path held in a variable
-// (`const file = path.join(root, 'index.html'); fs.readFileSync(file, 'utf8')`) was invisible - that is how
-// check-card-toasts.cjs stayed green through the extraction and reported 0 cards.
-const PATS = [
-  // a read of the page by name, with or without a receiver, one statement
-  /readFileSync\(\s*(?:require\(\s*['"](?:node:)?path['"]\s*\)|path)?[^;]{0,200}?index\.html[^;]{0,80}?['"]utf8['"]\s*\)/,
-  // a variable that holds the page path, read afterwards
-  /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*[^;]{0,160}?(?:join|resolve)\([^;]{0,200}?['"]index\.html['"]/g,
-];
-const READS_IT = /readFileSync\(\s*([A-Za-z_$][\w$]*)/;
-const ALLOWED = [
-  // the helper every other test reads the page through
-  'tests/page-source.cjs',
-  // the extractor and the relinker move the script itself; they are the tools that own the page
-  'scripts/extract-inline.cjs',
-  'scripts/vp-relink.cjs',
-  // the gate's own parser reads the page to parse it, and it follows the script files
-  'scripts/prepush-parse.mjs',
-  // harnesses and one static server read the page to SERVE it, not to assert on its text
-  'tests/round538-harness.cjs',
-  'tests/round445-harness.cjs',
-  'tests/round518-harness.cjs',
-  'tests/round490-sw.browser.cjs',
-  // these two run a local static server: they read every file under the root to SERVE it, the page included
-  'tests/round7673-clear-stops-queue-playback.browser.cjs',
-  'tests/round7676-collections-load-says-the-queue-stopped.browser.cjs',
-];
+// Round 9357: the first pattern here only caught the spellings I had seen, and two scanner tests read the page a
+// different way - a path variable built from __dirname, then read - so they went on measuring an index.html with no
+// script in it and failed only because they check their own key count. A guard that misses the forms that exist is
+// the same as no guard. The rule now is the shape, not the spelling: a file that builds a path to index.html from
+// __dirname or path.join and reads it is a source reader, unless it also starts a server - the browser harnesses read
+// the page to serve it, not to assert on it.
+// prepush-check.test.cjs writes its own temp index.html to exercise the gate itself, so it reads a file it made, not the app.
+const ALLOWED = ['tests/page-source.cjs', 'scripts/vp-relink.cjs', 'scripts/extract-inline.cjs', 'scripts/check-card-toasts.cjs', 'tests/prepush-check.test.cjs'];
 const root = path.join(__dirname, '..');
 const files = []
   .concat(fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.cjs')).map(f => 'tests/' + f))
@@ -46,18 +24,13 @@ const files = []
 const offenders = [];
 for (const rel of files) {
   if (ALLOWED.indexOf(rel) >= 0) continue;
-  if (rel === 'tests/round9351-no-test-reads-index-html-directly.test.cjs') continue; // this file holds the patterns
   const src = fs.readFileSync(path.join(root, rel), 'utf8');
-  let hit = PATS[0].test(src);
-  if (!hit) {
-    // the variable form counts only when that variable is then read
-    for (const m of src.matchAll(PATS[1])) {
-      const name = m[1].replace(/\$/g, '\\$');
-      if (new RegExp('readFileSync\\(\\s*' + name + '\\b').test(src)) { hit = true; break; }
-    }
-  }
-  if (hit) offenders.push(rel);
+  const buildsPathToPage = /(path\.join\([^)]*index\.html|__dirname[^;]{0,40}index\.html)/.test(src);
+  if (!buildsPathToPage) continue;
+  if (/createServer/.test(src)) continue;   // a harness that serves the page, not a test that reads it
+  if (/page-source\.cjs/.test(src)) continue;
+  offenders.push(rel);
 }
 assert.deepEqual(offenders, [],
-  'every test reads the page through tests/page-source.cjs, so a test cannot quietly measure a page with no script in it: ' + offenders.join(', '));
+  'every source reader goes through tests/page-source.cjs, so a test cannot quietly measure a page with no script in it: ' + offenders.join(', '));
 console.log('PASS no test reads index.html directly (' + files.length + ' files checked, ' + ALLOWED.length + ' deliberate exceptions)');

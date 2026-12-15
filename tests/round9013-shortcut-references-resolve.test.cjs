@@ -23,7 +23,7 @@ function audit(html) {
   return { ids: ids.size, refs: refs.size, missing };
 }
 
-const html = read("index.html");
+const html = require('./page-source.cjs')();
 const result = audit(html);
 assert.deepEqual(result.missing, [], "every #sc reference resolves to an id that exists: " + JSON.stringify(result.missing));
 

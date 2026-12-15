@@ -12,8 +12,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const htmlPath = process.env.VP_TEST_HTML || path.join(__dirname, '..', 'index.html');
-const src = require('./page-source.cjs')();
+const htmlPath = process.env.VP_TEST_HTML || null;
+const src = htmlPath ? fs.readFileSync(htmlPath, 'utf8') : require('./page-source.cjs')();
 const feats = [];
 {
   const start = src.indexOf('var FEATS');
