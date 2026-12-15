@@ -16,6 +16,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   assert.equal(out.length, 1, 'the playlist shows its length line, got ' + JSON.stringify(out));
   const line = out[0];
+  console.log('playlist length line: ' + JSON.stringify(out) + ' -> "' + line + '"');
   assert.ok(!/\b0 min\b/.test(line), 'no empty minutes part on the playlist line, got ' + JSON.stringify(line));
   assert.ok(/^~ 2 hr\b/.test(line), 'two whole hours read as "~ 2 hr", got ' + JSON.stringify(line));
   assert.ok(/~ 1 hr left/.test(line), 'the time left reads "~ 1 hr left", got ' + JSON.stringify(line));

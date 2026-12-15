@@ -34,6 +34,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     assert.equal(head[1], 'Total watched: ' + expect.total, 'the total, got ' + JSON.stringify(head[1]));
     assert.equal(head[2], 'Days with watching: ' + expect.daysWith, 'the day count covers the whole month, got ' + JSON.stringify(head[2]));
     const dayLines = lines.slice(dayStart + 1).filter((l) => l.trim());
+    console.log(expect.month + ' report: head ' + JSON.stringify(head.slice(0, 3)) + ' | weeks ' + JSON.stringify(weeks) + ' | day lines ' + dayLines.length);
     assert.equal(dayLines.length, expect.daysInMonth, 'one line per day of the month, got ' + dayLines.length);
   };
 
