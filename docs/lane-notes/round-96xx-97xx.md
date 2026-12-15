@@ -1103,3 +1103,19 @@ something, and most hits are labels ("Copy as chapters", "Find dead videos") or 
 playlist holds up to 50 videos"). A first pass over the first dozen found one genuine defect:
 `T("A playlist holds up to 50 videos - the other ") + over233 + " " + T("were left out.")` reads "the other 1 were left
 out" when a search matches 51 videos. That is a round of its own, and it is next.
+
+## Round 9786 - "the other 1 were left out"
+
+Found by the plural sweep once it read the whole page. Saving 51 search matches as a playlist said
+`Saved "Night" with 50 videos. A playlist holds up to 50 videos - the other 1 were left out.` The sentence beside it on the
+same line already branched for video/videos; this clause did not. It appears at two sites - `over233` in the search-matches
+handler and `over255` in the playlist import - and both branch now, with a Hindi and Gujarati row for the singular
+("was left out.").
+
+`round9786-the-other-one-was-left-out` builds 51 matching videos, answers the name dialog, saves, and reads the line: it
+asserts the 50 that fitted, the singular for the one that did not, and that "the other 1 were left out" is gone. Proved red
+by reverting the branch, where it prints the real sentence the app used to say.
+
+Landed through the relink: `node scripts/vp-relink.cjs app-1.<old>.js` renamed the file, pointed index.html at the new
+name, deleted the old one and printed the two WHOLEFILE_ declarations the gate needs to authorise a whole-file move. The
+old 11 MB file is deleted in the same commit, not left as an orphan.
