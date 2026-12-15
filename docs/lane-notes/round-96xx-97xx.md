@@ -904,3 +904,19 @@ sentence. Proved red on unpatched main at the first assertion - the card had no 
 
 The card-toast check counts 21 cards now instead of 20, and still reads 0 offenders: adding the line moved this card from
 invisible to checked, which is the direction the count should move.
+
+## Round 9776 - the cloze builder's Add answers in the card
+
+Second of the three cards. Its Add button answered four things in toasts: nothing previewed, the 200-card cap, a
+duplicate, and a save that worked. The card's preview box carries its refusals (round 9761), but that box is the card's own
+text and is cleared on every keystroke, so the answers to Add get `#czMsg262`, a line of their own.
+
+One thing came out of writing the test rather than reading the code: typing a new phrase cleared the message variable but
+not the DOM, so the last answer stayed on screen under a fresh attempt. `clear()` repaints the line now. And "Preview the
+card first." is unreachable by a click, because Add is disabled until something is previewed - the disabled button is the
+refusal there, and the sentence stays as the guard behind it rather than as something a person can meet.
+
+`round9776-the-cloze-add-answers-in-the-card` reads the line with the stored card count beside it, so a card that said
+"Card saved" while saving nothing would fail. Proved red on unpatched main at the first assertion.
+
+The card-toast check counts 22 cards now and still reads 0 offenders.
