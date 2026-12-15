@@ -22,6 +22,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // Round 7625: the insights block built its 100-day cut from a 24-hour step, so in a zone that had
   // just changed its clocks the cut landed a day early and the note vanished for a device tracking
   // one day past the window - while the since line, which steps calendar days, still carried it.
+  console.log('since "' + out.since + '" | insight "' + out.insight + '"');
   assert.match(out.since, /in the last 100 days/, 'the since line names its window, got ' + JSON.stringify(out.since));
   assert.match(out.insight, /Average per active day: \d+ min in the last 100 days/, 'the insights average names the same window, got ' + JSON.stringify(out.insight));
 });
