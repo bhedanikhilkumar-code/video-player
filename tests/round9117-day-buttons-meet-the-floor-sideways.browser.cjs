@@ -27,7 +27,7 @@ require('./round538-harness.cjs')(async ({ p, c, errors }) => {
       const grid = card.querySelector('.ac-grid');
       const gb = grid ? grid.getBoundingClientRect() : null;
       return {
-        vw: innerWidth, vh: innerHeight, docW: Math.round(document.scrollingElement.scrollWidth),
+        vw: innerWidth, vh: innerHeight, docW: Math.round(document.body.scrollWidth),
         coarse: matchMedia('(pointer:coarse)').matches,
         fine: matchMedia('(pointer:fine)').matches,
         total: all.length, pressable: pressable.length,

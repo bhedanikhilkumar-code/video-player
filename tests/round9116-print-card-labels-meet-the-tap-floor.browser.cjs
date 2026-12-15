@@ -53,7 +53,7 @@ require('./round538-harness.cjs')(async ({ p, c, errors }) => {
       box.scrollIntoView({ block: 'center', behavior: 'instant' });
       const labels = [].slice.call(box.querySelectorAll('label'));
       return {
-        vw: innerWidth, vh: innerHeight, docW: Math.round(document.scrollingElement.scrollWidth),
+        vw: innerWidth, vh: innerHeight, docW: Math.round(document.body.scrollWidth),
         labels: labels.map((l) => {
           const b = l.getBoundingClientRect();
           const inp = l.querySelector('input');
