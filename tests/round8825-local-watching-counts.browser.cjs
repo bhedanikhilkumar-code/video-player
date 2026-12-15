@@ -108,17 +108,21 @@ require('./round445-harness.cjs')(async ({ p, boot, pick, files, errors }) => {
   await p.evaluate(() => document.querySelector('#lpVideo').pause());
 
   // A local-only viewer reaches their daily limit, which was impossible before this round.
+  // The five seconds still needed come from real local playback, but the wall clock is not the test's to rely on:
+  // a loaded box plays a local file slower than real time, and the limit check asks only every ten seconds, so a
+  // fixed wait could end before the card's tick. The file plays at 4x and loops, which makes the media time the
+  // accrual sees independent of how far behind the box is, and the card is awaited as a condition - the ten second
+  // tick is still what shows it, so nothing about the app's timing is bypassed.
   await boot(); await seed(p, 1795, 30);
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325 && window.__vpLocalQueue443, null, { timeout: 60000 });
   await pick([files[0]]); await p.waitForTimeout(600);
-  await p.evaluate(() => { const v = document.querySelector('#lpVideo'); v.currentTime = 5; v.play(); });
-  // The limit check runs on its own ten second interval, so the wait has to outlast one tick of it.
-  await p.waitForTimeout(13000);
-  const card = await p.evaluate(() => {
+  await p.evaluate(() => { const v = document.querySelector('#lpVideo'); v.loop = true; v.playbackRate = 4; v.currentTime = 5; v.play(); });
+  const shown = await p.waitForFunction(() => !!document.getElementById('vpLimit'), null, { timeout: 40000 }).then(() => true, () => false);
+  const card = shown ? await p.evaluate(() => {
     const c = document.getElementById('vpLimit');
     return c ? { text: (c.querySelector('p') || {}).textContent, paused: document.querySelector('#lpVideo').paused } : null;
-  });
+  }) : null;
   assert.ok(card, 'the limit card appeared for a person watching only a local file');
   assert.ok(/You have watched .* today\./.test(card.text || ''), `and its sentence is about their watching, with nothing attributed to a source (${card && card.text})`);
   assert.equal(card.paused, true, 'and it paused the file it caught');
