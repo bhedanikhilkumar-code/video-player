@@ -84,6 +84,109 @@ def stop(code, msg, extra=None):
     sys.exit(code)
 
 
+
+def _declared_hashes(patch_paths):
+    """Every base hash a patch declares: BASEFILE_n = "<path> <sha256>" and WHOLEFILE_n = "<path> <base> <result|absent>"."""
+    import ast
+    out = {}
+    for path in patch_paths:
+        try:
+            tree = ast.parse(open(path, encoding='utf-8').read())
+        except Exception:
+            continue
+        for node in tree.body:
+            if not isinstance(node, ast.Assign):
+                continue
+            for target in node.targets:
+                if not isinstance(target, ast.Name) or not isinstance(node.value, ast.Constant):
+                    continue
+                text = str(node.value.value or '').strip()
+                parts = text.split()
+                if target.id.startswith('BASEFILE_') and len(parts) == 2:
+                    out[parts[0]] = parts[1]
+                elif target.id.startswith('WHOLEFILE_') and len(parts) == 3:
+                    out[parts[0]] = parts[1]
+    return out
+
+
+def _sha_of_blob(root, ref, path):
+    r = subprocess.run(['git', 'cat-file', 'blob', ref + ':' + path], cwd=root, capture_output=True)
+    if r.returncode != 0:
+        return None
+    import hashlib
+    return hashlib.sha256(r.stdout).hexdigest()
+
+
+def preflight(root, base, patches, touched, markers_path):
+    """Refuse a patch written against a file that has moved, and a tree that lost another lane's work.
+
+    Round 8739: round 9388 rewrote app-1 from a copy taken before round 8738 merged and took that change out of the tree,
+    with every gate green on both sides - the gate proves a landing's own patch and nothing proved the tree still held
+    the other lanes' merges. Two checks close that: the patch must declare the base hash of every file it touches, and
+    the tree must still carry one marker from each lane's most recent landing.
+    """
+    declared = _declared_hashes(patches)
+    for path in sorted(set(touched)):
+        want = _sha_of_blob(root, base, path)
+        if want is None:
+            continue  # a new file: nothing to compare against
+        got = declared.get(path)
+        if not got:
+            stop(4, 'the patch does not declare the base hash of %s, so a stale copy of it could land unnoticed. '
+                    'Add BASEFILE_n = "%s <sha256 of %s:%s>" (sha256 %s) to the patch module and re-apply on a fresh fetch.'
+                    % (path, path, base[:8], path, want))
+        if got != want:
+            stop(4, 'the patch was written against a different %s: it declares base sha256 %s, and %s has %s. '
+                    'The file moved since the patch was made - re-apply the patch on a fresh fetch, do not force it.'
+                    % (path, got, base[:8], want))
+    if not markers_path or not os.path.exists(os.path.join(root, markers_path)):
+        return 0
+    missing = []
+    checked = 0
+    with open(os.path.join(root, markers_path), encoding='utf-8') as fh:
+        for line in fh:
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            parts = line.split(None, 1)
+            if len(parts) != 2:
+                continue
+            path, marker = parts[0], parts[1].strip()
+            checked += 1
+            # a glob, because a bundle's file name changes on every relink and the marker must outlive that
+            if any(ch in path for ch in '*?['):
+                found = sorted(glob.glob(os.path.join(root, path)))
+                if not found:
+                    missing.append('no file matches %s' % path)
+                    continue
+                hits = 0
+                for full in found:
+                    try:
+                        with open(full, encoding='utf-8', errors='replace') as fh2:
+                            if marker in fh2.read():
+                                hits += 1
+                    except OSError:
+                        pass
+                if not hits:
+                    missing.append('%s lost its marker "%s"' % (path, marker))
+                continue
+            full = os.path.join(root, path)
+            if not os.path.exists(full):
+                missing.append('%s is not in the tree' % path)
+                continue
+            try:
+                with open(full, encoding='utf-8', errors='replace') as fh2:
+                    if marker not in fh2.read():
+                        missing.append('%s lost its marker "%s"' % (path, marker))
+            except OSError:
+                missing.append('%s could not be read' % path)
+    if missing:
+        stop(4, 'the tree no longer carries %d of %d lane markers, so this patch was written on a copy taken before those '
+                'rounds merged - re-apply on a fresh fetch' % (len(missing), checked), missing)
+    print('land: preflight ok - every touched file\'s base hash matches the patch, and %d lane markers are present' % checked)
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch', required=True)
@@ -98,6 +201,12 @@ def main():
                     help="the round's own test(s), run with node before the commit; any failure refuses the landing. "
                          "Required whenever --files names a tests/ path or a boot file")
     ap.add_argument('--repo-dir', default='.')
+    ap.add_argument('--markers', default='scripts/land-markers.txt',
+                    help='one "<path> <marker>" line per lane marker that must still be present in the tree after the '
+                         'patch is applied; a landing refuses when one is missing, because that means this patch was '
+                         'written on a copy taken before that round merged')
+    ap.add_argument('--check-only', action='store_true',
+                    help='run only the preflight (base hashes and markers) and stop, for a test that proves it refuses')
     ap.add_argument('--with-load', action='store_true',
                     help='run the gate page-load guard even when no boot file changed; the offline shell lives behind '
                          'this flag, so a service-worker-only round needs it')
@@ -126,6 +235,11 @@ def main():
     changed = [l[3:].strip() for l in status.splitlines() if len(l) > 3]
     boot = [c for c in changed if c == 'index.html' or c == 'sw.js' or os.path.basename(c).startswith('app-')]
     with_load = args.with_load or bool(boot)
+    touched = sorted(set(args.files + args.delete + [c for c in changed if not c.endswith('/')]))
+    preflight(root, args.base, args.patch, touched, args.markers)
+    if args.check_only:
+        print('land: check-only - preflight passed, nothing committed')
+        return
     flags = ['--with-load'] if with_load else []
     why = 'asked for explicitly' if args.with_load else ('changed set touches the boot path: ' + ', '.join(boot[:3]) if boot else 'no boot file in the changed set')
     print('land: page load %s (%s)' % ('on' if with_load else 'off', why))
