@@ -10,6 +10,7 @@ const fake = require('./fake-player-iframe.cjs');
 const path = require('node:path');
 
 const fixture = path.join(__dirname, 'round9748-past-the-end.srt');
+const broken = path.join(__dirname, 'round9748-broken-shapes.srt');
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await fake.install(p);
@@ -27,8 +28,8 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     await frame.evaluate((dd) => window.parent.postMessage(JSON.stringify({ event: 'infoDelivery', info: { currentTime: 5, duration: dd, playerState: 1 } }), '*'), d);
     await p.waitForTimeout(900);
   };
-  const loadFile = async () => {
-    await p.locator('#subFile314').setInputFiles(fixture);
+  const loadFile = async (file) => {
+    await p.locator('#subFile314').setInputFiles(file || fixture);
     await p.waitForTimeout(1200);
     return p.evaluate(() => (document.getElementById('subMsg314') || {}).textContent.replace(/\s+/g, ' ').trim());
   };
@@ -42,6 +43,15 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const long = await loadFile();
   assert.match(long, /2 lines/, 'both cues are counted on a 700 s video: ' + long);
   assert.doesNotMatch(long, /after the video ends/, 'on a 700 s video the same cue is inside and nothing is claimed: ' + long);
+
+  // The same row also counts a cue that ends before it starts and one with no length at all. Both come from the file
+  // alone, and this file holds one of each plus one good line: the good line is the only one kept.
+  await setDuration(600);
+  const shapes = await loadFile(broken);
+  assert.match(shapes, /1 line\)/, 'only the sound line is kept: ' + shapes);
+  assert.match(shapes, /1 line ends before it starts/, 'a cue that ends before it starts is named: ' + shapes);
+  assert.match(shapes, /1 line has no length/, 'a cue with no length is named: ' + shapes);
+  assert.doesNotMatch(shapes, /after the video ends/, 'none of these three is past the end of a 600 s video: ' + shapes);
 
   assert.deepEqual(errors, []);
 }).catch((e) => { console.error(e); process.exitCode = 1; });
