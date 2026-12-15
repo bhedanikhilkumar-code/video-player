@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
 const boot=async()=>{await p.goto(origin+'/?cb=3352',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__vpMainOk325);await p.waitForTimeout(400);};
 const row=()=>p.evaluate(()=>{const e=document.getElementById('ssRow');if(!e)return null;const r=e.getBoundingClientRect();
  return {h:Math.round(r.height),sw:e.scrollWidth,cw:e.clientWidth,pills:e.querySelectorAll('.ss-run').length,
-  pageOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};});
+  pageOverflow:document.body.scrollWidth-document.documentElement.clientWidth};});
 const seed=n=>p.evaluate(k=>localStorage.setItem('vp-saved-searches.v1',JSON.stringify(k)),
  Array.from({length:n},(_,i)=>'search '+i+' is:later'));
 for(const [w,h,tag] of [[390,844,'phone'],[1280,900,'desktop']]){

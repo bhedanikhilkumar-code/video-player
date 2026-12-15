@@ -13,7 +13,7 @@ const read=async(w,big)=>{
    const cs=getComputedStyle(c),r=c.getBoundingClientRect(),row=c.parentElement.getBoundingClientRect();
    return {key:c.textContent.trim().slice(0,16),fs:+parseFloat(cs.fontSize).toFixed(1),
     line:+r.height.toFixed(1),clip:c.scrollWidth>c.clientWidth+1,
-    out:r.right>row.right+1.5,docOver:document.documentElement.scrollWidth-window.innerWidth};
+    out:r.right>row.right+1.5,docOver:document.body.scrollWidth-window.innerWidth};
   }));
 };
 for(const w of [390,320]){

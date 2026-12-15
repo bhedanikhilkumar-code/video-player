@@ -25,7 +25,7 @@ const read=async(w,big)=>{
   return {id,fs:+parseFloat(getComputedStyle(el).fontSize).toFixed(1),
    over:bars.scrollWidth>bars.clientWidth+1,vis:!!bars.getBoundingClientRect().width};
  }),CHARTS);
- return {rows,docOver:await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)};
+ return {rows,docOver:await p.evaluate(()=>document.body.scrollWidth-window.innerWidth)};
 };
 await p.setViewportSize({width:390,height:844});await p.waitForTimeout(500);
 await seed();
