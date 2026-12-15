@@ -888,3 +888,19 @@ for each one. Only "YouTube", "BPM" and "RMS (dBFS)" may come back unchanged, be
 languages. Proved red against `6c6718e`, where it lists the keys that were English in the app while the audit passed them.
 
 That pair is the shape to keep: the static audit is the fast gate signal, and the browser test is the truth.
+
+## Round 9775 - the playback-profiles card answers in its own line
+
+First of the three cards Main approved. It owned no status line at all: the refusal from `prWhy262` (no name, a duplicate
+name, the six-profile cap), a failed save and a removal all went to toasts, and a removal leaves nothing to undo.
+
+The card has `#prMsg262` now. The sentence is kept as a key and read at paint, so a language switch re-reads it, and the
+next save or removal clears it. The two new sentences - "Profile saved." and "Profile removed." - have Hindi and Gujarati
+rows in the same edit; the refusals already had theirs.
+
+`round9775-the-profiles-card-answers-in-its-line` reads the line after each of five actions and reads the stored profile
+list beside it: a card that said "Profile removed." while keeping the profile would pass a test that only read the
+sentence. Proved red on unpatched main at the first assertion - the card had no line to read.
+
+The card-toast check counts 21 cards now instead of 20, and still reads 0 offenders: adding the line moved this card from
+invisible to checked, which is the direction the count should move.
