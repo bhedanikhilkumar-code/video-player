@@ -29094,7 +29094,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   var rotRow = $("rotRow"), rotLab = $("rotLab"), rotHint = $("rotHint");
   var rotChips = rotRow ? Array.prototype.slice.call(rotRow.querySelectorAll(".rot-chip")) : [];
   var rotSt = document.createElement("style");
-  rotSt.textContent = ".rot-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.rot-chip{padding:5px 11px;font-size:0.8125rem}.rot-chip.active{outline:2px solid rgba(10,132,255,.75);outline-offset:1px;font-weight:400;-webkit-text-stroke:0.6px currentColor}"
+  rotSt.textContent = ".rot-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.rot-chip{padding:5px 11px;font-size:0.8125rem}.rot-chip.active{outline:2px solid var(--teal);outline-offset:1px;font-weight:400;-webkit-text-stroke:0.6px currentColor}"
     + "html body #frameBox iframe{transform:rotate(var(--vp-rot,0deg)) scale(calc(var(--vp-fx,1) * var(--vp-z,1) * var(--vp-rs,1)),calc(var(--vp-fy,1) * var(--vp-z,1) * var(--vp-rs,1)))}";
   document.head.appendChild(rotSt);
   function rotScale() {
@@ -29156,7 +29156,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "Mutes the sound and brings it back by itself after the time you pick - handy for a loud ad or intro. Tap the counting chip again to bring the sound back sooner.": ["चुने हुए समय के लिए आवाज़ म्यूट करता है, फिर अपने आप वापस लाता है - तेज़ विज्ञापन या इंट्रो के लिए काम का. गिनती वाली चिप फिर दबाएं तो आवाज़ पहले वापस आ जाती है.", "પસંદ કરેલા સમય માટે અવાજ મ્યૂટ કરે છે, પછી આપોઆપ પાછો લાવે છે - મોટા એડ કે ઇન્ટ્રો માટે ઉપયોગી. ગણતરીવાળી ચિપ ફરી દબાવો તો અવાજ વહેલો પાછો આવે."]
   });
   var mbrSt = document.createElement("style");
-  mbrSt.textContent = ".mbr-chip{padding:5px 11px;font-size:0.8125rem}.mbr-chip.active{outline:2px solid rgba(10,132,255,.75);outline-offset:1px;font-weight:400;-webkit-text-stroke:0.6px currentColor}";
+  mbrSt.textContent = ".mbr-chip{padding:5px 11px;font-size:0.8125rem}.mbr-chip.active{outline:2px solid var(--teal);outline-offset:1px;font-weight:400;-webkit-text-stroke:0.6px currentColor}";
   document.head.appendChild(mbrSt);
   var mbrBox = $("muteBreakChips"), mbrLab = $("muteBreakLab"), mbrHint = $("muteBreakHint");
   var MBR_LENS = [15, 30, 60], mbrBtns = [], mbrEndAt = 0, mbrWeMuted = false, mbrTimer = 0, mbrActiveLen = 0;
