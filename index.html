@@ -88698,6 +88698,19 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // offsetParent is null for a details element inside a positioned section, so ask the same two questions
     // the jump above asks before it decides a target is on screen.
     if (!el || (el.offsetParent === null && !(el.getClientRects && el.getClientRects().length))) return;
+    // Round 9117: a disabled control cannot take focus, so this handoff silently did nothing and focus fell back to the
+    // body - measured on 108 rows in the file-open state, every one of them a control that is off at that moment. The row
+    // still takes the person to the right place: when the control cannot hold focus, the nearest container with an id
+    // takes it, so the control and the line that says why it is off are both on screen.
+    var off9117 = (el.disabled === true) || el.getAttribute("aria-disabled") === "true";
+    if (off9117) {
+      var up9117 = el.parentElement;
+      while (up9117 && up9117 !== document.body && !up9117.id) up9117 = up9117.parentElement;
+      if (up9117 && up9117 !== document.body) {
+        if (!up9117.hasAttribute("tabindex")) up9117.setAttribute("tabindex", "-1");
+        el = up9117;
+      }
+    }
     if (!/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName) && !el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
     try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
   }
