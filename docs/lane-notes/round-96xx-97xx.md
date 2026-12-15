@@ -596,3 +596,19 @@ passes, so nothing else depended on the old rounding.
 If the product wanted a backlog badge to round up, that would be a change to the formatter and every line that uses it,
 not a fix to this test - worth saying out loud, because "the test is stale" is only right when the behaviour it now sees
 is the one the app means.
+
+## Round 9757: the shift note appeared only after the reader reselected the video
+
+The own-subtitle row describes the file it holds: name, lines, shift, and the lines that can never show. `paint()` only
+rewrites that sentence when it is missing or belongs to another video, so the half-second nudge chips left it describing
+the file as it was before the shift. Measured: load a file, click +0.5 twice, and the row still read "Subtitles loaded:
+x.srt (2 lines)" with no shift on it - while switching to another video and back showed "· Shifted by +1.0 s" for the
+same state. The reset chip already cleared that cache before repainting; the two nudge chips did not.
+
+Both nudge chips clear it now, so the row's shift note is never older than the shift. `round9757-the-row-shows-a-shift-as-
+soon-as-it-happens` asserts three moments in one run - no note before, the note immediately after two nudges with no
+video switch, and no note after reset - and checks the overlay at 1.2 s each time, so a note that appeared while the cues
+stayed put would fail. Proved red by removing the cache clear: fails "the row names the shift as soon as it happens".
+
+The general shape, worth remembering in this module: `msg.dataset.for` is the row's cache key, and anything that changes
+what the sentence should say has to invalidate it. Two of three controls on this row did; the third was the bug.
