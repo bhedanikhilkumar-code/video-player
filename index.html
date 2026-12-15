@@ -2101,7 +2101,7 @@ details.faq[open] > p, details.tips[open] > p, details.shortcuts[open] > ul { an
 <style id="local-workflow">
 .lp-filequeue{list-style:none;padding:0;max-height:240px;overflow:auto;overscroll-behavior:contain;display:grid;gap:8px}
 .lp-filequeue .chip{width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:48px}
-.lp-filequeue .file-name{min-width:0;flex:1;overflow-wrap:anywhere}.lp-filequeue .file-number{font-variant-numeric:tabular-nums;opacity:.7}
+.lp-filequeue .file-name{min-width:0;flex:1;overflow-wrap:anywhere;text-align:start}/* Round 9212 (worker 8): a file name comes from the person's disk, so the row takes its text direction from the name. */.lp-filequeue .file-number{font-variant-numeric:tabular-nums;opacity:.7}
 .lp-filequeue .file-fail{margin-left:6px;font-size:0.6875rem;font-weight:700;opacity:.75;white-space:nowrap}
 .lp-workbench{padding:12px;border:1px solid var(--hairline);border-radius:16px;margin:12px 0;background:var(--card)}
 .lp-workbench h3{margin:0 0 10px}.lp-workbench .row{flex-wrap:wrap}.lp-workbench input{width:120px;min-width:0;max-width:100%;min-height:44px;padding:8px 12px;font:inherit;font-size:1rem;border:1px solid var(--hairline);border-radius:12px;background:var(--chipbg);color:var(--ink)}.lp-workbench button{min-height:44px}
@@ -4360,7 +4360,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.82749cacc2.js"></script>
+<script src="app-1.2b4967afc1.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -4454,7 +4454,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 })();
 </script>
 <script src="app-2.43c96a50a9.js"></script>
-<script src="app-3.774f316110.js"></script>
+<script src="app-3.c0bab4a987.js"></script>
 <script>
 /* Picture-in-Picture for local files, where the browser allows it. The YouTube iframe cannot be
    detached into PiP by another site (browser security), so YouTube videos keep using YouTube's own
