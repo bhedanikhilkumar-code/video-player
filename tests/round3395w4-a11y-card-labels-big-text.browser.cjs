@@ -22,7 +22,7 @@ const read=async(big)=>{
     line:+sr.height.toFixed(1),clip:sp.scrollWidth>sp.clientWidth+1,
     out:sr.right>cr.right+1.5,h:+l.getBoundingClientRect().height.toFixed(0)};
   });
-  return {rows,docOver:document.documentElement.scrollWidth-window.innerWidth};
+  return {rows,docOver:document.body.scrollWidth-window.innerWidth};
  });
 };
 for(const w of [390,320]){

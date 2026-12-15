@@ -9,7 +9,7 @@ const one=(sel)=>p.evaluate((sel)=>{
  const cs=getComputedStyle(e),r=e.getBoundingClientRect(),par=e.parentElement.getBoundingClientRect();
  return {fs:+parseFloat(cs.fontSize).toFixed(1),line:+r.height.toFixed(1),
   clip:e.scrollWidth>e.clientWidth+1,out:r.right>par.right+1.5,
-  docOver:document.documentElement.scrollWidth-window.innerWidth};
+  docOver:document.body.scrollWidth-window.innerWidth};
 },sel);
 const read=async(w,big)=>{
  await p.setViewportSize({width:w,height:844});await p.waitForTimeout(400);

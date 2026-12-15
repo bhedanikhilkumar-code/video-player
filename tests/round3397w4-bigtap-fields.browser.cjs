@@ -18,7 +18,7 @@ const read=async(w,on)=>{
   const r=e.getBoundingClientRect();
   return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none';
  }).map(e=>({id:e.id||e.tagName,h:+e.getBoundingClientRect().height.toFixed(0)})),SEL);
- return {applied,rows,docOver:await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)};
+ return {applied,rows,docOver:await p.evaluate(()=>document.body.scrollWidth-window.innerWidth)};
 };
 for(const w of [390,320]){
  const off=await read(w,false);

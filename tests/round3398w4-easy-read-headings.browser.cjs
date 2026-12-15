@@ -17,7 +17,7 @@ const read=async(w,on)=>{
   return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none';
  }).map(e=>({id:e.id||e.tagName,ls:parseFloat(getComputedStyle(e).letterSpacing),
   fs:+parseFloat(getComputedStyle(e).fontSize).toFixed(1)})));
- const docOver=await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
+ const docOver=await p.evaluate(()=>document.body.scrollWidth-window.innerWidth);
  return {applied,rows,docOver};
 };
 for(const w of [390,320]){

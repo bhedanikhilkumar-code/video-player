@@ -15,7 +15,7 @@ const measure=async(big)=>{
   const cs=getComputedStyle(line),r=line.getBoundingClientRect(),dr=dlg.getBoundingClientRect();
   return {fs:+parseFloat(cs.fontSize).toFixed(1),line:+r.height.toFixed(1),
    clip:line.scrollWidth>line.clientWidth+1,out:r.right>dr.right+1.5,
-   dlgW:+dr.width.toFixed(0),docOver:document.documentElement.scrollWidth-window.innerWidth};
+   dlgW:+dr.width.toFixed(0),docOver:document.body.scrollWidth-window.innerWidth};
  });
 };
 const closeDialog=async()=>{await p.evaluate(()=>{const d=document.querySelector('dialog[open]');if(d){d.close();d.remove();}});await p.waitForTimeout(200);};
