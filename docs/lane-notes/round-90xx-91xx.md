@@ -982,3 +982,26 @@ the same focus rule covers `Ctrl+Y`, and the test now asserts it.
 
 Test: `tests/round9190-the-excerpt-editor-undoes-on-ctrl-z.browser.cjs`, extended with the `Ctrl+Y` leg. Green on merged
 main. What is still not measured: the frame editor's own Ctrl+Z, which is the next round.
+
+## 9192. The frame editor is reachable, and its own Ctrl+Z works - unlike the excerpt card's, its chain survives the undo
+
+The surface, named so the next reader does not hunt: the frame editor is its own `<details id="frameMarkup490">`, summary
+"Frame markup studio", a sibling of `#lpPrecise`. It is NOT "Save this frame" (`#lpShotBtn`), which makes `#frameBox`
+visible and is a different thing. `#fmCapture490` ("Capture this frame") is what turns a saved frame into an editable one:
+it sets `hasFrame`, copies the current frame into `#fmCanvas490` and unhides the editor.
+
+History is recorded by `commitMarks(...)`, not by typing: placing a label with `#fmCentre490` after typing in `#fmText490`
+pushes one step, and a fresh capture has nothing to undo (`#fmUndo490` disabled). Measured on a 20 s local clip:
+
+- `Ctrl+Z` with the caret in `#fmText490`: nothing. Correct - the card's handler refuses `INPUT` targets.
+- `Ctrl+Z` with the focus in the card: the label placement is undone, `#fmUndo490` disables, `#fmRedo492` enables.
+- `Ctrl+Shift+Z` straight after: redoes it, `#fmRedo492` disables and `#fmUndo490` enables again.
+
+Why this card's chain survives where the excerpt card's did not (round 9190): after its undo the focus sits on
+`#fmCanvas490`, not on `BODY`, because the card's `settled()`/`render()` path leaves the focus on the canvas - so the
+next key still lands inside the card. That is the measurement; the excerpt card had no such landing place, which is why
+it needed the explicit hand-off.
+
+Test: `tests/round9192-the-frame-editor-undoes-on-ctrl-z.browser.cjs`. Pins the fresh-capture state, the field negative,
+the undo, and the redo. No app change this round. Not measured: `Ctrl+Y` in this card (the same handler maps it, and
+round 9191 proved the excerpt card's spelling; this card's is left unmeasured and said so).
