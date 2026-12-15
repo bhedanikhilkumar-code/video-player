@@ -38,4 +38,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(/મહિનાનો/.test(gu.btn) && !/Total watched|By week|By day|Days with/.test(gu.text), 'Gujarati file is localized');
   const none = await run('en', { [dk(prev)]: 9999 });
   assert.equal(none.text, null, 'no file when this month has no watching');
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS the month report is written for a month with watching and not written for one without: '
+    + (none.text === null ? 'null when this month has none' : 'unexpectedly "' + none.text + '"'));
 });

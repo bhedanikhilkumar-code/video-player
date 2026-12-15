@@ -21,4 +21,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(/तुलना/.test(hi) && !/100%/.test(hi), 'Hindi is localized, got "' + hi + '"');
   const gu = await seed('gu');
   assert.ok(/સરખામણી/.test(gu) && !/100%/.test(gu), 'Gujarati is localized, got "' + gu + '"');
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS an empty week says there is nothing to compare in all three languages, and never 100%: "'
+    + gu.trim() + '"');
 });
