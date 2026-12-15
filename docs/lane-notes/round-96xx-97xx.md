@@ -632,3 +632,21 @@ which is the same function doing double duty), then by removing the module's boo
 One thing the first version got wrong and the test now states: the size button cycles medium -> large -> small, not
 medium -> small. My assertion assumed the other order and failed on the app's real cycle, which is the right way for a
 test to learn a cycle.
+
+## Round 9759: a refused line edit said why in a toast, not in the card
+
+The workbench refuses four kinds of bad edit - both times needed, no line picked, a negative time, an end that is not
+after the start, text that is empty. Every one of them went to a toast and nothing else, so the card looked exactly as it
+did before the attempt once the toast faded. Round 8203 settled this shape on the own-subtitle row: the refusal belongs
+in the row's own status line, where it stays until the next attempt and repaints with the language. The workbench has that
+line (`#edMsg262`) and used it only for success.
+
+The refusals go through the same `say5537` slot now, so a language switch repaints them like the success sentence.
+`round9759-a-refused-line-edit-says-why-in-the-card` checks three refusals (empty text, end before start, negative time)
+against both the sentence and the untouched line list, then a valid edit against both again, and finally reads the
+exported VTT to confirm the refused text is not in the file while the applied edit is. Proved red by putting the toast
+back, which fails "empty text says what is missing" with an empty message.
+
+A trap worth recording: `if(why262){` appears three times in this file - one toast, one `toastFail9064`, and this one. My
+first red proof replaced the wrong occurrence, left the fix in place, and the test passed; I caught it because the proof
+printed the block it had reverted. Anchor a revert on the handler it belongs to, not on the shortest string that matches.
