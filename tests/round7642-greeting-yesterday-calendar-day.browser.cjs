@@ -18,5 +18,6 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   });
 
   // Round 7642: yesterday is the calendar day before today, whatever the clock did overnight.
+  console.log('greeting line: "' + line + '"');
   assert.match(line, /Yesterday you watched 10 min/, 'the greeting names yesterday\'s own time, got ' + JSON.stringify(line));
 });

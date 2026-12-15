@@ -39,14 +39,17 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await seed();
 
   const before = await open();
+  console.log('goal line before Clear: "' + before + '"');
   assert.match(before, /Best: 12 days/, 'the streak record shows on the goal line, got ' + JSON.stringify(before));
 
   // Round 7640: Clear wipes the stats the record was earned from, but the record lives in prefs,
   // so a cleared panel still read "Best: 12 days" beside "No watching" with no way to reset it.
   const cleared = await afterClear();
+  console.log('goal line after Clear: "' + cleared + '"');
   assert.match(cleared, /No watching/, 'the cleared panel says there is no watching, got ' + JSON.stringify(cleared));
   assert.ok(!/Best:/.test(cleared), 'the cleared panel carries no best-streak record, got ' + JSON.stringify(cleared));
 
   const undone = await afterUndo();
+  console.log('goal line after Undo: "' + undone + '"');
   assert.match(undone, /Best: 12 days/, 'Undo puts the record back, got ' + JSON.stringify(undone));
 });
