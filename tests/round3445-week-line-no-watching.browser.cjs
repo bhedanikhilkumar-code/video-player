@@ -18,4 +18,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.match(some, /^This week: 10 min/, 'a week with watching keeps its time, got "' + some + '"');
   const hi = await seed('hi', days);
   assert.ok(!/0 सेकंड/.test(hi) && /कुछ नहीं देखा/.test(hi), 'Hindi empty week uses the localized phrase, got "' + hi + '"');
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS an empty week reads "No watching" in English and the localized phrase in Hindi, and a watched week keeps its time: "'
+    + some.trim() + '"');
 });

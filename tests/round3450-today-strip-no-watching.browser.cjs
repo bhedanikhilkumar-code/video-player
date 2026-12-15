@@ -16,4 +16,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(some, 'Today: 10 min watched \u00b7 See your stats', 'a watched day keeps its time, got "' + some + '"');
   const hi = await seed('hi', 0);
   assert.ok(/कुछ नहीं देखा/.test(hi) && !/0 सेकंड/.test(hi), 'Hindi zero day is localized, got "' + hi + '"');
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS a zero day reads "' + zero.trim() + '" in English and the localized phrase in Hindi, and a watched day reads "'
+    + some.trim() + '"');
 });
