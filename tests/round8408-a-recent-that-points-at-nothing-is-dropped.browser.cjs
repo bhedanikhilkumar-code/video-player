@@ -53,10 +53,10 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await closePal();
 
   // 4. A pick that resolves normally is never dropped, and the group still works after a fresh pick.
-  await boot({ lang: 'en' }, ['act:backTop']);
+  await boot({ lang: 'en' }, ['act:toTop']);
   r = await recent();
   assert.deepEqual(r.rows, ['Back to top'], 'a normal pick is shown (' + JSON.stringify(r.rows) + ')');
-  assert.deepEqual(r.store, ['act:backTop'], 'and kept (' + JSON.stringify(r.store) + ')');
+  assert.deepEqual(r.store, ['act:toTop'], 'and kept (' + JSON.stringify(r.store) + ')');
 
   assert.deepEqual(errors, []);
   console.log('PASS a recent that points at no row is dropped, a recent whose row is only hidden is kept');
