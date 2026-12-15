@@ -34,6 +34,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const exact = daysOut.find((d) => d.mins === '15 min');
   const under = daysOut.find((d) => d.mins === '12 min');
   const small = daysOut.find((d) => d.mins === '5 min');
+  console.log('calendar: legend "' + withGoal.legend + '" | 25 min=' + (over && over.cls) + ' 15 min=' + (exact && exact.cls) + ' 12 min=' + (under && under.cls) + ' 5 min=' + (small && small.cls));
   assert.ok(over && exact && under && small, 'the four seeded days are on the calendar, got ' + JSON.stringify(daysOut));
   assert.match(over.cls, /\bl4\b/, 'a day past the goal is a full square, got "' + over.cls + '"');
   assert.match(exact.cls, /\bl4\b/, 'a day that met the goal is a full square, got "' + exact.cls + '"');
@@ -44,5 +45,6 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const noGoal = await run(0);
   assert.ok(!/full square/.test(noGoal.legend), 'without a goal the legend drops the goal note, got "' + noGoal.legend + '"');
   const levels = new Set(Object.keys(noGoal.byDay).map((k) => noGoal.byDay[k].cls).filter((c) => /l\d/.test(c)));
+  console.log('no goal: legend "' + noGoal.legend + '" levels ' + JSON.stringify([...levels]) + ' over ' + Object.keys(noGoal.byDay).length + ' days');
   assert.ok(levels.size >= 2, 'without a goal the days still spread over levels, got ' + JSON.stringify([...levels]));
 });
