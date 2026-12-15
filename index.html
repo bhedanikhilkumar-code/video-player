@@ -226,7 +226,14 @@ window.vpReducedMotion = function () {
     border: 1px solid var(--hairline); background: var(--chipbg); color: var(--ink);
   }
   .chip:hover { border-color: var(--teal); }
-  .chip.active { border-color: var(--teal); color: var(--teal); font-weight: 700; box-shadow: inset 0 0 0 1px var(--teal); }
+  /* Round 8453: the selected chip said so with font-weight:700, and a bold label is wider than a plain one, so every
+     row that switches a chip on grew that chip and slid the ones after it - 5.05px on the Picture look row, measured on
+     a chip 103.11px wide that became 108.16px. The weight is faked with a 0.6px stroke of the text colour, which
+     darkens the glyphs without changing their advance width, so the row stops moving and the selection looks the same.
+     The inset ring and the accent colour were already the strong half of the state; they are untouched. The five
+     per-row rules below had to change with it: they re-declare the weight at a higher specificity, and a change to this
+     rule alone lost to them silently - the stroke applied and the weight did not. */
+  .chip.active { border-color: var(--teal); color: var(--teal); font-weight: 400; -webkit-text-stroke: 0.6px currentColor; box-shadow: inset 0 0 0 1px var(--teal); }
   :root[data-theme="dark"] .chip.active { color: #7fd2bf; }
   /* Round 210 fix: in the light themes a switched-on chip (Auto-next: on, 5s, Loop...) wrote its name in the
      plain accent colour on a pale glass pill - about 3.9:1 for the green, and the orange and pink accents are
@@ -4328,7 +4335,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.d99ccf3a51.js"></script>
+<script src="app-1.ab8eb56070.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -9926,7 +9933,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
   var st = document.createElement("style");
   // Round 537 fix 1: the author .look-chips display rule beat the UA [hidden] rule,
   // so the strength row of Colour-vision assist still painted as an empty flex row while off.
-  st.textContent = ".look-row{display:flex;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}.look-chips{display:flex;gap:6px;flex-wrap:wrap}.look-chips[hidden]{display:none}.look-chips .chip{padding:5px 11px;font-size:0.8125rem}.look-chips .chip.active{outline:2px solid rgba(10,132,255,.75);outline-offset:1px;font-weight:700}.look-chips .chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:linear-gradient(135deg,#ff5e62,#ffd36e 40%,#4fd1c5 70%,#5a7dff)}#frameBox iframe,#lpVideo{filter:var(--vp-look,brightness(1)) var(--vp-adjust,brightness(1)) var(--vp-sleepfade,brightness(1)) var(--vp-cvd,brightness(1))}#lpVideo{transition:filter .95s linear}";
+  st.textContent = ".look-row{display:flex;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}.look-chips{display:flex;gap:6px;flex-wrap:wrap}.look-chips[hidden]{display:none}.look-chips .chip{padding:5px 11px;font-size:0.8125rem}.look-chips .chip.active{outline:2px solid rgba(10,132,255,.75);outline-offset:1px;font-weight:400;-webkit-text-stroke:0.6px currentColor}.look-chips .chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:linear-gradient(135deg,#ff5e62,#ffd36e 40%,#4fd1c5 70%,#5a7dff)}#frameBox iframe,#lpVideo{filter:var(--vp-look,brightness(1)) var(--vp-adjust,brightness(1)) var(--vp-sleepfade,brightness(1)) var(--vp-cvd,brightness(1))}#lpVideo{transition:filter .95s linear}";
   document.head.appendChild(st);
   var KEY = "vp-look.v1", cur = "normal";
   function readLook504() { try { var sv=localStorage.getItem(KEY); return LOOKS.some(function(l){return l[0]===sv;})?sv:'normal'; } catch(e) { return 'normal'; } }
@@ -9972,7 +9979,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
   var h = document.getElementById("flipH"), v = document.getElementById("flipV"), lab = document.getElementById("flipLab"), row = document.getElementById("flipRow");
   if (!h || !v) return;
   var st = document.createElement("style");
-  st.textContent = ".flip-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.flip-chip{padding:5px 11px;font-size:0.8125rem}.flip-chip.active{outline:2px solid rgba(10,132,255,.75);outline-offset:1px;font-weight:700}#frameBox iframe,#lpVideo{transform:scale(var(--vp-fx,1),var(--vp-fy,1))}";
+  st.textContent = ".flip-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.flip-chip{padding:5px 11px;font-size:0.8125rem}.flip-chip.active{outline:2px solid rgba(10,132,255,.75);outline-offset:1px;font-weight:400;-webkit-text-stroke:0.6px currentColor}#frameBox iframe,#lpVideo{transform:scale(var(--vp-fx,1),var(--vp-fy,1))}";
   document.head.appendChild(st);
   var KEY = "vp-flip.v1", fh = false, fv = false;
   try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); fh = !!o.h; fv = !!o.v; } catch (e) {}
@@ -10004,7 +10011,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
   if (!row) return;
   var chips = Array.prototype.slice.call(row.querySelectorAll(".zoom-chip"));
   var st = document.createElement("style");
-  st.textContent = ".zoom-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.zoom-chip{padding:5px 11px;font-size:0.8125rem}.zoom-chip.active{outline:2px solid rgba(10,132,255,.75);outline-offset:1px;font-weight:700}#frameBox iframe{transform:scale(calc(var(--vp-fx,1) * var(--vp-z,1)),calc(var(--vp-fy,1) * var(--vp-z,1)))}";
+  st.textContent = ".zoom-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.zoom-chip{padding:5px 11px;font-size:0.8125rem}.zoom-chip.active{outline:2px solid rgba(10,132,255,.75);outline-offset:1px;font-weight:400;-webkit-text-stroke:0.6px currentColor}#frameBox iframe{transform:scale(calc(var(--vp-fx,1) * var(--vp-z,1)),calc(var(--vp-fy,1) * var(--vp-z,1)))}";
   document.head.appendChild(st);
   var KEY = "vp-zoom.v1", cur = 1;
   try { var n = parseFloat(localStorage.getItem(KEY)); if (n === 1 || n === 1.15 || n === 1.3) cur = n; } catch (e) {}
@@ -10042,7 +10049,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     cross: lines("50%") + "," + lines("50%").replace("to right", "to bottom")
   };
   var st = document.createElement("style");
-  st.textContent = ".grid-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.grid-chip{padding:5px 11px;font-size:0.8125rem}.grid-chip.active{outline:2px solid rgba(10,132,255,.75);outline-offset:1px;font-weight:700}.vp-gridlines{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}.vp-gridlines[hidden]{display:none}.vp-gridlines.fine{background-image:linear-gradient(to right,rgba(255,255,255,.45) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.45) 1px,transparent 1px);background-size:12.5% 100%,100% 12.5%}";
+  st.textContent = ".grid-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.grid-chip{padding:5px 11px;font-size:0.8125rem}.grid-chip.active{outline:2px solid rgba(10,132,255,.75);outline-offset:1px;font-weight:400;-webkit-text-stroke:0.6px currentColor}.vp-gridlines{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}.vp-gridlines[hidden]{display:none}.vp-gridlines.fine{background-image:linear-gradient(to right,rgba(255,255,255,.45) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.45) 1px,transparent 1px);background-size:12.5% 100%,100% 12.5%}";
   document.head.appendChild(st);
   var ov = document.createElement("div"); ov.className = "vp-gridlines"; ov.id = "vpGridLines"; ov.setAttribute("aria-hidden", "true"); ov.hidden = true;
   box.appendChild(ov);
