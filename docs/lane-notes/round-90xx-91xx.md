@@ -817,3 +817,22 @@ every navigation, so the reload a test is about re-seeds the state the app had j
 night (a library re-seeded over a saved pin, a seed that re-created the data an import was meant to restore, a seed whose
 rows made an empty state look full). Every test seeds once behind a `sessionStorage` flag, and after any reload it
 asserts the state it set up is the state it is reading - otherwise a probe is reporting on its own fixture.
+
+## The Search palette, reached and measured (9184)
+
+How to reach it, since it is built at runtime and not in the markup: Ctrl+K opens it (the `#palBtn` chip does too), the
+input is `#vpPalIn` ("Type to filter. Enter opens, E..."), the list is `#vpPalList` and its rows are `#vpPalItem0..N`.
+The pin star is a `<span>` inside the row, not a button - `row.querySelectorAll('button')` finds none, which cost a probe -
+and the pins are stored in `vp-pal-pins.v1` as keys like `act:themeBtn`, capped at 8.
+
+Measured on a mounted page (`?v=dQw4w9WgXcQ`, which needs no playback):
+
+- typing "download" ranks "Downloader" first, then "Download saved device copy", "Downloads finished alert",
+  "Downloader (non-YouTube sites)", "Save the download queue as text", "Copy the download queue", "Clear finished
+  downloads", "Copy recent downloads", "Recent downloads as a text file" - the exact card first, then the actions on it;
+- pinning "Change theme" writes `["act:themeBtn"]`, and the empty-query list then opens with a "Pinned 1" group holding
+  "Change theme" above Sections, Actions, Player, Features and Cards;
+- clicking that pinned row acts: the root theme went light -> dark and the palette closed behind it. A pinned row
+  resolves and does what it says.
+
+No defect in the finder's ranking, its pinned group or the pinned row's action.
