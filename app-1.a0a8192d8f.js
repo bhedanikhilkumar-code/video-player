@@ -1,3 +1,5 @@
+// Round 9210 (worker 8): the last px font sizes in the app's own script are rem now, so they follow the browser's
+// default font size like the rest of the type scale instead of ignoring it.
 
 (function () {
   "use strict";
@@ -41207,9 +41209,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     privFocus345 = document.activeElement;
     var ov = document.createElement("dialog"); ov.id = "privOv269"; ov.setAttribute("aria-modal", "true"); ov.tabIndex = 0;
     ov.setAttribute("aria-label", T("Screen hidden") + ". " + T("Tap anywhere or press ` to show it again."));
-    ov.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#000;color:#8f8f8f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:15px -apple-system,system-ui,sans-serif;cursor:pointer;text-align:center;padding:24px;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0";
+    ov.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#000;color:#8f8f8f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:0.9375rem -apple-system,system-ui,sans-serif;cursor:pointer;text-align:center;padding:24px;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0";
     var a = document.createElement("div"); a.textContent = T("Screen hidden"); a.style.fontWeight = "600";
-    var b = document.createElement("div"); b.textContent = T("Tap anywhere or press ` to show it again."); b.style.fontSize = "13px";
+    var b = document.createElement("div"); b.textContent = T("Tap anywhere or press ` to show it again."); b.style.fontSize = "0.8125rem";
     ov.appendChild(a); ov.appendChild(b); document.body.appendChild(ov);
     ov.addEventListener("click", privShow269);
     ov.addEventListener("cancel", function (e) { e.preventDefault(); privShow269(); });
@@ -45400,13 +45402,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         pipWin = w;
         var st = w.document.createElement("style");
         st.textContent = "body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#14181d;color:#f2f4f6;display:flex;flex-direction:column;gap:8px;padding:12px;box-sizing:border-box;height:100vh;overflow:hidden}"
-          + ".t{font:600 13px/1.3 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+          + ".t{font:600 0.8125rem/1.3 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
           + ".r{display:flex;gap:6px;align-items:center;justify-content:center}"
-          + "button{flex:none;min-width:40px;min-height:34px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font:600 14px system-ui;cursor:pointer}"
+          + "button{flex:none;min-width:40px;min-height:34px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font:600 0.875rem system-ui;cursor:pointer}"
           + "button:active{transform:scale(.95)}"
           + ".play{min-width:48px;font-size:1rem}"
           + "input[type=range]{width:100%;accent-color:#3a8a77}"
-          + ".tm{font:11px system-ui;opacity:.75;text-align:center}"
+          + ".tm{font:0.6875rem system-ui;opacity:.75;text-align:center}"
           + ".vol{max-width:110px}";
         w.document.head.appendChild(st);
         var box = w.document.createElement("div");
@@ -51269,7 +51271,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var box = document.createElement("div"); box.id = "tnoteBox306"; box.style.cssText = "margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"; box.hidden = true;
     row.parentNode.insertBefore(box, row.nextSibling);
     var ta = document.createElement("textarea"); ta.id = "tnoteTa306"; ta.maxLength = 280; ta.rows = 2;
-    ta.style.cssText = "flex:1 1 220px;min-height:44px;resize:vertical;border:1px solid var(--hairline);border-radius:12px;background:var(--chipbg);color:var(--ink);padding:8px 10px;font:13px/1.4 inherit";
+    ta.style.cssText = "flex:1 1 220px;min-height:44px;resize:vertical;border:1px solid var(--hairline);border-radius:12px;background:var(--chipbg);color:var(--ink);padding:8px 10px;font:0.8125rem/1.4 inherit";
     var saveB = document.createElement("button"); saveB.type = "button"; saveB.className = "chip"; saveB.id = "tnoteSave306";
     var canB = document.createElement("button"); canB.type = "button"; canB.className = "chip"; canB.id = "tnoteCan306";
     box.appendChild(ta); box.appendChild(saveB); box.appendChild(canB);
@@ -61640,7 +61642,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       #searchBuilder487{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--card) 90%,transparent),color-mix(in srgb,var(--card) 72%,transparent));box-shadow:inset 0 1px 0 #ffffff55;backdrop-filter:blur(12px)}
       #searchBuilder487 summary{font-weight:700;cursor:pointer}#searchBuilder487 .sb-grid487{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0}
       #searchBuilder487 .sb-field487{display:flex;flex-direction:column;gap:6px;font-size:0.8125rem;min-width:0}#searchBuilder487 input:not([type=checkbox]),#searchBuilder487 select{width:100%;min-width:0;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--card)}
-      #searchBuilder487 .dl-chk{margin:10px 0}#searchBuilder487 output{display:block;overflow-wrap:anywhere;padding:10px;border-radius:12px;background:var(--card);font:12px monospace;border:1px solid var(--line);margin-top:6px}
+      #searchBuilder487 .dl-chk{margin:10px 0}#searchBuilder487 output{display:block;overflow-wrap:anywhere;padding:10px;border-radius:12px;background:var(--card);font:0.75rem monospace;border:1px solid var(--line);margin-top:6px}
       #searchBuilder487 .sb-preview487{font-size:0.8125rem;padding-left:20px;max-height:150px;overflow:auto;overflow-wrap:anywhere}#searchBuilder487 .row{flex-wrap:wrap}
       html.spoiler285 #searchBuilder487 .sb-preview487{display:none}
       :root.high-contrast #searchBuilder487,:root.high-contrast #searchBuilder487 input,:root.high-contrast #searchBuilder487 select{background:var(--bg);border:2px solid currentColor}
@@ -62963,7 +62965,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     panel.id = "techStats506"; panel.setAttribute("role", "status"); panel.style.display = "none";
     panel.innerHTML = '<strong id="techStatsH506"></strong><p class="hint" id="techStatsHint506"></p><dl id="techStatsRows506"></dl>';
     var st = document.createElement("style"); st.id = "techStatsStyle506";
-    st.textContent = "#techStats506{position:fixed;left:12px;bottom:12px;z-index:9000;max-width:min(320px,calc(100vw - 24px));max-height:60vh;overflow:auto;padding:10px 14px;border-radius:16px;background:rgba(250,253,252,.82);border:1px solid rgba(255,255,255,.65);box-shadow:0 12px 40px rgba(10,30,40,.22);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);font:500 12px/1.5 system-ui,sans-serif;color:var(--ink,#17322c)}"
+    st.textContent = "#techStats506{position:fixed;left:12px;bottom:12px;z-index:9000;max-width:min(320px,calc(100vw - 24px));max-height:60vh;overflow:auto;padding:10px 14px;border-radius:16px;background:rgba(250,253,252,.82);border:1px solid rgba(255,255,255,.65);box-shadow:0 12px 40px rgba(10,30,40,.22);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);font:500 0.75rem/1.5 system-ui,sans-serif;color:var(--ink,#17322c)}"
       + "html[data-theme='dark'] #techStats506{background:rgba(28,34,38,.88);border-color:rgba(255,255,255,.16);color:#e8fbf6}"
       + "#techStats506 strong{display:block;font-size:0.8125rem}#techStats506 .hint{margin:2px 0 6px;font-size:0.6875rem}"
       + "#techStatsRows506{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}"
@@ -63052,8 +63054,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       + "#rswList506 li.rsw-sel{border-color:var(--accent,#3a8a77);background:rgba(58,138,119,.12)}"
       + "#rswList506 li:not(.rsw-sel):hover{background:rgba(127,127,127,.18)}"
       + "#rswList506 img{width:76px;height:43px;object-fit:cover;border-radius:8px;background:rgba(120,140,150,.25);flex:none}"
-      + "#rswList506 .rsw-t{flex:1;min-width:0;font:600 13px/1.35 system-ui,sans-serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}"
-      + "#rswList506 .rsw-s{display:block;font:500 11px/1.3 system-ui,sans-serif;opacity:.66;margin-top:2px}"
+      + "#rswList506 .rsw-t{flex:1;min-width:0;font:600 0.8125rem/1.35 system-ui,sans-serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}"
+      + "#rswList506 .rsw-s{display:block;font:500 0.6875rem/1.3 system-ui,sans-serif;opacity:.66;margin-top:2px}"
       + "#rswClose506{float:right}#rswBg506 [hidden]{display:none!important}"
       + "@media (forced-colors: active){#rswList506 li.rsw-sel{outline:2px solid Highlight;outline-offset:-2px;border-color:Highlight}}/* forced colors drops the tint and paints every row border the same, so the selected recent video needs a real ring */";
     document.head.appendChild(st2);
@@ -70588,7 +70590,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var card=document.createElement('details');card.id='spectrogram550';card.className='lp-workbench';
     card.innerHTML='<summary data-sg="Sound spectrogram"></summary><p class="hint" data-sg="See how frequencies change during local playback. Brighter pixels mean stronger sound, not hearing safety. This reads the final player output after effects; it is not a recording or a diagnosis. YouTube is unchanged."></p><p class="hint" data-sg="Last 15 seconds of samples, oldest at left. Log frequency: 80 Hz at bottom, up to 12 kHz at top. Pauses, seeking, hiding this card or tab, and Low-end mode freeze capture. Start again explicitly. Nothing is saved automatically."></p><div class="sg-stage550"><canvas id="sgCanvas550" width="600" height="220" role="img"></canvas><div class="sg-axis550"><span>12 kHz</span><span>1 kHz</span><span>80 Hz</span></div></div><div class="row"><button type="button" class="chip" id="sgStart550" data-sg="Start spectrogram"></button><button type="button" class="chip" id="sgFreeze550" data-sg="Freeze spectrogram"></button><button type="button" class="chip" id="sgClear550" data-sg="Clear spectrogram"></button><button type="button" class="chip" id="sgSave550" data-sg="Save spectrogram PNG"></button></div><label for="sgSample550" data-sg="Inspect sample (oldest to newest)"></label><input id="sgSample550" type="range" min="0" max="0" value="0"><label for="sgFrequency550" data-sg="Frequency row (low to high)"></label><input id="sgFrequency550" type="range" min="0" max="127" value="64"><p id="sgInspect550" class="hint" role="status"></p><p id="sgStatus550" class="hint" role="status" aria-live="polite"></p>';
     host.prepend(card);
-    var style=document.createElement('style');style.textContent='#spectrogram550{margin:14px 0;overflow-wrap:anywhere}#spectrogram550 .row{gap:8px;flex-wrap:wrap;margin:12px 0}#spectrogram550 input{display:block;width:100%;margin:12px 0;accent-color:var(--teal)}.sg-stage550{position:relative;margin:12px 0;border:1px solid var(--hairline);border-radius:14px;overflow:hidden;background:#071018}.sg-stage550 canvas{display:block;width:100%;height:220px}.sg-axis550{position:absolute;inset:5px auto 5px 5px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;font:11px monospace;color:white;text-shadow:0 1px 3px black}.sg-axis550 span{background:rgba(0,0,0,.7);padding:2px 4px;border-radius:5px}#spectrogram550 :focus-visible{outline:3px solid var(--teal);outline-offset:3px}';document.head.appendChild(style);
+    var style=document.createElement('style');style.textContent='#spectrogram550{margin:14px 0;overflow-wrap:anywhere}#spectrogram550 .row{gap:8px;flex-wrap:wrap;margin:12px 0}#spectrogram550 input{display:block;width:100%;margin:12px 0;accent-color:var(--teal)}.sg-stage550{position:relative;margin:12px 0;border:1px solid var(--hairline);border-radius:14px;overflow:hidden;background:#071018}.sg-stage550 canvas{display:block;width:100%;height:220px}.sg-axis550{position:absolute;inset:5px auto 5px 5px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;font:0.6875rem monospace;color:white;text-shadow:0 1px 3px black}.sg-axis550 span{background:rgba(0,0,0,.7);padding:2px 4px;border-radius:5px}#spectrogram550 :focus-visible{outline:3px solid var(--teal);outline-offset:3px}';document.head.appendChild(style);
     var cv=$('sgCanvas550'),cx=cv.getContext('2d'),start=$('sgStart550'),freeze=$('sgFreeze550'),save=$('sgSave550'),sample=$('sgSample550'),frequency=$('sgFrequency550');
     var analyser=null,rightAnalyser=null,splitter=null,tap=null,bins=null,rightBins=null,timer=0,rows=[],running=false,message='Spectrogram ready. Play a device file and choose Start.',generation=0,ceiling=12000;
     function ready(){return !video.hidden&&/^blob:/.test(video.currentSrc||video.src)&&!video.paused&&!video.ended&&!video.seeking&&card.open&&!document.hidden&&!prefs.lowFx;}
@@ -70671,7 +70673,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var card=document.createElement('details');card.id='fileIntegrity551';card.className='lp-workbench';
     card.innerHTML='<summary data-fi="File integrity"></summary><p class="hint" data-fi="Calculate a SHA-256 fingerprint of the original device file, then check a trusted expected digest or compare another file without changing playback. Nothing is uploaded or saved."></p><p class="hint" data-fi="Up to 64 MiB per file. Reads the whole file into memory, one at a time. A matching hash checks content, not who made the file, whether it is safe, or whether it will play. Metadata or encoding changes produce a different hash even if the media looks the same."></p><div class="row"><button type="button" class="chip" id="fiBuild551" data-fi="Calculate file SHA-256"></button><button type="button" class="chip" id="fiCancel551" data-fi="Cancel file check" hidden></button><button type="button" class="chip" id="fiClear551" data-fi="Clear file check"></button></div><label for="fiDigest551" data-fi="Original file SHA-256"></label><textarea id="fiDigest551" readonly rows="3" spellcheck="false" autocapitalize="off"></textarea><button type="button" class="chip" id="fiCopy551" data-fi="Copy SHA-256"></button><label for="fiExpected551" data-fi="Expected SHA-256 (optional, 64 hexadecimal characters)"></label><input id="fiExpected551" type="text" maxlength="256" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="fiExpectedStatus551"><p id="fiExpectedStatus551" class="hint" role="status"></p><button type="button" class="chip" id="fiCompare551" data-fi="Compare another file"></button><input id="fiPick551" type="file" hidden><p id="fiCompareStatus551" class="hint" role="status"></p><p id="fiStatus551" class="hint" role="status" aria-live="polite"></p>';
     host.prepend(card);
-    var css=document.createElement('style');css.textContent='#fileIntegrity551{margin:14px 0;overflow-wrap:anywhere}#fileIntegrity551 .row{flex-wrap:wrap;gap:8px;margin:12px 0}#fileIntegrity551 label{display:block;margin-top:14px}#fileIntegrity551 textarea,#fileIntegrity551 input[type=text]{display:block;box-sizing:border-box;width:100%;min-width:0;margin:8px 0;padding:10px;border:1px solid var(--hairline);border-radius:12px;background:var(--chipbg);color:var(--ink);font:14px/1.5 monospace;overflow-wrap:anywhere;word-break:break-all;resize:vertical}#fileIntegrity551 [hidden]{display:none!important}#fileIntegrity551 :focus-visible{outline:3px solid var(--teal);outline-offset:3px}';document.head.appendChild(css);
+    var css=document.createElement('style');css.textContent='#fileIntegrity551{margin:14px 0;overflow-wrap:anywhere}#fileIntegrity551 .row{flex-wrap:wrap;gap:8px;margin:12px 0}#fileIntegrity551 label{display:block;margin-top:14px}#fileIntegrity551 textarea,#fileIntegrity551 input[type=text]{display:block;box-sizing:border-box;width:100%;min-width:0;margin:8px 0;padding:10px;border:1px solid var(--hairline);border-radius:12px;background:var(--chipbg);color:var(--ink);font:0.875rem/1.5 monospace;overflow-wrap:anywhere;word-break:break-all;resize:vertical}#fileIntegrity551 [hidden]{display:none!important}#fileIntegrity551 :focus-visible{outline:3px solid var(--teal);outline-offset:3px}';document.head.appendChild(css);
     var digest=$('fiDigest551'),expected=$('fiExpected551'),pick=$('fiPick551'),build=$('fiBuild551'),compare=$('fiCompare551'),copy=$('fiCopy551'),cancel=$('fiCancel551');
     var epoch=0,busy=false,pending=false,result=null,other=null,message='',copied='',limit=64*1048576;
     function file(){var api=window.__vpLocalQueue443;return api&&api.currentFile548?api.currentFile548():null;}
