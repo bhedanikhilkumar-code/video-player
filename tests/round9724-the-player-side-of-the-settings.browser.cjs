@@ -66,5 +66,12 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const memCmds = await run({ speed: 1, dataSaver: false, volume: 100, volCeil: 100, pvVol: true });
   assert.ok(has(memCmds, 'setVolume', [30]), 'the remembered volume is what reaches the player: ' + JSON.stringify(memCmds));
 
+  // 7. the per-video quality memory asks the player for its remembered quality
+  await p.evaluate(() => {
+    localStorage.setItem('vp-vmem.v1', JSON.stringify({ dQw4w9WgXcQ: { qual: 'hd1080' } }));
+  });
+  const qualMemCmds = await run({ speed: 1, dataSaver: false, pvQual299: true, quality: 'auto' });
+  assert.ok(has(qualMemCmds, 'setPlaybackQuality', ['hd1080']), 'the remembered quality reaches the player: ' + JSON.stringify(qualMemCmds));
+
   assert.deepEqual(errors, []);
 }).catch((e) => { console.error(e); process.exitCode = 1; });

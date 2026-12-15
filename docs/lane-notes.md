@@ -2546,3 +2546,14 @@ everything downstream - the release, the tag, the count - trusts that claim.
 Checked afterwards, the way it should have been checked before reporting: PR 2714 is merged with merge commit 3daa124
 and head 52f1024, 3daa124 is an ancestor of main, and both tests pass on merged main - round 9714's (the stored speed,
 proved by the command and by the getter) and round 9724's (the six settings the fake player makes measurable).
+
+## The per-video quality memory, measured the same way
+
+Seventh scenario in `tests/round9724-...`: with `vp-vmem.v1` holding `hd1080` for the video and the per-video quality
+setting on, the app sends `setPlaybackQuality ["hd1080"]` to the player. Same fake player, same kind of assertion - the
+command and its argument, which is the app's behaviour.
+
+Still unmeasured from the list main gave: resume-saved-media-links (about saved links rather than files, so it needs the
+media-link surface) and exit-at-end (its claim is that full screen closes when the video finishes, which needs a
+fullscreen session and a player that reports it ended - the fake can report the state, but the fullscreen half is a
+different measurement and I would rather do it deliberately than bolt it on).
