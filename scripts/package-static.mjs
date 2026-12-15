@@ -26,10 +26,34 @@ for (const file of ['_headers', '_redirects']) {
 }
 // Exact allowlist: no recursive repository copy, server, tests, tokens or history.
 for (const file of included) await copyFile(path.join(root, file), path.join(out, file));
+// Round 9166: the artifact loses what only a reader of the repository needs. Comments and indentation are 672 KB of
+// the 3.0 MB payload - 22%, measured on these files - and no browser uses a byte of them. The repository keeps every
+// comment; the shipped copy does not. A file whose line numbers can shift carries a source map beside it, so a stack
+// trace from a user's browser still lands on the line a person would open here. index.html keeps its line numbers by
+// construction (its blocks are stripped in place), so it needs no map.
+const { stripJs, stripHtml, sourceMap } = await import('./strip-script.mjs');
+const stripped = [];
+for (const file of included) {
+  const full = path.join(out, file);
+  const text = await readFile(full, 'utf8');
+  if (file.endsWith('.js')) {
+    const result = stripJs(text, file);
+    const code = result.code + '//# sourceMappingURL=' + file + '.map\n';
+    const last = result.lineMap.length ? result.lineMap[result.lineMap.length - 1] : 0;
+    await writeFile(full, code);
+    await writeFile(full + '.map', sourceMap(file, file, result.lineMap.concat([last])));
+    stripped.push({file, bytesIn: Buffer.byteLength(text), bytesOut: Buffer.byteLength(code), map: file + '.map'});
+  } else if (file.endsWith('.html')) {
+    const result = stripHtml(text, file);
+    await writeFile(full, result.code);
+    stripped.push({file, bytesIn: Buffer.byteLength(text), bytesOut: Buffer.byteLength(result.code), map: null});
+  }
+}
 const sha = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim();
-const info = {name: pkg.name, version: pkg.version, sourceCommit: sha, files: included};
+const maps = stripped.filter(x => x.map).map(x => x.map);
+const info = {name: pkg.name, version: pkg.version, sourceCommit: sha, files: included, maps, stripped};
 await writeFile(path.join(out, 'BUILD-INFO.json'), JSON.stringify(info, null, 2) + '\n');
-const {scripts, ...published} = pkg;
+const {scripts, devDependencies, ...published} = pkg;
 await writeFile(path.join(out, 'package.json'), JSON.stringify(published, null, 2) + '\n');
 await copyFile(path.join(root, 'PACKAGING.md'), path.join(out, 'README.md'));
 // Refuse accidentally embedded credentials before creating distributable archives.

@@ -62,9 +62,30 @@ test('package build includes only allowlisted distribution files, byte-for-byte'
   const out = path.join(root,'dist','video-player');
   const info = JSON.parse(fs.readFileSync(path.join(out,'BUILD-INFO.json')));
   assert.equal(info.sourceCommit,execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim());
-  const expected = [...info.files,'BUILD-INFO.json','README.md','package.json'].sort();
+  // Round 9166: the shipped copy of the page and the app files is stripped (comments and indentation removed), so the
+  // contract is no longer "byte for byte". What has to hold is that every allowlisted file is present, every asset that
+  // is not code is byte for byte, every shipped script parses, each one carries its source map, and no comment survives.
+  const expected = [...info.files, ...(info.maps || []), 'BUILD-INFO.json','README.md','package.json'].sort();
   assert.deepEqual(fs.readdirSync(out).sort(),expected);
-  for(const file of info.files) assert.deepEqual(fs.readFileSync(path.join(out,file)),fs.readFileSync(path.join(root,file)),file);
+  const vm = require('node:vm');
+  for(const file of info.files){
+    const shipped = fs.readFileSync(path.join(out,file));
+    const source = fs.readFileSync(path.join(root,file));
+    if(!/\.(?:js|html)$/.test(file)) { assert.deepEqual(shipped,source,file + ' is a byte-for-byte copy'); continue; }
+    assert.ok(shipped.length < source.length, file + ' is smaller than the source');
+    // A comment inside a string is content the app ships on purpose (CSS injected through JS), so the assertion is
+    // about the count: the shipped copy carries a handful at most, against hundreds in the source.
+    const shippedRounds = (shipped.toString('utf8').match(/Round \d{3,4}/g) || []).length;
+    const sourceRounds = (source.toString('utf8').match(/Round \d{3,4}/g) || []).length;
+    assert.ok(shippedRounds < sourceRounds / 10, file + ' ships ' + shippedRounds + ' round comments against ' + sourceRounds + ' in the source');
+    if(file.endsWith('.js')){
+      assert.doesNotThrow(()=>new vm.Script(shipped.toString('utf8'),{filename:file}), file + ' parses');
+      assert.ok((info.maps||[]).includes(file + '.map'), file + ' ships its source map');
+      const map = JSON.parse(fs.readFileSync(path.join(out,file + '.map'),'utf8'));
+      assert.equal(map.version,3,file + ' map is v3');
+      assert.deepEqual(map.sources,[file],file + ' map names the original');
+    }
+  }
   assert.ok(!expected.some(f=> /server|tests|\.git|node_modules/.test(f)));
   const pack = JSON.parse(execFileSync('npm',['pack','--dry-run','--json',out],{cwd:root,encoding:'utf8'}));
   assert.ok(pack[0].files.some(f=>f.path==='index.html'));
