@@ -39,6 +39,8 @@ const KEPT = new Map([
   ['vp-chanmap.v1', 'the channel names the person typed'],
   ['vp-chapters-embedded.v1', 'chapters read back from the media files themselves'],
   ['vp-chapters.v1', 'the chapter lists the person made'],
+  // Round 9388: the raw copy of a store that could not be read, kept so a reset is never a silent loss.
+  ['vp-corrupt-', 'the raw bytes of a store that could not be read, kept before the reset'],
   ['vp-dl-hist', 'the download history'],
   ['vp-goal-cheer.v1', 'which goal was already celebrated'],
   ['vp-lastrestore.v1', 'the record of the last restore'],
