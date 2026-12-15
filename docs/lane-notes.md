@@ -10,6 +10,7 @@ row to this table; do not append to another lane's file, and do not rewrite what
 | file | sections | what it holds |
 | --- | --- | --- |
 | [w2.md](lane-notes/w2.md) | 70 | The captions, settings, shortcut-help and i18n lane. Everything whose branch names w2. |
+| [w7.md](lane-notes/w7.md) | new | The downloader, the download queue and its status line, and which note holds the line. |
 | [round-96xx-97xx.md](lane-notes/round-96xx-97xx.md) | 46 | The same captions lane, from before its branches were named w2/ - cue selects, cloze cards, the caption reader, the sheet. Frozen: append to w2.md. |
 | [w3.md](lane-notes/w3.md) | 14 | The storage lane: saves, the write order, what a refused write frees. |
 | [round-94xx-95xx.md](lane-notes/round-94xx-95xx.md) | 7 | Rounds whose branches named no lane: dead keys, formatters, an offer on the wrong surface. Frozen unless a round lands under that branch prefix again. |
