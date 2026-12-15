@@ -5330,6 +5330,11 @@
       // The raw bytes are copied to vp-corrupt-<store> first (never over 100 KB) and the save carries on.
       var rawPos9389 = localStorage.getItem(PK), m = null, repaired9389 = false;
       try { m = JSON.parse(rawPos9389 || "{}"); } catch (e9389) { m = {}; repaired9389 = true; }
+      // Round 9390: a store that PARSES but is the wrong shape ("[]", "null", "0", "") was declined by every save,
+      // so the place could never be written again - for that session and every session after it, silently, with the
+      // feature looking merely empty. Measured on all four shapes: the store was left exactly as it was, nothing
+      // copied, no error. The same rule as an unparseable value now: keep the bytes, repair, say one sentence.
+      if (!m || typeof m !== "object" || Array.isArray(m)) { m = {}; repaired9389 = true; }
       if (repaired9389) {
         var copied9389 = false;
         if (rawPos9389 && rawPos9389.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + PK, rawPos9389); copied9389 = true; } catch (e2) {} }
