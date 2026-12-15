@@ -28,8 +28,11 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const counted = await p.evaluate(() => (document.getElementById('badgesLab') || {}).textContent);
   assert.match(counted, /^Badges \u00b7 [2-4] of 13 earned \u00b7 /, 'the count follows the badges actually earned, got ' + JSON.stringify(counted));
   // The same line in Hindi, with the count in its own word order.
+  // Round 8505 keeps a singular row for one earned badge ("1 of {total} earned" at index.html:24683,
+  // "{total} \u092e\u0947\u0902 \u0938\u0947 1 \u092e\u093f\u0932\u093e") beside the plural one, because a digit in the plural
+  // row read as a different sentence as badges were earned. This expectation still carried the plural form.
   const hi = await seed('hi', { first: true });
-  assert.equal(hi, '\u092c\u0948\u091c \u00b7 13 \u092e\u0947\u0902 \u0938\u0947 1 \u092e\u093f\u0932\u0947 \u00b7 \u090f\u0915 \u091f\u0948\u092a \u0915\u0930\u0947\u0902 - \u0915\u0948\u0938\u0947 \u0915\u092e\u093e\u090f\u0902, \u0926\u093f\u0916\u0947\u0917\u093e',
+  assert.equal(hi, '\u092c\u0948\u091c \u00b7 13 \u092e\u0947\u0902 \u0938\u0947 1 \u092e\u093f\u0932\u093e \u00b7 \u090f\u0915 \u091f\u0948\u092a \u0915\u0930\u0947\u0902 - \u0915\u0948\u0938\u0947 \u0915\u092e\u093e\u090f\u0902, \u0926\u093f\u0916\u0947\u0917\u093e',
     'the Hindi line says it in Hindi, got ' + JSON.stringify(hi));
   console.log('PASS the badge row names how many badges are earned');
 });
