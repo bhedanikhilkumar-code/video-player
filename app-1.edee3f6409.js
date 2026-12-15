@@ -21596,17 +21596,49 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   window.addEventListener("storage", function (e) {
     if (e.key !== CHANS_KEY && e.key !== null) return;
     if (JSON.stringify(vpChans) !== chansBaseline407) return;
+    // Round 9405: a damaged list in this store made the row empty itself - the parse threw, the catch set vpChans to an
+    // empty array, and the chips disappeared from the screen the moment another tab left a truncated value behind. The
+    // person's saved channels were still in this tab's memory, and the next save would have written the empty list over
+    // them. Now a value that does not read as an array counts as damage: the bytes are kept, the list this tab holds is
+    // left alone, and the person is told once. The next save writes the good list back.
+    var chansDamaged9405 = false;
     try {
-      var fresh407 = JSON.parse(localStorage.getItem(CHANS_KEY) || "[]");
-      vpChans = Array.isArray(fresh407) ? fresh407.filter(vpChansValid407).slice(0, 30) : [];
-    } catch (e2) { vpChans = []; }
+      var freshRaw9405 = localStorage.getItem(CHANS_KEY);
+      var fresh407 = JSON.parse(freshRaw9405 || "[]");
+      if (!Array.isArray(fresh407)) chansDamaged9405 = true;
+      if (!chansDamaged9405) vpChans = fresh407.filter(vpChansValid407).slice(0, 30);
+    } catch (e2) { chansDamaged9405 = true; }
+    if (chansDamaged9405) {
+      var chansRaw9405 = null;
+      try { chansRaw9405 = localStorage.getItem(CHANS_KEY); } catch (eRc9405) {}
+      var chansCopied9405 = false;
+      if (chansRaw9405 && chansRaw9405.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + CHANS_KEY, chansRaw9405); chansCopied9405 = true; } catch (eCc9405) {} }
+      if (!chansCorruptSaid9405) { chansCorruptSaid9405 = true; try { if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389(CHANS_KEY, chansCopied9405); } catch (eNc9405) {} }
+    }
     chansBaseline407 = JSON.stringify(vpChans);
     chanRowRender(); chanStarRender();
   });
   // Round 8724: this answered nothing, so the star below rendered "saved" and toasted "Channel saved" whatever the
   // write did. With the origin full the star showed a channel that was never on the disk and the next reload took it
   // away without a word. It reports now, and the caller only claims what landed.
-  function vpChansSave() { try { localStorage.setItem(CHANS_KEY, JSON.stringify(vpChans.slice(0, 30))); chansBaseline407 = JSON.stringify(vpChans); return true; } catch (e) { /* Round 8724: this closure cannot see the storage warning defined at the top of the file, so a refused write said nothing at all; the app exposes it as window.vpStorageWarning276. */ if (typeof window.vpStorageWarning276 === "function") window.vpStorageWarning276(); else if (typeof storageWarn === "function") storageWarn(); return false; } }
+  // Round 9405: this save is a blind writer, so a damaged store's bytes went with nothing said. It keeps them first, the
+  // same way the rest of the seam does, and says it once.
+  var chansCorruptSaid9405 = false;
+  function vpChansSave() {
+    try {
+      var saveRaw9405 = null;
+      try { saveRaw9405 = localStorage.getItem(CHANS_KEY); } catch (eRs9405) {}
+      if (saveRaw9405) {
+        var saveDamaged9405 = false, saveParsed9405 = null;
+        try { saveParsed9405 = JSON.parse(saveRaw9405); } catch (ePs9405) { saveDamaged9405 = true; }
+        if (!saveDamaged9405 && !Array.isArray(saveParsed9405)) saveDamaged9405 = true;
+        if (saveDamaged9405) {
+          var saveCopied9405 = false;
+          if (saveRaw9405.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + CHANS_KEY, saveRaw9405); saveCopied9405 = true; } catch (eCs9405) {} }
+          if (!chansCorruptSaid9405) { chansCorruptSaid9405 = true; try { if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389(CHANS_KEY, saveCopied9405); } catch (eNs9405) {} }
+        }
+      }
+      localStorage.setItem(CHANS_KEY, JSON.stringify(vpChans.slice(0, 30))); chansBaseline407 = JSON.stringify(vpChans); return true; } catch (e) { /* Round 8724: this closure cannot see the storage warning defined at the top of the file, so a refused write said nothing at all; the app exposes it as window.vpStorageWarning276. */ if (typeof window.vpStorageWarning276 === "function") window.vpStorageWarning276(); else if (typeof storageWarn === "function") storageWarn(); return false; } }
   function chanCur() {
     if (!infoChannel || !curId) return null;
     var n = (infoChannel.textContent || "").replace(/\s+/g, " ").trim();
