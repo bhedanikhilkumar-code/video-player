@@ -1104,3 +1104,33 @@ three, and that is the first thing the next round reads rather than assumes.
 
 What this note does not claim: that the three targets are unreachable by other means (they are ordinary controls in cards),
 or that every row behaves this way (only the first six were driven).
+
+## 9198. The silent What's new rows are not dead - their explanation waits behind a note that holds the screen
+
+Round 9197 measured three rows that did nothing: `#autoMomBtn291` (Auto-save moments), `#alarmRow290` (Daily play alarm),
+`#tidyCard290` (Tidy the player row). This round diagnosed it, and the answer is neither a missing listener nor a failing
+jump.
+
+What was checked, in the order the report asked for:
+
+1. The listener is bound. `wnewRow5546` creates each row with `b.addEventListener("click", function () { favCtlJump(w[1]); })`,
+   and an independent capturing listener on the row saw the click fire. No page error.
+2. The jump runs and picks the right branch. `#autoMomBtn291` sits inside `#controls`, which is hidden on a cold boot, so
+   `favCtlJump` takes its `el.closest("#controls")` branch and raises "Load a video first - this one works on the playing
+   video." - a named, actionable reason, exactly the shape the round asked for.
+3. The note is raised and then not shown. `#vpToast` was already showing the low-end-mode suggestion ("This phone may run
+   smoother in Low-end mode (lighter effects). Turn on") with class `show`. The jump's note queued behind it.
+
+Measured timeline, cold boot, clicking the same row at four points: at 4 s and at 10 s the sticky note is still up and the
+click changes nothing; by 25 s `#vpToast` reads "Load a video first - this one works on the playing video." - the queued
+note did arrive, roughly 10-20 s after the tap. And when the sticky note is dismissed first (its close control), the same
+click shows the explanation immediately.
+
+So the defect is ordering, not reachability: a direct answer to a tap waits behind a passive suggestion that holds the
+screen until it is dismissed or times out. For the person tapping, the row is silent for as long as that takes, which is
+the same experience as a dead row - and the three rows in 9197 were the ones whose reason happened to be a note, while the
+three that "worked" moved the page instead.
+
+Not fixed here: the fix belongs in the shared note queue (a note raised by a direct action preempting a passive one), which
+is another lane's surface, so this round lands the measurement and the mechanism. The two candidate fixes and their costs
+are with the coordinator.
