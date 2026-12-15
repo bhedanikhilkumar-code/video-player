@@ -77,3 +77,25 @@ Since 2026-12-16 the gate fires twice a day (02:00 and 14:00 IST) and also on a 
 workflow, the gate scripts, the manifests, `server/` or the security tests, where a merge run cancels the previous
 merge run while a gate group is never cancelled by merges, and the residual gap is accepted rather than closed with
 a credential: a day with no such merge and two dropped fires means the gate does not run that day.
+
+## An install step, and why only one job has one
+
+The static job failed in 12 seconds on 2026-12-16 with "strip: the stripper needs the acorn parser, and this
+worktree does not have it installed". Round 9166 (62b19f79) made the shipped artifact stripped of comments and
+indentation, round 9171 (4618a65f) made a missing parser a loud error, and the job's steps were checkout,
+setup-node, run the test: nothing installed a devDependency, so the check could not run at all and the daily gate
+would have been red on every fire from then on.
+
+The step is `npm ci --ignore-scripts --no-audit --no-fund`, at the repository root because strip-script.mjs
+resolves acorn through `createRequire` from `scripts/`, and `--ignore-scripts` because playwright's postinstall
+would otherwise pull browsers this job never uses.
+
+The other jobs get nothing, and need nothing: the four node shards run plain `.test.cjs` files with node and
+never load a package, the python job installs its own requirements with pip, the secret scan runs in a gitleaks
+container, and the summary job only reads the artifacts. The browser suite keeps its own shape, `npm install
+--prefix /tmp/vp-test-tools playwright@1.56.1`, because that is a tool for the harness rather than a dependency
+of the repository.
+
+The same missing install sits in verify-package.yml and in scripts/publish-release.sh, both of which run `npm run
+build:package` with no install step, so the next release verification and the next publish fail the same way until
+they get the same line.

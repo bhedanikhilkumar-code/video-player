@@ -83,6 +83,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # 2026-12-16: the package build strips comments with acorn, a devDependency, and this job never
+      # installed it, so the static check could not run at all: it failed in 12 s on a clean runner with
+      # "strip: the stripper needs the acorn parser, and this worktree does not have it installed". The
+      # install is at the repository root because strip-script.mjs resolves acorn through createRequire
+      # from scripts/, and --ignore-scripts keeps playwright's postinstall from pulling browsers this job
+      # never uses. What the job checks is unchanged; it can now run.
+      - name: Install the dev dependency the package build strips with
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test scripts/ci-static.test.cjs
   python:
     name: Python security, Bandit and dependency audit
