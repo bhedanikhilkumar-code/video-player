@@ -2579,3 +2579,22 @@ The app's storage warning is not shown at the moment of the refusal: it is queue
 The app is right to warn; the lesson is for the test. Do not read a toast straight after a refusal in the same page load, and do not expect a later note to stay on screen while a queued warning is still to come. Round 9331's test reloads between the refused half and the allowed half, so the note it asserts belongs to the action it just took.
 
 The same shape applies to any assertion about a toast: assert it from a record the page collects (round 9063b), or from a fresh page load, not from whatever happens to be on screen at the moment the test looks.
+
+## Resume saved media links, end to end - the last blocked setting
+
+This one needed a real source with a stable URL, so `tests/fake-media-url.cjs` serves a local fixture at a made-up
+https URL **with byte ranges**. The ranges are not decoration: without a 206 answer to the range request the element
+cannot seek, `currentTime` stays at zero, and the app looks broken when the harness is. That cost two runs before I
+checked `v.seekable`.
+
+Measured in `tests/round9730-resume-saved-media-links.browser.cjs`: play the saved link, move the playhead to ten
+seconds, and the app records `{url, time: 10, duration: 30}` under its own key; reload, press the card's own "Resume at
+0:10" button, and the video comes back at ten seconds with the card saying it restored the saved position. The third
+scenario is the control - with the setting off, nothing is recorded - so the first cannot pass on a page that records
+regardless.
+
+One trap worth keeping: the page being left records a position on pagehide from the prefs it loaded with, so clearing
+the progress key *before* a reload is written again by the page that is going away. Clear it after the reload.
+
+That completes main's list: data saver, resume links, exit at end, quality lock, per-video quality and per-video volume
+are all measured now, and the fake player plus the fake media URL are both in the shared test directory.
