@@ -7675,7 +7675,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   (window.__relang = window.__relang || []).push(laterPickPaint);
   laterPickPaint();
 
+  // Round 9349: the library was rebuilt five times in a single boot - three top-level calls in three script blocks,
+  // each running the whole wrapper chain - and at the caps a full render is worth about 350-400 ms, so an empty
+  // page paid about 1.9 s painting lists nobody had looked at yet. Before the page is usable a render is noted and
+  // done once, at the end of the boot path; after that every call renders exactly as it did before.
+  window.__vpLibBootReady9349 = false; window.__vpLibBootPending9349 = false;
   function renderLib() {
+    if (!window.__vpLibBootReady9349) { window.__vpLibBootPending9349 = true; return; }
     // Round 9010: a sort, a filter chip or Mix order rebuilds every list, and the row the person was on was
     // replaced under them - focus fell to the page body even though the same row was still on screen, moved.
     // The row is remembered by its id and the control by its own words, and focus goes back to that row
@@ -75803,6 +75809,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Watch reminder", "#remindCard517"); }, 15220); });
 
 
+  // Round 9349: the one render the boot path owes - see renderLib. Everything above this line that changed a list
+  // only noted it; this paints the result once, before the page calls itself usable.
+  window.__vpLibBootReady9349 = true;
+  if (window.__vpLibBootPending9349) { window.__vpLibBootPending9349 = false; try { renderLib(); } catch (e9349) {} }
   window.__vpMainOk325 = true;
 
   // Round 536 new 1 + new 2: What's new entries for the downloader additions
