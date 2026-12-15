@@ -4,5 +4,5 @@
   "tolerancePct": 25,
   "recordedAt": "2026-12-15",
   "recordedOn": "tag v35.9, three cold runs on an empty library (3388/3293/3231 ms usable, 2413/2325/2177 ms to the main flag)",
-  "note": "Measured on the release that was shipped fast, not on main. Main on the same machine and method the same evening read 5263/4945/5033 ms usable, about 1.7 s slower - so this guard fails on main until that regression is found and fixed. Raising this number re-baselines the app as slow; do that only in a commit that says why."
+  "note": "Measured on the release that was shipped fast, not on main. Main on the same machine and method the same evening read 5263/4945/5033 ms usable, about 1.7 s slower - so this guard fails on main until that regression is found and fixed. Raising this number re-baselines the app as slow; do that only in a commit that says why. Deliberate follow-up: tolerance 25% now, tightened to 15% once the regression is fixed and the tree is clean - a loose tolerance while the guard is red and being worked on beats one that flips on a busy box and teaches everyone to re-run it, and 15% still clears the 3-4% spread seen between three runs of one tree."
 }
