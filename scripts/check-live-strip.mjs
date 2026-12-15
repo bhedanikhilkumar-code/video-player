@@ -28,7 +28,9 @@ const get = async (path) => {
   }
   const indexRounds = (index.text.match(/Round \d{3,4}/g) || []).length;
   const total = index.bytesDecoded + files.reduce((a, f) => a + f.bytesDecoded, 0);
-  const stripped = indexRounds === 0 && files.every(f => f.roundComments === 0);
+  // A stripped copy is not comment-free: a comment inside a string is content the app ships on purpose (CSS injected
+  // through JS), so a handful survive. The unstripped files carry thousands; these thresholds are two orders below that.
+  const stripped = indexRounds <= 5 && files.every(f => f.roundComments <= 40);
   const verdict = stripped ? 'STRIPPED' : 'NOT STRIPPED - the site is serving the repository files';
   console.log(JSON.stringify({ origin, verdict, totalBytes: total, index: { bytesDecoded: index.bytesDecoded, encoding: index.encoding, roundComments: indexRounds }, scripts: files }, null, 1));
   console.log(origin + ': ' + verdict + ' (' + total + ' decoded bytes for the page and its scripts)');
