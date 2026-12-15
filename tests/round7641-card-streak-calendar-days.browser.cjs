@@ -30,6 +30,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // the shared picture claim a longer run than the app's own streak.
   // The cards draw "days watched in a row" (index.html:90315 and :51992): the run they count is a run of
   // days with watching on them, and the longer phrase says so. This test pinned the shorter one.
+  console.log('streak lines drawn: week ' + JSON.stringify(week) + ' | month ' + JSON.stringify(month));
   assert.deepEqual(week, ['3 days watched in a row'], 'the week card names a three day run, got ' + JSON.stringify(week));
   assert.deepEqual(month, ['3 days watched in a row'], 'the month card names a three day run, got ' + JSON.stringify(month));
 });
