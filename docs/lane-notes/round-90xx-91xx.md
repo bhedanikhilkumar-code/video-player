@@ -1272,3 +1272,22 @@ without the pin that proves it.
 
 Landed here as its own commit so the history says what happened. Rule for this lane: a round's test goes in `--files` as
 well as in `--test` - `--test` names the file the gate runs, it does not add it to the commit.
+
+## 9207. mkpatch stops inlining a bundle, which is what made the gate look slow
+
+The gate was never slow; the patch module was. Each stage of it runs fast by hand on this tree (prepush-parse 0 s,
+ci-static 14 s, check-test-syntax 1 s, check-card-toasts 0 s, page-load guard 7 s, offline-shell test 20 s - about 45 s in
+all), but a landing whose module inlined an 11 MB bundle as base64 (a 16 MB module) sat past 105 s twice without a verdict.
+The same landing with a module that declared only the file's two hashes finished in about 75 s and reported
+"gate OK - 10 OK lines, no NO line". The gate's line audit was reading an inline copy of a file it had already been told
+the hash of.
+
+`scripts/mkpatch.py` now writes that module for every lane: a bundle (or any file over 2 MB) gets `BASEFILE_n` and
+`WHOLEFILE_n` declarations and no body; small files keep the inline body and the removed-line record, because the line
+audit is where an unauthored deletion is caught and it is cheap at that size. Test
+`tests/mkpatch-a-bundle-goes-into-the-patch-as-a-declaration.test.cjs` builds a module for a bundle plus a small file and
+asserts the bundle is declared by hash, its body is absent, the small file still carries its body, and the removed-line
+record holds the small file's line and nothing from the bundle.
+
+Measured, not assumed: the two landing times above are from this lane's own 9204 landing, same tree, same gate, same
+command - the only difference was whether the module carried the bundle's bytes.
