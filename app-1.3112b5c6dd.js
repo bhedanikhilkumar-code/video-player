@@ -15729,26 +15729,14 @@
   })();
   (function () {
     var wrap = $("libScope"); if (!wrap) return;
-    // The chosen scope chip is bold, so it grew by 1-3px and pushed every neighbour along
-    // under the finger that had just tapped. Each chip reserves its own bold width instead,
-    // which keeps the bold as the "active" look and leaves the row still.
-    function reserveScopeWidths() {
-      var chips = wrap.querySelectorAll("button[data-scope]");
-      // Round 6070 fix (w2): this measured each chip on its own - bold it, read its width, unbold it,
-      // next chip - so every read forced a fresh layout of the page. Seven chips meant seven layouts
-      // per language switch, and in the heavy state (video playing, queue editor open) the first of
-      // them alone blocked the main thread for 123 ms. Bold them all first, then read them all in one
-      // pass, then put the weights back: one layout instead of seven.
-      var was = [], bold = [];
-      Array.prototype.forEach.call(chips, function (x, i) { was[i] = x.style.fontWeight; x.style.minWidth = ""; x.style.fontWeight = "700"; });
-      Array.prototype.forEach.call(chips, function (x, i) { bold[i] = x.getBoundingClientRect().width; });
-      Array.prototype.forEach.call(chips, function (x, i) { x.style.fontWeight = was[i]; x.style.minWidth = Math.ceil(bold[i]) + "px"; });
-    }
-    reserveScopeWidths();
-    (window.__relang = window.__relang || []).push(reserveScopeWidths);
-    if (document.fonts && document.fonts.ready) { try { document.fonts.ready.then(reserveScopeWidths); } catch (e) {} }
-    var scopeResizeT = 0;
-    window.addEventListener("resize", function () { clearTimeout(scopeResizeT); scopeResizeT = setTimeout(reserveScopeWidths, 150); });
+    // Round 8723: this used to reserve each chip's bold width, because `.chip.active` was font-weight 700 and a bold
+    // label widened the chip under the finger that had just tapped it. Round 8453 replaced that bold with a text
+    // stroke, so a selected chip no longer changes width at all - measured: selecting "Playlists" left it at 69.69px
+    // and moved no neighbour. The inline min-widths this pass wrote never applied anyway: index.html pins every scope
+    // chip at `min-width: 44px !important`, and the reserved width equalled the plain width on all seven chips. What
+    // it did cost was a forced layout at boot, on every language switch and on every resize. The protection it was
+    // written for is a test now: tests/round8723-scope-chips-do-not-move.browser.cjs reads every chip's box before and
+    // after a selection and fails if any of them moves.
     Array.prototype.forEach.call(wrap.querySelectorAll("button[data-scope]"), function (b) {
       libScopeBtns.push(b);
       b.addEventListener("click", function () {
