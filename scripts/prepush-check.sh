@@ -16,6 +16,14 @@
 #
 # exit: 0 ready to push, 1 the gate says no, 2 bad arguments.
 #
+# On the language-switch wait's ceiling (round 9621): every test that switches the app's language waits
+# on waitForFunction, whose default is eight seconds. On a box running eight browsers that switch takes
+# longer, and the wait then fails against an app that is switching correctly - the ceiling was measuring
+# the box, not the app, and round778-csv-i18n and round778-csv-visual both read red for exactly that.
+# Those waits pass {timeout:30000} now. Thirty seconds is a limit on the box, not a budget for the app:
+# a language switch slower than that is its own question, and the test should fail loudly there rather
+# than be handed a longer ceiling to hide in.
+#
 # Five rules, and nothing else:
 #   1. base      origin/main must still be the commit the patch was applied on. A patch applied to an
 #                older tree and pushed against a newer main is how a lane silently reverts someone else.
