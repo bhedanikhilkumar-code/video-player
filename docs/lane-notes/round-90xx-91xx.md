@@ -1041,3 +1041,17 @@ The two gaps round 9193 named, then three more documented keys, each with its pr
 Test: `tests/round9194-the-documented-jumps-and-the-empty-state.browser.cjs`. Not measured: the loop box's own buttons
 (`#sc9` A / B / X and `#sc7616` Next end), which are the next round; and the number keys above 9's range on a file
 shorter than ten seconds.
+
+## 9195. The loop box: A / B / X and the Next end button
+
+`#sc9` and `#sc7616` driven on a 150 s local clip. The keys are bound in the file player's own handler (`a` -> `#lpSetA`,
+`b` -> `#lpSetB`, `x` -> `#lpLoopClear`), and the button is `#lpNextEnd7616`, refused (`disabled`) until both ends exist,
+with `#lpJumpWhy7615` saying why.
+
+Measured: a fresh file refuses Next end; A at 20 s and B at 50 s through the keys arm it; pressed from 35 s while
+playing, the button lands on 19.92 s and pauses, then on 49.97 s and pauses - the other end, and paused both times, as
+"jumps between the loop's two ends, pausing on each" says; `x` clears the loop, the button goes back to refused, and the
+box shows "Set both ends to jump between them." Nothing threw.
+
+Test: `tests/round9195-the-loop-box-buttons-do-what-the-panel-says.browser.cjs`. Not measured: the loop box's other
+documented controls (double / halve, the ladder), and whether Next end wraps in a particular order after the second press.
