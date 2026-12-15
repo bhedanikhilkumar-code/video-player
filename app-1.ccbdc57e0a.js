@@ -1029,6 +1029,12 @@
    "days": ["दिन", "દિવસ"],
    "This month": ["इस महीने", "આ મહિને"],
    "Daily average": ["दैनिक औसत", "દૈનિક સરેરાશ"],
+   /* Round 8731: two words the Watch stats card prints were English inside a Hindi or Gujarati sentence. "Vs last
+      month" was registered by a block that runs long after the card has painted, and "Peak hours" - the line for two
+      hours holding the same watching - had no row at all, so that one line stayed English while the single-peak line
+      beside it read in Hindi. Both are in the main table now, using the words the app already has for "Peak hour". */
+   "Vs last month": ["पिछले महीने से", "ગયા મહિનેથી"],
+   "Peak hours": ["सबसे व्यस्त घंटे", "સૌથી વ્યસ્ત કલાકો"],
    "more than last week": ["पिछले हफ़्ते से ज़्यादा", "ગયા અઠવાડિયા કરતાં વધુ"],
    "less than last week": ["पिछले हफ़्ते से कम", "ગયા અઠવાડિયા કરતાં ઓછું"],
    "same as last week": ["पिछले हफ़्ते जितना ही", "ગયા અઠવાડિયા જેટલું જ"],
