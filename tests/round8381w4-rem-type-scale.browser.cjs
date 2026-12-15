@@ -69,7 +69,7 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   // the reflow pass only needs the box numbers, which are cheap.
   const measure = (deep) => p.evaluate(({ regions, deep }) => {
     const tag = (e) => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (e.className && e.className.toString ? '.' + e.className.toString().trim().split(/\s+/)[0] : ''));
-    const page = { innerWidth: window.innerWidth, scrollWidth: document.documentElement.scrollWidth, bodyScrollWidth: document.body.scrollWidth };
+    const page = { innerWidth: window.innerWidth, scrollWidth: document.body.scrollWidth, bodyScrollWidth: document.body.scrollWidth };
     const out = {};
     for (const [key, sel] of Object.entries(regions)) {
       const rootEl = document.querySelector(sel);
@@ -251,7 +251,7 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   const NARROW_REQUIRED = ['card', 'sheet', 'search'];
   const reflow = (deep) => p.evaluate(({ regions, deep }) => {
     const tag = (e) => (e.id ? '#' + e.id : e.tagName.toLowerCase());
-    const page = { innerWidth: window.innerWidth, scrollWidth: document.documentElement.scrollWidth, bodyScrollWidth: document.body.scrollWidth };
+    const page = { innerWidth: window.innerWidth, scrollWidth: document.body.scrollWidth, bodyScrollWidth: document.body.scrollWidth };
     const out = {};
     for (const [key, sel] of Object.entries(regions)) {
       const rootEl = document.querySelector(sel);

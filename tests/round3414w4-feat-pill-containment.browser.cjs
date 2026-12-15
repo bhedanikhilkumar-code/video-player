@@ -19,7 +19,7 @@ const read=()=>p.evaluate(()=>{
  const nav=document.getElementById('featBand'),band=nav.querySelector('.feat-scroll'),pill=nav.querySelector('.fx-nav-pill');
  const act=nav.querySelector('.feat.active')||nav.querySelector('.feat');
  const nb=nav.getBoundingClientRect(),pb=pill.getBoundingClientRect(),ab=act.getBoundingClientRect();
- return {float:nav.classList.contains('nav-float'),doc:document.documentElement.scrollWidth,iw:window.innerWidth,
+ return {float:nav.classList.contains('nav-float'),doc:document.body.scrollWidth,iw:window.innerWidth,
   navLeft:Math.round(nb.left),navRight:Math.round(nb.right),pillLeft:Math.round(pb.left),pillRight:Math.round(pb.right),
   pillW:Math.round(pb.width),opacity:getComputedStyle(pill).opacity,
   actLeft:Math.round(ab.left),actRight:Math.round(ab.right),actTxt:act.textContent.trim(),

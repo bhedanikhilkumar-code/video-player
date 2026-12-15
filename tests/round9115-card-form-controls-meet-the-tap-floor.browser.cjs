@@ -53,7 +53,7 @@ require('./round538-harness.cjs')(async ({ p, c, errors }) => {
     }, [sel, index === undefined ? null : index]);
   };
   const read = async (tag) => {
-    const head = await p.evaluate((t) => ({ tag: t, vw: innerWidth, vh: innerHeight, docW: Math.round(document.scrollingElement.scrollWidth) }), tag);
+    const head = await p.evaluate((t) => ({ tag: t, vw: innerWidth, vh: innerHeight, docW: Math.round(document.body.scrollWidth) }), tag);
     const out = Object.assign(head, { items: [], labels: [] });
     for (const id of ['edCue262', 'czCue262', 'whIn']) {
       const info = await p.evaluate((i) => { const e = document.getElementById(i); return e ? { tag: e.tagName.toLowerCase(), type: e.type || '' } : null; }, id);

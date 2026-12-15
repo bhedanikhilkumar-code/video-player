@@ -1,3 +1,5 @@
+// NOTE (round 8442): this guards the root clip, not overflow. With html{overflow-x:clip} the page cannot pan, whatever the
+// content does, so a passing pan check says nothing about content being cut off; measure body.scrollWidth or element edges for that.
 // Round 8418 (worker 4): the page does not pan sideways, and nothing wide escapes its own scroller.
 //
 // Three tests were red because they read documentElement.scrollWidth, which on this page is always wider than the

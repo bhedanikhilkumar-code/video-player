@@ -1,3 +1,5 @@
+// NOTE (round 8442): this guards the root clip, not overflow. With html{overflow-x:clip} the page cannot pan, whatever the
+// content does, so a passing pan check says nothing about content being cut off; measure body.scrollWidth or element edges for that.
 // Round 8419 (worker 4): the page does not pan sideways after the viewport changes, only after it loads.
 //
 // body{overflow-x:clip} is propagated to the viewport when the page lays out, and after a resize the propagation is not
