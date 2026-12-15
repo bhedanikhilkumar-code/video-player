@@ -1055,3 +1055,27 @@ box shows "Set both ends to jump between them." Nothing threw.
 
 Test: `tests/round9195-the-loop-box-buttons-do-what-the-panel-says.browser.cjs`. Not measured: the loop box's other
 documented controls (double / halve, the ladder), and whether Next end wraps in a particular order after the second press.
+
+## 9196. Every What's new entry points at something
+
+What's new is the app's second promise surface, and it registers through `window.__vpWnew283(title, selector)`. The test
+wraps that setter before the page's own scripts run, records every registration on a cold boot with nothing loaded, and
+resolves each selector.
+
+Measured twice: 484 and 504 entries registered (the count varies because entries register from load handlers on timers up
+to about 13 s, so the test asserts a floor of 400 rather than a number), of which all but four resolve to an element at
+boot. The four are built only in a condition the boot does not reach, and each is named in the test with its condition:
+
+- `#vpBootWarn325` - built by index.html only when the boot self-check fails.
+- `#laterFoldBtn324` - built when Watch later holds more than 30 videos; the app's own `__vpWhyMissing9467` says exactly
+  that for this selector.
+- `#vpSubWhy9416` and `#vpSizeWhy9424` - not elements at all: the jump path calls `__vpSubWhy9416()` / `__vpSizeWhy9424()`
+  to toast the reason. Both are functions and run without throwing; the toast's own text is not asserted here, because the
+  app's toast element is styled out of the flow and reading it is its own measurement.
+
+So the sweep's answer is a negative: no entry points at an id the app never builds, and the four that do not resolve are
+honest about it. The test fails if a future entry adds a fifth unresolved target, which is the failure mode worth
+guarding: a row that says "This one shows up only when it can be used." about something that never shows up at all.
+
+Test: `tests/round9196-every-whats-new-entry-points-at-something.browser.cjs`. Not measured: whether each entry's row
+actually performs its jump when tapped, and the toast text behind the two function-only ids.
