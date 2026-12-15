@@ -18,6 +18,12 @@
 // "slower than we accepted" rather than "slower than this machine happens to be today". The observed spread between
 // three runs of one tree is 3-4%, so the tolerance is several times the noise.
 //
+// This is the only test in the suite that measures a number a person feels rather than a behaviour: the rest
+// assert that something is true, this one asserts that it is fast enough, and it is the only one that would have
+// caught 2026-12-15. Three readings of this one file against this one number tell the whole story - 5286 ms on the
+// main with the regression (red), 3175 ms on the main after round 9140 moved the live region off the parse (green),
+// 3293 ms on tag v35.9 where the number came from (green).
+//
 // Re-baselining is a deliberate act: change tests/boot-time-baseline.json in a commit that says why the number moved.
 // Raising it to hide a regression is the thing this guard exists to stop.
 const assert = require('node:assert/strict');
