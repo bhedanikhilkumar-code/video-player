@@ -2700,3 +2700,18 @@ Two places carry it now:
 
 A script that resolves a relative path against whatever directory the shell happened to be in is how the other lane lost
 rounds. The named worktree is checked, never assumed.
+
+## Round 9746: a test that ran on the boot page was passing for the wrong reason
+
+`round9734` claimed two things about typing in a text box: Ctrl + K reaches the page, a plain `M` does not. The second
+half ran on a page with no video open, where `M` has nothing to mute - so "the key stayed quiet" was true of a collector
+that could not see the thing it was claiming was unchanged. It would have passed with the typing guard deleted.
+
+The test opens the fake player now and reads the commands the app sends. With the guard in place a plain `M` from inside
+the box sends nothing, and with no box focused it sends `mute`. Proved red by disabling the guard (`INPUT && type !==
+"range"` turned into a condition that never matches): the assertion fails with "a plain M does stay quiet while a text box
+has the focus", which is the sentence the old version could never have failed on.
+
+The lesson is the one this repo keeps teaching: a guard is only a guard once it has been seen red, and a sweep that never
+opens a source has measured the boot state. My other tests in this lane all open a source (fake player or a local file)
+before asserting; 9734 was the one that did not, and it was the one that was hollow.
