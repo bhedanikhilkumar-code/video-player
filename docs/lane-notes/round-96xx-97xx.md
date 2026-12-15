@@ -1010,3 +1010,19 @@ Every check prints a verdict in both directions - `remote_tip=yes|no`, `on_githu
 Checked before trusting it: a landed commit (`92e7828a`) answers yes to GitHub and a made-up sha answers no, so the
 GitHub check rejects exactly the case that happened; `git ls-remote` returns the tip of main and an empty string for a
 branch that is not there.
+
+## Round 9781 - the dust card answers in its own line
+
+The one card the new rule flagged. "Dust off favourites" had no status line at all: its markup was a list and a button,
+and the single thing it could say - "The queue is full at 50 videos. Remove some first." - went to a toast that faded. A
+refusal a person needs and cannot keep, in a card with nothing to say it.
+
+It has `#dustMsg` now, with `role="status"`, and the sentence is a key read at paint so a language switch re-reads it. The
+success path keeps its undo toast, because an undo has to be reachable, and it clears the message first so a stale refusal
+cannot sit under a later success.
+
+`round9781-the-dust-card-answers-in-its-line` fills the queue to its cap, asks the card to queue its picks, and reads the
+line with the queue length beside it, so a card that said "the queue is full" while the queue had room would fail. Proved
+red on unpatched main at the first assertion - there was no line to read.
+
+The check counts 30 cards now, and still reads 0 offenders.
