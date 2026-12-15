@@ -2676,8 +2676,13 @@ at the time it was saved (120 and 300 in the run), it appears in the list by nam
 between two saved moments. Proved red by shifting the saved time by one second in the handler, which fails the stored
 times assertion. So sc11 and sc12 are measured now and were accurate.
 
-Still unmeasured: `A`/`B`/`X` (loop points), which need a clock the app accepts as a loop point and a readout of the band
-rather than a click. That stays on the list.
+Round 9742 closed the last gap in the sheet audit: `A` sets the loop start at the time on screen, `B` sets the end,
+takes the player back to A and the loop row reads "Repeating 2:00 to 4:00", and `X` clears it back to "Off". Proved red by
+shifting A by ten seconds in the handler, which fails the first of those assertions. The row was accurate.
+
+That is every row of the shortcut sheet that can be measured without a real player's own replies: the seek amounts, the
+digits, mute, captions, cinema, save-a-moment with its prompt, the two stepping keys, and the loop trio. Two rows were
+wrong and are fixed (the typing note, the help key's condition); the rest were accurate and are now pinned.
 
 ## Round 9741: a writing git command has to prove which tree it is in
 
