@@ -681,3 +681,21 @@ that said "Rule saved." without saving would fail. Proved red by putting the toa
 the card".
 
 With this, all three cards that had no tests have one: `cloze262` (9761), `smart262` (9762), and `profiles262` still to do.
+
+## Round 9764: batch one of the toast sweep - parallel262 and handout263
+
+Two of the four cards from the sweep list answered somewhere other than their own line.
+
+- `parallel262` refused an offset outside -600..600 with a toast while its line kept describing the pairing. The refusal
+  goes through the card's existing `notice` slot now, and a good offset clears it again.
+- `handout263` sent all three answers (saved, copied, clipboard unavailable) to toasts - and its line preferred the
+  standing "Handout ready: N lines" sentence over any message, so even a message set there would have been overwritten a
+  moment later. That precedence was the real defect: a save can only happen while a handout is pending, which is exactly
+  when the standing line wins. The most recent answer comes first now, and `clear()` empties it when the range changes.
+
+`round9764-two-cards-answer-in-the-card-not-a-toast` measures both cards in both directions: the refusal and the pairing
+line returning for the offset, the standing line and each action's answer for the handout. Proved red twice, once per
+card - "an offset out of range is named in the card", and "saving answers in the card, over the standing line".
+
+Next batches: `smart262` (three sentences in one handler), then `transcriptCard261` (the seek refusal, where the sentence
+and the action are two claims), then the gate check in `scripts/prepush-check.sh`.
