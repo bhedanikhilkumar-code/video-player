@@ -25,6 +25,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   await seed('2027-05-13', days);
   const out = await weeks();
+  console.log('tracked since May 13: week rows ' + JSON.stringify(out));
   // Round 7621: the week named May 10-15 while the 13th, 14th and 15th were the only days ever
   // tracked - three days in the label that the sum could not cover, with the day rows below it
   // saying "not tracked yet" about those same days.
@@ -35,5 +36,6 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // A device tracking since before the month keeps the week's own range.
   await seed('2027-04-28', days);
   const full = await weeks();
+  console.log('tracked since April 28: week rows ' + JSON.stringify(full));
   assert.ok(full.some((l) => /^May 10 - May 15: 55 min$/.test(l)), 'a fully tracked week keeps its whole range, got ' + JSON.stringify(full));
 });
