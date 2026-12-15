@@ -5364,6 +5364,10 @@
   // that says how much it can return.
   var RESTORE_KEY9378 = "vp-clear-restore.v1", RESTORE_TTL9378 = 24 * 60 * 60 * 1000, RESTORE_CAP9378 = 500;
   var RESTORE_LISTS9378 = { hist: "History", queue: "Queue", favs: "Favourites", later: "Watch later list" };
+  // Round 8744 (w6): the note below used to hand T() a sentence assembled from a noun and " restored", which matches
+  // no row - T() looks a key up exactly - so the sentence stayed English in Hindi and Gujarati. The sentences are
+  // whole keys of their own; three already existed and "History restored" is added beside them.
+  var RESTORED9378 = { hist: "History restored", queue: "Queue restored", favs: "Favourites restored", later: "Watch later list restored" };
   function restoreRead9378() { try { return JSON.parse(localStorage.getItem(RESTORE_KEY9378) || "{}") || {}; } catch (e) { return {}; } }
   function restoreSave9378(all) { try { localStorage.setItem(RESTORE_KEY9378, JSON.stringify(all)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
   function restoreLive9378() {
@@ -5405,7 +5409,7 @@
     renderLib();
     if (typeof renderContinue === "function") renderContinue();
     restoreDrop9378(key);
-    var said9378 = T(RESTORE_LISTS9378[key] + " restored") + " \u00b7 " + (e.rows.length === 1 ? T("1 video") : T("{n} videos").replace("{n}", e.rows.length));
+    var said9378 = T(RESTORED9378[key]) + " \u00b7 " + (e.rows.length === 1 ? T("1 video") : T("{n} videos").replace("{n}", e.rows.length));
     // Round 9381: "replaced" was the wrong verb - the row was removed, not changed, and a person reading it would look
     // for a row that still exists. The sentence names the removal now, with the same leading separator and the same
     // place for the count as the clear notices.
@@ -36655,6 +36659,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Remove selected": ["चुने हुए हटाएँ", "પસંદ કરેલા કાઢો"],
     "Favourites removed:": ["पसंदीदा हटाए:", "મનપસંદ કાઢ્યા:"],
     "Favourites restored": ["पसंदीदा वापस आए", "મનપસંદ પાછા આવ્યા"],
+    "History restored": ["हिस्ट्री वापस आई", "હિસ્ટ્રી પાછી આવી"],
     "Select all": ["सब चुनें", "બધા પસંદ કરો"],
     "Select none": ["कोई नहीं", "કોઈ નહીં"]
   });
