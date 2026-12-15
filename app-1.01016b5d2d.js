@@ -608,6 +608,7 @@
    "Notes: {n} videos on this device, {m} of them from the backup.": ["नोट्स: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "નોંધો: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
    "Lyrics: {n} videos on this device, {m} of them from the backup.": ["लिरिक्स: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "લિરિક્સ: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
    "Chapters: {n} files on this device, {m} of them from the backup.": ["चैप्टर: इस डिवाइस पर {n} फ़ाइलें, इनमें से {m} बैकअप से.", "ચેપ્ટર: આ ડિવાઇસ પર {n} ફાઇલો, તેમાંથી {m} બૅકઅપમાંથી."],
+    "History is full at {n} videos - forgot {name}.": ["इतिहास {n} वीडियो पर भर गया - {name} भूल गया.", "ઇતિહાસ {n} વિડિયો પર ભરાઈ ગયો - {name} ભૂલી ગયો."],
    "Per-video memory is full at 60 videos - forgot the settings for {name}.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} ની સેટિંગ્સ ભૂલાઈ ગઈ."],
    "Per-video memory is full at 60 videos - forgot the settings for {name} and {n} more.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} और {n} और की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} અને {n} વધુ ની સેટિંગ્સ ભૂલાઈ ગઈ."],
    "restored: ": ["वापस आए: ", "પાછા આવ્યા: "],
@@ -2656,13 +2657,20 @@
   // 20 when every row is kept.
   function histCapMax395() { return [20, 50, 100, 200].indexOf(prefs.histCap395) >= 0 ? prefs.histCap395 : HIST_MAX; }
   window.__vpHistCapMax = histCapMax395;
+  // Round 9409: this drops the oldest row when history is at its cap, and it answers which row it dropped so the caller
+  // that caused it can say so. History is the one list whose size the person chooses (20, 50, 100, 200), so a drop is
+  // certain there, and it was the only cap in the app that kept quiet - the per-video memory and the bin both name what
+  // they forgot.
   function histCapNow() {
+    var dropped9409 = null;
     while (lib.hist.length > histCapMax395()) {
       var ci = -1;
       for (var cj = lib.hist.length - 1; cj >= 0; cj--) { if (!(lib.hist[cj] && lib.hist[cj].keep320 === true)) { ci = cj; break; } }
       if (ci < 0) break;
+      if (!dropped9409) dropped9409 = lib.hist[ci];
       lib.hist.splice(ci, 1);
     }
+    return dropped9409;
   }
   try {
     var savedLib = JSON.parse(localStorage.getItem(LIB_KEY) || "null");
@@ -2892,8 +2900,15 @@
     var i = findIn(lib.hist, id), item = i >= 0 ? lib.hist.splice(i, 1)[0] : { id: id, title: titleFor(id) };
     item.ts = Date.now();
     lib.hist.unshift(item);
-    histCapNow();
-    saveLib(); renderLib(); fetchTitle(id);
+    var droppedH9409 = histCapNow();
+    var okH9409 = saveLib(); renderLib(); fetchTitle(id);
+    // the row that fell off is named, but only when the write that dropped it landed - a refused save forgot nothing
+    if (droppedH9409 && okH9409 !== false) {
+      try {
+        var nmH9409 = droppedH9409.title || titleFor(droppedH9409.id) || droppedH9409.id;
+        toast(T("History is full at {n} videos - forgot {name}.").replace("{n}", histCapMax395()).replace("{name}", nmH9409));
+      } catch (eH9409) {}
+    }
   }
   function vpPop(el) {
     if (!el || !el.classList) return;
