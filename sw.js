@@ -1,6 +1,23 @@
 // Offline app shell is saved during install, before the first lost connection.
-var CACHE = "vp-shell-v15";
+var CACHE = "vp-shell-v16";
 var SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
+// Round 9353 moved the app's script out of the page into content-hashed app-*.js files, so the
+// shell is no longer a fixed list: the document names its scripts and the names change with
+// every build. The shell follows the document - whatever it asks for is what gets saved.
+// Round 9156: recognising the page by a literal inside it ("window.__vpMainOk325 = true") made
+// the worker refuse to install the moment that literal moved into app-1, which cost the app its
+// offline shell on every load. The page is recognised by the app script it names instead.
+var APP_SCRIPT = /^\/app-[^\/]+\.js$/;
+function appScriptPaths(text) {
+  var found = [], re = /<script\b[^>]*\ssrc\s*=\s*["']([^"']+)["']/gi, m;
+  while ((m = re.exec(text))) {
+    var src = m[1].trim().replace(/^\.\//, "");
+    if (/^[a-z]+:|^\/\//i.test(src)) continue; // another origin is not part of the shell
+    if (src.charAt(0) !== "/") src = "/" + src;
+    if (APP_SCRIPT.test(src) && found.indexOf(src) < 0) found.push(src);
+  }
+  return found;
+}
 // Offline library thumbnails (round 287): the app shell already opens offline, but every
 // library row lost its picture without a connection. YouTube thumbnails the library has
 // shown once now save themselves on the device (newest 400 kept) and the saved copy serves
@@ -17,7 +34,9 @@ async function verifiedShellEntry(path) {
     var mime = r.headers.get("content-type") || "";
     if (path === "/") {
       var text = await r.clone().text();
-      if (!/text\/html/i.test(mime) || text.indexOf("window.__vpMainOk325 = true") < 0) throw Error("not-app");
+      var scripts = appScriptPaths(text);
+      if (!/text\/html/i.test(mime) || !scripts.length) throw Error("not-app");
+      return {path:path, response:r, scripts:scripts};
     } else if (path.endsWith(".webmanifest")) {
       var manifest = await r.clone().json();
       if (!manifest.name || !Array.isArray(manifest.icons) || !manifest.icons.length) throw Error("not-manifest");
@@ -25,11 +44,30 @@ async function verifiedShellEntry(path) {
     return {path:path, response:r};
   } finally { clearTimeout(timer); }
 }
+// The page's own scripts are saved with the shell. A content-hashed name always holds the same
+// bytes, so a saved copy is never stale: it is either the file the document asks for, or a name
+// the document no longer mentions, which activate() clears along with the old cache.
+async function verifiedScriptEntry(path) {
+  var ac = new AbortController(), timer = setTimeout(function() { ac.abort(); }, 10000);
+  try {
+    var r = await fetch(new Request(new URL(path, location.origin), {cache:"no-store", credentials:"same-origin", signal:ac.signal}));
+    if (!r.ok) throw Error("http");
+    if (!/javascript|ecmascript/i.test(r.headers.get("content-type") || "")) throw Error("not-script");
+    return {path:path, response:r};
+  } finally { clearTimeout(timer); }
+}
+// Install, repair and status all use this: the fixed shell plus the scripts the document names,
+// with the page written last so a failed download never leaves the device with no app at all.
+async function shellPlan() {
+  var entries = await Promise.all(SHELL.map(verifiedShellEntry));
+  var home = entries.filter(function(x) { return x.path === "/"; })[0];
+  var scripts = await Promise.all((home.scripts || []).map(verifiedScriptEntry));
+  return {entries:entries, scripts:scripts, ordered:scripts.concat(entries.filter(function(x) { return x.path !== "/"; }), [home])};
+}
 self.addEventListener("install", function(e) {
-  e.waitUntil(Promise.all(SHELL.map(verifiedShellEntry)).then(async function(entries) {
+  e.waitUntil(shellPlan().then(async function(plan) {
     var cache = await caches.open(CACHE);
-    var ordered = entries.filter(function(x) { return x.path !== "/"; }).concat(entries.filter(function(x) { return x.path === "/"; }));
-    for (var item of ordered) await cache.put(item.path, item.response);
+    for (var item of plan.ordered) await cache.put(item.path, item.response);
     return self.skipWaiting();
   }));
 });
@@ -98,8 +136,24 @@ self.addEventListener("fetch", function(e) {
     return;
   }
   if (req.method !== "GET" || url.origin !== location.origin) return;
+  // Round 9156: the app's own script is one of the app-*.js files the document names. A
+  // content-hashed name always holds the same bytes, so a saved copy is served first; a name the
+  // cache has not seen is fetched once and saved, because the worker only reinstalls when sw.js
+  // itself changes and a new build must save its own scripts as it loads.
+  if (APP_SCRIPT.test(url.pathname) && req.cache !== "reload") {
+    e.respondWith(caches.open(CACHE).catch(function() { return null; }).then(function(cache) {
+      if (!cache) return fetch(req);
+      return cache.match(url.pathname).then(async function(hit) {
+        if (hit) return hit;
+        var res = await fetch(req);
+        if (res && res.ok) { try { await cache.put(url.pathname, res.clone()); } catch (ignore) {} }
+        return res;
+      });
+    }).catch(function() { return fetch(req); }));
+    return;
+  }
   // Downloads and external videos are never cached by this worker.
-  var shell = req.mode === "navigate" || SHELL.indexOf(url.pathname) >= 0;
+  var shell = req.mode === "navigate" || SHELL.indexOf(url.pathname) >= 0 || APP_SCRIPT.test(url.pathname);
   if (!shell) return;
   // Network first, but a connection that is "up" and stalled (lie-fi) must not freeze the
   // app: after 4 seconds a page load falls back to the saved copy while the network request
@@ -117,7 +171,7 @@ self.addEventListener("fetch", function(e) {
     var appPath = url.pathname === "/" || url.pathname === "/index.html";
     var validApp = false;
     if (navigation && appPath && res.ok && /text\/html/i.test(res.headers.get("content-type") || "")) {
-      try { validApp = (await res.clone().text()).indexOf("window.__vpMainOk325 = true") >= 0; } catch (ignore) {}
+      try { validApp = appScriptPaths(await res.clone().text()).length > 0; } catch (ignore) {}
     }
     if (res.ok && (!navigation || validApp)) {
       var copy = res.clone();
@@ -162,22 +216,30 @@ self.addEventListener("message", function(e) {
       var r = await cache.match(path);
       files.push({path:path, saved:!!(r && r.ok)});
     }
+    // Round 9156: the saved app-*.js files are part of the shell, so status counts them; a page
+    // without the script it names is not an offline app.
+    var keys = await cache.keys();
+    for (var key of keys) {
+      var name = new URL(key.url).pathname;
+      if (!APP_SCRIPT.test(name) || SHELL.indexOf(name) >= 0) continue;
+      var copy = await cache.match(key);
+      files.push({path:name, saved:!!(copy && copy.ok)});
+    }
     return {ok:true, cache:CACHE, files:files};
   }
   e.waitUntil((async function() {
     if (e.data.type === "VP_OFFLINE_STATUS342") return answer(await status());
-    var entries;
+    var plan;
     try {
-      entries = await Promise.all(SHELL.map(verifiedShellEntry));
+      plan = await shellPlan();
     } catch(err) { return answer({ok:false,error:"network"}); }
     try {
       var cache = await caches.open(CACHE), done = 0;
       // Write the page LAST. A failed download or quota failure keeps the old usable
       // page rather than deleting it first and leaving the device with no offline app.
-      var ordered = entries.filter(function(x) { return x.path !== "/"; }).concat(entries.filter(function(x) { return x.path === "/"; }));
-      for (var item of ordered) {
+      for (var item of plan.ordered) {
         await cache.put(item.path, item.response);
-        answer({progress:++done,total:SHELL.length});
+        answer({progress:++done,total:plan.ordered.length});
       }
       answer(await status());
     } catch(err) { answer({ok:false,error:"storage"}); }

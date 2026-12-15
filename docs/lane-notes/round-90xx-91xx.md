@@ -232,3 +232,46 @@ numbers and a real connection adds latency on top. The 3.3 s figure from worker 
 at all and is not comparable. The compressed body is Cloudflare's own bytes, captured the same hour, so it reflects the
 host's compression level rather than a best-case brotli setting (a local brotli -q 11 run of the same file is 2,003,387
 bytes, which would be faster still).
+
+## Round 9156: the offline shell follows the document
+
+The service worker stopped installing, and the app had no offline shell for the afternoon. Round 9353 moved the app's
+script out of the page into content-hashed `app-*.js` files; `verifiedShellEntry("/")` recognised the app by
+`window.__vpMainOk325 = true` inside the page's own text, so install threw `not-app` on every load. No worker means no
+saved shell, and the offline reload, the README-poisoning guard and the captive-portal fallback all ride on that one
+install check.
+
+Three proofs, none of them a reading of the code: the probe shows `register()` resolve, the worker reach `installing`,
+and six seconds later no installing, no waiting and no active worker with `controller` false; `round490-sw.browser.cjs`
+passed at 65f0ff58 (the extraction commit's parent) and timed out at its first `waitForFunction` on main; the same probe
+at 65f0ff58 has a controller.
+
+The shell now follows the document. The page is recognised by the app script it names, not by a literal inside it, and
+every `app-*.js` the page names is saved with the shell, the page still written last so a failed download keeps the old
+usable app. A content-hashed name always holds the same bytes, so a saved copy is served first and a name the cache has
+not seen is fetched once and saved - the worker only reinstalls when `sw.js` changes, so a new build has to save its own
+scripts as it loads. The cache version moves to v16 so a v15 cache with a page and no scripts is not reused. Repair and
+status count the scripts too: a page without the script it names is not an offline app.
+
+Two facts about why nothing caught it, both worth keeping:
+
+- The stub that cannot fail. Three unit tests stubbed `fetch` so that `/` returned the exact string the worker was
+  looking for, then asserted the worker accepted it. `round490-install.test.cjs` returns `window.__vpMainOk325 = true`
+  as the body of `/`. A fixture that returns what the code searches for cannot fail, whatever the app actually ships.
+- The gate that never looked. `scripts/prepush-check.sh` had no mention of `sw.js`, `serviceWorker` or `round490`, so on
+  a night when CI was starved nothing on the merge path exercised the offline path at all. The gate now runs the offline
+  shell guard under `--with-load`.
+
+The new guard, `tests/round9156-the-offline-shell-carries-the-app-script.browser.cjs`, reads the script names out of
+`index.html` and serves the bytes off disk - no stub, nothing written down twice. Red on the unfixed worker at "the
+worker must install against the document this repo serves" (false !== true), green after: it installs, the cache holds
+`/` and all five `app-*.js` the page names, and with the network down the app reaches `__vpMainOk325`. `round490-sw`
+is green again on the same fix.
+
+Found alongside, same family: `scripts/package-static.mjs` shipped `index.html` and `sw.js` and none of the `app-*.js`
+files, so the published package was a page that could not run. The allowlist now reads the scripts out of `index.html`
+and refuses to build if the page names none, and `package.json` lists `app-*.js`. `dist/video-player/sw.js` is generated
+from the source by that same script, so the built copy follows whatever `sw.js` says and needs no separate edit.
+
+Kept separate, not folded in: `round419` line 69 (`#ivWork419` should be re-enabled after the invalid-input error) and
+`round432-dwell` (0.5 !== 0.55) are both red at 65f0ff58, before the extraction. They need their own diagnosis.

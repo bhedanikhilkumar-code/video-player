@@ -1,5 +1,5 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-async function run({path='/',body='<!doctype html><script>window.__vpMainOk325 = true</script>',mime='text/html',status=200,hit=true}){
+async function run({path='/',body='<!doctype html><script src="app-1.deadbeef.js"></script>',mime='text/html',status=200,hit=true}){
  const handlers={},saved=[],pending=[];
  const old=new Response('saved app',{headers:{'content-type':'text/html'}});
  const cache={match:async()=>hit?old.clone():undefined,put:async(k,v)=>saved.push([k,await v.text()]),keys:async()=>[]};
