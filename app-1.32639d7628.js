@@ -27032,6 +27032,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function wnewRender() {
     var h = $("whatsNewH"), hint = $("whatsNewHint"), ul = $("whatsNewList");
     if (!h || !ul) return;
+    // Round 9355: this ran 116 times in a single boot, once after each announcement registration, and every call
+    // read ul.offsetParent - which forces the engine to lay the page out. Measured on an empty library, cold:
+    // wnewRender was 1086 ms of a 4744 ms profile, 23% of the boot, for a card nobody had opened. During boot a
+    // render is noted and done once, at the end of the boot path, where the layout question is asked exactly once.
+    if (!window.__wnewBootDone9355) { window.__wnewDirty9355 = true; return; }
     if (!ul.offsetParent) {
       // Not displayed: remember that there is work and render when the section opens.
       window.__wnewDirty8321 = true;
@@ -71556,6 +71561,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // only noted it; this paints the result once, before the page calls itself usable.
   window.__vpLibBootReady9349 = true;
   if (window.__vpLibBootPending9349) { window.__vpLibBootPending9349 = false; try { renderLib(); } catch (e9349) {} }
+  // Round 9355: the one What's new render the boot path owes - see wnewRender. Everything above this line that
+  // registered an announcement only noted it; this paints the list once, before the page calls itself usable.
+  window.__wnewBootDone9355 = true;
+  if (window.__wnewDirty9355) { window.__wnewDirty9355 = false; try { wnewRender(); } catch (e9355) {} }
   window.__vpMainOk325 = true;
 
   // Round 536 new 1 + new 2: What's new entries for the downloader additions
