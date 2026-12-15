@@ -1152,3 +1152,21 @@ Test `tests/round9199-a-tap-answer-takes-the-line.browser.cjs`, three states plu
 the passive offer is on the line first (premise, asserted), the Auto-save moments answer shows within 2 s of the tap, the
 offer comes back afterwards, and a passive note raised while a passive note is showing still waits its turn (raised through
 `window.toast`, which the app exposes). Red on unpatched main - a TimeoutError waiting 2 s for the answer - green after.
+
+## 9200. The bundle name was stale, and the live cache made that a real defect
+
+Round 9199 edited app-1 in place, so the file kept the name `app-1.e374357364.js` while its content changed. The live
+site answers that exact file with:
+
+    cache-control: public, max-age=31536000, immutable
+
+so any visitor who had already fetched that URL keeps the old bytes for a year and never receives the round-9199 fix - the
+URL is the cache key and it did not change. index.html itself is `max-age=0, must-revalidate`, which is what makes the
+stale bundle name the only thing standing between a returning visitor and the fix.
+
+Fixed by relinking rather than by renaming by hand: `node scripts/vp-relink.cjs app-1.e374357364.js` renamed the file to
+`app-1.476be4ce3b.js` (the hash of its new content), repointed index.html at it, and printed the WHOLEFILE_ lines the gate
+needs for the rename and the deletion. The old file is deleted in the same commit, so nothing can still serve it.
+
+Rule for this lane from here: after editing an `app-*.js`, run vp-relink before landing. A stale name is not cosmetic on
+this site - it is a fix that does not reach anyone who has been here before.
