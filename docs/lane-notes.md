@@ -2772,3 +2772,18 @@ The verifier now asserts three things about a round, and each one was seen to fa
 
 Same discipline as an unpatched run that does not fail: a check that passes for a reason unrelated to the thing it
 claims is worse than no check, because it is counted.
+
+## Round 9753: the sixth video dropped the first one's file without a word
+
+This tab keeps a subtitle file for up to five videos. The sixth import evicts the oldest entry, and returning to that
+video showed the generic "Subtitles file stays in this tab only" hint - indistinguishable from a video that never had a
+file. Measured by importing the same file for six videos and coming back to the first: "Subtitles loaded: x.srt (3
+lines)" before, the plain hint after, with the overlay empty.
+
+The row keeps the ids it has dropped now and says so: "The subtitle file for this video was dropped - this tab keeps
+files for five videos." in all three languages. Loading a file for that video again clears the memory, so the sentence
+does not outlive the state it describes.
+
+`round9753-the-row-says-when-a-videos-file-was-dropped` asserts three states in one run - the dropped video names the
+drop, a video that still holds its file shows its loaded line and not the drop sentence, and a fresh file replaces the
+sentence. Proved red by removing the eviction branch: the first assertion fails with the generic hint in the message.
