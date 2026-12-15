@@ -1228,3 +1228,28 @@ pin is remembered across both.
 Test: `tests/round9203-a-pinned-row-survives-a-reload.browser.cjs`. Not measured: what happens when a pinned feature's
 target is removed from the app (an entry that no longer exists), and whether the eight-pin cap behaves when the ninth is
 pinned after a reload.
+
+## 9204. The library search summary called every row a match
+
+Hunting the library search: seeded four rows (three history, one favourite), then typed. The no-match sentence is right
+("Nothing matches. Try another word.") and the scoped one is right ("Nothing in this list. Use Search all lists to find the
+matches."). The summary line was not:
+
+    Showing 2 of 4 matching rows. · Favourites 1 · History 1
+
+Two of the four rows matched; the "of 4" is the rows considered, so the sentence said four rows matched and two were
+somehow shown. The same card's queue filter already says the true thing - `Showing {hits} of {total}` with no noun after
+it - so the fix drops the misleading fragment and leaves the breakdown to say where the matches came from:
+
+    Showing 2 of 4 · Favourites 1 · History 1
+
+No translation work: the fragment `" matching rows."` simply stops being used, and its Hindi and Gujarati rows stay in the
+table unused (a later round can delete them; deleting a key is its own small round because the coverage scan counts them).
+
+Test `tests/round9204-the-search-count-says-what-it-counts.browser.cjs`: red on the previous bundle ("it does not call all
+four rows matches" with the old sentence), green after, and it also pins that the breakdown and the no-match sentence are
+still there.
+
+Instrument note: my first attempt patched `app-1.476be4ce3b.js`, which was an untracked leftover in the worktree - the page
+serves `app-1.4d60f3fce0.js` now. The test failed and that is what caught it. Untracked `app-*` copies get removed before
+any measurement here from now on.
