@@ -37,7 +37,10 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   assert.equal(s.favRows, 3, 'no chip: three favourites on screen (' + s.favRows + ')');
   assert.equal(s.favBadge, '3 unwatched · 11 min', 'no chip: the badge counts all three (' + s.favBadge + ')');
   assert.equal(s.laterRows, 2, 'no chip: two Watch later rows (' + s.laterRows + ')');
-  assert.equal(s.laterBadge, '2 unwatched · 11 min', 'no chip: the Watch later badge counts both (' + s.laterBadge + ')');
+  // Round 9756 (w2): the two Watch later rows are 30 s + 600 s = 630 s, and round 9043 made the shared watch-time
+  // formatter floor its minutes (a day of 59:31 must not read "1 hr" beside a goal line saying "59 min"). This
+  // expectation still carried the old round-half-up figure, so it was the test that was stale, not the badge.
+  assert.equal(s.laterBadge, '2 unwatched · 10 min', 'no chip: the Watch later badge counts both, floored to whole minutes (' + s.laterBadge + ')');
 
   // 2. Hide shorts in favourites: one row on screen, so one row in the badge and its own time.
   await click('#favShortsBtn');
@@ -56,7 +59,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await click('#laterShortsBtn330');
   s = await state();
   assert.equal(s.favBadge, '3 unwatched · 11 min', 'chip off: the whole list is back in the badge (' + s.favBadge + ')');
-  assert.equal(s.laterBadge, '2 unwatched · 11 min', 'chip off: and in Watch later (' + s.laterBadge + ')');
+  assert.equal(s.laterBadge, '2 unwatched · 10 min', 'chip off: and in Watch later, still floored (' + s.laterBadge + ')');
 
   // 5. The search still steps the badge aside (round 5652), so the two counts never disagree there.
   await p.evaluate(() => { const b = document.getElementById('libSearch'); b.value = 'alpha'; b.dispatchEvent(new Event('input', { bubbles: true })); });
