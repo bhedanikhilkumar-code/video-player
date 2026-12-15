@@ -37,7 +37,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(kTotal, 'the file carries a total row, got ' + JSON.stringify(kRows.map((r) => r[0])));
   assert.equal(Number(kTotal[3]), 7800, 'the total row is the card\'s own total, got ' + JSON.stringify(kTotal));
   assert.equal(Number(kTotal[4]), 6, 'and its play count, got ' + JSON.stringify(kTotal));
-  assert.match(kTotal[2], /day rows from/, 'the total row names where the day rows start, got ' + JSON.stringify(kTotal[2]));
+  // Round 8734: the gap is stated in the note row now, not in the total row's date column - a column holds one kind of
+  // value, so the total row's date cell is empty. The intent this pin protects is unchanged: the file says where the day
+  // rows start, so a spreadsheet that adds them up can tell why it falls short of the total.
+  assert.equal(kTotal[1], '', 'the total row leaves the date column empty, got ' + JSON.stringify(kTotal));
+  const kNote = kRows.find((r) => r[0] === 'note');
+  assert.ok(kNote, 'the file carries a note row');
+  assert.match(kNote[2], /day rows from/, 'the note row names where the day rows start, got ' + JSON.stringify(kNote));
   assert.equal(daySum(kRows), 7800, 'here the day rows add up to it, got ' + JSON.stringify(kRows.filter((r) => r[0] === 'day')));
 
   // A device whose older days were pruned: the total row still carries the card's total, and the
@@ -49,6 +55,9 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(pTotal, 'the pruned device gets a total row too');
   assert.equal(Number(pTotal[3]), 9000, 'carrying the card\'s total, not the day rows\' sum, got ' + JSON.stringify(pTotal));
   assert.equal(daySum(pRows), 2400, 'while its day rows only hold the day still on the device, got ' + JSON.stringify(pRows.filter((r) => r[0] === 'day')));
-  assert.match(pTotal[2], /day rows from/, 'and the file names where those day rows start, got ' + JSON.stringify(pTotal[2]));
+  assert.equal(pTotal[1], '', 'the pruned file\'s total row leaves the date column empty, got ' + JSON.stringify(pTotal));
+  const pNote = pRows.find((r) => r[0] === 'note');
+  assert.ok(pNote, 'the pruned file carries a note row');
+  assert.match(pNote[2], /day rows from/, 'and the note row names where those day rows start, got ' + JSON.stringify(pNote));
   console.log('PASS the spreadsheet carries the card\'s total and names where its day rows start');
 });
