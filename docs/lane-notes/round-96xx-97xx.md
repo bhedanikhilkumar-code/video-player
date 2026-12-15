@@ -666,3 +666,18 @@ red by putting the toast back: fails "a phrase that is not there is named in the
 
 `cloze262`, `smart262` and `profiles262` have no tests in the suite at all. This is the first of the three to get one, and
 the other two are the obvious next places to look in this lane.
+
+## Round 9762: the smart-rule card answered Save in a toast, all four times
+
+`smart262` builds a collection rule - a name, a source list, a query, a cap - previews its matches and saves it. All four
+answers to Save lived in a toast: the three refusals (no name, a name already used, eight rules already saved) and the
+success. So the card looked untouched once the toast faded, the third card tonight with that shape after the workbench
+(9759) and the cloze builder (9761). The answers go in the card's own status line now, the one the preview already writes
+to, so there is one place a person reads the outcome.
+
+`round9762-the-smart-rule-card-answers-in-the-card` asserts each sentence, the stored rules (`vp-smart.v1`) beside it, the
+preview still answering in the same line, the duplicate-name control, and that the rule is listed after a reload - a card
+that said "Rule saved." without saving would fail. Proved red by putting the toasts back: fails "an empty name is named in
+the card".
+
+With this, all three cards that had no tests have one: `cloze262` (9761), `smart262` (9762), and `profiles262` still to do.
