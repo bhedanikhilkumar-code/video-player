@@ -30,12 +30,14 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // twelve days before tracking began, while its own day list says "not tracked yet" about those
   // same days and the saved text file names May 13 as where the month starts.
   const daysLine = out.find((l) => /^Days with watching:/.test(l));
+  console.log('tracked since May 13: days line "' + daysLine + '"');
   assert.ok(daysLine, 'the report counts days with watching, got ' + JSON.stringify(out.slice(0, 4)));
   assert.ok(!/3\/15/.test(daysLine), 'the "of" figure is not every day of the month, got ' + JSON.stringify(daysLine));
   assert.ok(/3\/3\b/.test(daysLine), 'three tracked days, all three with watching, got ' + JSON.stringify(daysLine));
   assert.ok(/\(from May 13\)/.test(daysLine), 'and it names where the count starts, got ' + JSON.stringify(daysLine));
 
   const weeks = out.slice(out.indexOf('By week:') + 1).filter((l) => /^May \d/.test(l));
+  console.log('tracked since May 13: week rows ' + JSON.stringify(weeks));
   assert.ok(weeks.length >= 3, 'the report has its week rows, got ' + JSON.stringify(weeks));
   assert.ok(weeks.some((l) => /^May 1 - May 2: not tracked yet$/.test(l)), 'a week before tracking says so, got ' + JSON.stringify(weeks));
   assert.ok(weeks.some((l) => /^May 3 - May 9: not tracked yet$/.test(l)), 'the same for the next one, got ' + JSON.stringify(weeks));
@@ -49,5 +51,6 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await seed('2027-01-04');
   const longOut = await report();
   const longLine = longOut.find((l) => /^Days with watching:/.test(l));
+  console.log('tracked since January: days line "' + longLine + '"');
   assert.ok(/^Days with watching: 3\/15$/.test(String(longLine)), 'a month fully inside tracking counts every day so far, got ' + JSON.stringify(longLine));
 });
