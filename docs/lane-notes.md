@@ -2787,3 +2787,18 @@ does not outlive the state it describes.
 `round9753-the-row-says-when-a-videos-file-was-dropped` asserts three states in one run - the dropped video names the
 drop, a video that still holds its file shows its loaded line and not the drop sentence, and a fresh file replaces the
 sentence. Proved red by removing the eviction branch: the first assertion fails with the generic hint in the message.
+
+## Measure a surface after it has stopped moving
+
+An entrance animation makes a control look smaller than it is. The mini player dock scales in, and a reading taken
+while it moves reports the chips at 41.4 to 43.7 against a rule that says 44 - which reads as a tap-target defect and
+is not one. Once the dock settles at `transform: none` the chips are exactly 44x44 at 360 and at 320, with
+`offsetHeight` 44.
+
+The same mistake as pressing a coordinate the layout has left: the measurement describes a frame that existed for
+200ms. Take a position only after four readings in a row agree, and say in the test's header that it waits for them.
+Round 9122 is the example: it settles the dock first, and the only real defect it found was `#miniBar` at 20px tall.
+
+Round numbers also collide across lanes: a patch script whose marker was the bare round number skipped itself
+because another lane had landed the same number an hour earlier, and the test then failed against an unpatched file.
+Carry the lane in the marker (`Round 9122 (worker 8)`) and grep both `index.html` and `tests/` for the number first.
