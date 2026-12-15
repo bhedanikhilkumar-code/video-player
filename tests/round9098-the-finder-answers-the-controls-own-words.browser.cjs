@@ -217,6 +217,87 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // moment the walk runs, and a number of a moment is exactly what this guard is not allowed to pin.
   assert.ok(withFile.controls > 100, 'with a file open the walk still finds controls to check (' + withFile.controls + ')');
 
+  // ---- third pass: with the transport up ----
+  // Round 9120: two states were walked and the page has three. A saved video picked from the finder brings the YouTube
+  // transport and its dock up, which is the state a person is in while a video plays; it adds around 200 controls that
+  // neither earlier pass could see. The iframe cannot answer without a network, so this is the DOM state and not a real
+  // playback handshake - the limit is recorded in docs/agreement-sweeps.md section 13.
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(200);
+  await p.evaluate(() => localStorage.setItem('vp-library.v1', JSON.stringify({ favs: [{ id: 'dQw4w9WgXcQ', title: 'Rick Astley music' }], later: [], queue: [], hist: [] })));
+  await boot();
+  await p.waitForTimeout(1200);
+  await p.evaluate(() => document.activeElement && document.activeElement.blur());
+  await p.keyboard.press('Control+k');
+  await p.waitForFunction(() => { const i = document.getElementById('vpPalIn'); return i && i.offsetParent !== null; }, null, { timeout: 10000 });
+  await p.evaluate(() => { const i = document.getElementById('vpPalIn'); i.value = 'Rick'; i.dispatchEvent(new Event('input', { bubbles: true })); });
+  await p.waitForTimeout(300);
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(4000);
+  const transport = await p.evaluate(() => ({
+    iframe: !!document.querySelector('iframe[src*="youtube"]'),
+    player: !!document.getElementById('player'),
+    dock: !!document.getElementById('playerDock'),
+  }));
+  assert.ok(transport.iframe && transport.player, 'the transport really came up, so this pass is a different state (' + JSON.stringify(transport) + ')');
+  await p.evaluate(() => {
+    document.querySelectorAll('section.sec-collapsed').forEach((x) => x.classList.remove('sec-collapsed'));
+    document.querySelectorAll('details').forEach((d) => { d.open = true; });
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  });
+  await p.waitForTimeout(700);
+  await p.keyboard.press('Control+k');
+  await p.waitForFunction(() => { const i = document.getElementById('vpPalIn'); return i && i.offsetParent !== null; }, null, { timeout: 10000 });
+
+  // The walk itself, in this state: every control on screen is reached by a row or by a row that reaches its card.
+  const walkTransport = () => p.evaluate(() => {
+    const i = document.getElementById('vpPalIn');
+    i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true }));
+    for (let k = 0; k < 20; k++) { const t = document.querySelectorAll('.vp-pal-more-tap9114'); if (!t.length) break; t[0].click(); }
+    const rows = [...document.querySelectorAll('.vp-pal-item')].map((d) => d.getAttribute('data-key') || '');
+    const reached = new Set();
+    rows.forEach((key) => {
+      const pfx = key.indexOf(':') > 0 ? key.slice(0, key.indexOf(':')) : key;
+      let sel = null;
+      if (pfx === 'act') sel = '#' + key.slice(4);
+      else if (pfx === 'feat') sel = key.slice(5);
+      else if (pfx === 'head' || pfx === 'cardtitle') sel = '#' + key.slice(key.indexOf(':') + 1);
+      if (!sel) return;
+      try { document.querySelectorAll(sel).forEach((e) => reached.add(e)); } catch (e) {}
+    });
+    const onScreen = (e) => {
+      const rect = e.getBoundingClientRect();
+      if (!rect.width || !rect.height) return false;
+      const cs = getComputedStyle(e);
+      if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+      let op = 1;
+      for (let n = e; n && n !== document.body; n = n.parentElement) { const co = parseFloat(getComputedStyle(n).opacity); if (!isNaN(co)) op *= co; }
+      return op > 0.05;
+    };
+    const controls = [...document.querySelectorAll('button,a,input,select,textarea,summary')].filter(onScreen).filter((e) => !e.closest('#vpPal'));
+    const unreached = controls.filter((e) => {
+      if (reached.has(e)) return false;
+      for (let a = e.parentElement; a; a = a.parentElement) if (reached.has(a)) return false;
+      return true;
+    });
+    return { rows: rows.length, controls: controls.length, unreached: unreached.map((e) => (e.id ? '#' + e.id : '.' + String(e.className || '').split(' ')[0] + ':' + e.tagName)) };
+  });
+
+  // A negative control in this state: a control no row can reach has to be named, or a collector that cannot see
+  // anything would pass this pass as easily as a clean page does.
+  await p.evaluate(() => {
+    const b = document.createElement('button');
+    b.id = 'planted9120'; b.type = 'button'; b.textContent = 'Planted control';
+    document.body.appendChild(b);
+  });
+  const planted = await walkTransport();
+  assert.ok(planted.unreached.indexOf('#planted9120') >= 0, 'the walk names a control nothing reaches, so this pass can see one (' + JSON.stringify(planted.unreached) + ')');
+  await p.evaluate(() => { const b = document.getElementById('planted9120'); if (b) b.remove(); });
+
+  const withTransport = await walkTransport();
+  assert.deepEqual(withTransport.unreached.slice().sort(), UNINDEXED.slice().sort(), 'with the transport up, every control on screen is reached by a row or by a row that reaches its card (' + JSON.stringify(withTransport.unreached) + ')');
+  assert.ok(withTransport.controls > 1400, 'and that state is the fuller page, not the boot page again (' + withTransport.controls + ' controls)');
+
   assert.deepEqual(errors, []);
-  console.log('PASS every finder row that names a control answers to the words on that control (' + out.checked + ' checked at boot, ' + withFile.checked + ' with a file open and ' + withFile.selectOpts + ' select options, ' + STILL_UNFOUND.length + ' still to fix), and every control on screen is reached by a row (' + out.controls + ' at boot, ' + withFile.controls + ' with a file open, ' + UNINDEXED.length + ' named as deliberately unindexed)');
+  console.log('PASS every finder row that names a control answers to the words on that control (' + out.checked + ' checked at boot, ' + withFile.checked + ' with a file open and ' + withFile.selectOpts + ' select options, ' + STILL_UNFOUND.length + ' still to fix), and every control on screen is reached by a row (' + out.controls + ' at boot, ' + withFile.controls + ' with a file open, ' + withTransport.controls + ' with the transport up, ' + UNINDEXED.length + ' named as deliberately unindexed)');
 }).catch((e) => { console.error(e); process.exitCode = 1; });
