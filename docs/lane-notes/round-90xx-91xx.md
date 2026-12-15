@@ -599,3 +599,43 @@ source page is complete.
 What this does not settle, and should be said plainly: on a source page the pack path cannot be exercised at all, because
 there are no packs. The source page is inline-only by construction, and this round makes that a stated property with a
 test rather than an accident.
+
+## Map: every place the app repaints on a language change
+
+One function repaints the page when the language changes: `applyLang(deferred439)` in app-1 (line 23236 at 9174). It
+sets `documentElement.lang` and the header button's text, aria-label and aria-busy, then builds a single job list from
+five sources, in this order:
+
+1. `I18N` (app-1:21966) - a selector and three strings, written with `textContent`;
+2. `I18N_PH` (22504) - a selector and three strings, written as `placeholder`;
+3. `I18N_HTML` (23095) - a selector and three strings, written with `innerHTML`;
+4. `I18N_ARIA` (22521) - a selector and four strings, written as `aria-label`;
+5. every function in `window.__relang`, in registration order, each wrapped in its own try/catch.
+
+The five sources are run either synchronously (`deferred439 !== true`: startup, and the import path) or, for an
+interactive switch, in groups of at most 400 jobs and 200 ms with a `setTimeout(step439, 0)` between groups, because
+each yield costs a full re-layout on a page this size. When the list is done it sets `aria-busy` to false and dispatches
+`vp-lang-done441`; a newer switch bumps `langPass439` and the older pass stops at its next check.
+
+`window.__relang` is a plain array of paint functions, 872 of them at 9174: app-1 736, index.html 57, app-3 67, app-2 7,
+app-5 3, app-4 2. By area, the ones a reader would notice:
+
+- queue: `updateQueueTime`, the length and A-Z sort paints, copy list, clear watched, reverse/mix/dedupe, "+ Play next";
+- Watch later: the picker and its auto/unwatched renders, the length/A-Z/oldest sorts, wake all, snooze all, surprise;
+- favourites: the rated/unwatched renders, the four sorts, clear rated, clear with confirm, queue unwatched/top rated;
+- history: unwatched, shorts, finished, surprise;
+- playlists: `plTotalRender` and the per-playlist totals;
+- the player card: the steps list, speed, fit mode, quick paint, the YouTube button, the embed-error card, the ended card;
+- library: `renderListTools`, stop-after, the compare cards, the share card;
+- stats, VMem note, tips, intro and outro cards, the practice card;
+- lyrics and captions (index.html): the lyric line labels, the summary, the rotation suggestions, the cue scan;
+- downloader, the offline cards, the media cards, help search and the section links, the theme.
+
+Callers of `applyLang`: the header button's click handler and `__vpSetLangOnce`, both through `__vpNeedLang`; startup;
+the backup-import path when the imported preferences change the language; and `window.__vpApplyLang` for scripts outside
+the closure.
+
+What this means for the language packs: nothing in that list needs to know a pack exists. The merge into `TR_MSG` happens
+inside `__vpNeedLang` before it calls back, and the callback is what calls `applyLang`, so every one of the 872
+registrations and all four I18N tables read the merged rows when they run. `T()` looks a row up at call time, which is
+why a row the pack has not delivered yet reads as English rather than as nothing.
