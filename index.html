@@ -33030,10 +33030,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var k = chVolFind(n);
     if (k) {
       delete chVol[k]; chVolSave(); chVolRender();
-      toast(T("Channel volume forgotten for {c}.").replace("{c}", n));
+      // Round 9336: the note asks the store. A refused write puts chVol back to what the device holds, so the volume
+      // is still remembered and the sentence must not say it was forgotten.
+      if (!chVolFind(n)) toast(T("Channel volume forgotten for {c}.").replace("{c}", n));
     } else {
       chVol[n] = prefs.volume; chVolSave(); chVolRender();
-      toast(T("Volume {v}% remembered for {c}.").replace("{v}", prefs.volume).replace("{c}", n));
+      if (chVolFind(n)) toast(T("Volume {v}% remembered for {c}.").replace("{v}", prefs.volume).replace("{c}", n));
     }
   });
   function chVolApply(id) {
@@ -41058,10 +41060,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var k = chCcFind(n);
     if (k) {
       delete chCc[k]; chCcSave(); chCcRender();
-      toast(T("Channel captions forgotten for {c}.").replace("{c}", n));
+      // Round 9336: the same question as the volume chip above - the captions are forgotten only if the store let go.
+      if (!chCcFind(n)) toast(T("Channel captions forgotten for {c}.").replace("{c}", n));
     } else {
       chCc[n] = prefs.cc; chCcSave(); chCcRender();
-      toast(T("Captions {s} remembered for {c}.").replace("{s}", prefs.cc ? T("on") : T("Off")).replace("{c}", n));
+      if (chCcFind(n)) toast(T("Captions {s} remembered for {c}.").replace("{s}", prefs.cc ? T("on") : T("Off")).replace("{c}", n));
     }
   });
   function chCcApply(id) {
