@@ -10,6 +10,17 @@ await rm(path.join(root, 'dist'), {recursive: true, force: true});
 await mkdir(out, {recursive: true});
 const required = ['index.html', 'sw.js', 'manifest.webmanifest', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 const included = [...required];
+// Round 9156: round 9353 moved the app's script into content-hashed app-*.js files that the page
+// names, so the package must ship every one of them. They are read from index.html rather than
+// listed here, because the names change with every build.
+const home = await readFile(path.join(root, 'index.html'), 'utf8');
+const appScripts = [...home.matchAll(/<script\b[^>]*\ssrc\s*=\s*["']([^"']+)["']/gi)]
+  .map(m => m[1].trim().replace(/^\.\//, ''))
+  .filter(src => /^\/?app-[^/]+\.js$/.test(src))
+  .map(src => src.replace(/^\//, ''));
+if (!appScripts.length) throw new Error('index.html names no app-*.js file, so the package would ship a page that cannot run');
+for (const file of appScripts) await access(path.join(root, file));
+included.push(...appScripts);
 for (const file of ['_headers', '_redirects']) {
   try { await access(path.join(root, file)); included.push(file); } catch {}
 }

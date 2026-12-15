@@ -8,8 +8,11 @@
 #   --repo DIR        work tree to check (default: the current directory)
 #   --base SHA        the commit the patch was applied on; fails if origin/main is no longer that commit
 #   --base-file FILE  the same, with the sha recorded in a file (one line)
-#   --with-load       also load the page in a browser (tests/round8513-inline-scripts-parse.browser.cjs). Fails if
-#                     the guard is missing: an explicit request for a page load never passes by skipping it.
+#   --with-load       also load the page in a browser (tests/round8513-inline-scripts-parse.browser.cjs) and prove the
+#                     offline shell (tests/round9156-the-offline-shell-carries-the-app-script.browser.cjs): the worker
+#                     installs against the document this repo serves, saves every app script the page names, and the
+#                     app boots with the network down. Fails if either guard is missing: an explicit request for a page
+#                     load never passes by skipping it.
 #                     Off by default: that half launches a browser, and a landing should be fast and slot-free.
 #   PATCH...          patch scripts; a removed line has to appear in one of them, verbatim. Omit them when
 #                     the change removes nothing - the gate says it had none rather than asking for a dummy.
@@ -396,6 +399,22 @@ if [ "$WITH_LOAD" -eq 1 ]; then
     fi
   else
     no "NO - --with-load was asked for and the page-load guard (tests/round8513-inline-scripts-parse.browser.cjs) is not in this repo, so the page was not loaded"
+  fi
+  # Round 9156: the offline shell is the one path nothing else on a starved-CI night touches. The guard above proves
+  # the page opens; this proves the service worker can save it and boot it with the network down, against the
+  # document this repo really serves. A gate that skips the offline path entirely is how a regression lived an
+  # afternoon: the worker stopped installing, and every test that stubbed the page stayed green.
+  SHELL_TEST="tests/round9156-the-offline-shell-carries-the-app-script.browser.cjs"
+  if [ -f "$SHELL_TEST" ]; then
+    if node "$SHELL_TEST" > "$TMPD/shell.log" 2>&1; then
+      say "OK - the offline shell: $(grep -m1 '^PASS' "$TMPD/shell.log")"
+    else
+      echo "prepush-check: the offline shell did not install or did not boot offline:" >&2
+      sed -n '1,20p' "$TMPD/shell.log" | sed 's/^/  /' >&2
+      no "NO - the service worker does not save and boot the app offline ($SHELL_TEST)"
+    fi
+  else
+    no "NO - --with-load was asked for and the offline shell guard ($SHELL_TEST) is not in this repo, so the offline path was not checked"
   fi
 fi
 

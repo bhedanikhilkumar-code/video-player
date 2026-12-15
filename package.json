@@ -15,6 +15,7 @@
   },
   "files": [
     "index.html",
+    "app-*.js",
     "sw.js",
     "manifest.webmanifest",
     "favicon.svg",
