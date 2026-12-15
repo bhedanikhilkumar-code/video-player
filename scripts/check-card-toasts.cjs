@@ -33,9 +33,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const file = path.join(root, 'index.html');
-let src;
-try { src = fs.readFileSync(file, 'utf8'); } catch (e) { console.error('check-card-toasts: cannot read index.html: ' + e.message); process.exit(2); }
+// Round 9783 (w2): the app's script moved out of index.html into content-hashed app-*.js files (round 9353), and this
+// check went on reading index.html - 0 cards, 0 offenders, a green read that meant nothing, sitting in the gate. It reads
+// every app-*.js at the root now and names the file each card is in. If it finds no such file it FAILS instead of passing
+// on an empty read: "nothing to check" and "everything is fine" must never look the same, which is the same survivorship
+// bug that hid dustCard from this check until round 9782.
+const appFiles = fs.readdirSync(root).filter((f) => /^app-[0-9]+\.[0-9a-f]+\.js$/.test(f)).sort();
+if (!appFiles.length) {
+  console.error('check-card-toasts: no app-*.js at the repo root, so this check would pass on nothing - failing instead');
+  process.exit(2);
+}
+let src = '';
 
 // Ids in this file end with a round number, so the suffix test allows the digits: smMsg262, edMsg262, paMsg262.
 const STATUS = /(Msg|Note|Status|Hint|Notice)[0-9]*$/;
@@ -99,6 +107,9 @@ let skipped = [];
 let offenders = [];
 let exempt = [];
 
+function scan(file) {
+  const cardMark = cards.length, offMark = offenders.length, skipMark = skipped.length, exMark = exempt.length;
+
 const re = /mkCard\(\s*/g;
 let m;
 while ((m = re.exec(src))) {
@@ -152,6 +163,20 @@ while ((m = re.exec(src))) {
     offenders.push({ card: id, line: lineOf(src, m.index), kind: 'no-line', sentence: firstSentence });
   }
   cards.push({ id, line: lineOf(src, m.index), statusIds, toasts: count, noStatus: !statusIds.length });
+  }
+  // every entry this file produced carries the file it came from, so a failure names a real path
+  for (let i = cardMark; i < cards.length; i++) cards[i].file = file;
+  for (let i = offMark; i < offenders.length; i++) offenders[i].file = file;
+  for (let i = skipMark; i < skipped.length; i++) skipped[i].file = file;
+  for (let i = exMark; i < exempt.length; i++) exempt[i].file = file;
+}
+
+for (const f of appFiles) {
+  try { src = fs.readFileSync(path.join(root, f), 'utf8'); } catch (e) {
+    console.error('check-card-toasts: cannot read ' + f + ': ' + e.message);
+    process.exit(2);
+  }
+  scan(f);
 }
 
 const withStatus = cards.filter((c) => !c.noStatus);
@@ -161,13 +186,13 @@ if (json) {
 } else {
   for (const o of offenders) {
     if (o.kind === 'no-line') {
-      console.log('index.html:' + o.line + ': ' + o.card + ' answers in a toast but owns no line the check can see: "' + o.sentence + '"');
+      console.log(o.file + ':' + o.line + ': ' + o.card + ' answers in a toast but owns no line the check can see: "' + o.sentence + '"');
     } else {
-      console.log('index.html:' + o.line + ': ' + o.card + ' owns a status line but answers in ' + o.kind + ': "' + o.sentence + '"');
+      console.log(o.file + ':' + o.line + ': ' + o.card + ' owns a status line but answers in ' + o.kind + ': "' + o.sentence + '"');
     }
   }
-  console.log('check-card-toasts: ' + withStatus.length + ' cards checked, ' + skipped.length + ' skipped, ' + offenders.length + ' offenders' + (exempt.length ? ', ' + exempt.length + ' exempt' : ''));
-  for (const e of exempt) console.log('  exempt: ' + e.card + ' at line ' + e.line + ' - ' + e.why);
-  for (const s of skipped) console.log('  skipped: ' + (s.id || '(unnamed)') + ' at line ' + s.line + ' - ' + s.why);
+  console.log('check-card-toasts: ' + withStatus.length + ' cards checked in ' + appFiles.length + ' file(s), ' + skipped.length + ' skipped, ' + offenders.length + ' offenders' + (exempt.length ? ', ' + exempt.length + ' exempt' : ''));
+  for (const e of exempt) console.log('  exempt: ' + e.card + ' at ' + e.file + ':' + e.line + ' - ' + e.why);
+  for (const s of skipped) console.log('  skipped: ' + (s.id || '(unnamed)') + ' at ' + s.file + ':' + s.line + ' - ' + s.why);
 }
 process.exit(offenders.length ? 1 : 0);

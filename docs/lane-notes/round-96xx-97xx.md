@@ -1042,3 +1042,23 @@ Proved against main before round 9781: it prints one offender,
 `index.html:42101: dustCard answers in a toast but owns no line the check can see: "The queue is full at 50 videos. Remove some first."`,
 and against main now it prints none. `activityCard` has neither a line nor a toast and stays; if it ever gains a refusal it
 gains a line in the same round, and this check will say so if it does not.
+
+## Round 9783 - the card-toast check was reading a file the app had left
+
+The extraction (round 9353) moved the app's script out of `index.html` into content-hashed `app-*.js` files. This check went
+on reading `index.html`, found one `mkCard` mention in a comment, and reported "0 cards checked, 0 offenders" - a green
+read in the gate that meant nothing at all. Main's sentence about the dustCard skip applies exactly: a check that looks
+only where the problem is not cannot find the problem.
+
+It reads every `app-*.js` at the root now and names the file each card is in, so a failure reads
+`app-1.87a3fb3ab6.js:39150: clipCard ...` rather than a line number with no file. And when it finds no `app-*.js` at all it
+FAILS instead of passing on an empty read: "nothing to check" and "everything is fine" must not look the same.
+
+Checked three ways in a scratch directory: a card with a line that answers in a toast is an offender with its file and
+line; the same card with its line removed is the card-level offender; and a directory with no `app-*.js` fails loudly.
+
+On main now: 30 cards checked in 5 file(s), 1 skipped, 0 offenders, 1 exempt - the same 30 and the same one exempt as
+before the extraction, which is how I know the move did not lose a card.
+
+The i18n authority test was already migrated by round 9351's guard (no test reads index.html directly) and uses
+`tests/page-source.cjs`; it was not affected.
