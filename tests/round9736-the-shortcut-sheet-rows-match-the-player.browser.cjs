@@ -84,5 +84,47 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await press('t');
   assert.equal(await cinema(), false, 'a second T turns it off (sc10)');
 
+  // sc11 "S with a link open: save this moment" and sc12 ", / . with a link open: previous / next saved moment".
+  // The prompt is part of the row's promise: S opens a name box, and the moment is only saved once it is answered.
+  const saveMoment = async (name) => {
+    await press('s');
+    await p.waitForFunction(() => !!document.getElementById('vpAskBg'), null, { timeout: 5000 });
+    const asked = await p.evaluate(() => {
+      const m = document.getElementById('vpAskMessage');
+      return m ? m.textContent : '';
+    });
+    assert.match(asked, /Name this moment/, 'S asks for a name before it saves (sc11)');
+    await p.evaluate((n) => {
+      const inp = document.querySelector('#vpAskBg .vp-ask-in');
+      inp.value = n;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      const btns = document.querySelectorAll('#vpAskBg .vp-ask-row .chip');
+      btns[btns.length - 1].click();
+    }, name);
+    await p.waitForTimeout(900);
+  };
+
+  await at(120);
+  await saveMoment('Hook');
+  await at(300);
+  await saveMoment('Second');
+  const stored = await p.evaluate(() => JSON.parse(localStorage.getItem('vp-marks.v1') || '{}'));
+  assert.deepEqual(stored.dQw4w9WgXcQ, [{ t: 120, name: 'Hook' }, { t: 300, name: 'Second' }],
+    'the two moments are stored at the times they were saved (sc11)');
+  const listed = await p.evaluate(() => (document.getElementById('markList') || {}).textContent || '');
+  assert.match(listed, /Hook/, 'the saved moment is listed by its name (sc11)');
+
+  await at(240);
+  await fake.clear(p);
+  await press(',');
+  const backSeeks = (await sent()).filter((x) => x.startsWith('seekTo'));
+  assert.equal(backSeeks.length, 1, ', sends one seek (sc12)');
+  assert.equal(JSON.parse(backSeeks[0].split(':')[1])[0], 120, ', goes back to the previous saved moment (sc12)');
+  await fake.clear(p);
+  await press('.');
+  const forwardSeeks = (await sent()).filter((x) => x.startsWith('seekTo'));
+  assert.equal(forwardSeeks.length, 1, '. sends one seek (sc12)');
+  assert.equal(JSON.parse(forwardSeeks[0].split(':')[1])[0], 300, '. goes forward to the next saved moment (sc12)');
+
   assert.deepEqual(errors, []);
 }).catch((e) => { console.error(e); process.exitCode = 1; });

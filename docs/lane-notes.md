@@ -2671,6 +2671,10 @@ Two things this test deliberately does not assert, both because the fake player 
 chooses mute or unMute from the mute state the player reports, and the fake reports none) and a second `C` (same shape,
 the captions module's state). A test that guessed at a real player's replies would be testing the simulation.
 
-Still unmeasured, and needing a dialog or a loaded file rather than a key: `S` (opens the name prompt), `,`/`.` (need a
-saved moment), `A`/`B`/`X` (need a clock the app accepts as a loop point). Those stay on the list for a round that can
-drive the dialog.
+Round 9738 added the dialog-driven pair to the same test: `S` opens the "Name this moment" prompt, the moment is stored
+at the time it was saved (120 and 300 in the run), it appears in the list by name, and `,`/`.` step back and forward
+between two saved moments. Proved red by shifting the saved time by one second in the handler, which fails the stored
+times assertion. So sc11 and sc12 are measured now and were accurate.
+
+Still unmeasured: `A`/`B`/`X` (loop points), which need a clock the app accepts as a loop point and a readout of the band
+rather than a click. That stays on the list.
