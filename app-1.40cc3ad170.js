@@ -23307,7 +23307,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (window.__vpLangPacks && window.__vpLangPacks[lang]) { Object.assign(TR_MSG, window.__vpLangPacks[lang]); return cb(true); }
     var meta = document.querySelector('meta[name="vp-lang-' + lang + '"]');
     var src = meta ? meta.getAttribute("content") : null;
-    if (!src) return cb(false);
+    // Round 9174 fix: a page that names no pack is a page the build never split - the repo's own index.html, which
+    // every static test and every lane's probe runs against, carries all the rows inline. There is nothing to fetch
+    // there, so the switch continues into the normal repaint; returning early made the language button do nothing on
+    // every source page. The build marks a split page, so a split page that names no pack is still an error and still
+    // says so, rather than quietly showing English.
+    if (!src) return cb(!document.querySelector('meta[name="vp-lang-split"]'));
     var el = document.createElement("script");
     el.src = src; el.async = true;
     el.onload = function () {

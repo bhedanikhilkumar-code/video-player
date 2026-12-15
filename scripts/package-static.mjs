@@ -86,7 +86,9 @@ for (const lang of ['hi', 'gu']) {
 // The page names the packs, so nothing has to guess a content-hashed filename.
 const pagePath = path.join(out, 'index.html');
 let page = await readFile(pagePath, 'utf8');
-const tags = '<meta name="vp-lang-hi" content="' + packFiles.hi + '">\n<meta name="vp-lang-gu" content="' + packFiles.gu + '">\n';
+// Round 9174: the marker says this page was split, so a page that names no pack for a language is a build error rather
+// than a source page carrying every row inline. The loader reads it, and the repo's own index.html does not have it.
+const tags = '<meta name="vp-lang-split" content="1">\n<meta name="vp-lang-hi" content="' + packFiles.hi + '">\n<meta name="vp-lang-gu" content="' + packFiles.gu + '">\n';
 page = page.replace('</head>', tags + '</head>');
 await writeFile(pagePath, page);
 const languages = { moved: movedRows, kept: keptRows, packs: packFiles };

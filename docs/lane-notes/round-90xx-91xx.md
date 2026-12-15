@@ -563,3 +563,39 @@ Two things the round's own guards caught, which is why they are worth having:
 The document still carries the English strings, so the saving is bounded by what is left: the inline script was 96.2% of
 13 MB, the strip took it to 2.34 MB, and the language split takes the first visit to 1.63 MB. A further split would have
 to move the English rows too, and English is what every visitor reads.
+
+## Round 9174 - a source page still switches language
+
+Round 9173 shipped a loader that refused to switch when the page named no pack: `if (!src) return cb(false)`. Every
+source page names none, because the split runs in the build. So on the repo's own `index.html` - the page every static
+test and every lane's probe runs against - the language button did nothing at all. Measured before the fix, booting the
+repo files over localhost: after a click `documentElement.lang` still `en`, `aria-busy` still `false`, zero `lang-*`
+requests, and the toast overwritten by the older "Language: English" one. Worker 3 caught it on main and reported it as a
+regression between `ac5b89f` and `cb953f85`; it was inside `cb953f85` all right, but it was mine and not round 8723's.
+
+The built page was never broken, which is why my round's test passed on merged main: that test builds `dist/` and drives
+it. The trap is the one this lane keeps meeting from a new side - a test that builds its own artifact proves the shipped
+page, and the shipped page is only one of the two pages this repo runs.
+
+The fix keeps both behaviours honest. The build now writes `<meta name="vp-lang-split" content="1">`, and the loader
+reads it:
+
+    if (!src) return cb(!document.querySelector('meta[name="vp-lang-split"]'));
+
+A page that was never split has every row inline, so there is nothing to fetch and the switch continues into the normal
+repaint. A split page that names no pack is still an error and still says so, rather than quietly showing English.
+
+`tests/round9174-a-source-page-still-switches.browser.cjs` proves both sides and was shown red first: with the fix
+reverted the source-page half times out waiting for `documentElement.lang` to become `hi`; with it in, the source page
+goes en -> hi -> gu with zero `lang-*` requests, and the built page - which must carry the marker - fetches exactly one
+pack and repaints.
+
+Swept for the same shape, as asked, and nothing else assumes the built artifact: the app reads two meta tags at runtime
+(`theme-color` and the pack names, the second now guarded), nothing reads `BUILD-INFO.json` or `dist/` at runtime, and
+the worker's shell list comes from the document in both cases - on a source page it finds no pack names and treats
+`lang-*.js` as an ordinary script. The og:image the page advertises is in the repo as well as the artifact, so the
+source page is complete.
+
+What this does not settle, and should be said plainly: on a source page the pack path cannot be exercised at all, because
+there are no packs. The source page is inline-only by construction, and this round makes that a stated property with a
+test rather than an accident.
