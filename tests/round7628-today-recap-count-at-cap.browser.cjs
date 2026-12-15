@@ -25,18 +25,21 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // Below the cap: today's own count is exact.
   await seed(3, 'en');
   const small = await recap();
+  console.log('recap below the cap: ' + JSON.stringify(small.slice(0, 3)));
   assert.match(small[1], /^Watched: 30 min, 3 videos$/, 'a short day counts exactly, got ' + JSON.stringify(small.slice(0, 3)));
 
   // Twenty-four videos in one day against a twenty-row history: the oldest four are gone.
   await seed(24, 'en');
   const full = await recap();
   // Round 7628: the day total counted the rows still held and read as if they were the whole day.
+  console.log('recap at the 20-row cap: ' + JSON.stringify(full.slice(0, 3)));
   assert.match(full[1], /^Watched: 4 hr, at least 20 videos$/, 'the day total says at least, got ' + JSON.stringify(full.slice(0, 3)));
   assert.ok(!/^Watched: 4 hr, 20 videos$/.test(full[1]), 'and does not claim exactly twenty, got ' + JSON.stringify(full[1]));
 
   // The same words in Hindi.
   await seed(24, 'hi');
   const hi = await recap();
+  console.log('recap at the cap in hi: ' + JSON.stringify(hi.slice(0, 3)));
   assert.match(hi[1], /\u0915\u092e \u0938\u0947 \u0915\u092e 20 \u0935\u0940\u0921\u093f\u092f\u094b/, 'the Hindi total says at least, got ' + JSON.stringify(hi.slice(0, 3)));
   assert.ok(!/at least/.test(hi.join('\n')), 'with no English left in it, got ' + JSON.stringify(hi.slice(0, 3)));
 });

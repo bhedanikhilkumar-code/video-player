@@ -21,6 +21,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   });
 
   // Round 7626: the grid is Monday-first in whole calendar days, so a clock change cannot shift it.
+  console.log('calendar weekday row ' + JSON.stringify(out.wd) + ' | first squares ' + JSON.stringify(out.cells.slice(0, 3)) + ' | last squares ' + JSON.stringify(out.cells.slice(-3)) + ' | ' + out.cells.length + ' squares');
   assert.deepEqual(out.wd, ['M', 'T', 'W', 'T', 'F', 'S', 'S'], 'the weekday column starts on Monday, got ' + JSON.stringify(out.wd));
   assert.match(out.cells[0], /^Mon, Dec 14/, 'the first square is a Monday, got ' + JSON.stringify(out.cells.slice(0, 3)));
   assert.ok(out.cells.some((t) => /^Sun, Mar 14: 10 min$/.test(t)), 'yesterday keeps its square and its time, got ' + JSON.stringify(out.cells.slice(-3)));

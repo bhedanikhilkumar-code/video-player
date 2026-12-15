@@ -20,12 +20,14 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // Tracking began inside the kept window: the averages cover every day there is.
   await seed('2027-03-01', { '2027-05-08': 1800, '2027-05-15': 900, '2027-05-12': 600 });
   const inside = await line();
+  console.log('weekend line inside the kept window: "' + inside + '"');
   assert.match(inside, /^Weekend vs weekday: /, 'the line shows, got ' + JSON.stringify(inside));
   assert.ok(!/last 100 days/.test(inside), 'a whole-history pair carries no window note, got ' + JSON.stringify(inside));
 
   // Tracking began in January, so the day totals behind the averages have been pruned.
   await seed('2027-01-10', { '2027-05-08': 1800, '2027-05-15': 900, '2027-05-12': 600 });
   const pruned = await line();
+  console.log('weekend line past the kept window: "' + pruned + '"');
   // Round 7631: the four other windowed lines say which window they cover; this pair did not.
   assert.match(pruned, /in the last 100 days$/, 'the pruned pair names its window, got ' + JSON.stringify(pruned));
 });
