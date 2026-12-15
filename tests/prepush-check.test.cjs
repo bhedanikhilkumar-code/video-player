@@ -417,6 +417,51 @@ try {
   fs.rmSync(path.join(work, 'scripts'), { recursive: true, force: true });
   reset();
 
+  // 22. A whole-file deletion is authorised by its hash pair, wholesale - not line by line. Worker 3's round 9369
+  //     deleted a 2 MB file, the pair was verified, and the line check still ran over that file's hunks and refused
+  //     the landing as an unauthored removal. A deletion whose base hash holds is now decided before any line of the
+  //     file is looked at, and the gate says in its own words that the removal was authorised wholesale.
+  const crypto = require('node:crypto');
+  const blobHash = (rev) => crypto.createHash('sha256').update(git(['cat-file', 'blob', 'origin/main:' + rev], work)).digest('hex');
+  fs.unlinkSync(B);
+  // 22d. The pair names the file the way the lane's diff printed it. A leading ./ used to miss the lookup, so a
+  //      verified deletion fell through to the line check and was refused as an unauthored removal - that is the
+  //      false positive this case exists for, and it is why the lookup normalises the path now.
+  const p22d = patchFile('patch22d.py', 'WHOLEFILE_0 = "./tests/b.test.cjs ' + blobHash('tests/b.test.cjs') + ' absent"\n');
+  r = gate(['--repo', work, p22d], root);
+  assert.equal(r.status, 0, 'a deletion declared with a leading ./ still authorises the removal: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /tests\/b\.test\.cjs is authorised by hash for its removal/, 'the lookup normalises the path');
+  rows.push('a deletion declared as ./tests/b.test.cjs: exit 0, the pair still authorises it');
+  const p22 = patchFile('patch22.py', 'WHOLEFILE_0 = "tests/b.test.cjs ' + blobHash('tests/b.test.cjs') + ' absent"\n');
+  r = gate(['--repo', work, p22], root);
+  assert.equal(r.status, 0, 'a deletion authorised by its hash pair passes: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /tests\/b\.test\.cjs is authorised by hash for its removal: wholesale, not line by line/,
+    'and the gate says the removal was authorised wholesale, not line by line');
+  assert.doesNotMatch(r.stderr, /unauthored removal/, 'it does not accuse the patch of a line it did not carry');
+  rows.push('a file deleted with its hash pair: exit 0, "authorised by hash for its removal: wholesale, not line by line"');
+
+
+  // 22b. The pair is a claim about one specific file, so a base hash that is not origin/main's refuses the deletion by
+  //      name instead of walking 400,000 removed lines looking for an author for each one.
+  const p22b = patchFile('patch22b.py', 'WHOLEFILE_0 = "tests/b.test.cjs ' + '0'.repeat(64) + ' absent"\n');
+  r = gate(['--repo', work, p22b], root);
+  assert.equal(r.status, 1, 'a deletion with the wrong base hash fails: ' + r.stdout + r.stderr);
+  assert.match(r.stderr, /the deletion of tests\/b\.test\.cjs is not authorised/, 'and the gate names the deletion, not a line');
+  assert.match(r.stderr, /declare WHOLEFILE_/, 'and says how to author it');
+  rows.push('a deletion with the wrong base hash: exit 1, "the deletion of tests/b.test.cjs is not authorised"');
+  reset();
+
+  // 22c. The hash path authorises one file, not the round: a kept file whose removed line no patch carries still
+  //      fails beside a verified pair for another file.
+  fs.writeFileSync(CSS, '.card {\n  color: red;\n');
+  const aHash = blobHash('tests/a.test.cjs');
+  const p22c = patchFile('patch22c.py', 'WHOLEFILE_0 = "tests/a.test.cjs ' + aHash + ' ' + aHash + '"\np = "styles.css"\nold = ".card {"\n');
+  r = gate(['--repo', work, p22c], root);
+  assert.equal(r.status, 1, 'a kept file with an unauthored removal still fails: ' + r.stdout + r.stderr);
+  assert.match(r.stderr, /unauthored removal in styles\.css/, 'and the gate still names the line');
+  rows.push('a kept file with an unauthored removal beside a verified pair: exit 1, the line is still named');
+  reset();
+
   console.log('PASS the pre-push gate follows the files that changed\n  ' + rows.join('\n  '));
 } finally {
   fs.rmSync(root, { recursive: true, force: true });

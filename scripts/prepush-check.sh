@@ -247,6 +247,7 @@ fi
 
 : > "$TMPD/foreign.txt"
 bad=0
+delbad=0
 checked=0
 fileswith=0
 while IFS= read -r f; do
@@ -256,18 +257,27 @@ while IFS= read -r f; do
   # a file the patch declared a hash pair for: both hashes have to hold, or it is checked line by line as before
   if [ -s "$TMPD/byhash.txt" ]; then
     want=$(awk -v f="$f" '$1==f {print $2" "$3; exit}' "$TMPD/byhash.txt")
+    # the same declaration with or without a leading ./ - a lane writes the path the way its diff printed it
+    if [ -z "$want" ]; then want=$(awk -v f="$f" '$1=="./"f {print $2" "$3; exit}' "$TMPD/byhash.txt"); fi
     if [ -n "$want" ]; then
       wantbase=$(printf '%s' "$want" | awk '{print $1}')
       wantwork=$(printf '%s' "$want" | awk '{print $2}')
       gotbase=$(git cat-file blob "origin/main:$f" 2>/dev/null | sha256sum | awk '{print $1}')
       gotwork=$(sha256sum "$f" 2>/dev/null | awk '{print $1}')
-      # a file the patch removes entirely: the base hash must hold and the file must really be gone from the tree
-      if [ "$wantwork" = "absent" ]; then
-        if [ "$gotbase" = "$wantbase" ] && [ ! -e "$f" ]; then
-          say "OK - $f is authorised by hash for its removal: it started at ${gotbase%"${gotbase#????????}"} and the patch removes it"
+      # A file the patch removes entirely: the base hash must hold and the file must really be gone from the tree.
+      # Round 9369 (worker 3): a 2 MB file was deleted with its hash pair verified and the landing was still refused,
+      # because the line check then ran over that file's hunks too - GitHub's compare diff for a large deletion shows a
+      # partial hunk, so one line of it read as a removal no patch carried. A deletion authorised by its hash pair is
+      # authorised wholesale, and the pair is decided here, before any line of the file is looked at.
+      if [ "$wantwork" = "absent" ] && [ ! -e "$f" ]; then
+        if [ "$gotbase" = "$wantbase" ]; then
+          say "OK - $f is authorised by hash for its removal: wholesale, not line by line - it started at ${gotbase%"${gotbase#????????}"} and the patch removes it"
           checked=$((checked+1))
           continue
         fi
+        echo "  the deletion of $f is not authorised: the patch declares it started at ${wantbase%"${wantbase#????????}"} and origin/main has it at ${gotbase%"${gotbase#????????}"}" >&2
+        delbad=$((delbad+1))
+        continue
       fi
       if [ "$gotbase" = "$wantbase" ] && [ "$gotwork" = "$wantwork" ]; then
         say "OK - $f is authorised by hash, not by line: it started at ${gotbase%"${gotbase#????????}"} and the patch reproduces it as ${gotwork%"${gotwork#????????}"}"
@@ -449,6 +459,9 @@ if [ "$WITH_LOAD" -eq 1 ]; then
   fi
 fi
 
+if [ "$delbad" -ne 0 ]; then
+  no "NO - a deleted file's removal is not authorised by its hash pair: declare WHOLEFILE_<n> = \"<path> <base sha256> absent\" with the hash origin/main has for it, or carry every removed line"
+fi
 if [ "$bad" -ne 0 ]; then
   if [ "$NPATCH" -eq 0 ]; then
     no "NO - $checked removed line(s) to author and no patch script given"
