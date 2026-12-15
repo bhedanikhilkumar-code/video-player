@@ -66700,10 +66700,19 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       scan.disabled = false; cancel.hidden = true; card.removeAttribute('aria-busy');
     }
     function valid() { return !!source && (v.currentSrc || v.src) === source && !v.hidden; }
+    // Round 8890: the scene navigator asked the element for the length in five places - the guard that decides a
+    // video is usable, the sample spacing, the jump clamp, the itinerary end and the length handed to the review -
+    // so a recording whose header never arrives was told "Choose a device video first" with the video open, and the
+    // spacing would have been Infinity/120. They all ask the app's one length reader now.
+    function sceneLen8890() {
+      var len = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(v) : null;
+      if (isFinite(len) && len > 0) return len;
+      return (isFinite(v.duration) && v.duration > 0) ? v.duration : null;
+    }
     function selected() {
       var out = []; samples.forEach(function (s, i) { if (!i || (s.score >= Number($('snSensitivity504').value) && s.time - out[out.length-1].time >= 1)) out.push(s); }); return out;
     }
-    function jump(t) { if (!valid()) return; try { v.currentTime = Math.min(t,Math.max(0,v.duration-.05)); } catch(e) {} }
+    function jump(t) { if (!valid()) return; var lim8890 = sceneLen8890(); try { v.currentTime = lim8890 ? Math.min(t,Math.max(0,lim8890-.05)) : t; } catch(e) {} }
     function pickInfo504() {
       $('snPicked504').textContent=T('Selected scenes')+': '+scenePicks504.size+' / 40';
       $('snClipReview504').disabled=!valid() || scenePicks504.size<1 || scenePicks504.size>40;
@@ -66711,9 +66720,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     }
     $('snPickClear504').addEventListener('click',function(){scenePicks504.clear();render();});
     $('snClipReview504').addEventListener('click',function(){
-      var rows=selected(), chosen=rows.map(function(s,i){return {name:T('Picture change')+' '+(i+1),start:s.time,end:i+1<rows.length?rows[i+1].time:v.duration,rate:1,repeats:1};}).filter(function(s){return scenePicks504.has(s.start);});
+      var rows=selected(), chosen=rows.map(function(s,i){return {name:T('Picture change')+' '+(i+1),start:s.time,end:i+1<rows.length?rows[i+1].time:sceneLen8890(),rate:1,repeats:1};}).filter(function(s){return scenePicks504.has(s.start);});
       if(!valid()||!chosen.length||chosen.length>40||chosen.some(function(s){return s.end-s.start<.5;})){state='Select between 1 and 40 scenes, each at least half a second long.';paint();return;}
-      if(!window.__vpSceneReview504||!window.__vpSceneReview504(source,{format:'vp-clips',version:1,duration:v.duration,clips:chosen})){state='Stop the itinerary and finish or cancel its current edit, then try again.';paint();}
+      if(!window.__vpSceneReview504||!window.__vpSceneReview504(source,{format:'vp-clips',version:1,duration:sceneLen8890(),clips:chosen})){state='Stop the itinerary and finish or cancel its current edit, then try again.';paint();}
     });
     function render() {
       var rows = selected(); list.replaceChildren();
@@ -66722,7 +66731,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         b.type='button'; b.className='sn-scene504'; img.src=s.image; img.alt=''; img.width=128; img.height=72; img.loading='lazy';
         caption.textContent='~'+fmt(s.time)+' · '+T(i?'Picture change':'Opening'); b.setAttribute('aria-label',T('Jump to estimated scene')+' '+fmt(s.time));
         b.appendChild(img); b.appendChild(caption); b.addEventListener('click',function(){jump(s.time);}); li.appendChild(b);
-        var lab=document.createElement('label'),check=document.createElement('input'),tx=document.createElement('span');lab.className='sn-pick504';check.type='checkbox';check.checked=scenePicks504.has(s.time);check.disabled=(i+1<rows.length?rows[i+1].time:v.duration)-s.time<.5;check.setAttribute('aria-label',T('Select scene')+' '+fmt(s.time));tx.textContent=T('Select scene');check.addEventListener('change',function(){if(check.checked)scenePicks504.add(s.time);else scenePicks504.delete(s.time);pickInfo504();});lab.appendChild(check);lab.appendChild(tx);li.appendChild(lab);list.appendChild(li);
+        var lab=document.createElement('label'),check=document.createElement('input'),tx=document.createElement('span');lab.className='sn-pick504';check.type='checkbox';check.checked=scenePicks504.has(s.time);check.disabled=(i+1<rows.length?rows[i+1].time:sceneLen8890())-s.time<.5;check.setAttribute('aria-label',T('Select scene')+' '+fmt(s.time));tx.textContent=T('Select scene');check.addEventListener('change',function(){if(check.checked)scenePicks504.add(s.time);else scenePicks504.delete(s.time);pickInfo504();});lab.appendChild(check);lab.appendChild(tx);li.appendChild(lab);list.appendChild(li);
       });
       $('snClipTools504').hidden=!samples.length;pickInfo504();
       $('snRefine504').hidden = !samples.length;
@@ -66744,8 +66753,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     cancel.addEventListener('click',function(){stop();scenePicks504.clear();samples=[];source='';progress='';state='Scan cancelled.';paint();});
     scan.addEventListener('click',async function(){
       var src=v.currentSrc||v.src;
-      if(v.hidden||!/^blob:/.test(src)||!v.videoWidth||!Number.isFinite(v.duration)||v.duration<=0){state='Choose a device video first. Audio and direct links cannot be scanned.';progress='';paint();return;}
-      if(v.duration>7200){state='This scan supports videos up to two hours.';paint();return;}
+      var lenScan8890 = sceneLen8890();
+      if(v.hidden||!/^blob:/.test(src)||!v.videoWidth||!lenScan8890){state='Choose a device video first. Audio and direct links cannot be scanned.';progress='';paint();return;}
+      if(lenScan8890>7200){state='This scan supports videos up to two hours.';paint();return;}
       reset(); source=src; var token=run, w=document.createElement('video'); worker=w;w.muted=true;w.preload='auto';w.playsInline=true;
       busy=true;scan.disabled=true;cancel.hidden=false;card.setAttribute('aria-busy','true');state='Scanning picture changes';progress='0%';paint();
       var gathered=[], previous=null, canvas=document.createElement('canvas'),cw=64,ch=36;var ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -66753,9 +66763,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         if(!ctx)throw new Error('canvas');
         await wait(w,'loadeddata',function(){w.src=src;w.load();}); if(token!==run||!valid())return;
         var scale=192/Math.max(w.videoWidth,w.videoHeight);cw=Math.max(1,Math.round(w.videoWidth*scale));ch=Math.max(1,Math.round(w.videoHeight*scale));canvas.width=cw;canvas.height=ch;
-        var count=Math.max(1,Math.min(120,Math.ceil(w.duration/0.5)));step=w.duration/count;
+        var count=Math.max(1,Math.min(120,Math.ceil(lenScan8890/0.5)));step=lenScan8890/count;
         for(var i=0;i<count;i++){
-          var t=Math.min(w.duration-.01,i*step);
+          var t=Math.min(lenScan8890-.01,i*step);
           if(Math.abs(w.currentTime-t)>.001)await wait(w,'seeked',function(){w.currentTime=t;});
           if(token!==run||!valid())return;
           ctx.drawImage(w,0,0,cw,ch);var pixels=ctx.getImageData(0,0,cw,ch).data,diff=0;
