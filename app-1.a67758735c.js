@@ -3421,6 +3421,10 @@
   // page paid about 1.9 s painting lists nobody had looked at yet. Before the page is usable a render is noted and
   // done once, at the end of the boot path; after that every call renders exactly as it did before.
   window.__vpLibBootReady9349 = false; window.__vpLibBootPending9349 = false;
+  // Round 9371: this registration sat inside renderLib, so every repaint - a language switch, a mark-watched, a
+  // deleted playlist - left one more window load listener behind, and after the load event has fired none of them
+  // can ever run again. It is registered once now, at parse time, which is when it was always meant to happen.
+  window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Mark watched up to here", "#lhHist"); }, 8220); });
   function renderLib() {
     if (!window.__vpLibBootReady9349) { window.__vpLibBootPending9349 = true; return; }
     // Round 9010: a sort, a filter chip or Mix order rebuilds every list, and the row the person was on was
@@ -3510,7 +3514,6 @@
         if (typeof updateWatchedBtn === "function") updateWatchedBtn();
       } };
     }
-    window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Mark watched up to here", "#lhHist"); }, 8220); });
     // Round 324 new 3: Watch later fold. Favourites has drawn only its first 30 rows with
     // a Show all row since round 206, but Watch later - capped at 50, and on a parked
     // backlog often exactly that - still rendered every row on each library repaint, the
