@@ -13,6 +13,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   // .wrap. The notch and the home indicator reach it only through that padding, so this pins the
   // padding to the insets the device reports rather than to the numbers it happens to have today.
   const base = await read();
+  console.log('no insets: ' + JSON.stringify(base));
   assert.equal(base.wrapTop, '16px', 'with no insets the card keeps its own 16px top padding, got ' + JSON.stringify(base));
   assert.equal(base.wrapBottom, '40px', 'and its 40px bottom padding, got ' + JSON.stringify(base));
   assert.equal(base.bodyLeft, '0px', 'and the page has no side inset to clear, got ' + JSON.stringify(base));
@@ -25,6 +26,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   await p.waitForTimeout(300);
 
   const insets = await read();
+  console.log('with insets ' + JSON.stringify(INSET) + ': ' + JSON.stringify(insets));
   assert.equal(insets.wrapTop, '47px', 'a 47px top inset pushes the card down to 47px, got ' + JSON.stringify(insets));
   assert.equal(insets.wrapBottom, '74px', 'a 34px bottom inset adds to the 40px the card already keeps, got ' + JSON.stringify(insets));
   assert.equal(insets.bodyLeft, '21px', 'a 21px left inset moves the page in, got ' + JSON.stringify(insets));
@@ -35,6 +37,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
     ['statsTotal', 'statsDays', 'statsInsight'].forEach((id) => { const e = document.getElementById(id); if (e && !e.hidden) { const r = e.getBoundingClientRect(); out[id] = { left: r.left, right: r.right }; } });
     return out;
   });
+  console.log('card boxes: ' + JSON.stringify(boxes) + ' floor ' + (INSET.left + 14));
   assert.ok(boxes.head >= INSET.top, 'the card starts below the notch, header top ' + boxes.head);
   assert.ok(boxes.statsTotal, 'the totals line is on screen for this check, got ' + JSON.stringify(boxes));
   const floor = INSET.left + 14;
