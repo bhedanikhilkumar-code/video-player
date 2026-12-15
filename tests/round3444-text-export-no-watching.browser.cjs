@@ -16,11 +16,17 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     document.getElementById('statsTxtBtn').click();
     return window.__blobText;
   });
-  const lines = text.split('\n');
+  const lines = text.split('
+');
   assert.ok(lines.includes('Today: No watching'), 'a zero day reads "Today: No watching" like the card, got ' + JSON.stringify(lines.filter((l) => /^Today/.test(l))));
   const i = lines.indexOf('Last 7 days:');
   const week = lines.slice(i + 1, i + 8);
-  assert.equal(week.filter((l) => /No watching$/.test(l)).length, 6, 'six empty days say No watching, got ' + JSON.stringify(week));
+  const emptyDays = week.filter((l) => /No watching$/.test(l)).length;
+  assert.equal(emptyDays, 6, 'six empty days say No watching, got ' + JSON.stringify(week));
   assert.ok(!/0 sec/.test(week.join('|')) && !lines.some((l) => /^Today: 0 sec/.test(l)), 'no "0 sec" lines, got ' + JSON.stringify(week));
-  assert.ok(week.some((l) => /1 hr$/.test(l)), 'the watched day keeps its time, got ' + JSON.stringify(week));
+  const watchedLine = week.find((l) => /1 hr$/.test(l)) || '';
+  assert.ok(watchedLine, 'the watched day keeps its time, got ' + JSON.stringify(week));
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS the saved week file says "No watching" on ' + emptyDays
+    + ' of 7 days and keeps the watched day at "' + watchedLine.trim() + '", with no "0 sec" line');
 });
