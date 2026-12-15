@@ -1,0 +1,8 @@
+{
+  "signal": "__vpLocalQueue443 (and __vpMainOk325 before it)",
+  "medianMs": 3293,
+  "tolerancePct": 25,
+  "recordedAt": "2026-12-15",
+  "recordedOn": "tag v35.9, three cold runs on an empty library (3388/3293/3231 ms usable, 2413/2325/2177 ms to the main flag)",
+  "note": "Measured on the release that was shipped fast, not on main. Main on the same machine and method the same evening read 5263/4945/5033 ms usable, about 1.7 s slower - so this guard fails on main until that regression is found and fixed. Raising this number re-baselines the app as slow; do that only in a commit that says why."
+}
