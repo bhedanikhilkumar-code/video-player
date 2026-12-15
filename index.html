@@ -70458,9 +70458,18 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var scan=$('qmScan548'),cancel=$('qmCancel548'),clear=$('qmClear548'),status=$('qmStatus548'),list=$('qmList548'),timeline=$('qmMap548'),db=$('qmDb548'),minimum=$('qmMin548');
     var map=null,source='',chosen=null,run=0,busy=false,decodePending=false,context=null,message='Choose a device file to analyse.';
     function current(){var api=window.__vpLocalQueue443;return api&&api.currentFile548?api.currentFile548():null;}
+    // Round 8895: the quiet-section navigator asked the element for the length in three places - the guard that
+    // decides a device file is open, the five-minute cap and the jump clamp - so a recording whose header never
+    // arrives was told "Choose a device file to analyse" with the video open. All three ask the app's one length
+    // reader now.
+    function quietLen8895() {
+      var len = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(video) : null;
+      if (isFinite(len) && len > 0) return len;
+      return (isFinite(video.duration) && video.duration > 0) ? video.duration : null;
+    }
     function valid(){return !!map&&chosen===current()&&source===(video.currentSrc||video.src)&&!video.hidden;}
     function clock(n){return Math.floor(n/60)+':'+(n%60).toFixed(2).padStart(5,'0');}
-    function jump(n){if(!valid())return;video.pause();try{video.currentTime=Math.max(0,Math.min(video.duration-.05,n));}catch(e){}}
+    function jump(n){if(!valid())return;video.pause();try{video.currentTime=Math.max(0,Math.min(quietLen8895()-.05,n));}catch(e){}}
     function stop(){run++;busy=false;if(context){try{context.close().catch(function(){});}catch(e){}context=null;}card.removeAttribute('aria-busy');}
     function clearMap(){stop();map=null;chosen=null;source='';list.replaceChildren();timeline.replaceChildren();}
     function paint(){
@@ -70483,8 +70492,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     }
     scan.addEventListener('click',async function(){
       if(busy||decodePending)return;clearMap();var file=current(),src=video.currentSrc||video.src;
-      if(!file||!/^blob:/.test(src)||video.hidden||!(video.duration>0)){message='Choose a device file to analyse.';paint();return;}
-      if(file.size>20*1048576||!Number.isFinite(video.duration)||video.duration>300){message='This analysis supports files up to 20 MB and 5 minutes.';paint();return;}
+      if(!file||!/^blob:/.test(src)||video.hidden||!quietLen8895()){message='Choose a device file to analyse.';paint();return;}
+      if(file.size>20*1048576||!quietLen8895()||quietLen8895()>300){message='This analysis supports files up to 20 MB and 5 minutes.';paint();return;}
       var AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
       if(!AC){message='Audio analysis is not supported in this browser.';paint();return;}
       busy=true;var mine=run;message='Analysing quiet sections. Playback is unchanged.';card.setAttribute('aria-busy','true');paint();
