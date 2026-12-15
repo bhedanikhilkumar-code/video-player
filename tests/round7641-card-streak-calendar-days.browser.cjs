@@ -28,6 +28,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   // Round 7641: both cards step the streak in whole calendar days, so a clock change cannot make
   // the shared picture claim a longer run than the app's own streak.
-  assert.deepEqual(week, ['3 days in a row'], 'the week card names a three day run, got ' + JSON.stringify(week));
-  assert.deepEqual(month, ['3 days in a row'], 'the month card names a three day run, got ' + JSON.stringify(month));
+  // The cards draw "days watched in a row" (index.html:90315 and :51992): the run they count is a run of
+  // days with watching on them, and the longer phrase says so. This test pinned the shorter one.
+  assert.deepEqual(week, ['3 days watched in a row'], 'the week card names a three day run, got ' + JSON.stringify(week));
+  assert.deepEqual(month, ['3 days watched in a row'], 'the month card names a three day run, got ' + JSON.stringify(month));
 });
