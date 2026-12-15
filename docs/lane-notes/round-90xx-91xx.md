@@ -801,3 +801,19 @@ out, which is the app behaving correctly. A helper that says "copied" while writ
 demonstrated: the queue's chip reaches the clipboard through one of the app's other copy helpers, not through
 `vpCopySafe`, so mutating `vpCopySafe`'s fallback left the test green. The marker assertion is the part that would catch
 it; the mutation that proves it has not been found.
+
+## The copy guard, proved against the mutation that matters, and the seed rule as a rule
+
+Round 9182's test was green and its red was the wrong red: disabling every clipboard write made the app stop saying
+"copied" at all, so the test failed on the message, not on the lie. The mutation that proves it is one level down - the
+queue chip has its own copy handler (its own `text` build, its own `done`, its own fallback), not `vpCopySafe`, so
+`ta.remove(); done(true)` in place of its `document.execCommand("copy")` call and result makes it report success while
+writing nothing, and the test then fails exactly where it should: "the copy replaced the marker, so the bytes are this
+click's: PRE-...-marker". Lesson worth keeping beside the others: find the code path the control actually takes before
+choosing the mutation, or the green tells you nothing about the defect you are guarding.
+
+**Seed rule, for the whole repo.** A seed that runs on navigation measures itself. An `addInitScript` seed re-runs on
+every navigation, so the reload a test is about re-seeds the state the app had just changed - measured three times in one
+night (a library re-seeded over a saved pin, a seed that re-created the data an import was meant to restore, a seed whose
+rows made an empty state look full). Every test seeds once behind a `sessionStorage` flag, and after any reload it
+asserts the state it set up is the state it is reading - otherwise a probe is reporting on its own fixture.

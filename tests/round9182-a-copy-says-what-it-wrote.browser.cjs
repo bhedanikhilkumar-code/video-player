@@ -9,12 +9,13 @@
 // The reader writes a unique marker before the click and checks it is gone afterwards. Without that, a clipboard left
 // over from an earlier run satisfies every assertion and the guard would pass for a copy that never happened.
 //
-// Shown red: with every clipboard write in the app disabled (all 18 document.execCommand("copy") calls replaced by
-// false), this test fails - the app stops saying "copied" at all, so the wait for that message times out. What has NOT
-// been shown red is a helper that says "copied" while writing nothing on this particular path: the queue's copy chip
-// reaches the clipboard through one of the app's other copy helpers, not through vpCopySafe, so mutating vpCopySafe's
-// fallback left this test green. The marker assertion is what would catch it; the mutation to prove it has not been
-// found yet.
+// Shown red two ways. With every clipboard write in the app disabled (all 18 document.execCommand("copy") calls
+// replaced by false) it fails on the wait for "copied", because the app correctly stops claiming it. And with the queue
+// chip's OWN fallback mutated to report success without writing - `ta.remove(); done(true)` in place of the execCommand
+// call and its result - it fails on the marker: "the copy replaced the marker, so the bytes are this click's:
+// PRE-...-marker". That second mutation is the one that matters, because it is the exact defect the test exists for.
+// Mutating vpCopySafe instead proves nothing here: the queue chip reaches the clipboard through its own handler, not
+// through that helper, which is why the first attempt at this proof came back green.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const PORT = 8512;
