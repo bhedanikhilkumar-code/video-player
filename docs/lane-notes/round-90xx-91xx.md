@@ -1338,3 +1338,23 @@ Both come from tonight's own slips rather than from a plan:
    round 9208 now reads the line in all three, with the number order asserted per language.
 
 The second rule generalises the first: an assertion that only ever runs in one language is an assertion about one language.
+
+## 9211. A scan of every two-placeholder string, to see whether the queue filter was one of a family
+
+Round 9208 fixed one translated count line whose placeholders were in the wrong order. The obvious next question is whether
+it was alone, so this scanned the bundles for every translation row whose English key carries two or more distinct
+placeholders, and compared the placeholder order in the Hindi and Gujarati rows.
+
+Numbers: 136 such keys, and 63 of them reorder the placeholders relative to English. That number is not a defect count -
+Hindi and Gujarati put a qualifier before the thing it qualifies, so "Speed {s}x for {c}" reads "{c} के लिए गति {s}x" and
+the reorder is correct grammar. A static order comparison cannot tell grammar from an error, so it can only produce
+candidates.
+
+What the candidates look like when read: every `of` row - the family the queue filter belonged to - puts the total first and
+the part second in both languages, which is right: "{total} में से {shown} मिले", "{n} में से {a}", "{total} માંથી {n}
+વિડિયો". The qualifier-first family (speed, quality, volume, "days since {date}") is also right. So the queue filter's
+row was an outlier rather than one of a family, and no second instance turned up in this scan.
+
+The limit, said plainly: this is a scan of the source rows, not a reading of rendered sentences. The one line that was
+wrong was caught by rendering it in three languages (round 9208's test); the scan is what says there is no other row of
+that exact shape, and it cannot say that about a sentence whose grammar legitimately reorders.
