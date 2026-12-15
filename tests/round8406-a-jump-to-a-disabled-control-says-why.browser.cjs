@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const htmlPath = process.env.VP_TEST_HTML || path.join(__dirname, '..', 'index.html');
-const src = fs.readFileSync(htmlPath, 'utf8');
+const src = require('./page-source.cjs')();
 const feats = [];
 {
   const start = src.indexOf('var FEATS');

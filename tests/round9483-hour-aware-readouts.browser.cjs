@@ -14,7 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
-const src = fs.readFileSync(file, 'utf8');
+const src = require('./page-source.cjs')();
 
 // Every function body in the file, by balanced braces.
 function bodies(text) {

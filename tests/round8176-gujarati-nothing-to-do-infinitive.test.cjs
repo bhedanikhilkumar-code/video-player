@@ -23,7 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const file = process.env.VP_T_SCAN_FILE || path.join(__dirname, '..', 'index.html');
-const src = fs.readFileSync(file, 'utf8');
+const src = require('./page-source.cjs')();
 const lineOf = (i) => src.slice(0, i).split('\n').length;
 
 const RULES = [

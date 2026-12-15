@@ -18,7 +18,7 @@ const fs = require("fs");
 const path = require("path");
 
 const file = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, "..", "index.html");
-const src = fs.readFileSync(file, "utf8");
+const src = require('./page-source.cjs')();
 
 const lineStarts = [0];
 for (let i = 0; i < src.length; i += 1) if (src[i] === "\n") lineStarts.push(i + 1);

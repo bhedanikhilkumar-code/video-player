@@ -14,7 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const file = process.env.VP_T_SCAN_FILE || path.join(__dirname, '..', 'index.html');
-const src = fs.readFileSync(file, 'utf8');
+const src = require('./page-source.cjs')();
 
 // Known call sites, by their argument with whitespace collapsed, so a moved line is still recognised.
 const KNOWN = [
