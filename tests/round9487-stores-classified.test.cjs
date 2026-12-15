@@ -47,8 +47,8 @@ const CARRIED_AS = {
   'vp-rate.v1': 'ratings'
 };
 
-const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
-const src = require('./page-source.cjs')();
+const file = process.argv[2] || null;
+const src = file ? fs.readFileSync(file, 'utf8') : require('./page-source.cjs')();
 
 // Keys the source writes, resolving `var KEY = "vp-..."` names.
 const vars = {};

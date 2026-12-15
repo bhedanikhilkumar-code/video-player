@@ -6,8 +6,8 @@
    language in its own script ("English, हिंदी और ગુજરાતી"), so it is meant to mix. */
 const fs = require("fs");
 const path = require("path");
-const file = process.env.VP_TEST_HTML || path.join(__dirname, "..", "index.html");
-const src = require('./page-source.cjs')();
+const file = process.env.VP_TEST_HTML || null;
+const src = file ? fs.readFileSync(file, "utf8") : require('./page-source.cjs')();
 
 const DEV = /[\u0900-\u097F]/;
 const GUJ = /[\u0A80-\u0AFF]/;

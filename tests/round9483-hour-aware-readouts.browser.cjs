@@ -13,8 +13,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
-const src = require('./page-source.cjs')();
+const file = process.argv[2] || null;
+const src = file ? fs.readFileSync(file, 'utf8') : require('./page-source.cjs')();
 
 // Every function body in the file, by balanced braces.
 function bodies(text) {

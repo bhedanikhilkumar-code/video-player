@@ -12,8 +12,8 @@
 const fs = require("fs");
 const path = require("path");
 
-const file = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, "..", "index.html");
-const src = require('./page-source.cjs')();
+const file = process.argv[2] ? path.resolve(process.argv[2]) : null;
+const src = file ? fs.readFileSync(file, "utf8") : require('./page-source.cjs')();
 
 const dec = (x) => x.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
 
