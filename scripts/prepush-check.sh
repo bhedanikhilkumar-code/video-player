@@ -252,7 +252,15 @@ while IFS= read -r f; do
       wantbase=$(printf '%s' "$want" | awk '{print $1}')
       wantwork=$(printf '%s' "$want" | awk '{print $2}')
       gotbase=$(git cat-file blob "origin/main:$f" 2>/dev/null | sha256sum | awk '{print $1}')
-      gotwork=$(sha256sum "$f" | awk '{print $1}')
+      gotwork=$(sha256sum "$f" 2>/dev/null | awk '{print $1}')
+      # a file the patch removes entirely: the base hash must hold and the file must really be gone from the tree
+      if [ "$wantwork" = "absent" ]; then
+        if [ "$gotbase" = "$wantbase" ] && [ ! -e "$f" ]; then
+          say "OK - $f is authorised by hash for its removal: it started at ${gotbase%"${gotbase#????????}"} and the patch removes it"
+          checked=$((checked+1))
+          continue
+        fi
+      fi
       if [ "$gotbase" = "$wantbase" ] && [ "$gotwork" = "$wantwork" ]; then
         say "OK - $f is authorised by hash, not by line: it started at ${gotbase%"${gotbase#????????}"} and the patch reproduces it as ${gotwork%"${gotwork#????????}"}"
         checked=$((checked+1))
