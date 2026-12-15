@@ -70,4 +70,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(en.yest.sepsShown, 1, 'the yesterday dot shows again');
   assert.ok(/^Vs last month: [+-]?\d+% \u00b7 \w+ 1-\d+ \u00b7 \d+ (hr|min)/.test(en.cmp.text), 'vs last month reads exactly as before, got "' + en.cmp.text + '"');
   assert.equal(en.cmp.sepsShown, 2, 'both vs-last-month dots show again');
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS the yesterday and vs-last-month lines read as before, with both dots back when wide: "'
+    + en.cmp.text.trim() + '"');
 });

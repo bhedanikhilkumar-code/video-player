@@ -47,4 +47,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(en.displays.every((d) => d === 'inline'), 'wide screens keep one line, got ' + JSON.stringify(en.displays));
   assert.equal(en.sepsShown, 1, 'the dot shows again on a wide screen, got ' + en.sepsShown);
   assert.ok(/^This week: (\d+ hr )?\d+ min \u00b7 \d+% (more|less) than last week$/.test(en.text), 'the English line reads as before, at any length of week, got "' + en.text + '"');
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS the week comparison keeps its pieces unbreakable and reads as one sentence when wide: "'
+    + en.text.trim() + '"');
 });

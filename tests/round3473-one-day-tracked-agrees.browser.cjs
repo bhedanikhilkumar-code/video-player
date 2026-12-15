@@ -28,4 +28,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(guMany.text.indexOf('\u0a9c\u0acb\u0ab5\u0abe\u0aa8\u0abe 5 \u0aa6\u0abf\u0ab5\u0ab8') > 0, 'Gujarati says five days with watching, got "' + guMany.text + '"');
   const enMany = await run('en', many);
   assert.match(enMany.text, / 5 days with watching$/, 'English plural says days with watching, got "' + enMany.text + '"');
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS one tracked day and five tracked days agree with their words: "'
+    + enOne.text.trim() + '" and "' + enMany.text.trim() + '"');
 });
