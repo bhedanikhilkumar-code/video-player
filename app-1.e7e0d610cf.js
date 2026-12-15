@@ -6978,9 +6978,29 @@
   // merged result), and a change from another tab is adopted here at once.
   function vmSnap466(o) { var b = {}; Object.keys(o).forEach(function (k) { b[k] = JSON.stringify(o[k]); }); return b; }
   var vmBase466 = vmSnap466(vmem);
+  var vmemCorruptSaid9404 = false;
   function vmRead466() { try { var m = JSON.parse(localStorage.getItem(VM_KEY) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
   function vmemSave() {
     try {
+      // Round 9404: this save read the store through vmRead466, which answers an empty object for a value it cannot
+      // parse, and then merged only the videos this tab changed into it. So a store another tab left truncated did not
+      // cost one video's memory - it cost every remembered video, because the merge started from nothing and wrote the
+      // one changed video back. Measured: two remembered videos, a truncated store, one volume change, and the store
+      // held only the changed video, with no copy and nothing said. Same rule as the rest of the seam: keep the bytes
+      // first, say it once, then merge.
+      var rawVm9404 = null;
+      try { rawVm9404 = localStorage.getItem(VM_KEY); } catch (eRv9404) {}
+      var vmDamaged9404 = false;
+      if (rawVm9404) {
+        var vmParsed9404 = null;
+        try { vmParsed9404 = JSON.parse(rawVm9404); } catch (ePv9404) { vmDamaged9404 = true; }
+        if (!vmDamaged9404 && (!vmParsed9404 || typeof vmParsed9404 !== "object" || Array.isArray(vmParsed9404))) vmDamaged9404 = true;
+      }
+      if (vmDamaged9404) {
+        var vmCopied9404 = false;
+        if (rawVm9404.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + VM_KEY, rawVm9404); vmCopied9404 = true; } catch (eCv9404) {} }
+        if (!vmemCorruptSaid9404) { vmemCorruptSaid9404 = true; try { if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389(VM_KEY, vmCopied9404); } catch (eNv9404) {} }
+      }
       var latest = vmRead466();
       Object.keys(vmem).concat(Object.keys(vmBase466)).forEach(function (id) {
         if (JSON.stringify(vmem[id]) === vmBase466[id]) return;
