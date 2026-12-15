@@ -15507,7 +15507,9 @@
     // Round 7394 fix: a search that matched more than 50 videos made a 50-video playlist and said nothing about the
     // rest, while the .m3u and JSON playlist imports next door have always named their cap drops.
     var over233 = pool.length - items233.length;
-    var overMsg233 = over233 ? " " + T("A playlist holds up to 50 videos - the other ") + over233 + " " + T("were left out.") : "";
+    // Round 9786 (w2): the clause next to it already branches for video/videos, and this one did not - a search that
+    // matched 51 videos read "the other 1 were left out." It branches the same way its neighbour does.
+    var overMsg233 = over233 ? " " + T("A playlist holds up to 50 videos - the other ") + over233 + " " + T(over233 === 1 ? "was left out." : "were left out.") : "";
     playlists.push({ name: nm, items: items233 });
     var plOk7430e = savePlaylists();
     // Round 9092: a refused write must not leave a playlist row or block a retry.
@@ -37557,7 +37559,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // 50-cap path in the app names its left-out count.
       var over255 = pool.length - items.length;
       playlists.push({ name: nm.slice(0, 40), items: items }); var plOk7430h = savePlaylists(); renderPlaylists();
-      if (plOk7430h !== false) toast(T("Saved the playlist") + ": " + nm + (over255 ? " \u00b7 " + T("A playlist holds up to 50 videos - the other ") + over255 + " " + T("were left out.") : ""));
+      if (plOk7430h !== false) toast(T("Saved the playlist") + ": " + nm + (over255 ? " \u00b7 " + T("A playlist holds up to 50 videos - the other ") + over255 + " " + T(over255 === 1 ? "was left out." : "were left out.") : ""));
     });
   })();
 
@@ -45013,6 +45015,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // the space had no row and the Hindi and Gujarati sentence ended in English. The coverage
     // test caught it on main.
     "were left out.": ["छोड़ दिए गए.", "છોડી દીધા."],
+   "was left out.": ["छोड़ दिया गया.", "છોડી દીધો."],
     "lines were not YouTube links - skipped.": ["लाइनें YouTube लिंक नहीं थीं - छोड़ दी गईं.", "લાઇનો YouTube લિંક નહોતી - છોડી દીધી."],
     "Import an .m3u playlist": [".m3u प्लेलिस्ट इम्पोर्ट करें", ".m3u પ્લેલિસ્ટ ઇમ્પોર્ટ કરો"],
     "Soft pause: rapid resume stays playing": ["सॉफ्ट पॉज़: तुरंत जारी करने पर वीडियो चलता रहता है", "સૉફ્ટ પોઝ: તરત ચાલુ કરતાં વીડિયો ચાલતો રહે છે"],
