@@ -1263,3 +1263,12 @@ own name (`/Subtitle size key/i`), which is stable across a reordering and reada
 
 Both sides run: round8991 reports "no pin finds a finder group or a finder row by where it sits (6862 files read)" and
 round9201 still passes. No app change.
+
+## 9206. The 9204 test reaches main, which the 9204 landing left behind
+
+Round 9204 landed the fix and the note but not its test: the landing's file list named the bundle, index.html and the lane
+note, and the test was only passed to `--test`, so the gate ran it and the commit never carried it. The fix is on main
+without the pin that proves it.
+
+Landed here as its own commit so the history says what happened. Rule for this lane: a round's test goes in `--files` as
+well as in `--test` - `--test` names the file the gate runs, it does not add it to the commit.
