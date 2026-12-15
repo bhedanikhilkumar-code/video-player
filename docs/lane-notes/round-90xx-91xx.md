@@ -1291,3 +1291,25 @@ record holds the small file's line and nothing from the bundle.
 
 Measured, not assumed: the two landing times above are from this lane's own 9204 landing, same tree, same gate, same
 command - the only difference was whether the module carried the bundle's bytes.
+
+## 9208. The queue filter's count read backwards in Hindi and Gujarati
+
+Hunting the library search and the queue filter after 9204's count fix. The library search itself came back clean on every
+path I drove (seed three history, one favourite, two queue, one Watch later): "Showing 4 of 7 · Queue 1 · Watch later 1 ·
+Favourites 1 · History 1", the scope chips narrow it truthfully ("Showing 1 of 2 · Queue 1"), a query that matches nothing
+in the narrowed list says "Nothing in this list. Use Search all lists to find the matches.", and clearing it restores.
+
+The queue filter's own count does not: it is written as `T("{v} of {t} shown")` with `{v}` the rows shown and `{t}` the
+queue's rows, and the Hindi and Gujarati rows put `{v}` first as well. So a queue of five with two matching read, in Hindi,
+"2 में से 5 दिख रहे" - "5 of 2 shown" - and in Gujarati "2 માંથી 5 દેખાયેલ". English reads "2 of 5 shown".
+
+Fixed by swapping the two placeholders in those two rows and nothing else: the words are unchanged, only their order, which
+is what "{t} में से {v}" and "{t} માંથી {v}" require. That is a reorder, not a translation - I did not choose any new
+wording.
+
+Test `tests/round9199b-the-queue-filter-count-reads-in-every-language.browser.cjs`: five queue rows, "alpha" matches two,
+and the line must read "2 of 5 shown" in English, start with 5 in Hindi and Gujarati, and carry 2 second. Red on the
+previous bundle at the Hindi assertion, green after.
+
+Not measured: the other counted lines that put two numbers in a translated sentence (the import/restore summaries), which
+have the same shape and would need the same check.
