@@ -35064,7 +35064,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // ring, a chevron on lists; dark theme, High contrast and Calm/Low-end have their own rules.
   (function(){var st=document.createElement('style');st.id='r245-card-controls';
   var ch="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23267a6a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E\")";
-  var stMx=document.createElement('style');stMx.textContent='#mixCard .mx-fields{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;margin:8px 0 4px}#mixCard .mx-fields input,#mixCard .mx-fields select{width:100%;max-width:220px;box-sizing:border-box}';document.head.appendChild(stMx);
+  var stMx=document.createElement('style');stMx.textContent='/* Round 9211 (worker 8): at a large browser default the label column ate the field column, so "30" lost its second digit and the Order select cut "As saved". The breakpoint is in em, so it follows the browser default font size rather than a px width that would miss a 24px setting. */#mixCard .mx-fields{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;margin:8px 0 4px}@media (max-width:20em){#mixCard .mx-fields{grid-template-columns:minmax(0,1fr)}}#mixCard .mx-fields input,#mixCard .mx-fields select{width:100%;max-width:220px;box-sizing:border-box}';document.head.appendChild(stMx);
   (function(){var st9=document.createElement('style');st9.id='round9115-mix-labels';
    st9.textContent='#mixCard #mxSrc label{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:2px 0}';
    document.head.appendChild(st9);})();
