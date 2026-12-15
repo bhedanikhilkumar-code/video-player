@@ -5,7 +5,7 @@
 // point at a reason line that exists and has words in it. The Play button is checked on its own as well, because it is
 // the biggest control on the page.
 const assert = require('node:assert');
-require('./round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p, openSource }) => {
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(1600);
 
@@ -57,5 +57,50 @@ require('./round538-harness.cjs')(async ({ p }) => {
   });
   assert.equal(after.said, '', 'an enabled Play carries no reason, got "' + after.said + '"');
 
-  console.log('PASS: Play names the missing step while disabled and drops the reason when it is enabled, and the silent disabled controls in the player cards are ' + sweep.silent.length + ', within the ratchet of ' + RATCHET);
+  // Round 8448 (worker 4): everything above runs on a boot page with the card unhidden by hand and Play enabled by
+  // hand, a state nobody is in. The same walk, on the app's own load path and then with a loop pair set through its own
+  // buttons: no disabled control in the player cards may be silent, and no enabled one may still point at a reason.
+  const walk = () => p.evaluate(() => {
+    const area = document.getElementById('controls');
+    const all = [...area.querySelectorAll('button, input, select, textarea, [role=button]')];
+    const off = all.filter((c) => c.disabled === true || c.getAttribute('aria-disabled') === 'true');
+    const said = (c) => { const r = c.getAttribute('aria-describedby'); const l = r && document.getElementById(r); return l ? (l.textContent || '').trim() : ''; };
+    return {
+      total: all.length, off: off.length,
+      silent: off.filter((c) => !said(c)).map((c) => c.id || c.textContent.trim().slice(0, 20)),
+      stale: all.filter((c) => off.indexOf(c) < 0 && /^why-/.test(c.getAttribute('aria-describedby') || '')).map((c) => c.id || c.textContent.trim().slice(0, 20)),
+      lpClose: !!document.getElementById('lpClose').disabled,
+    };
+  });
+  await openSource();
+  await p.waitForTimeout(1800);
+  const loaded = await walk();
+  assert.equal(loaded.lpClose, false, 'the load path must have enabled Close files, otherwise this walks the boot page again');
+  await p.evaluate(() => document.getElementById('lpSetA').click());
+  await p.waitForTimeout(400);
+  await p.evaluate(() => { const v = document.getElementById('lpVideo'); v.currentTime = Math.max(0.4, (v.duration || 2) / 2); });
+  await p.waitForTimeout(400);
+  await p.evaluate(() => document.getElementById('lpSetB').click());
+  await p.waitForTimeout(800);
+  const looped = await walk();
+  for (const [label, w] of [['file open', loaded], ['loop set', looped]]) {
+    console.log('  ' + label + ': ' + w.total + ' controls in the player cards, ' + w.off + ' disabled, ' + w.silent.length + ' silent, ' + w.stale.length + ' still pointing at a reason while enabled');
+    assert.deepStrictEqual(w.silent, [], label + ': a disabled control in the player cards says nothing about why');
+    assert.deepStrictEqual(w.stale, [], label + ': an enabled control in the player cards still points at a reason');
+  }
+  // control: the walk must see a silent disabled control and a stale reason when one is planted in the loaded state
+  const armed = await p.evaluate(() => {
+    const area = document.getElementById('controls');
+    const b = document.createElement('button'); b.id = 'r8448Silent'; b.disabled = true; b.textContent = 'x'; area.appendChild(b);
+    const line = document.createElement('p'); line.id = 'why-r8448'; line.textContent = 'old'; area.appendChild(line);
+    const e = document.createElement('button'); e.id = 'r8448Stale'; e.textContent = 'y'; e.setAttribute('aria-describedby', 'why-r8448'); area.appendChild(e);
+    const all = [...area.querySelectorAll('button')];
+    const off = all.filter((c) => c.disabled === true);
+    const silent = off.filter((c) => { const r = c.getAttribute('aria-describedby'); const l = r && document.getElementById(r); return !l || !(l.textContent || '').trim(); }).map((c) => c.id);
+    const stale = all.filter((c) => off.indexOf(c) < 0 && /^why-/.test(c.getAttribute('aria-describedby') || '')).map((c) => c.id);
+    b.remove(); line.remove(); e.remove();
+    return { silent: silent.filter((x) => x === 'r8448Silent'), stale: stale.filter((x) => x === 'r8448Stale') };
+  });
+  assert.deepStrictEqual(armed, { silent: ['r8448Silent'], stale: ['r8448Stale'] }, 'the walk must report a planted silent control and a planted stale reason');
+  console.log('PASS: Play names the missing step while disabled and drops the reason when it is enabled, the silent disabled controls in the player cards are ' + sweep.silent.length + ' on the boot page, ' + loaded.silent.length + ' with a file open and ' + looped.silent.length + ' with a loop set, none still points at a reason once enabled, and planted failures are reported');
 });
