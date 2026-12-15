@@ -21,6 +21,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // Round 7588: the insight averaged only the days with 30 seconds or more, while the panel counts
   // any day with watching as an active day - the Last month line called a 20-second day "1 active
   // day" and the since line counted four days with watching, on the same panel, under the same word.
+  console.log('active day panel: since "' + t.since + '" | last month "' + t.last + '" | insight "' + t.insight + '"');
   assert.match(t.since, /4 days with watching/, 'the panel counts four days with watching, got ' + JSON.stringify(t.since));
   assert.match(t.last, /1 active day\b/, 'a 20-second day is an active day on the Last month line, got ' + JSON.stringify(t.last));
   assert.match(t.insight, /Average per active day: 15 min\b/, 'the average divides by those same four days, got ' + JSON.stringify(t.insight));
