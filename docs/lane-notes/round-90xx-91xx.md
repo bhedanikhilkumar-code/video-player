@@ -1392,3 +1392,27 @@ of that interaction.
 
 Test: none - there is nothing to pin that 9212 does not already pin. What would need its own round is the card `lp-cc-m`'s
 own sort chip, which is a different list and a different promise.
+
+## 9215. The offline promise, measured on the live site rather than on the repo's http server
+
+The app registers its worker only when `location.protocol === "https:"` (index.html), so a local `http://localhost` run
+never has one - the 9156 guard works around that by registering the worker itself. That means the honest place to test the
+promise a person actually gets is the deployed site, so this measured it there.
+
+Measured against https://vp-player.pages.dev, cold load, six seconds for the worker to take control:
+
+- `navigator.serviceWorker.controller` is true.
+- `vp-shell-v16` holds `/`, the manifest, the four icons and **all five** `app-*.js` the page names (1.83e63cebd6, 2, 3,
+  4, 5); `vp-thumbs-v1` is empty, which is its own store and not part of the shell.
+- With the network off, a reload reaches `__vpMainOk325` and the whole UI is on screen (header, workspace, link player,
+  music mode, gestures, sound, speed).
+- With the network off, submitting a YouTube link answers "Saved while offline - it will wait here for internet." - the
+  right sentence: it says what happened and what will happen next, rather than blaming the link.
+
+So the offline promise holds on the shipped site: the shell follows the document (9156's fix), a reload with no network
+runs the app, and a network-only action queues instead of failing.
+
+Not measured, and named here so the next round starts from it: the install path itself (the "Install app" chip and what an
+installed copy does differently - `beforeinstallprompt`, the standalone display, iOS Safari where install is a share-sheet
+action), playing a queued video once the network returns, and the language pack offline (9180 covers the pack in the shell
+guard, not in a live offline session).
