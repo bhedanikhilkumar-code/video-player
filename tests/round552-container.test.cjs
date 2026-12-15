@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8'),source=html.slice(html.indexOf('  window.VPContainer552='),html.indexOf('  Object.assign(TR_MSG,{',html.indexOf('  window.VPContainer552=')));const w={};vm.runInNewContext(source,{window:w});const scan=w.VPContainer552.scan;
+const html=require('./page-source.cjs')(),source=html.slice(html.indexOf('  window.VPContainer552='),html.indexOf('  Object.assign(TR_MSG,{',html.indexOf('  window.VPContainer552=')));const w={};vm.runInNewContext(source,{window:w});const scan=w.VPContainer552.scan;
 function box(type,payload=Buffer.alloc(0),size){const h=Buffer.alloc(8);h.writeUInt32BE(size===undefined?payload.length+8:size);h.write(type,4);return Buffer.concat([h,payload]);}
 function riff(chunks,extra=Buffer.alloc(0)){const all=Buffer.concat(chunks),h=Buffer.alloc(12);h.write('RIFF');h.writeUInt32LE(all.length+4,4);h.write('WAVE',8);return new Blob([h,all,extra]);}
 function chunk(type,b){const h=Buffer.alloc(8);h.write(type);h.writeUInt32LE(b.length,4);return Buffer.concat([h,b,b.length%2?Buffer.alloc(1):Buffer.alloc(0)]);}

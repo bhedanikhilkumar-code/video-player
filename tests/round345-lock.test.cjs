@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const html = fs.readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 const start = html.indexOf('    function lockKeys345(');
 const end = html.indexOf('    function lockNow()', start);
 let focused = '', clicked = 0;

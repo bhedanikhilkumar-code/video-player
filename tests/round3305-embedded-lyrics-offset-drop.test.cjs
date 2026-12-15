@@ -1,7 +1,7 @@
 // Lyrics embedded in a media file: with [offset:2000] a line stamped 00:01.00 landed before 0. It was clamped to 0 and shown
 // as a line at the very start. The lyric panel, cue list and caption paths drop such lines; this path now does too.
 const fs = require("fs"), assert = require("assert");
-const src = fs.readFileSync(__dirname + "/../index.html", "utf8");
+const src = require('./page-source.cjs')();
 const a = src.indexOf("  function lrc(text) {\n    var out = [], any = false, offMs = 0;"), b = src.indexOf("function paintLyrics", a);
 assert.ok(a > 0 && b > a, "lrc function not found");
 const lrc = new Function(src.slice(a, b) + "; return lrc;")();

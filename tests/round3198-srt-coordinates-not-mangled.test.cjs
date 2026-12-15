@@ -1,7 +1,7 @@
 // SRT timing lines can carry SubRip coordinates (X1:100 X2:200 ...). The converter used to run its
 // timestamp rewrite over the whole line and turned those into bogus times. Only the two timestamps may change.
 const fs = require("fs"), assert = require("assert");
-const src = fs.readFileSync(__dirname + "/../index.html", "utf8");
+const src = require('./page-source.cjs')();
 const a = src.indexOf("function srtToVtt"), b = src.indexOf("function subDecode", a);
 assert(a > 0 && b > a);
 const srtToVtt = new Function(src.slice(a, b) + "; return srtToVtt;")();

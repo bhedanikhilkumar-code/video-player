@@ -1,4 +1,4 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),wave=require('./round555-wav.test.cjs');const code=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8').split('// WAV-SAMPLES555 START')[1].split('// WAV-SAMPLES555 END')[0],ctx={window:{},setTimeout,DataView,Array,Number,Math,Error};vm.runInNewContext(code,ctx);const scan=ctx.window.VPWavSamples555.scan;
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),wave=require('./round555-wav.test.cjs');const code=require('./page-source.cjs')().split('// WAV-SAMPLES555 START')[1].split('// WAV-SAMPLES555 END')[0],ctx={window:{},setTimeout,DataView,Array,Number,Math,Error};vm.runInNewContext(code,ctx);const scan=ctx.window.VPWavSamples555.scan;
 function fixture(){const values=Array(16000).fill(.5);values.fill(0,0,1000);values.fill(0,5000,7000);values.fill(0,14000);return wave({frames:16000,values:[values,[.25]]});}module.exports=fixture;
 function expect(s,want){for(const [k,v] of Object.entries(want))assert.equal(s[k],v,k);}
 if(require.main===module){

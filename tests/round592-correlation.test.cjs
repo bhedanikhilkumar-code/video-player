@@ -1,4 +1,4 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),wave=require('./round555-wav.test.cjs');const code=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8').split('// WAV-SAMPLES555 START')[1].split('// WAV-SAMPLES555 END')[0],ctx={window:{},setTimeout,DataView,Array,Number,Math,Error};vm.runInNewContext(code,ctx);const scan=ctx.window.VPWavSamples555.scan;
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),wave=require('./round555-wav.test.cjs');const code=require('./page-source.cjs')().split('// WAV-SAMPLES555 START')[1].split('// WAV-SAMPLES555 END')[0],ctx={window:{},setTimeout,DataView,Array,Number,Math,Error};vm.runInNewContext(code,ctx);const scan=ctx.window.VPWavSamples555.scan;
 function fixture(){return wave({values:[[0,.25,.5,.25],[.5,.25,0,.25]]});}module.exports=fixture;
 async function run(l,r){return (await scan(new Blob([wave({bits:32,float:true,frames:l.length,values:[l,r]})]))).fold;}
 function near(a,b,e=1e-12){assert.ok(Math.abs(a-b)<e,`${a} vs ${b}`);}

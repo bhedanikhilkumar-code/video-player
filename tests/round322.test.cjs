@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('path');
 const vm = require('vm');
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 const a = html.indexOf('function vpLockB64e322'); const b = html.indexOf('// round 322 lock wiring (DOM)');
 assert.ok(a > 0 && b > a, 'lock helpers must sit between their markers');
 const ctx = vm.createContext({ crypto: require('crypto').webcrypto, TextEncoder, TextDecoder, btoa: s => Buffer.from(s, 'binary').toString('base64'), atob: s => Buffer.from(s, 'base64').toString('binary'), JSON, Promise, Error, Uint8Array, String, Array, Object });

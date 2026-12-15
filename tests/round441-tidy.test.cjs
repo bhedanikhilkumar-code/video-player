@@ -5,7 +5,7 @@
 // no longer a contract. Assert the real contract instead: the event is dispatched
 // exactly twice (sync + batched) and the Tidy list still consumes it.
 const fs=require('fs'),assert=require('node:assert/strict');
-const s=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+const s=require('./page-source.cjs')();
 const disp=(s.match(/dispatchEvent\(new Event\("vp-lang-done441"\)/g)||[]).length;
 assert.equal(disp,2,'vp-lang-done441 must be dispatched exactly twice (sync + batched), got '+disp);
 assert.ok(/addEventListener\("vp-lang-done441",\s*function\s*\(\s*\)\s*\{\s*apply\(\);\s*paint\(\);/.test(s),'the Tidy list must still rebuild on vp-lang-done441');

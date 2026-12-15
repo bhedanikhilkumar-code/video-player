@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const html=require('./page-source.cjs')();
 const start=html.indexOf('// Round 548: bounded'),end=html.indexOf('// End quiet engine 548',start);assert.ok(start>0&&end>start);
 const context={window:{},setTimeout};vm.createContext(context);vm.runInContext(html.slice(start,end),context);
 const api=context.window.VPQuietMap548;

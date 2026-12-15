@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const h=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8'),start=h.indexOf('    var watching = false, expected347');assert(start>0);
+const h=require('./page-source.cjs')(),start=h.indexOf('    var watching = false, expected347');assert(start>0);
 const handlers={},vidHandlers={},docHandlers={};let lang='en',opens=0;const msg={textContent:''},inp={value:'https://example.org/a.mp4',focus(){},addEventListener(e,f){handlers[e]=f;}},vid={currentSrc:'https://example.org/a.mp4',addEventListener(e,f){vidHandlers[e]=f;}};
 const c=vm.createContext({URL,msg,inp,vid,go:{addEventListener(e,f){handlers.go=f;}},row:{scrollIntoView(){}},document:{addEventListener(e,f){docHandlers[e]=f;}},window:{__relang:[],__lpShowUrl303:()=>{opens++;return true;}},T:t=>t?lang+':'+t:'',$:()=>null});
 vm.runInContext(h.slice(start,h.indexOf('    if (window.__vpWnew283)',start)),c);

@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const h=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const h=require('./page-source.cjs')();
 let yt=0,local=0,reference=0,covered=false;const frame={},v={src:'blob:a',currentSrc:'blob:a',hidden:false,paused:true,ended:false,play(){local++;return Promise.resolve();}};
 const ref={src:'blob:reference',currentSrc:'blob:reference',hidden:false,paused:true,ended:false,play(){reference++;return Promise.resolve();}},card={open:true};
 const c=vm.createContext({window:{},$:id=>id==='lpVideo'?v:id==='lcVideo445'?ref:id==='localCompare445'?card:null,referenceResumeGeneration446:0,iframe:frame,curId:'a',playing:true,ready:true,playbackCovered345:()=>covered,send:()=>yt++});

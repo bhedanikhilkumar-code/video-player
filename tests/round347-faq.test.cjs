@@ -7,7 +7,7 @@
 // assertions are the same ones: the query selects #help details.faq, a non-matching question is
 // hidden, the storage card is left alone, and an empty box clears everything.
 const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm');
-const h = fs.readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
+const h = require('./page-source.cjs')();
 const i = h.indexOf('    function items() {');
 assert(i > 0, 'items() must exist');
 const block = h.slice(i, h.indexOf('    box.addEventListener', i));

@@ -1,7 +1,7 @@
 // A .lrc lyric file picked in the subtitle loader was passed through as plain text and showed nothing.
 // It must become WebVTT captions: each lyric line lasts until the next one.
 const fs = require("fs"), assert = require("assert");
-const src = fs.readFileSync(__dirname + "/../index.html", "utf8");
+const src = require('./page-source.cjs')();
 const a = src.indexOf("function lrcToVtt"), b = src.indexOf("function subDecode", a);
 assert(a > 0 && b > a, "lrcToVtt missing");
 const srtToVtt = new Function(src.slice(a, b) + "; return srtToVtt;")();

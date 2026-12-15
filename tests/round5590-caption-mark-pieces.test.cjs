@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const { runInNewContext } = require('node:vm');
-const html = fs.readFileSync(process.env.VP_TEST_HTML || path.join(__dirname, '../index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 const start = html.indexOf('    function ccFold5590('), end = html.indexOf('    function ccMatches501()', start);
 assert.ok(start >= 0 && end > start, 'pure caption matching helper exists');
 const pieces = runInNewContext(html.slice(start, end) + '\nccMarkPieces5590');

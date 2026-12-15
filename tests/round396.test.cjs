@@ -12,7 +12,7 @@
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
-const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const src = require('./page-source.cjs')();
 
 // 1) global translation rows must not repeat a key
 const counts = new Map();
