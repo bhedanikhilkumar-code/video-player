@@ -28,6 +28,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       };
     });
   };
+  const checked = [];
   for (const [lang, width] of [['en', 320], ['hi', 320], ['gu', 320]]) {
     const out = await run(lang, width);
     assert.ok(!out.hidden && out.text, lang + ': the weekend line shows, got ' + JSON.stringify(out));
@@ -35,6 +36,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     assert.ok(out.nowrap, lang + ': every piece is unbreakable, so a figure cannot leave its word');
     assert.ok(out.pieces[1].indexOf('\u00a0') === -1 && / \d/.test(out.pieces[1]), lang + ': the weekend piece reads as one sentence, got "' + out.pieces[1] + '"');
     assert.ok(/\//.test(out.pieces[1]), lang + ': the piece carries the per-day unit, got "' + out.pieces[1] + '"');
+    checked.push(lang + ' first piece "' + out.pieces[0].replace(/\u00a0/g, ' ').trim() + '"');
     assert.ok(/\d+%$|about the same|\u0932\u0917\u092d\u0917|\u0ab2\u0917\u0aad\u0a97/.test(out.pieces[0].replace(/\u00a0/g, ' ')), lang + ': the first piece carries the comparison, got "' + out.pieces[0] + '"');
   }
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS the weekend line is three unbreakable pieces in ' + checked.length + ' languages: '
+    + checked.join('; '));
 });

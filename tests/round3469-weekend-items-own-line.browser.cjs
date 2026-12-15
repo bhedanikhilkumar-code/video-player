@@ -32,8 +32,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       };
     });
   };
+  const narrowTops = {};
   for (const lang of ['hi', 'gu', 'en']) {
     const r = await run(lang, 320);
+    narrowTops[lang] = r.tops;
     assert.ok(!r.hidden && r.text, lang + ': the weekend line shows, got ' + JSON.stringify(r));
     assert.equal(r.pieces, 3, lang + ': three items (change, weekends, weekdays), got ' + r.pieces);
     assert.ok(r.displays.every((d) => d === 'block'), lang + ': each item sits on its own line at 320, got ' + JSON.stringify(r.displays));
@@ -47,4 +49,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(wide.seps, 2, 'three items carry two dots, got ' + wide.seps);
   assert.equal(wide.sepsShown, wide.seps, 'the dots show again on a wide screen, got ' + wide.sepsShown + ' of ' + wide.seps);
   assert.ok(Math.max.apply(null, wide.tops) - Math.min.apply(null, wide.tops) <= 24, 'the items share a line on a wide screen, tops ' + JSON.stringify(wide.tops));
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS the weekend items take their own line on a narrow screen and share one when wide: narrow tops '
+    + JSON.stringify(narrowTops) + ', wide tops ' + JSON.stringify(wide.tops));
 });
