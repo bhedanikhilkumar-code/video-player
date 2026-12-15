@@ -24,6 +24,13 @@ Steps, each of which stops the run on failure:
               A round that changes a tests/ file or a boot file must name at least one, because the gate proves the
               repo and only the round's own test proves the round - and a test a person has to remember to run by
               hand is a test that gets skipped at 3am, which is why the gate lives inside this script at all.
+              LEAVING IT OUT IS AN EXIT 2, not a warning: "this landing changes tests/..., so it needs --test".
+
+  modules     playwright has to be loadable by the guard and by every --test file. This script looks for it in the
+              repo's own node_modules, then $VP_NODE_PATH, then the places this box keeps it, and exports NODE_PATH
+              when it finds it somewhere other than the repo. When it finds none it stops with one line naming the
+              module and every directory it looked in - worker 8's first relink round died on a module-resolution
+              trace from inside the guard, which is not a message a lane can act on.
   2. commit   createCommitOnBranch against the named branch with expectedHeadOid = SHA, so a moved base fails instead of
               creating a commit on top of the wrong tree. GitHub signs these commits itself, so they show Verified.
   3. merge    create the PR, or reuse the open one for this branch when creation answers 5xx, then merge.
@@ -122,10 +129,38 @@ def main():
     why = 'asked for explicitly' if args.with_load else ('changed set touches the boot path: ' + ', '.join(boot[:3]) if boot else 'no boot file in the changed set')
     print('land: page load %s (%s)' % ('on' if with_load else 'off', why))
 
+    # 1a. Modules. The load guard and every --test file require playwright, and on this box it is not always in the
+    # repo: worker 8's first relink round failed with a module-resolution trace from inside the guard instead of a line
+    # naming the missing module. So the directory is resolved here, exported, and named; when there is none the landing
+    # stops with one line rather than a stack from a subprocess.
+    env = dict(os.environ)
+    if with_load or args.test:
+        want = [os.path.join(root, 'node_modules')]
+        if os.environ.get('VP_NODE_PATH'):
+            want.insert(0, os.environ['VP_NODE_PATH'])
+        for extra in (os.path.expanduser('~/node_modules'), '/tmp/pw/node_modules', '/downloads/pw/node_modules'):
+            want.append(extra)
+        want += [d for d in os.environ.get('NODE_PATH', '').split(':') if d]
+        found = None
+        for cand in want:
+            if not os.path.isdir(os.path.join(cand, 'playwright')):
+                continue
+            probe = subprocess.run(['node', '-e', "require.resolve('playwright')"], cwd=root,
+                                   capture_output=True, text=True, env=dict(env, NODE_PATH=cand))
+            if probe.returncode == 0:
+                found = cand
+                break
+        if not found:
+            stop(2, 'playwright is not loadable, so the page-load guard and the --test files cannot run. Looked in: '
+                    '%s. Set VP_NODE_PATH to a node_modules directory that contains it.' % ', '.join(dict.fromkeys(want)))
+        if os.path.realpath(found) != os.path.realpath(os.path.join(root, 'node_modules')):
+            env['NODE_PATH'] = found
+            print('land: NODE_PATH=%s (playwright is not in the repo; found there)' % found)
+
     # 1. The gate. Its verdict is the condition for everything after it.
     print('land: running the pre-push gate against ' + args.base)
     gate = subprocess.run(['sh', 'scripts/prepush-check.sh', '--repo', root, '--base', args.base] + flags + args.patch,
-                          cwd=root, capture_output=True, text=True)
+                          cwd=root, capture_output=True, text=True, env=env)
     with open('/tmp/land-gate.log', 'w') as fh:
         fh.write(gate.stdout + gate.stderr)
     if gate.returncode != 0:
@@ -151,7 +186,7 @@ def main():
         if not os.path.exists(os.path.join(root, t)):
             stop(2, 'the test %r does not exist (nothing was committed)' % t)
         print('land: running ' + t)
-        run = subprocess.run(['node', t], cwd=root, capture_output=True, text=True)
+        run = subprocess.run(['node', t], cwd=root, capture_output=True, text=True, env=env)
         with open('/tmp/land-test.log', 'w') as fh:
             fh.write(run.stdout + run.stderr)
         if run.returncode != 0:
