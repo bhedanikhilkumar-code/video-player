@@ -24,12 +24,14 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // watching, and it became the week card's "Most watched" - the picture named a video under a line
   // that read "0 sec watched in the last 7 days".
   const barely = await draw({ total: 0.4, plays: 1, firstDay: today, videos: { aaaaaaaaaaa: { secs: 0.4, plays: 1, title: 'Barely started' } }, days: { [today]: 0.4 }, hours: { 21: 0.4 } });
+  console.log('sub-second week card drew: ' + JSON.stringify(barely));
   assert.ok(barely.length > 3, 'the week card drew text, got ' + barely.length + ' lines');
   assert.equal(barely.filter((l) => /Most watched/.test(l)).length, 0, 'a card with no whole second of watching names no video, got ' + JSON.stringify(barely.filter((l) => /Most|Barely/.test(l))));
   assert.equal(barely.filter((l) => /Barely started/.test(l)).length, 0, 'and not the video it cannot show a figure for, got ' + JSON.stringify(barely.filter((l) => /Barely/.test(l))));
 
   // A video with real watching is still named, and a sub-second one beside it does not take its place.
   const real = await draw({ total: 900.4, plays: 2, firstDay: today, videos: { aaaaaaaaaaa: { secs: 0.4, plays: 1, title: 'Barely started' }, bbbbbbbbbbb: { secs: 900, plays: 1, title: 'Real video' } }, days: { [today]: 900.4 }, hours: { 21: 900.4 } });
+  console.log('real week card drew: ' + JSON.stringify(real));
   assert.equal(real.filter((l) => /Most watched/.test(l)).length, 1, 'a card with watching names one video, got ' + JSON.stringify(real.filter((l) => /Most/.test(l))));
   assert.ok(real.includes('Real video'), 'and it names the video that was watched, got ' + JSON.stringify(real.filter((l) => /Real|Barely/.test(l))));
   assert.ok(!real.includes('Barely started'), 'the sub-second video is not named, got ' + JSON.stringify(real.filter((l) => /Barely/.test(l))));

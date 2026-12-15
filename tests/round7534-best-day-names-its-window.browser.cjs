@@ -19,9 +19,11 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // device. A device older than that claimed a superlative it could no longer check - the window is
   // named now, the same way "Watching since" names it (round 3409).
   const old = await run(ago(200));
+  console.log('200-day-old install best day line: "' + old + '"');
   assert.match(old, /^Best day: /, 'the line still names a day, got ' + JSON.stringify(old));
   assert.match(old, /in the last 100 days/, 'a device past the kept window says which window it means, got ' + JSON.stringify(old));
   const fresh = await run(ago(6));
+  console.log('six-day-old install best day line: "' + fresh + '"');
   assert.match(fresh, /^Best day: /, 'the line still names a day, got ' + JSON.stringify(fresh));
   assert.doesNotMatch(fresh, /in the last 100 days/, 'a device inside the kept window keeps its plain wording, got ' + JSON.stringify(fresh));
 });
