@@ -861,3 +861,50 @@ Three instruments of mine lied before those readings, and each looked like a def
 Still to drive, and each needs a surface rather than a keypress: Space and `k` (play/pause needs a playing video),
 Ctrl+V (paste a link), Ctrl+Z / Ctrl+Shift+Z (the frame editor), Alt+Z (undo), Esc (close what is open), Insert
 (overwrite), Home/End and Page Up/Down inside a list.
+
+## The keyboard shortcuts, second sweep (9186): a local file is a surface
+
+A local file plays in this box, so the player's keys are reachable without YouTube: `#lpFile` takes a clip through
+`setInputFiles` and the app opens its own player. With a 20 s clip open, every key the help panel documents for the
+player did what it says:
+
+| key | state before -> after |
+| --- | --- |
+| Space | paused at 0 -> playing, paused again on the second press |
+| k | playing -> paused |
+| m | muted false -> true |
+| ArrowRight / ArrowLeft | 1.8 s -> 12.2 s -> 2.6 s (the 10 s seek step) |
+| l / j | 2.6 s -> 13 s -> 3.5 s |
+| > / < | speed 1 -> 1.25 -> 1 |
+| End / Home | 4.8 s -> 19.5 s (duration - 0.5) -> 0.5 s |
+| 5 | 0.5 s -> 10.4 s (half of 20 s) |
+
+And without a file open: `?` toggles the shortcut sheet, Esc closes it, and Alt+Z undoes the last removal - the row the
+Remove chip took out came back, which is what the toast's "Undo (Alt+Z)" advertises.
+
+**The instrument set, as asked.** Three of these cost me a wrong reading before they were right, and two are new:
+
+1. a sheet that is a plain div, not a dialog: `#scHelpOverlay` has no `role="dialog"` and no `<details>`, so searching
+   for those says "the shortcut does nothing";
+2. smooth scrolling making my own earlier `scrollTo` look like a key press: the page has `scroll-behavior: smooth`, so
+   readings taken 250-400 ms after a key were the tail of a scroll I had started myself. Instrumenting `scrollTo`,
+   `scrollBy` and `scrollIntoView` recorded no calls at all, which is what cleared the key;
+3. `offsetParent === null` on a `position: fixed` overlay: the sheet was open and my visibility check said closed - the
+   focus told the truth (`sc-help-card` when open, body when closed). Worker 4 hit the same filter on fixed controls
+   tonight, so this one now has two lanes' worth of evidence.
+
+## Round 9187 - offsetParent, the filter that cannot see a fixed overlay
+
+Asked whether the repo's own tests rely on `offsetParent`, since two lanes hit it in one night. They do: 91 uses across
+`tests/`. Checked the ones that mean "is it on screen": the note (`#vpToast`) and the shortcut sheet (`#scHelpOverlay`)
+are both `position: fixed`, both report `offsetParent === null` while plainly on screen (174x66 and 900x900 boxes,
+`checkVisibility()` true for both), and the two guards that assert `visible === true` from `offsetParent` - round 3449 and
+round 3520 - happen to check controls in normal flow, so nothing is broken today. The hazard is real and unguarded: any
+future guard on a fixed overlay would read "not on screen" and pass for the wrong reason.
+
+`tests/round9187-fixed-overlays-are-visible-to-the-right-check.browser.cjs` is the definition next to the trap: both
+overlays are on screen by box plus `checkVisibility()` while `offsetParent` is null for both, and the same reading says
+the sheet is gone once it closes (whether it is hidden or removed). A guard written with `offsetParent` cannot pass it.
+
+The reading to use, in one line:
+`(r.width > 0 && r.height > 0) && (el.checkVisibility ? el.checkVisibility() : true)`.
