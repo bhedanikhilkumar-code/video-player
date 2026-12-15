@@ -38,5 +38,9 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const hiRows = hi.slice(hi.indexOf('महीने के हिसाब से:') + 1, hi.indexOf('महीने के हिसाब से:') + 4);
   assert.ok(hiRows.every((l) => /(दिन|से\)|\(अब तक\))$/.test(l.trim())), 'Hindi rows are localized, got ' + JSON.stringify(hiRows));
   const gu = (await run('gu')).split('\n');
-  assert.ok(gu.indexOf('મહિના પ્રમાણે:') > 0, 'Gujarati heading, got ' + JSON.stringify(gu.slice(0, 30)));
+  const guIdx = gu.indexOf('મહિના પ્રમાણે:');
+  assert.ok(guIdx > 0, 'Gujarati heading, got ' + JSON.stringify(gu.slice(0, 30)));
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS the saved file groups its days by month and the Gujarati heading sits at line ' + guIdx
+    + ': "' + (gu[guIdx] || '').trim() + '"');
 });
