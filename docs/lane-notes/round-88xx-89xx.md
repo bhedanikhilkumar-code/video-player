@@ -42,3 +42,29 @@ Every rule that needs the length is permissive inside that window, which is the 
 
 So if a round is spent here it should be on the silence rather than the arithmetic: three of the four paths change a
 saved position without a sentence a person can see, and only the recovery card says what happened.
+
+Two structural facts make the picked-file path safe, and they are worth keeping as guarantees rather than observations,
+because each has to keep holding if the gate ever changes. `saveLocalPositionNow` writes a place only when the same
+`__vpPosUsable8215` would honour it, so the store never holds a position the gate would refuse. And the key is
+`name|size|lastModified`, so a shorter copy of the same video is a different file with its own, absent, place. Together
+they mean a picked file cannot be resumed somewhere its own length does not allow.
+
+The empty window in `__vpPosUsable8215` is a choice, not a defect: not auto-resuming a twelve second video is defensible.
+It is written down here with its arithmetic so nobody later reads it as a bug.
+
+## Round 8899 lane note: a length mark that can outlive the source it was set for
+
+Two probes disagreed, and the disagreement is the finding. Opening a headerless 60 s webm, leaving a place at 0:20,
+switching to an mp4 and coming back stalled twice in a row: `lenKnown8812` stayed null, `lenPending8808` stayed "1" for
+the whole six seconds watched, `lenProbe8806` and `lenDetached8812` never appeared, `pendingRestore8812` sat at
+`"auto:20"` unresolved, and the file played from 0:00 with nothing said - every length-dependent control dead for that
+load. The same sequence with the switch timed differently came back cleanly: the detached probe ran, recorded 60.001, and
+the file resumed. So it is a race, not a deterministic defect, and it is written down rather than fixed, because a race
+that cannot be made to fail on demand cannot be shown to be fixed either.
+
+The shape it would have if it is real: `resolveLengthAtLoad8806` is wired to `loadeddata` and `canplay` only, sets
+`lenPending8808`, and schedules a 300 ms timer whose first guard is `if (v.getAttribute("src") !== source8837) return;`.
+That return leaves the mark set, and the mark's own guard (`if (v.dataset.lenPending8808) return;`) then refuses every
+later attempt for the resource now loaded - so one early return would be permanent for that file. The probes logged every
+scheduling and every run of that timer: each run it made was for the resource that was still loaded, so the guard was not
+seen failing. The hypothesis is unconfirmed and is recorded as unconfirmed.
