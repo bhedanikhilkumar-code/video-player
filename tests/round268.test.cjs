@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 function grab(ctx, name) {
   const start = html.indexOf('function ' + name + '(');
   assert.ok(start >= 0, name + ' must exist');

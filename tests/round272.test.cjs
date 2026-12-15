@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 // Fix 1: Watch stats, Recently removed, channel list and lyrics sync warn when a save fails.
 for (const [fn, key] of [['saveStats', 'STATS_KEY'], ['binSave', 'BIN_KEY'], ['vpChansSave', 'CHANS_KEY']]) {
   const i = html.indexOf('function ' + fn + '()'); assert.ok(i > 0, fn);

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const html=require('./page-source.cjs')();
 for(const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))new vm.Script(m[1]);
 function bodyAfter(marker,start,end){const block=html.slice(html.indexOf(marker));const i=block.indexOf(start);assert(i>=0,start);const j=block.indexOf(end,i);assert(j>=0,end);return block.slice(i,j+end.length);}
 const exchange=html.slice(html.indexOf('// Round 276: local-only contact sheet'));
