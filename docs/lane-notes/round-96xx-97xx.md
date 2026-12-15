@@ -650,3 +650,19 @@ back, which fails "empty text says what is missing" with an empty message.
 A trap worth recording: `if(why262){` appears three times in this file - one toast, one `toastFail9064`, and this one. My
 first red proof replaced the wrong occurrence, left the fix in place, and the test passed; I caught it because the proof
 printed the block it had reverted. Anchor a revert on the handler it belongs to, not on the shortest string that matches.
+
+## Round 9761: the cloze builder refused in a toast and the card said nothing
+
+The cloze card builder has no tests at all, so this round started by driving it: choose a transcript line, type a phrase,
+press "Preview card". A phrase in the line fills the box with "Question: ____ the video / Answer: Inside", an upper-case
+phrase matches the line's own case and the answer keeps that case, and a phrase that is not in the line was refused with a
+toast and nothing else - the card looked untouched once it faded. That is the same shape as round 9759 one card up and
+round 8203 on the own-subtitle row, so the reason goes in the box the preview would have filled, where it stays until the
+next attempt.
+
+`round9761-the-cloze-builder-says-why-it-refused` asserts the refusal sentence, the disabled Add, and the happy path on
+both sides of it - including that a good phrase after a refusal replaces the refusal rather than sitting beside it. Proved
+red by putting the toast back: fails "a phrase that is not there is named in the card" with an empty box.
+
+`cloze262`, `smart262` and `profiles262` have no tests in the suite at all. This is the first of the three to get one, and
+the other two are the obvious next places to look in this lane.
