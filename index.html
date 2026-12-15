@@ -10978,7 +10978,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var okVm9344 = vpSafeSet475(VM_KEY, JSON.stringify(latest));
       vmem = okVm9344 === false ? vmRead466() : latest; vmBase466 = vmSnap466(vmem);
       if (notice9344 && okVm9344 !== false) { try { toast(notice9344); } catch (eTo9344) {} }
-    } catch (e) {}
+      // Round 9346: 9344 made this memory hold what the store holds but left the writer returning nothing, so a
+      // caller that needed the answer - the import - could not ask it. It answers now.
+      return okVm9344 !== false;
+    } catch (e) { return false; }
   }
   window.addEventListener("storage", function (e) {
     if (e.key !== VM_KEY && e.key !== null) return;
@@ -22396,7 +22399,11 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
             // Round 3312 fix 2: validated like every other imported section (see cleanVmem3312).
             var vmIds7642 = [];
             Object.keys(s.vmem).forEach(function (k) { if (!window.__vpVmKeyOk3312(k)) return; var ent = cleanVmem3312(s.vmem[k]); if (ent) { vmem[k] = ent; vmIds7642.push(k); } });
-            vmemSave(); gotSettings = true;
+            /* Round 9346: the import counted the settings as back whatever this write did, so a device that refused
+               the per-video write still read a clean restore. A refused write here takes the same storage line a
+               refused settings write takes (7426), and the page does not reload over it. */
+            if (vmemSave() === false) prefOk7426 = false;
+            gotSettings = true;
             var vmStored7642 = vmRead466();
             vmN7642 = vmIds7642.filter(function (k) { return !!vmStored7642[k]; }).length;
             /* Round 8259: what the device holds after the merge, so the line can give both numbers. */ vmTotal8259 = Object.keys(vmStored7642).length;
