@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 const man = JSON.parse(fs.readFileSync(path.join(__dirname, '../manifest.webmanifest'), 'utf8'));
 assert.ok(html.includes('window.vpOpenFiles = function'), 'drop/open-with door');
 // Round 8869: 8868 made the drop listener hand the whole batch to Open With so one notice

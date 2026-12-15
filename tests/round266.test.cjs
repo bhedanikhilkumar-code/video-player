@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
 const os = require('node:os');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 const context = vm.createContext({ prefs: {} });
 for (const name of ['cleanPicPresets266', 'continueEligible266', 'swipeStep266']) {
   const start = html.indexOf('function ' + name + '(');
