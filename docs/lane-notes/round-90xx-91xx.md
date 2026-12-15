@@ -1195,3 +1195,22 @@ So the finder's rows resolve and act in all four paths. Nothing was fixed here; 
 
 Test: `tests/round9201-the-finder-rows-act.browser.cjs`. Not measured: the ranking of the result list, the recently-used
 group's ordering, and whether a pinned row survives a language switch.
+
+## 9202. A pinned finder row survives a language switch - measured, because round 371 is the reason to check
+
+The finder's pins are stored in `vp-pal-pins.v1`, and the source says they use the same language-proof stable keys as the
+Recently used group - which round 371 had to fix after it stored a *translated label* and every pick vanished on the next
+switch. A comment is not a measurement, so this drives it: pin a row in English, switch the header control twice, and read
+the pinned group each time.
+
+Measured: the pin is stored as `feat:#sc41` (a stable key, not the label), the English row reads "Subtitle file key", and
+after `#langBtn` the same group holds one row reading "सबटाइटल फ़ाइल कुंजी" in Hindi and "સબટાઇટલ ફાઇલ કી" in Gujarati, with
+the stored key unchanged both times. So the pin outlives the switch and is re-rendered in the new language, which is the
+promise.
+
+Test: `tests/round9202-a-pinned-row-survives-a-language-switch.browser.cjs`. It asserts the stored value is a key rather
+than the English label, the group holds exactly one row at each step, the label changes language, and the key does not
+change - so it would fail on the round-371 fault as well as on a lost pin.
+
+Not measured: the same question for the Recently used group (fixed in 371, not re-driven here), and pins surviving a
+reload rather than a switch.
