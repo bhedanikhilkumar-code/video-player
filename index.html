@@ -93886,6 +93886,20 @@ html.gal288 .lib-item > .chip {
 /* the day cells are square because of aspect-ratio, and the app's 44px height floor then pushes that square to 44px
    wide - which is what overflowed a 31px track. The height floor stays (a thumb wants the height); the square does not. */
 #actCalCard #acGrid.ac-grid > .ac-d { aspect-ratio: auto; }
+/* Round 8445 (worker 4): seven columns are the calendar, and they stay seven for as long as every day is still a
+   target. The card's content box is the viewport minus 86px and the columns sit 3px apart, so seven columns clear the
+   24px WCAG 2.5.8 floor down to a 272px viewport - at 272 each day is exactly 24 - and fall under it below that: at a
+   160px viewport each day was 8px wide. Below the break the tracks come from the rule the card started with, auto-fit
+   with a 44px floor, so the rows fall and no day gets smaller than the app's own chip line. Measured either side:
+   271px gives four 44px days in a row, 272px gives seven 24px ones. The swatch legend under the grid is a key, not a
+   weekday header, so it does not have to follow the column count. */
+@media (max-width: 271px) {
+  #actCalCard #acGrid.ac-grid { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
+  /* The weekday header is the grid's first row of cells (.ac-h) and the leading blanks (.ac-e) pad the first of the
+     month to its weekday. Both only mean anything while a row is a week, so below the break they go: seven letters
+     scattered one per row, or a run of empty cells in front of day 1, would be worse than a plain numbered month. */
+  #actCalCard #acGrid.ac-grid > .ac-h, #actCalCard #acGrid.ac-grid > .ac-e { display: none; }
+}
 </style>
 <script id="lib-groups-9503">
 /* Round 9503 (w2): the card's chip list held two kinds of thing. Export, copy, import and check are backups;
