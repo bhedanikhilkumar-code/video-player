@@ -1020,6 +1020,15 @@
    "Notes for this video": ["इस वीडियो के नोट्स", "આ વીડિયોના નોટ્સ"],
    "Watch time today. Tap to open watch stats.": ["आज का देखने का समय. आंकड़े खोलने के लिए टैप करें.", "આજનો જોવાનો સમય. આંકડા ખોલવા ટેપ કરો."],
    "This week": ["इस हफ़्ते", "આ અઠવાડિયે"],
+   /* Round 8727: four words the Watch stats card prints were registered by Object.assign inside functions that belong
+      to other cards (the repeat-titles list, the snapshot builder), so on a device that had not opened those cards the
+      Hindi and Gujarati panel read "3 YouTube videos", "This month:", "Daily average:" and "(2 days)" - English words
+      in the middle of a translated sentence, and which ones depended on what the person had opened first. They are in
+      the main table now, so the panel is whole the first time it is opened. */
+   "videos": ["वीडियो", "વીડિયો"],
+   "days": ["दिन", "દિવસ"],
+   "This month": ["इस महीने", "આ મહિને"],
+   "Daily average": ["दैनिक औसत", "દૈનિક સરેરાશ"],
    "more than last week": ["पिछले हफ़्ते से ज़्यादा", "ગયા અઠવાડિયા કરતાં વધુ"],
    "less than last week": ["पिछले हफ़्ते से कम", "ગયા અઠવાડિયા કરતાં ઓછું"],
    "same as last week": ["पिछले हफ़्ते जितना ही", "ગયા અઠવાડિયા જેટલું જ"],
