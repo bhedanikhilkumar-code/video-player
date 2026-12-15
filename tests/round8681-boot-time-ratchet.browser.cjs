@@ -36,6 +36,22 @@ const ROOT = path.resolve(__dirname, '..');
 const BASELINE = JSON.parse(fs.readFileSync(path.join(__dirname, 'boot-time-baseline.json'), 'utf8'));
 const RUNS = 3;
 
+// Round 8721: the guard measured an empty library only, and that is not the boot a returning user has. This is the
+// library at its cap - 30 playlists, 210 items - seeded before any page script runs, so both boots are asserted and a
+// change that buys empty-library time by costing populated-library time fails here instead of shipping.
+const seedPopulated = () => {
+  try {
+    const pls = [];
+    for (let i = 0; i < 30; i++) {
+      const items = [];
+      for (let j = 0; j < 7; j++) items.push({ id: 'id' + i + '_' + j + '0000000', title: 'Item ' + i + '-' + j });
+      pls.push({ id: 'pl' + i, name: 'Playlist ' + i, items });
+    }
+    localStorage.setItem('vp-playlists.v1', JSON.stringify(pls));
+    localStorage.setItem('vp-library.v1', JSON.stringify({ hist: [], favs: [], queue: [], later: [] }));
+  } catch (e) {}
+};
+
 const serve = () => new Promise((res, rej) => {
   const s = http.createServer((q, r) => {
     try {
@@ -55,8 +71,8 @@ const serve = () => new Promise((res, rej) => {
   const server = await serve();
   const origin = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
-  const runs = [];
-  try {
+  const measure = async (seed) => {
+    const out = [];
     for (let i = 0; i < RUNS; i++) {
       const ctx = await browser.newContext({ serviceWorkers: 'block' });
       // Record the instant the app sets each flag, not the instant a poller notices it.
@@ -72,15 +88,22 @@ const serve = () => new Promise((res, rej) => {
         hook('__vpMainOk325');
         hook('__vpLocalQueue443');
       });
+      if (seed) await ctx.addInitScript(seed);
       const page = await ctx.newPage();
       await page.goto(origin + '/', { waitUntil: 'commit' });
       await page.waitForFunction(() => window.__at__vpLocalQueue443 > 0, null, { timeout: 60000 });
-      runs.push(await page.evaluate(() => ({
+      out.push(await page.evaluate(() => ({
         main: Math.round(window.__at__vpMainOk325 || 0),
         queue: Math.round(window.__at__vpLocalQueue443 || 0),
       })));
       await ctx.close();
     }
+    return out;
+  };
+  let runs = [], populated = [];
+  try {
+    runs = await measure(null);
+    populated = await measure(seedPopulated);
   } finally {
     await browser.close();
     server.close();
@@ -99,4 +122,18 @@ const serve = () => new Promise((res, rej) => {
   assert.ok(spreadPct <= 40, `the three runs disagree by ${spreadPct}%, too wide to read the median as the app's speed - ${detail}`);
 
   console.log(`PASS round 8681: the app becomes usable in ${median} ms on an empty library, cold - ${detail}`);
+
+  // The populated boot, held to its own recorded number. Measured on main at 5deb2cbf before any boot-cost change:
+  // 2240/2120/2205 ms usable and 1639/1585/1648 ms to the main flag by this file's own method. A throwaway script
+  // timing the same seeded boot with Date.now() around goto and waitForFunction read nearly double that, because it
+  // timed the harness too - the instrument that is committed is the one that counts.
+  const popUsable = populated.map((r) => r.queue).sort((a, b) => a - b);
+  const popMedian = popUsable[Math.floor(popUsable.length / 2)];
+  const popMainSorted = populated.map((r) => r.main).sort((a, b) => a - b);
+  const popMainMedian = popMainSorted[Math.floor(popMainSorted.length / 2)];
+  const popBase = BASELINE.populated;
+  const popCeiling = Math.round(popBase.medianMs * (1 + popBase.tolerancePct / 100));
+  const popDetail = `populated usable runs ${populated.map((r) => r.queue).join('/')} ms, main-flag runs ${populated.map((r) => r.main).join('/')} ms, median ${popMedian} ms, main-flag median ${popMainMedian} ms, baseline ${popBase.medianMs} ms recorded on ${popBase.recordedOn}, tolerance ${popBase.tolerancePct}% (ceiling ${popCeiling} ms)`;
+  assert.ok(popMedian <= popCeiling, `the app took ${popMedian} ms to become usable with 30 playlists and 210 items, past the ${popCeiling} ms this baseline allows - ${popDetail}`);
+  console.log(`PASS round 8721: the app becomes usable in ${popMedian} ms with 30 playlists and 210 items, cold - ${popDetail}`);
 })().catch((e) => { console.error(e && e.message || e); process.exit(1); });
