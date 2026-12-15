@@ -10,7 +10,7 @@ const path = require('node:path');
 
 require('./round538-harness.cjs')(async ({ p }) => {
   await p.setViewportSize({ width: 390, height: 844 });
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const html = require('./page-source.cjs')();
 
   const finder = html.match(/\["Type the subtitle timing",\s*"[^"]*",\s*"#lpSubTypedIn"\]/);
   assert.ok(finder, 'the feature finder has an entry for the typed box, pointing at it');

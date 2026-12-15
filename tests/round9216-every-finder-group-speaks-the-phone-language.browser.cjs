@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 const groups = [...new Set([...src.matchAll(/group: "([^"]+)"/g)].map((m) => m[1]))].sort();
 assert.ok(groups.length >= 6, 'the finder writes its group names: ' + groups.join(', '));
 

@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 const HEADINGS = ['Precision controls', 'Subtitles file', 'Share and save'];
 HEADINGS.forEach((h) => assert.ok(src.indexOf('>' + h + '</h3>') > 0 || src.indexOf(h + '</h3>') > 0, 'the page still carries the heading "' + h + '"'));
 

@@ -13,7 +13,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 const PROPS = ['top', 'bottom', 'fontFamily', 'fontSize', 'background', 'textShadow', 'backgroundImage', 'color'];
 // A style written from more than one place, with the reason the two cannot disagree.
 const MULTI = {

@@ -8,7 +8,7 @@ const assert=require('node:assert/strict');
 // requires the error line and the Retry chip beside it to follow the switch together, in Hindi and Gujarati and back.
 const API='https://vp-downloader.onrender.com';
 const root=path.resolve(__dirname,'..');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const html=require('./page-source.cjs')();
 function row(en,which){
   const m=html.match(new RegExp('"'+en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'": \\["([^"]*)", "([^"]*)"\\]'));
   assert.ok(m,'index.html has a translation row for: '+en);

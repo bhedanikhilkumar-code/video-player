@@ -14,7 +14,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 const start = src.indexOf('var FEATS = [');
 assert.ok(start > 0, 'the feature finder table was found');
 const block = src.slice(start, src.indexOf('\n    ];', start));

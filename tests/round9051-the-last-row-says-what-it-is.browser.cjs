@@ -76,7 +76,7 @@ s=await st();
 assert.equal(s.line,ADD,'the only row says to add one ('+s.line+')');
 assert.equal(s.box,ADD,'on the box too ('+s.box+')');
 // 5. the rows themselves: three of them, each cut from the row it mirrors, with no recovery named in either language
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const html=require('./page-source.cjs')();
 [LAST,STOPPED,CARDL].forEach(k=>{
   const row=html.split('\n').filter(l=>l.indexOf('"'+k+'": [')>=0);
   assert.equal(row.length,1,'the sentence is a row: '+k);

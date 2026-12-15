@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 assert.equal((src.match(/toast\(T\("Load a video first/g) || []).length, 0,
   'no refusal of the "Load a video first" family is written with the queueing lane');
 

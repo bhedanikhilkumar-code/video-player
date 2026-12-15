@@ -11,7 +11,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 
 const row = /\[\s*"Own subtitles on or off"\s*,\s*"[^"]*"\s*,\s*"#subOff314"\s*\]/.exec(src);
 assert.ok(row, 'the feature finder has a row that points at the own-subtitles switch');

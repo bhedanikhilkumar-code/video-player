@@ -43,7 +43,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   }
 
   // The static copies that drifted are gone: nothing on disk repeats that sentence for this row.
-  const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const src = require('./page-source.cjs')();
   assert.ok(src.indexOf('back / forward by your seek step') < 0, 'the old sentence is not left in the markup or the tables');
   assert.deepEqual(errors, []);
   console.log('PASS the Left / Right row follows the seek step in English, Hindi and Gujarati, and no stale copy is left');

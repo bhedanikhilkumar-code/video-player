@@ -42,7 +42,7 @@ require('./round538-harness.cjs')(async ({ p }) => {
   // Round 9382: the remaining overshoot (up to one hop) is a decision, not an unfinished job - a seek-back that hunts
   // the exact end of a pause would land in the silence as often as in the speech and oscillate on the very pauses the
   // feature exists to skip. The reasoning has to stay beside the hop for that to remain true.
-  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const html = require('./page-source.cjs')();
   const at = html.indexOf('var nt = dur ? Math.min(vid.currentTime + 1.6');
   assert.ok(at > 0, 'the hop is where this test expects it');
   const above = html.slice(Math.max(0, at - 1200), at);

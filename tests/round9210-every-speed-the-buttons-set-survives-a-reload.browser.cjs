@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 
 const written = [...new Set([...src.matchAll(/__vpSetRate3364\((\d+(?:\.\d+)?)\)/g)].map((m) => Number(m[1])))].sort((a, b) => a - b);
 assert.ok(written.length > 20, 'the rates the chips set were read (' + written.length + ')');

@@ -19,7 +19,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot();
   await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 });
 
-  const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const src = require('./page-source.cjs')();
   const dec = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   const written = {};
   for (const m of src.matchAll(/<li id="(sc\d+)">([\s\S]*?)<\/li>/g)) {
