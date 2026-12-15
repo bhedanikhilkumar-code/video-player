@@ -5238,7 +5238,9 @@
     // Round 9381: "replaced" was the wrong verb - the row was removed, not changed, and a person reading it would look
     // for a row that still exists. The sentence names the removal now, with the same leading separator and the same
     // place for the count as the clear notices.
-    if (replaced9378) said9378 += " \u00b7 " + T("{n} added since were removed").replace("{n}", replaced9378);
+    // Round 9382: the English put the verb after the number, so it had to agree with it - "1 added since were removed" is
+    // not a sentence. The verb comes first now and needs no agreement: "removed 1 added later", "removed 3 added later".
+    if (replaced9378) said9378 += " \u00b7 " + T("removed {n} added later").replace("{n}", replaced9378);
     window.toast(said9378);
     return true;
   }
@@ -44569,7 +44571,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Group by channel: off": ["चैनल से समूह: बंद", "ચેનલ પ્રમાણે જૂથ: બંદ"],
     "Other channel": ["अन्य / अज्ञात चैनल", "અન્ય / અજાણ ચેનલ"],
     "{n} videos": ["{n} वीडियो", "{n} વીડિયો"],
-    "{n} added since were removed": ["बाद में जोड़े {n} हट गए", "પછી ઉમેરેલા {n} દૂર થયા"],
+    "removed {n} added later": ["बाद में जोड़े {n} हट गए", "પછી ઉમેરેલા {n} દૂર થયા"],
     "Cleared recently: ": ["हाल में खाली किया: ", "તાજેતરમાં ખાલી કર્યું: "],
     "of {n}": ["{n} में से", "{n} માંથી"],
     "only the most recent {n} of {m} are kept": ["{m} में से सिर्फ़ सबसे नए {n} रखे गए हैं", "{m} માંથી ફક્ત નવા {n} રાખ્યા છે"],
