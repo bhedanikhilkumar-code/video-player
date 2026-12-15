@@ -24,6 +24,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   await seed({ '2027-05-16': 3600, '2027-05-17': 600 }, 'en');
   const a = await read();
+  console.log('week line "' + a.week + '" | trend sum "' + a.sum + '" | trend desc "' + a.desc + '"');
   // Round 7605: the card called a rolling seven days "This week" while the line above it uses the
   // calendar week, so one panel showed two different "This week" figures.
   assert.match(a.week, /^This week: 10 min/, 'the stats card counts the calendar week, got ' + JSON.stringify(a.week));
@@ -37,11 +38,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // rounded to "15 min" on both sides before the flooring and now prints 14 min against 15 min.
   await seed({ '2027-05-10': 900, '2027-05-11': 903 }, 'en');
   const b2 = await read();
+  console.log('903 s vs 900 s: trend sum "' + b2.sum + '"');
   assert.match(b2.sum, /Last 7 days: 15 min \u00b7 the 7 days before: 15 min \(0%\)/, 'a gap the figures hide is 0%, got ' + JSON.stringify(b2.sum));
 
   // The new words are translated, not left in English on a Hindi phone.
   await seed({ '2027-05-16': 3600, '2027-05-17': 600 }, 'hi');
   const hi = await read();
+  console.log('hi trend sum "' + hi.sum + '"');
   assert.match(hi.sum, /\u092a\u093f\u091b\u0932\u0947 7 \u0926\u093f\u0928:/, 'the Hindi summary names the seven days in Hindi, got ' + JSON.stringify(hi.sum));
   assert.ok(!/Last 7 days|the 7 days before/.test(hi.sum), 'with no English left in it, got ' + JSON.stringify(hi.sum));
 });
