@@ -47,10 +47,10 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   assert.equal(state.open, true, 'the replacement file opens (' + JSON.stringify(state) + ')');
   assert.ok(state.t < 5, 'and it does not resume at the old file\'s place (' + JSON.stringify(state) + ')');
   // 3. the permission sentence exists in the app's own words (read, not measured)
-  const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const apps = fs.readdirSync(path.join(__dirname, '..')).filter(f => /^app-1\..*\.js$/.test(f));
-  const bundle = apps.length ? fs.readFileSync(path.join(__dirname, '..', apps[0]), 'utf8') : '';
-  assert.ok(/Permission was not given, so the file cannot be re-opened/.test(bundle), 'the permission-refused sentence exists in the bundle');
-  assert.ok(/Permission was not given/.test(bundle), 'and it is raised through T() like the rest');
+  // Round 8745 (w6): the page as a browser assembles it, so this reads the script the page actually loads instead of
+  // whichever app-1 file happened to be first in the directory listing.
+  const src = require('./page-source.cjs')();
+  assert.ok(/Permission was not given, so the file cannot be re-opened/.test(src), 'the permission-refused sentence exists in the page');
+  assert.ok(/Permission was not given/.test(src), 'and it is raised through T() like the rest');
   console.log('PASS a row with no handle says to pick the file again in the reader\'s language, the app stays usable, and a replacement file at the same name does not resume at the old place');
 }).catch(e => { console.error(e); process.exitCode = 1; });
