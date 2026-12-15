@@ -321,3 +321,24 @@ And one about CI itself, since it changes what a green badge means: the Actions 
 into one concurrency group, so no run had concluded success in seven days - cancelled runs with zero jobs, the pending
 slot replaced every few minutes (fixed at 64803382). Until a gate run concludes success in CI, a green badge is not
 evidence for anything landed; the local gate run and the guard are the evidence, and a report says so.
+
+## Round 9159: the gate now parses the file being changed
+
+The seventh rule, recorded here because this note carries the gate's refusals. `scripts/check-test-syntax.cjs` compiles
+every `tests/*.cjs` with `vm.Script` without running it, and hands `tests/*.mjs` to `node --check`. Measured on this
+repository at 3c18aeb2: 6,784 files in 0.38 s, printing `check-test-syntax: all 6784 test files parse`. Half a second is
+cheap enough to run on every landing, which is the point - the round3444 corruption cost a merge and a repair because
+nothing on the merge path looked at the file that changed.
+
+It refuses in its own words: "a test file does not parse; the file and its error are named above", with the file and the
+parse error printed above it. Proved both ways through the gate itself: the gate's own test plants `const a = ;` in
+`tests/zz-broken.test.cjs`, the gate exits 1 naming that file and quoting `Unexpected token`, and exits 0 with
+"OK - all N test files parse" once it parses again. The gate's own test prints 32 rows at this commit.
+
+Two couplings, both worth knowing before touching the gate again:
+
+- Adding a step to the gate means updating `tests/prepush-check.test.cjs`, because that test is a stand-in repository and
+  the gate refuses when a step's file is absent. This is the coupling that kept the suite red after 9156: the gate grew a
+  step and the fixture did not grow the file it needs.
+- The new case copies the real `scripts/check-test-syntax.cjs` into the fixture rather than stubbing it, so the case
+  exercises the shipped checker and cannot pass against a stub that agrees with itself.
