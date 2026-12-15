@@ -639,3 +639,29 @@ What this means for the language packs: nothing in that list needs to know a pac
 inside `__vpNeedLang` before it calls back, and the callback is what calls `applyLang`, so every one of the 872
 registrations and all four I18N tables read the merged rows when they run. `T()` looks a row up at call time, which is
 why a row the pack has not delivered yet reads as English rather than as nothing.
+## The wall clock on the split build, and the check that catches this class
+
+Measured on the built artifact the deploy serves (brotli q2, the level Cloudflare sends), through the same harness as
+the earlier numbers: one shared byte pipe, seven runs per case, load average recorded beside each run.
+
+| case | first paint | usable | runs |
+| --- | --- | --- | --- |
+| 4G, 200 KB/s | 396 ms | 8.13 s | 424/380/400/396/396/384/368 ms; 8.129/8.145/8.132/8.065/8.124/8.160/8.176 s |
+| 3G, 50 KB/s | 1.01 s | 29.26 s | 1016/1004/1044/1020/1000/984/1012 ms; 29.274/29.238/29.234/29.213/29.281/29.287/29.261 s |
+
+Load average ran 0.32 to 1.47 across the 4G set and 1.06 to 1.29 across the 3G set, on a box with nothing else of ours
+running. Against the pre-strip baseline (4G 0.65 s / 14.30 s, 3G 1.77 s / 52.28 s) the first visit is 43% faster to usable
+at 4G and 44% faster at 3G; against the stripped-but-unsplit build (4G 0.40 s / 11.81 s, 3G 1.00 s / 43.74 s) this round
+takes another 3.7 s and 14.5 s off. At 4G the page is now download-bound: 1.61 MB at 200 KB/s is 8.05 s of pipe, and
+usable lands at 8.13 s, so almost all that is left is the bytes.
+
+One language pack is 510,445 B (Hindi) or 510,986 B (Gujarati) on the wire, fetched once when the language is chosen and
+then served by the worker from cache: about 2.6 s at 4G and 10.2 s at 3G the first time, nothing after. The shelf estimate
+said 216 KB per pack; it was low because it priced two-thirds of the rows as if the split moved less than it does. The
+first-visit win is unchanged by that correction, and splitting a pack by section is the obvious next lever if the switch
+cost ever matters - priced, not built.
+
+The check that catches this class, from worker 3, worth repeating because it is three numbers and takes one click: read
+`documentElement.lang`, one string the interface translates (its probe used the library search placeholder), and the
+header button's own label, before and after clicking the button. On the broken page all three failed at once; on the
+fixed page all three move. A regression in either the loader or the repaint shows up in those three readings.
