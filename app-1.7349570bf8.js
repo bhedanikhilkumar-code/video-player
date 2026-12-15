@@ -1035,6 +1035,11 @@
       beside it read in Hindi. Both are in the main table now, using the words the app already has for "Peak hour". */
    "Vs last month": ["पिछले महीने से", "ગયા મહિનેથી"],
    "Peak hours": ["सबसे व्यस्त घंटे", "સૌથી વ્યસ્ત કલાકો"],
+   /* Round 8732: two more words on the same card, registered by blocks that run after it paints. "usual day" sits in
+      the yesterday line ("usual day 18 min (4 days)") and "Off" on the hours chips; over seven runs each, in Hindi and
+      in Gujarati, these two were the only English left anywhere on the card. Same words the app already uses. */
+   "usual day": ["सामान्य दिन", "સામાન્ય દિવસ"],
+   "Off": ["बंद", "બંધ"],
    "more than last week": ["पिछले हफ़्ते से ज़्यादा", "ગયા અઠવાડિયા કરતાં વધુ"],
    "less than last week": ["पिछले हफ़्ते से कम", "ગયા અઠવાડિયા કરતાં ઓછું"],
    "same as last week": ["पिछले हफ़्ते जितना ही", "ગયા અઠવાડિયા જેટલું જ"],
