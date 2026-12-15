@@ -824,3 +824,27 @@ setting's description with a result it does not describe, in a card the person m
 
 Proved red before landing: against `7b4ff79` (before rounds 9769 and 9770) the same script prints 9 offenders, so a green
 read is the file's state and not a matcher that finds nothing. Offender count on main after this round: 0.
+
+## Round 9772 - twelve sentences that never reached Hindi or Gujarati
+
+Found by asking the running app rather than by reading the table: every `T()` literal in `index.html` was passed to
+`window.T()` with the language set to hi and then gu, and twelve came back unchanged in both. That is 4976 literals asked,
+not a sample. "YouTube", "BPM" and "RMS (dBFS)" are the same word in all three languages and are not in the list.
+
+Six of the twelve are the interesting ones. `tests/round373-trcoverage.test.cjs` already asserts every literal key has a
+row, and it passed for them - because the rows it saw are registered from inside another module's own table, which only
+merges into `TR_MSG` when that module initialises. A caller in a different module then falls back to English. So the audit
+said covered and the app said English, and only asking the app showed it. The rows are global bracket rows now
+(`TR_MSG["key"] = [hi, gu]`), which exist whatever has initialised.
+
+That shape matters for a second reason: the audit reads `Object.assign(TR_MSG, {...})` with a pattern that stops at the
+second brace inside a key, so a block whose keys carry two placeholders - `{n}` and `{cap}` - is invisible to it. The first
+version of this round wrote the rows as such a block and the gate failed with six keys "missing" that were in the file. The
+bracket rows are read one key per line and are not affected.
+
+`round9772-the-untranslated-sentences-speak-hindi-and-gujarati` asks the app for each of the twelve in hi and gu and fails
+if the sentence comes back unchanged, or if English letters survive around the placeholders. Proved red before the rows
+landed: all twelve came back unchanged.
+
+The whole page was also read at 320 px in Hindi for overflow after the change; the only overflowing elements are the paste
+placeholder and the section body, both of which overflowed before this round.
