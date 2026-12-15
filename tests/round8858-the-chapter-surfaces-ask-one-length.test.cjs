@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const lines = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').split('\n');
+const lines = require('./page-source.cjs')().split('\n');
 const from = lines.findIndex((l) => l.includes('var CH_KEY = "vp-chapters.v1"'));
 const to = lines.findIndex((l) => l.includes('var loopA=null,loopB=null'));
 assert.ok(from > 0 && to > from, 'the chapter block is where this round expects it (' + from + '..' + to + ')');

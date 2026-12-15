@@ -4,7 +4,7 @@
 // shape so a third copy cannot appear - the same count-the-copies guard 8813 and 8815 use.
 // Run: node tests/round8816-one-clock-for-the-loop-card.test.cjs
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
-const src=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const src=require('./page-source.cjs')();
 
 // defined once, and it is the one that keeps the hour
 const assigns=(src.match(/window\.__vpClock8816 = function/g)||[]);

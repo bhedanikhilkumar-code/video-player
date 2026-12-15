@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 
 // Every writer of the position line. The definition takes a parameter, so it is not one of them.
 const writers = [...src.matchAll(/(?<!function )setFileLine5555\(([^,]+),/g)].map((m) => m[1].trim());

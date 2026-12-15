@@ -5,7 +5,7 @@
 // same question in one round; this is the guard against the sixth.
 // Run: node tests/round8813-the-card-reads-no-length-of-its-own.test.cjs
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
-const src=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const src=require('./page-source.cjs')();
 
 const start=src.indexOf('function loopText(){');
 const end=src.indexOf('function frameStep(d){');

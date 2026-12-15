@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const html = fs.readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 const start = html.indexOf('    function valid(p){return p&&p.format===\'vp-local-playlist\'');
 const end = html.indexOf("    $('recipeMedia276').addEventListener", start);
 assert.ok(start >= 0 && end > start);

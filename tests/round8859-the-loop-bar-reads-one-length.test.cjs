@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const lines = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').split('\n');
+const lines = require('./page-source.cjs')().split('\n');
 const from = lines.findIndex((l) => l.includes('var wrap = $("lpSeekWrap"), bar = $("lpSeekBar"), vid = $("lpVideo");'));
 const to = lines.findIndex((l) => l.includes('window.addEventListener("resize", paint);'));
 assert.ok(from > 0 && to > from, 'the A/B bar block is where this round expects it (' + from + '..' + to + ')');

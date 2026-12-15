@@ -116,7 +116,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   // video's own id and needs a duration, and both come from the YouTube player the harness refuses to load.
   // So its refusal is checked at the source: the sentence tells the person to select the text, and this chip
   // has to put the link on screen when the copy fails, the way the handoff chip already does.
-  const src = require('node:fs').readFileSync(process.env.VP_TEST_HTML || require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const src = require('./page-source.cjs')();
   const chapShare = src.slice(src.indexOf('sh410.addEventListener("click"'), src.indexOf('sh410.addEventListener("click"') + 900);
   assert.match(chapShare, /Could not copy - select the text and copy it by hand/, 'the chapter-link refusal keeps the precise sentence');
   assert.match(chapShare, /if \(!ok && typeof window\.vpAsk === "function"\) window\.vpAsk\(T\("Copy this link"\), link, \{ readonly: true, okLabel: T\("Done"\) \}\)/,

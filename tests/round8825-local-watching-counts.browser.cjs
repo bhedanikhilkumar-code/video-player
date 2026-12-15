@@ -34,7 +34,7 @@ const flush = (p) => p.evaluate(() => { window.dispatchEvent(new Event('pagehide
 
 require('./round445-harness.cjs')(async ({ p, boot, pick, files, errors }) => {
   // The card's printed number and the number the limit reads come from one function.
-  const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const src = require('./page-source.cjs')();
   assert.ok(src.includes('fmtWatch(dlimTodaySecs())'), 'the card prints dlimTodaySecs()');
   assert.ok(/dlimTodaySecs\(\) >= prefs\.dailyLimit \* 60/.test(src), 'and the limit check reads the same dlimTodaySecs()');
 

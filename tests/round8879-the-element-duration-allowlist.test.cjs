@@ -61,7 +61,7 @@ const ALLOWED = [
 ];
 
 test('every read of the element own duration is one of the argued ones', () => {
-  const lines = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').split('\n');
+  const lines = require('./page-source.cjs')().split('\n');
   const found = new Map();
   lines.forEach((l, i) => {
     const t = l.trim();
@@ -85,7 +85,7 @@ test('every read of the element own duration is one of the argued ones', () => {
 const FORWARD_CLAMP_CHIPS = ['lpFwd10Btn', 'lpFwd5Btn', 'lpFwd15Btn', 'lpFwd20Btn', 'lpFwd60Btn', 'lpFwd3Btn', 'lpFwd2Btn', 'lpFwd25Btn', 'lpFwd45Btn', 'lpFwd90Btn', 'lpFwd120Btn', 'lpFwd40Btn', 'lpFwd35Btn', 'lpFwd50Btn', 'lpFwd75Btn', 'lpFwd150Btn', 'lpFwd180Btn', 'lpFwd240Btn', 'lpFwd300Btn', 'lpFwd600Btn', 'lpFwd360Btn', 'lpFwd420Btn', 'lpFwd480Btn', 'lpFwd540Btn', 'lpFwd660Btn', 'lpFwd720Btn', 'lpFwd780Btn', 'lpFwd840Btn', 'lpFwd900Btn', 'lpFwd960Btn', 'lpFwd1200Btn', 'lpFwd1500Btn', 'lpFwd1800Btn', 'lpFwd2400Btn', 'lpFwd3000Btn', 'lpFwd3600Btn', 'lpFwd4200Btn', 'lpFwd4800Btn', 'lpFwd5400Btn', 'lpFwd6000Btn'];
 
 test('every forward chip that clamps with the element duration is named here', () => {
-  const lines = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').split('\n');
+  const lines = require('./page-source.cjs')().split('\n');
   const found = new Set();
   for (const l of lines) {
     const t = l.trim();

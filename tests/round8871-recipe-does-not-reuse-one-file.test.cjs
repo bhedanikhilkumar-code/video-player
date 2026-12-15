@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm');
-const html = fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const html = require('./page-source.cjs')();
 const begin = html.indexOf("    $('recipeMedia276').addEventListener('change'");
 const end = html.indexOf('    (window.__relang=', begin);
 const tie = html.indexOf('window.__vpPlanHit8863 = function');

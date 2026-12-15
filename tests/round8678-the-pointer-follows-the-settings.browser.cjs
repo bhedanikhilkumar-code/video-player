@@ -101,7 +101,7 @@ const reader=await p.evaluate(()=>typeof window.__vpRecoveryActs8678==='function
 assert.equal(reader,false,'the reader both closures use says recovery cannot act here ('+reader+')');
 // 7. every pointer sentence in the document has a pointer-free twin cut from its own row, and the wait line is
 // recognised in both versions - the trap here is a twin that prints but is never cleared
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const html=require('./page-source.cjs')();
 const rows=html.split('\n').filter(l=>/^\s*"This [^"]*use Media queue recovery\.": \[/.test(l));
 assert.equal(rows.length,7,'seven sentences carry the pointer ('+rows.length+')');
 rows.forEach(l=>{
