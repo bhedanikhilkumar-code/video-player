@@ -9371,6 +9371,8 @@
       chips.appendChild(c);
     });
     (window.__relang = window.__relang || []).push(paint);
+    // Round 8737: the "Player" row joins the table later in the bundle, so this chip read English on a first load.
+    (window.__vpLateLang8737 = window.__vpLateLang8737 || []).push(paint);
     paint();
     if (prefs.startView318) {
       var hasDeepLink = /[?&](url|v|text|from|to|pl|q|wl|sleep|a2hs)=/.test(location.search) || (location.hash && location.hash.length > 1);
@@ -18923,7 +18925,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   if (a11yHc) { a11yHc.checked = prefs.highContrast === true; a11yHc.addEventListener("change", function () { prefs.highContrast = a11yHc.checked; savePrefs(); applyA11y(); }); }
   if (a11yLow) { a11yLow.checked = prefs.lowFx === true; a11yLow.addEventListener("change", function () { prefs.lowFx = a11yLow.checked; savePrefs(); applyA11y(); }); }
   if (a11yEasy) { a11yEasy.checked = prefs.easyRead === true; a11yEasy.addEventListener("change", function () { prefs.easyRead = a11yEasy.checked; savePrefs(); applyA11y(); }); }
-  (window.__relang = window.__relang || []).push(function () { var s = $("a11yEasyT"); if (s) s.textContent = T("Easier reading (wider letter and line spacing)"); });
+  // Round 8737: this label is painted once at load, but its translation row joins the table far below (the table
+  // keeps growing through the bundle), so a page loaded in Hindi or Gujarati shipped the English text and only a
+  // language switch ever repainted it. The painter is named and joins the boot-end list below.
+  function paintEasy8737() { var s = $("a11yEasyT"); if (s) s.textContent = T("Easier reading (wider letter and line spacing)"); }
+  (window.__relang = window.__relang || []).push(paintEasy8737);
+  (window.__vpLateLang8737 = window.__vpLateLang8737 || []).push(paintEasy8737);
   applyA11y();
 
   // Slow-phone Low-end suggestion (round 204): on a device with four or fewer CPU cores
@@ -33997,7 +34004,7 @@ function answer(k){if(pos>=keys.length||solved)return;var idx=keys.indexOf(k);if
 function paint(){card.querySelector('summary').textContent=T('Keyboard practice');card.querySelector('.r239-desc').textContent=T('Learn player shortcuts safely. Tap an answer or focus the practice pad and press a key. Playback does not change.');$('practiceProgress').textContent=Math.min(pos+(solved?1:0),8)+'/8 '+T('questions completed');$('practiceQuestion').textContent=pos>=8?T('Practice complete'):T('Which shortcut does this?')+' '+liveAct534(pos);$('practicePad').textContent=T('Practice pad - press a shortcut here');$('practiceChoices').textContent='';if(pos<8){[pos,(pos+3)%8,(pos+5)%8].sort(function(a,b){return a-b;}).forEach(function(i){var b=document.createElement('button');b.className='chip';b.type='button';b.textContent=label534(i);b.disabled=solved;b.setAttribute('aria-label',i<6?label534(i):T(i===6?'Arrow up':'Arrow down'));b.onclick=function(){answer(keys[i]);};$('practiceChoices').appendChild(b);});}$('practiceFeedback').textContent=solved?T('Correct. The real player was not changed.'):wrong>=0?T('Try again. This shortcut is for:')+' '+T(actions[wrong]):'';$('practiceNext').textContent=T('Next question');$('practiceNext').disabled=!solved;$('practiceNext').hidden=pos>=8;$('practiceReset').textContent=T('Restart practice');}
 window.__vpPracticePaint534=paint;card.addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey||e.target.id!=='practicePad')return;var k=e.code&&/^Key[A-Z]$/.test(e.code)?e.code.slice(3):e.key;// Round 9546 (w2): the shortcut sheet names +, =, - and _ for volume, and the pad refused all four - a person
 // who pressed the key the list had just taught them got silence. The aliases answer the arrow questions.
-if(k==='+'||k==='=')k='ArrowUp';else if(k==='-'||k==='_')k='ArrowDown';if(keys.indexOf(k)<0)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)answer(k);},true);$('practiceNext').onclick=function(){if(!solved)return;pos++;solved=false;wrong=-1;paint();$('practicePad').focus();};$('practiceReset').onclick=function(){pos=0;solved=false;wrong=-1;paint();};(window.__relang=window.__relang||[]).push(paint);paint();})();
+if(k==='+'||k==='=')k='ArrowUp';else if(k==='-'||k==='_')k='ArrowDown';if(keys.indexOf(k)<0)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)answer(k);},true);$('practiceNext').onclick=function(){if(!solved)return;pos++;solved=false;wrong=-1;paint();$('practicePad').focus();};$('practiceReset').onclick=function(){pos=0;solved=false;wrong=-1;paint();};(window.__relang=window.__relang||[]).push(paint);(window.__vpLateLang8737=window.__vpLateLang8737||[]).push(paint);paint();})();
 
 Object.assign(TR_MSG, {"Scratch pad": ["स्क्रैच पैड", "સ્ક્રૅચ પૅડ"], "One free note, not tied to any video - ideas, links to check, anything. Saved on this device as you type.": ["एक खाली नोट, किसी वीडियो से नहीं जुड़ा - आइडिया, देखने के लिंक, कुछ भी. टाइप करते ही इस डिवाइस पर सेव होता है.", "એક મુક્ત નોંધ, કોઈ વીડિયો સાથે બંધાયેલી નહીં - આઇડિયા, જોવાની લિંક, કંઈ પણ. ટાઇપ કરતાં જ આ ડિવાઇસ પર સેવ થાય છે."], "Scratch pad cleared": ["स्क्रैच पैड साफ़ हुआ", "સ્ક્રૅચ પૅડ સાફ થયું"], "Scratch pad restored": ["स्क्रैच पैड वापस आया", "સ્ક્રૅચ પૅડ પાછું આવ્યું"], "word": ["शब्द", "શબ્દ"], "words": ["शब्द", "શબ્દો"]});
 (function(){var box=$('scratchBox');if(!box)return;var KEY='vp-scratch.v1';try{box.value=JSON.parse(localStorage.getItem(KEY)||'""');}catch(e){}
@@ -34316,7 +34323,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   $('kmReset').addEventListener('click',function(){map=defaults();armed=null;save();rebuild();msg.textContent=T('Shortcuts back to default.');paint();});
   card.addEventListener('toggle',function(){if(!card.open){armed=null;}paint();});
   window.addEventListener('storage',function(e){if(e.key===KEY){load();rebuild();paint();}});
-  (window.__relang=window.__relang||[]).push(paint);(window.__relang=window.__relang||[]).push(paintSheetKeys);paint();paintSheetKeys();
+  (window.__relang=window.__relang||[]).push(paint);(window.__relang=window.__relang||[]).push(paintSheetKeys);(window.__vpLateLang8737=window.__vpLateLang8737||[]).push(paint);paint();paintSheetKeys();
   window.__vpKeymapReload=function(){load();rebuild();paint();};
   // Round 6106 fix (w2): the key a reader picked for an action, so the reminders elsewhere on the
   // page (the file player's H hint) name the keys they actually have instead of the defaults.
@@ -71806,6 +71813,14 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // registered an announcement only noted it; this paints the list once, before the page calls itself usable.
   window.__wnewBootDone9355 = true;
   if (window.__wnewDirty9355) { window.__wnewDirty9355 = false; try { wnewRender(); } catch (e9355) {} }
+  // Round 8737: four help-panel labels - Easier reading, the Player chip under When the app opens, the keyboard
+  // practice card and the keymap grid - painted themselves before their translation row existed and registered
+  // after the boot language pass, so a page loaded in Hindi or Gujarati kept English until someone switched
+  // language. Named painters, run once here when the table is complete, the same shape as the one render the
+  // boot path owes for the library and What's new. Named rather than a sweep of every registered painter: the
+  // whole list is 753 painters and about 55-100 ms on this page, these four are well under a millisecond, and
+  // they repaint only the labels they own.
+  (window.__vpLateLang8737 || []).forEach(function (f8737) { try { f8737(); } catch (e8737) {} });
   window.__vpMainOk325 = true;
 
   // Round 536 new 1 + new 2: What's new entries for the downloader additions
