@@ -1313,3 +1313,13 @@ previous bundle at the Hindi assertion, green after.
 
 Not measured: the other counted lines that put two numbers in a translated sentence (the import/restore summaries), which
 have the same shape and would need the same check.
+
+## 9209. The 9208 test reaches main, which the 9208 landing left behind again
+
+The same omission as 9206, one round later: the 9208 landing passed its test to `--test` and did not put it in `--files`,
+so the fix reached main without its pin. I had written the rule down in 9206 and then broke it in the next landing, which
+is worth recording as it happened rather than tidied away - the file list is the commit, `--test` only names what the gate
+runs.
+
+Landed here on its own. From now on this lane checks the commit itself before reporting: `git show --stat` on the merge must
+list the test file, not just the note.
