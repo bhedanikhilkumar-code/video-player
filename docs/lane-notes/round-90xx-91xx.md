@@ -739,3 +739,26 @@ The rule, written down because the same lesson has now cost two probes in one ev
 spelling of it and found nothing" is no evidence at all. The two mistakes: a probe that looked for `<mark>` and `<b>`
 while the app paints `<span class="lshl5558">`, and a seed that used `name` and a 12-character id where the loader wants
 `title` and an 11-character id - both reported a feature missing when the measurement, not the app, was broken.
+
+## Round 9180 - the offline shell already carries the language packs
+
+Asked whether a person who is offline with Hindi stored can ever get the pack, since the packs are not in the shell's
+saved list but are fetched by name at runtime. The answer is yes, and it was already true: `sw.js` has treated
+`lang-<lang>.<hash>.js` like an app script since round 9173 - a cache-first branch that saves what it fetches
+(`if (hit) return hit; ... cache.put(...)`) - so a pack used once is served with the network down.
+`tests/round9180-the-offline-shell-serves-the-language-pack.browser.cjs` proves it on the built artifact: install, one
+switch online (the pack lands in the cache), then the network goes down, the page reloads, and the same switch comes back
+with 11,767 rows in memory and "Daily average" reading "दैनिक औसत", every pack byte at `transferSize: 0`.
+
+What that leaves, stated so it is not confused with this: the app never asks for a pack at boot, so a stored Hindi still
+paints English rows on the built artifact until the language is cycled. That is the app's boot path (worker 6), not the
+shell - and once it asks, the shell will serve the pack offline, because the request is cache-first with a write-through.
+
+Two harness traps worth keeping, both of which look like an app defect and are not:
+
+- the worker's install refuses a shell entry whose content type is not the page, a manifest or an image, so a test server
+  that answers `.png` as `application/octet-stream` makes the install fail silently - the worker registers, reports
+  `installing`, and is gone. Serve the real type per file or the whole test is measuring the harness;
+- a page-initiated request for the pack is still a request event even when the worker answers it from the cache, so "no
+  request" is the wrong assertion for offline. The right one is where the bytes came from: a resource entry with
+  `transferSize: 0` is the cache.
