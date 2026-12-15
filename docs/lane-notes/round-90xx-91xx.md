@@ -119,3 +119,35 @@ link may have expired. Check Save to try it.` after a HEAD 200 and a real downlo
 The rule this leaves: a warning a row earns from the clock is still a claim about the file, so the evidence the row
 gathers later has to be able to retire it. Measure the boundary in both directions - the expired state alone cannot
 show a claim that outlives its own check.
+
+## Round 9144: one task by keyboard alone, and a finding I had to withdraw
+
+The measurement that stands: 77 Tab stops from the top of the page to the end of an ordinary task (choose a file,
+change the speed, save a setting), none of them on an invisible element. Enter on the speed chip the person chose sets
+that speed (1 -> 1.5), Enter on the theme control saves it to the store (auto -> daynight), and Enter on the picker
+reaches the file input's click.
+
+The finding I withdrew, and how it went wrong, because the retraction is the useful half. I measured that opening a
+file needed the mouse: Tab to the "Choose files" chip, press Enter, no file chooser. It reproduced twice. What ruled
+everything else out was careful - the chip was visible and focused, Enter worked on other buttons on the same page, and
+the same button worked when focus was set programmatically. Then the instrumented run showed the app was doing its job
+the whole time: Enter fires a trusted click on the chip (isTrusted true, detail 0), the handler runs, and a click lands
+on #lpFile. What was not reliable was whether the headless browser delivers a file chooser for a keyboard-synthesised
+click: in one run the first Enter opened it and attempts 2 and 3 did not; in an earlier run the first Enter did not.
+
+So the claim was about the harness, not the app, and it was one sentence away from sending someone to fix a button that
+works. The lesson is the one that keeps recurring on this lane: a measurement of the operating system's response is not
+a measurement of the app's. The test now asserts the app's own chain - the click reaching the file input - and takes
+the file through setInputFiles, so it never depends on a picker arriving.
+
+Two smaller things worth keeping:
+- The note box stays disabled for a file from the device even after it loads, because a note is keyed to a video id and
+  a device file has none. True with a mouse as well, so it is a limitation rather than a keyboard defect, and it is why
+  the task's third step saves a setting instead of writing a note.
+- Round 9140 built the note region during the parse and cost 1.9 s of boot (worker 3 measured it and moved the build to
+  DOMContentLoaded). The property survived the move - 9140 and 9142 both still pass on the deferral. Anything that has
+  to exist before the page is ready goes on DOMContentLoaded, never on the parse.
+
+Three halves were seen failing on purpose: removing the picker's click handler fails "Enter on the picker reaches the
+file input"; a focus stop with no size fails "no stop on the keyboard path was invisible" ([{"id":"mutation9144",
+"tag":"span","visible":false}]); and the speed assertion is live, failing against 2 instead of 1.5 ("1 -> 1.5").
