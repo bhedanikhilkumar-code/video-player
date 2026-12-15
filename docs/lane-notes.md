@@ -2557,3 +2557,17 @@ Still unmeasured from the list main gave: resume-saved-media-links (about saved 
 media-link surface) and exit-at-end (its claim is that full screen closes when the video finishes, which needs a
 fullscreen session and a player that reports it ended - the fake can report the state, but the fullscreen half is a
 different measurement and I would rather do it deliberately than bolt it on).
+
+## Exit at end, measured in full screen
+
+`tests/round9729-exit-at-end-closes-full-screen.browser.cjs` measures the setting where its claim lives. The fake player
+reports that the video ended; the assertion is about the page - whether full screen is still on - which is the app's
+own behaviour and the half a fake player cannot fake.
+
+Both directions, because one alone would pass on a page that never entered full screen: with the setting on, full
+screen is left when the player reports the end; with it off, full screen stays. Seen failing by flipping the first
+expectation - the run stops there, which is how I know the app really does leave full screen rather than the test
+never having entered it.
+
+That leaves one item from main's list unmeasured: resume-saved-media-links, which is about saved links rather than
+files and needs the media-link surface.
