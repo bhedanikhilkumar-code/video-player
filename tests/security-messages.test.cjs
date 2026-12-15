@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const html = fs.readFileSync('index.html', 'utf8');
+const html = require('./page-source.cjs')();
 const start = html.indexOf('    var yt = { state: -2,');
 const end = html.indexOf('    var btn = document.createElement("button");', start);
 assert.ok(start > 0 && end > start);

@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 // unreachable copy in a 74,000-line document, which the next reader takes for live behaviour. The pin that they never
 // reappear on screen is in tests/round8673-retry-cannot-reload-a-snapshot.browser.cjs; this file is the other half,
 // so the strings themselves are gone rather than merely unreached.
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const html=require('./page-source.cjs')();
 const COPY='The reload failed. This source is still not playable. Choose the file again once the copy has finished writing.';
 const NOTMEDIA='The reload failed. This file is not a video or audio file. Choose a media file.';
 const LINK='The reload failed. This source is still not playable.';

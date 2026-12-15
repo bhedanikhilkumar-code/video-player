@@ -55,7 +55,7 @@ assert.equal(s.line,COULD+PTR,'with a following row the sentence keeps the point
 // 3. the reader itself says both things: the two options and a following row
 const reader=await p.evaluate(()=>typeof window.__vpRecoveryActs8678==='function'?window.__vpRecoveryActs8678():'(none)');
 assert.equal(reader,true,'the reader says recovery can act here ('+reader+')');
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const html=require('./page-source.cjs')();
 assert.match(html,/function recoveryActs8678\(\) \{ return !!\(auto && skipFailed && ix\(\) >= 0 && ix\(\) < queue\.length - 1\); \}/,'the reader carries the following-row term, not just the two options');
 console.log('round 8679 ok. last-row card:',cardLastRow,'| with a following row:',s.line,'| console errors:',errors.length);
 });

@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert');
 
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 const IDS = [...src.matchAll(/<input[^>]*type="range"[^>]*>/g)]
   .map((m) => (m[0].match(/id="([^"]+)"/) || [])[1])
   .filter(Boolean);

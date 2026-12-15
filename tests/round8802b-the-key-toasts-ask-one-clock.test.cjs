@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const lines = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').split('\n');
+const lines = require('./page-source.cjs')().split('\n');
 const one = (prefix) => {
   const hits = lines.filter((l) => l.startsWith(prefix));
   assert.equal(hits.length, 1, prefix.trim() + ' appears exactly once');

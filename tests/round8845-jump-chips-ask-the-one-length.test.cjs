@@ -6,7 +6,7 @@
 // a length the element had worked out itself. This pin holds the shape that makes the next step possible:
 // none of the thirteen handlers reads v.duration, and all of them ask fileLen8845.
 const assert = require('node:assert/strict');
-const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 const ids = ["lpMidBtn","lpEndBtn","lpQuarterBtn","lpThreeQBtn","lpHalfBtn","lpJump20Btn","lpJump95Btn","lpTenPctBtn","lpNinetyPctBtn","lpPlayMidBtn","lpPlayLastBtn","lpPauseMidBtn","lpPauseEndBtn"];
 const lines = src.split('\n');
 const handler = (id) => {

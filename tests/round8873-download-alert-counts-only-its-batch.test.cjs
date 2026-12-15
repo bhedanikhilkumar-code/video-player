@@ -1,7 +1,7 @@
 // Exercise the real sequential queue with deterministic per-row outcomes.
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm');
-const html = fs.readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 const start = html.indexOf('  function qNext() {');
 const end = html.indexOf('  // Round 204 new: one chip retries', start);
 const init = html.split('\n').find(l => l.startsWith('  var Q = [], qRun = false, qSeq = 0,'));

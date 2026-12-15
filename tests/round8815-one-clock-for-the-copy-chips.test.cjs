@@ -4,7 +4,7 @@
 // that shape so a third copy cannot appear, and it counts the copies the way 8813 counted the length questions.
 // Run: node tests/round8815-one-clock-for-the-copy-chips.test.cjs
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
-const src=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const src=require('./page-source.cjs')();
 
 // the function itself, defined once
 const defs=(src.match(/function lpClock8815\(/g)||[]);

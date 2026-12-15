@@ -1,7 +1,7 @@
 // Exercise the real recipe handlers and paint with a controlled pending file read.
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm');
-const html = fs.readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 const start = html.indexOf('    function paint(){box.querySelector(\'summary\').textContent=T(\'Local playlist exchange\')');
 const end = html.indexOf('    (window.__relang=', start);
 assert.ok(start >= 0 && end > start);
