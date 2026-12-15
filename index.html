@@ -92256,7 +92256,11 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       if (isFinite(s) && isFinite(e) && e === s) out.zero++;
       // Round 9234 (w2): a cue whose words are all tags leaves nothing to draw. The own row's parser has counted
       // these since round 9229; the browser keeps such a cue, so the <track> row drew nothing and said nothing.
-      var words = String(c.text != null ? c.text : (c.t != null ? c.t : "")).replace(/<[^>]*>/g, "").replace(/\{[^}]*\}/g, "").trim();
+      // Round 9129: the strip here was unbounded, so a cue made of 300000 "<" took the tab for three seconds on every
+      // load of a file like that (measured: 10k 230 ms, 50k 209 ms, 150k 958 ms, 300k 3057 ms - quadratic past 50k).
+      // The tag and override shapes a caption actually carries are short, so the scan is bounded the way the parser's
+      // own strip is, and a flood of brackets no longer walks the cue once per character.
+      var words = String(c.text != null ? c.text : (c.t != null ? c.t : "")).replace(/<[^>]{0,200}>/g, "").replace(/\{[^}]{0,200}\}/g, "").trim();
       if (!words) out.blank++;
     }
     return out;
