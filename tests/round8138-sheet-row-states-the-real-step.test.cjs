@@ -14,7 +14,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 
 // The values the setting allows, read from the code that validates it rather than typed here twice.
 const allowed = src.match(/if \(\[([0-9,\s]+)\]\.indexOf\(prefs\.seekStep\) < 0\) prefs\.seekStep = (\d+)/);

@@ -12,7 +12,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 const row = src.match(/<li id="sc7">([\s\S]*?)<\/li>/);
 assert.ok(row, 'the sheet has the caption row');
 assert.match(row[1].replace(/<[^>]+>/g, ''), /subtitles on\s*\/\s*off/i, 'the row promises on and off: ' + row[1]);

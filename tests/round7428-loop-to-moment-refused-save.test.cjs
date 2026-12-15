@@ -7,7 +7,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 const start = html.indexOf('var btn = $("abMarkBtn")');
 assert.ok(start > 0, 'the Loop to moment chip must exist');
 const block = html.slice(start, start + 1400);

@@ -13,7 +13,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 const dec = (s) => s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
 const INDIC = /[\u0900-\u097F\u0A80-\u0AFF]/;
 // Round 9587: an HTML entity is a character, not a stated number - "bin&#39;s" holds an apostrophe, not a 39 - so

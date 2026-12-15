@@ -6,7 +6,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const lines = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').split('\n');
+const lines = require('./page-source.cjs')().split('\n');
 const TOK = /toastUndo\(|toast\(/;
 // Round 9131: a refused write is handled two ways in this file's sites - an inline `if (x !== false) toast(...)`, and
 // an early return above it (`if (x === false) { ...; return; }` then the toast). Round 9321 turned the bin's restore

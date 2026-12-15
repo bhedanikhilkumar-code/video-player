@@ -41,7 +41,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.ok(names.indexOf('Fresh 8235') >= 0, 'the new one landed: ' + JSON.stringify(names));
 
   // one definition, asked everywhere
-  const src = fs.readFileSync('index.html', 'utf8');
+  const src = require('./page-source.cjs')();
   assert.equal((src.match(/function plAlreadyHere8235\(/g) || []).length, 1, 'the comparison is defined once');
   assert.equal((src.match(/plAlreadyHere8235\(/g) || []).length, 4, 'and asked by all three call sites (definition plus three calls): ' + (src.match(/plAlreadyHere8235\(/g) || []).length);
   assert.equal((src.match(/q\.items\.every\(function \(it, ix\) \{ return it\.id === /g) || []).length, 1, 'no copy of the comparison is left inline');

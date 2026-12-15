@@ -24,7 +24,7 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   const fx = require('./vp-fixtures.cjs');
 
   // Static pass: strip script and style bodies so JS strings and comments cannot pass for markup.
-  const raw = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const raw = require('./page-source.cjs')();
   const stripped = raw
     .replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/g, '$1$3')
     .replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g, '$1$3');

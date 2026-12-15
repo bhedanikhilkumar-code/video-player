@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 require('./round445-harness.cjs')(async ({ p, errors }) => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const src = require('./page-source.cjs')();
   // Code lines only: the comment above the new row quotes the old glued shape, and a check that reads comments
   // as code would fail on its own documentation.
   const code = src.split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');

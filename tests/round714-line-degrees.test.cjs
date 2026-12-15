@@ -1,4 +1,4 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const code=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8').split('// WAV-SAMPLES555 START')[1].split('// WAV-SAMPLES555 END')[0],ctx={window:{},setTimeout,DataView,Array,Number,Math,Error};vm.runInNewContext(code,ctx);const api=ctx.window.VPWavSamples555;module.exports=api;
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const code=require('./page-source.cjs')().split('// WAV-SAMPLES555 START')[1].split('// WAV-SAMPLES555 END')[0],ctx={window:{},setTimeout,DataView,Array,Number,Math,Error};vm.runInNewContext(code,ctx);const api=ctx.window.VPWavSamples555;module.exports=api;
 function fixture(m,n,edges){const graph=Array.from({length:m+n},()=>[]);for(const[u,v]of edges){graph[u].push(v+m);graph[v+m].push(u);}return graph;}module.exports.fixture=fixture;
 function ref(edges){return edges.map(([u,v],i)=>edges.reduce((sum,[x,y],j)=>sum+(i!==j&&(u===x||v===y)?1:0),0));}module.exports.ref=ref;
 if(require.main===module){
