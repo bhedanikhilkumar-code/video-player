@@ -57,7 +57,12 @@
         var say = window.toastFail9064 || window.toast;
         // the note element is built at DOMContentLoaded, so a note raised before it exists would go nowhere
         if (typeof say !== "function" || !document.getElementById("vpToast")) { if (tries < 60) setTimeout(function () { announce9388(tries + 1); }, 250); return; }
-        var first = corrupt9388[0], label = first.k.replace(/^vp-/, "").replace(/\.v1$/, "").replace(/-/g, " ");
+        // Round 9399: the copy clause below describes the store this note names. With more than one store damaged, a
+        // small store's copy used to make the note say "A copy was kept." while a second store's bytes were over the
+        // 100 KB copy limit and were dropped - a claim of a copy that does not exist, which is the worse direction to
+        // be wrong in. So when any store was dropped, that store is the one named and the clause is true of it.
+        var ordered9388 = corrupt9388.slice().sort(function (a, b) { return a.copied === b.copied ? 0 : (a.copied ? 1 : -1); });
+        var first = ordered9388[0], label = first.k.replace(/^vp-/, "").replace(/\.v1$/, "").replace(/-/g, " ");
         var msg = corrupt9388.length === 1
           ? T("Your saved {what} could not be read and was reset.").replace("{what}", label)
           : T("Your saved {what} could not be read and was reset, along with {n} other stores.").replace("{what}", label).replace("{n}", String(corrupt9388.length - 1));
