@@ -5916,7 +5916,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // per-store saves still wrote straight to localStorage inside a bare catch, so on a
   // full device a resume point, a rating, a per-video memory, a favourite sort, a sleep
   // clock or a mini-player side looked saved and was gone on reload, with no warning.
-  function vpSafeSet475(k, v) { try { localStorage.setItem(k, v); } catch (e) { storageWarn(); } }
+  // Round 9344: this writer warned and returned nothing, so a caller could not tell a refused write from a landed one.
+  // It answers now.
+  function vpSafeSet475(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { storageWarn(); return false; } }
   window.vpStorageWarn475 = storageWarn; // downloader block lives outside this closure
   /* Toast feedback: one short note at the bottom for actions that used to be silent or
      only changed a far-away status line. role=status so screen readers announce it. */
@@ -10951,16 +10953,24 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var gone7643 = ks.slice(0, ks.length - 60);
         gone7643.forEach(function (k) { delete latest[k]; });
         if (gone7643.length) {
-          var nm7643 = gone7643[0];
+          var nm7643 = gone7643[0], notice9344 = "";
           try { var tf7643 = titleFor(gone7643[0]); if (typeof tf7643 === "string" && tf7643.trim()) nm7643 = tf7643; } catch (eTf7643) {}
+          // Round 9344: the notice is kept until the write below is known to have landed. A refused write forgot
+          // nothing, so saying it forgot would be the same lie as a memory that kept settings the device dropped.
           try {
-            toast(gone7643.length > 1
+            notice9344 = gone7643.length > 1
               ? T("Per-video memory is full at 60 videos - forgot the settings for {name} and {n} more.").replace("{name}", nm7643).replace("{n}", gone7643.length - 1)
-              : T("Per-video memory is full at 60 videos - forgot the settings for {name}.").replace("{name}", nm7643));
+              : T("Per-video memory is full at 60 videos - forgot the settings for {name}.").replace("{name}", nm7643);
           } catch (eTo7643) {}
         }
       }
-      vpSafeSet475(VM_KEY, JSON.stringify(latest)); vmem = latest; vmBase466 = vmSnap466(vmem);
+      // Round 9344: the per-video memory kept the merged value whatever the device did, so a refused write left the
+      // app remembering settings the device had not kept - the "Remembered for this video" line listed them and the
+      // next open lost them without a word. The memory holds what the store holds now, and the cap notice is said
+      // only when the write that caused it landed.
+      var okVm9344 = vpSafeSet475(VM_KEY, JSON.stringify(latest));
+      vmem = okVm9344 === false ? vmRead466() : latest; vmBase466 = vmSnap466(vmem);
+      if (notice9344 && okVm9344 !== false) { try { toast(notice9344); } catch (eTo9344) {} }
     } catch (e) {}
   }
   window.addEventListener("storage", function (e) {
