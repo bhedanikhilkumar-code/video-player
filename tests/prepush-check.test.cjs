@@ -42,6 +42,13 @@ const B_ORIG = '// another test\nconst b = 2;\nassert.equal(b, 2);\n';
 const HTML_ORIG = '<title>HD Video Player</title>\n<p>a line of app</p>\n';
 const CSS_ORIG = '.card {\n  color: red;\n}\n';
 fs.mkdirSync(path.join(work, 'tests'));
+// Round 9156 added a second step to --with-load: the gate runs the offline shell guard as well as the page-load guard,
+// and refuses when that file is absent. So the fixture has to carry both, and this one is tracked from the first
+// commit rather than written per case, because reset() cleans untracked files between cases.
+// It prints a PASS line rather than being empty on purpose: an empty file exits 0, so the gate would report that it
+// ran something it never ran - the defect this fixture exists to catch one level up.
+const SHELL = path.join(work, 'tests', 'round9156-the-offline-shell-carries-the-app-script.browser.cjs');
+fs.writeFileSync(SHELL, 'console.log("PASS the offline shell boots the app with the network down");\n');
 fs.writeFileSync(A, A_ORIG);
 fs.writeFileSync(B, B_ORIG);
 fs.writeFileSync(HTML, HTML_ORIG);
@@ -107,7 +114,9 @@ try {
   assert.match(r.stdout, /removed lines checked: 1/, 'it checked the one removed line');
   assert.match(r.stdout, /index\.html  \+1 -1/, 'the stat line names index.html with its counts');
   assert.doesNotMatch(r.stdout, /index\.html is not in the changed set/, 'and it does not claim index.html is absent');
-  rows.push('index.html, authored: exit 0, 1 removed line checked, stat line index.html +1 -1');
+  assert.match(r.stdout, /the offline shell: PASS the offline shell boots the app with the network down/,
+    'and it ran the offline shell guard it now asks for, rather than skipping it');
+  rows.push('index.html, authored: exit 0, 1 removed line checked, stat line index.html +1 -1, offline shell ran');
   fs.unlinkSync(BG4);
   reset();
 
