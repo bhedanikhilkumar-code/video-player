@@ -2515,3 +2515,18 @@ the rate it plays at) and the player's half through the fake player (the same st
 `setPlaybackRate [1.5]` command the app actually sends when the player reports it is ready). The getter assertion stays
 beside them, so the property that keeps both paths on one source is still pinned from its own side - two assertions of
 the same promise, from two directions, and a change that breaks either one has to explain itself.
+
+## Two landing mistakes, and the one that landed someone else's work
+
+The gate refused a round because seven removed lines had no patch script. The command still went on to merge, and the
+merge went to another lane's pull request. Two separate mistakes made that possible, and both were mine:
+
+- The gate's output was piped through `tail -2`, so the shell saw the exit status of `tail`, not of the gate. A refusal
+  read as a success and the chain continued. Never pipe a gate run: run it, and let its status stop the command.
+- The merge step used a pull request number written as a literal instead of the number the create call returned. The
+  create call had failed, so the literal pointed at whatever that number was by then - in this case another lane's
+  round, created forty seconds earlier, which my call merged.
+
+What it cost: their round is on main through a normal merge with their own head and nothing of mine mixed in, but their
+lane will see "already merged" and have to work out why. The fix is the same rule twice: use only the number the
+create call returns, stop if it returns nothing, and never let a masked exit status carry a command past a refusal.
