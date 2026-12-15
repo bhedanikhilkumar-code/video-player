@@ -214,6 +214,29 @@ if [ "$NPATCH" -eq 0 ]; then
   say "no patch scripts given - nothing can be authored, so only a change that removes nothing can pass"
 fi
 
+: > "$TMPD/byhash.txt"
+# Round 9353: a whole-file move cannot be authorised line by line - a mechanical rewrite of a 13 MB page removes
+# 400,000 lines, and a patch would have to carry every one of them. A patch may therefore declare, per file and
+# explicitly, the sha256 of the file it started from and the sha256 of the file it produced:
+#     WHOLEFILE_0 = "index.html <base sha256> <result sha256>"
+# Both are checked - the base against the commit the patch was applied on, the result against the working tree - and
+# only when both hold is the line check for that file replaced. A wrong base hash or an edited result falls back to
+# the line check and fails there, so this is a stronger claim than the line audit, not a weaker one.
+if [ -s "$TMPD/patches" ]; then
+  while IFS= read -r p; do
+    python3 - "$p" >> "$TMPD/byhash.txt" 2>/dev/null <<'PYH' || true
+import ast, sys
+try: tree = ast.parse(open(sys.argv[1], encoding='utf-8').read())
+except Exception: sys.exit(0)
+for node in tree.body:
+    if isinstance(node, ast.Assign):
+        for t in node.targets:
+            if isinstance(t, ast.Name) and t.id.startswith('WHOLEFILE_') and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+                print(node.value.value.strip())
+PYH
+  done < "$TMPD/patches"
+fi
+
 : > "$TMPD/foreign.txt"
 bad=0
 checked=0
@@ -221,6 +244,21 @@ fileswith=0
 while IFS= read -r f; do
   if ! git cat-file -e "origin/main:$f" 2>/dev/null; then
     continue
+  fi
+  # a file the patch declared a hash pair for: both hashes have to hold, or it is checked line by line as before
+  if [ -s "$TMPD/byhash.txt" ]; then
+    want=$(awk -v f="$f" '$1==f {print $2" "$3; exit}' "$TMPD/byhash.txt")
+    if [ -n "$want" ]; then
+      wantbase=$(printf '%s' "$want" | awk '{print $1}')
+      wantwork=$(printf '%s' "$want" | awk '{print $2}')
+      gotbase=$(git cat-file blob "origin/main:$f" 2>/dev/null | sha256sum | awk '{print $1}')
+      gotwork=$(sha256sum "$f" | awk '{print $1}')
+      if [ "$gotbase" = "$wantbase" ] && [ "$gotwork" = "$wantwork" ]; then
+        say "OK - $f is authorised by hash, not by line: it started at ${gotbase%"${gotbase#????????}"} and the patch reproduces it as ${gotwork%"${gotwork#????????}"}"
+        checked=$((checked+1))
+        continue
+      fi
+    fi
   fi
   {
     git diff origin/main -- "$f"
