@@ -21204,7 +21204,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     chansBaseline407 = JSON.stringify(vpChans);
     chanRowRender(); chanStarRender();
   });
-  function vpChansSave() { try { localStorage.setItem(CHANS_KEY, JSON.stringify(vpChans.slice(0, 30))); chansBaseline407 = JSON.stringify(vpChans); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
+  // Round 8724: this answered nothing, so the star below rendered "saved" and toasted "Channel saved" whatever the
+  // write did. With the origin full the star showed a channel that was never on the disk and the next reload took it
+  // away without a word. It reports now, and the caller only claims what landed.
+  function vpChansSave() { try { localStorage.setItem(CHANS_KEY, JSON.stringify(vpChans.slice(0, 30))); chansBaseline407 = JSON.stringify(vpChans); return true; } catch (e) { /* Round 8724: this closure cannot see the storage warning defined at the top of the file, so a refused write said nothing at all; the app exposes it as window.vpStorageWarning276. */ if (typeof window.vpStorageWarning276 === "function") window.vpStorageWarning276(); else if (typeof storageWarn === "function") storageWarn(); return false; } }
   function chanCur() {
     if (!infoChannel || !curId) return null;
     var n = (infoChannel.textContent || "").replace(/\s+/g, " ").trim();
@@ -21263,12 +21266,18 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (i >= 0) {
       // Round 223 fix 3: un-starring the loaded video's channel from the info card dropped it
       // with a plain toast, while removing the same channel from the chip row offered Undo.
-      var goneC = vpChans.splice(i, 1)[0]; vpChansSave(); chanStarRender(); chanRowRender();
+      var goneC = vpChans.splice(i, 1)[0];
+      if (vpChansSave() === false) { vpChans.splice(Math.min(i, vpChans.length), 0, goneC); chanStarRender(); chanRowRender(); return; }
+      chanStarRender(); chanRowRender();
       toastUndo(T("Channel removed"), function () { if (chanFind(goneC.n) < 0 && vpChans.length < 30) { vpChans.splice(Math.min(i, vpChans.length), 0, goneC); vpChansSave(); chanRowRender(); chanStarRender(); } }, T("Channel restored"));
     }
     else {
       if (vpChans.length >= 30) { window.toastFail9064(T("You can keep up to 30 channels. Remove one first.")); return; }
-      vpChans.push(c); vpChansSave(); chanStarRender(); chanRowRender(); toast(T("Channel saved"));
+      vpChans.push(c);
+      /* Round 8724: a refused write is not a saved channel. The star stays empty and the storage line speaks; the
+         success toast only comes with a write that landed. */
+      if (vpChansSave() === false) { vpChans.pop(); chanStarRender(); chanRowRender(); return; }
+      chanStarRender(); chanRowRender(); toast(T("Channel saved"));
     }
   });
   if (infoChannel) new MutationObserver(function () { chanStarRender(); }).observe(infoChannel, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["href"] });
