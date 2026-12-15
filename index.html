@@ -59823,8 +59823,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // file, naming a place that does not exist in what is playing. The remembered position is only shown
       // while it is still a place in the file the element has.
       var mem8620 = posKnown8620(src);
-      var pastEnd8619 = Number.isFinite(v.duration) && v.duration > 0 && mem8620 >= v.duration - 0.5;
-      var posShow346 = good > 0.5 ? good : ((mem8620 > 0 && !pastEnd8619) ? mem8620 : 0);
+      // Round 8898: 8619 asked the element how long the file is, so on a recording whose header never arrives - the
+      // element answers Infinity - the rule never fired, and the card named "Last good position: 0:10" beside the
+      // three second file a host had just served at the same address, while the seek bar and the jump chips knew
+      // the length the app had measured. It also guarded only the remembered position, so a good position carried
+      // over from the previous load came back through the other branch. Both ask the app's one length reader now,
+      // and the element only when the app has nothing.
+      var len8620 = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(v) : ((Number.isFinite(v.duration) && v.duration > 0) ? v.duration : null);
+      var cand8620 = good > 0.5 ? good : mem8620;
+      var pastEnd8619 = !!len8620 && cand8620 >= len8620 - 0.5;
+      var posShow346 = (cand8620 > 0 && !pastEnd8619) ? cand8620 : 0;
       $("recoveryPosition346").textContent = src ? (posShow346 > 0.5 ? T("Last good position") + ": " + fmt(posShow346) : T("This source has not played yet")) : "";
       // Round 5737: a file whose own bytes are not media keeps its Retry (round 5576: a half-written
       // copy can still finish on disk), but a failed reload must not replace the "choose a media
