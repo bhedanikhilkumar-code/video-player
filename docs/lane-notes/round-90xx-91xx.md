@@ -1170,3 +1170,28 @@ needs for the rename and the deletion. The old file is deleted in the same commi
 
 Rule for this lane from here: after editing an `app-*.js`, run vp-relink before landing. A stale name is not cosmetic on
 this site - it is a fix that does not reach anyone who has been here before.
+
+## 9201. The feature finder's rows act - all four paths, including the pinned group
+
+The third promise surface after the help panel and What's new: the finder says "Takes you to the control." It is a
+`<dialog id="vpPal">` built at runtime, opened by Ctrl+K with the caret in `#vpPalIn`; its rows are `div.vp-pal-item`
+elements inside `#vpPalList`, grouped by captions (`Pinned`, `Recently used`, `Sections`, `Actions`, `Player`, `Features`,
+`Cards`). Rows are not buttons and carry no tabindex - keyboard goes through the list's own arrow handling and Enter on the
+`.is-act` row.
+
+Measured on a cold boot with nothing loaded:
+
+- Ctrl+K opens it with the caret in the box; typing "subtitle" lists 40 rows.
+- Enter on the active row closes the finder - the dialog leaves the page rather than closing in place, which is what made
+  the first version of this test fail for the wrong reason - and answers "Load a video first - this one works on the
+  playing video.", because those targets are hidden until a file is loaded.
+- A mouse click on the second row does the same.
+- Pinning the first row (`Subtitle file key`) and reopening with an empty box shows `Pinned` as the first group with that
+  row in it, and using it answers the same sentence.
+- A row whose target is on screen (the language rows) moves the page or the focus, which is the control that keeps the
+  note-answering rows from passing as working jumps.
+
+So the finder's rows resolve and act in all four paths. Nothing was fixed here; this round is the measurement.
+
+Test: `tests/round9201-the-finder-rows-act.browser.cjs`. Not measured: the ranking of the result list, the recently-used
+group's ordering, and whether a pinned row survives a language switch.
