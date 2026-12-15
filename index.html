@@ -74705,6 +74705,24 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   })();
   // End spectrogram 550
   // Round 551: inspect whole original device-file fingerprints, never playback samples.
+  // Round 9772 (w2): thirteen sentences never reached Hindi or Gujarati. Found by asking the running app - every
+  // T() literal in this file was passed to window.T() with the language set to hi and then gu, and these came back
+  // unchanged in both. Units and brand names are deliberately not here: "YouTube", "BPM" and "RMS (dBFS)" read the
+  // same in all three languages. The placeholders stay in the key and are filled at paint. Written as bracket rows,
+  // one key per line, because the coverage audit reads Object.assign merges with a pattern that stops at the second
+  // brace in a key - two placeholders in one key hid every row in that block from it.
+  TR_MSG["Your file: {name}"] = ["आपकी फ़ाइल: {name}", "તમારી ફાઇલ: {name}"];
+  TR_MSG["This chip appears when Watch later holds more than 30 videos - it folds the long list."] = ["यह चिप तब दिखती है जब बाद में देखें में 30 से ज़्यादा वीडियो हों - यह लंबी सूची को समेट देती है.", "આ ચિપ ત્યારે દેખાય છે જ્યારે પછી જુઓમાં 30 થી વધુ વીડિયો હોય - તે લાંબી યાદીને સંકેલી દે છે."];
+  TR_MSG["{n} could not be marked: history keeps the newest {cap} videos."] = ["{n} चिह्नित नहीं हो सके: इतिहास सबसे नए {cap} वीडियो ही रखता है.", "{n} ચિહ્નિત થઈ શક્યા નહીં: ઇતિહાસ સૌથી નવા {cap} વીડિયો જ રાખે છે."];
+  TR_MSG["Peak hours"] = ["व्यस्त घंटे", "વ્યસ્ત કલાકો"];
+  TR_MSG["each"] = ["प्रत्येक", "દરેક"];
+  TR_MSG["By month"] = ["महीने के हिसाब से", "મહિના પ્રમાણે"];
+  TR_MSG["(so far)"] = ["(अब तक)", "(અત્યાર સુધી)"];
+  TR_MSG["Bookmarks file saved: "] = ["बुकमार्क फ़ाइल सेव हुई: ", "બુકમાર્ક ફાઇલ સાચવાઈ: "];
+  TR_MSG["Volume {n}%"] = ["आवाज़ {n}%", "અવાજ {n}%"];
+  TR_MSG["Previous video"] = ["पिछला वीडियो", "પાછલું વીડિયો"];
+  TR_MSG["Chapter {t} is past the end of this file, so it plays from the end."] = ["अध्याय {t} इस फ़ाइल के अंत से आगे है, इसलिए यह अंत से चलता है.", "પ્રકરણ {t} આ ફાઇલના અંતથી આગળ છે, તેથી તે અંતથી ચાલે છે."];
+  TR_MSG["No shortcut matches that. Try another key or word."] = ["उससे कोई शॉर्टकट नहीं मिला. कोई दूसरी कुंजी या शब्द आज़माएँ.", "તેનાથી કોઈ શોર્ટકટ મળ્યો નહીં. બીજી કી કે શબ્દ અજમાવો."];
   Object.assign(TR_MSG, {
     'File integrity': ['फ़ाइल की जांच','ફાઇલની તપાસ'],
     'Calculate a SHA-256 fingerprint of the original device file, then check a trusted expected digest or compare another file without changing playback. Nothing is uploaded or saved.': ['मूल डिवाइस फ़ाइल का SHA-256 फ़िंगरप्रिंट बनाएं, फिर भरोसेमंद अपेक्षित हैश जांचें या दूसरी फ़ाइल से मिलाएं. प्लेबैक नहीं बदलता. कुछ अपलोड या सेव नहीं होता.','મૂળ ડિવાઇસ ફાઇલની SHA-256 છાપ બનાવો, પછી વિશ્વસનીય અપેક્ષિત હૅશ તપાસો અથવા બીજી ફાઇલ સાથે સરખાવો. પ્લેબૅક બદલાતો નથી. કંઈ અપલોડ કે સાચવાતું નથી.'],
