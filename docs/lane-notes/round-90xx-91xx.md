@@ -782,3 +782,22 @@ the app. The guard is one line: write the seed only when a sessionStorage flag i
 app left behind.
 
 So: no defect in the pin or the sorts, and nothing changed in the app.
+
+## Round 9182 - a copy says what it wrote, and the limit of the guard
+
+The queue's Copy list chip, measured with the clipboard API refused on purpose (no permission, so
+`navigator.clipboard.writeText` throws) and the clipboard read back from a SECOND browser context that does have read
+permission: the toast says "Queue copied as a list" and the clipboard really holds both rows, numbered, each with its
+link. The app's own fallback (`document.execCommand("copy")` inside `vpCopySafe`, with a 1500 ms timer in case the API
+promise never settles) is what does the work when the API is refused, and it earns the message rather than assuming it.
+
+The test writes a unique marker to the clipboard before the click and asserts it is gone afterwards. Without that the
+guard passes for a copy that never happened: the first version of this test was green against a mutated helper, because
+the clipboard still held the previous run's identical rows.
+
+Shown red, and the honest limit: disabling every clipboard write in the app (all 18 `document.execCommand("copy")` calls
+replaced by `false`) makes the test fail, because the app stops saying "copied" at all - the wait for that message times
+out, which is the app behaving correctly. A helper that says "copied" while writing nothing on THIS path has not been
+demonstrated: the queue's chip reaches the clipboard through one of the app's other copy helpers, not through
+`vpCopySafe`, so mutating `vpCopySafe`'s fallback left the test green. The marker assertion is the part that would catch
+it; the mutation that proves it has not been found.
