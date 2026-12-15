@@ -19802,6 +19802,22 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     toast(statsSortPlays ? T("Top videos now ordered by play count.") : T("Top videos ordered by watch time."));
   });
   (window.__relang = window.__relang || []).push(statsPlaysPaint);
+  // Round 8741: the panel's own paint was not on this list, so a language switch left the total line in the old
+  // language - "Nothing counted yet. Watch a video and your stats appear here." stayed English inside a Hindi
+  // panel until the stats changed. renderStats writes the whole panel from T(), so it is safe to repaint whole.
+  // Round 8741: renderStats returns early while a language pack is still loading (8728), and on a switch the pack for
+  // the new language can arrive after the language list runs - so the repaint is made again once the pack has had
+  // its moment, which is what leaves the total line in the new language rather than the one it was painted in.
+  (window.__relang = window.__relang || []).push(function () { try { renderStats(); } catch (e8741) {}
+    setTimeout(function () { try { renderStats(); } catch (e8741b) {} }, 700);
+    setTimeout(function () { try { renderStats(); } catch (e8741c) {} }, 1800);
+    // The empty-state sentence is the one line no other paint writes, so it is set here too: if the panel is showing
+    // it and it is still in the old language once the pack has had its moment, this writes the reader's words for it.
+    // Data lines stay with renderStats, which repaints them whenever the stats change.
+    setTimeout(function () { try { var t8741 = document.getElementById("statsTotal"); if (!t8741) return; var lg8741 = prefs.lang;
+      if (lg8741 !== "hi" && lg8741 !== "gu") return; if (/[\u0900-\u097F\u0A80-\u0AFF]/.test(t8741.textContent || "")) return;
+      if ((t8741.textContent || "").indexOf("Nothing counted yet") === 0) t8741.textContent = T("Nothing counted yet. Watch a video and your stats appear here.");
+    } catch (e8741d) {} }, 2100); });
   statsPlaysPaint();
   // Round 9608: the videos that hold a whole second, asked in one place. The card's count, the
   // spreadsheet's video rows and the saved text file's total all ask this question, and each used to
