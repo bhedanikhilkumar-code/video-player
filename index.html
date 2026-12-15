@@ -57324,6 +57324,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Subtitles loaded: {name} ({n} line)": ["सबटाइटल लोड हुई: {name} ({n} लाइन)", "સબટાઇટલ લોડ થઈ: {name} ({n} લાઇન"],
     "Timing shifted by {n}s": ["समय {n}s से सरकाया", "સમય {n}s થી સરકાવ્યો"],
     "Subtitles file stays in this tab only - nothing is uploaded.": ["सबटाइटल फ़ाइल सिर्फ इस टैब में रहती है - कुछ भी अपलोड नहीं होता.", "સબટાઇટલ ફાઇલ ફક્ત આ ટૅબમાં રહે છે - કંઈપણ અપલોડ થતું નથી."],
+    // Round 9753 (w2): six videos in one tab dropped the first one's subtitle file without a word, and coming back to
+    // that video looked exactly like never having loaded one. The row says what happened now.
+    "The subtitle file for this video was dropped - this tab keeps files for five videos.": ["इस वीडियो की सबटाइटल फ़ाइल हट गई - यह टैब पाँच वीडियो तक की फ़ाइलें रखता है.", "આ વિડિયોની સબટાઇટલ ફાઇલ દૂર થઈ ગઈ - આ ટૅબ પાંચ વિડિયો સુધીની ફાઇલો રાખે છે."],
     "File could not be read.": ["फ़ाइल पढ़ी नहीं जा सकी.", "ફાઇલ વાંચી શકાઈ નહીં."],
     "1 line now starts after the video ends.": ["1 लाइन अब वीडियो खत्म होने के बाद शुरू होती है.", "1 લાઇન હવે વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
     "{n} lines now start after the video ends.": ["{n} लाइनें अब वीडियो खत्म होने के बाद शुरू होती हैं.", "{n} લાઇનો હવે વીડિયો પૂરો થયા પછી શરૂ થાય છે."],
@@ -91942,6 +91945,9 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   var rowHost316 = document.getElementById("sub314Row");
   if (rowHost316 && rowHost316.parentNode) rowHost316.parentNode.insertBefore(sameHint316, rowHost316.nextSibling);
   var store = {}, order = [], curVid = null, shown = true, lastLine = "";
+  // Round 9753 (w2): the ids whose file this tab has already dropped, so returning to one of them can say so instead
+  // of looking like a video that never had a file.
+  var evicted314 = {};
   // Round 8108 new (w2): round 6006 remembers a subtitle's timing per video file, but only on the
   // <track> path - which a local file never has - so a local file's correction lived in this tab's
   // store and died with the page, while the What's new card promises the timing is remembered per
@@ -92225,7 +92231,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     offBtn.textContent = T(shown ? "Own subtitles: on" : "Own subtitles: off");
     offBtn.setAttribute("aria-pressed", shown ? "true" : "false");
     if (window.__vpSubSync314Mirror) window.__vpSubSync314Mirror(en ? en.off : null);
-    if (!en) { msg.dataset.for = ""; msg.textContent = T(refuse314 || "Subtitles file stays in this tab only - nothing is uploaded."); ov.hidden = true; lastLine = ""; subCapVar9226(); }
+    if (!en) { msg.dataset.for = ""; msg.textContent = T(refuse314 || (curVid && evicted314[curVid] ? "The subtitle file for this video was dropped - this tab keeps files for five videos." : "Subtitles file stays in this tab only - nothing is uploaded.")); ov.hidden = true; lastLine = ""; subCapVar9226(); }
     else if (!msg.textContent || msg.dataset.for !== curVid) { msg.dataset.for = curVid; msg.textContent = loadedLine9152(en.name, en.cues.length) + shiftNote9259(en) + dropNote9229(en); }
   }
   // Round 8101 new (w2): the sync row and the F6/F7/F8 keys cannot see this store - they read the
@@ -92421,7 +92427,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       // this row read srt, vtt and lrc only. It goes through the same converter the other row uses.
       if (!cues.length && /^\s*\[Events\]/im.test(text314) && window.__vpAssVtt) cues = parse(window.__vpAssVtt(text314));
       if (!cues.length) { refuse314 = "No subtitle lines found in that file."; msg.dataset.for = ""; msg.textContent = T(refuse314); toast(T(refuse314)); return; }
-      if (order.indexOf(curVid) < 0) { order.push(curVid); if (order.length > 5) { var drop = order.shift(); if (drop !== curVid) delete store[drop]; } }
+      if (order.indexOf(curVid) < 0) { order.push(curVid); if (order.length > 5) { var drop = order.shift(); if (drop !== curVid) { delete store[drop]; evicted314[drop] = true; } } }
       refuse314 = null;
       // Round 9230 (w2): the lines this row keeps can still start after the video ends, and it said nothing about
       // them - the <track> row has named them since round 9225. The duration is the one the player is showing now.
@@ -92438,6 +92444,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
       var drop9230 = parse.dropped9229 || null, past9230 = window.__vpShapes9230 ? window.__vpShapes9230(cues, dur9230).past : 0;
       if (past9230) drop9230 = { past: past9230, back: (drop9230 && drop9230.back) || 0, zero: (drop9230 && drop9230.zero) || 0, blank: (drop9230 && drop9230.blank) || 0, noTime: (drop9230 && drop9230.noTime) || 0, badTime: (drop9230 && drop9230.badTime) || 0, trunc: !!(drop9230 && drop9230.trunc) };
       store[curVid] = { cues: cues, off: note9364 !== null ? 0 : subOffSaved314(), name: f.name.length > 40 ? f.name.slice(0, 37) + "…" : f.name, drop: drop9230 };
+      delete evicted314[curVid];
       if (window.__vpDropTrack9231) window.__vpDropTrack9231("Subtitles replaced by your own file.");
       // Round 9694 (w2): the same rule as round 9692 for the row above - a file picked while the person's own
       // subtitles are off kept turning them back on. The off choice is theirs; the row says below that the file
