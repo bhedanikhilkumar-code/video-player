@@ -2608,3 +2608,19 @@ same bytes twice.
 
 Checked after the cleanup rather than assumed: round 9724 (seven player-side settings), round 9729 (exit at end, both
 directions) and round 9730 (resume saved media links, with its control) all still pass.
+
+## A dead end worth recording: where a loaded caption's text is actually shown
+
+I tried to measure whether a caption that arrives as one 290-character line wraps instead of running off the card. It
+cannot be measured where I looked, and the reason is worth keeping:
+
+- `#subtitleEdit262` is a *transcript* card - a cue selector and a textarea over a transcript - not a view of the
+  subtitle file you loaded. It showed none of the loaded cue's text, and the paragraph I first measured (150 characters)
+  was the card's own description. A guard there would have been measuring the wrong element and passing for nothing.
+- The loaded cue's rendered text lives in `#subOv314`, the player overlay, and that overlay has no size in the harness's
+  default layout (it is mounted in the player frame and only has content while the frame is showing a cue). So the
+  layout question for a long line is still open, and the surface to answer it on is the overlay with the player frame
+  visible - not the transcript card.
+
+No test added, and the fixture I wrote for it is removed rather than left behind unused. The next attempt starts from
+`#subOv314` with the frame on screen.
