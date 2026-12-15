@@ -35,6 +35,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const en = await run('en');
   assert.ok(!en.hidden && en.titles.length === 7, 'the weekday card shows seven days, got ' + JSON.stringify(en));
   const withData = en.titles.filter((t) => !/No watching/.test(t));
+  console.log('weekday tooltips en: ' + withData.length + ' of ' + en.titles.length + ' cells -> ' + JSON.stringify(withData));
   assert.ok(withData.length >= 2, 'at least two weekdays carry watching, got ' + JSON.stringify(en.titles));
   withData.forEach((t) => {
     assert.match(t, /\(\d+ (day|days)\)$/, 'the tooltip names what the count counts, got "' + t + '"');
@@ -42,11 +43,15 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(withData.some((t) => /\(1 day\)/.test(t)), 'a weekday tracked once says "1 day", got ' + JSON.stringify(withData));
   assert.ok(withData.some((t) => /\(\d+ days\)/.test(t)), 'a weekday tracked many times says "days", got ' + JSON.stringify(withData));
   const hi = await run('hi');
-  hi.titles.filter((t) => !/कुछ नहीं देखा|कोई देखना नहीं/.test(t)).forEach((t) => {
+  const hiData = hi.titles.filter((t) => !/कुछ नहीं देखा|कोई देखना नहीं/.test(t));
+  console.log('weekday tooltips hi: ' + hiData.length + ' -> ' + JSON.stringify(hiData));
+  hiData.forEach((t) => {
     assert.match(t, /\(\d+ [^)]*\)$/, 'Hindi tooltip names its count, got "' + t + '"');
   });
   const gu = await run('gu');
-  gu.titles.filter((t) => !/કંઈ જોયું નથી|કોઈ જોવું નથી/.test(t)).forEach((t) => {
+  const guData = gu.titles.filter((t) => !/કંઈ જોયું નથી|કોઈ જોવું નથી/.test(t));
+  console.log('weekday tooltips gu: ' + guData.length + ' -> ' + JSON.stringify(guData));
+  guData.forEach((t) => {
     assert.match(t, /\(\d+ [^)]*\)$/, 'Gujarati tooltip names its count, got "' + t + '"');
   });
 });
