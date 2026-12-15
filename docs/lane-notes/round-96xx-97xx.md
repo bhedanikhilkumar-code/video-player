@@ -973,3 +973,20 @@ So the blind spot is not a shape that needs its own design: it is the same defec
 more card, and the fix is the same - give it a line and move the refusal into it. What would need designing is a rule that
 requires every card which can refuse to own a line; that rule would flag this one card today and would need a considered
 answer for cards that legitimately never speak. That question is with Main, not built here.
+
+## The rule, as Main stated it
+
+A card that can speak through a toast must own a line the check can see. Not every card - a card that only ever succeeds
+does not owe anyone a status line, and demanding one is how a rule collects exceptions and then gets ignored.
+
+The check is keyed on the toast, not on the card. The defect is never "this card has no line"; it is "this card can make a
+claim somewhere other than where the person is looking". So the rule is an equality over the toast set - every card that
+calls the toast function also has a line the check can see - the same shape as worker 4's disabled-reason ratchet, which is
+asserted as an equality rather than a ceiling.
+
+`activityCard` has neither a line nor a toast, and stays as it is: it cannot speak, so it owes nothing. If it ever gains a
+refusal it gains a line in the same round, and the equality will say so if it does not.
+
+`dustCard` is the one card the rule flags today, and it is real: "The queue is full at 50 videos. Remove some first." is a
+refusal a person needs and cannot keep, in a card that is a list and a button with nothing to say it. It gets a line first
+thing in the morning, and that is a round.
