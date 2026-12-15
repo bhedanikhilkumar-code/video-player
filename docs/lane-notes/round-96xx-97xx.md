@@ -955,3 +955,21 @@ Also measured for Main, not as a gate: with the app in each language and every c
 In hi and gu, 3 come back identical to the English - "YouTube", "BPM" and "RMS (dBFS)" - the same three the authority test
 allowlists. In en all 4969 are identical by definition, because English is the key. So the remainder is a deliberate list,
 not a hole.
+
+## The two literal counts, and the guard's blind spot - measured, not built
+
+Two numbers for the same scan are in this file's record: 4976 and 4969 `T()` literals. The 4969 is the later one and the one
+to trust: it is the count the authority test's filter produces now - a literal containing a Latin letter and longer than two
+characters, deduplicated - and the difference is the literals this week's edits changed or removed (six sentences moved
+into the global table and a handful of call sites rewritten around them). Neither number is a defect; the filter and the
+file moved.
+
+The guard's blind spot, measured rather than assumed: of 31 `mkCard` calls, 29 have a line the check can see (by name or by
+`role="status"`). One card has no recognised line and does answer in a toast - `dustCard`, line 42029, whose "The queue is
+full at 50 videos. Remove some first." is the only thing it says about a refusal, and whose markup is a `<ul>` and a button
+with no status line at all. One card, `activityCard`, has neither a line nor a toast.
+
+So the blind spot is not a shape that needs its own design: it is the same defect `profiles262` and `cloze262` had, in one
+more card, and the fix is the same - give it a line and move the refusal into it. What would need designing is a rule that
+requires every card which can refuse to own a line; that rule would flag this one card today and would need a considered
+answer for cards that legitimately never speak. That question is with Main, not built here.
