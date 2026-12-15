@@ -9,7 +9,8 @@
 // Usage:
 //   const media = require('./fake-media-url.cjs');
 //   await media.serve(p, 'https://media.example.test/clip.mp4', '/path/to/fixture.mp4');
-// Call it again after a reload: a new document starts with no routes.
+// Call it once: Playwright routes belong to the page, not the document, so they survive a reload. (Measured - the
+// earlier note here said the opposite and cost every test that trusted it an extra call.)
 const fs = require('node:fs');
 
 async function serve(page, url, filePath) {

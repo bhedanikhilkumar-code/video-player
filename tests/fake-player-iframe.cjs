@@ -13,7 +13,7 @@
 //
 // Usage:
 //   const fake = require('./fake-player-iframe.cjs');
-//   await fake.install(p);                     // before the app loads a link
+//   await fake.install(p);                     // once, before the app loads a link: routes survive reloads
 //   await fake.clear(p);
 //   const cmds = await fake.commands(p);       // [{ func, args }] in the order the app sent them
 //

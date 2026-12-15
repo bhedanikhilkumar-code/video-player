@@ -12,6 +12,9 @@ const fake = require('./fake-player-iframe.cjs');
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const link = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 
+  // Routes belong to the page, not the document, so one install covers every reload below.
+  await fake.install(p);
+
   const fullscreen = () => p.evaluate(() => !!document.fullscreenElement);
 
   const start = async (fsExitEnd) => {
@@ -23,7 +26,6 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     }, fsExitEnd);
     await p.reload();
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
-    await fake.install(p);
     await p.evaluate((url) => {
       const i = document.getElementById('linkInput');
       i.value = url;
