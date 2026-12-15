@@ -197,9 +197,11 @@ def main():
     ap.add_argument('--files', nargs='+', required=True)
     ap.add_argument('--patch', nargs='*', default=[])
     ap.add_argument('--delete', nargs='*', default=[])
-    ap.add_argument('--test', nargs='*', default=[],
+    ap.add_argument('--test', nargs='+', action='extend', default=[],
                     help="the round's own test(s), run with node before the commit; any failure refuses the landing. "
-                         "Required whenever --files names a tests/ path or a boot file")
+                         "Required whenever --files names a tests/ path or a boot file. Repeat the flag to name more "
+                         "than one: a second --test used to replace the first, so a landing could prove half of what "
+                         "it was asked to prove and still report success.")
     ap.add_argument('--repo-dir', default='.')
     ap.add_argument('--markers', default='scripts/land-markers.txt',
                     help='one "<path> <marker>" line per lane marker that must still be present in the tree after the '
@@ -301,6 +303,7 @@ def main():
     if needs and not args.test:
         stop(2, 'this landing changes %s, so it needs --test naming the test that proves the round (nothing was '
                 'committed)' % ', '.join(needs[:3]))
+    ran = []
     for t in args.test:
         if not os.path.exists(os.path.join(root, t)):
             stop(2, 'the test %r does not exist (nothing was committed)' % t)
@@ -311,7 +314,13 @@ def main():
         if run.returncode != 0:
             tail = (run.stdout + run.stderr).strip().splitlines()[-12:]
             stop(5, "the round's own test failed (exit %d), so nothing was committed. Its last lines:" % run.returncode, tail)
+        ran.append(t)
         print('land: %s passed' % t)
+    if ran:
+        print('land: %d test file(s) ran: %s' % (len(ran), ', '.join(ran)))
+        if len(ran) != len(args.test):
+            stop(5, 'only %d of the %d tests named on the command line ran, so this landing did not prove what it was '
+                    'asked to prove' % (len(ran), len(args.test)))
 
     tok = token()
 
