@@ -512,3 +512,11 @@ reference.test.cjs` makes the class impossible: it reads the references out of t
 scripts - and fails naming any reference with no file behind it. Proved both ways: with the image in the allowlist it
 passes over 12 paths; with the image removed it fails with
 `/assets/4-screenshot-desktop.png (attribute in index.html)`.
+
+### Any lane landing an app-file change needs `npm install` in its worktree
+
+The build strips comments with acorn, so `npm install` is now part of a landing rather than an optional setup step: the
+static check runs the build, the build needs acorn, and `--with-load` needs playwright. A worktree with no
+`node_modules` fails with a sentence that says so - the module, that it is a devDependency, and the command - and the
+build checks for the parser before it removes or writes anything, so a missing parser costs a message rather than a
+half-written `dist`. The gate prints the same sentence when it sees that failure.

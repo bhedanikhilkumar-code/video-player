@@ -5,6 +5,10 @@ import path from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 if (!/^\d+\.\d+\.\d+$/.test(pkg.version)) throw new Error('Use a stable semantic version');
+// Before anything is removed or written: the strip needs acorn, and a lane should read one sentence about `npm install`
+// rather than a half-written dist and a stack trace pointing at the stripper.
+const { stripJs, stripHtml, sourceMap, checkParser } = await import('./strip-script.mjs');
+checkParser();
 const out = path.join(root, 'dist', 'video-player');
 await rm(path.join(root, 'dist'), {recursive: true, force: true});
 await mkdir(out, {recursive: true});
@@ -38,7 +42,6 @@ for (const file of included) {
 // comment; the shipped copy does not. A file whose line numbers can shift carries a source map beside it, so a stack
 // trace from a user's browser still lands on the line a person would open here. index.html keeps its line numbers by
 // construction (its blocks are stripped in place), so it needs no map.
-const { stripJs, stripHtml, sourceMap } = await import('./strip-script.mjs');
 const stripped = [];
 for (const file of included) {
   const full = path.join(out, file);
