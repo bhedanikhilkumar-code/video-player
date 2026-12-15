@@ -16,8 +16,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     document.getElementById('statsTxtBtn').click();
     return window.__blobText;
   });
-  const lines = text.split('
-');
+  const lines = text.split('\n');
   assert.ok(lines.includes('Today: No watching'), 'a zero day reads "Today: No watching" like the card, got ' + JSON.stringify(lines.filter((l) => /^Today/.test(l))));
   const i = lines.indexOf('Last 7 days:');
   const week = lines.slice(i + 1, i + 8);
