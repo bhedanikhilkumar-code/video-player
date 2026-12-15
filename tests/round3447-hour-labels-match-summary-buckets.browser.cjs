@@ -21,4 +21,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const gu = await read('gu');
   assert.ok(gu[20].includes('સાંજે') && !gu[20].includes('રાત'), 'Gujarati 8 pm is evening, got "' + gu[20] + '"');
   assert.ok(gu[23].includes('રાતે'), 'Gujarati 11 pm is night, got "' + gu[23] + '"');
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS the hour labels follow the summary buckets in Gujarati: 8 pm reads "' + gu[20].trim()
+    + '", 11 pm reads "' + gu[23].trim() + '"');
 });
