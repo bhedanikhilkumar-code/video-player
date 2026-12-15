@@ -10302,7 +10302,33 @@
   function setMini(on) {
     if (miniActive === on) return;
     if (on) playerSlot.style.height = playerSlot.getBoundingClientRect().height + "px";
-    if (!playerDock.showPopover) return;
+    // Round 8746 (w6): this used to return right here on a browser without the Popover API - before miniActive and
+    // before both class toggles - so the mini player never appeared and nothing anywhere said a feature had been
+    // skipped. The dock's own styling does not need the top layer (#playerDock.is-mini is position:fixed with its
+    // z-index in plain CSS), so the same element, the same styling and the same class stand in. What the top layer
+    // buys is only the ability to rise above another top-layer element, so the fallback stays out of the way while a
+    // dialog is open rather than floating under it, and the next scroll after the dialog closes docks it.
+    if (!playerDock.showPopover) {
+      if (on && document.querySelector("dialog[open]")) { playerSlot.style.height = ""; return; }
+      // The player card carries a backdrop-filter, and a filter on an ancestor makes that ancestor the containing block
+      // for a fixed descendant - so a fixed dock inside it scrolls away with it (measured: the dock at y=-8278 while
+      // the page sat at 33166, off screen). The filter is lifted only while the dock is docked, where the card it
+      // belongs to is out of view by definition, and put back the moment the dock closes.
+      var card8746 = playerDock.closest ? playerDock.closest("#player") : null;
+      if (card8746) {
+        if (on) {
+          card8746._bd8746 = card8746.style.backdropFilter || "";
+          card8746._bw8746 = card8746.style.webkitBackdropFilter || "";
+          card8746.style.backdropFilter = "none"; card8746.style.webkitBackdropFilter = "none";
+        } else {
+          card8746.style.backdropFilter = card8746._bd8746 || "";
+          card8746.style.webkitBackdropFilter = card8746._bw8746 || "";
+        }
+      }
+      miniActive = on; playerDock.classList.toggle("is-mini", on); document.documentElement.classList.toggle("mini-on", on);
+      if (!on) playerSlot.style.height = "";
+      return;
+    }
     if (on) { playerDock.setAttribute("popover", "manual"); playerDock.showPopover(); }
     else { playerDock.hidePopover(); playerDock.removeAttribute("popover"); }
     miniActive = on; playerDock.classList.toggle("is-mini", on); document.documentElement.classList.toggle("mini-on", on);
