@@ -2192,6 +2192,10 @@ img.skel-img {
 .vp-pal-item{padding:10px 12px;border-radius:12px;cursor:pointer;font-size:0.9375rem;display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .vp-pal-item>span{flex:1 1 auto;min-width:0;}
 .vp-pal-item>span.vp-pal-pin{flex:0 0 auto;min-width:24px;}/* the pin is a fixed target, not the stretching label */
+/* Round 9118: a row whose control is off says so on its own line under the words, so the words a person searches for are
+   unchanged and the state is read before anyone presses Enter. */
+.vp-pal-item{flex-wrap:wrap;}
+.vp-pal-rowsub9118{flex:1 1 100%;order:3;font-size:0.75rem;line-height:1.3;color:var(--ink2,#666);margin-top:2px;}
 .vp-pal-pin{border:0;background:transparent;cursor:pointer;font-size:0.8125rem;line-height:1;padding:4px 6px;border-radius:8px;color:var(--ink2,#666);flex:0 0 auto;font-family:inherit;min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center;}
 .vp-pal-pin:hover{background:rgba(127,127,127,.22);}/* --soft sits within 1.1:1 of the card in both themes, so the hover chip was invisible */
 .vp-pal-item.is-act .vp-pal-pin{color:#fff;}
@@ -5278,6 +5282,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    "Subtitles (CC)": ["सबटाइटल (CC)", "સબટાઇટલ (CC)"],
    "A-B repeat loop": ["A-B रिपीट लूप", "A-B રિપીટ લૂપ"],
    "Sleep timer": ["स्लीप टाइमर", "સ્લીપ ટાઇમર"],
+   "Off right now": ["अभी बंद है", "હમણાં બંધ છે"],
    "Show the other {n} in {group}": ["{group} में बाकी {n} दिखाएं", "{group} માં બાકીના {n} બતાવો"],
    "{shown} of {total} match. Keep typing to narrow it.": ["{total} में से {shown} मिले. और लिखें तो सीमा छोटी होगी.", "{total} માંથી {shown} મળ્યા. વધુ લખો તો મર્યાદા નાની થશે."],
    "Sleep timer countdown on screen": ["स्लीप टाइमर उलटी गिनती स्क्रीन पर", "સ્લીપ ટાઇમર ઊલટી ગણતરી સ્ક્રીન પર"],
@@ -85718,6 +85723,35 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   "use strict";
   var T = window.T || function (s) { return s; };
   var ov = null, input = null, list = null, items = [], shown = [], act = 0, prevFocus = null, oldOverflow = "";
+  var offCache9118 = {};   // round 9118: one read of each row target's disabled state per open
+  // Round 9118: a row whose control is off looked exactly like one that works - measured with a file open, 108 rows, and
+  // the person only found out after picking one. The state is read once per row per open (the palette is rebuilt on every
+  // open, and this is a snapshot like the row list itself), and the sentence is the control's own reason when it has one:
+  // rounds 8429 and 8430 put those reasons on the control as a line with the "why" class, and this reads that line rather
+  // than inventing a second wording for the same state.
+  function offState9118(key) {
+    if (!key) return null;
+    if (offCache9118[key] !== undefined) return offCache9118[key];
+    var sel = key.indexOf("feat:") === 0 ? key.slice(5) : (key.indexOf("act:") === 0 ? "#" + key.slice(4) : null);
+    var res = null;
+    if (sel) {
+      // A plain "#id" goes through getElementById: it is a map lookup where querySelector parses a selector, and this runs
+      // for every row on screen on the first keystroke that shows it.
+      var el = null;
+      try { el = /^#[A-Za-z0-9_-]+$/.test(sel) ? document.getElementById(sel.slice(1)) : document.querySelector(sel); } catch (e) {}
+      if (el && ((el.disabled === true) || el.getAttribute("aria-disabled") === "true")) {
+        var why = "";
+        (el.getAttribute("aria-describedby") || "").split(/\s+/).forEach(function (id) {
+          if (!id || !/^why-/.test(id)) return;
+          var line = document.getElementById(id);
+          if (line && line.classList.contains("why")) why = (line.textContent || "").replace(/\s+/g, " ").trim();
+        });
+        res = { why: why };
+      }
+    }
+    offCache9118[key] = res || false;
+    return res;
+  }
 
   // Round 368 new 1: Recently used. An empty Search box used to open on the same long
   // A-Z list every time, so reaching the action you tap daily (theme, a section, a
@@ -88317,6 +88351,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     deduped8404.forEach(function (it9113) {
       it9113.foldLabel9113 = window.__vpFoldHi(it9113.label);
       it9113.foldKw9113 = it9113.kw ? window.__vpFoldHi(it9113.kw) : "";
+      // Round 9118: the disabled state is read here, once per open, for the same reason the folded text is: it is a
+      // property of the page at the moment the palette opened, and reading it per keystroke put a lookup on the typing
+      // path this lane just cleared.
+      it9113.off9118 = window.__vpOffState9118 ? window.__vpOffState9118(it9113.key) : null;
     });
     deduped8404.forEach(function (it) { if (it.key) catalogue8404[it.key] = 1; (it.altKeys || []).forEach(function (k) { catalogue8404[k] = 1; }); });
     return deduped8404;
@@ -88424,6 +88462,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     });
   }
 
+  window.__vpOffState9118 = offState9118;
   function render() {
     // Round 6009 fix (w2): Hindi and Gujarati are written with or without the chandrabindu and
     // the nukta - "आँकड़े" and "आंकड़े" are the same word to a reader - and the filter compared
@@ -88662,6 +88701,8 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       var sp = document.createElement("span");
       sp.textContent = it.label;
       d.appendChild(sp);
+      var off9118 = it.off9118 !== undefined ? it.off9118 : offState9118(it.key);
+      var offTxt9118 = off9118 ? (off9118.why || T("Off right now")) : "";
       if (it.key) {
         // The row is an option, and an option must not hold a focusable control (axe
         // nested-interactive). The pin is a pointer affordance on the row; the keyboard
@@ -88674,7 +88715,13 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         pb.title = T(pnon ? "Unpin this action" : "Pin this action");
         pb.addEventListener("click", function (e) { e.stopPropagation(); togglePin(it); });
         d.appendChild(pb);
-        d.setAttribute("aria-label", it.label + (pnon ? " - " + T("Pinned") : ""));
+        d.setAttribute("aria-label", it.label + (offTxt9118 ? " - " + offTxt9118 : "") + (pnon ? " - " + T("Pinned") : ""));
+      }
+      if (offTxt9118) {
+        var sub9118 = document.createElement("span");
+        sub9118.className = "vp-pal-rowsub9118";
+        sub9118.textContent = offTxt9118;
+        d.appendChild(sub9118);
       }
       d.addEventListener("click", function () { pick(i); });
       gwrap.appendChild(d);
