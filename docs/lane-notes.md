@@ -9,6 +9,7 @@ row to this table; do not append to another lane's file, and do not rewrite what
 
 | file | sections | what it holds |
 | --- | --- | --- |
+| [ci.md](lane-notes/ci.md) | 3 | The Actions queue and its API: why cancel accepts and does nothing, force-cancel, and why a concurrency group keyed on the ref was one group for every run. |
 | [w2.md](lane-notes/w2.md) | 70 | The captions, settings, shortcut-help and i18n lane. Everything whose branch names w2. |
 | [w7.md](lane-notes/w7.md) | new | The downloader, the download queue and its status line, and which note holds the line. |
 | [round-96xx-97xx.md](lane-notes/round-96xx-97xx.md) | 46 | The same captions lane, from before its branches were named w2/ - cue selects, cloze cards, the caption reader, the sheet. Frozen: append to w2.md. |
