@@ -295,3 +295,29 @@ untracked files between cases.
 
 Two things worth keeping from this pair of rounds: a fixture that returns what the code looks for cannot fail, and a
 gate that trusts an exit status cannot tell a proof from a stub. Both were green while the offline shell was gone.
+
+## Round 9158: a patch module that quotes a file can corrupt it
+
+Recorded here because the refusal rule above is this lane's, and this is the same rule one layer down: what the gate
+should have refused.
+
+round3444 landed on main with a syntax error (daf730c9, merge 75407495) and was repaired at 6c2a32bc (merge d6fcb9ba).
+The patch module carried the whole test file inside a Python string, so the one literal `\n` in `text.split('\n')`
+became a real newline and the test stopped parsing. Nothing on the merge path looked at the file that changed: the gate
+parses `index.html`, and the re-runs picked 3445 and 3450, not 3444.
+
+Three rules from it, all of them the same shape as the refusal rule:
+
+- Never embed a file's contents in a patch string. This lane's patch tool writes every changed file whole and
+  base64-encoded, so a `\n` inside a test cannot become a newline on the way through. A hand-written patch module that
+  quotes the file inline has no such protection, and the corruption is silent.
+- Run the file you edited last before committing, not its neighbours. The round re-ran the tests around 3444 and the
+  one that broke was the one nobody ran.
+- The gate parses the page, not the file being changed. Worker 6 is adding a `node --check` pass over every
+  `tests/*.cjs` and `tests/*.mjs` to the static gate, with a both-ways proof: plant a syntax error and the gate refuses
+  and names the file; remove it and the gate is green.
+
+And one about CI itself, since it changes what a green badge means: the Actions queue was collapsing every `ci.yml` run
+into one concurrency group, so no run had concluded success in seven days - cancelled runs with zero jobs, the pending
+slot replaced every few minutes (fixed at 64803382). Until a gate run concludes success in CI, a green badge is not
+evidence for anything landed; the local gate run and the guard are the evidence, and a report says so.
