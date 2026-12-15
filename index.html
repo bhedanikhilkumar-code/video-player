@@ -2725,7 +2725,16 @@ html.big-text #playerDock.is-mini #miniTime{font-size:0.875rem}
    carried this inset; the file player now matches it. */
 #lpViewWrap.lpMini447{position:fixed;top:auto;left:auto;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 32px));z-index:80;margin:0;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.33)}
 html.mini-left #lpViewWrap.lpMini447{right:auto;left:16px}
-@media(max-width:480px){#lpViewWrap.lpMini447{right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100vw - 16px))}html.mini-left #lpViewWrap.lpMini447{left:8px}}
+/* Round 8749 (w6): the file player's dock only ever read html.mini-left, which the snap path writes while a person
+   drags in the same session - a corner stored from a previous visit is applied at boot as html.mini-c-*, which this
+   dock did not read. Measured at 1280x1000 with the stored corner set to top-left and to bottom-left: the file dock at
+   left 904, the bottom-right corner, while the embedded player's dock went where it was asked. It reads the corner
+   classes now, at the same insets the embedded dock uses; mini-left stays as the fallback the snap path still writes. */
+html:is(.mini-c-tl,.mini-c-bl) #lpViewWrap.lpMini447{right:auto;left:16px}
+html:is(.mini-c-tl,.mini-c-tr) #lpViewWrap.lpMini447{top:calc(16px + env(safe-area-inset-top,0px));bottom:auto}
+@media(max-width:480px){#lpViewWrap.lpMini447{right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100vw - 16px))}html.mini-left #lpViewWrap.lpMini447{left:8px}
+  html:is(.mini-c-tl,.mini-c-bl) #lpViewWrap.lpMini447{left:8px}
+  html:is(.mini-c-tl,.mini-c-tr) #lpViewWrap.lpMini447{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto}}
 #lpViewWrap.lpMini447 #lpVideo{max-height:220px}
 .lpMiniBar447{display:flex;gap:6px;justify-content:flex-end;padding:6px;background:rgba(12,16,20,.82)}
 .lpMiniBar447 .chip{min-height:36px;color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
