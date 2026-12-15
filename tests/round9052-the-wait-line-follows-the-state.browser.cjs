@@ -52,7 +52,7 @@ assert.equal(await line(),CHOOSE,'a link with a row behind it keeps "Choose anot
 assert.equal(await card(),CHOOSE,'on the card too ('+await card()+')');
 // 4. the two new sentences are rows, with Hindi cut from the row they mirror, and every version of the line is
 // recognised where the bytes arriving take it back
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const html=require('./page-source.cjs')();
 [ADD,LAST].forEach(k=>{
   const row=html.split('\n').filter(l=>l.indexOf('"'+k+'": [')>=0);
   assert.equal(row.length,1,'the sentence is a row: '+k);

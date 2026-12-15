@@ -13,7 +13,7 @@ const path = require('node:path');
 const SAME_IN_EVERY_LANGUAGE = ['YouTube', 'BPM', 'RMS (dBFS)'];
 
 function literals() {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const src = require('./page-source.cjs')();
   const seen = new Set();
   const re = /\bT\(\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/g;
   let m;

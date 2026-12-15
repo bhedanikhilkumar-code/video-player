@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 require('./round538-harness.cjs')(async ({ p }) => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const src = require('./page-source.cjs')();
   assert.equal(src.includes('  try { toastBuild(); } catch (e) {}\n'), false,
     'no bare build of the note region in the parse - that call is the 1.7 s');
   assert.equal(src.includes('document.addEventListener("DOMContentLoaded", function () { try { toastBuild(); } catch (e) {} })'), true,

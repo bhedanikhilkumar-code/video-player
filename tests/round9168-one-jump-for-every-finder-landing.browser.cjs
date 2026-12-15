@@ -50,7 +50,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.ok(landed.inView, 'pressing "Try it" lands with the control in view (top ' + landed.top + ', height ' + landed.height + ', viewport ' + landed.viewport + ', scrollY ' + landed.scrollY + ')');
 
   // The drive above is the behaviour; these two say why the next copy cannot drift back to the old one.
-  const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const src = require('./page-source.cjs')();
   assert.equal((src.match(/window\.vpLandOn = function/g) || []).length, 1, 'the landing lives in one function');
   assert.equal((src.match(/window\.vpLandOn\(el,/g) || []).length, 4, 'every jump that flashes a control lands through it');
 

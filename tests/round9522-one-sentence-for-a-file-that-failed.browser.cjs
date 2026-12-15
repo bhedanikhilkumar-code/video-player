@@ -12,7 +12,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const SRC = require('./page-source.cjs')();
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot();

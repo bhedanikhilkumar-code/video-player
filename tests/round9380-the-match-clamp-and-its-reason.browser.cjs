@@ -36,7 +36,7 @@ require('./round538-harness.cjs')(async ({ p }) => {
   assert.ok(loud >= 0.38, 'but never below 0.4x - the clamp holds (' + loud + ')');
 
   // The argument lives with the numbers.
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const html = require('./page-source.cjs')();
   const i = html.indexOf('var want = 0.06 / r;');
   assert.ok(i > 0, 'the target is where the test expects it');
   const above = html.slice(Math.max(0, i - 1400), i);

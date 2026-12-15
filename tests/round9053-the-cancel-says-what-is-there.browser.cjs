@@ -51,7 +51,7 @@ await p.waitForTimeout(400);
 s=await st();
 assert.match(s.cardLine,/^Next media link in \d+s: /,'with a row behind it the card counts down instead ('+s.cardLine+')');
 // 4. the two sentences are rows, cut from the row they mirror, and one reader chooses between them and the original
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const html=require('./page-source.cjs')();
 [ADD,LAST].forEach(k=>{
   const row=html.split('\n').filter(l=>l.indexOf('"'+k+'": [')>=0);
   assert.equal(row.length,1,'the sentence is a row: '+k);

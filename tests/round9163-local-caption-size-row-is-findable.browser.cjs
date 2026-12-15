@@ -11,7 +11,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 const row = /\[\s*"Subtitle size for a local file"\s*,\s*"[^"]*"\s*,\s*"#lpSubSizes"\s*\]/.exec(src);
 assert.ok(row, 'the finder has a row that points at the local caption size row');
 assert.ok(/local file/i.test(row[0]), 'and its words say which of the three sizes it is: ' + row[0].slice(0, 120));

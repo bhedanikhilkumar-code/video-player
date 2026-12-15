@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vid = n => String(n).padStart(11, '0');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const src = require('./page-source.cjs')();
   assert.equal(src.includes('if (!window.__vpLibBootReady9349) { window.__vpLibBootPending9349 = true; return; }'), true,
     'a render asked for during boot is noted, not done');
   const flush = src.indexOf('window.__vpLibBootReady9349 = true;');

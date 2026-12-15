@@ -25,7 +25,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ALLOW = require('./finder-gaps-allow.cjs');
 
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 const selectors = Array.from(new Set(
   Array.from(src.matchAll(/\[\s*"[^"]{2,60}"\s*,\s*"[^"]{5,200}"\s*,\s*"(#[A-Za-z0-9_-]+)"\s*\]/g), (m) => m[1])
 ));

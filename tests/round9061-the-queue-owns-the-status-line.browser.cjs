@@ -11,7 +11,7 @@ const assert=require('node:assert/strict');
 // languages - the running line, the position, and the result.
 const API='https://vp-downloader.onrender.com';
 const root=path.resolve(__dirname,'..');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const html=require('./page-source.cjs')();
 function row(en,which){
   if(which==='en')return en;
   const m=html.match(new RegExp('"'+en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'":"?(?:\\s*)\\["([^"]*)", "([^"]*)"\\]'));

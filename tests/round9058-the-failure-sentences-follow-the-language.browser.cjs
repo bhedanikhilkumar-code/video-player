@@ -10,7 +10,7 @@ require('./round538-harness.cjs')(async({p,c,errors})=>{
 // Nothing here is false on main today: it is a pin, not a fix. What it protects is the next round that edits one of
 // these sentences and forgets the row.
 const root=path.resolve(__dirname,'..');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const html=require('./page-source.cjs')();
 function row(en, which){
   const m=html.match(new RegExp('"'+en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'": \\["([^"]*)", "([^"]*)"\\]'));
   assert.ok(m,'index.html has a translation row for: '+en);

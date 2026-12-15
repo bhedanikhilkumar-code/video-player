@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 
 const listMatch = src.match(/var VP_FS_IDS = \[([^\]]*)\];/);
 assert.ok(listMatch, 'the fullscreen surface list exists (var VP_FS_IDS)');

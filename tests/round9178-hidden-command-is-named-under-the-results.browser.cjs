@@ -46,7 +46,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // that command's word list: Simple mode hides a lot of rows, and a note about a command nobody named
   // would be noise on a screen that already has rows. That is one flag in the source, so it is checked
   // here rather than hunted for with a query that happens to miss.
-  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const src = require('./page-source.cjs')();
   assert.ok(/var note8405 = hiddenHit8405\(q, true\)/.test(src), 'the note matches the hidden command by name only');
 
   assert.deepEqual(errors, []);

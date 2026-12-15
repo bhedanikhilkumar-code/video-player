@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 
 // The keys the sheet can name: one character, an F-key, a modifier combination, or one of the named keys.
 const KEY = /^(?:.|F\d{1,2}|(?:Shift|Ctrl|Alt|Cmd)\s*\+\s*.+|Home|End|Insert|Space|Esc|Page Up|Page Down|Next end)$/;
