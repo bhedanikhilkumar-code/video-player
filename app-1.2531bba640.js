@@ -26275,10 +26275,17 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // thirty-row "earlier additions" fold. Round 3293 added a signature check for that, but the signature changes on
   // every announcement because the announcements ARE the change, so it never short-circuited. Measured on an idle
   // page at a 160px viewport: 710 rebuilds of those two lists in six seconds, and ~100-150 DOM mutations a second
-  // still running after 24s. The card lives inside the Help section, which ships collapsed (its body is
-  // display:none), so every one of those rebuilds was for something nobody could see.
-  // The render now skips while the card is not displayed and re-runs once when the section is opened: the flag is
-  // cleared by an observer on the section's own attributes, which is what the toggle changes.
+  // still running after 24s.
+  // Round 8454 (worker 4) correction: this comment used to say the card lives inside the Help section "which ships
+  // collapsed (its body is display:none)", so the rebuilds were for something nobody could see. That was wrong, and a
+  // lane read it as fact and nearly built a deferral round on it. Measured on a cold boot: #help carries no
+  // sec-collapsed class, the list is displayed with its ten rows, and the "earlier additions" fold is open with nine.
+  // The card is on screen at boot, so those rebuilds were work for something a person could see. What is true is
+  // narrower: the section can be collapsed by the person - the toggle adds sec-collapsed and section.sec-collapsed >
+  // .sec-body collapses its grid row - and while it is collapsed the card has no offsetParent.
+  // The render still skips while the card is not displayed and re-runs once when the section is opened: the flag is
+  // cleared by an observer on the section's own attributes, which is what the toggle changes. That part was right and
+  // is unchanged; only the reason it is needed was overstated.
   var wnewWatch8321 = null;
   function wnewArm8321() {
     var sec = $("help");
