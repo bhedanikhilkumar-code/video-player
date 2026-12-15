@@ -19829,12 +19829,21 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   (window.__relang = window.__relang || []).push(function () { try { renderStats(); } catch (e8741) {}
     setTimeout(function () { try { renderStats(); } catch (e8741b) {} }, 700);
     setTimeout(function () { try { renderStats(); } catch (e8741c) {} }, 1800);
-    // The empty-state sentence is the one line no other paint writes, so it is set here too if it is still in the
-    // old language once the pack has had its moment. Data lines stay with renderStats.
-    setTimeout(function () { try { var t8741 = document.getElementById("statsTotal"); if (!t8741) return; var lg8741 = prefs.lang;
-      if (lg8741 !== "hi" && lg8741 !== "gu") return; if (/[\u0900-\u097F\u0A80-\u0AFF]/.test(t8741.textContent || "")) return;
-      if ((t8741.textContent || "").indexOf("Nothing counted yet") === 0) t8741.textContent = T("Nothing counted yet. Watch a video and your stats appear here.");
-    } catch (e8741d) {} }, 2100); });
+    // Round 8742: one delayed shot at the total line is not enough - a switch can land while an earlier switch's shot
+    // is still to fire, and the shot then writes the previous language over the new one. So the sentence is watched
+    // over a few seconds instead, and it is recognised in any of the three languages from the table itself: if the
+    // line is the empty-state sentence in another language, it is written again in the current one.
+    var n8741 = 0, iv8741 = setInterval(function () { n8741++;
+      try { var t8741 = document.getElementById("statsTotal"); var lg8741 = prefs.lang;
+        if (t8741 && (lg8741 === "hi" || lg8741 === "gu")) {
+          var k8741 = "Nothing counted yet. Watch a video and your stats appear here.";
+          var row8741 = (typeof TR_MSG === "object" && TR_MSG[k8741]) || null;
+          var want8741 = T(k8741), cur8741 = t8741.textContent || "";
+          var same8741 = (cur8741 === k8741) || (row8741 && (cur8741 === row8741[0] || cur8741 === row8741[1]));
+          if (same8741 && cur8741 !== want8741) t8741.textContent = want8741;
+        }
+      } catch (e8741d) {}
+      if (n8741 >= 10) clearInterval(iv8741); }, 400); });
   statsPlaysPaint();
   // Round 9608: the videos that hold a whole second, asked in one place. The card's count, the
   // spreadsheet's video rows and the saved text file's total all ask this question, and each used to
