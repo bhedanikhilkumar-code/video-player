@@ -21620,7 +21620,28 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // at once through the storage event.
   function vpSnap467(o) { var b = {}; Object.keys(o).forEach(function (k) { b[k] = JSON.stringify(o[k]); }); return b; }
   function vpReadObj467(key) { try { var m = JSON.parse(localStorage.getItem(key) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
+  // Round 9403: every store routed through this helper (review reminders, tags, the weekly plan, the channel map, the
+  // per-channel speed, quality, volume and caption maps, lyrics and lyrics sync) had its damage absorbed silently: the
+  // read returns an empty object, the merge starts from that empty map, and the damaged bytes are replaced by the merged
+  // result. That is worse than a blind overwrite, because the rows that were there look as if they had never existed and
+  // nothing is said. Same rule as the place, library and moments stores: keep the raw bytes first, then merge, then say it
+  // once per store. A healthy store is untouched by this - the merge still adopts another tab's rows, which is the whole
+  // point of the merge.
+  var mergeCorruptSaid9403 = {};
   function vpMergeSave467(key, cur, base, cap) {
+    var rawM9403 = null;
+    try { rawM9403 = localStorage.getItem(key); } catch (eR9403) {}
+    var damagedM9403 = false;
+    if (rawM9403) {
+      var parsedM9403 = null;
+      try { parsedM9403 = JSON.parse(rawM9403); } catch (eP9403) { damagedM9403 = true; }
+      if (!damagedM9403 && (!parsedM9403 || typeof parsedM9403 !== "object" || Array.isArray(parsedM9403))) damagedM9403 = true;
+    }
+    if (damagedM9403) {
+      var copiedM9403 = false;
+      if (rawM9403.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + key, rawM9403); copiedM9403 = true; } catch (eC9403) {} }
+      if (!mergeCorruptSaid9403[key]) { mergeCorruptSaid9403[key] = true; try { if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389(key, copiedM9403); } catch (eN9403) {} }
+    }
     var latest = vpReadObj467(key);
     var keptRaw9324 = JSON.stringify(latest);
     Object.keys(cur).concat(Object.keys(base)).forEach(function (k) {
