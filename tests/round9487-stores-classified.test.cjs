@@ -38,6 +38,10 @@ const DEVICE_ONLY = {
 const CARRIED_AS = {
   'vp-prefs.v1': 'settings.prefs',
   'vp-queue-modes.v1': 'settings.queueModes',
+  // A copy of a store that could not be read, written by rounds 9388-9405 as vp-corrupt-<store>. Device-only on
+  // purpose: it is the bytes that broke, kept so a person can look at them or recover rows by hand, and restoring one
+  // onto another device would put the damaged value back over good data.
+  'vp-corrupt-': 'a copy of a store that could not be read, kept on this device for recovery and never restored',
   'vp-library.v1': 'queue, favourites, later and history',
   'vp-playlists.v1': 'playlists',
   'vp-notes.v1': 'notes',
