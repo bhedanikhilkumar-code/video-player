@@ -28,6 +28,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // Round 7633: the seven bars covered every weekday, and the five with no watching were labelled
   // "0 sec" in the tooltip and in the chart's own description - the wording rounds 3445, 3478, 3484
   // and 7632 removed from every other surface.
+  console.log('weekday chart en: aria "' + en.aria + '" | tooltips ' + JSON.stringify(en.titles) + ' | main "' + en.main + '"');
   assert.ok(!/0 sec/.test(en.aria), 'no weekday reads 0 sec in the description, got ' + JSON.stringify(en.aria));
   assert.ok(!en.titles.some((t) => /0 sec/.test(t)), 'nor in a bar tooltip, got ' + JSON.stringify(en.titles));
   assert.ok(/No watching/.test(en.aria), 'an empty weekday says No watching, got ' + JSON.stringify(en.aria));
@@ -35,6 +36,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   await seed('hi');
   const hi = await read();
+  console.log('weekday chart hi: aria "' + hi.aria + '" | tooltips ' + JSON.stringify(hi.titles));
   assert.ok(/\u0915\u0941\u091b \u0928\u0939\u0940\u0902 \u0926\u0947\u0916\u093e/.test(hi.aria), 'the Hindi chart says No watching, got ' + JSON.stringify(hi.aria));
   assert.ok(!/0 sec/.test(hi.aria), 'with no English units left, got ' + JSON.stringify(hi.aria));
 });
