@@ -64,3 +64,20 @@ A test that pins a sentence should also be honest about which part of it is the 
 exists to check that the daily average divides by the days the totals span; the day count and the date
 that follows it are both part of the sentence it reads, and asserting the whole sentence is stronger
 than asserting the number alone.
+
+## An expectation that is only true on a Saturday is a red that manufactures itself
+
+Round 7531 seeded "today, three days back, six days back" so that one day sat inside the calendar week and
+another outside it, and asserted the split a Friday produces: 30 min rolling against 20 for the week. On
+a Tuesday the same seed puts a different number of days inside the week, so it read red against an app
+that was right. Round 8508 did the same with three expectations in a row - "This week: 2 hr" is six days
+of a week, "same as last week (N days)" only carries a note when the comparison covers fewer weekdays
+than the week so far, and "100% more than last week" does not follow from ten equal days at all. Both
+were found by the lane snapshot, not by the suite, because the suite's red only appears on six days out
+of seven.
+
+The rule: a date-dependent expectation is the same class as a timeout ceiling that manufactures reds. It
+is not the app, and it is not even reliably a red - it is a test whose verdict depends on when it ran.
+Place the seed against the calendar (this week's Monday, today's weekday) and compute the expected
+figures from the same dates inside the test, so the case holds on every day of the week. If a fixed
+number is genuinely part of the point, pin the clock instead of the seed.

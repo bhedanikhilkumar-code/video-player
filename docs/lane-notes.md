@@ -13,11 +13,11 @@ row to this table; do not append to another lane's file, and do not rewrite what
 | [round-96xx-97xx.md](lane-notes/round-96xx-97xx.md) | 46 | The same captions lane, from before its branches were named w2/ - cue selects, cloze cards, the caption reader, the sheet. Frozen: append to w2.md. |
 | [w3.md](lane-notes/w3.md) | 14 | The storage lane: saves, the write order, what a refused write frees. |
 | [round-94xx-95xx.md](lane-notes/round-94xx-95xx.md) | 7 | Rounds whose branches named no lane: dead keys, formatters, an offer on the wrong surface. Frozen unless a round lands under that branch prefix again. |
-| [history.md](lane-notes/history.md) | 6 | Sections from branches that predate the per-lane naming, and one-rule / clean-sweep notes. Frozen. |
+| [history.md](lane-notes/history.md) | 7 | Sections from branches that predate the per-lane naming, and one-rule / clean-sweep notes. Frozen. |
 | [round-90xx-91xx.md](lane-notes/round-90xx-91xx.md) | 1 | The finder lane: the Search-everything box, its filter, sorting, match highlighting and rows. |
 | [w6.md](lane-notes/w6.md) | 1 | One section from the hang lane. |
 | [w8.md](lane-notes/w8.md) | 2 | Fetching main in this box, and measuring a surface after it has stopped moving. |
 
-147 sections in all. The split was made by blaming each heading, following it to the merge commit that brought it
+148 sections in all. The split was made by blaming each heading, following it to the merge commit that brought it
 in, and reading the branch name off that pull request - so a section sits in the file its own branch names, not in
 the file its subject suggests. `git log` on any moved section recovers the same answer.
