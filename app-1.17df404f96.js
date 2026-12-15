@@ -36693,7 +36693,6 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Remove selected": ["चुने हुए हटाएँ", "પસંદ કરેલા કાઢો"],
     "Favourites removed:": ["पसंदीदा हटाए:", "મનપસંદ કાઢ્યા:"],
     "Favourites restored": ["पसंदीदा वापस आए", "મનપસંદ પાછા આવ્યા"],
-    "History restored": ["हिस्ट्री वापस आई", "હિસ્ટ્રી પાછી આવી"],
     "Select all": ["सब चुनें", "બધા પસંદ કરો"],
     "Select none": ["कोई नहीं", "કોઈ નહીં"]
   });
