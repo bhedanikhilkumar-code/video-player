@@ -87,7 +87,7 @@ assert.ok(!LONE_LATIN.test('.m3u\u0AAE\u0ABE\u0A82'), 'a file extension beside a
 
 // 2. Every pair in the app.
 const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
-const html = fs.readFileSync(file, 'utf8');
+const html = require('./page-source.cjs')();
 const pairs = pairsOf(html);
 assert.ok(pairs.length > 10000, 'the tables were read (' + pairs.length + ' Hindi/Gujarati pairs)');
 

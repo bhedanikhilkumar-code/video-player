@@ -7,7 +7,7 @@
 const fs = require("fs");
 const path = require("path");
 const file = process.env.VP_TEST_HTML || path.join(__dirname, "..", "index.html");
-const src = fs.readFileSync(file, "utf8");
+const src = require('./page-source.cjs')();
 
 const rowRe = /"((?:[^"\\]|\\.){2,400})":\s*\[\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\]/g;
 const dec = (s) => { try { return JSON.parse('"' + s + '"'); } catch (e) { return null; } };

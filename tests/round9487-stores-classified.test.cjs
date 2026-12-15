@@ -48,7 +48,7 @@ const CARRIED_AS = {
 };
 
 const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
-const src = fs.readFileSync(file, 'utf8');
+const src = require('./page-source.cjs')();
 
 // Keys the source writes, resolving `var KEY = "vp-..."` names.
 const vars = {};

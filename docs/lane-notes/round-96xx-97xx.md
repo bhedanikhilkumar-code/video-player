@@ -1062,3 +1062,26 @@ before the extraction, which is how I know the move did not lose a card.
 
 The i18n authority test was already migrated by round 9351's guard (no test reads index.html directly) and uses
 `tests/page-source.cjs`; it was not affected.
+
+## Round 9784 - the audit that should have caught it, and the nineteen tests it was hiding
+
+Main asked why round9351's guard did not catch the card-toast check going vacuous. Two holes in its pattern:
+
+1. it required `fs.readFileSync` or `require('fs').readFileSync`, so a DESTRUCTURED `const { readFileSync } = require('node:fs')`
+   and a bare call slipped past;
+2. it required the filename inside the call, so a page path held in a variable -
+   `const file = path.join(root, 'index.html'); fs.readFileSync(file, 'utf8')` - was invisible.
+
+The card-toast check used the second shape, and `round8851` used the first: it went on scanning 122 of the page's 1494 chip
+handlers, asserting "none of them asks the element" about 8% of them.
+
+Widening the pattern found nineteen more, all reading the page through a variable and all now measuring a fraction of it:
+the translation-row and script-mix checks, the placeholder check, the shortcut-sheet and help-key checks, the hour-aware
+readouts. Seventeen were migrated to `tests/page-source.cjs` mechanically and every one of them still passes; two are local
+static servers that read every file to serve it, and they are allowlisted with that reason rather than migrated.
+
+The guard now names the file each reader is, so the next one to go vacuous is named rather than silently green. Verified by
+breaking: a scratch file with the old two-line shape is flagged, and removing it goes green.
+
+Also taken from Main: `git branch -f "$BR" HEAD` exits 128 when BR is the checked-out branch. The landing script uses
+`git update-ref "refs/heads/$BR" "$(git rev-parse HEAD)"` followed by an assertion, which is right in both shapes.
