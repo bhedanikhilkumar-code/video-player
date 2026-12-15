@@ -2571,3 +2571,11 @@ never having entered it.
 
 That leaves one item from main's list unmeasured: resume-saved-media-links, which is about saved links rather than
 files and needs the media-link surface.
+
+## The storage warning arrives late, and it lands on top of whatever came next
+
+The app's storage warning is not shown at the moment of the refusal: it is queued and appears about 900ms later, for six seconds. Round 9331's test found this the hard way. It refused one write, checked it, then lifted the refusal and did the same action again - and the second action's own note ("Tag deleted: alpha") was overwritten by the warning the first refusal had queued.
+
+The app is right to warn; the lesson is for the test. Do not read a toast straight after a refusal in the same page load, and do not expect a later note to stay on screen while a queued warning is still to come. Round 9331's test reloads between the refused half and the allowed half, so the note it asserts belongs to the action it just took.
+
+The same shape applies to any assertion about a toast: assert it from a record the page collects (round 9063b), or from a fresh page load, not from whatever happens to be on screen at the moment the test looks.

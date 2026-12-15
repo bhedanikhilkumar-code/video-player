@@ -39160,7 +39160,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         sel=nn;save();paint();
         toastUndo((merged?T('Tags merged:'):T('Tag renamed:'))+' '+oldName+' \u2192 '+nn,function(){Object.keys(tags).forEach(function(k){delete tags[k];});Object.keys(snap).forEach(function(k){tags[k]=snap[k];});sel=oldName;save();paint();},T('Tags restored'));
       });});
-    ab('Delete tag',function(){var name=sel,snap=JSON.parse(JSON.stringify(tags));Object.keys(tags).forEach(function(id){tags[id]=tags[id].filter(function(x){return x!==name;});if(!tags[id].length)delete tags[id];});sel=null;save();paint();toastUndo(T('Tag deleted:')+' '+name,function(){Object.keys(tags).forEach(function(k){delete tags[k];});Object.keys(snap).forEach(function(k){tags[k]=snap[k];});save();paint();},T('Tags restored'));});}
+    ab('Delete tag',function(){var name=sel,snap=JSON.parse(JSON.stringify(tags));Object.keys(tags).forEach(function(id){tags[id]=tags[id].filter(function(x){return x!==name;});if(!tags[id].length)delete tags[id];});sel=null;save();
+      // Round 9331: the note and its Undo appear only when the store no longer holds the tag. A refused write puts
+      // this store back to what the device holds, so the tag is still there - it stays selected and nothing is said.
+      var gone9331=Object.keys(tags).every(function(k){return tags[k].indexOf(name)<0;});
+      if(!gone9331)sel=name;
+      paint();
+      if(gone9331)toastUndo(T('Tag deleted:')+' '+name,function(){Object.keys(tags).forEach(function(k){delete tags[k];});Object.keys(snap).forEach(function(k){tags[k]=snap[k];});save();paint();},T('Tags restored'));});}
   $('tgAdd').addEventListener('click',function(){var id=$('tgVid').value,t=norm($('tgIn').value);if(!id){say(T('Pick a video first.'));return;}if(!t){say(T('Type a tag first.'));$('tgIn').focus();return;}
     var a=tags[id]||[];if(a.indexOf(t)>=0){say(T('Already has that tag.'));return;}if(a.length>=8){say(T('That video already has 8 tags.'));return;}if(!counts()[t]&&Object.keys(counts()).length>=40){say(T('You already use 40 different tags. Delete one first.'));return;}
     a.push(t);tags[id]=a;save();$('tgIn').value='';sel=t;paint();
