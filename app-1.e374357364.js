@@ -2943,6 +2943,7 @@
     var img = document.createElement("img"); img.alt = ""; img.loading = "lazy";
     thumbSet(img, item.id, "mqdefault.jpg");
     var span = document.createElement("span");
+    span.dir = "auto"; // Round 9212 (worker 8): a video title comes from the person, so its direction comes from the title.
     // Live row glow (round 177): the queue row of the video playing now leads with tiny
     // live equalizer bars in place of the plain play triangle - iPhone-Music style. The
     // bars dance while the video plays and freeze the moment it pauses, riding the
@@ -6977,9 +6978,29 @@
   // merged result), and a change from another tab is adopted here at once.
   function vmSnap466(o) { var b = {}; Object.keys(o).forEach(function (k) { b[k] = JSON.stringify(o[k]); }); return b; }
   var vmBase466 = vmSnap466(vmem);
+  var vmemCorruptSaid9404 = false;
   function vmRead466() { try { var m = JSON.parse(localStorage.getItem(VM_KEY) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
   function vmemSave() {
     try {
+      // Round 9404: this save read the store through vmRead466, which answers an empty object for a value it cannot
+      // parse, and then merged only the videos this tab changed into it. So a store another tab left truncated did not
+      // cost one video's memory - it cost every remembered video, because the merge started from nothing and wrote the
+      // one changed video back. Measured: two remembered videos, a truncated store, one volume change, and the store
+      // held only the changed video, with no copy and nothing said. Same rule as the rest of the seam: keep the bytes
+      // first, say it once, then merge.
+      var rawVm9404 = null;
+      try { rawVm9404 = localStorage.getItem(VM_KEY); } catch (eRv9404) {}
+      var vmDamaged9404 = false;
+      if (rawVm9404) {
+        var vmParsed9404 = null;
+        try { vmParsed9404 = JSON.parse(rawVm9404); } catch (ePv9404) { vmDamaged9404 = true; }
+        if (!vmDamaged9404 && (!vmParsed9404 || typeof vmParsed9404 !== "object" || Array.isArray(vmParsed9404))) vmDamaged9404 = true;
+      }
+      if (vmDamaged9404) {
+        var vmCopied9404 = false;
+        if (rawVm9404.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + VM_KEY, rawVm9404); vmCopied9404 = true; } catch (eCv9404) {} }
+        if (!vmemCorruptSaid9404) { vmemCorruptSaid9404 = true; try { if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389(VM_KEY, vmCopied9404); } catch (eNv9404) {} }
+      }
       var latest = vmRead466();
       Object.keys(vmem).concat(Object.keys(vmBase466)).forEach(function (id) {
         if (JSON.stringify(vmem[id]) === vmBase466[id]) return;
@@ -16753,7 +16774,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       var li = document.createElement("li"); li.className = "pl-item";
       li.dataset.playlistIndex = String(idx);
       var top = document.createElement("div"); top.className = "pl-top";
-      var nm = document.createElement("span"); nm.className = "pl-name"; nm.textContent = (pl.pinned === true ? "📌 " : "") + pl.name;
+      var nm = document.createElement("span"); nm.className = "pl-name"; nm.dir = "auto"; nm.textContent = (pl.pinned === true ? "📌 " : "") + pl.name;
       var ct = document.createElement("span"); ct.className = "pl-count"; ct.textContent = pl.items.length + " " + (pl.items.length === 1 ? T("video") : T("videos"));
       top.appendChild(nm); top.appendChild(ct);
       if (typeof pl.lastPlay === "number" && pl.lastPlay > 0) {
@@ -19802,6 +19823,18 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     toast(statsSortPlays ? T("Top videos now ordered by play count.") : T("Top videos ordered by watch time."));
   });
   (window.__relang = window.__relang || []).push(statsPlaysPaint);
+  // Round 8741: the panel's own paint was not on this list, so a language switch left the total line in the old
+  // language. renderStats writes the whole panel from T(); it is on the list now, and called again after the pack
+  // has had its moment, because it returns early while a language pack is still loading (8728).
+  (window.__relang = window.__relang || []).push(function () { try { renderStats(); } catch (e8741) {}
+    setTimeout(function () { try { renderStats(); } catch (e8741b) {} }, 700);
+    setTimeout(function () { try { renderStats(); } catch (e8741c) {} }, 1800);
+    // The empty-state sentence is the one line no other paint writes, so it is set here too if it is still in the
+    // old language once the pack has had its moment. Data lines stay with renderStats.
+    setTimeout(function () { try { var t8741 = document.getElementById("statsTotal"); if (!t8741) return; var lg8741 = prefs.lang;
+      if (lg8741 !== "hi" && lg8741 !== "gu") return; if (/[\u0900-\u097F\u0A80-\u0AFF]/.test(t8741.textContent || "")) return;
+      if ((t8741.textContent || "").indexOf("Nothing counted yet") === 0) t8741.textContent = T("Nothing counted yet. Watch a video and your stats appear here.");
+    } catch (e8741d) {} }, 2100); });
   statsPlaysPaint();
   // Round 9608: the videos that hold a whole second, asked in one place. The card's count, the
   // spreadsheet's video rows and the saved text file's total all ask this question, and each used to
@@ -63300,7 +63333,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       items.forEach(function (it) {
         var li = document.createElement("li"); li.className = "pl-item";
         var top = document.createElement("div"); top.className = "pl-top";
-        var nm = document.createElement("span"); nm.className = "pl-name"; nm.textContent = it.name; top.appendChild(nm);
+        var nm = document.createElement("span"); nm.className = "pl-name"; nm.dir = "auto"; nm.textContent = it.name; top.appendChild(nm);
         var sub = document.createElement("span"); sub.className = "rec-sub"; sub.textContent = it.sub; top.appendChild(sub);
         if (it.pct > 0) { var bar = document.createElement("span"); bar.className = "rec-bar"; var fill = document.createElement("span"); fill.className = "rec-fill"; fill.style.width = it.pct + "%"; bar.appendChild(fill); top.appendChild(bar); }
         var acts = document.createElement("div"); acts.className = "pl-acts";
