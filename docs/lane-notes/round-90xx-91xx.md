@@ -498,3 +498,17 @@ Of 1,835 unit tests run against a stripped tree, 1,703 pass and 132 fail. Every 
 comment markers (`page-source.cjs`, `// ... START`) and every one passes in the repository, where the markers are. They
 test the source, not the artifact: the browser suite guards the shipped bytes. Read the two numbers that way, or the
 sweep looks like a regression it is not.
+
+### The artifact now carries every file it advertises
+
+Switching the deploy to `dist/` would have 404'd the shared-link preview image: index.html's `og:image` points at
+`/assets/4-screenshot-desktop.png` and the allowlist had never carried `assets/`. The page would still have booted and
+played, so no boot test would have said anything - the same shape as a fixture that cannot fail, one layer out.
+
+`assets/4-screenshot-desktop.png` is a required file now, copied into its own directory, and it stays out of a visitor's
+path because only a crawler reads a meta tag (there is no preload for it). `tests/round9170-the-artifact-carries-every-
+reference.test.cjs` makes the class impossible: it reads the references out of the shipped files - attributes and
+`url()` in index.html, every path in the manifest, the worker's own SHELL list, and asset-shaped literals in the app
+scripts - and fails naming any reference with no file behind it. Proved both ways: with the image in the allowlist it
+passes over 12 paths; with the image removed it fails with
+`/assets/4-screenshot-desktop.png (attribute in index.html)`.
