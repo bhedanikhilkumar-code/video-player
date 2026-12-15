@@ -80,9 +80,18 @@ const server = http.createServer((req, res) => {
     const redone = await read();
     assert.equal(redone.end, '8', 'Ctrl+Shift+Z redoes it (saw ' + redone.end + ')');
 
+    // The hint offers two spellings of redo, so both are driven: after the redo the focus is on #exUndo830, which is
+    // enabled, so the chain keeps going without a click.
+    await p.keyboard.press('Control+z');
+    await p.waitForTimeout(600);
+    assert.equal((await read()).end, '5', 'a second Ctrl+Z undoes again');
+    await p.keyboard.press('Control+y');
+    await p.waitForTimeout(600);
+    assert.equal((await read()).end, '8', 'Ctrl+Y redoes it as well (saw ' + (await read()).end + ')');
+
     await context.close();
     console.log('PASS the excerpt editor undoes on Ctrl+Z: 0-5 -> 0-8 s, the key does nothing with the caret in the field, ' +
-      'and inside the card it undoes to ' + undone.end + ' and redoes to ' + redone.end + '.');
+      'and inside the card it undoes to ' + undone.end + ' and redoes to ' + redone.end + ', by Ctrl+Shift+Z and by Ctrl+Y.');
   } finally {
     await browser.close();
     server.close();
