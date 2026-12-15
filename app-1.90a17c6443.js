@@ -1265,7 +1265,11 @@
     "Type the line text before applying.": ["लागू करने से पहले पंक्ति का पाठ लिखें.", "લાગુ કરતાં પહેલાં પંક્તિનો પાઠ લખો."],
     "Your subtitle edits are not saved yet.": ["आपके सबटाइटल बदलाव अभी सेव नहीं हुए हैं.", "તમારા સબટાઈટલ ફેરફાર હજી સેવ થયા નથી."]
   });
-  function T(s) { var lg = prefs.lang; if (lg !== "hi" && lg !== "gu") return s; var row = (typeof TR_MSG !== "undefined") ? TR_MSG[s] : null; return row ? row[lg === "hi" ? 0 : 1] : s; }
+  /* Round 8728: a row in this table is a pair, ["हिंदी", "ગુજરાતી"], and this picks one of the two. The rows the
+     built app loads from a language pack are single strings, one per language, and indexing one of those returned its
+     first or second CHARACTER - so with a pack loaded the card printed "प: 35 मि" where it meant "दैनिक औसत: 35 मि".
+     A string row is already the answer. */
+  function T(s) { var lg = prefs.lang; if (lg !== "hi" && lg !== "gu") return s; var row = (typeof TR_MSG !== "undefined") ? TR_MSG[s] : null; if (!row) return s; if (typeof row === "string") return row; return row[lg === "hi" ? 0 : 1] || s; }
   // Round 9184 (w2): Hindi and Gujarati are written with or without the chandrabindu and the nukta -
   // the same word either way - and every finder in the app compares raw text. The palette and the
   // caption search each folded both sides; the shortcut sheet's finder did not, so one word found
@@ -19568,8 +19572,25 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function watchedIds() {
     return Object.keys(stats.videos).filter(function (id) { var v = stats.videos[id]; return Math.floor((v && v.secs) || 0) > 0; });
   }
+  /* Round 8728: on the built app the larger translation rows are not in this file - they arrive in a per-language
+     pack that only the language button, the first-run picker and __vpSetLangOnce ever asked for. A person who had
+     already picked Hindi booted into a card that read "Yesterday: 30 मि" and "Daily average: 35 मि · 3 days since
+     13 दिस॰ 2026": English words inside a Hindi sentence, right until they pressed the language button. The card asks
+     for the language it has stored, and paints once that answer is in, so it never shows English and corrects itself
+     a moment later. If the pack cannot be had at all it paints with what this file carries, which is where it
+     started. */
+  var vpLangWaiters8728 = [], vpLangGaveUp8728 = false;
+  function vpLangPackReady8728() {
+    var lg8728 = prefs.lang;
+    if (lg8728 !== "hi" && lg8728 !== "gu") return true;
+    return !!(window.__vpLangPacks && window.__vpLangPacks[lg8728]);
+  }
   function renderStats() {
     var total = $("statsTotal"); if (!total) return;
+    if (!vpLangGaveUp8728 && !vpLangPackReady8728()) {
+      if (vpLangWaiters8728.indexOf(renderStats) < 0) vpLangWaiters8728.push(renderStats);
+      return;
+    }
     var ids = Object.keys(stats.videos);
     // Round 9025: the count on this line and the "Most watched" list under it now use one rule - a
     // video with a whole second of watching, the rule rounds 3484, 3489, 7533, 8556 and 9003 already
@@ -23376,7 +23397,19 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     el.onerror = function () { cb(false); };
     document.head.appendChild(el);
   };
-  window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang === lg) return; window.__vpNeedLang(lg, function (ok) { if (!ok) return; prefs.lang = lg; savePrefs(); applyLang(true); }); };
+  /* Round 8728: the stored language is asked for once, at boot, before the cards that print its words paint. The three
+   existing callers all need a press; a returning reader needs none. */
+(function vpLangAskAtBoot8728() {
+var lg8728 = prefs.lang;
+if (lg8728 !== "hi" && lg8728 !== "gu") return;
+window.__vpNeedLang(lg8728, function (ok8728) {
+if (!ok8728 || !vpLangPackReady8728()) vpLangGaveUp8728 = true;
+else { try { if (window.__vpApplyLang) window.__vpApplyLang(true); } catch (e8728) {} }
+var q8728 = vpLangWaiters8728.splice(0);
+for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } catch (e8728b) {} }
+});
+})();
+window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang === lg) return; window.__vpNeedLang(lg, function (ok) { if (!ok) return; prefs.lang = lg; savePrefs(); applyLang(true); }); };
 
   // Continue watching: every video with a saved position, with progress, not just the last one.
   // Round 452 new 1 strings (Start over / Queue on each row) live here so T() finds
