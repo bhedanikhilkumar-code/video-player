@@ -40129,10 +40129,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var KEY = "vp-nowplaying.v1", myTab = String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8);
     chk.checked = prefs.crossPause === true;
     chk.addEventListener("change", function () { prefs.crossPause = chk.checked; savePrefs(); });
-    (window.__relang = window.__relang || []).push(function () {
+    // Round 8735: this label was painted only from a __relang callback, and the callback is pushed here - after the
+    // boot's language pass has already run - so on a page loaded in Hindi or Gujarati the label kept the English text
+    // the page shipped with, while the checkbox directly above it read in the reader's language. The painter is named
+    // and called once now, and stays on the list for every later language switch.
+    function paintCross8735() {
       var t = $("crossPauseT"); if (t) t.textContent = T("Pause when another tab plays");
       chk.setAttribute("aria-label", T("Pause this tab when another tab or the installed app starts a video."));
-    });
+    }
+    (window.__relang = window.__relang || []).push(paintCross8735);
+    paintCross8735();
     function announce() {
       try { localStorage.setItem(KEY, JSON.stringify({ tab: myTab, ts: Date.now() })); } catch (e) {}
     }
