@@ -102,7 +102,9 @@ const CASES = [
   // The real files: every one parses after stripping, and the shipped page keeps its line count so a stack trace in
   // index.html still lands on the same line.
   const root = path.join(__dirname, '..');
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  // Round 8745 (w6): the page is read as a browser assembles it - index.html with the script the page loads inlined
+  // where it loads it - so this check still measures the shipped page once the script moves out of index.html.
+  const html = require('./page-source.cjs')();
   const strippedHtml = strip.stripHtml(html, 'index.html');
   assert.equal(strippedHtml.code.split('\n').length, html.split('\n').length, 'index.html keeps its line count');
   assert.ok(strippedHtml.code.length < html.length, 'index.html loses bytes');

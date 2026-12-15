@@ -16,7 +16,11 @@ const path = require('node:path');
 // __dirname or path.join and reads it is a source reader, unless it also starts a server - the browser harnesses read
 // the page to serve it, not to assert on it.
 // prepush-check.test.cjs writes its own temp index.html to exercise the gate itself, so it reads a file it made, not the app.
-const ALLOWED = ['tests/page-source.cjs', 'scripts/vp-relink.cjs', 'scripts/extract-inline.cjs', 'scripts/check-card-toasts.cjs', 'tests/prepush-check.test.cjs'];
+// Round 8745 (w6): tests/round9170 reads the packaged artifact at dist/video-player/index.html, which is the shipped
+// page and not the source page this guard is about - page-source.cjs cannot stand in for it, because what that test
+// asserts is that the packaged copy carries every reference. It is named here with its reason instead of being left as
+// an offender, and every other source reader still has to go through the helper.
+const ALLOWED = ['tests/page-source.cjs', 'scripts/vp-relink.cjs', 'scripts/extract-inline.cjs', 'scripts/check-card-toasts.cjs', 'tests/prepush-check.test.cjs', 'tests/round9170-the-artifact-carries-every-reference.test.cjs'];
 const root = path.join(__dirname, '..');
 const files = []
   .concat(fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.cjs')).map(f => 'tests/' + f))
