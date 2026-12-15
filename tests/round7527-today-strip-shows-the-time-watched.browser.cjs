@@ -22,6 +22,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // min" on the strip and "30 min / 15 min" on the card. That is the capped figure round 3420 took off
   // the card. The strip shows the time actually watched now.
   const over = await run(1800);
+  console.log('1800 s: card "' + over.card + '" | strip "' + over.strip + '"');
   // The card and the strip both label this line "Today's goal" (index.html:24545 and :31736); this
   // test said "Today:", which no goal line has said since it took its own label.
   assert.match(over.card, /Today's goal: 30 min \/ 15 min/, 'sanity: the card shows the time watched, got ' + JSON.stringify(over.card));
@@ -31,12 +32,15 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // 950 s floors to 15 min against a 15 min goal (round 9043), so the line reads 15 min of 15 and says
   // reached; it used to print 16 min, which is what rounding gave.
   const aBitOver = await run(950);
+  console.log('950 s strip: "' + aBitOver.strip + '"');
   assert.match(aBitOver.strip, /Today's goal: 15 min \/ 15 min/, 'got ' + JSON.stringify(aBitOver.strip));
 
   // At and under the goal nothing changes.
   const exact = await run(900);
+  console.log('900 s strip: "' + exact.strip + '"');
   assert.match(exact.strip, /Today's goal: 15 min \/ 15 min \(100%\)/, 'got ' + JSON.stringify(exact.strip));
   const under = await run(600);
+  console.log('600 s strip: "' + under.strip + '"');
   // 600 s of a 900 s goal is 66.7%, and the share floors (round 8528), so the line reads 66%.
   assert.match(under.strip, /Today's goal: 10 min \/ 15 min \(66%\)/, 'got ' + JSON.stringify(under.strip));
   assert.doesNotMatch(under.strip, /Goal reached!/, 'got ' + JSON.stringify(under.strip));
