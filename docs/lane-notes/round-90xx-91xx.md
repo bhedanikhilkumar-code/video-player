@@ -1379,3 +1379,16 @@ own integrity is a different instrument's job - the scan in 9211, plus the fallb
 Test: `tests/round9213-two-number-sentences-keep-both-numbers.browser.cjs`. Not measured: whether the fallback is silent
 anywhere a person would notice (a translated screen with one English sentence in it), and the same guard for keys with
 three placeholders.
+
+## 9214. There is no sort on the queue, so "sort plus filter" is not a state that exists
+
+9212 named one gap: the queue filter and the library search with a sort chip applied. Measured, and the gap is not a gap.
+
+The only chip matching "Sort" near the library work is labelled "Sort A to Z" and lives in the card `lp-cc-m` - not the
+queue. Clicking it on a deliberately out-of-order queue (Gamma one, Alpha one, Beta two, Alpha two, Beta one) left the rows
+in exactly that order, which is right: a queue's order is the order the person set, and re-sorting it would silently change
+what plays next. So there is no sort state to combine with the two filters, and 9212's four measured states are the whole
+of that interaction.
+
+Test: none - there is nothing to pin that 9212 does not already pin. What would need its own round is the card `lp-cc-m`'s
+own sort chip, which is a different list and a different promise.
