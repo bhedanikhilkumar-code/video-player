@@ -92593,7 +92593,11 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     var en = entry(); if (!en) { window.toastFail9064(T("Load a subtitle file first.")); return; }
     var next = Math.max(-60, Math.min(60, Math.round((en.off + d) * 10) / 10));
     if (next === en.off) { toast(T("The subtitle timing is already at its limit.") + " (" + en.off.toFixed(1) + " s)"); return; }
-    en.off = next; paint(); subOffKeep314(en.off); repaint314();
+    // Round 9757 (w2): paint() only rewrites this row's line when the sentence is missing or belongs to another
+    // video, so a nudge left the row describing the file as it was before the shift - "Subtitles loaded: x.srt (3
+    // lines)" with no shift on it - until the reader reselected the video. The reset chip below already clears that
+    // cache; the two nudge chips do the same now, so the row's shift note is never older than the shift.
+    en.off = next; msg.dataset.for = ""; paint(); subOffKeep314(en.off); repaint314();
     if (window.__vpSubSyncApplyFrom314) window.__vpSubSyncApplyFrom314(en.off);
     // Round 8151 fix (w2): a shift far enough earlier takes cues out of the video entirely, and the sync
     // row beside this one says how many ("Cues removed before the start: 3") while this row's toast said
