@@ -242,6 +242,17 @@ window.vpReducedMotion = function () {
   @supports (color: color-mix(in srgb, red 10%, black)) {
     :root:not([data-theme="dark"]):not([data-theme="midnight"]) .chip.active { color: color-mix(in srgb, var(--teal) 58%, #000); }
   }
+  /* Round 8461: two states answered the pointer with motion only. A switched-on chip had no hover feedback - its border
+     is the accent at rest, so the hover border rule changed nothing - and a .btn's hover was a 1px lift, which a reader
+     with reduced motion on never sees. Both now draw a line instead of moving: the switched-on chip thickens its ring to
+     3px in its own text colour (the accent is only 2.72:1 on its tinted pill in the dark theme, which is why the pressed
+     state uses currentColor too), and the .btn gets a light inset ring on top of the drop shadow it already had, so the
+     lift stays as the extra it always was.
+     Both rules step aside while the control is being pressed (:not(:active)), so the pressed ring from round 8460 is
+     still the state a press shows - the chip rule carries !important because the chips in #fxRow run an infinite glow
+     animation that paints its own box-shadow, and a normal declaration loses to a running animation. */
+  html .chip.active:hover:not(:active) { box-shadow: inset 0 0 0 3px currentColor !important; }
+  html .btn:hover:not(:active) { box-shadow: inset 0 0 0 2px rgba(255,255,255,.9), 0 9px 26px rgba(38,131,113,.35); }
   /* Round 8459: the pressed ring was the app's only press signal that was not a transform, and it lived inside
      @media (prefers-reduced-motion: no-preference) and behind html:not(.low-fx). A reader whose system asks for less
      motion therefore got no press feedback at all - that branch does not apply, and the transform is stripped by the
