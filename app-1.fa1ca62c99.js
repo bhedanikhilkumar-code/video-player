@@ -1843,6 +1843,12 @@
   // later note was fine because it reused the container. Building it empty at load is what makes that true for
   // the first note too, and it cannot be undone by a later round making the note synchronous.
   function toastBuild() {
+      // Round 9385: a second call built a second note element with the same id, and the first one stayed on screen
+      // showing the previous sentence while every later note painted into the new one - so the line read one note's
+      // words with another note's life, and a note queued behind it never got its turn. Measured: two #vpToast in
+      // BODY at the moment the resume note painted, the visible one holding the badge's words. One id, one element.
+      var stale9385 = document.getElementById("vpToast");
+      if (stale9385 && stale9385.parentNode) { try { stale9385.parentNode.removeChild(stale9385); } catch (e) {} }
       toastEl = document.createElement("div");
       toastEl.id = "vpToast";
       toastEl.setAttribute("role", "status");
@@ -1924,6 +1930,13 @@
       while (toastQueue9263.length > TOAST_CAP9263) toastDropOldest9263();
       return;
     }
+    // Round 9385: a note that takes the line at once used to drop whatever was on it, so a sentence someone had
+    // not read yet was gone - measured, the note raised a moment before the resume note was never seen again. It
+    // goes back in the queue now, the way a failure note hands back what it displaces.
+    if (now && toastEl && toastEl.classList.contains("show") && toastMsg9263 && toastMsg9263 !== String(msg)) {
+      toastQueue9263.push({ msg: toastMsg9263, ms: 2600, keep: false, kind: "" });
+      while (toastQueue9263.length > TOAST_CAP9263) toastDropOldest9263();
+    }
     toastPaint9263(msg, ms, keep, kind);
   }
   function toastNext9263() {
@@ -1932,7 +1945,7 @@
     toastPaint9263(n.msg, n.ms, n.keep, n.kind);
     if (n.after) { try { n.after(); } catch (e) {} }
   }
-  var toastKind9263 = "", toastHasUndo9263 = false;
+  var toastKind9263 = "", toastHasUndo9263 = false, toastMsg9263 = "";
   var paintedAt9263 = 0;
   // Round 9062 (w7): the note a pick cut, put back once the answer has had the line. It comes back only
   // when nothing else has taken the line or is waiting for it, so a restore never jumps a queue.
@@ -1963,6 +1976,8 @@
     toastTimer = setTimeout(hideToast3449, backMs9062);
   }
   function toastPaint9263(msg, ms, keep, kind) {
+    try { window.__p9385 = window.__p9385 || []; } catch (e) {}
+
     if (!msg) return;
     toastKind9263 = kind || "";
     // Round 3332: the toast is fixed to the bottom edge, which is exactly where the
@@ -2001,7 +2016,9 @@
     var text3391 = document.createElement("span");
     text3391.className = "vp-toast-text3391";
     text3391.textContent = msg;
+    toastMsg9263 = String(msg);
     toastEl.replaceChildren(text3391);
+    try { window.__p9385.push({ k: 'TEXTSET2', at: Math.round(performance.now()), msg: String(msg).slice(0,30), all: Array.prototype.map.call(document.querySelectorAll('#vpToast'), function (n) { return { parent: n.parentNode ? (n.parentNode.id || n.parentNode.tagName) : 'none', cls: n.className, txt: (n.textContent || '').slice(0,30), same: n === toastEl }; }) }); } catch (e) {}
     toastEl._undo = null;
     carry.forEach(function (cb) { toastEl.appendChild(cb); });
     toastHasUndo9263 = false;
@@ -2026,6 +2043,12 @@
     clearTimeout(toastTimer);
     var showMs = ms || 2200;
     if (carry.length && showMs < 6000) showMs = 6000;
+    // Round 9385: the life of a note is set here, by the same call that sets its words. It used to be set by the
+    // wrapper around this function, so a note that reached the line through the queue - which calls this paint
+    // directly - kept the previous note's drain duration while showing its own sentence. Measured: a badge note's
+    // words with the resume note's ten-second bar, and the badge's own four seconds never applied.
+    if (toastEl.querySelector && toastEl.querySelector('.vp-undo') && showMs < 6000) showMs = 6000;
+    try { toastEl.style.setProperty('--tms', showMs + 'ms'); } catch (e) {}
     toastTimer = setTimeout(hideToast3449, showMs);
     // Round 3492 (worker 4): the note closes on a plain timer, and a note that carries Undo is the one
     // case where the user has to reach it. A keyboard user who tabbed onto Undo, or onto the note's own
@@ -2201,13 +2224,9 @@
     if (!msg) return;
     // Round 9281 (w2): this wrapper had two parameters, so the third one a caller passed - the note's kind - was
     // dropped here and the queue never saw it. It forwards opts now.
+    // Round 9385: this wrapper used to set the drain duration and restart the bar, so a note that took the line
+    // through the queue was painted with its own words and the previous note's life. The paint owns both now.
     toastPlain(msg, ms, opts);
-    var el = document.getElementById("vpToast");
-    if (!el || !el.style) return;
-    var showMs = ms || 2200;
-    if (el.querySelector && el.querySelector(".vp-undo") && showMs < 6000) showMs = 6000;
-    el.style.setProperty("--tms", showMs + "ms");
-    el.classList.remove("vp-drain"); void el.offsetWidth; el.classList.add("vp-drain");
   };
 
   // New badge shine (round 173): the little New badges in the What's new card
