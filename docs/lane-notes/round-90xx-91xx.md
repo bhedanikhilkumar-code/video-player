@@ -717,3 +717,25 @@ crossing" on Alpha):
 The lesson is the one this lane keeps relearning from a new side: a probe that looks for one spelling of a feature and
 finds nothing has not shown the feature is absent. Before recording a gap, read what the app actually emits - here, the
 class name in the renderer - rather than what the word for it suggests.
+## Round 9179 - a guard for the search's marking, and the rule the last two mistakes earned
+
+The marking exists (rounds 5558/5559); what did not exist was anything that would notice if it stopped being safe. So
+`tests/round9179-the-search-marks-the-word-that-matched.browser.cjs` seeds a library and drives the real search box:
+
+- a title match marks the run inside the title and adds no note line;
+- a note-only match (Include notes on) adds the "Note: ..." line, marks the run inside that line, and leaves the title
+  unmarked - the mark has to be in the field that matched, not everywhere;
+- a query of `<img` and then `onerror` is marked as the literal text it is, creates no image or script inside the title
+  or the note line, and runs nothing (`window.__ran` stays undefined).
+
+It was shown red against a swapped painter rather than only green against the real one: replacing `sp.textContent =
+text.slice(...)` with `sp.innerHTML = text.slice(...)` in `libHlPaint5558` turns the markup query into an element and the
+test fails on "the query is marked as the literal text it is". A guard that only checked the happy path would have
+survived that swap, which is the whole point of the exercise.
+
+The rule, written down because the same lesson has now cost two probes in one evening:
+
+**Before reporting a feature absent, read what the renderer actually emits and search for that.** "I looked for one
+spelling of it and found nothing" is no evidence at all. The two mistakes: a probe that looked for `<mark>` and `<b>`
+while the app paints `<span class="lshl5558">`, and a seed that used `name` and a 12-character id where the loader wants
+`title` and an 11-character id - both reported a feature missing when the measurement, not the app, was broken.
