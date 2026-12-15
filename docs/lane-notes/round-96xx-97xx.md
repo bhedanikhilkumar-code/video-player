@@ -715,3 +715,20 @@ save" while saving anyway would fail. Proved red by putting the removal toast ba
 carries an Undo chip. An undo has to live where a person can reach it for a few seconds, and a status line cannot offer
 that. So the gate check exempts undo toasts: the rule is "a card that owns a status line must not answer there *and*
 somewhere that vanishes", not "no toasts anywhere".
+
+## Round 9766: batch three - the transcript reader's seek refusal, and the seek
+
+The reader's "local" target needs a matching file open. Without one, tapping a line refused in a toast and returned false,
+so nothing was seeked - two claims in one press, which is why this test checks both.
+
+The card already owned a status line for this: `#trNotice261` sits in its markup and nothing had ever written to it. The
+refusal goes there, and every seek clears the note first, so a note from a refused seek cannot sit under a seek that
+worked. That second half was a real defect in my own first version: the note was only cleared inside the local branch, so
+after a refusal, switching to a link and seeking left "Load the matching video first." under a seek that had just worked.
+
+`round9766-the-transcript-seek-refusal-and-the-seek` asserts the sentence and the action in both directions: the refusal
+shows and sends no player command, a working seek sends `seekTo` and `playVideo` and leaves no note. Proved red twice -
+once by putting the toast back ("the refusal is shown in the card"), once by removing the top-level clear ("the note from
+the refused seek is gone once a seek works").
+
+That is all three batches done. Next: the gate check in `scripts/prepush-check.sh`.
