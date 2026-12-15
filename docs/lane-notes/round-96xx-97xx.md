@@ -848,3 +848,23 @@ landed: all twelve came back unchanged.
 
 The whole page was also read at 320 px in Hindi for overflow after the change; the only overflowing elements are the paste
 placeholder and the section body, both of which overflowed before this round.
+
+## Round 9773 - the coverage audit can see a block with two placeholders in a key
+
+Main's point, and it is the same lesson as the parser: a checker's own shape is the limit of what it can see. The audit
+read `Object.assign(TR_MSG, {...})` and `vpTrAdd({...})` with `\{(?:[^{}]|\{[^{}]*\})*?\}`, which stops at the second brace
+inside a key - so a block whose keys carry two placeholders, like `{n}` and `{cap}`, was invisible. Round 9772's first
+version wrote its rows exactly that way and the gate named six keys "missing" that were in the file.
+
+The literal is found by brace matching now, with strings and comments skipped. Comments matter more than they look: this
+file's comments carry braces and apostrophes, and a scanner that ignores them ends the literal in the wrong place and drops
+every row inside it - measured while fixing this, when a first attempt without comment skipping reported 118 keys missing
+that were in the file.
+
+Proved with a scratch file: one row moved into a two-placeholder `Object.assign` block fails the old audit and passes the
+new one, and the row inside it is read.
+
+Still open from the same conversation, next: six of round 9772's twelve keys already have a module row with different
+words, so there are two wordings for one key and the later assignment wins. The audit's one-row-per-key scan does not see
+bracket rows at all, which is why it did not catch it. That, and the app-level test that answers Main's first point - that
+the audit can say covered while the app says English - are the next round.
