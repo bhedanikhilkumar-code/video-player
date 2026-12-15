@@ -1396,6 +1396,10 @@
           else {
             var line = document.getElementById(ref);
             var want = T(said);
+            // Round 8738: this branch paints a sentence the guard could not see - only the branch above registered
+            // its sentence, so a line written for a control that already had an aria-describedby was invisible to
+            // __vpWhyMissingRows() and shipped in English. Register it here too, then the guard names it.
+            if (said && (window.__vpWhyUsed = window.__vpWhyUsed || []).indexOf(said) < 0) window.__vpWhyUsed.push(said);
             if (line && line.classList.contains("why") && (line.textContent || "") !== want) line.textContent = want;
           }
         } else if (/^why-/.test(c.getAttribute("aria-describedby") || "")) {
@@ -2467,7 +2471,31 @@
     "Type your lyrics first.": ["पहले गीत के बोल लिखें.", "પહેલા ગીતના શબ્દો લખો."],
     // Round 8409: the notes card names the box that makes its own reason go away.
     "Type your note first.": ["पहले अपना नोट लिखें.", "પહેલા તમારી નોંધ લખો."],
-    "This is the last file in the list.": ["यह सूची की आख़िरी फ़ाइल है.", "આ યાદીની છેલ્લી ફાઇલ છે."]
+    "This is the last file in the list.": ["यह सूची की आख़िरी फ़ाइल है.", "આ યાદીની છેલ્લી ફાઇલ છે."],
+    // Round 8738: the dock panels' reason lines were the half of this table that never existed - the helper
+    // writes them, the guard can name them, and nothing had ever asked which ones were missing, so fifteen
+    // sentences read in English inside otherwise Hindi and Gujarati panels, and a language switch could not fix
+    // them because T() had no row to find. Measured on the dock with the video mounted and on a bare load.
+    "Jump somewhere in the video first.": ["पहले वीडियो में कहीं जाएं.", "પહેલા વિડિયોમાં ક્યાંય જાઓ."],
+    "Load a YouTube video first - its channel is not known yet.": ["पहले एक YouTube वीडियो चलाएं - इसका चैनल अभी पता नहीं है.", "પહેલા એક YouTube વિડિયો ચલાવો - એનો ચેનલ હજી ખબર નથી."],
+    "Start the stopwatch first.": ["पहले स्टॉपवॉच शुरू करें.", "પહેલા સ્ટૉપવૉચ શરૂ કરો."],
+    "Start the timer first.": ["पहले टाइमर शुरू करें.", "પહેલા ટાઇમર શરૂ કરો."],
+    "Press Start first.": ["पहले शुरू दबाएं.", "પહેલા શરૂ દબાવો."],
+    "Arm the cues first.": ["पहले क्यू तैयार करें.", "પહેલા ક્યૂ તૈયાર કરો."],
+    "Add a cue first.": ["पहले एक क्यू जोड़ें.", "પહેલા એક ક્યૂ ઉમેરો."],
+    "Start the circuit first.": ["पहले सर्किट शुरू करें.", "પહેલા સર્કિટ શરૂ કરો."],
+    "Preview a circuit file first.": ["पहले सर्किट फ़ाइल की झलक देखें.", "પહેલા સર્કિટ ફાઇલની ઝલક જુઓ."],
+    "Type a search or pick a video first.": ["पहले खोज लिखें या वीडियो चुनें.", "પહેલા શોધ લખો કે વિડિયો પસંદ કરો."],
+    "Save a loop for this item first.": ["पहले इस आइटम के लिए लूप सेव करें.", "પહેલા આ આઇટમ માટે લૂપ સાચવો."],
+    "Add a loop first.": ["पहले एक लूप जोड़ें.", "પહેલા એક લૂપ ઉમેરો."],
+    "Add a loop to the circuit first.": ["पहले सर्किट में लूप जोड़ें.", "પહેલા સર્કિટમાં લૂપ ઉમેરો."],
+    "Save a circuit preset first.": ["पहले सर्किट प्रीसेट सेव करें.", "પહેલા સર્કિટ પ્રીસેટ સાચવો."],
+    "Turn quiet hours on first.": ["पहले शांत घंटे चालू करें.", "પહેલા શાંત કલાકો ચાલુ કરો."],
+    // Round 8738: three more the same measurement found once the video was mounted - the notes, the range card and
+    // the saved cue sheet each say why their control is greyed, and none of the three had a row.
+    "Edit the note first.": ["पहले नोट संपादित करें.", "પહેલા નોંધ સંપાદિત કરો."],
+    "Set a range first.": ["पहले एक रेंज सेट करें.", "પહેલા એક રેન્જ સેટ કરો."],
+    "No saved sheet for this video yet.": ["इस वीडियो के लिए अभी कोई सहेजी शीट नहीं है.", "આ વિડિયો માટે હજી કોઈ સાચવેલી શીટ નથી."]
   });
   window.__vpIsPlaying = function () { return !!(playing && iframe && ready); };
   window.__vpCapturePlayback346 = function () {
