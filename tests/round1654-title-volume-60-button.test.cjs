@@ -5,7 +5,7 @@
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 
 const key = "Volume 60 percent button";
 const esc = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
