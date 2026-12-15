@@ -1416,3 +1416,21 @@ Not measured, and named here so the next round starts from it: the install path 
 installed copy does differently - `beforeinstallprompt`, the standalone display, iOS Safari where install is a share-sheet
 action), playing a queued video once the network returns, and the language pack offline (9180 covers the pack in the shell
 guard, not in a live offline session).
+
+## 9216. A link queued offline is stored, and shown again when the network returns
+
+The second half of 9215's promise: "Saved while offline - it will wait here for internet" is only true if it is still
+there afterwards. Measured on the live site (https), cold load, worker in control:
+
+- Offline, submitting a YouTube link writes `vp-offline-links.v1` with the video id (`[{"id":"dQw4w9WgXcQ","at":...}]`) and
+  answers "Saved while offline - it will wait here for internet."; nothing goes into the queue, which is right - a queue
+  row would be a row that cannot play.
+- With the network back, the notice reads "Back online - saved links are waiting." and the id is on screen inside the
+  offline card (`ol470-t` under `offlineShelf432`). So the sentence is true twice: it is saved, and it comes back.
+
+Not measured, and this is the gap the next round should close: whether tapping that saved row actually starts playback.
+My probe found the id's text node but not a clickable ancestor inside the collapsed card, so it returned `clicked: false` -
+that is my instrument failing, not the app, and I am not reporting it as either.
+
+Also unmeasured here: the "Install app" chip and what an installed copy does differently (the install path is the other
+half of this promise), and iOS Safari, where install is a share-sheet action rather than a prompt.
