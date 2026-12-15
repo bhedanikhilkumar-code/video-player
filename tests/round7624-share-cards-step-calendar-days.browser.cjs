@@ -33,12 +33,14 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // Round 7624: both card images step whole calendar days, so a card made the morning after a
   // clock change names the right seven (or thirty) days.
   const wRange = out.week.find((s) => /^[A-Z][a-z]{2} \d+ - [A-Z][a-z]{2} \d+$/.test(s));
+  console.log('week card range "' + wRange + '" drew ' + JSON.stringify(out.week));
   assert.equal(wRange, 'Mar 9 - Mar 15', 'the week card covers the seven calendar days, got ' + JSON.stringify(out.week.slice(0, 6)));
   const letters = out.week.filter((s) => /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/.test(s));
   assert.deepEqual(letters, ['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon'], 'seven consecutive weekdays ending today, got ' + JSON.stringify(letters));
   assert.ok(out.week.includes('15 min') && out.week.includes('10 min'), 'the 13th and the 14th keep their own bars, got ' + JSON.stringify(out.week));
 
   const mRange = out.month.find((s) => /^[A-Z][a-z]{2} \d+ - [A-Z][a-z]{2} \d+$/.test(s));
+  console.log('month card range "' + mRange + '" drew ' + JSON.stringify(out.month));
   assert.equal(mRange, 'Feb 14 - Mar 15', 'the month card covers the thirty calendar days, got ' + JSON.stringify(out.month.slice(0, 6)));
   const nums = out.month.filter((s) => /^\d{1,2}$/.test(s)).map(Number);
   const expected = [];
