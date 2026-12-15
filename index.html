@@ -2939,6 +2939,14 @@ body { padding-bottom: var(--vp-mini-h, 0px); }
 html body .lpMiniBar447 .chip { background: rgba(255,255,255,.16) !important; color: #fff !important; border-color: rgba(255,255,255,.34) !important; }
 html body #loadBtn { background-color: #347f6e; }
 </style>
+<style id="round9120-tap-rows">
+/* Round 9120: a checkbox or radio wrapped in its own label has the label as the tap target. The rule that gives those
+   rows 44px lives under html.big-tap, so a reader who never turned the bigger-target setting on got 30px rows: the
+   sweep at 360x640 and 320x568 found nine of them under the floor (clipAudio277, clipMerge586, rcAttach261,
+   rvOnly261, hoTimes263, hoJoin263, mediaQueueAuto347 at 30px, smUnfinished262 at 33, czAttach262 at 42). They are
+   already 126 to 264px wide, so height was the only missing dimension; min-height leaves every width alone. */
+label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-height: 44px; }
+</style>
 </head>
 
 
