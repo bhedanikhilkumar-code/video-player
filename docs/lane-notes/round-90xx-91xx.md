@@ -415,3 +415,61 @@ toasts the new theme. All four do what the sheet says, measured on a fresh page 
 After a browser call killed at its time limit, check `ps` for chrome and node before trusting the next measurement, and
 kill by exact pid: `pkill -f chrome` matches the command line of the shell running it and takes the lane's own shell with
 it. Zombies (`<defunct>`) are harmless; a live chrome pinning a core is not.
+
+## Round 9166: the artifact loses the comments, the repository keeps them
+
+The 9165 map said 672 KB of the 3.0 MB payload is comments and indentation that no browser uses and no feature depends
+on. This round stops shipping it: `scripts/strip-script.mjs` strips the shipped copy inside the existing build
+(`scripts/package-static.mjs`), and the repository keeps every comment it had.
+
+A parser, not a regular expression. This app's own source contains the words a regex would be matched against: a `//`
+inside a string, a `/*` inside a regex, an indentation inside a template literal that a person sees on screen. The strip
+parses each file with acorn (a devDependency), deletes exactly the comment ranges the parser reports, removes leading
+indentation only outside strings and templates, and throws rather than shipping a file it could not parse. CSS comments
+go through a quote-aware scanner; an unterminated one throws. Inline script and style blocks in index.html are stripped
+in place, so the page keeps its line numbers and needs no map; a standalone script loses its comment newlines and ships
+a source map beside it, so a stack trace from a user's browser still lands on the line a person would open here.
+
+Measured, brotli q2, on main at dd8e44c8:
+
+| | before | after | |
+| --- | --- | --- | --- |
+| index.html | 288,953 | 186,422 | -35.5% |
+| app-1 | 2,447,918 | 1,965,411 | -19.7% |
+| app-2 | 18,934 | 11,128 | -41.2% |
+| app-3 | 127,319 | 76,009 | -40.3% |
+| app-4 | 110,811 | 94,686 | -14.6% |
+| app-5 | 21,941 | 10,164 | -53.7% |
+| **payload** | **3,015,876** | **2,343,940** | **-22.3%** |
+
+And the number that matters, on the same harness and a box whose load average was 1.1-1.3 before and after each run:
+4G 200 KB/s first paint 628 -> 396 ms, usable 14.73 -> 11.81 s; 3G 50 KB/s first paint 1,816 -> 1,000 ms, usable
+55.52 -> 43.74 s. About a fifth of the wait, gone, and nothing a person can see has changed.
+
+Note the correction to 9165: comments (807 KB) and indentation (55 KB) measured separately sum to 862 KB, but measured
+together on the built artifact they are 672 KB. Two removals measured against the same original double-count the context
+they share, and the honest number is the combined one.
+
+Verification, on the built artifact rather than the tree:
+
+- `tests/round9166-the-strip-keeps-every-token.test.cjs`: 14 checks, the cases a regex gets wrong - comment markers in
+  strings, regexes and template literals, indentation inside a template, division versus regex, a comment at EOF with no
+  newline, Hindi and Gujarati strings, a hashbang - each proved by running the original and the stripped source in a VM
+  and comparing the result, plus an unparseable file throwing, a two-line comment shifting the source map, and CSS
+  strings keeping their markers.
+- `tests/round9166-the-stripped-build-boots.browser.cjs`: builds the artifact, serves it, and drives what a person
+  would notice - boots, a local file plays, the library and the frame-stats panel open, a language switch repaints a
+  label ("📊 Stats" -> "📊 आंकड़े"), the share card renders with 19 controls.
+- The boot guard and the offline shell guard both pass against a tree whose page and app files are stripped.
+- 1,835 unit tests run against the stripped tree: 1,703 pass, and the 132 that fail all read the page's source by
+  comment markers (`page-source.cjs`, `// ... START`), which the strip removes by design. All 132 pass in the repository,
+  where the markers are, because they test the source and not the artifact.
+- `scripts/ci-static.test.cjs` learned the new contract: the shipped page and scripts are no longer byte-for-byte copies,
+  so it now asserts every allowlisted file is present, every non-code asset is byte-identical, every shipped script
+  parses, each carries a v3 source map naming the original, and the shipped copies carry fewer than a tenth of the
+  source's round comments.
+
+Two things to know before touching this. The strip needs acorn, so it is a devDependency and the build fails loudly if
+`npm install` has not run - it does not fall back to a regex. And adding acorn with `npm install --no-save` pruned the
+box's playwright, because neither was in package.json; both are devDependencies now, which is why `npm install` keeps
+them both.
