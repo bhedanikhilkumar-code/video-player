@@ -67618,6 +67618,15 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     document.head.appendChild(st);
     var RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], VOLS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
     var cues = [], fired = {}, armed = false, timer = 0, lastT = -1, sheetId = null, state514 = '';
+    // Round 8440: the card's disabled controls say why. One declaration per sentence, because the reason line is keyed
+    // by the reason key. Save sheet joins the no-video group from the second block below, which adds it to this card.
+    window.vpWhyCard(card, 'Load a YouTube video first.', 'yc-video514', '#ycNow514, #ycAdd514, #ycSave514');
+    window.vpWhyCard(card, function () {
+      if (!curId) return 'Load a YouTube video first.';
+      return armed ? 'The cues are already armed.' : 'Add a cue first.';
+    }, 'yc-arm514', '#ycArm514');
+    window.vpWhyCard(card, 'Arm the cues first.', 'yc-stop514', '#ycStop514');
+    window.vpWhyCard(card, 'Add a cue first.', 'yc-clear514', '#ycClear514');
     function parseT(raw) {
       var t = NaN;
       if (typeof window.vpParseTime === 'function') t = window.vpParseTime(raw);
@@ -67778,6 +67787,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var save = document.createElement('button'); save.type = 'button'; save.className = 'chip'; save.id = 'ycSave514';
     var del = document.createElement('button'); del.type = 'button'; del.className = 'chip'; del.id = 'ycDelSheet514';
     row.appendChild(save); row.appendChild(del);
+    // Round 8440: Delete is off with no video, and again while this video has no saved sheet.
+    window.vpWhyCard(card, function () {
+      return (window.__vpYtCueCur514 && window.__vpYtCueCur514()) ? 'No saved sheet for this video yet.' : 'Load a YouTube video first.';
+    }, 'yc-del514', '#ycDelSheet514');
     var KEY = 'vp-ytcues.v1';
     function readSaved() {
       try {
