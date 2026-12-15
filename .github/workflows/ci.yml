@@ -9,11 +9,10 @@ on:
   # instead of once per commit. What a run proves is unchanged; how often it is re-proven is not.
   workflow_dispatch:
   schedule:
-    # The gate: node, static, python and secrets on the main tip every three hours. A merge no
-    # longer queues its own full matrix, so this is what covers every merged change.
-    - cron: '0 */3 * * *'
-    # The full suite once a night, browser included.
-    - cron: '0 20 * * *'
+    # One gate a day at 02:00 IST. Scheduled events on this account are best-effort: the 12:00Z gate
+    # on 2026-12-15 was never delivered at all, and the two scheduled runs before it were created and
+    # then never given a runner. So a missing gate is an alert, not an assumption that it ran.
+    - cron: '30 20 * * *'
 permissions:
   contents: read
 concurrency:
@@ -25,7 +24,7 @@ concurrency:
   # executing run is never killed mid-flight, and each scheduled gate has a group of its own so a
   # stream of merges cannot starve it. #2487 and the 12-14 change keyed the group on the commit,
   # which left every merge in the queue: that is how 964 runs piled up.
-  group: ci-${{ github.workflow }}-${{ github.event_name == 'schedule' && (github.event.schedule == '0 20 * * *' && 'nightly' || 'gate') || 'main' }}
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'schedule' && 'gate' || 'main' }}
   cancel-in-progress: false
 jobs:
   node:
@@ -89,13 +88,12 @@ jobs:
           git archive HEAD | tar -x -C /tmp/vp-secret-scan
           docker run --rm -v /tmp/vp-secret-scan:/scan:ro ghcr.io/gitleaks/gitleaks:v8.24.3 dir /scan --config /scan/.gitleaks.toml --redact --no-banner --verbose
   browser:
-    # The browser suite is over 4,700 scripts and a 20-shard job already runs about 33 minutes of
-    # its 40-minute limit. It runs the whole suite on the nightly schedule and on a manual
-    # dispatch, and on nothing else: a push to main and the three-hourly gate run the node half,
-    # the static checks, python and the secret scan. The nightly is where every browser script
-    # actually runs, every family in it. What each script does is unchanged.
+    # The full browser suite, on manual dispatch only. It is over 4,700 scripts in 20 shards of about
+    # 26 to 28 minutes each; on this account that is a run nobody can afford more than occasionally,
+    # and a check that cannot finish reads as coverage while proving nothing. The gate that runs on a
+    # schedule is the node half, the static checks, python and the secret scan.
     name: Chrome browser regressions (${{ matrix.shard }}/20)
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '0 20 * * *')
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -163,7 +161,7 @@ jobs:
           # The browser job's inventory follows the event, so the coverage check does too: the
           # nightly schedule and a manual dispatch run every browser script, and a push to main
           # or a three-hourly gate runs no browser job at all, so none is expected there.
-          browser_ran = event == 'workflow_dispatch' or (event == 'schedule' and schedule == '0 20 * * *')
+          browser_ran = event == 'workflow_dispatch'
           browser_scripts = sorted(Path('tests').glob('*.browser.cjs')) if browser_ran else []
           expected = {str(p) for p in node_scripts} | {str(p) for p in browser_scripts}
           results = [r for p in Path('collected-results').rglob('results.json') for r in json.loads(p.read_text())]

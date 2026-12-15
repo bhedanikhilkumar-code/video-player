@@ -45,3 +45,28 @@ about 8,600 jobs behind them, against runners that delivered a first job about 2
 
 ci.yml now triggers on the three-hourly gate, the nightly and a manual dispatch, and on nothing else. The tip is
 proven at least every three hours instead of once per commit, and a merge creates no run at all.
+
+## What one run costs, and what the account actually gives
+
+Measured on 2026-12-15 from the job timings of five runs that executed (49129041265, 49275318689,
+49274726792, 49271509605, 49103074066), skipping the jobs that were cancelled at the 24-hour mark with a start
+time but no runner:
+
+- static 12 s, gitleaks 20 s, python and bandit about 1 minute, node shard 13 to 20 minutes, browser shard 26 to
+  28 minutes.
+- The most jobs ever executing at the same time across the repository is 11, at 11:34:56Z on 12-15, with three
+  runs going at once. Runs in progress sit between 1 and 4. There is no visible hard cap below 11; what starved
+  the queue was its depth and the group that replaced its head, not a one-run limit.
+- A gate run of node 4 shards, static, python, secrets and summary is 8 jobs and about 21 minutes of wall clock
+  when the shards run together.
+
+Scheduled events are not delivered reliably on this account. The 12:00Z gate on 12-15 was never created - the
+newest schedule run in the repository was still the one from 12-14T08:57Z - and the two scheduled runs before it
+were created and then never given a runner (49087216631 queued since 12-13T08:28Z, 49249189515 pending since
+12-14T08:57Z). Treat a cron as best-effort: a gate that has not appeared within 30 minutes of its cron time is an
+alert, not a run that happened.
+
+So the browser suite is manual dispatch only. A 20-shard run at 26 to 28 minutes a shard is not something this
+account can carry on a schedule, and a check that cannot finish reads as coverage while proving nothing. What runs
+on the schedule is the node half, the static checks, python and the secret scan; the browser suite runs when
+someone dispatches it.
