@@ -66,7 +66,16 @@ test('package build includes only allowlisted distribution files, byte-for-byte'
   // contract is no longer "byte for byte". What has to hold is that every allowlisted file is present, every asset that
   // is not code is byte for byte, every shipped script parses, each one carries its source map, and no comment survives.
   const expected = [...info.files, ...(info.maps || []), 'BUILD-INFO.json','README.md','package.json'].sort();
-  assert.deepEqual(fs.readdirSync(out).sort(),expected);
+  // Recursive, because the artifact carries assets/ in its own directory (round 9168: the og:image the page advertises).
+  const listing = [];
+  (function walk(dir, prefix) {
+    for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+      const rel = prefix ? prefix + '/' + entry.name : entry.name;
+      if (entry.isDirectory()) walk(path.join(dir, entry.name), rel);
+      else listing.push(rel);
+    }
+  })(out, '');
+  assert.deepEqual(listing.sort(), expected);
   const vm = require('node:vm');
   for(const file of info.files){
     const shipped = fs.readFileSync(path.join(out,file));

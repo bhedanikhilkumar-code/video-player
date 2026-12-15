@@ -8,7 +8,11 @@ if (!/^\d+\.\d+\.\d+$/.test(pkg.version)) throw new Error('Use a stable semantic
 const out = path.join(root, 'dist', 'video-player');
 await rm(path.join(root, 'dist'), {recursive: true, force: true});
 await mkdir(out, {recursive: true});
-const required = ['index.html', 'sw.js', 'manifest.webmanifest', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+// Round 9168: index.html names an image from a meta tag, and a crawler fetches it for a shared link's preview - a
+// visitor never does. It is a required file like the icons are, so the artifact a static host publishes carries every
+// local path the page advertises. The test beside this build (round9168-the-artifact-carries-every-reference) fails if
+// any reference in the page, the manifest, the worker or the app scripts has no file behind it.
+const required = ['index.html', 'sw.js', 'manifest.webmanifest', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'assets/4-screenshot-desktop.png'];
 const included = [...required];
 // Round 9156: round 9353 moved the app's script into content-hashed app-*.js files that the page
 // names, so the package must ship every one of them. They are read from index.html rather than
@@ -25,7 +29,10 @@ for (const file of ['_headers', '_redirects']) {
   try { await access(path.join(root, file)); included.push(file); } catch {}
 }
 // Exact allowlist: no recursive repository copy, server, tests, tokens or history.
-for (const file of included) await copyFile(path.join(root, file), path.join(out, file));
+for (const file of included) {
+  await mkdir(path.dirname(path.join(out, file)), {recursive: true});
+  await copyFile(path.join(root, file), path.join(out, file));
+}
 // Round 9166: the artifact loses what only a reader of the repository needs. Comments and indentation are 672 KB of
 // the 3.0 MB payload - 22%, measured on these files - and no browser uses a byte of them. The repository keeps every
 // comment; the shipped copy does not. A file whose line numbers can shift carries a source map beside it, so a stack
