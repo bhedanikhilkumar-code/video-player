@@ -5219,6 +5219,14 @@
   function restoreApply9378(key) {
     var e = restoreLive9378()[key];
     if (!e) return false;
+    // Round 9380: the restore replaces the list, which is the right thing to do - a merge would invent an order
+    // nobody chose and leave the person unable to get back to the list they actually had - but a row added after the
+    // clear was being dropped without a word, which is the shape this lane has spent the night fixing. The notice
+    // says what it did: the count it restored, and only when it applies, how many rows it replaced. The row itself is
+    // not named: a count is what makes a person notice something changed, and a title in a toast is not actionable.
+    var before = (lib[key] || []).slice(), keep = {};
+    e.rows.forEach(function (r) { if (r && r.id) keep[r.id] = 1; });
+    var replaced9378 = before.filter(function (r) { return r && !keep[r.id]; }).length;
     lib[key] = e.rows.slice();
     if (key === "queue" && e.extra) { qPos = typeof e.extra.qPos === "number" ? e.extra.qPos : -1; qAfter = e.extra.qAfter; }
     var ok = saveLib();
@@ -5226,7 +5234,9 @@
     renderLib();
     if (typeof renderContinue === "function") renderContinue();
     restoreDrop9378(key);
-    window.toast(T(RESTORE_LISTS9378[key] + " restored"));
+    var said9378 = T(RESTORE_LISTS9378[key] + " restored") + " \u00b7 " + (e.rows.length === 1 ? T("1 video") : T("{n} videos").replace("{n}", e.rows.length));
+    if (replaced9378) said9378 += ", " + T("{n} added since was replaced").replace("{n}", replaced9378);
+    window.toast(said9378);
     return true;
   }
   function paintRestore9378() {
@@ -44556,6 +44566,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Group by channel: off": ["चैनल से समूह: बंद", "ચેનલ પ્રમાણે જૂથ: બંદ"],
     "Other channel": ["अन्य / अज्ञात चैनल", "અન્ય / અજાણ ચેનલ"],
     "{n} videos": ["{n} वीडियो", "{n} વીડિયો"],
+    "{n} added since was replaced": ["{n} बाद में जोड़ा गया था, बदल दिया गया", "{n} પછી ઉમેરાયું હતું, બદલાઈ ગયું"],
     "Cleared recently: ": ["हाल में खाली किया: ", "તાજેતરમાં ખાલી કર્યું: "],
     "of {n}": ["{n} में से", "{n} માંથી"],
     "only the most recent {n} of {m} are kept": ["{m} में से सिर्फ़ सबसे नए {n} रखे गए हैं", "{m} માંથી ફક્ત નવા {n} રાખ્યા છે"],
