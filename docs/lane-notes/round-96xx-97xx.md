@@ -699,3 +699,19 @@ card - "an offset out of range is named in the card", and "saving answers in the
 
 Next batches: `smart262` (three sentences in one handler), then `transcriptCard261` (the seek refusal, where the sentence
 and the action are two claims), then the gate check in `scripts/prepush-check.sh`.
+
+## Round 9765: batch two of the toast sweep - removal and a failed save on smart262
+
+Two more answers on the smart-rule card lived in toasts while the card owned a status line: "Rule removed." and the
+storage failure behind Save ("Could not save. Your data is unchanged."). Both answer in the card now, through one
+module-level `say262` that the Save handler uses too, so there is one writer rather than two copies of the same three
+lines.
+
+The failed save is measured rather than assumed: the test replaces `localStorage.setItem` with a function that throws, so
+the sentence is produced by a real failure, and the rule list is read beside every sentence - a card that said "Could not
+save" while saving anyway would fail. Proved red by putting the removal toast back: "removing a rule answers in the card".
+
+**One answer on this card stays a toast on purpose.** "{n} appended. {m} did not fit." goes through `toastUndo`, which
+carries an Undo chip. An undo has to live where a person can reach it for a few seconds, and a status line cannot offer
+that. So the gate check exempts undo toasts: the rule is "a card that owns a status line must not answer there *and*
+somewhere that vanishes", not "no toasts anywhere".
