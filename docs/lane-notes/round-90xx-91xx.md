@@ -369,3 +369,49 @@ rejects any `--patch` value beginning with `-`.
 
 `--gate-only` runs the gate and prints its OK lines without committing anything: the way to get the evidence when the
 question is only whether the tree would pass.
+
+## Round 9165: the throttled baseline, re-measured on a quiet box
+
+The 9146 numbers went to the owner, so they were re-measured rather than trusted. Same payload, same method, box
+verified quiet first: load average 0.10-0.63 recorded before and after every run, the byte-rate server and the sampler
+the only processes, and `ps` showing no live chrome or node orphans (only defunct zombies from earlier runs, which use
+no CPU). Body: brotli q2, 3,003,287 B, served at a fixed byte rate with the service worker blocked.
+
+| payload | rate | first paint | usable flag |
+| --- | --- | --- | --- |
+| old single document (65f0ff58) | 200,000 B/s | 0.65 s | 14.30 s |
+| old single document | 50,000 B/s | 1.77 s | 52.28 s |
+| today's app: index.html + five app-*.js, 3,015,099 B | 200,000 B/s | 0.63 s | 14.73 s |
+| today's app | 50,000 B/s | 1.82 s | 55.52 s |
+
+The 9146 figures were 0.67 s / 14.7 s at 4G and 1.77 s / 54.4 s at 3G. They stand: within 0.4 s and 2.1 s, both slightly
+faster on a quiet box, which is the direction a quiet box should move them. And the extraction did not change the wait -
+the same 3.0 MB still costs a real user about 15 s at 4G and 55 s at 3G. It changed how the bytes arrive, not how many.
+
+Caveats to quote with the numbers: the captured Cloudflare body was 3,064,361 B and this reproduction is 2% smaller, so
+every time here is about 2% optimistic against it; it is download-bound only, with no round-trip latency, upload, TLS
+handshake or CPU contention; and the current-app runs share one byte rate across six files, which models a single
+constrained link.
+
+### Four instrument errors from tonight, kept because they are the same family
+
+- `document.documentElement.className` read for a theme change: the theme is on the `data-theme` attribute, so a working
+  key looked broken. Measure the property the code writes.
+- A toast node read for its text after the toast had faded: the node keeps its last sentence, so a correct action looked
+  like it said the wrong thing. Read the node's visibility with its text, and wait for the queue rather than 400 ms.
+- `/tmp/net` wiped by a sandbox restart between calls: the server 404'd every request, the page never loaded, and a
+  115 s hang looked like an app that never becomes usable. Measurement inputs belong in `/downloads`, which survives.
+- A per-response throttle on a six-file payload: each file pulled the full rate, so the split looked faster than the
+  single document. Two numbers were thrown away rather than quoted. One shared pipe is the honest model.
+
+### The documented keys, checked rather than read
+
+Ctrl+K opens the command palette with focus in its input; `/` focuses the library search without typing a slash; `?`
+opens the shortcut overlay and closes it again; `D` flips `data-theme` light to dark and back, saves the preference and
+toasts the new theme. All four do what the sheet says, measured on a fresh page each time.
+
+### And the orphan rule
+
+After a browser call killed at its time limit, check `ps` for chrome and node before trusting the next measurement, and
+kill by exact pid: `pkill -f chrome` matches the command line of the shell running it and takes the lane's own shell with
+it. Zombies (`<defunct>`) are harmless; a live chrome pinning a core is not.
