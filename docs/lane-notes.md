@@ -2624,3 +2624,18 @@ cannot be measured where I looked, and the reason is worth keeping:
 
 No test added, and the fixture I wrote for it is removed rather than left behind unused. The next attempt starts from
 `#subOv314` with the frame on screen.
+
+## Round 9734: the sheet's typing note named no exception, and Ctrl + K is one
+
+The shortcut sheet opens with "These keys stay quiet while you are typing in a text box." Measured with the focus in the
+URL box: a plain `M` does nothing (the note is right about the general rule), but `Ctrl + K` opens the feature finder and
+takes the focus out of the box. So the one sentence a reader would rely on before typing was false for one of the keys
+listed two lines below it.
+
+The note names the exception now - "except Ctrl + K" - in English, Hindi and Gujarati, and
+`round9734-ctrl-k-is-the-one-key-that-works-while-typing` pins both halves in one run on the same focused box: the
+finder opens from inside the box, and a plain key still stays quiet. Proved red by adding a typing guard to the Ctrl + K
+handler, which fails the first assertion; the guard was removed before landing.
+
+Checked at 320 px with larger text in Hindi and Gujarati: two lines, no clipping, the key name stays Latin inside the
+sentence, as the sheet's other rows already write it.
