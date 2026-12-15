@@ -126,6 +126,16 @@ const scanBody = (body) => {
   }
   const li = body.indexOf("TR_MSG = {");
   if (li >= 0) pushObj(li);
+  // Round 9774 (w2): a row written as TR_MSG["key"] = [hi, gu] is a global row like any other, and this scan could not
+  // see it - so one key could carry two wordings, the bracket row winning at load and the module row winning later, and
+  // nothing said so. Six keys reached that state in round 9772 before anyone noticed. Bracket rows are counted here now.
+  for (const m of body.matchAll(/TR_MSG\[\s*"((?:\\.|[^"])*)"\s*\]\s*=\s*\[\s*"((?:\\.|[^"])*)"\s*,\s*"((?:\\.|[^"])*)"\s*\]/g)) {
+    const key = unescD(m[1]); if (key === null) continue;
+    const hi = unescD(m[2]), gu = unescD(m[3]);
+    if (hi === null || gu === null) continue;
+    if (!rowsByKey.has(key)) rowsByKey.set(key, []);
+    rowsByKey.get(key).push(hi + "\u0000" + gu);
+  }
   // Offsets are per script block, so a span only ever matches rows in its own block.
   const rowRe = /"((?:[^"\\]|\\.){2,400})":\s*\[\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\]/g;
   for (const m of body.matchAll(rowRe)) {

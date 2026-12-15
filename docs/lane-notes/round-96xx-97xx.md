@@ -868,3 +868,23 @@ Still open from the same conversation, next: six of round 9772's twelve keys alr
 words, so there are two wordings for one key and the later assignment wins. The audit's one-row-per-key scan does not see
 bracket rows at all, which is why it did not catch it. That, and the app-level test that answers Main's first point - that
 the audit can say covered while the app says English - are the next round.
+
+## Round 9774 - one row per key, and a test that asks the app instead of the file
+
+Main's line: a coverage test that says covered while the app says English is worse than no test. Two things were wrong.
+
+First, the audit's one-row-per-key scan could not see `TR_MSG["key"] = [hi, gu]` rows at all, so a bracket row and a module
+row could carry different words for one key and the later assignment silently won. Six keys reached that state in round
+9772. Bracket rows are counted in that scan now; proved by adding a second wording for `Volume {n}%` and watching the audit
+fail on it.
+
+Second, and the bigger one: six keys had their only row inside the module that uses them, so it existed once that module
+had initialised and not before. The audit called them covered and the app showed English. Their wording is the module's
+own, moved into the global table, and the module entries are gone - one row per key, present whatever has run.
+
+`round9774-every-literal-translates-in-the-running-app` is the authority the static audit cannot be: it collects every T()
+literal from the file (4976 of them), boots the app in hi and then gu with every card opened twice, and asks window.T()
+for each one. Only "YouTube", "BPM" and "RMS (dBFS)" may come back unchanged, because they read the same in all three
+languages. Proved red against `6c6718e`, where it lists the keys that were English in the app while the audit passed them.
+
+That pair is the shape to keep: the static audit is the fast gate signal, and the browser test is the truth.
