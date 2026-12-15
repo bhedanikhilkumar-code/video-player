@@ -892,3 +892,18 @@ Remove chip took out came back, which is what the toast's "Undo (Alt+Z)" adverti
 3. `offsetParent === null` on a `position: fixed` overlay: the sheet was open and my visibility check said closed - the
    focus told the truth (`sc-help-card` when open, body when closed). Worker 4 hit the same filter on fixed controls
    tonight, so this one now has two lanes' worth of evidence.
+## Round 9187 - offsetParent, the filter that cannot see a fixed overlay
+
+Asked whether the repo's own tests rely on `offsetParent`, since two lanes hit it in one night. They do: 91 uses across
+`tests/`. Checked the ones that mean "is it on screen": the note (`#vpToast`) and the shortcut sheet (`#scHelpOverlay`)
+are both `position: fixed`, both report `offsetParent === null` while plainly on screen (174x66 and 900x900 boxes,
+`checkVisibility()` true for both), and the two guards that assert `visible === true` from `offsetParent` - round 3449 and
+round 3520 - happen to check controls in normal flow, so nothing is broken today. The hazard is real and unguarded: any
+future guard on a fixed overlay would read "not on screen" and pass for the wrong reason.
+
+`tests/round9187-fixed-overlays-are-visible-to-the-right-check.browser.cjs` is the definition next to the trap: both
+overlays are on screen by box plus `checkVisibility()` while `offsetParent` is null for both, and the same reading says
+the sheet is gone once it closes (whether it is hidden or removed). A guard written with `offsetParent` cannot pass it.
+
+The reading to use, in one line:
+`(r.width > 0 && r.height > 0) && (el.checkVisibility ? el.checkVisibility() : true)`.
