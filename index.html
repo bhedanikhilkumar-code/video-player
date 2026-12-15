@@ -88537,6 +88537,29 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   }
 
   window.__vpOffState9118 = offState9118;
+  // Round 9121: 9118 read each control's disabled state once per open, so a control that went off - or came back - while
+  // the box was open still read the state it had when the box opened. Same shape as a card whose paint only runs at load,
+  // one layer up: the answer was measured, then frozen. A change to any control's disabled state drops the cache and the
+  // per-row copy taken at build, and the rows repaint once per frame at most. Dropping the cache alone was not enough -
+  // the built rows carry their own copy, and the first version of this fix still showed the stale line because of it.
+  var offMo9121 = null, offRaf9121 = 0;
+  function dropOff9121() {
+    offCache9118 = {};
+    items.forEach(function (it9121) { if (it9121 && it9121.off9118 !== undefined) delete it9121.off9118; });
+    if (offRaf9121) return;
+    var run9121 = function () {
+      offRaf9121 = 0;
+      if (ov && ov.open && list) render();
+    };
+    offRaf9121 = window.requestAnimationFrame ? window.requestAnimationFrame(run9121) : setTimeout(run9121, 16);
+  }
+  function watchOff9121() {
+    if (offMo9121 || !window.MutationObserver) return;
+    offMo9121 = new MutationObserver(function () { if (ov && ov.open) dropOff9121(); });
+    // Both ways this app turns a control off: the disabled property (which reflects to the attribute) and aria-disabled,
+    // which rounds 8429 and 8430 use for the controls that stay focusable so their reason line can be read.
+    offMo9121.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["disabled", "aria-disabled"] });
+  }
   function render() {
     // Round 6009 fix (w2): Hindi and Gujarati are written with or without the chandrabindu and
     // the nukta - "आँकड़े" and "आंकड़े" are the same word to a reader - and the filter compared
@@ -88906,6 +88929,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     act = 0;
     relabel();
     render();
+    watchOff9121();
     ov.showModal();
     // Round 145 (Finder cascade): rise the first rows in on a quick stagger.
     if (window.__vpPalCascade) { try { window.__vpPalCascade(); } catch (e) {} }
