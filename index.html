@@ -2688,6 +2688,17 @@ html.high-contrast #prName262,html.high-contrast #smName262,html.high-contrast #
   #playerDock.is-mini #miniTools #miniBack,#playerDock.is-mini #miniTools #miniClose{order:-1}
 }
 </style>
+<style id="r8747-mini-fits-window">
+/* Round 8747 (w6): the dock was 723px tall on a 720px window and sat 16px off the bottom edge, so its top - the video
+   itself - ran 19px above the display, and the dock clips its overflow, which stranded the first row of controls where
+   no scroll could reach them. The rule written for exactly this ("on a short screen the frame shrinks instead, so the
+   whole mini player stays on screen") only fires below 520px of height, and the control row's scroll area only exists
+   below 600px, so a common laptop window got neither. The cap applies at every height now and the control row takes the
+   overflow, so a window with room looks exactly as it did and a short one scrolls its controls instead of losing them. */
+#playerDock.is-mini { max-height: calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)); display: flex; flex-direction: column; }
+#playerDock.is-mini #frameBox { flex: 0 0 auto; }
+#playerDock.is-mini #miniTools { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+</style>
 <style id="r342-mini-time-flow">
 /* The old absolute bottom:62px pill covered play/seek buttons as toolbar rows
    changed. It now has its own flow row, so every control keeps its full hit area. */
