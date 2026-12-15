@@ -4797,6 +4797,10 @@
     try { lpLadderPaint(); } catch (e) {}
     try { var labLadder = $("lpLadderLab7554"); if (labLadder) labLadder.textContent = T("Practice ladder:"); } catch (e) {}
     try { var labCap = $("lpLadderCapLab7554"); if (labCap) labCap.textContent = T("up to"); } catch (e) {}
+    // Round 8741: the chips were built once, so the step chip that reads "Off" kept English after a switch while
+    // the labels beside it turned. Repaint every chip that carries a word, and the hold label, from T().
+    try { var holdL = $("lpLadderHoldLab7559"); if (holdL) holdL.textContent = T("Step up every"); } catch (e) {}
+    try { var stRow = $("lpLadderRow7554"); if (stRow) Array.prototype.forEach.call(stRow.querySelectorAll("button[data-step]"), function (c8741) { var n8741 = String(c8741.dataset.step); c8741.textContent = (n8741 === "0") ? T("Off") : "+" + n8741 + "%"; }); } catch (e) {}
   });
   (function(){
     var box=$("lpLoopBox");if(!box)return;
