@@ -67287,7 +67287,16 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     card.innerHTML = '<summary data-pc="Playback cue sheet"></summary><p class="hint" data-pc="Plan speed, volume and pause changes at chosen video times. Device files only. Arm for this visit, then press Play. Seeking skips crossed cues; seeking back rearms later cues."></p><form id="pcForm509"><label for="pcName509" data-pc="Cue name"></label><input id="pcName509" maxlength="80" autocomplete="off"><div class="pc-grid509"><label><span data-pc="Cue time (seconds)"></span><input id="pcTime509" type="number" min="0" step="0.01" value="0" required></label><label><span data-pc="Cue action"></span><select id="pcAction509"><option value="rate" data-pc="Set speed"></option><option value="volume" data-pc="Set volume"></option><option value="pause" data-pc="Pause playback"></option><option value="seek" data-pc="Jump to time"></option></select></label><label id="pcValueWrap509"><span data-pc="Cue value"></span><select id="pcValue509"></select><input id="pcSeekVal509" type="number" min="0" step="0.01" value="0" aria-label="Cue value" hidden></label></div><div class="row"><button type="button" class="chip" id="pcNow509" data-pc="Use current video time"></button><button class="chip" id="pcAdd509"></button><button type="button" class="chip" id="pcCancel509" data-pc="Cancel" hidden></button></div></form><div class="row" style="margin-top:12px"><button type="button" class="chip" id="pcArm509" data-pc="Arm cues"></button><button type="button" class="chip" id="pcStop509" data-pc="Disarm cues"></button></div><p class="hint" id="pcStatus509" role="status" aria-live="polite"></p><p class="hint" id="pcNext509"></p><ol id="pcList509"></ol><p class="hint" data-pc="Cue changes do not alter your saved default speed or volume. Disarming restores them unless you changed them yourself. Volume control depends on your browser."></p>';
     host.insertBefore(card, host.firstChild);
     var cues = [], armed = false, editIndex = -1, fired = new Set(), seekDone509 = new Set(), selfSeek509 = false, baseline = null, applied = null, source = v.getAttribute('src') || '', state = '', lastCue = '', frame = 0;
-    function ready() { return /^blob:/.test(v.getAttribute('src') || '') && !v.hidden && Number.isFinite(v.duration) && v.duration > 0; }
+    function ready() { return /^blob:/.test(v.getAttribute('src') || '') && !v.hidden && !!cueLen509(); }
+    // Round 8892: the cue sheet asked the element for the length in five places - whether it could be used at all,
+    // the pause and jump clamp, the two "inside the video" checks and the length written into a saved sheet - so a
+    // recording whose header never arrives showed every control disabled and could not take a single cue. They ask
+    // the app's one length reader now.
+    function cueLen509() {
+      var len = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(v) : null;
+      if (isFinite(len) && len > 0) return len;
+      return (isFinite(v.duration) && v.duration > 0) ? v.duration : null;
+    }
     function label(c, i) { return c.name || T('Cue name') + ' ' + (i + 1); }
     function cueTime(c) { var n=Math.round(c.time*100),seconds=Math.floor(n/100),fraction=n%100;return fmt(seconds)+(fraction?'.'+String(fraction).padStart(2,'0'):''); }
     function action(c) { return T(c.action === 'rate' ? 'Set speed' : c.action === 'volume' ? 'Set volume' : c.action === 'seek' ? 'Jump to time' : 'Pause playback') + (c.action === 'pause' ? '' : ': ' + (c.action === 'rate' ? c.value + '×' : c.action === 'seek' ? cueTime({time:c.value}) : Math.round(c.value * 100) + '%')); }
@@ -67348,7 +67357,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       // Finish all actions at the pause/jump timestamp, never ones after it. A jump
       // cue seeks instead of pausing; the seeking listener rearms what comes later,
       // and seekDone509 stops a backward jump from firing the same cue again.
-      if (pauseAt509 !== null) { lastCue = pauseCue509; if (pauseCue509.cue.action === 'seek') { seekDone509.add(pauseCue509.index); selfSeek509 = true; v.currentTime = Math.min(Math.max(0, pauseCue509.cue.value), v.duration || 0); } else { v.pause(); } status(); return; }
+      if (pauseAt509 !== null) { lastCue = pauseCue509; if (pauseCue509.cue.action === 'seek') { seekDone509.add(pauseCue509.index); selfSeek509 = true; v.currentTime = Math.min(Math.max(0, pauseCue509.cue.value), cueLen509() || 0); } else { v.pause(); } status(); return; }
       status(); if (armed && !v.paused) frame = requestAnimationFrame(tick);
     }
     function arm() {
@@ -67360,9 +67369,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     }
     $('pcForm509').addEventListener('submit', function (e) {
       e.preventDefault(); var t = Math.round(Number($('pcTime509').value) * 100) / 100;
-      if (!ready() || !Number.isFinite(t) || t < 0 || t >= v.duration || (cues.length >= 40 && editIndex < 0)) { state = 'Choose a time inside the open video. Use at most 40 cues.'; status(); return; }
+      if (!ready() || !Number.isFinite(t) || t < 0 || t >= cueLen509() || (cues.length >= 40 && editIndex < 0)) { state = 'Choose a time inside the open video. Use at most 40 cues.'; status(); return; }
       var actSel509 = $('pcAction509').value, valSel509 = actSel509 === 'seek' ? Math.round(Number($('pcSeekVal509').value) * 100) / 100 : Number($('pcValue509').value);
-      if (actSel509 === 'seek' && (!Number.isFinite(valSel509) || valSel509 < 0 || valSel509 >= v.duration)) { state = 'Choose a time inside the open video. Use at most 40 cues.'; status(); return; }
+      if (actSel509 === 'seek' && (!Number.isFinite(valSel509) || valSel509 < 0 || valSel509 >= cueLen509())) { state = 'Choose a time inside the open video. Use at most 40 cues.'; status(); return; }
       var c = {name: $('pcName509').value.trim().slice(0, 80), time: Math.round(t * 100) / 100, action: actSel509, value: actSel509 === 'pause' ? 1 : valSel509};
       var proposed513=cues.filter(function(_,i){return i!==editIndex;});proposed513.push(c);
       if(transportConflict513(proposed513)){state='Use only one pause or jump at each cue time. Nothing changed.';status();return;}
@@ -67379,6 +67388,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     ['ratechange','volumechange'].forEach(function (ev) { v.addEventListener(ev, function () { if (armed && applied && (Math.abs(v.playbackRate - applied.rate) > .001 || Math.abs(v.volume - applied.volume) > .001)) stop('A manual or other player change disarmed the cues. Your change is kept.'); }); });
     v.addEventListener('ended', function () { stop('Cues stopped. Previous speed and volume restored where unchanged.'); });
     v.addEventListener('error', function () { stop(); }); v.addEventListener('loadedmetadata', paint);
+    // Round 8892: the learner writes the length into the video's data-len-known8812 when it arrives, and nothing
+    // repainted this card then - so a card that can now use that length stayed disabled until some unrelated
+    // event happened to repaint it. It repaints when the length lands, the way the recovery card repaints when
+    // its link-wait attribute changes.
+    if (window.MutationObserver) new MutationObserver(function () { paint(); }).observe(v, { attributes: true, attributeFilter: ["data-len-known8812"] });
     new MutationObserver(function () { var s = v.getAttribute('src') || ''; if (s !== source) { stop(); source = s; cues = []; editIndex = -1; lastCue = ''; $('pcName509').value = ''; paint(); } }).observe(v,{attributes:true,attributeFilter:['src']});
     document.addEventListener('click', function (e) { if (armed && e.target.closest && e.target.closest('#ciPlay500,#ciList500,#lpSetA,#lpSetB')) stop('A manual or other player change disarmed the cues. Your change is kept.'); }, true);
     ['vp-local-closed','vp-youtube-selected'].forEach(function (ev) { document.addEventListener(ev, function () { stop(); }); });
@@ -67405,7 +67419,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     function identity() {
       var api = window.__vpLocalQueue443, id = api && api.fileIdentity509 ? api.fileIdentity509() : null;
       if (!ready() || !id) return null;
-      return {name:id.name, size:id.size, lastModified:id.lastModified, duration:Math.round(v.duration * 100) / 100};
+      return {name:id.name, size:id.size, lastModified:id.lastModified, duration:Math.round(cueLen509() * 100) / 100};
     }
     function sameFile(a,b) { return !!a && !!b && a.name === b.name && a.size === b.size && Math.abs(a.duration - b.duration) < .1; }
     function cleanSheet(data) {
