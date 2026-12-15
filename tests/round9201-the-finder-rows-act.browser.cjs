@@ -85,13 +85,15 @@ const server = http.createServer((req, res) => {
     await p.waitForTimeout(400);
     await p.keyboard.type('subtitle');
     await p.waitForTimeout(500);
+    // Round 9205: this row is found by its own name, not by where it sits - a finder list is reordered and filtered
+    // by design, so a position is a claim the next added row can break (round 8991 is the guard for that rule).
     const secondLabel = await p.evaluate(() => {
-      const rows = [...document.querySelectorAll('#vpPalList .vp-pal-item')];
-      return rows[1] ? rows[1].textContent.trim().replace(/\s+/g, ' ').slice(0, 50) : null;
+      const row = [...document.querySelectorAll('#vpPalList .vp-pal-item')].find((r) => /Subtitle size key/i.test(r.textContent));
+      return row ? row.textContent.trim().replace(/\s+/g, ' ').slice(0, 50) : null;
     });
-    assert.ok(secondLabel, 'there is a second row to click (' + secondLabel + ')');
+    assert.ok(secondLabel, 'the "Subtitle size key" row is listed (' + secondLabel + ')');
     const scrollBefore2 = await p.evaluate(() => Math.round(window.scrollY));
-    await p.evaluate(() => { const rows = [...document.querySelectorAll('#vpPalList .vp-pal-item')]; rows[1].click(); });
+    await p.evaluate(() => { const row = [...document.querySelectorAll('#vpPalList .vp-pal-item')].find((r) => /Subtitle size key/i.test(r.textContent)); if (row) row.click(); });
     await p.waitForTimeout(900);
     const afterClick = await pal();
     const landed2 = await p.evaluate(() => ({ scrollY: Math.round(window.scrollY), active: document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : null }));

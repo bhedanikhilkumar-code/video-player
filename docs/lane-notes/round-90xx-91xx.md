@@ -1253,3 +1253,13 @@ still there.
 Instrument note: my first attempt patched `app-1.476be4ce3b.js`, which was an untracked leftover in the worktree - the page
 serves `app-1.4d60f3fce0.js` now. The test failed and that is what caught it. Untracked `app-*` copies get removed before
 any measurement here from now on.
+
+## 9205. Round 9201's finder test picked its row by position, and round 8991 caught it
+
+My own red, found by the guard rather than by me: `tests/round9201-the-finder-rows-act.browser.cjs` clicked "the second row"
+with `rows[1].click()`. Round 8991 exists because three pins in this lane went red in one day for exactly that - a finder
+list is reordered and filtered by design, so a position is a claim the next added row breaks. The row is now found by its
+own name (`/Subtitle size key/i`), which is stable across a reordering and readable in the failure message.
+
+Both sides run: round8991 reports "no pin finds a finder group or a finder row by where it sits (6862 files read)" and
+round9201 still passes. No app change.
