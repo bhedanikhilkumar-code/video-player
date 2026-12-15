@@ -580,3 +580,19 @@ anything: a snapshot only proves a key broken if it carries the field that row t
 promised change. ArrowUp read as broken because the volume was already at 100; 0 read as broken because the video was
 already at the start; F2 read as broken because the equalizer was already Flat. All three were my measurement, not the
 app.
+
+## Round 9756: the unwatched badge's red was a stale expectation, not a wrong count
+
+`round8984` asserted "2 unwatched · 11 min" for two Watch later rows of 30 s and 600 s. The badge shows 10 min now, and
+the badge is right: 630 s is 10.5 minutes, and round 9043 (commit 5e1eb40) made the shared watch-time formatter floor its
+minutes so a day of 59:31 cannot read "1 hr" beside a goal line saying "59 min". The test predates that change and kept
+the old round-half-up figure.
+
+Settled by reading both sides rather than picking one: the fixture sums to 660 s for the three favourites (11 min exactly,
+unaffected) and 630 s for the two Watch later rows, which is the only figure the two conventions disagree on. The two
+expectations for that badge are 10 min now, with the arithmetic in the comment. `round5652` (the search case) still
+passes, so nothing else depended on the old rounding.
+
+If the product wanted a backlog badge to round up, that would be a change to the formatter and every line that uses it,
+not a fix to this test - worth saying out loud, because "the test is stale" is only right when the behaviour it now sees
+is the one the app means.
