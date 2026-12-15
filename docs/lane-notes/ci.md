@@ -90,11 +90,13 @@ The step is `npm ci --ignore-scripts --no-audit --no-fund`, at the repository ro
 resolves acorn through `createRequire` from `scripts/`, and `--ignore-scripts` because playwright's postinstall
 would otherwise pull browsers this job never uses.
 
-The other jobs get nothing, and need nothing: the four node shards run plain `.test.cjs` files with node and
-never load a package, the python job installs its own requirements with pip, the secret scan runs in a gitleaks
-container, and the summary job only reads the artifacts. The browser suite keeps its own shape, `npm install
---prefix /tmp/vp-test-tools playwright@1.56.1`, because that is a tool for the harness rather than a dependency
-of the repository.
+The four node shards need the same step, and the first dispatch run after the static fix is what showed it: 1831
+of 1837 regression scripts passed and the six failures included round9166's strip test and round9170's artifact
+test, both of which run `scripts/package-static.mjs` and therefore need acorn. "The shards run plain node and
+never load a package" was wrong. The other jobs still get nothing: the python job installs its own requirements
+with pip, the secret scan runs in a gitleaks container, and the summary job only reads the artifacts. The browser
+suite keeps its own shape, `npm install --prefix /tmp/vp-test-tools playwright@1.56.1`, because that is a tool for
+the harness rather than a dependency of the repository.
 
 verify-package.yml and scripts/publish-release.sh ran `npm run build:package` with no install step either, so the
 next release verification and the next publish would have failed the same way. verify-package gets the same

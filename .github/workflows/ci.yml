@@ -67,6 +67,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # 2026-12-16: not every regression script is pure node. Two of them (round9166's strip test and
+      # round9170's artifact test) run scripts/package-static.mjs, which strips with acorn, so on a clean
+      # runner they failed with "the stripper needs the acorn parser" while the other 1835 passed. Same
+      # install as the static job, for the same reason.
+      - name: Install the dev dependency the package build strips with
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - run: python3 scripts/ci-regressions.py node --shard ${{ matrix.shard }} --shards 4
       - uses: actions/upload-artifact@v4
         if: always()
