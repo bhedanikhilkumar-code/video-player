@@ -1,7 +1,8 @@
 // Round 9380: the restore replaces the list - right, because a merge would invent an order nobody chose - but it was
 // dropping a row added after the clear without a word. It says what it did now: the count it restored, and only when
 // it applies, how many rows it removed (round 9381 put the removal verb in - "replaced" described a change that
-// did not happen). Two branches, both asserted, and the removed row proved gone so the
+// did not happen, and round 9382 put the verb first so it needs no agreement with the count). Two branches,
+// both asserted, and the removed row proved gone so the
 // sentence is true.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
@@ -47,7 +48,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.evaluate(() => document.querySelector('#clearRestore9378 button[data-restore9378="favs"]').click());
   await p.waitForFunction(() => { const t = document.getElementById('vpToast'); return t && t.classList.contains('show') && /restored/.test(t.textContent || ''); }, null, { timeout: 15000 });
   const withClause = await said();
-  assert.match(withClause, /Favourites restored · 2 videos · 1 added since were removed/, 'the restore names the removal, in the same shape as the clear notices (' + JSON.stringify(withClause) + ')');
+  assert.match(withClause, /Favourites restored · 2 videos · removed 1 added later/, 'the restore names the removal with the verb first, so the count needs no agreement (' + JSON.stringify(withClause) + ')');
   const after = await favs();
   assert.deepEqual(after, ['Alpha', 'Beta'], 'and the replaced row really is gone, so the sentence is true (' + JSON.stringify(after) + ')');
   console.log('PASS a restore names its count, names the rows it removed only when it removed some, and the sentence is true');
