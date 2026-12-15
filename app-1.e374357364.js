@@ -8244,6 +8244,16 @@
     }
     return d.sel.replace(/^#(ctl-|lh)/, "").replace(/-/g, " ");
   }
+  // Round 9199 (worker 5): a tap answer takes the line even while a passive note is showing. Round 9062 built that
+  // path - it sets the showing note aside and puts it back after the answer - but nothing ever raised its flag, so a
+  // What's new or finder answer queued behind the Low-end offer for the offer's whole life and the row read as dead
+  // (measured: the same click answered at once with the offer dismissed, and only at 10-20 s with it up). The flag is
+  // set here and nowhere else, so a note that is not an answer still waits its turn.
+  function toastAnswer9062(msg) {
+    var was = window.__vpPickAnswer9062;
+    window.__vpPickAnswer9062 = true;
+    try { toast(msg); } finally { window.__vpPickAnswer9062 = was; }
+  }
   function favCtlJump(sel) {
     // Round 145 (Toast spring): the toast only exists while it shows, so its
     // finder and What's new entries pop a real one as the demo instead.
@@ -8265,7 +8275,7 @@
     // banner on a healthy start, the Watch later fold row before the list passes 30)
     // made the tap silently do nothing - the round-209/320 feedback only covered
     // elements that exist but are hidden. Say plainly why nothing moved here too.
-    if (!el) { toast(window.__vpWhyMissing9467 ? window.__vpWhyMissing9467(sel) : T("This one shows up only when it can be used.")); return; }
+    if (!el) { toastAnswer9062(window.__vpWhyMissing9467 ? window.__vpWhyMissing9467(sel) : T("This one shows up only when it can be used.")); return; }
     // Round 353 fix 2: the visibility check ran BEFORE the collapsed-section/details
     // expansion below, so a target sitting inside a collapsed section (Help's App lock row,
     // the Help search box) failed the check and the tap just toasted "This one shows up only
@@ -8320,7 +8330,7 @@
           while (host9658 && host9658 !== document.body && !(host9658.offsetParent !== null || (host9658.getClientRects && host9658.getClientRects().length))) host9658 = host9658.parentElement;
           if (host9658 && host9658 !== document.body && window.vpLandOn) window.vpLandOn(host9658, false);
         }
-        toast(whyHidden);
+        toastAnswer9062(whyHidden);
         return;
       }
     } catch (e) {}

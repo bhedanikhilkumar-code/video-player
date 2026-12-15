@@ -1134,3 +1134,21 @@ three that "worked" moved the page instead.
 Not fixed here: the fix belongs in the shared note queue (a note raised by a direct action preempting a passive one), which
 is another lane's surface, so this round lands the measurement and the mechanism. The two candidate fixes and their costs
 are with the coordinator.
+
+## 9199. A tap answer takes the line at once, and the note it displaces comes back
+
+Fix for 9197/9198. Round 9062 had already built the path - `toast()` checks `window.__vpPickAnswer9062` and, when it is
+set, paints the answer at once, sets the showing note aside with its own nodes intact, and puts it back after the answer's
+time - but nothing in the app ever raised the flag, so every What's new and finder answer still queued behind whatever was
+on the line. Measured before the fix: the answer arrived 10-20 s after the tap while the Low-end offer was showing, and at
+once with the offer dismissed.
+
+The fix is one helper and two call sites, all inside `favCtlJump` (the function both the What's new card and the feature
+finder jump through): `toastAnswer9062(msg)` sets the flag, raises the note, and restores the previous value, so the flag
+cannot leak onto a call site that is not an answer. The two explanation toasts in that function use it; the demo toasts
+(`#vpToast`, the dialog, the rest card) are left alone.
+
+Test `tests/round9199-a-tap-answer-takes-the-line.browser.cjs`, three states plus the control the round asked for:
+the passive offer is on the line first (premise, asserted), the Auto-save moments answer shows within 2 s of the tap, the
+offer comes back afterwards, and a passive note raised while a passive note is showing still waits its turn (raised through
+`window.toast`, which the app exposes). Red on unpatched main - a TimeoutError waiting 2 s for the answer - green after.
