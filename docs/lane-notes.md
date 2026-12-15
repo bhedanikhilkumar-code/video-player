@@ -2655,3 +2655,22 @@ The same round measured the rest of the seek and player rows against the fake pl
 seek step: `]`/`[` +-30, `l`/`j` +-10, PageDown/PageUp +-60, arrows +-the seek step, `0`/`5`/`9` to 0/300/540 of 600 s,
 `m` mutes, `c` turns captions on. All of those rows are accurate as written, and the seek step's "(5, 10, 15 or 30
 seconds)" matches the values the code accepts.
+
+## Round 9736: the sheet's numbers, measured against a player at last
+
+The sheet makes numeric promises - "back / forward 10 seconds", "30 seconds", "1 minute", "jump to 0% - 90% of the video",
+"by your seek step (5, 10, 15 or 30 seconds)" - and nobody had measured one of them against a player.
+`round9736-the-shortcut-sheet-rows-match-the-player` does, through the fake player: at a clock of 300 s with a 30 s seek
+step, `[`/`]` move -+30, `j`/`l` -+10, PageUp/PageDown -+60, the arrows -+the seek step; digits `0`/`5`/`9` land on
+0/300/540 of a 600 s video; `M` sends mute; `C` loads the caption module; `T` toggles cinema mode. Every row it covers
+was already accurate, so this round corrected no words - it stops the next change from drifting away from them.
+
+Proved red by changing `]` from 30 to 20 in the handler: the sc53 assertion fails with the row's own name in the message.
+
+Two things this test deliberately does not assert, both because the fake player cannot settle them: a second `M` (the app
+chooses mute or unMute from the mute state the player reports, and the fake reports none) and a second `C` (same shape,
+the captions module's state). A test that guessed at a real player's replies would be testing the simulation.
+
+Still unmeasured, and needing a dialog or a loaded file rather than a key: `S` (opens the name prompt), `,`/`.` (need a
+saved moment), `A`/`B`/`X` (need a clock the app accepts as a loop point). Those stay on the list for a round that can
+drive the dialog.
