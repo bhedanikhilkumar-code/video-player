@@ -126,5 +126,24 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(forwardSeeks.length, 1, '. sends one seek (sc12)');
   assert.equal(JSON.parse(forwardSeeks[0].split(':')[1])[0], 300, '. goes forward to the next saved moment (sc12)');
 
+  // sc9 "A / B: set loop points A and B, X: clear the A-B loop". The readout is the loop row's own label, which is
+  // what a person sees change when the key is pressed.
+  const loopLabel = () => p.evaluate(() => {
+    const l = document.getElementById('abLabel');
+    return l ? l.textContent.replace(/\s+/g, ' ').trim() : '';
+  });
+  await at(120);
+  await press('a');
+  assert.match(await loopLabel(), /A 2:00/, 'A sets the start at the time on screen (sc9)');
+  await at(240);
+  await fake.clear(p);
+  await press('b');
+  assert.match(await loopLabel(), /Repeating 2:00 to 4:00/, 'B sets the end and the row says what repeats (sc9)');
+  const backToA = (await sent()).filter((x) => x.startsWith('seekTo'));
+  assert.equal(backToA.length, 1, 'B sends one seek back to A (sc9)');
+  assert.equal(JSON.parse(backToA[0].split(':')[1])[0], 120, 'B takes the player back to A (sc9)');
+  await press('x');
+  assert.equal(await loopLabel(), 'Off', 'X clears the A-B loop (sc9)');
+
   assert.deepEqual(errors, []);
 }).catch((e) => { console.error(e); process.exitCode = 1; });
