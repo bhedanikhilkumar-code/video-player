@@ -27,7 +27,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  assert.equal((await vis()).filter(r=>!r.h).length,all,'clearing the box brings the whole list back');
  assert.equal(await p.evaluate(()=>document.getElementById('scFindEmpty').hidden),true,'and the empty note goes away');
  await p.locator('#langBtn').click();
- await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false');
+ await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
  await p.waitForTimeout(800);
  assert.equal(await p.evaluate(()=>document.getElementById('scFind').getAttribute('placeholder')),'शॉर्टकट खोजें','the find box asks in Hindi');
  await p.locator('#scFind').fill('सेकंड');

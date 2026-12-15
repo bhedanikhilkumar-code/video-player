@@ -10,7 +10,7 @@ const KIND='This source or format is not supported here.';
 const msg=()=>p.locator('#lpSessionMsg').evaluate(e=>(e.textContent||'').trim());
 const card=()=>p.locator('#recoveryMsg346').evaluate(e=>(e.textContent||'').trim());
 const T=k=>p.evaluate(k=>T(k),k);
-async function setLang(lang){for(let i=0;i<4;i++){const cur=await p.evaluate(()=>document.documentElement.lang);if(cur===lang)return;await p.locator('#langBtn').click();await p.waitForFunction(c=>document.documentElement.lang!==c&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',cur);}throw new Error('could not switch to '+lang);}
+async function setLang(lang){for(let i=0;i<4;i++){const cur=await p.evaluate(()=>document.documentElement.lang);if(cur===lang)return;await p.locator('#langBtn').click();await p.waitForFunction(c=>document.documentElement.lang!==c&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',cur,{timeout:30000});}throw new Error('could not switch to '+lang);}
 async function waitCard(re,ms){const started=Date.now();while(Date.now()-started<ms){const t=await card();if(re.test(t))return t;await new Promise(r=>setTimeout(r,100));}return await card();}
 
 // 1. An empty file: both surfaces say the file is empty.

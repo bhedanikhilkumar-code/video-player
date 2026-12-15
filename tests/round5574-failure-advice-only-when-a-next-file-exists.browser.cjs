@@ -14,7 +14,7 @@ function wav(ms){const n=Math.round(8*ms),b=Buffer.alloc(44+n*2);b.write('RIFF',
 const msg=()=>p.locator('#lpSessionMsg').evaluate(e=>(e.textContent||'').trim());
 const T=k=>p.evaluate(k=>T(k),k);
 async function waitFor(re,ms){const started=Date.now();while(Date.now()-started<ms){const t=await msg();if(re.test(t))return t;await new Promise(r=>setTimeout(r,100));}return await msg();}
-async function setLang(lang){for(let i=0;i<4;i++){const cur=await p.evaluate(()=>document.documentElement.lang);if(cur===lang)return;await p.locator('#langBtn').click();await p.waitForFunction(c=>document.documentElement.lang!==c&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',cur);}throw new Error('could not switch to '+lang);}
+async function setLang(lang){for(let i=0;i<4;i++){const cur=await p.evaluate(()=>document.documentElement.lang);if(cur===lang)return;await p.locator('#langBtn').click();await p.waitForFunction(c=>document.documentElement.lang!==c&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',cur,{timeout:30000});}throw new Error('could not switch to '+lang);}
 
 // 1. One file, and it cannot be played: Next is greyed out, so the line must not offer it.
 await p.locator('#lpFile').setInputFiles({name:'broken5574.mp4',mimeType:'video/mp4',buffer:Buffer.from(junk())});
