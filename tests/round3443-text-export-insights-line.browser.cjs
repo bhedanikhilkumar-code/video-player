@@ -17,4 +17,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     return window.__blobText;
   });
   assert.ok(text && text.indexOf(card) !== -1, 'the saved file carries the insights line the card shows ("' + card + '")');
+  // A test that exits 0 and prints nothing cannot be told apart from a stub that did nothing, so it says what it measured.
+  console.log('PASS the saved stats file carries the insights line the card shows: "' + card.trim() + '" - the file is '
+    + text.split('\n').length + ' lines and the line is at character ' + text.indexOf(card));
 });
