@@ -2507,3 +2507,11 @@ Measured with it, in `tests/round9724-the-player-side-of-the-settings.browser.cj
 
 Seen failing: with the expected speed changed to 1.25 the first assertion fails and prints the real command list,
 which is how I know the test reads the app's messages rather than passing on an empty list.
+
+## The speed promise, pinned from two directions
+
+`tests/round9714-...` now measures the same promise twice: the local half end to end (stored speed, reload, local file,
+the rate it plays at) and the player's half through the fake player (the same stored speed, a link, and the
+`setPlaybackRate [1.5]` command the app actually sends when the player reports it is ready). The getter assertion stays
+beside them, so the property that keeps both paths on one source is still pinned from its own side - two assertions of
+the same promise, from two directions, and a change that breaks either one has to explain itself.
