@@ -24,6 +24,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   await seed(days, '2027-01-10', 18000);
   const cut = await read();
+  console.log('past the kept window: total "' + cut.total + '" | since "' + cut.since + '" | insight "' + cut.insight + '"');
   // Round 7593: the insights average is taken over the days the device still holds while the total
   // two lines above it counts every second ever watched, so the figure has to say which days it
   // covers - the same note rounds 3409, 7532 and 7534 put on the since, daily average and best day.
@@ -34,6 +35,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // A device that started inside the window averages the same days the total covers, so no note.
   await seed({ '2027-03-10': 3600, '2027-04-20': 1200, '2027-05-15': 600 }, '2027-03-10', 5400);
   const fresh = await read();
+  console.log('inside the kept window: insight "' + fresh.insight + '"');
   assert.match(fresh.insight, /Average per active day: 30 min\b/, 'a whole-history average keeps its plain wording, got ' + JSON.stringify(fresh.insight));
   assert.ok(!/last 100 days/.test(fresh.insight), 'and carries no window note, got ' + JSON.stringify(fresh.insight));
 });

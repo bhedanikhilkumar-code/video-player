@@ -20,6 +20,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   await seed('2027-04-10', days);
   const cmp = await read();
+  console.log('tracked since April 10: comparison line "' + cmp + '"');
   // Round 7594: the compared days ran from last month's 1st in the label while the sum could only
   // start at the first tracked day, so the line named twelve days it had no data for.
   assert.ok(!/April 1-15/.test(cmp), 'the label does not claim days before tracking began, got ' + JSON.stringify(cmp));
@@ -29,6 +30,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // A device tracking since March has the whole of April to compare with, so the label keeps 1-15.
   await seed('2027-03-01', { '2027-04-03': 900, '2027-04-12': 900, '2027-05-02': 900, '2027-05-13': 1800, '2027-05-15': 600 });
   const full = await read();
+  console.log('tracked since March: comparison line "' + full + '"');
   assert.match(full, /April 1-15/, 'a fully tracked last month keeps its whole range, got ' + JSON.stringify(full));
   assert.match(full, /\u00b7 30 min$/, 'with both its days counted, got ' + JSON.stringify(full));
 });
