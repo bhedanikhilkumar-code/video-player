@@ -907,3 +907,20 @@ the sheet is gone once it closes (whether it is hidden or removed). A guard writ
 
 The reading to use, in one line:
 `(r.width > 0 && r.height > 0) && (el.checkVisibility ? el.checkVisibility() : true)`.
+
+## The frame editor's undo: where its surface is, and where it is not (9188)
+
+The documented Ctrl+Z / Ctrl+Shift+Z belong to the frame editor, and its handler is easy to read: a keydown on the editor
+card that ignores INPUT/TEXTAREA/SELECT and contenteditable, maps `z` to `undo` (or `redo` with Shift) and `y` to redo,
+and clicks `#exUndo830` / `#exRedo831` when they are enabled. So the shortcut is implemented correctly; the work is
+reaching the card.
+
+What a capture does and does not open: `#lpShotBtn` is the "Save this frame" button, and one click on it with a local clip
+open captures a frame and makes `#frameBox` visible - but the editor card is not that. Its `ex*` controls do not exist in
+the document until the card is open, and the `ex*` ids that do exist after a capture (exStart549, exEnd549,
+exTimestamp839...) are the excerpt/timestamp fields, not the frame editor. Clicking the four unlabelled buttons inside
+`#frameBox` opened none of it.
+
+So the next attempt starts from the saved-frame gallery rather than from the capture button: open a saved frame for
+editing, confirm `#exUndo830` and `#exRedo831` exist, change something, then drive Ctrl+Z and Ctrl+Shift+Z and read the
+picture back. That is the state this box has not produced yet, and the reading is unmeasured rather than clean.
