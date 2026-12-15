@@ -18,6 +18,21 @@ function appScriptPaths(text) {
   }
   return found;
 }
+// Round 9173: the two deferred language packs are named in the page's meta tags, so the worker reads their names the
+// same way it reads the app script names - one source of names, no guessing a content hash. A pack a person has used
+// once is served from the cache with the network down; a first visit never needs one, because the default language
+// ships inline in the app.
+var LANG_PACK = /^\/lang-[a-z]{2}\.[0-9a-f]+\.js$/;
+function langPackPaths(text) {
+  var found = [], re = /<meta\s+name=["']vp-lang-[a-z]{2}["']\s+content=["']([^"']+)["']/gi, m;
+  while ((m = re.exec(text))) {
+    var src = m[1].trim().replace(/^\.\//, "");
+    if (/^[a-z]+:|^\/\//i.test(src)) continue;
+    if (src.charAt(0) !== "/") src = "/" + src;
+    if (found.indexOf(src) < 0) found.push(src);
+  }
+  return found;
+}
 // Offline library thumbnails (round 287): the app shell already opens offline, but every
 // library row lost its picture without a connection. YouTube thumbnails the library has
 // shown once now save themselves on the device (newest 400 kept) and the saved copy serves
@@ -36,7 +51,7 @@ async function verifiedShellEntry(path) {
       var text = await r.clone().text();
       var scripts = appScriptPaths(text);
       if (!/text\/html/i.test(mime) || !scripts.length) throw Error("not-app");
-      return {path:path, response:r, scripts:scripts};
+      return {path:path, response:r, scripts:scripts, packs:langPackPaths(text)};
     } else if (path.endsWith(".webmanifest")) {
       var manifest = await r.clone().json();
       if (!manifest.name || !Array.isArray(manifest.icons) || !manifest.icons.length) throw Error("not-manifest");
@@ -62,7 +77,12 @@ async function shellPlan() {
   var entries = await Promise.all(SHELL.map(verifiedShellEntry));
   var home = entries.filter(function(x) { return x.path === "/"; })[0];
   var scripts = await Promise.all((home.scripts || []).map(verifiedScriptEntry));
-  return {entries:entries, scripts:scripts, ordered:scripts.concat(entries.filter(function(x) { return x.path !== "/"; }), [home])};
+  // The language packs are named in the page and the worker knows their names, but install does NOT download them: a
+  // visitor who never switches language should not pay a megabyte for the two they will not read. They are cached the
+  // first time they are actually fetched (the cache-first branch below writes through), which is what makes a language
+  // used once work with the network down.
+  var packs = (home.packs || []);
+  return {entries:entries, scripts:scripts, packs:packs, ordered:scripts.concat(entries.filter(function(x) { return x.path !== "/"; }), [home])};
 }
 self.addEventListener("install", function(e) {
   e.waitUntil(shellPlan().then(async function(plan) {
@@ -140,7 +160,7 @@ self.addEventListener("fetch", function(e) {
   // content-hashed name always holds the same bytes, so a saved copy is served first; a name the
   // cache has not seen is fetched once and saved, because the worker only reinstalls when sw.js
   // itself changes and a new build must save its own scripts as it loads.
-  if (APP_SCRIPT.test(url.pathname) && req.cache !== "reload") {
+  if ((APP_SCRIPT.test(url.pathname) || LANG_PACK.test(url.pathname)) && req.cache !== "reload") {
     e.respondWith(caches.open(CACHE).catch(function() { return null; }).then(function(cache) {
       if (!cache) return fetch(req);
       return cache.match(url.pathname).then(async function(hit) {
@@ -153,7 +173,7 @@ self.addEventListener("fetch", function(e) {
     return;
   }
   // Downloads and external videos are never cached by this worker.
-  var shell = req.mode === "navigate" || SHELL.indexOf(url.pathname) >= 0 || APP_SCRIPT.test(url.pathname);
+  var shell = req.mode === "navigate" || SHELL.indexOf(url.pathname) >= 0 || APP_SCRIPT.test(url.pathname) || LANG_PACK.test(url.pathname);
   if (!shell) return;
   // Network first, but a connection that is "up" and stalled (lie-fi) must not freeze the
   // app: after 4 seconds a page load falls back to the saved copy while the network request
@@ -221,7 +241,7 @@ self.addEventListener("message", function(e) {
     var keys = await cache.keys();
     for (var key of keys) {
       var name = new URL(key.url).pathname;
-      if (!APP_SCRIPT.test(name) || SHELL.indexOf(name) >= 0) continue;
+      if ((!APP_SCRIPT.test(name) && !LANG_PACK.test(name)) || SHELL.indexOf(name) >= 0) continue;
       var copy = await cache.match(key);
       files.push({path:name, saved:!!(copy && copy.ok)});
     }
