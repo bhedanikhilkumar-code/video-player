@@ -30,7 +30,9 @@ run(async({p,boot,errors,bytes})=>{
   assert.ok(Math.abs(pa-9)<2,'a unique-name legacy resume point is adopted (got '+pa.toFixed(1)+'s)');
   const sa=await store();
   assert.equal(sa['Adopt.mp4'],undefined,'the bare legacy row is pruned');
-  assert.equal(sa['Adopt.mp4|'+SIZE+'|1700000000000'],9,'and the point now sits under the exact key');
+  const pt7548 = sa['Adopt.mp4|'+SIZE+'|1700000000000'];
+  // Round 9384: a place is stored with the time of the activity that produced it, so read the number out of either shape.
+  assert.equal(typeof pt7548 === 'number' ? pt7548 : (pt7548 && pt7548.t),9,'and the point now sits under the exact key');
 
   await setStore({'Exact.mp4':9,['Exact.mp4|'+SIZE+'|1700000010000']:20});
   await pickMany([{name:'Exact.mp4',modified:1700000010000}]);

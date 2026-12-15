@@ -717,6 +717,14 @@
     clearUndo8839 = null;
   }
   var posKey = null, lastPos = 0;
+  // Round 9384: two tabs overwrote each other's place and the winner was whichever tab wrote last, not whoever was
+  // watching - a tab parked at 0:35 wrote its stale place back over the 1:35 another tab had saved, and the person
+  // reopened at 0:35. The place is stored with the time of the playback activity that produced it, and a tab skips
+  // its own write when the store already holds activity newer than its own. A tab that is playing keeps moving its
+  // own time forward, so the person watching wins over a parked tab; a bare number in the store (what every device
+  // holds today) counts as older than any timed write, so an upgrade does not throw anyone's place away.
+  var activityAt9384 = 0;
+  function touchActivity9384() { activityAt9384 = Date.now(); }
   var localFiles = [], localIndex = -1, localSessionOwned443 = false, session = "mediaSession" in navigator ? navigator.mediaSession : null;
   var sessionMsg = $("lpSessionMsg");
   var T = window.T || function (x) { return x; };
@@ -1099,7 +1107,7 @@
     // videos that share both (a "video.mp4" downloaded twice, same length) shared one position and the
     // second opened where the first was left. The file's last-modified time is part of the key now, so a
     // file resumes where it was and a different file with the same name and size starts at the beginning.
-    posKey = window.__vpFileKey8857(f);
+    posKey = window.__vpFileKey8857(f); touchActivity9384();
     show(URL.createObjectURL(f), true); vid.dataset.fileName276 = f.name; vid.dataset.fileSize5575 = String(f.size); vid.dataset.fileModified7544 = String(f.lastModified || 0); updateLocalButtons();
     setFileLine5555(localIndex, f.name);
     // Round 8824: while an interruption holds playback the file loads where it belongs and stays paused, so the
@@ -1908,7 +1916,7 @@
     if (!posKey) return;
     if (posKey && window.__vpAdoptLegacy7548) { var barePos7548 = (vid.dataset && vid.dataset.fileName276) || ""; if (barePos7548) window.__vpAdoptLegacy7548(PK, posKey, barePos7548); }
     try {
-      var m = JSON.parse(localStorage.getItem(PK) || "{}"), t = m[posKey];
+      var m = JSON.parse(localStorage.getItem(PK) || "{}"), entryE9384 = m[posKey], t = (typeof entryE9384 === "number") ? entryE9384 : (entryE9384 && typeof entryE9384 === "object" ? entryE9384.t : undefined);
       var lenR8812 = (typeof knownLen8812 === "function") ? knownLen8812() : ((isFinite(vid.duration) && vid.duration > 0) ? vid.duration : null);
       // Round 9265: a local file with a place saved jumped there without a word, so a file that opened at
       // 0:42 looked like a file that began at 0:42 - the seek bar was the only clue, and it looks the same
@@ -1929,7 +1937,9 @@
       else if (!lenR8812 && typeof t === "number" && isFinite(t) && t > 0) vid.dataset.pendingRestore8812 = "auto:" + t;
     } catch (e) {}
   });
+  ["play", "playing", "seeking", "seeked"].forEach(function (ev) { vid.addEventListener(ev, touchActivity9384); });
   vid.addEventListener("timeupdate", function () {
+    if (!vid.paused) touchActivity9384();
     if (!posKey || Date.now() - lastPos < 5000) return; lastPos = Date.now();
     saveLocalPositionNow();
   });
@@ -5324,7 +5334,11 @@
       // then opening file B, left the store empty. A place is rewritten only by a position worth keeping now;
       // a file watched to its end still gives its place up, because a finished file must not open near its end.
       // The insertion order is refreshed the same way, by the writes that happen.
-      if (window.__vpPosUsable8215(pos8215, saveLen8812)) { delete m[posKey]; m[posKey] = pos8215; }
+      // Round 9384: a tab that has not played since it opened has an old activity time, so it does not write over a
+      // place another tab produced later - that is the parked tab that used to win.
+      var stored9384 = m[posKey], storedAt9384 = (stored9384 && typeof stored9384 === "object" && typeof stored9384.a === "number") ? stored9384.a : 0;
+      if (storedAt9384 && storedAt9384 > activityAt9384) return;
+      if (window.__vpPosUsable8215(pos8215, saveLen8812)) { delete m[posKey]; m[posKey] = { t: pos8215, a: activityAt9384 || Date.now() }; }
       else if (pos8215 >= saveLen8812 - 10) delete m[posKey];
       var keys = Object.keys(m); while (keys.length > 30) delete m[keys.shift()];
       localStorage.setItem(PK, JSON.stringify(m));

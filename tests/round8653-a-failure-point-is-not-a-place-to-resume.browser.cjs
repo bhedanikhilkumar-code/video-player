@@ -48,7 +48,9 @@ await p.waitForTimeout(1200);
 await p.evaluate(()=>{document.getElementById('lpVideo').pause();});
 await p.waitForTimeout(600);
 const kept=await p.evaluate(()=>{let pos={};try{pos=JSON.parse(localStorage.getItem('vp-lp-pos.v1')||'{}');}catch(e){}
-  const k=Object.keys(pos).filter(x=>x.indexOf('good40.mp4|')===0);return k.length?pos[k[0]]:null;});
+  const k=Object.keys(pos).filter(x=>x.indexOf('good40.mp4|')===0);const v=k.length?pos[k[0]]:null;
+  /* Round 9384: a place is stored with the time of the activity that produced it now, so read the number out of either shape. */
+  return typeof v==='number'?v:(v&&typeof v.t==='number'?v.t:null);});
 assert.ok(kept>10,'a file paused normally still keeps its place ('+kept+')');
 console.log('round 8653 ok, console errors:',errors.length);
 });

@@ -43,6 +43,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   };
   const at = () => p.evaluate(() => Math.round((document.getElementById('lpVideo').currentTime || 0) * 10) / 10);
   const places = () => p.evaluate(() => JSON.parse(localStorage.getItem('vp-lp-pos.v1') || '{}'));
+  // Round 9384: a place is now stored with the time of the activity that produced it, so read the number out of either shape.
+  const placeOf = (m, k) => { const e = m[k]; return typeof e === 'number' ? e : (e && typeof e.t === 'number' ? e.t : 0); };
   const playHere = async (addr, seconds) => {
     await p.evaluate(a => window.vpPlayUrl(a, 'dl|' + a), addr);
     await p.waitForTimeout(1500);
@@ -57,7 +59,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const first = files[files.length - 1];
   await playHere(first, 6);
   const p1 = await places();
-  assert.equal(p1['dl|' + first] >= 10, true, 'the first copy saves where it stopped under its own address: ' + JSON.stringify(p1));
+  const e920 = p1['dl|' + first]; const v920 = typeof e920 === 'number' ? e920 : (e920 && e920.t);
+  assert.equal(v920 >= 10, true, 'the first copy saves where it stopped under its own address: ' + JSON.stringify(p1));
 
   // The same request again: it starts where the first copy was left.
   await download();
@@ -71,8 +74,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // Two copies on the device keep separate places: moving one does not move the other.
   await playHere(first, 12);
   const p2 = await places();
-  assert.equal(p2['dl|' + first] >= 16, true, 'the first copy keeps its own place (' + p2['dl|' + first] + ')');
-  assert.equal(p2['dl|' + second] >= 10 && p2['dl|' + second] <= 16, true, 'and the second copy is where it was (' + p2['dl|' + second] + ')');
+  assert.equal(placeOf(p2, 'dl|' + first) >= 16, true, 'the first copy keeps its own place (' + placeOf(p2, 'dl|' + first) + ')');
+  assert.equal(placeOf(p2, 'dl|' + second) >= 10 && placeOf(p2, 'dl|' + second) <= 16, true, 'and the second copy is where it was (' + placeOf(p2, 'dl|' + second) + ')');
 
   // A third copy of the same request follows the newest copy of it, not the oldest.
   await download();
