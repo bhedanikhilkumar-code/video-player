@@ -836,3 +836,28 @@ Measured on a mounted page (`?v=dQw4w9WgXcQ`, which needs no playback):
   resolves and does what it says.
 
 No defect in the finder's ranking, its pinned group or the pinned row's action.
+
+## The keyboard shortcuts, first sweep (9185), and three instruments that lied
+
+Driven on a mounted page (`?v=<11-char id>`, no playback), focus on the body unless said otherwise:
+
+- `d` toggles the theme and toggles it back - correct both ways, and the root's `data-theme` is the reading;
+- `?` opens the shortcut sheet (`#scHelpOverlay`, focus lands on `sc-help-card`) and a second `?` closes it;
+- with the caret in `#libSearch`, letters typed there stay there: "mfjl" landed in the box and the video did not
+  mute, go fullscreen or seek, even though the player's own handler has `j`/`l`/`m`/`f` branches - an earlier guard
+  stops them;
+- with the caret in `#libSearch`, the arrow keys do not scroll the page.
+
+Three instruments of mine lied before those readings, and each looked like a defect:
+
+1. `?` looked dead because I looked for a `role="dialog"` or a `#scBox` inside an open `<details>`. The sheet is
+   `#scHelpOverlay`, a plain div. The test that works compares the visible top-level layers before and after.
+2. The arrow keys looked like they scrolled the page 22,000 px. They did not: the page has `scroll-behavior: smooth`, and
+   my own `window.scrollTo(0, 20000)` a moment earlier was still animating, so every reading in the loop was the tail of
+   my scroll, not the key. Instrumenting `scrollTo`, `scrollBy` and `scrollIntoView` recorded no calls at all, which is
+   what finally said the key was innocent.
+3. `row.querySelectorAll('button')` finds no pin in the palette rows because the star is a span (round 9184).
+
+Still to drive, and each needs a surface rather than a keypress: Space and `k` (play/pause needs a playing video),
+Ctrl+V (paste a link), Ctrl+Z / Ctrl+Shift+Z (the frame editor), Alt+Z (undo), Esc (close what is open), Insert
+(overwrite), Home/End and Page Up/Down inside a list.
