@@ -43,4 +43,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const en = await run('en', 320);
   assert.ok(/^Average per active day: /.test(en.text), 'English still reads the same, got "' + en.text + '"');
   assert.ok(en.displays.every((d) => d === 'block'), 'English stacks too');
+  // A test that exits 0 and prints nothing cannot be told apart from a stub that did nothing, so it says what it measured.
+  console.log('PASS the insights read as ' + narrow.pieces + ' facts and stack at 320px (tops ' + JSON.stringify(narrow.tops)
+    + ', ' + narrow.height + 'px tall) and share one line when wide (tops ' + JSON.stringify(wide.tops) + ', ' + wide.height
+    + 'px tall), same words at both widths: "' + narrow.text.trim() + '"');
 });
