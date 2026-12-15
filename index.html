@@ -20811,9 +20811,13 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (!un.length) { plSay(T("Everything in this playlist is watched.")); return; }
         var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
         lib.queue = un.map(function (x) { return { id: x.id, title: x.title }; }); qPos = -1; qAfter = -1;
-        toastUndo(T("Playing the unwatched videos of") + " \"" + pl.name + "\"", function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored"));
-        saveLib(); renderLib(); showLibErr(""); plHookPlay246(pl);
-        plSay(T("Playing the unwatched videos of") + " \"" + pl.name + "\": " + un.length + "/" + pl.items.length + " " + (un.length === 1 ? T("video") : T("videos")) + ".");
+        // Round 9337: the same shape round 7441 gave Play on a playlist card - save the queue first and read the
+        // result, so a refused write does not announce a queue the device does not have. Before this the note and its
+        // Undo went up before the save was even attempted.
+        var okUn9337 = saveLib(); renderLib(); showLibErr("");
+        if (okUn9337 !== false) toastUndo(T("Playing the unwatched videos of") + " \"" + pl.name + "\"", function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored"));
+        plHookPlay246(pl);
+        if (okUn9337 !== false) plSay(T("Playing the unwatched videos of") + " \"" + pl.name + "\": " + un.length + "/" + pl.items.length + " " + (un.length === 1 ? T("video") : T("videos")) + ".");
         playQueueAt(0);
         if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       });
@@ -21580,9 +21584,11 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     if (!pl || !pl.items.length) { plSay(T("No Music playlist yet. Add videos to your queue, then tap Save queue as Music.")); return; }
     var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
     lib.queue = pl.items.map(function(x){return {id:x.id,title:x.title};}); qPos=-1; qAfter=-1; resetShuffle();
-    toastUndo(T("Playing Music. Your saved list is now in the queue."), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored"));
-    saveLib(); renderLib(); setMusicMode(true); playQueueAt(0);
-    plSay(T("Playing Music. Your saved list is now in the queue.")); $("musicBar").scrollIntoView({block:"start",behavior:window.vpReducedMotion()?"auto":"smooth"});
+    // Round 9337: same rule as the unwatched play - save, read the result, then claim it.
+    var okMu9337 = saveLib(); renderLib(); setMusicMode(true);
+    if (okMu9337 !== false) toastUndo(T("Playing Music. Your saved list is now in the queue."), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored"));
+    playQueueAt(0);
+    if (okMu9337 !== false) plSay(T("Playing Music. Your saved list is now in the queue.")); $("musicBar").scrollIntoView({block:"start",behavior:window.vpReducedMotion()?"auto":"smooth"});
   }
   $("playMusicBtn").addEventListener("click",function(){var i=plFind("Music");playMusicList(i>=0?playlists[i]:null);});
   $("saveMusicBtn").addEventListener("click",async function(){
