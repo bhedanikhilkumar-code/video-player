@@ -2076,6 +2076,10 @@ details.faq[open] > p, details.tips[open] > p, details.shortcuts[open] > ul { an
 :is(#contactSheet276,#subtitleBatch276,#audioSync276,#localExchange276,#folderBrowser276)>summary{cursor:pointer;font-weight:650;min-height:24px;padding:8px 2px;overflow-wrap:anywhere}
 [data-theme="dark"] :is(#contactSheet276,#subtitleBatch276,#audioSync276,#localExchange276,#folderBrowser276){background:linear-gradient(145deg,rgba(35,50,46,.8),rgba(20,29,27,.7));border-color:rgba(171,213,195,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 20px rgba(0,0,0,.15)}
 #audioSync276 input[type="range"]{padding:0;min-height:36px;border:0;background:transparent;box-sizing:border-box}
+/* Round 9200 (worker 8): the ambient-sound card builds its two sliders in JS with no sizing rule, so they were 207.8x21
+   - the browser default range height - on the screen a thumb drags them. The other sliders on the page already carry a
+   min-height (#seek 36 in music mode, #audioSync276 36); these take the 44px floor. */
+#ambCard270 input[type="range"] { min-height: 44px; }
 html.low-fx :is(#contactSheet276,#subtitleBatch276,#audioSync276,#localExchange276,#folderBrowser276){backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card)}
 html.high-contrast :is(#contactSheet276,#subtitleBatch276,#audioSync276,#localExchange276,#folderBrowser276){backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card);border:2px solid var(--ink);box-shadow:none}
 </style><style id="section-folding">
