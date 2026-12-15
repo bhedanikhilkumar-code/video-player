@@ -30,3 +30,29 @@ The verifier now asserts three things about a round, and each one was seen to fa
 
 Same discipline as an unpatched run that does not fail: a check that passes for a reason unrelated to the thing it
 claims is worse than no check, because it is counted.
+
+## Round 9133: the toast ratchet's caps had decayed into comments
+
+A ratchet over `saveLib()` sites caps how many toasts still speak without waiting for the write's result. Each round
+that fixed a batch lowered the cap by the number it fixed: 156, then 148, 137, 120, 108, 94, 83, 71, 54, 34, 26, 17,
+12. Every one of those numbers was true the day it was written, and not one was re-measured afterwards. Measured on
+the page tonight, with both guard forms counted (an inline `if (x !== false) toast(...)`, and an early return above
+the toast, which round 9321 introduced for the bin's restore and which the check did not know):
+
+- 379 `saveLib()` sites
+- 165 guarded
+- 7 unguarded
+
+So the file still allowed 156 where the page does 7, and a round that added a hundred unguarded toasts would have
+passed. A cap with headroom is not a ratchet; it is a comment that reads like a check.
+
+All thirteen caps are 7 now, the number the page does today, and there is a floor under the other half: `guarded >=
+165`. Without the floor a guarded site can lose its toast entirely, taking its own guard with it, and no cap moves -
+the ratchet would count the disappearance as an improvement.
+
+Both halves were seen failing on purpose. Dropping one guard from a site no claim names fails the cap ("new unguarded
+library toast(s): 7457: toast(T(\"Will play next\")); ..."). Deleting a guarded site outright fails the floor ("a
+guarded library toast disappeared: 164 guarded, 165 when the caps were set").
+
+The rule this leaves: when a cap is written from a measurement, the next round that touches it re-measures, and the
+number goes to what the page does, not to what the round hopes the next round will do. Headroom is how 156 happened.
