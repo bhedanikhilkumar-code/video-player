@@ -86,3 +86,36 @@ were set").
 
 The rule this leaves: a detector that finds candidates by proximity is a search, not a definition. Name the ones you
 have read, quote them, and make the list's length an assertion.
+
+## Round 9138: the Save-link warning follows the check that disproves it
+
+The row warns "Save link may have expired. Check Save to try it." fifteen minutes after its task was created. Driving
+the boundary from both sides, with the fake API answering 200 for the file, the countdown itself was honest:
+
+| point | the row said |
+| --- | --- |
+| TTL-2s | `Save` |
+| TTL-1ms, TTL exactly, TTL+1ms | `Save Save link may have expired. Check Save to try it.` |
+| armed at TTL-2s, then 2.6 s of real time with no focus or visibility event | the warning appeared by itself |
+| TTL+60s, Save tapped, HEAD 200, `test.mp4` downloaded | still `Save Save link may have expired. Check Save to try it.` |
+
+So the easy half - the expired state - was already right, and the defect was on the other side of the same edge: the
+row kept a claim the check it asked for had just disproved, permanently. Nothing cleared it, because a successful check
+set `saveState8878` back to `""` and the paint only ever asked whether the countdown had run out. Any clock running
+early reaches it: the local start is stamped just before the POST, and a phone a minute ahead is enough for a person to
+get a Save that works and a warning that stays.
+
+The countdown now runs from the last moment the file was known to be there (`saveOk8878`, set on an ok check) and falls
+back to the task's creation time, so a check that found the file ends the warning and another full fifteen minutes of
+silence brings it back. Re-based, not muted: muting it would leave a row that was saved once silent about a file ageing
+out later, and a second tap would fail with nothing having warned. A new task for the row (Retry, Download again)
+clears the proof of life with the start time it replaces.
+
+The test drives four moments: silent two seconds before the boundary, warned by the armed countdown alone, warned a
+minute past it, then the Save that works and the warning gone, then the warning back a full TTL after that confirmation.
+Proved red first on the third: "a check that found the file ends the warning it disproved", the row reading `Save Save
+link may have expired. Check Save to try it.` after a HEAD 200 and a real download.
+
+The rule this leaves: a warning a row earns from the clock is still a claim about the file, so the evidence the row
+gathers later has to be able to retire it. Measure the boundary in both directions - the expired state alone cannot
+show a claim that outlives its own check.
