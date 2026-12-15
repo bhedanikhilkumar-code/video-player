@@ -11,7 +11,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 const lines = src.split('\n');
 
 const KB = 1024, MB = 1024 * 1024, DAY = 864e5;

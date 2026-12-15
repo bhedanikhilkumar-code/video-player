@@ -17,7 +17,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 
 // The words on the sheet, read out of the markup, so the assertion compares behaviour with the page.
 const row = (id) => { const m = src.match(new RegExp('<li id="' + id + '">([\\s\\S]*?)</li>')); assert.ok(m, 'the sheet has ' + id); return m[1].replace(/<[^>]+>/g, ''); };

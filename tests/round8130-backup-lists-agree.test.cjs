@@ -14,7 +14,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 
 // Both lists are the same literal array written twice; find each by its first and last members.
 const lists = [...src.matchAll(/\[\s*"vp-lp\.v1"[\s\S]{0,3000}?"vp-ldir5655\.v1"\s*\]/g)].map((m) => [...m[0].matchAll(/"(vp-[^"]+)"/g)].map((x) => x[1]));

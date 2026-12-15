@@ -22,7 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 require('./round538-harness.cjs')(async ({ p, boot, origin }) => {
   await boot();
-  const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const src = require('./page-source.cjs')();
   const triples = [...src.matchAll(/\[\s*"(#[A-Za-z0-9_\-\.]+)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\]/g)]
     .map((m) => [m[1], JSON.parse('"' + m[2] + '"'), JSON.parse('"' + m[3] + '"')]);
   const guMap = new Map([...src.matchAll(/"(#[A-Za-z0-9_\-\.]+)"\s*:\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => [m[1], JSON.parse('"' + m[2] + '"')]));

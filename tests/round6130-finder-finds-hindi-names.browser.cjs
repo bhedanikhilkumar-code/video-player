@@ -11,7 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 require('./round538-harness.cjs')(async ({ p, boot, origin }) => {
   await boot();
-  const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const src = require('./page-source.cjs')();
   const i = src.indexOf('var FEATS = [');
   assert.ok(i > 0, 'the feature finder table should be there');
   const block = src.slice(i, src.indexOf('\n    ];', i));

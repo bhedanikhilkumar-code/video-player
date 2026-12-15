@@ -16,7 +16,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 const row = (id) => { const m = src.match(new RegExp('<li id="' + id + '">([\\s\\S]*?)</li>')); assert.ok(m, 'the sheet has ' + id); return m[1].replace(/<[^>]+>/g, ''); };
 
 require('./round445-harness.cjs')(async ({ p, pick, files, errors }) => {

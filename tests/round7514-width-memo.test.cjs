@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const code=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8').split('// WAV-SAMPLES555 START')[1].split('// WAV-SAMPLES555 END')[0];
+const code=require('./page-source.cjs')().split('// WAV-SAMPLES555 START')[1].split('// WAV-SAMPLES555 END')[0];
 function freshCtx(){const ctx={window:{},setTimeout,DataView,Array,Object,JSON,Math,Number,String,BigInt,RegExp,Error,Promise,Int8Array,Uint8Array,Float32Array,Float64Array,ArrayBuffer,Map,Set,WeakMap,console,Blob,Intl,Infinity,NaN,parseInt,parseFloat,isFinite,Date,Symbol,TypeError};vm.createContext(ctx);vm.runInContext(code,ctx);return ctx;}
 const fixture=require('./round708-atom-forests.test.cjs');
 function matrix(n,cell){return Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>!!cell(i,j)));}

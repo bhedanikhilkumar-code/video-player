@@ -6,7 +6,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const lines = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').split('\n');
+const lines = require('./page-source.cjs')().split('\n');
 const claims = [
   'toast(nowPinned ? T("Pinned to the top") : T("Pin removed"));',
   'toast(T("Will play next"));',

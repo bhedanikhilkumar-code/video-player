@@ -9,7 +9,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 
 const rows = [...src.matchAll(/<li id="(sc\d+)">([\s\S]*?)<\/li>/g)].map((m) => ({ id: m[1], html: m[2].trim() }));
 assert.ok(rows.length > 40, 'the sheet has its rows: ' + rows.length);

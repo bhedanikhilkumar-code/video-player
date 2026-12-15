@@ -36,7 +36,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(said[1], asked[1], 'the question and the restore line give one answer for one file: ' + JSON.stringify({ question, ledger }));
 
   // 3. one expression, not one per surface
-  const src = fs.readFileSync('index.html', 'utf8');
+  const src = require('./page-source.cjs')();
   assert.equal((src.match(/if \(!validItem\(x\)\) n\+\+;/g) || []).length, 1, 'the count is written once');
   assert.equal((src.match(/badRows8223\+\+|badPre8224\+\+/g) || []).length, 0, 'and no surface counts it again');
   assert.ok(/var badRows8223 = leftOutRows8225\(d\);/.test(src), 'the restore asks for the count');
