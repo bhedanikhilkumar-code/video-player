@@ -76522,6 +76522,14 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
         var done = 0, failed = 0;
         batchResults8873.forEach(function (result) { if (result === "done") done++; else failed++; });
         batchResults8873.clear();
+        // Round 9145: the result sentence lives inside the downloader card, so a person who shut the card while a
+        // batch ran was told nothing when it finished - the line was written off screen and out of the accessibility
+        // tree, and nothing else on the page said a word. Shut, the same sentence is said as a note; open, the line
+        // already carries it and the note stays quiet so one result is not announced twice.
+        if (done > 0 && !document.hidden) {
+          var dlSec9145 = document.getElementById("dl");
+          if (dlSec9145 && dlSec9145.classList.contains("sec-collapsed") && statusEl.textContent && typeof window.toast === "function") window.toast(statusEl.textContent);
+        }
         if (done > 0 && window.__vpDlQDrained355) window.__vpDlQDrained355(done, failed);
       }
     });
