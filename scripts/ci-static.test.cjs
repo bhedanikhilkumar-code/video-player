@@ -7,7 +7,8 @@ const os = require('node:os');
 const vm = require('node:vm');
 const {execFileSync} = require('node:child_process');
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+// Round 9353: the app's script is in files beside the page now, so this reads the page as a browser assembles it.
+const html = require('../tests/page-source.cjs')();
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const exists = url => {

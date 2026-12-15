@@ -38,9 +38,19 @@ if (!blocks) {
   console.error('no inline script blocks found in ' + file);
   process.exit(1);
 }
+// Round 9353: the app's script lives in content-hashed files beside the page now, so a gate that parsed only the
+// inline blocks would check the 1 MB shell and none of the app. Every file the page loads with a src is parsed too.
+const externals = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+\.js)"[^>]*><\/script>/gi)].map(x => x[1]);
+for (const src of externals) {
+  let code = null;
+  try { code = fs.readFileSync(path.join(path.dirname(file), src), 'utf8'); }
+  catch (e) { bad.push({ block: 'external:' + src, startsAtLine: null, atBlockLine: null, error: 'missing file ' + src }); continue; }
+  try { new vm.Script(code, { filename: src }); }
+  catch (e) { bad.push({ block: 'external:' + src, startsAtLine: null, atBlockLine: null, error: String(e.message).split('\n')[0] }); }
+}
 if (bad.length) {
   for (const b of bad) console.log(JSON.stringify(b));
   console.error('unparseable blocks: ' + bad.length + ' of ' + blocks + ' in ' + file);
   process.exit(1);
 }
-console.log('PASS all ' + blocks + ' inline script blocks in ' + path.basename(file) + ' parse');
+console.log('PASS all ' + blocks + ' inline script blocks and ' + externals.length + ' script files in ' + path.basename(file) + ' parse');

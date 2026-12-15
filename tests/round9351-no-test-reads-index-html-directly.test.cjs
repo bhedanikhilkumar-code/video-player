@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const PAT = /(?:require\(\s*['"](?:node:)?fs['"]\s*\)|fs)\.readFileSync\(\s*(?:require\(\s*['"](?:node:)?path['"]\s*\)|path)?[^;]{0,160}?index\.html[^;]{0,80}?['"]utf8['"]\s*\)/;
-const ALLOWED = ['tests/page-source.cjs', 'scripts/ci-static.test.cjs'];
+const ALLOWED = ['tests/page-source.cjs'];
 const root = path.join(__dirname, '..');
 const files = []
   .concat(fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.cjs')).map(f => 'tests/' + f))
