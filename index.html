@@ -56275,11 +56275,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!v || v.hidden || !v.currentSrc) { window.toastFail9064(T("Open and play a local file first.")); return; }
       var peaks = window.__vpWavePeaks309 ? window.__vpWavePeaks309() : null;
       if (!peaks || !peaks.length) { toast(T("The sound shape is not ready yet - very large files are skipped, so try again in a moment.")); return; }
-      if (!(v.duration > 0) || !isFinite(v.duration)) { toast(T("The file length is not known yet.")); return; }
+      // Round 8889: this chip refused with "The file length is not known yet." on a recording whose header never
+      // arrives, while the offscreen learner already knew the length and the peaks were decoded - so the one
+      // chip that finds the loud part gave up on the files that need it most. It asks the app's one length
+      // reader now, the same one the copy chips and the seek chips use, and places the jump from that length.
+      var lenPeak8889 = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(v) : ((isFinite(v.duration) && v.duration > 0) ? v.duration : null);
+      if (!lenPeak8889) { toast(T("The file length is not known yet.")); return; }
       var bi = 0;
       for (var i = 1; i < peaks.length; i++) { if (peaks[i] > peaks[bi]) bi = i; }
       if (peaks[bi] <= 0) { toast(T("This file sounds silent everywhere.")); return; }
-      var t = Math.max(0, Math.min(v.duration - 0.25, (bi + 0.5) / peaks.length * v.duration));
+      var t = Math.max(0, Math.min(lenPeak8889 - 0.25, (bi + 0.5) / peaks.length * lenPeak8889));
       v.currentTime = t;
       var p = v.play(); if (p && p.catch) p.catch(function () {});
       toast(T("Jumped to the loudest part") + " (" + fmt(Math.floor(t)) + ")");
