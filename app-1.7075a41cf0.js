@@ -2063,7 +2063,10 @@
   // decide it and neither does where it is raised - "Load a video first." and "Nothing to copy yet." are
   // refusals, "Files sorted by date, newest first." is a confirmation and stays in the queue, and a state
   // the person did not ask for ("No notes yet." on a card they just opened) is not a refusal either.
-  function toastFail9064(msg, ms) { try { toast(msg, ms, { fail: true }); } catch (e) {} }
+  // Round 8726: the catch here turned a broken note into silence with nothing written down anywhere - a note that
+  // throws looks exactly like a note that was never raised, which is how a broken toast ships and reads as a styling
+  // bug for a week. One line, so the next break is findable in the console instead of only visible on a phone.
+  function toastFail9064(msg, ms) { try { toast(msg, ms, { fail: true }); } catch (e) { if (window.console && console.error) console.error("toastFail9064 could not raise the note:", msg, e); } }
   window.toastFail9064 = toastFail9064;
   window.toastUndo = toastUndo;
 
