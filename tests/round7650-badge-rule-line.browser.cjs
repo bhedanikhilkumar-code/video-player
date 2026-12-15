@@ -29,14 +29,22 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const before = await openPanel();
   // Round 7650: the rule that earns a badge was only in a toast that faded. One line under the row
   // states it, in the words of the badge's own threshold, and stays there.
+  console.log('badge rule line before any tap: ' + JSON.stringify(before));
   assert.ok(before && before.hidden === true, 'the rule line waits for a tap, got ' + JSON.stringify(before));
-  assert.equal(await tap('10 plays'), '10 plays \u00b7 Earned at your tenth play', 'a locked badge states its threshold');
-  assert.equal(await tap('One hour'), 'One hour \u00b7 Earned at 1 hour watched in total', 'an earned badge states the same rule');
-  assert.equal(await tap('Marathon day'), 'Marathon day \u00b7 Earned at 3 hours watched on one day');
+  const tenPlays = await tap('10 plays');
+  console.log('rule line for 10 plays: "' + tenPlays + '"');
+  assert.equal(tenPlays, '10 plays \u00b7 Earned at your tenth play', 'a locked badge states its threshold');
+  const oneHour = await tap('One hour');
+  console.log('rule line for One hour: "' + oneHour + '"');
+  assert.equal(oneHour, 'One hour \u00b7 Earned at 1 hour watched in total', 'an earned badge states the same rule');
+  const marathon = await tap('Marathon day');
+  console.log('rule line for Marathon day: "' + marathon + '"');
+  assert.equal(marathon, 'Marathon day \u00b7 Earned at 3 hours watched on one day');
   const chipTitle = await p.evaluate(() => {
     const c = Array.from(document.querySelectorAll('#badges .badge-chip')).find((x) => x.textContent.indexOf('Early bird') >= 0);
     return { title: c.title, aria: c.getAttribute('aria-label') };
   });
+  console.log('Early bird chip: title "' + chipTitle.title + '" | aria "' + chipTitle.aria + '"');
   assert.match(chipTitle.title, /Earned at one second watched between 5 and 9 in the morning/, 'the chip carries the rule on its tooltip, got ' + JSON.stringify(chipTitle));
   assert.match(chipTitle.aria, /^Early bird - locked: Earned at one second watched between 5 and 9 in the morning$/, 'a locked chip still says how to earn it, got ' + JSON.stringify(chipTitle));
 
@@ -44,6 +52,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await boot();
   await openPanel();
   const hiLine = await tap(null, 1);
+  console.log('hi rule line: "' + hiLine + '"');
   assert.match(hiLine, /प्ले पर मिलता है/, 'the rule is translated, got ' + JSON.stringify(hiLine));
   assert.match(hiLine, /प्ले पर मिलता है/, 'the rule is translated, got ' + JSON.stringify(hiLine));
 });
