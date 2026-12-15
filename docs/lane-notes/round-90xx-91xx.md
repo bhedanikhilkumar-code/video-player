@@ -170,3 +170,65 @@ when the card is open" was satisfied by a batch that had never run behind a shut
 only after I made the server slow enough that the batch was still running when the card closed - the first poll reports
 progress and only the second finishes the task. A test whose scenario can complete before the condition under test
 begins is a test that passes for the wrong reason, and the only defence is asserting the premise, not just the result.
+
+## Measured baseline: the app over a throttled network
+
+Measured at the owner's request, before anyone splits the file. Nothing was changed to produce these numbers, and no fix
+is proposed here: the shape of a fix is a product decision.
+
+### The document
+
+- 13,076,927 bytes raw (12.47 MiB). Inline `<script>` 12,581,519 bytes = **96.2%** of the file. Inline `<style>`
+  345,525 = 2.6%.
+- `<body>` starts at byte 248,299 = **1.9%**, which is why the shell paints early.
+- The app's own usable signal (`window.__vpMainOk325`, the flag the harness and the boot self-check both read) is set at
+  byte 11,519,763 = **88.1%**. So 88% of the document must arrive before the app responds to anything, and that 88% is
+  inline script.
+
+### What the live host actually sends
+
+`curl` to `https://vp-player.pages.dev/`, today:
+
+| Accept-Encoding | bytes over the wire |
+| --- | --- |
+| br | 3,064,361 (2.92 MiB) - `content-encoding: br`, `server: cloudflare` |
+| gzip | 2,905,223 |
+| identity | 13,076,927 |
+
+A real person downloads about 2.9 MiB, not 13 MB. A measurement of the raw file is an upper bound; both were run so the
+difference is visible rather than assumed.
+
+### Time to usable, real transfer at a stated rate
+
+A local server streams the exact brotli body Cloudflare sent, twenty writes a second, so the transfer genuinely takes
+that long - this is a transfer, not a model. Lighthouse's documented mobile profiles are the rates (4G = 1.6 Mbps down /
+750 Kbps up / 150 ms RTT; slow 3G = 400 Kbps / 400 Kbps / 400 ms).
+
+| profile | rate | first contentful paint | usable |
+| --- | --- | --- | --- |
+| 4G (Lighthouse mobile) | 200,000 B/s | 0.67 s | **14.7 s** |
+| 3G (Lighthouse slow 3G) | 50,000 B/s | 1.77 s | **54.4 s** |
+
+The same two profiles with the document served uncompressed, for comparison:
+
+| 4G | 200,000 B/s | 1.53 s | 59.8 s |
+| 3G | 50,000 B/s | 5.47 s | not usable within 95 s (arithmetic from the measured byte counts: 230 s to the usable flag, 262 s for the whole file) |
+
+### What the numbers say, and where they stop
+
+- The shell paints almost at once (0.67 s on 4G, 1.77 s on 3G) because the body starts at 1.9%, and then the app does
+  nothing for 14.7 s / 54.4 s. "It looks ready and is not" is a separate defect from the wait.
+- The transfer dominates. At 4G the usable flag sits 88% of the way through a 3.06 MB stream, about 13.5 s of the 14.7 s;
+  parse and execute are roughly a second on top. This is a payload problem on a real connection, not a slow-parse one.
+- The number that suggests a fix rather than a number: 2.7 MB of inline script must arrive before the app responds, and
+  96% of the payload is inline script.
+- Checked negative: the "Part of the app did not start" self-check (`#vpBootWarn325`) is wired to the `load` event, so it
+  cannot fire early on a slow connection and accuse a slow phone of a broken app.
+
+### Caveats
+
+The streaming server applies the byte rate but not the round-trip time or the upload, so these are download-bound
+numbers and a real connection adds latency on top. The 3.3 s figure from worker 3 is the local harness with no network
+at all and is not comparable. The compressed body is Cloudflare's own bytes, captured the same hour, so it reflects the
+host's compression level rather than a best-case brotli setting (a local brotli -q 11 run of the same file is 2,003,387
+bytes, which would be faster still).
