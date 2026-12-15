@@ -920,3 +920,18 @@ refusal there, and the sentence stays as the guard behind it rather than as some
 "Card saved" while saving nothing would fail. Proved red on unpatched main at the first assertion.
 
 The card-toast check counts 22 cards now and still reads 0 offenders.
+
+## Round 9777 - the guard reads role="status", and the three cards it could now see answer in their lines
+
+Main's call: extend the guard's vocabulary rather than rename listeningCard261's line, because renaming markup to satisfy a
+regex is the tail wagging the dog. The right signal was in the markup all along - a line that carries role="status" or
+aria-live is a status line whatever it is called. The check reads that now, on top of the five names it knew.
+
+It found three cards the name test could not see, all answering in toasts: listeningCard261 (`#lsResult261` for "Write
+something before comparing."), reviewDesk261 (`#rvDue261` for "No due cards. Add cards or practice all.") and spreadCard
+(`#spInfo` for the two spread refusals). All three answer in their line now; the two lines that also carry a standing
+sentence (rvDue261's due count, spInfo's back-to-back count) prefer a message and drop it on the next action, the same
+precedence rule as handout263 and the deck exchange.
+
+The check counts 29 cards instead of 22 - the seven extra are the ones whose line is named for its job - and reads 0
+offenders, 1 exempt. Proved red before the three fixes: the same check printed 5 offenders across those cards.
