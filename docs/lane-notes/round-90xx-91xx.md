@@ -1323,3 +1323,18 @@ runs.
 
 Landed here on its own. From now on this lane checks the commit itself before reporting: `git show --stat` on the merge must
 list the test file, not just the note.
+
+## 9210. Two rules this lane keeps, written where the next round reads them
+
+Both come from tonight's own slips rather than from a plan:
+
+1. A round's test is in `--files`, and the landing is not reported until `git show --stat` on the merge lists that file.
+   `--test` names what the gate runs; the file list is what the commit carries. I broke this twice (9206 and 9208), which
+   is what turned a sentence into a check.
+
+2. A translated string whose placeholders carry different meanings needs a test that reads the rendered sentence in every
+   language, not only in English. The queue filter's count read "2 of 5 shown" in English and "5 of 2" in Hindi and
+   Gujarati for as long as it existed, because the English side was right and nothing looked at the other two. The test in
+   round 9208 now reads the line in all three, with the number order asserted per language.
+
+The second rule generalises the first: an assertion that only ever runs in one language is an assertion about one language.
