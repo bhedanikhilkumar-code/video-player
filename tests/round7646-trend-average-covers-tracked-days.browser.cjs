@@ -20,6 +20,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   // Three days of history: the average covers those three days, not fourteen.
   const short = await run('2027-05-14', { '2027-05-14': 600, '2027-05-15': 600, '2027-05-16': 600 });
+  console.log('three tracked days: trend sum "' + short + '"');
   // Round 7646: the card divided by all fourteen days while the panel's "Daily average" divides by
   // the days since tracking began, so the same phone read "Daily average: 2 min" here and
   // "10 min . 3 days" on the line above it.
@@ -27,5 +28,6 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   // A full window keeps the plain figure.
   const full = await run('2027-04-20', { '2027-05-10': 600, '2027-05-11': 600, '2027-05-12': 600, '2027-05-13': 600, '2027-05-14': 600, '2027-05-15': 600, '2027-05-16': 600 });
+  console.log('full fourteen day window: trend sum "' + full + '"');
   assert.match(full, /Daily average: 5 min$/, 'a full fourteen day window needs no day count, got ' + JSON.stringify(full));
 });
