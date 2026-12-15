@@ -395,6 +395,28 @@ try {
   fs.unlinkSync(BG21);
   reset();
 
+  // 21. A test file that does not parse is a red in the suite, and the diff cannot show it. The gate parses every test
+  //     file in the tree, so a corrupted one is named here with its error instead of being found later by whoever
+  //     happens to run that file.
+  const REAL = path.join(__dirname, '..');
+  fs.mkdirSync(path.join(work, 'scripts'), { recursive: true });
+  fs.copyFileSync(path.join(REAL, 'scripts', 'check-test-syntax.cjs'), path.join(work, 'scripts', 'check-test-syntax.cjs'));
+  const BROKEN = path.join(work, 'tests', 'zz-broken.test.cjs');
+  fs.writeFileSync(BROKEN, 'const a = ;\n');
+  r = gate(['--repo', work], root);
+  assert.equal(r.status, 1, 'a test file that does not parse fails the gate: ' + r.stdout + r.stderr);
+  assert.match(r.stderr, /zz-broken\.test\.cjs/, 'and the gate names the file');
+  assert.match(r.stderr, /Unexpected token/, 'and quotes the parse error it hit');
+  rows.push('a test file that does not parse: exit 1, the file named with its parse error');
+  fs.writeFileSync(BROKEN, 'assert.ok(true);\n');
+  r = gate(['--repo', work], root);
+  assert.equal(r.status, 0, 'and once it parses the gate is green again: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /OK - all \d+ test files parse/, 'reporting the count it parsed');
+  rows.push('the same file once it parses: exit 0, "all N test files parse"');
+  fs.unlinkSync(BROKEN);
+  fs.rmSync(path.join(work, 'scripts'), { recursive: true, force: true });
+  reset();
+
   console.log('PASS the pre-push gate follows the files that changed\n  ' + rows.join('\n  '));
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
