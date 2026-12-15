@@ -34,6 +34,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await seed(days, cut);
   const out = await read();
   const csvDays = out.csv.split('\n').filter((l) => /^day,/.test(l));
+  console.log('since line "' + out.since + '" | csv day rows ' + JSON.stringify(csvDays));
   assert.equal(csvDays.length, 2, 'the CSV lists both kept days, got ' + JSON.stringify(csvDays));
   assert.match(out.since, /2 days with watching/, 'the since line counts the same two days, got ' + JSON.stringify(out.since));
   assert.ok(!/in the last 100 days/.test(out.since), 'and the whole kept history is inside the window, got ' + JSON.stringify(out.since));
@@ -41,6 +42,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // A device whose only watched day is the cut day still has watching to report.
   await seed({ '2027-02-05': 600 }, cut);
   const one = await read();
+  console.log('only the cut day watched: since line "' + one.since + '"');
   assert.ok(one.since !== '(hidden)', 'the since line is shown when the cut day is the only watched day');
   assert.match(one.since, /1 day with watching/, 'and it counts that day, got ' + JSON.stringify(one.since));
 });
