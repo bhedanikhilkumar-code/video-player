@@ -29645,9 +29645,14 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function lyricsFlush() {
     if (lyricsTimer) { clearTimeout(lyricsTimer); lyricsTimer = null; }
     var b = $("lyricsBox"); if (!b || !lyricsShown) return;
-    var v = b.value.slice(0, 4000);
-    if (v.trim()) lyrics[lyricsShown] = v; else delete lyrics[lyricsShown];
-    var stored = lyricsSave();
+    var v = b.value.slice(0, 4000), idFlush9332 = lyricsShown;
+    if (v.trim()) lyrics[idFlush9332] = v; else delete lyrics[idFlush9332];
+    lyricsSave();
+    // Round 9332: the status asks the store. lyricsSave() returns true whatever the device did, because the merge
+    // helper swallows a refused write - so the line said "Lyrics saved" over a save that never happened. After the
+    // save the store holds either the note this tab wrote or the one it had before, and the status says which.
+    var kept9332 = lyrics[idFlush9332];
+    var stored = v.trim() ? kept9332 === v : !(typeof kept9332 === "string" && kept9332.trim());
     var st2 = $("lyricsStatus"); if (st2) st2.textContent = T(stored ? "Lyrics saved" : "Not saved - export a backup before closing.");
     lyrForId = null; lyricsPaintBtns(); lyricsPaintOv();
   }
