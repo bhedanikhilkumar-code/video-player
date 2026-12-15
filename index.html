@@ -85863,7 +85863,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // Round 9224 (w2): the card rows added in 9215 carry "head:" keys, which this test did not know - so a pick
       // on a card heading fell through to the old label branch, matched nothing, and was dropped on the next read
       // and rewritten out of the store. Every card pick was thrown away as a stale label.
-      if (/^(sec|act|feat|head):/.test(s)) {
+      // Round 9124: and the card rows added later carry "cardtitle:" keys, which this test still did not know - so
+      // half the card picks were thrown away the same way, and the finder's own test could not see it because it
+      // only ever picked a "head:" row. Every key shape a row can store belongs in this list.
+      if (/^(sec|act|feat|head|cardtitle):/.test(s)) {
         m = byKey8402(s);
         // Round 8408: the same stored reference that only ever takes away, one group over. Five picks are
         // remembered, so a key that resolves to no row at all still held a slot and showed nothing - the
@@ -85889,7 +85892,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     try {
       var k = it.key || it.label;
       var r = readRecRaw().map(function (s) {
-        var mm = /^(sec|act|feat|head):/.test(s) ? byKey8402(s) : items.filter(function (it) { return it.label === s; })[0];
+        var mm = /^(sec|act|feat|head|cardtitle):/.test(s) ? byKey8402(s) : items.filter(function (it) { return it.label === s; })[0];
         return mm && mm.key ? mm.key : s;
       }).filter(function (x, i, a) { return x !== k && a.indexOf(x) === i; });
       r.unshift(k);
