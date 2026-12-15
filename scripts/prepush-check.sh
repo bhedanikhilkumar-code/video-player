@@ -11,8 +11,9 @@
 #   --with-load       also load the page in a browser (tests/round8513-inline-scripts-parse.browser.cjs) and prove the
 #                     offline shell (tests/round9156-the-offline-shell-carries-the-app-script.browser.cjs): the worker
 #                     installs against the document this repo serves, saves every app script the page names, and the
-#                     app boots with the network down. Fails if either guard is missing: an explicit request for a page
-#                     load never passes by skipping it.
+#                     app boots with the network down. Fails if either guard is missing, and fails if a guard exits 0
+#                     without printing a PASS line: an explicit request for a page load never passes by skipping it or
+#                     by running something that proved nothing.
 #                     Off by default: that half launches a browser, and a landing should be fast and slot-free.
 #   PATCH...          patch scripts; a removed line has to appear in one of them, verbatim. Omit them when
 #                     the change removes nothing - the gate says it had none rather than asking for a dummy.
@@ -95,6 +96,10 @@ trap 'rm -rf "$TMPD"' EXIT HUP INT TERM
 
 say() { echo "prepush-check: $*"; }
 no() { echo "prepush-check: $*" >&2; exit 1; }
+# Round 9157: an exit status is not proof. A step that exits 0 without printing a PASS line has proved nothing the gate
+# can name - an empty stub does exactly that, and the gate used to answer "OK - the offline shell: " with nothing after
+# the colon. A step states its own proof, or the gate says it did not.
+proven() { grep -q '^PASS' "$1" 2>/dev/null; }
 badarg() { echo "prepush-check: $*" >&2; echo "usage: scripts/prepush-check.sh --repo DIR [--base SHA | --base-file FILE] [--with-load] [PATCH...]" >&2; exit 2; }
 
 # One definition of "a change this gate cares about". A lane keeps its modules in node_modules, either a real
@@ -388,7 +393,13 @@ if [ "$WITH_LOAD" -eq 1 ]; then
       done
     fi
     if node "$LOAD_TEST" > "$TMPD/load.log" 2>&1; then
-      say "OK - the page also loads: $(grep -m1 'PASS all' "$TMPD/load.log" || echo 'ready flag set, no page errors')"
+      if proven "$TMPD/load.log"; then
+        say "OK - the page also loads: $(grep -m1 '^PASS' "$TMPD/load.log")"
+      else
+        echo "prepush-check: the page-load guard exited 0 but printed no PASS line, so it proved nothing:" >&2
+        sed -n '1,20p' "$TMPD/load.log" | sed 's/^/  /' >&2
+        no "NO - the page-load guard printed no proven line ($LOAD_TEST)"
+      fi
     else
       if grep -q "MODULE_NOT_FOUND" "$TMPD/load.log"; then
         no "NO - the page-load guard could not run: node could not load a module it needs (set NODE_PATH to this lane's node_modules)"
@@ -407,7 +418,13 @@ if [ "$WITH_LOAD" -eq 1 ]; then
   SHELL_TEST="tests/round9156-the-offline-shell-carries-the-app-script.browser.cjs"
   if [ -f "$SHELL_TEST" ]; then
     if node "$SHELL_TEST" > "$TMPD/shell.log" 2>&1; then
-      say "OK - the offline shell: $(grep -m1 '^PASS' "$TMPD/shell.log")"
+      if proven "$TMPD/shell.log"; then
+        say "OK - the offline shell: $(grep -m1 '^PASS' "$TMPD/shell.log")"
+      else
+        echo "prepush-check: the offline shell guard exited 0 but printed no PASS line, so it proved nothing:" >&2
+        sed -n '1,20p' "$TMPD/shell.log" | sed 's/^/  /' >&2
+        no "NO - the offline shell guard printed no proven line ($SHELL_TEST)"
+      fi
     else
       echo "prepush-check: the offline shell did not install or did not boot offline:" >&2
       sed -n '1,20p' "$TMPD/shell.log" | sed 's/^/  /' >&2

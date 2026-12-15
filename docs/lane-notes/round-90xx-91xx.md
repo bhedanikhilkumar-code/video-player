@@ -275,3 +275,23 @@ from the source by that same script, so the built copy follows whatever `sw.js` 
 
 Kept separate, not folded in: `round419` line 69 (`#ivWork419` should be re-enabled after the invalid-input error) and
 `round432-dwell` (0.5 !== 0.55) are both red at 65f0ff58, before the extraction. They need their own diagnosis.
+
+## Round 9157: the gate refuses a step that proves nothing
+
+Adding the offline shell step to `--with-load` exposed a hole one level up. The gate ran the guard with `node`, looked
+at the exit status, and grepped `^PASS` only to quote it in its own OK line. So an empty stub exited 0 and the gate said
+"OK - the offline shell: " with nothing after the colon. It would not have skipped; it would have reported that it ran
+something that proved nothing, which is worse than a skip because it reads as a pass. The page-load step had the same
+hole with a fallback message of its own ("ready flag set, no page errors") that covered the silence.
+
+Both steps now have to print a `^PASS` line. A step that exits 0 and prints none fails the gate, in words that name what
+it saw: "the offline shell guard exited 0 but printed no PASS line, so it proved nothing" and "printed no proven line".
+The fallback message is gone.
+
+The gate's own test carries both directions: an emptied guard (authored removal, tracked file) and a page-load guard
+that prints nothing. 31 rows, exit 0. Worker 6's fixture fix (PR 2876) is what made the first of those possible: the
+fixture is a stand-in repository, so a step the gate now asks for has to be a tracked file in it, and reset() removes
+untracked files between cases.
+
+Two things worth keeping from this pair of rounds: a fixture that returns what the code looks for cannot fail, and a
+gate that trusts an exit status cannot tell a proof from a stub. Both were green while the offline shell was gone.

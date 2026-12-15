@@ -372,6 +372,29 @@ try {
   fs.unlinkSync(BG2);
   reset();
 
+  // 21. A step that exits 0 and prints no PASS line has proved nothing, and the gate used to report it as a pass: an
+  //     empty stub exits 0, so the OK line read "OK - the offline shell: " with nothing after the colon. Same defect
+  //     as a fixture that returns what the code looks for, one level up: the gate trusted an exit status instead of
+  //     the step's own words. Both --with-load steps now have to print their proof, in their own direction.
+  fs.writeFileSync(SHELL, '');
+  const p21 = patchFile('patch21.py', "old = 'console.log(\"PASS the offline shell boots the app with the network down\");'\n");
+  const BG21 = path.join(work, 'tests', 'round8513-inline-scripts-parse.browser.cjs');
+  fs.writeFileSync(BG21, 'console.log("PASS all 97 inline script blocks in index.html parse");\n');
+  r = gate(['--repo', work, '--with-load', p21], root);
+  assert.equal(r.status, 1, 'a guard that prints no PASS line fails the gate: ' + r.stdout + r.stderr);
+  assert.match(r.stderr, /the offline shell guard printed no proven line/, 'and the gate says the guard proved nothing');
+  assert.match(r.stderr, /exited 0 but printed no PASS line/, 'in words that name what it saw');
+  assert.doesNotMatch(r.stdout, /OK - the offline shell:\s*$/m, 'it never prints an OK line with nothing after the colon');
+  rows.push('a guard that exits 0 and prints no PASS line: exit 1, "printed no proven line"');
+  fs.writeFileSync(SHELL, 'console.log("PASS the offline shell boots the app with the network down");\n');
+  fs.writeFileSync(BG21, '// says nothing at all\n');
+  r = gate(['--repo', work, '--with-load'], root);
+  assert.equal(r.status, 1, 'the page-load guard is held to the same rule: ' + r.stdout + r.stderr);
+  assert.match(r.stderr, /the page-load guard printed no proven line/, 'and is named the same way');
+  rows.push('the page-load guard held to the same rule: exit 1, "printed no proven line"');
+  fs.unlinkSync(BG21);
+  reset();
+
   console.log('PASS the pre-push gate follows the files that changed\n  ' + rows.join('\n  '));
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
