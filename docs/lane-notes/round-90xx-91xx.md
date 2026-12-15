@@ -1214,3 +1214,17 @@ change - so it would fail on the round-371 fault as well as on a lost pin.
 
 Not measured: the same question for the Recently used group (fixed in 371, not re-driven here), and pins surviving a
 reload rather than a switch.
+
+## 9203. A pinned finder row survives a reload - and a language switch plus a reload
+
+Round 9202 proved the pin survives a language switch. The store is "remembered on this device only", so the other half of
+the promise is the page reloading.
+
+Measured: pinning "Subtitle file key" stores `feat:#sc41`; after a reload the pinned group still holds one row, the same
+one, and the stored key is unchanged. Then the case that would catch a key only resolvable in the language it was pinned
+in: switch to Hindi, reload again, and the group still holds one row reading "सबटाइटल फ़ाइल कुंजी", key unchanged. So the
+pin is remembered across both.
+
+Test: `tests/round9203-a-pinned-row-survives-a-reload.browser.cjs`. Not measured: what happens when a pinned feature's
+target is removed from the app (an entry that no longer exists), and whether the eight-pin cap behaves when the ninth is
+pinned after a reload.
