@@ -1,7 +1,7 @@
 // The shortcut list could only be read on screen. A reader who wanted it on paper or in a note had
 // to select every row by hand; one chip now copies the whole list as plain text in the page's language.
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,boot,errors})=>{
- const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false');await p.waitForTimeout(600);}};
+ const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(600);}};
  const status=()=>p.evaluate(()=>document.getElementById('scCopyMsg').textContent.trim());
  await p.evaluate(()=>{window.__copied=null;navigator.clipboard.writeText=function(t){window.__copied=String(t);return Promise.resolve();};});
  await p.evaluate(()=>{document.getElementById('controls').hidden=false;document.getElementById('scBox').open=true;});

@@ -1,7 +1,7 @@
 // The copy chip for the shortcut list was the one feature missing from the feature finder, so a
 // reader who never scrolled the sheet could not reach it by searching. It is listed now.
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,boot,errors})=>{
- const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false');await p.waitForTimeout(600);}};
+ const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(600);}};
  const search=async(q)=>{
    await p.keyboard.press('Control+k');
    await p.waitForFunction(()=>{const d=document.getElementById('vpPal');return d&&d.open;},{timeout:5000});

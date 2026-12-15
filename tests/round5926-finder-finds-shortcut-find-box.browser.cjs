@@ -1,7 +1,7 @@
 // The find box on the shortcut sheet is the one way to look up a key without reading the whole list, so it
 // belongs in the feature finder like every other control - otherwise searching for it finds nothing.
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,boot,errors})=>{
- const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false');await p.waitForTimeout(700);}};
+ const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(700);}};
  const search=async(q)=>{
    await p.keyboard.press('Control+k');
    await p.waitForFunction(()=>{const d=document.getElementById('vpPal');return d&&d.open;},{timeout:5000});

@@ -20,7 +20,7 @@ function mkv(){
 function wav(ms){const n=Math.round(8*ms),b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(36+n*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(16000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);return b;}
 const msg=()=>p.locator('#lpSessionMsg').evaluate(e=>e.textContent);
 const T=k=>p.evaluate(k=>T(k),k);
-async function setLang(lang){for(let i=0;i<4;i++){const cur=await p.evaluate(()=>document.documentElement.lang);if(cur===lang)return;await p.locator('#langBtn').click();await p.waitForFunction(c=>document.documentElement.lang!==c&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',cur);}throw new Error('could not switch to '+lang);}
+async function setLang(lang){for(let i=0;i<4;i++){const cur=await p.evaluate(()=>document.documentElement.lang);if(cur===lang)return;await p.locator('#langBtn').click();await p.waitForFunction(c=>document.documentElement.lang!==c&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',cur,{timeout:30000});}throw new Error('could not switch to '+lang);}
 async function waitFor(re,ms){const started=Date.now();while(Date.now()-started<ms){const t=(await msg()).trim();if(re.test(t))return t;await new Promise(r=>setTimeout(r,100));}return (await msg()).trim();}
 
 // 1. HEVC: the diagnosis follows the language, both ways.

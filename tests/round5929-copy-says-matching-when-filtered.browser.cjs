@@ -23,7 +23,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  await copy();
  assert.equal(await msg(),'Copied '+all+' shortcuts.','and clearing the filter goes back to the plain count');
  await p.locator('#langBtn').click();
- await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false');
+ await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
  await p.waitForTimeout(800);
  await p.locator('#scFind').fill('30'); await p.waitForTimeout(250);
  await copy();

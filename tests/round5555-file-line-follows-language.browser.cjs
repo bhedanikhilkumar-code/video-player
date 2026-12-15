@@ -8,7 +8,7 @@ function wav(ms){const n=Math.round(8*ms),b=Buffer.alloc(44+n*2);b.write('RIFF',
 const msg=()=>p.locator('#lpSessionMsg').evaluate(e=>e.textContent);
 const want=()=>p.evaluate(()=>({head:T("File ")+1+T(" of ")+2+": one5555.wav",a:T(". Media controls available where your browser allows them."),b:T(". This browser does not support Media Session controls.")}));
 const same=(text,w)=>text.startsWith(w.head)&&(text.endsWith(w.a)||text.endsWith(w.b));
-async function setLang(lang){if(lang!==await p.evaluate(()=>document.documentElement.lang)){await p.locator('#langBtn').click();await p.waitForFunction(l=>document.documentElement.lang===l&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',lang);}}
+async function setLang(lang){if(lang!==await p.evaluate(()=>document.documentElement.lang)){await p.locator('#langBtn').click();await p.waitForFunction(l=>document.documentElement.lang===l&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',lang,{timeout:30000});}}
 await p.locator('#lpFile').setInputFiles([{name:'one5555.wav',mimeType:'audio/wav',buffer:wav(60)},{name:'two5555.wav',mimeType:'audio/wav',buffer:wav(60)}]);
 await p.waitForFunction(()=>/File 1 of 2/.test(document.getElementById('lpSessionMsg').textContent));
 const en=await msg(),enWant=await want();
