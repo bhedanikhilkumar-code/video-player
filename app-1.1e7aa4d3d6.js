@@ -24185,9 +24185,27 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   window.__vpCleanMarks261 = cleanMarks261; /* Round 8222: the reader cleaner, reachable so the restore and the tests use the same rule. */
   // Merge only this tab's timestamp-level edits into the latest stored collection.
   var marksBaseline261 = JSON.parse(JSON.stringify(marks));
+  var marksCorruptSaid9402 = false;
   function marksSave() {
     try {
-      var latest = cleanMarks261(JSON.parse(localStorage.getItem(MARKS_KEY) || "{}"));
+      // Round 9402: the moments store had the pre-9389 shape. Its save parsed the store inside one try, so a store another
+      // tab left truncated made every later moment save throw into the same catch that means "the device refused the
+      // write" - the person was told storage was full or blocked, which is the wrong reason, the moment was not saved, and
+      // the damaged bytes were replaced by nothing at all. Same rule as the place and library stores: keep the bytes
+      // first, carry on with an empty map, and say it once. What is lost here is named moments (up to 30 per video, names
+      // of 40 characters), so a copy at the 100 KB limit holds hundreds of videos' worth.
+      var rawM9402 = null;
+      try { rawM9402 = localStorage.getItem(MARKS_KEY); } catch (eR9402) {}
+      var parsedM9402 = null, damagedM9402 = false;
+      try { parsedM9402 = JSON.parse(rawM9402 || "{}"); } catch (eP9402) { damagedM9402 = true; }
+      if (!damagedM9402 && (!parsedM9402 || typeof parsedM9402 !== "object" || Array.isArray(parsedM9402))) damagedM9402 = true;
+      if (damagedM9402) {
+        var copiedM9402 = false;
+        if (rawM9402 && rawM9402.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + MARKS_KEY, rawM9402); copiedM9402 = true; } catch (eC9402) {} }
+        if (!marksCorruptSaid9402) { marksCorruptSaid9402 = true; try { if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389(MARKS_KEY, copiedM9402); } catch (eN9402) {} }
+        parsedM9402 = {};
+      }
+      var latest = cleanMarks261(parsedM9402);
       var ids = new Set(Object.keys(marks).concat(Object.keys(marksBaseline261)));
       ids.forEach(function(id) {
         var before = marksBaseline261[id] || [], local = marks[id] || [], next = latest[id] || [];
