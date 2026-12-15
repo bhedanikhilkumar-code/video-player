@@ -9,7 +9,11 @@ created is proved to be a parent of that merge.
 
     python3 scripts/land.py --branch NAME --base <40-char sha> --message-file FILE \
         --title-file FILE --body-file FILE --files PATH [PATH...] \
-        [--patch PATCH.py ...] [--delete PATH ...] [--repo-dir DIR]
+        [--patch PATCH.py ...] [--delete PATH ...] [--repo-dir DIR] [--with-load] [--gate-only]
+
+The order a lane works in changes with this script: edit the tree and do NOT commit - land.py requires HEAD to equal
+--base and creates the commit itself. Running the gate on its own is `--gate-only`, which decides the same flags and
+stops before committing.
 
 Every lane uses the same script; the lane-specific parts are arguments, not code. The GitHub token is read from
 $VP_GH_TOKEN_FILE when set, otherwise from the vault path this box uses.
@@ -79,6 +83,10 @@ def main():
     ap.add_argument('--patch', nargs='*', default=[])
     ap.add_argument('--delete', nargs='*', default=[])
     ap.add_argument('--repo-dir', default='.')
+    ap.add_argument('--with-load', action='store_true',
+                    help='run the gate page-load guard even when no boot file changed; the offline shell lives behind '
+                         'this flag, so a service-worker-only round needs it')
+    ap.add_argument('--gate-only', action='store_true', help='run the gate with the flags this landing would use, then stop')
     args = ap.parse_args()
 
     root = os.path.abspath(args.repo_dir)
@@ -88,9 +96,28 @@ def main():
     if head != args.base:
         stop(2, 'the tree is at %s, not at the base this landing was written against (%s)' % (head, args.base))
 
+    # Patch values go onto the gate's command line, so a value that starts with '-' is a flag in disguise. Refuse it
+    # here rather than letting a landing smuggle --with-load (or anything else) past the gate's own rules.
+    for p in args.patch:
+        if p.startswith('-'):
+            stop(2, 'a --patch value may not start with "-" (got %r): that would put a flag on the gate command line' % p)
+        if not os.path.exists(os.path.join(root, p)):
+            stop(2, 'the patch module %r does not exist' % p)
+
+    # The load guard is decided from the changed set, not left to whoever remembers: index.html, any app-*.js, and sw.js
+    # all sit on the boot path, and the offline shell guard added in round 9156 only runs behind --with-load. An explicit
+    # --with-load still wins, for a round that knows something the changed set does not say.
+    status = subprocess.run(['git', 'status', '--porcelain'], cwd=root, capture_output=True, text=True).stdout
+    changed = [l[3:].strip() for l in status.splitlines() if len(l) > 3]
+    boot = [c for c in changed if c == 'index.html' or c == 'sw.js' or os.path.basename(c).startswith('app-')]
+    with_load = args.with_load or bool(boot)
+    flags = ['--with-load'] if with_load else []
+    why = 'asked for explicitly' if args.with_load else ('changed set touches the boot path: ' + ', '.join(boot[:3]) if boot else 'no boot file in the changed set')
+    print('land: page load %s (%s)' % ('on' if with_load else 'off', why))
+
     # 1. The gate. Its verdict is the condition for everything after it.
     print('land: running the pre-push gate against ' + args.base)
-    gate = subprocess.run(['sh', 'scripts/prepush-check.sh', '--repo', root, '--base', args.base] + args.patch,
+    gate = subprocess.run(['sh', 'scripts/prepush-check.sh', '--repo', root, '--base', args.base] + flags + args.patch,
                           cwd=root, capture_output=True, text=True)
     with open('/tmp/land-gate.log', 'w') as fh:
         fh.write(gate.stdout + gate.stderr)
@@ -99,6 +126,12 @@ def main():
         stop(3, 'the gate refused this landing (exit %d), so nothing was committed. Its last lines:' % gate.returncode, tail)
     oks = sum(1 for l in gate.stdout.splitlines() if l.startswith('prepush-check: OK'))
     print('land: gate OK - %d OK lines, no NO line' % oks)
+    if args.gate_only:
+        for l in gate.stdout.splitlines():
+            if l.startswith('prepush-check: OK') or 'page load' in l or 'offline shell' in l:
+                print('  ' + l)
+        print('land: --gate-only, so nothing was committed')
+        return
 
     tok = token()
 
