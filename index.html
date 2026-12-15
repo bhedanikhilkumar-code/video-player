@@ -5703,7 +5703,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   (function () {
     var card = document.getElementById("ctl-notes");
     if (!card || !window.vpWhyCard) return;
-    window.vpWhyCard(card, "Load a video first.", "notes-open", "#noteBox, #noteTimeBtn");
+    window.vpWhyCard(card, "Load a video first.", "notes-open", "#noteBox, #noteTimeBtn, #noteMicBtn");
     function why() {
       var b = document.getElementById("noteBox");
       if (!b || b.disabled) return "Load a video first.";
@@ -12421,6 +12421,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
   // Jump-to-part chips: 0 / 25 / 50 / 75 percent, each shows its time and the current part glows.
   var pctChips = [].slice.call(document.querySelectorAll(".pct-chip"));
+  // Round 8439: the four chips are off until a video is loaded (paintPct disables them when there is no duration).
+  if (window.vpWhyCard && $("pctRow")) window.vpWhyCard($("pctRow"), "Load a video first.", "pct-jump", ".pct-chip");
   function paintPct(t) {
     var lab = $("pctLab"); if (lab && lab.dataset.l !== String(prefs.lang)) { lab.dataset.l = String(prefs.lang); lab.textContent = T("Jump to:"); }
     var has = duration > 0, cur = has ? Math.min(3, Math.floor((t || 0) / duration * 4)) : -1;
