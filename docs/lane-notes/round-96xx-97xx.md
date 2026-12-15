@@ -935,3 +935,23 @@ precedence rule as handout263 and the deck exchange.
 
 The check counts 29 cards instead of 22 - the seven extra are the ones whose line is named for its job - and reads 0
 offenders, 1 exempt. Proved red before the three fixes: the same check printed 5 offenders across those cards.
+
+## Round 9778 - the deck-exchange test asserts the relationship, not the copy
+
+`round9511-deck-report-needs-a-file` pinned the exact sentence the card used in round 9511. Round 9633 deliberately replaced
+that sentence's shape - "Ready to add 1." with no skip clause when nothing was skipped - so the test went red on main while
+the card was right, and stayed red. Main's read: a test asserting a sentence the app no longer says is the same class as a
+red that goes off in someone else's lane at 3am.
+
+It asserts the relationship now. The report must be absent before a file is chosen; after a file is chosen, the number the
+report names must be the number of rows the card is actually showing; and a file with one unusable row must read
+differently from a clean one - said, not swallowed. Copy is allowed to change; the report tracking the file is not. Run in
+en and hi, because a number is language-independent and that is the point.
+
+Proved it still bites: injecting the 9511 regression (the line shown before a file is chosen) fails the test at its first
+assertion.
+
+Also measured for Main, not as a gate: with the app in each language and every card open, 4969 `T()` literals are asked.
+In hi and gu, 3 come back identical to the English - "YouTube", "BPM" and "RMS (dBFS)" - the same three the authority test
+allowlists. In en all 4969 are identical by definition, because English is the key. So the remainder is a deliberate list,
+not a hole.
