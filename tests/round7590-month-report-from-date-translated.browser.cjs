@@ -37,10 +37,12 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(!/from/.test(hiDays), 'the Hindi day count carries no English word, got ' + JSON.stringify(hiDays));
   assert.ok(/\(13 मई से\)/.test(hiDays), 'it names May 13 in Hindi, got ' + JSON.stringify(hiDays));
   const hiMon = hi.file.find((l) => /^मई 2027/.test(l)) || '';
+  console.log('hi report day line: "' + hiDays + '" | hi saved file row: "' + hiMon + '"');
   assert.ok(/\(13 मई से\)/.test(hiMon), 'the saved file says the same, got ' + JSON.stringify(hiMon));
 
   const gu = await run('gu');
   const guDays = gu.report.find((l) => /જોવાના દિવસો/.test(l)) || '';
+  console.log('gu report day line: "' + guDays + '"');
   assert.ok(guDays, 'the Gujarati report counts days with watching, got ' + JSON.stringify(gu.report.slice(0, 4)));
   assert.ok(!/from/.test(guDays), 'the Gujarati day count carries no English word, got ' + JSON.stringify(guDays));
   assert.ok(/\(13 મે થી\)/.test(guDays), 'it names May 13 in Gujarati, got ' + JSON.stringify(guDays));
