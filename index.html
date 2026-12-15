@@ -25570,10 +25570,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var k = chSpeedFind(n);
     if (k) {
       delete chSpeed[k]; chSpeedSave(); chSpeedRender();
-      toast(T("Channel speed forgotten for {c}.").replace("{c}", n));
+      // Round 9334: the note asks the store. A refused write puts chSpeed back to what the device holds, so the
+      // speed is still remembered and the sentence must not say it was forgotten.
+      if (!chSpeedFind(n)) toast(T("Channel speed forgotten for {c}.").replace("{c}", n));
     } else {
       chSpeed[n] = prefs.speed; chSpeedSave(); chSpeedRender();
-      toast(T("Speed {s}x remembered for {c}.").replace("{s}", prefs.speed).replace("{c}", n));
+      // Round 9334: and the other direction - the speed is remembered only if the store kept it.
+      if (chSpeedFind(n)) toast(T("Speed {s}x remembered for {c}.").replace("{s}", prefs.speed).replace("{c}", n));
     }
   });
   // Forget every channel speed (round 225): channel speeds pile up quietly - each is set
