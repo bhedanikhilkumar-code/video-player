@@ -19,6 +19,9 @@
 //   - a card whose enclosing function cannot be found is SKIPPED and counted, never guessed at.
 //   - `toastUndo` is exempt: it carries an Undo chip, and an undo has to live where a person can reach it for a few
 //     seconds, which a status line cannot offer (round 9765).
+//   - every card that calls the toast function must own a line the check can see (round 9782, Main's rule). It is keyed on
+//     the toast, not on the card: a card that only ever succeeds owes nothing, and a card with neither a line nor a toast is
+//     silent, which cannot be wrong. `activityCard` is that second case and stays as it is.
 //   - a card can be exempted, and the exemption has to say why: a comment inside the card's own function reading
 //     "// check-card-toasts: exempt - <reason>". The reason is printed beside the card so the next reader can judge it,
 //     and a card that carries the marker is counted as exempt rather than as clean, so the count cannot be read as
@@ -112,7 +115,6 @@ while ((m = re.exec(src))) {
     .map((tag) => (tag.match(/id="([A-Za-z0-9_\-]+)"/) || [])[1])
     .filter(Boolean);
   const statusIds = [...new Set(byName.concat(byRole))];
-  if (!statusIds.length) { cards.push({ id, line: lineOf(src, m.index), statusIds, toasts: 0, noStatus: true }); continue; }
   const scope = enclosingFunction(src, m.index);
   if (!scope) { skipped.push({ id, line: lineOf(src, m.index), why: 'enclosing function not found' }); continue; }
   const body = src.slice(scope.start, scope.end);
@@ -126,7 +128,7 @@ while ((m = re.exec(src))) {
     cards.push({ id, line: lineOf(src, m.index), statusIds, toasts: 0, exempt: true });
     continue;
   }
-  let count = 0;
+  let count = 0, firstSentence = '';
   // Longest first: "toast" matches inside "toastUndo", and that exemption has to hold.
   const call = /\b(?:window\.)?(toastUndo|toastFail9064|toast)\s*\(\s*(?:T\(\s*)?(['"])([\s\S]{0,120}?)\2/g;
   let c;
@@ -134,11 +136,22 @@ while ((m = re.exec(src))) {
     const kind = c[1];
     const at = bodyStart + c.index;
     const sentence = c[3].replace(/\s+/g, ' ').trim();
+    if (!firstSentence) firstSentence = sentence;
     if (kind === 'toastUndo') continue; // carries an Undo chip - see the header
     count++;
+    // A card with no line is reported once, by the card, rather than once per toast: the finding is the card, and eleven
+    // lines saying the same thing about eleven toasts is a wall, not a report.
+    if (!statusIds.length) continue;
     offenders.push({ card: id, line: lineOf(src, at), kind, sentence });
   }
-  cards.push({ id, line: lineOf(src, m.index), statusIds, toasts: count });
+  // Round 9782 (w2): the rule Main set, keyed on the toast rather than on the card. A card that can speak through a toast
+  // must own a line the check can see; a card that only ever succeeds owes nothing, and a card with neither a line nor a
+  // toast is silent, which cannot be wrong. It is an equality over the toast set: any toast, any missing line, is a
+  // failure. dustCard was the one card it flagged, and it has a line now.
+  if (!statusIds.length && count) {
+    offenders.push({ card: id, line: lineOf(src, m.index), kind: 'no-line', sentence: firstSentence });
+  }
+  cards.push({ id, line: lineOf(src, m.index), statusIds, toasts: count, noStatus: !statusIds.length });
 }
 
 const withStatus = cards.filter((c) => !c.noStatus);
@@ -147,7 +160,11 @@ if (json) {
   console.log(JSON.stringify({ checked: withStatus.length, skipped: skipped.length, offenders, exempt }, null, 1));
 } else {
   for (const o of offenders) {
-    console.log('index.html:' + o.line + ': ' + o.card + ' owns a status line but answers in ' + o.kind + ': "' + o.sentence + '"');
+    if (o.kind === 'no-line') {
+      console.log('index.html:' + o.line + ': ' + o.card + ' answers in a toast but owns no line the check can see: "' + o.sentence + '"');
+    } else {
+      console.log('index.html:' + o.line + ': ' + o.card + ' owns a status line but answers in ' + o.kind + ': "' + o.sentence + '"');
+    }
   }
   console.log('check-card-toasts: ' + withStatus.length + ' cards checked, ' + skipped.length + ' skipped, ' + offenders.length + ' offenders' + (exempt.length ? ', ' + exempt.length + ' exempt' : ''));
   for (const e of exempt) console.log('  exempt: ' + e.card + ' at line ' + e.line + ' - ' + e.why);

@@ -1026,3 +1026,19 @@ line with the queue length beside it, so a card that said "the queue is full" wh
 red on unpatched main at the first assertion - there was no line to read.
 
 The check counts 30 cards now, and still reads 0 offenders.
+
+## Round 9782 - the rule is in the check: a card that toasts must own a line
+
+Main's rule, keyed on the toast rather than on the card: a card that can speak through a toast must own a line the check
+can see. A card that only ever succeeds owes nothing, and a card with neither a line nor a toast is silent, which cannot be
+wrong.
+
+The check now scans the enclosing function of every card, including the cards it used to skip for having no recognised
+line. That skip is what hid `dustCard`: it had no line, so its toasts were never looked at, and the rule could not fire.
+A card with no line is reported once, by the card, with the first sentence it says - not once per toast, because eleven
+lines about eleven toasts is a wall rather than a report.
+
+Proved against main before round 9781: it prints one offender,
+`index.html:42101: dustCard answers in a toast but owns no line the check can see: "The queue is full at 50 videos. Remove some first."`,
+and against main now it prints none. `activityCard` has neither a line nor a toast and stays; if it ever gains a refusal it
+gains a line in the same round, and this check will say so if it does not.
