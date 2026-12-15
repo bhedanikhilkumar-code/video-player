@@ -775,3 +775,26 @@ read "2 matches. First 50 shown.".
 
 Offender count after this round: 9 -> 8. What is left is `deckExchange261` (2, the same precedence problem as
 `handout263`) and `clipCard` (6, the genuine exemption - its prompt bar hides before it answers).
+
+## Round 9770 - the deck exchange export answered in toasts while its own line carried the import answers
+
+The card's status line already said "Ready to add 2; skipped 1 ..." after a file was chosen, and both export outcomes -
+"No cards to export." and "TSV file saved" - went to toasts. A refusal belongs in the card that holds the button.
+
+The line is also a standing description of the file on screen, so a message written straight into it would be overwritten
+by the next paint, which is the precedence problem `handout263` had in round 9764. The message is now kept as a key and
+translated at paint, and paint prefers it; choosing a file, a new preview and a finished import clear it so the standing
+report comes back.
+
+`round9770-the-deck-export-answers-in-the-card` reads the sentence, then repaints the card through the app's own relang
+hooks and reads it again - a sentence that only survived until the next paint would pass a test that never repainted, which
+is how this hid. It then imports a file, adds the two cards and exports, so the second sentence is real. Proved red on
+unpatched main at the first assertion.
+
+Offender count after this round: 8 -> 6. What is left is `clipCard` (6, the genuine exemption - its prompt bar hides before
+it answers), which needs the marker comment the check honours rather than a code change.
+
+Found while running the neighbours: `round9511-deck-report-needs-a-file` is red on main and red identically with this
+round's patch. It asserts "Ready to add 1; skipped 0 invalid, duplicate or over-limit rows.", the exact shape round 9633
+deliberately replaced ("Ready to add 1." when nothing was skipped). It is a stale test from before 9633, not a regression
+here; it needs its expectation updated to the current sentence, which is its own small round.
