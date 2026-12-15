@@ -63179,7 +63179,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function button(id) { var b = $(id); if (b && !b.disabled) b.click(); }
     function playingLocal(v) { return !v.paused && !v.ended && !v._vpSoftPaused346; }
     function playPause() { var v = local(); if (!v) { button("playBtn"); return; } if (playingLocal(v)) v.pause(); else { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
-    function jump(sign) { var v = local(), d = prefs.seekStep || 10; if (v) { if (Number.isFinite(v.duration) && v.duration > 0) v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + sign*d)); } else if (duration > 0) manualSeek(Math.max(0, Math.min(duration, curTime + sign*d)), curTime); }
+    function jump(sign) { var v = local(), d = prefs.seekStep || 10; if (v) { var lim8891 = seekLen8891(); if (lim8891) v.currentTime = Math.max(0, Math.min(lim8891, v.currentTime + sign*d)); } else if (duration > 0) manualSeek(Math.max(0, Math.min(duration, curTime + sign*d)), curTime); }
     function volume(sign) { var v = local(), step = volStep297(); if (v) { v.volume = Math.max(0, Math.min(1, Math.round((v.volume + sign*step/100)*100)/100)); if (v.volume > 0) v.muted = false; } else { vol.value = Math.max(0, Math.min(100, Number(vol.value)+sign*step)); vol.dispatchEvent(new Event("input",{bubbles:true})); } }
     function queueButton(next) { return $(local() ? (next ? "lpNext" : "lpPrev") : (next ? "nextBtn" : "prevQueueBtn")); }
     var actions = [
@@ -63193,7 +63193,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       {name:function(){return T(local()?"Next file":"Next video in queue");}, ok:function(){var b=queueButton(true);return !!b&&!b.disabled;},run:function(){var b=queueButton(true);if(b&&!b.disabled)b.click();}},
       {name:function(){return T("Pause scanning");},ok:function(){return true;},run:function(){pause();}}
     ];
-    function canSeek() { var v=local();return v ? Number.isFinite(v.duration)&&v.duration>0 : duration>0&&ready; }
+    function canSeek() { var v=local();return v ? !!seekLen8891() : duration>0&&ready; }
+    // Round 8891: the single-switch card asked the element for the length, so on a recording whose header never
+    // arrives its Back and Forward seconds read as unavailable and the scan skipped them, although the app knew the
+    // length. The availability test and the jump both ask the app's one length reader now.
+    function seekLen8891() { var v = local(); if (!v) return null; var len = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(v) : null; if (isFinite(len) && len > 0) return len; return (isFinite(v.duration) && v.duration > 0) ? v.duration : null; }
     actions.forEach(function(){var cell=document.createElement("span");cell.className="switch-cell431";cell.setAttribute("role","listitem");grid.appendChild(cell);});
     function putText(el,value) { if(el.textContent!==value)el.textContent=value; }
     function paint() {
