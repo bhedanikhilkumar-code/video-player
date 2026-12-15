@@ -1646,6 +1646,10 @@
     setTimeout(function () { try { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."), 6000); } catch (e) {} }, 900);
   }
   window.vpStorageWarning276 = storageWarn;
+  /* Round 8725: thirty-nine save paths ask `typeof storageWarn === "function"` before warning, and in a closure that
+     cannot see this one the check is false - so the write was refused and nothing was said. Publishing it makes
+     every one of those checks true, which is what closes the class rather than one path at a time. */
+  window.storageWarn = storageWarn;
   // Round 475 fix 1: one save path for the direct writers. Round 474 fix 1 restored the
   // storage-full warning for the stores routed through the merge helper, but these
   // per-store saves still wrote straight to localStorage inside a bare catch, so on a
@@ -1872,8 +1876,23 @@
       if ((window.__vpPickAnswer9062 || (opts && opts.fail)) && !toastEl.querySelector(".vp-undo:not(.vp-offer)")) {
         var held9062 = Array.prototype.slice.call(toastEl.childNodes);
         var heldMs9062 = ms || 2200;
+        // Round 8725: a refusal can raise two warnings a breath apart (the save path's own, then the storage
+        // warning behind it), and the second one cut the first before it could hand the interrupted note back, so
+        // the note was gone. A failure note puts the words it displaces at the back of the queue instead, where
+        // they are read once the warnings have had their time; nothing a person was reading is dropped.
+        var requeue8725 = false;
+        if (opts && opts.fail) {
+          var cut8725 = "";
+          for (var ci8725 = 0; ci8725 < held9062.length; ci8725++) cut8725 += (held9062[ci8725].textContent || "");
+          cut8725 = cut8725.replace(/\s+/g, " ").trim();
+          if (cut8725) {
+            toastQueue9263.push({ msg: cut8725, ms: 2600, keep: false, kind: "" });
+            while (toastQueue9263.length > TOAST_CAP9263) toastDropOldest9263();
+            requeue8725 = true;
+          }
+        }
         toastPaint9263(msg, ms, keep, kind);
-        setTimeout(function () { toastRestore9062(held9062); }, heldMs9062);
+        if (!requeue8725) setTimeout(function () { toastRestore9062(held9062); }, heldMs9062);
         return;
       }
       if (kind && kind === toastKind9263) { toastPaint9263(msg, ms, keep, kind); return; }
@@ -1895,8 +1914,21 @@
   // when nothing else has taken the line or is waiting for it, so a restore never jumps a queue.
   function toastRestore9062(nodes) {
     if (!toastEl || !nodes || !nodes.length) return;
-    if (toastEl.classList.contains("show")) return;
-    if (toastQueue9263.length) return;
+    // Round 8725: this used to drop the cut note whenever another note had taken the line or was waiting for it -
+    // and a refusal can raise two warnings in a row, so the second one silently ate the note the first had set
+    // aside. The note goes back in the queue instead, words and all, so a person who looked away for the warning
+    // still reads what it interrupted. Nodes are kept as they were when the line is free, so buttons keep their
+    // listeners.
+    if (toastEl.classList.contains("show") || toastQueue9263.length) {
+      var cutTxt8725 = "";
+      for (var ci = 0; ci < nodes.length; ci++) cutTxt8725 += (nodes[ci].textContent || "");
+      cutTxt8725 = cutTxt8725.replace(/\s+/g, " ").trim();
+      if (cutTxt8725) {
+        toastQueue9263.push({ msg: cutTxt8725, ms: 2600, keep: false, kind: "" });
+        while (toastQueue9263.length > TOAST_CAP9263) toastDropOldest9263();
+      }
+      return;
+    }
     while (toastEl.firstChild) toastEl.removeChild(toastEl.firstChild);
     for (var i = 0; i < nodes.length; i++) toastEl.appendChild(nodes[i]);
     var backMs9062 = 6000;
