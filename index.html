@@ -39162,8 +39162,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         Object.keys(tags).forEach(function(id){var a=tags[id],i=a.indexOf(oldName);if(i<0)return;
           if(a.indexOf(nn)>=0)a.splice(i,1);else a[i]=nn;
           if(!a.length)delete tags[id];});
-        sel=nn;save();paint();
-        toastUndo((merged?T('Tags merged:'):T('Tag renamed:'))+' '+oldName+' \u2192 '+nn,function(){Object.keys(tags).forEach(function(k){delete tags[k];});Object.keys(snap).forEach(function(k){tags[k]=snap[k];});sel=oldName;save();paint();},T('Tags restored'));
+        sel=nn;save();
+        // Round 9333: the note and its Undo appear only when the store holds the new name. A refused write puts this
+        // store back to what the device holds, so the old name is still there and the new one is not - the card shows
+        // the old tag again and nothing is claimed.
+        var landed9333=Object.keys(tags).some(function(k){return tags[k].indexOf(nn)>=0;});
+        if(!landed9333)sel=oldName;
+        paint();
+        if(landed9333)toastUndo((merged?T('Tags merged:'):T('Tag renamed:'))+' '+oldName+' \u2192 '+nn,function(){Object.keys(tags).forEach(function(k){delete tags[k];});Object.keys(snap).forEach(function(k){tags[k]=snap[k];});sel=oldName;save();paint();},T('Tags restored'));
       });});
     ab('Delete tag',function(){var name=sel,snap=JSON.parse(JSON.stringify(tags));Object.keys(tags).forEach(function(id){tags[id]=tags[id].filter(function(x){return x!==name;});if(!tags[id].length)delete tags[id];});sel=null;save();
       // Round 9331: the note and its Undo appear only when the store no longer holds the tag. A refused write puts
