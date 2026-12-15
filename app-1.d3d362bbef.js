@@ -20869,12 +20869,18 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // the gap is stated rather than left to the reader.
       var csvLoc8504 = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
       var csvDayKeys8504 = Object.keys(stats.days || {}).filter(function (d) { return Math.floor(stats.days[d] || 0) > 0; }).sort();
-      rows.push(["total", "", csvDayKeys8504.length ? T("day rows from {date}").replace("{date}", new Date(csvDayKeys8504[0] + "T00:00:00").toLocaleDateString(csvLoc8504, { day: "numeric", month: "short" })) : "", Math.floor(stats.total), stats.plays, ""]);
+      // Round 8734: the total row used to carry a sentence in the date column - "13 दिस॰ से दिन की पंक्तियाँ" -
+      // beside day rows holding "2026-12-13", so one column held two kinds of value and a spreadsheet filtering it by
+      // date got a Hindi sentence back. A column holds one kind of value: the total row leaves it empty, and the
+      // sentence about where the day rows start moves to the note row below, which is where a reader looks for an
+      // explanation anyway.
+      var csvGap8734 = csvDayKeys8504.length ? T("day rows from {date}").replace("{date}", new Date(csvDayKeys8504[0] + "T00:00:00").toLocaleDateString(csvLoc8504, { day: "numeric", month: "short" })) : "";
+      rows.push(["total", "", "", Math.floor(stats.total), stats.plays, ""]);
       // Round 8542: the day rows floor their seconds (round 3483) while the total row is the card's
       // total, so a column sum can land up to one second per day row short of it. That is a convention,
       // not broken arithmetic, and the file says so in a row of its own rather than leaving the reader
       // to conclude the file is wrong. No figure changes: the card is the reading and this is the record.
-      rows.push(["note", "", T("day rows are floored to whole seconds; the total row is the card's total; the plays column counts YouTube plays only"), "", "", ""]);
+      rows.push(["note", "", T("day rows are floored to whole seconds; the total row is the card's total; the plays column counts YouTube plays only") + (csvGap8734 ? " \u00b7 " + csvGap8734 : ""), "", "", ""]);
       // Round 3483 fix: each day, hour and video row rounded its seconds to the nearest whole
       // number, while every figure on the card drops the fraction (fmtWatch floors). A day of
       // 29.6 sec was written as 30 in the spreadsheet but read "29 sec" on the card, and a month
