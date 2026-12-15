@@ -1,31 +1,58 @@
 name: CI - real regressions and security
 on:
-  # 2026-12-15: no push and no pull_request trigger. A round opens a pull request and merges it
-  # seconds later, so a round used to queue two full matrices - one on the branch that was merged
-  # before its run could start, one on the merge - and neither proved anything before the next
-  # round replaced it. A concurrency group only replaces the run at the head of its group, so
-  # every merge still added one more queued run: 964 queued at 16:52 against a handful of
-  # runners. A merged change is now proved by the gate below, which runs on the tip on a cadence
-  # instead of once per commit. What a run proves is unchanged; how often it is re-proven is not.
+  # 2026-12-15: no pull_request trigger. A round opens a pull request and merges it seconds later,
+  # so a round used to queue two full matrices - one on the branch that was merged before its run
+  # could start, one on the merge - and neither proved anything before the next round replaced it.
+  # A concurrency group only replaces the run at the head of its group, so every merge still added
+  # one more queued run: 964 queued at 16:52 against a handful of runners. A merged change is now
+  # proved by the gate below, which runs on the tip on a cadence instead of once per commit. What a
+  # run proves is unchanged; how often it is re-proven is not.
+  #
+  # 2026-12-16: the gate no longer depends on the scheduler alone. GitHub's scheduled events are
+  # best-effort and this account has lost them: the 12:00Z gate on 2026-12-15 was never delivered,
+  # the three scheduled runs before it were created 28 minutes to 2.5 hours late and then sat in
+  # the queue until a sweep cancelled them, and the 20:30Z gate on 2026-12-15 (= 02:00 IST on
+  # 2026-12-16) had produced no run at all by 02:55 IST. So the schedule stays, a second fire a day
+  # hedges a single dropped fire, and a push that touches the gate's own machinery or its security
+  # inputs runs the same gate with no scheduler involved. A missing gate is still an alert, not an
+  # assumption that it ran.
   workflow_dispatch:
   schedule:
-    # One gate a day at 02:00 IST. Scheduled events on this account are best-effort: the 12:00Z gate
-    # on 2026-12-15 was never delivered at all, and the two scheduled runs before it were created and
-    # then never given a runner. So a missing gate is an alert, not an assumption that it ran.
+    # 02:00 IST: the daily gate.
     - cron: '30 20 * * *'
+    # 14:00 IST: the same gate again, so one dropped fire costs a delay and not a day.
+    - cron: '30 8 * * *'
+  push:
+    # Not every merge: the app bundle and the lane notes change on almost every round, so a filter
+    # on those would be a gate per merge again. This fires on a merge that changes what the gate
+    # itself reads or the security surface it scans, which is exactly when the scheduler being
+    # quiet must not be the reason nothing was proved.
+    branches: [main]
+    paths:
+      - '.github/workflows/ci.yml'
+      - '.gitleaks.toml'
+      - 'scripts/ci-regressions.py'
+      - 'scripts/ci-static.test.cjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'server/**'
+      - 'tests/security_*'
 permissions:
   contents: read
 concurrency:
-  # One group per gate, never one per commit. GitHub cancels an existing *pending* run in a group
-  # whenever a newer run enters that group, whatever cancel-in-progress says, and cancel-in-progress
-  # only governs runs that are already executing
+  # Two groups, never one per commit. GitHub cancels an existing *pending* run in a group whenever
+  # a newer run enters that group, whatever cancel-in-progress says, and cancel-in-progress only
+  # governs runs that are already executing
   # (https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
-  # So a merge to main replaces the pending merge run instead of adding another to the queue, an
-  # executing run is never killed mid-flight, and each scheduled gate has a group of its own so a
-  # stream of merges cannot starve it. #2487 and the 12-14 change keyed the group on the commit,
-  # which left every merge in the queue: that is how 964 runs piled up.
-  group: ci-${{ github.workflow }}-${{ github.event_name == 'schedule' && 'gate' || 'main' }}
-  cancel-in-progress: false
+  #
+  # A gate - scheduled or dispatched - keeps a group of its own that nothing cancels, so a merge
+  # can never kill the only full run of the day. A push run is the one that is meant to be
+  # replaced: a newer merge that touches the gate's inputs cancels the older one instead of adding
+  # another queued run, which is what piled up 964 runs on 12-15 when the group was keyed per
+  # commit. #2487 and the 12-14 change keyed the group on the commit, which left every merge in
+  # the queue.
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'push' && 'merge' || 'gate' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   node:
     name: Node regressions (${{ matrix.shard }}/4)
