@@ -38,6 +38,7 @@ Steps, each of which stops the run on failure:
 """
 import argparse
 import base64
+import glob
 import json
 import os
 import subprocess
@@ -140,6 +141,10 @@ def main():
             want.insert(0, os.environ['VP_NODE_PATH'])
         for extra in (os.path.expanduser('~/node_modules'), '/tmp/pw/node_modules', '/downloads/pw/node_modules'):
             want.append(extra)
+        # Worker 4's box keeps playwright at /tmp/deps4/node_modules and its landing aborted until it set VP_NODE_PATH.
+        # A lane should not have to know where its own box put the module, so any /tmp/<dir>/node_modules is searched
+        # too - after the fixed places, so a stale copy elsewhere cannot win over the ones named above.
+        want += sorted(glob.glob('/tmp/*/node_modules'))
         want += [d for d in os.environ.get('NODE_PATH', '').split(':') if d]
         found = None
         for cand in want:
