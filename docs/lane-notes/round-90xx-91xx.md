@@ -1022,3 +1022,22 @@ The panel promises four things this round drove, each in the state it names, on 
 
 Test: `tests/round9193-the-documented-keys-do-what-they-say.browser.cjs`. Not measured: Insert with no file open (the
 "with a file open" half of the promise), and End's exact offset on a file whose duration is not a whole number of seconds.
+
+## 9194. The empty state, End on a fractional duration, and the digit / J / L / bracket jumps
+
+The two gaps round 9193 named, then three more documented keys, each with its premise asserted before the reading:
+
+- Insert with nothing loaded: the size row is on the page anyway (three chips, Medium active), and `Insert` leaves the
+  active chip where it was - the "with a file open" half of the promise holds. Home, End, Page Up/Down, J, L, both
+  brackets and a digit are inert too, and none of them throws or logs an error (a pageerror/console-error listener over
+  the whole sequence).
+- End on a fractional duration: a 12.40 s file, End from 2 s -> 11.40 s, which is exactly the second before the end the
+  panel promises. The earlier round only had a whole-second file, so this is the case that could have been off by a
+  fraction and is not.
+- `#sc6` 0-9 = 0%-90%: on a 150 s file, `5` -> 75.00 s and `9` -> 135.00 s, so 9 is 90% and not the end.
+- `#sc3` J / L: 40 -> 50 -> 40 s.
+- `#sc53` [ / ]: 40 -> 70 -> 40 s.
+
+Test: `tests/round9194-the-documented-jumps-and-the-empty-state.browser.cjs`. Not measured: the loop box's own buttons
+(`#sc9` A / B / X and `#sc7616` Next end), which are the next round; and the number keys above 9's range on a file
+shorter than ten seconds.
