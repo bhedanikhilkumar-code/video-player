@@ -8,6 +8,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const lines = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').split('\n');
 const TOK = /toastUndo\(|toast\(/;
+// Round 9131: a refused write is handled two ways in this file's sites - an inline `if (x !== false) toast(...)`, and
+// an early return above it (`if (x === false) { ...; return; }` then the toast). Round 9321 turned the bin's restore
+// into the second, and a check that only knew the first read a guarded site as an unguarded one. Both count; neither
+// is silent.
+function guardAt(lines, lineIdx, at, line) {
+  if (line.slice(0, at).indexOf('!== false) ') >= 0) return true;
+  const above = lines.slice(Math.max(0, lineIdx - 8), lineIdx).join('\n');
+  return /=== false\) \{/.test(above) && /return;/.test(above);
+}
 let sites = 0;
 const unguarded = [];
 lines.forEach(function (line, i) {
@@ -29,6 +38,8 @@ assert.ok(sites > 300, 'expected the library write paths to be present, saw ' + 
 assert.ok(unguarded.length <= 156, 'new unguarded library toast(s): ' + unguarded.slice(0, 8).join(' | '));
 const fixed = [
   'toastUndo(T("Removed from Continue watching")',
+  // The source carries the escape as text, so the claim needs the backslash doubled to match it rather than to
+  // become a middle dot.
   'toastUndo(T("Added to the queue") + " \\u00b7 " + T("{n} in the queue").replace("{n}", lib.queue.length)',
   'toastUndo(T("Added picked to favourites")',
   'toastUndo(T("History cleared")',
@@ -39,7 +50,7 @@ fixed.forEach(function (claim) {
   assert.ok(hits.length, 'claim not found: ' + claim);
   hits.forEach(function (line) {
     const at = line.indexOf(claim);
-    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'claim lost its guard: ' + claim + ' | ' + line.trim().slice(0, 80));
+    assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'claim lost its guard: ' + claim + ' | ' + line.trim().slice(0, 80));
   });
 });
 console.log('round7433 ok: ' + unguarded.length + ' library toasts still unchecked (cap 156), the five fixed claims stay guarded');
@@ -59,7 +70,7 @@ assert.ok(unguarded.length <= 148, 'round 7434: unguarded library toasts over th
   assert.ok(hits.length, 'claim not found: ' + claim);
   hits.forEach(function (line) {
     const at = line.indexOf(claim);
-    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7434: claim lost its guard: ' + claim);
+    assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7434: claim lost its guard: ' + claim);
   });
 });
 console.log('round 7434 ok: ' + unguarded.length + ' library toasts still unchecked (cap 148) and the six new claims stay guarded');
@@ -82,7 +93,7 @@ assert.ok(unguarded.length <= 137, 'round 7435: unguarded library toasts over th
   assert.ok(hits.length, 'claim not found: ' + claim);
   hits.forEach(function (line) {
     const at = line.indexOf(claim);
-    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7435: claim lost its guard: ' + claim);
+    assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7435: claim lost its guard: ' + claim);
   });
 });
 console.log('round 7435 ok: ' + unguarded.length + ' library toasts still unchecked (cap 137) and the ten queue/sort claims stay guarded');
@@ -103,7 +114,7 @@ assert.ok(unguarded.length <= 120, 'round 7436: unguarded library toasts over th
   assert.ok(hits.length, 'claim not found: ' + claim);
   hits.forEach(function (line) {
     const at = line.indexOf(claim);
-    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7436: claim lost its guard: ' + claim);
+    assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7436: claim lost its guard: ' + claim);
   });
 });
 console.log('round 7436 ok: ' + unguarded.length + ' library toasts still unchecked (cap 120) and the pick-list/shuffle/snooze claims stay guarded');
@@ -128,7 +139,7 @@ assert.ok(unguarded.length <= 108, 'round 7437: unguarded library toasts over th
   assert.ok(hits.length, 'claim not found: ' + claim);
   hits.forEach(function (line) {
     const at = line.indexOf(claim);
-    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7437: claim lost its guard: ' + claim);
+    assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7437: claim lost its guard: ' + claim);
   });
 });
 console.log('round 7437 ok: ' + unguarded.length + ' library toasts still unchecked (cap 108) and the next-up/move/clear claims stay guarded');
@@ -153,7 +164,7 @@ assert.ok(unguarded.length <= 94, 'round 7438: unguarded library toasts over the
   assert.ok(hits.length, 'claim not found: ' + claim);
   hits.forEach(function (line) {
     const at = line.indexOf(claim);
-    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7438: claim lost its guard: ' + claim);
+    assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7438: claim lost its guard: ' + claim);
   });
 });
 console.log('round 7438 ok: ' + unguarded.length + ' library toasts still unchecked (cap 94) and the clean-up/archive claims stay guarded');
@@ -177,7 +188,7 @@ assert.ok(unguarded.length <= 83, 'round 7439: unguarded library toasts over the
   assert.ok(hits.length, 'claim not found: ' + claim);
   hits.forEach(function (line) {
     const at = line.indexOf(claim);
-    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7439: claim lost its guard: ' + claim);
+    assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7439: claim lost its guard: ' + claim);
   });
 });
 console.log('round 7439 ok: ' + unguarded.length + ' library toasts still unchecked (cap 83) and the sort/mark/history claims stay guarded');
@@ -196,14 +207,15 @@ assert.ok(unguarded.length <= 71, 'round 7440: unguarded library toasts over the
   "toastUndo(T('Favourites removed:')",
   'toastUndo(T("Playing history in shuffled order: ")',
   'toastUndo(T("Removed") + " " + n, function () { restore(s); }',
-  'toastUndo(T("Moved") + " " + moved',
+  // Round 9319 turned this one into a built sentence (movedTxt9319), so the claim names the call it feeds.
+  'toastUndo(movedTxt9319',
   'toastUndo(T("Playing unwatched in shuffled order: ")',
 ].forEach(function (claim) {
   const hits = lines.filter(function (l) { return l.indexOf(claim) >= 0; });
   assert.ok(hits.length, 'claim not found: ' + claim);
   hits.forEach(function (line) {
     const at = line.indexOf(claim);
-    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7440: claim lost its guard: ' + claim);
+    assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7440: claim lost its guard: ' + claim);
   });
 });
 console.log('round 7440 ok: ' + unguarded.length + ' library toasts still unchecked (cap 71) and the smart-list/clean-up/shuffle claims stay guarded');
@@ -228,7 +240,7 @@ assert.ok(unguarded.length <= 54, 'round 7442: unguarded library toasts over the
   assert.ok(hits.length, 'claim not found: ' + claim);
   hits.forEach(function (line) {
     const at = line.indexOf(claim);
-    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7442: claim lost its guard: ' + claim);
+    assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7442: claim lost its guard: ' + claim);
   });
 });
 console.log('round 7442 ok: ' + unguarded.length + ' library toasts still unchecked (cap 54) and the pick-list/restore claims stay guarded');
@@ -259,7 +271,7 @@ assert.ok(unguarded.length <= 34, 'round 7443: unguarded library toasts over the
   assert.ok(hits.length, 'claim not found: ' + claim);
   hits.forEach(function (line) {
     const at = line.indexOf(claim);
-    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7443: claim lost its guard: ' + claim);
+    assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7443: claim lost its guard: ' + claim);
   });
 });
 console.log('round 7443 ok: ' + unguarded.length + ' library toasts still unchecked (cap 34) and the queue/bin/snooze claims stay guarded');
@@ -279,7 +291,7 @@ assert.ok(unguarded.length <= 26, 'round 7444: unguarded library toasts over the
   assert.ok(hits.length, 'claim not found: ' + claim);
   hits.forEach(function (line) {
     const at = line.indexOf(claim);
-    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7444: claim lost its guard: ' + claim);
+    assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7444: claim lost its guard: ' + claim);
   });
 });
 console.log('round 7444 ok: ' + unguarded.length + ' library toasts still unchecked (cap 26) and the smart-list/calendar claims stay guarded');
@@ -295,7 +307,8 @@ assert.ok(unguarded.length <= 17, 'round 7445: unguarded library toasts over the
   'toastUndo(T("Queue cleared")',
   'toastUndo(T("Removed from Watch later - you finished it")',
   'toastUndo(T(doneMsg)',
-  'toast(T("Added ") + added + T(',
+  // The queue add toast moved to toastUndo with its own count variable, and picks its singular or plural form inline.
+  'toastUndo(T("Added ") + nQ326 + " "',
   'toastUndo(dir === -1 ? T("Watch later sorted: most played first")',
   'toastUndo(dir === -1 ? T("Recently watched sorted: most played first")',
 ].forEach(function (claim) {
@@ -303,7 +316,7 @@ assert.ok(unguarded.length <= 17, 'round 7445: unguarded library toasts over the
   assert.ok(hits.length, 'claim not found: ' + claim);
   hits.forEach(function (line) {
     const at = line.indexOf(claim);
-    assert.ok(line.slice(0, at).indexOf('!== false) ') >= 0, 'round 7445: claim lost its guard: ' + claim);
+    assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 7445: claim lost its guard: ' + claim);
   });
 });
 console.log('round 7445 ok: ' + unguarded.length + ' library toasts still unchecked (cap 17), all of them failure or duplicate messages');
