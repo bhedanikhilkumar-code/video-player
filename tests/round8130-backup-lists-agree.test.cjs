@@ -50,6 +50,9 @@ const NOT_CARRIED = {
   'vp-sleep-clock.v1': 'the sleep timer end time, absolute',
   'vp-sleep-end.v1': 'the sleep timer end time, absolute',
   'vp-dl-req.v1': 'which address each download request last wrote to - the server drops those addresses about fifteen minutes after their task, so a restored copy would hand a new device a map of links that look real and are not',
+  // Round 9405: a copy of a store that could not be read, written as vp-corrupt-<store> by rounds 9388-9405. Not
+  // carried on purpose - it is the damaged bytes, and a restore that wrote them back would replace good data with them.
+  'vp-corrupt-': 'a copy of a store that could not be read, kept on this device for recovery and never restored',
 };
 // Stores carried by a line of their own in the export rather than by the two lists or the raw-key table.
 // Round 8248: vp-chapters-embedded.v1 is one of these - it keeps the markers that stop a deleted embedded chapter
