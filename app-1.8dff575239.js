@@ -60317,7 +60317,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (backLock448) { if (wrap447().getBoundingClientRect().bottom >= 90) backLock448 = false; else return; }
       if (!docked447) {
         if (wrap447().getBoundingClientRect().bottom < 90) dock447();
-      } else if (ph447 && ph447.getBoundingClientRect().bottom > 90) {
+      } else if (ph447 && ph447.getBoundingClientRect().top < innerHeight - 90 && ph447.getBoundingClientRect().bottom > 90) {
+        // Round 8751 (w6): this branch asked only `bottom > 90`, which is true whenever the placeholder is anywhere
+        // below the first 90 pixels of the page - the whole page below the fold included - so the dock vanished while
+        // the player was nowhere near the screen. Instrumented at 390x844 with the dock on screen, it fired with the
+        // placeholder at top 3,444 / bottom 3,626 and again at 4,839 / 5,021 in an 844px viewport. The rule the comment
+        // describes is "the player is back in view", so the placeholder has to be inside the viewport: its top above
+        // the bottom edge (with a 90px margin) AND its bottom below the top edge. A placeholder far above the screen
+        // is the player behind you, and that keeps the dock.
         undock447();
       }
     }
