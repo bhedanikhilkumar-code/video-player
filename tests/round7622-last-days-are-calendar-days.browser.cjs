@@ -23,6 +23,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   // Round 7622: the seven days are calendar days, whatever the clocks did.
   const dates = out.bars.map((t) => (t.match(/^[A-Za-z]+, ([A-Z][a-z]{2} \d+)/) || [])[1]).filter(Boolean);
+  console.log('day chart dates ' + JSON.stringify(dates) + ' | bar titles ' + JSON.stringify(out.bars) + ' | yesterday line "' + out.yest + '"');
   assert.deepEqual(dates, ['Mar 9', 'Mar 10', 'Mar 11', 'Mar 12', 'Mar 13', 'Mar 14', 'Mar 15'], 'the chart lists seven calendar days ending today, got ' + JSON.stringify(out.bars));
   assert.ok(out.bars.some((t) => /^Sunday, Mar 14: 10 min$/.test(t)), 'yesterday keeps its own day, got ' + JSON.stringify(out.bars));
   assert.match(out.yest, /^Yesterday: 10 min/, 'the Yesterday line reads the 14th, got ' + JSON.stringify(out.yest));
