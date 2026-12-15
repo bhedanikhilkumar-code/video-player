@@ -6072,6 +6072,46 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     for (var i = 0; i < toastQueue9263.length; i++) if (!toastQueue9263[i].keep) { toastQueue9263.splice(i, 1); return; }
     toastQueue9263.shift();
   }
+  // Round 9140: the note region is built once at load, empty, instead of inside the first note. A live region
+  // that arrives with its text already in it is not announced - the reader has to have somewhere to hear the
+  // change - so the app's first confirmation after every page load was silent to a screen reader, and every
+  // later note was fine because it reused the container. Building it empty at load is what makes that true for
+  // the first note too, and it cannot be undone by a later round making the note synchronous.
+  function toastBuild() {
+      toastEl = document.createElement("div");
+      toastEl.id = "vpToast";
+      toastEl.setAttribute("role", "status");
+      toastEl.setAttribute("aria-live", "polite");
+      // Tap to dismiss (round 212 new 3): a confirmation can sit over the bottom controls
+      // for seconds, and an Undo toast for ten. A tap anywhere on the note that is not the
+      // Undo button closes it right away; the Undo button itself still works as before.
+      toastEl.style.cursor = "pointer";
+      toastEl.addEventListener("click", function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest("button")) return;
+        hideToast3449();
+      });
+      // Round 3379: the box itself is transparent to touches; this is the one control in it that
+      // takes one, so tap-to-dismiss survives without eating taps meant for the page underneath.
+      toastClose = document.createElement("button");
+      toastClose.type = "button";
+      toastClose.id = "vpToastClose";
+      // Round 5922 fix (w2): this label was the one visible control label left in English
+      // after a language switch - a screen reader still said "Dismiss". It is set through
+      // T() here and the I18N_ARIA row repaints it, because the toast is built on first use.
+      toastClose.setAttribute("aria-label", T("Dismiss"));
+      // Round 3503 (worker 4): the glyph was the button's text, so it landed inside the note's own text
+      // content - a screen reader read "Muted" and then the glyph, and anything reading the note's words got
+      // a stray character glued to them. It is drawn by CSS now and the button keeps its "Dismiss" name.
+      toastClose.classList.add("vp-toast-x3503");
+      toastClose.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        hideToast3449();
+      });
+      document.body.appendChild(toastEl);
+      // Round 3363: the docked mini player's measured size keeps the toast above it in
+      // portrait or beside it on a landscape phone; Round 3353 moved that measurement to
+      // the start of this block so it no longer waits for the first toast.
+  }
   function toast(msg, ms, opts) {
     if (!msg) return;
     var keep = !!(opts && opts.keep), now = !!(opts && opts.now), kind = (opts && opts.kind) || "";
@@ -6145,41 +6185,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       window.__vpKbPx7541 = kb;
       document.documentElement.style.setProperty("--vp-kb", kb + "px");
     } catch (e) {}
-    if (!toastEl) {
-      toastEl = document.createElement("div");
-      toastEl.id = "vpToast";
-      toastEl.setAttribute("role", "status");
-      toastEl.setAttribute("aria-live", "polite");
-      // Tap to dismiss (round 212 new 3): a confirmation can sit over the bottom controls
-      // for seconds, and an Undo toast for ten. A tap anywhere on the note that is not the
-      // Undo button closes it right away; the Undo button itself still works as before.
-      toastEl.style.cursor = "pointer";
-      toastEl.addEventListener("click", function (ev) {
-        if (ev.target && ev.target.closest && ev.target.closest("button")) return;
-        hideToast3449();
-      });
-      // Round 3379: the box itself is transparent to touches; this is the one control in it that
-      // takes one, so tap-to-dismiss survives without eating taps meant for the page underneath.
-      toastClose = document.createElement("button");
-      toastClose.type = "button";
-      toastClose.id = "vpToastClose";
-      // Round 5922 fix (w2): this label was the one visible control label left in English
-      // after a language switch - a screen reader still said "Dismiss". It is set through
-      // T() here and the I18N_ARIA row repaints it, because the toast is built on first use.
-      toastClose.setAttribute("aria-label", T("Dismiss"));
-      // Round 3503 (worker 4): the glyph was the button's text, so it landed inside the note's own text
-      // content - a screen reader read "Muted" and then the glyph, and anything reading the note's words got
-      // a stray character glued to them. It is drawn by CSS now and the button keeps its "Dismiss" name.
-      toastClose.classList.add("vp-toast-x3503");
-      toastClose.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        hideToast3449();
-      });
-      document.body.appendChild(toastEl);
-      // Round 3363: the docked mini player's measured size keeps the toast above it in
-      // portrait or beside it on a landscape phone; Round 3353 moved that measurement to
-      // the start of this block so it no longer waits for the first toast.
-    }
+    if (!toastEl) toastBuild();
     // Round 3449 (worker 4): remember what had focus before the note took over, so dismissing it can
     // hand focus back instead of stranding it on a button that is about to disappear.
     if (document.activeElement && document.activeElement !== document.body && !toastEl.contains(document.activeElement)) toastEl._back3449 = document.activeElement;
@@ -6270,6 +6276,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
   }
   window.toast = toast;
+  try { toastBuild(); } catch (e) {}
   // Round 9064 (w7): a note that reports a failure the person has to know about takes the line at once,
   // ahead of whatever hint is showing. A failure that lands eight or twelve seconds after the tap reads as
   // a different event, and by then the person has walked away from the thing that failed. A hint is not a
