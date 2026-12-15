@@ -751,3 +751,27 @@ itself before it answers), `deckExchange261` (2, same precedence problem) and on
 investigation: the append answer's else branch did not appear in the card when I forced the library write to fail, and the
 line showed the preview's sentence instead, so something in that path repaints over it. I reverted that one rather than
 land an untested change, and it is the first thing to look at next.
+
+## Round 9769 - the append answer was written and painted over on the same click
+
+The last `smart262` offender was not a missing sentence. The card already had one in the `else` branch, and the branch did
+run. An instrumented run settled it: the handler logged `okLib=false`, then the click line itself called `preview()`, which
+rewrites `#smMsg262` with "{n} matches. First 50 shown." - so the answer was written and overwritten in one tick, and the
+line a person saw was the match count.
+
+Two things came out of reading the whole handler rather than the sentence:
+
+- The `else` in that handler binds to `if(n)`, not to the save result. So the failed save had no answer at all - the only
+  sentence it could have used was the undo toast on the branch that did not run.
+- The click that appends nothing ("0 appended") answered in a toast while the card owned the line.
+
+The repaint now comes first, and every branch that has no Undo chip to offer writes into the card: the failed save, and the
+click that appends none. The success branch keeps its undo toast, because an undo has to be reachable.
+
+`round9769-the-append-answer-is-not-painted-over` makes the library write throw, reads the sentence, and reads the stored
+queue beside it so a card that said "2 appended" while storing nothing would fail. It then clicks Append again, where both
+matches are already queued, and asserts the "0 appended" answer in the same line. Proved red on unpatched main: the line
+read "2 matches. First 50 shown.".
+
+Offender count after this round: 9 -> 8. What is left is `deckExchange261` (2, the same precedence problem as
+`handout263`) and `clipCard` (6, the genuine exemption - its prompt bar hides before it answers).
