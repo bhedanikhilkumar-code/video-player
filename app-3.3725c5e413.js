@@ -821,7 +821,12 @@
       b.appendChild(number);b.appendChild(name);
       if (failedFiles8627.has(f)) { var bad7617 = document.createElement("span"); bad7617.className = "file-fail"; bad7617.textContent = "⚠ " + T("Could not play"); b.appendChild(bad7617); b.setAttribute("aria-label", T("{name} could not be played").replace("{name}", f.name)); }
       b.addEventListener("click",function(){playLocalAt(i,true);});
-      var rm5844=document.createElement("button");rm5844.type="button";rm5844.className="chip";rm5844.dataset.fileRemove=String(i);rm5844.textContent=T("Remove");rm5844.setAttribute("aria-label",T("Remove {name} from the selection").replace("{name}",f.name));rm5844.addEventListener("click",function(){removeLocalFile5844(i);});
+      // Round 9369: the row is a file button followed by its own Remove button, so Tab from a file landed on the
+      // Remove button in between and a fifty-file queue took a hundred stops to walk. Tab goes file to file now,
+      // and Delete on the focused row is the keyboard route to the same removal the button performs.
+      b.setAttribute("aria-keyshortcuts","Delete");
+      b.addEventListener("keydown",function(e){if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();removeLocalFile5844(i);}});
+      var rm5844=document.createElement("button");rm5844.type="button";rm5844.className="chip";rm5844.dataset.fileRemove=String(i);rm5844.textContent=T("Remove");rm5844.tabIndex=-1;rm5844.setAttribute("aria-label",T("Remove {name} from the selection").replace("{name}",f.name));rm5844.addEventListener("click",function(){removeLocalFile5844(i);});
       var rowWrap5844=document.createElement("div");rowWrap5844.className="row";rowWrap5844.appendChild(b);rowWrap5844.appendChild(rm5844);li.appendChild(rowWrap5844);list.appendChild(li);
     });
     if(restore445)restore445.focus({preventScroll:true});
