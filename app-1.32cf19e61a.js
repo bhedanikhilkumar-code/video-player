@@ -65,7 +65,11 @@
         var first = ordered9388[0], label = first.k.replace(/^vp-/, "").replace(/\.v1$/, "").replace(/-/g, " ");
         var msg = corrupt9388.length === 1
           ? T("Your saved {what} could not be read and was reset.").replace("{what}", label)
-          : T("Your saved {what} could not be read and was reset, along with {n} other stores.").replace("{what}", label).replace("{n}", String(corrupt9388.length - 1));
+          // Round 9400: one other store read "along with 1 other stores". The app already carries this counted pair as two
+          // keys ("1 video" / "{n} videos"), so the singular is its own row and the numeral is written as a digit.
+          : (corrupt9388.length === 2
+            ? T("Your saved {what} could not be read and was reset, along with 1 other store.").replace("{what}", label)
+            : T("Your saved {what} could not be read and was reset, along with {n} other stores.").replace("{what}", label).replace("{n}", String(corrupt9388.length - 1)));
         if (first.copied) msg += " " + T("A copy was kept.");
         else msg += " " + T("It was too large to keep a copy of.");
         say(msg, 7000);
@@ -2312,6 +2316,7 @@
   Object.assign(TR_MSG, {
     "Your saved {what} could not be read and was reset.": ["आपका सहेजा {what} पढ़ा नहीं जा सका और रीसेट कर दिया गया।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં અને રીસેટ કરવામાં આવ્યું."],
     "Your saved {what} could not be read and was reset, along with {n} other stores.": ["आपका सहेजा {what} पढ़ा नहीं जा सका और {n} अन्य स्टोर के साथ रीसेट कर दिया गया।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં અને {n} અન્ય સ્ટોર સાથે રીસેટ કરવામાં આવ્યું."],
+    "Your saved {what} could not be read and was reset, along with 1 other store.": ["आपका सहेजा {what} पढ़ा नहीं जा सका और 1 अन्य स्टोर के साथ रीसेट कर दिया गया।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં અને 1 અન્ય સ્ટોર સાથે રીસેટ કરવામાં આવ્યું."],
     "A copy was kept.": ["एक कॉपी रख ली गई है।", "એક કૉપી રાખવામાં આવી છે."],
     "It was too large to keep a copy of.": ["कॉपी रखने के लिए यह बहुत बड़ा था।", "કૉપી રાખવા માટે તે ઘણું મોટું હતું."],
     "New badge shine": ["\u0928\u094d\u092f\u0942 \u092c\u0948\u091c \u0936\u093e\u0907\u0928", "\u0aa8\u0acd\u0aaf\u0ac2 \u0aac\u0ac7\u0a9c \u0ab6\u0abe\u0a87\u0aa8"]
