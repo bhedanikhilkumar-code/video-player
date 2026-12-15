@@ -18,4 +18,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(out.copied, 'the copy chip produced text');
   assert.ok(out.insight.length > 10 && out.copied.split('\n').includes(out.insight), 'the copy carries the insights line the card shows ("' + out.insight + '"), got ' + JSON.stringify(out.copied));
   assert.ok(out.weekly.length > 5 && out.copied.split('\n').includes(out.weekly), 'the copy carries the weekly goal line the card shows ("' + out.weekly + '")');
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS the copied stats carry both lines the card shows: insights "' + out.insight.trim()
+    + '" and weekly goal "' + out.weekly.trim() + '"');
 });
