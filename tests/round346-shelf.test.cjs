@@ -1,5 +1,5 @@
 // Run: node tests/round346-shelf.test.cjs
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const h=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const h=require('./page-source.cjs')();
 const start=h.indexOf('  function cleanMediaShelf346(raw) {'),end=h.indexOf('\n  Object.assign(TR_MSG, {',start);const c=vm.createContext({URL});vm.runInContext(h.slice(start,end),c);
 let clean=x=>JSON.parse(JSON.stringify(c.cleanMediaShelf346(x)));
 assert.deepEqual(clean(null),[]);assert.deepEqual(clean({url:'https://example.org/a.mp4'}),[]);

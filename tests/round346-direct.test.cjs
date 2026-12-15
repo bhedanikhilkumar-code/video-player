@@ -1,6 +1,6 @@
 // Run: node tests/round346-direct.test.cjs
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const h=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const h=require('./page-source.cjs')();
 const i=h.indexOf('  window.vpPlayUrl = function (url, key) {'),end=h.indexOf('\n  };',i)+5;
 let saved=0,paused=0,painted=0,buttons=0,shown='',scroll=0;const input={value:'old'},section={scrollIntoView(){scroll++;}};
 const c=vm.createContext({window:{vpReducedMotion:()=>true,vpExpandSection:()=>{}},saveLocalPositionNow:()=>saved++,cancelSoft346:()=>{},origPause283:()=>paused++,localFiles:[{}],localIndex:0,file:input,lpPickPaint:()=>{assert.equal(c.localFiles.length,0);painted++;},updateLocalButtons:()=>buttons++,posKey:'old-file',session:{metadata:{title:'old'},playbackState:'playing'},mediaAction:()=>{},show:(url,local)=>{assert.equal(local,false);shown=url;},$:()=>section});

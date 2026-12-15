@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const html=require('./page-source.cjs')();
 let v={src:'blob:a',currentSrc:'blob:a',hidden:false,paused:false,ended:false,pause(){this.paused=true;},play(){this.paused=false;this.plays=(this.plays||0)+1;return Promise.resolve();}};
 let covered=false;const c=vm.createContext({privLocal345:null,$:()=>v,playbackCovered345:()=>covered});
 for(const name of ['privPauseLocal345','privResumeLocal345']){let i=html.indexOf('  function '+name+'(');assert(i>=0);vm.runInContext(html.slice(i,html.indexOf('\n',i)),c);}

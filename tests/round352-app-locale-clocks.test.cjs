@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('node:path');
-const h=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const h=require('./page-source.cjs')();
 const locArg='prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : undefined';
 // Fix 3: both Finish-by clocks follow the app language
 const clocks=h.match(/function clock\(ms\) \{ var loc = prefs\.lang/g);

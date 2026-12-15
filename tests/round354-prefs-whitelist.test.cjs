@@ -3,7 +3,7 @@
    resets on the next open. Static guard so a future round cannot forget the loader. */
 const fs = require("fs");
 const path = require("path");
-const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const src = require('./page-source.cjs')();
 
 const written = new Set();
 for (const m of src.matchAll(/prefs\.([A-Za-z_$][\w$]*)\s*=[^=]/g)) written.add(m[1]);

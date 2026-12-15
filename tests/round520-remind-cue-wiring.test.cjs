@@ -5,7 +5,7 @@
 // title, dismiss in one tab closes the rest and clears storage, and an armed cue
 // sheet applies a speed cue as the playhead crosses its time.
 const fs = require('node:fs'), assert = require('node:assert/strict'), vm = require('node:vm');
-const html = fs.readFileSync('index.html', 'utf8');
+const html = require('./page-source.cjs')();
 
 // --- watch reminder wiring ---
 assert.ok(/var KEY517 = "vp-remind517\.v1", MAX517 = 5;/.test(html), 'reminder key and 5-reminder cap');

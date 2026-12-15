@@ -1,6 +1,6 @@
 // Run: node tests/round346-lock.test.cjs
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const html=require('./page-source.cjs')();
 const start=html.indexOf('  // Privacy covers also stop native media resumes');
 let play;let covered=true,paused=0,stopped=0;const v={};
 const c=vm.createContext({document:{addEventListener:(event,fn,capture)=>{assert.equal(event,'play');assert.equal(capture,true);play=fn;}},$:()=>v,playbackCovered345:()=>covered,HTMLMediaElement:{prototype:{pause(){assert.equal(this,v);paused++;}}}});

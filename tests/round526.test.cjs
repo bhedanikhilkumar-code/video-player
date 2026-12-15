@@ -7,7 +7,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 
 // the import summary reports every merged list: queue, favourites, playlists, later,
 // history, stats, moments, notes, lyrics, lyric sync, channels and channel choices,

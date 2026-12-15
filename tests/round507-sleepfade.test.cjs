@@ -1,7 +1,7 @@
 // Run with node tests/round507-sleepfade.test.cjs. Static wiring checks for the
 // round 507 sleep fade length choice (the browser flow is verified live).
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
-const html=fs.readFileSync('index.html','utf8');
+const html=require('./page-source.cjs')();
 // the choice row and chips exist in the markup, hidden until the fade switch is on
 assert.ok(/id="sleepFadeLenRow507" hidden/.test(html),'row present and hidden by default');
 assert.ok(/id="sleepFadeLenChips507"/.test(html),'chips span present');

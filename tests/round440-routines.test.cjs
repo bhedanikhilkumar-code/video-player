@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
-const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8');
+const src=require('./page-source.cjs')();
 const context=vm.createContext({});
 for(const [start,end] of [['  function intervalPlan419(','  // Round 440: interval routines'],['  function cleanIntervalRoutines440(','  Object.assign(TR_MSG, {']]){const a=src.indexOf(start),b=src.indexOf(end,a);assert.ok(a>=0&&b>a);vm.runInContext(src.slice(a,b),context);}
 const good={key:'routine-1',name:'Warmup',work:40,rest:20,prepare:10,rounds:6,sound:true};

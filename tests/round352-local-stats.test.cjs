@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('node:path');
-const h=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const h=require('./page-source.cjs')();
 // Feature block exists inside the main closure, before the main-ok flag
 const bi=h.indexOf('Local file stats (round 352 new 1)');
 assert.ok(bi>0,'feature block present');

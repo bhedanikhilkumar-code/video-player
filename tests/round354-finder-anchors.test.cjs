@@ -7,7 +7,7 @@
    723 anchors are conditional by design, and all four pass this check. */
 const fs = require("fs");
 const path = require("path");
-const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const src = require('./page-source.cjs')();
 
 const anchors = new Set();
 for (const m of src.matchAll(/\["[^"\n]{2,80}",\s*"[^"\n]{2,400}",\s*"(#[-A-Za-z0-9_]+)"\]/g)) anchors.add(m[1]);

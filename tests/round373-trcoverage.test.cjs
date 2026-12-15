@@ -10,7 +10,7 @@
 // invokes this file. Keep it under a second - the gate is meant to stay quick enough that nobody skips it.
 const fs = require("fs");
 const path = require("path");
-const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const src = require('./page-source.cjs')();
 
 const blocks = [...src.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 const all = blocks.join("\n");

@@ -2,7 +2,7 @@
 // (an ID3 chapter title can) split into two lines, so its second half became a chapter of its own; a chapter
 // with no usable time produced a "NaN:NaN" line. Titles are now flattened to one line and unusable times skipped.
 const fs = require("fs"), assert = require("assert");
-const src = fs.readFileSync(__dirname + "/../index.html", "utf8");
+const src = require('./page-source.cjs')();
 const a = src.indexOf("  function stamp(sec) {"), b = src.indexOf("  function addChapters(list, src)", a);
 const c = src.indexOf("function chapterLines3309("), d = src.indexOf("\n  function addChapters", c);
 assert.ok(a > 0 && c > 0, "helpers not found");

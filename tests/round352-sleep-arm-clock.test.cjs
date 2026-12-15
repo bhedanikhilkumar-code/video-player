@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),fs=require('fs'),vm=require('node:vm');const h=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const assert=require('node:assert/strict'),fs=require('fs'),vm=require('node:vm');const h=require('./page-source.cjs')();
 // Auto sleep timer chips must follow the app language, not hardcoded English am/pm.
 const i=h.indexOf('    function hourTxt(h) {\n      var loc = prefs.lang');assert(i>0,'new hourTxt found');
 const c=vm.createContext({prefs:{lang:'hi'},Date});vm.runInContext(h.slice(i,h.indexOf('\n    function paint()',i)),c);

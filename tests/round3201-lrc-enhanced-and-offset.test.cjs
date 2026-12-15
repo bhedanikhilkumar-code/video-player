@@ -1,6 +1,6 @@
 // Embedded lyrics in LRC form: enhanced word stamps (<00:12.30>) showed up as text, and the [offset:] tag was ignored.
 const fs = require("fs"), assert = require("assert");
-const src = fs.readFileSync(__dirname + "/../index.html", "utf8");
+const src = require('./page-source.cjs')();
 const a = src.indexOf("  function lrc(text)"), b = src.indexOf("function paintLyrics", a);
 assert(a > 0 && b > a);
 const lrc = new Function(src.slice(a, b) + "; return lrc;")();

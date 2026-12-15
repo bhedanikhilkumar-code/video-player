@@ -5,7 +5,7 @@
 // input's own accept list now, which is the pair that must agree, so adding a format to one and
 // not the other fails here instead of going stale.
 const fs = require('fs'), assert = require('assert');
-const src = fs.readFileSync(__dirname + '/../index.html', 'utf8');
+const src = require('./page-source.cjs')();
 
 function formats(text) {
   const out = [];

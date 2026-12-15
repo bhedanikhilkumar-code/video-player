@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const h=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const h=require('./page-source.cjs')();
 const i=h.indexOf('  var origPause283 = vid.pause.bind(vid), origPlay346'),end=h.indexOf('  // Fade between songs',i);let covered=false,restored=0,n=0;const timers=new Map(),events={};
 const vid={paused:false,pause(){this.paused=true;},play(){this.paused=false;return Promise.resolve();},addEventListener:(ev,fn)=>events[ev]=fn,_vpResumeOutput346:()=>restored++};
 const c=vm.createContext({vid,lp:{soft:true},ctx:{},window:{},document:{querySelector:()=>covered},setTimeout:fn=>{timers.set(++n,fn);return n;},clearTimeout:id=>timers.delete(id)});

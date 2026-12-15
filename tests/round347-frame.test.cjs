@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const h=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const h=require('./page-source.cjs')();
 // Round 7604 put the measured step in front of the hand-picked one, so the slice starts at that helper.
 // The hand-picked case below is the original round 347 expectation and it must keep measuring 5.04 s.
 const start=h.indexOf('  var lpFpsPicked7604=false;');

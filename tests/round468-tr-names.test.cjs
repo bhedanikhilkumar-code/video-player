@@ -3,7 +3,7 @@
 // Hindi and Gujarati (round 221 class of bug).
 const fs = require("fs");
 const path = require("path");
-const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const src = require('./page-source.cjs')();
 
 const trKeys = new Set();
 for (const m of src.matchAll(/"((?:[^"\\]|\\.){2,120})":\s*\[\s*"/g)) trKeys.add(m[1]);

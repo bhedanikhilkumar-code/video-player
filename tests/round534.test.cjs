@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 const server = fs.readFileSync(path.join(__dirname, '../server/app.py'), 'utf8');
 
 // Every script block parses, and the main boot flag is present.

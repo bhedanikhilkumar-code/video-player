@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');const s=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8');
+const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');const s=require('./page-source.cjs')();
 const start=s.indexOf('  function cleanCircuitPresets421('),end=s.indexOf('  // Round 421: compose',start);const c=vm.createContext({validPracticeLoop:x=>x&&typeof x.name==='string'&&x.name.trim()&&typeof x.a==='number'&&Number.isFinite(x.a)&&x.a>=0&&typeof x.b==='number'&&Number.isFinite(x.b)&&x.b>x.a&&x.b<=604800});vm.runInContext(s.slice(start,end),c);
 const good={key:'test1',video:'dQw4w9WgXcQ',name:'Routine',steps:[{name:'Solo',a:5,b:10,passes:2}]};const clean=x=>JSON.parse(JSON.stringify(c.cleanCircuitPresets421(x)));
 assert.deepEqual(clean([good]),[good]);for(const bad of [null,{},'x'])assert.deepEqual(clean(bad),[]);

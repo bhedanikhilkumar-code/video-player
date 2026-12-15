@@ -3,7 +3,7 @@
    reported rows that really existed as missing. The blocks call window.vpTrAdd directly now, and
    this test runs the audit's own extraction over the file to prove the rows are visible to it. */
 const fs=require('fs'),path=require('path');
-const src=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const src=require('./page-source.cjs')();
 const all=[...src.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
 const keys=new Set();
 for (const m of all.matchAll(/vpTrAdd\(\s*(\{(?:[^{}]|\{[^{}]*\})*?\})\s*\)/g)) {

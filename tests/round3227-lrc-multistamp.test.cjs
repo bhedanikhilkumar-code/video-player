@@ -4,7 +4,7 @@
 // (<00:12.30>) leaked into the sung line. The captions and embedded-lyrics
 // parsers already handle all three.
 const fs = require("fs"), assert = require("assert");
-const src = fs.readFileSync(__dirname + "/../index.html", "utf8");
+const src = require('./page-source.cjs')();
 const a = src.indexOf("  function lrcParse(lrc)"), b = src.indexOf("  function lyrAutoPaint()", a);
 assert(a > 0 && b > a);
 const lrcParse = new Function(src.slice(a, b) + "; return lrcParse;")();
