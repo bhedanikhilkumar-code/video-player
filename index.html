@@ -42611,22 +42611,27 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var box = $(id); box.textContent = "";
       vals.forEach(function (v) {
         var b = document.createElement("button"); b.type = "button"; b.className = "chip" + (cur === v ? " active" : ""); b.textContent = label(v); b.setAttribute("aria-pressed", String(cur === v));
-        b.addEventListener("click", function () { set(v); savePrefs(); acc = 0; paint(); }); box.appendChild(b); box.appendChild(document.createTextNode(" "));
+        b.addEventListener("click", function () { rampMsg261 = ""; set(v); savePrefs(); acc = 0; paint(); }); box.appendChild(b); box.appendChild(document.createTextNode(" "));
       });
     }
+    var rampMsg261 = "";
+    function sayRamp261(k) { rampMsg261 = k ? T(k) : ""; paint(); }
     function paint() {
       card.querySelector("summary").textContent = T("Speed ramp");
       card.querySelector(".r239-desc").textContent = T("Ease up to a faster speed while you watch - one step after every few minutes of playing, up to the top speed you pick.");
       $("rpL1").textContent = T("Step up every"); $("rpL2").textContent = T("Up to");
       chips("rpMin", [0, 2, 5, 10], prefs.rampMin, function (v) { return v ? v + " " + T("min") : T("Off"); }, function (v) { prefs.rampMin = v; });
       chips("rpMax", [1.25, 1.5, 1.75, 2], prefs.rampMax, function (v) { return v + "x"; }, function (v) { prefs.rampMax = v; });
-      $("rampMsg260").textContent = prefs.rampMin ? T("Speeds up one step after every {a} minutes of playing, up to {b}x. The speed goes back when the next video loads.").replace("{a}", prefs.rampMin).replace("{b}", prefs.rampMax) : T("Speed ramp is off.");
+      // Round 9768 (w2): the standing description was written last, so a speed change reported in this line would be
+      // overwritten by the next paint. A message from an action comes first now, the same precedence fix handout263
+      // needed in round 9764; the chip handlers clear it, so the description comes back when the settings change.
+      $("rampMsg260").textContent = rampMsg261 ? rampMsg261 : (prefs.rampMin ? T("Speeds up one step after every {a} minutes of playing, up to {b}x. The speed goes back when the next video loads.").replace("{a}", prefs.rampMin).replace("{b}", prefs.rampMax) : T("Speed ramp is off."));
     }
     function setSpeed(v) { v = vpCapSpeed294(v); send("setPlaybackRate", [v]); prefs.speed = v; mySpeed = v; savePrefs(); markActive(speedChips, String(v)); window.__vpRateAutoT = Date.now(); }
     window.__vpRampTick = function (t) {
       var now = Date.now();
       if (curId !== rampId) {
-        if (base != null && prefs.speed === mySpeed) { setSpeed(base); toast(T("Speed back to {n}x").replace("{n}", base)); }
+        if (base != null && prefs.speed === mySpeed) { setSpeed(base); sayRamp261(T("Speed back to {n}x").replace("{n}", base)); }
         rampId = curId; base = null; acc = 0; lastT = null;
       }
       if (!prefs.rampMin || !curId) { lastT = t; lastWall = now; return; }
@@ -42638,7 +42643,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var next = null; for (var i = 0; i < SPEEDS.length; i++) if (SPEEDS[i] > prefs.speed + 0.001 && SPEEDS[i] <= prefs.rampMax + 0.001) { next = SPEEDS[i]; break; }
       if (next == null) return;
       if (base == null) base = prefs.speed;
-      setSpeed(next); toast(T("Speed raised to {n}x").replace("{n}", next));
+      setSpeed(next); sayRamp261(T("Speed raised to {n}x").replace("{n}", next));
     };
     card.addEventListener("toggle", function () { if (card.open) paint(); });
     (window.__relang = window.__relang || []).push(paint); paint();

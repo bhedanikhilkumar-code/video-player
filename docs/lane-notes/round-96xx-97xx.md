@@ -732,3 +732,22 @@ once by putting the toast back ("the refusal is shown in the card"), once by rem
 the refused seek is gone once a seek works").
 
 That is all three batches done. Next: the gate check in `scripts/prepush-check.sh`.
+
+## Round 9768: the speed ramp answers in its own line (the check's first offender)
+
+The card-toast check (`scripts/check-card-toasts.cjs`, landing in the next round) named 11 offenders across four cards.
+This round took the speed-ramp card's two: "Speed raised to {n}x" and "Speed back to {n}x" were toasts while the card's
+line carried the standing description. The line preferred the description, so a message written there would have been
+overwritten by the next paint - the same precedence problem `handout263` had in round 9764. A message from an action comes
+first now, and the chip handlers clear it so the description returns when the settings change.
+
+`round9768-the-speed-ramp-answers-in-the-card` runs the ramp forward on a fake clock: `Date.now` is moved forward in
+two-second steps, which is under the three-second gap the code guards with, so the app's own accumulation decides when to
+raise the speed. It then asserts the raise and the "speed back" on a video change, both read from the card's line. Proved
+red by putting the raise back in a toast: the line stays the standing description.
+
+Offender count after this round: 11 -> 9. The remaining are `clipCard` (6, a genuine exemption - the prompt bar hides
+itself before it answers), `deckExchange261` (2, same precedence problem) and one `smart262` branch that needs its own
+investigation: the append answer's else branch did not appear in the card when I forced the library write to fail, and the
+line showed the preview's sentence instead, so something in that path repaints over it. I reverted that one rather than
+land an untested change, and it is the first thing to look at next.
