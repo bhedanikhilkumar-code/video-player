@@ -2639,3 +2639,19 @@ handler, which fails the first assertion; the guard was removed before landing.
 
 Checked at 320 px with larger text in Hindi and Gujarati: two lines, no clipping, the key name stays Latin inside the
 sentence, as the sheet's other rows already write it.
+
+## Round 9735: the help key works with a video in front, and the row said it did not
+
+The row read "? : show or hide this list (with no video open)". Measured: with a YouTube link loaded, `?` opens the sheet
+and a second `?` closes it. The only press the sheet stays out of is the local file player's, where `?` moves to the next
+sound preset - and that is the row above it (sc45), written by round 5539. So the parenthetical named the wrong condition
+and told a reader with a video in front not to bother.
+
+The parenthetical is gone in all three languages; `round9735-the-help-key-opens-with-a-video-open` pins that the key opens
+the list with a link in front and with nothing loaded, and that the row no longer carries the false claim. Proved red by
+adding a "link is loaded, so return" guard to the handler, which fails the middle assertion; removed before landing.
+
+The same round measured the rest of the seek and player rows against the fake player at a clock of 300 s with a 30 s
+seek step: `]`/`[` +-30, `l`/`j` +-10, PageDown/PageUp +-60, arrows +-the seek step, `0`/`5`/`9` to 0/300/540 of 600 s,
+`m` mutes, `c` turns captions on. All of those rows are accurate as written, and the seek step's "(5, 10, 15 or 30
+seconds)" matches the values the code accepts.
