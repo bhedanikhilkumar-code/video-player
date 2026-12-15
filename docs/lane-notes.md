@@ -2735,3 +2735,9 @@ so a `try { ... duration ... } catch {}` reads nothing and swallows the Referenc
 that and looked like it had done nothing, which was the truth. Second, the length is only known once the player has
 reported it, so anything that paints from it has to be able to repaint when it arrives; this row repaints on the next
 file pick, which is the moment it is used.
+
+Round 9751 finished that thought: the row's other two counts, a cue that ends before it starts and one with no length,
+were already reaching the reader on this path - "1 line ends before it starts. 1 line has no length." - because they come
+from the file alone and never needed a length. They had no test on this row, so `round9748` now loads a file with one of
+each plus one sound line and asserts all three sentences and the kept-line count. Proved red by deleting the "ends before
+it starts" clause from `dropNote9229`, which fails that assertion and leaves the other two passing.
