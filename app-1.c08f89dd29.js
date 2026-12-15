@@ -2021,6 +2021,42 @@
   }
   var toastKind9263 = "", toastHasUndo9263 = false, toastMsg9263 = "";
   var paintedAt9263 = 0;
+  // Round 8743 (w6): a note that was on screen when the language changed kept the words it was raised with - its
+  // sentence is translated by the caller before it gets here and stored as drawn text, so nothing could write it
+  // again. Measured: English at 500 ms, 1 s, 2 s, 4 s and 7 s after a switch to Hindi, Hindi only at 10 s when that
+  // note expired and the next one was raised, so the sentence was read in the old language for the rest of its life.
+  // The key is recorded on the span that holds the words, not in a module variable, so a note that round 9062 sets
+  // aside and puts back keeps its own key instead of the key of the answer that displaced it. A sentence that is a
+  // key with a variable glued on ("Shuffle play: " + title) has no whole key and is left as drawn.
+  function noteKey8743(msg) {
+    var t = String(msg || "");
+    if (!t || typeof TR_MSG === "undefined") return "";
+    if (Object.prototype.hasOwnProperty.call(TR_MSG, t)) return t;
+    var cache = noteKey8743._cache || (noteKey8743._cache = {});
+    if (Object.prototype.hasOwnProperty.call(cache, t)) return cache[t];
+    var hit = "", fold = window.__vpFoldHi || function (x) { return String(x || ""); };
+    var want = fold(t), keys = Object.keys(TR_MSG);
+    for (var i = 0; i < keys.length; i++) {
+      var row = TR_MSG[keys[i]];
+      if (!row) continue;
+      var drawn = typeof row === "string" ? [row] : [row[0], row[1]];
+      for (var j = 0; j < drawn.length; j++) {
+        if (drawn[j] && fold(drawn[j]) === want) { hit = keys[i]; break; }
+      }
+      if (hit) break;
+    }
+    cache[t] = hit;
+    return hit;
+  }
+  (window.__relang = window.__relang || []).push(function () {
+    try {
+      if (!toastEl || !toastEl.classList.contains("show")) return;
+      var span = toastEl.querySelector(".vp-toast-text3391");
+      if (!span || !span._key8743) return;
+      var next = T(span._key8743);
+      if (next && span.textContent !== next) span.textContent = next;
+    } catch (e) {}
+  });
   // Round 9062 (w7): the note a pick cut, put back once the answer has had the line. It comes back only
   // when nothing else has taken the line or is waiting for it, so a restore never jumps a queue.
   function toastRestore9062(nodes) {
@@ -2090,6 +2126,8 @@
     var text3391 = document.createElement("span");
     text3391.className = "vp-toast-text3391";
     text3391.textContent = msg;
+    // Round 8743 (w6): remember which key these words came from so a language change can write them again.
+    try { text3391._key8743 = noteKey8743(msg); } catch (e) {}
     toastMsg9263 = String(msg);
     toastEl.replaceChildren(text3391);
     try { window.__p9385.push({ k: 'TEXTSET2', at: Math.round(performance.now()), msg: String(msg).slice(0,30), all: Array.prototype.map.call(document.querySelectorAll('#vpToast'), function (n) { return { parent: n.parentNode ? (n.parentNode.id || n.parentNode.tagName) : 'none', cls: n.className, txt: (n.textContent || '').slice(0,30), same: n === toastEl }; }) }); } catch (e) {}
