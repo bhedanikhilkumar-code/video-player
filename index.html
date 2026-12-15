@@ -5805,6 +5805,32 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     window.vpWhyCard(lp, localWhy(1), "file-next", "#lpNext");
     window.vpWhyCard(lp, "Open a file first.", "file-close", "#lpClose");
   })();
+  // Round 8449: Frame difference, Timing calibration and Compare soundtracks compare the main video with the one in
+  // Compare two device videos, so every control in them is shut until that second video is open - the condition each
+  // card's own ready() tests, a visible blob: video in #lcVideo445. The sentence says what to do, since the missing
+  // piece is in another card. Once the second video is there the few controls still shut have their own, smaller reason.
+  (function () {
+    var lp = document.getElementById("lp");
+    if (!lp || !window.vpWhyCard) return;
+    var NEED = "Open a second video in Compare two device videos to use this.";
+    function hasSecond() {
+      var v = document.getElementById("lcVideo445");
+      return !!(v && !v.hidden && /^blob:/.test(v.getAttribute("src") || ""));
+    }
+    function cardWhy(after) {
+      return function (c) {
+        if (!hasSecond()) return NEED;
+        return after && after[c.id] ? after[c.id] : "";
+      };
+    }
+    // One watcher on each card, not on #lp: the cards are built by scripts further down, so they are looked up at load.
+    window.addEventListener("load", function () {
+      var f = document.getElementById("frameDiff446"), t = document.getElementById("timingCalibration446"), s = document.getElementById("soundCompare448");
+      if (f) window.vpWhyCard(f, cardWhy({ fdClear446: "Inspect current frames first.", fdGain446: "Inspect current frames first.", fdThreshold446: "Inspect current frames first." }), "compare-frames");
+      if (t) window.vpWhyCard(t, cardWhy({ tcApply446: "Save both timing points first.", tcClear446: "Save a timing point first." }), "compare-timing");
+      if (s) window.vpWhyCard(s, cardWhy({ acRestore448: "Switch soundtracks first." }), "compare-sound");
+    });
+  })();
   // Round 8402: the media import card, two states again and both about the same preview: Discard needs a preview to
   // throw away, and Add/Queue need a row picked inside it. Read from the code that disables them
   // ($("mediaImportDiscard347").disabled = !rows.length && !text.value, and the other two on !rows.some(x => x.picked)).
@@ -6659,6 +6685,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "Preview a folder or paste a list first.": ["पहले फ़ोल्डर का पूर्वावलोकन करें या सूची चिपकाएँ.", "પહેલા ફોલ્ડરનું પૂર્વાવલોકન કરો અથવા યાદી પેસ્ટ કરો."],
     "Select a link in the preview first.": ["पहले पूर्वावलोकन में एक लिंक चुनें.", "પહેલા પૂર્વાવલોકનમાં એક લિંક પસંદ કરો."],
     "Open a file first.": ["पहले फ़ाइल खोलें.", "પહેલા ફાઇલ ખોલો."],
+    // Round 8449: the three cards that compare two videos wait on the second one, which lives in another card.
+    "Open a second video in Compare two device videos to use this.": ["इसे इस्तेमाल करने के लिए दो डिवाइस वीडियो की तुलना में दूसरा वीडियो खोलें.", "આનો ઉપયોગ કરવા માટે બે ડિવાઇસ વીડિયોની સરખામણીમાં બીજો વીડિયો ખોલો."],
+    "Inspect current frames first.": ["पहले मौजूदा फ़्रेम जाँचें.", "પહેલા વર્તમાન ફ્રેમ તપાસો."],
+    "Save both timing points first.": ["पहले दोनों टाइमिंग पॉइंट सेव करें.", "પહેલા બંને ટાઇમિંગ પોઇન્ટ સેવ કરો."],
+    "Save a timing point first.": ["पहले एक टाइमिंग पॉइंट सेव करें.", "પહેલા એક ટાઇમિંગ પોઇન્ટ સેવ કરો."],
+    "Switch soundtracks first.": ["पहले साउंडट्रैक बदलें.", "પહેલા સાઉન્ડટ્રેક બદલો."],
     "This is the first file in the list.": ["यह सूची की पहली फ़ाइल है.", "આ યાદીની પહેલી ફાઇલ છે."],
     // Round 8407: the saved-moments card names the control that makes its own reason go away - "Save this moment",
     // the one chip in that row that stays enabled while the video has no moments.
