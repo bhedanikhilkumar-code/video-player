@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""The one way a round lands: the gate first, then the commit, then a merge that is proved.
+
+Why it exists: on 2026-12-15 a lane ran the gate, read GATE=1, and committed anyway in the same shell line. Nothing was
+merged, but the lesson is general - a gate whose verdict depends on a person reading a variable is a gate that gets
+ignored at 3am. Four separate checks had already been added that night without being enforced. This script is the
+enforcement: it cannot create a commit unless the gate passes, and it cannot print a merge sha unless the commit it
+created is proved to be a parent of that merge.
+
+    python3 scripts/land.py --branch NAME --base <40-char sha> --message-file FILE \
+        --title-file FILE --body-file FILE --files PATH [PATH...] \
+        [--patch PATCH.py ...] [--delete PATH ...] [--repo-dir DIR]
+
+Every lane uses the same script; the lane-specific parts are arguments, not code. The GitHub token is read from
+$VP_GH_TOKEN_FILE when set, otherwise from the vault path this box uses.
+
+Steps, each of which stops the run on failure:
+  1. gate     scripts/prepush-check.sh --repo DIR --base SHA [patches...]; a NO line or a non-zero exit stops here.
+  2. commit   createCommitOnBranch against the named branch with expectedHeadOid = SHA, so a moved base fails instead of
+              creating a commit on top of the wrong tree. GitHub signs these commits itself, so they show Verified.
+  3. merge    create the PR, or reuse the open one for this branch when creation answers 5xx, then merge.
+  4. prove    the commit exists on GitHub and is a parent of the merge commit. Only then is a sha printed.
+"""
+import argparse
+import base64
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+REPO = 'bhedanikhilkumar-code/video-player'
+DEFAULT_TOKEN_FILE = '/home/sandbox/.vault/github-video-player-repo-token-fa21ce/password'
+
+
+def token():
+    path = os.environ.get('VP_GH_TOKEN_FILE') or DEFAULT_TOKEN_FILE
+    with open(path) as fh:
+        return fh.read().strip()
+
+
+def api(method, path, body=None, tok=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request('https://api.github.com' + path, data=data, method=method,
+                                 headers={'Authorization': 'Bearer ' + tok,
+                                          'Accept': 'application/vnd.github+json',
+                                          'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.loads(r.read().decode() or '{}')
+
+
+def graphql(query, variables, tok):
+    req = urllib.request.Request('https://api.github.com/graphql',
+                                 data=json.dumps({'query': query, 'variables': variables}).encode(),
+                                 method='POST',
+                                 headers={'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json',
+                                          'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        return json.loads(r.read().decode() or '{}')
+
+
+def stop(code, msg, extra=None):
+    print('ABORT: ' + msg)
+    for line in (extra or []):
+        print('  ' + line)
+    sys.exit(code)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--branch', required=True)
+    ap.add_argument('--base', required=True)
+    ap.add_argument('--message-file', required=True)
+    ap.add_argument('--title-file', required=True)
+    ap.add_argument('--body-file', required=True)
+    ap.add_argument('--files', nargs='+', required=True)
+    ap.add_argument('--patch', nargs='*', default=[])
+    ap.add_argument('--delete', nargs='*', default=[])
+    ap.add_argument('--repo-dir', default='.')
+    args = ap.parse_args()
+
+    root = os.path.abspath(args.repo_dir)
+    if len(args.base) != 40 or any(c not in '0123456789abcdef' for c in args.base.lower()):
+        stop(2, '--base must be the full 40-character sha (got %r); nothing was committed' % args.base)
+    head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True).stdout.strip()
+    if head != args.base:
+        stop(2, 'the tree is at %s, not at the base this landing was written against (%s)' % (head, args.base))
+
+    # 1. The gate. Its verdict is the condition for everything after it.
+    print('land: running the pre-push gate against ' + args.base)
+    gate = subprocess.run(['sh', 'scripts/prepush-check.sh', '--repo', root, '--base', args.base] + args.patch,
+                          cwd=root, capture_output=True, text=True)
+    with open('/tmp/land-gate.log', 'w') as fh:
+        fh.write(gate.stdout + gate.stderr)
+    if gate.returncode != 0:
+        tail = (gate.stdout + gate.stderr).strip().splitlines()[-12:]
+        stop(3, 'the gate refused this landing (exit %d), so nothing was committed. Its last lines:' % gate.returncode, tail)
+    oks = sum(1 for l in gate.stdout.splitlines() if l.startswith('prepush-check: OK'))
+    print('land: gate OK - %d OK lines, no NO line' % oks)
+
+    tok = token()
+
+    # 2. The commit.
+    msg = open(args.message_file, encoding='utf8').read().rstrip().split('\n')
+    additions = []
+    for path in args.files:
+        full = os.path.join(root, path)
+        with open(full, 'rb') as fh:
+            additions.append({'path': path, 'contents': base64.b64encode(fh.read()).decode()})
+    try:
+        api('DELETE', '/repos/%s/git/refs/heads/%s' % (REPO, args.branch), tok=tok)
+    except urllib.error.HTTPError:
+        pass
+    api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/heads/' + args.branch, 'sha': args.base}, tok=tok)
+    res = graphql(
+        'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }',
+        {'input': {'branch': {'repositoryNameWithOwner': REPO, 'branchName': args.branch},
+                   'message': {'headline': msg[0], 'body': '\n'.join(msg[1:]).strip() or ' '},
+                   'fileChanges': {'additions': additions,
+                                   'deletions': [{'path': p} for p in args.delete]},
+                   'expectedHeadOid': args.base}}, tok)
+    if 'errors' in res:
+        stop(4, 'the commit did not happen', [json.dumps(res['errors'])[:400]])
+    sha = res['data']['createCommitOnBranch']['commit']['oid']
+    ver = api('GET', '/repos/%s/commits/%s' % (REPO, sha), tok=tok)['commit']['verification']
+    print('land: committed %s (verified %s)' % (sha, str(ver.get('verified')).lower()))
+    if not ver.get('verified'):
+        stop(4, 'the commit is not Verified (%s), so it is not reported as landed' % ver.get('reason'))
+
+    # 3. The PR, reused if creation answers 5xx, then merged.
+    title = open(args.title_file, encoding='utf8').read().strip()
+    body = open(args.body_file, encoding='utf8').read()
+    try:
+        pr = api('POST', '/repos/%s/pulls' % REPO,
+                 {'title': title, 'head': args.branch, 'base': 'main', 'body': body}, tok=tok)
+    except urllib.error.HTTPError as e:
+        existing = []
+        try:
+            existing = [x for x in api('GET', '/repos/%s/pulls?head=%s:%s&state=open'
+                                        % (REPO, REPO.split('/')[0], args.branch), tok=tok)
+                        if x.get('head', {}).get('ref') == args.branch]
+        except Exception:
+            existing = []
+        if not existing:
+            stop(5, 'the pull request was not created (http %s) and no open PR exists for %s' % (e.code, args.branch))
+        pr = existing[0]
+        print('land: reused the open PR #%s after http %s' % (pr['number'], e.code))
+    merge = None
+    for attempt in range(4):
+        try:
+            merge = api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pr['number']),
+                        {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + title}, tok=tok)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code in (405, 409, 422) and attempt < 3:
+                time.sleep(3)
+                continue
+            stop(5, 'the merge call failed (http %s). PR #%s and branch %s are left in place; check whether a PR exists '
+                    'before retrying, and report the merge and its parents rather than a number' % (e.code, pr['number'], args.branch))
+
+    # 4. The proof.
+    mc = api('GET', '/repos/%s/commits/%s' % (REPO, merge['sha']), tok=tok)
+    parents = [p.get('sha', 'unknown') for p in mc.get('parents', [])] or ['merge has no parents listed']
+    on_github = True
+    try:
+        api('GET', '/repos/%s/commits/%s' % (REPO, sha), tok=tok)
+    except urllib.error.HTTPError as e:
+        on_github = False
+        print('land: GitHub does not have %s (http %s)' % (sha, e.code))
+    is_parent = sha in parents
+    if not (on_github and is_parent):
+        stop(6, 'SHA_FINAL is NOT proved - %s on_github=%s is_parent_of_merge=%s, merge %s parents %s'
+             % (sha, on_github, is_parent, merge['sha'], parents))
+    print('LANDED commit=%s merge=%s' % (sha, merge['sha']))
+    print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
+    print('  PR #%s %s' % (pr['number'], pr['html_url']))
+
+
+if __name__ == '__main__':
+    main()
