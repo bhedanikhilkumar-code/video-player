@@ -1,13 +1,12 @@
 name: CI - real regressions and security
 on:
-  push:
-    branches: [main]
-  # 2026-12-15: no pull_request trigger. A round opens a pull request and merges it seconds later,
-  # so the run its opening started sat in the queue while the merge queued another run of the same
-  # matrix: one round cost two runs and neither proved anything before the next round replaced it.
-  # A merged change is proved by the gate that runs on main after it, so the gate below runs on a
-  # cadence instead of once per commit. The queue had reached 964 queued runs against a handful of
-  # runners. What a run proves is unchanged.
+  # 2026-12-15: no push and no pull_request trigger. A round opens a pull request and merges it
+  # seconds later, so a round used to queue two full matrices - one on the branch that was merged
+  # before its run could start, one on the merge - and neither proved anything before the next
+  # round replaced it. A concurrency group only replaces the run at the head of its group, so
+  # every merge still added one more queued run: 964 queued at 16:52 against a handful of
+  # runners. A merged change is now proved by the gate below, which runs on the tip on a cadence
+  # instead of once per commit. What a run proves is unchanged; how often it is re-proven is not.
   workflow_dispatch:
   schedule:
     # The gate: node, static, python and secrets on the main tip every three hours. A merge no
