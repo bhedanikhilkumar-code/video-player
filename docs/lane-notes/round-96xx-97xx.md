@@ -990,3 +990,23 @@ refusal it gains a line in the same round, and the equality will say so if it do
 `dustCard` is the one card the rule flags today, and it is real: "The queue is full at 50 videos. Remove some first." is a
 refusal a person needs and cannot keep, in a card that is a list and a button with nothing to say it. It gets a line first
 thing in the morning, and that is a round.
+
+## The SHA guard in this lane's landing script (tooling, uncounted)
+
+Main's note, from worker 4's round 8449: a rebase moves HEAD and not the branch ref, so a script that prints HEAD and
+pushes the ref reports a commit that exists only on that box. This lane's script printed `git rev-parse HEAD` and pushed
+`HEAD:refs/heads/<branch>`, which is consistent - but consistency by construction is not proof, and the same note caught
+two diagnostics of mine that printed a bare value and nothing when their check failed.
+
+`/tmp/land2.sh` takes worker 4's four pieces as written: the branch follows HEAD before the push; the remote tip is read
+back with `git ls-remote` and compared to the commit this run built; SHA_FINAL is printed only when the remote tip, GitHub's
+own copy of the commit and the ancestor-of-main check all agree, with the merge's second parent and merge count printed
+beside them; and a run that merged but could not prove its sha exits 6 and leaves the branch and PR in place rather than
+retrying, because a retry opens a second PR over a merge that already happened.
+
+Every check prints a verdict in both directions - `remote_tip=yes|no`, `on_github=yes|no`, `ancestor_of_main=yes|no`,
+`second_parent=yes|no(...)` - so a failing check names itself instead of printing an empty line.
+
+Checked before trusting it: a landed commit (`92e7828a`) answers yes to GitHub and a made-up sha answers no, so the
+GitHub check rejects exactly the case that happened; `git ls-remote` returns the tip of main and an empty string for a
+branch that is not there.
