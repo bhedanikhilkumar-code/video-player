@@ -36,6 +36,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // "This week" line, the weekly goal and the week comparison all count the calendar week from
   // Monday. On a Friday the picture added last weekend and read higher than the card beside it, under
   // the same words. The month card already names its window; the week card names its own now.
+  console.log('week card: expected rolling 7 days ' + mins(rollingSecs) + ', calendar week ' + mins(weekSecs) + ' | app line beside it "' + out.week + '"');
+  console.log('week card drew: ' + JSON.stringify(out.seen));
   assert.ok(out.seen.length > 3, 'the week card drew text, got ' + out.seen.length + ' lines');
   assert.equal(out.seen.filter((l) => /watched this week/.test(l)).length, 0, 'the week card no longer claims "this week", got ' + JSON.stringify(out.seen.filter((l) => /week/.test(l))));
   assert.equal(out.seen.filter((l) => /watched in the last 7 days/.test(l)).length, 1, 'the week card names its own seven days, got ' + JSON.stringify(out.seen.filter((l) => /last 7/.test(l))));
@@ -53,5 +55,6 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     return seen.slice();
   });
   const hiLine = hi.filter((l) => /\u092a\u093f\u091b\u0932\u0947 7 \u0926\u093f\u0928\u094b\u0902/.test(l));
+  console.log('hi week window line: ' + JSON.stringify(hiLine));
   assert.equal(hiLine.length, 1, 'the Hindi week card says the window in Hindi, got ' + JSON.stringify(hi.filter((l) => /7/.test(l))));
 });
