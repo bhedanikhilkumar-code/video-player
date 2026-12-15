@@ -1359,26 +1359,23 @@ The limit, said plainly: this is a scan of the source rows, not a reading of ren
 wrong was caught by rendering it in three languages (round 9208's test); the scan is what says there is no other row of
 that exact shape, and it cannot say that about a sentence whose grammar legitimately reorders.
 
-## 9212. The queue filter and the library search narrowing the same rows: they agree
+## 9213. A guard over two-number sentences, and what it can and cannot catch
 
-Two independent narrowing mechanisms act on the same list - the library search filters every list as you type, and the
-queue's own filter box thins the queue rows. That is where counts and empty states usually disagree, so this drives both
-at once on a five-row queue (Alpha one, Alpha two, Beta one, Beta two, Gamma one):
+The bounded rendered check the coordinator asked for after 9211: twelve keys from the qualifier and count families, read
+through the app's own `T()` in English, Hindi and Gujarati, with the language switch asserted first (the store says `hi` /
+`gu`) and at least one row asserted to be genuinely translated - without those two, the check reads the English template and
+passes against it, which is exactly what a guard against a broken translation must not do.
 
-| state | queue filter line | library search line | queue rows on screen |
-| --- | --- | --- | --- |
-| nothing typed | (empty) | (empty) | 5 |
-| queue filter "one" | 3 of 5 shown | (empty) | 3 |
-| + library search "alpha" | 1 of 5 shown | Showing 1 of 5 · Queue 1 | 1 |
-| queue filter cleared, search "alpha" | (empty) | Showing 2 of 5 · Queue 2 | 2 |
+What it asserts per language: every placeholder the English row carries is still there exactly once, no placeholder is
+invented, the unit stays welded to its number (`{s}x` for speed, `{v}%` for volume), and substituting distinct markers
+gives back each marker once.
 
-Every line agrees with the rows on screen and with the other line: with both active the queue filter counts against the
-queue's five rows and the search line counts the same way, and the intersection (one row, "Alpha one") is what is shown.
+What it cannot catch, measured rather than assumed: I broke the Hindi row on purpose - dropped its `{c}` - and the test
+still passed, because the app's translator falls back to the English row when a translated row's placeholders do not match
+(it returned "Speed {s}x for {c}." in Hindi). So a dropped placeholder does not reach a person as a sentence with a number
+missing; it reaches them as English. The guard therefore protects the rendering, not the translation table, and the table's
+own integrity is a different instrument's job - the scan in 9211, plus the fallback that this round measured.
 
-One reading worth naming rather than calling a defect: with the search active, the queue filter's "1 of 5 shown" counts
-against the queue's five, not against the two rows the search left. That is a defensible reading ("one of the queue's five
-is showing") and it is the one the two lines are consistent with; it would only be wrong if the line were meant to say "one
-of the two matches", which the library search's own line already says.
-
-No defect, no fix. Not measured: the same two mechanisms with a sort chip applied, and with the queue filter typed first
-and the search second in the same breath (this round typed them in that order, but not in the same keystroke batch).
+Test: `tests/round9213-two-number-sentences-keep-both-numbers.browser.cjs`. Not measured: whether the fallback is silent
+anywhere a person would notice (a translated screen with one English sentence in it), and the same guard for keys with
+three placeholders.
