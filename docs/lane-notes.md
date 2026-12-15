@@ -2678,3 +2678,20 @@ times assertion. So sc11 and sc12 are measured now and were accurate.
 
 Still unmeasured: `A`/`B`/`X` (loop points), which need a clock the app accepts as a loop point and a readout of the band
 rather than a click. That stays on the list.
+
+## Round 9741: a writing git command has to prove which tree it is in
+
+One lane staged a 1539-file index inside another lane's worktree, which reverted landed rounds in that local tree until
+it was reset. The fix is a check, not care: before any `git checkout`, `git reset`, `git add -A` or `git apply`, compare
+`git rev-parse --show-toplevel` with the worktree the command was meant for, and abort on a mismatch.
+
+Two places carry it now:
+
+- `/tmp/land.sh` compares the toplevel of `$REPO` with the real path of `$REPO` and refuses to run the gate or push if
+  they differ.
+- `/tmp/gitw.sh <worktree> <git args...>` is the wrapper for one-off writing commands. It cd's to the named worktree,
+  checks the toplevel, and only then execs git. Passing a path that resolves into a different tree (for example a
+  subdirectory of it) is refused, which is the case a relative path against the wrong shell directory produces.
+
+A script that resolves a relative path against whatever directory the shell happened to be in is how the other lane lost
+rounds. The named worktree is checked, never assumed.
