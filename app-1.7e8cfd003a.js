@@ -2737,7 +2737,13 @@
       lib.qcur = (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos] && typeof lib.queue[qPos].id === "string") ? lib.queue[qPos].id : null;
       var raw7472 = null, stored7472 = null;
       try { raw7472 = localStorage.getItem(LIB_KEY); stored7472 = raw7472 ? JSON.parse(raw7472) : null; } catch (eS7472) { stored7472 = null; }
-      if (stored7472 && typeof stored7472 === "object" && libBase7472) {
+      // Round 9401: a library store this tab cannot read - truncated by a partial write, or valid JSON of the wrong shape
+      // (an array, a bare null) - used to be overwritten by the next save with nothing kept and nothing said, which is the
+      // one store where the bytes are worth having back: it holds the history, favourites, queue and playlists. Same rule
+      // as 9388 and 9389 for the place store: keep the raw bytes first, then carry on with this tab's own map, and say it
+      // once. Only a value that was meant to be a JSON object counts as damage, and nothing over 100 KB is copied.
+      var libDamaged9401 = !!raw7472 && (!stored7472 || typeof stored7472 !== "object" || Array.isArray(stored7472));
+      if (stored7472 && typeof stored7472 === "object" && !Array.isArray(stored7472) && libBase7472) {
         var merged7472 = {
           queue: libMergeList7472(stored7472.queue, libBase7472.queue, lib.queue).slice(0, 50),
           favs: libMergeList7472(stored7472.favs, libBase7472.favs, lib.favs),
@@ -2758,6 +2764,11 @@
         libBase7472 = libSnap7472();
         return true;
       }
+      if (libDamaged9401) {
+        var copied9401 = false;
+        if (raw7472.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + LIB_KEY, raw7472); copied9401 = true; } catch (eC9401) {} }
+        if (!libCorruptSaid9401) { libCorruptSaid9401 = true; try { if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389(LIB_KEY, copied9401); } catch (eN9401) {} }
+      }
       localStorage.setItem(LIB_KEY, JSON.stringify(lib));
       libBase7472 = libSnap7472();
       return true;
@@ -2766,6 +2777,7 @@
   /* Round 7687: the backup reminder decided its visibility once at boot, so it kept asking for a backup of lists
      the reader had just emptied and would not appear for the third video saved in the same session. */
   var libWriteRefused8851 = false;
+  var libCorruptSaid9401 = false;
   function saveLib() { var ok = saveLibInner(); libWriteRefused8851 = (ok === false); if (ok) { try { document.dispatchEvent(new Event("vp-lib-change")); } catch (e) {} } return ok; }
   // Round 9305: the downloader's recent list lives outside this closure, writes its own store, and then offers Undo.
   // Its undo had no way to tell this path its write had been refused, so the note said "Recent downloads restored"
