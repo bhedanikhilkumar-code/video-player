@@ -59,9 +59,40 @@ for (const file of included) {
     stripped.push({file, bytesIn: Buffer.byteLength(text), bytesOut: Buffer.byteLength(result.code), map: null});
   }
 }
+// Round 9173: two of the three languages move out of the bundle. Every row becomes `null`, which T() already reads as
+// "show English", and the rows a visitor switches to arrive as one pack per language, named in the page so the loader
+// and the service worker read the names out of the document rather than guessing them.
+const { splitLanguages, packSource, packName } = await import('./split-languages.mjs');
+const packs = { hi: {}, gu: {} };
+const keptRows = [];
+let movedRows = 0;
+for (const file of included.filter((f) => /^app-.*\.js$/.test(f))) {
+  const full = path.join(out, file);
+  const result = splitLanguages(await readFile(full, 'utf8'), file);
+  await writeFile(full, result.code);
+  Object.assign(packs.hi, result.packs.hi);
+  Object.assign(packs.gu, result.packs.gu);
+  movedRows += result.moved;
+  keptRows.push(...result.kept);
+}
+const packFiles = {};
+for (const lang of ['hi', 'gu']) {
+  const source = packSource(lang, packs[lang]);
+  const name = packName(lang, source);
+  await writeFile(path.join(out, name), source);
+  packFiles[lang] = name;
+  included.push(name);
+}
+// The page names the packs, so nothing has to guess a content-hashed filename.
+const pagePath = path.join(out, 'index.html');
+let page = await readFile(pagePath, 'utf8');
+const tags = '<meta name="vp-lang-hi" content="' + packFiles.hi + '">\n<meta name="vp-lang-gu" content="' + packFiles.gu + '">\n';
+page = page.replace('</head>', tags + '</head>');
+await writeFile(pagePath, page);
+const languages = { moved: movedRows, kept: keptRows, packs: packFiles };
 const sha = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim();
 const maps = stripped.filter(x => x.map).map(x => x.map);
-const info = {name: pkg.name, version: pkg.version, sourceCommit: sha, files: included, maps, stripped};
+const info = {name: pkg.name, version: pkg.version, sourceCommit: sha, files: included, maps, stripped, languages};
 await writeFile(path.join(out, 'BUILD-INFO.json'), JSON.stringify(info, null, 2) + '\n');
 const {scripts, devDependencies, ...published} = pkg;
 await writeFile(path.join(out, 'package.json'), JSON.stringify(published, null, 2) + '\n');

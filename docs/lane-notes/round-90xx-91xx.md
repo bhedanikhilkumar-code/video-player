@@ -520,3 +520,46 @@ static check runs the build, the build needs acorn, and `--with-load` needs play
 `node_modules` fails with a sentence that says so - the module, that it is a devDependency, and the command - and the
 build checks for the parser before it removes or writes anything, so a missing parser costs a message rather than a
 half-written `dist`. The gate prints the same sentence when it sees that failure.
+
+## Round 9173 - the other two languages leave the critical path
+
+The strip took comments and indentation out. The largest remaining block was never code: 11,852 of the app's 11,855
+translation rows are a literal key and a two-string array, Hindi then Gujarati. They are needed by a visitor who reads
+Hindi or Gujarati, and dead weight for the one who reads English, which is what the app paints first.
+
+`scripts/split-languages.mjs` reads each app file with acorn, finds every `Object.assign(TR_MSG, {...})` and
+`window.vpTrAdd({...})` block, and moves each two-string array out to a pack, leaving `null` in its place. Rows it will
+not touch are returned and printed rather than guessed at: three of them are `[memberCall("ਘ","घ"), "literal"]`, where
+the Hindi side is not a string literal but a call that resolves one. Eleven thousand seven hundred and eighty-three
+rows moved, three stayed, and the build prints both counts.
+
+The packs are `lang-hi.<sha1>.js` and `lang-gu.<sha1>.js`, named in the page as `<meta name="vp-lang-hi">` and
+`-gu`. Meta tags rather than a manifest, for the reason round 9156 already learned: the app reads its own script names
+out of the document instead of guessing them, and a manifest is a second request on the exact path this round exists to
+shorten.
+
+What that costs and saves, measured on the built artifact (brotli q2, the level the deploy serves):
+
+- first visit, stripped but before this round: 2,343,964 B
+- first visit now, English only: 1,629,389 B (-714,575, -30.5%)
+- one switch to Hindi: 504,171 B, once, then cached
+- one switch to Gujarati: 506,072 B, once, then cached
+
+Offline is unchanged in shape and proved in both directions. The worker knows the pack names from the page, but install
+does not download them: a visitor who never switches should not pay a megabyte for two languages they will not read.
+The first fetch is written through to the cache, which is what makes a language used once work with the network down.
+`tests/round9173-the-other-languages-arrive-when-asked.browser.cjs` drives the built artifact and proves four things:
+a first visit asks for no pack at all; one switch asks once and repaints in Devanagari; with the network down the page
+boots in a saved Hindi preference and switches Hindi -> Gujarati -> Hindi with zero requests; and a pack that does not
+arrive says so in a toast, leaves the page in English and leaves the saved preference alone.
+
+Two things the round's own guards caught, which is why they are worth having:
+
+- `round373-trcoverage` refuses a literal `T()` key with no Hindi and no Gujarati row. The new failure message needed
+  both rows, so it has them, and they ride in the packs like every other row.
+- `ci-static` compared every shipped file byte for byte against a source file in the repo. The packs have no source in
+  the repo - they are generated - so the check now says so and requires them to parse instead.
+
+The document still carries the English strings, so the saving is bounded by what is left: the inline script was 96.2% of
+13 MB, the strip took it to 2.34 MB, and the language split takes the first visit to 1.63 MB. A further split would have
+to move the English rows too, and English is what every visitor reads.

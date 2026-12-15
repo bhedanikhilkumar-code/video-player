@@ -1033,6 +1033,7 @@
   Object.assign(TR_MSG, {"Exit at end: on": ["अंत में बाहर: चालू", "અંતે બહાર: ચાલુ"], "Exit at end: off": ["अंत में बाहर: बंद", "અંતે બહાર: બંધ"], "Exit at end on - full screen closes by itself when the video finishes.": ["अंत में बाहर चालू - वीडियो खत्म होते ही फुल स्क्रीन अपने आप बंद.", "અંતે બહાર ચાલુ - વીડિયો પૂરો થતાં ફુલ સ્ક્રીન આપોઆપ બંધ."], "Exit at end off.": ["अंत में बाहर बंद.", "અંતે બહાર બંધ."], "Leave full screen when the video ends": ["वीडियो खत्म होने पर फुल स्क्रीन छोड़ें", "વીડિયો પૂરો થાય ત્યારે ફુલ સ્ક્રીન છોડો"]});
   Object.assign(TR_MSG, {"Night volume": ["रात की वॉल्यूम", "રાતની વોલ્યુમ"], "night cap": ["रात की सीमा", "રાતની મર્યાદા"], "Between 10 pm and 7 am the volume is capped at the level you pick. Your normal volume stays saved for the day.": ["रात 10 बजे से सुबह 7 बजे तक आवाज़ आपकी चुनी सीमा तक ही रहती है. दिन की आवाज़ सेव रहती है.", "રાત્રે 10 થી સવારે 7 સુધી અવાજ તમારી પસંદ કરેલી મર્યાદા સુધી જ રહે છે. દિવસનો અવાજ સાચવેલો રહે છે."], "Night volume is on - volume capped at {n}% until 7 am.": ["रात की आवाज़ चालू - सुबह 7 बजे तक आवाज़ {n}% तक सीमित.", "રાતની અવાજ ચાલુ - સવારે 7 સુધી અવાજ {n}% સુધી મર્યાદિત."], "Night volume is off - back to your normal volume.": ["रात की आवाज़ बंद - आवाज़ वापस सामान्य.", "રાતની અવાજ બંધ - અવાજ ફરી સામાન્ય."], "Night volume off.": ["रात की वॉल्यूम बंद.", "રાતની વોલ્યુમ બંધ."], "Night volume set to {n}% between 10 pm and 7 am.": ["रात की आवाज़ रात 10 बजे से सुबह 7 बजे तक {n}% पर सेट.", "રાતની અવાજ રાત્રે 10 થી સવારે 7 સુધી {n}% પર સેટ."]});
   Object.assign(TR_MSG, {"Left: ": ["\u092c\u093e\u0915\u093c\u0940: ", "\u0aac\u0abe\u0a95\u0ac0: "]});
+  Object.assign(TR_MSG, {"Could not load that language. Check the connection and try again.": ["वह भाषा लोड नहीं हो सकी. कनेक्शन जाँचें और फिर कोशिश करें.", "એ ભાષા લોડ થઈ શકી નહીં. કનેક્શન તપાસો અને ફરી પ્રયાસ કરો."]});
   Object.assign(TR_MSG, {"Repeat file: on": ["फ़ाइल दोहराएँ: चालू", "ફાઇલ ફરીથી: ચાલુ"], "Repeat file: off": ["फ़ाइल दोहराएँ: बंद", "ફાઇલ ફરીથી: બંધ"]});
   // Round 6106 fix (w2): this reminder printed the default J and L even after the reader moved
   // back / forward 10 seconds to other keys in Customize shortcuts - the keys it named no longer
@@ -23282,7 +23283,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (jobs439.length) langTimer439 = setTimeout(step439, 0);
     else if (lb) lb.setAttribute("aria-busy", "false");
   }
-  if ($("langBtn")) $("langBtn").addEventListener("click", function () { var i = LANGS.indexOf(prefs.lang); prefs.lang = LANGS[(i < 0 ? 0 : i + 1) % LANGS.length]; savePrefs(); applyLang(true); });
+  if ($("langBtn")) $("langBtn").addEventListener("click", function () { var i = LANGS.indexOf(prefs.lang), next = LANGS[(i < 0 ? 0 : i + 1) % LANGS.length]; window.__vpNeedLang(next, function (ok) { if (!ok) { toast(T("Could not load that language. Check the connection and try again.")); return; } prefs.lang = next; savePrefs(); applyLang(true); }); });
   applyLang();
   window.__vpApplyLang = applyLang;
   // Round 438 fix: the first-open language offer reached Gujarati by clicking the
@@ -23291,7 +23292,30 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // Gujarati visitor's very first tap froze the fresh page for well over a second
   // (longer on a slow phone). Scripts outside this closure can now set the language
   // in ONE repaint (yielded in small batches after round 439).
-  window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang === lg) return; prefs.lang = lg; savePrefs(); applyLang(true); };
+  // Round 9173: two of the three languages ship as packs named in the page, because they were 718 KB of a 2.34 MB
+  // payload and a visitor who never switches language never needs them. T() already reads a missing row as English, so a
+  // row the pack has not delivered yet shows English rather than nothing. The loader reads the pack's name out of the
+  // document (the build writes it into a meta tag), merges what it brings into TR_MSG and hands back to the switch; a
+  // pack that does not arrive says so and leaves the language where it was, so the page never half-paints in a language
+  // it does not have. That sentence is English on purpose: it is what a person sees when their language could not be
+  // loaded, and the row for it would live in the pack that failed.
+  window.__vpNeedLang = function (lang, cb) {
+    if (lang !== "hi" && lang !== "gu") return cb(true);
+    if (window.__vpLangPacks && window.__vpLangPacks[lang]) { Object.assign(TR_MSG, window.__vpLangPacks[lang]); return cb(true); }
+    var meta = document.querySelector('meta[name="vp-lang-' + lang + '"]');
+    var src = meta ? meta.getAttribute("content") : null;
+    if (!src) return cb(false);
+    var el = document.createElement("script");
+    el.src = src; el.async = true;
+    el.onload = function () {
+      if (!(window.__vpLangPacks && window.__vpLangPacks[lang])) return cb(false);
+      Object.assign(TR_MSG, window.__vpLangPacks[lang]);
+      cb(true);
+    };
+    el.onerror = function () { cb(false); };
+    document.head.appendChild(el);
+  };
+  window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang === lg) return; window.__vpNeedLang(lg, function (ok) { if (!ok) return; prefs.lang = lg; savePrefs(); applyLang(true); }); };
 
   // Continue watching: every video with a saved position, with progress, not just the last one.
   // Round 452 new 1 strings (Start over / Queue on each row) live here so T() finds
@@ -56792,10 +56816,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       document.removeEventListener("keydown", keys360, true);
     }
     function pick360(lg) {
-      prefs.lang = lg; savePrefs();
-      if (window.__vpApplyLang) window.__vpApplyLang(true);
-      toast(T("Language set - the whole app now speaks your pick."));
-      close360();
+      window.__vpNeedLang(lg, function (ok) {
+        if (!ok) { toast(T("Could not load that language. Check the connection and try again.")); return; }
+        prefs.lang = lg; savePrefs();
+        if (window.__vpApplyLang) window.__vpApplyLang(true);
+        toast(T("Language set - the whole app now speaks your pick."));
+        close360();
+      });
     }
     function keys360(e) {
       if (!ov360) return;
