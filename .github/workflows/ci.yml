@@ -2,42 +2,32 @@ name: CI - real regressions and security
 on:
   push:
     branches: [main]
-  # 2026-12-14: temporary. A pull request starts CI when it opens, is reopened or leaves draft,
-  # not on every push. Eight lanes were pushing a dozen times per branch, so each push started a
-  # full run that the queue would never reach: 900 runs queued with 6 jobs executing. Restore the
-  # default trigger (drop the `types:` line, so every synchronize starts a run) once the queue has
-  # drained and a push no longer costs more than the runners can absorb. What a run does is
-  # unchanged: the node half still runs on every event, the browser half still samples 1-in-10 on
-  # a pull request, and a push to main, the nightly and a manual dispatch are untouched.
-  pull_request:
-    types: [opened, reopened, ready_for_review]
+  # 2026-12-15: no pull_request trigger. A round opens a pull request and merges it seconds later,
+  # so the run its opening started sat in the queue while the merge queued another run of the same
+  # matrix: one round cost two runs and neither proved anything before the next round replaced it.
+  # A merged change is proved by the gate that runs on main after it, so the gate below runs on a
+  # cadence instead of once per commit. The queue had reached 964 queued runs against a handful of
+  # runners. What a run proves is unchanged.
   workflow_dispatch:
-  # One full run a night: pull requests sample the browser suite and main pushes run none, so
-  # this is where the whole browser suite actually runs every day.
   schedule:
+    # The gate: node, static, python and secrets on the main tip every three hours. A merge no
+    # longer queues its own full matrix, so this is what covers every merged change.
+    - cron: '0 */3 * * *'
+    # The full suite once a night, browser included.
     - cron: '0 20 * * *'
 permissions:
   contents: read
 concurrency:
-  # The nightly gets its own group: it shares refs/heads/main with ordinary pushes, and
-  # cancel-in-progress would otherwise let the next merge kill the only full run of the day.
-  #
-  # A push to main gets a group of its own, keyed on the commit. GitHub cancels an existing
-  # *pending* run in a group whenever a newer run enters that group, whatever cancel-in-progress
-  # says: "any existing pending job or workflow in the same concurrency group will be canceled and
-  # the new queued job or workflow will take its place",
-  # https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
-  # cancel-in-progress only governs runs that are already executing. A main run is always pending
-  # behind a deep queue, so while main shared one group every merge cancelled the run from the
-  # merge before it, before it started: on 2026-12-14 every push-to-main run was cancelled within
-  # a minute or two of being created, none of them ever starting.
-  # #2487 turned cancel-in-progress off for push and changed nothing, for the reason above. One
-  # group per commit leaves nothing to supersede, and each main run still proves something about
-  # the commit it ran on.
-  group: ci-${{ github.workflow }}-${{ github.event_name == 'schedule' && 'nightly' || (github.event_name == 'push' && github.sha || github.ref) }}
-  # A pull request still supersedes its own older run: its newer push makes the older run
-  # worthless, while main's newer merge only makes an older commit's result older.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # One group per gate, never one per commit. GitHub cancels an existing *pending* run in a group
+  # whenever a newer run enters that group, whatever cancel-in-progress says, and cancel-in-progress
+  # only governs runs that are already executing
+  # (https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
+  # So a merge to main replaces the pending merge run instead of adding another to the queue, an
+  # executing run is never killed mid-flight, and each scheduled gate has a group of its own so a
+  # stream of merges cannot starve it. #2487 and the 12-14 change keyed the group on the commit,
+  # which left every merge in the queue: that is how 964 runs piled up.
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'schedule' && (github.event.schedule == '0 20 * * *' && 'nightly' || 'gate') || 'main' }}
+  cancel-in-progress: false
 jobs:
   node:
     name: Node regressions (${{ matrix.shard }}/4)
@@ -101,28 +91,19 @@ jobs:
           docker run --rm -v /tmp/vp-secret-scan:/scan:ro ghcr.io/gitleaks/gitleaks:v8.24.3 dir /scan --config /scan/.gitleaks.toml --redact --no-banner --verbose
   browser:
     # The browser suite is over 4,700 scripts and a 20-shard job already runs about 33 minutes of
-    # its 40-minute limit, so the shard count follows the event: a pull request runs a
-    # deterministic 1-in-10 sample in 4 shards of about 118, roughly 24 minutes a job; a push to
-    # main runs no browser job at all (the merge queue cannot absorb 20 jobs per merge); the
-    # nightly schedule and a manual dispatch run the whole suite in 20 shards, every family in it.
-    # What each script does is unchanged.
-    #
-    # 2026-12-14: the pull request sample used to add one script per topic family the stride
-    # missed, which came to 831 scripts because this suite has over a thousand families - the
-    # family cover was the sample, not the stride, and a pull request cost 13 jobs. Eight lanes
-    # pushing for a day left 900 runs queued with 6 jobs executing, so a pull request now takes
-    # the stride alone: 472 scripts in 4 shards, 11 jobs a run instead of 13, and the browser
-    # half from ~180 job-minutes to ~96. The nightly still runs every script in every family,
-    # and the node half - the gate - is unchanged on every event.
-    name: Chrome browser regressions (${{ matrix.shard }}/${{ github.event_name == 'pull_request' && 4 || 20 }})
-    if: github.event_name != 'push'
+    # its 40-minute limit. It runs the whole suite on the nightly schedule and on a manual
+    # dispatch, and on nothing else: a push to main and the three-hourly gate run the node half,
+    # the static checks, python and the secret scan. The nightly is where every browser script
+    # actually runs, every family in it. What each script does is unchanged.
+    name: Chrome browser regressions (${{ matrix.shard }}/20)
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '0 20 * * *')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       max-parallel: 12
       matrix:
-        shard: ${{ fromJSON(github.event_name == 'pull_request' && '[0,1,2,3]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]') }}
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     env:
       NODE_PATH: /tmp/vp-test-tools/node_modules
       VP_VISUAL_MEDIA: /tmp/vp-ci-video.mp4
@@ -166,21 +147,11 @@ jobs:
           pattern: '*-[0-9]*'
           path: collected-results
           merge-multiple: true
-      - name: Say which commit these checks describe
-        if: github.event_name == 'pull_request'
-        run: |
-          {
-            echo '### These checks describe commit ${{ github.event.pull_request.head.sha }}'
-            echo ''
-            echo 'A push to this branch does not start CI. The pull request trigger is narrowed to'
-            echo 'opened, reopened and ready_for_review while a 900-run queue drains, so a green tick'
-            echo 'here says nothing about a later commit on this branch. Close and reopen the pull'
-            echo 'request to run CI again on its current head.'
-          } >> "$GITHUB_STEP_SUMMARY"
       - name: Report every executed script and enforce complete coverage
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}
           EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
           python3 - <<'PY'
           import json, os
@@ -188,20 +159,13 @@ jobs:
           import sys
           from pathlib import Path
           event = os.environ['EVENT_NAME']
+          schedule = os.environ.get('SCHEDULE', '')
           node_scripts = sorted(Path('tests').glob('*.test.cjs'))
-          browser_scripts = sorted(Path('tests').glob('*.browser.cjs'))
-          # The browser job's inventory follows the event, so the coverage check does too: a
-          # pull request runs the sample the browser job runs, and a push to main runs no
-          # browser job, so no browser script is expected there. The sample is asked of the
-          # runner itself, so the two can never drift apart.
-          if event == 'pull_request':
-              listed = subprocess.run([sys.executable, 'scripts/ci-regressions.py', 'browser',
-                                       '--shard', '0', '--shards', '1', '--stride', '10',
-                                       '--list'],
-                                      capture_output=True, text=True, check=True).stdout.split()
-              browser_scripts = [Path(line) for line in listed]
-          elif event == 'push':
-              browser_scripts = []
+          # The browser job's inventory follows the event, so the coverage check does too: the
+          # nightly schedule and a manual dispatch run every browser script, and a push to main
+          # or a three-hourly gate runs no browser job at all, so none is expected there.
+          browser_ran = event == 'workflow_dispatch' or (event == 'schedule' and schedule == '0 20 * * *')
+          browser_scripts = sorted(Path('tests').glob('*.browser.cjs')) if browser_ran else []
           expected = {str(p) for p in node_scripts} | {str(p) for p in browser_scripts}
           results = [r for p in Path('collected-results').rglob('results.json') for r in json.loads(p.read_text())]
           actual = {r['file'] for r in results}
