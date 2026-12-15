@@ -2530,3 +2530,19 @@ merge went to another lane's pull request. Two separate mistakes made that possi
 What it cost: their round is on main through a normal merge with their own head and nothing of mine mixed in, but their
 lane will see "already merged" and have to work out why. The fix is the same rule twice: use only the number the
 create call returns, stop if it returns nothing, and never let a masked exit status carry a command past a refusal.
+
+## Correction: the merge I reported was not mine
+
+The section above says my merge call landed another lane's pull request. That was wrong, and the correction matters more
+than the original claim: worker 5 merged its own PR 2713, and GitHub answers an already-merged pull request with 405 and
+no sha. My script read that answer as success because it only looked at whether the loop finished, not at whether
+`.merged` was true and a merge sha came back. So the damage was not to another lane's work - it was to my own report,
+which told main that a merge had happened that my call did not perform.
+
+The rule, corrected: a merge step must require `.merged === true` **and** a non-empty merge sha, and must treat 405 as a
+failure. A script that reports a merge it did not perform will eventually report a round as landed that never was, and
+everything downstream - the release, the tag, the count - trusts that claim.
+
+Checked afterwards, the way it should have been checked before reporting: PR 2714 is merged with merge commit 3daa124
+and head 52f1024, 3daa124 is an ancestor of main, and both tests pass on merged main - round 9714's (the stored speed,
+proved by the command and by the getter) and round 9724's (the six settings the fake player makes measurable).
