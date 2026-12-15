@@ -1358,3 +1358,27 @@ row was an outlier rather than one of a family, and no second instance turned up
 The limit, said plainly: this is a scan of the source rows, not a reading of rendered sentences. The one line that was
 wrong was caught by rendering it in three languages (round 9208's test); the scan is what says there is no other row of
 that exact shape, and it cannot say that about a sentence whose grammar legitimately reorders.
+
+## 9212. The queue filter and the library search narrowing the same rows: they agree
+
+Two independent narrowing mechanisms act on the same list - the library search filters every list as you type, and the
+queue's own filter box thins the queue rows. That is where counts and empty states usually disagree, so this drives both
+at once on a five-row queue (Alpha one, Alpha two, Beta one, Beta two, Gamma one):
+
+| state | queue filter line | library search line | queue rows on screen |
+| --- | --- | --- | --- |
+| nothing typed | (empty) | (empty) | 5 |
+| queue filter "one" | 3 of 5 shown | (empty) | 3 |
+| + library search "alpha" | 1 of 5 shown | Showing 1 of 5 · Queue 1 | 1 |
+| queue filter cleared, search "alpha" | (empty) | Showing 2 of 5 · Queue 2 | 2 |
+
+Every line agrees with the rows on screen and with the other line: with both active the queue filter counts against the
+queue's five rows and the search line counts the same way, and the intersection (one row, "Alpha one") is what is shown.
+
+One reading worth naming rather than calling a defect: with the search active, the queue filter's "1 of 5 shown" counts
+against the queue's five, not against the two rows the search left. That is a defensible reading ("one of the queue's five
+is showing") and it is the one the two lines are consistent with; it would only be wrong if the line were meant to say "one
+of the two matches", which the library search's own line already says.
+
+No defect, no fix. Not measured: the same two mechanisms with a sort chip applied, and with the queue filter typed first
+and the search second in the same breath (this round typed them in that order, but not in the same keystroke batch).
