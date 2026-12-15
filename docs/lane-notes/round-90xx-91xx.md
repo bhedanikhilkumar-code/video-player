@@ -942,3 +942,29 @@ player's own range selection or an apply control) and drive that, then read the 
 Ctrl+Shift+Z. A visible card with a disabled undo button is exactly the "unmeasured surface that reads clean" trap this
 lane has hit before, so the test asserts the button exists and is on screen and leaves the undo itself out until it can be
 driven.
+
+## 9190. The excerpt editor's Ctrl+Z works; its Ctrl+Shift+Z did not, because the undo moved the focus out of the card
+
+Measured state: the workbench `<details id="audioExcerpt549">` open, a 20 s local clip loaded, the range at 0-5 s, then an
+`input` event on `#exEnd549` to move it to 0-8 s. `#exUndo830` enabled, `#exRedo831` disabled.
+
+What the keys do, key by key, with the focus where the card's own hint puts it:
+
+- `Ctrl+Z` with the caret in `#exEnd549`: nothing. Correct - the card's handler refuses `INPUT` targets, so the field
+  keeps its own undo.
+- `Ctrl+Z` with the focus inside the card: undoes 0-8 s back to 0-5 s, `#exRedo831` enables. The handler is
+  `box.addEventListener('keydown', ...)` on the workbench `<details>`, guarded by `!box.open`, so it only fires while the
+  card is open and only for a key pressed inside it. Both are right.
+- `Ctrl+Shift+Z` straight after: **did nothing.** The undo handler ends with `paint()`, which disables `#exUndo830`
+  (nothing left to undo) - and a disabled button cannot hold focus, so the browser dropped it to `BODY`. The listener is
+  on the card, so the next key never reached it. The hint tells the reader to press Ctrl+Z and then Ctrl+Shift+Z; the
+  second press was dead unless they clicked back into the card first.
+
+Fixed in the same round, one line each: the undo click handler focuses `#exRedo831` when it is enabled, the redo handler
+focuses `#exUndo830`. The keyboard chain now runs undo -> redo -> undo without touching the mouse, and a mouse click on
+either button leaves the focus inside the card for the same reason. Test:
+`tests/round9190-the-excerpt-editor-undoes-on-ctrl-z.browser.cjs` - red on the old bundle at the redo assertion (read
+0-5 s, expected 0-8 s), green after.
+
+Not measured, and said as such: `Ctrl+Y` for redo (the same handler maps it, the same focus rule now applies, but the
+test drives Ctrl+Shift+Z only); the frame editor's own Ctrl+Z, which this round did not touch.
