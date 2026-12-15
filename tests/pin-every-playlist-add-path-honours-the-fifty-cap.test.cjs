@@ -5,7 +5,7 @@
 // Mutation check: delete any one of the five guards below and this pin goes red.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const src = fs.readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
+const src = require('./page-source.cjs')();
 const guards = [
   ['add many from the library', 'if (findIn(pl.items, m.id) >= 0 || pl.items.length >= 50) { skN++; return; }'],
   ['add one, and say the list is full', 'if (pl.items.length >= 50) { toast("\\"" + pl.name + "\\" " + T("is full (50 videos)."));'],

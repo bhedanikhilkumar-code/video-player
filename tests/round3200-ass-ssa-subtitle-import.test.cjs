@@ -1,7 +1,7 @@
 // .ass / .ssa subtitle files could not be loaded (the loader only knew .srt and .vtt). They are now
 // converted to WebVTT: Dialogue timing and text kept, styling and override tags dropped, \N turned into a line break.
 const fs = require("fs"), assert = require("assert");
-const src = fs.readFileSync(__dirname + "/../index.html", "utf8");
+const src = require('./page-source.cjs')();
 const a = src.indexOf("function assToVtt"), b = src.indexOf("function subDecode", a);
 assert(a > 0 && b > a, "assToVtt missing");
 const srtToVtt = new Function(src.slice(a, b) + "; return srtToVtt;")();

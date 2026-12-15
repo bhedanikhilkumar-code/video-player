@@ -1,7 +1,7 @@
 // Favourites and playlist view sorts (A to Z, Shortest, Longest tie-break) compared titles
 // as plain text, so "Episode 10" landed before "Episode 2". They must sort numbers naturally.
 const fs = require("fs"), assert = require("assert");
-const src = fs.readFileSync(__dirname + "/../index.html", "utf8");
+const src = require('./page-source.cjs')();
 const lines = src.split("\n");
 const start = lines.findIndex(l => l.includes("function favView()"));
 assert(start > 0, "favView not found");
