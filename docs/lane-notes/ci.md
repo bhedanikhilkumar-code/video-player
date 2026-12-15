@@ -96,6 +96,9 @@ container, and the summary job only reads the artifacts. The browser suite keeps
 --prefix /tmp/vp-test-tools playwright@1.56.1`, because that is a tool for the harness rather than a dependency
 of the repository.
 
-The same missing install sits in verify-package.yml and in scripts/publish-release.sh, both of which run `npm run
-build:package` with no install step, so the next release verification and the next publish fail the same way until
-they get the same line.
+verify-package.yml and scripts/publish-release.sh ran `npm run build:package` with no install step either, so the
+next release verification and the next publish would have failed the same way. verify-package gets the same
+unconditional step, because a clean runner has no node_modules to guard. publish-release.sh does not: it runs
+inside a worktree the lanes are using, where an unconditional `npm ci` would delete and reinstall node_modules
+under a round in progress, so it resolves acorn first, installs only when it is missing, and exits non-zero with a
+sentence naming the parser if it still cannot resolve.

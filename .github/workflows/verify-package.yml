@@ -27,6 +27,10 @@ jobs:
           node-version: '22'
           registry-url: 'https://npm.pkg.github.com'
           scope: '@bhedanikhilkumar-code'
+      # 2026-12-16: the package build strips comments with acorn, a devDependency, and a clean runner
+      # has no node_modules, so there is nothing to guard here: install it every time.
+      - name: Install the dev dependency the package build strips with
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Verify signed tag and compare every registry file
         env:
           GH_TOKEN: ${{ github.token }}

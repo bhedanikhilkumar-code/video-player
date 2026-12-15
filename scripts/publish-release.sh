@@ -5,6 +5,17 @@ node scripts/release-version.mjs "$VP_TAG"
 VERSION=$(node -p 'require("./package.json").version')
 NAME=$(node -p 'require("./package.json").name')
 REGISTRY=https://npm.pkg.github.com
+# 2026-12-16: the package build strips comments with acorn, a devDependency (scripts/strip-script.mjs).
+# A worktree the lanes are using already has it; a clean one does not. Install only when it is missing,
+# because npm ci deletes and reinstalls node_modules and this script runs inside a live worktree. A parser
+# that still cannot resolve stops here, with a sentence, instead of failing later inside the build.
+if ! node -e "require.resolve('acorn')" >/dev/null 2>&1; then
+  npm ci --ignore-scripts --no-audit --no-fund
+fi
+if ! node -e "require.resolve('acorn')" >/dev/null 2>&1; then
+  echo "Not publishing $VP_TAG: the package build strips with acorn, a devDependency, and this worktree still cannot resolve it after npm ci --ignore-scripts --no-audit --no-fund." >&2
+  exit 1
+fi
 npm run build:package
 # Archive metadata follows the source commit, making safe reruns byte-identical.
 SOURCE_TIME=$(git show -s --format=%ct HEAD)
