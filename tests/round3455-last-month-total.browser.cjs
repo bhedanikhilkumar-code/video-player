@@ -34,5 +34,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     document.getElementById('statsTxtBtn').click();
     return window.__blobText;
   });
-  assert.ok(file.split('\n').some((l) => l.startsWith('Last month: ' + lmName)), 'the saved file carries the line');
+  const lmLine = file.split('\n').find((l) => l.startsWith('Last month: ' + lmName)) || '';
+  assert.ok(lmLine, 'the saved file carries the line');
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS the saved file carries the last-month line it was compared against: "' + lmLine.trim() + '"');
 });

@@ -49,4 +49,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.waitForTimeout(300);
   const text = await p.evaluate(() => window.__copied);
   assert.ok(text && /Peak hour: /.test(text), 'the copied stats carry the peak hour line, got ' + JSON.stringify(text));
+  // A pass that prints nothing cannot be told from a stub, so it says what it measured.
+  console.log('PASS the copied stats carry the peak hour line: "'
+    + (text.split('\n').find((l) => l.startsWith('Peak hour: ')) || '').trim() + '"');
 });
