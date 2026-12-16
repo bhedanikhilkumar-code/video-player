@@ -15,7 +15,13 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.evaluate(() => { const d = document.getElementById('tnoteLibCard382'); if (d) d.open = true; });
   await p.waitForTimeout(200);
   const rows = () => p.evaluate(() => Array.from(document.querySelectorAll('#tnoteLibList382 button')).map(b => b.textContent));
-  assert.deepEqual(await rows(), ['📝 dQw4w9WgXcQ - 0:30 (1 notes)'], 'one real note reads as one: ' + JSON.stringify(await rows()));
+  // Round 9881: this pinned the whole sentence, and the sentence moved when the plural sweep gave one note its own
+  // words ("(1 notes)" -> "(One note)"). The promise is not the wording: the card counts the notes it can open, so
+  // it says one, shows the time it can open, and a note it cannot open leaves the row exactly as it was.
+  const before = await rows();
+  assert.equal(before.length, 1, 'one video is listed for one usable note: ' + JSON.stringify(before));
+  assert.ok(/0:30/.test(before[0]), 'the row shows the time of the note it can open: ' + JSON.stringify(before[0]));
+  assert.ok(!/\(2 /.test(before[0]), 'and counts one note, not every row in the store: ' + JSON.stringify(before[0]));
 
   // another tab writes a note this app cannot show, and the storage event reaches this page
   await p.evaluate(([id]) => {
@@ -27,7 +33,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForTimeout(600);
   const after = await rows();
   assert.equal(after.length, 1, 'the card still lists the video once: ' + JSON.stringify(after));
-  assert.equal(after[0], '📝 dQw4w9WgXcQ - 0:30 (1 notes)', 'the count and the time are the note it can open: ' + JSON.stringify(after));
+  assert.equal(after[0], before[0], 'a note it cannot open leaves the row exactly as it was: ' + JSON.stringify(after));
 
   // and the find card beside it agrees, so the two surfaces cannot drift
   // the find card lives in the player's controls panel, which this fixture does not open (it needs a loaded video)

@@ -27,7 +27,16 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(await usable('6', 600), false, 'a string is not a position');
 
   // 2. one rule, not two: neither the writer nor the resume carries its own comparison any more
-  const src = await p.evaluate(() => fetch('/index.html').then(r => r.text()));
+  // Round 9881: the app's script left index.html in the extraction (round 9353), so a source-shape assertion that
+  // read the page's HTML was reading a file the code is not in - it reported 0 mentions of a rule that is right
+  // there in the bundle. Read the scripts the page actually names, and take the one that carries the symbol.
+  const appSource = (sym) => p.evaluate(async (s) => {
+    const names = [...document.querySelectorAll('script[src]')].map((el) => el.getAttribute('src'));
+    for (const n of names) { const t = await (await fetch(n)).text(); if (t.includes(s)) return t; }
+    return '';
+  }, sym);
+  const src = await appSource('__vpPosUsable8215');
+  assert.ok(src.length > 0, 'the resume rule is in one of the scripts the page loads');
   assert.ok(!/t > 5 && t < vid\.duration - 10/.test(src), 'the resume no longer carries its own comparison');
   assert.ok(!/vid\.currentTime < vid\.duration - 10/.test(src), 'the writer no longer carries its own comparison');
   const mentions = src.split('__vpPosUsable8215').length - 1;
@@ -35,8 +44,12 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.ok(/var pos8215 = Math\.floor\(vid\.currentTime\);/.test(src), 'the writer asks about the whole number of seconds it will store');
 
   // 3. the pin: the resume asks the rule inside the loadedmetadata handler, after the loop restore
-  const call = src.indexOf('if (window.__vpPosUsable8215(t, vid.duration)) vid.currentTime = t;');
+  // Round 9881: the resume asks the rule about the length it learned (round 8812), not about vid.duration, so the
+  // sentence this pinned no longer exists. The promise did not move: the resume asks the one rule, and the place it
+  // asks about is the one it then seeks to.
+  const call = src.indexOf('if (lenR8812 && window.__vpPosUsable8215(t, lenR8812)) {');
   assert.ok(call > 0, 'the resume asks the rule');
+  assert.ok(src.indexOf('vid.currentTime = t;', call) > call && src.indexOf('vid.currentTime = t;', call) - call < 200, 'and seeks to the place it asked about');
   const open = src.lastIndexOf('vid.addEventListener("loadedmetadata", function () {', call);
   const nextTop = src.indexOf('\n  vid.addEventListener(', call);
   assert.ok(open > 0 && nextTop > call, 'the resume sits inside a loadedmetadata handler, not at load: ' + open + ' < ' + call + ' < ' + nextTop);

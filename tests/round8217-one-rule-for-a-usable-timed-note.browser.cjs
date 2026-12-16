@@ -59,7 +59,16 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.ok(!allHits.some(t => /0:00/.test(t)), 'and no 0:00 jump: ' + JSON.stringify(allHits));
 
   // 4. the player's own list asks the one rule instead of carrying its own check
-  const src = await p.evaluate(() => fetch('/index.html').then(r => r.text()));
+  // Round 9881: the app's script left index.html in the extraction (round 9353), so a source-shape assertion that
+  // read the page's HTML was reading a file the code is not in - it reported 0 mentions of a rule that is right
+  // there in the bundle. Read the scripts the page actually names, and take the one that carries the symbol.
+  const appSource = (sym) => p.evaluate(async (s) => {
+    const names = [...document.querySelectorAll('script[src]')].map((el) => el.getAttribute('src'));
+    for (const n of names) { const t = await (await fetch(n)).text(); if (t.includes(s)) return t; }
+    return '';
+  }, sym);
+  const src = await appSource('__vpNoteUsable8217');
+  assert.ok(src.length > 0, 'the timed-note rule is in one of the scripts the page loads');
   const filters = (src.match(/a\.filter\(window\.__vpNoteUsable8217\)/g) || []).length;
   assert.equal(filters, 2, 'the player list and the load-time cleaner both filter with the one rule, got ' + filters);
   assert.ok(!/typeof n\.t === "number" && isFinite\(n\.t\) && typeof n\.x === "string"/.test(src), 'and no longer carries its own idea of a note');
