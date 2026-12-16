@@ -1,4 +1,10 @@
-// Round 8465 (worker 4): the five local-player sliders draw a 22px thumb inside a 10px-tall input.
+// Round 8465 (worker 4, amended in round 8466): the five local-player sliders draw a 22px thumb inside a 10px-tall input.
+//
+// The first version of this test measured those five boxes with section #lp still collapsed, so it measured controls that
+// were laid out inside a clipped box and were not on screen at all. The geometry claim held - 44 CSS pixels is 44 CSS
+// pixels - but a test that does not say whether it proves the CSS or the reachability invites the wrong reading. It now
+// opens the section the way a person does and asserts, for each slider, that the element at the slider's own centre is
+// the slider: a target nobody can hit is not a target.
 //
 // The thumb is a UA pseudo-element, so no computed style on the input reports its colour - only the painted pixels
 // can. Its geometry does come back from getComputedStyle(input, '::-webkit-slider-thumb') in Blink, and the value says
@@ -85,6 +91,21 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   await p.locator('#lpFile').setInputFiles(fx.clip('sample.mp4', 5), { timeout: 60000 });
   await p.waitForFunction(() => document.getElementById('lpVideo') && lpVideo.readyState >= 2, null, { timeout: 60000 });
   await p.waitForTimeout(800);
+  // section #lp is collapsed by default: its sliders are laid out inside a clipped box, so nothing about them is on
+  // screen until it is opened. Open it first, then every measurement below is of a control a person can actually reach.
+  if (await p.evaluate(() => document.getElementById('lp').classList.contains('sec-collapsed'))) {
+    await p.locator('#lp .sec-toggle').first().click();
+    await p.waitForTimeout(700);
+  }
+  const bringIntoView = async (id) => {
+    for (let i = 0; i < 8; i++) {
+      const r = await p.evaluate((i2) => { const b = document.getElementById(i2).getBoundingClientRect(); return { y: b.y, h: b.height }; }, id);
+      if (r.y > 60 && r.y + r.h < 700) return true;
+      await p.evaluate(([i2, dy]) => window.scrollTo(0, window.scrollY + dy), [id, r.y - 300]);
+      await p.waitForTimeout(280);
+    }
+    return false;
+  };
 
   const boxes = () => p.evaluate((list) => list.map((id) => {
     const e = document.getElementById(id);
@@ -122,6 +143,11 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
       const track = await paintedTrack(b.id);
       console.log('  ' + theme + ' ' + b.id + ': input ' + b.h + 'px tall, the track rule paints ' + track + 'px');
       if (b.h < 24) short.push(theme + ' ' + b.id + ': the input is ' + b.h + 'px tall, under the 24px a touch target needs');
+      const reachable = await (async () => {
+        if (!(await bringIntoView(b.id))) return false;
+        return p.evaluate((i2) => { const e = document.getElementById(i2); const r = e.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e; }, b.id);
+      })();
+      if (!reachable) short.push(theme + ' ' + b.id + ': the slider is not the element at its own centre, so a finger cannot reach it');
       if (track !== 10) thin.push(theme + ' ' + b.id + ': the track rule paints ' + track + 'px, not the 10px it painted before - the look should not move');
     }
   }
