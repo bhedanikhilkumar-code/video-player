@@ -3,6 +3,9 @@
 Every rule below was paid for by a round that got it wrong first. The round is named beside the rule so the sentence can be
 checked instead of trusted. Read this before writing a guard, and before believing a green one.
 
+The numbers are stable references. A lane note, a report or a guard comment cites a rule by its number, so a section keeps
+the number it was written with; a new rule takes the next free number, and a section is never renumbered to close a gap.
+
 ## 1. Read the name the browser computes, not the attribute the page sets
 
 `aria-label` is not the accessible name. Round 9882's label-in-name sweep compared visible text against
@@ -107,7 +110,7 @@ The same rule covers a repaint nobody asked for. A region written because someth
 window's save - is announcing the app's plumbing, not an event. If a person needs to know that another tab changed what
 they are looking at, that is an answer and gets one sentence, once (9912: a clear from another tab speaks; an arrival
 does not).
-## 8. Check the state you are measuring in, not the state you asked for
+## 16. Check the state you are measuring in, not the state you asked for
 
 Round 8805 (w6) went to read the app's failure sentences in Hindi and Gujarati and got every one of them in English,
 which reads exactly like a whole untranslated family. It was the probe: the language was seeded in one init script and
@@ -119,7 +122,7 @@ word in that language (round 8805 used the search button) - and print them besid
 in the wrong language, the wrong theme or the wrong account turns a clean surface into a fake defect, and it is the same
 shape as every other false red in this file: the instrument was never in the state the claim assumes.
 
-## 9. Two ways an instrument double-counts
+## 17. Two ways an instrument double-counts
 
 Round 8807 (w6) pinned a copy claim with an instrumented probe and met both of these; each one makes a passing proof
 worthless without any code being wrong.
@@ -215,7 +218,7 @@ And the gate belongs where the mistake cannot escape. The same landing was refus
 the gate read the committer, refused before the push, and nothing had to be undone. A rule that depends on a person
 reading their own output is a rule with a hole in it.
 
-## 9. A scan for `id="` cannot see an element whose id is assigned by script
+## 18. A scan for `id="` cannot see an element whose id is assigned by script
 
 Round 9960 (w17): three sweeps of the app looked for every text field on the page and each reported its inventory
 complete, while the subtitle-search box was in the app the whole time. It is built by a script - `var inp =
@@ -226,3 +229,21 @@ pointing at something the app does not have, which is a different bug and would 
 The rule: a sweep of "every field" or "every element with an id" looks for both shapes - `id="..."` in markup and
 `.id = "..."` or `setAttribute("id", ...)` in script - and the two lists are compared before either is called complete.
 A surface the scan cannot see is not absent; it is unmeasured.
+
+## 19. A fix that adds a second copy of what it fixed is not a fix
+
+Round 9460 (w2) found the shortcut sheet carrying its own copy of the settings panel's filter. Round 9457 had changed the
+panel's rule - a one-letter query asks about a key, not about every sentence containing that letter - and the sheet still
+answered the old way: pressing `?` and typing "m" returned 35 of 64 rows. The sheet had been written by copying the
+panel's words, so the fix reached one copy and left the other. The repair was not to fix the copy; it was to delete it,
+so the panel defines one matcher at boot and the sheet asks it.
+
+Round 9692 is the same shape one level up. `round373` checks the repo page, where every translation row is inline. The
+build moves 11,819 rows per language into `lang-hi` and `lang-gu` packs, so the page that ships is a second copy of the
+table, and a row the splitter drops reaches a reader as English with the coverage check green. The guard that exists for
+the first copy does not cover the second, and the second is the one people read.
+
+Ask of every fix: how many copies of the thing does the tree hold, and which of them did the fix reach? A fix that
+reaches one copy and leaves the other has made the two disagree, which is worse than the defect it closed. When the
+copies are the same words in two places, delete one; when they cannot be deleted - a build artifact, a generated file -
+the check has to run against the copy that is read.
