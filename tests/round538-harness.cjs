@@ -9,6 +9,12 @@ const {chromium}=require('playwright'),http=require('node:http'),fs=require('nod
 module.exports=async function(test){
  const root=path.resolve(__dirname,'..');let origin=process.env.VP_TEST_ORIGIN||'http://localhost:8538';let s,b;
  if(!process.env.VP_TEST_ORIGIN){s=http.createServer((q,r)=>{try{const f=path.join(root,new URL(q.url,'http://local').pathname.replace(/^\//,'')||'index.html');r.setHeader('Content-Type',f.endsWith('.html')?'text/html':f.endsWith('.js')?'application/javascript':'application/octet-stream');r.end(fs.readFileSync(f.endsWith('/index.html') && process.env.VP_TEST_HTML ? process.env.VP_TEST_HTML : f));}catch{r.writeHead(404);r.end();}});await new Promise(function(res,rej){function bad(e){if(e&&e.code==='EADDRINUSE'){s.removeListener('error',bad);s.listen(0,res);}else{rej(e);}}s.once('error',bad);s.listen(8538,function(){s.removeListener('error',bad);res();});});origin='http://localhost:'+s.address().port;}
+ // Round 9423: a run that cannot boot and a run that fails an assertion printed the same thing to a person reading the
+ // log - often nothing at all, because a killed or timed-out process writes no last line. The phase is named now, and a
+ // failure before the test callback ever ran says so: HARNESS-FAIL <file> phase=boot|test :: <first line of the error>.
+ // Measured on this box: four browsers at once took boot from about 2.9 s to 31-32 s, so a boot failure under load is
+ // the common case and must not read like an assertion.
+ let phase='boot';
  try{b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});const c=await b.newContext(Object.assign({serviceWorkers:'block'},process.env.VP_TEST_TZ?{timezoneId:process.env.VP_TEST_TZ}:{})),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(8000);
  // Round 9625 (w2): 201 reload calls across 172 browser tests ran on that 8-second default, and this page needs about
  // 8 seconds to reach domcontentloaded on this box - round9519 measured 8154 ms and then failed on "Timeout 8000ms
@@ -30,6 +36,7 @@ if(e&&/intercepts pointer events|not stable/.test(String(e.message))){try{const 
  // Round 8434: open a source the way a person does, so a walk of the page can run again with a video loaded. A page
  // booted with no video is not the whole page - the finder walk found 52 controls it never named until it loaded one.
  const openSource=async()=>{await p.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());await p.waitForFunction(()=>window.lpVideo&&lpVideo.readyState>=2,null,{timeout:60000});return p.evaluate(()=>({ready:lpVideo.readyState,dur:lpVideo.duration}));};
+ phase='test';
  await test({p,c,boot,open,pref,origin,errors,openSource});assert.deepEqual(errors,[]);
- }finally{if(b)await b.close();if(s)await new Promise(r=>s.close(r));}
+ }catch(e){try{console.error('HARNESS-FAIL '+path.basename(process.argv[1]||'?')+' phase='+phase+' :: '+String((e&&e.message)||e).split('\n')[0]);}catch(_){}throw e;}finally{if(b)await b.close();if(s)await new Promise(r=>s.close(r));}
 };
