@@ -383,7 +383,7 @@ html.big-text .lib-empty{font-size:1.0625rem}
 /* Round 3441 (worker 4): at the first or last file in the queue the local card's Previous / Next button is
    disabled, but it measured exactly like the live one - same colour, border, full opacity, pointer cursor -
    so a tap did nothing and said nothing. A disabled control in the card now reads as disabled. */
-#lp button:disabled{opacity:.45;cursor:not-allowed}
+#lp button:disabled{opacity:.45;cursor:not-allowed}#lp input[type="search"]:disabled,#lp input[type="text"]:disabled,#lp input[type="number"]:disabled,#lp textarea:disabled{opacity:.45;cursor:not-allowed}/* Round 9793 (worker 5): the rule above dims a disabled button in this card, but the folder browser's search box is an input, so it stayed at full opacity - measured pixel-identical to the same box enabled. A person opened "Browse media folder", saw "Search folders" over a box that looked ready, typed, and nothing happened. Text-entry controls in the card take the same .45 the rest of the page uses. Checkboxes and range sliders are left alone because the browser already draws them faded. */
 /* Round 3442 (worker 4): the waveform's injected rule switches the played-portion fill to position:relative
    without a height, so the fill collapsed to 0px - the bar painted the same picture at 10% as at 90% and the
    local player had no visible position at all. Anchoring it again (and winning over that later rule) puts the
