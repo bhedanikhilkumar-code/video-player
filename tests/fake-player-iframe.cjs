@@ -32,7 +32,19 @@ window.addEventListener('message', function (e) {
   if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
   if (!d || typeof d !== 'object') return;
   if (d.event === 'listening') { ready(); return; }
-  if (d.event === 'command') { window.__cmds.push({ func: d.func, args: d.args || [] }); return; }
+  if (d.event === 'command') {
+    var rec = { func: d.func, args: d.args || [] };
+    window.__cmds.push(rec);
+    // Round 8560: the app reloads a stalled video by creating a NEW iframe, so a command sent just before a reload lives in a
+    // frame that is gone by the time a test looks. The frame's own localStorage survives the reload - same origin - so every
+    // command is mirrored there and a test reads the whole history, not the newest frame's empty list.
+    try {
+      var all = JSON.parse(localStorage.getItem('__vpFakeCmds') || '[]');
+      all.push(rec);
+      localStorage.setItem('__vpFakeCmds', JSON.stringify(all));
+    } catch (e) {}
+    return;
+  }
 });
 function ready() {
   if (window.__ready) return;
@@ -79,8 +91,11 @@ async function install(page) {
   );
 }
 
+// Round 8560: the app reloads a stalled video by creating a new iframe, so after the first stall there are two frames on the
+// player's origin and the live one is the newest. Reading the first would have made the watch look like it sent nothing.
 function playerFrame(page) {
-  return page.frames().find((f) => /youtube(-nocookie)?\.com/.test(f.url()));
+  const frames = page.frames().filter((f) => /youtube(-nocookie)?\.com/.test(f.url()));
+  return frames.length ? frames[frames.length - 1] : undefined;
 }
 
 // Round 8558: what the fake is reporting, and how to stop it reporting. A stall is the absence of movement, so a test drives it
@@ -112,6 +127,10 @@ async function resume(page) {
 async function commands(page) {
   const f = playerFrame(page);
   if (!f) return [];
+  try {
+    const stored = await f.evaluate(() => localStorage.getItem('__vpFakeCmds'));
+    if (stored) return JSON.parse(stored);
+  } catch (e) {}
   try {
     return await f.evaluate(() => window.__cmds || []);
   } catch (e) {
