@@ -25887,6 +25887,9 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
            shape this reader takes back. */
         box.value = left.map(function (c) { var k9471 = parseVideoId(c); return (k9471 && titles9469[k9471] ? "#EXTINF:-1," + titles9469[k9471] + "\n" : "") + c; }).join("\n"); if (okLib7445_7 !== false) toast(T(added === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", added)); }
       if (okLib7445_7 === false) { lib.queue = snapQ9320; renderLib(); }
+      // Round 9474: the .txt import runs this handler and then writes its own line, so a refused write has to be
+      // readable from outside the handler or the file path reports a count over rows the device did not keep.
+      try { window.__vpLastAddOk9474 = okLib7445_7 !== false; } catch (e) {}
       // Round 9312c: pasting links that were all already queued, or all unreadable, printed "Added 0 to the queue." -
       // the same zero count the download box had. Nothing added is a state, so it is named as one. Both counts on
       // this line also sat outside the translated sentence ("2" + " skipped (...)", "2" + " links kept (...)"), which
@@ -25928,6 +25931,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           var full9458 = String(r.result || "");
           var typed9458 = box.value.trim() ? box.value.replace(/\s+$/, "") + "\n" : "";
           var add9458 = $("plPasteAdd"), before9458 = lib.queue.length, rest9458 = typed9458 + full9458, guard9458 = 0;
+          var refused9474 = false;
           while (rest9458.length > 6000 && guard9458++ < 400) {
             /* Round 9470: this cut landed at exactly 6000 characters, so a row that straddled it was split from the
                title line above its link and came back with an empty title while its neighbours kept theirs. The cut
@@ -25938,11 +25942,13 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
             box.value = rest9458.slice(0, cut9470);
             rest9458 = rest9458.slice(cut9470);
             add9458.click();
+            if (window.__vpLastAddOk9474 === false) refused9474 = true;
             var kept9458 = box.value.trim();
             if (kept9458) rest9458 = kept9458 + "\n" + rest9458;
           }
           box.value = rest9458;
           add9458.click();
+          if (window.__vpLastAddOk9474 === false) refused9474 = true;
           fromFile9464 = false;
           var grew9458 = lib.queue.length - before9458, boxLeft9458 = box.value.trim();
           /* Round 10071: this counted every line left in the box, so a file's own title line was reported as a link
@@ -25957,7 +25963,11 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
              was added, the "2 links" were a title line and its link, and the queue was nowhere near full. It gives a
              count only when something landed, leaves the add button's own line alone when rows really did stay behind
              because the queue is full (that line names the reason), and otherwise says the state it is in. */
-          if (grew9458) msg.textContent = T(grew9458 === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", grew9458)
+          /* Round 9474: with the device store full the handler restores the queue and says the storage sentence, and
+             this line then replaced it - "Nothing was added." over links the device refused to keep, which blames
+             nothing and names no cause. The refusal is read from the handler and named here instead. */
+          if (refused9474) msg.textContent = T("Could not save. Device storage may be full.");
+          else if (grew9458) msg.textContent = T(grew9458 === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", grew9458)
             + (leftN9458 ? " " + T(leftN9458 === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", leftN9458) : "");
           else if (!leftN9458) msg.textContent = T("Nothing was added.");
         };
