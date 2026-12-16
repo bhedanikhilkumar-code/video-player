@@ -596,3 +596,26 @@ Test: `tests/round10055-the-saved-moments-library-counts-what-it-hides.browser.c
 forty-five and reads the card's own text: the small list carries no cut line, the large one says "Showing 40 of 45". Red on
 the base at "a list cut at forty says so"; green with the line; with the line's condition mutated to false it goes red again,
 and the mutation was reverted byte-identically.
+
+## Round 10056 - a damaged store is announced wherever it lives (the seam's open question, answered)
+
+The empty-states seam carried one open question: the corrupt-store notice names six keys, and whether every damage path in
+the stores that hold a person's data raises it was a per-store read nobody had done. Measured now, eleven stores, each
+seeded with bytes that cannot be parsed and each booted: vp-marks.v1, vp-library.v1, vp-notes.v1, vp-tags.v1, vp-rate.v1,
+vp-playlists.v1, vp-dl-hist, vp-chans.v1, vp-activity.v1, vp-vmem.v1, vp-lp-pos.v1. Every one says which store it could not
+read and whether a copy was kept. The damage reason is covered app-wide at load, and it is covered by the batched note
+(9388/9399/9400) rather than by the per-store call, which is why an attempt to silence the per-store function changed
+nothing.
+
+So the seam's four reasons stand as: empty (the default sentence), filter (handled on the library lists by their choosers,
+and found wrong in 10054's two playlist chips), damaged (announced for every store measured here), and cap (found wrong in
+10055's moments library and fixed there).
+
+Test: `tests/round10056-a-damaged-store-is-announced-wherever-it-lives.browser.cjs` seeds each store with unparseable bytes,
+boots, and asserts the sentence names a store and says whether a copy was kept. It passes on the base because the promise
+holds - this is a pin, not a fix - and with the batched note silenced it goes red listing all eleven stores, which is the
+proof that the guard can fail. The mutation was reverted byte-identically.
+
+What this round did not find, said plainly: no store in this app reads as empty when it is damaged at load. If a damage path
+exists that only runs on a save (another tab truncating the store mid-session), that is the case this test does not cover and
+the note says so rather than implying the whole reason is closed.
