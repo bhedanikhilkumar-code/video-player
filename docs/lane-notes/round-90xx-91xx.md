@@ -2215,3 +2215,29 @@ was relinked by two other lanes between my staging and my landing. Each time I r
 one-line bundle rename, rebuilt the patch module against the new base, and landed. Keeping my copy would have reverted
 `app-1.eec914159a.js` to a bundle those lanes had already replaced. `land.py` also refuses a tree that is not exactly at
 the base, so the sequence is: reset the touched files to `origin/main`, pull, re-apply the change, rebuild the module, land.
+
+## Round 9808 - a dropped note is counted out loud
+
+The toast queue holds three waiting notes (`TOAST_CAP9263 = 3`) and drops the oldest waiting note that is not pinned when
+a fourth arrives. Measured at 390x900 before this round, six notes a breath apart: the person saw "A first", "D fourth",
+"E fifth", "F sixth" - "B second" and "C third" were never shown and nothing was said about them. The newest note winning
+is right, feedback for the most recent action is the priority; losing the older ones in silence is not.
+
+So the drop is counted and the next note that does show carries the count, in the app's own shape (the queue's existing
+" - 2 were already in the queue, skipped" idiom): "D fourth - 2 earlier updates skipped". The clause is cleared as soon as
+it is said, so it rides one note and not the rest of the burst.
+
+Which shape: the clause on the next note, not a separate follow-up note after the burst. A follow-up note is a note, so it
+can itself be dropped by the same cap, and it arrives after the person has stopped reading. The clause travels with a note
+that is definitely being shown, and it is one line shorter.
+
+Three languages, measured: English "D fourth - 2 earlier updates skipped", Hindi "C third - 1 पहले का अपडेट छूट गया",
+Gujarati "C - 1 પહેલાનો અપડેટ છૂટી ગયો". The count is prepended and the phrase carries the singular/plural, which is the
+shape the queue's existing skipped note already uses, so the number stays first in all three.
+
+Guard: `tests/round9808-a-dropped-note-is-counted-out-loud.browser.cjs`. It fails on the unpatched tree with
+"exactly one note says how many were skipped ([\"A first\",\"D fourth\",\"E fifth\",\"F sixth\"])", and passes with the fix,
+asserting the count is the number dropped, that it rides the next note that shows, that it is said once, and that it is
+said in Hindi when the page is in Hindi rather than falling back to English.
+
+Bundle: app-1.5d7fcf6533.js -> app-1.404d6d44a0.js, relinked.
