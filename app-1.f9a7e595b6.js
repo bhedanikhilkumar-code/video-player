@@ -22431,7 +22431,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var snap = {};
     keys.forEach(function (k) { snap[k] = chSpeed[k]; });
     chSpeed = {}; chSpeedSave(); chSpeedRender(); chSpeedClearPaint();
-    toastUndo(T("Forgot {n} channel speeds.").replace("{n}", keys.length), function () {
+    // Round 10020 (worker 11): ask the store, the same question rounds 9334-9336 asked one channel at a time.
+    // A refused write puts the store back to what the device holds, so nothing was cleared and the sentence
+    // must not count them gone - round 8243's rule for the video card, one level up.
+    if (Object.keys(chSpeed).length) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (e) {} return; }
+    var cleared10020 = keys.length;
+    toastUndo(T("Forgot {n} channel speeds.").replace("{n}", cleared10020), function () {
       Object.keys(snap).forEach(function (k) { if (!(k in chSpeed)) chSpeed[k] = snap[k]; });
       chSpeedSave(); chSpeedRender(); chSpeedClearPaint();
     }, T("Channel speeds restored."));
@@ -22571,7 +22576,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var snap = {};
     keys.forEach(function (k) { snap[k] = chQual[k]; });
     chQual = {}; chQualSave(); chQualRender();
-    toastUndo(T("Forgot {n} channel qualities.").replace("{n}", keys.length), function () {
+    // Round 10020 (worker 11): ask the store, the same question rounds 9334-9336 asked one channel at a time.
+    // A refused write puts the store back to what the device holds, so nothing was cleared and the sentence
+    // must not count them gone - round 8243's rule for the video card, one level up.
+    if (Object.keys(chQual).length) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (e) {} return; }
+    var cleared10020 = keys.length;
+    toastUndo(T("Forgot {n} channel qualities.").replace("{n}", cleared10020), function () {
       Object.keys(snap).forEach(function (k) { if (!(k in chQual)) chQual[k] = snap[k]; });
       chQualSave(); chQualRender();
     }, T("Channel qualities restored."));
