@@ -20020,6 +20020,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   try { var sIn = JSON.parse(localStorage.getItem(STATS_KEY) || "null"); if (sIn && typeof sIn.total === "number" && sIn.videos) stats = sIn; } catch (e) {}
   if (!stats.days || typeof stats.days !== "object") stats.days = {};
   if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
+  // Round 9934: a day that has not happened has no watching. A device whose clock ran ahead stamps a future day, and the
+  // card read it into some figures and not others - the month and the weekend/weekday split counted it while the week and
+  // the daily average's span did not, so "weekends 1 min/day (1 day)" could describe a Sunday still to come. Dropped once,
+  // here, where the days are read, so no surface can disagree again.
+  (function () { var today9934 = dayKey(new Date()); Object.keys(stats.days).forEach(function (k) { if (k > today9934) { var gone9934 = Math.floor(stats.days[k] || 0); delete stats.days[k]; if (typeof stats.total === "number" && gone9934 > 0) stats.total = Math.max(0, stats.total - gone9934); } }); })();
   function dayKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   // Round 7622 fix: stepping back N days as Date.now() - N * 86400000 walks a 24-hour grid, not
   // calendar days. In a zone that has just changed its clocks the step lands an hour off, and a
