@@ -109,6 +109,14 @@ assert.match(call('land.stale_bundle(["app-1.aaaa111111.js", "index.html"], "app
 assert.equal(call('land.stale_bundle(["app-1.aaaa111111.js"], "app-1.aaaa111111.js")'), '',
   'and nothing is said when the bundle did not move');
 console.log('round8476: the wait is a separate call and a moved bundle is named');
+// The first --resume waited on every 405 and called it "the check is still running", so a pull request that went dirty
+// under it got a minute of waiting and a sentence that was not true. The three states have three answers.
+assert.equal(call('land.resume_plan({"mergeable": False, "mergeable_state": "dirty"}, [])[0]'), 'reapply');
+assert.equal(call('land.resume_plan({"mergeable": None, "mergeable_state": "unknown"}, [])[0]'), 'ask_again');
+assert.equal(call('land.resume_plan({"mergeable": True, "mergeable_state": "unstable"}, [{"name": "Cloudflare Pages", "status": "in_progress"}])[0]'), 'wait');
+assert.equal(call('land.resume_plan({"mergeable": True, "mergeable_state": "clean"}, [])[0]'), 'merge');
+console.log('round8476: resume tells a conflict, an uncomputed state and a running check apart');
+
 
 
 

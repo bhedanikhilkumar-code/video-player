@@ -288,6 +288,25 @@ def stale_bundle(declared_paths, main_bundle):
             'this commit.' % (mine[0], main_bundle))
 
 
+def resume_plan(pr_state, runs):
+    """What a --resume call should do next, from the pull request's own state and its check runs.
+
+    Round 8486: the first version waited for a check on every 405 and then reported "the check is still running"
+    whatever the reason - so a pull request that went dirty in that minute got a sixty second wait and a sentence that
+    was not true, and a state of 'unknown' (what GitHub reports while it recomputes after a push) was read as a wait as
+    well. The three cases are different and each has its own answer: re-apply a conflict, wait for a running check, merge.
+    """
+    state = pr_state.get('mergeable_state')
+    if pr_state.get('mergeable') is None or state in (None, 'unknown'):
+        return ('ask_again', 'GitHub has not finished computing whether this pull request can merge')
+    if state == 'dirty':
+        return ('reapply', 'the pull request conflicts with main, so waiting will not help')
+    name = holding_check(runs)
+    if name:
+        return ('wait', 'the "%s" check is still running' % name)
+    return ('merge', 'nothing is holding it')
+
+
 def resume(pr_number):
     """Finish a landing whose pull request already exists: wait out a pending check, merge, and prove the merge.
 
@@ -299,21 +318,42 @@ def resume(pr_number):
     pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
     sha = pull['head']['sha']
     title = pull.get('title') or ''
-    runs = api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok).get('check_runs', [])
-    name = holding_check(runs)
-    if name:
-        print('land: waiting on the "%s" check; polling up to 60s' % name)
+
+    def runs_now():
+        return api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok).get('check_runs', [])
+
+    verdict, why = resume_plan(pull, runs_now())
+    for _ in range(6):
+        if verdict != 'ask_again':
+            break
+        time.sleep(5)
+        pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
+        verdict, why = resume_plan(pull, runs_now())
+    if verdict == 'ask_again':
+        stop(5, 'PR #%s: %s, and it did not settle in thirty seconds. Nothing was merged; run --resume again.'
+             % (pr_number, why))
+    if verdict == 'reapply':
+        stop(5, 'PR #%s: %s. Re-apply the round onto the new base (a landing with --prep does it) rather than waiting - '
+                'and do not merge this commit.' % (pr_number, why))
+    if verdict == 'wait':
+        print('land: ' + why + '; polling up to 60s')
         for _ in range(12):
             time.sleep(5)
-            if not holding_check(api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok)
-                                 .get('check_runs', [])):
+            if not holding_check(runs_now()):
                 break
+        pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
+        again, why2 = resume_plan(pull, runs_now())
+        if again == 'reapply':
+            stop(5, 'PR #%s: %s. Re-apply the round onto the new base rather than merging this commit.'
+                 % (pr_number, why2))
     try:
         merge = api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pr_number),
                     {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + title}, tok=tok)
     except urllib.error.HTTPError as e:
-        stop(5, 'the merge of PR #%s was refused (http %s) after the wait. It is left in place; run --resume again '
-                'rather than re-landing the round.' % (pr_number, e.code))
+        pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
+        stop(5, 'the merge of PR #%s was refused (http %s) with mergeable=%s mergeable_state=%s. It is left in place; '
+                'run --resume again rather than re-landing the round.'
+             % (pr_number, e.code, pull.get('mergeable'), pull.get('mergeable_state')))
     mc = api('GET', '/repos/%s/commits/%s' % (REPO, merge['sha']), tok=tok)
     parents = [p.get('sha', 'unknown') for p in mc.get('parents', [])] or ['merge has no parents listed']
     if sha not in parents:
