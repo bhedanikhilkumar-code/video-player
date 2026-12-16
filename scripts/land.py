@@ -168,7 +168,8 @@ def verify_merged(root, merge_sha, tests, env):
         subprocess.run(['git', '-C', root, 'worktree', 'remove', '--force', worktree], capture_output=True, text=True)
 
 
-LOCK_REF = 'refs/locks/land'
+LOCK_REF = 'refs/locks/land'  # the name in the POST body
+LOCK_PATH = 'locks/land'          # the same ref in a URL: the API takes it without the refs/ prefix
 LOCK_MAX_AGE = 300  # five minutes: long enough for a prep, a commit and a merge; short enough that a dead lane is not fatal
 
 
@@ -217,7 +218,14 @@ def acquire_lock(tok, lane):
         except urllib.error.HTTPError as e:
             if e.code not in (422, 409):
                 stop(5, 'the landing lock could not be created (http %s)' % e.code)
-            held = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_REF), tok=tok)
+            try:
+                held = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
+            except urllib.error.HTTPError as e2:
+                if e2.code == 404:
+                    # The holder released it between our create and our read. Take it and carry on rather than dying.
+                    print('land: the landing lock was released as this call reached for it, taking it')
+                    continue
+                raise
             info = api('GET', '/repos/%s/git/commits/%s' % (REPO, held['object']['sha']), tok=tok)
             held_at = info['committer']['date']
             try:
@@ -229,7 +237,7 @@ def acquire_lock(tok, lane):
             if lock_stale(held_at) and attempt == 1:
                 print('land: the landing lock is stale (%d s old), breaking it and taking it' % age)
                 try:
-                    api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_REF), tok=tok)
+                    api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
                 except urllib.error.HTTPError:
                     pass
                 continue
@@ -238,8 +246,12 @@ def acquire_lock(tok, lane):
 
 
 def release_lock(tok):
+    """Give the lock back. Round 8499's own landing could not: the URL carried the refs/ prefix that the POST body
+    needs and the URL path must not, so the delete was built with the prefix twice, answered 422, and the lock stayed
+    held. A held lock is not a neutral failure - every other lane's next landing waits on it - so this is fixed in the
+    round that found it rather than queued."""
     try:
-        api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_REF), tok=tok)
+        api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
         print('land: released the landing lock')
     except Exception as e:
         print('land: could not release the landing lock (%s) - it goes stale in five minutes' % e)
