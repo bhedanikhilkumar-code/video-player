@@ -12,14 +12,19 @@ landing at a time.
 Two budgets. Five seconds is the default, and a guard that declares `GUARD-BUDGET: <n> s` in its own source gets that
 instead - the same declaration `land.py` reads, so the sweep and the gate never disagree about what is slow.
 
-Browser guards (`tests/*.browser.cjs`) are listed and not run: they need a browser launch, and a sweep is a source-tree
-check. Say so in the output rather than counting them as passing.
+Browser guards (`tests/*.browser.cjs`) need a browser launch and about twenty seconds each, and there are thousands of them, so
+the sweep runs a deterministic sample instead of all of them (round 8567, from main). Before that they were only counted, and a
+browser guard was therefore enforced on the rounds that happened to name it - the toast pixels, the stall ladder, the keyboard
+reservation and the dock cap all came out of that hole in one night. The sample is ordered by the sha1 of each guard's path, so
+the same tree brings the same guards every night and two nights are comparable; the output prints how many exist, how many ran,
+how the sample was chosen, how many were left and which failed.
 
 usage: python3 scripts/sweep-guards.py [--only SUBSTR] [--budget SECONDS] [--limit N] [--root DIR] [--json] [--quiet]
 exit: 0 every guard that ran passed; 1 one or more are red.
 """
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import os
 import re
@@ -29,6 +34,10 @@ import sys
 import time
 
 DEFAULT_BUDGET = 5.0
+# Round 8567: measured on this box, a browser guard costs 25 s to 69 s, so the sample is sized to fit a nightly and still rotate.
+# Eight at two at a time is roughly three to five minutes; VP_BROWSER_SAMPLE sets a different size for a longer run, and the sweep
+# prints what the sample cost so the size can be argued with rather than guessed at.
+DEFAULT_BROWSER_SAMPLE = int(os.environ.get('VP_BROWSER_SAMPLE', '8'))
 # Round 8535: the declaration only counts at the start of a line, as a comment of its own. Without the anchor a guard
 # that QUOTES a declaration - round8519's fixture writes one inside a string - was measured against the fixture's
 # 0.1 s and reported as slow, which is the sweep lying about the file it is reading.
@@ -92,6 +101,27 @@ def guards(root, only=None, limit=None, after=0):
     return names
 
 
+def browser_guards(root):
+    """Every browser guard in the tree, in a stable order."""
+    tdir = os.path.join(root, 'tests')
+    if not os.path.isdir(tdir):
+        return []
+    return sorted(n for n in os.listdir(tdir) if n.endswith('.browser.cjs'))
+
+
+def sample_by_hash(names, size):
+    """A deterministic sample of guards: the first `size` by the sha1 of each name, then sorted for reading.
+
+    Round 8567, from main. A browser guard needs a browser launch and about twenty seconds, and there are thousands of them, so
+    the nightly cannot run them all; a sample it runs every night is worth more than a full run nobody starts. Ordering by the
+    hash of the path rather than by the filesystem's order or by recency means the same tree brings the same guards, so two nights
+    are comparable and a guard that never appears is a fact about its name rather than about luck.
+    """
+    if size <= 0 or not names:
+        return []
+    return sorted(sorted(names, key=lambda n: hashlib.sha1(n.encode()).hexdigest())[:size])
+
+
 def run_one(root, name, timeout):
     """Run one guard and report what it cost and whether it passed."""
     path = os.path.join(root, 'tests', name)
@@ -137,6 +167,14 @@ def main(argv=None):
     ap.add_argument('--timeout', type=int, default=180, help='kill a guard after this many seconds (default 180)')
     ap.add_argument('--root', default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     help='the tree to sweep (default: the one this script is in)')
+    ap.add_argument('--browser-sample', type=int, default=DEFAULT_BROWSER_SAMPLE,
+                    help='run this many browser guards, chosen by the sha1 of each path (default %d, or VP_BROWSER_SAMPLE); '
+                         '0 runs none' % DEFAULT_BROWSER_SAMPLE)
+    ap.add_argument('--browser-jobs', type=int, default=2,
+                    help='run this many browser guards at once (default 2; a browser launch is heavy)')
+    ap.add_argument('--browser-timeout', type=int, default=120,
+                    help='kill a browser guard after this many seconds (default 120)')
+    ap.add_argument('--no-browser', action='store_true', help='skip the browser sample entirely')
     ap.add_argument('--json', action='store_true', help='machine-readable result')
     ap.add_argument('--quiet', action='store_true', help='only the summary and the red list')
     ap.add_argument('--log', help='append one JSON line per finished guard to this file as it completes, so a call that '
@@ -178,15 +216,42 @@ def main(argv=None):
                 print('sweep: [%d/%d] %s %s %.2fs' % (done, len(names), 'ok  ' if r['ok'] else 'RED ', r['guard'],
                                                      r['seconds']), file=sys.stderr if args.json else sys.stdout)
 
+    # Round 8567: the browser sample runs after the node sweep, on its own small pool, because a browser launch is heavy and
+    # twenty of them at once would measure the box rather than the guards.
+    all_browser = browser_guards(args.root)
+    bsample = [] if args.no_browser else sample_by_hash(all_browser, args.browser_sample)
+    browser_results = []
+    if bsample:
+        if not args.quiet:
+            print('sweep: running %d of %d browser guard(s) - the first %d by sha1 of the path'
+                  % (len(bsample), len(all_browser), len(bsample)), file=sys.stderr if args.json else sys.stdout)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.browser_jobs)) as pool:
+            bfutures = [pool.submit(run_one, args.root, name, args.browser_timeout) for name in bsample]
+            for name, fut in zip(bsample, bfutures):
+                r = fut.result()
+                browser_results.append(r)
+                if not args.quiet:
+                    print('sweep: browser %s %s %.1fs' % ('ok  ' if r['ok'] else 'RED ', r['guard'], r['seconds']),
+                          file=sys.stderr if args.json else sys.stdout)
+    b_red = [r for r in browser_results if not r['ok'] and not r.get('timed_out')]
+    b_timeout = [r for r in browser_results if r.get('timed_out')]
+    browser_numbers = {'browser_exist': len(all_browser), 'browser_ran': len(browser_results),
+                       'browser_sample_rule': 'the first %d by sha1 of the path, so the same tree brings the same guards'
+                                              % args.browser_sample,
+                       'browser_left': max(0, len(all_browser) - len(browser_results)),
+                       'browser_red': b_red, 'browser_timed_out': b_timeout}
+
     timed_out = [r for r in results if r.get('timed_out')]
     red = [r for r in results if not r['ok'] and not r.get('timed_out')]
     slow = [r for r in results if r['ok'] and r['seconds'] > r['budget']]
     ok = [r for r in results if r['ok'] and r['seconds'] <= r['budget']]
 
     if args.json:
-        print(json.dumps({'ran': len(results), 'ok': len(ok), 'red': red, 'slow': slow, 'timed_out': timed_out,
-                          'browser_guards_not_run': browser}, indent=2))
-        return 1 if red else 0
+        payload = {'ran': len(results), 'ok': len(ok), 'red': red, 'slow': slow, 'timed_out': timed_out,
+                   'browser_guards_not_run': browser}
+        payload.update(browser_numbers)
+        print(json.dumps(payload, indent=2))
+        return 1 if (red or b_red) else 0
 
     loads = [r['load'] for r in results if r.get('load') is not None]
     nodes = [r['node_procs'] for r in results if r.get('node_procs') is not None]
@@ -195,9 +260,10 @@ def main(argv=None):
         print('sweep: provenance - jobs %d, load average %.2f to %.2f, %s to %s node processes alive. A time measured '
               'under load is the machine, not the guard.' % (args.jobs, min(loads), max(loads),
                                                              min(nodes) if nodes else '?', max(nodes) if nodes else '?'))
-    if browser:
-        print('sweep: %d browser guard(s) were not run - a sweep is a source-tree check, and a browser launch is a '
-              'separate slot' % browser)
+    # Round 8567: the five numbers main asked for, so a browser guard that rots is visible on a night nobody named it.
+    print('sweep: browser guards - %d exist, %d ran, %d left to the next sweep, %d RED. Sample: %s.'
+          % (len(all_browser), len(browser_results), browser_numbers['browser_left'], len(b_red),
+             browser_numbers['browser_sample_rule'] if not args.no_browser else 'skipped with --no-browser'))
     for r in slow:
         print('sweep: slow  %s %.2fs over a %.1fs budget' % (r['guard'], r['seconds'], r['budget']))
     for r in timed_out:
@@ -205,9 +271,13 @@ def main(argv=None):
               % (r['guard'], r['seconds']))
     for r in red:
         print('sweep: RED   %s exit %d: %s' % (r['guard'], r['code'], r['last_line']))
+    for r in b_red:
+        print('sweep: BROWSER RED %s exit %d: %s' % (r['guard'], r['code'], r['last_line']))
+    for r in b_timeout:
+        print('sweep: BROWSER TIMEOUT %s was still running at %.0fs' % (r['guard'], r['seconds']))
     if red:
         print('sweep: fix a red guard where it belongs - it is rot on main, not a landing\'s to route around')
-    return 1 if red else 0
+    return 1 if (red or b_red) else 0
 
 
 if __name__ == '__main__':
