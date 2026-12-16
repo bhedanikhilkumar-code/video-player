@@ -2677,19 +2677,30 @@
     }
     return dropped9409;
   }
+  /* Round 9418: a row the validator refuses was dropped at load and the list simply showed fewer rows than the
+     device held - from the outside that is indistinguishable from data loss, which is how a fixture with
+     ten-character ids came back as an empty history. The import has counted these rows since round 8223; the load
+     path counts them now, and the boot path says so once in the library's own line, in the same words. */
+  var badLoad9418 = 0;
+  function keepRows9418(a) {
+    var out = [];
+    if (Array.isArray(a)) a.forEach(function (x) { if (validItem(x)) out.push(x); else badLoad9418++; });
+    return out;
+  }
   try {
     var savedLib = JSON.parse(localStorage.getItem(LIB_KEY) || "null");
     if (savedLib) {
-      if (Array.isArray(savedLib.hist)) { lib.hist = savedLib.hist.filter(validItem); histCapNow(); }
-      if (Array.isArray(savedLib.favs)) lib.favs = savedLib.favs.filter(validItem);
-      if (Array.isArray(savedLib.queue)) lib.queue = savedLib.queue.filter(validItem).slice(0, 50);
-      if (Array.isArray(savedLib.later)) lib.later = savedLib.later.filter(validItem).slice(0, 50);
+      if (Array.isArray(savedLib.hist)) { lib.hist = keepRows9418(savedLib.hist); histCapNow(); }
+      if (Array.isArray(savedLib.favs)) lib.favs = keepRows9418(savedLib.favs);
+      if (Array.isArray(savedLib.queue)) lib.queue = keepRows9418(savedLib.queue).slice(0, 50);
+      if (Array.isArray(savedLib.later)) lib.later = keepRows9418(savedLib.later).slice(0, 50);
       // Round 150: restore the queue's place - qcur holds the video id of the row that
       // was current when the app was last open, so the ▶ marker, Next, Previous and
       // auto-next continue from there instead of jumping back to the first video.
       if (typeof savedLib.qcur === "string") { var rq = findIn(lib.queue, savedLib.qcur); if (rq >= 0) { qPos = rq; qPlaceRestored = true; } }
     }
   } catch (e) {}
+  try { window.__vpBadRowsLoad9418 = badLoad9418; } catch (eBad9418) {}
   // Round 7472: two tabs each write the whole library object, and the storage listener further down used to
   // adopt the other tab's lists wholesale once its event arrived - two saves in the same instant still
   // clobbered one side (probed: 5 of 5 rounds lost a queued row). saveLib() now merges this tab's own
@@ -72237,6 +72248,12 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       try { localStorage.setItem("vp-lastrestore.v1", JSON.stringify(lr9413)); } catch (eLr9413) {}
     }
   } catch (e9413) {}
+  // Round 9418: the rows the load dropped, said once here in the library's own line rather than expanding the
+  // card over the page - see keepRows9418.
+  try {
+    var bad9418 = window.__vpBadRowsLoad9418 || 0;
+    if (bad9418 > 0) { var le9418 = document.getElementById("libError"); if (le9418) { le9418.textContent = T("Left out saved rows it could not read: ") + bad9418 + "."; le9418.hidden = false; } }
+  } catch (e9418) {}
   window.__vpMainOk325 = true;
 
   // Round 536 new 1 + new 2: What's new entries for the downloader additions

@@ -37,7 +37,15 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
 
   // 3. one expression, not one per surface
   const src = require('./page-source.cjs')();
-  assert.equal((src.match(/if \(!validItem\(x\)\) n\+\+;/g) || []).length, 1, 'the count is written once');
+  // Round 9418: round 8227 added a second loop inside the same function - the rows inside a playlist are id rows
+  // too - so the literal "once" had rotted into "twice" and this test was red on main for a change that kept the
+  // rule. The rule is that every count of an unreadable row lives in leftOutRows8225, not that the function holds one
+  // loop, so that is what is asserted now.
+  const fnStart8225 = src.indexOf('function leftOutRows8225');
+  const body8225 = src.slice(fnStart8225, src.indexOf('return n;', fnStart8225));
+  const all8225 = (src.match(/if \(!validItem\(x\)\) n\+\+;/g) || []).length;
+  const inFn8225 = (body8225.match(/if \(!validItem\(x\)\) n\+\+;/g) || []).length;
+  assert.ok(all8225 > 0 && all8225 === inFn8225, 'every count of an unreadable row is written inside leftOutRows8225 (' + all8225 + ' of ' + inFn8225 + ')');
   assert.equal((src.match(/badRows8223\+\+|badPre8224\+\+/g) || []).length, 0, 'and no surface counts it again');
   assert.ok(/var badRows8223 = leftOutRows8225\(d\);/.test(src), 'the restore asks for the count');
   assert.ok(/var badPre8224 = leftOutRows8225\(d\);/.test(src), 'and so does the question');
