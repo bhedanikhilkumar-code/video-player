@@ -9,6 +9,7 @@
 // with the stored value. Round 9724 replaced the getter-only assertion this test started with; the getter is
 // still the one source both paths read, and now the player's side is proved by a message rather than by reading
 // that getter.
+const path = require('node:path'); // Round 9453: fixture paths are built from this directory
 const assert = require('node:assert/strict');
 const fake = require('./fake-player-iframe.cjs');
 
@@ -24,7 +25,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
       const t = document.getElementById('trTarget261');
       if (t) { t.value = 'local'; t.dispatchEvent(new Event('change')); }
     });
-    await p.locator('#lpFile').setInputFiles('/tmp/vp2/tests/round9218-thirty-seconds.mp4');
+    await p.locator('#lpFile').setInputFiles(path.resolve(__dirname, 'round9218-thirty-seconds.mp4'));
     await p.waitForFunction(() => {
       const v = document.getElementById('lpVideo');
       return v && v.currentSrc && v.readyState >= 1;

@@ -9,11 +9,14 @@
 // saying it restored the saved position. The second scenario is the control: with the setting off, nothing is
 // recorded, so the first cannot pass on a page that records regardless.
 const assert = require('node:assert/strict');
+const path = require('node:path');
 const fakeMedia = require('./fake-media-url.cjs');
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const URL_ = 'https://media.example.test/clip.mp4';
-  const FIXTURE = '/tmp/vp2/tests/round9218-thirty-seconds.mp4';
+  // Round 9453: this path named one machine's worktree (/tmp/vp2/...), so anywhere else the run died with ENOENT
+  // and read like a broken app. The clip lives in this directory and the path is built from it.
+  const FIXTURE = path.resolve(__dirname, 'round9218-thirty-seconds.mp4');
   const KEY = 'vp-media-progress347.v1';
   const SHELF = 'vp-media-shelf346.v1';
 

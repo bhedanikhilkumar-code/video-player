@@ -13,10 +13,11 @@
 // stored when it is switched on". The effect assertion has its own failing reading from the first attempt: against
 // the non-silent fixture the same measurement gave 3.93 s with the setting on, which fails "the playhead has passed
 // the silent stretch" - so the assertion is not one that only ever passes.
+const path = require('node:path'); // Round 9453: fixture paths are built from this directory
 const assert = require('node:assert/strict');
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
-  const FIXTURE = '/tmp/vp2/tests/round9718-silent-middle.mp4';
+  const FIXTURE = path.resolve(__dirname, 'round9718-silent-middle.mp4');
 
   const openAndPlay = async () => {
     await p.evaluate(() => {

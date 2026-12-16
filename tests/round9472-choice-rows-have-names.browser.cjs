@@ -8,6 +8,7 @@
 //   #wgoalChips   - the weekly goal chips, named by #wgoalLab ("Weekly goal:")
 //   #lpEqPresets  - the equalizer preset chips, under the "Equalizer" heading #lpEqH
 // Because every name is the label element itself, it follows the language for free.
+const path = require('node:path'); // Round 9453: fixture paths are built from this directory
 const assert = require('node:assert/strict');
 
 // The voice pitch row is not in this list: its chips span is already a named group, so naming the row too made a
@@ -20,7 +21,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     await p.evaluate((l) => { const s = JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}'); s.lang = l; s.langPick360 = true; localStorage.setItem('vp-prefs.v1', JSON.stringify(s)); }, lang);
     await p.reload({ waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 });
-    await p.locator('#lpFile').setInputFiles('/tmp/vp2/tests/round9192-dark-frame.mp4');
+    await p.locator('#lpFile').setInputFiles(path.resolve(__dirname, 'round9192-dark-frame.mp4'));
     await p.waitForFunction(() => lpVideo.readyState >= 2);
     await p.waitForTimeout(600);
 
