@@ -3086,6 +3086,22 @@ html body #loadBtn { background-color: #347f6e; }
    already 126 to 264px wide, so height was the only missing dimension; min-height leaves every width alone. */
 label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-height: 44px; }
 </style>
+<style id="w4-narrow-head">
+/* Round 8497 (worker 4): 400% zoom on a 390 px phone leaves a 98 CSS px viewport, and every header control was past the
+   right edge with no scroller up the chain - the brand's 200 px floor, the chips row that refused to shrink, and the
+   skip link wider than the page. The 44 px tap floor stays: a wrapped chip is taller, never narrower. */
+@media (max-width: 200px) {
+  .site-head { padding: 8px; gap: 6px; }
+  html body .site-head > .brand { min-width: 0; }
+  .brand { flex: 1 1 100%; gap: 6px; }
+  .brand h1 { font-size: 0.875rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .brand p { display: none; }
+  .site-head .logo { width: 26px; height: 26px; border-radius: 8px; }
+  .head-actions { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; gap: 4px; }
+  .site-head .chip { flex: 0 1 auto; padding: 6px 8px; font-size: 0.6875rem; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .skip-link { left: 4px; right: 4px; max-width: calc(100vw - 8px); overflow-wrap: anywhere; }
+}
+</style>
 </head>
 
 
