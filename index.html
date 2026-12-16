@@ -2760,6 +2760,18 @@ html.high-contrast #prName262,html.high-contrast #smName262,html.high-contrast #
   #playerDock.is-mini #miniTools { display:none; }
 }
 </style>
+<style id="r9299-no-hover-dim">
+/* Round 9299 (worker 8): #vpToastClose rests at opacity .65 and .wnew-go at .55, and both are brightened only by a hover
+   rule - on a phone, which has no hover, they sit dimmed for their whole life with nothing able to lift them, which reads
+   as unavailable even though the tap works: measured at 390x844 with touch emulation and (hover: none) matching, the
+   close button is 44x44, pointer-events auto, and a finger tap on it dismisses the toast. Seven (hover:none) and
+   (pointer:coarse) blocks already exist in this stylesheet for backdrop filters, tap floors and input sizes; none of them
+   touched an opacity, so this one does. */
+@media (hover: none){
+  #vpToastClose{ opacity:1; }
+  .wnew-go{ opacity:1; }
+}
+</style>
 <style id="r342-mini-time-flow">
 /* The old absolute bottom:62px pill covered play/seek buttons as toolbar rows
    changed. It now has its own flow row, so every control keeps its full hit area. */
