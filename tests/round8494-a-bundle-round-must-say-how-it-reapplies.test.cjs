@@ -31,6 +31,13 @@ assert.match(refused.stdout + refused.stderr, /must pass --prep/, 'and says what
 assert.match(refused.stdout + refused.stderr, /--no-prep/, 'and names the escape: ' + refused.stdout);
 assert.match(refused.stdout + refused.stderr, /Nothing was committed/, 'and says nothing was committed: ' + refused.stdout);
 assert.match(refused.stdout + refused.stderr, /index\.html/, 'and names the file that made it a bundle round: ' + refused.stdout);
+// The refusal carries the rule, not just the demand: a lane that hits it should read the answer rather than guess.
+assert.match(refused.stdout + refused.stderr, /--prep when the round's edit has to be prepared against the fresh tip/,
+  'and says when --prep is the right answer: ' + refused.stdout);
+assert.match(refused.stdout + refused.stderr, /--no-prep only when the landing path re-applies the edit from scratch/,
+  'and when --no-prep is: ' + refused.stdout);
+assert.match(refused.stdout + refused.stderr, /stored patch applied to whatever bundle it finds is neither/,
+  'and names the shape the gate catches: ' + refused.stdout);
 
 // --no-prep is accepted: the run gets past the bundle check and fails later for its own reason, which is the proof
 // that the escape works rather than a refusal that fires whatever the lane passes.
