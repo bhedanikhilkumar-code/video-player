@@ -3060,7 +3060,13 @@
     try { el = document.querySelector(sel); } catch (e) { return; }
     // offsetParent is null for a details element inside a positioned section, so ask the same two questions
     // the jump above asks before it decides a target is on screen.
-    if (!el || (el.offsetParent === null && !(el.getClientRects && el.getClientRects().length))) return;
+    if (!el) return;
+    // Round 9806 (worker 5): when the pick is opening the section that holds the target, the target has no layout box
+    // yet at this instant, and returning here also skipped the waiter at the end of this function - so nothing ever took
+    // focus and the next Tab started from the previous pick's control, 4,519px off screen. Wait for the page instead.
+    if (el.offsetParent === null && !(el.getClientRects && el.getClientRects().length)) {
+      // nothing to do yet: the waiter below takes focus once the page has stopped moving
+    } else {
     // Round 9117: a disabled control cannot take focus, so this handoff silently did nothing and focus fell back to the
     // body - measured on 108 rows in the file-open state, every one of them a control that is off at that moment. The row
     // still takes the person to the right place: when the control cannot hold focus, the nearest container with an id
@@ -3076,6 +3082,7 @@
     }
     if (!/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName) && !el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
     try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
+    }
   
       // Round 9804 (worker 5): a finder row must take you to the control it names, and it did not. Measured at
       // 390x900 from the top of the page: pressing "Volume full button" (feat:#lpVol100Btn) left the control 4,482px
@@ -3103,6 +3110,28 @@
           if (quiet < 3) { setTimeout(wait9804, 100); return; }
           var el = null;
           try { el = document.querySelector(sel9804); } catch (e) { return; }
+          // Round 9806 (worker 5): focus is handed over at pick time, when a section the pick is opening is still
+          // collapsed - so the target has no layout box yet and the handover silently did nothing. Once the page has
+          // stopped moving the target exists, so take focus then if it is still somewhere else.
+          if (el && document.activeElement !== el && !el.contains(document.activeElement)) {
+            if (!/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName) && !el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+            try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
+            // Round 9806 (worker 5): a section row's target is the anchor's hash target, and on this page that is an
+            // empty container (#ctl-speed is a div with height 0), which takes no focus even with a tabindex. Measured:
+            // calling focus() on it leaves activeElement on the body. So when the target cannot hold focus, the nearest
+            // container that can takes it - the same handover the disabled controls got in round 9117.
+            if (document.activeElement !== el) {
+              var up9806 = el.parentElement;
+              while (up9806 && up9806 !== document.body) {
+                if (up9806.id && up9806.offsetHeight > 0) break;
+                up9806 = up9806.parentElement;
+              }
+              if (up9806 && up9806 !== document.body) {
+                if (!up9806.hasAttribute("tabindex")) up9806.setAttribute("tabindex", "-1");
+                try { up9806.focus({ preventScroll: true }); } catch (e) { try { up9806.focus(); } catch (e2) {} }
+              }
+            }
+          }
           if (!el || arrived9804(el)) return;
           try { el.scrollIntoView({ block: "center", behavior: "auto" }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
         })();
@@ -3112,6 +3141,14 @@
     if (!it || !it.key) return null;
     if (it.key.indexOf("feat:") === 0) return it.key.slice(5);
     if (it.key.indexOf("head:") === 0 || it.key.indexOf("cardtitle:") === 0) return "#" + it.key.slice(it.key.indexOf(":") + 1);
+    // Round 9806 (worker 5): a section row had no target at all, so a pick scrolled to the section and left focus on
+    // whatever the last pick focused - measured on "speed" (sec:#ctl-speed), which left focus 4,519px off screen.
+    if (it.key.indexOf("sec:") === 0) {
+      var v9806 = it.key.slice(4), hash9806 = v9806.indexOf("#");
+      if (hash9806 >= 0) v9806 = v9806.slice(hash9806 + 1);
+      if (!v9806) return null;
+      return v9806.charAt(0) === "#" ? v9806 : "#" + v9806;
+    }
     return null;
   }
   function pick(i) {
