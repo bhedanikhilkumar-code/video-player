@@ -118,3 +118,18 @@ The rule: before recording what a page says, read back the state you meant to pu
 word in that language (round 8805 used the search button) - and print them beside the reading. A probe that is silently
 in the wrong language, the wrong theme or the wrong account turns a clean surface into a fake defect, and it is the same
 shape as every other false red in this file: the instrument was never in the state the claim assumes.
+
+## 9. Two ways an instrument double-counts
+
+Round 8807 (w6) pinned a copy claim with an instrumented probe and met both of these; each one makes a passing proof
+worthless without any code being wrong.
+
+**A click can run a handler twice.** The harness's own click retried once, and the handler logged two `execCommand`
+calls for one press. A test that asserted "exactly one attempt" failed on an app that was behaving. Assert what must be
+true of every attempt ("each asked for copy") and what must be true of one ("one of them really returned true"), not a
+count that measures the instrument's retries.
+
+**Arming a probe twice nests the wrapper.** The second arm wrapped the first arm's wrapper, so a single call was logged
+twice and the second half of the test carried the first half's entry - which read exactly like the app lying about a
+copy. Capture the real function once (`window.__realExec = window.__realExec || document.execCommand.bind(document)`) and
+always wrap from that.
