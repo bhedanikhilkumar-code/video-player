@@ -2826,3 +2826,15 @@ Two things the gate taught this round, both worth keeping:
   "Nothing in {list} yet.", with both translation rows.
 - Fragments are also wrong for Hindi word order: "Nothing in " + "Queue" + " yet." reads as the English order, while the
   Hindi sentence puts the list name first. One key with a placeholder lets each language put the name where it belongs.
+
+## Round 9988 - read the bundle name from index.html, never glob the directory
+
+Round 9987 lost ten minutes to its own prep script. The script picked the app-1 file with a glob over the worktree, and a
+stray bundle from an earlier manual relink was still sitting there untracked, so the prep named that file as the round's new
+bundle while index.html pointed at a different one. The patch would have committed a bundle nobody loads and left the real
+one behind.
+
+The rule: the bundle a round carries is the one index.html's own `src="app-1..."` names, both before the edit and after the
+relink - read it out of index.html, do not glob the directory. A directory listing contains every bundle any earlier attempt
+left behind, and a glob's order is the filesystem's, not the page's. After the relink, assert the new name differs from the
+old one before building the module; if it does not, the relink did not run and the round is not ready.
