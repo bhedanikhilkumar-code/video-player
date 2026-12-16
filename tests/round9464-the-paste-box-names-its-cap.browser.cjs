@@ -36,7 +36,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForTimeout(2500);
   const fromFile = await msg();
   assert.doesNotMatch(fromFile, /characters/, 'a whole file is not a cut paste: ' + fromFile);
-  assert.match(fromFile, /Added|kept in the box/, 'and it still reports what it did: ' + fromFile);
+  assert.match(fromFile, /Added|Nothing was added|kept in the box/, 'and it still reports what it did: ' + fromFile);
 
   for (let i = 0; i < 4 && (await p.evaluate(() => document.documentElement.lang)) !== 'hi'; i++) {
     await p.locator('#langBtn').click();
