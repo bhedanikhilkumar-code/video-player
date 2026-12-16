@@ -581,3 +581,18 @@ Open question for this seam, to be read rather than assumed: the corrupt-store n
 vp-activity.v1, vp-vmem.v1, vp-marks.v1, vp-library.v1, vp-lp-pos.v1 - and whether every damage path in those six raises it is
 a per-store read I have not done. A damaged store that says "nothing saved yet" is the worst version of this defect: it tells
 the person their data never existed.
+
+## Round 10055 - the saved moments library counts what it hides
+
+The card says "Every video with saved moments on this device. Tap one to jump to its first moment." and lists forty of them.
+With moments on forty-five videos it drew forty rows and said nothing about the other five, so a sentence that promises
+everything was false by five and the only way to find out was to count the rows. That is the cap reason, which the seam's
+shape put next to empty, filter and damaged: the list is not empty, the sentence is wrong about what it holds.
+
+The cut names itself now, in the app's own terms: "Showing {n} of {m} videos with saved moments.", with its Hindi and
+Gujarati, added where the other sentences for this card live. A list that fits says nothing about a cap.
+
+Test: `tests/round10055-the-saved-moments-library-counts-what-it-hides.browser.cjs` seeds moments on five videos and then on
+forty-five and reads the card's own text: the small list carries no cut line, the large one says "Showing 40 of 45". Red on
+the base at "a list cut at forty says so"; green with the line; with the line's condition mutated to false it goes red again,
+and the mutation was reverted byte-identically.
