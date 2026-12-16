@@ -3190,6 +3190,10 @@
   // counted anywhere, so callers reported them as invalid links or skipped duplicates - or said
   // nothing. They are counted here in queueAddLastFull and every caller names them honestly.
   var queueAddLastSkipped = 0, queueAddLastFull = 0;
+  // Round 9414: seven paths hit the 50-row queue cap with the number of links they left out already in hand, and said
+  // only "Extra links were skipped". The count is named now, in the words the queue's own toasts already use, so a
+  // person who pasted sixty links learns how many are still waiting in the box rather than that some were.
+  function queueLeftOut9414(n) { return n + " " + T("left out - the queue holds 50 videos."); }
   var queueAddLastOk7455 = true;
   function queueAdd(text) {
     var tokens = text.split(/[\s,]+/).filter(Boolean), added = 0, seen = {};
@@ -4482,7 +4486,7 @@
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_1 = saveLib(); renderLib();
     if (okLib7436_1 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
-    if (leftOut) showLibErr(T("The queue holds up to 50 videos. Extra links were skipped."));
+    if (leftOut) showLibErr(queueLeftOut9414(leftOut));
   });
   (window.__relang = window.__relang || []).push(function () { if (laterQueueBtn) { laterQueueBtn.textContent = T("➕ Queue unwatched"); laterQueueBtn.setAttribute("aria-label", T("Add every unwatched Watch-later video to the queue")); } });
   if (laterQueueBtn) laterQueueBtn.setAttribute("aria-label", T("Add every unwatched Watch-later video to the queue"));
@@ -4517,7 +4521,7 @@
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_2 = saveLib(); renderLib();
     if (okLib7436_2 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
-    if (leftOut) showLibErr(T("The queue holds up to 50 videos. Extra links were skipped."));
+    if (leftOut) showLibErr(queueLeftOut9414(leftOut));
   });
   (window.__relang = window.__relang || []).push(function () { if (laterQueueTopBtn) { laterQueueTopBtn.textContent = T("\u2b50 Queue top rated"); laterQueueTopBtn.setAttribute("aria-label", T("Add Watch later videos rated 4 or 5 stars to the queue, best first")); } });
   if (laterQueueTopBtn) { laterQueueTopBtn.textContent = T("\u2b50 Queue top rated"); laterQueueTopBtn.setAttribute("aria-label", T("Add Watch later videos rated 4 or 5 stars to the queue, best first")); }
@@ -4551,7 +4555,7 @@
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_3 = saveLib(); renderLib();
     if (okLib7436_3 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
-    if (leftOut) showLibErr(T("The queue holds up to 50 videos. Extra links were skipped."));
+    if (leftOut) showLibErr(queueLeftOut9414(leftOut));
   });
   (window.__relang = window.__relang || []).push(function () { if (favQueueUnwBtn) { favQueueUnwBtn.textContent = T("➕ Queue unwatched"); favQueueUnwBtn.setAttribute("aria-label", T("Add every unwatched favourite to the queue")); } });
   if (favQueueUnwBtn) favQueueUnwBtn.setAttribute("aria-label", T("Add every unwatched favourite to the queue"));
@@ -4586,7 +4590,7 @@
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_4 = saveLib(); renderLib();
     if (okLib7436_4 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
-    if (leftOut) showLibErr(T("The queue holds up to 50 videos. Extra links were skipped."));
+    if (leftOut) showLibErr(queueLeftOut9414(leftOut));
   });
   function favQueueTopPaint() { if (favQueueTopBtn) { favQueueTopBtn.textContent = T("⭐ Queue top rated"); favQueueTopBtn.setAttribute("aria-label", T("Add favourites rated 4 or 5 stars to the queue, best first")); } }
   (window.__relang = window.__relang || []).push(favQueueTopPaint);
@@ -5372,7 +5376,7 @@
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_5 = saveLib(); renderLib();
     if (okLib7436_5 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
-    if (leftOut) showLibErr(T("The queue holds up to 50 videos. Extra links were skipped."));
+    if (leftOut) showLibErr(queueLeftOut9414(leftOut));
   });
   // Round 9378: the Undo toast is a safety net that ends when the tab does. Clear 214 history rows, reload for any
   // reason, and the app offered nothing back - the reading in round 9377. Each bulk clear now writes one restore point
@@ -5497,7 +5501,7 @@
       if (!iframe) playQueueAt(firstNew);
       // Round 454 fix: the cap note fired on any add that merely LEFT the queue at 50, even when
       // nothing was dropped; it now fires only when links were actually skipped at the cap.
-      if (queueAddLastFull) showLibErr(T("The queue holds up to 50 videos. Extra links were skipped."));
+      if (queueAddLastFull) showLibErr(queueLeftOut9414(queueAddLastFull));
     }
   });
   // Queue as next (round 158): like Add to queue, but the new videos are inserted
@@ -5540,7 +5544,7 @@
     resetShuffle(); queueForceNext465(items.map(function (x) { return x.id; })); var okLib7432_4 = saveLib(); renderLib(); linkInput.value = "";
     if (okLib7432_4 !== false) toast(items.length === 1 ? T("Queued to play next") : items.length + " " + T("videos queued to play next"));
     if (!iframe) playQueueAt(at);
-    if (newIds.length > add.length) showLibErr(T("The queue holds up to 50 videos. Extra links were skipped."));
+    if (newIds.length > add.length) showLibErr(queueLeftOut9414(newIds.length - add.length));
   });
   (window.__relang = window.__relang || []).push(function () { if (queueNextBtn) queueNextBtn.textContent = T("+ Play next"); });
   if (queueNextBtn) queueNextBtn.textContent = T("+ Play next");
