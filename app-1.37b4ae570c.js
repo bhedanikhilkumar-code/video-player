@@ -19098,6 +19098,15 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           if (s[keys9460.pos] !== undefined && n9460(keys9460.pos)) add7650(T("Saved media positions restored: ") + n9460(keys9460.pos) + ".", true);
           if (s[keys9460.coll] !== undefined && n9460(keys9460.coll)) add7650(T("Media collections restored: ") + n9460(keys9460.coll) + ".", true);
         })();
+        /* Round 9467: the backup carries the recent local files and the positions saved for them, and this line named
+           neither - a person who restored two recent files and their positions read "Imported 0 queued, 0 favourites
+           and 0 playlists." over a list that had just come back. Both are named with what landed, and only when the
+           file carried them, so a backup that held neither is not reported as zero. */
+        (function () {
+          var hist9467 = "vp-lphist.v1", pos9467 = "vp-lp-pos.v1";
+          if (s[hist9467] !== undefined && vpTotal8260(hist9467)) add7650(T("Recent local files restored: ") + vpTotal8260(hist9467) + ".", true);
+          if (s[pos9467] !== undefined && vpTotal8260(pos9467)) add7650(T("Saved positions for local files restored: ") + vpTotal8260(pos9467) + ".", true);
+        })();
         // Round 8228: the cap sentence goes into the ledger as well as the line, so a trimmed playlist is still
         // accounted for after the message has been replaced.
         if (capAll8228) add7650(T("Not added because the list holds 50 at most: ") + capAll8228 + ".", true);
@@ -27223,6 +27232,8 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
    "History included: ": ["हिस्ट्री शामिल: ", "હિસ્ટ્રી સામેલ: "],
     "Watch stats included.": ["देखने के आंकड़े शामिल.", "જોવાના આંકડા સામેલ."],
     "Media shelf restored: ": ["मीडिया शेल्फ़ वापस आया: ", "મીડિયા શેલ્ફ પાછું આવ્યું: "],
+    "Recent local files restored: ": ["हाल की लोकल फ़ाइलें वापस आईं: ", "તાજેતરની લોકલ ફાઇલો પાછી આવી: "],
+    "Saved positions for local files restored: ": ["लोकल फ़ाइलों की सेव जगहें वापस आईं: ", "લોકલ ફાઇલોની સાચવેલી જગ્યાઓ પાછી આવી: "],
     "Saved media positions restored: ": ["सेव मीडिया जगहें वापस आईं: ", "સેવ કરેલી મીડિયા જગ્યાઓ પાછી આવી: "],
     "Media collections restored: ": ["मीडिया संग्रह वापस आए: ", "મીડિયા સંગ્રહ પાછા આવ્યા: "],
     "History restored: ": ["हिस्ट्री वापस आई: ", "હિસ્ટ્રી પાછી આવી: "],
