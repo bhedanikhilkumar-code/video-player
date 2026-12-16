@@ -37,17 +37,24 @@ function serve() {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
   const now = Date.now();
+  // Round 8784: the three stamps are built from the faked clock's own local midnight, not from hour offsets on the real
+  // clock. They used to be "now - 17 h" against a clock faked to "now - 8 h", which is 23:24 last night only while the
+  // real clock is before 17:00 - after that the same stamp lands on today and the guard failed every evening.
+  const shift = -8 * H;
+  const fakeNow = new Date(now + shift);
+  const dayStart = new Date(fakeNow.getFullYear(), fakeNow.getMonth(), fakeNow.getDate()).getTime();
+  const MIN = 60e3;
   const lib = {
     queue: [], favs: [],
     later: [
-      { id: 'M7lc1UVf-VE', title: 'LastNight', t: 0, dur: 60, ts: now - 17 * H },
-      { id: 'aqz-KE-bpKQ', title: 'EarlyYesterday', t: 0, dur: 60, ts: now - 38 * H },
-      { id: 'jNQXAC9IVRw', title: 'AheadOfNow', t: 0, dur: 60, ts: now + 22 * H }
+      { id: 'M7lc1UVf-VE', title: 'LastNight', t: 0, dur: 60, ts: dayStart - 36 * MIN },
+      { id: 'aqz-KE-bpKQ', title: 'EarlyYesterday', t: 0, dur: 60, ts: dayStart - 1296 * MIN },
+      { id: 'jNQXAC9IVRw', title: 'AheadOfNow', t: 0, dur: 60, ts: dayStart + 1824 * MIN }
     ],
     hist: [], playlists: []
   };
-  // The clock is faked to 08:24 local, so the row 17 hours back is 23:24 yesterday, the row 38 hours back is 02:24
-  // yesterday, and the row 22 hours ahead is 06:24 tomorrow. Seeding runs on every navigation, so the store is only written when the key is absent.
+  // 23:24 yesterday, 02:24 yesterday and 06:24 tomorrow, wherever on the clock the suite runs. Seeding runs on every
+  // navigation, so the store is only written when the key is absent.
   await ctx.addInitScript(({ lib, offset }) => { try {
     if (!localStorage.getItem('vp-prefs.v1')) localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', lowFxHinted: true }));
     if (!localStorage.getItem('vp-tour.v1')) localStorage.setItem('vp-tour.v1', '1');
@@ -58,7 +65,7 @@ function serve() {
     FD.now = function () { return RD.now() + window.__clockOffset; };
     FD.parse = RD.parse; FD.UTC = RD.UTC; FD.prototype = RD.prototype;
     window.Date = FD;
-  } catch (e) {} }, { lib, offset: -8 * H });
+  } catch (e) {} }, { lib, offset: shift });
 
   const p = await ctx.newPage();
   await p.goto(origin + '/', { waitUntil: 'commit' });
