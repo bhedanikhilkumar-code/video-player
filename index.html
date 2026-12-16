@@ -5531,9 +5531,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // link wins now: the tour stays closed for that visit. The seen flag is not written, so the
   // tour still greets them on a later plain visit, and Replay in Help is untouched.
   var hasVideoLink341 = /[?&](v|url|text|list|playlist|from|to)=/.test(location.search || "");
+  // Round 8789 (w6): the language picker (#lp360, z-index 10010) and this tour (9999) both open on a first visit, and
+  // the picker painted over the tour about a second in - a new person's click on Next landed on the picker and did
+  // nothing. The picker is the first screen now, since it is the language choice, and the tour waits for it to close and
+  // then opens in the language just chosen.
+  function openWhenPickerClear(tries) {
+    var pick = document.getElementById("lp360");
+    if (pick && pick.parentNode && tries < 60) { setTimeout(function () { openWhenPickerClear(tries + 1); }, 800); return; }
+    open();
+  }
   if (!seen && !hasVideoLink341) {
-    if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", function () { setTimeout(open, 700); });
-    else setTimeout(open, 700);
+    if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", function () { setTimeout(function () { openWhenPickerClear(0); }, 700); });
+    else setTimeout(function () { openWhenPickerClear(0); }, 700);
   }
 })();
 </script>
