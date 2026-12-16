@@ -208,6 +208,13 @@ HTML parser, a string built by concatenation, a key passed through `T(variable)`
 candidates; decide liveness by the key the runtime actually looks up, after every parser and unescaper between the file
 and the call.
 
+One step further (round 9700, w2): the key the runtime looks up can also be built at the call. The WAV stereo magnitude card
+paints its nine transition headings with `T(from + ' to ' + to)` over three words, so "Left greater to Right greater" and
+its eight siblings each appear once in the file - their own row - and a literal count calls all nine dead. They are the
+only literal trace of a live feature. Liveness is decided by the key the runtime builds, not by whether the literal
+appears elsewhere: before deleting a row, look for `T(` calls whose argument is not a literal, and for a literal that is
+a prefix or suffix of the row's key next to a `+`.
+
 Beside it, the same round's other mistake: removal is by bracket-matched substring, never by line. One of those rows
 shares a physical line with dozens of others inside a one-line `Object.assign(TR_MSG, {...})` block, so deleting "its
 line" removed the block, and `round373` named the casualty - "Download reversed excerpt WAV" had no row - which is the
