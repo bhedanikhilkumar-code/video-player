@@ -65514,7 +65514,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     function onNow() { return supported && prefs.autoPip539 === true; }
     function arm() {
       if (!supported) return;
-      var want = onNow() && !!(vid.currentSrc || vid.src);
+      // Round 9804 (lane 13): automatic PiP is armed only for a file with a picture. An audio file rejects
+      // requestPictureInPicture, so the OS was handed an action that could only fail silently.
+      var want = onNow() && !!(vid.currentSrc || vid.src) && vid.videoWidth > 0;
       if (want === handlerOn) return;
       handlerOn = want;
       try { navigator.mediaSession.setActionHandler("enterpictureinpicture", want ? onAuto : null); } catch (e1) { supported = false; handlerOn = false; paint(); }

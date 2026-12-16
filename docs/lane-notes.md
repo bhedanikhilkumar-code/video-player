@@ -19,10 +19,11 @@ row to this table; do not append to another lane's file, and do not rewrite what
 | [round-90xx-91xx.md](lane-notes/round-90xx-91xx.md) | 1 | The finder lane: the Search-everything box, its filter, sorting, match highlighting and rows. |
 | [w6.md](lane-notes/w6.md) | 1 | One section from the hang lane. |
 | [w8.md](lane-notes/w8.md) | 2 | Fetching main in this box, and measuring a surface after it has stopped moving. |
+| [w13.md](lane-notes/w13.md) | 1 | Full screen, picture-in-picture and the media session: what the OS is handed, what each surface promises, and the file that had no picture to float. |
 | [round-88xx-89xx.md](lane-notes/round-88xx-89xx.md) | 2 | The core playback lane: the controls, seeking, media loading, and the length reader every surface asks. Rounds whose branches named no lane. |
 | [w4.md](lane-notes/w4.md) | 21 | The player's visual design and accessibility: focus, contrast, tap targets, the sweeps that measure them, the widths where a layout stops holding, what a measuring instrument owes the page, and how a count about the suite can be wrong. |
 | [w17.md](lane-notes/w17.md) | 3 | Long strings and mixed direction: a number inside a sentence (the count-of-a-set audit and the Getting started line that ignored its count), the two sites that still shorten a name by UTF-16 units, and the placeholder audit that came back clean. |
 
-174 sections in all. The split was made by blaming each heading, following it to the merge commit that brought it
+175 sections in all. The split was made by blaming each heading, following it to the merge commit that brought it
 in, and reading the branch name off that pull request - so a section sits in the file its own branch names, not in
 the file its subject suggests. `git log` on any moved section recovers the same answer.
