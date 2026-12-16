@@ -3087,18 +3087,20 @@ html body #loadBtn { background-color: #347f6e; }
 label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-height: 44px; }
 </style>
 <style id="w4-narrow-head">
-/* Round 8497 (worker 4): 400% zoom on a 390 px phone leaves a 98 CSS px viewport, and every header control was past the
-   right edge with no scroller up the chain - the brand's 200 px floor, the chips row that refused to shrink, and the
-   skip link wider than the page. The 44 px tap floor stays: a wrapped chip is taller, never narrower. */
+/* Round 8507 (worker 4): 400% zoom on a 390 px phone leaves a 98 CSS px viewport. Round 8497 kept every control inside
+   it - measured, true - and the header still looked broken to a person: the wordmark wrapped to one character per line
+   down the side of the logo. At this width there is no room for a wordmark at all, so it is hidden from sight and kept
+   in the accessibility tree, where it is the page's only h1; the logo identifies the page. The chips get their own row
+   and each one stays on one line rather than breaking mid-word. */
 @media (max-width: 200px) {
-  .site-head { padding: 8px; gap: 6px; }
+  .site-head { padding: 6px; gap: 4px; }
   html body .site-head > .brand { min-width: 0; }
-  .brand { flex: 1 1 100%; gap: 6px; }
-  .brand h1 { font-size: 0.875rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .brand { flex: 0 0 auto; gap: 6px; }
+  .brand h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .brand p { display: none; }
   .site-head .logo { width: 26px; height: 26px; border-radius: 8px; }
-  .head-actions { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; gap: 4px; }
-  .site-head .chip { flex: 0 1 auto; padding: 6px 8px; font-size: 0.6875rem; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .head-actions { flex: 1 1 100%; min-width: 0; max-width: 100%; flex-wrap: wrap; justify-content: flex-start; gap: 4px; }
+  .site-head .chip { flex: 0 1 auto; min-width: 0; padding: 6px 6px; font-size: 0.6875rem; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .skip-link { left: 4px; right: 4px; max-width: calc(100vw - 8px); overflow-wrap: anywhere; }
 }
 </style>
