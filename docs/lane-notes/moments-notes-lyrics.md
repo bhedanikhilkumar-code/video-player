@@ -236,3 +236,23 @@ and the boot notice then threw and said nothing, which the test caught as an emp
 Test: `tests/round9931-the-notice-names-the-store-in-the-persons-language.browser.cjs` - the moments store in Hindi, the
 library store in Gujarati, and vmem (no word of its own) in Hindi, which must keep its key name. Red on the base at
 "and it does not carry the English store name".
+
+## The count sweep on this seam, measured and clean
+
+The class main asked for after 9931: a count interpolated into a sentence by a code path rather than by a plural rule.
+Measured here rather than argued.
+
+- The clear notices say their count in brackets - "All notes cleared (1)", "सभी नोट्स मिटाए (1)", "બધી નોંધો સાફ થઈ (1)" -
+  at 1 and at 5 in all three languages. That shape is round 9382's decision (put the verb first so the count needs no
+  agreement), so one note reading "(1)" is deliberate, not a miss.
+- `scripts/plural-sweep.py` lists five placeholder candidates in this seam. Each one answers "can the count be one?" with
+  no: "Notes imported: {n}" and "Notes/Moments/Lyrics: {n} videos on this device, {m} of them from the backup" only
+  appear when the device holds MORE than the backup brought, so n is at least 2, and "Not added because the notes list
+  is full at {n}" carries the cap, which is never 1.
+- The zero state speaks in each language's own words: "No saved lyrics yet. Paste a song's words in the Lyrics card
+  first." / "अभी कोई लिरिक्स सेव नहीं. ..." / "હજી કોઈ લિરિક્સ સાચવેલી નથી. ...", and both boxes say "Load a video first,
+  then ..." in their own language.
+
+The other 68 placeholder candidates the sweep lists are other lanes' surfaces (the queue's "Added {n} videos", the
+calendar's "{n} videos this day", the player's "{n} seconds"); they are named here so this seam's clean reading is not
+mistaken for the whole sweep being clean.
