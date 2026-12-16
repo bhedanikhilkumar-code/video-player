@@ -2969,3 +2969,19 @@ Widening the window then exposed the two sites that really were unguarded, which
 
 After the change: 379 save sites, 172 guarded, 0 unguarded, 5 classified reasons. The floor stays 167 and is now met with
 headroom, so the number did not move - the two claims did.
+
+## Round 9995 - the sentence guard read the sentence by its whole wording
+
+`tests/round9536-the-sentence-quotes-the-label-you-see` was red on "the sentence row is in the translation table". The label
+had not moved: both `#lpSubBtn` rows still read "Load .srt / .vtt / .ass / .ssa / .lrc file" and its Hindi and Gujarati
+counterparts, and the sentence still quoted each of them. What moved was the sentence's tail - round 8826 reworded "row above
+takes it up to 2 MB" to "row takes it up to 2 MB", because the line is not always drawn above the row - and this guard found
+its sentence by its whole wording, so a rewording that left the invariant intact read as a failure.
+
+The guard now reads the sentence by what it is about: a row that opens with the button's own quoted words and mentions the 2 MB
+limit. Its tail may be reworded freely; the quoted label inside it may not drift from the button. That is the property the
+round was written for, and it is now the property it tests.
+
+Checked that the guard still bites: with the Gujarati sentence's quoted label altered in memory, it fails with "the Gujarati
+sentence quotes the Gujarati button", naming the drifted sentence. A guard for this class that cannot fail would be worse than
+no guard at all.
