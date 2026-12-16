@@ -42,6 +42,7 @@ import base64
 import concurrent.futures
 import datetime
 import glob
+import hashlib
 import json
 import os
 import re
@@ -494,7 +495,68 @@ def run_guard(path, root, seconds, env=None):
         return None, round(time.time() - started, 1)
 
 
-def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6):
+# Round 8556, from main: a file that many guards read cannot select all of them. 1,699 guards name tests/page-source.cjs,
+# and the guard stage could not finish inside a lane's 118 s wall, so round 8552 landed with --no-guards - "cannot finish, so
+# run with the guards off" is the shape that ends with the guards off permanently. A landing now runs a deterministic sample and
+# says what it left; the nightly runs the rest.
+GUARD_SAMPLE = int(os.environ.get('VP_GUARD_SAMPLE', '24'))
+
+
+def names_the_file(guard_rel, touched):
+    """Whether a guard's own file name mentions the file it watches.
+
+    Round 8556, from main: a guard that names the thing it watches should never be sampled away from its own subject. The match
+    is on the stem of the touched file - `tests/page-source.cjs` gives `page-source`, and any word of four letters or more in it
+    counts, so `page` and `source` both match. Crude on purpose: a name that says what it watches is the cheapest evidence there
+    is, and this only decides what runs first, never what passes.
+    """
+    stem = os.path.splitext(os.path.basename(touched))[0].lower()
+    base = os.path.basename(guard_rel).lower()
+    if stem and stem in base:
+        return True
+    return any(len(w) >= 4 and w in base for w in re.split(r'[-_.]', stem))
+
+
+def sample_guards(candidates, touched=(), limit=None):
+    """(chosen, matched, sampled, left) for the guards that name a touched file, when there are more than a landing can run.
+
+    Round 8556. Two questions a lane has, answered together: did anything that watches this exact thing break, and did the change
+    break something else. So every guard whose name mentions the file runs first and is never sampled away, and the rest is
+    filled up to the limit by the sha1 of each guard's own path - deterministic, so the same file always brings the same sample
+    and two landings on the same file prove the same things. A random sample would make the record incomparable between landings.
+    """
+    limit = GUARD_SAMPLE if limit is None else limit
+    if len(candidates) <= limit:
+        return list(candidates), list(candidates), [], []
+    matched = [c for c in candidates if any(names_the_file(c[1], t) for t in touched)]
+    rest = [c for c in candidates if c not in matched]
+    room = max(0, limit - len(matched))
+    ordered = sorted(rest, key=lambda c: hashlib.sha1(c[1].encode('utf-8')).hexdigest())
+    sampled = ordered[:room]
+    left = [c[1] for c in ordered[room:]]
+    return matched + sampled, matched, sampled, left
+
+
+def sample_sentence(report):
+    """What a landing says when it ran a sample of the guards that name a touched file.
+
+    Round 8556: it prints all of it - how many named the file, how many of those were name-matched, how many came from the hash
+    sample, the sample's total, and how many were left to the nightly - because the combination is what tells a lane whether the
+    thing that watches this file ran, and a bare total would not.
+    """
+    if not report or not report.get('named'):
+        return None
+    named, matched = report['named'], report.get('matched', 0)
+    sampled, ran, left = report.get('sampled', 0), len(report.get('ran') or []), report.get('left', 0)
+    if not left:
+        return None
+    return ('land: %d guard(s) name a file this landing touches - too many to run here, so %d ran: %d whose own name mentions '
+            'the file (never sampled away), %d from a sample ordered by the sha1 of each guard\'s path (the same file always '
+            'brings the same sample), %d in all, %d left to the nightly sweep'
+            % (named, ran, matched, sampled, ran, left))
+
+
+def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, report=None):
     """The node guards that name a file this landing touches, run inside a time budget.
 
     Round 8508. Six of the 36 node guards that name index.html were red on main tonight and nothing ran them: the gate
@@ -523,6 +585,11 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6):
         if not any(name in src for name in touched):
             continue
         candidates.append((path, rel, src))
+    chosen, matched, sampled, left = sample_guards(candidates, touched)
+    if report is not None:
+        report.update({'named': len(candidates), 'cap': GUARD_SAMPLE, 'matched': len(matched), 'sampled': len(sampled),
+                       'ran': [c[1] for c in chosen], 'left': len(left)})
+    candidates = chosen
     if runner is not None:
         for path, rel, src in candidates:
             try:
@@ -1304,9 +1371,13 @@ def main():
     if args.no_guards:
         print(no_guards_sentence())
     else:
-        ran, skipped, failed = guards_naming(root, list(args.files) + list(args.delete), env=env)
+        sample = {}
+        ran, skipped, failed = guards_naming(root, list(args.files) + list(args.delete), env=env, report=sample)
         print('land: %d guard(s) name a file this landing touches - %d passed, %d over the 5 s budget, %d failed'
               % (len(ran) + len(skipped) + len(failed), len(ran), len(skipped), len(failed)))
+        said = sample_sentence(sample)
+        if said:
+            print(said)
         for rel, took in skipped:
             # Round 8533: a skip is a hole, and a hole has to be visible - the name and the time it ran, so a lane sees
             # exactly which check did not run on its own landing rather than a count it has to go and look up.
