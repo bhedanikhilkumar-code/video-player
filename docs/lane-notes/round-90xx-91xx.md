@@ -2395,3 +2395,25 @@ What a press sweep cannot settle on this page, named with the state each needs r
 A guard over the whole sheet is therefore not worth building in a lane: its exemption list would be longer than its
 assertions, and a guard that mostly exempts has stopped being a guard. The narrow guard that is on main - the C sentence
 from round 9940 - is the part that was worth pinning.
+## Round 9942 - the keys the sweep called unmeasurable, given their states
+
+Round 9941 named five keys as unmeasured with the state each needed. Four of them are measured now, and all four work:
+
+- `Y`, own subtitles: loaded a subtitle file through the app's own `#lpSubFile`, then pressed Y twice. The visible chip
+  `#lpSubOff` goes "Subtitles: on" -> "Subtitles: off" -> "Subtitles: on" and its aria-pressed flips with it. The hidden
+  `#subOff314` does not move, which is why a sweep watching that one chip saw nothing.
+- `|`: the pipe key clicks the subtitle file input. Counted a click on `#lpSubFile` itself: one per press.
+- `:`: the colon key clicks the file picker. Counted a click on `#lpFile`: one per press.
+- `R`, "loop on / off": with a local file open it toggles the file's own loop - `#lpLoopFileBtn` goes aria-pressed false ->
+  true -> false and `lpVideo.loop` follows. It does not touch `#lpRepeatBtn` (the queue's repeat-all) or a link's loop, and
+  neither of those exists with a local file open, so that is the right surface for the key.
+
+Two instrument notes worth keeping, both the same shape as the earlier ones:
+
+- A note lasts 1200ms. Reading the note 350ms after the second press shows the first press's words, so R looked like it
+  said "Repeat file: on" while turning the loop off. Measured again with 1600ms between presses, the state is the proof
+  and the words are gone by then. Watch the state, not the note, when two presses follow each other.
+- A chip can be present, labelled and hidden at the same time: `#subOff314` reads "Own subtitles: on" while hidden, and
+  the chip a person actually sees for that state is `#lpSubOff`. Watching the first one made Y look dead.
+
+Still named and not measured: `Home` / `End` and the frame-step keys, which need a fixture longer than three seconds.
