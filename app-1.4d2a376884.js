@@ -3706,7 +3706,7 @@
       else if (idx < qAfter) qAfter--; else if (idx === qAfter) qAfter = -1;
       var okLib7435_1 = saveLib(); renderLib();
       if (okLib7435_1 !== false) toastUndo(T("Removed from queue"), function () { lib.queue = snapQ; qPos = snapP; qAfter = snapA; saveLib(); renderLib(); focusRow9009(queueList, findIn(lib.queue, item.id)); }, T("Queue restored"));
-    }, function (item, idx) { playQueueAt(idx); }, [{ label: "\uD83D\uDCCC", aria: function (item) { return item.pin ? T("Pinned - clean-up chips keep it") : T("Pin in the queue"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinQueue297(item.id); } }, { label: T("Play next"), fn: function (item) { queuePlayNext(item); } }, favRowAction()], "queue", [
+    }, function (item, idx) { playQueueAt(idx); }, [{ label: "\uD83D\uDD12", aria: function (item) { return item.pin ? T("Locked - clean-up chips keep it") : T("Lock in the queue"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinQueue297(item.id); } }, { label: T("Play next"), fn: function (item) { queuePlayNext(item); } }, favRowAction()], "queue", [
       { label: T("Paste a link"), fn: function () { var lb = $("pasteLinkBtn"); if (lb) lb.click(); var li2 = $("link"); if (li2) li2.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); var inp = $("linkInput"); if (inp) setTimeout(function () { inp.focus(); }, 350); } },
       { label: T("Import playlist"), fn: function () { var pb = $("plImportBtn"); if (pb) pb.click(); } }
     ]);
@@ -49513,10 +49513,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Hindi and Gujarati text in the main closure; What's new and feature finder included.
   Object.assign(TR_MSG, {
     "Pin queue rows": ["\u0915\u0924\u093e\u0930 \u092a\u0902\u0915\u094d\u0924\u093f\u092f\u093e\u0901 \u092a\u093f\u0928 \u0915\u0930\u0947\u0902", "\u0a95\u0aa4\u0abe\u0ab0 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf\u0a93 \u0aaa\u0abf\u0aa8 \u0a95\u0ab0\u0acb"],
-    "Pin in the queue": ["\u0915\u0924\u093e\u0930 \u092e\u0947\u0902 \u092a\u093f\u0928 \u0915\u0930\u0947\u0902", "\u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82 \u0aaa\u0abf\u0aa8 \u0a95\u0ab0\u0acb"],
-    "Pinned - clean-up chips keep it": ["\u092a\u093f\u0928 \u0915\u093f\u092f\u093e - \u0938\u092b\u093c\u093e\u0908 \u091a\u093f\u092a\u094d\u0938 \u0907\u0938\u0947 \u0930\u0916\u0924\u0940 \u0939\u0948\u0902", "\u0aaa\u0abf\u0aa8 \u0a95\u0ab0\u0ac7\u0ab2\u0ac1\u0a82 - \u0ab8\u0aab\u0abe\u0a88 \u0a9a\u0abf\u0aaa\u0acd\u0ab8 \u0aa4\u0ac7\u0aa8\u0ac7 \u0ab0\u0abe\u0a96\u0ac7"],
-    "Pinned in the queue - clean-up chips keep it.": ["\u0915\u0924\u093e\u0930 \u092e\u0947\u0902 \u092a\u093f\u0928 \u0915\u093f\u092f\u093e - \u0938\u092b\u093c\u093e\u0908 \u091a\u093f\u092a\u094d\u0938 \u0907\u0938\u0947 \u0930\u0916\u0924\u0940 \u0939\u0948\u0902.", "\u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82 \u0aaa\u0abf\u0aa8 \u0a95\u0ab0\u0acd\u0aaf\u0ac1\u0a82 - \u0ab8\u0aab\u0abe\u0a88 \u0a9a\u0abf\u0aaa\u0acd\u0ab8 \u0aa4\u0ac7\u0aa8\u0ac7 \u0ab0\u0abe\u0a96\u0ac7."],
-    "Unpinned.": ["\u092a\u093f\u0928 \u0939\u091f\u093e\u0908.", "\u0aaa\u0abf\u0aa8 \u0ab9\u0a9f\u0abe\u0ab5\u0ac0."],
+    "Lock in the queue": ["\u0915\u0924\u093e\u0930 \u092e\u0947\u0902 \u0932\u0949\u0915 \u0915\u0930\u0947\u0902", "\u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82 \u0ab2\u0ac9\u0a95 \u0a95\u0ab0\u0acb"],
+    "Locked - clean-up chips keep it": ["\u0932\u0949\u0915 - \u0938\u092b\u093c\u093e\u0908 \u091a\u093f\u092a\u094d\u0938 \u0907\u0938\u0947 \u0930\u0916\u0924\u0947 \u0939\u0948\u0902", "\u0ab2\u0ac9\u0a95 - \u0ab8\u0aab\u0abe\u0a88 \u0a9a\u0abf\u0aaa\u0acd\u0ab8 \u0aa4\u0ac7\u0aa8\u0ac7 \u0ab0\u0abe\u0a96\u0ac7 \u0a9b\u0ac7"],
+    "Locked in the queue - clean-up chips keep it.": ["\u0915\u0924\u093e\u0930 \u092e\u0947\u0902 \u0932\u0949\u0915 \u0915\u093f\u092f\u093e - \u0938\u092b\u093c\u093e\u0908 \u091a\u093f\u092a\u094d\u0938 \u0907\u0938\u0947 \u0930\u0916\u0924\u0947 \u0939\u0948\u0902.", "\u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82 \u0ab2\u0ac9\u0a95 \u0a95\u0ab0\u0acd\u0aaf\u0ac1\u0a82 - \u0ab8\u0aab\u0abe\u0a88 \u0a9a\u0abf\u0aaa\u0acd\u0ab8 \u0aa4\u0ac7\u0aa8\u0ac7 \u0ab0\u0abe\u0a96\u0ac7 \u0a9b\u0ac7."],
+    "Unlocked.": ["\u0905\u0928\u0932\u0949\u0915 \u0915\u093f\u092f\u093e.", "\u0a85\u0aa8\u0ab2\u0ac9\u0a95 \u0a95\u0ab0\u0acd\u0aaf\u0ac1\u0a82."],
     "Only pinned videos upcoming - pinned rows stay.": ["\u0906\u0917\u0947 \u0938\u093f\u0930\u094d\u092b\u093c \u092a\u093f\u0928 \u0915\u093f\u090f \u0935\u0940\u0921\u093f\u092f\u094b \u0939\u0948\u0902 - \u092a\u093f\u0928 \u092a\u0902\u0915\u094d\u0924\u093f\u092f\u093e\u0901 \u0930\u0939\u0924\u0940 \u0939\u0948\u0902.", "\u0a86\u0a97\u0ab3 \u0aab\u0a95\u0acd\u0aa4 \u0aaa\u0abf\u0aa8 \u0a95\u0ab0\u0ac7\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb - \u0aaa\u0abf\u0aa8 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf\u0a93 \u0ab0\u0ab9\u0ac7."],
     "Only pinned videos past the kept ten - pinned rows stay.": ["\u0930\u0916\u0947 \u0917\u090f \u0926\u0938 \u0915\u0947 \u0906\u0917\u0947 \u0938\u093f\u0930\u094d\u092b\u093c \u092a\u093f\u0928 \u0915\u093f\u090f \u0935\u0940\u0921\u093f\u092f\u094b \u0939\u0948\u0902 - \u092a\u093f\u0928 \u092a\u0902\u0915\u094d\u0924\u093f\u092f\u093e\u0901 \u0930\u0939\u0924\u0940 \u0939\u0948\u0902.", "\u0ab0\u0abe\u0a96\u0ac7\u0ab2\u0abe \u0aa6\u0ab8 \u0aaa\u0abe\u0a9b\u0ac0 \u0aab\u0a95\u0acd\u0aa4 \u0aaa\u0abf\u0aa8 \u0a95\u0ab0\u0ac7\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb - \u0aaa\u0abf\u0aa8 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf\u0a93 \u0ab0\u0ab9\u0ac7."]
   });
@@ -49524,7 +49524,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var i = findIn(lib.queue, id); if (i < 0) return;
     if (lib.queue[i].pin) delete lib.queue[i].pin; else lib.queue[i].pin = true;
     var okLib7432_8 = saveLib(); renderLib();
-    if (okLib7432_8 !== false) toast(lib.queue[i].pin ? T("Pinned in the queue - clean-up chips keep it.") : T("Unpinned."));
+    if (okLib7432_8 !== false) toast(lib.queue[i].pin ? T("Locked in the queue - clean-up chips keep it.") : T("Unlocked."));
   }
   // Video card (round 298 new 5): the moment card shares one saved second, but telling a
   // friend about the video itself - the song, the lecture, the recipe - had no picture,

@@ -1753,3 +1753,28 @@ Test: `tests/round9228-the-queue-pin-protects-a-row-and-does-not-reorder-playbac
 
 Not covered: the other clean-up chips (Drop watched, Drop Shorts, the 50-cap trim) - only Keep next 10 was driven here,
 and they share the same `x.pin` guard in the source; and touch, since the drag-free part of this round needed none.
+
+## 9229. The queue's protection gets its own glyph, and the pin stays for "floats to the top"
+
+9228 measured that the queue's 📌 protects a row from the clean-up chips, while the same 📌 on a favourite or a Watch
+later row floats it to the top. One emoji, two meanings, and only one of them written where a sighted person reads it.
+The owner's call: the queue keeps its own glyph - a lock - and the pin stays for priority.
+
+- The queue row's action label goes from `\uD83D\uDCCC` to `\uD83D\uDD12` (🔒). The app already draws 🔒 and 🔓 in
+  several places, so this uses the lock it already has rather than inventing a visual language.
+- The words move with it, in all three languages: "Pin in the queue" -> "Lock in the queue", "Pinned - clean-up chips
+  keep it" -> "Locked - clean-up chips keep it", and the toast "Pinned in the queue - clean-up chips keep it." ->
+  "Locked in the queue - clean-up chips keep it.", "Unpinned." -> "Unlocked.". The Hindi and Gujarati entries are
+  rewritten in place, not left as the old sentences behind a new English key.
+- The bundle is relinked (`app-1.e211f136cb.js` -> `app-1.4d2a376884.js`) and the old file deleted in the same commit,
+  because those URLs are immutable for a year.
+
+`tests/round9229-the-queue-lock-and-the-favourite-pin-do-not-share-a-glyph.browser.cjs` is the part a later round could
+quietly undo: the queue chip and the favourite chip must not render the same icon again. It reads both glyphs off the
+rows (🔒 with "Lock in the queue: Alpha" against 📌 with "Pin: Alpha"), requires them to differ, requires the tap to set
+`pin: true` and `aria-pressed="true"`, and reads the locked sentence out of the bundle in English, Hindi and Gujarati -
+decoding the two escaped values and checking each is really in its own script.
+
+Not covered, and named: the queue's own filter wording still says "Only pinned videos upcoming - pinned rows stay." That
+is the same meaning under the old word, and it is a string to move in a later round if the owner wants the queue to stop
+saying "pin" altogether.
