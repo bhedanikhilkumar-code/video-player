@@ -24736,7 +24736,17 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     b.addEventListener("click", function () {
       var vid = curId, snap = (vid && marks[vid]) ? marks[vid].map(function (m) { return { t: m.t, name: m.name }; }) : [];
       if (!snap.length) { window.toastFail9064(T("No moments to clear for this video.")); return; }
-      delete marks[vid]; marksSave(); renderMarks();
+      delete marks[vid];
+      var okClear9816 = marksSave();
+      // Round 9816: the clear said "Moments cleared" over a write the device refused - the list emptied, the store kept
+      // the moments, and the next reload brought them back under that note. The clear reads its write: a refusal puts
+      // the moments back, offers no Undo for a clear that did not happen, and names the refusal.
+      if (okClear9816 === false) {
+        marks[vid] = snap; renderMarks();
+        window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
+        return;
+      }
+      renderMarks();
       toastUndo(T("Moments cleared") + " (" + snap.length + ")", function () {
         marks[vid] = snap; marksSave(); if (curId === vid) renderMarks();
       }, T("Moments restored"));

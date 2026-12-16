@@ -105,3 +105,19 @@ write the refused deletion over the first note".
 
 Read on the way, worth knowing before the next sweep of this seam: the Clear button's own path is already safe because
 of 9813, so a test that uses Clear proves nothing about the other paths - the box is the surface, not the button.
+
+## Round 9816: the moment list claims a clear only when the device took it
+
+Same shape as 9813, one card along: the Clear moments chip deleted this video's moments, saved, and said "Moments
+cleared (n)" with an Undo without reading what `marksSave()` answered - though that helper has reported a refused write
+since round 7427 and every other moment writer reads it. Measured on the base: with vp-marks.v1 refusing, the toast read
+"Moments cleared (2)" while the store still held both moments and the list emptied on screen.
+
+The clear now reads its write: a refusal puts the moments back, offers no Undo, and says the round-9445 sentence. Test:
+`tests/round9816-moments-cleared-reads-its-write.browser.cjs`, red on the base at "a refused clear is not called
+cleared: Moments cleared (2)".
+
+Measured and already true, so nothing was changed: the Clear-all notes chip no longer says the short refusal sentence -
+round 9445's unification reached it before this lane got there. Its test was written red-first anyway
+(`tests/round9816-the-clear-all-chip-says-the-one-sentence.browser.cjs`) and passes on the base, which is the record
+that the leftover was already closed.
