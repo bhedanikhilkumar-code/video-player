@@ -17350,8 +17350,11 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           if (lib.queue.length >= 50) { full7401++; return; }
           lib.queue.push({ id: x.id, title: x.title }); n++;
         });
-        saveLib(); renderLib();
-        plSay((n ? T("Added ") + n + " " + (n === 1 ? T("video") : T("videos")) + T(" to the queue.") : T("Those videos are already in the queue (or the queue is full at 50)."))
+        // Round 9829 (playlists lane): saveLib() puts every list back to what the store holds when it refuses the write
+        // (round 8773) and says one sentence for it, so this chip was claiming videos in a queue the device had refused
+        // and the app had already emptied again. It reads the save now, like the chips that write the playlist store.
+        var okQ9829 = saveLib(); renderLib();
+        if (okQ9829 !== false) plSay((n ? T("Added ") + n + " " + (n === 1 ? T("video") : T("videos")) + T(" to the queue.") : T("Those videos are already in the queue (or the queue is full at 50)."))
           + (full7401 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7401) : ""));
       });
       // Queue a playlist's unwatched (round 326 new 1): Play unwatched starts the list over
@@ -17429,7 +17432,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         });
         if (!nWL) { plSay(dupWL ? T("Those videos are already in Watch later (or the list is full at 50).") : T("Watch later is full at 50 videos.")); return; }
         var okLib7442_10 = saveLib(); renderLib();
-        plSay(T("Parked in Watch later:") + " " + nWL + " (" + pl.name + ")." + (fullWL ? " " + fullWL + " " + T("left out - Watch later is full at 50.") : ""));
+        if (okLib7442_10 !== false) plSay(T("Parked in Watch later:") + " " + nWL + " (" + pl.name + ")." + (fullWL ? " " + fullWL + " " + T("left out - Watch later is full at 50.") : ""));
         if (okLib7442_10 !== false) toastUndo(T("Parked in Watch later:") + " " + nWL, function () { lib.later = snapWL; saveLib(); renderLib(); }, T("Watch later list restored"));
       });
       btn(T("Queue playlist next"), "", function () { plQueueNext202(pl); });
