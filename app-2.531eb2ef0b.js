@@ -75,7 +75,8 @@
     h.forEach(function (it) {
       var li = document.createElement("li"), b = document.createElement("button");
       b.className = "chip"; b.type = "button"; b.style.textAlign = "left";
-      b.textContent = (it.kind === "mp3" ? "MP3 - " : it.kind === "audio" ? T("Audio - ") : T("Video - ")) + (it.title || it.url); /* Round 8211: the downloader writes a third kind - the "Audio file (no conversion)" button saves kind "audio" - and the queue card already names it. This card called every audio download a video. */
+      b.textContent = (it.kind === "mp3" ? "MP3 - " : it.kind === "audio" ? T("Audio - ") : T("Video - "));
+      var hNm8878 = document.createElement("bdi"); hNm8878.dir = "auto"; hNm8878.textContent = it.title || it.url; b.appendChild(hNm8878); /* Round 8211: the downloader writes a third kind - the "Audio file (no conversion)" button saves kind "audio" - and the queue card already names it. This card called every audio download a video. */
       b.title = it.url; b.addEventListener("click", function () { urlIn.value = it.url; infoBtn.click(); });
       li.appendChild(b); histEl.appendChild(li);
     });
@@ -465,7 +466,9 @@
     qWrap.hidden = !Q.length; qEl.innerHTML = "";
     Q.forEach(function (it) {
       var li = document.createElement("li"); li.className = "dl-q-item";
-      var l = document.createElement("span"); l.className = "l"; l.textContent = (it.body.kind === "mp3" ? "MP3 " + (it.body.quality || "192") + "k - " : it.body.kind === "audio" ? T("Audio - ") : T("Video - ")) + (it.title || hostOf(it.body.url));
+      var l = document.createElement("span"); l.className = "l";
+      l.textContent = (it.body.kind === "mp3" ? "MP3 " + (it.body.quality || "192") + "k - " : it.body.kind === "audio" ? T("Audio - ") : T("Video - "));
+      var qNm8878 = document.createElement("bdi"); qNm8878.dir = "auto"; qNm8878.textContent = it.title || hostOf(it.body.url); l.appendChild(qNm8878);
       var st = document.createElement("span"); st.className = "st";
       if (it.status === "waiting") st.textContent = T("Waiting");
       else if (it.status === "running") st.textContent = T("Downloading ") + (it.progress || 0) + "%";
