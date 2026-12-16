@@ -38982,6 +38982,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "{n} h ago": ["{n} घंटे पहले", "{n} કલાક પહેલાં"],
     "Nothing logged yet - changes to your queue, Watch later and Favourites show up here.": ["अभी कुछ दर्ज नहीं - कतार, बाद में देखें और पसंदीदा के बदलाव यहां दिखेंगे.", "હજી કંઈ નોંધાયું નથી - કતાર, પછી જુઓ અને મનપસંદના ફેરફાર અહીં દેખાશે."],
     "Clear log": ["लॉग साफ़ करें", "લોગ સાફ કરો"],
+    /* Round 9435: the log holds up to 100 changes and the card drew only the newest 30 with nothing said, so a person
+       looking for an older change saw a list that ended as if that were all there was. */
+    "Showing the newest 30 - {n} older entries are not shown.": ["सबसे नए 30 दिख रहे हैं - {n} पुरानी प्रविष्टियाँ नहीं दिख रही हैं.", "સૌથી નવા 30 દેખાય છે - {n} જૂની નોંધ દેખાતી નથી."],
+    "Showing the newest 30 - 1 older entry is not shown.": ["सबसे नए 30 दिख रहे हैं - 1 पुरानी प्रविष्टि नहीं दिख रही है.", "સૌથી નવા 30 દેખાય છે - 1 જૂની નોંધ દેખાતી નથી."],
     "Activity log cleared": ["गतिविधि लॉग साफ़ हुआ", "પ્રવૃત્તિ લોગ સાફ થયો"],
     "Activity log restored": ["गतिविधि लॉग वापस आया", "પ્રવૃત્તિ લોગ પાછો આવ્યો"]
   });
@@ -39022,7 +39026,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (changed) { if (log.length > MAXN) log.length = MAXN; persist(); if (card && card.open) paint(); }
       return r;
     };
-    card = mkCard("activityCard", "weeklyCard", '<div class="row" id="alChips" role="group"></div><ul class="lib-list" id="alList" style="list-style:none;padding:0;margin:6px 0"></ul><p class="hint" id="alEmpty"></p><p><button type="button" class="chip" id="alClear"></button></p>'); if (!card) return;
+    card = mkCard("activityCard", "weeklyCard", '<div class="row" id="alChips" role="group"></div><ul class="lib-list" id="alList" style="list-style:none;padding:0;margin:6px 0"></ul><p class="hint" role="status" id="alMore9435"></p><p class="hint" id="alEmpty"></p><p><button type="button" class="chip" id="alClear"></button></p>'); if (!card) return;
     var filt = "all";
     function ago(t) {
       var m = Math.floor((Date.now() - t) / 60000);
@@ -39041,7 +39045,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var b = document.createElement("button"); b.type = "button"; b.className = "chip" + (filt === c[0] ? " active" : ""); b.textContent = c[1]; b.setAttribute("aria-pressed", String(filt === c[0]));
         b.addEventListener("click", function () { filt = c[0]; paint(); }); chips.appendChild(b); chips.appendChild(document.createTextNode(" "));
       });
-      var ul = $("alList"); ul.textContent = ""; var shown = 0;
+      var ul = $("alList"); ul.textContent = ""; var shown = 0, matching9435 = 0;
+      log.forEach(function (e) { if (filt === "all" || e.l === filt) matching9435++; });
       log.forEach(function (e) {
         if (filt !== "all" && e.l !== filt) return; if (shown >= 30) return; shown++;
         var li = document.createElement("li"); li.style.cssText = "padding:5px 0;border-bottom:1px solid rgba(128,128,128,.18)";
@@ -39051,6 +39056,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         li.appendChild(h); li.appendChild(s); ul.appendChild(li);
       });
       $("alEmpty").hidden = shown > 0; $("alEmpty").textContent = T("Nothing logged yet - changes to your queue, Watch later and Favourites show up here.");
+      var more9435 = matching9435 - shown;
+      $("alMore9435").textContent = more9435 > 0 ? T(more9435 === 1 ? "Showing the newest 30 - 1 older entry is not shown." : "Showing the newest 30 - {n} older entries are not shown.").replace("{n}", more9435) : "";
       $("alClear").hidden = !log.length; $("alClear").textContent = T("Clear log");
     }
     $("alClear").addEventListener("click", function () {
