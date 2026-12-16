@@ -3083,9 +3083,9 @@
     }
     // Round 93: Watch later rows say when the video was saved (only rows that have a saved time).
     if (showAge && typeof item.ts === "number" && item.ts > 0) {
-      var ageDays = Math.floor((Date.now() - item.ts) / 86400000);
+      var ageDays = vpDayDiff8777(item.ts);
       var ageEl = document.createElement("span"); ageEl.className = "later-age";
-      ageEl.textContent = ageDays <= 0 ? T("Added today") : ageDays === 1 ? T("Added yesterday") : T("Added") + " " + ageDays + T(" days ago");
+      ageEl.textContent = ageDays < 0 ? T("Added") + " " + vpDayDate8777(item.ts) : ageDays === 0 ? T("Added today") : ageDays === 1 ? T("Added yesterday") : T("Added") + " " + ageDays + T(" days ago");
       box.appendChild(ageEl);
     }
     // Round 130/176: the learned length on list rows - added for Watch later in round
@@ -5137,8 +5137,8 @@
     items.forEach(function (x) { if (typeof x.ts === "number" && x.ts > 0 && (!old || x.ts < old.ts)) old = x; });
     laterOldLine.hidden = !(items.length >= 2 && old);
     if (!old || items.length < 2) { laterOldLine.textContent = ""; return; }
-    var d = Math.floor((Date.now() - old.ts) / 86400000);
-    var age = d <= 0 ? T("today") : d === 1 ? T("yesterday") : d + T(" days ago");
+    var d = vpDayDiff8777(old.ts);
+    var age = d < 0 ? vpDayDate8777(old.ts) : d === 0 ? T("today") : d === 1 ? T("yesterday") : d + T(" days ago");
     laterOldLine.textContent = T("Oldest parked") + ": " + (customName480(old.id) || old.title || titleFor(old.id) || (T("Video ") + old.id)) + " · " + age;
   }
   var baseRenderLibLO = renderLib;
@@ -13875,6 +13875,24 @@
     "1 video added to queue": ["1 वीडियो कतार में जोड़ा गया", "1 વીડિયો કતારમાં ઉમેર્યો"],
     "skipped": ["छोड़े गए", "છોડ્યા"]
   });
+  /* Round 8777: the age words counted elapsed 24-hour blocks and floored them, so at 08:24 a row from 23:24 last night
+     read "Added today" and a row from 02:24 yesterday read "Added today" too, while the day headings next door - which
+     compare local midnights - were right. This is that same arithmetic, in one place: whole calendar days between the
+     row's local date and today's, negative when the stamp is ahead of now (a phone clock that moved). The date formatter
+     is histDayLabel's, so a future stamp can name the day it was saved on instead of claiming today. */
+  function vpDayDiff8777(ts) {
+    var d = new Date(ts), n = new Date();
+    var d0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    var n0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+    return Math.round((n0 - d0) / 86400000);
+  }
+  function vpDayDate8777(ts) {
+    var d = new Date(ts), n = new Date();
+    var loc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
+    var o = { weekday: "short", day: "numeric", month: "short" };
+    if (d.getFullYear() !== n.getFullYear()) o.year = "numeric";
+    return d.toLocaleDateString(loc, o);
+  }
   function histDayLabel(ts) {
     if (!(ts > 0)) return T("Earlier");
     var d = new Date(ts), n = new Date();
@@ -18923,8 +18941,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   function bkCount() { var n = lib.queue.length + lib.favs.length + lib.later.length + playlists.length; if (typeof marks === "object" && marks) n += Object.keys(marks).length; if (typeof notes === "object" && notes) n += Object.keys(notes).length; return n; }
   function bkAgeText(ts) {
     if (!ts) return T("No backup yet.");
-    var d = Math.floor((Date.now() - ts) / 864e5);
-    return T("Last backup: ") + (d <= 0 ? T("today") : d === 1 ? T("yesterday") : d + T(" days ago")) + ".";
+    var d = vpDayDiff8777(ts);
+    return T("Last backup: ") + (d < 0 ? vpDayDate8777(ts) : d === 0 ? T("today") : d === 1 ? T("yesterday") : d + T(" days ago")) + ".";
   }
   function bkRender() {
     var last = bkLast();
@@ -32322,8 +32340,8 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       var age;
       if (pickT <= 0) age = T("not watched recently");
       else {
-        var d = Math.floor((Date.now() - pickT) / 86400000);
-        age = d <= 0 ? T("today") : d === 1 ? T("yesterday") : d + T(" days ago");
+        var d = vpDayDiff8777(pickT);
+        age = d < 0 ? vpDayDate8777(pickT) : d === 0 ? T("today") : d === 1 ? T("yesterday") : d + T(" days ago");
       }
       btn.hidden = false;
       btn.textContent = "\u{1F570} " + T("Longest unwatched") + ": " + (customName480(pick.id) || pick.title || titleFor(pick.id) || (T("Video ") + pick.id)) + " · " + age;
@@ -36207,8 +36225,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Sort: Recent": ["सॉर्ट: रीसेंट", "સૉર્ટ: રીસન્ટ"]
   });
   function plAgo246(ts) {
-    var days = Math.floor((Date.now() - ts) / 864e5);
-    if (days <= 0) return T("played today");
+    var days = vpDayDiff8777(ts);
+    if (days < 0) return vpDayDate8777(ts);
+    if (days === 0) return T("played today");
     if (days === 1) return T("played yesterday");
     if (days < 60) return T("played {n} days ago").replace("{n}", days);
     // Round 250 fix 3: the 60+ days fallback ignored the app language and used the
@@ -37000,7 +37019,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function picks(){var out=[],seen={},inq={};(lib.queue||[]).forEach(function(x){if(x)inq[x.id]=1;});
     var now=Date.now();
     function add(id,title,reason){if(out.length>=5||seen[id]||inq[id])return;seen[id]=1;out.push({id:id,title:title||titleFor(id)||id,reason:reason});}
-    (lib.later||[]).filter(validItem).slice().sort(function(a,b){return (a.ts||now)-(b.ts||now);}).forEach(function(x){if(out.length>=2)return;var hi=findIn(lib.hist,x.id);if(hi>=0&&lib.hist[hi]&&lib.hist[hi].done)return;var d=Math.floor((now-(x.ts||now))/864e5);add(x.id,x.title,d<=0?T('Parked today'):d===1?T('Parked yesterday'):T('Parked {n} days ago').replace('{n}',d));});
+    (lib.later||[]).filter(validItem).slice().sort(function(a,b){return (a.ts||now)-(b.ts||now);}).forEach(function(x){if(out.length>=2)return;var hi=findIn(lib.hist,x.id);if(hi>=0&&lib.hist[hi]&&lib.hist[hi].done)return;var d=x.ts?vpDayDiff8777(x.ts):0;add(x.id,x.title,d<0?vpDayDate8777(x.ts):d===0?T('Parked today'):d===1?T('Parked yesterday'):T('Parked {n} days ago').replace('{n}',d));});
     (lib.favs||[]).filter(function(x){return validItem(x)&&vpRateOf(x.id)>=4;}).forEach(function(x){if(out.length>=4)return;var hi=findIn(lib.hist,x.id);var last=hi>=0&&lib.hist[hi]?(lib.hist[hi].ts||0):0;if(now-last<14*864e5)return;add(x.id,x.title,T('Rated {n} stars, not played lately').replace('{n}',vpRateOf(x.id)));});
     (lib.hist||[]).forEach(function(x){if(out.length>=5)return;if(!validItem(x)||x.done)return;add(x.id,x.title,T('You started this but never finished'));});
     return out;}
