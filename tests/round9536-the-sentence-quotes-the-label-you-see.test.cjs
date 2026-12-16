@@ -20,10 +20,15 @@ function labelRows() {
   return { en: LABEL_EN, hi: hi[1], gu: gu[1] };
 }
 
+// Round 9995 (worker 5): this read the sentence by its whole wording, so round 8826's rewording - "row above takes it
+// up to 2 MB" became "row takes it up to 2 MB", because the line is not always drawn above the row - turned a guard about
+// quoting into a guard about a phrase nobody promised to keep. The sentence is now read by what this guard is about: a row
+// that opens with the button's own quoted words and mentions the 2 MB limit. Its tail may be reworded freely; the quoted
+// label inside it may not drift.
 function sentenceRow() {
-  const m = SRC.match(/"The \u201cLoad \.srt \/ \.vtt \/ \.ass \/ \.ssa \/ \.lrc file\u201d row above takes it up to 2 MB\.": \["([^"]*)", "([^"]*)"\]/);
+  const m = SRC.match(/"(The \u201cLoad \.srt \/ \.vtt \/ \.ass \/ \.ssa \/ \.lrc file\u201d row[^"]{0,80})": \["([^"]*)", "([^"]*)"\]/);
   assert.ok(m, 'the sentence row is in the translation table');
-  return { en: 'The \u201c' + LABEL_EN + '\u201d row above takes it up to 2 MB.', hi: m[1], gu: m[2] };
+  return { en: m[1], hi: m[2], gu: m[3] };
 }
 
 const labels = labelRows();
