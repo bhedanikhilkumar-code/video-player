@@ -3005,3 +3005,21 @@ guard now walks the dialog once, in document order, and takes what follows the h
 walk the dump used, so a change in the heading's extra text cannot silently empty the list.
 
 Guard: `tests/round9996-pinned-rows-keep-order-and-act.browser.cjs`.
+
+## Round 9997 - the toast guard knew only the singular
+
+Running the lane's own tests against main caught this one, not a code change: `round9991-toast-queue-says-what-it-dropped`
+failed with "a dropped update is disclosed rather than vanishing", and the line it could not see was
+
+    Charlie three - 2 earlier updates skipped
+
+The app's sentence is singular for one and plural for more - "1 earlier update skipped", "2 earlier updates skipped" - and the
+guard's regex only knew `earlier update skipped`. It passed every run where the box was empty at the start and exactly one
+message was dropped; it failed the first time an ambient notice was already in the box, because then the cap dropped two and
+the disclosure used the plural.
+
+The regex now takes both forms. Verified twice: once with the box empty (1 skipped, singular) and once with the ambient
+low-end notice in the box (2 skipped, plural), both green.
+
+The lesson is the round: a guard that has only ever run under one condition is not known to hold under the other, and the
+cheapest way to find that out is to run the lane's tests on main rather than only the test the round touches.

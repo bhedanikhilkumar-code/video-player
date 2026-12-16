@@ -45,7 +45,10 @@ const FIRED = ['Alpha one', 'Bravo two', 'Charlie three', 'Delta four', 'Echo fi
       if (shown.some((s) => /Echo five/.test(s))) break;
     }
 
-    const disclosure = shown.find((s) => /earlier update skipped/.test(s));
+    // Round 9997 (worker 5): the sentence is singular for one and plural for more - "1 earlier update skipped" but "2 earlier
+  // updates skipped" - and this guard only knew the singular, so a run where an ambient notice took the box and the cap then
+  // dropped two of the five read as a missing disclosure when the disclosure was right there.
+  const disclosure = shown.find((s) => /earlier updates? skipped/.test(s));
     assert.ok(disclosure, 'a dropped update is disclosed rather than vanishing (saw: ' + JSON.stringify(shown) + ')');
     const skipped = Number((disclosure.match(/(\d+) earlier update/) || [])[1] || 0);
     assert.ok(skipped >= 1, 'the disclosure names how many updates were skipped: ' + JSON.stringify(disclosure));
