@@ -40,9 +40,15 @@ for (const m of page.matchAll(/(?:"((?:[^"\\]|\\.){1,14})"|'((?:[^'\\]|\\.){1,14
   plain.add(unesc(m[1] !== undefined ? m[1] : m[2]));
 }
 assert.ok(plain.size > 40, 'the handlers compare against keys (' + plain.size + ' of them)');
+// the digit row: the handler tests the key against a character class, not a literal, so it is read as the range it is.
+if (/\/\^\[0-9\]\$\/\s*\.test\(\s*k\s*\)/.test(page)) plain.add('0 - 9');
 
 const ALIAS = { Esc: 'Escape', Space: ' ', Left: 'ArrowLeft', Right: 'ArrowRight', Up: 'ArrowUp', Down: 'ArrowDown', 'Page Up': 'PageUp', 'Page Down': 'PageDown' };
-const ALLOW_DOCUMENTED = new Set(['0 - 9', 'Next end']);
+// Round 9797 (w2): '0 - 9' sat in this allowlist, which suppressed the check in BOTH directions - delete the digits
+// row from the sheet and the guard stayed green, because the row was excused from the documented side and the
+// handler's digit path (/^[0-9]$/.test(k)) was invisible to a matcher that only reads `k === "x"` comparisons.
+// The range is now read from the source like any other key, so the row has to exist and the handler has to keep it.
+const ALLOW_DOCUMENTED = new Set(['Next end']);
 const ALLOW_HANDLED = new Set(['Enter', 'Tab', 'Delete', 'Backspace', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' ']);
 const lower = (s) => s.toLowerCase();
 
@@ -64,6 +70,7 @@ for (const t of documented) {
 
 const extra = [...plain].filter((p) => {
   if (ALLOW_HANDLED.has(p)) return false;
+  if (p === '0 - 9') return ![...documented].includes('0 - 9');   // a range the handler keeps has to be a row too
   if (p.length > 1 && !/^(Arrow|Page)/.test(p)) return false;      // single keys only, plus the named ones
   const back = Object.keys(ALIAS).find((k) => ALIAS[k] === p);
   return ![...documented].some((d) => d === p || d === back || lower(d) === lower(p));
