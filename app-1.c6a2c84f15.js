@@ -17681,13 +17681,20 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       btn(T("Export"), "", function () {
         var data = { app: "hd-video-player", type: "playlist", version: 1, exportedAt: new Date().toISOString(),
           name: pl.name, items: pl.items.map(function (x) { return { id: x.id, title: x.title || "" }; }) };
-        var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-        var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-        var safe = pl.name.replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40);
-        a.download = "playlist-" + (safe || "list") + ".json";
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-        plSay(T("Playlist saved as a file.") + " " + T("Share it or keep it as a backup."));
+        // Round 9828 (playlists lane): this chip had no try/catch while the .txt and .m3u chips beside it do, so a
+        // download that could not start (the anchor's click throwing, as a blocked or sandboxed download does) threw
+        // out of the handler and the card said nothing at all - tap and no answer. It answers in the words the two
+        // chips beside it already answer a failed download with, in all three languages - "Could not save the file.
+        // Try again." - rather than a new sentence.
+        try {
+          var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+          var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+          var safe = pl.name.replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40);
+          a.download = "playlist-" + (safe || "list") + ".json";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+          plSay(T("Playlist saved as a file.") + " " + T("Share it or keep it as a backup."));
+        } catch (e) { plSay(T("Could not save the file. Try again.")); }
       });
       // Round 120: Copy list per playlist - one tap puts its numbered titles and
       // links on the clipboard, the same helper the other lists already use.
