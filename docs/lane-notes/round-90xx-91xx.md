@@ -2158,3 +2158,40 @@ One thing to know before trusting a height here: the same boot state does not al
 probe booted with `#lp` collapsed at 518px and saw it reach 12,785px; the harness boot has `#lp` at 526px and it reaches
 5,774px. Both agree on the shape - one section opens, its own content, nothing else - but a guard should assert the
 shape (which sections grew), not an absolute pixel height, or it will be red on a boot state it never saw.
+
+## Round 9806 - what a pick leaves behind for the keyboard
+
+The half of the jump nobody had measured: after a pick lands, where does focus go, where does the next Tab land, and does
+Escape or a second pick put the page back.
+
+Measured at 390x900:
+
+- picking a feature row ("Volume full button", `feat:#lpVol100Btn`) leaves focus on that control, in view at 412 of 720,
+  and Tab goes to the next chip in the same card, also in view. Shift+Tab goes back. That half already worked.
+- Escape after the pick changes nothing: same focus, same scrollY. Correct, there is no overlay left open.
+- picking a *section* row (the Sections group, `sec:#ctl-speed`, "Speed") did not take focus at all. The page scrolled to
+  the section and focus stayed on whatever the previous pick left focused - measured 4,519px above the viewport - so the
+  next Tab started from an element the person could not see.
+
+Two causes, and the second one only showed up after the first was fixed:
+
+1. `targetOf9103` resolved `feat:`, `head:` and `cardtitle:` keys and returned null for everything else, so a section row
+   had no target and `focusTarget9103` returned before doing anything. It resolves `sec:` keys now, taking the part after
+   `#` so an absolute href and a bare hash both work.
+2. Handing focus over at pick time was too early: a pick that is opening the section holding the target leaves the target
+   without a layout box for a moment, and the old code returned on exactly that condition - which also skipped the
+   round-9804 waiter, so nothing ever took focus. The boxless case now falls through to the waiter, which focuses the
+   target once the page has stopped moving.
+
+A third trap worth writing down: the target itself may be unable to hold focus even when it exists and is visible.
+`#ctl-speed` is a `div` with `display:flex`, `visibility:visible`, `tabindex="-1"` and a height of 0, and calling
+`focus()` on it leaves `activeElement` on the body - measured, with a focusin/focusout log showing no event at all. So
+when the target cannot take focus, the nearest ancestor with an id and a real box takes it, which is the same handover the
+disabled controls got in round 9117 (`#ctl-speed` -> `#controls`).
+
+The guard is `tests/round9806-a-pick-leaves-focus-on-what-it-opened.browser.cjs`. It presses a feature row and requires
+focus on that control, in view, then Tabs and requires the next stop to be visible; then presses a section row and requires
+focus to be on that section or on the container that holds it, in view. Failing first on the unpatched tree: "picking a
+section row leaves focus on that section (focus is on lpSpeed2Btn, not inside #ctl-speed)".
+
+Bundle: app-4.ee0e66c70c.js -> app-4.cd34c2a822.js, relinked.
