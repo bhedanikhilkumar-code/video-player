@@ -1964,3 +1964,28 @@ Test: `tests/round9793-a-disabled-search-box-looks-disabled.browser.cjs`, failin
 disabled search box must not look ready ... this one is at opacity 1"), passing after the rule. It asserts the premise
 first (the box exists, it is disabled, it has a box on screen), then that the disabled and enabled states differ, so a
 later change cannot quietly make it look ready again.
+
+## Round 9794 - the red finder test: the app was right, the expectation was stale
+
+`tests/round9656-finder-rows-are-in-the-page-language.browser.cjs` was red on main before any lane's change, on
+"the finder is really populated on the hi page (105 rows)". Decided by measurement, and it is the second of the two
+possibilities: the finder is populated on the hi page, and the expected count drifted.
+
+The drift is deliberate and has a name. Measuring the same page at points across two days: 1,889 rows at 53340bb8
+(2026-12-14 19:28, the commit the test was written against), 1,870 at d3030f2a (2026-12-15 00:00), 106 from
+b93ec205 - "Round 9114: the browse list shows each category's first forty, says how many are behind it, and reveals
+them on a tap" (2026-12-15 02:37). Round 9114 capped every group at forty rows and put the remainder behind a row
+that names it, so the DOM holds ~105 rows until that row is pressed. The catalogue itself is untouched: pressing
+"Show the other 1762 in Features" and then "Show the other 5 in Cards" takes the list to 1,870 rows.
+
+So the fix is not the number. The test now presses the reveal rows the way a reader does, asserts each press really
+reveals more, and only then makes the claim it always meant to make - that the whole catalogue is populated and that
+none of it is left in English. That is stronger than what it checked before: the 1,762 rows behind the reveal had
+never been read by this test, and they are the ones most likely to be missing a translation. Measured after the
+reveal on the hi page: 1,870 rows, zero English rows.
+
+One wrong turn, worth recording because it is the third time this shape has caught me. My first probe seeded
+`vp-prefs.v1` from an `addInitScript`, which runs on every navigation - so my "reload" put the language back to
+English itself, and the app looked like it forgot the choice on every load. With the seed behind a `sessionStorage`
+flag, so it runs once, the page boots in Hindi and stays in Hindi across a reload, and `savePrefs` writes the same
+`lang` back. The app was never at fault. An instrument that re-arms itself proves nothing.
