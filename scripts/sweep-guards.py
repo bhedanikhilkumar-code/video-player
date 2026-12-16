@@ -19,6 +19,7 @@ usage: python3 scripts/sweep-guards.py [--only SUBSTR] [--budget SECONDS] [--lim
 exit: 0 every guard that ran passed; 1 one or more are red.
 """
 import argparse
+import concurrent.futures
 import json
 import os
 import re
@@ -27,7 +28,10 @@ import sys
 import time
 
 DEFAULT_BUDGET = 5.0
-GUARD_BUDGET = re.compile(r'GUARD-BUDGET:\s*([0-9]+(?:\.[0-9]+)?)\s*s')
+# Round 8523: the declaration only counts at the start of a line, as a comment of its own. Without the anchor a
+# guard that QUOTES a declaration - round8519's fixture writes one inside a string - was measured against the
+# fixture's 0.1 s and reported as slow, which is the sweep lying about the guard it is reading.
+GUARD_BUDGET = re.compile(r'^//\s*GUARD-BUDGET:\s*([0-9]+(?:\.[0-9]+)?)\s*s', re.M)
 
 
 def declared_budget(path):
@@ -41,14 +45,20 @@ def declared_budget(path):
     return float(m.group(1)) if m else DEFAULT_BUDGET
 
 
-def guards(root, only=None, limit=None):
-    """Every node guard in the tree, in a stable order, filtered by --only."""
+def guards(root, only=None, limit=None, after=0):
+    """Every node guard in the tree, in a stable order, filtered by --only.
+
+    Round 8523: --after skips the first N of the filtered list, so a sweep of all 1,876 guards can be run in chunks that
+    each finish inside a single call. A sweep that cannot be finished is a sweep nobody runs.
+    """
     tdir = os.path.join(root, 'tests')
     if not os.path.isdir(tdir):
         return []
     names = sorted(n for n in os.listdir(tdir) if n.endswith('.test.cjs'))
     if only:
         names = [n for n in names if only in n]
+    if after:
+        names = names[after:]
     if limit:
         names = names[:limit]
     return names
@@ -77,6 +87,10 @@ def main(argv=None):
                     help='seconds a guard may take before it is called slow (default: the guard\'s own GUARD-BUDGET, '
                          'else 5)')
     ap.add_argument('--limit', type=int, help='run at most this many guards')
+    ap.add_argument('--after', type=int, default=0, help='skip the first N guards of the filtered list, for chunking')
+    ap.add_argument('--jobs', type=int, default=4,
+                    help='run this many guards at once (default 4). Guards are separate processes, so this is real '
+                         'parallelism; the tree is only read.')
     ap.add_argument('--timeout', type=int, default=180, help='kill a guard after this many seconds (default 180)')
     ap.add_argument('--root', default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     help='the tree to sweep (default: the one this script is in)')
@@ -84,7 +98,7 @@ def main(argv=None):
     ap.add_argument('--quiet', action='store_true', help='only the summary and the red list')
     args = ap.parse_args(argv)
 
-    names = guards(args.root, args.only, args.limit)
+    names = guards(args.root, args.only, args.limit, args.after)
     tdir = os.path.join(args.root, 'tests')
     browser = len([n for n in os.listdir(tdir) if n.endswith('.browser.cjs')]) if os.path.isdir(tdir) else 0
     if not names:
@@ -92,16 +106,21 @@ def main(argv=None):
         return 0
 
     results = []
-    for i, name in enumerate(names, 1):
-        r = run_one(args.root, name, args.timeout)
-        if args.budget is not None:
-            r['budget'] = args.budget
-        results.append(r)
-        if not args.quiet:
-            # Round 8519: --json promises one JSON document on stdout, so the progress lines go to stderr when it is
-            # set. A caller piping the result into a parser was getting "sweep: [1/1] ok ..." where the JSON should be.
-            print('sweep: [%d/%d] %s %s %.2fs' % (i, len(names), 'ok  ' if r['ok'] else 'RED ', r['guard'],
-                                                 r['seconds']), file=sys.stderr if args.json else sys.stdout)
+    done = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+        futures = [pool.submit(run_one, args.root, name, args.timeout) for name in names]
+        for name, fut in zip(names, futures):
+            r = fut.result()
+            done += 1
+            if args.budget is not None:
+                r['budget'] = args.budget
+            results.append(r)
+            if not args.quiet:
+                # Round 8519: --json promises one JSON document on stdout, so the progress lines go to stderr when it
+                # is set. A caller piping the result into a parser was getting "sweep: [1/1] ok ..." where the JSON
+                # should be.
+                print('sweep: [%d/%d] %s %s %.2fs' % (done, len(names), 'ok  ' if r['ok'] else 'RED ', r['guard'],
+                                                     r['seconds']), file=sys.stderr if args.json else sys.stdout)
 
     red = [r for r in results if not r['ok']]
     slow = [r for r in results if r['ok'] and r['seconds'] > r['budget']]
