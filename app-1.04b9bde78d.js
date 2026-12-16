@@ -11923,7 +11923,10 @@
       lib.queue.push({ id: cf320.id, title: cf320.title || "" });
       feedCount272++; feedIds272[cf320.id] = 1;
       var okLib7437_1 = saveLib(); renderLib();
-      if (okLib7437_1 !== false) toast(T("Next up from the channel") + " " + ((typeof chanMap === "object" && chanMap && chanMap[curId]) || "") + ": " + (cf320.title || cf320.id));
+      // Round 10024 (worker 11): the sentence is built to name the channel, so an unknown name left a hole between two
+      // spaces and a colon ("Next up from the channel : Title"). Drop the slot when there is no name; no new strings.
+      var chn7437 = (typeof chanMap === "object" && chanMap && chanMap[curId]) || "";
+      if (okLib7437_1 !== false) toast(T("Next up from the channel") + (chn7437 ? " " + chn7437 : "") + ": " + (cf320.title || cf320.id));
       return true;
     }
     if (fi >= 200000) {
