@@ -38125,12 +38125,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Captions {s} remembered for {c}.": ["{c} के लिए कैप्शन {s} याद रखे गए.", "{c} માટે કૅપ્શન {s} યાદ રાખ્યા."],
     "Channel captions forgotten for {c}.": ["{c} के चैनल कैप्शन भुला दिए गए.", "{c} ના ચેનલ કૅપ્શન ભૂલાઈ ગયા."],
     "Captions {s} for {c}.": ["{c} के लिए कैप्शन {s}.", "{c} માટે કૅપ્શન {s}."],
+    "Captions back to {s} - no saved captions for {c}.": ["कैप्शन {s} पर वापस - {c} के लिए कोई कैप्शन सेव नहीं.", "કૅપ્શન {s} પર પાછું - {c} માટે કોઈ કૅપ્શન સેવ નથી."],
     "Load a video first, then set channel captions.": ["पहले वीडियो चलाएं, फिर चैनल कैप्शन सेट करें.", "પહેલાં વીડિયો ચલાવો, પછી ચેનલ કૅપ્શન સેટ કરો."],
     "Remember the CC on/off for this channel and it applies by itself when one of its videos plays. A choice saved for the video itself wins.": ["इस चैनल के लिए CC चालू/बंद याद रखें - उसका वीडियो चलते ही वह अपने आप लग जाता है. वीडियो के लिए अलग से सेव की पसंद पहले लगती है.", "આ ચેનલ માટે CC ચાલુ/બંધ યાદ રાખો - તેનો વીડિયો ચાલતાં જ તે આપોઆપ લાગુ થાય. વીડિયો માટે અલગથી સાચવેલી પસંદગી પહેલાં લાગુ થાય."],
     "Channel captions included: ": ["चैनल कैप्शन शामिल: ", "ચેનલ કૅપ્શન સામેલ: "],
     "Channel captions restored: ": ["चैनल कैप्शन वापस मिले: ", "ચેનલ કૅપ્શન પાછા મળ્યા: "]
   });
   var CHCC_KEY = "vp-chancc.v1", chCc = {}, chCcAppliedId = null;
+  // Round 9838 (worker 11): the CC state in effect just before a channel's remembered captions applied, and the state
+  // that channel asked for. Put back when the next video's channel has no entry, and never over a hand-made change.
+  var chCcPrev = null, chCcPrevVal = null;
   try {
     var _cc = JSON.parse(localStorage.getItem(CHCC_KEY) || "null");
     if (_cc && typeof _cc === "object" && !Array.isArray(_cc)) Object.keys(_cc).forEach(function (k) {
@@ -38169,6 +38173,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var n = chCcCurName();
     if (!n) { toastFail9064(T("Load a video first, then set channel captions.")); return; }
     var k = chCcFind(n);
+    chCcPrev = null; chCcPrevVal = null;
     if (k) {
       delete chCc[k]; chCcSave(); chCcRender();
       // Round 9336: the same question as the volume chip above - the captions are forgotten only if the store let go.
@@ -38182,27 +38187,48 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if (!id || id !== curId || chCcAppliedId === id) return;
     var n = chCcCurName(); if (!n) return; // wait for the channel name
     chCcAppliedId = id;
-    var k = chCcFind(n); if (!k) return;
+    var k = chCcFind(n);
     var vm = typeof vmem !== "undefined" ? vmem[id] : null;
-    if (vm && typeof vm.cc === "boolean") return; // the video's own choice wins
+    if (vm && typeof vm.cc === "boolean") { chCcPrev = null; chCcPrevVal = null; return; } // the video's own choice wins
+    if (!k) {
+      // Round 9838 (worker 11): this channel has no captions memory, so it must not keep the previous channel's.
+      // The level goes back only while nothing has moved it since: a hand-made CC change always wins over a restore.
+      if (chCcPrev !== null && prefs.cc === chCcPrevVal) {
+        var back = chCcPrev;
+        chCcPrev = null; chCcPrevVal = null;
+        prefs.cc = back; savePrefs(); ccRender(); ccApply(); window.__vpCcAutoT = Date.now();
+        toast(T("Captions back to {s} - no saved captions for {c}.").replace("{s}", back ? T("on") : T("Off")).replace("{c}", n));
+      } else { chCcPrev = null; chCcPrevVal = null; }
+      return;
+    }
     var v = chCc[k];
     if (v !== prefs.cc) {
-      prefs.cc = v; savePrefs(); ccRender(); ccApply();
+      chCcPrev = prefs.cc; chCcPrevVal = v;
+      prefs.cc = v; savePrefs(); ccRender(); ccApply(); window.__vpCcAutoT = Date.now();
       toast(T("Captions {s} for {c}.").replace("{s}", v ? T("on") : T("Off")).replace("{c}", n));
     }
   }
+  window.__vpCcNote = function () {
+    // A CC state the app set itself (a channel or a video memory applied on load) is not the person choosing, so only
+    // a hand-made change drops the state the channel before it was using.
+    if (window.__vpCcAutoT && Date.now() - window.__vpCcAutoT < 2500) return;
+    chCcPrev = null; chCcPrevVal = null;
+  };
+  window.__vpCcApply = chCcApply;
   document.addEventListener("vp-video-loaded", function () { chCcAppliedId = null; chCcApply(curId); });
   if (infoChannel) new MutationObserver(function () { chCcRender(); chCcApply(curId); }).observe(infoChannel, { childList: true, characterData: true, subtree: true });
   // Hand-made CC changes while a remembered channel plays update its memory, the same way
   // hand-made volume changes update a channel volume. The app's own apply sets prefs.cc
   // directly without a click, so only real taps reach these listeners.
   if (ccBtn) ccBtn.addEventListener("click", function () {
+    if (window.__vpCcNote) window.__vpCcNote();
     var n = chCcCurName(); if (!n) return;
     var k = chCcFind(n);
     if (k && chCc[k] !== prefs.cc) { chCc[k] = prefs.cc; chCcSave(); chCcRender(); }
   });
   if (ccLangChips) ccLangChips.addEventListener("click", function () {
     setTimeout(function () {
+      if (window.__vpCcNote) window.__vpCcNote();
       var n = chCcCurName(); if (!n) return;
       var k = chCcFind(n);
       if (k && chCc[k] !== prefs.cc) { chCc[k] = prefs.cc; chCcSave(); chCcRender(); }
