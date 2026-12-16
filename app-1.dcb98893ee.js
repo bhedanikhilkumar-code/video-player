@@ -14360,6 +14360,7 @@
     "Clear the queue filter": ["कतार फ़िल्टर साफ़़ करें", "કતાર ફિલ્ટર સાફ કરો"],
     "Clear the queue's Filter box so every match can show": ["कतार का फ़िल्टर बॉक्स साफ़़ करें ताकि हर मैच दिख सके", "કતારનું ફિલ્ટર બોક્સ સાફ કરો જેથી દરેક મેલ દેખાય"],
     "Nothing matches these rules.": ["इन नियमों से कुछ नहीं मिला.", "આ નિયમો સાથે કંઈ મળ્યું નથી."],
+     "A filter needs a word after the colon - try channel:name.": ["फ़िल्टर में कोलन के बाद शब्द लिखें - जैसे channel:name.", "ફિલ્ટરમાં કોલન પછી શબ્દ લખો - જેમ કે channel:name."],
     "No playlist matches this search.": ["इस खोज से कोई प्लेलिस्ट नहीं मिली.", "આ શોધ સાથે કોઈ પ્લેલિસ્ટ મળી નથી."],
     "Turn off every filter so every match can show": ["हर फ़िल्टर बंद करें ताकि हर मैच दिख सके", "બધા ફિલ્ટર બંધ કરો જેથી દરેક મેલ દેખાય"],
     "Turn off Hide shorts, Only unwatched and Only rated so every match can show": ["हाइड शॉर्ट्स, सिर्फ अनदेखे और सिर्फ रेटेड बंद करें ताकि हर मैच दिख सके", "હાઇડ શોર્ટ્સ, ફક્ત ન જોયેલા અને ફક્ત રેટ કરેલા બંધ કરો જેથી દરેક મેળ દેખાય"],
@@ -15598,10 +15599,19 @@
       pools8443.forEach(function (a8443) { n8443 += (a8443 && a8443.length) || 0; });
       return n8443 === 0;
     }
+    // Round 8764 (w6): a filter typed with nothing after its colon ("channel:", "is:", "has:", "tag:") is not a word,
+    // so "Try another word." cannot help - no word rescues an operator with no value. The line names the missing value.
+    function libDanglingOp8764(qq) {
+      var toks8764 = String(qq || "").trim().split(/\s+/);
+      for (var i8764 = 0; i8764 < toks8764.length; i8764++) {
+        if (/^-?[a-z]{2,12}:$/i.test(toks8764[i8764])) return toks8764[i8764];
+      }
+      return "";
+    }
     var tagMiss8974 = (q && !shown) ? libTagMissHint8974(q) : "";
     var sq5636 = q ? sqParse259(q) : null;
     var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T((deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word.")))))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
+    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T((deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
     qfHid5634Last = qfHid5634;
     qfHidAny5673Last = qfHidAny5673;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
