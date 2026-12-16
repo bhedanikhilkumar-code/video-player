@@ -77,7 +77,10 @@ assert.deepEqual(failures, [], 'every stated limit matches the code that enforce
 // The paste box caps what it will take, and the sentence above names the same cap in characters.
 const cap = src.match(/id="plPasteBox"[^>]*maxlength="(\d+)"/);
 assert.ok(cap, 'the paste box states its cap');
-assert.ok(src.includes('Only the first ' + cap[1] + ' characters of that file were read'),
+// Round 9464: the row that named this cap spoke for the .txt import, which reads a whole file since round 9458 - a
+// sentence for a cut the app no longer makes. That row is the paste box's own cap sentence now, and this guard still
+// reads the number out of the box's maxlength, so the sentence and the attribute cannot drift apart.
+assert.ok(src.includes('The box holds ' + cap[1] + ' characters'),
   'the sentence names the same cap the box enforces: ' + cap[1]);
 
 console.log('PASS round8125: ' + cases.length + ' stated limits match the code, and the paste box cap names itself');
