@@ -40,6 +40,11 @@ const server = http.createServer((req, res) => {
       if (/\/app-1\.[0-9a-f]+\.js$/.test(u)) return r.abort();
       return r.continue();
     });
+    // Round 9802 (worker 5): the add-to-home sheet waits for the welcome tour, and a fresh profile has the tour up,
+    // so the sheet never appeared and this guard's second premise failed on the current tip. The tour is a layer
+    // above the sheet, which this round never changed, so it is marked seen here and the guard keeps asking its own
+    // question: with a chunk missing, does the crash bar stay clear of the sheet?
+    await context.addInitScript(() => { try { localStorage.setItem('vp-tour.v1', '1'); } catch (e) {} });
     const p = await context.newPage();
     await p.goto('http://localhost:' + PORT + '/?a2hs=1', { waitUntil: 'load' });
     await p.waitForFunction(() => !!document.getElementById('vpBootWarn325'), null, { timeout: 20000 });
