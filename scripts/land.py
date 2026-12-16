@@ -850,6 +850,19 @@ def branch_ref_path(branch):
     return '/repos/%s/git/refs/heads/%s' % (REPO, branch)
 
 
+def trees_equal(base_tree, new_tree):
+    """Whether a landing would change nothing.
+
+    Round 8537, from worker 6: a lane ran `reset --hard` between generating its patch and calling land, so the patch applied
+    to nothing, the merge committed an EMPTY tree, and it passed the gate, the smoke and the merge. It looked landed. The
+    lane caught it by grepping main for the content instead of trusting the merge.
+
+    A landing that changes nothing is either a bug in the prep or a round that did not happen, and both deserve a refusal
+    rather than a merge commit - so the commit's tree is compared with the base's before the pull request exists.
+    """
+    return bool(base_tree) and base_tree == new_tree
+
+
 def drop_branch(tok, branch, root):
     """Delete the branch this landing merged, once the merge is confirmed on main.
 
@@ -1198,7 +1211,13 @@ def main():
         if 'errors' in res:
             stop(4, 'the commit did not happen', [json.dumps(res['errors'])[:400]])
         new_sha = res['data']['createCommitOnBranch']['commit']['oid']
-        ver = api('GET', '/repos/%s/commits/%s' % (REPO, new_sha), tok=tok)['commit']['verification']
+        commit_info = api('GET', '/repos/%s/commits/%s' % (REPO, new_sha), tok=tok)
+        ver = commit_info['commit']['verification']
+        base_tree = api('GET', '/repos/%s/commits/%s' % (REPO, args.base), tok=tok)['commit']['tree']['sha']
+        if trees_equal(base_tree, commit_info['commit']['tree']['sha']):
+            stop(2, 'the landing changes nothing: the commit %s has the same tree as the base %s, so the patch applied to '
+                    'nothing. Nothing was merged and no pull request exists. Re-apply the round onto a fresh fetch and '
+                    'land again.' % (new_sha, args.base))
         print('land: committed %s (verified %s)' % (new_sha, str(ver.get('verified')).lower()))
         if not ver.get('verified'):
             stop(4, 'the commit is not Verified (%s), so it is not reported as landed' % ver.get('reason'))
