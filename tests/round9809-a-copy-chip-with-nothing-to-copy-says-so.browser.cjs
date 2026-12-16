@@ -38,5 +38,27 @@ require('./round538-harness.cjs')(async ({ p }) => {
   assert.deepEqual(silent, [], 'every copy chip either copies or says why it did not; these did neither: ' + JSON.stringify(silent));
   const explained = results.filter((r) => !r.wrote).map((r) => r.note);
   for (const note of explained) assert.match(note, /Nothing to copy yet|There is no error to copy/, 'a chip with nothing to copy says the app\'s own sentence (said: ' + note + ')');
-  console.log('ok: ' + results.length + ' player copy chips, ' + results.filter((r) => r.wrote).length + ' copied, ' + explained.length + ' said "Nothing to copy yet." and none was silent');
+  // Round 9944 (worker 5): the other direction, which this guard was missing. It checked that a chip with nothing to
+  // copy says so, and passed while every file-dependent chip said so even with a file open - the round that added the
+  // sentence had replaced each guard instead of adding to it, so fifteen chips answered "Nothing to copy yet." to a
+  // person with a file loaded. A one-directional guard cannot see that.
+  const fixture = require('./round590-opening.test.cjs');
+  await p.locator('#lpFile').setInputFiles({ name: 'Owned steps.wav', mimeType: 'audio/wav', buffer: fixture() });
+  await p.waitForFunction(() => window.lpVideo && lpVideo.readyState >= 2, null, { timeout: 30000 });
+  await p.waitForTimeout(700);
+  const FILE_CHIPS = ['lpCopyNameBtn', 'lpCopyBytesBtn', 'lpCopyTypeBtn', 'lpCopyBaseBtn', 'lpCopyNumBtn'];
+  const copied = [];
+  for (const id of FILE_CHIPS) {
+    await p.evaluate(() => navigator.clipboard.writeText('<<SENTINEL9809>>'));
+    await p.evaluate(() => { const t = document.getElementById('vpToast'); if (t) t.classList.remove('show'); });
+    await p.evaluate((x) => { const b = document.getElementById(x); b.scrollIntoView({ block: 'center' }); b.click(); }, id);
+    await p.waitForTimeout(320);
+    const clip = await p.evaluate(() => navigator.clipboard.readText());
+    const note = await p.evaluate(() => { const t = document.getElementById('vpToast'); return t && t.classList.contains('show') ? (t.textContent || '').trim() : ''; });
+    assert.notEqual(clip, '<<SENTINEL9809>>', id + ' copies something with a file open (note said: ' + note + ')');
+    assert.ok(!/Nothing to copy yet/.test(note), id + ' does not say there is nothing to copy while a file is open (' + note + ')');
+    copied.push(id + '=' + clip.slice(0, 20));
+  }
+
+  console.log('ok: ' + results.length + ' player copy chips, ' + results.filter((r) => r.wrote).length + ' copied, ' + explained.length + ' said "Nothing to copy yet." and none was silent; with a file open ' + copied.length + ' file chips copied (' + copied.join(', ') + ')');
 });

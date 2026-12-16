@@ -2442,3 +2442,30 @@ Home and End to move from - which is why they were named rather than called sile
 
 Guard: `tests/round9943-the-last-sheet-keys-with-the-states-they-need.browser.cjs` builds the 120-second video, walks the
 four navigation keys from 60s, then loads a subtitle file for Y and counts the two chooser clicks.
+
+## Round 9944 - a regression of mine, found by reading the clipboard, and the guard that missed it
+
+Round 9809 made fifteen file-dependent copy chips say "Nothing to copy yet." when there was nothing to copy. It said that
+sentence **always**: the patch replaced each chip's guard instead of adding to it, so the line became
+
+    if (!f || !f.name) { lpNothing9809(); return; }   // what it should be
+    { lpNothing9809(); return; }                      // what landed
+
+Measured on the tree before that round (29bcb8e6^, served explicitly from a worktree) against main: the old tree copies -
+"Copied: Owned steps.wav", "31.3 KB", "audio/wav" - and main said "Nothing to copy yet." to all three with a file open and
+"Selected files (1)" on screen. So this was mine, not an old defect.
+
+Two things made it survive a round and a half:
+
+- The guard I wrote for 9809 checked one direction only: with nothing loaded, every chip must copy or say why. A chip that
+  says why in both states passes that guard. It now checks the other direction too - with a file open, the five file chips
+  must copy the name, the size, the type, the base name and the file number, and must not say there is nothing to copy.
+- The old-tree comparison I first ran through `round538-harness` proved nothing, because the harness serves the repo it
+  lives in rather than the worktree it is launched from. The check only became evidence when it used its own static server
+  pinned to the worktree path. Any "before" measurement in this lane has to name the server it used.
+
+The repair restores each chip's own guard from the pre-9809 text: `!f || !f.name` for the name and base name, `!L` for the
+five length-dependent ones, `!v.videoWidth` and friends for the video-size ones, `!f || typeof f.size !== "number"` for the
+size, and the local-file-index check for the file number.
+
+Bundle: app-3.288624af21.js -> app-3.343e8a5443.js, relinked.
