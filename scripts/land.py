@@ -101,7 +101,7 @@ def parse_prep_output(text):
     return plan
 
 
-def needs_prep(files):
+def needs_prep(files, delete=()):
     """The files that make a landing a bundle round, and so one that must say how it re-applies itself.
 
     Every bundle round rewrites index.html and renames app-1, so a merge that lands while the lane is preparing
@@ -109,8 +109,13 @@ def needs_prep(files):
     to that window, which is a bigger cost than one automatic re-apply per landing - so a bundle round now has to pass
     --prep, or --no-prep to say it will re-apply by hand. Refused before anything is committed, so nothing is left
     half-landed.
+
+    Every bundle number counts, not just app-1: round 9961 edited and relinked app-3, and a rule that named app-1 would
+    have waved it through. The deletion side counts too, because a relink removes the bundle it replaces, and reading
+    the names off the files instead of a list means the next bundle is covered without anyone remembering this.
     """
-    return [c for c in files if c == 'index.html'
+    both = list(files) + list(delete or ())
+    return [c for c in both if c == 'index.html'
             or re.match(r'app-\d+\.[0-9a-f]{10}\.js$', os.path.basename(c))]
 
 
@@ -512,8 +517,8 @@ def main():
                          "it was asked to prove and still report success.")
     ap.add_argument('--no-prep', dest='no_prep', action='store_true',
                     help='this bundle round will be re-applied by hand, so do not require --prep. A landing that '
-                         'touches index.html or app-1*.js without --prep and without this flag is refused before '
-                         'anything is committed.')
+                         'touches index.html or any app-<n>.<10 hex>.js bundle, in --files or in --delete, without '
+                         '--prep and without this flag is refused before anything is committed.')
     ap.add_argument('--prep', default=None,
                     help='a command run in --repo-dir to re-apply this round when the merge conflicts because main '
                          'moved after the gate ran. It must print three lines: "base <40-hex>", "files <paths>" and '
@@ -541,14 +546,16 @@ def main():
 
     # 0. A bundle round says how it re-applies itself. This is the one rule that has to be checked rather than
     # remembered: three rounds in one evening died to the relink race while every lane knew about it.
-    bundle = needs_prep(args.files)
+    bundle = needs_prep(args.files, args.delete)
     if bundle and not args.prep and not args.no_prep:
         stop(2, 'a bundle round must pass --prep <command> so this script can re-apply it onto a moved base, or '
                 '--no-prep to say you will re-apply by hand. This landing touches %s. Nothing was committed.\n'
                 'Which one: --prep when the round\'s edit has to be prepared against the fresh tip before the test can '
                 'run. --no-prep only when the landing path re-applies the edit from scratch onto the tip in the same '
                 'run, so nothing can be stale. A stored patch applied to whatever bundle it finds is neither - that is '
-                'the case the gate catches, and it is why the file has to say which it is.'
+                'the case the gate catches, and it is why the file has to say which it is. The contract these lines '
+                'have to print is written up in docs/lane-notes/w11.md under "The prep contract a bundle round needs", '
+                'with worker 3\'s prep9459.py as a second working shape.'
              % ', '.join(bundle[:3]))
 
     root = os.path.abspath(args.repo_dir)
