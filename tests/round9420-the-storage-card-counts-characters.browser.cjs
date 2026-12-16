@@ -25,12 +25,17 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     const sum = document.getElementById('storageSum298');
     return { rows: rows ? rows.textContent : '(no rows)', sum: sum ? sum.textContent : '(no sum)' };
   });
-  assert.ok(card.rows.indexOf(expected) >= 0, 'the entry of known length reads ' + expected + ': ' + JSON.stringify(card.rows.slice(0, 300)));
-  assert.equal(card.rows.indexOf(doubled), -1, 'and it is not the doubled byte figure ' + doubled + ': ' + JSON.stringify(card.rows.slice(0, 300)));
+  // Round 9446: the card writes a non-breaking space between the number and its unit, on purpose - it is what stops
+  // "125 KB" splitting across a line and leaving the unit alone on the next one. A guard that compares against a plain
+  // space reads that as a different figure. Normalise the card's text here; do not "fix" the card back to a plain space.
+  const rowsText = card.rows.replace(/\u00a0/g, ' ');
+  const sumText = card.sum.replace(/\u00a0/g, ' ');
+  assert.ok(rowsText.indexOf(expected) >= 0, 'the entry of known length reads ' + expected + ': ' + JSON.stringify(rowsText.slice(0, 300)));
+  assert.equal(rowsText.indexOf(doubled), -1, 'and it is not the doubled byte figure ' + doubled + ': ' + JSON.stringify(rowsText.slice(0, 300)));
   // the total line sums every entry, so it is not the single figure - it must still be in the same unit and ladder
   const total = await p.evaluate(() => { let t = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k || k.indexOf('vp-') !== 0) continue; t += k.length + String(localStorage.getItem(k) || '').length; } return window.__vpSize9485(t); });
-  assert.ok(card.sum.indexOf(total) >= 0, 'the total line uses the same unit (' + total + '): ' + JSON.stringify(card.sum));
-  assert.equal(card.sum.indexOf((Number(total.replace(/[^0-9.]/g, '')) * 2).toFixed(0)), -1, 'and is not doubled: ' + JSON.stringify(card.sum));
+  assert.ok(sumText.indexOf(total) >= 0, 'the total line uses the same unit (' + total + '): ' + JSON.stringify(sumText));
+  assert.equal(sumText.indexOf((Number(total.replace(/[^0-9.]/g, '')) * 2).toFixed(0)), -1, 'and is not doubled: ' + JSON.stringify(sumText));
   // the same convention at the top of the ladder: a million characters is one megabyte-ish, not two
   const mb = await p.evaluate(() => window.__vpSize9485(1048576) + '|' + window.__vpSize9485(524288));
   assert.equal(mb, '1.0 MB|512 KB', 'the unit ladder reads characters as the quota does: ' + mb);
