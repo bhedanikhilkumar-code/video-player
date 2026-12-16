@@ -23,6 +23,11 @@
     // so the sentence names both causes instead of asserting the one it cannot know.
     extract_failed: "Could not get a video from this link. The link may be private, or the site may block the free server - try another link.",
     net_slow: "The site was too slow for the free server. Try again in a moment.",
+    // Round 9796 (w2): two codes the server really sends had no sentence, so both fell through to "Something went wrong."
+    // too_large is reachable from the panel's own buttons - a TED talk, a site this panel names as an example, comes back
+    // too_large on the real server; bad_kind is not reachable today and is here so no code the server sends is nameless.
+    too_large: "That video is too large for the free server. Try a shorter video, or use From/To to download only part of it.",
+    bad_kind: "The server did not understand that download type. Try the video or MP3 button.",
     no_file: "The file could not be made on the server. Try another format.",
     bad_format: "That format is not available. Pick another one.",
     bad_type: "That request is not supported.",

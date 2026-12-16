@@ -1341,3 +1341,33 @@ Also measured this round, and the reason it is only this one fix: the server's `
 sentence in the app's table, and `bad_format` is a sentence the server never sends (a nonsense format was accepted and the
 download came back as the best available). Neither is reachable from the panel's own buttons, so both are noted here rather
 than fixed - a defensive gap, not a promise broken.
+## Round 9796 - a TED talk came back as "Something went wrong"
+
+The download step had never been measured, only the lookup. Run against the real free server on 2026-12-16, one download each:
+
+| site | asked for | server said |
+| --- | --- | --- |
+| TikTok | video | done, .mp4, video/mp4 |
+| SoundCloud | video | done, .m4a |
+| SoundCloud | MP3 | done, .mp3, audio/mpeg |
+| TED | video | error `too_large` "Download exceeded the free server limit." |
+| Streamable | audio | done, .mp4 |
+| (bad kind) | - | 400 `bad_kind` "Invalid download kind." |
+
+`too_large` had no sentence in the app's ERR table, so a TED talk - one of the four sites this panel names as an example -
+raised the fallback "Something went wrong. Please try again." The one failure a person can actually reach on a site the
+panel advertises was the one the app could not name. `bad_kind` was missing too; it is not reachable from the panel's
+buttons, but a code the server sends with no sentence is the same gap, so both rows are in.
+
+New sentences: "That video is too large for the free server. Try a shorter video, or use From/To to download only part of
+it." and "The server did not understand that download type. Try the video or MP3 button." Hindi and Gujarati in the same
+edit, with the trim labels written as the panel writes them in those languages ('से'/'तक', 'થી'/'સુધી') - the translation
+audit caught the English "From" I first left inside them, which is the audit doing its job.
+
+`round9796-server-codes-have-sentences` stubs the two responses the measurement observed and asserts each names its own
+cause instead of the generic line. Red before the patch with the exact fallback sentence, green after.
+
+Two things measured and not fixed, because they are the server's behaviour and not a sentence: "Download video" on
+SoundCloud returns an .m4a, and "Audio file (no conversion)" on Streamable returns an .mp4. The file name in the note is
+true in both cases, so nothing in the app lies - but a person who asked for video and got an .m4a has been surprised by the
+server, and that is worth a round if Main wants the panel to name what it actually got.
