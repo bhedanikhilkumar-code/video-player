@@ -7,6 +7,9 @@ file per lane under `docs/lane-notes/`, and this page is the index. It holds no 
 Append to the file for your lane. If your lane has no file here yet, add one named after its branch prefix and a
 row to this table; do not append to another lane's file, and do not rewrite what is in it.
 
+Before writing a guard, read [guard-discipline.md](guard-discipline.md). Six rules, each one paid for by the round that
+got it wrong first, with that round named beside it so the sentence can be checked rather than trusted.
+
 | file | sections | what it holds |
 | --- | --- | --- |
 | [ci.md](lane-notes/ci.md) | 6 | The Actions queue and its API: why cancel accepts and does nothing, force-cancel, and why a concurrency group keyed on the ref was one group for every run. |
