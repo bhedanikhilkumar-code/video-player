@@ -377,3 +377,22 @@ lane with a rule written and staged can be blocked behind another lane's unlande
 and the cost is a wait, not a lost round. So a lane should check the highest number on `main` immediately before it
 lands, not when it starts writing - a number that was free when the rule was drafted may be on `main` by the time it is
 ready. If the queue ever costs more than it saves, the answer is stable slugs instead of numbers, not a looser check.
+
+## 27. A script that names its input by a label can silently use yesterday's input
+
+Round 10001 (playlists lane) re-scoped itself halfway: the first patch fixed a refused write, the second fixed the real
+defect - the row's remove chip moving the video to the end of the list instead of removing it - and the second patch went
+into `apply10001b.py` while the landing script still called `apply10001.py`. That script applied cleanly, because the
+superseded patch's markers were still in the base; the marker-count assert that exists to catch a patch drifting past
+its base cannot catch this, because the old patch has not drifted. The gate then ran the round's own test against a tree
+carrying the rollback change and not the merge fix, and reported it as the round failing: two gate runs spent on a
+pre-fix bundle that the lane had already replaced by hand in its own worktree.
+
+A label is a round number, a task name, a "latest" symlink, a file named after the day. None of them say what is inside.
+Identify the input by its content - a hash, or the marker the patch itself asserts on - or regenerate the script in the
+same breath as the patch it names. The general form: when a script and its input are both named by the same label, the
+pair can drift apart without either of them changing, and the failure surfaces in whatever the script produces, not in
+the script.
+
+Evidence: the same tree passed the test twice by hand and failed it twice through the landing script; pointing the
+script at `apply10001b.py` turned the gate to "36 guards, 35 passed, 0 failed" and the round's own test to passed.
