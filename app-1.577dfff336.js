@@ -20005,7 +20005,59 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // different wrong answer. If either is ever worth fixing, fix it where the day is stamped (refuse a
   // day after today), not in the totals that already hold it.
   var lastStatId = null, lastStatT = -1, lastPlayId = null, lastStatSave = 0, statsDirty = false;
-  function saveStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
+  // Round 9902 (w18): two tabs each hold their own copy of the stats and write the whole object every ten seconds.
+  // Round 272 made a tab adopt the other one's save when it has no unsaved time, which converges the copies - but two
+  // tabs each holding unsaved seconds overwrote each other (measured: 30 s accrued in each tab, the saves a moment
+  // apart, the store read 36 where 66 had been watched). A save now carries only what this tab added since it last
+  // read or wrote the store and adds it onto the stored copy, so both tabs' time lands. A tab whose numbers went down
+  // is a clear or a reset, and there the tab's own copy wins: the clear must not be undone by a merge.
+  var statsBase9902 = null;
+  function statsSnap9902() { try { return JSON.parse(JSON.stringify(stats)); } catch (e) { return null; } }
+  function statsDelta9902(base, now) {
+    if (!base || !now) return null;
+    var d = { total: (now.total || 0) - (base.total || 0), plays: (now.plays || 0) - (base.plays || 0), days: {}, hours: {}, videos: {}, went: false };
+    if (d.total < 0 || d.plays < 0) return null;
+    var bd = base.days || {}, bh = base.hours || {}, bv = base.videos || {};
+    Object.keys(now.days || {}).forEach(function (k) { var v = (now.days[k] || 0) - (bd[k] || 0); if (v < 0) d.went = true; else if (v) d.days[k] = v; });
+    Object.keys(now.hours || {}).forEach(function (k) { var v = (now.hours[k] || 0) - (bh[k] || 0); if (v < 0) d.went = true; else if (v) d.hours[k] = v; });
+    Object.keys(now.videos || {}).forEach(function (id) {
+      var a = now.videos[id] || {}, b = bv[id] || {};
+      var secs = (a.secs || 0) - (b.secs || 0), plays = (a.plays || 0) - (b.plays || 0);
+      if (secs < 0 || plays < 0) { d.went = true; return; }
+      if (secs || plays) d.videos[id] = { secs: secs, plays: plays };
+    });
+    if (d.went) return null;
+    return d;
+  }
+  function statsEmpty9902(d) { return !d.total && !d.plays && !Object.keys(d.days).length && !Object.keys(d.hours).length && !Object.keys(d.videos).length; }
+  function statsMerge9902(stored, d) {
+    var out; try { out = JSON.parse(JSON.stringify(stored)); } catch (e) { return stats; }
+    out.total = (out.total || 0) + d.total;
+    out.plays = (out.plays || 0) + d.plays;
+    out.days = out.days || {}; out.hours = out.hours || {}; out.videos = out.videos || {};
+    Object.keys(d.days).forEach(function (k) { out.days[k] = (out.days[k] || 0) + d.days[k]; });
+    Object.keys(d.hours).forEach(function (k) { out.hours[k] = (out.hours[k] || 0) + d.hours[k]; });
+    Object.keys(d.videos).forEach(function (id) {
+      var r = out.videos[id] || { secs: 0, plays: 0 };
+      r.secs = (r.secs || 0) + d.videos[id].secs; r.plays = (r.plays || 0) + d.videos[id].plays;
+      out.videos[id] = r;
+    });
+    if (!out.firstDay || (stats.firstDay && stats.firstDay < out.firstDay)) out.firstDay = stats.firstDay;
+    return out;
+  }
+  function saveStats() {
+    try {
+      var stored = null; try { stored = JSON.parse(localStorage.getItem(STATS_KEY) || "null"); } catch (eStored) { stored = null; }
+      if (statsBase9902 && stored && typeof stored === "object" && typeof stored.total === "number" && stored.videos && typeof stored.videos === "object") {
+        var d9902 = statsDelta9902(statsBase9902, stats);
+        if (d9902 === null) { /* this tab went down: a clear or a reset, and it wins */ }
+        else if (statsEmpty9902(d9902)) { stats = stored; }
+        else { stats = statsMerge9902(stored, d9902); }
+      }
+      localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+      statsBase9902 = statsSnap9902();
+    } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
+  }
   function statsRec(id) {
     var v = stats.videos[id];
     if (!v) v = stats.videos[id] = { secs: 0, plays: 0, title: titleFor(id) || "" };
@@ -21400,9 +21452,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (!o || typeof o.total !== "number" || !o.videos || typeof o.videos !== "object") return;
       if (!o.days || typeof o.days !== "object") o.days = {};
       if (!o.hours || typeof o.hours !== "object") o.hours = {};
-      stats = o; renderStats();
+      stats = o; statsBase9902 = statsSnap9902(); renderStats();
     } catch (err) {}
   });
+  // Round 9902: the base is what this tab last read or wrote, so it is seeded at boot - a tab whose first tick lands
+  // inside the ten seconds after load never saved, and with no base its save had nothing to add onto the stored copy.
+  statsBase9902 = statsSnap9902();
   renderStats();
 
   // Watch stats: Save as text file - totals, the last 7 days and most-watched videos, made on the device.
