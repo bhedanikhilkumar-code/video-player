@@ -28,7 +28,7 @@
 # a language switch slower than that is its own question, and the test should fail loudly there rather
 # than be handed a longer ceiling to hide in.
 #
-# Six rules, and nothing else:
+# Seven rules, and nothing else:
 #   1. base      origin/main must still be the commit the patch was applied on. A patch applied to an
 #                older tree and pushed against a newer main is how a lane silently reverts someone else.
 #                A short sha of that commit is accepted, as long as it is at least 7 characters: comparing
@@ -77,6 +77,14 @@
 #                it. A card that genuinely cannot answer in its line carries a marker comment with its
 #                reason, and is counted as exempt rather than clean. It prints how many cards it checked,
 #                how many it skipped and how many offenders it found. No browser, no dependencies.
+#
+#   7. identity  the commit this landing makes has to carry the repository owner's address. Worker 2 landed a
+#                commit with a mistyped author and both the gate and the landing passed it; it was caught by reading
+#                the log and amended. "Every commit signed and Verified as the right identity" was enforced by
+#                someone's eyes, which is not enforcement. The address a commit will record is readable before the
+#                commit exists (git var honours GIT_AUTHOR_EMAIL, GIT_COMMITTER_EMAIL and the config), so the gate
+#                reads it and refuses with both values named, and it reads any commit already ahead of the base too.
+#                GitHub's own merge commits are the one exemption, because that identity is not the lane's to choose.
 #
 # It prints the changed set file by file with its added and removed counts, and says plainly when
 # index.html is not in that set. A round that claims an app fix while changing only a test file shows up
@@ -171,6 +179,34 @@ fi
 if [ -z "$COMMIT" ]; then
   say "WARNING: no --commit given - this run is not tied to a commit, so a file the commit does not carry can pass here"
 fi
+
+# 7. identity  the commit this landing makes has to carry the repository owner's address. Worker 2 landed a commit with a
+# mistyped author (bvedanikhilkumar-code) and both this gate and the landing passed it; it was caught by reading the log
+# and amended. The address a commit will record is readable before that commit exists - git var honours
+# GIT_AUTHOR_EMAIL, GIT_COMMITTER_EMAIL and the config - so the gate reads it, refuses when it is not the expected one,
+# and names both values. Commits already ahead of the base are read as well, so one made before this ran cannot slip
+# past. GitHub's own merge commits carry noreply@github.com as their committer and are the one exemption: that identity
+# is not the lane's to choose. A lane that genuinely needs another address sets VP_EXPECT_EMAIL, and the gate says so.
+EXPECT_EMAIL=${VP_EXPECT_EMAIL:-226649017+bhedanikhilkumar-code@users.noreply.github.com}
+identity() {
+  what=$1
+  ident=$2
+  case "$ident" in
+    "") no "identity: $what is empty, so this landing would commit as nobody. This repository commits as <$EXPECT_EMAIL>." ;;
+    *"<$EXPECT_EMAIL>"*) return 0 ;;
+    *) no "identity: $what is '$ident' and this repository commits as <$EXPECT_EMAIL>. Fix the address before landing (git config user.email, or GIT_AUTHOR_EMAIL / GIT_COMMITTER_EMAIL for one run); a commit under the wrong address is not the owner's." ;;
+  esac
+}
+identity "the author a commit would record (git var GIT_AUTHOR_IDENT)" "$(git -C "$REPO" var GIT_AUTHOR_IDENT 2>/dev/null || true)"
+identity "the committer a commit would record (git var GIT_COMMITTER_IDENT)" "$(git -C "$REPO" var GIT_COMMITTER_IDENT 2>/dev/null || true)"
+if [ -n "$BASE" ]; then
+  for c in $(git -C "$REPO" rev-list "$BASE"..HEAD 2>/dev/null); do
+    identity "the author of $c" "$(git -C "$REPO" log -1 --format=%ae "$c")"
+    CE=$(git -C "$REPO" log -1 --format=%ce "$c")
+    if [ "$CE" != "noreply@github.com" ]; then identity "the committer of $c" "$CE"; fi
+  done
+fi
+say "OK - identity: this landing commits as <$EXPECT_EMAIL>"
 
 {
   git diff --name-only origin/main
