@@ -1759,7 +1759,7 @@ html.vp-kb-open body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast{bott
 /* The add-to-home-screen sheet owns the bottom of the screen while it is up; the other
    bottom cards stack above it instead of covering its buttons. */
 body:has(#a2hs.show) #remDue517{bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--vp-a2hs-h,240px))}
-body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,0px) + var(--vp-a2hs-h,240px))}
+body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,0px) + var(--vp-a2hs-h,240px))} /* Round 9220: the boot-check bar is the one bottom card that did not follow that rule, so on a partial start it sat on the sheet's own buttons - elementFromPoint at "Not now" returned #vpBootWarn325. It is appended by its own script with an inline bottom, which is why this one needs !important. */ body:has(#a2hs.show) #vpBootWarn325{bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--vp-a2hs-h,240px))!important}
 #vpToast.show{opacity:1;transform:translate(-50%,0);}
 /* Round 3378: a showing note ate every tap in its box, so any control under it was dead for the
    two seconds it stayed up - a real touch on the sleep pill's +10 hit the note and the timer kept

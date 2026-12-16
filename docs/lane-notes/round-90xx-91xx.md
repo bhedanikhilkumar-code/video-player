@@ -1520,3 +1520,42 @@ Gujarati "EN", "HD Video Player", "QR" - the same in both engines.
 What this instrument cannot see: it counts elements of that selector set, so Latin text inside a translated sentence, a
 `title`, an `aria-label`, or anything drawn on a canvas is invisible to it, and it says nothing about grammar. Not
 measured: Apple's Safari itself, and a real install with the standalone display mode.
+
+## 9220. The crash bar sat on the add-to-home buttons, and the welcome tour sits on them too
+
+9219's screenshot showed three surfaces piled on the same 390x780 screen. Measured on the tree as it was before that
+fix (773aa3fc, served from a `git archive` copy so the old bundle could still be fetched), in WebKit:
+
+- `#tourOverlay`, full screen [0,0,390,780], z 9999 - the welcome tour.
+- `#a2hs`, [12,557,366,211], z 90 - the add-to-home sheet, 8s after load.
+- `#vpBootWarn325`, [98,635,195,127], z 99999 - the boot check's bar, overlapping the sheet by 24765px^2.
+
+That is not specific to the MediaRecorder fault. Blocking `app-1` on the fixed tree reproduces it exactly - same three
+rects, same overlap - because the bar appears whenever `__vpMainOk325` is unset, and app-1 is what sets it. A bundle
+that fails to fetch on a bad network is the same picture without any missing API.
+
+Two hit-test readings at the centre of the sheet's own buttons, the same in WebKit and Chromium:
+
+- "Not now" -> `#vpBootWarn325`. The crash bar covered the sheet's dismiss button, so a person told "part of the app did
+  not start" could not even dismiss the card underneath it.
+- "Got it" -> `#tourOverlay`. The welcome tour is full screen above the sheet, so that button was unreachable too.
+
+The cause is one rule the bar never joined: `index.html` already lifts every other bottom card above the sheet by its
+measured height (`body:has(#a2hs.show) #vpToast`, `#remDue517`, `.guestbar339` all use `var(--vp-a2hs-h,240px)`), but the
+boot bar is appended by its own script with an inline `bottom:18px`. Fixed by adding the same calc for `#vpBootWarn325`,
+with `!important` because the bar's bottom is inline. After it, in both engines, the bar reads [98,424,195,127]: clear of
+the sheet, and neither sheet button hit-tests to it any more. The round's test forces both surfaces (`?a2hs=1` for the
+sheet, `app-1` blocked for the bar) and fails on main at the overlap assertion (24765px^2), passes after.
+
+Not changed, and named as a decision rather than a fix: the welcome tour still covers the sheet's buttons, and that is
+true on a normal first visit too, not only on a partial start. Fixing it means choosing which first-visit surface wins -
+the tour, or the add-to-home card that then needs re-showing when the tour closes - and that is the owner's call, not a
+lane's.
+
+Also measured, not fixed: blocking `app-2` does not stop `__vpMainOk325`, so the self-check cannot see a bundle that
+fails after app-1. It watches exactly one flag, set at the end of app-1. Worth a round of its own if the owner wants the
+promise "part of the app did not start" to cover every part.
+
+What the test cannot see: it forces both surfaces on purpose, so it does not prove the ordinary sequence (tour first,
+sheet after) - the tour layer is recorded in its output, not asserted, because pinning today's tour behaviour would make
+the test fail the day someone fixes it.
