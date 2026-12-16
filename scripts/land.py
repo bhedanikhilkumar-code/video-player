@@ -175,6 +175,15 @@ def verify_merged(root, merge_sha, tests, env):
 # Round 8524: a pull request create is retried on 422 - a branch pushed a moment ago is sometimes not there yet for
 # the pulls endpoint, and the retry costs seconds while a dead landing costs a whole run.
 PR_RETRY_PAUSES = [0, 2, 4, 8]
+# Round 8565, from main: three landings tonight were killed at the caller's shell timeout and printed nothing at all, because
+# a pipe makes Python's stdout block-buffered and a killed process never flushes. Every line this script prints is line-buffered
+# from here, so a call that dies mid-landing leaves the identifiers a lane needs in the transcript instead of a bare timeout.
+try:
+    sys.stdout.reconfigure(line_buffering=True)
+    sys.stderr.reconfigure(line_buffering=True)
+except Exception:
+    pass
+
 LOCK_REF = os.environ.get('VP_LOCK_REF', 'refs/locks/land')            # the name in the POST body
 LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF  # the same ref in a URL: no refs/ prefix there
 LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', '90'))  # Round 8518: ninety seconds, not five minutes.
@@ -1237,6 +1246,19 @@ def main():
                 'with worker 3\'s prep9459.py as a second working shape.'
              % ', '.join(bundle[:3]))
 
+    # Round 8565: what a lane needs to recover this landing, printed before the gate rather than only at the end. If this call
+    # dies, these three lines are the difference between reading git for the branch and guessing at it.
+    try:
+        marker = open(args.message_file, encoding='utf8').read().strip().split('\n')[0][:110]
+    except Exception:
+        marker = ''
+    print('land: starting branch %s from %s with %d file(s), %d deletion(s) and %d test(s)'
+          % (args.branch, (args.base or 'unknown')[:8], len(args.files), len(args.delete), len(args.test)))
+    if marker:
+        print('land: round marker %r' % marker)
+    print('land: if this call dies before it prints a sha, read git: branch %s, base %s, and '
+          'git log origin/main --grep for the marker line' % (args.branch, (args.base or 'unknown')[:8]))
+
     root = os.path.abspath(args.repo_dir)
     if len(args.base) != 40 or any(c not in '0123456789abcdef' for c in args.base.lower()):
         stop(2, '--base must be the full 40-character sha (got %r); nothing was committed' % args.base)
@@ -1554,7 +1576,8 @@ def main():
             stop(2, 'the landing changes nothing: the commit %s has the same tree as the base %s, so the patch applied to '
                     'nothing. Nothing was merged and no pull request exists. Re-apply the round onto a fresh fetch and '
                     'land again.' % (new_sha, args.base))
-        print('land: committed %s (verified %s)' % (new_sha, str(ver.get('verified')).lower()))
+        print('land: committed %s (verified %s) on branch %s' % (new_sha, str(ver.get('verified')).lower(), args.branch),
+              flush=True)
         if not ver.get('verified'):
             stop(4, 'the commit is not Verified (%s), so it is not reported as landed' % ver.get('reason'))
         pr_title = open(args.title_file, encoding='utf8').read().strip()
