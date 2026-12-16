@@ -208,6 +208,17 @@ def lock_sentence(holder, age, max_age=LOCK_MAX_AGE):
             'it then.' % (LOCK_REF, age, holder or 'a lane that did not name itself', max(0, max_age - age)))
 
 
+def own_corpse(holder, lane):
+    """Whether a held lock is this lane's own dead hold rather than another lane working.
+
+    Round 8521 (worker 11's report). A landing killed mid-flight leaves the lock held under that lane's branch name, and
+    the next run of the same lane cannot tell it from another lane's live landing - the ninety-second window shortens the
+    wait but does not say the corpse is its own. A lane knows its own branch, so a lock under that name can only be its
+    own killed caller: reclaim it at once instead of waiting for it to go stale.
+    """
+    return bool(holder) and bool(lane) and holder.strip() == lane.strip()
+
+
 def acquire_lock(tok, lane):
     """Take the landing lock, atomically, on the server. Returns the lock commit sha, or stops.
 
@@ -245,6 +256,15 @@ def acquire_lock(tok, lane):
                            .replace(tzinfo=datetime.timezone.utc)).total_seconds())
             except ValueError:
                 age = 0
+            holder = info['message'].split(' by ')[-1] if ' by ' in info['message'] else ''
+            if own_corpse(holder, lane) and attempt == 1:
+                print('land: the landing lock is held by this lane\'s own branch (%s), so it is a killed caller and '
+                      'not another lane working - reclaiming it now instead of waiting for it to go stale' % lane)
+                try:
+                    api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
+                except urllib.error.HTTPError:
+                    pass
+                continue
             if lock_stale(held_at) and attempt == 1:
                 print('land: the landing lock is stale (%d s old), breaking it and taking it' % age)
                 try:
@@ -252,7 +272,7 @@ def acquire_lock(tok, lane):
                 except urllib.error.HTTPError:
                     pass
                 continue
-            stop(5, lock_sentence(info['message'].split(' by ')[-1] if ' by ' in info['message'] else '', age))
+            stop(5, lock_sentence(holder, age))
     stop(5, 'the landing lock could not be taken')
 
 
