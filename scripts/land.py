@@ -100,6 +100,61 @@ def parse_prep_output(text):
     return plan
 
 
+def close_reason(kind, code=None):
+    """The sentence land.py leaves in a pull request it closes instead of merging.
+
+    A landing that goes dirty leaves a verified commit on an open pull request. Nothing merged, but a reader arriving
+    later sees an open PR with a verified commit and reads it as a round that landed - or as one that landed twice.
+    Closing it with the reason in the body is the only trace that stays with the pull request itself.
+    """
+    if kind == 'superseded':
+        return ('Closed by scripts/land.py: this pull request conflicts with main and no --prep command was given to '
+                're-apply the round, so the round has to be rebuilt on a newer base. The commit here is verified but '
+                'it is not in main, and nothing in this pull request landed.')
+    if kind == 'refused':
+        return ('Closed by scripts/land.py: the merge was refused again after the round was re-applied (http %s), so '
+                'this pull request is abandoned rather than merged. The commit here is verified but it is not in main, '
+                'and nothing in this pull request landed. Re-apply the round onto the current head.' % (code,))
+    if kind == 'unmovable':
+        return ('Closed by scripts/land.py: this pull request conflicts with main, and createCommitOnBranch refuses a '
+                'base that is not the branch head - so this branch cannot be committed to any more and the round has '
+                'to be re-applied onto the current head. The commit here is verified but it is not in main, and '
+                'nothing in this pull request landed.')
+    raise ValueError('unknown close reason %r' % (kind,))
+
+
+def shell_quote(text):
+    """One shell word, quoted with a plain single quote pair, built without an escape in this file."""
+    return chr(39) + text + chr(39)
+
+
+def close_command(pr_number):
+    """The exact command a lane can paste when the close itself is refused."""
+    return ('curl -sS -X PATCH -H "Authorization: Bearer $GITHUB_TOKEN" '
+            'https://api.github.com/repos/%s/pulls/%s -d %s' % (REPO, pr_number, shell_quote('{"state": "closed"}')))
+
+
+def close_pull(pr_number, reason, tok=None):
+    """Close a pull request this landing is leaving behind, with the reason in its body."""
+    tok = tok or token()
+    try:
+        pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
+        if pull.get('state') == 'closed':
+            print('land: PR #%s was already closed' % pr_number)
+            return True
+        body = (pull.get('body') or '').rstrip()
+        api('PATCH', '/repos/%s/pulls/%s' % (REPO, pr_number),
+            {'state': 'closed', 'body': (body + '\n\n' if body else '') + reason}, tok=tok)
+    except Exception as e:
+        print('land: could not close PR #%s (%s). Close it by hand, so it is not read later as a round that landed:'
+              % (pr_number, e))
+        print('  ' + close_command(pr_number))
+        return False
+    print('land: closed PR #%s, with the reason in its body, so it is not read later as a round that landed'
+          % pr_number)
+    return True
+
+
 def merge_conflict_retry(pr_state, has_prep):
     """Decide what to do when the merge call was refused, from the pull request's own mergeable state.
 
@@ -333,6 +388,7 @@ def resume(pr_number):
         stop(5, 'PR #%s: %s, and it did not settle in thirty seconds. Nothing was merged; run --resume again.'
              % (pr_number, why))
     if verdict == 'reapply':
+        close_pull(pr_number, close_reason('unmovable'), tok=tok)
         stop(5, 'PR #%s: %s. Re-apply the round onto the new base (a landing with --prep does it) rather than waiting - '
                 'and do not merge this commit. A resume cannot help here: createCommitOnBranch refuses a base that is '
                 'not the branch head, so this branch cannot be committed to any more, only rebuilt.' % (pr_number, why))
@@ -674,6 +730,7 @@ def main():
                 moved = ''
             if moved:
                 print('land: ' + moved)
+            close_pull(pr['number'], close_reason('superseded'), tok=tok)
             stop(5, 'the merge call failed (http %s): %s. PR #%s and branch %s are left in place. Re-apply the round '
                     'onto the new base, regenerate the module and land again - or pass --prep <command> and this script '
                     'does that once for you.' % (e.code, why, pr['number'], args.branch))
@@ -708,6 +765,7 @@ def main():
             try:
                 merge = merge_once(pr, title)
             except urllib.error.HTTPError as e2:
+                close_pull(pr['number'], close_reason('refused', e2.code), tok=tok)
                 stop(5, 'the re-applied landing was refused too (http %s), so this stops after one retry. PR #%s and branch '
                         '%s are left in place; main is %s.' % (e2.code, pr['number'], args.branch, main_now[:8]))
 
