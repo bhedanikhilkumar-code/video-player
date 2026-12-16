@@ -6,8 +6,28 @@ const {chromium}=require('playwright'),http=require('node:http'),fs=require('nod
 //   process.env.VP_TEST_TZ = 'America/New_York';
 // The suite had no way to exercise a daylight-saving change at all until this, which is why round 7625's
 // 24-hour-step cut could only be caught by reading the code.
+// Round 8490: this harness served the tree its own file lives in, not the tree it was launched from. A lane that
+// ran a probe from a worktree at an older commit compared the current code against itself and read an identical
+// result as a measurement of the old tree. The launch directory is the tree a lane means to measure; the harness
+// serves that, says which tree it served and which commit that tree is on when the two differ, and refuses to run at
+// all when the directory it was given has no index.html rather than quietly serving something else.
+function harnessRoot(){
+  const own=path.resolve(__dirname,'..');
+  const want=path.resolve(process.env.VP_TEST_ROOT||process.cwd());
+  if(!fs.existsSync(path.join(want,'index.html'))){
+    throw new Error('round538-harness: the directory it was launched from ('+want+') has no index.html, so it is not '
+      +'an app tree this can serve. Run the test from the tree you mean to measure, or set VP_TEST_ROOT to it. The '
+      +'harness file itself lives in '+own+'.');
+  }
+  if(want!==own){
+    let head='not a git tree';
+    try{head=require('node:child_process').execFileSync('git',['rev-parse','--short','HEAD'],{cwd:want,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()||'not a git tree';}catch(e){}
+    console.log('round538-harness: serving the launch directory '+want+' ('+head+'), not the tree this harness file lives in ('+own+')');
+  }
+  return want;
+}
 module.exports=async function(test){
- const root=path.resolve(__dirname,'..');let origin=process.env.VP_TEST_ORIGIN||'http://localhost:8538';let s,b;
+ const root=harnessRoot();let origin=process.env.VP_TEST_ORIGIN||'http://localhost:8538';let s,b;
  if(!process.env.VP_TEST_ORIGIN){s=http.createServer((q,r)=>{try{const f=path.join(root,new URL(q.url,'http://local').pathname.replace(/^\//,'')||'index.html');r.setHeader('Content-Type',f.endsWith('.html')?'text/html':f.endsWith('.js')?'application/javascript':'application/octet-stream');r.end(fs.readFileSync(f.endsWith('/index.html') && process.env.VP_TEST_HTML ? process.env.VP_TEST_HTML : f));}catch{r.writeHead(404);r.end();}});await new Promise(function(res,rej){function bad(e){if(e&&e.code==='EADDRINUSE'){s.removeListener('error',bad);s.listen(0,res);}else{rej(e);}}s.once('error',bad);s.listen(8538,function(){s.removeListener('error',bad);res();});});origin='http://localhost:'+s.address().port;}
  // Round 9423: a run that cannot boot and a run that fails an assertion printed the same thing to a person reading the
  // log - often nothing at all, because a killed or timed-out process writes no last line. The phase is named now, and a
@@ -40,3 +60,4 @@ if(e&&/intercepts pointer events|not stable/.test(String(e.message))){try{const 
  await test({p,c,boot,open,pref,origin,errors,openSource});assert.deepEqual(errors,[]);
  }catch(e){try{console.error('HARNESS-FAIL '+path.basename(process.argv[1]||'?')+' phase='+phase+' :: '+String((e&&e.message)||e).split('\n')[0]);}catch(_){}throw e;}finally{if(b)await b.close();if(s)await new Promise(r=>s.close(r));}
 };
+module.exports.harnessRoot=harnessRoot;
