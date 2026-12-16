@@ -269,3 +269,25 @@ state falls back to English.
 Shown able to fail: with the clear's `" (" + ids.length + ")"` mutated to `" " + ids.length`, the run stops at "en: one
 note says its count in brackets: All notes cleared 1"; the mutation was in the file and on the path the test drives, then
 reverted byte-identically (no app file changed in this round).
+
+## Round 9934: a day that has not happened is counted by no figure
+
+A device whose clock runs ahead stamps a future day in `vp-stats.v1`, and the stats card read it into some figures and
+not others: "This month" counted it and the weekend/weekday split called it a weekend day ("weekends 1 min/day (1 day)"
+with the only weekend day still four days away), while "This week" and the daily average's span excluded it. The card
+describes what has happened, so a day that has not happened has no watching.
+
+The fix is one place, where the days are read: at load, a key later than today is dropped from `stats.days` and its
+seconds come off `stats.total` in the same step, so no surface can disagree again - the total and the day map cannot
+describe different worlds. The write path is untouched: the tick only ever stamps today.
+
+Test: `tests/round9934-a-day-that-has-not-happened-is-not-counted.browser.cjs` seeds the same two watched days with and
+without a day four days ahead and asserts every figure reads the same in both. Red on the base at "the month does not
+count a day that has not happened: This month: 1 hr 2 min"; with the drop mutated to a no-op it goes red again, and the
+mutation was reverted byte-identically.
+
+Two things this round does not settle, both measured and written down rather than guessed:
+- The `videos` map has no date, so a future day's seconds leave `stats.total` but its video entry stays until the next
+  save rewrites it; the per-video rows can still show a video whose only watch was on the dropped day.
+- "Yesterday: 1 min · usual day 1 min (2 days)" was read with the earlier days at 45 s and 60 s, where the arithmetic
+  says 52 s and `fmtWatch` floors - so the figure is not the plain mean of what I seeded. Worth a round of its own.
