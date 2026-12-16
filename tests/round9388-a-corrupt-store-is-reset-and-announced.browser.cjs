@@ -18,7 +18,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   assert.equal(await get('vp-corrupt-vp-lp-pos.v1'), '{broken', 'the raw value is kept under its own key');
   assert.equal(JSON.parse(await get('vp-lphist.v1'))['a.mp4'].p, 1, 'a readable store beside it is untouched');
   const said1 = await note();
-  assert.ok(/could not be read and was reset/.test(said1), 'the person is told (' + said1 + ')');
+  assert.ok(/Could not read your saved .* Starting fresh/.test(said1), 'the person is told (' + said1 + ')');
   assert.ok(/copy was kept/.test(said1), 'and that a copy was kept (' + said1 + ')');
   // 2. a plain-string store is not damage and is left alone
   await boot1({ 'vp-histsort.v1': 'A to Z', 'vp-favsort.v1': 'Z to A' });

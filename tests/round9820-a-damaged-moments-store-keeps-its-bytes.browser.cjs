@@ -61,7 +61,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot, errors }) => {
   assert.equal(after.copy, DAMAGED, 'the damaged bytes are kept byte for byte: ' + JSON.stringify(after.copy));
   // And the person is told the true reason, not that storage is full.
   assert.ok(!after.said.some(x => /storage is full or blocked/.test(x)), 'the wrong reason is not given: ' + JSON.stringify(after.said));
-  assert.ok(after.said.some(x => /could not be read and was reset/.test(x)), 'the true reason is said: ' + JSON.stringify(after.said));
+  assert.ok(after.said.some(x => /Could not read your saved .* Starting fresh/.test(x)), 'the true reason is said: ' + JSON.stringify(after.said));
 
   assert.deepEqual(errors, []);
   console.log('PASS a damaged moments store keeps its bytes and the next moment still saves');

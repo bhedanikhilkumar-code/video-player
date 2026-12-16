@@ -185,3 +185,20 @@ read and was reset." rather than that storage is full. Shown able to fail: with 
 
 Two instrument notes from writing it: the Add-moment chip asks for a name first (`#vpAskBg`), and the dialog's input has
 no id - it is `#vpAskBg input.vp-ask-in`; `#vpAskMessage` is the label, not a field.
+
+## Round 9821: the corrupt-store notice says it in every language and every number
+
+The notice read "Your saved {what} could not be read and was reset.", with the label filled from the store key - so it
+said "your saved marks ... was reset" (plural subject, singular verb) and "your saved library ... was reset" (correct).
+Main's ruling: remove the agreement instead of satisfying it. The sentence is now "Could not read your saved {what}.
+Starting fresh.", with the two "along with N other stores" variants reworded the same way, and the Hindi and Gujarati
+rows carry the same shape (hi "आपका सहेजा {what} पढ़ा नहीं जा सका। नए सिरे से शुरू।", gu "તમારું સાચવેલું {what} વાંચી
+શકાયું નહીં. નવેસરથી શરૂ."). The app's own voice says "Could not ..." rather than "Couldn't ...", so the sentence follows
+the app.
+
+The pins on the old sentence were restated in the same commit, which is the half that gets skipped: rounds 9388, 9389,
+9399 and 9436 (three matches) plus this lane's 9820. 9436 also pinned `/saved activity /` with a trailing space, which
+the new full stop breaks - it is `/saved activity\b/` now.
+
+Not verified in this run: 9389 needs /tmp/soak.mp4, a fixture the sandbox reset removed, so it could not be run here; its
+pin was restated by the same rule and the test needs a box where that fixture exists.
