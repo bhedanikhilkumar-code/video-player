@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const fake = require('./fake-player-iframe.cjs');
 
 const ROOT = process.env.VP_ROOT || path.resolve(__dirname, '..');
 const FILE = process.env.VP_VIDEO || path.join(ROOT, 'tests', 'round9377-three-second-silence.mp4');
@@ -37,6 +38,7 @@ function serve() {
   const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
   await ctx.addInitScript(() => { try { localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en' })); localStorage.setItem('vp-tour.v1', '1'); } catch (e) {} });
   const p = await ctx.newPage();
+  await fake.install(p);
   await p.goto(origin + '/', { waitUntil: 'commit' });
   await p.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 60000 });
   await p.waitForTimeout(900);
@@ -73,6 +75,43 @@ function serve() {
 
   assert.doesNotMatch(said, /save a moment/i, 'the split chips must not answer with the moments sentence: ' + said);
   assert.match(said, /split/i, 'the answer names splitting: ' + said);
+
+  // The refusal above is one half of the chip's answer. This half is the split itself: with a video open and a length
+  // from the player, the chip must add the markers and say so by its own words. A guard that only reads the refusal
+  // would pass on any sentence containing the word "split", including one that says the split never happened.
+  await p.evaluate(() => {
+    const i = document.getElementById('linkInput');
+    i.value = 'https://www.youtube.com/watch?v=M7lc1UVf-VE';
+    i.dispatchEvent(new Event('input', { bubbles: true }));
+    const b = Array.from(document.querySelectorAll('button')).find((x) => /Add to queue/i.test(x.textContent || ''));
+    if (b) b.click();
+  });
+  await p.waitForTimeout(900);
+  await p.evaluate(() => { const r = document.querySelector('#queueList li .lib-open'); if (r) r.click(); });
+  await p.waitForTimeout(2500);
+  const playerFrame = p.frames().find((f) => f !== p.mainFrame() && /youtube|fake/i.test(f.url()));
+  assert.ok(playerFrame, 'the fake player frame is up, so the app has a video open');
+  await playerFrame.evaluate(() => { try { window.parent.postMessage(JSON.stringify({ event: 'infoDelivery', info: { duration: 300, currentTime: 0 } }), '*'); } catch (e) {} });
+  await p.waitForTimeout(700);
+  const seekMax = await p.evaluate(() => { const s = document.getElementById('seek'); return s ? Number(s.max) : null; });
+  assert.equal(seekMax, 300, 'the app took the length the player reported: ' + seekMax);
+
+  await p.evaluate(() => {
+    const row = document.getElementById('splitRow281');
+    const b = row ? Array.from(row.querySelectorAll('button')).find((x) => (x.textContent || '').trim() === '4') : null;
+    if (b) b.click();
+  });
+  const splitSaid = await p.evaluate(() => new Promise((res) => setTimeout(() => {
+    const t = document.getElementById('vpToast');
+    res(t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : '');
+  }, 150)));
+  assert.match(splitSaid, /added 3 part markers/i, 'the split says what it did, in its own words: ' + splitSaid);
+  const marked = await p.evaluate(() => {
+    let m = null; try { m = JSON.parse(localStorage.getItem('vp-marks.v1') || 'null'); } catch (e) {}
+    const list = m && m["M7lc1UVf-VE"];
+    return Array.isArray(list) ? list.length : 0;
+  });
+  assert.equal(marked, 3, 'and the moment list really grew by three, rather than the sentence alone saying so: ' + marked);
 
   await browser.close(); srv.close();
   console.log('round8761: "Split into parts" answers about splitting, with a device file playing -', JSON.stringify(said));
