@@ -201,9 +201,12 @@ identity "the author a commit would record (git var GIT_AUTHOR_IDENT)" "$(git -C
 identity "the committer a commit would record (git var GIT_COMMITTER_IDENT)" "$(git -C "$REPO" var GIT_COMMITTER_IDENT 2>/dev/null || true)"
 if [ -n "$BASE" ]; then
   for c in $(git -C "$REPO" rev-list "$BASE"..HEAD 2>/dev/null); do
-    identity "the author of $c" "$(git -C "$REPO" log -1 --format=%ae "$c")"
-    CE=$(git -C "$REPO" log -1 --format=%ce "$c")
-    if [ "$CE" != "noreply@github.com" ]; then identity "the committer of $c" "$CE"; fi
+    # Round 9792 (w2): %ae and %ce are bare addresses, while identity() accepts only the "<address>" shape git var
+    # produces - so every commit ahead of the base failed rule 7, the gate refused every landing in every lane, and the
+    # rule looked fine because the two git var checks above pass. The name and brackets make both shapes the same.
+    identity "the author of $c" "$(git -C "$REPO" log -1 --format='%an <%ae>' "$c")"
+    CE=$(git -C "$REPO" log -1 --format='%cn <%ce>' "$c")
+    case "$CE" in *"<noreply@github.com>"*) ;; *) identity "the committer of $c" "$CE" ;; esac
   done
 fi
 say "OK - identity: this landing commits as <$EXPECT_EMAIL>"

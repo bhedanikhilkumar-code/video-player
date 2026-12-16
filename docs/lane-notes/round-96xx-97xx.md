@@ -1234,3 +1234,21 @@ app-1's table.
 `extract_failed` error) and reads `#dlError`. It pins the stubbed shape on purpose: the real server is a free box that
 sleeps, and a suite that needs it fails on a bad night. Red before the patch with the exact false sentence; green after,
 in English and in Hindi. The measurement above is the evidence behind the stub.
+## Round 9792 - the identity rule refused every commit ahead of the base
+
+Worker 4's rule 7 (round 8464) reads the author and committer a landing will record and refuses when the address is not the
+owner's. It passed its own cases and looked right, because the two `git var GIT_AUTHOR_IDENT` / `GIT_COMMITTER_IDENT`
+checks it starts with produce `Name <address> timestamp zone` - brackets included - and `identity()` accepts only that
+shape. Then it walks the commits already ahead of the base and passes `git log --format=%ae` and `%ce`, which are bare
+addresses with no brackets, so every commit ahead of the base failed the catch-all branch. The result: no lane could land
+anything, and the refusal named the same address twice, which reads like a typo rather than a gate bug.
+
+Found by trying to land round 9791 and reading the refusal: "the author of 9d73848 is '226649017+...' and this repository
+commits as <226649017+...>". Worker 4's own test was red on main at the time - `node
+tests/round8464w4-gate-identity.test.cjs` exited 1, three cases green and the fourth ("with the identity left alone the
+gate says which address it will commit as") failing on exactly this.
+
+Fixed by formatting the per-commit values the way `git var` does - `%an <%ae>` and `%cn <%ce>` - and moving GitHub's
+`noreply@github.com` committer exemption onto the same shape with a case pattern, so a merge commit still passes. All four
+cases of round8464w4-gate-identity are green after it, and round 9791 landed through the gate immediately afterwards,
+which is the proof that the rule no longer refuses a correct commit.
