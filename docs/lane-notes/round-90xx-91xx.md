@@ -2491,3 +2491,23 @@ Two things that made the filter case measurable at all:
   to agree with.
 
 Guard: `tests/round9945-the-clipboard-holds-what-the-chip-promised.browser.cjs`.
+
+## Round 9946 - the queue at its cap
+
+A cap is where an off-by-one lives, so it is measured through the app's own paste panel rather than by seeding a store.
+At 390x900, pasting 51 links:
+
+- the toast says "Added 50 to the queue."
+- the panel line says "Added 50 to the queue. 1 skipped (not a YouTube link, already queued, or queue full). 1 link kept
+  in the box - make room..." - so the person is told what did not go in, and the link is kept.
+- the store holds 50.
+- Copy list holds 100 lines for those 50 rows, "1. vid00000000" through "vid00000049" - every row, nothing truncated.
+
+Nothing is dropped silently at the boundary.
+
+Also measured, and not reachable through the app: a store that already holds more than 50 rows. Seeded with 55, the card
+renders 50 and Copy list copies those 50, so the copy agrees with the card; the five extra rows are invisible and
+unmentioned, but no path in the app creates that store. Recorded rather than fixed, because a fix would mean either
+rendering more than the cap or telling the person about rows the app itself will not show.
+
+Guard: `tests/round9946-the-queue-cap-and-what-the-copy-holds-at-it.browser.cjs`.
