@@ -427,3 +427,23 @@ many lanes write has this hazard whatever it is - a README of rules, a lane note
 branch, the more it deletes. Where a shared file matters, also give it a guard that names content from several eras, so a
 whole-file replacement fails while a lane that adds a line passes; the repair for 8830 is that guard, and it exists
 because nothing was looking at the thing that changed.
+
+## 30. A guard that calls a function cannot see a program that stopped running
+
+Round 8547 put a new function at column zero in the middle of `main()`. Python ended `main` at that line, and the rest of
+its body became unreachable code sitting inside the new function. `land.py` then ran, did nothing at all, and exited 0 - no
+error, no output, no failure anywhere. The guard for that round called the new function and checked the words it returned,
+and it was green the whole time.
+
+The only signal was the silence: the landing printed nothing. Not a refusal, not a warning, not a traceback.
+
+The rule: when a guard tests a piece of a program, it should also drive the program once and require the behaviour the
+program has when it is whole. For `land.py` that is the refusal it has always given - `python3 scripts/land.py --branch x`
+exits 2 and says `--base is required` - and that is the only assertion in the round that could see a landing which had
+stopped working. A function test proves the part; one run of the whole thing proves there is still a whole thing for the
+part to be in.
+
+Two habits from the same hour. Prefer a guard that runs the entry point over one that imports it, whenever running it is
+cheap and safe. And when a round changes the top-level shape of a file - a new top-level `def`, a moved block, a function
+split in two - treat the smoke run as mandatory rather than nice to have, because that is exactly the change a function
+test cannot see.
