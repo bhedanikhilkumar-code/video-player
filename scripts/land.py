@@ -1011,6 +1011,20 @@ def reexec_from_main(root, argv):
     os.execve(sys.executable, [sys.executable, tmp] + argv, env)
 
 
+def unchanged_sentence(path, base):
+    """What a lane is told about a --files entry whose content already matches the base it gave.
+
+    Round 8547, from worker 12 through main, who has read this line twice as "my patch did nothing". It usually means the
+    opposite: an earlier attempt of the same round merged before the call died, so the file is already in and there is
+    nothing left to commit. The tool knows that; the sentence now says it, and names the check that settles it rather than
+    leaving the lane to re-run a round that is already done.
+    """
+    return ('land: %s already matches the base you gave (%s), so it commits as no change. That is not your patch '
+            'failing: if an earlier attempt of this round merged before the call died, this file is already in. Check '
+            'the merge before re-running - git merge-base --is-ancestor <your sha> origin/main - and if it is in, land '
+            'only the files that still differ.' % (path, (base or '')[:8]))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
@@ -1139,7 +1153,7 @@ def main():
         was = subprocess.run(['git', 'rev-parse', '%s:%s' % (args.base, path)], cwd=root,
                              capture_output=True, text=True).stdout.strip()
         if was and now == was:
-            print('land: %s unchanged from the base - it commits as no change' % path)
+            print(unchanged_sentence(path, args.base))
         elif was:
             print('land: %s changed' % path)
         else:
