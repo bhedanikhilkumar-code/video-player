@@ -1,0 +1,56 @@
+# Lane notes: the timers and the reminders - what each one does when its time arrives
+
+What this lane owns: the sleep timer, the break reminder (the "Eye rest" overlay and the "Break reminder" card),
+the "Take a break" chip, the stall watch, and the snooze that parks a Watch later video. The question for every
+one of them is the same: when the time it promises arrives, is what it says and does what it promised?
+
+## Driven as a person drives them, on 3049a0a (2026-12-16)
+
+- **Sleep timer, restored from `vp-sleep-end.v1`.** The card counts "Pauses in 0:06 (06:27 PM)", the file plays
+  through it, and at the end: the file is paused, the store key is gone, the label reads "Sleep timer finished -
+  paused. Press Play to continue.", Off is the lit chip, and "Keep watching 10 more min" appears. Pressing it
+  resumes the file and restarts the countdown at "Pauses in 9:59 (06:37 PM)" with the note "Sleep timer: 10 min".
+  All of that holds. What did not hold is in round 9810 below.
+- **Eye rest (20 min of watching).** The tick opens the overlay: "Rest your eyes" / "Look at something far away
+  for 20 seconds. The video continues by itself.", with a live countdown. It counted 20 down to 1, closed at 0,
+  resumed the device file by itself and said "Eyes rested - carrying on." The tick the interval calls is
+  `window.__vpEyeTick268`, so a test drives 20 minutes of watching in one pass.
+- **Take a break (the chip).** It pauses what is playing, asks for the minutes ("Break time"), and shows
+  "Break time - 0:59" counting down with "I'm back". I'm back resumes the file. The card's own sentence, "Rest a
+  little - the video waits paused.", is what happens.
+- **Stall watch.** Driven through the harness's fake player, which answers on the player's own origin: the frame
+  posts `onStateChange` state 3 (buffering) and holds it. At 24 s the app reloads the video and says "Buffering for
+  a long time - reloading the video once...". A second held stall, posted again after the reload, lowered the
+  quality to 480p at 22 s, said "Still buffering - quality lowered once to 480p to keep it playing." and reloaded
+  once more. Both halves of the chip's hint are true, and this is the first time they have been measured: nothing
+  in `tests/` drove the stall watch before.
+
+## Not measured yet, named so the next round starts here
+
+- **The "Break reminder" card** (`vp-break.v1`, "Suggests a rest after this much active watching."). Its tick is a
+  bare 5-second interval that nothing exposes, and its shortest choice is 15 minutes, so no test can reach the
+  moment it fires. Driving it needs the tick named the way round 8820 named the eye-rest tick.
+- **The snooze on a Watch later row** ("Snoozed for a day" / 3 days / a week, and the wake-up pass inside
+  `renderLib`). The wake-up sentence, "A snoozed video is back in Watch later", has not been read at the moment a
+  snooze expires.
+
+## Round 9810: the +10 min and -10 min chips stayed after the timer fired
+
+`checkSleep` writes the finished sentence straight into the label instead of going through `sleepRender`, and
+`sleepRender` is the only place that hides `#sleepExtend` and `#sleepShrink`. So the card that said "Sleep timer
+finished - paused. Press Play to continue." with Off lit still carried "+10 min" (84x48, on screen) and "-10 min"
+beside it, and both handlers open with `if (!sleepEnd) return;` - each press did nothing and said nothing. A visible
+control for a timer that is off.
+
+The fix paints the two chips in the path that turns the timer off, so they leave with the timer they belong to.
+`tests/round9810-the-sleep-chips-leave-with-the-timer.browser.cjs` holds both directions: both chips are visible
+while the timer counts, and both are gone once it fires. Making the fix hide them unconditionally fails the first
+half ("while a timer runs, +10 min is there to press").
+
+## Two traps this lane paid for
+
+- **The sleep card lives inside `#controls`, which the app hides while only a device file is loaded.** Measuring
+  the card with a local file playing reads a card no one can see (every chip reports a 0x0 box). Load a YouTube
+  video - the harness's fake player is enough - before reading anything in it.
+- **The note keeps its last text after it hides** (the same trap w6 and history.md record), so a reading of
+  `#vpToast` alone shows a sentence that is no longer on screen. Read its class with it.
