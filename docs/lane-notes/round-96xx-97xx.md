@@ -1252,3 +1252,20 @@ Fixed by formatting the per-commit values the way `git var` does - `%an <%ae>` a
 `noreply@github.com` committer exemption onto the same shape with a case pattern, so a merge commit still passes. All four
 cases of round8464w4-gate-identity are green after it, and round 9791 landed through the gate immediately afterwards,
 which is the proof that the rule no longer refuses a correct commit.
+## Round 9791 - the sheet's paste row promised more than the paste takes
+
+Round 9789 made the paste path answer for itself: a link the player cannot use gets "That is not a YouTube link. The
+Downloader below can save videos from other sites." The sheet's own row still said `<b>Ctrl+V</b>: paste a video link
+anywhere on the page`, so the help offered a gesture the app refuses and the refusal contradicted the help one card apart.
+`parseVideoId` takes youtube.com, youtu.be and youtube-nocookie.com and nothing else, so the row now says YouTube - in the
+English table, the Hindi table and the Gujarati map, all three in the same edit.
+
+`round9791-paste-row-names-youtube` reads `#sc13` in each of the three languages on a booted page and asserts the row names
+YouTube and is translated rather than left in English. Red before the patch with the exact old sentence; green after, in
+all three.
+
+A note on the setup for this round: the sandbox reset wiped /tmp and with it node_modules, and `/downloads/vp-setup` carries
+acorn but not playwright, so every browser test failed on `MODULE_NOT_FOUND` until `npm install --no-save playwright` ran.
+The setup script's playwright copy is wrapped in `|| true` and fails silently when the directory is absent - worth carrying a
+copy there so a fresh tree is browser-ready the way it is acorn-ready.
+

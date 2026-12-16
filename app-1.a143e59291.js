@@ -23681,7 +23681,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#sc10", "<b>T</b> with a link open: cinema mode on / off", "<b>T</b> लिंक खुला होने पर: सिनेमा मोड चालू / बंद"],
     ["#sc11", "<b>S</b> with a link open: save this moment", "<b>S</b> लिंक खुला होने पर: यह पल सेव करें"],
     ["#sc12", "<b>,</b> / <b>.</b> with a link open: previous / next saved moment", "<b>,</b> / <b>.</b> लिंक खुला होने पर: पिछला / अगला सेव पल"],
-    ["#sc13", "<b>Ctrl+V</b>: paste a video link anywhere on the page", "<b>Ctrl+V</b>: पेज पर कहीं भी वीडियो लिंक पेस्ट करें"],
+    ["#sc13", "<b>Ctrl+V</b>: paste a YouTube link anywhere on the page", "<b>Ctrl+V</b>: पेज पर कहीं भी YouTube लिंक पेस्ट करें"],
     ["#sc9434", "<b>Ctrl + K</b>: open the search box that jumps to any feature (on a Mac, Cmd + K)", "<b>Ctrl + K</b>: कोई भी सुविधा ढूंढने वाला बॉक्स खोलें (मैक पर Cmd + K)"],
     ["#sc9437", "<b>Ctrl + Z</b> / <b>Ctrl + Shift + Z</b>: undo / redo in the frame editor and the audio excerpt editor (Ctrl + Y also redoes there)", "<b>Ctrl + Z</b> / <b>Ctrl + Shift + Z</b>: फ्रेम एडिटर और ऑडियो एक्सेर्प्ट एडिटर में पहले जैसा करें / फिर से करें (वहां Ctrl + Y से भी फिर से होता है)"],
     ["#sc14", "<b>&lt;</b> / <b>&gt;</b>: slower / faster playback speed", "<b>&lt;</b> / <b>&gt;</b>: धीमी / तेज़ गति"],
@@ -23732,7 +23732,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   ];
   var I18N_GU_HTML = {
  "#sc12": "<b>,</b> / <b>.</b> લિંક ખુલ્લી હોય ત્યારે: પાછલી / આગળની સેવ ક્ષણ",
- "#sc13": "<b>Ctrl+V</b>: પેજ પર ગમે ત્યાં વીડિયો લિંક પેસ્ટ કરો",
+ "#sc13": "<b>Ctrl+V</b>: પેજ પર ગમે ત્યાં YouTube લિંક પેસ્ટ કરો",
  "#sc9434": "<b>Ctrl + K</b>: કોઈ પણ સુવિધા શોધતું બોક્સ ખોલો (મૅક પર Cmd + K)",
  "#sc9437": "<b>Ctrl + Z</b> / <b>Ctrl + Shift + Z</b>: ફ્રેમ એડિટર અને ઑડિયો એક્સર્પ્ટ એડિટરમાં પહેલાં જેવું કરો / ફરી કરો (ત્યાં Ctrl + Y થી પણ ફરી થાય છે)",
  "#sc14": "<b>&lt;</b> / <b>&gt;</b>: ધીમી / ઝડપી ગતિ",
