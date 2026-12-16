@@ -484,6 +484,33 @@ Two traps for the harness, both of which cost this round attempts:
 Test: `tests/round10006-the-backup-says-what-it-saved-and-what-it-took.browser.cjs`. It pins the current behaviour, so
 the mutation that makes the export count one queue row too many turns it red at the export sentence.
 
+## Round 10007 - Check backup names the five stores the restore line already names (measured)
+
+The backup pair is the one that reads a file and tells a person what is in it before anything merges, so its sentence
+is a claim about someone's file and nothing else checks it. Rounds 9460 and 9467 taught the restore line to name the
+media shelf, the saved media positions, the media collections, the local file history and the saved positions for local
+files, because the line named none of them. The check side never got the same five.
+
+Measured before the fix: a backup whose only content was a shelf of two films, one saved media position, one media
+collection, two local file rows and one saved position checked as "Queue 0 - Favourites 0 - Watch later 0 - Playlists 0
+- Settings yes. Looks good - Import backup above merges it into this device." Every store the file held was unnamed, and
+the promise this checker has kept since round 230 - every section the export writes is named with its count - was
+broken for them.
+
+Now: "... - Media shelf 2 - Media positions 1 - Media collections 1 - Local file history 2 - Continue watching 1 -
+Settings yes. Looks good ...". Each is named only when the file carries it, with the words the storage card and the
+restore already use, so no new phrase and no new translation. The counts are the same rule the restore counts by: array
+length for the three media stores, key count for the two local-file stores.
+
+Test: `tests/round10007-the-check-names-the-stores-the-file-holds.browser.cjs`. It drives `#libCheckFile` with the file
+and then imports the same file, so the two sentences are read about one file. The mutation that makes the check count
+one shelf row too many turns it red at the check sentence.
+
+One thing this round did not fix and the next lane should know: the check counts a media shelf's rows as the file holds
+them, while the import's shelf reader drops a row without a usable url. A file carrying two rows the reader would refuse
+checks as "Media shelf 2" and restores none. That is round 8229's class (a promise the import cannot keep) and it needs
+the shelf cleaner reachable from the checker, which is a bigger change than this round.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
