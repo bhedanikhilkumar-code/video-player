@@ -17,7 +17,12 @@ const helper = html.match(/var lastPlayerErr = null;\n  function paintPlayerErr\
 assert(helper, 'lastPlayerErr + paintPlayerErr exist');
 for (const frag of [
   'T("This video is private, deleted, or the link is incomplete. It cannot be played.")',
-  'T("This video\'s owner has disabled playback on other sites, so it cannot be embedded here.")',
+  // Round 8829 (w6): this pin named the whole embed sentence, and the sentence was reworded (the embed cause now reads
+  // "This video cannot be embedded here - it may be private, deleted, or its owner has turned off playback on other
+  // sites."). A guard that pins a sentence goes red when the sentence is improved, which is not the defect it is for -
+  // it is for each cause reaching the reader through T(). The pin is the stable opening of the embed sentence now: a
+  // branch that stops going through T(), or drops the cause, still fails.
+  'T("This video cannot be embedded here',
   'T("Your browser could not decode this video (HTML5 playback error). Reloading the page usually fixes it.")',
   'T("The video link looks broken, so the video cannot be played.")',
   'T("This video cannot be played here.")',
