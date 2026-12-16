@@ -2881,3 +2881,24 @@ that tells them what to do.
 
 Guard: `tests/round9990-car-mode-refusal-is-shown-and-announced.browser.cjs`, which reads the visible hint, the polite status
 and the hint's return to its own sentence, so a later round cannot call this silence again.
+
+## Round 9991 - the toast queue keeps order, and says what it dropped
+
+Three measurements on surfaces the lane had not opened, all clean, all now guarded.
+
+Toasts. The box is one line, not a stack, and it holds at most three queued updates. Five fired in a row: Alpha, Charlie,
+Delta and Echo appeared in the order they were fired, and Bravo - the one the cap dropped - was disclosed in the next line
+the reader saw, "Charlie three - 1 earlier update skipped", rather than vanishing. That is the honest shape this lane looks
+for: a message nobody is told about is the same defect as a copy that claims to have written and did not.
+
+Finder ranking. Twelve real labels typed exactly - Sound, Speed, Quality, Saver, Loop A-B, Listening help, Share & save,
+Moments, Notes, Downloader, Local file, Library - each put that row first. Ranking does what a reader expects of it.
+
+Match highlighting. The finder does not highlight the matched substring: a row is one plain `span`, and there is no `mark`,
+no highlight class and no bolded fragment anywhere in the dialog, for a query as short as "cop" or as long as "Copy time".
+Recorded as a fact rather than a defect - ranking already tells a reader why a row matched, and adding highlighting is a
+feature, not a repair.
+
+Guard: `tests/round9991-toast-queue-says-what-it-dropped.browser.cjs`. It drives the page's own toast function, samples the
+box until the queue drains, and asserts three things together: the disclosure line appears, it names the right number, and
+the messages that did appear came in the order they were fired.
