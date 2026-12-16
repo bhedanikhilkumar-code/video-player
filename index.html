@@ -1790,6 +1790,18 @@ body:has(#a2hs.show) .guestbar339{bottom:calc(16px + env(safe-area-inset-bottom,
    an absolutely positioned child: the note's width depends on its text, and an absolute child hung
    outside the note once the text was narrower than expected. */
 #vpToast{display:flex;align-items:center;gap:8px}
+/* Round 8554 (worker 4): on a phone an action toast read as text, then the dismiss mark, then the button you are meant to
+   press - the dismiss target sitting between the two things a person is choosing between. Measured at 390 wide with an action
+   toast: the note was 359 wide, the text ended at 236, #vpToastClose ran 243-287 and the action chip 295-357, so the mark was
+   in the middle of the row. It is a grid below 520px now: the text and the mark share the first row with the mark at the corner,
+   and every action chip gets a row of its own, full width, under them. Above 520 the single row is right - there is room for
+   text, mark and action side by side without the mark being in the way. */
+@media (max-width:520px){
+  #vpToast{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t x" "a a";align-items:start;gap:6px 8px;text-align:left;}
+  #vpToast .vp-toast-text3391{grid-area:t;text-align:left;align-self:center;}
+  #vpToast #vpToastClose{grid-area:x;justify-self:end;align-self:start;}
+  #vpToast .chip,#vpToast .vp-undo,#vpToast #vpToastUndo{grid-area:a;justify-self:center;margin-left:0;}
+}
 #vpToastClose{flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:none;color:inherit;font:inherit;font-size:1rem;line-height:1;opacity:.65;cursor:pointer;pointer-events:auto}
 #vpToastClose:hover,#vpToastClose:focus-visible{opacity:1}
 /* Round 3391: one slot, first in the dock row. The toast wins until it closes. */
