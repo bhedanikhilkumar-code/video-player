@@ -2048,3 +2048,30 @@ no longer survived the reload the test performs.
 The other half of the same lesson, from worker 2: a fixture that is too small makes the test wrong rather than the app -
 a two-second source means End correctly stays put, and an assertion written against "moved" then reads as a failure of
 the app. My own seek rows use a 200-second source for exactly this reason.
+
+## Round 9802 - 9220 settled: the sheet waits for the tour, and the core chunk is a different question
+
+9220 went red on a tip where every lane had merged, on its second premise: `#a2hs.show` never appeared. Measured at
+390x780 on an iPhone UA with `?a2hs=1`, in a clean browser:
+
+- With nothing blocked the sheet does not appear at all while the welcome tour is up. Mark the tour seen and it appears
+  at [12,557,366,211]. The sheet's gate is the tour, which round 9221 made it wait for - my own change, and the reason
+  the guard broke without any lane touching the bar.
+- With app-1 blocked and the tour seen, the sheet still appears, the bar sits at [98,424,195,127] (bottom 551), and the
+  two do not touch. The guard's own question is answerable in exactly the state it was written for, so the premise was
+  wrong, not the app.
+
+One line fixes it: the test marks the tour seen before it loads. It passes on the current tip with the original
+assertions intact - no overlap, no sheet button hit-tested to the bar, and the bar's Reload tappable.
+
+Two things the measurement turned up that are not this round's to fix, both recorded rather than touched:
+
+- With app-1 blocked, app-3 does not register either (`__vpBundlesOk9022` lists app-2, app-4, app-5), and three page
+  errors say why: "T is not defined", "window.vpTrAdd is not a function", "Cannot read properties of undefined (reading
+  'valid')". app-3 needs globals app-1 defines, so a phone that loses the core chunk also loses the local player card.
+  That is a resilience question for whoever owns the bundle split.
+- With app-2 blocked instead - the core ran, a chunk did not - the bar is up and the sheet is up, but the bar's Reload
+  is not tappable: `document.elementFromPoint` at its centre returns `BUTTON.lp360-x`, the local player card's close
+  button. The card is a popover, and the top layer paints above every z-index, so the bar's `z-index:99999` loses to it.
+  A tap on the bar's only action closes a card instead. That is the same family as the original 9220 and needs its own
+  round; the guard now prints a note when it sees it rather than asserting it.
