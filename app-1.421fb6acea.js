@@ -18084,7 +18084,10 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   function plAllTxtPaint() { if (plAllTxtBtn) plAllTxtBtn.textContent = T("Save all playlists as a text file"); }
   if (plAllTxtBtn) plAllTxtBtn.addEventListener("click", function () {
     var withItems = playlists.filter(function (p) { return p.items.length; });
-    if (!withItems.length) { plSay(T("No saved playlists yet.")); return; }
+    // Round 10054: an empty playlist is not a missing one. Both "all playlists" chips said "No saved playlists yet." when
+    // the person had saved playlists that simply held no videos - the wrong one of the two reasons. Two reasons, two of the
+    // app's own sentences.
+    if (!withItems.length) { plSay(playlists.length ? T("No playlist has any videos yet.") : T("No saved playlists yet.")); return; }
     var text = withItems.map(function (p) {
       return p.name + "\n\n" + p.items.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n");
     }).join("\n\n----\n\n") + "\n";
@@ -18116,7 +18119,10 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   function plAllCopyPaint() { if (plAllCopyBtn) { plAllCopyBtn.textContent = T("Copy all playlists"); plAllCopyBtn.setAttribute("aria-label", T("Copy every playlist to the clipboard")); } }
   if (plAllCopyBtn) plAllCopyBtn.addEventListener("click", function () {
     var withItems = playlists.filter(function (p) { return p.items.length; });
-    if (!withItems.length) { plSay(T("No saved playlists yet.")); return; }
+    // Round 10054: an empty playlist is not a missing one. Both "all playlists" chips said "No saved playlists yet." when
+    // the person had saved playlists that simply held no videos - the wrong one of the two reasons. Two reasons, two of the
+    // app's own sentences.
+    if (!withItems.length) { plSay(playlists.length ? T("No playlist has any videos yet.") : T("No saved playlists yet.")); return; }
     var text = withItems.map(function (p) {
       return p.name + "\n\n" + p.items.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n");
     }).join("\n\n----\n\n") + "\n";

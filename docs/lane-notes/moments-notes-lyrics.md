@@ -552,3 +552,32 @@ The method, and where it is weak:
 
 For the next lane: pick a store from the table, check its kind first, and the round writes itself - one round for a bypass,
 one for a predicate, a cleaner plus every reader for a store with none.
+
+## New seam: empty states - round 10054, an empty playlist is not a missing one
+
+The seam: every place the app says nothing is here, and whether the sentence is true about the reason. Four reasons, and they
+are different - the store is empty, a search or filter hides everything, the load failed or the store is damaged, a cap or
+trim took the rows. The library lists already tell all four apart by design (favEmptyMsg5608, laterEmptyMsg,
+histEmptyMsg5607 each test the search box, the length range, the rated and unwatched filters and name the one that emptied
+the list). That is the model for the rest.
+
+Shape, by wording rather than by a code census: about 160 candidate sentences, 51 that name a filter or a range and 108 that
+say the store is empty. Which of the 108 can be reached while a filter is active is the round-picking work.
+
+What was false: both "all playlists" chips - Save all playlists as a text file, and Copy all playlists - skip playlists that
+hold no videos, and when that leaves nothing to write they said "No saved playlists yet." A person with saved playlists, all
+of them empty, was told their playlists were not saved. The app already had the true sentence for that state, "No playlist has
+any videos yet.", with its own Hindi and Gujarati.
+
+The fix is the reason, not a new phrase: no playlists at all keeps "No saved playlists yet."; playlists that hold no videos
+says "No playlist has any videos yet."
+
+Test: `tests/round10054-an-empty-playlist-is-not-a-missing-one.browser.cjs` seeds one saved playlist with no videos, presses
+Save all playlists, and reads the card's own line: it must name the empty state, not the missing one. Red on the base at "the
+card names the reason that is true: No saved playlists yet."; green with the fix; the old sentence put back goes red again,
+reverted byte-identically.
+
+Open question for this seam, to be read rather than assumed: the corrupt-store notice covers six keys - vp-chans.v1,
+vp-activity.v1, vp-vmem.v1, vp-marks.v1, vp-library.v1, vp-lp-pos.v1 - and whether every damage path in those six raises it is
+a per-store read I have not done. A damaged store that says "nothing saved yet" is the worst version of this defect: it tells
+the person their data never existed.
