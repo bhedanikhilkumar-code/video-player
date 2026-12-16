@@ -640,7 +640,7 @@
     if (f.size > 600 * 1024) {
       refuse314 = "That file is too large for subtitles (600 KB max).";
       msg.dataset.for = "";
-      msg.textContent = T(refuse314) + " " + T("The \u201cLoad .srt / .vtt / .ass / .ssa / .lrc file\u201d row above takes it up to 2 MB.");
+      msg.textContent = T(refuse314) + " " + T("The \u201cLoad .srt / .vtt / .ass / .ssa / .lrc file\u201d row takes it up to 2 MB.");
       toast(T(refuse314));
       return;
     }
