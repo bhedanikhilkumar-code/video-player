@@ -25254,7 +25254,22 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       keys.forEach(function (id) { if (notes[id] !== notesBaseline239[id]) { if (typeof notes[id] === "string" && notes[id].trim()) latest[id] = notes[id]; else delete latest[id]; } });
       localStorage.setItem(NOTES_KEY, JSON.stringify(latest)); notes = latest;
       notesBaseline239 = Object.assign({}, notes); return true;
-    } catch (e) { storageWarn(); return false; }
+    } catch (e) {
+      // Round 9815: a refused write left this tab's change in memory, so a note emptied out of the box under a refusal
+      // was deleted again by the next save that did get through - the person saw the note come back on screen and then
+      // lost it without a word. On a refusal the store is the truth for anything this tab removed; text this tab added
+      // stays in memory, so the box keeps the person's words and a later save can retry them.
+      try {
+        var held9815 = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+        if (held9815 && typeof held9815 === "object" && !Array.isArray(held9815)) {
+          Object.keys(notesBaseline239).forEach(function (id) {
+            if (typeof notes[id] !== "string" || !notes[id].trim()) { if (typeof held9815[id] === "string") notes[id] = held9815[id]; }
+          });
+          notesBaseline239 = Object.assign({}, held9815);
+        }
+      } catch (e9815) {}
+      storageWarn(); return false;
+    }
   }
   window.addEventListener("storage", function (e) {
     if (e.key !== NOTES_KEY || noteTimer) return;
@@ -25287,6 +25302,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     var hadNote = typeof notes[noteShown] === "string" && !!notes[noteShown].trim();
     if (v.trim()) notes[noteShown] = v; else delete notes[noteShown];
     var stored = notesSave();
+    // Round 9815: a save the device refused leaves the store holding what it held, so an empty box here is not a note
+    // the person deleted - it is the same words, still in the store. Put them back rather than leave the screen showing
+    // a deletion that did not happen (which the next save would then carry out).
+    if (stored === false && !v.trim() && typeof notes[noteShown] === "string" && notes[noteShown].trim()) { b.value = notes[noteShown]; v = b.value; }
     // Round 116: refresh the library rows only when the note's empty/full state flipped,
     // so the Note pill appears or disappears without rebuilding the lists on every keystroke.
     if ((hadNote !== !!v.trim() || libSearchNotes202) && typeof renderLib === "function") renderLib();
