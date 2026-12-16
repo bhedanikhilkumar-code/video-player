@@ -201,9 +201,13 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // The rows still to be given their control's words. Round 9106 fixed all but one: #lpCopyBtn belongs to round 549's
   // copy-chip work in the same card, so this lane leaves it alone. The list is asserted in both directions, so it can
   // only shrink on purpose - a key that starts answering fails as a stale entry rather than passing quietly.
-  const STILL_UNFOUND = [
-    'feat:#lpCopyBtn',
-  ];
+  // Round 9812 (worker 5): empty now, and the count is asserted at zero in both directions so a row that stops
+  // answering fails here rather than slipping in behind a number. The last one, feat:#lpCopyBtn, was the player card's
+  // "Copy list" chip: its row was labelled "Copy your picked local files" with keywords that never carried the words the
+  // chip prints, so typing "Copy list" ranked six other rows and never this one. Measured: the ranked keys for
+  // "Copy list" were copyQueueBtn, sc32, archCopyBtn394, contCopyBtn, laterCopyBtn, infoCopyBtn. The row carries the
+  // chip's own words now and ranks fifth for them.
+  const STILL_UNFOUND = [];
   const fails = [...new Set(withFile.fails.map((f) => f.key))].sort();
   assert.deepEqual(fails, STILL_UNFOUND.slice().sort(), 'with a file open, the only controls that do not answer to their words are the ones listed (' + JSON.stringify(fails) + ')');
   assert.deepEqual(withFile.selectFails, [], 'and every option on every select answers to its own words (' + JSON.stringify(withFile.selectFails) + ')');
