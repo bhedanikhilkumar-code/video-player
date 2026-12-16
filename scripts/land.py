@@ -172,15 +172,18 @@ def verify_merged(root, merge_sha, tests, env):
 # ref instead of blocking the real one for five minutes. Nothing in a normal landing sets either.
 LOCK_REF = os.environ.get('VP_LOCK_REF', 'refs/locks/land')            # the name in the POST body
 LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF  # the same ref in a URL: no refs/ prefix there
-LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', '300'))  # five minutes: long enough for a commit and a
-# merge, short enough that a dead lane is not fatal
+LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', '90'))  # Round 8518: ninety seconds, not five minutes.
+# A landing holds the lock for about thirty seconds (commit, merge, release), so ninety is three times the honest
+# holding time - long enough that a slow landing is never broken under itself, short enough that a killed caller parks
+# the queue for a minute and a half instead of five. Measured over one evening: every stale hold was a killed caller,
+# never a landing still working, at 56 s, 110 s, 216 s and 254 s.
 
 
 def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):
     """Whether a lock is old enough to break.
 
-    A lane that dies mid-landing must not stop the repository, so a lock older than five minutes is stale and the next
-    lane may break it. The age comes from the lock commit's own committer date, which the server wrote, not from the
+    A lane that dies mid-landing must not stop the repository, so a lock older than ninety seconds is stale and the
+    next lane may break it. The age comes from the lock commit's own committer date, which the server wrote, not from the
     holder's clock: a lane with a skewed clock cannot shorten or stretch its own lease.
     """
     if not committer_iso:
@@ -193,11 +196,16 @@ def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):
     return (now - held).total_seconds() > max_age
 
 
-def lock_sentence(holder, age):
-    """What a lane waiting on the lock is told."""
+def lock_sentence(holder, age, max_age=LOCK_MAX_AGE):
+    """What a lane waiting on the lock is told.
+
+    Round 8518: it says how long the wait is, because "wait for it to be released" is useless advice when the holder
+    is dead - the waiting lane needs to know it can retry rather than go and do something else.
+    """
     return ('another lane holds the landing lock (%s, held %d s ago by %s). Bundle landings are serialized '
             'because sixteen lanes rewriting index.html cannot all win that race - wait for it to be released rather '
-            'than re-rolling the merge.' % (LOCK_REF, age, holder or 'a lane that did not name itself'))
+            'than re-rolling the merge. If the holder is dead the lock goes stale in %d s and the next lane may break '
+            'it then.' % (LOCK_REF, age, holder or 'a lane that did not name itself', max(0, max_age - age)))
 
 
 def acquire_lock(tok, lane):
@@ -1010,7 +1018,7 @@ def main():
     # Round 8499: bundle landings are serialized on the server, not by a file. Sixteen lanes rewriting index.html
     # cannot all win that race, and tonight it cost worker 3 two rounds that applied cleanly and worker 11 two
     # merges refused on a round that was already green. The lock is released however this call ends, including on a
-    # stop(), and goes stale in five minutes if the lane dies mid-landing.
+    # stop(), and goes stale in ninety seconds if the lane dies mid-landing.
     acquire_lock(tok, args.branch)
     atexit.register(release_lock, tok)
 
