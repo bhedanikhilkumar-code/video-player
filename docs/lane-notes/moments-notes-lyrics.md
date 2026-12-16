@@ -387,3 +387,25 @@ turned off (average right, "Most replayed: B (5 plays)").
 The lesson worth keeping: a rule that lives in the one place that happens to read the store is not a rule for the store. Any
 other reader - and this app has at least one per card - re-implements it by accident, and the two answers look plausible
 side by side.
+
+## Round 9939 - the week card names a most-watched video from the store it counted
+
+The shared week card parses `vp-stats.v1` itself, and 9938 made the rule for a day that has not happened a function so any
+reader could call it - but this card did not. Its seven bars are drawn from the days it trims to the window, while its
+"Most watched" row was chosen from the raw per-video seconds. Measured on the base with a day four days ahead holding 2 hr
+of video Beta: the picture drew "1 hr 25 min watched in the last 7 days" and then named Beta, whose 2 hr sat on a day the
+picture does not draw, where the panel and the card's own bars hold Alpha with 1 hr. A picture that leaves the device
+naming a video from time it does not count.
+
+The card reads the cleaned store now, with the same one-line call the insights line uses, so the bars, the streak and the
+most-watched row all come from the days the card draws.
+
+Test: `tests/round9939-the-week-card-names-a-video-it-counted.browser.cjs` stubs the canvas text calls, presses the week
+card button, and reads every string the card draws: the control names Alpha, and the store with the future day must draw
+the identical list. Red on the base at "the card names the same video with and without a day it does not draw", whose diff
+is the single word Beta against Alpha. With the cleaned-store call mutated to a no-op it goes red again, and the mutation
+was reverted byte-identically.
+
+Worth noting for the seam: this is the second reader in two rounds, and both were found by asking who else parses the
+store rather than by looking at the panel. The remaining known raw reader is `stats8995` in the bundle, which feeds the
+library's played filter and its most-played sort - the same shape, one surface further out.
