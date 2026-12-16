@@ -33173,17 +33173,20 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     btn.addEventListener("click", function () {
       var c = chanOf(curId);
       if (!c) { toast(T("The channel is not known yet for this video.")); return; }
-      var snap = lib.queue.slice(), sp = qPos, add = [];
+      var snap = lib.queue.slice(), sp = qPos, add = [], left9425 = 0;
       matches(c).forEach(function (x) {
         if (watchedId(x.id)) return;
         if (findIn(lib.queue, x.id) >= 0) return;
-        if (lib.queue.length + add.length >= 50) return;
+        if (lib.queue.length + add.length >= 50) { left9425++; return; }
         add.push({ id: x.id, title: x.title || titleFor(x.id) || "" });
       });
       if (!add.length) { window.toastFail9064(T("No unwatched videos from this channel in your lists.")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
       var okLib7436_6 = saveLib(); renderLib();
-      if (okLib7436_6 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      // Round 10025 (worker 11): the button counts every unwatched video from the channel, and the queue takes 50. Say
+      // what did not fit with the row round 9414 already wrote for it, so the count on the button and the sentence after
+      // the tap tell the same story.
+      if (okLib7436_6 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (left9425 ? " " + queueLeftOut9414(left9425) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
     });
     document.addEventListener("vp-video-loaded", function () { setTimeout(paint, 400); });
     var baseRenderLibCM = renderLib;
