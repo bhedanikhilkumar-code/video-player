@@ -1388,3 +1388,24 @@ The mechanism, which is the general one: an allowlist entry and a matcher blind 
 said "this documented thing needs no check", the matcher said "this handled thing does not exist", and the two together
 made a row that is checked nowhere while the suite reports green. When a guard has an allowlist, every entry on it is a
 claim that something else checks that case - and here nothing did.
+
+## Round 9798 - the sheet's seek and speed rows, measured instead of assumed
+
+Six documented keys had never been measured: Home, End, Shift+Left, Shift+Right, < and >. The sheet says what each one
+does - "Home / End: jump to the start, or a second before the end", "Shift + Left / Right: back / forward 1 second", "< / >:
+slower / faster playback speed" - and a key that moves the wrong way reads as broken to the person who looked it up here.
+`round9798-sheet-seek-keys-move-the-way-they-say` loads a file, parks it in the middle, presses each key and reads the
+player's own `currentTime` and `playbackRate`. All six hold today.
+
+Two lessons from getting the red proof, both about mutation discipline:
+
+- **Measure against the row, not against "moved".** My first version asserted End moved forward. The fixture is two seconds
+  long, so the middle is already one second before the end and End correctly stayed put - the test was wrong, the app was
+  right. It now asserts End lands at `duration - 1`, which is what the row promises.
+- **A mutation can land and still be a no-op.** I swapped the `<`/`>` sign in the YouTube key handler and then inverted the
+  speed step itself, and both times the guard stayed green with the mutation verified present in the file. The reason: with
+  a local file open, `<` and `>` are answered by the file player's own speed chips (round 384's comment says exactly this),
+  so neither line is on the path that runs. The mutation that finally proved the guard bites was on the local path -
+  `Home` seeking to `currentTime` instead of 0 - and it failed the guard by name: "Home: 1 -> 1".
+  So the rule needs both halves: prove the mutation is in the file, *and* prove it is on the path the test drives. A
+  mutation that changes a dead branch is as uninformative as one that never applied.
