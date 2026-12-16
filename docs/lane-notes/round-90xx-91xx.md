@@ -1607,3 +1607,23 @@ check would have called that boot fine.
 What it still cannot see: a bundle that loads and throws part-way *before* its last line. The flag is set at the end of
 each file, so a file that dies in the middle has no flag and is reported - but a file that dies after its flag is set
 would not be. No bundle sets anything after its flag today.
+
+## 9223. Reset to default clears the tour store, so the walkthrough can be seen again
+
+The owner's decision after 9221, quoted: Reset to default is "the one control that says 'put this app back the way it
+was', and a first-visit tour is part of that state" - so the tour store belongs in the reset list, not in the kept list.
+
+- `vp-tour.v1` added to the reset's own `KEYS` list in `index.html`, which the reset walks with
+  `KEYS.forEach(function (k) { localStorage.removeItem(k); })`.
+- The KEPT entry 9221 added to `tests/round9203-every-store-is-cleared-or-kept-on-purpose.test.cjs` is removed in the
+  same change, and the guard now asserts the store is in the reset list - the same shape as its `vp-review.v1`
+  assertion, so a later round that moves it back out fails here instead of quietly.
+
+The guard passes: "every store the code touches is cleared by the reset or kept with a reason".
+
+Not measured, and named rather than glossed: I could not drive the confirmation card. `#resetAllBtn` opens a
+`.vp-ask-card` reading "Reset all settings to their defaults? ..." with Cancel and OK, but clicking OK programmatically
+left every store in place - including `vp-prefs.v1`, which was in the list before this round, so the click is what
+failed, not the list. Two attempts, same result. The behaviour claim therefore rests on the guard's reading of `KEYS`
+plus the reset's own `removeItem` loop in the source, not on a click-through; a person pressing OK by hand is the check
+still owed, and it belongs to whoever can run the app in a real browser session.
