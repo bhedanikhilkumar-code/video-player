@@ -53,8 +53,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     lockPass322: 'a passphrase'
   };
   // Fields that hold a name, a note or a query and have no dir yet. Each line is an obligation, not a decision.
-  const PENDING = [ 'lpGalName492'
-  ];
+  const PENDING = [];
 
   await p.evaluate(() => {
     localStorage.clear();
