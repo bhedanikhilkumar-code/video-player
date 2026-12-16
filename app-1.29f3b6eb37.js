@@ -2968,7 +2968,16 @@
     if (typeof videoAccentPick === "function") videoAccentPick(id);
     if (typeof endedCardHide === "function") endedCardHide();
     infoTitle.textContent = customName480(id) || c.title || titleFor(id) || (T("Video ") + id);
-    $("backgroundVideo").textContent = customName480(id) || c.title || titleFor(id) || (T("Video ") + id);
+    // Round 9889: the announcer said the same video twice - "Video dQw4w9WgXcQ" while the title was still being
+    // fetched, then the title itself when it arrived - so loading a video interrupted twice with one fact. A bare id is
+    // not a name: it goes into the line so a person who reaches it can read it, and stays out of the announcement, so
+    // the video is named once.
+    var bg9889 = $("backgroundVideo");
+    var nm9889 = customName480(id) || c.title || titleFor(id);
+    if (bg9889) {
+      if (nm9889) { bg9889.setAttribute("aria-live", "polite"); bg9889.textContent = nm9889; }
+      else { bg9889.setAttribute("aria-live", "off"); bg9889.textContent = T("Video ") + id; }
+    }
     infoChannel.textContent = c.author || "";
     if (c.authorUrl && /^https:\/\/(www\.)?youtube\.com\//.test(c.authorUrl)) infoChannel.href = c.authorUrl; else infoChannel.removeAttribute("href");
     infoDur.textContent = c.dur ? T("Length ") + fmt(c.dur) : "";
