@@ -1729,3 +1729,27 @@ as storage, because a queue that is right in storage and wrong on screen is not 
 Not covered, and named rather than implied: whether a pinned row plays first (the pin's effect on Next), touch dragging
 (the drag here is Playwright's mouse-based `dragTo` in Chromium), and Keep next 10 with the playhead mid-queue - this run
 had nothing playing, so the trim was measured from the top.
+
+## 9228. The queue's pin protects a row from the clean-up chips - it does not reorder playback
+
+A control called pin has to mean something about what happens next, and in the queue it does not mean priority. The
+chip's own words say what it means: `aria-label` "Pin in the queue", and the toast after a tap reads "Pinned in the
+queue - clean-up chips keep it." This round measured both halves of that claim instead of trusting the sentence.
+
+- Playback: three rows queued, the THIRD pinned, nothing playing. Next plays Alpha, then Beta - the pinned third row
+  does not jump forward. Pinning the third row rather than the second is what makes this a reading: with row 2 pinned
+  both meanings agree, so it proves nothing.
+- Protection: twelve rows queued, row 11 pinned (past the ten a trim keeps). "Keep next 10" leaves eleven rows - the ten
+  it keeps plus the pinned one - and after a reload the same eleven are there with the pin intact.
+
+So the behaviour matches the label, and the label is honest where it is read: the aria-label and the toast. The thing
+worth an owner's eye is not the behaviour but the surface: the chip shows only 📌, so a sighted person who never taps it
+learns nothing about what it protects, and in the same app the identical emoji on a favourite or a Watch later row means
+"floats to the top" (round 94). One emoji, two meanings, and only one of them is written down anywhere a sighted person
+reads it. That is a label question for the owner, not a behaviour to invent.
+
+Test: `tests/round9228-the-queue-pin-protects-a-row-and-does-not-reorder-playback.browser.cjs`, premises asserted first
+(rows queued, nothing playing, the pinned row really past the cut) and both halves read from storage and from the rows.
+
+Not covered: the other clean-up chips (Drop watched, Drop Shorts, the 50-cap trim) - only Keep next 10 was driven here,
+and they share the same `x.pin` guard in the source; and touch, since the drag-free part of this round needed none.
