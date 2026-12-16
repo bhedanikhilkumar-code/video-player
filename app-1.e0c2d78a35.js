@@ -21509,7 +21509,22 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // stats save from another tab is adopted here (unless this tab has unsaved time of its own).
   window.addEventListener("pagehide", function () { if (statsDirty) { statsDirty = false; saveStats(); } });
   window.addEventListener("storage", function (e) {
-    if (e.key !== STATS_KEY || !e.newValue || statsDirty) return;
+    if (e.key !== STATS_KEY) return;
+    // Round 9904 (w18): the Manage app storage card deletes a store, and this listener returned on a removal, so the tab
+    // kept the numbers it held and its next save wrote them back over the clear - measured: the store held 3 seconds,
+    // the card cleared it, and the other tab's next save brought it back at 6, the cleared three beside the new three.
+    // The clear wins: the numbers empty here and the base empties with them, so the merge in saveStats has nothing of
+    // this tab's to add onto a store that was deliberately cleared.
+    if (!e.newValue) {
+      try {
+        stats = { total: 0, plays: 0, videos: {}, days: {}, hours: {} };
+        statsBase9902 = statsSnap9902();
+        statsDirty = false;
+        renderStats();
+      } catch (err) {}
+      return;
+    }
+    if (statsDirty) return;
     try {
       var o = JSON.parse(e.newValue);
       if (!o || typeof o.total !== "number" || !o.videos || typeof o.videos !== "object") return;
