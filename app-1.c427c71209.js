@@ -474,7 +474,7 @@
    "Move mini player to the other side": ["मिनी प्लेयर को दूसरी तरफ ले जाएं", "મિની પ્લેયરને બીજી બાજુ લઈ જાઓ"],
    "Close mini player and pause": ["मिनी प्लेयर बंद करें और रोकें", "મિની પ્લેયર બંધ કરો અને રોકો"],
    "This video is private, deleted, or the link is incomplete. It cannot be played.": ["यह वीडियो निजी है, मिट चुका है या लिंक अधूरा है. इसे नहीं चलाया जा सकता.", "આ વીડિયો ખાનગી છે, ડિલીટ થઈ ગયો છે કે લિંક અધૂરી છે. તે ચલાવી શકાય નહીં."],
-   "This video's owner has disabled playback on other sites, so it cannot be embedded here.": ["इस वीडियो के मालिक ने दूसरी साइटों पर चलना बंद किया है, इसलिए इसे यहां नहीं जोड़ा जा सकता.", "આ વીડિયોના માલિકે બીજી સાઇટ પર ચાલવું બંધ કર્યું છે, એટલે તે અહીં ચાલી શકાય નહીં."],
+   "This video cannot be embedded here - it may be private, deleted, or its owner has turned off playback on other sites.": ["यह वीडियो यहां नहीं चल सकता - यह निजी हो सकता है, मिट चुका हो सकता है, या मालिक ने दूसरी साइटों पर चलना बंद किया हो.", "આ વિડિયો અહીં ચાલી શકતો નથી - તે ખાનગી હોઈ શકે, ડિલીટ થઈ ગયો હોય, અથવા માલિકે બીજી સાઇટ પર ચાલવું બંધ કર્યું હોય."],
    "Your browser could not decode this video (HTML5 playback error). Reloading the page usually fixes it.": ["आपका ब्राउज़र यह वीडियो नहीं चला सका (HTML5 प्लेबैक त्रुटि). पेज फिर से खोलने से आमतौर पर ठीक हो जाता है.", "તમારું બ્રાઉઝર આ વીડિયો ચલાવી શક્યું નહીં (HTML5 પ્લેબેક ભૂલ). પેજ ફરી ખોલવાથી સામાન્ય રીતે ઠીક થઈ જાય છે."],
    "The video link looks broken, so the video cannot be played.": ["वीडियो का लिंक टूटा लगता है, इसलिए वीडियो नहीं चल सकता.", "વીડિયોની લિંક તૂટેલી લાગે છે, એટલે વીડિયો ચાલી શકાય નહીં."],
    "This video cannot be played here.": ["यह वीडियो यहां नहीं चल सकता.", "આ વીડિયો અહીં ચાલી શકાય નહીં."],
@@ -7569,7 +7569,7 @@
       : le.ec === 100
       ? T("This video is private, deleted, or the link is incomplete. It cannot be played.")
       : (le.ec === 101 || le.ec === 150)
-      ? T("This video's owner has disabled playback on other sites, so it cannot be embedded here.")
+      ? T("This video cannot be embedded here - it may be private, deleted, or its owner has turned off playback on other sites.")
       : le.ec === 5
       ? T("Your browser could not decode this video (HTML5 playback error). Reloading the page usually fixes it.")
       : le.ec === 2
