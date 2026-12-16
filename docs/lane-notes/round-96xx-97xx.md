@@ -1269,3 +1269,32 @@ acorn but not playwright, so every browser test failed on `MODULE_NOT_FOUND` unt
 The setup script's playwright copy is wrapped in `|| true` and fails silently when the directory is absent - worth carrying a
 copy there so a fresh tree is browser-ready the way it is acorn-ready.
 
+
+## Two setup failures that read as something else, and the shallow tree
+
+Both of these cost time today and neither announced itself as a setup problem.
+
+**The sandbox reset wipes /tmp, and with it the toolchain.** A restart from saved files leaves `/downloads` and `~` intact
+and empties `/tmp`, so a fresh clone has no `node_modules` and no repo git config. The two symptoms look like product or
+tooling bugs: every browser test dies on `MODULE_NOT_FOUND` for `playwright`, and every commit dies on `gpg failed to sign
+the data` on a repository whose commits were signed an hour earlier. `/downloads/vp-setup/setup.sh` now restores all four
+pieces - acorn, playwright (with an `npm install --no-save` fallback, because the copy directory the script looked for was
+never there and its `|| true` hid that), the SSH signing key from `~/.ssh/vp_signing_1210.pub`, and the repository's
+`user.name` / `user.email` so the gate's identity rule sees the owner's address on a fresh clone instead of
+`/etc/gitconfig`'s `agent@instinct.com`.
+
+**Stage deletions by path, not by a glob.** `git add -A app-1.*.js` no longer matches the file a relink deleted, so the
+deletion stays unstaged, the commit carries the new file without the removal, and the gate refuses with "the worktree has
+changes the commit 975e2a8 does not contain: app-1.85c050bea1.js". The gate is right; the glob is the mistake. Stage the
+deleted path explicitly (`git add -A app-1.85c050bea1.js`) or `git add -A` the whole tree with node_modules ignored.
+
+**The shallow clone is a new variable, and it must contain the base.** A full clone of this repository ran past two
+minutes and was killed, so the tree here is `--shallow-since=2026-12-13`; a date window is a guess about where the base
+sits, and a landing computed against a base outside the window fails in the gate's ancestry and `cat-file` checks in a way
+that reads like a bad merge rather than a missing commit. What was measured today: `git fetch --deepen=50` on this clone
+fails with `fatal: error in object: unshallow d9b9077...` (a `--shallow-since` clone carries more than one shallow
+boundary), and `git fetch origin <old sha>` did not complete inside a minute. So the fix is to check, not to deepen: before
+landing, `git cat-file -e <base>^{commit}` and `git merge-base --is-ancestor <base> HEAD`; if either fails, re-clone with a
+window that certainly includes the base (a week before it) instead of trying to grow the tree in place. The landing helper
+prints the base it computed against ("ok base: patched on X, and origin/main X is that commit") - when the two hashes in
+that line differ, this is the first thing to check.
