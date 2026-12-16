@@ -35,6 +35,37 @@ DEFAULT_BUDGET = 5.0
 GUARD_BUDGET = re.compile(r'^//\s*GUARD-BUDGET:\s*([0-9]+(?:\.[0-9]+)?)\s*s', re.M)
 
 
+def box_state():
+    """What else the box was doing when a guard's time was measured.
+
+    Round 8538. Twice in one hour my sweep reported timeouts that were the machine rather than the guards: at ten to twenty
+    node processes on a box fifteen other lanes share, a one-second guard took thirty. A timing that does not say what else
+    was running is a measurement of the machine, so every record carries the load average and the number of node processes
+    that were alive when it finished.
+    """
+    try:
+        load = round(os.getloadavg()[0], 2)
+    except OSError:
+        load = None
+    nodes = 0
+    try:
+        for name in os.listdir('/proc'):
+            if not name.isdigit():
+                continue
+            try:
+                with open('/proc/%s/cmdline' % name, 'rb') as fh:
+                    if b'node' in fh.read(200):
+                        nodes += 1
+            except OSError:
+                continue
+    except OSError:
+        nodes = None
+    return {'load': load, 'node_procs': nodes}
+
+
+MAX_JOBS = 6
+
+
 def declared_budget(path):
     """The budget a guard declares for itself, or the default."""
     try:
@@ -66,6 +97,7 @@ def run_one(root, name, timeout):
     path = os.path.join(root, 'tests', name)
     env = dict(os.environ)
     started = time.time()
+    before = box_state()          # sampled at launch: after the guard exits there is nothing left to count
     proc = subprocess.Popen(['node', path], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                             env=env, start_new_session=True)
     try:
@@ -85,8 +117,10 @@ def run_one(root, name, timeout):
         # verdict. Counting it as red puts a guard that needs a browser in the same list as one whose assertion fails.
     seconds = time.time() - started
     tail = [l for l in out.strip().splitlines() if l.strip()][-1:] or ['']
-    return {'guard': 'tests/' + name, 'ok': code == 0, 'code': code, 'seconds': round(seconds, 2),
-            'timed_out': code == 124, 'budget': declared_budget(path), 'last_line': tail[0][:200]}
+    record = {'guard': 'tests/' + name, 'ok': code == 0, 'code': code, 'seconds': round(seconds, 2),
+              'timed_out': code == 124, 'budget': declared_budget(path), 'last_line': tail[0][:200]}
+    record.update(before)
+    return record
 
 
 def main(argv=None):
@@ -98,6 +132,8 @@ def main(argv=None):
     ap.add_argument('--limit', type=int, help='run at most this many guards')
     ap.add_argument('--after', type=int, default=0, help='skip the first N guards of the filtered list')
     ap.add_argument('--jobs', type=int, default=4, help='run this many guards at once (default 4)')
+    ap.add_argument('--force', action='store_true',
+                    help='run wider than %d at once anyway; the times will measure the box, not the guards' % MAX_JOBS)
     ap.add_argument('--timeout', type=int, default=180, help='kill a guard after this many seconds (default 180)')
     ap.add_argument('--root', default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     help='the tree to sweep (default: the one this script is in)')
@@ -108,6 +144,13 @@ def main(argv=None):
                                   'where N is the number of lines already in the log')
     args = ap.parse_args(argv)
 
+    # Round 8538: refuse to run wider than the box can honestly carry. Fifteen lanes share this machine, and at twenty
+    # node processes a one-second guard took thirty - which the sweep then recorded as the guard's cost.
+    if args.jobs > MAX_JOBS and not args.force:
+        print('sweep: --jobs %d is wider than this box can measure honestly (max %d). At twenty node processes a one '
+              'second guard took thirty, and the sweep reported that as the guard being slow. Use --force if you only '
+              'want to know whether the guards pass, not what they cost.' % (args.jobs, MAX_JOBS))
+        return 2
     names = guards(args.root, args.only, args.limit, args.after)
     tdir = os.path.join(args.root, 'tests')
     browser = len([n for n in os.listdir(tdir) if n.endswith('.browser.cjs')]) if os.path.isdir(tdir) else 0
@@ -145,7 +188,13 @@ def main(argv=None):
                           'browser_guards_not_run': browser}, indent=2))
         return 1 if red else 0
 
+    loads = [r['load'] for r in results if r.get('load') is not None]
+    nodes = [r['node_procs'] for r in results if r.get('node_procs') is not None]
     print('sweep: %d guard(s) ran - %d fine, %d over budget, %d RED' % (len(results), len(ok), len(slow), len(red)))
+    if loads:
+        print('sweep: provenance - jobs %d, load average %.2f to %.2f, %s to %s node processes alive. A time measured '
+              'under load is the machine, not the guard.' % (args.jobs, min(loads), max(loads),
+                                                             min(nodes) if nodes else '?', max(nodes) if nodes else '?'))
     if browser:
         print('sweep: %d browser guard(s) were not run - a sweep is a source-tree check, and a browser launch is a '
               'separate slot' % browser)
