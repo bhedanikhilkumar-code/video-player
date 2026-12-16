@@ -33012,7 +33012,13 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   });
   var BIN_KEY = "vp-bin.v1", binItems = [], binPrev = null;
   var binDropped8240 = 0;
-  try { var bin0 = JSON.parse(localStorage.getItem(BIN_KEY) || "null"); if (Array.isArray(bin0)) { binItems = bin0.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < 30 * 86400000; }).slice(0, 20); if (binItems.length !== bin0.length) { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); } catch (e1) {} } } } catch (e) {}
+  var binExpired9431 = 0;
+  try { var bin0 = JSON.parse(localStorage.getItem(BIN_KEY) || "null"); if (Array.isArray(bin0)) {
+    /* Round 9431: count the entries the 30-day rule takes, so the load can say it. The shape checks are not counted
+       here: a row the app cannot read is the load line's business (9418), an entry that simply got old is this one's. */
+    bin0.forEach(function (bE9431) { if (bE9431 && validItem(bE9431.item) && (bE9431.list === "favs" || bE9431.list === "later") && typeof bE9431.at === "number" && Date.now() - bE9431.at >= 30 * 86400000) binExpired9431++; });
+    try { window.__vpBinExpired9431 = binExpired9431; } catch (eB9431) {}
+    binItems = bin0.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < 30 * 86400000; }).slice(0, 20); if (binItems.length !== bin0.length) { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); } catch (e1) {} } } } catch (e) {}
   // Round 407 fix 3: bin changes in another tab never reached this one. The Recently
   // removed bin read vp-bin.v1 once at load, so a video restored or the bin emptied in a
   // second tab left this tab's count and rows stale until a reload - the same cross-tab
@@ -33041,7 +33047,11 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   function binSave() { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); binBaseline407 = JSON.stringify(binItems); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
   Object.assign(TR_MSG, {
     "The list holds 20 - the oldest entry was dropped.": ["सूची में 20 ही रह सकती हैं - सबसे पुरानी प्रविष्टि हट गई।", "યાદીમાં 20 જ રહી શકે છે - સૌથી જૂની નોંધ દૂર થઈ ગઈ."],
-    "The list holds 20 - {n} older entries were dropped.": ["सूची में 20 ही रह सकती हैं - {n} पुरानी प्रविष्टियाँ हट गईं।", "યાદીમાં 20 જ રહી શકે છે - {n} જૂની નોંધ દૂર થઈ ગઈ."]
+    "The list holds 20 - {n} older entries were dropped.": ["सूची में 20 ही रह सकती हैं - {n} पुरानी प्रविष्टियाँ हट गईं।", "યાદીમાં 20 જ રહી શકે છે - {n} જૂની નોંધ દૂર થઈ ગઈ."],
+    /* Round 9431: the bin lets an entry go 30 days after it was removed, and the load that did it rewrote the store
+       without a word - the one loss in this area a person cannot undo, because the row is gone from the device. */
+    "The recently removed list keeps 30 days - the oldest item was dropped.": ["हाल में हटाए गए की सूची 30 दिन रखती है - सबसे पुरानी प्रविष्टि हट गई।", "તાજેતરમાં કાઢેલા યાદી 30 દિવસ રાખે છે - સૌથી જૂની નોંધ દૂર થઈ ગઈ."],
+    "The recently removed list keeps 30 days - {n} older items were dropped.": ["हाल में हटाए गए की सूची 30 दिन रखती है - {n} पुरानी प्रविष्टियाँ हट गईं।", "તાજેતરમાં કાઢેલા યાદી 30 દિવસ રાખે છે - {n} જૂની નોંધ દૂર થઈ ગઈ."],
   });
   function binSnap() { return { favs: lib.favs.slice(), later: lib.later.slice() }; }
   function binTrack() {
@@ -72313,6 +72323,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var said9429 = bad9418 > 0 ? T("Left out saved rows it could not read: ") + bad9418 + "." : "";
     if (over9429.queue > 0) said9429 += (said9429 ? " " : "") + over9429.queue + " " + T("left out - the queue holds 50 videos.");
     if (over9429.later > 0) said9429 += (said9429 ? " " : "") + over9429.later + " " + T("left out - Watch later is full at 50.");
+    var expired9431 = Number(window.__vpBinExpired9431 || 0);
+    if (expired9431 > 0) said9429 += (said9429 ? " " : "") + (expired9431 === 1 ? T("The recently removed list keeps 30 days - the oldest item was dropped.") : T("The recently removed list keeps 30 days - {n} older items were dropped.").replace("{n}", expired9431));
     if (said9429) { var le9418 = document.getElementById("libError"); if (le9418) { le9418.textContent = said9429; le9418.hidden = false; } }
   } catch (e9418) {}
   window.__vpMainOk325 = true;
