@@ -3771,7 +3771,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           <p class="hint" id="marksTotal" role="status" hidden></p>
           <details class="mark-find" id="markFindBox">
             <summary id="markFindSum">Find in all moments</summary>
-            <input id="markFindIn" type="search" autocomplete="off" spellcheck="false" placeholder="Search every saved moment..." aria-label="Search every saved moment">
+            <input id="markFindIn" type="search" autocomplete="off" spellcheck="false" placeholder="Search every saved moment..." aria-label="Search every saved moment" dir="auto">
             <span class="hint" id="markFindMsg" role="status"></span>
             <div class="marks-list" id="markFindOut"></div>
           </details>
@@ -3786,7 +3786,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           <p class="hint" id="notesHint">Write what you want to remember. Times like 1:23 in your note become buttons that jump there. Saved on this device, for each video.</p>
           <details class="note-find" id="noteFindBox">
             <summary id="noteFindSum">Find in all notes</summary>
-            <input id="noteFindIn" type="search" autocomplete="off" spellcheck="false" placeholder="Search every saved note..." aria-label="Search every saved note">
+            <input id="noteFindIn" type="search" autocomplete="off" spellcheck="false" placeholder="Search every saved note..." aria-label="Search every saved note" dir="auto">
             <span class="hint" id="noteFindMsg" role="status"></span>
             <div class="marks-list" id="noteFindOut"></div>
           </details>
@@ -3800,7 +3800,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
 
         <div class="ctl-card wide" id="ctl-lyrics">
           <h3 id="lyricsH">Lyrics</h3>
-          <div class="row" style="margin-bottom:6px"><input id="lyrFindQ" type="search" placeholder="Find in lyrics" aria-label="Find in lyrics" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><span class="hint" id="lyrFindMsg" role="status" hidden style="align-self:center;white-space:nowrap"></span></div>
+          <div class="row" style="margin-bottom:6px"><input id="lyrFindQ" type="search" placeholder="Find in lyrics" aria-label="Find in lyrics" autocomplete="off" spellcheck="false" style="flex:1;min-width:0" dir="auto"><span class="hint" id="lyrFindMsg" role="status" hidden style="align-self:center;white-space:nowrap"></span></div>
           <textarea class="note-box" id="lyricsBox" maxlength="4000" rows="5" disabled aria-labelledby="lyricsH"></textarea>
           <div class="note-meta"><span id="lyricsStatus" role="status"></span><span id="lyricsCount">0 / 4000</span></div>
           <div class="row"><button class="chip" id="lyricsShowBtn" type="button" aria-pressed="false" disabled>🎤 Show on video: off</button> <button class="chip" id="lyricsScrollBtn" type="button" aria-pressed="true">Auto-scroll: on</button> <button class="chip" id="lyricsClearBtn" type="button" disabled>🗑 Clear lyrics</button> <button class="chip" id="lyricsLrcBtn" type="button" disabled>⬇ Save as .lrc</button> <button class="chip" id="lyricsCopyBtn" type="button" disabled>Copy lyrics</button></div>
@@ -3810,7 +3810,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <details class="shortcuts wide" id="scBox">
           <summary id="scSum">Keyboard shortcuts</summary>
           <p class="hint" id="scNote">These keys stay quiet while you are typing in a text box.</p>
-          <input class="chip" id="scFind" type="search" placeholder="Find a shortcut" style="width:100%;box-sizing:border-box;margin:6px 0 8px">
+          <input class="chip" id="scFind" type="search" placeholder="Find a shortcut" style="width:100%;box-sizing:border-box;margin:6px 0 8px" dir="auto">
           <p class="hint" id="scFindEmpty" role="status" aria-live="polite" hidden>No shortcut matches that. Try another key or word.</p>
           <p class="hint" id="scFindCount" role="status" aria-live="polite" hidden></p>
           <ul>
@@ -4087,7 +4087,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <ul class="wnew-list" id="whatsNewList"></ul>
         <details class="faq" id="wnewArch475" hidden><summary id="wnewArchSum475"></summary><ul class="wnew-list" id="wnewArchList475"></ul></details>
       </div>
-      <div class="row faq-search-row"><input id="faqSearch" type="search" placeholder="Search help" aria-label="Search help questions" autocomplete="off" spellcheck="false"></div>
+      <div class="row faq-search-row"><input id="faqSearch" type="search" placeholder="Search help" aria-label="Search help questions" autocomplete="off" spellcheck="false" dir="auto"></div>
       <p class="hint" id="faqSearchMsg" role="status" hidden></p>
       <details class="faq"><summary id="faq1s">How do I play a video?</summary><p id="faq1a">Paste any YouTube link in the first box and tap Load video. You can also add several links to the queue and they will play one after another.</p></details>
       <details class="faq"><summary id="faq2s">Can I download YouTube videos?</summary><p id="faq2a">No. YouTube does not allow downloading, so this app plays YouTube links in the player instead. The downloader works for many other sites, for example TikTok, TED, SoundCloud and Streamable Which sites the downloader can reach is the free server's side, so a site it cannot reach is the server's limit, not something this app can fix.</p></details>
@@ -4205,7 +4205,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       </div>
       <div class="lib-search">
         <div class="vs-row">
-          <input id="libSearch" type="search" autocomplete="off" placeholder="Search your videos" aria-label="Search your queue, playlists, favourites, Watch later, the archive and recently watched videos">
+          <input id="libSearch" type="search" autocomplete="off" placeholder="Search your videos" aria-label="Search your queue, playlists, favourites, Watch later, the archive and recently watched videos" dir="auto">
           <button class="chip vs-mic" id="vsMic" type="button" aria-label="Voice search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg></button>
         </div>
         <span class="hint" id="libSearchMsg" role="status"></span>
@@ -4232,7 +4232,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <div class="row music-controls"><button class="btn" id="playMusicBtn" type="button">Play Music</button><button class="chip" id="saveMusicBtn" type="button">Save queue as Music</button></div>
       <p class="hint">Save your current queue as Music once. Play Music starts that saved list in Music mode. Saved on this device only.</p>
       <div class="pl-save">
-        <input id="plName" type="text" maxlength="40" autocomplete="off" placeholder="Playlist name, e.g. Study" aria-label="Playlist name">
+        <input id="plName" type="text" maxlength="40" autocomplete="off" placeholder="Playlist name, e.g. Study" aria-label="Playlist name" dir="auto">
         <button class="chip" id="plSaveBtn" type="button">Save queue as playlist</button>
       </div>
       <div class="pl-addcur">
@@ -4317,7 +4317,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <div class="row" style="margin-top:10px" id="upnextSecsRow"><span class="label" id="upnextSecsLab">Up-next countdown:</span><span class="chips" id="upnextSecsChips"></span></div>
       <p class="hint" id="queueModeMsg" role="status">Auto-next is on. Video repeat and A-B repeat take priority.</p>
       <div class="qprog" id="qProg" role="img" hidden><div class="qprog-track"><i class="qprog-fill" id="qProgFill"></i></div><span class="qprog-txt" id="qProgTxt"></span></div>
-      <div class="row" id="qFilterRow297" style="margin:8px 0 2px;align-items:center;gap:8px;flex-wrap:nowrap"><input id="qFilter297" type="search" autocomplete="off" placeholder="Filter the queue" aria-label="Filter the queue" style="flex:1;min-width:0"><span class="hint" id="qFilterMsg297" role="status" style="flex:none"></span></div>
+      <div class="row" id="qFilterRow297" style="margin:8px 0 2px;align-items:center;gap:8px;flex-wrap:nowrap"><input id="qFilter297" type="search" autocomplete="off" placeholder="Filter the queue" aria-label="Filter the queue" style="flex:1;min-width:0" dir="auto"><span class="hint" id="qFilterMsg297" role="status" style="flex:none"></span></div>
       <ul class="lib-list" id="queueList"></ul>
       <p class="hint" id="queueTime" role="status"></p>
       </div>
