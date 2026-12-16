@@ -88,3 +88,20 @@ defect is the dangling letter, and that is what is fixed.
 Two rounds carried 9813 and both landed: this lane's note and clear fix (merge 10b1f744) and worker 10's playlist
 arrow round (merge d6179707). Nothing was renumbered afterwards; main allocates numbers centrally from 9813 on, and
 this lane's next number is 9814.
+
+## Round 9815: a refused note save does not stay armed
+
+Round 9813 restored the words at the Note card's Clear. Every other way into `noteFlush()` still left the deletion in
+memory: empty the box (select-all and Backspace) under a refused write and the store still held the note, but the
+deletion stayed armed, and the next save this page made - for a different video, so the note was the only other change
+in flight - deleted it from the store. Measured on the base: after the refused empty and one note typed on a second
+video, `vp-notes.v1` held `{"M7lc1UVf-VE":"a note on the other video"}` and the first note was gone with nothing said.
+
+Two changes in `notesSave()`'s refusal path and `noteFlush()`: on a refusal the store is the truth for anything this tab
+removed (text this tab added stays in memory, so the box keeps the person's words and a later save retries them), and an
+empty box whose save was refused is refilled from the store instead of being left showing a deletion that did not
+happen. Test: `tests/round9815-a-refused-note-save-does-not-stay-armed.browser.cjs`, red on the base at "it did not
+write the refused deletion over the first note".
+
+Read on the way, worth knowing before the next sweep of this seam: the Clear button's own path is already safe because
+of 9813, so a test that uses Clear proves nothing about the other paths - the box is the surface, not the button.
