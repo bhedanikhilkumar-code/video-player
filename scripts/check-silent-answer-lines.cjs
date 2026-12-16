@@ -10,8 +10,17 @@
 // flags is a question to check, not a verdict, and a line it does not flag is only as good as the pattern.
 //
 // Usage: node scripts/check-silent-answer-lines.cjs [app-*.js]
+//
+// Round 10041: this scan used to read index.html and then the bundle index.html names, which is the shape round 9351's
+// guard exists to catch - a source reader that measures a page with no script in it the moment the app's script moves
+// out of the page, and reports the smaller answer as the truth. It reads the page the way the static tests do now,
+// through tests/page-source.cjs, which returns index.html with every script the page loads inlined where the page loads
+// it. The markup pass then reads the page's elements, with script bodies removed (a tag written inside a string is not
+// a tag the page has), and the script pass reads the largest script block the page assembles, which is the app's own.
+// Measured on the tree it landed on: the same 27 silent lines, the same one answer-carrying line, the same id set.
 const fs = require('node:fs');
 const path = require('node:path');
+const pageSource = require('../tests/page-source.cjs');
 
 function acorn() {
   try { return require('acorn'); }
@@ -24,14 +33,29 @@ function acorn() {
 const ANSWER = /(Try again|could not|Could not|cannot|can't|is full|may be lost|not saved|refused|Nothing saved|No saved|Load a video first|finished|stopped|restored|Restored|forgotten|will stop|left out)/;
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-let bundle = process.argv[2];
-if (!bundle) {
-  const named = [...html.matchAll(/app-1\.[0-9a-f]{10}\.js/g)].map((m) => m[0]);
-  if (!named.length) { console.error('check-silent-answer-lines: index.html names no app bundle'); process.exit(2); }
-  bundle = named[0];
+// The page as a browser assembles it: index.html with every script it loads inlined where the page loads it.
+const assembled = pageSource();
+const blocks = [...assembled.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+let src;
+let bundle;
+if (process.argv[2]) {
+  bundle = process.argv[2];
+  try { src = fs.readFileSync(path.resolve(root, bundle), 'utf8'); }
+  catch (err) { console.error('check-silent-answer-lines: cannot read ' + bundle + ' (' + err.code + ')'); process.exit(2); }
+} else {
+  // A script the helper could not inline is still a tag on the page. Measuring that page would answer a question about
+  // a page with no app script in it, so say so instead of answering it.
+  const named = assembled.match(/<script\b[^>]*\bsrc="([^"]+\.js)"[^>]*>/);
+  if (named) {
+    console.error('check-silent-answer-lines: the page still names ' + named[1] + ' and tests/page-source.cjs could not inline it, so this would measure a page with no script in it. Check the file is in this tree.');
+    process.exit(2);
+  }
+  src = blocks.sort((a, b) => b.length - a.length)[0] || '';
+  if (!src) { console.error('check-silent-answer-lines: the page assembles no script block at all, so there is nothing to measure.'); process.exit(2); }
+  bundle = 'the app script the page assembles (' + src.length + ' chars)';
 }
-const src = fs.readFileSync(path.join(root, bundle), 'utf8');
+// The page's own elements: the script bodies are where the app's script is measured, not markup the page has.
+const html = assembled.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
 
 // 1. every element the markup marks silent
 const silent = new Map();
