@@ -49070,14 +49070,19 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "embedding disabled by the owner": ["मालिक ने एम्बेड बंद किया", "માલિકે એમ્બેડ બંધ કર્યું"],
     "browser decode error": ["ब्राउज़र डिकोड त्रुटि", "બ્રાઉઝર ડિકોડ ભૂલ"],
     "broken link": ["टूटा लिंक", "તૂટેલી લિંક"],
-    "playback error": ["प्लेबैक त्रुटि", "પ્લેબૅક ભૂલ"]
+    "playback error": ["प्लेबैक त्रुटि", "પ્લેબૅક ભૂલ"],
+    /* Round 9434: the error log holds 10 and the oldest fell off with nothing said, and a refused write lost the error
+       the person was about to report while the card still showed the old list. */
+    "The log keeps 10 errors - the oldest was dropped.": ["लॉग में 10 त्रुटियाँ ही रहती हैं - सबसे पुरानी हट गई।", "લૉગમાં 10 ભૂલો જ રહે છે - સૌથી જૂની કઢાઈ ગઈ."],
+    "The log keeps 10 errors - {n} older errors were dropped.": ["लॉग में 10 त्रुटियाँ ही रहती हैं - {n} पुरानी त्रुटियाँ हट गईं।", "લૉગમાં 10 ભૂલો જ રહે છે - {n} જૂની ભૂલો કઢાઈ ગઈ."],
+    "This error could not be saved. Free some browser storage and try again.": ["यह त्रुटि सेव नहीं हुई. ब्राउज़र में जगह खाली करके फिर कोशिश करें.", "આ ભૂલ સાચવી શકાઈ નથી. બ્રાઉઝરમાં જગ્યા ખાલી કરીને ફરી પ્રયાસ કરો."]
   });
   (function () {
     var host = $("help"); if (!host) return;
     var card = document.createElement("details"); card.className = "r239-card"; card.id = "errCard295";
     card.innerHTML = "<summary></summary><p class='hint r239-desc'></p><ul class='r239-list hint' id='errList295'></ul><div class='row'><button class='chip' type='button' id='errCopy295'></button><button class='chip' type='button' id='errClear295'></button></div><p class='hint' id='errMsg295' role='status'></p>";
     host.appendChild(card);
-    var KEY295 = "vp-errlog.v1";
+    var KEY295 = "vp-errlog.v1", state295 = "", stateN295 = 0;
     function errGet295() { try { var v = JSON.parse(localStorage.getItem(KEY295) || "[]"); return Array.isArray(v) ? v.filter(function (x) { return x && typeof x === "object"; }).slice(0, 10) : []; } catch (e) { return []; } }
     function mean295(c) { return c === 100 ? T("private or deleted video") : (c === 101 || c === 150) ? T("embedding disabled by the owner") : c === 5 ? T("browser decode error") : c === 2 ? T("broken link") : T("playback error"); }
     function two295(n) { return (n < 10 ? "0" : "") + n; }
@@ -49085,7 +49090,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     window.__vpErrLog295 = function (ec) {
       var h = errGet295();
       h.unshift({ ts: Date.now(), id: typeof curId === "string" ? curId : "", code: ec });
-      try { localStorage.setItem(KEY295, JSON.stringify(h.slice(0, 10))); } catch (e) {}
+      var kept295 = h.slice(0, 10), dropped295 = h.length - kept295.length;
+      state295 = ""; stateN295 = 0;
+      try {
+        localStorage.setItem(KEY295, JSON.stringify(kept295));
+        if (dropped295 > 0) { state295 = dropped295 === 1 ? "The log keeps 10 errors - the oldest was dropped." : "The log keeps 10 errors - {n} older errors were dropped."; stateN295 = dropped295; }
+      } catch (e) { state295 = "This error could not be saved. Free some browser storage and try again."; stateN295 = 0; }
       paint295e();
     };
     function paint295e() {
@@ -49096,7 +49106,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       h.forEach(function (x) { var li = document.createElement("li"); li.textContent = line295(x); ul.appendChild(li); });
       $("errCopy295").textContent = T("Copy error history"); $("errCopy295").disabled = !h.length;
       $("errClear295").textContent = T("Clear error history"); $("errClear295").disabled = !h.length;
-      $("errMsg295").textContent = "";
+      $("errMsg295").textContent = state295 ? T(state295).replace("{n}", stateN295) : "";
     }
     $("errCopy295").addEventListener("click", function () {
       var h = errGet295(); if (!h.length) return;
