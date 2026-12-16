@@ -214,3 +214,11 @@ And the gate belongs where the mistake cannot escape. The same landing was refus
 (`benedanikhilkumar`) that the author override had hidden from me and that nothing in my own report would have caught;
 the gate read the committer, refused before the push, and nothing had to be undone. A rule that depends on a person
 reading their own output is a rule with a hole in it.
+
+## 15. A visually hidden span is a 1px box on purpose
+
+The text-scaling sweep's first run failed at 16px, the size nobody was testing for, on two elements: the finder's
+`#vpPalHint` and its `#vpPalLive` results counter, both `sr-only` - a 1px box with `overflow:hidden`, which is how the
+text gets read out without being painted. A sweep that asks "is this box smaller than its text" answers yes for every
+screen-reader-only element on the page, so it fails on the one class of element that is meant to be clipped. Anything
+under about 3px in either dimension is hidden by design; skip it before asking whether it is clipped.
