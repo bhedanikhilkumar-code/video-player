@@ -2131,3 +2131,30 @@ state it was measured in at 390x900 and 1280x800, then presses every deep featur
 named control to be in view afterwards, naming the row and the measured position when it is not. Failing first on the
 unpatched tree: "the row that names the Volume full button takes you to it at 390x900 (its top measured -3770 of 900)".
 With the fix: 13 rows across two viewports, every named control in view.
+
+## Round 9805 - what a finder pick opens, measured (no code change)
+
+The round before this one made a pick land on its control by waiting for the page to stop moving. The question left
+open was why the page moved 12,000px: whether a row for one volume button was opening every card in the player.
+
+Measured at 390x900, from the top of the page, pressing the "Volume full button" row (`feat:#lpVol100Btn`):
+
+- exactly one section grows: `#lp`, the section the control lives in, 526px -> 5,774px. Its body was already 5,582px
+  and is unchanged; the section reveals its own content, it does not build new content.
+- two sections shrink as another one opens: `#study261` 6,518px -> 2,102px and `#help` 526px -> 98px.
+- no other section grows, no `<details>` opens (0 open before and after), and the control's ancestor chain contains no
+  `<details>` at all. The 74 details on the page are untouched.
+
+So the amount that opens is the section the control lives in, which is the amount it needs. The movement was that
+section's own 5,582px of content plus the two sections closing, not a shotgun of every card. There is no behaviour
+change to make here, and I did not invent one: the wait-for-quiet fix from 9804 is the whole fix.
+
+What the measurement is worth is a guard, so a later change cannot quietly turn a pick into "open everything":
+`tests/round9805-a-pick-opens-only-the-section-it-needs.browser.cjs` presses the measured row and requires that the
+sections that grew are exactly the sections the control lives in, and that the control is in view afterwards. It fails
+naming the sections that grew if a pick ever opens more than it needs.
+
+One thing to know before trusting a height here: the same boot state does not always produce the same numbers. A first
+probe booted with `#lp` collapsed at 518px and saw it reach 12,785px; the harness boot has `#lp` at 526px and it reaches
+5,774px. Both agree on the shape - one section opens, its own content, nothing else - but a guard should assert the
+shape (which sections grew), not an absolute pixel height, or it will be red on a boot state it never saw.
