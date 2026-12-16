@@ -6,9 +6,11 @@
 // the control is simply not reachable. Only #langBtn (right 65) fitted.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
-  await p.setViewportSize({ width: 390, height: 780 });
-  await boot();
+  // Round 8509: the viewport is set BEFORE the page loads, because that is what 400% zoom is. Resizing a loaded page to
+  // 98 px measures a reflow, and a reflow is not the state anybody is in - round 8497 passed this guard with a wordmark
+  // wrapped one character per line, and a capture taken the way a person would take it showed it immediately.
   await p.setViewportSize({ width: 98, height: 780 });
+  await boot();
   await p.waitForTimeout(400);
 
   const out = await p.evaluate(() => {
@@ -30,5 +32,20 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const outside = out.rows.filter((r) => r.outside);
   assert.deepEqual(outside, [], 'every header control stays inside the 98 px viewport: ' + JSON.stringify(outside));
   assert.ok(out.scrollWidth <= out.vw + 1, 'and the page does not need to scroll sideways: ' + out.scrollWidth);
+
+  // Round 8509: inside the viewport is not the same as readable. Round 8497 passed this guard while the wordmark wrapped
+  // to one character per line, because every control was inside 98 px. A heading is now allowed two lines or to be
+  // visually hidden, and nothing else - a column of single characters is the shape this catches.
+  const head = await p.evaluate(() => {
+    const h1 = document.querySelector('.brand h1');
+    if (!h1) return { missing: true };
+    const r = h1.getBoundingClientRect();
+    const cs = getComputedStyle(h1);
+    const hidden = r.width <= 1 || r.height <= 1;
+    return { w: Math.round(r.width), h: Math.round(r.height), fontSize: cs.fontSize, hidden };
+  });
+  assert.ok(!head.missing, 'the header wordmark is still in the page, hidden or not: ' + JSON.stringify(head));
+  assert.ok(head.hidden || head.h < parseFloat(head.fontSize) * 1.6 * 2.5,
+    'the wordmark is either hidden from sight or at most two lines at 98 px, not a column of single characters: ' + JSON.stringify(head));
   console.log('round8497: at 98 px every header control is inside the viewport');
 });
