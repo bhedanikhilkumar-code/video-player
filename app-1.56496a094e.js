@@ -63024,7 +63024,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     'Itinerary ready.':['क्लिप यात्रा तैयार है.','ક્લિપ ક્રમ તૈયાર છે.'], 'Itinerary finished.':['क्लिप यात्रा पूरी हुई.','ક્લિપ ક્રમ પૂરો થયો.'], 'Itinerary stopped.':['क्लिप यात्रा रुक गई.','ક્લિપ ક્રમ રોકાયો.'],
     'Playing clip {n} of {total}':['क्लिप {n} / {total} चल रही है','ક્લિપ {n} / {total} ચાલી રહી છે'],
     'Move clip earlier':['क्लिप पहले करें','ક્લિપ આગળ લાવો'], 'Move clip later':['क्लिप बाद में करें','ક્લિપ પાછળ મૂકો'], 'Remove clip':['क्लिप हटाएं','ક્લિપ દૂર કરો'], 'Preview clip':['क्लिप देखें','ક્લિપ જુઓ'],
-    'Playback was blocked. Use the local video Play control.':['प्लेबैक रुका है. लोकल वीडियो का Play बटन दबाएं.','પ્લેબૅક અટક્યો છે. લોકલ વીડિયોનું Play બટન દબાવો.'],
+    'Playback was blocked. Use the local video Play control.':['प्लेबैक रुका है. लोकल वीडियो का चलाएं बटन दबाएं.','પ્લેબૅક અટક્યો છે. લોકલ વીડિયોનું ચલાવો બટન દબાવો.'],
     'Seeking outside the active clip stopped the itinerary.':['चल रही क्लिप से बाहर जाने पर यात्रा रुक गई.','ચાલતી ક્લિપની બહાર જતાં ક્રમ રોકાયો.']
   });
   window.addEventListener('load', function () {
