@@ -65,19 +65,21 @@ const toasts = (p) => p.evaluate(() => [...document.querySelectorAll('#vpToast')
     await step(21000);
     await p.waitForTimeout(7000);
     const afterSecond = await stall(p);
+    assert.equal(afterSecond.droppedFor, 'dQw4w9WgXcQ', 'the watch recorded the drop once, for this video: ' + JSON.stringify(afterSecond));
+    assert.equal(afterSecond.lastGate && afterSecond.lastGate.reloaded, true,
+      'and it made the reload that applies it: ' + JSON.stringify(afterSecond.lastGate));
+    const storedQ = await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}').quality; } catch (e) { return null; } });
+    assert.equal(storedQ, 'large', 'the saved quality is 480p (large) after the drop: ' + JSON.stringify(storedQ));
+    assert.ok((await toasts(p)).some((t) => /quality lowered once to 480p/.test(t)),
+      'and the note names 480p rather than the quality it did not get: ' + JSON.stringify(await toasts(p)));
+    // Round 8564: this used to print OPEN, because the drop's send left the app and reached no document. The line is gone now, and
+    // that it is gone is the assertion - a command that reaches nobody is not a belt, it is a line a future reader would trust.
     const quality = (await fake.commands(p)).filter((c) => c.func === 'setPlaybackQuality');
-    assert.equal(afterSecond.lastGate && afterSecond.lastGate.sent, true,
-      'the watch attempted the send before recording anything: ' + JSON.stringify(afterSecond.lastGate));
-    if (afterSecond.droppedFor && quality.length === 0) {
-      console.log('OPEN round 8562: the watch attempted the drop and the player received nothing - lastGate '
-        + JSON.stringify(afterSecond.lastGate) + ', droppedFor ' + afterSecond.droppedFor
-        + '. Next round: clear `ready` when the frame navigates and hold the pending quality until the next ready, '
-        + 'the way qlAppliedFor holds a locked quality.');
-    } else {
-      assert.ok(quality.length >= 1, 'when the drop is recorded the player was told: ' + JSON.stringify(quality));
-      assert.equal(quality[quality.length - 1].args[0], 'large', 'auto drops to 480p (large), not up to 4K: ' + JSON.stringify(quality));
-    }
+    assert.equal(quality.length, 0, 'the app posts no quality command that reaches no document: ' + JSON.stringify(quality));
+    // No position assertion here, and that is the app's behaviour rather than a gap: the reloaded frame starts its clock at zero, so
+    // by the time the second stall arms the app has under five seconds of position and loadVideo is called without a start. The
+    // first half of this file is where the position-keeping reload is asserted, on a video that had played past five seconds.
 
-    console.log('round8561: the watch reloads once at the same position, and records a drop only after attempting the send');
+    console.log('round8561: the watch reloads once at the same position, records a drop only after the reload that applies it, and posts no quality command that reaches nobody');
   });
 })().catch((e) => { console.error('FAIL ' + String(e.message || e).split('\n')[0]); process.exit(1); });

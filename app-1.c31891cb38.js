@@ -50365,21 +50365,27 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           // playing" without the send ever reaching the player - a sentence over a write that did not happen - and the state it
           // cleared was the only chance the watch had. When the player is not there to be told, nothing is recorded and
           // bufferingSince stays where it is, so the next tick tries again instead of the watch giving up in silence.
-          var sentQ316 = false;
-          if (ready && iframe && iframe.contentWindow) {
-            try { qlAppliedFor = curId; send("setPlaybackQuality", [nextQ316]); sentQ316 = true; } catch (e) { sentQ316 = false; }
-          }
-          lastGate295 = { ready: ready, hasIframe: !!iframe, hasWindow: !!(iframe && iframe.contentWindow),
-                          sent: sentQ316, at: Date.now(), inDoc: !!(iframe && iframe.isConnected),
-                          src: iframe ? iframe.src : null, frames: document.querySelectorAll('iframe').length };
-          if (!sentQ316) return;
-          droppedFor295 = curId; bufSince295 = 0;
+          // Round 8564: the send that used to sit here never reached the player. Round 8561 put it in front of the record so a
+          // drop could not be announced without attempting it; a probe that logged the app's own send() and had the fake player
+          // stamp every document it served showed the command posted with the frame's contentWindow present and received by
+          // none of the three documents across the ladder (2026-12-17). The reload below is what applies the quality -
+          // loadVideo builds a new frame from the saved preference - so the reload is the attempt, and it is what is recorded.
+          var prevQ316 = prefs.quality;
           prefs.quality = nextQ316; savePrefs();
+          var reloadedQ316 = false;
+          try {
+            linkInput.value = curId;
+            loadVideo(curTime >= 5 ? Math.floor(curTime) : null, null, qPos >= 0 ? qPos : undefined, true);
+            reloadedQ316 = !!iframe;
+          } catch (e) { reloadedQ316 = false; }
+          lastGate295 = { ready: ready, hasIframe: !!iframe, hasWindow: !!(iframe && iframe.contentWindow),
+                          reloaded: reloadedQ316, at: Date.now(), inDoc: !!(iframe && iframe.isConnected),
+                          src: iframe ? iframe.src : null, frames: document.querySelectorAll('iframe').length };
+          if (!reloadedQ316) { prefs.quality = prevQ316; savePrefs(); return; }
+          droppedFor295 = curId; bufSince295 = 0;
           try { markActive(qualityChips, nextQ316); } catch (e) {}
           var qlab316 = nextQ316; for (var qm = 0; qm < QUALITIES.length; qm++) { if (QUALITIES[qm].value === nextQ316) qlab316 = QUALITIES[qm].label; }
           toast(T("Still buffering - quality lowered once to {q} to keep it playing.").replace("{q}", qlab316));
-          linkInput.value = curId;
-          loadVideo(curTime >= 5 ? Math.floor(curTime) : null, null, qPos >= 0 ? qPos : undefined, true);
           return;
         }
         didFor295 = curId; bufSince295 = 0;
