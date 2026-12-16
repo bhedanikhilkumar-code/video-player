@@ -202,3 +202,20 @@ the new full stop breaks - it is `/saved activity\b/` now.
 
 Not verified in this run: 9389 needs /tmp/soak.mp4, a fixture the sandbox reset removed, so it could not be run here; its
 pin was restated by the same rule and the test needs a box where that fixture exists.
+
+## Round 9930: 9389's pin, run at last, and the second place it pinned the old words
+
+9389 was left unproven in 9821 because it opens /tmp/soak.mp4 and this box's reset had removed it. The fixture is a
+generated 120-second testsrc mp4 (`ffmpeg -f lavfi -i testsrc=size=160x120:rate=5 -t 120`), and the test then passes
+end to end: a store broken mid-session is copied byte for byte, repaired on the next save, announced once, and the place
+keeps working.
+
+Running it found a pin the 9821 sweep missed, which is the reason the rule says run them rather than restate them: the
+test found its sentence with `notes.find(t => /could not be read/.test(t))`, lowercase and without the new words, so it
+selected nothing and failed on a notice that was correct. It is `/Could not read your saved/` now. A grep for the
+sentence finds the assertions that quote it; it does not find the finders that look for it in their own words.
+
+Read while running it, and not fixed here: in Hindi and Gujarati the notice still names the store in English, because
+the label comes from the storage key - measured, "आपका सहेजा marks पढ़ा नहीं जा सका। नए सिरे से शुरू।" and "તમારું
+સાચવેલું marks વાંચી શકાયું નહીં. નવેસરથી શરૂ." Whether the store names should be translated is a copy decision for main,
+not something to invent here.

@@ -47,7 +47,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   assert.ok(after && JSON.parse(after), 'and what it wrote is readable JSON (' + after + ')');
   assert.equal(await p.evaluate(() => localStorage.getItem('vp-corrupt-vp-lp-pos.v1')), '{broken', 'the raw bytes are kept under their own key');
   const notes9389 = await p.evaluate(() => { clearInterval(window.__rec9389); return window.__notes9389 || []; });
-  const said = notes9389.find(t => /could not be read/.test(t)) || '';
+  const said = notes9389.find(t => /Could not read your saved/.test(t)) || '';
   assert.ok(/Could not read your saved .* Starting fresh/.test(said), 'the person is told once (' + said + ') notes=' + JSON.stringify(notes9389));
   assert.ok(/copy was kept/.test(said), 'and that a copy was kept (' + said + ')');
   assert.deepEqual(errors, [], 'and nothing threw (' + JSON.stringify(errors) + ')');
