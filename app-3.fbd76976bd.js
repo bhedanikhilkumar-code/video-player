@@ -4416,7 +4416,7 @@
     var ul = $("lpChList"); if (!ul) return;
     var box = document.createElement("details"); box.className = "mark-paste"; box.id = "lpChPasteBox";
     var sum = document.createElement("summary"); sum.id = "lpChPasteSum"; box.appendChild(sum);
-    var ta = document.createElement("textarea"); ta.className = "note-box"; ta.id = "lpChPasteText"; ta.rows = 4; ta.maxLength = 2000;
+    var ta = document.createElement("textarea"); ta.className = "note-box"; ta.id = "lpChPasteText"; ta.dir = "auto"; ta.rows = 4; ta.maxLength = 2000;
     ta.setAttribute("placeholder", "0:00 Intro\n1:23 Chorus"); box.appendChild(ta);
     var row = document.createElement("div"); row.className = "row";
     var go = document.createElement("button"); go.type = "button"; go.className = "chip"; go.id = "lpChPasteAdd";
