@@ -39281,6 +39281,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       line(T("Watched on {a} of the last 30 days").replace("{a}", c30));
     }
     card.addEventListener("toggle", function () { if (card.open) paint(); });
+    // Round 9907 (w18): this card reads the watch stats, and it was painted only at build and on toggle-while-open,
+    // so a day that had just been watched left it saying "Last watched 2 days ago" beside a store holding today -
+    // in the tab that watched and in every other tab. Its content is on screen while the details element is shut
+    // (round 9154), so there is no open guard here, and nothing in the app announces a stats change, so it follows
+    // the store from both directions: saveStats in this tab, the storage event from another.
+    var baseSaveStats9907 = saveStats;
+    saveStats = function () { var r9907 = baseSaveStats9907.apply(this, arguments); try { paint(); } catch (e9907) {} return r9907; };
+    window.addEventListener("storage", function (e9907) { if (e9907.key === "vp-stats.v1" || e9907.key === null) { try { paint(); } catch (e9907p) {} } });
     (window.__relang = window.__relang || []).push(paint);
     paint();
   })();
