@@ -317,6 +317,38 @@ def watch_pages(merge_sha, tok, limit=150):
     return None
 
 
+def guards_naming(root, files, budget=5.0, runner=None, env=None):
+    """The node guards that name a file this landing touches, run inside a time budget.
+
+    Round 8508. Six of the 36 node guards that name index.html were red on main tonight and nothing ran them: the gate
+    runs ci-static, not the round tests, so a guard that rots stays green as far as any landing can see. Running all 36
+    costs about 67 s, which is too much on top of a landing, and splitting them into pure-node and spawn halves does not
+    help - 36 s against 33 s. Running only the ones that name a touched file is proportional, and a guard slower than the
+    budget is skipped BY NAME rather than silently, because a skip nobody sees is how the rot started.
+
+    Returns (ran, skipped, failed).
+    """
+    runner = runner or (lambda path: subprocess.run(['node', path], cwd=root, capture_output=True, text=True,
+                                                    env=env or os.environ.copy(), timeout=budget))
+    touched = {os.path.basename(f) for f in files if f.endswith(('.html', '.js', '.cjs', '.mjs'))}
+    ran, skipped, failed = [], [], []
+    for path in sorted(glob.glob(os.path.join(root, 'tests', '*.test.cjs'))):
+        rel = os.path.relpath(path, root)
+        try:
+            src = open(path, encoding='utf-8').read()
+        except OSError:
+            continue
+        if not any(name in src for name in touched):
+            continue
+        try:
+            run = runner(path)
+        except subprocess.TimeoutExpired:
+            skipped.append(rel)
+            continue
+        (ran if run.returncode == 0 else failed).append(rel)
+    return ran, skipped, failed
+
+
 def closes_a_pull_request(pr_state):
     """Whether a pull request this landing is giving up on should be closed.
 
@@ -669,6 +701,10 @@ def main():
                          "Required whenever --files names a tests/ path or a boot file. Repeat the flag to name more "
                          "than one: a second --test used to replace the first, so a landing could prove half of what "
                          "it was asked to prove and still report success.")
+    ap.add_argument('--no-guards', dest='no_guards', action='store_true',
+                    help='do not run the node guards that name a file this landing touches. They cost a few seconds '
+                         'each and catch the rot the gate does not: a guard that names a file you changed and no longer '
+                         'passes.')
     ap.add_argument('--no-watch', dest='no_watch', action='store_true',
                     help='do not wait for the Pages check on the merged head. The merge and the proof are unaffected; '
                          'the lane still owns the result, it just does not watch it here.')
@@ -861,6 +897,19 @@ def main():
                 print('  ' + l)
         print('land: --gate-only, so nothing was committed')
         return
+
+    # 1a. The node guards that name a file this landing touches. The gate runs ci-static, not the round tests, so a
+    # guard that rots stays green as far as a landing can see - six of them were red on main tonight. Selection by
+    # touched file keeps this proportional; a guard over the budget is named rather than skipped in silence.
+    if not args.no_guards:
+        ran, skipped, failed = guards_naming(root, list(args.files) + list(args.delete), env=env)
+        print('land: %d guard(s) name a file this landing touches - %d passed, %d over the 5 s budget, %d failed'
+              % (len(ran) + len(skipped) + len(failed), len(ran), len(skipped), len(failed)))
+        for rel in skipped:
+            print('land: skipped %s - over the 5 s budget, run it by hand' % rel)
+        if failed:
+            stop(5, 'guards that name a file this landing touches failed, so nothing was committed: %s'
+                 % ', '.join(failed[:4]))
 
     # 1a-bis. A plain page load of the tree being landed, with the page's own errors captured. Round 9882 was green on
     # its own assertion and dead at boot: a patch threw while the page was still starting, the harness waited for a ready

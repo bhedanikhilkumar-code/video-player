@@ -1,0 +1,41 @@
+// Round 8508 (worker 4), tooling: the landing gate runs the node guards that name a file the landing touches.
+//
+// Six of the 36 node guards that name index.html were red on main tonight and nothing ran them: the gate runs ci-static,
+// not the round tests, so a guard that rots stays green as far as a landing can see. Running all 36 costs about 67 s,
+// too much on top of a landing, and splitting pure-node from spawn halves does not help (36 s against 33 s). Selecting by
+// touched file is proportional, and a guard over the budget is skipped by name rather than silently.
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const run = (body) => JSON.parse(execFileSync('python3', ['-c',
+  'import json, sys, subprocess\nsys.path.insert(0, "scripts")\nimport land\n' + body +
+  '; print(json.dumps([len(ran), len(skipped), len(failed)]))'],
+  { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
+
+// A runner that passes, one that fails, and one that never finishes: the three outcomes the gate has to tell apart.
+const R0 = 'class R: returncode = 0\n';
+const R1 = 'class R: returncode = 1\n';
+const callIt = (runner, files) => 'ran, skipped, failed = land.guards_naming(' + JSON.stringify(root) + ', ' +
+  JSON.stringify(files) + ', budget=5.0, runner=' + runner + ')';
+
+const okRun = run(R0 + callIt('lambda p: R()', ['index.html']));
+assert.ok(okRun[0] >= 20, 'the guards that name index.html are found and run: ' + JSON.stringify(okRun));
+const failRun = run(R1 + callIt('lambda p: R()', ['index.html']));
+assert.equal(failRun[2], okRun[0], 'a failing runner marks every one of them failed: ' + JSON.stringify(failRun));
+const slowRun = run('def runner(p): raise subprocess.TimeoutExpired("node", 5)\n' + callIt('runner', ['index.html']));
+assert.equal(slowRun[1], okRun[0], 'a guard over the budget is recorded as skipped, not as passed: ' + JSON.stringify(slowRun));
+assert.equal(slowRun[0], 0, 'with nothing counted as run: ' + JSON.stringify(slowRun));
+const noneRun = run(R0 + callIt('lambda p: R()', ['docs/lane-notes/w4.md']));
+assert.deepEqual(noneRun, [0, 0, 0], 'a landing that touches no page or script runs no guards: ' + JSON.stringify(noneRun));
+
+// The wiring: after the gate, before the plain page load, with an escape and a named skip.
+const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
+assert.match(source, /guards_naming\(root, list\(args\.files\) \+ list\(args\.delete\)/, 'the gate calls it with the touched files');
+assert.ok(source.indexOf('guards_naming(root, list(') < source.indexOf('smoke-load.cjs'),
+  'and it runs before the plain page load');
+assert.match(source, /skipped %s - over the 5 s budget/, 'a skipped guard is named in the log');
+assert.match(source, /--no-guards/, 'and there is an escape');
+console.log('round8508: the gate runs the guards that name a touched file, names the skips, and fails on a red one');
