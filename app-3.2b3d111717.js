@@ -5596,3 +5596,5 @@
     $("lp").scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth" });
   };
 })();
+
+window.__vpBundlesOk9022=window.__vpBundlesOk9022||{};window.__vpBundlesOk9022["app-3"]=true;

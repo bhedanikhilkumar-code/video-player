@@ -769,3 +769,5 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
   vBtn.addEventListener("click", function () { download("video"); });
   mBtn.addEventListener("click", function () { download("mp3"); });
 })();
+
+window.__vpBundlesOk9022=window.__vpBundlesOk9022||{};window.__vpBundlesOk9022["app-2"]=true;

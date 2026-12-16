@@ -4391,7 +4391,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.0831710d2c.js"></script>
+<script src="app-1.600cf74287.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -4459,7 +4459,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   };
   window.addEventListener("load", function () {
     setTimeout(function () {
-      if (window.__vpMainOk325 === true) return;
+      // Round 9222: the flag this check watched is set at the end of app-1 only, so a bundle that failed to load
+      // after app-1 looked fine. Every bundle the page names now sets a flag at its own end, and the check requires
+      // all of them - the promise "part of the app did not start" now covers every part the page loads.
+      var missing9022 = [];
+      try {
+        var map9022 = window.__vpBundlesOk9022 || {};
+        var tags9022 = document.querySelectorAll("script[src]");
+        for (var ti9022 = 0; ti9022 < tags9022.length; ti9022++) {
+          var mm9022 = /(app-\d+)\.[0-9a-f]+\.js/.exec(tags9022[ti9022].getAttribute("src") || "");
+          if (mm9022 && map9022[mm9022[1]] !== true) missing9022.push(mm9022[1]);
+        }
+      } catch (e9022) {}
+      if (window.__vpMainOk325 === true && missing9022.length === 0) return;
       if (document.getElementById("vpBootWarn325")) return;
       var lang = "en";
       try { var pr = JSON.parse(localStorage.getItem("vp-prefs.v1") || "{}"); if (pr.lang === "hi" || pr.lang === "gu") lang = pr.lang; } catch (e) {}
@@ -4484,8 +4496,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
 })();
 </script>
-<script src="app-2.43c96a50a9.js"></script>
-<script src="app-3.3f0f13c2ac.js"></script>
+<script src="app-2.16aab57e20.js"></script>
+<script src="app-3.2b3d111717.js"></script>
 <script>
 /* Picture-in-Picture for local files, where the browser allows it. The YouTube iframe cannot be
    detached into PiP by another site (browser security), so YouTube videos keep using YouTube's own
@@ -8314,7 +8326,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   (window.__relang = window.__relang || []).push(function () { DEFS.forEach(function (d) { label(d[0]); }); if (window.__vpSecRefresh) window.__vpSecRefresh(); });
 })();
 </script>
-<script src="app-4.8c2e3b4279.js"></script>
+<script src="app-4.af2e972d2a.js"></script>
 <script>
 /* Optional foreground active-watching break reminder. No background playback. */
 (function(){
@@ -11070,7 +11082,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   (window.__relang = window.__relang || []).push(paint301); paint301();
 })();
 </script>
-<script src="app-5.f0dfb142d6.js"></script>
+<script src="app-5.a8e9fcafc7.js"></script>
 <script>
 /* Round 287 fix 1: this round's What's new entries were registered from the main closure
    and the local-player script, so the many standalone feature scripts that run AFTER them

@@ -850,3 +850,5 @@
   });
   paint();
 })();
+
+window.__vpBundlesOk9022=window.__vpBundlesOk9022||{};window.__vpBundlesOk9022["app-5"]=true;
