@@ -44830,6 +44830,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // feature finder and What's new included.
   Object.assign(TR_MSG, {
     "Split into even parts": ["बराबर हिस्सों में बांटें", "સરખા ભાગોમાં વહેંચો"],
+    "Load a YouTube video first, then split it.": ["पहले YouTube वीडियो चलाएं, फिर उसे बांटें.", "પહેલા YouTube વીડિયો ચલાવો, પછી તેને વહેંચો."],
     "Split into parts:": ["हिस्सों में बांटें:", "ભાગોમાં વહેંચો:"],
     "Wait for the video to load its length.": ["वीडियो की लंबाई लोड होने दें.", "વીડિયોની લંબાઈ લોડ થવા દો."],
     "Added {n} part markers.": ["{n} पार्ट मार्कर जुड़े.", "{n} પાર્ટ માર્કર ઉમેરાયા."],
@@ -44853,7 +44854,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       anchor.parentNode.insertBefore(row, anchor.nextSibling);
     }
     function splitInto(n) {
-      if (!curId) { toastFail9064(T("Load a video first, then save a moment.")); return; }
+      if (!curId) { toastFail9064(T("Load a YouTube video first, then split it.")); return; }
       if (!(duration > 0)) { window.toastFail9064(T("Wait for the video to load its length.")); return; }
       var arr = marks[curId] = marks[curId] || [];
       var snap = arr.slice();
