@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Run the node guards and say which of them are red, slow, or fine.
+
+Round 8519 (worker 4). `land.py` has told lanes to run this script since the guard gate landed, and the script was not
+in the tree - the message pointed at a file nobody could run. This is that file.
+
+Why it exists: the gate only runs the guards that NAME a file a landing touches. A guard that rots stays green as far as
+any landing can see, so red guards accumulate on `main` and each one is somebody else's to fix. A sweep names them all at
+once, with the time each one costs, so a lane can go and fix the rot where it belongs instead of discovering it one
+landing at a time.
+
+Two budgets. Five seconds is the default, and a guard that declares `GUARD-BUDGET: <n> s` in its own source gets that
+instead - the same declaration `land.py` reads, so the sweep and the gate never disagree about what is slow.
+
+Browser guards (`tests/*.browser.cjs`) are listed and not run: they need a browser launch, and a sweep is a source-tree
+check. Say so in the output rather than counting them as passing.
+
+usage: python3 scripts/sweep-guards.py [--only SUBSTR] [--budget SECONDS] [--limit N] [--root DIR] [--json] [--quiet]
+exit: 0 every guard that ran passed; 1 one or more are red.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+DEFAULT_BUDGET = 5.0
+GUARD_BUDGET = re.compile(r'GUARD-BUDGET:\s*([0-9]+(?:\.[0-9]+)?)\s*s')
+
+
+def declared_budget(path):
+    """The budget a guard declares for itself, or the default."""
+    try:
+        with open(path, encoding='utf-8', errors='replace') as fh:
+            head = fh.read(4000)
+    except OSError:
+        return DEFAULT_BUDGET
+    m = GUARD_BUDGET.search(head)
+    return float(m.group(1)) if m else DEFAULT_BUDGET
+
+
+def guards(root, only=None, limit=None):
+    """Every node guard in the tree, in a stable order, filtered by --only."""
+    tdir = os.path.join(root, 'tests')
+    if not os.path.isdir(tdir):
+        return []
+    names = sorted(n for n in os.listdir(tdir) if n.endswith('.test.cjs'))
+    if only:
+        names = [n for n in names if only in n]
+    if limit:
+        names = names[:limit]
+    return names
+
+
+def run_one(root, name, timeout):
+    """Run one guard and report what it cost and whether it passed."""
+    path = os.path.join(root, 'tests', name)
+    env = dict(os.environ)
+    started = time.time()
+    try:
+        proc = subprocess.run(['node', path], cwd=root, capture_output=True, text=True, env=env, timeout=timeout)
+        code, out = proc.returncode, (proc.stdout + proc.stderr)
+    except subprocess.TimeoutExpired:
+        code, out = 124, 'timed out after %d s' % timeout
+    seconds = time.time() - started
+    tail = [l for l in out.strip().splitlines() if l.strip()][-1:] or ['']
+    return {'guard': 'tests/' + name, 'ok': code == 0, 'code': code, 'seconds': round(seconds, 2),
+            'budget': declared_budget(path), 'last_line': tail[0][:200]}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='Run the node guards and name the red, the slow and the fine.')
+    ap.add_argument('--only', help='run only the guards whose filename contains this substring')
+    ap.add_argument('--budget', type=float, default=None,
+                    help='seconds a guard may take before it is called slow (default: the guard\'s own GUARD-BUDGET, '
+                         'else 5)')
+    ap.add_argument('--limit', type=int, help='run at most this many guards')
+    ap.add_argument('--timeout', type=int, default=180, help='kill a guard after this many seconds (default 180)')
+    ap.add_argument('--root', default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                    help='the tree to sweep (default: the one this script is in)')
+    ap.add_argument('--json', action='store_true', help='machine-readable result')
+    ap.add_argument('--quiet', action='store_true', help='only the summary and the red list')
+    args = ap.parse_args(argv)
+
+    names = guards(args.root, args.only, args.limit)
+    tdir = os.path.join(args.root, 'tests')
+    browser = len([n for n in os.listdir(tdir) if n.endswith('.browser.cjs')]) if os.path.isdir(tdir) else 0
+    if not names:
+        print('sweep: no guard matches %r under %s' % (args.only or 'every guard', args.root))
+        return 0
+
+    results = []
+    for i, name in enumerate(names, 1):
+        r = run_one(args.root, name, args.timeout)
+        if args.budget is not None:
+            r['budget'] = args.budget
+        results.append(r)
+        if not args.quiet:
+            # Round 8519: --json promises one JSON document on stdout, so the progress lines go to stderr when it is
+            # set. A caller piping the result into a parser was getting "sweep: [1/1] ok ..." where the JSON should be.
+            print('sweep: [%d/%d] %s %s %.2fs' % (i, len(names), 'ok  ' if r['ok'] else 'RED ', r['guard'],
+                                                 r['seconds']), file=sys.stderr if args.json else sys.stdout)
+
+    red = [r for r in results if not r['ok']]
+    slow = [r for r in results if r['ok'] and r['seconds'] > r['budget']]
+    ok = [r for r in results if r['ok'] and r['seconds'] <= r['budget']]
+
+    if args.json:
+        print(json.dumps({'ran': len(results), 'ok': len(ok), 'red': red, 'slow': slow,
+                          'browser_guards_not_run': browser}, indent=2))
+        return 1 if red else 0
+
+    print('sweep: %d guard(s) ran - %d fine, %d over budget, %d RED' % (len(results), len(ok), len(slow), len(red)))
+    if browser:
+        print('sweep: %d browser guard(s) were not run - a sweep is a source-tree check, and a browser launch is a '
+              'separate slot' % browser)
+    for r in slow:
+        print('sweep: slow  %s %.2fs over a %.1fs budget' % (r['guard'], r['seconds'], r['budget']))
+    for r in red:
+        print('sweep: RED   %s exit %d: %s' % (r['guard'], r['code'], r['last_line']))
+    if red:
+        print('sweep: fix a red guard where it belongs - it is rot on main, not a landing\'s to route around')
+    return 1 if red else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
