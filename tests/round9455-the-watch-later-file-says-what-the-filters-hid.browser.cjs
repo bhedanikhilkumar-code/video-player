@@ -46,12 +46,11 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   assert.match(said, /Watch later saved as a text file/, 'the file is still saved (' + said.trim() + ')');
   assert.match(said, /2 of 3 videos - your search and filters narrow the file\./, 'and it says how many of how many (' + said.trim() + ')');
 
-  // The .m3u export next to it does not apply the search - it saves the whole view - so with the search
-  // still in the box it holds all three and the plain sentence is the true one. The count appears only when
-  // the file really is narrower than the list.
+  // The .m3u export next to it follows the same search (round 9456 made it match its text sibling), so it
+  // holds the same two rows and says the same thing.
   await p.evaluate(() => document.getElementById('laterM3uBtn330').click());
-  await waitToast(/Watch later saved as an \.m3u file/);
+  await waitToast(/Watch later saved as an \.m3u file[\s\S]*2 of 3 videos/);
   said = await p.evaluate(() => (document.getElementById('vpToast') || {}).textContent || '');
   assert.match(said, /Watch later saved as an \.m3u file/, 'the m3u is saved (' + said.trim() + ')');
-  assert.equal(/ of 3 videos/.test(said), false, 'and it claims no loss, because that file holds all three (' + said.trim() + ')');
+  assert.match(said, /2 of 3 videos - your search and filters narrow the file\./, 'and it names the same count (' + said.trim() + ')');
 });
