@@ -364,3 +364,26 @@ Two notes for the record:
   counts in "This month" and in the saved file's By month row, and that the month report's total can exceed its own day
   rows. That was true when it was written and stopped being true in 9934, so the sentence now describes what the code does
   and moves with it.
+
+## Round 9938 - the insights line reads the same store as the card
+
+9934-9937 cleaned a day that has not happened out of the panel's own copy of the store, but one line on the same card
+parses `vp-stats.v1` itself: the insights line. So the card answered twice. Measured on the base with a day four days ahead
+holding 2 hr and two plays: "Average per active day: 40 min · Most replayed: B (5 plays)" on a card whose five active days
+average 25 min and whose Most watched row showed B at 3 plays. Every other line had been cleaned; this one had not, because
+the rule lived inside the load path instead of in something a second reader could call.
+
+The rule is a function now, `window.__vpStatsClean9938(store)`, which returns a cleaned copy: the day that has not happened
+and its seconds, its per-video rows, its hours and its plays, the first-day fallback, and the row-to-total clamp all moved
+into it unchanged. The panel calls it on the store it loads, and the insights line calls it on the copy it parses, so one
+store has one answer. The four earlier tests in this seam (9934-9937) still pass against the moved code.
+
+Test: `tests/round9938-the-insights-line-reads-the-same-store.browser.cjs` seeds the same store with and without the future
+day and asserts the insights line, the totals line and the rows all read the same in both. Red on the base at "the insights
+line reads the same store as the card: Average per active day: 40 min · Most replayed: B (5 plays)". Two mutations, both
+reverted byte-identically: the insights call turned off (40 min, 5 plays again), and the plays subtraction in the cleaner
+turned off (average right, "Most replayed: B (5 plays)").
+
+The lesson worth keeping: a rule that lives in the one place that happens to read the store is not a rule for the store. Any
+other reader - and this app has at least one per card - re-implements it by accident, and the two answers look plausible
+side by side.
