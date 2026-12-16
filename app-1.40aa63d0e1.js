@@ -22435,7 +22435,16 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       x.addEventListener("click", function () {
         var i = chanFind(c.n); if (i < 0) return;
         var gone = vpChans.splice(i, 1)[0]; vpChansSave(); chanRowRender(); chanStarRender();
-        toastUndo(T("Channel removed"), function () { if (chanFind(gone.n) < 0 && vpChans.length < 30) { vpChans.push(gone); vpChansSave(); chanRowRender(); chanStarRender(); } }, T("Channel restored"));
+        // Round 10090 (worker 11): the Undo only puts the channel back while the list has room, and when it does not it
+        // used to do nothing and still let "Channel restored" be said over it - the same shape round 10021 fixed for the
+        // clear-all undo. The list can refill between the removal and the Undo, so this says why with the row the import
+        // already uses for the same cap, and tells round 8851's gate not to print the done message.
+        toastUndo(T("Channel removed"), function () {
+          if (chanFind(gone.n) < 0 && vpChans.length < 30) { vpChans.push(gone); vpChansSave(); chanRowRender(); chanStarRender(); return; }
+          if (chanFind(gone.n) >= 0) return; // it is already back, so the done message is true
+          if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
+          try { window.toastFail9064(T("Some did not fit - saved channels stop at 30.")); } catch (e) {}
+        }, T("Channel restored"));
       });
       chanChips.appendChild(b); chanChips.appendChild(x);
     });
