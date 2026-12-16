@@ -571,6 +571,23 @@ Test: `tests/round10070-the-check-counts-what-the-reader-keeps.browser.cjs`, red
 shelf as the file holds it goes red on the same assertion. Round 10007's own test was updated in this landing: its
 fixture's position and collection rows were not shapes the readers keep, which is exactly why it read as a gap.
 
+## Round 10071 - a text file that adds nothing says so, and counts links not lines
+
+Add links from a text file runs the paste box's own add button, then rewrote its line whenever the box held anything.
+Measured: a file whose only link was already queued read "Added 0 to the queue. 2 links kept in the box - make room in
+the queue and add again." Both halves were false - nothing was added, the "2 links" were a title line and its link, and
+the queue was nowhere near full. A file with no links at all read "Added 0 to the queue. 3 links kept in the box ...".
+
+Now: the line gives a count only when something landed ("Added 1 to the queue."), leaves the add button's own line alone
+when rows really did stay behind because the queue is full (that line names the reason), and otherwise says "Nothing was
+added." - the state sentence round 9312c already put on the paste path. And the kept-behind count counts the lines the
+add button would read as a link, not every line, so a title line is never reported as a link.
+
+Test: `tests/round10071-a-text-file-that-adds-nothing-says-so.browser.cjs`, red first on the already-queued file, and the
+mutation that writes the line whenever the box holds anything goes red on the same assertion. The box is cleared between
+the three files in the test, because a link kept behind from one import is still there for the next and would answer for
+it.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
