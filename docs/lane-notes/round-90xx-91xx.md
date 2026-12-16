@@ -2855,3 +2855,29 @@ fix is not new CSS - it is marking the transport controls disabled when there is
 stops the tap that says nothing. Recorded rather than fixed because it is a bundle round and the run ended before it could
 be driven, tested, relinked and landed properly; the state, the measurement and the shape of the fix are here so the next
 round starts from evidence.
+
+## Round 9990 - correction: the car stage's refusal is shown and announced, and 9989 was wrong
+
+Round 9989 reported that the car stage's transport controls "look live, take a tap and say nothing". The first half stands
+and the second half is false. The refusal is there, in two places, and the instrument that missed it was mine.
+
+Measured, one button at a time with nothing loaded, in the stage itself:
+
+- the visible hint line under the buttons - `.car-hint`, the one that normally reads "Big controls for the road. Escape or
+  the button below closes." - changes to "Nothing is playing yet - start a video first." for about 2.6 s, then goes back
+- `#carNow287`, a screen-reader-only `role="status" aria-live="polite"` line, carries the same words, so it is announced
+- that happens on next, previous, forward and play - all four, not just the ones that seek
+
+Why 9989 got it wrong: it read `#vpToast`, the page's own toast, and the car stage does not use the toast. `sayIdle8702()`
+writes into the stage's hint element through `say553()` and into its own status line, so the page toast never changes and a
+probe watching only the toast sees silence. That is the instrument lesson from 9949 in a new dress: the question was "did
+the app say anything", and the instrument answered a narrower one - "did the page toast change" - then reported the
+narrower answer as the wider one.
+
+What 9989 got right, and what is left open: with nothing loaded, none of the six car buttons is disabled, so the disabled
+style added for the one-file case never applies in that state. Whether the transport controls should be disabled rather than
+refusing is a design question, and this round does not decide it - the refusal works, and a driver who taps gets a sentence
+that tells them what to do.
+
+Guard: `tests/round9990-car-mode-refusal-is-shown-and-announced.browser.cjs`, which reads the visible hint, the polite status
+and the hint's return to its own sentence, so a later round cannot call this silence again.
