@@ -4492,7 +4492,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.0c0d2bafef.js"></script>
+<script src="app-1.528633ae62.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -7679,7 +7679,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   var T = window.T || function (s) { return s; };
   var LIB_KEY = "vp-library.v1";
   function readLib() {
-    try { var l = JSON.parse(localStorage.getItem(LIB_KEY) || "null"); return l && Array.isArray(l.queue) ? l : { queue: [] }; }
+    try { var l = (typeof window.__vpCleanLib10052 === "function") ? window.__vpCleanLib10052(localStorage.getItem(LIB_KEY)) : JSON.parse(localStorage.getItem(LIB_KEY) || "null"); return l && Array.isArray(l.queue) ? l : { queue: [] }; }
     catch (e) { return { queue: [] }; }
   }
   function validId(id) { return /^[a-zA-Z0-9_-]{11}$/.test(id || ""); }
@@ -7803,7 +7803,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   var T = window.T || function (s) { return s; };
   var LIB_KEY = "vp-library.v1";
   function readLib() {
-    try { var l = JSON.parse(localStorage.getItem(LIB_KEY) || "null"); return l && typeof l === "object" ? l : {}; }
+    try { var l = (typeof window.__vpCleanLib10052 === "function") ? window.__vpCleanLib10052(localStorage.getItem(LIB_KEY)) : JSON.parse(localStorage.getItem(LIB_KEY) || "null"); return l && typeof l === "object" ? l : {}; }
     catch (e) { return {}; }
   }
   function validId(id) { return /^[a-zA-Z0-9_-]{11}$/.test(id || ""); }
@@ -7927,7 +7927,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   var T = window.T || function (s) { return s; };
   var LIB_KEY = "vp-library.v1";
   function readLib() {
-    try { var l = JSON.parse(localStorage.getItem(LIB_KEY) || "null"); return l && typeof l === "object" ? l : {}; }
+    try { var l = (typeof window.__vpCleanLib10052 === "function") ? window.__vpCleanLib10052(localStorage.getItem(LIB_KEY)) : JSON.parse(localStorage.getItem(LIB_KEY) || "null"); return l && typeof l === "object" ? l : {}; }
     catch (e) { return {}; }
   }
   function validId(id) { return /^[a-zA-Z0-9_-]{11}$/.test(id || ""); }
@@ -8054,7 +8054,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   var T = window.T || function (s) { return s; };
   var LIB_KEY = "vp-library.v1";
   function readLib() {
-    try { var l = JSON.parse(localStorage.getItem(LIB_KEY) || "null"); return l && typeof l === "object" ? l : {}; }
+    try { var l = (typeof window.__vpCleanLib10052 === "function") ? window.__vpCleanLib10052(localStorage.getItem(LIB_KEY)) : JSON.parse(localStorage.getItem(LIB_KEY) || "null"); return l && typeof l === "object" ? l : {}; }
     catch (e) { return {}; }
   }
   function validId(id) { return /^[a-zA-Z0-9_-]{11}$/.test(id || ""); }
@@ -8996,7 +8996,7 @@ html.low-fx :focus-visible { box-shadow: none !important; }
         }
       }
       try {
-        var libD = JSON.parse(localStorage.getItem("vp-library.v1") || "null");
+        var libD = (typeof window.__vpCleanLib10052 === "function") ? window.__vpCleanLib10052(localStorage.getItem("vp-library.v1")) : JSON.parse(localStorage.getItem("vp-library.v1") || "null");
         if (libD && Array.isArray(libD.hist) && libD.hist.length >= 3) {
           var dn = libD.hist.filter(function (x) { return x && x.done; }).length;
           // Round 3414 fix: the line read "Finish rate: 1/4 started (25%)", which says one video
@@ -9089,7 +9089,7 @@ html.low-fx :focus-visible { box-shadow: none !important; }
   input.setAttribute("list", "linkSuggest");
   function items() {
     try {
-      var l = JSON.parse(localStorage.getItem("vp-library.v1") || "null") || {};
+      var l = (typeof window.__vpCleanLib10052 === "function") ? window.__vpCleanLib10052(localStorage.getItem("vp-library.v1")) : (JSON.parse(localStorage.getItem("vp-library.v1") || "null") || {});
       var seen = {}, out = [];
       (l.hist || []).concat(l.favs || []).forEach(function (x) {
         if (x && typeof x.id === "string" && /^[a-zA-Z0-9_-]{11}$/.test(x.id) && !seen[x.id]) { seen[x.id] = 1; out.push(x); }
@@ -9168,7 +9168,7 @@ html.low-fx :focus-visible { box-shadow: none !important; }
         .then(function (d) {
           if (!d || !d.title) return;
           try {
-            var l = JSON.parse(localStorage.getItem("vp-library.v1") || "null") || {};
+            var l = (typeof window.__vpCleanLib10052 === "function") ? window.__vpCleanLib10052(localStorage.getItem("vp-library.v1")) : (JSON.parse(localStorage.getItem("vp-library.v1") || "null") || {});
             ["hist", "favs", "queue", "later"].forEach(function (k) {
               (l[k] || []).forEach(function (it) { if (it && it.id === x.id) it.title = String(d.title); });
             });
@@ -9400,7 +9400,7 @@ html.low-fx a.feat .qb.pop{animation:none !important}
   var prev = null;
   function update() {
     var n = 0;
-    try { n = ((JSON.parse(localStorage.getItem("vp-library.v1") || "null") || {}).queue || []).length; } catch (e) {}
+    try { n = ((typeof window.__vpCleanLib10052 === "function" ? window.__vpCleanLib10052(localStorage.getItem("vp-library.v1")) : (JSON.parse(localStorage.getItem("vp-library.v1") || "null") || {})).queue || []).length; } catch (e) {}
     b.textContent = n > 0 ? String(Math.min(n, 99)) : "";
     b.classList.toggle("show", n > 0);
     if (prev !== null && n !== prev && n > 0) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }

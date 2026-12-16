@@ -2741,7 +2741,7 @@
     return out;
   }
   try {
-    var savedLib = JSON.parse(localStorage.getItem(LIB_KEY) || "null");
+    var savedLib = (typeof window.__vpCleanLib10052 === "function") ? window.__vpCleanLib10052(localStorage.getItem(LIB_KEY)) : JSON.parse(localStorage.getItem(LIB_KEY) || "null");
     if (savedLib) {
       if (Array.isArray(savedLib.hist)) { lib.hist = keepRows9418(savedLib.hist); histCapNow(); }
       if (Array.isArray(savedLib.favs)) lib.favs = keepRows9418(savedLib.favs);
@@ -2908,7 +2908,7 @@
        a refusal leaves behind: every list goes back to exactly what the store holds, and the one sentence for a refused
        library write is said here, so no path can show a row the device did not take. */
     try {
-      var keptLib8773 = JSON.parse(localStorage.getItem(LIB_KEY) || "null");
+      var keptLib8773 = (typeof window.__vpCleanLib10052 === "function") ? window.__vpCleanLib10052(localStorage.getItem(LIB_KEY)) : JSON.parse(localStorage.getItem(LIB_KEY) || "null");
       if (keptLib8773 && typeof keptLib8773 === "object") {
         lib.queue = Array.isArray(keptLib8773.queue) ? keptLib8773.queue : [];
         lib.favs = Array.isArray(keptLib8773.favs) ? keptLib8773.favs : [];
@@ -20169,6 +20169,29 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   });
 
   // Watch stats: watch time and play counts per video, stored on this device only.
+  // Round 10052: one cleaner for the library store. vp-library.v1 is one object with five lists - queue, favs, later, hist,
+  // pls - and thirteen readers, each deciding for itself what a row is: one of them threw the whole store away unless queue
+  // was already an array, another validated ids, the rest took whatever was there. A row without an eleven-character id is a
+  // row nothing can open, so it is dropped here and costs the person no function; a list that is not a list becomes an empty
+  // one, so every reader sees the same shape. It reads and does not write: the next real save persists the clean shape, so a
+  // stale tab cannot resurrect a store another tab just cleared.
+  window.__vpCleanLib10052 = function (raw) {
+    var src = raw, out = { queue: [], favs: [], later: [], hist: [], pls: [] };
+    if (typeof src === "string") { try { src = JSON.parse(src || "null"); } catch (e) { src = null; } }
+    if (!src || typeof src !== "object" || Array.isArray(src)) return out;
+    Object.keys(out).forEach(function (k) {
+      var arr = src[k];
+      if (!Array.isArray(arr)) return;
+      arr.forEach(function (row) {
+        if (!row || typeof row !== "object") return;
+        if (typeof row.id !== "string" || !/^[a-zA-Z0-9_-]{11}$/.test(row.id)) return;
+        out[k].push(row);
+      });
+    });
+    // Anything the store carries that this cleaner does not know about is kept as it is, so a read never loses data.
+    Object.keys(src).forEach(function (k) { if (!(k in out)) out[k] = src[k]; });
+    return out;
+  };
   var STATS_KEY = "vp-stats.v1";
   var stats = { total: 0, plays: 0, videos: {} };
   try { var sIn = JSON.parse(localStorage.getItem(STATS_KEY) || "null"); if (sIn && typeof sIn.total === "number" && sIn.videos) stats = sIn; } catch (e) {}
