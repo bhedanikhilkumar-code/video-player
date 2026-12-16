@@ -61,5 +61,10 @@ assert.equal(call('land.holding_check([{"name": "Cloudflare Pages", "status": "i
 assert.equal(call('land.holding_check([{"name": "CodeRabbit", "status": "completed"}, {"name": "Pages", "status": "queued"}])'), 'Pages');
 assert.equal(call('land.holding_check([{"name": "CodeRabbit", "status": "completed"}])'), null);
 console.log('round8476: unstable waits for the named check instead of re-applying');
+// A wait that merged must not fall into the re-apply block: the first version of it did, and crashed on a landing with
+// no --prep command by running the prep with None. The re-apply is guarded on the conflict verdict alone.
+assert.match(source, /if verdict == 'retry':\n\s+main_now = api/, 'the re-apply block runs only on a conflict verdict');
+console.log('round8476: a successful wait does not fall into the re-apply');
+
 
 

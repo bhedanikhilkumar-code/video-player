@@ -558,38 +558,41 @@ def main():
             stop(5, 'the merge call failed (http %s): %s. PR #%s and branch %s are left in place. Re-apply the round '
                     'onto the new base, regenerate the module and land again - or pass --prep <command> and this script '
                     'does that once for you.' % (e.code, why, pr['number'], args.branch))
-        main_now = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
-        print('land: the merge conflicted (%s); main is now %s, so the round is re-applied once with --prep'
-              % (why, main_now[:8]))
-        prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=env)
-        if prep.returncode != 0:
-            stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
-                 % prep.returncode, (prep.stdout + prep.stderr).strip().splitlines()[-12:])
-        plan = parse_prep_output(prep.stdout)
-        if not plan['base'] or not plan['files']:
-            stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs, so '
-                    'the round was not re-applied. It printed:', prep.stdout.strip().splitlines()[-8:])
-        if plan['base'] != main_now:
-            stop(5, 'the --prep command re-applied onto %s but main is %s, so a retry would carry the same conflict. '
-                    'Nothing else was attempted.' % (plan['base'], main_now))
-        files2 = plan['files']
-        delete2 = plan['delete'] if plan['delete'] is not None else args.delete
-        patches2 = plan['patch'] if plan['patch'] is not None else args.patch
-        preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers)
-        run_gate(plan['base'], patches2)
-        for t in args.test:
-            again = subprocess.run(['node', t], cwd=root, capture_output=True, text=True, env=env)
-            if again.returncode != 0:
-                tail = (again.stdout + again.stderr).strip().splitlines()[-12:]
-                stop(5, "the round's own test failed on the re-applied tree (exit %d), so the retry was not committed. "
-                        'Its last lines:' % again.returncode, tail)
-        print('land: re-applied onto %s; the gate and %d test file(s) ran again there' % (plan['base'][:8], len(args.test)))
-        sha, pr, title = push_and_merge(plan['base'], files2, delete2, patches2)
-        try:
-            merge = merge_once(pr, title)
-        except urllib.error.HTTPError as e2:
-            stop(5, 'the re-applied landing was refused too (http %s), so this stops after one retry. PR #%s and branch '
-                    '%s are left in place; main is %s.' % (e2.code, pr['number'], args.branch, main_now[:8]))
+        # Only a conflict re-applies the round. A wait either merged it or stopped with the check named, and
+        # falling into this block after a successful wait ran the prep with nothing to run.
+        if verdict == 'retry':
+            main_now = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
+            print('land: the merge conflicted (%s); main is now %s, so the round is re-applied once with --prep'
+                  % (why, main_now[:8]))
+            prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=env)
+            if prep.returncode != 0:
+                stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
+                     % prep.returncode, (prep.stdout + prep.stderr).strip().splitlines()[-12:])
+            plan = parse_prep_output(prep.stdout)
+            if not plan['base'] or not plan['files']:
+                stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs, so '
+                        'the round was not re-applied. It printed:', prep.stdout.strip().splitlines()[-8:])
+            if plan['base'] != main_now:
+                stop(5, 'the --prep command re-applied onto %s but main is %s, so a retry would carry the same conflict. '
+                        'Nothing else was attempted.' % (plan['base'], main_now))
+            files2 = plan['files']
+            delete2 = plan['delete'] if plan['delete'] is not None else args.delete
+            patches2 = plan['patch'] if plan['patch'] is not None else args.patch
+            preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers)
+            run_gate(plan['base'], patches2)
+            for t in args.test:
+                again = subprocess.run(['node', t], cwd=root, capture_output=True, text=True, env=env)
+                if again.returncode != 0:
+                    tail = (again.stdout + again.stderr).strip().splitlines()[-12:]
+                    stop(5, "the round's own test failed on the re-applied tree (exit %d), so the retry was not committed. "
+                            'Its last lines:' % again.returncode, tail)
+            print('land: re-applied onto %s; the gate and %d test file(s) ran again there' % (plan['base'][:8], len(args.test)))
+            sha, pr, title = push_and_merge(plan['base'], files2, delete2, patches2)
+            try:
+                merge = merge_once(pr, title)
+            except urllib.error.HTTPError as e2:
+                stop(5, 'the re-applied landing was refused too (http %s), so this stops after one retry. PR #%s and branch '
+                        '%s are left in place; main is %s.' % (e2.code, pr['number'], args.branch, main_now[:8]))
 
     # 4. The proof.
     mc = api('GET', '/repos/%s/commits/%s' % (REPO, merge['sha']), tok=tok)
