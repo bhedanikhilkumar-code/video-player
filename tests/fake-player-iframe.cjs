@@ -26,11 +26,25 @@ const HTML = `<!doctype html>
 <script>
 window.__cmds = [];
 window.__ready = false;
+// Round 8563: the app reloads a stalled video by creating a NEW iframe, and a command the app posted while a frame was being
+// replaced is gone without an error - postMessage does not report a target that never heard it. So every document the fake
+// serves stamps its own id and writes down every message that reached it, origin included, into the origin's localStorage:
+// after a reload a test can see which document received what, and can tell "the app never sent it" from "the frame dropped it".
+var DOC = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6);
+function logRec(extra) {
+  try {
+    var all = JSON.parse(localStorage.getItem('__vpFakeLog') || '[]');
+    all.push(Object.assign({ doc: DOC, at: Date.now() }, extra || {}));
+    localStorage.setItem('__vpFakeLog', JSON.stringify(all));
+  } catch (e) {}
+}
+logRec({ kind: 'loaded', url: String(location.href) });
 function reply(obj) { try { window.parent.postMessage(JSON.stringify(obj), '*'); } catch (e) {} }
 window.addEventListener('message', function (e) {
   var d = e.data;
   if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
   if (!d || typeof d !== 'object') return;
+  logRec({ kind: 'message', origin: String(e.origin), event: d.event || null, func: d.func || null });
   if (d.event === 'listening') { ready(); return; }
   if (d.event === 'command') {
     var rec = { func: d.func, args: d.args || [] };
@@ -124,6 +138,13 @@ async function resume(page) {
   await f.evaluate(() => window.__resume());
 }
 
+// Round 8563: every message that reached any document of the fake, in order, with the document that received it.
+async function log(page) {
+  const f = playerFrame(page);
+  if (!f) return [];
+  try { return JSON.parse(await f.evaluate(() => localStorage.getItem('__vpFakeLog') || '[]')); } catch (e) { return []; }
+}
+
 async function commands(page) {
   const f = playerFrame(page);
   if (!f) return [];
@@ -157,4 +178,4 @@ async function waitForCommand(page, func, timeoutMs = 8000) {
   return null;
 }
 
-module.exports = { HTML, install, commands, clear, waitForCommand, playerFrame, time, stall, resume, buffering };
+module.exports = { HTML, install, commands, log, clear, waitForCommand, playerFrame, time, stall, resume, buffering };
