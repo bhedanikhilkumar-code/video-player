@@ -1942,3 +1942,25 @@ The fix and the guard, in one commit:
 Run failing first: against the unrepaired bundle it failed on `#sc8` and printed both sentences; after the fix it
 passes on all 63 rows. The 9791 sheet test still passes against the relinked bundle, which is the check that the
 rename did not leave the page pointing at a bundle that no longer exists.
+
+## Round 9793 - a disabled control that looks enabled
+
+A sweep of every disabled and aria-disabled control on a booted page: 112 of them. 105 are dimmed to opacity .45 by
+the app's own rules, and the rest are native checkboxes and range sliders, which the browser itself draws faded - the
+`#lcFollow445` checkbox is one, and it is measurably lighter with a grey fill than the same box enabled.
+
+One was neither. `#folderSearch276`, the search box inside the "Browse media folder" card, is disabled until a folder
+is picked, and its disabled render is pixel-identical to its enabled render: same white box, same border, same size
+(the two screenshots were the same bytes). A person opens the card, reads "Search folders" over a box that looks
+ready, clicks it and types, and nothing happens - no caret, no text, no word about why.
+
+The cause is a rule that already exists and says the right thing: `#lp button:disabled{opacity:.45;cursor:not-allowed}`
+from an earlier round whose comment reads "A disabled control in the card now reads as disabled". It covers buttons,
+and this control is an input, so it escaped. The text-entry controls in the card take the same .45 now; checkboxes and
+range sliders are left alone because the browser already fades them, and over-dimming a control that is already faded
+would be the same mistake in the other direction.
+
+Test: `tests/round9793-a-disabled-search-box-looks-disabled.browser.cjs`, failing first on the unpatched page ("a
+disabled search box must not look ready ... this one is at opacity 1"), passing after the rule. It asserts the premise
+first (the box exists, it is disabled, it has a box on screen), then that the disabled and enabled states differ, so a
+later change cannot quietly make it look ready again.
