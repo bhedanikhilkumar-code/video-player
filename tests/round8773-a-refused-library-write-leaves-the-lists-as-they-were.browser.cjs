@@ -47,10 +47,12 @@ function serve() {
     if (!localStorage.getItem('vp-tour.v1')) localStorage.setItem('vp-tour.v1', '1');
     if (!localStorage.getItem('vp-library.v1')) localStorage.setItem('vp-library.v1', JSON.stringify(lib));
     // A store that refuses the next N library writes, and nothing else.
-    window.__refuseLib = 0;
+    window.__refuseLib = false; window.__refusals = 0;
     const orig = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k, v) {
-      if (k === 'vp-library.v1' && window.__refuseLib > 0) { window.__refuseLib--; throw new DOMException('quota', 'QuotaExceededError'); }
+      // Round 8785: a latch, not a one-shot count. The count was spent by an earlier save before the click, so the removal
+      // landed and the guard waited for a refusal that never happened - an intermittent that looked like a silent app.
+      if ((k === 'vp-library.v1' || k === 'vp-playlists.v1') && window.__refuseLib === true) { window.__refusals = (window.__refusals || 0) + 1; throw new DOMException('quota', 'QuotaExceededError'); }
       return orig.apply(this, arguments);
     };
   } catch (e) {} }, LIB);
@@ -78,9 +80,19 @@ function serve() {
   const refusedSentence = () => p.waitForFunction(() => {
     const t = document.getElementById('vpToast');
     const txt = t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : '';
-    return /could not save/i.test(txt) ? txt : null;
+    return /browser storage is full or blocked/i.test(txt) ? txt : null;
   }, null, { timeout: 8000 }).then((h) => h.jsonValue());
-  const arm = () => p.evaluate(() => { window.__refuseLib = 1; const t = document.getElementById('vpToast'); if (t) { t.textContent = ''; t.classList.remove('show'); } });
+  const arm = () => p.evaluate(() => { window.__refuseLib = true; window.__refusals = 0; const t = document.getElementById('vpToast'); if (t) { t.textContent = ''; t.classList.remove('show'); } });
+  // Round 8785: a refusal that was never attempted is a harness failure, not a silent app. Every refused action proves
+  // the app tried the write, and the sentence is the one long one, said once.
+  const expectRefused = async (what) => {
+    const said = await refusedSentence();
+    const n = await p.evaluate(() => window.__refusals || 0);
+    assert.ok(n > 0, what + ': the app attempted the refused write (refusals=' + n + ')');
+    assert.equal((said.match(/Could not save/g) || []).length, 1, what + ': the refusal is said once, not twice: ' + said);
+    assert.match(said, /export a backup/, what + ': and it names the remedy: ' + said);
+    return said;
+  };
   const clickAria = async (sel, aria) => {
     await p.evaluate(([s, a]) => { const b = Array.from(document.querySelectorAll(s)).find((x) => (x.getAttribute('aria-label') || '').indexOf(a) === 0); if (b) b.scrollIntoView({ block: 'center' }); }, [sel, aria]);
     await p.click(sel + '[aria-label^="' + aria + '"]', { timeout: 8000 });
@@ -108,7 +120,7 @@ function serve() {
   // 1. Remove a queue row while the store refuses the write: the row must stay on the page, because it is still in the store.
   await arm();
   await clickAria('#queueList li button.lib-act', 'Remove:');
-  await refusedSentence();
+  await expectRefused('remove a queue row');
   const afterRemove = await state();
   assert.equal(afterRemove.store.queue, 3, 'the store kept the row: ' + JSON.stringify(afterRemove));
   assert.equal(afterRemove.shown.queue, 3, 'so the page still shows it, instead of showing a removal the device did not take: ' + JSON.stringify(afterRemove));
@@ -116,15 +128,18 @@ function serve() {
   // 2. Favourite a row while the store refuses: the chip must not read "in" over a store that never changed.
   await arm();
   await clickAria('#queueList li .fav-row-chip', 'Add to favourites:');
-  await refusedSentence();
+  await expectRefused('favourite a row');
   const afterFav = await state();
   assert.equal(afterFav.store.favs, 1, 'the store kept one favourite: ' + JSON.stringify(afterFav));
   assert.equal(afterFav.firstQueueAria, false, 'and the chip still offers to add it, because it was never added: ' + JSON.stringify(afterFav));
 
   // 3. Save the queue as a playlist while the store refuses: no playlist appears in the store.
   await arm();
+  // Round 8785: this case never really ran. The save button needs a name in #plName, and without one it answers "Type a
+  // name first" and writes nothing - so the old wait matched a leftover toast and the third scenario was vacuous.
+  await p.evaluate(() => { const n = document.getElementById('plName'); if (n) { n.value = 'Study'; n.dispatchEvent(new Event('input', { bubbles: true })); } });
   await p.evaluate(() => { const b = document.getElementById('plSaveBtn'); if (b) { b.scrollIntoView({ block: 'center' }); b.click(); } });
-  await refusedSentence();
+  await expectRefused('save the queue as a playlist');
   const afterPl = await state();
   assert.equal(afterPl.store.playlists, 0, 'no playlist was stored: ' + JSON.stringify(afterPl));
 
