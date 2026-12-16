@@ -24866,7 +24866,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     [1, 2, 3, 5].forEach(function (n) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.v = n; b.textContent = String(n); b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", function () {
-        if (!curId) { sleepLabel.textContent = T("Load a video first, then set this."); return; }
+        if (!curId) { sleepLabel.setAttribute("aria-live", "polite"); sleepLabel.textContent = T("Load a video first, then set this."); return; }
         sleepVids = sleepVids === n ? 0 : n; sleepVidsRender();
       });
       sleepVidsChips.appendChild(b);
@@ -24883,9 +24883,9 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     if (!sleepVidsChips) return;
     var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.id = "sleepQueueBtn279"; b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", function () {
-      if (!curId) { sleepLabel.textContent = T("Load a video first, then set this."); return; }
+      if (!curId) { sleepLabel.setAttribute("aria-live", "polite"); sleepLabel.textContent = T("Load a video first, then set this."); return; }
       var left = (typeof lib === "object" && lib && Array.isArray(lib.queue)) ? lib.queue.length - (qPos >= 0 ? qPos : 0) : 0;
-      if (left < 1) { sleepLabel.textContent = T("The queue is empty."); return; }
+      if (left < 1) { sleepLabel.setAttribute("aria-live", "polite"); sleepLabel.textContent = T("The queue is empty."); return; }
       b.dataset.v = String(left);
       sleepVids = sleepVids === left ? 0 : left; sleepVidsRender();
       if (sleepVids === left) toast(T("Will stop when the queue finishes."));
