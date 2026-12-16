@@ -47487,7 +47487,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Export this list": ["यह लिस्ट एक्सपोर्ट करें", "આ યાદી એક્સપોર્ટ કરો"],
     "Export {list}": ["{list} एक्सपोर्ट करें", "{list} એક્સપોર્ટ કરો"],
     "That list is empty - nothing to export.": ["वह लिस्ट खाली है - एक्सपोर्ट करने जैसा कुछ नहीं.", "તે યાદી ખાલી છે - એક્સપોર્ટ કરવા જેવું કંઈ નથી."],
-    "videos saved - import this file on another device to add them there.": ["वीडियो सेव हुए - उन्हें वहाँ जोड़ने के लिए यह फ़ाइल दूसरे डिवाइस पर इम्पोर्ट करें.", "વીડિયો સાચવ્યા - તેને ત્યાં ઉમેરવા આ ફાઇલ બીજા ડિવાઇસ પર ઇમ્પોર્ટ કરો."]
+    "videos saved - import this file on another device to add them there.": ["वीडियो सेव हुए - उन्हें वहाँ जोड़ने के लिए यह फ़ाइल दूसरे डिवाइस पर इम्पोर्ट करें.", "વીડિયો સાચવ્યા - તેને ત્યાં ઉમેરવા આ ફાઇલ બીજા ડિવાઇસ પર ઇમ્પોર્ટ કરો."],
+   "video saved - import this file on another device to add it there.": ["वीडियो सेव हुआ - यह फ़ाइल दूसरे डिवाइस पर खोलकर उसे जोड़ें.", "વીડિયો સાચવાયો - આ ફાઇલ બીજા ડિવાઇસ પર ખોલીને તેને ઉમેરો."],
   });
   (function () {
     var anchorBtn = $("libExpSet289") || $("libExport"); if (!anchorBtn || typeof vpBuildBackup282 !== "function") return;
@@ -47528,7 +47529,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       a.download = "video-player-" + name + "-" + day + ".json";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-      var msg = $("libBackupMsg"); if (msg) msg.textContent = n + " " + T("videos saved - import this file on another device to add them there.");
+      // Round 9787 (w2): exporting a list of one said "1 videos saved - ... add them there." The list cannot be empty here
+      // (the guard above returns), so n is at least 1 and one is the case that reads wrong.
+      var msg = $("libBackupMsg"); if (msg) msg.textContent = n + " " + T(n === 1 ? "video saved - import this file on another device to add it there." : "videos saved - import this file on another device to add them there.");
     });
     (window.__relang = window.__relang || []).push(paint);
     paint();

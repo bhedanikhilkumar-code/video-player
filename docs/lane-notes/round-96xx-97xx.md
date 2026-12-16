@@ -1119,3 +1119,18 @@ by reverting the branch, where it prints the real sentence the app used to say.
 Landed through the relink: `node scripts/vp-relink.cjs app-1.<old>.js` renamed the file, pointed index.html at the new
 name, deleted the old one and printed the two WHOLEFILE_ declarations the gate needs to authorise a whole-file move. The
 old 11 MB file is deleted in the same commit, not left as an orphan.
+
+## Round 9787 - "1 videos saved"
+
+Second real find from the plural sweep, and the first from the third dozen of candidates. Exporting a list that holds one
+video said `1 videos saved - import this file on another device to add them there.` The line is guarded against an empty
+list just above it, so one is the case that reads wrong, and it is the common one for a single favourite.
+
+It branches now, with a Hindi and Gujarati row for the singular ("video saved - import this file on another device to add it
+there."). `round9787-one-video-saved` exports a library with one favourite and reads `#libBackupMsg`. Proved red by
+reverting the branch, where it prints the sentence the app used to say.
+
+The sweep pass so far, twelve candidates at a time: 48 of 56 reviewed, 2 real (9786 and this one), the rest false positives
+with a reason in each case - a fixed cap ("50 videos"), a label with a count beside it ("Notes included: 3."), or a guard on
+the line above (`streak > 1`, `top.n > 1`, `yN >= 2`, `g.order.length > 1`, and the seek step's fixed 5/10/15/30). Eight
+left.
