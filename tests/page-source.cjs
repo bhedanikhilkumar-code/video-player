@@ -10,7 +10,18 @@ const root = path.join(__dirname, '..');
 module.exports = function pageSource() {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   return html.replace(/<script\b[^>]*\bsrc="([^"]+\.js)"[^>]*><\/script>/g, function (whole, src) {
-    try { return '<script>\n' + fs.readFileSync(path.join(root, src.replace(/^\.?\//, '')), 'utf8') + '\n</script>'; }
-    catch (e) { return whole; }
+    const file = path.join(root, src.replace(/^\.?\//, ''));
+    try { return '<script>\n' + fs.readFileSync(file, 'utf8') + '\n</script>'; }
+    catch (e) {
+      // Round 8551, from worker 3 through main. This used to return the tag unchanged, so a tree missing the bundle the page
+      // loads came back as a page with four of its five scripts inlined - 2.0 MB instead of 11.0 MB - and about thirty guards
+      // that scan the assembled page went red as if main were broken, each of them with its own plausible assertion text. A
+      // page that could not be assembled is not a page with fewer rows; it is not the page, and saying so here is the only
+      // place that can tell a real red from a tree that is missing a file.
+      console.error('page-source: index.html loads ' + src + ' and that file is not in this tree (' + file + '). '
+        + 'Refusing to return a partial page: a missing script makes every guard that scans it read a fraction of the rows '
+        + 'and fail as though main were broken. Restore the file, or relink the bundle if its name changed.');
+      process.exit(2);
+    }
   });
 };
