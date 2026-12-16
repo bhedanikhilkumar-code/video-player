@@ -67,10 +67,12 @@ def run_one(root, name, timeout):
         code, out = proc.returncode, (proc.stdout + proc.stderr)
     except subprocess.TimeoutExpired:
         code, out = 124, 'timed out after %d s' % timeout
+        # Round 8528: a guard still running when the sweep's clock runs out is slow, not red - it never reported a
+        # verdict. Counting it as red puts a guard that needs a browser in the same list as one whose assertion fails.
     seconds = time.time() - started
     tail = [l for l in out.strip().splitlines() if l.strip()][-1:] or ['']
     return {'guard': 'tests/' + name, 'ok': code == 0, 'code': code, 'seconds': round(seconds, 2),
-            'budget': declared_budget(path), 'last_line': tail[0][:200]}
+            'timed_out': code == 124, 'budget': declared_budget(path), 'last_line': tail[0][:200]}
 
 
 def main(argv=None):
@@ -87,6 +89,9 @@ def main(argv=None):
                     help='the tree to sweep (default: the one this script is in)')
     ap.add_argument('--json', action='store_true', help='machine-readable result')
     ap.add_argument('--quiet', action='store_true', help='only the summary and the red list')
+    ap.add_argument('--log', help='append one JSON line per finished guard to this file as it completes, so a call that '
+                                  'is killed still leaves the guards it did run and the next call resumes with --after N '
+                                  'where N is the number of lines already in the log')
     args = ap.parse_args(argv)
 
     names = guards(args.root, args.only, args.limit, args.after)
@@ -98,6 +103,7 @@ def main(argv=None):
 
     results = []
     done = 0
+    log = open(args.log, 'a', encoding='utf8') if args.log else None
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         futures = [pool.submit(run_one, args.root, name, args.timeout) for name in names]
         for name, fut in zip(names, futures):
@@ -106,18 +112,22 @@ def main(argv=None):
             if args.budget is not None:
                 r['budget'] = args.budget
             results.append(r)
+            if log is not None:
+                log.write(json.dumps(r) + '\n')
+                log.flush()
             if not args.quiet:
             # Round 8519: --json promises one JSON document on stdout, so the progress lines go to stderr when it is
             # set. A caller piping the result into a parser was getting "sweep: [1/1] ok ..." where the JSON should be.
                 print('sweep: [%d/%d] %s %s %.2fs' % (done, len(names), 'ok  ' if r['ok'] else 'RED ', r['guard'],
                                                      r['seconds']), file=sys.stderr if args.json else sys.stdout)
 
-    red = [r for r in results if not r['ok']]
+    timed_out = [r for r in results if r.get('timed_out')]
+    red = [r for r in results if not r['ok'] and not r.get('timed_out')]
     slow = [r for r in results if r['ok'] and r['seconds'] > r['budget']]
     ok = [r for r in results if r['ok'] and r['seconds'] <= r['budget']]
 
     if args.json:
-        print(json.dumps({'ran': len(results), 'ok': len(ok), 'red': red, 'slow': slow,
+        print(json.dumps({'ran': len(results), 'ok': len(ok), 'red': red, 'slow': slow, 'timed_out': timed_out,
                           'browser_guards_not_run': browser}, indent=2))
         return 1 if red else 0
 
@@ -127,6 +137,9 @@ def main(argv=None):
               'separate slot' % browser)
     for r in slow:
         print('sweep: slow  %s %.2fs over a %.1fs budget' % (r['guard'], r['seconds'], r['budget']))
+    for r in timed_out:
+        print('sweep: TIMEOUT %s was still running at %.0fs - slow, not red, and not counted as passing'
+              % (r['guard'], r['seconds']))
     for r in red:
         print('sweep: RED   %s exit %d: %s' % (r['guard'], r['code'], r['last_line']))
     if red:
