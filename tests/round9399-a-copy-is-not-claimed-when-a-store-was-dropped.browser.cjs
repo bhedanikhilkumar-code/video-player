@@ -22,7 +22,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   assert.equal(await get('vp-corrupt-vp-lp-pos.v1'), '{broken', 'the small store bytes are still kept');
   assert.equal(await get('vp-corrupt-vp-notes.v1'), null, 'the oversized store bytes were dropped, as designed');
   const said1 = await note();
-  assert.ok(/could not be read and was reset/.test(said1), 'the person is told (' + said1 + ')');
+  assert.ok(/Could not read your saved .* Starting fresh/.test(said1), 'the person is told (' + said1 + ')');
   assert.ok(/No copy could be kept/.test(said1), 'the note says a copy was skipped, because one was (' + said1 + ')');
   assert.ok(/notes/.test(said1), 'and it names the store whose bytes were dropped (' + said1 + ')');
   // 2. the same two stores in the other order: the oversized one is written first, which the old code already got right.

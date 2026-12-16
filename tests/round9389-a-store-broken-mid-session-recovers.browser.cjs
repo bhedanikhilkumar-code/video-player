@@ -48,7 +48,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   assert.equal(await p.evaluate(() => localStorage.getItem('vp-corrupt-vp-lp-pos.v1')), '{broken', 'the raw bytes are kept under their own key');
   const notes9389 = await p.evaluate(() => { clearInterval(window.__rec9389); return window.__notes9389 || []; });
   const said = notes9389.find(t => /could not be read/.test(t)) || '';
-  assert.ok(/could not be read and was reset/.test(said), 'the person is told once (' + said + ') notes=' + JSON.stringify(notes9389));
+  assert.ok(/Could not read your saved .* Starting fresh/.test(said), 'the person is told once (' + said + ') notes=' + JSON.stringify(notes9389));
   assert.ok(/copy was kept/.test(said), 'and that a copy was kept (' + said + ')');
   assert.deepEqual(errors, [], 'and nothing threw (' + JSON.stringify(errors) + ')');
   // the feature still works: the repaired store takes the place again

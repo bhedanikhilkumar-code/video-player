@@ -9,7 +9,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   const toastText = () => p.evaluate(() => { const el = document.getElementById('vpToast'); return el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : ''; });
   const waitNote = () => p.waitForFunction(() => {
     const el = document.getElementById('vpToast');
-    return !!el && /could not be read and was reset/.test(el.textContent || '');
+    return !!el && /Could not read your saved .* Starting fresh/.test(el.textContent || '');
   }, null, { timeout: 15000 }).catch(() => {});
   const seed = (value, lang) => p.evaluate(({ v, l }) => {
     localStorage.clear();
@@ -27,8 +27,8 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   await waitNote();
   await p.waitForTimeout(200);
   const said = await toastText();
-  assert.match(said, /could not be read and was reset/, 'the person is told: ' + JSON.stringify(said));
-  assert.match(said, /saved activity /, 'and told which store: ' + JSON.stringify(said));
+  assert.match(said, /Could not read your saved .* Starting fresh/, 'the person is told: ' + JSON.stringify(said));
+  assert.match(said, /saved activity\b/, 'and told which store: ' + JSON.stringify(said));
   assert.match(said, /A copy was kept\./, 'and that the bytes are kept: ' + JSON.stringify(said));
   assert.equal(await copy(), '{"a":1}', 'the bytes are kept exactly under vp-corrupt-vp-activity.v1');
   assert.equal(await raw(), '[]', 'the log starts from an empty one: ' + JSON.stringify(await raw()));
@@ -55,7 +55,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   await p.waitForTimeout(1400);
   assert.equal(await raw(), healthy, 'a readable log is untouched');
   assert.equal(await copy(), null, 'and nothing is copied');
-  assert.ok(!/could not be read and was reset/.test(await toastText()), 'and nothing is said: ' + JSON.stringify(await toastText()));
+  assert.ok(!/Could not read your saved .* Starting fresh/.test(await toastText()), 'and nothing is said: ' + JSON.stringify(await toastText()));
   assert.equal(await rows(), 1, 'its one row is drawn');
   console.log('PASS a damaged activity log keeps its bytes');
 }).catch(e => { console.error(e); process.exitCode = 1; });
