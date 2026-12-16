@@ -247,3 +247,11 @@ Ask of every fix: how many copies of the thing does the tree hold, and which of 
 reaches one copy and leaves the other has made the two disagree, which is worse than the defect it closed. When the
 copies are the same words in two places, delete one; when they cannot be deleted - a build artifact, a generated file -
 the check has to run against the copy that is read.
+
+## 20. A visually hidden span is a 1px box on purpose
+
+The text-scaling sweep's first run failed at 16px - the size nobody was testing for - on two elements: the finder's
+`#vpPalHint` and its `#vpPalLive` results counter, both `sr-only`, which is a 1px box with `overflow:hidden` and how the
+text gets read out without being painted. A sweep that asks "is this box smaller than its text" answers yes for every
+screen-reader-only element on the page, so it fails on the one class of element that is meant to be clipped. Anything
+under about 3px in either dimension is hidden by design; skip it before asking whether it is clipped.
