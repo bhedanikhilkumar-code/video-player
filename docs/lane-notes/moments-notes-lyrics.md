@@ -169,3 +169,19 @@ that failed is not called copied: [Note copied]".
 The moment list's own rows, swept the same way in the same pass and already honest: add (7427), rename (7429), the
 share-link copy (`momentLinkCopy` checks `done`), and the Clear chip (9816). The rows that remain unmeasured in this
 seam are the picture and loop chips, which belong to other lanes' surfaces.
+
+## Round 9820: the damaged-moments-store guard the note cited did not exist
+
+This note cited `tests/round9402-a-damaged-moments-store-keeps-its-bytes.browser.cjs` for the moments store's damaged-write
+fix, and no file by that name is in the tree: a grep for the store it names (`vp-corrupt-vp-marks`) found only round9428,
+which is the load-time count. A note that cites a test the tree does not have is worse than no note, because the next
+person trusts it and stops looking.
+
+The promise is real and it holds - the test now exists and passes: a store another tab leaves truncated mid-session
+(`{"dQw4w9WgXcQ":[{"t":12,"name":"first mo`) is copied to `vp-corrupt-vp-marks.v1` byte for byte, the save carries on from
+an empty map, the moment added through the app's own chip lands, and the person is told "Your saved marks could not be
+read and was reset." rather than that storage is full. Shown able to fail: with `if (damagedM9402)` mutated to
+`if (false)` the run stops at "the damaged bytes are kept byte for byte: null".
+
+Two instrument notes from writing it: the Add-moment chip asks for a name first (`#vpAskBg`), and the dialog's input has
+no id - it is `#vpAskBg input.vp-ask-in`; `#vpAskMessage` is the label, not a field.
