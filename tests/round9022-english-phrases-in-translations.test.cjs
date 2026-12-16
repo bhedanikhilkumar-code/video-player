@@ -15,6 +15,12 @@ const unesc = (s) => s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromChar
 const rows = [];
 let m;
 while ((m = rowRe.exec(src))) rows.push({ key: unesc(m[1]), hi: unesc(m[2]), gu: unesc(m[3]), line: src.slice(0, m.index).split('\n').length });
+// Round 9799 (w2): 611 rows are written with single quotes - the transcript and format card's rows among them - and this
+// scan read only the double-quoted shape, so those rows were never checked for an English word the app has a translation
+// for. Read here with the same rule and the same allowlists; the first run found "Play" left in English in both languages
+// of one row, where the app has "Play": ["चलाएं", "ચલાવો"].
+const sqRowRe = /'((?:[^'\\]|\\.){2,400})':\s*\[\s*'((?:[^'\\]|\\.)*)'\s*,\s*'((?:[^'\\]|\\.)*)'\s*\]/g;
+while ((m = sqRowRe.exec(src))) rows.push({ key: unesc(m[1]), hi: unesc(m[2]), gu: unesc(m[3]), line: src.slice(0, m.index).split('\n').length });
 const keys = new Set(rows.map((r) => r.key));
 
 // Names that are the same in every language because they are somebody else's name.

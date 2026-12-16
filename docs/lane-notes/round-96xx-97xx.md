@@ -1409,3 +1409,18 @@ Two lessons from getting the red proof, both about mutation discipline:
   `Home` seeking to `currentTime` instead of 0 - and it failed the guard by name: "Home: 1 -> 1".
   So the rule needs both halves: prove the mutation is in the file, *and* prove it is on the path the test drives. A
   mutation that changes a dead branch is as uninformative as one that never applied.
+## Round 9799 - the translation audit read one of the two ways a row is written
+
+The audit's row pattern matched `"key": ["hi", "gu"]` and nothing else. 611 rows in this app are written with single quotes -
+`'key':['hi','gu']` - and they were never read, so an English word the app has a translation for could sit in their Hindi and
+Gujarati and the audit would report every row checked. Measured: the scan went from 12088 rows to 12700 the moment the
+second shape was read.
+
+It found one real defect straight away: `'Playback was blocked. Use the local video Play control.'` kept the English "Play"
+in both translations, while the app's own table has `"Play": ["चलाएं", "ચલાવો"]` - so a Hindi reader was told to press a
+button named in a language the button is not in. Both translations now use the app's own words for it.
+
+The shape, the same one as round 9797: the guard's matcher covered the common syntax and the app used a second one. A
+pattern is a claim about every way the thing can be written, and this one was written down as if there were one way.
+
+Not rendered: the change is one word in a status line, swapped for the word the app already prints on the button it names.
