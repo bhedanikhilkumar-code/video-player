@@ -484,3 +484,34 @@ Inventory rule for this seam: reader counts are lower bounds, counted by literal
 whose name means different stores in different scopes (HK is vp-dl-hist in one block, vp-lphist.v1 and vp-hot288.v1 in
 others) makes any count by name wrong in both directions. Resolve each constant to the key it holds in that scope before
 quoting a number.
+
+## Round 10052 - the library counts only the rows it can open (vp-library.v1)
+
+Third store in this seam, and the biggest: one object with five lists (queue, favs, later, hist, pls), thirteen readers by
+literal key and named constant (a lower bound), and no cleaner at all. Each reader decided for itself what a row is.
+
+Measured on the base with a four-row history carrying two unusable ids: the insights line read "Finish rate: 75% · 4
+started" where the app can open two of those four, and the same store without those rows shows no finish rate at all.
+
+The store has a cleaner now, `window.__vpCleanLib10052`: each of the five lists comes back as an array of rows carrying a
+usable eleven-character id, a list that is not a list comes back empty, and any top-level key the cleaner does not know is
+kept unchanged. Two decisions worth recording:
+
+- A row it cannot read is a row nothing can act on - an id is what makes a row openable - so it is dropped and nothing is
+  said. That is the opposite of a wrong-shaped store with nothing salvageable, where the fix owes a true sentence (9905).
+  The test for which case you are in: does dropping it change anything the person could have done with that row?
+- It reads and does not write. The next real save persists the clean shape; a cleaner that wrote on read would let a stale
+  tab resurrect a store another tab had just cleared.
+
+Every bypassing reader moved onto it in the same commit: the four `readLib` copies in `index.html` - including the one that
+threw the whole store away unless `queue` was already an array, so a damaged queue read as an empty library there and as a
+full one everywhere else - the finish rate, the de-duplicating list builder, the retitle pass, the queue badge, and the
+bundle's `savedLib` and `keptLib`.
+
+Test: `tests/round10052-the-library-counts-only-rows-it-can-open.browser.cjs` seeds a clean history and the same history with
+two unusable rows and asserts the insights line reads the same in both. Red on the base at "the insights line counts only the
+rows the app can open: Finish rate: 75% · 4 started"; green with the cleaner and the readers; two mutations, each reverted
+byte-identically - the finish-rate reader bypassing the cleaner, and the cleaner no longer checking the id.
+
+Store kinds so far, for the next lane: vp-rate.v1 has no cleaner (one-round predicate fix, 10050); vp-tags.v1 has a cleaner
+with one bypassing card (one-round, 10051); vp-library.v1 had none and thirteen readers (cleaner plus every reader, 10052).
