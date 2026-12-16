@@ -77,6 +77,49 @@ def graphql(query, variables, tok):
         return json.loads(r.read().decode() or '{}')
 
 
+def parse_prep_output(text):
+    """Read the contract a --prep command prints when land.py re-applies a round onto a new base.
+
+    The command is the round's own re-apply script, and the file names it produces are the ones that must be committed:
+    a relinked app-1 bundle is a different file on every base, so the file list cannot be typed on the command line
+    before the re-apply runs. Three lines are required - base, files, delete - and patch is read when the module was
+    regenerated against the new base. A line that is absent is None, which is different from a line that is present and
+    empty: "delete" with nothing after it means this round deletes nothing.
+    """
+    plan = {'base': None, 'files': None, 'delete': None, 'patch': None}
+    for line in text.splitlines():
+        parts = line.split()
+        if not parts or parts[0] not in plan:
+            continue
+        if parts[0] == 'base':
+            if len(parts) == 2:
+                plan['base'] = parts[1]
+        else:
+            plan[parts[0]] = parts[1:]
+    return plan
+
+
+def merge_conflict_retry(pr_state, has_prep):
+    """Decide what to do when the merge call was refused, from the pull request's own mergeable state.
+
+    GitHub computes `mergeable` asynchronously and reports null while it is still thinking, so an unknown state is not
+    a conflict: it is asked about again before anything is decided. A conflicted pull request is the case this exists
+    for - every landing rewrites index.html and renames app-1, so a merge that lands while a lane is preparing always
+    touches the same two files - and it is answered by re-applying the round onto the new base once, not by retrying
+    the same merge, which is what this script used to do four times.
+    """
+    state = pr_state.get('mergeable_state')
+    mergeable = pr_state.get('mergeable')
+    if mergeable is None or state == 'unknown':
+        return ('ask_again', 'GitHub has not computed the mergeable state yet')
+    if mergeable is False or state == 'dirty':
+        if has_prep:
+            return ('retry', 'the pull request conflicts with main (mergeable_state %r)' % state)
+        return ('stop', 'the pull request conflicts with main (mergeable_state %r) and no --prep command was given to '
+                        're-apply the round onto the new base' % state)
+    return ('stop', 'the merge was refused but the pull request is not conflicted (mergeable_state %r)' % state)
+
+
 def stop(code, msg, extra=None):
     print('ABORT: ' + msg)
     for line in (extra or []):
@@ -202,6 +245,11 @@ def main():
                          "Required whenever --files names a tests/ path or a boot file. Repeat the flag to name more "
                          "than one: a second --test used to replace the first, so a landing could prove half of what "
                          "it was asked to prove and still report success.")
+    ap.add_argument('--prep', default=None,
+                    help='a command run in --repo-dir to re-apply this round when the merge conflicts because main '
+                         'moved after the gate ran. It must print three lines: "base <40-hex>", "files <paths>" and '
+                         '"delete <paths>", plus "patch <paths>" when it regenerated the module. One retry, then it '
+                         'stops.')
     ap.add_argument('--repo-dir', default='.')
     ap.add_argument('--markers', default='scripts/land-markers.txt',
                     help='one "<path> <marker>" line per lane marker that must still be present in the tree after the '
@@ -258,6 +306,32 @@ def main():
     changed = [l[3:].strip() for l in status.splitlines() if len(l) > 3]
     boot = [c for c in changed if c == 'index.html' or c == 'sw.js' or os.path.basename(c).startswith('app-')]
     with_load = args.with_load or bool(boot)
+    # Worker 14's 9860 note never landed: a --files entry whose content already matches the base commits as no change
+    # and the gate is happy, so a lane sees green and loses the file. Say which is which in the same output.
+    for path in args.files:
+        full = os.path.join(root, path)
+        if not os.path.exists(full):
+            continue
+        now = subprocess.run(['git', 'hash-object', full], cwd=root, capture_output=True, text=True).stdout.strip()
+        was = subprocess.run(['git', 'rev-parse', '%s:%s' % (args.base, path)], cwd=root,
+                             capture_output=True, text=True).stdout.strip()
+        if was and now == was:
+            print('land: %s unchanged from the base - it commits as no change' % path)
+        elif was:
+            print('land: %s changed' % path)
+        else:
+            print('land: %s is new' % path)
+
+    # Worker 16's four lost attempts: a renamed bundle declared as BASEFILE_n instead of WHOLEFILE_n "<old> <sha>
+    # absent" passes preflight and then sends the gate into a line-by-line check of an 11 MB file it is deleting, which
+    # dies at the two-minute wall with nothing printed. Name the shape here, before the gate, in one line.
+    declared = _declared_hashes(args.patch)
+    for path in args.delete:
+        if path in declared:
+            print('land: WARNING %s is declared BASEFILE_* in a module that also deletes it. Declare it as '
+                  'WHOLEFILE_n = "%s <sha256 of %s:%s> absent" instead, or the gate checks the deleted file line by '
+                  'line and dies at the wall.' % (path, path, args.base[:8], path))
+
     touched = sorted(set(args.files + args.delete + [c for c in changed if not c.endswith('/')]))
     preflight(root, args.base, args.patch, touched, args.markers)
     if args.check_only:
@@ -345,63 +419,116 @@ def main():
 
     tok = token()
 
-    # 2. The commit.
-    msg = open(args.message_file, encoding='utf8').read().rstrip().split('\n')
-    additions = []
-    for path in args.files:
-        full = os.path.join(root, path)
-        with open(full, 'rb') as fh:
-            additions.append({'path': path, 'contents': base64.b64encode(fh.read()).decode()})
-    try:
-        api('DELETE', '/repos/%s/git/refs/heads/%s' % (REPO, args.branch), tok=tok)
-    except urllib.error.HTTPError:
-        pass
-    api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/heads/' + args.branch, 'sha': args.base}, tok=tok)
-    res = graphql(
-        'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }',
-        {'input': {'branch': {'repositoryNameWithOwner': REPO, 'branchName': args.branch},
-                   'message': {'headline': msg[0], 'body': '\n'.join(msg[1:]).strip() or ' '},
-                   'fileChanges': {'additions': additions,
-                                   'deletions': [{'path': p} for p in args.delete]},
-                   'expectedHeadOid': args.base}}, tok)
-    if 'errors' in res:
-        stop(4, 'the commit did not happen', [json.dumps(res['errors'])[:400]])
-    sha = res['data']['createCommitOnBranch']['commit']['oid']
-    ver = api('GET', '/repos/%s/commits/%s' % (REPO, sha), tok=tok)['commit']['verification']
-    print('land: committed %s (verified %s)' % (sha, str(ver.get('verified')).lower()))
-    if not ver.get('verified'):
-        stop(4, 'the commit is not Verified (%s), so it is not reported as landed' % ver.get('reason'))
-
-    # 3. The PR, reused if creation answers 5xx, then merged.
-    title = open(args.title_file, encoding='utf8').read().strip()
-    body = open(args.body_file, encoding='utf8').read()
-    try:
-        pr = api('POST', '/repos/%s/pulls' % REPO,
-                 {'title': title, 'head': args.branch, 'base': 'main', 'body': body}, tok=tok)
-    except urllib.error.HTTPError as e:
-        existing = []
+    # 2. The commit, the PR and the merge, as one step, so a conflicted round can be re-applied and this same step run
+    # again inside the same call.
+    def push_and_merge(base, files, delete, patches):
+        msg = open(args.message_file, encoding='utf8').read().rstrip().split('\n')
+        additions = []
+        for path in files:
+            with open(os.path.join(root, path), 'rb') as fh:
+                additions.append({'path': path, 'contents': base64.b64encode(fh.read()).decode()})
         try:
-            existing = [x for x in api('GET', '/repos/%s/pulls?head=%s:%s&state=open'
-                                        % (REPO, REPO.split('/')[0], args.branch), tok=tok)
-                        if x.get('head', {}).get('ref') == args.branch]
-        except Exception:
-            existing = []
-        if not existing:
-            stop(5, 'the pull request was not created (http %s) and no open PR exists for %s' % (e.code, args.branch))
-        pr = existing[0]
-        print('land: reused the open PR #%s after http %s' % (pr['number'], e.code))
-    merge = None
-    for attempt in range(4):
+            api('DELETE', '/repos/%s/git/refs/heads/%s' % (REPO, args.branch), tok=tok)
+        except urllib.error.HTTPError:
+            pass
+        api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/heads/' + args.branch, 'sha': base}, tok=tok)
+        res = graphql(
+            'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }',
+            {'input': {'branch': {'repositoryNameWithOwner': REPO, 'branchName': args.branch},
+                       'message': {'headline': msg[0], 'body': '\n'.join(msg[1:]).strip() or ' '},
+                       'fileChanges': {'additions': additions,
+                                       'deletions': [{'path': p} for p in delete]},
+                       'expectedHeadOid': base}}, tok)
+        if 'errors' in res:
+            stop(4, 'the commit did not happen', [json.dumps(res['errors'])[:400]])
+        new_sha = res['data']['createCommitOnBranch']['commit']['oid']
+        ver = api('GET', '/repos/%s/commits/%s' % (REPO, new_sha), tok=tok)['commit']['verification']
+        print('land: committed %s (verified %s)' % (new_sha, str(ver.get('verified')).lower()))
+        if not ver.get('verified'):
+            stop(4, 'the commit is not Verified (%s), so it is not reported as landed' % ver.get('reason'))
+        pr_title = open(args.title_file, encoding='utf8').read().strip()
+        pr_body = open(args.body_file, encoding='utf8').read()
         try:
-            merge = api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pr['number']),
-                        {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + title}, tok=tok)
-            break
+            pull = api('POST', '/repos/%s/pulls' % REPO,
+                       {'title': pr_title, 'head': args.branch, 'base': 'main', 'body': pr_body}, tok=tok)
         except urllib.error.HTTPError as e:
-            if e.code in (405, 409, 422) and attempt < 3:
-                time.sleep(3)
-                continue
+            existing = []
+            try:
+                existing = [x for x in api('GET', '/repos/%s/pulls?head=%s:%s&state=open'
+                                            % (REPO, REPO.split('/')[0], args.branch), tok=tok)
+                            if x.get('head', {}).get('ref') == args.branch]
+            except Exception:
+                existing = []
+            if not existing:
+                stop(5, 'the pull request was not created (http %s) and no open PR exists for %s' % (e.code, args.branch))
+            pull = existing[0]
+            print('land: reused the open PR #%s after http %s' % (pull['number'], e.code))
+        return new_sha, pull, pr_title
+
+    def merge_once(pull, pr_title):
+        return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']),
+                   {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + pr_title}, tok=tok)
+
+    def run_gate(base, patches):
+        run = subprocess.run(['sh', 'scripts/prepush-check.sh', '--repo', root, '--base', base] + flags + patches,
+                             cwd=root, capture_output=True, text=True, env=env)
+        with open('/tmp/land-gate.log', 'w') as fh:
+            fh.write(run.stdout + run.stderr)
+        if run.returncode != 0:
+            tail = (run.stdout + run.stderr).strip().splitlines()[-12:]
+            stop(3, 'the gate refused this landing (exit %d), so nothing was committed. Its last lines:' % run.returncode, tail)
+        print('land: gate OK - %d OK lines, no NO line' % sum(1 for l in run.stdout.splitlines()
+                                                              if l.startswith('prepush-check: OK')))
+
+    sha, pr, title = push_and_merge(args.base, args.files, args.delete, args.patch)
+    try:
+        merge = merge_once(pr, title)
+    except urllib.error.HTTPError as e:
+        if e.code not in (405, 409, 422):
             stop(5, 'the merge call failed (http %s). PR #%s and branch %s are left in place; check whether a PR exists '
                     'before retrying, and report the merge and its parents rather than a number' % (e.code, pr['number'], args.branch))
+        state = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
+        verdict, why = merge_conflict_retry(state, bool(args.prep))
+        if verdict == 'ask_again':
+            time.sleep(4)
+            state = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
+            verdict, why = merge_conflict_retry(state, bool(args.prep))
+        if verdict != 'retry':
+            stop(5, 'the merge call failed (http %s): %s. PR #%s and branch %s are left in place. Re-apply the round '
+                    'onto the new base, regenerate the module and land again - or pass --prep <command> and this script '
+                    'does that once for you.' % (e.code, why, pr['number'], args.branch))
+        main_now = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
+        print('land: the merge conflicted (%s); main is now %s, so the round is re-applied once with --prep'
+              % (why, main_now[:8]))
+        prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=env)
+        if prep.returncode != 0:
+            stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
+                 % prep.returncode, (prep.stdout + prep.stderr).strip().splitlines()[-12:])
+        plan = parse_prep_output(prep.stdout)
+        if not plan['base'] or not plan['files']:
+            stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs, so '
+                    'the round was not re-applied. It printed:', prep.stdout.strip().splitlines()[-8:])
+        if plan['base'] != main_now:
+            stop(5, 'the --prep command re-applied onto %s but main is %s, so a retry would carry the same conflict. '
+                    'Nothing else was attempted.' % (plan['base'], main_now))
+        files2 = plan['files']
+        delete2 = plan['delete'] if plan['delete'] is not None else args.delete
+        patches2 = plan['patch'] if plan['patch'] is not None else args.patch
+        preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers)
+        run_gate(plan['base'], patches2)
+        for t in args.test:
+            again = subprocess.run(['node', t], cwd=root, capture_output=True, text=True, env=env)
+            if again.returncode != 0:
+                tail = (again.stdout + again.stderr).strip().splitlines()[-12:]
+                stop(5, "the round's own test failed on the re-applied tree (exit %d), so the retry was not committed. "
+                        'Its last lines:' % again.returncode, tail)
+        print('land: re-applied onto %s; the gate and %d test file(s) ran again there' % (plan['base'][:8], len(args.test)))
+        sha, pr, title = push_and_merge(plan['base'], files2, delete2, patches2)
+        try:
+            merge = merge_once(pr, title)
+        except urllib.error.HTTPError as e2:
+            stop(5, 'the re-applied landing was refused too (http %s), so this stops after one retry. PR #%s and branch '
+                    '%s are left in place; main is %s.' % (e2.code, pr['number'], args.branch, main_now[:8]))
 
     # 4. The proof.
     mc = api('GET', '/repos/%s/commits/%s' % (REPO, merge['sha']), tok=tok)

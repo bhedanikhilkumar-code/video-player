@@ -1,0 +1,40 @@
+// Round 8476 (worker 4), tooling: land.py re-applies a conflicted round once instead of retrying the same merge.
+//
+// Two lanes lost a night's rounds to a merge that answered 405 after a clean gate and a clean test, and the script
+// answered by retrying the identical merge four times with a three second pause. Every landing rewrites index.html and
+// renames app-1, so any merge that lands while a lane is preparing touches the same two files and the conflict is
+// certain, not unlucky. This checks the decision the script now makes, and that the blind loop is gone.
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const call = (expr) => JSON.parse(execFileSync('python3', ['-c',
+  'import sys, json; sys.path.insert(0, "scripts"); import land; print(json.dumps(' + expr + '))'],
+  { cwd: root, encoding: 'utf8' }));
+
+// The contract a --prep command prints, and the difference between a line that is absent and a line that is empty.
+const plan = call('land.parse_prep_output("base ' + 'a'.repeat(40) + '\\nfiles index.html app-1.x.js\\ndelete app-1.y.js\\npatch m.py\\n")');
+assert.equal(plan.base, 'a'.repeat(40), 'the base line is read: ' + JSON.stringify(plan));
+assert.deepEqual(plan.files, ['index.html', 'app-1.x.js'], 'the files line is read: ' + JSON.stringify(plan));
+assert.deepEqual(plan.delete, ['app-1.y.js'], 'the delete line is read: ' + JSON.stringify(plan));
+assert.deepEqual(plan.patch, ['m.py'], 'the patch line is read: ' + JSON.stringify(plan));
+const empty = call('land.parse_prep_output("base ' + 'b'.repeat(40) + '\\nfiles a.js\\ndelete\\n")');
+assert.deepEqual(empty.delete, [], 'a "delete" line with nothing after it means this round deletes nothing');
+assert.equal(empty.patch, null, 'a missing patch line is None, not an empty list');
+
+// The decision. A conflicted pull request is re-applied when a --prep command can do it, and stops with that sentence
+// when none was given; an uncomputed state is asked about again rather than read as a conflict.
+assert.equal(call('land.merge_conflict_retry({"mergeable": False, "mergeable_state": "dirty"}, True)[0]'), 'retry');
+assert.equal(call('land.merge_conflict_retry({"mergeable": False, "mergeable_state": "dirty"}, False)[0]'), 'stop');
+assert.equal(call('land.merge_conflict_retry({"mergeable": None, "mergeable_state": "unknown"}, True)[0]'), 'ask_again');
+assert.equal(call('land.merge_conflict_retry({"mergeable": True, "mergeable_state": "blocked"}, True)[0]'), 'stop');
+const why = call('land.merge_conflict_retry({"mergeable": False, "mergeable_state": "dirty"}, False)[1]');
+assert.match(why, /no --prep command was given/, 'the stop sentence says what was missing: ' + why);
+
+// And the blind retry that this replaces is gone: four attempts at the same merge is the shape that cost the lanes.
+const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
+assert.ok(!/for attempt in range\(4\)/.test(source), 'the four-attempt retry of the same merge is gone');
+assert.match(source, /--prep/, 'and the re-apply hook is there in its place');
+console.log('round8476: the conflict decision, the prep contract and the removed blind retry all check out');
