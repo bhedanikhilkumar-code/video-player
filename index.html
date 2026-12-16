@@ -8667,6 +8667,20 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
 }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offset: 1px; }
 input[type=range]:focus-visible { box-shadow: none !important; outline-offset: 4px; border-radius: 999px; }
+  /* Round 8468 (worker 4): the five local-player sliders sit flush with the section body that holds them - round 8411
+     took the range input's 2px side margin away, so the box and the line .sec-body-in{overflow:hidden} clips on are the
+     same line. The range rule above asks for its ring 4px OUTSIDE that box, and input[type=range]:focus-visible (0,2,1)
+     outranks the :where() default below (0,1,0), so the ring's two end caps fell outside the clip. Measured on #lpGain
+     in the light theme at its 44px box: the ring's top edge ran from 14px inside the left edge to 15px inside the right,
+     both caps curved down and stopped dead on the clip line, and the ring's middle row carried no focus colour at all -
+     an open ring, which is the defect round 3490 fixed for every control that declares no offset of its own. #vol, in
+     the player panel and not in a section body, draws the same ring closed, its cap 5-7px left of its box.
+     These five now draw the ring 3px inside their own box, where the clip cannot reach it: with a 3px ring that puts it
+     3-6px inside the box on every side, the same box around the same 44px control, closed at both ends.
+     The three sliders inside a section body that are 26px narrower than their body (acMix448, fdGain446,
+     fdThreshold446) have room for the outward ring and were not measured, so they keep it; a look change on unmeasured
+     controls is not this round's to make. */
+  #lpGain:focus-visible, #lpEqB:focus-visible, #lpEqM:focus-visible, #lpEqT:focus-visible, #lpBal:focus-visible { outline-offset: -3px; }
 
   /* Round 8411: the browser gives a range input 2px of margin on each side, so width:100% made the six sliders in the
      player card 4px wider than the body they sit in, and the card's overflow:hidden cut 2px off each end of the track -
