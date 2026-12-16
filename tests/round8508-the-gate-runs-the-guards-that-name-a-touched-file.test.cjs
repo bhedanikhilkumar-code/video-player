@@ -31,6 +31,18 @@ assert.equal(slowRun[0], 0, 'with nothing counted as run: ' + JSON.stringify(slo
 const noneRun = run(R0 + callIt('lambda p: R()', ['docs/lane-notes/w4.md']));
 assert.deepEqual(noneRun, [0, 0, 0], 'a landing that touches no page or script runs no guards: ' + JSON.stringify(noneRun));
 
+const py = (expr) => JSON.parse(execFileSync('python3', ['-c',
+  'import json, sys\nsys.path.insert(0, "scripts")\nimport land\nprint(json.dumps(' + expr + '))'],
+  { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
+
+// Round 8516: a guard that is slow for a real reason declares its own budget in itself, so the next reader does not
+// have to find the message that explained it.
+assert.equal(py('land.guard_budget("no budget here")'), 5.0, 'a guard with no declaration gets the default five seconds');
+assert.equal(py('land.guard_budget("// GUARD-BUDGET: 12 s - two browser launches")'), 12.0, 'a declared budget is read');
+assert.equal(py('land.guard_budget("// GUARD-BUDGET: 7.5 s")'), 7.5, 'including a fractional one');
+const guard8501 = fs.readFileSync(path.join(root, 'tests', 'round8501-a-dirty-load-fails-before-any-test.test.cjs'), 'utf8');
+assert.match(guard8501, /GUARD-BUDGET: 12 s/, 'and the slow guard in this repo declares its own, with the reason');
+
 // The wiring: after the gate, before the plain page load, with an escape and a named skip.
 const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 assert.match(source, /guards_naming\(root, list\(args\.files\) \+ list\(args\.delete\)/, 'the gate calls it with the touched files');

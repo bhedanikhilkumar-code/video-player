@@ -317,6 +317,28 @@ def watch_pages(merge_sha, tok, limit=150):
     return None
 
 
+GUARD_BUDGET = re.compile(r'GUARD-BUDGET:\s*(\d+(?:\.\d+)?)\s*s')
+
+
+def guard_budget(src, default=5.0):
+    """The budget a guard declares for itself, or the default.
+
+    Round 8516, from main: a guard that is slow for a real reason says so in itself rather than in a message nobody
+    reads later. round8501 launches a browser, which costs seconds it cannot avoid, so it carries
+
+        // GUARD-BUDGET: 12 s - two browser launches, one clean and one with a thrown error
+
+    and the gate gives it twelve. Everything else stays at five.
+    """
+    m = GUARD_BUDGET.search(src or '')
+    if not m:
+        return default
+    try:
+        return float(m.group(1))
+    except ValueError:
+        return default
+
+
 def guards_naming(root, files, budget=5.0, runner=None, env=None):
     """The node guards that name a file this landing touches, run inside a time budget.
 
@@ -341,12 +363,30 @@ def guards_naming(root, files, budget=5.0, runner=None, env=None):
         if not any(name in src for name in touched):
             continue
         try:
-            run = runner(path)
+            if runner is not None:
+                run = runner(path)
+            else:
+                run = subprocess.run(['node', path], cwd=root, capture_output=True, text=True,
+                                     env=env or os.environ.copy(), timeout=guard_budget(src, budget))
         except subprocess.TimeoutExpired:
             skipped.append(rel)
             continue
         (ran if run.returncode == 0 else failed).append(rel)
     return ran, skipped, failed
+
+
+def closed_sentence(pr_number, pr_state):
+    """What a lane is told about a pull request this landing closed.
+
+    Round 8515, from worker 16: a merged pull request and an abandoned one both report state 'closed', so that field
+    cannot tell a lane which happened. merged_at can, and it is printed here so a lane reading a killed call does not
+    have to go and ask the merge API itself.
+    """
+    merged_at = (pr_state or {}).get('merged_at')
+    if merged_at:
+        return 'LANDED - PR #%s is closed AND merged at %s; main carries this round' % (pr_number, merged_at)
+    return ('NOTHING LANDED - PR #%s is closed with merged_at null, so it was abandoned rather than merged; main does not '
+            'contain this round' % pr_number)
 
 
 def closes_a_pull_request(pr_state):
@@ -415,7 +455,13 @@ def close_pull(pr_number, reason, tok=None):
           % pr_number)
     # Round 8502: worker 17 came back to find its PR closed and its branch deleted with main still at its base, and
     # nothing in what it saw said plainly that the round had not landed. One line, unmissable, at the moment it happens.
-    print('land: NOTHING LANDED - PR #%s is closed without a merge; main does not contain this round' % pr_number)
+    # Round 8515: and the line reads merged_at, because 'closed' covers a merged pull request and an abandoned one
+    # alike - worker 16 nearly read a landed round as a conflict on that field.
+    try:
+        after = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
+    except Exception:
+        after = {}
+    print('land: ' + closed_sentence(pr_number, after))
     return True
 
 
