@@ -1559,3 +1559,28 @@ promise "part of the app did not start" to cover every part.
 What the test cannot see: it forces both surfaces on purpose, so it does not prove the ordinary sequence (tour first,
 sheet after) - the tour layer is recorded in its output, not asserted, because pinning today's tour behaviour would make
 the test fail the day someone fixes it.
+
+## 9221. The add-to-home sheet waits for the tour, then shows
+
+The owner's call after 9220, quoted: the welcome tour wins on a first visit, the sheet waits, and it "must not be lost,
+just deferred" - one surface at a time, in the order that helps a first-time visitor.
+
+The measured defect: at 390x780 on a first visit, `#tourOverlay` (full screen, z 9999) covered `#a2hs` (z 90), and
+`elementFromPoint` at the centre of "Not now" and of "Got it" both returned `#tourOverlay`. A card behind a modal, with
+both buttons untappable, on every first visit - not only on a partial start.
+
+The sheet's 8s timer now calls `revealWhenTourClear`, which holds while the tour is up and also while the tour has not
+appeared yet and has never been seen (`vp-tour.v1` absent) - without that second condition the forced `?a2hs=1` path
+reveals at 800ms, before the tour is even in the DOM, which is exactly how the first attempt at this failed. The wait is
+capped at 60 polls (~72s) so a tour that never appears cannot bury the card. Once the tour closes, the sheet comes up
+with its measured height set, as before.
+
+The test (`tests/round9221-the-add-to-home-sheet-waits-for-the-tour-and-then-shows.browser.cjs`) loads a real first
+visit (language pre-set so the picker stays away, tour key removed), waits for the tour, requires the sheet to be down,
+clicks `#tourSkip`, then requires the sheet to be up with both buttons hit-testing to themselves. Failing first on main
+(the sheet is up under the tour), passing after: "Not now->BUTTON, Got it->BUTTON".
+
+One thing the change surfaced: the guard `tests/round9203-every-store-is-cleared-or-kept-on-purpose.test.cjs` had never seen `vp-tour.v1`, because the tour reads it through a variable and the guard only reads literal keys. Asking for it here made it a store the code touches, so the guard refused the landing until it was decided. Decided: kept, as a record of an action already taken (the tour was seen), the same class as `vp-backup-last.v1` - and the entry is in the guard's KEPT list with that reason.
+
+Not measured: this change in WebKit. The mechanism is a timer and a class toggle, and the hit-test defect it fixes was
+measured in both engines; the Chromium run is the evidence here.
