@@ -1314,3 +1314,30 @@ One thing this round nearly got wrong, which is why the test clears and *checks*
 key 200 ms after clicking the note away, the note had not actually gone (the click landed on a live Undo, which swallows
 it), the next note queued behind it, and every reading came back one press behind. It looked exactly like the one-press
 lag round 9281 fixed, and it was the measurement. A test that reads a toast has to prove the line was empty first.
+
+## Round 9795 - the bad_url sentence told a person with a good link to enter a good link
+
+Measured against the real free server, 2026-12-16. Three inputs, one code:
+
+| pasted | server said |
+| --- | --- |
+| `not a link at all` | 400 `bad_url` "Only http/https links are supported." |
+| `https://192.168.1.1/clip.mp4` | 400 `bad_url` "Invalid or disallowed web destination." |
+| `https://no-such-host.invalid/v/1` | 400 `bad_url` "Invalid or disallowed web destination." |
+
+The second and third are full, well-formed https links, refused as a destination. The app answered all three with "That
+link doesn't look right. Enter the full https:// link." - an instruction the person had already followed, on a link the
+server refused for a reason the sentence never mentions. This is round 9790's shape one code over.
+
+The sentence now covers both causes without asserting the one it cannot know: "That link cannot be used. Enter a full
+https:// link to a public video page." Hindi and Gujarati rows replaced in the same edit.
+
+`round9795-bad-url-names-the-destination` stubs the 400 the measurement observed for the refused destination, reads
+`#dlError`, and asserts the sentence keeps the https:// form (the malformed case) *and* names the destination requirement
+(the refused case) - so the old sentence fails it, which is the red proof - then repeats the failure in Hindi and asserts
+the line is not left in English.
+
+Also measured this round, and the reason it is only this one fix: the server's `bad_kind` ("Invalid download kind.") has no
+sentence in the app's table, and `bad_format` is a sentence the server never sends (a nonsense format was accepted and the
+download came back as the best available). Neither is reachable from the panel's own buttons, so both are noted here rather
+than fixed - a defensive gap, not a promise broken.

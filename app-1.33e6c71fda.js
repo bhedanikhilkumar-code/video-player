@@ -727,7 +727,7 @@
    "Select the text above and copy it yourself.": ["ऊपर का टेक्स्ट चुनकर खुद कॉपी करें.", "ઉપરનો ટેક્સ્ટ પસંદ કરી જાતે કોપી કરો."],
    "Opening your email app... If nothing opens, use Copy report instead.": ["आपका ईमेल ऐप खुल रहा है... कुछ न खुले तो \"रिपोर्ट कॉपी\" इस्तेमाल करें.", "તમારું ઈમેલ એપ ખુલી રહ્યું છે... કંઈ ન ખુલે તો \"રિપોર્ટ કોપી કરો\" વાપરો."],
    "YouTube links can't be downloaded here. Play them in the player above.": ["YouTube लिंक यहां डाउनलोड नहीं हो सकते. उन्हें ऊपर प्लेयर में चलाएं.", "YouTube લિંક અહીં ડાઉનલોડ નથી થઈ શકતી. તેને ઉપર પ્લેયરમાં ચલાવો."],
-   "That link doesn't look right. Enter the full https:// link.": ["यह लिंक सही नहीं लगता. पूरा https:// लिंक डालें.", "આ લિંક સાચી નથી લાગતી. પૂરી https:// લિંક નાખો."],
+   "That link cannot be used. Enter a full https:// link to a public video page.": ["यह लिंक इस्तेमाल नहीं हो सकता. किसी सार्वजनिक वीडियो पेज का पूरा https:// लिंक डालें.", "આ લિંક વાપરી શકાતી નથી. કોઈ જાહેર વિડિયો પેજની પૂરી https:// લિંક દાખલ કરો."],
    "The server is busy. Try again in a moment.": ["सर्वर व्यस्त है. थोड़ी देर में फिर कोशिश करें.", "સર્વર વ્યસ્ત છે. થોડી વારમાં ફરી પ્રયાસ કરો."],
    "The site was too slow for the free server. Try again in a moment.": ["फ्री सर्वर के लिए साइट बहुत धीमी थी. थोड़ी देर में फिर कोशिश करें.", "ફ્રી સર્વર માટે સાઇટ ખૂબ ધીમી હતી. થોડી વારમાં ફરી પ્રયાસ કરો."],
    "The file could not be made on the server. Try another format.": ["सर्वर पर फ़ाइल नहीं बन सकी. दूसरा फ़ॉर्मेट आज़माएं.", "સર્વર પર ફાઇલ બની ન શકી. બીજું ફોર્મેટ અજમાવો."],
