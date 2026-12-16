@@ -39011,7 +39011,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     card.addEventListener("toggle", function () { if (card.open) paint(); });
     (window.__relang = window.__relang || []).push(paint);
-    window.addEventListener("vp-rate-changed", function () { if (card.open) paint(); });
+    // Round 9906 (w18): no `card.open` guard here. This card's counter is on screen while the details element is
+    // shut - measured: a 260x21 box with the card closed - so gating the repaint on open left the other tab saying
+    // "0/1 of your favourites are rated" beside a row already showing "★ 3". Round 9154 is the same trap on the
+    // storage card.
+    window.addEventListener("vp-rate-changed", paint);
     // Round 530 fix 3: the backlog only repainted on open, language change and rating,
     // so favouriting or playing a video while the card stayed open left a stale list -
     // seen live: the playing video was favourited with the card open and the counter
