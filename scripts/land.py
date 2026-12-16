@@ -1171,6 +1171,26 @@ def reprep_if_base_moved(prep_base, tip, run_prep, adopt_plan, say=print):
     return ('re-prepped', elapsed)
 
 
+def run_tests_inside_lock(tests, run_one, say=print):
+    """Run the round's own tests on the tree the lock just re-applied, and report what they cost.
+
+    Round 8566, from main. On a round that re-preps, the tree changed under the change, and a test that passed on the old tree
+    is evidence about a tree that no longer exists - the exact class this project spent the night on. The gate is not re-run:
+    it is the expensive part and its checks are about the change rather than the base. Only the round's own tests are, and only
+    on the rounds that re-prepped, so the lock pays for this nowhere else.
+
+    Returns ('passed', None, seconds, '') when every test passed, or ('failed', name, seconds, output) on the first one that
+    did not - the caller stops the landing there, because a test that fails on the re-applied tree is the answer, not a step.
+    """
+    started = time.time()
+    for t in tests:
+        code, out = run_one(t)
+        if code != 0:
+            return ('failed', t, time.time() - started, out)
+        say('land: %s passed on the re-prepped tree' % t)
+    return ('passed', None, time.time() - started, '')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
@@ -1539,12 +1559,20 @@ def main():
 
         outcome, spent = reprep_if_base_moved(args.base, main_tip(tok), _run_prep_locked, _adopt_locked)
         if outcome == 're-prepped':
-            # The gate and the round's tests ran on the pre-move tree, as they do on the conflict path; what changed is the
-            # base the same change sits on. verify_merged runs the round's tests again on the merged head, so the commit is
-            # still checked on the tree it produced - and saying that here is better than a lane finding out later.
-            print('land: re-applied inside the lock in %.1f s onto %s. The gate and %d test file(s) ran on the pre-move tree; '
-                  'the merged head runs them again.'
-                  % (spent, args.base[:8], len(args.test)))
+            # Round 8566, from main: the tree changed under the change, so the round's own tests run again here, inside the
+            # lock, and only on the rounds that re-prepped. The gate is not re-run - it is the expensive part and its checks
+            # are about the change rather than the base. A test that fails on the re-applied tree stops the landing here.
+            def _run_one(test):
+                run = subprocess.run(['node', test], cwd=root, capture_output=True, text=True, env=env)
+                return run.returncode, (run.stdout + run.stderr)
+
+            verdict, failed, test_seconds, out = run_tests_inside_lock(args.test, _run_one)
+            if verdict != 'passed':
+                stop(5, test_failed_sentence(failed, 1, where='on the re-prepped tree'),
+                     out.strip().splitlines()[-12:])
+            print('land: re-applied inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed on that tree '
+                  'in %.1f s. The gate ran on the pre-move tree; the merged head runs the tests again.'
+                  % (spent, args.base[:8], len(args.test), test_seconds))
 
     # 2. The commit, the PR and the merge, as one step, so a conflicted round can be re-applied and this same step run
     # again inside the same call.
