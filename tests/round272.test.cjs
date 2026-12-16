@@ -33,7 +33,11 @@ console.log('round272 fix1 ok');
 // Fix 2: stats cross-tab.
 assert.ok(html.includes('window.addEventListener("pagehide", function () { if (statsDirty) { statsDirty = false; saveStats(); } });'));
 assert.ok(!html.includes('window.addEventListener("pagehide", saveStats);'));
-assert.ok(html.includes('e.key !== STATS_KEY || !e.newValue || statsDirty'));
+// Round 9909 (w18): the cross-tab property is driven, not string-matched. Round 9904 replaced the expression this
+// line used to look for when it made a removal win over the other tab's next save, so the string is gone while the
+// property got stronger. tests/round9909-the-stats-cross-tab-listener-four-cases.browser.cjs drives the four cases:
+// a write is adopted and repaints, a removal empties the numbers and the merge base, an unrelated key does nothing,
+// and a tab with unsaved watch time keeps its own numbers.
 console.log('round272 fix2 ok');
 // Fix 3: changing blocked channels keeps the title words.
 assert.ok(html.includes('function put(arr) { var o = cleanR271(prefs.r271); o.block = cleanR271({ block: arr }).block; prefs.r271 = o; savePrefs(); }'));
