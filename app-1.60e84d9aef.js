@@ -33688,7 +33688,16 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (!pickN.length) { toast(T(u.toLater && !u.room ? "Watch later is full (50 videos)." : "Nothing new to add in that range.")); return; }
       var snap = JSON.stringify({ f: lib.favs, l: lib.later }), list = u.toLater ? lib.later : lib.favs;
       pickN.forEach(function (x) { var row = { id: x.id, title: x.title || titleFor(x.id) }; if (u.toLater) row.ts = Date.now(); list.push(row); });
-      saveLib(); renderLib(); refresh();
+      var okImp9994 = saveLib(); renderLib(); refresh();
+      // Round 9994 (worker 5): the import claimed the result without reading the write. When the device refused it the
+      // line still said "Imported from history file N", and the rows it described were never stored - the same claim
+      // round 7424 gave the save a result to prevent. The rows come back out of the list and the refusal is named.
+      if (okImp9994 === false) {
+        var back9994 = JSON.parse(snap);
+        lib.favs = back9994.f; lib.later = back9994.l; renderLib(); refresh();
+        window.toastFail9064(T("Could not save. Device storage may be full."));
+        return;
+      }
       // Round 7358: the Watch later cap cut this import short with no word - the button said (50) before the
       // tap, but the result line counted only what went in, so the videos left out were invisible afterwards.
       var left7358 = u.toLater ? u.all.length - pickN.length : 0;
@@ -39529,7 +39538,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           list.push({ id: x.id, title: x.title || titleFor(x.id) || "", ts: Date.now() }); addedIds[x.id] = 1; added++;
         });
         if (!added && !skipped) { msg.textContent = T("No new YouTube videos in that file."); return; }
-        if (added) { saveLib(); renderLib(); }
+        var okAdd9994 = true;
+        if (added) { okAdd9994 = saveLib(); renderLib(); }
+        // Round 9994 (worker 5): the status line claimed "Bookmarks added: N" whether or not the device took the write.
+        // The rows this import added come back out and the refusal is named, in the same words the other write paths use.
+        if (okAdd9994 === false) {
+          for (var bk9994 in addedIds) { var at9994 = findIn(list, bk9994); if (at9994 >= 0) list.splice(at9994, 1); }
+          renderLib();
+          msg.textContent = T("Could not save. Device storage may be full.");
+          return;
+        }
         msg.textContent = T("Bookmarks added: {n}").replace("{n}", added) + (skipped ? " " + T("{n} did not fit - Watch later stops at 50.").replace("{n}", skipped) : "");
         // Round 262 fix: the Undo restored a snapshot of the whole list, so anything queued or saved
         // after the import (here or in another tab) was silently wiped. It now removes only the
