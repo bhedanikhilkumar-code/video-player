@@ -1,6 +1,6 @@
 # Guard discipline: what a guard has to pass before it counts
 
-Nine rules, each paid for by a round that got it wrong first. The round is named beside the rule so the sentence can be
+Every rule below was paid for by a round that got it wrong first. The round is named beside the rule so the sentence can be
 checked instead of trusted. Read this before writing a guard, and before believing a green one.
 
 ## 1. Read the name the browser computes, not the attribute the page sets
@@ -174,3 +174,17 @@ The same sweep's first version compared every control's rectangle against every 
 absolutely positioned element. Hit-testing each control's centre - `document.elementFromPoint` at the middle of the box,
 asking whether the thing a person would tap receives the tap - reported 3, and 0 once rule 12's filter was in. Overlap is
 only a defect when the tap lands on something else; rectangle arithmetic on a nested page finds geometry, not defects.
+
+## 14. A property check reads the statement that claims, not the handler that contains it
+
+Round 9825 (playlists lane) audited every chip in the playlist card for four properties and reported a table: does it
+save the playlist, does it repaint, does it read the save before it claims, does it refuse when locked. The check for the
+third property searched the whole handler for `=== false` - and two chips that saved and then claimed without reading
+anything passed, because their toast line carries the verdict and the line that claims does not. The table said "reads
+the save: yes" for both. Round 9827 found it the hard way, when a one-shot flag that had been hiding the defect was
+removed and both chips started announcing saves the device had refused.
+
+The handler is not the unit. Find the statement that puts the words on screen and ask whether that statement is
+conditional on the write it describes; a verdict that appears anywhere else in the handler, or in a neighbour's state,
+proves nothing about the sentence a person reads. Any audit table built by searching a handler is suspect until it has
+been re-read line by line at the claiming statement.
