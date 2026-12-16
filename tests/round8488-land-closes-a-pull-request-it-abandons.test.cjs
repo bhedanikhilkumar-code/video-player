@@ -54,7 +54,11 @@ assert.equal(call('land.closes_a_pull_request({})'), false, 'an empty state clos
 const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 // A closed pull request with nothing merged says so in one line: worker 17 came back to a closed PR and a deleted branch
 // with main still at its base, and nothing it saw said the round had not landed.
-assert.match(source, /NOTHING LANDED - PR #%s is closed without a merge/, 'the close says plainly that nothing landed');
+// Round 8539: the line reads merged_at now (round 8515), so an abandoned pull request says 'merged_at null ... main does
+// not contain this round', and a merged one says the opposite. The old wording is gone because it could not tell the two
+// apart, which is the reason 8515 changed it.
+assert.match(source, /NOTHING LANDED - PR #%s is closed with merged_at null/, 'the close says plainly that nothing landed');
+assert.match(source, /LANDED - PR #%s is closed AND merged at %s/, 'and a merged pull request says so, which is what merged_at buys');
 assert.match(source, /if closes_a_pull_request\(state\):\s*\n\s*close_pull\(pr\['number'\], close_reason\('superseded'\)/,
   'the conflict-with-no-prep path closes its pull request, and only when it cannot merge');
 assert.match(source, /close_pull\(pr\['number'\], close_reason\('refused', e2\.code\)/,
