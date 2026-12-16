@@ -35191,7 +35191,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // private one, and a video with a missing thumbnail that still plays would be flagged too.
   Object.assign(TR_MSG, {
     "Unavailable video check": ["अनुपलब्ध वीडियो जाँच", "ઉપલબ્ધ ન હોય તેવા વીડિયોની તપાસ"],
-    "Finds saved videos that were deleted, made private or blocked, using their thumbnails.": ["सेव किए ऐसे वीडियो ढूँढता है जो हटा दिए गए, प्राइवेट या ब्लॉक हो गए, उनके थंबनेल से.", "સેવ કરેલા એવા વીડિયો શોધે છે જે કાઢી નંખાયા, પ્રાઇવેટ કે બ્લોક થયા, તેમના થમ્બનેલથી."],
+    "Finds videos in your queue, favourites, Watch later, history and playlists that were deleted, made private or blocked, using their thumbnails.": ["आपकी कतार, पसंदीदा, बाद में देखें, इतिहास और प्लेलिस्ट के ऐसे वीडियो ढूँढता है जो हटा दिए गए, प्राइवेट या ब्लॉक हो गए, उनके थंबनेल से.", "તમારી કતાર, મનપસંદ, પછી જુઓ, ઇતિહાસ અને પ્લેલિસ્ટના એવા વિડિયો શોધે છે જે કાઢી નંખાયા, પ્રાઇવેટ કે બ્લોક થયા, તેમના થમ્બનેલથી."],
     "Could not reach YouTube pictures - check your connection and try again.": ["YouTube की तस्वीरें नहीं मिलीं - कनेक्शन देखें और फिर कोशिश करें.", "YouTube ની તસવીરો મળી નહીં - કનેક્શન તપાસો અને ફરી પ્રયત્ન કરો."],
     // Round 9564 (w2): the rest of this card's counts were plural whatever the count, so one video read
     // "1 videos checked" and one removal read "Unavailable videos removed: 1". Each count picks its form.
@@ -35241,7 +35241,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;
     var n=found.length;found=[];var okLib7440_5 = saveLib();savePlaylists();renderLib();renderPlaylists();doneMsg='';paint(true);setDv((n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n);
     if (okLib7440_5 !== false) toastUndo((n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n,function(){lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;lib.hist=snap.hist;playlists.splice(0,playlists.length);snap.playlists.forEach(function(p){playlists.push(p);});qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;saveLib();savePlaylists();renderLib();renderPlaylists();},T('Lists restored'));}
-  function paint(after){card.querySelector('summary').textContent=T('Unavailable video check');card.querySelector('.r239-desc').textContent=T('Finds saved videos that were deleted, made private or blocked, using their thumbnails.');$('dvGo').textContent=T('Check now');
+  function paint(after){card.querySelector('summary').textContent=T('Unavailable video check');card.querySelector('.r239-desc').textContent=T('Finds videos in your queue, favourites, Watch later, history and playlists that were deleted, made private or blocked, using their thumbnails.');$('dvGo').textContent=T('Check now');
     var box=$('dvRows');box.textContent='';
     // Round 9313: with nothing saved this line read "0 saved videos to check" - a zero where a state belongs.
     // The card already had the sentence for the state (run() says it when Check now finds nothing), and that
