@@ -44,6 +44,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -98,6 +99,53 @@ def parse_prep_output(text):
         else:
             plan[parts[0]] = parts[1:]
     return plan
+
+
+def merged_tip_tests(tests):
+    """Split the --test files into the ones a merged tip can run and the ones that need the browser slot."""
+    node = [t for t in tests if t.endswith('.test.cjs')]
+    return node, [t for t in tests if t not in node]
+
+
+def verify_merged(root, merge_sha, tests, env):
+    """Run the round's own tests on the merged tip, so a re-applied landing is not left unverified in the form it landed.
+
+    A re-apply commits the same bytes on a new base and merges without re-running the gate: the gate already passed on
+    those bytes, and re-running it is what lost the race. That leaves the merged state unproven, and worker 17 proved
+    its own merged state by hand - fetching the tip, resetting a worktree to it and running the round's guard there.
+    This does that automatically. Browser tests need the one browser and a slot, so they are named as not run rather
+    than counted as passed.
+    """
+    node, browser = merged_tip_tests(tests)
+    if not node:
+        print('land: the merged tip %s was not re-tested: this round has no node test, and %d browser test(s) need the '
+              'browser slot' % (merge_sha[:8], len(browser)))
+        return None
+    worktree = tempfile.mkdtemp(prefix='land-merged-')
+    try:
+        have = subprocess.run(['git', '-C', root, 'cat-file', '-e', merge_sha], capture_output=True, text=True)
+        cmds = ([] if have.returncode == 0 else [['git', '-C', root, 'fetch', '--quiet', 'origin', merge_sha]]) + \
+               [['git', '-C', root, 'worktree', 'add', '--detach', worktree, merge_sha]]
+        for cmd in cmds:
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode != 0:
+                print('land: the merged tip %s was not re-tested: %s'
+                      % (merge_sha[:8], ' '.join((r.stderr or r.stdout).strip().splitlines()[:1])))
+                return None
+        ok = True
+        for t in node:
+            run = subprocess.run(['node', t], cwd=worktree, capture_output=True, text=True, env=env)
+            if run.returncode != 0:
+                ok = False
+                print('land: THE MERGED TIP FAILED its own test %s (exit %d). It is merged, so fix it forward. Last '
+                      'lines:' % (t, run.returncode))
+                for line in (run.stdout + run.stderr).strip().splitlines()[-6:]:
+                    print('  ' + line)
+            else:
+                print('land: the merged tip %s passes %s' % (merge_sha[:8], t))
+        return ok
+    finally:
+        subprocess.run(['git', '-C', root, 'worktree', 'remove', '--force', worktree], capture_output=True, text=True)
 
 
 def closes_a_pull_request(pr_state):
@@ -780,6 +828,7 @@ def main():
             sha, pr, title = push_and_merge(plan['base'], files2, delete2, patches2)
             try:
                 merge = merge_once(pr, title)
+                verify_merged(root, merge['sha'], args.test, env)
             except urllib.error.HTTPError as e2:
                 try:
                     state2 = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
