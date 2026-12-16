@@ -1643,3 +1643,35 @@ decision, since both say the tour is about this device's state, not about the pe
 `tests/round8130-backup-lists-agree.test.cjs` now passes: 63 stores in both lists, 46 raw keys, 66 literal stores
 accounted for, 9 deliberately not carried. `tests/round9203-...` still passes too, so the two guards agree on this store
 from both sides: cleared by the reset, not carried by the backup.
+
+## 9225. Reset to default does clear its 91 keys - and the instrument that made it look like it did not
+
+This round started as a bug report and ended as a guard, because the bug was in my instrument.
+
+The first reading: seed three stores that are in the reset's `KEYS` list, open Help through its own toggle, click
+`#resetAllBtn` with a trusted pointer, accept the app's own `.vp-ask-card` with a trusted pointer, read storage - and all
+three sentinels were still there, with no reload. That reads as "the button that says it resets list sort orders and
+queue modes clears none of them".
+
+It was wrong, and the flaw was the seeding. `addInitScript` runs before every navigation, and the reset body ends in
+`location.reload()` - so a working reset removes the stores, reloads, and the seed is written straight back. The reader
+then sees the sentinel values and concludes nothing was cleared. Only the reload count tells the two apart, and I was not
+counting it.
+
+The corrected instrument, which is also what the new test uses:
+
+- seed once per tab behind a `sessionStorage` flag, so a reload cannot re-seed;
+- wrap `Storage.prototype.removeItem` and record every key removed into `sessionStorage`, so the evidence is a list of
+  removed keys rather than an absence;
+- count navigations, because the body ends in `location.reload()` - no reload means the body never ran;
+- seed one store that is NOT in `KEYS` as a control, so a reset that clears too much fails as well.
+
+Measured with it, Chromium at 1200x900: navigations 1 -> 2, 93 removals recorded (including `vp-tour.v1`,
+`vp-keymap.v1`, `vp-queue-modes.v1`), all three seeded settings null afterwards, and `vp-library.v1` - seeded as
+`SEED-LIBRARY` and not in `KEYS` - still there. Reset to default clears what it names and keeps what is not a setting.
+
+`tests/round9225-reset-to-default-clears-the-settings-and-keeps-what-is-not-a-setting.browser.cjs` is that measurement as
+a test. It passes on main today: this is a promise that had two source guards reading its key list and no test that ever
+ran the control.
+
+The lane rule this adds: a store's absence after a reload is not evidence unless the seed cannot survive the reload.
