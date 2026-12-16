@@ -25271,6 +25271,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     // so the Note pill appears or disappears without rebuilding the lists on every keystroke.
     if ((hadNote !== !!v.trim() || libSearchNotes202) && typeof renderLib === "function") renderLib();
     if (st) st.textContent = T(stored ? "Note saved" : "Not saved - export a backup before closing.");
+    return stored; // Round 9804: a caller that claims something about this write can read what the store answered.
   }
   function renderNotes() {
     var b = $("noteBox"); if (!b || !notes) return;
@@ -25319,7 +25320,18 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     });
     $("noteClearBtn").addEventListener("click", function () {
       var id = noteShown, old = b.value; if (!id || !old.trim()) return;
-      b.value = ""; noteFlush(); renderNotes();
+      b.value = "";
+      var okClear9804 = noteFlush();
+      // Round 9804: the clear said "Note cleared" over a write the device refused - the box emptied, the store kept
+      // the note, and the next reload brought it back under a note that said it was gone. The clear reads its own
+      // write now: a refusal puts the note back on screen, offers no Undo for a clear that did not happen, and says
+      // why in the app's one refusal sentence.
+      if (okClear9804 === false) {
+        notes[id] = old; noteShown = id; renderNotes();
+        window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
+        return;
+      }
+      renderNotes();
       toastUndo(T("Note cleared"), function () { if (curId === id) { b.value = old; noteShown = id; noteFlush(); renderNotes(); } else { notes[id] = old; notesSave(); } });
     });
   })();
@@ -26173,6 +26185,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     var stored = v.trim() ? kept9332 === v : !(typeof kept9332 === "string" && kept9332.trim());
     var st2 = $("lyricsStatus"); if (st2) st2.textContent = T(stored ? "Lyrics saved" : "Not saved - export a backup before closing.");
     lyrForId = null; lyricsPaintBtns(); lyricsPaintOv();
+    return stored; // Round 9804: a caller that claims something about this write can read what the store answered.
   }
   function lyricsPaintBtns() {
     if (window.__lyrXtra) window.__lyrXtra.forEach(function (f) { try { f(); } catch (e) {} });
@@ -26292,7 +26305,17 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     });
     $("lyricsClearBtn").addEventListener("click", function () {
       var id = lyricsShown, old = b.value; if (!id || !old.trim()) return;
-      b.value = ""; lyricsFlush(); renderLyrics();
+      b.value = "";
+      var okClear9804 = lyricsFlush();
+      // Round 9804: same claim, same card shape one section up - "Lyrics cleared" went up while the words were still
+      // in the store and back in the box. The clear reads its write: a refusal leaves the words where they are, offers
+      // no Undo, and names the refusal.
+      if (okClear9804 === false) {
+        renderLyrics();
+        window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
+        return;
+      }
+      renderLyrics();
       toastUndo(T("Lyrics cleared"), function () { if (curId === id) { b.value = old; lyricsShown = id; lyricsFlush(); renderLyrics(); } else { lyrics[id] = old; lyricsSave(); } });
     });
     if (window.MutationObserver && controls) new MutationObserver(function () { lyricsPaintOv(); }).observe(controls, { attributes: true, attributeFilter: ["hidden"] });
