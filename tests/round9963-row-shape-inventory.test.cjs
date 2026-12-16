@@ -11,7 +11,8 @@
 //   SENTENCE - the name sits inside prose. The fix is the name's edges, not the sentence: an isolate (U+2068 FSI before
 //              it, U+2069 PDI after, or a <bdi> in markup) so a Hebrew name cannot drag the trailing separator, bracket or
 //              count to the wrong side, and the sentence keeps its own direction.
-//   FIXED    - split already; kept here so the shape cannot come back without someone noticing.
+//   FIXED    - closed already; kept here so the shape cannot come back without someone noticing. Closed means the name
+//              got its own element, or - where the element cannot hold one, as an <option> cannot - its own edges.
 //
 // This is a source test: it reads the tree, so it needs no page and no browser.
 const assert = require('node:assert/strict');
@@ -21,7 +22,6 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 
 const ROW = [
-  ['index.html', 'opt.textContent=(row.name||T(\'Saved frame {n}\').replace(\'{n}\',index+1))+\' · \'', 'a saved-frame option: the name, then its size'],
   ['app-*', 'p.textContent=(v.title||v.id)+\' - \'+v.where.map', 'a where-card row: the name, then where it was found'],
   ['app-*', 'p.textContent=(i+1)+\'. \'+(c.title||c.id)+\' - \'+mins(c.dur)', 'a numbered row: ordinal, name, length'],
   ['app-*', 'noteEl.textContent = d.name + " " + (d.cents > 0 ? "+" : "")', 'a cost note: the name, then the amount'],
@@ -48,7 +48,8 @@ const SENTENCE = [
 const FIXED = [
   ['app-*', 'var qNm8878 = document.createElement("bdi");', 'round 9923: the download queue row'],
   ['app-*', 'var hNm8878 = document.createElement("bdi");', 'round 9923: the Recent downloads chip'],
-  ['app-*', 'var tNm9964 = document.createElement("bdi");', 'round 9964: the bin chip that names the list the video came from']
+  ['app-*', 'var tNm9964 = document.createElement("bdi");', 'round 9964: the bin chip that names the list the video came from'],
+  ['index.html', "opt.textContent='\\u2068'", "round 9965: the saved-frame option isolates the name's edges, because an option cannot hold an element"]
 ];
 
 // Round 9964: the same statements, found in one pass instead of by a regex whose bounded prefix made the engine retry
@@ -91,11 +92,14 @@ function sites() {
 
 const found = sites();
 const inventory = [...ROW.map((e) => ({ cls: 'ROW', e })), ...SENTENCE.map((e) => ({ cls: 'SENTENCE', e }))];
+// Round 9965: FIXED entries list a site too. An element split takes the statement out of the scan; an option cannot hold
+// an element, so its statement is still one string and is still found - closed by the name's edges, not by a split.
+const listed = [...inventory, ...FIXED.map((e) => ({ cls: 'FIXED', e }))];
 
 // 1. Every site in the tree is in the inventory, and every inventory entry is a site in the tree.
 const unlisted = [];
 for (const f of found) {
-  const hit = inventory.find(({ e }) => e[0] === f.file && f.st.startsWith(e[1]));
+  const hit = listed.find(({ e }) => e[0] === f.file && f.st.startsWith(e[1]));
   if (!hit) unlisted.push(f);
 }
 assert.deepEqual(unlisted.map((u) => u.file + ' :: ' + u.st.slice(0, 90)), [],

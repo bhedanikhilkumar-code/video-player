@@ -7253,7 +7253,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   }
   function refreshCompare492(rows){
     compareRows492=rows;var a=compareA492.value,b=compareB492.value;
-    [compareA492,compareB492].forEach(function(select){select.textContent='';rows.forEach(function(row,index){var opt=document.createElement('option');opt.value=row.id;opt.textContent=(row.name||T('Saved frame {n}').replace('{n}',index+1))+' · '+row.w+' × '+row.h;select.appendChild(opt);});});
+    [compareA492,compareB492].forEach(function(select){select.textContent='';rows.forEach(function(row,index){var opt=document.createElement('option');opt.value=row.id;opt.textContent='\u2068'+(row.name||T('Saved frame {n}').replace('{n}',index+1))+'\u2069'+' · '+row.w+' × '+row.h;select.appendChild(opt);});});
     compareA492.value=rows.some(function(r){return String(r.id)===a;})?a:rows[0]?String(rows[0].id):'';
     var fallbackB=rows.find(function(row){return String(row.id)!==compareA492.value;});compareB492.value=rows.some(function(r){return String(r.id)===b;})?b:fallbackB?String(fallbackB.id):'';
     if(compareIds492&&!compareIds492.every(function(id){return rows.some(function(row){return String(row.id)===String(id);});})){cmpReset492();compareKey492='A compared frame was removed. Choose two saved frames again.';}
