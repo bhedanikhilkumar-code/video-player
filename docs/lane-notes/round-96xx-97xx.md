@@ -1531,3 +1531,22 @@ called them.
 
 The evidence per row is the same three facts: one occurrence in the tree, the live string named, coverage green after. That is
 what makes a batch honest rather than a sweep.
+
+## Round 9690 - ten more dead rows, each with the same three facts
+
+Second batch, same evidence shape per row: one occurrence in the whole tree, the live string named where there is one, coverage
+green after. Coverage went from 4904 literal keys and 12805 rows to 4904 keys and 12790 rows - ten rows fewer, no key lost.
+
+- **The queued-download pair** (round 9810's work, which the desk still holds): "1 queued download came back and is waiting."
+  and "{n} queued downloads came back and are waiting." - the app says both with " Tap Start downloads." appended, and both of
+  those rows are called in app-2's restore and status line.
+- **"Endless"** - the loop-mode chips are painted from their own values; no call site anywhere.
+- **"Jump to start or end"**, **"seconds back / forward"**, **"2x speed while held."**, **"A (seconds)"** - gesture and
+  shortcut hints from an earlier layout; each appears once, in the table.
+- **"Select the text above and copy it yourself."** - the fallback line of a copy action that no longer uses it.
+- **" favourites, "** and **" playlists)."** - fragments of a sentence that is now built whole; they survive only as table rows
+  (each still appears once, inside a comment that quotes old behaviour).
+
+The rule I applied, and the reason the transcript card's "Skipped N subtitle lines" rows were NOT removed: a single occurrence
+proves no literal call site, not that nothing shows it. Those rows are painted through a variable - `T(notice).replace('{n}',
+...)` - so they stay. A row only goes when it appears once AND no painter can be found for it.
