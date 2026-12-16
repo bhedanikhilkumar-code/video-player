@@ -50297,6 +50297,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           head298.appendChild(tail298);
         }
         sum.appendChild(head298);
+        // Round 9901 (w18): the count and the size ride the header beside the title, and on a card 78 px wide they took
+        // it from three lines to seven (68 px to 158 px) and the count was painted cut off at "(4 en" - the header a
+        // person reads to find this card was unreadable at the width a phone at 200% text has. The tail is dropped when
+        // the header has no room for it; every row below still carries its own entry and size, and a resize repaints.
+        if (tail298 && sum.getBoundingClientRect().width < 120) tail298.remove();
       }
       if (!items.length) { var p0 = document.createElement("p"); p0.className = "hint"; p0.textContent = T("Nothing stored yet."); rows.appendChild(p0); return; }
       items.slice(0, 8).forEach(function (it) {
@@ -50384,6 +50389,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // only when card.open left the hint and every Clear chip in the language they were written in.
     // The card repaints with the rest now.
     (window.__relang = window.__relang || []).push(function () { paint298s(); });
+    // Round 9901: the tail above depends on the width the card has, so a rotate or a resized window repaints it.
+    var paint298rsz = 0;
+    window.addEventListener("resize", function () {
+      if (paint298rsz) return;
+      paint298rsz = setTimeout(function () { paint298rsz = 0; paint298s(); }, 200);
+    });
     // Round 9807 (w18): this card painted on load, on the toggle and on its own Clear, and never for a store another
     // tab wrote - so a person with the app open twice read the count and the size the card had at load, and the store
     // they had just filled in the other tab was missing from the one place that lists what this device holds and can
