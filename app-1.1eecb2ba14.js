@@ -17242,13 +17242,19 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       // at the end); tap again for least played first, with the usual Undo toast.
       var sortPlaysDesc323 = true;
       btn(T("Sort by most played"), "", function () {
+        // Round 9824 (playlists lane): this chip reordered pl.items and then saved the LIBRARY (saveLib/renderLib), so
+        // the order it announced was never written to the playlist store and the card was never repainted: the toast
+        // said "Playlist sorted: most played first" with an Undo for a change nothing could see, and a reload showed
+        // the old order. It saves the playlist now and reads the result before claiming anything, and it honours the
+        // lock like every other chip that rewrites the order.
+        if (pl.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); return; }
         var played = [], fresh = [];
         pl.items.forEach(function (x) { var v = stats && stats.videos && stats.videos[x.id]; if (v && v.plays > 0) played.push(x); else fresh.push(x); });
         if (played.length < 2) { plSay(T("Play some videos in this playlist first - at least 2 with a play count are needed to sort.")); return; }
         var snapPS = pl.items.slice(), dir = sortPlaysDesc323 ? -1 : 1;
         played.sort(function (a, b) { var pa = (stats.videos[a.id] && stats.videos[a.id].plays) || 0, pb = (stats.videos[b.id] && stats.videos[b.id].plays) || 0; return dir * (pa - pb); });
-        pl.items = played.concat(fresh); var okLib7439_7 = saveLib(); renderLib();
-        if (okLib7439_7 !== false) toastUndo(dir === -1 ? T("Playlist sorted: most played first") : T("Playlist sorted: least played first"), function () { pl.items = snapPS; saveLib(); renderLib(); }, T("Playlist restored"));
+        pl.items = played.concat(fresh); var okPl9824 = savePlaylists(); renderPlaylists();
+        if (okPl9824 !== false) toastUndo(dir === -1 ? T("Playlist sorted: most played first") : T("Playlist sorted: least played first"), function () { pl.items = snapPS; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
         sortPlaysDesc323 = !sortPlaysDesc323;
       });
       btn(T("Add to queue"), "", function () {

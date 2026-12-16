@@ -138,6 +138,28 @@ rows to press.
 Test: `tests/round9823-an-empty-playlists-controls-say-why-nothing-happens.browser.cjs` - red on the base at the
 first `Play`, green now, with the non-empty case in the same test so the guard cannot swallow a real play.
 
+## Round 9824: Sort by most played announced a sort that never happened
+
+**What was false.** `Sort by most played` reordered `pl.items` and then saved the **library** (`saveLib()`,
+`renderLib()`), not the playlist. So the order it announced was never written to `vp-playlists.v1` and the card was
+never repainted: the toast said `Playlist sorted: most played first` with an Undo for a change nothing could see, and
+a reload showed the old order. Measured on a three-row playlist with play counts 1, 3 and 5 in that order: after the
+press the store still read `Rarely, Sometimes, Often`, the card still showed one playlist, and the toast carried the
+sort and its Undo; after a reload, the same. The same chip also had no lock guard, while every other chip that
+rewrites the order - Reverse order, Shuffle order, Sort A-Z, By length, By rating, Keep first, Split - refuses on a
+locked list.
+
+**What is true now.** It saves the playlist and repaints the card, reads the save before claiming anything, and
+refuses on a locked playlist with the card's own lock sentence. Unlocked, the store and the box both read `Often,
+Sometimes, Rarely`, and the Undo restores the previous order through the playlist store.
+
+**Both halves were proved able to fail separately.** On the base the test fails at the lock assertion. With only the
+lock guard added and `saveLib` left in place, it fails at the store assertion (`Rarely, Sometimes, Often` after the
+sort) - which is the never-persisted claim, measured rather than assumed.
+
+Test: `tests/round9824-a-locked-playlist-cannot-be-resorted.browser.cjs` - green now. Witnesses: round9823,
+round9822, round9821, `scripts/ci-static.test.cjs` 125/125.
+
 ## Traps for the next person
 
 - `plv-row` is a `div`, not an `li`, and the numbers are storage positions, not visible positions. Asserting the
