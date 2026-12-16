@@ -1298,3 +1298,19 @@ landing, `git cat-file -e <base>^{commit}` and `git merge-base --is-ancestor <ba
 window that certainly includes the base (a week before it) instead of trying to grow the tree in place. The landing helper
 prints the base it computed against ("ok base: patched on X, and origin/main X is that commit") - when the two hashes in
 that line differ, this is the first thing to check.
+
+## Round 9794 - a documented key has to say its own name
+
+Round 9788 proved the sheet and the handlers agree about which keys exist. It said nothing about whether a key does the
+thing its row names: a key wired to a neighbour's button, or a note that queues behind the previous one, reads to a person
+pressing it as "that key does nothing".
+
+`round9794-file-keys-do-their-own-thing` opens a local file, clears the note and confirms it is empty, then presses ;, ',
+! and # and asserts each raises its own sentence - skip silence, loudness match, music visualizer, copy the file list.
+Proved red by swapping the two buttons behind ; and ': the test fails naming both keys and both wrong sentences, so it
+would catch a key wired to a neighbour.
+
+One thing this round nearly got wrong, which is why the test clears and *checks* the note first: an early probe pressed a
+key 200 ms after clicking the note away, the note had not actually gone (the click landed on a live Undo, which swallows
+it), the next note queued behind it, and every reading came back one press behind. It looked exactly like the one-press
+lag round 9281 fixed, and it was the measurement. A test that reads a toast has to prove the line was empty first.
