@@ -18,7 +18,13 @@ const py = (expr) => JSON.parse(execFileSync('python3', ['-c',
 assert.deepEqual(py('land.needs_prep(["index.html", "docs/x.md"])'), ['index.html'], 'index.html is a bundle file');
 assert.deepEqual(py('land.needs_prep(["app-1.abc1234567.js"])'), ['app-1.abc1234567.js'], 'and so is the bundle itself');
 assert.deepEqual(py('land.needs_prep(["docs/x.md", "tests/a.test.cjs"])'), [], 'a docs or test landing is not one');
-assert.deepEqual(py('land.needs_prep(["src/app-thing.js"])'), [], 'only a top-level app-1 bundle counts, not any app- name');
+assert.deepEqual(py('land.needs_prep(["src/app-thing.js"])'), [], 'only a top-level app-N bundle counts, not any app- name');
+// Every bundle number, not just app-1: round 9961 edited and relinked app-3, and a rule that named app-1 waved it
+// through. The deletion side counts too, because a relink removes the bundle it replaces.
+assert.deepEqual(py('land.needs_prep(["index.html", "app-3.abc1234567.js"])'), ['index.html', 'app-3.abc1234567.js'],
+  'a second bundle in the same tree is a bundle round: ' + JSON.stringify(py('land.needs_prep(["app-3.abc1234567.js"])')));
+assert.deepEqual(py('land.needs_prep(["index.html"], ["app-7.abc1234567.js"])'), ['index.html', 'app-7.abc1234567.js'],
+  'and so is one that only appears on the delete side: ' + JSON.stringify(py('land.needs_prep(["index.html"], ["app-7.abc1234567.js"])')));
 
 // And the refusal, run for real: the script stops before it commits anything, with the sentence a lane can act on.
 const zeros = '0'.repeat(40);
