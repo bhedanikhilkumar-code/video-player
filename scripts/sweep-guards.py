@@ -34,10 +34,11 @@ import sys
 import time
 
 DEFAULT_BUDGET = 5.0
-# Round 8567: measured on this box, a browser guard costs 25 s to 69 s, so the sample is sized to fit a nightly and still rotate.
-# Eight at two at a time is roughly three to five minutes; VP_BROWSER_SAMPLE sets a different size for a longer run, and the sweep
-# prints what the sample cost so the size can be argued with rather than guessed at.
-DEFAULT_BROWSER_SAMPLE = int(os.environ.get('VP_BROWSER_SAMPLE', '8'))
+# Round 8569: the sample is the newest guards first, so the size is a count of the code still in flux rather than a share of
+# 5,284 files. Measured on this box (2026-12-17): a single browser guard costs 25 s to 69 s, and four of the newest at four at a
+# time did not finish inside 110 s - so forty newest would be ten minutes or more, and twenty is the size that fits a nightly.
+# VP_BROWSER_SAMPLE sets a different size, and the sweep prints what the sample cost so the size can be argued with.
+DEFAULT_BROWSER_SAMPLE = int(os.environ.get('VP_BROWSER_SAMPLE', '20'))
 # Round 8535: the declaration only counts at the start of a line, as a comment of its own. Without the anchor a guard
 # that QUOTES a declaration - round8519's fixture writes one inside a string - was measured against the fixture's
 # 0.1 s and reported as slow, which is the sweep lying about the file it is reading.
@@ -109,17 +110,51 @@ def browser_guards(root):
     return sorted(n for n in os.listdir(tdir) if n.endswith('.browser.cjs'))
 
 
-def sample_by_hash(names, size):
-    """A deterministic sample of guards: the first `size` by the sha1 of each name, then sorted for reading.
+def added_times(root):
+    """When each file under tests/ was added, from one pass over the log. Empty when git cannot answer.
 
-    Round 8567, from main. A browser guard needs a browser launch and about twenty seconds, and there are thousands of them, so
-    the nightly cannot run them all; a sample it runs every night is worth more than a full run nobody starts. Ordering by the
-    hash of the path rather than by the filesystem's order or by recency means the same tree brings the same guards, so two nights
-    are comparable and a guard that never appears is a fact about its name rather than about luck.
+    Round 8569, from main. Recency is the point of the selection: a browser guard belongs to a round, and a round's guard covers
+    behaviour that was changing when it was written - the code still in flux. A uniform sample of 5,284 guards runs any one of
+    them about once every two years, which is a smoke test rather than coverage. One `git log` pass costs about eight seconds here
+    and gives the commit that added each guard; a file the log does not know falls back to the hash rotation.
+    """
+    try:
+        r = subprocess.run(['git', 'log', '--diff-filter=A', '--name-only', '--format=@@%ct', '--', 'tests'],
+                           cwd=root, capture_output=True, text=True, timeout=180)
+    except Exception:
+        return {}
+    if r.returncode != 0:
+        return {}
+    ts, seen = None, {}
+    for line in r.stdout.splitlines():
+        if line.startswith('@@'):
+            try:
+                ts = int(line[2:])
+            except ValueError:
+                ts = None
+            continue
+        p = line.strip()
+        if p and ts and p not in seen:
+            seen[p] = ts
+    return seen
+
+
+def sample_browser(root, names, size):
+    """The newest guards first, then the hash rotation for whatever capacity is left.
+
+    Round 8569, from main. The newest guards are the ones attached to code that is still moving, so they run every night; the rest
+    of the capacity goes to the sha1 rotation so an old guard is still looked at eventually, and the same tree always brings the
+    same rotation. Returns (chosen, newest, rotation), and the caller prints the two halves separately.
     """
     if size <= 0 or not names:
-        return []
-    return sorted(sorted(names, key=lambda n: hashlib.sha1(n.encode()).hexdigest())[:size])
+        return ([], [], [])
+    times = added_times(root)
+    known = [n for n in names if ('tests/' + n) in times]
+    newest = sorted(known, key=lambda n: (-times['tests/' + n], n))[:size]
+    rest = [n for n in names if n not in set(newest)]
+    left = max(0, size - len(newest))
+    rotation = sorted(sorted(rest, key=lambda n: hashlib.sha1(n.encode()).hexdigest())[:left])
+    return (sorted(newest + rotation), newest, rotation)
 
 
 def run_one(root, name, timeout):
@@ -168,10 +203,10 @@ def main(argv=None):
     ap.add_argument('--root', default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     help='the tree to sweep (default: the one this script is in)')
     ap.add_argument('--browser-sample', type=int, default=DEFAULT_BROWSER_SAMPLE,
-                    help='run this many browser guards, chosen by the sha1 of each path (default %d, or VP_BROWSER_SAMPLE); '
-                         '0 runs none' % DEFAULT_BROWSER_SAMPLE)
-    ap.add_argument('--browser-jobs', type=int, default=2,
-                    help='run this many browser guards at once (default 2; a browser launch is heavy)')
+                    help='run this many browser guards, newest first and then the sha1 rotation (default %d, or '
+                         'VP_BROWSER_SAMPLE); 0 runs none' % DEFAULT_BROWSER_SAMPLE)
+    ap.add_argument('--browser-jobs', type=int, default=4,
+                    help='run this many browser guards at once (default 4; a browser launch is heavy, so this is capped)')
     ap.add_argument('--browser-timeout', type=int, default=120,
                     help='kill a browser guard after this many seconds (default 120)')
     ap.add_argument('--no-browser', action='store_true', help='skip the browser sample entirely')
@@ -219,12 +254,14 @@ def main(argv=None):
     # Round 8567: the browser sample runs after the node sweep, on its own small pool, because a browser launch is heavy and
     # twenty of them at once would measure the box rather than the guards.
     all_browser = browser_guards(args.root)
-    bsample = [] if args.no_browser else sample_by_hash(all_browser, args.browser_sample)
+    bsample, bnewest, brotation = ([], [], []) if args.no_browser else sample_browser(args.root, all_browser,
+                                                                                       args.browser_sample)
     browser_results = []
     if bsample:
         if not args.quiet:
-            print('sweep: running %d of %d browser guard(s) - the first %d by sha1 of the path'
-                  % (len(bsample), len(all_browser), len(bsample)), file=sys.stderr if args.json else sys.stdout)
+            print('sweep: running %d of %d browser guard(s) - %d newest by the commit that added each one, %d from the '
+                  'sha1 rotation' % (len(bsample), len(all_browser), len(bnewest), len(brotation)),
+                  file=sys.stderr if args.json else sys.stdout)
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.browser_jobs)) as pool:
             bfutures = [pool.submit(run_one, args.root, name, args.browser_timeout) for name in bsample]
             for name, fut in zip(bsample, bfutures):
@@ -236,8 +273,10 @@ def main(argv=None):
     b_red = [r for r in browser_results if not r['ok'] and not r.get('timed_out')]
     b_timeout = [r for r in browser_results if r.get('timed_out')]
     browser_numbers = {'browser_exist': len(all_browser), 'browser_ran': len(browser_results),
-                       'browser_sample_rule': 'the first %d by sha1 of the path, so the same tree brings the same guards'
-                                              % args.browser_sample,
+                       'browser_newest': bnewest, 'browser_rotation': brotation,
+                       'browser_sample_rule': '%d newest by the commit that added each guard, then the sha1 rotation for the '
+                                              'rest, so the code still in flux is looked at every night and an old guard still '
+                                              'comes round' % len(bnewest),
                        'browser_left': max(0, len(all_browser) - len(browser_results)),
                        'browser_red': b_red, 'browser_timed_out': b_timeout}
 
@@ -261,9 +300,9 @@ def main(argv=None):
               'under load is the machine, not the guard.' % (args.jobs, min(loads), max(loads),
                                                              min(nodes) if nodes else '?', max(nodes) if nodes else '?'))
     # Round 8567: the five numbers main asked for, so a browser guard that rots is visible on a night nobody named it.
-    print('sweep: browser guards - %d exist, %d ran, %d left to the next sweep, %d RED. Sample: %s.'
-          % (len(all_browser), len(browser_results), browser_numbers['browser_left'], len(b_red),
-             browser_numbers['browser_sample_rule'] if not args.no_browser else 'skipped with --no-browser'))
+    print('sweep: browser guards - %d exist, %d ran (%d newest by add commit, %d by sha1 rotation), %d left to the next '
+          'sweep, %d RED' % (len(all_browser), len(browser_results), len(bnewest), len(brotation),
+                             browser_numbers['browser_left'], len(b_red)))
     for r in slow:
         print('sweep: slow  %s %.2fs over a %.1fs budget' % (r['guard'], r['seconds'], r['budget']))
     for r in timed_out:
