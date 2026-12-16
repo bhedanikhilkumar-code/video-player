@@ -413,3 +413,17 @@ wording you expected passes while testing nothing when the app says it different
 file, round 10012), and a guard watching mutations reports silence when a toast repeats the sentence it is already
 showing (round 10014). Watch the state of the lines, not the events that usually change them, and make the sweep wide
 enough that "nothing happened" is a fact about the app rather than about the filter.
+
+## 29. Take the hunks from another day's branch, never the file
+
+A whole-file checkout from a branch cut on a different day is a destructive operation on a shared file, and it is silent.
+Round 8830 landed two paragraphs into `tests/README.md` with `git checkout <branch> -- tests/README.md`, from a branch cut
+five days earlier: main went from 788 lines to 437, and 351 lines of rules other lanes had landed in between were gone.
+The two paragraphs were already on main, so the round added nothing and deleted 351 lines. Nothing failed - no guard read
+the file's length and the round's own test read the page source - and the round looked landed and green.
+
+The rule: `git show <branch> -- <path>` and apply the hunk, or retype the paragraph; never check the whole file out. A file
+many lanes write has this hazard whatever it is - a README of rules, a lane note, a shared registry - and the older the
+branch, the more it deletes. Where a shared file matters, also give it a guard that names content from several eras, so a
+whole-file replacement fails while a lane that adds a line passes; the repair for 8830 is that guard, and it exists
+because nothing was looking at the thing that changed.
