@@ -2375,12 +2375,21 @@ html.low-fx section::after, html.high-contrast section::after { content: none !i
    dock's top edge at 320 and at 390 wide. Reserve the dock's own measured height (--vp-dock-h, set
    from offsetHeight since round 3362) plus the gap it floats above the bottom edge by. */
 html.mini-on body { padding-bottom: calc(var(--vp-dock-h, 316px) + 12px); }
+/* Round 10031 (worker 8): the on-screen keyboard covers the bottom of the layout viewport, and the dock stays where
+   it is - so while the keyboard is open most of the dock is behind it. The page still reserved the whole dock height:
+   measured at 390x844 with a 320px keyboard (faked through visualViewport, which is what the app reads), --vp-dock-h
+   418 gave padding-bottom 430 and left 524-430 = 94px of page to type into, while the dock's top was at 418 and the
+   keyboard started at 524 - 106px of the dock still visible above it. The reservation is now exactly that visible
+   part plus the 12px gap (dock height + 20 - keyboard height, floored at 0), so the video keeps the space it occupies
+   and the page gets its room back. */
+html.vp-kb-open.mini-on body { padding-bottom: max(0px, calc(var(--vp-dock-h, 316px) + 20px - var(--vp-kb, 0px))); }
 /* Round 3353: with the mini player docked the page keeps 316px clear at the bottom so the
    end of the page is not behind the dock, but the browser's own scroll-into-view (Tab to a
    control, an anchor jump, focus after a search) still lined a control up with the very
    bottom edge - straight behind the dock. Reserve the dock's measured height as scroll
    padding too, so anything the page scrolls to stops above it. Layout does not change. */
 html.mini-on { scroll-padding-bottom: calc(var(--vp-dock-h, 316px) + 28px); }
+html.vp-kb-open.mini-on { scroll-padding-bottom: max(0px, calc(var(--vp-dock-h, 316px) + 36px - var(--vp-kb, 0px))); }
 @media (min-width: 1040px) {
   html.mini-on:not(.mini-left) .side { max-height: calc(100dvh - var(--nav-clearance, 16px) - var(--vp-dock-h, 316px) - 12px); }
 }
