@@ -11896,13 +11896,24 @@
   // First unwatched saved video on the playing video's channel, or null: feed off, the
   // channel unknown, nothing saved from it, or every match finished, snoozed, skipped or
   // already queued.
+  // Round 9834 (worker 11): with the chip on and the playing video's channel not learned yet, this answered null and
+  // the queue ran out in silence while the chip read "Channel feed: on". The app already has the sentence for it - "The
+  // channel is not known yet for this video.", the row the More-from-this-channel chip uses, in both languages - so this
+  // path says that row rather than carrying a second copy of the same words. Once per playing video: the queue-end path
+  // asks for a next video more than once, and a note per ask would be several notes for one end of a queue.
+  var chanUnknownSaid320 = "";
+  function sayChanUnknown320() {
+    if (!curId || chanUnknownSaid320 === curId) return;
+    chanUnknownSaid320 = curId;
+    toast(T("The channel is not known yet for this video."));
+  }
   function qChanFeedCand320() {
     if (prefs.chanFeed320 !== true) return null;
     if (lib.queue.length >= 50) return null;
     if (typeof chanMap !== "object" || !chanMap || !curId) return null;
     try { if (typeof chanMapLearn === "function") chanMapLearn(curId); } catch (e) {}
     var ch = chanMap[curId] || "";
-    if (!ch) return null;
+    if (!ch) { sayChanUnknown320(); return null; }
     var seen = {}, lists = [lib.favs, lib.later, lib.hist];
     if (typeof playlists !== "undefined" && Array.isArray(playlists)) playlists.forEach(function (pl) { if (pl && Array.isArray(pl.items)) lists.push(pl.items); });
     for (var li = 0; li < lists.length; li++) {
