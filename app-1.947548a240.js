@@ -40263,7 +40263,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // another tab was gone after this tab pinned a list). A storage event from the other tab now
   // refreshes this tab's playlists before its next save.
   window.addEventListener("storage", function (e) {
-    if (e.key !== PL_KEY || !e.newValue) return;
+    if (e.key !== PL_KEY) return;
+    // Round 9903 (w18): the Manage app storage card deletes a store, and this listener returned on a removal, so a tab
+    // that had read the playlists at load kept them and its next save wrote them back over the clear - measured: the
+    // card cleared vp-playlists.v1, the other tab saved its queue as a playlist, and the cleared playlist came back
+    // beside the new one. A removal is adopted like any other copy: the list empties here and the base with it, so this
+    // tab cannot resurrect what was cleared.
+    if (!e.newValue) {
+      try {
+        playlists.length = 0;
+        plBase7473 = plSnap7473();
+        renderPlaylists();
+      } catch (err) {}
+      return;
+    }
     try {
       var a = JSON.parse(e.newValue); if (!Array.isArray(a)) return;
       var next = a.filter(function (p) { return p && typeof p.name === "string" && Array.isArray(p.items); }).slice(0, PL_MAX).map(function (p) {
