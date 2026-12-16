@@ -20335,6 +20335,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // read or wrote the store and adds it onto the stored copy, so both tabs' time lands. A tab whose numbers went down
   // is a clear or a reset, and there the tab's own copy wins: the clear must not be undone by a merge.
   var statsBase9902 = null;
+  var statsBaseStr10060 = null; // round 10060: the baseline as the string last written, parsed only when a merge needs it
   function statsSnap9902() { try { return JSON.parse(JSON.stringify(stats)); } catch (e) { return null; } }
   function statsDelta9902(base, now) {
     if (!base || !now) return null;
@@ -20419,8 +20420,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var mine9992 = !!(raw9992 && statsSigLast9992 && statsSig9992(raw9992) === statsSigLast9992);
       var stored = null;
       if (!mine9992) { try { stored = JSON.parse(raw9992 || "null"); } catch (eStored) { stored = null; } }
-      if (!mine9992 && statsBase9902 && stored && typeof stored === "object" && typeof stored.total === "number" && stored.videos && typeof stored.videos === "object") {
-        var d9902 = statsDelta9902(statsBase9902, stats);
+      var base10060 = statsBase9902;
+      if (!base10060 && statsBaseStr10060) { try { base10060 = JSON.parse(statsBaseStr10060); } catch (eBase10060) { base10060 = null; } }
+      if (!mine9992 && base10060 && stored && typeof stored === "object" && typeof stored.total === "number" && stored.videos && typeof stored.videos === "object") {
+        var d9902 = statsDelta9902(base10060, stats);
         if (d9902 === null) { /* this tab went down: a clear or a reset, and it wins */ }
         else if (statsEmpty9902(d9902)) { stats = stored; }
         else { stats = statsMerge9902(stored, d9902); }
@@ -20432,7 +20435,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var out9992 = JSON.stringify(stats);
       localStorage.setItem(STATS_KEY, out9992);
       statsSigLast9992 = statsSig9992(out9992);
-      statsBase9902 = statsSnap9902();
+      /* Round 10060 (w15): the baseline for the next save is the string just written, not a deep copy of the object -
+         statsSnap9902() stringified and re-parsed the whole store after every save (a second full pass over 825 KB at
+         ten thousand watched videos) to keep a baseline the next save only reads when another tab has written. It is
+         parsed then, and only then. */
+      statsBaseStr10060 = out9992;
+      statsBase9902 = null;
     } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
   }
   // Round 9936: a play carries the day it happened on, so a day that has not happened takes its plays with it the way it
