@@ -52,6 +52,9 @@ assert.equal(call('land.closes_a_pull_request({})'), false, 'an empty state clos
 // And the wiring: a landing that gives up closes, and a landing that is only waiting does not - a PR held by a running
 // check is still mergeable and closing it would throw away a good round.
 const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
+// A closed pull request with nothing merged says so in one line: worker 17 came back to a closed PR and a deleted branch
+// with main still at its base, and nothing it saw said the round had not landed.
+assert.match(source, /NOTHING LANDED - PR #%s is closed without a merge/, 'the close says plainly that nothing landed');
 assert.match(source, /if closes_a_pull_request\(state\):\s*\n\s*close_pull\(pr\['number'\], close_reason\('superseded'\)/,
   'the conflict-with-no-prep path closes its pull request, and only when it cannot merge');
 assert.match(source, /close_pull\(pr\['number'\], close_reason\('refused', e2\.code\)/,
