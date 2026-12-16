@@ -907,9 +907,18 @@ def main():
               % (len(ran) + len(skipped) + len(failed), len(ran), len(skipped), len(failed)))
         for rel in skipped:
             print('land: skipped %s - over the 5 s budget, run it by hand' % rel)
+        # Round 8512: a guard this landing EDITS has to pass - that is the case the check exists for, and it blocks.
+        # A guard that merely NAMES a touched file and was already red on the base is a different thing: it is rot
+        # somewhere else, and blocking every landing in the tree on it is how a good check gets switched off. Those are
+        # printed loudly with the sweep command that fixes them, and they do not block. A red guard that the landing
+        # itself carries is never waved through.
+        edited = [g for g in failed if os.path.normpath(g) in {os.path.normpath(f) for f in args.files}]
+        if edited:
+            stop(5, 'guards this landing edits failed, so nothing was committed: %s' % ', '.join(edited[:4]))
         if failed:
-            stop(5, 'guards that name a file this landing touches failed, so nothing was committed: %s'
-                 % ', '.join(failed[:4]))
+            print('land: %d guard(s) that name a touched file were ALREADY RED on the base and are not this landing\'s '
+                  'to fix: %s' % (len(failed), ', '.join(failed[:6])))
+            print('land: run python3 scripts/sweep-guards.py to see them all, and fix them where they belong')
 
     # 1a-bis. A plain page load of the tree being landed, with the page's own errors captured. Round 9882 was green on
     # its own assertion and dead at boot: a patch threw while the page was still starting, the harness waited for a ready

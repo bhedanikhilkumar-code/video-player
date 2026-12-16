@@ -18,7 +18,16 @@ const GIT_ENV = Object.assign({}, process.env, {
   GIT_COMMITTER_NAME: 'prepush-check test', GIT_COMMITTER_EMAIL: 'test@example.invalid'
 });
 const git = (args, cwd) => execFileSync('git', args, { cwd, encoding: 'utf8', env: GIT_ENV });
-const gate = (args, cwd) => spawnSync('sh', [SCRIPT].concat(args), { cwd, encoding: 'utf8' });
+// Round 8511: rule 7 (identity) arrived after this fixture was written, and the fixture commits as
+// test@example.invalid, so every case here failed on the identity check before it reached what it was testing. The gate
+// is run with the repository owner's address in the environment it honours - which is also how a lane fixes a wrong
+// address for one run - so these cases test what they say they test.
+const EXPECT_EMAIL = '226649017+bhedanikhilkumar-code@users.noreply.github.com';
+const GATE_ENV = Object.assign({}, process.env, {
+  GIT_AUTHOR_EMAIL: EXPECT_EMAIL, GIT_COMMITTER_EMAIL: EXPECT_EMAIL,
+  GIT_AUTHOR_NAME: 'prepush-check test', GIT_COMMITTER_NAME: 'prepush-check test',
+});
+const gate = (args, cwd) => spawnSync('sh', [SCRIPT].concat(args), { cwd, encoding: 'utf8', env: GATE_ENV });
 
 // A fixture with its own bare origin, so origin/main exists and the gate has something to compare to.
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'prepush-check-'));
@@ -49,6 +58,11 @@ fs.mkdirSync(path.join(work, 'tests'));
 // ran something it never ran - the defect this fixture exists to catch one level up.
 const SHELL = path.join(work, 'tests', 'round9156-the-offline-shell-carries-the-app-script.browser.cjs');
 fs.writeFileSync(SHELL, 'console.log("PASS the offline shell boots the app with the network down");\n');
+// Round 8511: the bundle-name rule arrived after this fixture too, and it refuses when scripts/check-bundles.sh is
+// absent. The fixture carries the real one rather than a stub, because the rule is about what that script proves -
+// a bundle's name matching its bytes - and a stub would test the rule against nothing.
+fs.mkdirSync(path.join(work, 'scripts'), { recursive: true });
+fs.copyFileSync(path.join(__dirname, '..', 'scripts', 'check-bundles.sh'), path.join(work, 'scripts', 'check-bundles.sh'));
 fs.writeFileSync(A, A_ORIG);
 fs.writeFileSync(B, B_ORIG);
 fs.writeFileSync(HTML, HTML_ORIG);
@@ -213,7 +227,7 @@ try {
   fs.writeFileSync(GUARD2, 'console.log("PASS all 97 inline script blocks in index.html parse");\n');
   fs.mkdirSync(path.join(work, 'node_modules', 'playwright'), { recursive: true });
   fs.writeFileSync(path.join(work, 'node_modules', 'playwright', 'package.json'), '{"name":"playwright","version":"0.0.0"}\n');
-  r = spawnSync('sh', [SCRIPT, '--repo', work, '--with-load'], { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { NODE_PATH: '' }) });
+  r = spawnSync('sh', [SCRIPT, '--repo', work, '--with-load'], { cwd: root, encoding: 'utf8', env: Object.assign({}, GATE_ENV, { NODE_PATH: '' }) });
   assert.equal(r.status, 0, 'a repo with its own playwright passes: ' + r.stdout + r.stderr);
   assert.match(r.stdout, /node modules for the page-load guard: .*\/node_modules/, 'it says which module path it used');
   rows.push('module path: --with-load sets NODE_PATH from the repo\'s own node_modules and says so');
