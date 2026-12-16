@@ -18408,6 +18408,16 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     // read "Imported 0 queued, 0 favourites and 0 playlists." - the same gap round 526 closed
     // for Watch later.
     if (data.bin.length) libBackupMsg.textContent += " " + T("Recently removed included: ") + data.bin.length + ".";
+    /* Round 9462: the backup carries the media shelf, the saved media positions and the media collections, and this
+       line named none of them - a person saving a backup could not read whether their shelf went into it. The import
+       result names the same three stores since round 9460; this is the same three on the way out. */
+    (function () {
+      var keys9462 = { shelf: "vp-media-shelf346.v1", pos: "vp-media-progress347.v1", coll: "vp-media-collections349.v1" };
+      var n9462 = function (k) { var a = data.settings && data.settings[k]; return Array.isArray(a) ? a.length : 0; };
+      if (n9462(keys9462.shelf)) libBackupMsg.textContent += " " + T("Media shelf included: ") + n9462(keys9462.shelf) + ".";
+      if (n9462(keys9462.pos)) libBackupMsg.textContent += " " + T("Saved media positions included: ") + n9462(keys9462.pos) + ".";
+      if (n9462(keys9462.coll)) libBackupMsg.textContent += " " + T("Media collections included: ") + n9462(keys9462.coll) + ".";
+    })();
     // Round 7649: the export summary named the lists, notes, moments and the rest, but the per-video memory,
     // chapters, per-file settings, tags, saved searches, the scratch pad, palette picks, restore points and the
     // offline inbox went into the file without a word - the same half-promise the restore side closed in 7642 to
@@ -19003,6 +19013,17 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         };
         if (ln) add7650(T("Watch later restored: ") + ln + ".", true);
         if (hn) add7650(T("History restored: ") + hn + ".", true);
+        /* Round 9460: the backup carries the media shelf, the saved media positions and the media collections, and
+           the result line named none of them - a person restoring a backup could not read whether their shelf or a
+           collection came back, and one that was dropped would not be named there either. Each is named with what
+           landed, and only when the file carried it: a store this backup did not hold is not reported as zero. */
+        (function () {
+          var keys9460 = { shelf: "vp-media-shelf346.v1", pos: "vp-media-progress347.v1", coll: "vp-media-collections349.v1" };
+          var n9460 = function (k) { try { var a = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(a) ? a.length : 0; } catch (e) { return 0; } };
+          if (s[keys9460.shelf] !== undefined && n9460(keys9460.shelf)) add7650(T("Media shelf restored: ") + n9460(keys9460.shelf) + ".", true);
+          if (s[keys9460.pos] !== undefined && n9460(keys9460.pos)) add7650(T("Saved media positions restored: ") + n9460(keys9460.pos) + ".", true);
+          if (s[keys9460.coll] !== undefined && n9460(keys9460.coll)) add7650(T("Media collections restored: ") + n9460(keys9460.coll) + ".", true);
+        })();
         // Round 8228: the cap sentence goes into the ledger as well as the line, so a trimmed playlist is still
         // accounted for after the message has been replaced.
         if (capAll8228) add7650(T("Not added because the list holds 50 at most: ") + capAll8228 + ".", true);
@@ -26994,8 +27015,14 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     "History in backups": ["बैकअप में हिस्ट्री", "બેકઅપમાં હિસ્ટ્રી"]
   });
   Object.assign(TR_MSG, {
-    "History included: ": ["हिस्ट्री शामिल: ", "હિસ્ટ્રી સામેલ: "],
+    "Media shelf included: ": ["मीडिया शेल्फ़ शामिल: ", "મીડિયા શેલ્ફ સામેલ: "],
+   "Saved media positions included: ": ["सेव मीडिया जगहें शामिल: ", "સેવ કરેલી મીડિયા જગ્યાઓ સામેલ: "],
+   "Media collections included: ": ["मीडिया संग्रह शामिल: ", "મીડિયા સંગ્રહ સામેલ: "],
+   "History included: ": ["हिस्ट्री शामिल: ", "હિસ્ટ્રી સામેલ: "],
     "Watch stats included.": ["देखने के आंकड़े शामिल.", "જોવાના આંકડા સામેલ."],
+    "Media shelf restored: ": ["मीडिया शेल्फ़ वापस आया: ", "મીડિયા શેલ્ફ પાછું આવ્યું: "],
+    "Saved media positions restored: ": ["सेव मीडिया जगहें वापस आईं: ", "સેવ કરેલી મીડિયા જગ્યાઓ પાછી આવી: "],
+    "Media collections restored: ": ["मीडिया संग्रह वापस आए: ", "મીડિયા સંગ્રહ પાછા આવ્યા: "],
     "History restored: ": ["हिस्ट्री वापस आई: ", "હિસ્ટ્રી પાછી આવી: "],
     "Watch later restored: ": ["बाद में देखें वापस आया: ", "પછી જુઓ પાછું આવ્યું: "],
     "Watch later included: ": ["बाद में देखें शामिल: ", "પછી જુઓ સામેલ: "],
