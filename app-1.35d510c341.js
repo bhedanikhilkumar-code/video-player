@@ -56981,6 +56981,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Picture preparation cancelled.": ["चित्र सेव करना रोका.", "ચિત્રો સેવ કરવાનું રોક્યું."],
     "Picture storage is unavailable or full. Export a backup before clearing app data.": ["चित्र स्टोरेज उपलब्ध नहीं या भर गया है. ऐप डेटा मिटाने से पहले बैकअप निकालें.", "ચિત્ર સ્ટોરેજ ઉપલબ્ધ નથી અથવા ભરાઈ ગયું છે. ઍપ ડેટા કાઢતાં પહેલાં બૅકઅપ લો."],
     "Connect to the internet to prepare pictures.": ["चित्र सेव करने के लिए इंटरनेट से जुड़ें.", "ચિત્રો સેવ કરવા ઇન્ટરનેટ સાથે જોડાઓ."],
+    "Prepared videos: {n}/{total}": ["तैयार वीडियो: {n}/{total}", "તૈયાર વીડિયો: {n}/{total}"],
+    "Only the first 200 videos are kept. The earlier pictures were cleared.": ["सिर्फ पहले 200 वीडियो रखे जाते हैं. पहले के चित्र मिट गए.", "માત્ર પહેલા 200 વીડિયો રખાય છે. પહેલાંનાં ચિત્રો કઢાયાં."],
     "Only the first 100 videos are included.": ["सिर्फ पहले 100 वीडियो शामिल हैं.", "માત્ર પહેલા 100 વીડિયો સામેલ છે."]
   });
   (function () {
@@ -56994,7 +56996,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     progress.style.cssText = "width:100%;margin-top:12px;accent-color:var(--teal)"; progress.hidden = true;
     msg.id = "offlineMsg342"; msg.setAttribute("role", "status"); msg.style.overflowWrap = "anywhere";
     row.append(sel, go, stop, review, clear); card.append(sum, hint, row, progress, msg); anchor.after(card);
-    var busy = false, cancelled = false, controller = null, reportKey = "", stats = null, count = null;
+    var busy = false, cancelled = false, controller = null, reportKey = "", stats = null, count = null, preparedVideos342 = null, preparedTrimmed342 = 0;
     function paint() {
       sum.textContent = T("Offline library pictures"); hint.textContent = T("Save list pictures before a trip. Uses internet now; videos still need internet. Up to 100 videos, two small pictures each. Your lists and notes are untouched.");
       sel.setAttribute("aria-label", T("Picture source")); Array.from(sel.options).forEach(function (o) { o.textContent = T(o.dataset.label); });
@@ -57004,11 +57006,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var text = reportKey ? T(reportKey) : "";
       if (stats) { text += " " + T("Pictures checked: {done}/{total}. Ready: {ok}. Could not save: {bad}.").replace("{done}",stats.done).replace("{total}",stats.total).replace("{ok}",stats.ok).replace("{bad}",stats.bad); if (stats.capped) text += " " + T("Only the first 100 videos are included."); }
       if (count !== null) text += " " + T("Saved pictures: {n}").replace("{n}",count);
+      if (preparedVideos342) text += " " + T("Prepared videos: {n}/{total}").replace("{n}",preparedVideos342.full).replace("{total}",preparedVideos342.any);
+      if (preparedTrimmed342) text += " " + T("Only the first 200 videos are kept. The earlier pictures were cleared.");
       msg.textContent = text.trim();
     }
-    async function cacheCount() { var c = await caches.open("vp-thumbs-v1"); count = (await c.keys()).length; }
+    async function cacheCount() { var c = await caches.open("vp-thumbs-prepared-v1"); var ks = await c.keys(); count = ks.length; var byId342 = {}, full342 = 0, rec342 = []; ks.forEach(function (k) { var m342 = /\/vi\/([a-zA-Z0-9_-]{11})\//.exec(k.url); if (!m342) return; byId342[m342[1]] = (byId342[m342[1]] || 0) + 1; }); try { rec342 = JSON.parse(localStorage.getItem("vp-pics-prepared.v1") || "[]"); } catch (e342) { rec342 = []; } if (!Array.isArray(rec342)) rec342 = []; rec342.forEach(function (id342) { if ((byId342[id342] || 0) >= 2) full342++; }); preparedVideos342 = { full: full342, any: rec342.length }; }
     review.onclick = async function () { stats = null; reportKey = ""; try { await cacheCount(); } catch (e) { reportKey = "Picture storage is unavailable or full. Export a backup before clearing app data."; } paint(); };
-    clear.onclick = async function () { if (!confirm(T("Clear only cached pictures? Your lists, notes and offline app will stay."))) return; stats = null; try { await caches.delete("vp-thumbs-v1"); count = 0; reportKey = "Pictures cleared. Your library is unchanged."; } catch(e) { reportKey = "Picture storage is unavailable or full. Export a backup before clearing app data."; } paint(); };
+    clear.onclick = async function () { if (!confirm(T("Clear only cached pictures? Your lists, notes and offline app will stay."))) return; stats = null; try { await caches.delete("vp-thumbs-v1"); await caches.delete("vp-thumbs-prepared-v1"); try { localStorage.removeItem("vp-pics-prepared.v1"); } catch (e342) {} count = 0; preparedVideos342 = null; preparedTrimmed342 = 0; reportKey = "Pictures cleared. Your library is unchanged."; } catch(e) { reportKey = "Picture storage is unavailable or full. Export a backup before clearing app data."; } paint(); };
     stop.onclick = function () { cancelled = true; if (controller) controller.abort(); paint(); };
     go.onclick = async function () {
       if (busy) return; stats = null; count = null;
@@ -57018,7 +57022,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       busy = true; cancelled = false; reportKey = "Preparing pictures...";
       stats = { done:0, total: Math.min(source.length,100)*2, ok:0, bad:0, capped:source.length>100 }; progress.max = stats.total; progress.value = 0; progress.hidden = false; paint();
       try {
-        var cache = await caches.open("vp-thumbs-v1");
+        var cache = await caches.open("vp-thumbs-prepared-v1");
         for (var i = 0; i < Math.min(source.length,100) && !cancelled; i++) {
           for (var size of ["mqdefault.jpg","default.jpg"]) {
             if (cancelled) break;
@@ -57040,7 +57044,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
             if (!cancelled) { stats.done++; progress.value = stats.done; paint(); }
           }
         }
-        var keys = await cache.keys(); for (var j=0; j<keys.length-400; j++) await cache.delete(keys[j]);
+        var keys = await cache.keys(); preparedTrimmed342 = Math.max(0, keys.length-400); for (var j=0; j<preparedTrimmed342; j++) await cache.delete(keys[j]);
+        try { var rec342 = JSON.parse(localStorage.getItem("vp-pics-prepared.v1") || "[]"); if (!Array.isArray(rec342)) rec342 = []; source.slice(0,100).forEach(function (x342) { var at342 = rec342.indexOf(x342.id); if (at342 >= 0) rec342.splice(at342, 1); rec342.push(x342.id); }); while (rec342.length > 200) rec342.shift(); localStorage.setItem("vp-pics-prepared.v1", JSON.stringify(rec342)); } catch (e342) {}
         await cacheCount(); reportKey = cancelled ? "Picture preparation cancelled." : "Picture preparation finished.";
       } catch(e) { reportKey = "Picture storage is unavailable or full. Export a backup before clearing app data."; }
       finally { busy = false; progress.hidden = true; controller = null; paint(); }
