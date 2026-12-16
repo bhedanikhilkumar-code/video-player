@@ -56,6 +56,12 @@ window.__t = 0;
 window.__stalled = false;
 window.__stall = function () { window.__stalled = true; };
 window.__resume = function () { window.__stalled = false; };
+// Round 8559: the app's stall watch is keyed on the player's STATE NUMBER, not on the clock - state 3 is buffering - so a fake
+// that can only freeze its time cannot arm it. This reports the state the app waits for.
+window.__buffer = function (on) {
+  reply({ event: 'onStateChange', info: on ? 3 : 1 });
+  if (on) window.__stalled = true; else window.__stalled = false;
+};
 setInterval(function () {
   if (!window.__ready || window.__stalled) return;
   window.__t = Math.round((window.__t + 0.25) * 100) / 100;
@@ -88,6 +94,13 @@ async function stall(page) {
   const f = playerFrame(page);
   if (!f) throw new Error('fake-player-iframe: no player frame to stall - the app has not loaded a link');
   await f.evaluate(() => window.__stall());
+}
+
+// Round 8559: tell the app the player is buffering (state 3) or playing again (state 1), which is what its stall watch reads.
+async function buffering(page, on = true) {
+  const f = playerFrame(page);
+  if (!f) throw new Error('fake-player-iframe: no player frame to buffer - the app has not loaded a link');
+  await f.evaluate((v) => window.__buffer(v), on);
 }
 
 async function resume(page) {
@@ -125,4 +138,4 @@ async function waitForCommand(page, func, timeoutMs = 8000) {
   return null;
 }
 
-module.exports = { HTML, install, commands, clear, waitForCommand, playerFrame, time, stall, resume };
+module.exports = { HTML, install, commands, clear, waitForCommand, playerFrame, time, stall, resume, buffering };
