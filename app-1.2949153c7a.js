@@ -22115,6 +22115,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "⏩ Channel speed": ["⏩ चैनल गति", "⏩ ચેનલ ગતિ"],
     "Speed {s}x remembered for {c}.": ["{c} के लिए {s}x गति याद रखी गई.", "{c} માટે {s}x ગતિ યાદ રાખી."],
     "Speed {s}x for {c}.": ["{c} के लिए {s}x गति.", "{c} માટે {s}x ગતિ."],
+    "No saved speed for {c}.": ["{c} के लिए कोई गति सेव नहीं.", "{c} માટે કોઈ ગતિ સેવ નથી."],
     "Channel speed forgotten for {c}.": ["{c} की चैनल गति भुला दी गई.", "{c} ની ચેનલ ગતિ ભૂલાઈ ગઈ."],
     "Load a video first, then set a channel speed.": ["पहले वीडियो चलाएं, फिर चैनल गति सेट करें.", "પહેલાં વીડિયો ચલાવો, પછી ચેનલ ગતિ સેટ કરો."],
     "Remember a speed for this channel and it applies by itself when one of its videos plays. A speed saved for the video itself wins.": ["इस चैनल के लिए गति याद रखें - उसका वीडियो चलते ही वह अपने आप लग जाती है. वीडियो के लिए अलग से सेव की गई गति पहले लगती है.", "આ ચેનલ માટે ગતિ યાદ રાખો - તેનો વીડિયો ચાલતાં જ તે આપોઆપ લાગુ થાય. વીડિયો માટે અલગથી સાચવેલી ગતિ પહેલાં લાગુ થાય."],
@@ -22211,6 +22212,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var n = chSpeedCurName();
     if (!n) { toastFail9064(T("Load a video first, then set a channel speed.")); return; }
     var k = chSpeedFind(n);
+    chSpeedPrev = null; // Round 9836: setting or forgetting a channel speed by hand is the person's choice.
     if (k) {
       delete chSpeed[k]; chSpeedSave(); chSpeedRender();
       // Round 9334: the note asks the store. A refused write puts chSpeed back to what the device holds, so the
@@ -22250,13 +22252,29 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     }, T("Channel speeds restored."));
   });
   (window.__relang = window.__relang || []).push(chSpeedClearPaint); chSpeedClearPaint();
+  // Round 9836 (worker 11): a channel's remembered speed is applied by writing prefs.speed, and nothing put the speed
+  // back when the next video came from a channel with no entry - so channel X's 1.5x kept playing on channel Y while the
+  // Channel speed chip on Y read "off". The chip's own hint is the promise: a channel with no entry must not inherit
+  // another channel's speed. chSpeedPrev remembers what was in effect immediately before a channel speed was applied,
+  // and is dropped the moment the person changes the speed by hand, so their own choice is never rolled back.
+  var chSpeedPrev = null;
   function chSpeedApply(id) {
     if (!id || id !== curId || chSpeedAppliedId === id) return;
     var n = chSpeedCurName(); if (!n) return; // wait for the channel name
     chSpeedAppliedId = id;
-    var k = chSpeedFind(n); if (!k) return;
+    var k = chSpeedFind(n);
     var vm = typeof vmem !== "undefined" ? vmem[id] : null;
-    if (vm && typeof vm.speed === "number") return; // the video's own speed wins
+    if (vm && typeof vm.speed === "number") { chSpeedPrev = null; return; } // the video's own speed wins
+    if (!k) {
+      if (chSpeedPrev != null && prefs.speed !== chSpeedPrev) {
+        var back = chSpeedPrev; chSpeedPrev = null;
+        prefs.speed = back; savePrefs();
+        send("setPlaybackRate", [back]); markActive(speedChips, String(back)); window.__vpRateAutoT = Date.now();
+        toast(T("Speed back to ") + back + "x - " + T("No saved speed for {c}.").replace("{c}", n));
+      } else chSpeedPrev = null;
+      return;
+    }
+    if (chSpeedPrev == null) chSpeedPrev = prefs.speed;
     var spd = vpCapSpeed294(chSpeed[k]);
     if (spd !== prefs.speed) {
       prefs.speed = spd; savePrefs();
@@ -22269,6 +22287,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // user choosing a new speed for the channel - only hand-made changes update the memory.
     if (window.__vpRateAutoT && Date.now() - window.__vpRateAutoT < 2500) return;
     var n = chSpeedCurName(); if (!n) return;
+    chSpeedPrev = null; // Round 9836: a speed the person set is theirs, so nothing is put back under it.
     var k = chSpeedFind(n);
     if (k && chSpeed[k] !== rate) { chSpeed[k] = rate; chSpeedSave(); chSpeedRender(); }
   };
