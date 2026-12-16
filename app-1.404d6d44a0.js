@@ -385,6 +385,8 @@
    "Removed from favourites": ["पसंदीदा से हटाया गया", "મનપસંદમાંથી હટાવ્યું"],
    "Added to queue": ["कतार में जोड़ा गया", "કતારમાં ઉમેરાયું"],
    "1 was already in the queue, skipped": ["1 पहले से कतार में था, छोड़ दिया", "1 પહેલેથી કતારમાં હતો, છોડ્યો"],
+    "1 earlier update skipped": ["1 पहले का अपडेट छूट गया", "1 પહેલાનો અપડેટ છૂટી ગયો"],
+    "earlier updates skipped": ["पहले के अपडेट छूट गए", "પહેલાના અપડેટ છૂટી ગયા"],
    "were already in the queue, skipped": ["पहले से कतार में थे, छोड़ दिए", "પહેલેથી કતારમાં હતા, છોડ્યા"],
    "This one shows up only when it can be used.": ["यह तभी दिखता है जब इसे इस्तेमाल किया जा सकता है.", "આ ત્યારે જ દેખાય જ્યારે તે વપરાઈ શકે."],
    // Round 9659 (w2): the count lines - "Average watch per play", "Watch later done-by clock", the queue's total
@@ -1938,8 +1940,12 @@
   // drops the oldest note that is only a mechanical confirmation - never one that names a consequence.
   var toastQueue9263 = [], TOAST_CAP9263 = 3;
   function toastDropOldest9263() {
-    for (var i = 0; i < toastQueue9263.length; i++) if (!toastQueue9263[i].keep) { toastQueue9263.splice(i, 1); return; }
+    // Round 9808 (worker 5): a dropped note is a note the person never saw, so it is counted and the next note that
+    // shows carries the count. Measured before this: six notes a breath apart showed A, D, E, F, and B and C were gone
+    // with nothing said about them.
+    for (var i = 0; i < toastQueue9263.length; i++) if (!toastQueue9263[i].keep) { toastQueue9263.splice(i, 1); toastSkipped9263++; return; }
     toastQueue9263.shift();
+    toastSkipped9263++;
   }
   // Round 9140: the note region is built once at load, empty, instead of inside the first note. A live region
   // that arrives with its text already in it is not announced - the reader has to have somewhere to hear the
@@ -2050,6 +2056,9 @@
     if (n.after) { try { n.after(); } catch (e) {} }
   }
   var toastKind9263 = "", toastHasUndo9263 = false, toastMsg9263 = "";
+  // Round 9808 (worker 5): how many waiting notes were dropped without ever being shown. The next note that does show
+  // carries the count, so a person is told that something was said and did not reach them instead of losing it silently.
+  var toastSkipped9263 = 0;
   var paintedAt9263 = 0;
   // Round 8743 (w6): a note that was on screen when the language changed kept the words it was raised with - its
   // sentence is translated by the caller before it gets here and stored as drawn text, so nothing could write it
@@ -2155,7 +2164,15 @@
     }
     var text3391 = document.createElement("span");
     text3391.className = "vp-toast-text3391";
-    text3391.textContent = msg;
+    // Round 9808 (worker 5): the note that shows after a drop says how many never got their turn. The count is the truth
+    // of what was dropped, and it is said in the app's own words and its own shape ("Added to queue - 2 earlier updates
+    // skipped"), not as a second note that could itself be dropped. It is cleared as soon as it is said.
+    var msg9808 = msg;
+    if (toastSkipped9263 > 0) {
+      msg9808 = msg + " - " + (toastSkipped9263 === 1 ? T("1 earlier update skipped") : toastSkipped9263 + " " + T("earlier updates skipped"));
+      toastSkipped9263 = 0;
+    }
+    text3391.textContent = msg9808;
     // Round 8743 (w6): remember which key these words came from so a language change can write them again.
     try { text3391._key8743 = noteKey8743(msg); } catch (e) {}
     toastMsg9263 = String(msg);
