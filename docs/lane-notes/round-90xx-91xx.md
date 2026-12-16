@@ -2943,3 +2943,29 @@ Two things this instrument had to get right, both learned the hard way in the sa
   a keyless row has to be a `vp-pal-more` row, or the row is genuinely dead.
 
 Guard: `tests/round9993-every-finder-row-resolves.browser.cjs`.
+
+## Round 9994 - the ratchet's window was counting a comment as a missing guard
+
+The desk's sweep found `tests/round7433-library-toast-ratchet.test.cjs` red: 165 guarded library toasts against a floor of
+167. Read as "two more claims lost their guard". It was not that.
+
+Two sites had dropped out of the ratchet's window, and neither had lost anything:
+
+- the channel feed's claim (round 10024 inserted three comment lines between its save and its toast) kept its
+  `if (okLib7437_1 !== false)` guard, but the toast is now four lines below the save, and the window was the save plus the
+  next two lines. A comment between a save and the claim it guards is not a missing guard, and the window now skips
+  comment-only lines while still stopping after the next two real ones.
+- the playlist sort's claim moved from `saveLib()` to `savePlaylists()` with its guard intact (`if (okPl9824 !== false)`),
+  which is a correction - playlists are their own store - and not a library site any more.
+
+Widening the window then exposed the two sites that really were unguarded, which is the part worth having:
+
+- the history-file import (line 38176) wrote `saveLib(); renderLib(); refresh();`, threw the result away, and then claimed
+  "Imported from history file N" - so a refused write still announced the import, describing rows the device never stored.
+  It now reads the result, puts the rows back out of the list, and names the refusal with the sentence the other write
+  paths already use.
+- the bookmarks import (line 44009) set `msg.textContent = "Bookmarks added: N"` whether or not the write landed. It now
+  reads the result, removes the ids this import added, repaints, and names the refusal.
+
+After the change: 379 save sites, 172 guarded, 0 unguarded, 5 classified reasons. The floor stays 167 and is now met with
+headroom, so the number did not move - the two claims did.

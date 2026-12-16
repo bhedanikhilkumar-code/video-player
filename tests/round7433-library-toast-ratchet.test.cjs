@@ -44,8 +44,19 @@ lines.forEach(function (line, i) {
   const p = line.indexOf('saveLib()');
   if (p < 0) return;
   sites++;
-  const win = [line, lines[i + 1] || '', lines[i + 2] || ''];
-  for (let k = 0; k < 3; k++) {
+  // Round 9994 (worker 5): a comment between the save and the claim is not a missing guard. Round 10024 inserted three
+  // comment lines between the save and the channel feed's toast, which pushed a guarded site out of this window and made
+  // the ratchet read as a regression. The window is still the save plus the next two real lines; comment-only lines are
+  // skipped rather than counted against it, and the walk is bounded so a long comment block cannot run away.
+  const win = [line];
+  let real = 0;
+  for (let j = i + 1; j < lines.length && win.length < 8; j++) {
+    win.push(lines[j]);
+    if (/^\s*\/\//.test(lines[j])) continue;
+    real++;
+    if (real >= 2) break;
+  }
+  for (let k = 0; k < win.length; k++) {
     const text = win[k];
     const from = k === 0 ? p + 9 : 0;
     const m = text.slice(from).search(TOK);
