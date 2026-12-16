@@ -182,6 +182,15 @@ LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', '90'))  # Round 8518: ninet
 # the queue for a minute and a half instead of five. Measured over one evening: every stale hold was a killed caller,
 # never a landing still working, at 56 s, 110 s, 216 s and 254 s.
 
+# Round 8546, from main: the lock waits instead of aborting. A lane that aborts and re-invokes pays a whole round trip, a
+# fresh gate and a new chance to lose its base; a lane waiting inside the call is one idle process. Worker 3 needed five
+# attempts for 9471 and every abort was the lock or the base, never a conflict in its own change.
+LOCK_WAIT = int(os.environ.get('VP_LOCK_WAIT', '60'))        # the longest a lane waits for a held lock
+LOCK_POLL = float(os.environ.get('VP_LOCK_POLL', '3'))       # sleep between polls of a held lock
+CALL_BUDGET = int(os.environ.get('VP_CALL_BUDGET', '105'))   # the wall a lane's shell allows, less a small margin
+LOCK_RESERVE = int(os.environ.get('VP_LOCK_RESERVE', '25'))  # what the commit and the merge need once the lock is ours
+CALL_STARTED = time.monotonic()                              # when this landing began, for the wait's own budget
+
 
 def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):
     """Whether a lock is old enough to break.
@@ -200,16 +209,44 @@ def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):
     return (now - held).total_seconds() > max_age
 
 
-def lock_sentence(holder, age, max_age=LOCK_MAX_AGE):
-    """What a lane waiting on the lock is told.
+def lock_sentence(holder, age, waited=0, max_age=LOCK_MAX_AGE):
+    """What a lane that gave up on the lock is told.
 
     Round 8518: it says how long the wait is, because "wait for it to be released" is useless advice when the holder
-    is dead - the waiting lane needs to know it can retry rather than go and do something else.
+    is dead - the waiting lane needs to know it can retry rather than go and do something else. Round 8546: the wait now
+    happens inside the call, so this is only printed once that wait is spent, and it says which of the two reasons it
+    was - the lock outlasted the wait, or the call had no time left to wait with.
     """
-    return ('another lane holds the landing lock (%s, held %d s ago by %s). Bundle landings are serialized '
-            'because sixteen lanes rewriting index.html cannot all win that race - wait for it to be released rather '
-            'than re-rolling the merge. If the holder is dead the lock goes stale in %d s and the next lane may break '
-            'it then.' % (LOCK_REF, age, holder or 'a lane that did not name itself', max(0, max_age - age)))
+    who = holder or 'a lane that did not name itself'
+    if waited:
+        why = ('This call waited %s for it and it is still held. Retry once: a landing holds the lock for about '
+               'thirty seconds, so the retry usually finds it free.' % spell_seconds(waited))
+    else:
+        why = ('This call had no time left in its own budget to wait for it, because the work before the lock spent '
+               'it. Retry once: the retry will wait if it can, and a landing holds the lock for about thirty seconds.')
+    return ('another lane holds the landing lock (%s, held %d s ago by %s). Bundle landings are serialized because '
+            'sixteen lanes rewriting index.html cannot all win that race. %s If the holder is dead the lock goes stale '
+            'in %d s and the next lane may break it then.'
+            % (LOCK_REF, age, who, why, max(0, max_age - age)))
+
+
+def spell_seconds(seconds):
+    """A wait, in the words the messages use: whole seconds once it is a second, tenths below that."""
+    return ('%d s' % seconds) if seconds >= 1 else ('%.1f s' % seconds)
+
+
+def lock_wait_budget(elapsed, wait=None, budget=None, reserve=None):
+    """How many seconds this call can afford to wait for a held lock.
+
+    Round 8546. The wait happens inside a shell call that is killed at about 118 s, and by the time a landing reaches the
+    lock it has usually spent most of that on the gate. So the wait is not a flat two minutes: it is what is left of the
+    call after the commit and the merge have their reserve, capped at LOCK_WAIT. A landing that reaches the lock with
+    nothing left waits not at all and says so, because sleeping past the wall would lose the round and the wait together.
+    """
+    wait = LOCK_WAIT if wait is None else wait
+    budget = CALL_BUDGET if budget is None else budget
+    reserve = LOCK_RESERVE if reserve is None else reserve
+    return max(0, min(wait, int(budget) - int(elapsed) - int(reserve)))
 
 
 def http_detail(err):
@@ -266,10 +303,18 @@ def acquire_lock(tok, lane):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     lock_commit = api('POST', '/repos/%s/git/commits' % REPO,
                       {'message': 'land lock %s by %s' % (stamp, lane), 'tree': tree, 'parents': []}, tok=tok)['sha']
-    for attempt in (1, 2):
+    wait_started = None
+    wait_deadline = None
+    reclaimed = False
+    broke = False
+    while True:
         try:
             api('POST', '/repos/%s/git/refs' % REPO, {'ref': LOCK_REF, 'sha': lock_commit}, tok=tok)
-            print('land: took the landing lock (%s)' % LOCK_REF)
+            waited = time.monotonic() - wait_started if wait_started is not None else 0
+            if waited:
+                print('land: took the landing lock after waiting %s (%s)' % (spell_seconds(waited), LOCK_REF))
+            else:
+                print('land: took the landing lock (%s)' % LOCK_REF)
             return lock_commit
         except urllib.error.HTTPError as e:
             if e.code not in (422, 409):
@@ -292,23 +337,38 @@ def acquire_lock(tok, lane):
             except ValueError:
                 age = 0
             holder = info['message'].split(' by ')[-1] if ' by ' in info['message'] else ''
-            if own_corpse(holder, lane) and attempt == 1:
+            if own_corpse(holder, lane) and not reclaimed:
                 print('land: the landing lock is held by this lane\'s own branch (%s), so it is a killed caller and '
                       'not another lane working - reclaiming it now instead of waiting for it to go stale' % lane)
+                reclaimed = True
                 try:
                     api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
                 except urllib.error.HTTPError:
                     pass
                 continue
-            if lock_stale(held_at) and attempt == 1:
+            if lock_stale(held_at) and not broke:
                 print('land: the landing lock is stale (%d s old), breaking it and taking it' % age)
+                broke = True
                 try:
                     api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
                 except urllib.error.HTTPError:
                     pass
                 continue
-            stop(5, lock_sentence(holder, age))
-    stop(5, 'the landing lock could not be taken')
+            # The deadline is set once, from the call's own remaining budget, and does not move while the wait runs: a
+            # budget that shrank as the wait itself spent the call would cut the wait short and report the shortening as
+            # the holder's doing.
+            now = time.monotonic()
+            if wait_deadline is None:
+                wait_deadline = now + lock_wait_budget(now - CALL_STARTED)
+                if wait_deadline > now:
+                    print('land: the landing lock is held (%s, held %d s ago by %s); waiting up to %d s for it rather '
+                          'than re-rolling this round'
+                          % (LOCK_REF, age, holder or 'a lane that did not name itself', wait_deadline - now))
+            if now >= wait_deadline:
+                stop(5, lock_sentence(holder, age, waited=now - wait_started if wait_started is not None else 0))
+            if wait_started is None:
+                wait_started = now
+            time.sleep(max(0.5, min(LOCK_POLL, wait_deadline - now)))
 
 
 def release_lock(tok):
