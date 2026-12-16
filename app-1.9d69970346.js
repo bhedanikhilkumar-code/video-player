@@ -32351,7 +32351,13 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         last = function () { oMsg.textContent = T(n === total ? "Offline copy ready: {n}/{total} app files saved. YouTube and streaming links need internet; device files and saved offline copies do not." : "Offline copy incomplete: {n}/{total} files saved. Connect and tap Repair offline app.").replace("{n}", n).replace("{total}", total); };
         last();
       }).catch(function (err) {
-        last = function () { oMsg.textContent = T(err.message === "unsupported" ? "Offline saving is not available here (private window or a page that is not secure)." : "Reload the app to activate the updated offline tools, then try again."); }; last();
+        // Round 9861 (worker 14): "unsupported" only means there is no active worker, which a private window and
+        // a non-secure page share with a deploy whose /sw.js never installed. The card read the failure's name as
+        // a cause and told a secure page in a normal window that offline saving was not available "here" - the
+        // sentence that stops a person looking further. The page can answer for itself: the API and the secure
+        // context are both readable, so the cause comes from them, and each state keeps its own sentence.
+        var cannot = !navigator.serviceWorker || !window.isSecureContext;
+        last = function () { oMsg.textContent = T(err.message !== "unsupported" ? "Reload the app to activate the updated offline tools, then try again." : cannot ? "Offline saving is not available here (private window or a page that is not secure)." : "Not saved for offline yet. Open the app once with internet and check again."); }; last();
       });
     });
   })();
