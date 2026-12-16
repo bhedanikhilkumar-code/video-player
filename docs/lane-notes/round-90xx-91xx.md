@@ -2267,3 +2267,29 @@ nothing. p.context().grantPermissions(['clipboard-read','clipboard-write']) at t
 clipboard readable evidence rather than a mock.
 
 Bundle: app-3.2b3d111717.js -> app-3.6d84c1f2e2.js, relinked.
+
+## Round 9810 - the list copy buttons already say which list is empty
+
+A correction to my own measurement in round 9809. I called seven list copy buttons silent because they wrote nothing to the
+clipboard and raised no note. They do answer - in the card, not in a note, which is the better place for it - and my
+instrument only watched `#vpToast`. Measured again at 390x900 with every list empty, each one writes its own sentence into
+the library card's error line (`libError`) or the playlists card's line (`plMsg`), leaves the clipboard untouched and
+claims nothing:
+
+| button | says |
+| --- | --- |
+| contCopyBtn | Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here. |
+| laterCopyBtn | Nothing saved for later yet. Load a video and tap Watch later. |
+| favCopyBtn | No favourites yet. Load a video and tap Add to favourites. |
+| histCopyBtn | Videos you play will show up here. |
+| favCopyRatedBtn | No rated favourites to copy yet. Rate a video with the stars first. |
+| copyQueueBtn | Queue is empty. Add links with Add to queue. |
+| plAllCopyBtn | No saved playlists yet. (into the playlists card's own line) |
+
+So nothing to fix here, and the guard is the point: `tests/round9810-an-empty-list-copy-says-which-list.browser.cjs`
+requires each of the seven to name its own empty list in the card, to show that line rather than setting it while hidden,
+to leave the clipboard alone, and not to claim it copied anything.
+
+The instrument lesson, and it is the seventh tonight: a copy control answers on more than one channel. Watching the toast
+alone finds silence where the app answered in the card next to the list, which is exactly where a person would look. Watch
+the clipboard, the note and the card line together before calling a control silent.
