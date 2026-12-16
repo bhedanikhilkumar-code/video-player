@@ -1,3 +1,5 @@
+// GUARD-BUDGET: 40 s - 22.9 s measured alone at jobs 1 on 2026-12-17. This guard builds a BigInt oracle over the atom graph and compares every field of it, so the cost is the work,
+// not a shared setup that could be hoisted: consolidation would not make it cheaper. Round 8542.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),wave=require('./round555-wav.test.cjs'),bins=require('./round629-jointbins.test.cjs');const code=require('./page-source.cjs')().split('// WAV-SAMPLES555 START')[1].split('// WAV-SAMPLES555 END')[0],ctx={window:{},setTimeout,DataView,Array,Number,Math,Error};vm.runInNewContext(code,ctx);const scan=ctx.window.VPWavSamples555.scan;
 function fromSupports(supports,weight=()=>1){const l=[],r=[];supports.forEach((s,i)=>s.forEach(j=>{for(let k=0;k<weight(i,j);k++){l.push(-1+(i+.5)/32);r.push(-1+(j+.5)/32);}}));return wave({bits:32,float:true,frames:Math.max(1,l.length),values:l.length?[l,r]:[[NaN],[0]]});}
 function fixture(){return require('./round668-inclusion.test.cjs')();}module.exports=fixture;
