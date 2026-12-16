@@ -36827,7 +36827,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function paint(){card.querySelector('summary').textContent=T('Video of the day');card.querySelector('.r239-desc').textContent=T('One pick a day from your Favourites and Watch later, the same all day. Unwatched videos come first.');
     var c=cands(),A=$('dpAct'),t=$('dpTitle'),I=$('dpInfo');A.textContent='';
     if(!c.length){t.textContent='';I.textContent=T('Save some Favourites or Watch later videos to get a daily pick.');return;}
-    var pool=c.filter(function(x,i){return i<(c.length-(c.length-cands().filter(function(y){var h=findIn(lib.hist,y.id);return !(h>=0&&lib.hist[h].done);}).length));});if(!pool.length)pool=c;
+    var unP9879=c.filter(function(y){var h=findIn(lib.hist,y.id);return !(h>=0&&lib.hist[h].done);}).length;
+    /* Round 9879 (w15): this line called cands() - and cands walks every favourite with a findIn over the history -
+       once per item of the list it was filtering, so a big favourites list made this card's paint quadratic. Measured
+       with 2,000 favourites: 27.5 s to boot, of which about 21 s was this card, and 5,000 favourites never booted at
+       all inside 60 s. The unwatched count is computed once and the pool is the same prefix as a slice, which is what
+       the filter kept: cands() returns the unwatched first, so the first (length - unwatched) items are the pool. */
+    var pool=c.slice(0,c.length-unP9879);if(!pool.length)pool=c;
     var k=(dayNum()+off)%pool.length,p=pool[k];t.textContent=p.title;I.textContent=window.__vpCountLine('One of {t} candidates','{n} of {t} candidates',k+1,{n:k+1,t:pool.length});
     function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);b.setAttribute('aria-label',T(tx)+': '+p.title);A.appendChild(b);b.addEventListener('click',fn);}
     ab('Play',function(){if(findIn(lib.queue,p.id)<0){if(lib.queue.length>=50){I.textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:p.id,title:p.title});}var i=findIn(lib.queue,p.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
