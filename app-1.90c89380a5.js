@@ -36083,7 +36083,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if(!busy&&!after&&(dvCount||!$('dvMsg').textContent)){var dvN9313=gather().length;setDv(dvN9313?(dvN9313+' '+(dvN9313===1?T('saved video to check'):T('saved videos to check'))):T('Nothing saved to check yet - save a video first.'),true);}
     if(after&&!found.length&&doneMsg){setDv(doneMsg);return;}
     if(found.length){setDv(found.length+' '+(found.length===1?T('looks unavailable:'):T('look unavailable:')));
-      found.forEach(function(v){var p=document.createElement('p');p.className='hint';p.style.margin='4px 0';p.textContent=(v.title||v.id)+' - '+v.where.map(function(w){return T(w);}).join(', ');box.appendChild(p);});
+      found.forEach(function(v){var p=document.createElement('p');p.className='hint';p.style.margin='4px 0';var wNm9966=document.createElement('bdi');wNm9966.dir='auto';wNm9966.textContent=(v.title||v.id);p.appendChild(wNm9966);p.appendChild(document.createTextNode(' - '+v.where.map(function(w){return T(w);}).join(', ')));box.appendChild(p);});
       var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Remove them from my lists');b.addEventListener('click',removeFound);box.appendChild(b);
       var n=document.createElement('p');n.className='hint';n.textContent=T('Thumbnail check only: a private video and a deleted one look the same.');box.appendChild(n);}}
   $('dvGo').addEventListener('click',run);
