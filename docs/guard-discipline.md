@@ -301,3 +301,16 @@ The general form: when a test manufactures the condition it tests - a freeze, a 
 network, an offline state - assert the condition exists before asserting the behaviour. The meter does not have to be
 the thing under test; a counter that must stop, a timestamp that must not advance, a request that must not arrive will
 do. A freeze that does not freeze is a measurement of nothing, and it looks exactly like a pass.
+
+## 24. A reset that does not remove untracked files does not return the tree to the state you are resetting to
+
+Round 9859's prep (lane 13) re-applied a bundle round with `git fetch` + `git reset --hard origin/main`, then relinked
+app-1 and regenerated the patch module. The first attempt died on the landing lock after it had already relinked, so
+the new bundle was untracked; the next attempt's reset left that file where it was, the relink produced a second name,
+and the prep refused because the tree held two app-1 bundles a moment after being reset to a commit that holds one.
+`git reset --hard` returns tracked files to the commit. An untracked file the previous attempt wrote is not tracked,
+so it stays, and the symptom reads as a broken tip rather than as a leftover.
+
+A prep that resets has to remove what the previous attempt wrote outside the index: `git clean` scoped to the paths the
+round creates, or an explicit remove of the untracked bundle names before the applier runs. Two lanes read the same
+refusal as "main moved" and re-fetched, which cannot help.
