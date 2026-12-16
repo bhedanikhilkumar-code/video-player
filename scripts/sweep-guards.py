@@ -29,7 +29,10 @@ import sys
 import time
 
 DEFAULT_BUDGET = 5.0
-GUARD_BUDGET = re.compile(r'GUARD-BUDGET:\s*([0-9]+(?:\.[0-9]+)?)\s*s')
+# Round 8535: the declaration only counts at the start of a line, as a comment of its own. Without the anchor a guard
+# that QUOTES a declaration - round8519's fixture writes one inside a string - was measured against the fixture's
+# 0.1 s and reported as slow, which is the sweep lying about the file it is reading.
+GUARD_BUDGET = re.compile(r'^//\s*GUARD-BUDGET:\s*([0-9]+(?:\.[0-9]+)?)\s*s', re.M)
 
 
 def declared_budget(path):
