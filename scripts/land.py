@@ -1038,6 +1038,18 @@ def test_failed_sentence(test, code, where=''):
             % (where, test, code))
 
 
+def no_guards_sentence():
+    """What a landing says when it was asked to skip the guards that name a file it touches.
+
+    Round 8553, from main. Round 8552 had to land with --no-guards - 1,699 guards name tests/page-source.cjs and the guard stage
+    cannot finish inside a lane's 118 s wall - and the honest reason for that went into a message instead of the log, which is
+    where the next reader looks. An escape hatch that leaves no trace in the record is how a good check gets switched off
+    quietly, so the line names what did not run and what still did.
+    """
+    return ('land: NO GUARDS - --no-guards was passed, so none of the guards that name a touched file ran on this landing. '
+            'The gate ran its other checks and the round\'s own test still runs; the guard stage did not.')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
@@ -1289,7 +1301,9 @@ def main():
     # 1a. The node guards that name a file this landing touches. The gate runs ci-static, not the round tests, so a
     # guard that rots stays green as far as a landing can see - six of them were red on main tonight. Selection by
     # touched file keeps this proportional; a guard over the budget is named rather than skipped in silence.
-    if not args.no_guards:
+    if args.no_guards:
+        print(no_guards_sentence())
+    else:
         ran, skipped, failed = guards_naming(root, list(args.files) + list(args.delete), env=env)
         print('land: %d guard(s) name a file this landing touches - %d passed, %d over the 5 s budget, %d failed'
               % (len(ran) + len(skipped) + len(failed), len(ran), len(skipped), len(failed)))
