@@ -1584,3 +1584,26 @@ One thing the change surfaced: the guard `tests/round9203-every-store-is-cleared
 
 Not measured: this change in WebKit. The mechanism is a timer and a class toggle, and the hit-test defect it fixes was
 measured in both engines; the Chromium run is the evidence here.
+
+## 9222. The boot check watches every bundle, not one flag at the end of app-1
+
+`#boot-check-325` says "Part of the app did not start" and watched exactly one flag, `__vpMainOk325`, set at the end of
+app-1. The page names five bundles. Blocking app-2 - a bundle that fails after app-1, which is what a phone on a bad
+network does - left that flag set and the page silent: measured at 390x780, no `#vpBootWarn325`, no other sign, and a
+whole feature area missing. The promise was narrower than its words.
+
+Every bundle now sets a flag at its own end (`window.__vpBundlesOk9022["app-N"] = true`), and the check reads the
+`script[src]` tags the page actually names, matches `app-N` out of each, and shows the banner if any of them has no flag -
+or if the main flag is still unset. The bundle edits are one appended line each, and all five were relinked rather than
+renamed by hand, because the site serves those URLs `immutable` for a year: `app-1.0831710d2c.js` -> `600cf74287`,
+`app-2.43c96a50a9.js` -> `16aab57e20`, `app-3.3f0f13c2ac.js` -> `2b3d111717`, `app-4.8c2e3b4279.js` -> `af2e972d2a`,
+`app-5.f0dfb142d6.js` -> `a8e9fcafc7`, with the old files deleted in the same commit.
+
+The test (`tests/round9222-the-boot-check-watches-every-bundle.browser.cjs`) blocks one bundle at a time and requires
+the banner, then boots normally and requires it to stay away. Failing first on main at "blocking app-2 is reported by the
+boot check", passing after. The premise is asserted each time: app-1 still finishes and sets the main flag, so the old
+check would have called that boot fine.
+
+What it still cannot see: a bundle that loads and throws part-way *before* its last line. The flag is set at the end of
+each file, so a file that dies in the middle has no flag and is reported - but a file that dies after its flag is set
+would not be. No bundle sets anything after its flag today.

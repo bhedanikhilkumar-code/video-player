@@ -72219,3 +72219,5 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
 
 
 
+
+window.__vpBundlesOk9022=window.__vpBundlesOk9022||{};window.__vpBundlesOk9022["app-1"]=true;
