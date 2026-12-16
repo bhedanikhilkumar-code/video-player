@@ -20129,6 +20129,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         delete stats.hday[k];
       }
     });
+    // Round 9937: the day watching began is a day that happened. A device whose clock ran ahead stamped firstDay with a
+    // future date and left it behind when the clock was set back; the day map lost that day in 9934-9936, but firstDay
+    // kept it, and the daily average reads its span from there - "2 days since 20 Dec 2026" on the 16th. It falls back to
+    // the oldest day still held, and pruneDays stamps one again if there is none.
+    if (stats.firstDay && stats.firstDay > today9935) {
+      var earliest9937 = "";
+      Object.keys(stats.days).forEach(function (k) { if (!earliest9937 || k < earliest9937) earliest9937 = k; });
+      if (earliest9937) stats.firstDay = earliest9937; else delete stats.firstDay;
+    }
     if (!dropped9935) return;
     var sum9935 = 0;
     Object.keys(stats.videos).forEach(function (id) { sum9935 += Math.max(0, (stats.videos[id] && stats.videos[id].secs) || 0); });
@@ -20173,20 +20182,19 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (earliest) stats.firstDay = earliest;
     }
   }
-  // Round 7652 note (no behaviour change): two clock-skew edges in these stored day keys are known and
-  // deliberately left. Both need a deliberate clock change - the device set forward, something watched,
-  // then set back - so neither is reachable by ordinary use.
-  // 1. A day stamped after today. Its time counts in "This month" and in the saved file's By month row,
-  //    because both sum every stored day of the month, but it has no square in the watch calendar (which
-  //    stops at today) and no row in the month report's By day list (which runs 1..today) - so that
-  //    report's total can exceed the sum of its own day rows.
-  // 2. A firstDay after today, stamped by the same forward clock and then left behind by the rollback.
-  //    "Watching since" prints that future date.
-  // Why they are left alone: clamping the future day out of the month total would make "This month"
-  // disagree with the saved file and the month report instead - trading a rare wrong figure for a common
-  // one - and the day is real watching on a device whose clock was wrong, so dropping it invents a
-  // different wrong answer. If either is ever worth fixing, fix it where the day is stamped (refuse a
-  // day after today), not in the totals that already hold it.
+  // Round 7652 note, corrected in round 9937: two clock-skew edges in these stored day keys need a
+  // deliberate clock change - the device set forward, something watched, then set back - so neither is
+  // reachable by ordinary use. This note used to say both were deliberately left, which stopped being true
+  // when rounds 9934-9937 handled them where the days are read, so the sentence and the code move together.
+  // 1. A day stamped after today. It is dropped at load with its seconds, its per-video rows, its hours and
+  //    its plays (9934-9936), so "This month", the saved file's By month row and the month report's By day
+  //    list all describe the same days, and no total can exceed the sum of its own day rows.
+  // 2. A firstDay after today, stamped by the same forward clock and then left behind by the rollback. It
+  //    falls back to the oldest day still held, and is dropped when none is held so pruneDays stamps one
+  //    again (9937), so the span the daily average divides by always starts on a day that happened.
+  // Why the day is dropped rather than kept: the card describes what has happened, so a day that has not
+  // happened has no watching, and keeping it would leave the totals describing a day the calendar cannot
+  // show. The old note argued for keeping it; that argument is history now.
   var lastStatId = null, lastStatT = -1, lastPlayId = null, lastStatSave = 0, statsDirty = false;
   // Round 9902 (w18): two tabs each hold their own copy of the stats and write the whole object every ten seconds.
   // Round 272 made a tab adopt the other one's save when it has no unsaved time, which converges the copies - but two

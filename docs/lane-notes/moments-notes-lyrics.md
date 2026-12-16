@@ -337,3 +337,30 @@ day and asserts the totals line, the per-play average, the hour summary, the pea
 both. A store written before these rounds has no record of which day an hour or a play came from, and the drop does not
 guess one: the same stated price as round 9935, the per-video seconds are held to the card's total and the hours and plays
 of such a store are left as they are rather than split by a guess.
+
+## Round 9937 - the day watching began is a day that happened
+
+Rounds 9934-9936 cleaned a day that has not happened out of the day map, the total, the per-video rows, the hours and the
+plays, but `stats.firstDay` kept the same forward-clock date, and the daily average reads its span from it. Measured on the
+base: "Daily average: 30 min · 2 days since Dec 20, 2026" on the 16th - the card named a day that has not happened as the
+day watching began, on the line whose two numbers multiply back to the total above it.
+
+The repair sits with the other one, in the load-time drop: a first day later than today falls back to the oldest day still
+held, and if no day is held it is dropped and pruneDays stamps one again, so the span always starts on a day that happened.
+
+Test: `tests/round9937-the-day-watching-began-is-a-day-that-happened.browser.cjs` seeds the same store with firstDay on
+yesterday and with firstDay four days ahead, and asserts the daily average and the watching-since line read the same in
+both. Red on the base at "the daily average does not name a day that has not happened: Daily average: 30 min · 2 days since
+Dec 20, 2026"; with the repair mutated to a no-op it goes red again, and the mutation was reverted byte-identically.
+
+Two notes for the record:
+- The round 7652 comment above the stats store still says a future day's time counts in "This month" and in the saved
+  file's By month row, and that the month report's total can exceed its own day rows. That stopped being true in 9934. The
+  comment is the next thing to correct in this seam - it is a sentence in the code that now makes a false claim.
+- This lane's clone was shallow until 23:33 tonight, its boundary at commit cbabf6c (18:20 IST on Dec 16), so every commit
+  count it reported before then was commits since 18:20, not since midnight. `git fetch --unshallow --filter=blob:none
+  origin` fixed it in 15 s. A lane that reports counts has to know where its history starts.
+- The round 7652 note above the store was corrected in this round's commit, not a later one: it said a future day's time
+  counts in "This month" and in the saved file's By month row, and that the month report's total can exceed its own day
+  rows. That was true when it was written and stopped being true in 9934, so the sentence now describes what the code does
+  and moves with it.
