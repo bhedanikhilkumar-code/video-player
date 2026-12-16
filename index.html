@@ -9873,6 +9873,11 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
   function make() {
     var st = null;
     try { st = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) {}
+    // Round 9939: the card drew its seven days from the store but chose its most-watched video from the raw per-video
+    // rows, so a day the picture does not draw could still name the video on it - the card said "Beta" where the panel,
+    // and the card's own bars, held "Alpha". It reads the same cleaned store the panel does, the rule round 9938 made a
+    // function for exactly this reason.
+    if (st && typeof window.__vpStatsClean9938 === "function") st = window.__vpStatsClean9938(st);
     // Round 9031: the panel trims its own copy of the days to the kept window, but that trim is not
     // written back until the next save, so this card read days the month card no longer had - one run
     // read "at least 120 days watched in a row" here and "at least 100" on the month card, and the 120
