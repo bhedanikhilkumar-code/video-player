@@ -25422,7 +25422,29 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         // Round 7361 fix: picking a text file wrote its text straight into the paste box, so links already
         // typed there were thrown away and never added, and nothing said so. The typed links are kept in
         // front of the file's text and both are added in one go; the 6000-character limit covers the box.
-        r.onload = function () { setOpen(true); var full7357 = String(r.result || ""); var typed7361 = box.value.trim() ? box.value.replace(/\s+$/, "") + "\n" : ""; var kept7361 = full7357.slice(0, Math.max(0, 6000 - typed7361.length)); box.value = typed7361 + kept7361; $("plPasteAdd").click(); if (kept7361.length < full7357.length) msg.textContent += " " + T("Only the first 6000 characters of that file were read - split a longer list into smaller files."); };
+        /* Round 9458: a file this app wrote can be longer than the 6000-character box - a 50-row queue with long
+           titles is about 9,000 - and only the first 6000 characters were read, so the rest of a person's own export
+           was dropped with a sentence telling them to split a file the app had written. The file goes through the
+           same add button in chunks of 6000 now, and the line reports what the whole file did, once. */
+        r.onload = function () {
+          setOpen(true);
+          var full9458 = String(r.result || "");
+          var typed9458 = box.value.trim() ? box.value.replace(/\s+$/, "") + "\n" : "";
+          var add9458 = $("plPasteAdd"), before9458 = lib.queue.length, rest9458 = typed9458 + full9458, guard9458 = 0;
+          while (rest9458.length > 6000 && guard9458++ < 400) {
+            box.value = rest9458.slice(0, 6000);
+            rest9458 = rest9458.slice(6000);
+            add9458.click();
+            var kept9458 = box.value.trim();
+            if (kept9458) rest9458 = kept9458 + "\n" + rest9458;
+          }
+          box.value = rest9458;
+          add9458.click();
+          var grew9458 = lib.queue.length - before9458, boxLeft9458 = box.value.trim();
+          var leftN9458 = boxLeft9458 ? boxLeft9458.split("\n").filter(function (l) { return l.trim(); }).length : 0;
+          if (grew9458 || leftN9458) msg.textContent = T(grew9458 === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", grew9458)
+            + (leftN9458 ? " " + T(leftN9458 === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", leftN9458) : "");
+        };
         r.readAsText(f);
       });
     }
