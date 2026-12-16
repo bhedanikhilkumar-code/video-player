@@ -63,3 +63,28 @@ Still open on this seam, found while driving it and not fixed here:
 - A note cleared with a refused write leaves the deletion in memory, so any later successful save from that page
   writes the deletion over a store that still holds the note. Round 9813 restores memory at the clear; the same
   window exists on every refused `notesSave()` call, and it is worth measuring before it is called a defect.
+
+## Round 9814: a cut ends on a whole letter
+
+Three cuts were made in UTF-16 units: the saved-lyrics row's first line (`firstLine.slice(0, 40)`) and the two share
+cards' title lines (the moment card's `lines[1]` and the video card's `lines[2]`, each `.replace(/.{0,2}$/, "")`). In
+Hindi and Gujarati a letter carries its virama and the letter under it as separate code units, so a cut can end a line
+on a base letter whose marks were thrown away - a different syllable from the one the person wrote. Measured on the
+base with `क्ष` repeated 20 times: the saved-lyrics row ended `…क` with the next character in the line a virama, and a
+moment card title line ended the same way.
+
+`vpGraphemes9814` / `vpCutGraphemes9814` / `vpDropGraphemes9814` now cut by grapheme, using round 5590's
+`Intl.Segmenter` shape with its `\P{M}\p{M}*` fallback, and all three sites use them. Test:
+`tests/round9814-a-cut-ends-on-a-whole-letter.browser.cjs` asserts the property rather than the wording - whatever a
+cut keeps, the next character in the source is not a combining mark - in the saved-lyrics row and on the moment card.
+Each guard was mutated back on its own and the run stopped at that site's assertion.
+
+Read while measuring, and worth recording: worker 17 reported the card cut as able to halve a surrogate pair. It does
+not - `.{0,2}$` is greedy and takes two whole units at the end of a line, so an emoji there is removed whole. The
+defect is the dangling letter, and that is what is fixed.
+
+## Round 9813 collided with worker 10's 9813
+
+Two rounds carried 9813 and both landed: this lane's note and clear fix (merge 10b1f744) and worker 10's playlist
+arrow round (merge d6179707). Nothing was renumbered afterwards; main allocates numbers centrally from 9813 on, and
+this lane's next number is 9814.

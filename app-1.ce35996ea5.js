@@ -1760,6 +1760,20 @@
   Object.assign(TR_MSG, { "Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.": ["सेव नहीं हो सका: ब्राउज़र की स्टोरेज भरी है या बंद है. आपके ताज़ा बदलाव खो सकते हैं - बैकअप निकाल लें.", "સેવ ન થયું: બ્રાઉઝરનું સ્ટોરેજ ભરેલું છે અથવા બંધ છે. તમારા તાજા ફેરફારો જઈ શકે છે - બેકઅપ કાઢી લો."] });
   Object.assign(TR_MSG, {"Not saved - export a backup before closing.": ["सेव नहीं हुआ - बंद करने से पहले बैकअप निकालें.", "સાચવાયું નથી - બંધ કરતાં પહેલાં બેકઅપ કાઢો."]});
   var storageWarnAt = 0;
+  // Round 9814: three cuts were made in UTF-16 units - the saved-lyrics row's first line and the two share cards' title
+  // lines - so a Hindi or Gujarati letter could end a line without the virama and the letter under it that make it the
+  // syllable the person wrote. Measured on the base: "\u0915\u094d\u0937" repeated 20 times showed a row ending "\u2026\u0915"
+  // and a card line ending the same way. These cut by grapheme, the way round 9212's dock line counts them, with the
+  // same Intl.Segmenter and the same fallback, so a letter always keeps its marks.
+  function vpGraphemes9814(text) {
+    var s = String(text);
+    if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+      return Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(s), function (part) { return part.segment; });
+    }
+    return s.match(/\P{M}\p{M}*|\p{M}+/gu) || [];
+  }
+  function vpCutGraphemes9814(text, n) { return vpGraphemes9814(text).slice(0, n).join(""); }
+  function vpDropGraphemes9814(text, n) { var g = vpGraphemes9814(text); return g.slice(0, Math.max(0, g.length - n)).join(""); }
   function storageWarn() {
     var now = Date.now(); if (now - storageWarnAt < 60000) return; storageWarnAt = now;
     setTimeout(function () { try { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."), 6000); } catch (e) {} }, 900);
@@ -25056,7 +25070,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       var words = title.split(/\s+/), lines = [], cur = "";
       words.forEach(function (w) { var t = cur ? cur + " " + w : w; if (c.measureText(t).width > W - 260 && cur) { lines.push(cur); cur = w; } else cur = t; });
       if (cur) lines.push(cur);
-      if (lines.length > 2) { lines = lines.slice(0, 2); lines[1] = lines[1].replace(/.{0,2}$/, "") + "\u2026"; }
+      if (lines.length > 2) { lines = lines.slice(0, 2); lines[1] = vpDropGraphemes9814(lines[1], 2) + "\u2026"; }
       lines.forEach(function (ln, i) { c.fillText(ln, 130, 410 + i * 76); });
       var y = 410 + lines.length * 76 + 40;
       if (m.name && m.name !== fmt(m.t)) { c.fillStyle = "rgba(255,255,255,.8)"; c.font = "500 44px " + FF; c.fillText("\u201c" + m.name + "\u201d", 130, y); y += 60; }
@@ -26368,7 +26382,8 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (!ids.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = T("No saved lyrics yet. Paste a song's words in the Lyrics card first."); box.appendChild(p); return; }
       ids.slice(0, 40).forEach(function (id) {
         var firstLine = lyrics[id].split("\n").map(function (s) { return s.trim(); }).filter(function (s) { return s; })[0] || "";
-        if (firstLine.length > 40) firstLine = firstLine.slice(0, 40) + "\u2026";
+        var firstLine9814 = vpGraphemes9814(firstLine);
+        if (firstLine9814.length > 40) firstLine = firstLine9814.slice(0, 40).join("") + "\u2026";
         var r = document.createElement("div"); r.className = "row"; r.style.marginTop = "8px";
         var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.style.textAlign = "left";
         b.textContent = "\uD83C\uDFB5 " + (titleFor(id) || id) + (firstLine ? " - " + firstLine : "");
@@ -49902,7 +49917,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var words = title.split(/\s+/), lines = [], cur = "";
         words.forEach(function (w) { var t = cur ? cur + " " + w : w; if (c.measureText(t).width > W - 260 && cur) { lines.push(cur); cur = w; } else cur = t; });
         if (cur) lines.push(cur);
-        if (lines.length > 3) { lines = lines.slice(0, 3); lines[2] = lines[2].replace(/.{0,2}$/, "") + "\u2026"; }
+        if (lines.length > 3) { lines = lines.slice(0, 3); lines[2] = vpDropGraphemes9814(lines[2], 2) + "\u2026"; }
         y += 60;
         lines.forEach(function (ln, i) { c.fillText(ln, 130, y + i * 70); });
         y += lines.length * 70 + 16;
