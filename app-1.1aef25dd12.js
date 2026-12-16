@@ -20199,6 +20199,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // the average and the sentence all cover the same days.
     var cut = window.__vpWindowCut8543();
     Object.keys(stats.days).forEach(function (k) { if (k < cut) delete stats.days[k]; });
+    /* Round 9990 (w15): the per-day detail outlived the day totals it belongs to. days[] is kept to the last 100 days,
+       and nothing ever deleted vday[] or hday[] - the per-video and per-hour rows added in 9935 and 9936 - so a device
+       carried a row for every day it had ever watched, for good. Measured on the shape this store writes: 92 KB at the
+       intended 100-day window, 237 KB after a year at eight videos a day, 274 KB at twenty, 386 KB after two years at
+       twenty. The day totals are what the card keeps; the detail goes with the day it belongs to. */
+    if (stats.vday) Object.keys(stats.vday).forEach(function (k) { if (k < cut) delete stats.vday[k]; });
+    if (stats.hday) Object.keys(stats.hday).forEach(function (k) { if (k < cut) delete stats.hday[k]; });
     // Round 3409 fix 2: an install that already had history has no first day recorded, and the
     // first tick after this change would have stamped today as the start of watching. The
     // oldest day still on the device is the best answer available, and it stays put from here.
@@ -20304,6 +20311,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         else if (statsEmpty9902(d9902)) { stats = stored; }
         else { stats = statsMerge9902(stored, d9902); }
       }
+      /* Round 9990 (w15): the merge above rebuilds this tab's stats from the stored copy plus this tab's delta, so every
+         day the stored copy still holds comes back - pruneDays() trimmed the copy on screen and the write put the whole
+         history back. The window is applied to what is written now, so the 100-day trim reaches the device. */
+      pruneDays();
       localStorage.setItem(STATS_KEY, JSON.stringify(stats));
       statsBase9902 = statsSnap9902();
     } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
