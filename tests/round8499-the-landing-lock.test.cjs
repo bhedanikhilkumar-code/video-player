@@ -42,4 +42,9 @@ assert.match(source, /atexit\.register\(release_lock, tok\)/, 'and releases it h
 assert.ok(source.indexOf('acquire_lock(tok, args.branch)') < source.indexOf('push_and_merge(args.base'),
   'the lock is taken before the first commit, not after it');
 assert.match(source, /refs\/locks\/land/, 'and it is the ref, not a file in the working tree');
+// The first landing under this lock could not release it: the URL carried the refs/ prefix that the POST body needs and
+// the URL path must not, so the delete went to /git/refs/refs/locks/land, answered 422, and the lock stayed held.
+assert.ok(!/git\/refs?\/refs\/locks/.test(source), 'no URL is built with the refs/ prefix in it');
+assert.match(source, /LOCK_PATH = 'locks\/land'/, 'and the URL form of the ref is named once');
+assert.match(source, /released as this call reached for it/, 'a lock released between create and read is retaken, not fatal');
 console.log('round8499: the landing lock is a ref, goes stale in five minutes, and is released however the call ends');
