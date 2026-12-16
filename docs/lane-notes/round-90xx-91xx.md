@@ -1627,3 +1627,19 @@ left every store in place - including `vp-prefs.v1`, which was in the list befor
 failed, not the list. Two attempts, same result. The behaviour claim therefore rests on the guard's reading of `KEYS`
 plus the reset's own `removeItem` loop in the source, not on a click-through; a person pressing OK by hand is the check
 still owed, and it belongs to whoever can run the app in a real browser session.
+
+## 9224. The tour store is not carried by the backup, and the guard that said so
+
+9223 put `vp-tour.v1` in the reset list. That made it a store the app touches by literal name, and round 8130's guard
+went red on main: every literal store must be carried by the backup or listed as deliberately not carried, and this one
+was neither. The red landed with 9223 because my landing named only the round's own test - the store guard in
+`tests/round9203-...` - and not the second guard that reads the same list of stores. A store decision has two guards;
+that is the rule this round adds to this lane.
+
+The owner's decision: NOT_CARRIED. A walkthrough already seen on another device should not be assumed seen on this one -
+restoring your data onto a new phone is exactly when the tour is useful again - and it is the same reasoning as the reset
+decision, since both say the tour is about this device's state, not about the person's data.
+
+`tests/round8130-backup-lists-agree.test.cjs` now passes: 63 stores in both lists, 46 raw keys, 66 literal stores
+accounted for, 9 deliberately not carried. `tests/round9203-...` still passes too, so the two guards agree on this store
+from both sides: cleared by the reset, not carried by the backup.
