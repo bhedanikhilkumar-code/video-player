@@ -31094,8 +31094,15 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
             if (tgt < 0 || tgt >= pl.items.length) return;
             // Round 304 fix 5: moving a row rewrites the saved order, so the lock covers it too.
             if (pl.lock === true) { toast(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist."), 2200); return; }
+            // Round 10002 (playlists lane): a refused write left the box showing an order the device never took, and
+            // the next open showed the old one again. Round 8773 gave the library lists the rule that a refused write
+            // leaves every list as the store holds it, so no path can show a row the device did not take; this box
+            // never got it.
+            var before10002 = pl.items.slice();
             var tmp = pl.items[i]; pl.items[i] = pl.items[tgt]; pl.items[tgt] = tmp;
-            savePlaylists(); renderPlaylists();
+            var okMv10002 = savePlaylists();
+            if (okMv10002 === false) { pl.items = before10002; renderPlaylists(); return; }
+            renderPlaylists();
           });
           ac.appendChild(mv);
         });
@@ -31104,8 +31111,14 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         rm.setAttribute("aria-label", T("Remove from playlist") + ": " + (x.title || x.id));
         rm.addEventListener("click", function () {
           if (pl.lock === true) { toast(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist."), 2200); return; }
+          // Round 10002 (playlists lane): the sentence was gated on the save but the row came off the page anyway, so
+          // a refused remove vanished and came back at the next open - the same shape round 8773 fixed for the library.
+          // The snapshot is taken BEFORE the row comes out, or the rollback restores the removal.
+          var before10002b = pl.items.slice();
           var gone = pl.items.splice(i, 1)[0];
-          var okP27467 = savePlaylists(); renderPlaylists(); if (okP27467 === false) return;
+          var okP27467 = savePlaylists();
+          if (okP27467 === false) { pl.items = before10002b; renderPlaylists(); return; }
+          renderPlaylists();
           toastUndo(T("Removed from the playlist."), function () {
             var at = Math.min(i, pl.items.length);
             pl.items.splice(at, 0, gone);

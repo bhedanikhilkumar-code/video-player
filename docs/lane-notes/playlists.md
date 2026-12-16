@@ -369,6 +369,25 @@ so a refused write leaves the box showing a change the device did not take (the 
 8773 and this box has not); that is a round of its own, and it is worth doing after this one, because until now the
 remove never worked at all, so the refusal case could not be measured honestly.
 
+## Round 10002 - the Videos box shows what the device kept
+
+The row `▲` and `✕` in the Videos box wrote the playlist and then left the box showing a change the device had refused.
+Round 8773 gave the library lists the rule - a refused write leaves every list exactly as the store holds it, so no path
+can show a row the device did not take - and this box never got it. Measured with `vp-playlists.v1` refusing every
+write: a refused move showed the new order in the box, a refused remove took the row off the page, and both were back
+the way they were at the next open with only the storage warning to explain it.
+
+Both read the save now and put the list back from a snapshot taken before the change, then repaint. With the writer
+restored, the move and the remove both show and are written, so the guard refuses the refusal and not the chips.
+
+Test: `tests/round10002-the-box-does-not-show-a-write-the-device-refused.browser.cjs` - red on the base at the move,
+and each half mutation-proved: taking the move's rollback off goes red at the box order; taking the remove's rollback
+off goes red one step later, because the box then starts the next step a row short.
+
+The one trap worth writing down from this round: the snapshot has to be taken BEFORE the row comes out. The first
+version of the patch snapshotted after the `splice`, so the rollback faithfully restored the removal, and the test said
+so on the first run.
+
 ## Traps for the next person
 
 - `savePlaylists()` returns the verdict and there is no second net any more (round 9827 removed the one-shot swallow).
