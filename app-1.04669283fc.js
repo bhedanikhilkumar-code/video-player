@@ -7061,6 +7061,8 @@
       if (tpPlayLast === null) tpPlayLast = playing;
       else if (tpPlayLast !== playing) { tpPlayLast = playing; tpPop(); }
       playBtn.textContent = playing ? T("⏸ Pause") : T("▶ Play");
+      // Round 9865 (lane 13): the same state the chip shows is the state the card is told.
+      if (typeof window.__vpMsState273 === "function") window.__vpMsState273(playing);
       if (data.info === 1 && typeof endedCardHide === "function") endedCardHide();
       if (data.info === 0 && sleepPaused) return;
       if (data.info === 0 && sleepVids > 0) { sleepVids -= 1; if (sleepVids === 0) sleepAtEnd = true; sleepVidsRender(); }
@@ -43801,6 +43803,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     msPosAt273 = now;
     try { s.setPositionState({ duration: dur, position: Math.max(0, Math.min(pos, dur)), playbackRate: 1 }); } catch (e) {}
   };
+  // Round 9865 (lane 13): the card was never told whether a link was playing, so the OS could not choose between the
+  // play and pause affordance and held the position it was given either way. A local file sets this on the session
+  // it claims; the link sets it from the state its own chip shows.
+  window.__vpMsState273 = function (playing) {
+    if (!msOwn273 || !("mediaSession" in navigator)) return;
+    try { navigator.mediaSession.playbackState = playing ? "playing" : "paused"; } catch (e) {}
+  };
   function msActions273(on) {
     if (!("mediaSession" in navigator) || typeof navigator.mediaSession.setActionHandler !== "function") return;
     // Round 9864 (lane 13): the card showed where a local file was and offered its scrubber, and a link got no
@@ -43814,7 +43823,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       seekbackward: function (d) { if (typeof window.__vpSeekBy273 === "function") window.__vpSeekBy273(-(d && d.seekOffset || 10)); },
       seekforward: function (d) { if (typeof window.__vpSeekBy273 === "function") window.__vpSeekBy273(d && d.seekOffset || 10); }
     };
-    if (!on) { try { if (navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState(); } catch (e) {} msPosAt273 = 0; }
+    if (!on) { try { if (navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState(); } catch (e) {} try { navigator.mediaSession.playbackState = "none"; } catch (e) {} msPosAt273 = 0; }
     for (var k in acts) { try { navigator.mediaSession.setActionHandler(k, on ? acts[k] : null); } catch (e) {} }
   }
   document.addEventListener("vp-local-playing", function () { msActions273(false); });
