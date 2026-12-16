@@ -2567,3 +2567,35 @@ What the four and five small ones are, measured rather than assumed:
 
 The single covered control is `#loadBtn` under `#vpToastClose` while a note is showing. That is the note floating above
 the page by design, and it is transient; recorded, not treated as a defect.
+
+## Round 9949 - the small phone on a touch screen, and a correction to 9947 and 9948
+
+Both earlier sweeps ran with Playwright's default fine pointer, which is not the pointer a phone has. With
+`hasTouch: true, isMobile: true`, `@media (pointer:coarse)` matches and the app's own padding rules apply - and the
+control I was about to fix was never broken:
+
+    #lpZoom, desktop pointer, 568x320   502x16     <- what I reported
+    #lpZoom, touch, 568x320             502x44     <- what a phone gets
+    #lpZoom, touch, 320x568             268x44
+
+The app pads every slider by 14px a side under `@media (pointer:coarse),(max-width:520px)`, which is the rule that makes
+a 10px track grabbable. A fine-pointer emulation never sees it. That is the third time this seam has been about the
+instrument rather than the app, and it is now written down as the first thing to check before calling a touch target
+small.
+
+Re-measured on a touch screen, with a file open, a seeded library and every card expanded:
+
+| | 320x568 | 568x320 |
+| --- | --- | --- |
+| controls | 1,980 | 1,977 |
+| sideways scroll | none | none |
+| covered at the centre | #loadBtn under the note's close button while a note shows | none |
+| under 24x24 outside the exceptions | none | none |
+| 24 to 43 | 224 | 191 |
+| 44 or more | 1,752 | 1,782 |
+
+The exceptions are named in the guard rather than filtered quietly: an `<a>` inside a paragraph (the WCAG 2.5.8 inline
+exception) and an `<input>` inside a `<label>` (the label is the tappable surface).
+
+Guard: `tests/round9949-the-smallest-phone-on-a-touch-screen.browser.cjs`, which asserts the coarse pointer first, so a
+run that emulates the wrong pointer fails instead of passing quietly.
