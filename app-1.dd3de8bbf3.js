@@ -790,6 +790,10 @@
    "All {failed} downloads failed.": ["सभी {failed} डाउनलोड विफल हुए.", "બધા {failed} ડાઉનલોડ નિષ્ફળ થયા."],
    "The download failed.": ["डाउनलोड विफल हुआ.", "ડાઉનલોડ નિષ્ફળ થયું."],
    "Added {n} to the queue.": ["कतार में {n} जोड़े.", "કતારમાં {n} ઉમેર્યા."],
+   // Round 9826 (playlists lane): the plural key above was the only one this line had, so one pasted link said
+   // "कतार में 1 जोड़े." and "કતારમાં 1 ઉમેર્યા." - a plural verb for one thing. English never showed it, because the
+   // English sentence carries no noun and "Added 1 to the queue." is already right.
+   "Added 1 to the queue.": ["कतार में 1 जोड़ा.", "કતારમાં 1 ઉમેર્યો."],
    "The offset of {o} seconds moves every line in the second file after the first file ends, so no line has a partner to overlap with.": ["{o} सेकंड का बदलाव दूसरी फ़ाइल की हर पंक्ति को पहली फ़ाइल के ख़त्म होने के बाद ले जाता है, इसलिए किसी पंक्ति के साथ मेल खाने वाली कोई पंक्ति नहीं बचती.", "{o} સેકન્ડનો ફેરફાર બીજી ફાઇલની દરેક પંક્તિને પહેલી ફાઇલ પૂરી થયા પછી લઈ જાય છે, તેથી મેળ ખાતી કોઈ પંક્તિ બચતી નથી."],
    "The offset of {o} seconds moves every line in the second file before the first file starts, so no line has a partner to overlap with.": ["{o} सेकंड का बदलाव दूसरी फ़ाइल की हर पंक्ति को पहली फ़ाइल के शुरू होने से पहले ले जाता है, इसलिए किसी पंक्ति के साथ मेल खाने वाली कोई पंक्ति नहीं बचती.", "{o} સેકન્ડનો ફેરફાર બીજી ફાઇલની દરેક પંક્તિને પહેલી ફાઇલ શરૂ થવા પહેલાં લઈ જાય છે, તેથી મેળ ખાતી કોઈ પંક્તિ બચતી નથી."],
    "A line ends at {l}, after this video ends at {e}. If this is the wrong video, change the playback target.": ["एक पंक्ति {l} पर ख़त्म होती है, जबकि यह वीडियो {e} पर ही ख़त्म हो जाता है. अगर यह गलत वीडियो है, तो किस वीडियो में चलाएं वाला चयन बदलें.", "એક પંક્તિ {l} પર પૂરી થાય છે, જ્યારે આ વીડિયો {e} પર જ પૂરો થઈ જાય છે. જો આ ખોટો વીડિયો હોય, તો કયા વીડિયોમાં ચલાવવું તે બદલો."],
@@ -25354,7 +25358,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       // until the next reload and then gone. The line reads the write's own result now, and the rows that never
       // landed come back out of the queue, so what is on screen is what the device holds.
       var okLib7445_7 = true;
-      if (added) { okLib7445_7 = saveLib(); renderLib(); box.value = left.join("\n"); if (okLib7445_7 !== false) toast(T("Added {n} to the queue.").replace("{n}", added)); }
+      if (added) { okLib7445_7 = saveLib(); renderLib(); box.value = left.join("\n"); if (okLib7445_7 !== false) toast(T(added === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", added)); }
       if (okLib7445_7 === false) { lib.queue = snapQ9320; renderLib(); }
       // Round 9312c: pasting links that were all already queued, or all unreadable, printed "Added 0 to the queue." -
       // the same zero count the download box had. Nothing added is a state, so it is named as one. Both counts on
@@ -25364,7 +25368,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       // it read "1 links kept in the box" for the one-link case. The .txt import runs this same handler.
       msg.textContent = okLib7445_7 === false
         ? T("Could not save. Device storage may be full.")
-        : ((added ? T("Added {n} to the queue.").replace("{n}", added) : T("Nothing was added."))
+        : ((added ? T(added === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", added) : T("Nothing was added."))
           + (skipped ? " " + T("{n} skipped (not a YouTube link, already queued, or queue full).").replace("{n}", skipped) : "")
           + (left.length && added ? " " + T(left.length === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", left.length) : ""));
     });

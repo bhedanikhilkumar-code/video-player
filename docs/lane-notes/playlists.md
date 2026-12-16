@@ -214,6 +214,32 @@ five gates left in place, stays green - so the fix no longer depends on the neig
 
 Test: `tests/round9825-a-refused-save-is-not-announced-by-a-chip.browser.cjs`.
 
+## Round 9826 - the queue's count at one, in all three languages
+
+From worker 9's count sweep, by way of main: the paste-links box says "Added {n} to the queue." and that sentence is
+reachable at one. English reads right there because the sentence carries no noun - "Added 1 to the queue." - so the
+defect was invisible in English and in every test written with two links. Hindi printed "कतार में 1 जोड़े." with the
+plural verb where the app's singular is जोड़ा, and Gujarati printed "કતારમાં 1 ઉમેર્યા." where the singular is ઉમેર્યો.
+
+Measured on the base by pasting one bare video id into the box in each language: Hindi "कतार में 1 जोड़े.", Gujarati
+"કતારમાં 1 ઉમેર્યા.", English "Added 1 to the queue." After the fix, one link reads "कतार में 1 जोड़ा." and "કતારમાં 1
+ઉમેર્યો.", two links still read the plural ("कतार में 2 जोड़े.", "કતારમાં 2 ઉમેર્યા."), and English is unchanged.
+
+The singular key is new and its Hindi and Gujarati are built from the verbs the app already uses for one video
+("1 वीडियो कतार में डाला गया", "1 વિડિયો કતારમાં નાખ્યો"): जोड़ा / ઉમેર્યો. Both call sites take the branch - the toast
+and the box's own line.
+
+Checked in the same sweep and correct already, named so nobody re-checks them:
+- The calendar's four day-count sites all branch `g.length === 1 ? T("1 video") : T("{n} videos")`.
+- The queue's five "1 video added to the queue" / "{n} videos added to the queue" sites, the watched-removal pair, and
+  the restore-row pairs all branch the same way.
+- "Snoozed {n} videos for a day" would read "Snoozed 1 videos for a day" at one, but it is not reachable there: the
+  chip is hidden below two unsnoozed rows and the handler returns at zero. Guarded by hiding, not by a singular branch.
+  Leave the hiding in place; adding a branch without it would be dead code.
+
+Test: `tests/round9826-the-queue-count-at-one-in-every-language.browser.cjs` - red on the base at Hindi one, and red
+again at Gujarati one when only the Gujarati singular is reverted to the plural, so both halves are load-bearing.
+
 ## Traps for the next person
 
 - `savePlaylists` sets `plFail7345` on failure and `plSay` swallows exactly one sentence after it, so a chip that
