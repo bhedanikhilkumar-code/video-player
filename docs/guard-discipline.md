@@ -158,3 +158,19 @@ The rule now is `closes_a_pull_request()`: only a pull request that cannot merge
 is closed. A refused merge on a clean or blocked state is a head that moved or a check that has not settled, and the
 same pull request still merges, so it is left open with the `--resume` command printed. A guard that tidies up after a
 failure has to be as careful about what it tidies as the landing is about what it lands.
+
+## 12. A coverage walk has to drop what an ancestor made untouchable
+
+Round 9947 (w5) measured the page at 320x568 for controls painted over at their centre and reported three - the sleep
+pill's own buttons, one of them 16x8. They are not defects: `#sleepPill` is `opacity:0; pointer-events:none` until it is
+showing, so they are neither visible nor tappable. Filtering on the element's own computed style is not enough; the walk
+has to go up the ancestors for `opacity:0`, `pointer-events:none`, `visibility:hidden` and `display:none` and skip
+anything it finds. Without that, every hidden overlay on the page reads as a collision with whatever is beneath it.
+
+## 13. Pairwise overlap is unusable on a page of nested containers; hit-test the centre
+
+The same sweep's first version compared every control's rectangle against every other's and reported 690 "overlaps" at
+320px wide - almost all of them a container sharing a band with its own children, or two rows that happen to cross an
+absolutely positioned element. Hit-testing each control's centre - `document.elementFromPoint` at the middle of the box,
+asking whether the thing a person would tap receives the tap - reported 3, and 0 once rule 12's filter was in. Overlap is
+only a defect when the tap lands on something else; rectangle arithmetic on a nested page finds geometry, not defects.

@@ -2541,3 +2541,29 @@ Two instrument notes, both of which changed the answer:
   untouchable ones were excluded.
 
 Guard: `tests/round9947-the-smallest-phone-reaches-every-control.browser.cjs`.
+
+## Round 9948 - the smallest phone with data on it
+
+The boot-page sweep of round 9947 measured 1,021 controls. With a file open, a seeded library (queue, favourites, watch
+later, history), every section expanded and every details opened, the same three checks at the same two sizes:
+
+| | 320x568 | 568x320 |
+| --- | --- | --- |
+| controls | 1,980 | 1,979 |
+| page scrolls sideways | no | no |
+| painted over at the centre | 1 | 0 |
+| under 24x24 | 4 | 5 |
+| 24 to 43 | 245 | 388 |
+| 44 or more | 1,731 | 1,586 |
+
+What the four and five small ones are, measured rather than assumed:
+
+- two inline links in a paragraph ("Read YouTube's official help", "Listening help card"), 191x16 and 118x16. Inline links
+  inside a sentence are the explicit exception in WCAG 2.5.8, so they are not targets in that sense.
+- `#ctTargets513` (13x24) and `#ccJoin501` (22x24) are checkboxes whose tappable surface is the label that wraps them, not
+  the box.
+- `#lpZoom` in landscape is 268x44 in portrait but 502x16 at 568x320 - the zoom slider is the one control that comes out
+  under the floor at a real size, and it is worth its own round rather than a footnote.
+
+The single covered control is `#loadBtn` under `#vpToastClose` while a note is showing. That is the note floating above
+the page by design, and it is transient; recorded, not treated as a defect.
