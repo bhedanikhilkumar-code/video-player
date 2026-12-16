@@ -1452,3 +1452,22 @@ the reason it was not measured was mine.
 
 Not measured: the Queue button on that row (which should put the waiting link into the play queue), the remove chip, and
 what happens if the network is still down when Play is pressed.
+
+## 9218. The install path names the right route on an iPhone, and the chip is not a dead end
+
+The install chip is where an "Install app" promise most often points at something the browser cannot do - iOS Safari never
+fires `beforeinstallprompt`, so a chip that only opens the native prompt is a dead end on the device most of this app's
+people use. Measured on the live site with an iPhone user agent (390x780, touch) and with desktop Chrome:
+
+- Both: the chip reads "Install app" and is visible.
+- iPhone: tapping it opens the help card with the iOS paragraph visible and the generic one hidden -
+  "On this iPhone: tap the Share button in Safari, then choose \"Add to Home Screen\"."
+- Desktop Chrome: the same tap opens the same card with the generic paragraph visible and the iOS one hidden -
+  "On this device: open the browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\"."
+
+So the chip is not a dead end on either, and the iOS route is the one Safari actually offers. The source also catches a
+refused `prompt()` (a used-up or not-allowed install event) by dropping the stale event and falling through to the help
+card, which is what keeps the chip from doing nothing when the browser says no.
+
+Not measured: a real install and the standalone display mode afterwards (the chip hides on `appinstalled`, which needs a
+real install), and the chip on Firefox Android or Samsung Internet, which have their own menus.
