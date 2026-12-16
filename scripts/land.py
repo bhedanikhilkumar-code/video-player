@@ -117,7 +117,23 @@ def merge_conflict_retry(pr_state, has_prep):
             return ('retry', 'the pull request conflicts with main (mergeable_state %r)' % state)
         return ('stop', 'the pull request conflicts with main (mergeable_state %r) and no --prep command was given to '
                         're-apply the round onto the new base' % state)
+    if state == 'unstable':
+        return ('wait', 'the pull request is mergeable but a check on its head has not finished (mergeable_state %r)'
+                % state)
     return ('stop', 'the merge was refused but the pull request is not conflicted (mergeable_state %r)' % state)
+
+
+def holding_check(runs):
+    """The name of a check run that is still going, or None when every check has settled.
+
+    A Cloudflare Pages preview starts on every push, so a lane that merges within a minute of pushing is refused once
+    with mergeable_state 'unstable'. That is the normal state of this tree, not a rare one, and the answer is to wait
+    for the check rather than to re-apply a round that is correct - so the wait names the check that held it up.
+    """
+    for run in runs or []:
+        if str(run.get('status', '')).lower() in ('queued', 'in_progress', 'waiting', 'requested', 'pending'):
+            return run.get('name') or 'an unnamed check'
+    return None
 
 
 def stop(code, msg, extra=None):
@@ -518,7 +534,27 @@ def main():
             time.sleep(4)
             state = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
             verdict, why = merge_conflict_retry(state, bool(args.prep))
-        if verdict != 'retry':
+        if verdict == 'wait':
+            runs = api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok).get('check_runs', [])
+            name = holding_check(runs)
+            if not name:
+                stop(5, 'the merge call failed (http %s): %s, and no check on the head is still running - so this is a '
+                        'failing check or a repository rule, not a wait. PR #%s and branch %s are left in place.'
+                     % (e.code, why, pr['number'], args.branch))
+            print('land: the merge is waiting on the "%s" check; polling up to 60s before one retry, no new commit' % name)
+            for _ in range(12):
+                time.sleep(5)
+                if not holding_check(api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok)
+                                     .get('check_runs', [])):
+                    break
+            try:
+                merge = merge_once(pr, title)
+                print('land: the "%s" check finished and the merge went through' % name)
+            except urllib.error.HTTPError as e3:
+                stop(5, 'the merge was refused again after waiting for the "%s" check (http %s). PR #%s and branch %s '
+                        'are left in place. The round is not re-applied for a wait: a correct round is not thrown away '
+                        'to solve one.' % (name, e3.code, pr['number'], args.branch))
+        elif verdict != 'retry':
             stop(5, 'the merge call failed (http %s): %s. PR #%s and branch %s are left in place. Re-apply the round '
                     'onto the new base, regenerate the module and land again - or pass --prep <command> and this script '
                     'does that once for you.' % (e.code, why, pr['number'], args.branch))
