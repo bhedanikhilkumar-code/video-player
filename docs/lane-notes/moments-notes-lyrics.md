@@ -317,3 +317,23 @@ Still open, measured and written down rather than guessed:
 - `stats.plays` has no date, so a play made on the dropped day stays in the count the per-play average divides by.
 - "Yesterday: 1 min · usual day 1 min (2 days)" was read with the earlier days at 45 s and 60 s, where the arithmetic says
   52 s and `fmtWatch` floors - so the figure is not the plain mean of what I seeded. Worth a round of its own.
+
+## Round 9936 - the hour and the play carry the day they happened on
+
+9934 and 9935 took a future day out of the days, the total and the per-video seconds, but `stats.hours` and `stats.plays` had
+no date either. Measured on the base that carries 9935, with a day four days ahead holding 1 hr at 9am and two plays: the
+totals line read "1 hr watched · 6 YouTube plays · 2 YouTube videos" - the hour already gone from the total, the two plays
+still counted, so the line itself said a play happened on a day the card does not count. The per-play average divided by 6
+where it should divide by 4, the when-you-watch summary and the peak hour were shaped by the 9am hour that has not happened,
+and video b's row read "1 hr 40 min · 4 plays" against a total of "1 hr".
+
+The fix gives the hour and the play the day the same way the seconds have it: `stats.hday[day][hour]` is written beside the
+hour bucket, and the play is recorded in `stats.vday[day][videoId]` beside that day's seconds. The one load-time drop takes
+the day's hours, its plays (in the total and in each row) and its seconds together, so the totals line, the per-play average,
+the hour chart and the rows all come from the same world. The two-tab save carries both maps the way it carries the days.
+
+Test: `tests/round9936-the-hour-and-the-play-carry-their-day.browser.cjs` seeds the same store with and without the future
+day and asserts the totals line, the per-play average, the hour summary, the peak hour and the rows all read the same in
+both. A store written before these rounds has no record of which day an hour or a play came from, and the drop does not
+guess one: the same stated price as round 9935, the per-video seconds are held to the card's total and the hours and plays
+of such a store are left as they are rather than split by a guess.
