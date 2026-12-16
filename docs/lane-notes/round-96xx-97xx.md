@@ -1474,3 +1474,22 @@ guard"), with the mutation verified in the file first. Green after restore, 13 c
 The general lesson is the day's rule again, from the other side: a claim is a pattern, and a change to the call shape is a
 change to every claim that names it. Round 9800 fixed a sentence and left a guard red without noticing, because I ran the
 audit and the sweep and not the ratchet next door.
+## Round 9808 - two translation rows nobody could read, and how many more there may be
+
+Worker 15 found that the queue's two "(20 items)" sentences had no call sites; the live sentences say 50. Confirmed here by
+grep over every bundle and index.html: each string appears exactly once, in the table, and nowhere else. Removed both rows
+(English, Hindi and Gujarati in one line each). Round 373's coverage still passes afterwards - 4899 literal keys, 12807 rows,
+down from 12809 - which is the proof the removal was safe: a row that anything still called would have failed it.
+
+Then the wider question Main asked: how many other rows are like this. A scan of every row key in the app files and
+index.html, counting how often the same quoted string appears anywhere in the sources, finds **225 rows that appear once -
+in the table and nowhere else**. Two samples checked by hand: "Endless" (a loop-mode label) and "days in a row" (a streak
+fragment) both appear only as rows.
+
+That count is a lead, not a work list, and the reason is the same pattern question as today's other rounds: a row can be
+reached without its literal appearing twice - a key built by concatenation, a label passed to T() through a variable, or a
+row whose call site writes the string with different quoting or escaping. So each of the 225 needs a person to look at what
+would call it, which is slow, and the fragments (" favourites, ", " playlists).") are the riskiest: they look dead and are
+exactly the shape a sentence assembles from.
+
+Nothing else removed this round. The two that went are the two that were proved.
