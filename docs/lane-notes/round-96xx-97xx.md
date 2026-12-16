@@ -1514,3 +1514,16 @@ inside. Coverage went from 4900 literal keys to 4904, which is the four sentence
 through a concatenation, requires a sentence for each of the four count combinations, and checks every one of those rows is
 real Hindi and real Gujarati rather than a copy of the English. Red before the patch with the exact fragment list, green
 after.
+## Round 9810 - two rows that were the same sentence without the instruction
+
+The queued-download family had four rows. Two of them are the sentence the app shows - "… came back and is waiting. Tap
+Start downloads." - and both are called, at app-2's restore and its status line. The other two are the same sentence with the
+instruction cut off, and each appears exactly once, in the table: no call site anywhere. Removed those two, kept the pair the
+app says.
+
+Coverage after: 4904 literal keys, 12805 rows, down from 12807 - and still green, which is the proof nothing called them.
+
+The wider list is unchanged in shape and this is the honest state of it: 223 rows appear only in the table. This round removed
+the two that were proved dead by a sibling that is called with the same text plus one clause; the rest still need a person to
+look at what would call them, and the fragment rows remain the riskiest because a sentence assembled from pieces makes its
+pieces look dead.

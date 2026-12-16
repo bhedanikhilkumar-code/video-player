@@ -185,10 +185,8 @@
     // said twice, and doubles "ફેરી" in Gujarati the same way. One row with the number in it now, so each
     // language puts the number where its own grammar wants it.
     "Retrying {n} failed downloads.": ["{n} \u0905\u0938\u092b\u0932 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092b\u093f\u0930 \u0938\u0947 \u0906\u091c\u093c\u092e\u093e\u090f \u091c\u093e \u0930\u0939\u0947 \u0939\u0948\u0902.", "{n} \u0aa8\u0abf\u0ab7\u0acd\u0aab\u0ab3 \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aab\u0ab0\u0ac0 \u0a85\u0a9c\u0aae\u0abe\u0ab5\u0abe\u0a88 \u0ab0\u0ab9\u0acd\u0aaf\u0abe \u0a9b\u0ac7."],
-   "1 queued download came back and is waiting.": ["1 कतार डाउनलोड वापस आ गया और इंतज़ार कर रहा है।", "1 કતાર ડાઉનલોડ પાછું આવ્યું અને રાહ જોઈ રહ્યું છે."],
    "1 queued download came back and is waiting. Tap Start downloads.": ["1 कतार डाउनलोड वापस आ गया और इंतज़ार कर रहा है। डाउनलोड शुरू करें दबाएँ।", "1 કતાર ડાઉનલોડ પાછું આવ્યું અને રાહ જોઈ રહ્યું છે. ડાઉનલોડ શરૂ કરો દબાવો."],
    "Start downloads": ["डाउनलोड शुरू करें", "ડાઉનલોડ શરૂ કરો"],
-   "{n} queued downloads came back and are waiting.": ["{n} कतार डाउनलोड वापस आ गए और इंतज़ार कर रहे हैं।", "{n} કતાર ડાઉનલોડ પાછાં આવ્યાં અને રાહ જોઈ રહ્યાં છે."],
    "{n} queued downloads came back and are waiting. Tap Start downloads.": ["{n} कतार डाउनलोड वापस आ गए और इंतज़ार कर रहे हैं। डाउनलोड शुरू करें दबाएँ।", "{n} કતાર ડાઉનલોડ પાછાં આવ્યાં અને રાહ જોઈ રહ્યાં છે. ડાઉનલોડ શરૂ કરો દબાવો."],
     "Jump to start or end": ["शुरुआत या अंत पर जाएं", "શરૂઆત કે અંતે જાઓ"],
     "Watch from ": ["यहाँ से देखें ", "અહીંથી જુઓ "],
