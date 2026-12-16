@@ -388,6 +388,27 @@ The one trap worth writing down from this round: the snapshot has to be taken BE
 version of the patch snapshotted after the `splice`, so the rollback faithfully restored the removal, and the test said
 so on the first run.
 
+## Round 10003 - Shuffle play announced a queue the device refused
+
+Shuffle play replaces the queue, then says "Playing in shuffled order: <name> - N videos." and starts playing. It read
+the save for its Undo but not for its sentence or its play, so with the device refusing every library write the card
+claimed to be playing a shuffled queue that saveLib had already put back (round 8773), and it started playing from the
+rolled-back queue. Measured on the base: the card's line read "Playing in shuffled order: "Study" - 3 videos." over a
+store that still held an empty queue.
+
+All three - the sentence, the Undo and the play - read the save now. Nothing new is said on a refusal: saveLib answers a
+refused library write with one failing toast (round 9445, "Could not save: browser storage is full or blocked..."), and
+the card's own line simply stops claiming. That is the shape this card should keep: the store that refused speaks, and
+the chip does not.
+
+Test: `tests/round10003-shuffle-play-does-not-claim-a-queue-the-device-refused.browser.cjs` - red on the base at the
+sentence, red again with the one new condition taken off, and the same chip still speaks and really fills the queue once
+the writer is restored.
+
+Trap for the next person, and it cost a run here: the assertion first looked for the refusal sentence on the card's
+`#plMsg`, and it is not there - a refused *library* write is answered by a toast, while the playlist store's own
+refusals use `#plMsg` through `plSay`. Check which store refused before deciding where the sentence should be.
+
 ## Traps for the next person
 
 - `savePlaylists()` returns the verdict and there is no second net any more (round 9827 removed the one-shot swallow).

@@ -17270,10 +17270,14 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
         lib.queue = plShuffled(pl.items); qPos = -1; resetShuffle();
         var okLib7443_1 = saveLib(); renderLib(); showLibErr(""); plHookPlay246(pl);
-        plSay(T("Playing in shuffled order:") + " \"" + pl.name + "\" - " + pl.items.length + " " + (pl.items.length === 1 ? T("video") : T("videos")) + ".");
+        // Round 10003 (playlists lane): the sentence, the play and the scroll all ran whatever the save answered.
+        // saveLib() puts every list back to what the store holds when the write is refused (round 8773) and says one
+        // sentence for it, so this chip was announcing a shuffled queue the device had refused and then playing from
+        // the queue the rollback had left behind. It reads the save first, like the undo beside it already did.
+        if (okLib7443_1 !== false) plSay(T("Playing in shuffled order:") + " \"" + pl.name + "\" - " + pl.items.length + " " + (pl.items.length === 1 ? T("video") : T("videos")) + ".");
         if (okLib7443_1 !== false) toastUndo(T("Queue replaced with the shuffled playlist"), function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
-        playQueueAt(0);
-        if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
+        if (okLib7443_1 !== false) playQueueAt(0);
+        if (okLib7443_1 !== false && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       });
       btn(T("Play unwatched"), "", function () {
         if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
