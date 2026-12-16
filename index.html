@@ -10426,7 +10426,8 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
       try { var p = screen.orientation.lock("landscape"); if (p && p.catch) p.catch(function () {}); } catch (e) {}
     }, 80);
   }
-  fsBtn.addEventListener("click", lockNow);
+  // Round 9857 (lane 13): the chip's own listener went with 9854 - both it and the full-screen change fired on the
+  // same entry, so the link asked for landscape twice for one full screen. The change alone covers every route.
   // Round 9854 (lane 13): the rule hung off the link's own chip, so a file opened here went full screen and stayed
   // portrait although the chip says entering full screen turns the video landscape. It runs on the full-screen
   // change itself, which every route goes through - the link chip, the file's chip, the F key, a double-click.
