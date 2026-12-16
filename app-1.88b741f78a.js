@@ -17378,8 +17378,11 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         nv = String(nv).replace(/\s+/g, " ").trim().slice(0, 80);
         if (nv === cur) return;
         if (nv) pl.note = nv; else delete pl.note;
-        savePlaylists(); renderPlaylists();
-        plSay(nv ? T("Note saved.") : T("Note removed."));
+        // Round 9825 (playlists lane): this chip saved and then said it had, without reading the save. The claim only
+        // stayed off the card because savePlaylists leaves a one-shot flag that swallows the very next plSay - a
+        // promise kept by a neighbour's accident. It reads its own save now, like every chip that rewrites a playlist.
+        var okPl9825a = savePlaylists(); renderPlaylists();
+        if (okPl9825a !== false) plSay(nv ? T("Note saved.") : T("Note removed."));
       });
       btn(T("Update"), "", async function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -17402,7 +17405,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // five of the queue's ten said only "5 videos added". The rows left out are counted and named.
         var n = 0, full7352 = 0; lib.queue.forEach(function (x) { if (findIn(pl.items, x.id) >= 0) return; if (pl.items.length >= 50) { full7352++; return; } pl.items.push({ id: x.id, title: x.title || "" }); n++; });
         if (!n) { plSay(T("Nothing new to add. The queue is empty, or those videos are already in this playlist, or it is full at 50.")); return; }
-        savePlaylists(); renderPlaylists(); plSay(T("Added from the queue to") + " \"" + pl.name + "\": " + window.__vpCountLine("1 video added.", "{n} videos added.", n, { n: n }) + (full7352 ? " " + full7352 + " " + T("left out - a playlist holds 50 videos.") : ""));
+        var okPl9825b = savePlaylists(); renderPlaylists(); if (okPl9825b !== false) plSay(T("Added from the queue to") + " \"" + pl.name + "\": " + window.__vpCountLine("1 video added.", "{n} videos added.", n, { n: n }) + (full7352 ? " " + full7352 + " " + T("left out - a playlist holds 50 videos.") : ""));
       });
       btn(T("Remove watched"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -17526,11 +17529,14 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         known = known.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { return dir * (lenOf(a.x) - lenOf(b.x)) || a.i - b.i; }).map(function (o) { return o.x; });
         pl.items = known.concat(unknown);
         window.__plLenDir[pl.name] = -dir;
-        savePlaylists(); renderPlaylists();
+        // Round 9825 (playlists lane): the save was never read here, so a refused write still put an Undo toast on
+        // screen for a sort nothing had written - the one chip in this card whose claim outran the store, because the
+        // shared swallow only covers plSay and not the toast.
+        var okPl9825c = savePlaylists(); renderPlaylists();
         var said = T(dir === 1 ? "Playlist sorted, shortest first:" : "Playlist sorted, longest first:") + " \"" + pl.name + "\".";
         if (unknown.length) said += " " + (unknown.length === 1 ? T("1 video with unknown length stayed at the end") : unknown.length + " " + T("videos with unknown length stayed at the end"));
-        plSay(said);
-        toastUndo(T(dir === 1 ? "Playlist sorted, shortest first:" : "Playlist sorted, longest first:") + " " + pl.name, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
+        if (okPl9825c !== false) plSay(said);
+        if (okPl9825c !== false) toastUndo(T(dir === 1 ? "Playlist sorted, shortest first:" : "Playlist sorted, longest first:") + " " + pl.name, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
       });
       btn(T("Sort A-Z"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -17565,7 +17571,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // at the app volume instead of the one the original was set to.
         if (typeof pl.vol === "number" && [25, 50, 75, 100].indexOf(pl.vol) >= 0) dup247.vol = pl.vol;
         playlists.splice(idx + 1, 0, dup247);
-        savePlaylists(); renderPlaylists(); plSay(T("Duplicated as") + " \"" + nm.slice(0, 40) + "\".");
+        var okPl9825d = savePlaylists(); renderPlaylists(); if (okPl9825d !== false) plSay(T("Duplicated as") + " \"" + nm.slice(0, 40) + "\".");
       });
       btn(T("To top"), "", function () {
         // Round 242 fix 3 (corrected): pinned playlists always display first (plDisplayOrder's
@@ -17594,7 +17600,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var raw9822 = String((await vpAsk(T("New name for this playlist"), pl.name)) || "");
         var nv = cleanName(raw9822); if (!nv || nv === pl.name) return;
         var f = plFind(nv); if (f >= 0 && f !== idx) { plSay(T("You already have a playlist named") + " \"" + nv + "\"."); return; }
-        var oldNm247 = pl.name; pl.name = nv; if (window.__vpPlanRename) window.__vpPlanRename(oldNm247, nv); savePlaylists(); renderPlaylists(); plSay(T("Renamed.") + (raw9822.replace(/\s+/g, " ").trim().length > 40 ? " \u00b7 " + T("the name was cut to 40 characters") : ""));
+        var oldNm247 = pl.name; pl.name = nv; if (window.__vpPlanRename) window.__vpPlanRename(oldNm247, nv); var okPl9825e = savePlaylists(); renderPlaylists(); if (okPl9825e !== false) plSay(T("Renamed.") + (raw9822.replace(/\s+/g, " ").trim().length > 40 ? " \u00b7 " + T("the name was cut to 40 characters") : ""));
       });
       btn(T("Make a copy"), "", function () {
         var base = pl.name.replace(/\s*\(\d+\)\s*$/, ""), nm = base + " (2)", nn = 2;

@@ -160,8 +160,65 @@ sort) - which is the never-persisted claim, measured rather than assumed.
 Test: `tests/round9824-a-locked-playlist-cannot-be-resorted.browser.cjs` - green now. Witnesses: round9823,
 round9822, round9821, `scripts/ci-static.test.cjs` 125/125.
 
+## Round 9825 - every chip that writes a playlist, checked against the four things the sort chip lacked
+
+Round 9824 fixed one chip (Sort by most played) that saved the library instead of the playlist, repainted nothing, read
+nothing before it claimed, and ignored the lock. This round asked the same four questions of every other chip in the
+card on bbf90d76: does it save the playlist, does it repaint the card, does it read the save before it claims anything,
+does it refuse on a locked playlist.
+
+Chips that only read the card and write something else - Play, Shuffle play, Play unwatched, All watched, Mark
+unwatched, Add to queue, Queue playlist unwatched, Queue playlist top rated, To Watch later, Compare, Export, Copy list,
+Save as text file, Save as .m3u - have none of the four to answer.
+
+| chip | saves the playlist | repaints the card | reads the save | refuses when locked |
+| --- | --- | --- | --- | --- |
+| Sort by most played | yes (9824) | yes (9824) | yes (9824) | yes (9824) |
+| Update | yes | yes | yes | yes |
+| Add queue | yes | yes | **no - fixed here** | yes |
+| Remove watched | yes | yes | yes | yes |
+| Remove duplicates | yes | yes | yes | yes |
+| Reverse order | yes | yes | yes | yes |
+| Shuffle order | yes | yes | yes | yes |
+| Merge into | yes | yes | yes | yes (the target's) |
+| Split | yes | yes | yes | yes |
+| Keep first | yes | yes | yes | yes |
+| By length | yes | yes | **no - fixed here** | yes |
+| Sort A-Z | yes | yes | yes | yes |
+| By rating | yes | yes | yes | yes |
+| Rename | yes | yes | **no - fixed here** | yes |
+| Duplicate | yes | yes | **no - fixed here** | n/a - it makes a new playlist, the source's lock does not apply |
+| Make a copy | yes | yes | yes | n/a |
+| To top | yes | yes | yes | n/a - reorders the list of playlists, not a list's contents |
+| Note | yes | yes | **no - fixed here** | n/a - the lock names Rename, Delete and removing videos |
+| Pin | yes | yes | yes | n/a |
+| Lock | yes | yes | yes | n/a - it is the lock |
+| Delete | yes | yes | yes | yes |
+| Save queue as Music | yes | yes | yes | n/a |
+
+Four of the five that did not read their save were covered by accident: `savePlaylists` leaves `plFail7345` set when it
+fails, and `plSay` swallows the very next sentence, so the claim never reached the card - a promise kept by the
+neighbour's flag, and gone the moment anything between the save and the claim says something. The fifth, By length,
+was not covered at all: its sentence went through that same swallow but its `toastUndo` did not, so a refused write put
+"Playlist sorted, shortest first: Study" with an Undo on screen for a sort the store had refused.
+
+Measured on the base with the device refusing every write to `vp-playlists.v1`: pressing By length left the store at
+Long one, Short one and put up that toast. After the fix all five chips read their own save: the card says "Could not
+save: browser storage is full or blocked...", no chip claims anything, and no toast offers Undo. With the writer put
+back, the same By length press says what it did and the store reads Short one, Long one (then the queue row with no
+known length at the end).
+
+Three mutations, each run as its own measurement: removing the four new gates *and* the swallow goes red at "a refused
+add is not announced"; removing only By length's toast gate goes red at the toast; removing only the swallow, with all
+five gates left in place, stays green - so the fix no longer depends on the neighbour's flag.
+
+Test: `tests/round9825-a-refused-save-is-not-announced-by-a-chip.browser.cjs`.
+
 ## Traps for the next person
 
+- `savePlaylists` sets `plFail7345` on failure and `plSay` swallows exactly one sentence after it, so a chip that
+  saves and then claims without reading the save can look guarded while it is only borrowing a neighbour's flag. Read
+  the save (`var ok = savePlaylists(); ... if (ok !== false)`) and let the swallow be a second net, not the only one.
 - `plv-row` is a `div`, not an `li`, and the numbers are storage positions, not visible positions. Asserting the
   visible order means filtering `.plv-row` by `style.display`.
 - The `▲`/`▼` buttons are `arrows[0]` and `arrows[1]` of `.plv-acts`; `✕` is `arrows[2]`.
