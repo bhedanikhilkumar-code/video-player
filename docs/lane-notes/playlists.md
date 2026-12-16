@@ -240,11 +240,37 @@ Checked in the same sweep and correct already, named so nobody re-checks them:
 Test: `tests/round9826-the-queue-count-at-one-in-every-language.browser.cjs` - red on the base at Hindi one, and red
 again at Gujarati one when only the Gujarati singular is reverted to the plural, so both halves are load-bearing.
 
+## Round 9827 - the one-shot swallow is gone; the save's verdict is the only thing a chip can go by
+
+`savePlaylists()` used to leave `plFail7345` set when it failed, and `plSay` swallowed exactly one sentence after it.
+That made four of round 9825's five chips look guarded when they were only borrowing a neighbour's flag - and the flag
+ate whatever sentence came next, which is not always the claim it was meant to swallow. Measured on the base: with the
+device refusing every playlist write, pressing Delete (which reads the save and correctly says nothing) left the flag
+standing, and the very next tap - Sort A-Z on a one-video playlist - was eaten, so the card still showed "Could not
+save..." where the refusal "A playlist needs at least two videos to sort." belonged. The person taps a chip and nothing
+answers.
+
+The flag is gone. `savePlaylists()` returns the verdict (it always did), `plSay` always speaks, and the chips that had
+been leaning on the flag read it themselves: Pin, Lock, the speed, volume, quality and Group chips, Save queue as Music,
+the .m3u import, the .json import, and Add to playlist. Round 9825's five keep their own checks and do not fall back on
+anything shared.
+
+Correction to the round 9825 table above: Pin and Lock were marked "reads the save: yes". They did not - they saved and
+then claimed, and only the swallow kept them quiet. The audit's window looked for `=== false` anywhere in a handler, and
+both handlers carry it in their toast line, so the check passed on the wrong line. They are fixed here. A property check
+has to look at the statement that claims, not at the handler.
+
+Measured after the fix: the same two taps give "A playlist needs at least two videos to sort."; a refused Pin and a
+refused Lock claim nothing; with the writer put back, the pin speaks and the store really holds it. Mutation: taking the
+Pin gate back off goes red at "a refused pin is not announced", so the new gates are load-bearing.
+
+Test: `tests/round9827-a-refusal-after-a-failed-save-is-heard.browser.cjs`.
+
 ## Traps for the next person
 
-- `savePlaylists` sets `plFail7345` on failure and `plSay` swallows exactly one sentence after it, so a chip that
-  saves and then claims without reading the save can look guarded while it is only borrowing a neighbour's flag. Read
-  the save (`var ok = savePlaylists(); ... if (ok !== false)`) and let the swallow be a second net, not the only one.
+- `savePlaylists()` returns the verdict and there is no second net any more (round 9827 removed the one-shot swallow).
+  A chip that saves and then claims without reading the save now says a false thing, immediately and visibly: read it
+  (`var ok = savePlaylists(); ... if (ok !== false) plSay(...)`).
 - `plv-row` is a `div`, not an `li`, and the numbers are storage positions, not visible positions. Asserting the
   visible order means filtering `.plv-row` by `style.display`.
 - The `▲`/`▼` buttons are `arrows[0]` and `arrows[1]` of `.plv-acts`; `✕` is `arrows[2]`.
