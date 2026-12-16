@@ -619,3 +619,28 @@ proof that the guard can fail. The mutation was reverted byte-identically.
 What this round did not find, said plainly: no store in this app reads as empty when it is damaged at load. If a damage path
 exists that only runs on a save (another tab truncating the store mid-session), that is the case this test does not cover and
 the note says so rather than implying the whole reason is closed.
+
+## Round 10057 - a library that promises every video names the cut at forty
+
+Four more cards say "Every video with ... on this device" and draw at most forty rows: Saved lyrics (vp-lyrics.v1), Voice
+notes library (vp-vnotes.v1), Notes library (vp-notes.v1) and Photo notes library (vp-vphotos.v1). Measured on the base
+with forty-five entries in each store, every one drew forty rows and said nothing about the other five, so the sentence
+that promises every video was false by five on four cards at once, and the only way to find out was to count rows.
+Round 10055 fixed exactly this on the moments card alone; the promise was never a moments problem, it is a sentence five
+library cards share.
+
+The rule is one function now, `vpCapLine10057(shown, total, key)`, defined with its five sentences above the first card
+that asks for it, and all five library cards call it - the moments card included, so the sentence round 10055 wrote lives
+with the rule instead of inside one card. A list that fits still says nothing about a cap.
+
+Test: `tests/round10057-a-library-that-cuts-at-forty-says-so.browser.cjs` seeds five entries in each of the four stores
+and asserts that no card mentions a cut, then forty-five and asserts each card says "Showing 40 of 45". Red on the base
+at "the saved words list cut at forty says so", and the probe on the base printed all four at forty rows with no line;
+green with the fix; the helper's condition mutated to false (`total > shown` -> `false`) goes red again, and the bundle
+was restored byte-identically (sha256 fe00abf5165a7233b3ece69f8080ac4b7e342ca9c35ae81325d1393301ed2120). Round 10055's
+own test still passes, so the refactor kept its words, and the translation-rows test reads 11804 rows with no mixed
+script.
+
+Where the seam stands: empty (the default sentence), filter (the library choosers, and 10054's two playlist chips),
+damaged (10056, eleven stores measured at load) and cap (10055's moments card, and the other four library cards here).
+Cap surfaces outside these five stores were not measured and are not claimed.
