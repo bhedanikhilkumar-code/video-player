@@ -1134,3 +1134,26 @@ The sweep pass so far, twelve candidates at a time: 48 of 56 reviewed, 2 real (9
 with a reason in each case - a fixed cap ("50 videos"), a label with a count beside it ("Notes included: 3."), or a guard on
 the line above (`streak > 1`, `top.n > 1`, `yN >= 2`, `g.order.length > 1`, and the seek step's fixed 5/10/15/30). Eight
 left.
+
+## Round 9788 - the shortcut sheet and the handlers, checked against each other
+
+Main's two directions: a documented shortcut that nothing handles is a promise the app does not keep, and a handled key the
+sheet does not name is a feature nobody can find. Neither direction had ever been measured - the sheet was fixed by hand in
+rounds 6105 and 9516, one broken promise at a time.
+
+`round9788-shortcut-sheet-matches-the-handler` reads the key caps inside `#scBox` and every comparison the handlers make
+against the key variable, and asserts both lists empty. 84 documented keys, 161 compared. Both are empty on main.
+
+Four things the measurement had to get right, each found by the test failing on itself rather than on the app:
+- HTML entities: the sheet writes `&lt;`, `&gt;`, `&amp;` and `&quot;` for the `<`, `>`, `&` and `"` keys;
+- escaped quotes: `k === "\""` is a comparison like any other, and a regex that stops at the first quote does not see it;
+- modifier combinations: `Ctrl + Shift + Z` is handled if its key is compared somewhere and the modifier is used somewhere,
+  which is how the sheet's three Ctrl rows and Alt+Z check out;
+- a comma is a KEY here ("<b>,</b> / <b>.</b> with a link open"), so splitting a cap on the comma silently dropped it - the
+  test failed with `,` handled but undocumented until the split was on "/" and " or " only.
+
+Proved red both ways: removing the sheet row that documents `"` makes it report `"` as handled but undocumented, and the
+allowlist is written down in the header (the `0 - 9` range, the `Next end` button the sheet itself says has no key, and the
+Enter/Tab/Delete/Backspace typing guards).
+
+No app change: the sheet and the handlers agree today. The round is the measurement, so it does not count.
