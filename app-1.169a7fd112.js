@@ -5527,7 +5527,10 @@
     });
     if (!movedQ.length && !newIds.length) { toast(T("That video is already playing.")); return; }
     var add = newIds.slice(0, Math.max(0, room0));
-    if (!add.length && !movedQ.length) { showLibErr(T("The queue holds up to 50 videos. Extra links were skipped.")); return; }
+    // Round 9415: with the queue at 50 and nothing to move, this said "Extra links were skipped" - but nothing had
+    // been added at all, so "extra" described a batch that never partly landed. It names the count that could not go
+    // in instead, in the words the rest of the queue now uses.
+    if (!add.length && !movedQ.length) { showLibErr(queueLeftOut9414(newIds.length)); return; }
     // Round 3273 fix: with the playing row removed (qAfter remembering the row that
     // took its place), a moved row spliced out above the pointer never shifted it,
     // and the videos inserted at the very top instead of the remembered spot - so a
