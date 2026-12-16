@@ -24,7 +24,17 @@ const path = require('node:path');
 
 const file = process.env.VP_T_SCAN_FILE || null;
 const src = file ? fs.readFileSync(file, 'utf8') : require('./page-source.cjs')();
-const lineOf = (i) => src.slice(0, i).split('\n').length;
+// Round 8822 (w6): this used to be src.slice(0, i).split('\n').length, called once per table entry - each call
+// copied up to the whole 11 MB page and split it, so the guard took 23 seconds and was skipped by name on every
+// bundle landing. One pass over the source builds the line starts and a binary search answers each call; the
+// numbers are the same numbers.
+const LINE_STARTS = [0];
+for (let i = 0; i < src.length; i++) if (src.charCodeAt(i) === 10) LINE_STARTS.push(i + 1);
+const lineOf = (i) => {
+  let lo = 0, hi = LINE_STARTS.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (LINE_STARTS[mid] <= i) lo = mid; else hi = mid - 1; }
+  return lo + 1;
+};
 
 const RULES = [
   {
