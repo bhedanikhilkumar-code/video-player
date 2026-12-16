@@ -46,6 +46,31 @@ for(const w of [390,320]){
   assert.equal(r.namelessCount,0,'every visible control in the panel has a name at '+w+'px ('+JSON.stringify(r.nameless)+')');
   console.log('  '+w+'px: '+r.controls+' visible controls, '+r.floorCount+' under 24px, '+r.namelessCount+' unnamed');
 }
+// The plants. Each one has to make this file's own sweep report the defect, or the floors below prove nothing. Round
+// 8468's audit found this guard could be made to fail - a 20px #fsBtn was caught as "fsBtn 124.0x21.0" - but only by a
+// note nobody can re-run, so the input that breaks it now lives here, next to the assertion it protects.
+await p.setViewportSize({width:390,height:844});
+await p.waitForTimeout(600);
+const plantFloorBox=await p.evaluate(()=>{const st=document.createElement('style');st.id='r8458PlantFloor';
+  st.textContent='#fsBtn{height:20px!important;min-height:0!important}';document.head.appendChild(st);
+  const b=document.getElementById('fsBtn').getBoundingClientRect();return {w:+b.width.toFixed(1),h:+b.height.toFixed(1)};});
+const plantedFloor=await sweep(390);
+await p.evaluate(()=>{const st=document.getElementById('r8458PlantFloor');if(st)st.remove();});
+assert.ok(plantFloorBox.h<24,'the floor plant did not land: #fsBtn still measures '+plantFloorBox.h+'px tall');
+assert.ok(plantedFloor.floorCount>=1&&plantedFloor.floor.some(s=>/^fsBtn/.test(s)),
+  'the sweep has to report a control under the floor: '+JSON.stringify(plantedFloor.floor));
+console.log('  plant floor: #fsBtn planted at '+plantFloorBox.w+'x'+plantFloorBox.h+', the sweep reports '+plantedFloor.floorCount+' under 24px');
+const plantNames=await p.evaluate(()=>{const b=document.getElementById('fsBtn');b.dataset.r8458Text=b.textContent;
+  b.dataset.r8458Label=b.getAttribute('aria-label')||'';b.dataset.r8458Title=b.getAttribute('title')||'';
+  b.textContent='';b.removeAttribute('aria-label');b.removeAttribute('title');return b.textContent===''&&!b.getAttribute('aria-label');});
+const plantedNames=await sweep(390);
+await p.evaluate(()=>{const b=document.getElementById('fsBtn');b.textContent=b.dataset.r8458Text||'';
+  if(b.dataset.r8458Label)b.setAttribute('aria-label',b.dataset.r8458Label);
+  if(b.dataset.r8458Title)b.setAttribute('title',b.dataset.r8458Title);
+  delete b.dataset.r8458Text;delete b.dataset.r8458Label;delete b.dataset.r8458Title;});
+assert.ok(plantNames,'the name plant did not land: #fsBtn still carries text or a label');
+assert.ok(plantedNames.namelessCount>=1,'the name sweep has to report a control with no name: '+JSON.stringify(plantedNames));
+console.log('  plant names: the sweep reports '+plantedNames.namelessCount+' unnamed ('+JSON.stringify(plantedNames.nameless)+')');
 await p.setViewportSize({width:390,height:844});
 // the panel repaints on a resize, so the walk starts only after the layout settles; focus is placed by
 // pressing Tab from the document start until the panel is reached, because a span with role=button is
@@ -68,6 +93,28 @@ assert.ok(inPanel.length>=40,'the keyboard walk stays in the panel ('+inPanel.le
 const blind=inPanel.filter(s=>!s.vis);
 assert.equal(blind.length,0,'every keyboard stop in the panel shows a focus ring ('+blind.map(s=>s.id).join(', ')+')');
 console.log('  keyboard: '+presses+' Tab presses, '+inPanel.length+' stops inside the panel, '+blind.length+' without a ring');
+// The ring plant reads the walk's own predicate, the one expression that decides whether a stop counts as ringed, rather
+// than walking 240 more times. It runs after the walk, and the control it plants on is the walk's own first stop, taken
+// from what the walk recorded, so the mutation is on a path this test really drives. The first version named #fsBtn and
+// the assertion below caught it: #fsBtn is in the panel and in the floor sweep but is not one of the walk's stops, so a
+// mutation there would have proved nothing about this guard.
+const RING_PLANT_ID = inPanel[0].id;
+const cdpRing=await p.context().newCDPSession(p);
+await cdpRing.send('DOM.enable');await cdpRing.send('CSS.enable');
+const docRing=await cdpRing.send('DOM.getDocument');
+const ringNode=await cdpRing.send('DOM.querySelector',{nodeId:docRing.root.nodeId,selector:'#'+RING_PLANT_ID});
+await p.evaluate(()=>{const st=document.createElement('style');st.id='r8458PlantRing';
+  st.textContent='#controls :focus-visible{outline:none!important;box-shadow:none!important}';document.head.appendChild(st);});
+await cdpRing.send('CSS.forcePseudoState',{nodeId:ringNode.nodeId,forcedPseudoClasses:['focus-visible']});
+await p.evaluate((id)=>document.getElementById(id).focus(),RING_PLANT_ID);
+await p.waitForTimeout(200);
+const plantedRing=await p.evaluate(()=>{const e=document.activeElement,st=getComputedStyle(e),ow=parseFloat(st.outlineWidth)||0;
+  return {id:e.id,vis:(st.outlineStyle!=='none'&&ow>0)||(st.boxShadow&&st.boxShadow!=='none')};});
+await cdpRing.send('CSS.forcePseudoState',{nodeId:ringNode.nodeId,forcedPseudoClasses:[]});
+await p.evaluate(()=>{const st=document.getElementById('r8458PlantRing');if(st)st.remove();});
+assert.equal(plantedRing.id,RING_PLANT_ID,'the ring plant did not land: the focused element is '+plantedRing.id);
+assert.equal(plantedRing.vis,false,'the ring plant did not land: #'+RING_PLANT_ID+' still reads as ringed under the kill rule');
+console.log('  plant ring: with the ring killed the same predicate reads #'+RING_PLANT_ID+' (the walk stop it plants on) as unringed');
 assert.deepEqual(errors,[]);
 console.log('PASS the mounted control panel: no control under 24px, none unnamed, every Tab stop shows a ring');
 });
