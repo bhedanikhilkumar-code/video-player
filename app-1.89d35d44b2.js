@@ -36653,7 +36653,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           vpChans.push({ n: name, u: url }); added++;
         });
         if (!rows) { toast(T("That file could not be read as a subscriptions list.")); return; }
-        if (!added) { window.toastFail9064(T("No new channels in that file.")); return; }
+        // Round 9835 (worker 11): with the list at its 30-channel cap every new row was skipped, added stayed 0, and
+        // this said "No new channels in that file." - false, the file held new channels and they did not fit. The
+        // sentence for the cap already existed but was only appended to the success note, so the path that needs it
+        // most never said it.
+        if (!added) { window.toastFail9064(skipped ? T("Some did not fit - saved channels stop at 30.") : T("No new channels in that file.")); return; }
         vpChansSave(); chanRowRender(); chanStarRender();
         toastUndo(T("Channels imported: {n}").replace("{n}", added) + (skipped ? " " + T("Some did not fit - saved channels stop at 30.") : ""),
           function () { vpChans.splice(0, vpChans.length); before.forEach(function (c) { vpChans.push(c); }); vpChansSave(); chanRowRender(); chanStarRender(); },
