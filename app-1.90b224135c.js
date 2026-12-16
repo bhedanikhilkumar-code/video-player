@@ -20060,6 +20060,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     saverData.addEventListener("change", function () {
       prefs.dataSaver = saverData.checked; savePrefs();
       if (prefs.dataSaver && iframe && ready) { dsAppliedFor = curId; send("setPlaybackQuality", ["large"]); markActive(qualityChips, "large"); }
+      // Round 10023 (worker 11): the Channel quality chip promises the channel's quality "applies by itself when one of
+      // its videos plays. Data saver still wins while it is on". Turning the saver off is the moment that promise comes
+      // due, so ask again for the video playing now instead of leaving the channel's quality waiting for the next one.
+      else if (!prefs.dataSaver && curId) { chQualAppliedId = null; chQualApply(curId); }
       saverRerender();
       toast(prefs.dataSaver ? T("Data saver on") : T("Data saver off"));
     });
