@@ -2629,3 +2629,34 @@ States the page has no rule for, recorded rather than fixed:
   measured: the dark scheme reaches the page background, so the two rules are the parts CSS owns.
 
 Guard: `tests/round9950-every-media-query-applies-in-its-state.browser.cjs`.
+
+## Round 9970 - viewport units and text scaling
+
+The page is built on rem: 468 rem lengths against a handful of px ones, and it never overrides the root font size. So a
+reader who sets their browser font to 20px gets a page 25% larger, and 24px gives 50%. That state had never been
+measured. It is now, on the home screen and in the finder, at 16, 20 and 24px, and on a 320px-wide phone at 20px:
+
+- the root font size really is the one that was set (asserted first, so a run that fails to change the browser font fails
+  instead of quietly measuring 16px)
+- no visible text is clipped by a box that did not grow, and none is truncated
+- the page never scrolls sideways
+- chips grow with their text (44px at 16px root, 51px and 83px for the two that carry more words at 24px root)
+- the finder list shortens but never strands rows: the last row is reachable by the list's own scroll at every root
+
+Viewport units are the part a headless browser cannot measure: with no browser chrome, vh, svh and dvh all resolve to the
+same height, so the difference between them is invisible here and the choice between them has to be asserted from the
+source. The page has 33 dvh declarations against 17 vh ones, so dvh is the convention and the vh ones are leftovers. Three
+of them are in this lane's surfaces and are now dvh:
+
+- `.vp-pal-list{max-height:46dvh}` - the finder's list cap
+- `#vpPal[open]{padding:12dvh 16px 16px}` - the finder's top offset
+- `.sc-help-card{max-height:80dvh}` - the shortcut sheet's card cap
+
+On a phone the URL bar makes vh the large viewport, so a sheet capped in vh is taller than the area a person can see, and
+its bottom sits under the bar. Left alone and reported instead, because they belong to other lanes: `.pl-pop` 70vh,
+`.pl-more-menu` min(70vh,480px), `.lp-video` 60vh and its gallery siblings at 48 and 70vh, the car mode's 30vh and
+clamp(96px,30vh,140px), and one `body{height:100vh}` in a stage stylesheet. The two `100vh` fullscreen rules in landscape
+are correct as they are: a fullscreen element should fill the layout viewport.
+
+Guard: `tests/round9970-text-scaling-holds-at-20-and-24px.browser.cjs`. It sets the browser's own font size through the
+protocol rather than overriding a stylesheet, so it measures the setting a person actually changes.
