@@ -3023,3 +3023,26 @@ low-end notice in the box (2 skipped, plural), both green.
 
 The lesson is the round: a guard that has only ever run under one condition is not known to hold under the other, and the
 cheapest way to find that out is to run the lane's tests on main rather than only the test the round touches.
+
+## Round 9998 - which pointer state each of this lane's guards asserts
+
+The desk's 8572 found that the stylesheet hides sizing behind `(pointer: coarse)`, so a mouse-driven harness measures the
+mouse branch. The coarse-only rules that actually change size are two: `.q-mv` and `.q-grip` at 40-44px under
+`(hover:none) and (pointer:coarse)`, and `#actCalCard .ac-d` at `min-height:44px` under `(pointer:coarse)`. Three more
+coarse rules also carry a `(max-width:520px)` or `(max-width:700px)` branch - `details>summary`, the sliders' padding and
+`#secAllBtn` - so a 390-wide run already enters those through the width.
+
+Audited this lane's eleven guards for size, tap-target, hover, drag and long-press assertions:
+
+- `round9970-text-scaling-holds-at-20-and-24px` is the only one that asserts layout. It now runs six cases - four with a
+  mouse pointer (16, 20 and 24px root at 390 wide, and 20px at 320) and two with a touch pointer (20 and 24px at 390) - and
+  each case asserts the pointer emulation matched before it measures anything, so a run that fails to emulate fails instead
+  of quietly measuring the mouse branch again.
+- the other ten assert presence, state, opacity, counts or text: `round9982` reads opacity and cursor, `round9984` counts
+  disabled elements, `round9985`, `round9987` and `round9990` use `height > 1` only as a visibility test, and `round9991`,
+  `round9992`, `round9993` and `round9996` assert text, order and keys. None of them depends on the pointer state.
+- `round9950` was already pointer-aware by design: it emulates coarse and fine and asserts both matched.
+
+Measured across the two pointer states at 390 wide, the chips are the same size - 44/46/44/44/44/44/44/73 at 20px root and
+44/51/44/44/44/44/44/83 at 24px - because the coarse-only rules land on the queue's move buttons and the activity calendar
+rather than on chips. That is worth knowing before anyone reads a chip measurement in this harness as a phone measurement.
