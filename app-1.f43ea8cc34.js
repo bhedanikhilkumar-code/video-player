@@ -12305,6 +12305,9 @@
     fsExitBtn.setAttribute("aria-pressed", String(prefs.fsExitEnd));
     fsExitBtn.textContent = T(prefs.fsExitEnd ? "Exit at end: on" : "Exit at end: off");
   }
+  // Round 9853 (lane 13): the local player has its own end handler, and "Exit at end" only ever asked the link
+  // player. The setting is published here so a file opened on this page gets the same rule as a link.
+  window.__vpFsExitAtEnd9853 = function () { return prefs.fsExitEnd === true; };
   if (fsExitBtn) fsExitBtn.addEventListener("click", function () {
     prefs.fsExitEnd = !prefs.fsExitEnd; savePrefs(); renderFsExit();
     toast(prefs.fsExitEnd ? T("Exit at end on - full screen closes by itself when the video finishes.") : T("Exit at end off."));
