@@ -1157,3 +1157,48 @@ allowlist is written down in the header (the `0 - 9` range, the `Next end` butto
 Enter/Tab/Delete/Backspace typing guards).
 
 No app change: the sheet and the handlers agree today. The round is the measurement, so it does not count.
+
+## Round 9789 - the two pastes that said nothing
+
+The sheet's Ctrl+V row promises "paste a video link anywhere on the page". The page-level paste handler returned early twice
+and both returns were silent: a pasted link the player cannot use (it plays YouTube only - `parseVideoId` takes
+youtube.com, youtu.be and youtube-nocookie.com and nothing else), and the link of the video already on screen
+(`id === curId`). Pasting a Vimeo link looked exactly like pasting a shopping list, and pasting the link of the video in
+front of you looked like a dead key.
+
+No new copy: both sentences already existed and were already translated, and this round raises the ones the app already
+owns for those two cases - "That is not a YouTube link. The Downloader below can save videos from other sites." (the Load
+button's linkError) and "That video is already playing." (Add to queue). Text with no link in it is not a refusal and stays
+quiet on purpose, so pasting a paragraph raises nothing; the test pins that third case too.
+
+`round9789-paste-says-what-happened` dispatches a real ClipboardEvent with a DataTransfer, boots with `?url=` so the video
+is already in the player, and reads the note off `#vpToast`. Measured red before the patch: the Vimeo paste produced "".
+After it: the three notes are the not-a-YouTube-link sentence, "That video is already playing.", and nothing.
+
+## Round 9789 - the pasted moment that was thrown away
+
+The measurement turned up a third thing, and it is the worse of the two: the handler wrote the canonical link into the box,
+`"https://youtu.be/" + id`, so `youtu.be/ID?t=90` went in and `https://youtu.be/ID` came out. The Load button reads a start
+time out of whatever is in the box, so pasting a link that says 1:30 started at 0:00 while typing the same link started at
+1:30. Round 268 fixed this exact loss for `?url=` deep links; the paste path kept it. The fix keeps the link text as pasted,
+which the Load button already understands in all four forms it accepts (`?t=`, `&t=`, `#t=`, clock-style), and a bare id
+still becomes the canonical link.
+
+## The real-URL measurement (evidence, not a pin)
+
+Main asked for the paste path driven with real site URLs. It ran as a measurement beside this round and did not become a
+test, because the shared harness aborts every request that is not the local origin and a suite that needs YouTube to
+answer fails on a bad night. What the page did with six pasted links, read from its own box and note:
+
+| pasted | the box held | the note |
+| --- | --- | --- |
+| `youtube.com/watch?v=dQw4w9WgXcQ` | `https://youtu.be/dQw4w9WgXcQ` | Pasted link - loading the video |
+| `youtube.com/shorts/abcdefghijk` | `https://youtu.be/abcdefghijk` | Pasted link - loading the video |
+| `youtu.be/dQw4w9WgXcQ?t=90` | `https://youtu.be/dQw4w9WgXcQ` (the moment gone - the defect above) | Pasted link - loading the video |
+| `m.youtube.com/watch?v=9bZkp7q19f0` | `https://youtu.be/9bZkp7q19f0` | Pasted link - loading the video |
+| `vimeo.com/76979871` | unchanged | That is not a YouTube link. The Downloader below can save videos from other sites. |
+| `tiktok.com/@x/video/123` | unchanged | same sentence |
+
+The last two rows are this round's fix at work; the third is the second defect, found by the measurement and fixed here.
+What happens after an id is accepted is the iframe's business and the stubbed suite cannot see it, so nothing here claims
+the video actually played.

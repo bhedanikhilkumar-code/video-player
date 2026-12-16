@@ -5572,14 +5572,22 @@
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
     var txt = e.clipboardData && e.clipboardData.getData("text");
     if (!txt) return;
-    var id = parseVideoId(txt.trim());
+    var id = parseVideoId(txt.trim()), pastedLink = txt.match(/https?:\/\/[^\s]+/);
+    if (!id && pastedLink) id = parseVideoId(pastedLink[0]);
+    // Round 9789 (w2): both of these returns were silent, and the sheet's Ctrl+V row promises "paste a video link
+    // anywhere on the page". A link the player cannot use and the link of the video already on screen each get the
+    // sentence the app already owns for that case - the same two the Load button and Add to queue raise - so a
+    // paste that does nothing says why. Text with no link in it is not a refusal and stays quiet on purpose.
     if (!id) {
-      var m = txt.match(/https?:\/\/[^\s]+/);
-      if (m) id = parseVideoId(m[0]);
+      if (pastedLink) toast(T("That is not a YouTube link. The Downloader below can save videos from other sites."));
+      return;
     }
-    if (!id || id === curId) return;
+    if (id === curId) { toast(T("That video is already playing.")); return; }
     e.preventDefault();
-    linkInput.value = "https://youtu.be/" + id;
+    // Round 9789 (w2): the canonical link threw away the moment inside the pasted one - youtu.be/ID?t=90 went in and
+    // "https://youtu.be/ID" came out, so a link that said 1:30 started at 0:00. The link text is kept as pasted (the
+    // Load button already reads a start time out of it, and it understands ?t=, &t=, #t= and clock-style times).
+    linkInput.value = pastedLink ? pastedLink[0] : ("https://youtu.be/" + id);
     loadBtn.click();
     toast(T("Pasted link - loading the video"));
   });
