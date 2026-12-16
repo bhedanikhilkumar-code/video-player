@@ -63,7 +63,11 @@ assert.equal(call('land.holding_check([{"name": "CodeRabbit", "status": "complet
 console.log('round8476: unstable waits for the named check instead of re-applying');
 // A wait that merged must not fall into the re-apply block: the first version of it did, and crashed on a landing with
 // no --prep command by running the prep with None. The re-apply is guarded on the conflict verdict alone.
-assert.match(source, /if verdict == 'retry':\n\s+main_now = api/, 'the re-apply block runs only on a conflict verdict');
+// Round 8505: 8496 and 8503 restructured this block - it is a bounded two-attempt loop now, and the prep inside it runs
+// with the lock released - so the shape assertion has to follow the block rather than a line inside it. What it still
+// guarantees is the thing it was written for: the re-apply runs on a conflict verdict and nowhere else.
+assert.match(source, /if verdict == 'retry':[\s\S]{0,900}?for attempt in \(1, 2\):[\s\S]{0,400}?main_now = api/,
+  'the re-apply block runs only on a conflict verdict');
 console.log('round8476: a successful wait does not fall into the re-apply');
 // A docs-only landing installs no devDependencies, and the gate's static checks need acorn; resolving the module
 // directory only when playwright was about to run made a note fail where a bundle passed.

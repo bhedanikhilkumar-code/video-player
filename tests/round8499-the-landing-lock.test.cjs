@@ -45,7 +45,10 @@ assert.match(source, /refs\/locks\/land/, 'and it is the ref, not a file in the 
 // The first landing under this lock could not release it: the URL carried the refs/ prefix that the POST body needs and
 // the URL path must not, so the delete went to /git/refs/refs/locks/land, answered 422, and the lock stayed held.
 assert.ok(!/git\/refs?\/refs\/locks/.test(source), 'no URL is built with the refs/ prefix in it');
-assert.match(source, /LOCK_PATH = 'locks\/land'/, 'and the URL form of the ref is named once');
+// Round 8505: 8504 made the ref name overridable, so the URL form is derived rather than written out. The property that
+// matters is unchanged: the URL never carries the refs/ prefix, and there is exactly one place that decides it.
+assert.match(source, /LOCK_PATH = LOCK_REF\[5:\] if LOCK_REF\.startswith\('refs\/'\) else LOCK_REF/,
+  'and the URL form of the ref is derived in one place, without the prefix');
 assert.match(source, /released as this call reached for it/, 'a lock released between create and read is retaken, not fatal');
 // A delete is not proof of a release: worker 11 saw a 422 against a ref that ls-remote could see. The release reads the
 // ref back, and says so loudly when it is still there.
