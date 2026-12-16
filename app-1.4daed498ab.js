@@ -994,7 +994,6 @@
    "Expand all": ["सब फैलाएं", "બધું ફેલાવો"],
    "All sections folded": ["सभी सेक्शन समेटे गए", "બધા સેક્શન સમેટાયા"],
    "All sections open": ["सभी सेक्शन खुले", "બધા સેક્શન ખુલ્યા"],
-   "App updated to the latest version.": ["ऐप नए वर्शन में अपडेट हो गया.", "એપ નવા વર્ઝનમાં અપડેટ થઈ ગઈ."],
    "Arrow keys work here too.": ["तीर कुंजियाँ यहाँ भी काम करती हैं.", "એરો કીઝ અહીં પણ કામ કરે છે."],
    "Note saved": ["नोट सेव हुआ", "નોંધ સેવ થઈ"],
    "Saving...": ["सेव हो रहा है...", "સેવ થઈ રહ્યું છે..."],
@@ -1752,7 +1751,6 @@
   // selectable text must have that text on screen when the copy fails.
   Object.assign(TR_MSG, { "Video - ": ["\u0935\u0940\u0921\u093f\u092f\u094b - ", "\u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb - "],
    "Clear finished": ["पूरे हुए हटाएँ", "પૂરા થયેલા હટાવો"],
-   "No finished downloads to clear.": ["हटाने के लिए कोई पूरा डाउनलोड नहीं।", "હટાવવા માટે કોઈ પૂરા થયેલા ડાઉનલોડ નથી."],
    "Cleared {n} finished downloads.": ["{n} पूरे हुए डाउनलोड हटाए.", "{n} પૂરા થયેલા ડાઉનલોડ હટાવ્યા."],
    "Finished downloads restored": ["पूरे हुए डाउनलोड वापस आए", "પૂરા થયેલા ડાઉનલોડ પાછા આવ્યા"] });
 
@@ -4529,9 +4527,7 @@
     "Rename this moment": ["इस पल का नाम बदलें", "આ ક્ષણનું નામ બદલો"],
     "Rename moment": ["पल का नाम बदलें", "ક્ષણનું નામ બદલો"],
     "Moment renamed": ["पल का नाम बदल दिया गया", "ક્ષણનું નામ બદલાઈ ગયું"],
-    "Stop the sleep timer from the pill": ["पिल से स्लीप टाइमर बंद करें", "પિલથી સ્લીપ ટાઇમર બંધ કરો"],
     "Sort Oldest first": ["सबसे पुराने पहले क्रम से लगाएं", "સૌથી જૂના પહેલાં ગોઠવો"],
-    "Press / to find in the library": ["लाइब्रेरी में खोजने के लिए / दबाएं", "લાઇબ્રેરીમાં શોધવા / દબાવો"],
     "Trim old Watch later videos": ["बाद में देखें के पुराने वीडियो हटाएं", "પછી જુઓના જૂના વીડિયો કાઢો"],
     "Rename a saved moment": ["सहेजे पल का नाम बदलें", "સાચવેલા ક્ષણનું નામ બદલો"]
   });
@@ -5423,7 +5419,6 @@
   // (finished ones only join the pool when everything is finished), never the one already playing.
   Object.assign(TR_MSG, {
     "Play a random unwatched video from Recently watched": ["हाल में देखे गए से कोई अधूरा वीडियो चलाएं", "તાજેતરમાં જોયેલામાંથી અધૂરો વીડિયો ચલાવો"],
-    "Nothing in Recently watched yet.": ["हिस्ट्री में अभी कुछ नहीं है.", "હિસ્ટ્રીમાં હજી કંઈ નથી."],
     "Surprise me in Recently watched": ["हिस्ट्री में सरप्राइज़ दें", "હિસ્ટ્રીમાં સરપ્રાઇઝ આપો"]
   });
   Object.assign(TR_MSG, {
@@ -24482,7 +24477,6 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   Object.assign(TR_MSG, {
     "Shuffle play Recently watched": ["\u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u092e\u093f\u0932\u093e\u0915\u0930 \u091a\u0932\u093e\u090f\u0902", "\u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0aab\u0ac7\u0ab0\u0ab5\u0ac0\u0aa8\u0ac7 \u0a9a\u0ab2\u0abe\u0ab5\u0acb"],
     "Playing history in shuffled order: ": ["\u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u092e\u093f\u0932\u093e\u0915\u0930 \u091a\u0932\u093e \u0930\u0939\u0947 \u0939\u0948\u0902: ", "\u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0aab\u0ac7\u0ab0\u0ab5\u0ac0\u0aa8\u0ac7 \u0a9a\u0ab2\u0abe\u0ab5\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0abe \u0a9b\u0ac0\u0a8f: "],
-    "No history videos to shuffle yet.": ["\u092e\u093f\u0932\u093e\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u092e\u0947\u0902 \u0915\u094b\u0908 \u0935\u0940\u0921\u093f\u092f\u094b \u0928\u0939\u0940\u0902.", "\u0aab\u0ac7\u0ab0\u0ab5\u0ab5\u0abe \u0aae\u0abe\u0a9f\u0ac7 \u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0\u0aae\u0abe\u0a82 \u0a95\u0acb\u0a88 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aa8\u0aa5\u0ac0."]
   });
   var histShufBtn = $("histShufBtn");
   if (histShufBtn) histShufBtn.addEventListener("click", function () {
@@ -33170,7 +33164,6 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   // adds them to Watch later or Favourites with their real titles, with Undo. Nothing is uploaded.
   Object.assign(TR_MSG, {
     "Import a history file": ["हिस्ट्री फ़ाइल इम्पोर्ट करें", "હિસ્ટ્રી ફાઇલ ઇમ્પોર્ટ કરો"],
-    "Pick watch-history.json from Google Takeout. It is read on this device only.": ["Google Takeout की watch-history.json चुनें. यह सिर्फ़ इसी डिवाइस पर पढ़ी जाती है.", "Google Takeout ની watch-history.json પસંદ કરો. તે ફક્ત આ ડિવાઇસ પર વાંચાય છે."],
     "Choose file": ["फ़ाइल चुनें", "ફાઇલ પસંદ કરો"],
     "Last 30 days": ["पिछले 30 दिन", "છેલ્લા 30 દિવસ"],
     "Last 6 months": ["पिछले 6 महीने", "છેલ્લા 6 મહિના"],
@@ -37547,7 +37540,6 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "\u25B8\u25B8 Hold: 2x": ["\u25B8\u25B8 दबाकर रखें: 2x", "\u25B8\u25B8 દબાવી રાખો: 2x"],
     "Rushing at 2x - let go to return": ["2x रफ़्तार - छोड़ें तो वापस", "2x ઝડપ - છોડો એટલે પાછી"],
     "Hold to rush at 2x": ["2x रफ़्तार के लिए दबाकर रखें", "2x ઝડપ માટે દબાવી રાખો"],
-    "Press and hold to rush at 2x - let go and your speed comes back.": ["दबाकर रखें तो वीडियो 2x रफ़्तार से चलेगा - छोड़ते ही आपकी रफ़्तार वापस.", "દબાવી રાખો એટલે વીડિયો 2x ઝડપે ચાલશે - છોડતાં જ તમારી ઝડપ પાછી."]
   });
   (function () {
     var anchor = $("speedStepUp"); if (!anchor || !anchor.parentNode) return;
@@ -41186,7 +41178,6 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     pad.addEventListener("touchend", function (e) { if (e.touches.length < 2) { pinching = false; startD = 0; } }, { passive: true });
     pad.addEventListener("touchcancel", function () { pinching = false; startD = 0; }, { passive: true });
     Object.assign(TR_MSG, {
-      "Swipe left or right to jump 30 seconds.": ["\u092C\u093E\u090F\u0902 \u092F\u093E \u0926\u093E\u090F\u0902 \u0938\u094D\u0935\u093E\u0907\u092A \u0915\u0930\u0928\u0947 \u0938\u0947 30 \u0938\u0947\u0915\u0902\u0921 \u0906\u0917\u0947-\u092A\u0940\u091B\u0947.", "\u0AA1\u0ABE\u0AAC\u0AC7 \u0A95\u0AC7 \u0A9C\u0AAE\u0AA3\u0AC7 \u0AB8\u0ACD\u0AB5\u0ABE\u0A87\u0AAA \u0A95\u0AB0\u0AA4\u0ABE\u0A82 30 \u0AB8\u0AC7\u0A95\u0A82\u0AA1 \u0A86\u0A97\u0AB3-\u0AAA\u0ABE\u0A9B\u0AB3."],
       "Press and hold for {n}x speed.": ["{n}x \u0938\u094D\u092A\u0940\u0921 \u0915\u0947 \u0932\u093F\u090F \u0926\u092C\u093E\u090F \u0930\u0916\u0947\u0902.", "{n}x \u0AB8\u0ACD\u0AAA\u0AC0\u0AA1 \u0AAE\u0ABE\u0A9F\u0AC7 \u0AA6\u0AAC\u0ABE\u0AB5\u0AC0 \u0AB0\u0ABE\u0A96\u0ACB."]
     });
 
@@ -47695,7 +47686,6 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });
     TR_MSG["Locking pauses playback. Unlock, then press Play to continue."] = ["लॉक करने पर प्लेबैक रुकता है. अनलॉक करके जारी रखने के लिए चलाएं दबाएँ.", "લૉક કરતાં પ્લેબેક અટકે છે. અનલૉક કર્યા પછી ચાલુ રાખવા ચલાવો દબાવો."];
     window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("App lock pauses local playback", "#lockRow288"); }, 800); });
-    TR_MSG["Locking pauses YouTube. Unlock, then press Play to continue."] = ["लॉक करने पर YouTube रुकता है. अनलॉक करके जारी रखने के लिए चलाएं दबाएँ.", "લૉક કરતાં YouTube અટકે છે. અનલૉક કર્યા પછી ચાલુ રાખવા ચલાવો દબાવો."];
     paint();
     if (readLock()) lockNow();
   })();
