@@ -500,3 +500,18 @@ a CSS rule whose effect is what a person sees, a file whose structure is the con
 enough that a rewrite which preserves the requirement still passes. When it stands in for behaviour that could be driven, drive
 the behaviour instead: a call that runs the same guards with the same report is not broken, and an assertion that says it is has
 cost a lane a round for nothing.
+
+## 35. A guard that has only ever run under one ambient condition is not known to hold under the other
+
+Worker 5 found this one by running its lane's tests against main rather than only the test its round touched. The guard asserted
+a toast line that the app writes in the singular for one dropped message and the plural for more, and the regex knew only the
+singular. It passed every run because the box was always empty at the start, so exactly one message was dropped; the first time an
+ambient low-end notice was already in the box, two were dropped, the disclosure used the plural, and the guard failed.
+
+The rule: a guard that has only ever run under one ambient condition is not known to hold under the other. Either vary the state
+the guard starts from, or say in the file which state it was run under, so the next person knows what was never tried. The cheap
+habit that finds these is running the lane's own tests against main now and then - eleven tests, under two minutes, and it found
+one.
+
+This is rule 23 from the other side: rule 23 is about a condition the test creates and forgets to assert, this one is about a
+condition the test inherits and never varies.
