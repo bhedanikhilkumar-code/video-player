@@ -16745,6 +16745,14 @@
     });
     var curByName = {};
     cur.forEach(function (p) { curByName[p.name] = p; });
+    // Round 10001 (playlists lane): the append below exists so a video the OTHER tab added is not dropped. It could
+    // not tell that apart from a video THIS tab deliberately removed, which is still in the store, so the merge put it
+    // back at the end - the row's remove chip moved the video to the bottom of the list and said it had removed it. The
+    // baseline says what this tab last saw, so a video in the baseline's copy of this playlist and gone from this tab's
+    // copy was removed on purpose and is not appended back. The same shape as the `removed` set the playlists above it
+    // already use.
+    var baseByName7473 = {};
+    base.forEach(function (p) { if (p && typeof p.name === "string") baseByName7473[p.name] = p; });
     return names.map(function (n) {
       var c = curByName[n], s = byName[n];
       if (!c) return JSON.parse(JSON.stringify(s));
@@ -16759,10 +16767,14 @@
       if (untouched) return JSON.parse(JSON.stringify(s));
       var pick = JSON.parse(JSON.stringify(c));
       pick.items = Array.isArray(pick.items) ? pick.items : [];
-      var have7473 = {};
+      var have7473 = {}, dropped7473 = {};
       pick.items.forEach(function (x) { have7473[x.id] = 1; });
+      var b7473 = baseByName7473[n];
+      if (b7473 && Array.isArray(b7473.items)) {
+        b7473.items.forEach(function (x) { if (x && x.id && !have7473[x.id]) dropped7473[x.id] = 1; });
+      }
       (Array.isArray(s.items) ? s.items : []).forEach(function (x) {
-        if (validItem(x) && !have7473[x.id] && pick.items.length < 50) { pick.items.push(JSON.parse(JSON.stringify(x))); have7473[x.id] = 1; }
+        if (validItem(x) && !have7473[x.id] && !dropped7473[x.id] && pick.items.length < 50) { pick.items.push(JSON.parse(JSON.stringify(x))); have7473[x.id] = 1; }
       });
       return pick;
     });
