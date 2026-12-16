@@ -652,6 +652,16 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
   #archList388 .lib-item > .lib-act { flex: 1 1 100%; }
   #archList388 .lib-item > .chip:not(.lib-act) { flex: 1 1 0; }
   .side .lib-item .q-move { flex: 1 1 100%; flex-direction: row; justify-content: flex-end; margin-left: 0; }
+  /* Round 8571, from a picture of the queue card at 390: the row's icon chips measured 27, 31 and 32 wide and the reorder chips
+     under them 28x30, 29x30 and 29x30, in a row where Remove and Play next held 44. The floor for `.lib-item > .chip` was already
+     in the phone block and was losing to the side panel's `.side .lib-item > .chip { min-width: 0 }`, which is written outside any
+     media query for the narrow desktop panel - right for that panel, wrong on a phone. A plain rule placed after the side rules
+     still lost, so the floor is stated with !important: a tap target is a minimum, not a preference, and the measurement is the
+     proof (27, 31, 32, 28x30, 29x30, 29x30 before; 44 each after). */
+  @media (max-width: 520px) {
+    .side .lib-item > .chip { min-width: 44px !important; }
+    .side .lib-item .q-move .chip { min-width: 44px !important; min-height: 44px !important; }
+  }
   .lib-empty { color: var(--ink2); font-size:0.875rem; margin: 0; padding: 6px 2px; }
 
   .note { background: var(--notebg); border-radius: 12px; padding: 12px 14px; font-size:0.875rem; color: var(--ink2); }
