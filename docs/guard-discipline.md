@@ -188,3 +188,29 @@ The handler is not the unit. Find the statement that puts the words on screen an
 conditional on the write it describes; a verdict that appears anywhere else in the handler, or in a neighbour's state,
 proves nothing about the sentence a person reads. Any audit table built by searching a handler is suspect until it has
 been re-read line by line at the claiming statement.
+
+## 15. Liveness is decided by the parser, not by the spelling in the file
+
+Round 9694 (w2) had a batch of nine dead translation rows ready and one row that looked dead by every count: its key
+appears once in the tree, and a twin row with `two&#39;s-complement` appears twice. The twin is the dead one. The second
+occurrence of the entity spelling is a `data-ws` attribute inside `card.innerHTML`, and the HTML parser turns `&#39;`
+back into an apostrophe before the string is ever used as a key - so the row with the plain apostrophe is the one that
+answers at runtime, and the row that looks live in the file can never match. Deleting the apostrophe row would have
+shown that paragraph in English in Hindi and Gujarati, and no coverage check would have noticed, because the row the
+scan called missing is the row that was there all along.
+
+A scan compares the file against the file. The app looks up whatever survives the path from the file to the call: an
+HTML attribute read back through the parser, `\uXXXX` unescaped by the JS engine, `&#39;` and `&amp;` decoded by the
+HTML parser, a string built by concatenation, a key passed through `T(variable)`. Count occurrences in the file to find
+candidates; decide liveness by the key the runtime actually looks up, after every parser and unescaper between the file
+and the call.
+
+Beside it, the same round's other mistake: removal is by bracket-matched substring, never by line. One of those rows
+shares a physical line with dozens of others inside a one-line `Object.assign(TR_MSG, {...})` block, so deleting "its
+line" removed the block, and `round373` named the casualty - "Download reversed excerpt WAV" had no row - which is the
+only reason it was noticed before it landed. A line is a unit of the file, not a unit of the table.
+
+And the gate belongs where the mistake cannot escape. The same landing was refused for a committer address typo
+(`benedanikhilkumar`) that the author override had hidden from me and that nothing in my own report would have caught;
+the gate read the committer, refused before the push, and nothing had to be undone. A rule that depends on a person
+reading their own output is a rule with a hole in it.
