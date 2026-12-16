@@ -52,4 +52,19 @@ const basefiles = call('land._basefile_paths(["' + tmpModule + '"])');
 assert.deepEqual(basefiles.sort(), ['docs/lane-notes/w3.md', 'index.html'],
   'only BASEFILE declarations count as base hashes: ' + JSON.stringify(basefiles));
 console.log('round8476: a WHOLEFILE declaration is not read as a BASEFILE one');
+// 'unstable' is a wait, not a conflict: a Cloudflare Pages preview starts on every push, so a lane that merges within
+// a minute of pushing is refused once. The wait names the check that held it up, because "waiting on Cloudflare Pages"
+// is a sentence a lane can act on and "unstable" is not.
+assert.equal(call('land.merge_conflict_retry({"mergeable": True, "mergeable_state": "unstable"}, True)[0]'), 'wait');
+assert.equal(call('land.merge_conflict_retry({"mergeable": True, "mergeable_state": "unstable"}, False)[0]'), 'wait');
+assert.equal(call('land.holding_check([{"name": "Cloudflare Pages", "status": "in_progress"}])'), 'Cloudflare Pages');
+assert.equal(call('land.holding_check([{"name": "CodeRabbit", "status": "completed"}, {"name": "Pages", "status": "queued"}])'), 'Pages');
+assert.equal(call('land.holding_check([{"name": "CodeRabbit", "status": "completed"}])'), null);
+console.log('round8476: unstable waits for the named check instead of re-applying');
+// A wait that merged must not fall into the re-apply block: the first version of it did, and crashed on a landing with
+// no --prep command by running the prep with None. The re-apply is guarded on the conflict verdict alone.
+assert.match(source, /if verdict == 'retry':\n\s+main_now = api/, 'the re-apply block runs only on a conflict verdict');
+console.log('round8476: a successful wait does not fall into the re-apply');
+
+
 

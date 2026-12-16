@@ -117,7 +117,23 @@ def merge_conflict_retry(pr_state, has_prep):
             return ('retry', 'the pull request conflicts with main (mergeable_state %r)' % state)
         return ('stop', 'the pull request conflicts with main (mergeable_state %r) and no --prep command was given to '
                         're-apply the round onto the new base' % state)
+    if state == 'unstable':
+        return ('wait', 'the pull request is mergeable but a check on its head has not finished (mergeable_state %r)'
+                % state)
     return ('stop', 'the merge was refused but the pull request is not conflicted (mergeable_state %r)' % state)
+
+
+def holding_check(runs):
+    """The name of a check run that is still going, or None when every check has settled.
+
+    A Cloudflare Pages preview starts on every push, so a lane that merges within a minute of pushing is refused once
+    with mergeable_state 'unstable'. That is the normal state of this tree, not a rare one, and the answer is to wait
+    for the check rather than to re-apply a round that is correct - so the wait names the check that held it up.
+    """
+    for run in runs or []:
+        if str(run.get('status', '')).lower() in ('queued', 'in_progress', 'waiting', 'requested', 'pending'):
+            return run.get('name') or 'an unnamed check'
+    return None
 
 
 def stop(code, msg, extra=None):
@@ -518,42 +534,65 @@ def main():
             time.sleep(4)
             state = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
             verdict, why = merge_conflict_retry(state, bool(args.prep))
-        if verdict != 'retry':
+        if verdict == 'wait':
+            runs = api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok).get('check_runs', [])
+            name = holding_check(runs)
+            if not name:
+                stop(5, 'the merge call failed (http %s): %s, and no check on the head is still running - so this is a '
+                        'failing check or a repository rule, not a wait. PR #%s and branch %s are left in place.'
+                     % (e.code, why, pr['number'], args.branch))
+            print('land: the merge is waiting on the "%s" check; polling up to 60s before one retry, no new commit' % name)
+            for _ in range(12):
+                time.sleep(5)
+                if not holding_check(api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok)
+                                     .get('check_runs', [])):
+                    break
+            try:
+                merge = merge_once(pr, title)
+                print('land: the "%s" check finished and the merge went through' % name)
+            except urllib.error.HTTPError as e3:
+                stop(5, 'the merge was refused again after waiting for the "%s" check (http %s). PR #%s and branch %s '
+                        'are left in place. The round is not re-applied for a wait: a correct round is not thrown away '
+                        'to solve one.' % (name, e3.code, pr['number'], args.branch))
+        elif verdict != 'retry':
             stop(5, 'the merge call failed (http %s): %s. PR #%s and branch %s are left in place. Re-apply the round '
                     'onto the new base, regenerate the module and land again - or pass --prep <command> and this script '
                     'does that once for you.' % (e.code, why, pr['number'], args.branch))
-        main_now = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
-        print('land: the merge conflicted (%s); main is now %s, so the round is re-applied once with --prep'
-              % (why, main_now[:8]))
-        prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=env)
-        if prep.returncode != 0:
-            stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
-                 % prep.returncode, (prep.stdout + prep.stderr).strip().splitlines()[-12:])
-        plan = parse_prep_output(prep.stdout)
-        if not plan['base'] or not plan['files']:
-            stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs, so '
-                    'the round was not re-applied. It printed:', prep.stdout.strip().splitlines()[-8:])
-        if plan['base'] != main_now:
-            stop(5, 'the --prep command re-applied onto %s but main is %s, so a retry would carry the same conflict. '
-                    'Nothing else was attempted.' % (plan['base'], main_now))
-        files2 = plan['files']
-        delete2 = plan['delete'] if plan['delete'] is not None else args.delete
-        patches2 = plan['patch'] if plan['patch'] is not None else args.patch
-        preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers)
-        run_gate(plan['base'], patches2)
-        for t in args.test:
-            again = subprocess.run(['node', t], cwd=root, capture_output=True, text=True, env=env)
-            if again.returncode != 0:
-                tail = (again.stdout + again.stderr).strip().splitlines()[-12:]
-                stop(5, "the round's own test failed on the re-applied tree (exit %d), so the retry was not committed. "
-                        'Its last lines:' % again.returncode, tail)
-        print('land: re-applied onto %s; the gate and %d test file(s) ran again there' % (plan['base'][:8], len(args.test)))
-        sha, pr, title = push_and_merge(plan['base'], files2, delete2, patches2)
-        try:
-            merge = merge_once(pr, title)
-        except urllib.error.HTTPError as e2:
-            stop(5, 'the re-applied landing was refused too (http %s), so this stops after one retry. PR #%s and branch '
-                    '%s are left in place; main is %s.' % (e2.code, pr['number'], args.branch, main_now[:8]))
+        # Only a conflict re-applies the round. A wait either merged it or stopped with the check named, and falling
+        # into this block after a successful wait is what crashed the first version of it.
+        if verdict == 'retry':
+            main_now = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
+            print('land: the merge conflicted (%s); main is now %s, so the round is re-applied once with --prep'
+                  % (why, main_now[:8]))
+            prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=env)
+            if prep.returncode != 0:
+                stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
+                     % prep.returncode, (prep.stdout + prep.stderr).strip().splitlines()[-12:])
+            plan = parse_prep_output(prep.stdout)
+            if not plan['base'] or not plan['files']:
+                stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs, so '
+                        'the round was not re-applied. It printed:', prep.stdout.strip().splitlines()[-8:])
+            if plan['base'] != main_now:
+                stop(5, 'the --prep command re-applied onto %s but main is %s, so a retry would carry the same conflict. '
+                        'Nothing else was attempted.' % (plan['base'], main_now))
+            files2 = plan['files']
+            delete2 = plan['delete'] if plan['delete'] is not None else args.delete
+            patches2 = plan['patch'] if plan['patch'] is not None else args.patch
+            preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers)
+            run_gate(plan['base'], patches2)
+            for t in args.test:
+                again = subprocess.run(['node', t], cwd=root, capture_output=True, text=True, env=env)
+                if again.returncode != 0:
+                    tail = (again.stdout + again.stderr).strip().splitlines()[-12:]
+                    stop(5, "the round's own test failed on the re-applied tree (exit %d), so the retry was not committed. "
+                            'Its last lines:' % again.returncode, tail)
+            print('land: re-applied onto %s; the gate and %d test file(s) ran again there' % (plan['base'][:8], len(args.test)))
+            sha, pr, title = push_and_merge(plan['base'], files2, delete2, patches2)
+            try:
+                merge = merge_once(pr, title)
+            except urllib.error.HTTPError as e2:
+                stop(5, 'the re-applied landing was refused too (http %s), so this stops after one retry. PR #%s and branch '
+                        '%s are left in place; main is %s.' % (e2.code, pr['number'], args.branch, main_now[:8]))
 
     # 4. The proof.
     mc = api('GET', '/repos/%s/commits/%s' % (REPO, merge['sha']), tok=tok)
