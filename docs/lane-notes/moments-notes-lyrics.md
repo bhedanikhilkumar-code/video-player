@@ -256,3 +256,16 @@ Measured here rather than argued.
 The other 68 placeholder candidates the sweep lists are other lanes' surfaces (the queue's "Added {n} videos", the
 calendar's "{n} videos this day", the player's "{n} seconds"); they are named here so this seam's clean reading is not
 mistaken for the whole sweep being clean.
+
+## Round 9933: the count reading, turned into a guard
+
+9932 read this seam's counts and found them clean; a reading nothing holds stops being true the next time a sentence is
+edited, so the reading is a test now. `tests/round9933-the-clear-notices-keep-their-count-shape.browser.cjs` seeds one
+note and five notes in English, Hindi and Gujarati, clicks Clear all, and asserts the notice ends in "(n)" and that the
+sentence before the count is identical at one and at five - the property round 9382 bought, stated as a property rather
+than as three strings. It then reads the empty saved-lyrics state in all three languages and fails if either translated
+state falls back to English.
+
+Shown able to fail: with the clear's `" (" + ids.length + ")"` mutated to `" " + ids.length`, the run stops at "en: one
+note says its count in brackets: All notes cleared 1"; the mutation was in the file and on the path the test drives, then
+reverted byte-identically (no app file changed in this round).
