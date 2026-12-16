@@ -2417,3 +2417,28 @@ Two instrument notes worth keeping, both the same shape as the earlier ones:
   the chip a person actually sees for that state is `#lpSubOff`. Watching the first one made Y look dead.
 
 Still named and not measured: `Home` / `End` and the frame-step keys, which need a fixture longer than three seconds.
+
+## Round 9943 - the last five sheet keys, with the states they need
+
+Round 9941 named these as unmeasured because a three-second audio fixture cannot show them. With a 120-second video and a
+subtitle file, every one works:
+
+| key | state | measured |
+| --- | --- | --- |
+| Home | 120-second video, playhead at 60s | 60 -> 0 |
+| End | the same | 60 -> 119, a second before the end, as the sheet says |
+| full stop | the same | 60 -> 60.033, one frame at 30fps |
+| comma | the same | 60 -> 59.967 |
+| Y | a subtitle file loaded through the app's own input | the visible chip #lpSubOff flips "Subtitles: on" -> "Subtitles: off" -> "Subtitles: on" |
+| pipe | the same | one click on #lpSubFile per press |
+| colon | a file open | one click on #lpFile per press |
+
+That closes the sheet: every key the shortcuts list documents has now been pressed in a state where it can act, and the
+only one that needed a fix was C (round 9940), which said nothing when it had nothing to switch.
+
+The fixture is the point: `ffmpeg` testsrc2, 120 seconds, the same recipe the seekbar test uses. The frame step is 0.033s
+and the harness's own fixture is three seconds long, so a shorter file cannot show either the frame keys or a position for
+Home and End to move from - which is why they were named rather than called silent.
+
+Guard: `tests/round9943-the-last-sheet-keys-with-the-states-they-need.browser.cjs` builds the 120-second video, walks the
+four navigation keys from 60s, then loads a subtitle file for Y and counts the two chooser clicks.
