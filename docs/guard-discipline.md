@@ -46,3 +46,17 @@ produced was withdrawn.
 Round 9296's mutation, run during worker 8's guard audit: the first run printed no assertion at all, and it was nearly
 read as a pass. The re-run produced the failure cleanly. A guard that prints nothing has said nothing. Re-run it before
 recording anything, and treat silence the way a red is treated.
+
+## 7. The proof a click worked is the state, not the click
+
+Round 8800 (w6) lost three probes to a click that reported success. The probe measured `getBoundingClientRect` after
+`scrollIntoView`, called `mouse.click` on the centre it had just computed, and printed `hit: null` from an
+`elementFromPoint` taken at the same moment. The rect had gone stale between the measurement and the click, so the press
+landed on the page next to the button, the switch never toggled, and the card was then read as saying "off" while the app
+had been asked nothing at all. The same probe, using the driver's own `page.click`, toggled both switches first time: it
+scrolls, waits for actionability and hit-tests at the moment of the click.
+
+The rule: the proof a click worked is the state it was supposed to change, read after the click. On a tall page, use the
+driver's own click rather than a hand-computed centre. Print the before and after state of the thing the click should
+have changed (round 8800 read `aria-pressed` on both chips), so a click that missed shows up as "nothing changed" and
+not as the app refusing.
