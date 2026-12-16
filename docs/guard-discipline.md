@@ -347,3 +347,10 @@ lane believes it has. Prefer making the check cheap to granting it an exemption.
 
 Evidence: 23.1 s before and 0.24 s after on the same tree, same output (7,453 Gujarati values, 14 rules, the 7 fixed
 lines still present and still used), and the `src.slice(0, i).split('\n').length` shape as the cause.
+
+Round 8516 gave slow guards a way out: a guard declares its own budget and says why, in the guard itself. Rule 25 and
+that mechanism are one rule, in this order. Make the check cheap first - the arithmetic case above cost nothing to fix
+and nobody had looked. If it genuinely cannot be cheap, and a browser launch is the real case, then it declares a budget
+and the guard itself carries the reason. A budget is the escape hatch for work that has to be slow, not the first answer
+for a guard that is slow by accident, and "23 seconds of arithmetic looks exactly like 23 seconds of browser" is the
+mistake to make in the other order.
