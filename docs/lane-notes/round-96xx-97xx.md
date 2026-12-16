@@ -1424,3 +1424,27 @@ The shape, the same one as round 9797: the guard's matcher covered the common sy
 pattern is a claim about every way the thing can be written, and this one was written down as if there were one way.
 
 Not rendered: the change is one word in a status line, swapped for the word the app already prints on the button it names.
+
+## Round 9800 - a number collision, the general rule, and the shape the plural sweep could not see
+
+**Numbering.** This round is 9800. Round 9799's work landed under a number worker 5 had already used an hour earlier for a
+mutation-rule note, so two things in this repository answer to 9799; nothing on main is rewritten for it, and from here the
+number comes from the shared list - `ls tests/ | grep -oE 'round9[0-9]{3}'` plus every lane note - not from my own last-used.
+
+**The rule, in Main's words and worth keeping verbatim:** the question is not "does the guard pass" but "how many ways can
+this be written, and which of them does the pattern match". Two guards in this lane failed exactly that question today -
+the sheet guard could not see the digit range (9797), and the translation audit read only double-quoted rows while 611 rows
+are single-quoted (9799).
+
+**The plural sweep, asked the same question first.** Its matcher is `T("literal")` preceded by `+`, so a count joined with
+a concatenation. Measured today, this app writes most counts the other way:
+`T("Marked {n} videos as watched up to this row").replace("{n}", n)`. A first pass over that shape found **94 distinct rows
+with a plural noun and a count placeholder** - none of them ever swept. The sweep now has a second pass for them and reports
+**73 placeholder candidates** beside the 55 it already reported.
+
+One of the 94 was a real defect and is fixed here: marking a single row watched said "Marked 1 videos as watched up to this
+row." It now picks the singular sentence, with its own Hindi and Gujarati rows, the way the neighbouring unwatch toast
+already does (`ids.length === 1 ? T("video") : T("videos")`). The other 72 are the next rounds, not a fix: several are
+labels, several are only ever reached with a count above one, and finding out which needs a state built for each.
+
+Not rendered: the change is one toast's sentence for the count of one, the same length and slot as the plural it replaces.

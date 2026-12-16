@@ -3790,6 +3790,7 @@
     Object.assign(TR_MSG, {
       "Mark watched up to here": ["यहां तक देखा हुआ करें", "અહીં સુધી જોયેલું કરો"],
       "Marked {n} videos as watched up to this row": ["इस पंक्ति तक {n} वीडियो देखे हुए किए", "આ પંક્તિ સુધી {n} વીડિયો જોયેલા કર્યા"],
+   "Marked 1 video as watched up to this row": ["1 वीडियो इस पंक्ति तक देखा हुआ चिह्नित किया.", "આ પંક્તિ સુધીનો 1 વિડિયો જોયેલો તરીકે ચિહ્નિત કર્યો."],
       "Everything above is already watched": ["ऊपर का सब पहले से देखा हुआ है", "ઉપરનું બધું પહેલેથી જોયેલું છે"],
       "Watch marks undone": ["देखे हुए के निशान वापस", "જોયેલાની નિશાની પાછી"]
     });
@@ -3817,7 +3818,9 @@
         // top of the page. Focus goes to the row that now holds this position, or the last row, or the
         // list's empty line when the list runs out.
         var ul9011 = scope === "later" ? laterList : histList;
-        if (okLib7434_7 !== false) toastUndo(T("Marked {n} videos as watched up to this row").replace("{n}", changed.length), function () {
+        if (okLib7434_7 !== false) // Round 9800 (w2): marking one row watched said "Marked 1 videos as watched up to this row." The plural sweep
+        // cannot see this shape - the count is a placeholder, not a concatenation - so the singular is picked here.
+        toastUndo(T(changed.length === 1 ? "Marked 1 video as watched up to this row" : "Marked {n} videos as watched up to this row").replace("{n}", changed.length), function () {
           changed.forEach(function (c) {
             var hi2 = findIn(lib.hist, c.id); if (hi2 < 0) return;
             if (c.was === null) lib.hist.splice(hi2, 1); else { lib.hist[hi2].done = false; lib.hist[hi2].t = c.t; }
