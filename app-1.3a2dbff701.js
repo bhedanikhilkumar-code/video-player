@@ -7809,7 +7809,12 @@
     rwExact = 0;
     armLoadWatch(id);
   }
-  document.addEventListener("vp-local-playing", function(){ send("pauseVideo"); miniDismissed = true; setMini(false); });
+  document.addEventListener("vp-local-playing", function(){ send("pauseVideo"); miniDismissed = true; setMini(false);
+    // Round 9852 (lane 13): a link in full screen kept the screen while a local file took over, and the file plays
+    // tens of thousands of pixels below the full-screen element - a person who opens a file from full screen gets a
+    // blank dark screen. The link's own full screen ends with the link; a file in full screen of its own keeps it.
+    try { if (document.fullscreenElement && document.fullscreenElement.id === "frameBox" && document.exitFullscreen) { var pfs9852 = document.exitFullscreen(); if (pfs9852 && pfs9852.catch) pfs9852.catch(function () {}); } } catch (e9852) {}
+  });
   // Link time (round 201 fix): a pasted link that carries a time (youtu.be/ID?t=90, ...&t=1m30s,
   // ?start=90 or #t=90) loaded from 0:00 and dropped the time - only the page's own ?from= worked.
   // Load now starts there (from 5 seconds on) and says so, unless the page was opened with ?from=.
