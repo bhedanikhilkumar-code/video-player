@@ -4416,12 +4416,13 @@
     "the whole history, filters ignored": ["पूरी हिस्ट्री, फ़िल्टर छोड़कर", "આખી હિસ્ટ્રી, ફિલ્ટર છોડીને"]
   });
   // Round 5952 fix (w2): the last seven keys round 373 reported - the local-file recorder's two
-  // storage-full answers, its unreadable file and the 6000-character cut, the subtitles-off note, and the
+  // storage-full answers, its unreadable file and the 6000-character cut (that row is the paste box's own cap
+  // since round 9464), the subtitles-off note, and the
   // two "all pinned - unpin them first" answers. Each was the whole message, so nothing translated.
   window.vpTrAdd({
     "Could not hide that file: browser storage is full or blocked.": ["वह फ़ाइल छिपाई नहीं जा सकी: ब्राउज़र स्टोरेज भरी है या बंद है.", "તે ફાઇલ છુપાવી શકાઈ નહીં: બ્રાઉઝર સ્ટોરેજ ભરેલી છે અથવા બંધ છે."],
     "Hidden, but its saved position could not be removed: browser storage is full or blocked.": ["छिप गई, पर उसकी सेव की गई जगह नहीं हटाई जा सकी: ब्राउज़र स्टोरेज भरी है या बंद है.", "છુપાઈ ગઈ, પણ તેની સાચવેલી જગ્યા કાઢી શકાઈ નહીં: બ્રાઉઝર સ્ટોરેજ ભરેલી છે અથવા બંધ છે."],
-    "Only the first 6000 characters of that file were read - split a longer list into smaller files.": ["उस फ़ाइल के सिर्फ़ पहले 6000 अक्षर पढ़े गए - लंबी सूची को छोटी फ़ाइलों में बांटें.", "તે ફાઇલના ફક્ત પહેલા 6000 અક્ષર વાંચ્યા - લાંબી યાદીને નાની ફાઇલોમાં વહેંચો."],
+    "The box holds 6000 characters - a longer list goes in as a text file.": ["बॉक्स में 6000 अक्षर आते हैं - लंबी सूची टेक्स्ट फ़ाइल से जोड़ें.", "બોક્સમાં 6000 અક્ષર આવે છે - લાંબી યાદી ટેક્સ્ટ ફાઇલમાંથી ઉમેરો."],
     "That file could not be read. Pick it again, or copy the links into the box.": ["वह फ़ाइल पढ़ी नहीं जा सकी. उसे फिर चुनें, या लिंक बॉक्स में कॉपी करें.", "તે ફાઇલ વાંચી શકાઈ નહીં. તેને ફરી પસંદ કરો, અથવા લિંક બોક્સમાં કૉપી કરો."],
     "Subtitles off": ["सबटाइटल बंद", "સબટાઇટલ બંધ"],
     "Subtitles: off": ["सबटाइटल: बंद", "સબટાઇટલ: બંધ"],
@@ -25580,10 +25581,13 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         ? T("Could not save. Device storage may be full.")
         : ((added ? T(added === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", added) : T("Nothing was added."))
           + (skipped ? " " + T("{n} skipped (not a YouTube link, already queued, or queue full).").replace("{n}", skipped) : "")
-          + (left.length && added ? " " + T(left.length === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", left.length) : ""));
+          + (left.length && added ? " " + T(left.length === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", left.length) : "")
+          // Round 9464: a paste longer than the box is cut by the browser at the cap with nothing said, so the
+          // links past it were simply gone. The line names the cap and the file path when the box is full.
+          + (!fromFile9464 && text.length >= box.maxLength ? " " + T("The box holds 6000 characters - a longer list goes in as a text file.") : ""));
     });
     // Same list, but read from a .txt file picked on this device (nothing is uploaded).
-    var fb = $("queueTxtImportBtn"), fi = $("queueTxtFile");
+    var fb = $("queueTxtImportBtn"), fi = $("queueTxtFile"), fromFile9464 = false;
     if (fb && fi) {
       fb.addEventListener("click", function () { fi.value = ""; fi.click(); });
       fi.addEventListener("change", function () {
@@ -25604,6 +25608,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
            same add button in chunks of 6000 now, and the line reports what the whole file did, once. */
         r.onload = function () {
           setOpen(true);
+          fromFile9464 = true; // a file is read whole, so its chunks are not a paste that hit the cap
           var full9458 = String(r.result || "");
           var typed9458 = box.value.trim() ? box.value.replace(/\s+$/, "") + "\n" : "";
           var add9458 = $("plPasteAdd"), before9458 = lib.queue.length, rest9458 = typed9458 + full9458, guard9458 = 0;
@@ -25616,6 +25621,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           }
           box.value = rest9458;
           add9458.click();
+          fromFile9464 = false;
           var grew9458 = lib.queue.length - before9458, boxLeft9458 = box.value.trim();
           var leftN9458 = boxLeft9458 ? boxLeft9458.split("\n").filter(function (l) { return l.trim(); }).length : 0;
           if (grew9458 || leftN9458) msg.textContent = T(grew9458 === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", grew9458)
