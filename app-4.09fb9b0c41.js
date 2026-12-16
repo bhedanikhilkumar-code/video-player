@@ -1810,7 +1810,7 @@
       ["Queue unwatched favourites", "queue unwatched favourites unfinished not watched add all bulk evening play saved", "#favQueueUnwBtn"],
       ["Watch later from the mini player", "watch later mini player save parking floating docked small chip current video", "#miniLater"],
       ["Mute from the mini player", "mute unmute mini player sound silence volume floating docked pip small", "#miniMute"],
-      ["Copy your picked local files", "copy selected local files list names sizes clipboard share note whatsapp music folder", "#lpCopyBtn"],
+      ["Copy your picked local files", "copy list copy selected local files list names sizes clipboard share note whatsapp music folder", "#lpCopyBtn"],
       ["Copy your saved channels", "copy saved channels list favourite channel names links clipboard share friend whatsapp", ".chan-copy"],
       ["Copy your lists", "copy list watch later favourites history clipboard paste share chat titles links", "#laterCopyBtn"],
       ["Copy a playlist", "copy playlist list titles links clipboard paste share chat note text numbered", "#lhPlaylists"],

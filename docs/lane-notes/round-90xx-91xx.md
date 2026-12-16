@@ -2320,3 +2320,20 @@ Guard: `tests/round9811-the-pip-row-says-which-reason-it-is.browser.cjs` opens a
 (the premise), picks the row and requires the note to name the picture and to not be the generic line.
 
 Bundles: app-1.d0c910ab1b.js -> app-1.e6a2298064.js and app-4.cd34c2a822.js -> app-4.ae9daba7d2.js, both relinked.
+
+## Round 9812 - the last row that did not answer to its control's words
+
+9098 ended with one row still unfixed: `feat:#lpCopyBtn`, the player card's "Copy list" chip. Measured at 390x900 with a
+file open: typing the chip's own words ranked six other rows and never this one -
+copyQueueBtn, sc32, archCopyBtn394, contCopyBtn, laterCopyBtn, infoCopyBtn.
+
+The cause was the row's words, not the control's: the row was labelled "Copy your picked local files" with keywords
+"copy selected local files list names sizes clipboard share note whatsapp music folder". A person reading the chip types
+"Copy list", and that phrase was nowhere in the row. The row carries the chip's own words now (label unchanged, keywords
+start with "copy list") and ranks fifth for them.
+
+`STILL_UNFOUND` in the 9098 guard is empty, and the guard still asserts it in both directions, so a row that stops
+answering fails there rather than slipping in behind a count. Measured after: "195 checked at boot, 318 with a file open
+and 89 select options, 0 still to fix".
+
+Bundle: app-4.ae9daba7d2.js -> app-4.09fb9b0c41.js, relinked.
