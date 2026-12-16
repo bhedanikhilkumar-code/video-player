@@ -194,9 +194,15 @@ test('docs/guard-discipline.md numbers its rules 1..N, each once, and no two hea
     'two rules share a number: ' + nums.filter((n, i) => nums.indexOf(n) !== i).join(', ')
     + ' - the older keeps its number and the newer takes the next free one, and the list is '
     + headings.map(h => h.n + ' ' + h.title.slice(0, 40)).join(' | '));
-  const sorted = nums.slice().sort((a, b) => a - b);
-  assert.deepEqual(sorted, Array.from({length: sorted.length}, (_, i) => i + 1),
-    'the numbers do not run 1..N without a gap: ' + sorted.join(', '));
+  // Round 9699 (w2): N is the number of headings, always. The first version compared the sorted numbers against an
+  // array built from their own length through deepEqual, which derives correctly but reports a gap as two arrays and a
+  // length - worker 12 read "expected: 24" out of it while adding rule 23 and went looking for a constant in the check
+  // that was not there. The gap is named now, number by number, and no total is stored anywhere.
+  const gaps = [];
+  for (let i = 1; i <= nums.length; i++) if (nums.indexOf(i) < 0) gaps.push(i);
+  assert.deepEqual(gaps, [],
+    'the numbers do not run 1..' + nums.length + ' without a gap: ' + gaps.length + ' missing (' + gaps.join(', ')
+    + ') among ' + nums.length + ' headings, which are ' + nums.slice().sort((a, b) => a - b).join(', '));
   const opening = headings.map(h => h.title.split(/[.:;,]/)[0].toLowerCase().replace(/[^a-z0-9 ]/g, '').trim());
   const twin = opening.filter((t, i) => t && opening.indexOf(t) !== i);
   assert.deepEqual(twin, [], 'two headings open the same way, which is how a rule arrives twice: ' + twin.join(' | '));
