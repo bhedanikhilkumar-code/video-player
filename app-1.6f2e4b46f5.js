@@ -25771,7 +25771,11 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       // until the next reload and then gone. The line reads the write's own result now, and the rows that never
       // landed come back out of the queue, so what is on screen is what the device holds.
       var okLib7445_7 = true;
-      if (added) { okLib7445_7 = saveLib(); renderLib(); box.value = left.join("\n"); if (okLib7445_7 !== false) toast(T(added === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", added)); }
+      if (added) { okLib7445_7 = saveLib(); renderLib();
+        /* Round 9471: the links that did not fit stayed in the box as bare links, so the titles round 9469 reads were
+           gone by the time the person made room and added them again. Each kept line carries its title in the same
+           shape this reader takes back. */
+        box.value = left.map(function (c) { var k9471 = parseVideoId(c); return (k9471 && titles9469[k9471] ? "#EXTINF:-1," + titles9469[k9471] + "\n" : "") + c; }).join("\n"); if (okLib7445_7 !== false) toast(T(added === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", added)); }
       if (okLib7445_7 === false) { lib.queue = snapQ9320; renderLib(); }
       // Round 9312c: pasting links that were all already queued, or all unreadable, printed "Added 0 to the queue." -
       // the same zero count the download box had. Nothing added is a state, so it is named as one. Both counts on
