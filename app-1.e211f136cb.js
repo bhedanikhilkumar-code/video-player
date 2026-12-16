@@ -18796,7 +18796,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // Round 8252: the ledger is the record of what came back, written for the card to read after the reload. A
         // refused write left the card claiming a restore with nothing behind it, so a refusal takes the same line a
         // refused settings write takes and the page does not reload.
-        if (ledger7650.length) { if (!impSet3314("vp-lastrestore.v1", JSON.stringify({ at: Date.now(), text: ledger7650.join(" ") }))) prefOk7426 = false; }
+        /* Round 9413: an import that restored settings reloads the page 1.2 s later, and that reload is what erased the one sentence a person needs most - what came back, right after they replaced their data. The line is kept here, in the words already assembled for this import, and the boot path shows it once after the reload. The condition now also writes when only settings came back: there is no ledger entry then, but the sentence still existed and the reload still erased it. */
+        if (ledger7650.length || gotSettings) { if (!impSet3314("vp-lastrestore.v1", JSON.stringify({ at: Date.now(), text: ledger7650.join(" "), line: gotSettings ? libBackupMsg.textContent : "" }))) prefOk7426 = false; }
         if (gotSettings) { if (!prefOk7426) { libBackupMsg.textContent += " " + T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); } else { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026"); setTimeout(function () { location.reload(); }, 1200); } }
       } catch (e) { libBackupMsg.textContent = T("That file could not be read. Use a backup file made by this app."); }
     };
@@ -72197,6 +72198,19 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // whole list is 753 painters and about 55-100 ms on this page, these four are well under a millisecond, and
   // they repaint only the labels they own.
   (window.__vpLateLang8737 || []).forEach(function (f8737) { try { f8737(); } catch (e8737) {} });
+  // Round 9413: the sentence an import wrote, shown here once, after the reload that used to erase it - see the
+  // import handler. Only a line written in the last ten minutes is shown: the reload that follows an import lands
+  // in about a second, so an older record is a restore this person has already been told about, and the line is
+  // taken out of the record as it is shown so a later open does not claim the same restore again.
+  try {
+    var lr9413 = JSON.parse(localStorage.getItem("vp-lastrestore.v1") || "null");
+    if (lr9413 && typeof lr9413.line === "string" && lr9413.line && Date.now() - Number(lr9413.at || 0) < 6e5) {
+      var lrEl9413 = document.getElementById("libBackupMsg");
+      if (lrEl9413) lrEl9413.textContent = lr9413.line;
+      lr9413.line = "";
+      try { localStorage.setItem("vp-lastrestore.v1", JSON.stringify(lr9413)); } catch (eLr9413) {}
+    }
+  } catch (e9413) {}
   window.__vpMainOk325 = true;
 
   // Round 536 new 1 + new 2: What's new entries for the downloader additions
