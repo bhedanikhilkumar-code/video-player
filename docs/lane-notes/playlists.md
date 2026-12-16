@@ -266,6 +266,43 @@ Pin gate back off goes red at "a refused pin is not announced", so the new gates
 
 Test: `tests/round9827-a-refusal-after-a-failed-save-is-heard.browser.cjs`.
 
+## Round 9828 (source only) - the same audit again, at the statement that claims
+
+The round 9825 table was built by searching each handler for the save's verdict, and round 9827 found that this passes
+on the wrong line: Pin and Lock carry `=== false` in their toast line and claim on the next one. The audit was re-run
+the way `docs/guard-discipline.md` rule 14 now says to run it - find the statement that puts the words on screen and ask
+whether THAT statement is conditional on the write it describes, or on an early `if (ok === false) return;` above it.
+
+Result on main after round 9827 (app-1.f81cc425eb.js), every chip in the card that claims something about the playlist
+store: all of them are conditional. Reverse order, Shuffle order, Sort A-Z, Sort by most played, By length, By rating,
+Keep first, Split, Merge into, Remove watched, Remove duplicates, Update, To top, Delete, Rename, Add queue, Duplicate,
+Note, Pin, Lock, Group, speed, volume, quality, Save queue as Music, both imports, Add to playlist. The refusals on the
+card (locked, needs two videos, nothing new, already first, and the rest) are refusals and have nothing to save, so
+nothing to be conditional on.
+
+Still not conditional, and left alone on purpose because they do not touch the playlist store:
+- `Save as text file`, `Save as .m3u` and `Export` say "Playlist saved as a text file." / "saved as an .m3u file." /
+  "saved as a file." after handing a blob to the browser. Whether the download really started is not something this card
+  can see, and the copy fallback has its own catch ("Could not copy. Try again."). A round that measured it would have to
+  intercept the download; it is a lead, not a finding.
+- Play, Shuffle play, Play unwatched, All watched, Mark unwatched, Add to queue, the two Queue playlist chips and To
+  Watch later claim about the queue or about playing, and they read `saveLib()` where they write the library. They are
+  not this card's store and were not changed.
+
+Round 9828 closed the export lead above, and it was not the sentence that was wrong. Reading the three download
+chips side by side: Save as text file and Save as .m3u both wrap the blob, the anchor and the click in a try/catch;
+Export has none, so when the anchor's click throws - what a blocked or sandboxed download does - the handler dies with
+an uncaught error and the card says nothing at all. Measured by making `HTMLAnchorElement.prototype.click` throw: on the
+base, pressing Export left the card on whatever it said before and put a pageerror out. It answers now with the app's
+own "Could not save the file. Try again." (hi "फ़ाइल सेव नहीं हुई. फिर कोशिश करें.", gu "ફાઇલ સાચવી ન શકાઈ. ફરી પ્રયત્ન
+કરો.") - a sentence already in the table and already the answer to this exact failure in three other catch blocks, so
+no new wording entered the app. Mutation: emptying that catch goes red at the answer sentence.
+
+Method note for the next person: the scan that produced the 9825 table is in this lane's history and it is wrong in one
+way worth copying from - it looked for the verdict anywhere in the handler. The corrected scan looks for the claim
+statement itself. Neither scan can see a claim written in a shape the scan does not expect, so the table is a starting
+point, not a proof: the statements above were read, not only counted.
+
 ## Traps for the next person
 
 - `savePlaylists()` returns the verdict and there is no second net any more (round 9827 removed the one-shot swallow).
