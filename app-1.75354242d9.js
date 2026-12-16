@@ -25080,6 +25080,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     render();
   })();
   // Share card: a picture of one saved moment (title, time, QR code) made on this device, shared or saved as a PNG.
+  // Round 9817: the card's heading was the literal "SAVED MOMENT" while the video card next to it drew T("NOW PLAYING"),
+  // so in Hindi and Gujarati one card a person shares into someone else's chat was in English and the other was not.
+  // The words are the ones this app already uses for a moment ("My saved moments"), without the "my".
+  Object.assign(TR_MSG, { "SAVED MOMENT": ["सेव किए पल", "સાચવેલી ક્ષણો"] });
   function momentCard(m) {
     if (!curId) return;
     var link = location.origin + location.pathname + "?v=" + curId + "&from=" + m.t;
@@ -25104,7 +25108,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       c.fillStyle = lg; c.beginPath(); c.moveTo(165, 154); c.lineTo(205, 178); c.lineTo(165, 202); c.closePath(); c.fill();
       c.fillStyle = "rgba(255,255,255,.85)"; c.font = "600 40px " + FF; c.textBaseline = "middle"; c.fillText("HD Video Player", 252, 178);
       c.textBaseline = "alphabetic";
-      c.fillStyle = th.accent; c.font = "700 34px " + FF; c.fillText("SAVED MOMENT", 130, 330);
+      c.fillStyle = th.accent; c.font = "700 34px " + FF; c.fillText(T("SAVED MOMENT"), 130, 330);
       // title
       var hi = typeof findIn === "function" ? findIn(lib.hist, curId) : -1;
       var title = (hi >= 0 && lib.hist[hi].title) ? String(lib.hist[hi].title) : "YouTube video";
