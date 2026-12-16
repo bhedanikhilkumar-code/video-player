@@ -38,8 +38,12 @@ const silent = new Map();
 for (const m of html.matchAll(/<[^>]{0,500}?id="([A-Za-z0-9_:-]+)"[^>]{0,500}?>/g)) {
   if (/aria-live="off"/.test(m[0])) silent.set(m[1], 'markup');
 }
-// 2. every element a script marks silent, named in a list of ids
-for (const m of src.matchAll(/\[\s*((?:"[A-Za-z0-9_:-]+"\s*,\s*)*"[A-Za-z0-9_:-]+")\s*\]\.forEach\(function \(id\)/g)) {
+// 2. every element a script marks silent, named in a list of ids - and only when that list's callback really sets
+// aria-live="off". A list of ids in a forEach is not evidence of anything: the first version of this scan treated every
+// such array as a silence policy and counted three reminder chips ("In 1 hour", "Tonight 8 pm", "Tomorrow 9 am") as
+// silent lines, when that array only disables them.
+for (const m of src.matchAll(/\[\s*((?:"[A-Za-z0-9_:-]+"\s*,\s*)*"[A-Za-z0-9_:-]+")\s*\]\.forEach\(function \(id\)\s*\{([\s\S]{0,600}?)\}\)/g)) {
+  if (!/setAttribute\(\s*["']aria-live["']\s*,\s*["']off["']\s*\)/.test(m[2])) continue;
   for (const id of m[1].match(/"[A-Za-z0-9_:-]+"/g) || []) silent.set(id.slice(1, -1), 'script');
 }
 for (const m of src.matchAll(/([A-Za-z0-9_$]+)\.setAttribute\("aria-live",\s*"off"\)/g)) silent.set(m[1], 'script (by variable)');
