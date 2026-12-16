@@ -10,19 +10,30 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const PX_FONT = /\bfont\s*:\s*(?:[a-z0-9]+\s+)?[\d.]+px/;
-const PX_FONTSIZE = /fontSize\s*=\s*["'][^"']*\d+px["']/;
+// Round 9297 (worker 8): this scan claimed "no px font size is left in the page or the app scripts" while it could only
+// see two of the four shapes a px font size is written in. Measured: a `#skipLink{font-size:12px}` declaration put in
+// index.html left part 1 printing "no px font size left" - the scan reads every character of the file, so the line was
+// reached and the matcher simply could not see it. The two shapes it knew were the `font:` shorthand and a `fontSize =`
+// assignment; a plain `font-size:` declaration and a `fontSize:` object property were invisible. Each shape now has its
+// own pattern, and each pattern is proved against a sample before the scan runs, so a pattern that stops matching a
+// shape fails here instead of passing the whole page.
+const SHAPES = [
+  ['font shorthand', /\bfont\s*:\s*(?:[a-z0-9]+\s+)?[\d.]+px/, 'font: 700 12px/1.2 system-ui'],
+  ['font-size declaration', /font-size\s*:\s*[\d.]+px/, '#x{font-size:12px}'],
+  ['font-size attribute', /font-size\s*=\s*["']?[\d.]+px/, '<text font-size="12px">'],
+  ['fontSize set from script', /fontSize\s*[=:]\s*["'][^"']*\d+px["']/, 'el.style.fontSize = "12px"'],
+  ['fontSize object property', /fontSize\s*[=:]\s*["'][^"']*\d+px["']/, '{ fontSize: "12px" }'],
+];
+for (const [kind, re, sample] of SHAPES) assert.ok(re.test(sample), 'the scan can see a ' + kind + ' (' + sample + ')');
 const files = ['index.html', ...fs.readdirSync(root).filter((f) => /^app-\d+\.[0-9a-f]{10}\.js$/.test(f))];
 assert.ok(files.length > 5, 'the page and its app scripts are all here (' + files.length + ')');
 const offenders = [];
 for (const f of files) {
   const text = fs.readFileSync(path.join(root, f), 'utf8');
-  const a = text.match(PX_FONT), b = text.match(PX_FONTSIZE);
-  if (a) offenders.push(f + ': ' + a[0]);
-  if (b) offenders.push(f + ': ' + b[0]);
+  for (const [kind, re] of SHAPES) { const m = text.match(re); if (m) offenders.push(f + ': ' + kind + ' ' + m[0]); }
 }
 assert.deepEqual(offenders, [], 'no px font size is left in the page or the app scripts, found: ' + offenders.join(' | '));
-console.log('part 1: ' + files.length + ' files, no px font size left');
+console.log('part 1: ' + files.length + ' files, no px font size left, and all ' + SHAPES.length + ' shapes are visible to the scan');
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   const cdp = await c.newCDPSession(p);
   await cdp.send('Page.enable');
