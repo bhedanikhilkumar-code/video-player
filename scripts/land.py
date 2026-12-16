@@ -37,7 +37,9 @@ Steps, each of which stops the run on failure:
   4. prove    the commit exists on GitHub and is a parent of the merge commit. Only then is a sha printed.
 """
 import argparse
+import atexit
 import base64
+import datetime
 import glob
 import json
 import os
@@ -164,6 +166,83 @@ def verify_merged(root, merge_sha, tests, env):
         return ok
     finally:
         subprocess.run(['git', '-C', root, 'worktree', 'remove', '--force', worktree], capture_output=True, text=True)
+
+
+LOCK_REF = 'refs/locks/land'
+LOCK_MAX_AGE = 300  # five minutes: long enough for a prep, a commit and a merge; short enough that a dead lane is not fatal
+
+
+def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):
+    """Whether a lock is old enough to break.
+
+    A lane that dies mid-landing must not stop the repository, so a lock older than five minutes is stale and the next
+    lane may break it. The age comes from the lock commit's own committer date, which the server wrote, not from the
+    holder's clock: a lane with a skewed clock cannot shorten or stretch its own lease.
+    """
+    if not committer_iso:
+        return False
+    try:
+        held = datetime.datetime.strptime(committer_iso, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
+    except ValueError:
+        return False
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    return (now - held).total_seconds() > max_age
+
+
+def lock_sentence(holder, age):
+    """What a lane waiting on the lock is told."""
+    return ('another lane holds the landing lock (refs/locks/land, held %d s ago by %s). Bundle landings are serialized '
+            'because sixteen lanes rewriting index.html cannot all win that race - wait for it to be released rather '
+            'than re-rolling the merge.' % (age, holder or 'a lane that did not name itself'))
+
+
+def acquire_lock(tok, lane):
+    """Take the landing lock, atomically, on the server. Returns the lock commit sha, or stops.
+
+    The lock is a ref, not a file: creating a ref is one server-side operation that fails when the ref exists, so
+    exactly one lane can hold it. Proven by hand against this repository - the first create returned the ref, an
+    immediate second create was refused 422, and the delete released it. A file in the working tree would be the same
+    race the lock exists to remove.
+    """
+    main = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
+    tree = api('GET', '/repos/%s/commits/%s' % (REPO, main), tok=tok)['commit']['tree']['sha']
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    lock_commit = api('POST', '/repos/%s/git/commits' % REPO,
+                      {'message': 'land lock %s by %s' % (stamp, lane), 'tree': tree, 'parents': []}, tok=tok)['sha']
+    for attempt in (1, 2):
+        try:
+            api('POST', '/repos/%s/git/refs' % REPO, {'ref': LOCK_REF, 'sha': lock_commit}, tok=tok)
+            print('land: took the landing lock (%s)' % LOCK_REF)
+            return lock_commit
+        except urllib.error.HTTPError as e:
+            if e.code not in (422, 409):
+                stop(5, 'the landing lock could not be created (http %s)' % e.code)
+            held = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_REF), tok=tok)
+            info = api('GET', '/repos/%s/git/commits/%s' % (REPO, held['object']['sha']), tok=tok)
+            held_at = info['committer']['date']
+            try:
+                age = int((datetime.datetime.now(datetime.timezone.utc)
+                           - datetime.datetime.strptime(held_at, '%Y-%m-%dT%H:%M:%SZ')
+                           .replace(tzinfo=datetime.timezone.utc)).total_seconds())
+            except ValueError:
+                age = 0
+            if lock_stale(held_at) and attempt == 1:
+                print('land: the landing lock is stale (%d s old), breaking it and taking it' % age)
+                try:
+                    api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_REF), tok=tok)
+                except urllib.error.HTTPError:
+                    pass
+                continue
+            stop(5, lock_sentence(info['message'].split(' by ')[-1] if ' by ' in info['message'] else '', age))
+    stop(5, 'the landing lock could not be taken')
+
+
+def release_lock(tok):
+    try:
+        api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_REF), tok=tok)
+        print('land: released the landing lock')
+    except Exception as e:
+        print('land: could not release the landing lock (%s) - it goes stale in five minutes' % e)
 
 
 def closes_a_pull_request(pr_state):
@@ -732,6 +811,13 @@ def main():
                     'asked to prove' % (len(ran), len(args.test)))
 
     tok = token()
+
+    # Round 8499: bundle landings are serialized on the server, not by a file. Sixteen lanes rewriting index.html
+    # cannot all win that race, and tonight it cost worker 3 two rounds that applied cleanly and worker 11 two
+    # merges refused on a round that was already green. The lock is released however this call ends, including on a
+    # stop(), and goes stale in five minutes if the lane dies mid-landing.
+    acquire_lock(tok, args.branch)
+    atexit.register(release_lock, tok)
 
     # 2. The commit, the PR and the merge, as one step, so a conflicted round can be re-applied and this same step run
     # again inside the same call.
