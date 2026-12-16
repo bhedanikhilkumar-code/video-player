@@ -3751,6 +3751,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           <details class="mark-find" id="markFindBox">
             <summary id="markFindSum">Find in all moments</summary>
             <input id="markFindIn" type="search" autocomplete="off" spellcheck="false" placeholder="Search every saved moment..." aria-label="Search every saved moment">
+            <span class="hint" id="markFindMsg" role="status"></span>
             <div class="marks-list" id="markFindOut"></div>
           </details>
         </div>
@@ -3765,6 +3766,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           <details class="note-find" id="noteFindBox">
             <summary id="noteFindSum">Find in all notes</summary>
             <input id="noteFindIn" type="search" autocomplete="off" spellcheck="false" placeholder="Search every saved note..." aria-label="Search every saved note">
+            <span class="hint" id="noteFindMsg" role="status"></span>
             <div class="marks-list" id="noteFindOut"></div>
           </details>
           <div class="row" style="margin-top:10px"><button class="chip" id="noteTxtBtn" type="button">Save all notes as text file</button><button class="chip" id="notesCopyAllBtn" type="button">📋 Copy all notes</button><button class="chip" id="studySheetBtn" type="button">Save study sheet (.md)</button></div>
@@ -4418,7 +4420,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.36c1bb3e96.js"></script>
+<script src="app-1.32e70dcb07.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
