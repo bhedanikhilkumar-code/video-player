@@ -1471,3 +1471,52 @@ card, which is what keeps the chip from doing nothing when the browser says no.
 
 Not measured: a real install and the standalone display mode afterwards (the chip hides on `appinstalled`, which needs a
 real install), and the chip on Firefox Android or Samsung Internet, which have their own menus.
+
+## 9219. WebKit, in a real engine: the page booted part-way and died on an unguarded MediaRecorder
+
+9218 read the install card through an iPhone user agent on Chromium, which cannot tell a WebKit difference from a
+Chromium one. This round ran the same surfaces in Playwright's WebKit build instead (webkit-2405, which is WebKitGTK/WPE,
+not Apple's Safari - same engine family, not the same binary). It needed four Ubuntu libraries the box did not have
+(libgtk-4, libevent-2.1, gstcodecparsers, libavif) plus libgav1 and libyuv for the WPE minibrowser; they came out of
+archive.ubuntu.com's jammy debs into a local prefix, and the WPE bundle wants them in its own `sys/lib` because its
+launcher rewrites `LD_LIBRARY_PATH` rather than appending to it.
+
+The first reading was not about the install card. In WebKit the page never reaches `__vpMainOk325`. The page errors, in
+order: `ReferenceError: Can't find variable: MediaRecorder`, then `TypeError: undefined is not an object (evaluating
+'window.VPChannelRouter543.valid')`, then two `window.__vpWnew283 is not a function`. The bundle runs this at module top
+level with no guard -
+
+    (function(){var f=$('clipFmt586');if(f&&!MediaRecorder.isTypeSupported('video/mp4')&&...){...}})();
+
+- so the throw aborts the rest of app-1: the channel router and the What's new registration are simply never defined. The
+header, the install chip and its card still work, because they live in index.html, which is what makes this the dangerous
+shape: the page looks alive and half of it is missing. The app guards the same API elsewhere (`typeof MediaRecorder ===
+'undefined'` appears twice in the recording paths), so the intent was there and this one line missed it.
+
+Fixed with that guard in the one condition. app-1 was relinked rather than renamed by hand (`app-1.fa6034aef8.js` ->
+`app-1.0831710d2c.js`) and the old file deleted in the same commit. The round's test is
+`tests/round9219-the-app-boots-without-mediarecorder.browser.cjs`: it deletes the global before the page runs, asserts
+the premise (the global is really gone), and requires `__vpMainOk325`, no MediaRecorder page error, the finder opening on
+Ctrl+K, and the clip format select still offering a format. Failing first on main with `ReferenceError: MediaRecorder is
+not defined`; passing after, with the finder at 106 rows and formats ["webm","mp4"]. After the fix the WebKit run boots
+with zero page errors.
+
+The install card in WebKit at 390x780 (iPhone 13 descriptor): the chip reads "Install app" and is visible; tapping it
+opens the help card with the iOS paragraph shown and the generic one hidden, in the same words 9218 recorded. So 9218's
+reading holds in a real engine, not only under a user-agent string.
+
+Pure-Latin labels, the same scan in both engines - visible elements of a fixed selector set (button, a, label, h1-h4,
+[role=button], summary, .chip, .pill, .btn), text 2-80 chars, pure ASCII with at least two letters:
+
+- English: WebKit 794, Chromium 796
+- Hindi: WebKit 2, Chromium 3
+- Gujarati: WebKit 3, Chromium 4
+
+The whole difference is capability gates, not text: "PiP" (WebKitGTK has no `document.pictureInPictureEnabled`), "Clip
+formatWebMMP4" against "Clip formatWebM" (Chromium keeps the mp4 option because its MediaRecorder claims mp4 support), and
+"Pick and remember files" in Chromium only. The Latin labels left in Hindi are "HD Video Player" and "QR", and in
+Gujarati "EN", "HD Video Player", "QR" - the same in both engines.
+
+What this instrument cannot see: it counts elements of that selector set, so Latin text inside a translated sentence, a
+`title`, an `aria-label`, or anything drawn on a canvas is invisible to it, and it says nothing about grammar. Not
+measured: Apple's Safari itself, and a real install with the standalone display mode.
