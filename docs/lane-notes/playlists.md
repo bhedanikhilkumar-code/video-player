@@ -643,6 +643,25 @@ because a bundle landing is about 140 s against a 118 s shell wall and a killed 
 origin/main for the round's own marker before re-running: a refusal that says "nothing changed against origin/main" is
 usually a landing that merged inside the killed call.
 
+## Round 10074 - the mix builder reads its write
+
+The Mix builder's Save as playlist pushed the list, called savePlaylists() and never read the answer, then said "Mix saved
+as a playlist: <name>". Measured with the device store full: that sentence over an empty vp-playlists.v1, and the mix was
+gone at the next reload. Every other save in that card reads the verdict (rounds 7430, 9825, 10072); this one was left
+claiming.
+
+Now it reads the verdict, takes the list back out, repaints, and names the refusal in the app's existing words. With room
+again the same mix says "Mix saved as a playlist: Mix builder Dec 17" and the store holds it.
+
+Test: `tests/round10074-the-mix-builder-reads-its-write.browser.cjs`. The mix needs one row with a known length, so the
+fixture puts the row in Favourites and the same id in history with a duration - plItemDuration reads infoCache first and
+history second, and a row with no length never enters a mix at all. The mutation that ignores the verdict again goes red
+on the same assertion.
+
+Sweeping the call sites: `grep -n "savePlaylists()" app-1.*.js` lists them all, and the ones still worth a look are the
+paths that read the verdict but do not take the row back out (the Music save at the queue card is one) - they say nothing
+false, but the card can show a playlist the store does not hold.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
