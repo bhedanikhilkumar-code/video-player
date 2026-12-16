@@ -39,11 +39,15 @@
   // Round 9389: the same sentence for a store that goes bad while the app is open. The boot scan above only sees
   // damage that was there at load; a store another tab broke mid-session, or a quota-truncated value, is met by the
   // feature's own next write, which calls this. One sentence, the same words, and the raw bytes kept first.
+  // Round 9931: the stores whose surface has a word of its own in the app, so a notice in Hindi or Gujarati does not
+  // carry an English key name in the middle of a translated sentence. A store with no word of its own keeps its key name.
+  var STORE_WORDS9931 = { "vp-marks.v1": "Moments", "vp-library.v1": "Library", "vp-lp-pos.v1": "Continue watching", "vp-chans.v1": "Channels", "vp-lyrics.v1": "Lyrics", "vp-lyr-sync.v1": "Lyrics sync" };
   window.__vpCorruptNotice9389 = function (key, copied) {
     try {
       var say = window.toastFail9064 || window.toast;
       if (typeof say !== "function") return;
-      var label = String(key).replace(/^vp-/, "").replace(/\.v1$/, "").replace(/-/g, " ");
+      // Round 9931: a store whose surface has a word of its own uses it; one with none keeps its key name.
+      var label = STORE_WORDS9931[key] ? T(STORE_WORDS9931[key]) : String(key).replace(/^vp-/, "").replace(/\.v1$/, "").replace(/-/g, " ");
       var msg = T("Could not read your saved {what}. Starting fresh.").replace("{what}", label);
       // Round 9411: "It was too large to keep a copy of." was said whenever the copy was missing, and a copy the device
       // refused for want of room is not too large - a seven-byte value reported itself as too large. Measured with the
@@ -66,7 +70,7 @@
         // 100 KB copy limit and were dropped - a claim of a copy that does not exist, which is the worse direction to
         // be wrong in. So when any store was dropped, that store is the one named and the clause is true of it.
         var ordered9388 = corrupt9388.slice().sort(function (a, b) { return a.copied === b.copied ? 0 : (a.copied ? 1 : -1); });
-        var first = ordered9388[0], label = first.k.replace(/^vp-/, "").replace(/\.v1$/, "").replace(/-/g, " ");
+        var first = ordered9388[0], label = STORE_WORDS9931[first.k] ? T(STORE_WORDS9931[first.k]) : first.k.replace(/^vp-/, "").replace(/\.v1$/, "").replace(/-/g, " ");
         var msg = corrupt9388.length === 1
           ? T("Could not read your saved {what}. Starting fresh.").replace("{what}", label)
           // Round 9400: one other store read "along with 1 other stores". The app already carries this counted pair as two
@@ -2402,6 +2406,7 @@
   // solid without the shine. Works on YouTube videos, translated in Hindi and
   // Gujarati, listed in the feature finder and the What's new card.
   Object.assign(TR_MSG, {
+    "Library": ["लाइब्रेरी", "લાઇબ્રેરી"],
     "Could not read your saved {what}. Starting fresh.": ["आपका सहेजा {what} पढ़ा नहीं जा सका। नए सिरे से शुरू।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં. નવેસરથી શરૂ."],
     "Could not read your saved {what}. Starting fresh, along with {n} other stores.": ["आपका सहेजा {what} पढ़ा नहीं जा सका। {n} अन्य स्टोर के साथ नए सिरे से शुरू।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં. {n} અન્ય સ્ટોર સાથે નવેસરથી શરૂ."],
     "Could not read your saved {what}. Starting fresh, along with 1 other store.": ["आपका सहेजा {what} पढ़ा नहीं जा सका। 1 अन्य स्टोर के साथ नए सिरे से शुरू।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં. 1 અન્ય સ્ટોર સાથે નવેસરથી શરૂ."],

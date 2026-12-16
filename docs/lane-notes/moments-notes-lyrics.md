@@ -219,3 +219,20 @@ Read while running it, and not fixed here: in Hindi and Gujarati the notice stil
 the label comes from the storage key - measured, "आपका सहेजा marks पढ़ा नहीं जा सका। नए सिरे से शुरू।" and "તમારું
 સાચવેલું marks વાંચી શકાયું નહીં. નવેસરથી શરૂ." Whether the store names should be translated is a copy decision for main,
 not something to invent here.
+
+## Round 9931: the notice names the store in the person's language
+
+The label came from the storage key, so a Hindi or Gujarati notice carried an English word inside a translated
+sentence: measured "आपका सहेजा marks पढ़ा नहीं जा सका।" and "તમારું સાચવેલું marks વાંચી શકાયું નહીં." A reader sees an
+unfinished translation.
+
+`STORE_WORDS9931` now maps the stores whose surface has a word of its own to that word - T("Moments") (पल / ક્ષણો),
+T("Continue watching"), T("Channels"), T("Lyrics"), T("Lyrics sync"), and "Library" (लाइब्रेरी / લાઇબ્રેરી, the word the
+app already prints inside its own sentences, added as a key so it goes through the same table). A store with no word of
+its own keeps its key name, and the note says so rather than inventing vocabulary. The map lives at the outer scope
+because the boot scan names its first store from the same map - the first attempt declared it inside the notice function
+and the boot notice then threw and said nothing, which the test caught as an empty toast.
+
+Test: `tests/round9931-the-notice-names-the-store-in-the-persons-language.browser.cjs` - the moments store in Hindi, the
+library store in Gujarati, and vmem (no word of its own) in Hindi, which must keep its key name. Red on the base at
+"and it does not carry the English store name".
