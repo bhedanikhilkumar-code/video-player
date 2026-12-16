@@ -51,7 +51,13 @@ const losing = check('#solo input{outline:3px solid teal;} #solo input:focus{out
 assert.equal(losing.status, 0, 'a rule that is present and loses still passes this guard, by design: ' + losing.stdout);
 
 // On the real page every selector that removes the ring has a focus state, and the script says how many it checked.
-const real = spawnSync('python3', [script, path.join(root, 'index.html')], { encoding: 'utf8' });
+// Round 8506: the page is read through tests/page-source.cjs, the way every source reader in this repo must be - the
+// assembled page, with the script inlined where the browser loads it. The guard reads the style blocks, so the inlined
+// script does not change what it checks; what changes is that this file no longer reads the app page on its own.
+const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'round8495-page-'));
+const assembled = path.join(dir2, 'index.html');
+fs.writeFileSync(assembled, require('./page-source.cjs')());
+const real = spawnSync('python3', [script, assembled], { encoding: 'utf8' });
 assert.equal(real.status, 0, 'the app passes its own guard: ' + real.stdout + real.stderr);
 const counted = real.stdout.match(/(\d+) base selector\(s\) checked/);
 assert.ok(counted && Number(counted[1]) >= 10, 'and it checked the real page rather than nothing: ' + real.stdout);

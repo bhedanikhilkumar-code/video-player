@@ -28,7 +28,10 @@ assert.match(clean.stdout, /SMOKE-OK/, 'and the script says so: ' + clean.stdout
 
 // And a tree that throws while it loads fails, with the error the page actually threw - the 9882 shape.
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'round8501-'));
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8')
+// Round 8506: the page comes from tests/page-source.cjs, so this copy is the page the browser assembles rather than the
+// source page with its script still external - which matters here, because the error has to be injected into a page that
+// actually carries the app.
+const html = require('./page-source.cjs')()
   .replace('</head>', '<script>throw new Error("fvShow206 is not defined");</script></head>');
 fs.writeFileSync(path.join(dir, 'index.html'), html);
 for (const f of fs.readdirSync(root)) {
