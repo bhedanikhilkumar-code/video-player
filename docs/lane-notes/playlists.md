@@ -122,6 +122,22 @@ Gujarati rows sit beside the 120-character ones with the same words.
 Test: `tests/round9822-a-playlist-rename-says-when-it-cut-the-name.browser.cjs` - red on the base at the cut
 assertion, green now.
 
+## Round 9823: an empty playlist's controls say why nothing happens
+
+**What was false.** A playlist can be emptied by removing its last video with `✕`, and then `Play`, the cover mosaic,
+`Shuffle play` and `Play unwatched` all returned without a word - four controls that answer a press with nothing at
+all, and the card's status line kept whatever it said last. Measured on a playlist seeded with no items: pressing
+`Play` left the status line on the card's own hint, `Add videos to the queue, give it a name, and save it.`, and the
+queue empty.
+
+**What is true now.** All three say the card's existing sentence for an empty playlist, `No videos in this playlist
+yet.`, in its status line (`plSay`, which is where this card answers its own refusals), and a playlist with a video
+still plays it and says `Playing "One".` The row's play-from-here keeps its bare guard: it cannot be reached with no
+rows to press.
+
+Test: `tests/round9823-an-empty-playlists-controls-say-why-nothing-happens.browser.cjs` - red on the base at the
+first `Play`, green now, with the non-empty case in the same test so the guard cannot swallow a real play.
+
 ## Traps for the next person
 
 - `plv-row` is a `div`, not an `li`, and the numbers are storage positions, not visible positions. Asserting the

@@ -17053,7 +17053,10 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         top.appendChild(lp246);
       }
       function playPl() {
-        if (!pl.items.length) return;
+          // Round 9823 (playlists lane): a playlist can be emptied by removing its last video, and these controls
+          // returned without a word - a press that answers with nothing. They say the card's own sentence for an empty
+          // playlist now, in its status line, like every other refusal on this card.
+        if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
         var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
         lib.queue = pl.items.map(function (x) { return { id: x.id, title: x.title }; }); qPos = -1; qAfter = -1;
         var okPl7441a = saveLib(); renderLib(); showLibErr("");
@@ -17136,7 +17139,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         "Queue replaced with the shuffled playlist": ["कतार को शफल प्लेलिस्ट से बदल दिया", "કતારને શફલ પ્લેલિસ્ટથી બદલી દીધી"]
       });
       btn(T("Shuffle play"), "", function () {
-        if (!pl.items.length) return;
+        if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
         // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
         var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
         lib.queue = plShuffled(pl.items); qPos = -1; resetShuffle();
@@ -17147,7 +17150,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       });
       btn(T("Play unwatched"), "", function () {
-        if (!pl.items.length) return;
+        if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
         var un = pl.items.filter(function (x) { var hi = findIn(lib.hist, x.id); return !(hi >= 0 && lib.hist[hi].done); });
         if (!un.length) { plSay(T("Everything in this playlist is watched.")); return; }
         var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
