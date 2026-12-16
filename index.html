@@ -658,7 +658,7 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
   .dl-bar { height: 10px; border-radius: 6px; background: var(--soft); margin-top: 14px; overflow: hidden; }
   .dl-bar div { height: 100%; width: 0; background: var(--teal); transition: width .4s; }
   #dlSubs a { display: inline-block; margin: 8px 8px 0 0; color: var(--teal); font-weight: 600; }
-  .lp-video { width: 100%; max-height: 60vh; margin-top: 12px; border-radius: 12px; background: #000; }
+  .lp-video { width: 100%; max-height: 60dvh; margin-top: 12px; border-radius: 12px; background: #000; }
   /* Round 8823: the full-screen element is the wrapper, not the video. While an element is fullscreen the browser
      hit-tests only inside it, so the cards and the touch lock the app opens over a fullscreen video could be seen
      but not pressed. They are appended inside this wrapper while it is fullscreen, so it has to fill the screen
@@ -4443,7 +4443,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.04cd9ce521.js"></script>
+<script src="app-1.7e19677783.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -6930,7 +6930,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
 <style id="view-tools">
 #lpViewWrap{position:relative;width:100%;margin-top:12px;border-radius:12px;background:#000;overflow:hidden}
 #lpVideo.lp-view{display:block;margin-top:0;border-radius:0}
-#lpViewWrap:not(.lp-frame) #lpVideo.lp-view{max-height:60vh}
+#lpViewWrap:not(.lp-frame) #lpVideo.lp-view{max-height:60dvh}
 #lpViewModes{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 </style>
 <script>
@@ -7149,9 +7149,9 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
 .lp-gal285-view{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:#fff}.lp-gal285-view::backdrop{background:transparent}.lp-gal285-view[hidden]{display:none!important}
 .gal-compare492{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);min-width:0}.gal-compare492 summary{font-weight:700;cursor:pointer}.gal-compare492 [hidden]{display:none!important}.gal-compare-fields492{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:12px 0}.gal-compare492 label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:0.8125rem}.gal-compare492 select{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}.gal-compare492 .row{flex-wrap:wrap}.gal-compare492 canvas{display:block;width:100%;height:auto;border-radius:12px;margin:12px 0}.gal-compare492 .hint{overflow-wrap:anywhere}:root.high-contrast .gal-compare492,:root.high-contrast .gal-compare492 select{border:2px solid currentColor}
 
-.lp-gal285-grid .lp-gal-caption492{display:block;padding:6px;color:var(--ink);background:var(--card);font-size:0.75rem;overflow-wrap:anywhere}.lp-gal285-view{overflow-y:auto;justify-content:safe center}.lp-gal285-view h2{font-size:1.125rem;margin:0;overflow-wrap:anywhere;max-width:100%}.lp-gal-name492{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:600px;width:100%}.lp-gal-name492 input{min-width:0;max-width:100%;flex:1 1 180px;font:inherit;padding:10px;border-radius:12px;border:1px solid #ffffff66;background:#171c27;color:#fff}.lp-gal-name492 .hint{flex-basis:100%;text-align:center;color:#eee}.lp-gal285-view .chip{background:#232b3c;color:#fff;border-color:#ffffff66}@media(max-width:480px){.lp-gal285-view{padding:16px}.lp-gal285-view img{max-height:48vh}.lp-gal-name492 label{flex-basis:100%}}
+.lp-gal285-grid .lp-gal-caption492{display:block;padding:6px;color:var(--ink);background:var(--card);font-size:0.75rem;overflow-wrap:anywhere}.lp-gal285-view{overflow-y:auto;justify-content:safe center}.lp-gal285-view h2{font-size:1.125rem;margin:0;overflow-wrap:anywhere;max-width:100%}.lp-gal-name492{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:600px;width:100%}.lp-gal-name492 input{min-width:0;max-width:100%;flex:1 1 180px;font:inherit;padding:10px;border-radius:12px;border:1px solid #ffffff66;background:#171c27;color:#fff}.lp-gal-name492 .hint{flex-basis:100%;text-align:center;color:#eee}.lp-gal285-view .chip{background:#232b3c;color:#fff;border-color:#ffffff66}@media(max-width:480px){.lp-gal285-view{padding:16px}.lp-gal285-view img{max-height:48dvh}.lp-gal-name492 label{flex-basis:100%}}
 
-.lp-gal285-view img{max-width:100%;max-height:70vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lp-gal285-view img{max-width:100%;max-height:70dvh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .lp-gal285-view .row{justify-content:center}
 :root[data-theme="dark"] .lp-gal285{background:linear-gradient(145deg,rgba(42,40,52,.85),rgba(28,26,38,.6));border-color:rgba(255,255,255,.14)}
 :root.low-fx .lp-gal285{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--card,#fff)}

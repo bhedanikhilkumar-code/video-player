@@ -47516,9 +47516,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // overlay still reserved 264px for it and the controls lived in a column of 100dvh-280px - on a 568x320
       // phone that is a 40px window, so Exit and the transport row were unreachable. On a short screen the video
       // now takes about a third of the height instead of 200px, and the controls get the rest.
-      + "html.car-video432 #playerDock.is-mini.is-mini #frameBox{height:clamp(96px,30vh,140px)!important;min-height:0!important;aspect-ratio:auto!important}"
-      + "#vpCar287.car-with-video432.car-with-video432{padding:calc(30vh + 8px) 10px 0}"
-      + "#vpCar287.car-with-video432.car-with-video432 .car-content432{max-height:calc(100dvh - 30vh - 10px);gap:6px}"
+      + "html.car-video432 #playerDock.is-mini.is-mini #frameBox{height:clamp(96px,30dvh,140px)!important;min-height:0!important;aspect-ratio:auto!important}"
+      + "#vpCar287.car-with-video432.car-with-video432{padding:calc(30dvh + 8px) 10px 0}"
+      + "#vpCar287.car-with-video432.car-with-video432 .car-content432{max-height:calc(100dvh - 30dvh - 10px);gap:6px}"
       + "#vpCar287.car-with-video432 .car-title{display:none}"
       // Round 9118: the with-video rule set the slider to 32px and the rule that restored 44 for it sat
       // inside @media (min-height:401px), so every screen between 321 and 400px tall - a phone held sideways
