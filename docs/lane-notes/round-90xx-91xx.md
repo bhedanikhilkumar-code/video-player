@@ -2922,3 +2922,24 @@ Guard: `tests/round9992-speed-chips-are-never-disabled.browser.cjs`. It records 
 exist, and the state the rules style is absent at boot and through a load. If a later round gives them a real disabled state,
 that guard fails and the note above it is where the reason goes. The load half needs a local fixture and says so in its own
 output when the fixture is not there, rather than passing quietly.
+
+## Round 9993 - every finder row either resolves to a control or expands the list
+
+The finder carries 106 rows on a fresh device, each with a `data-key` of the form `kind:payload` - `act:`, `sec:`, `head:`,
+`cardtitle:`, `feat:`. A row whose payload no longer resolves is a row that cannot act: the reader picks it, the finder closes,
+and nothing happens. That is the pinned-row-that-points-at-nothing defect one step earlier, and it is worth holding for all
+106 rather than for the one row a round happens to touch.
+
+Measured: 104 keyed rows resolve to a real element - the payload as a selector, as `#id`, as `[id=...]`, as `[data-key=...]`,
+or as a plain id. The other 2 carry no key at all: they are the "Show the other 1763 in Features" and "Show the other 3 in
+Cards" rows, which are actions rather than targets, and clicking one really does add rows - 106 to 1868.
+
+Two things this instrument had to get right, both learned the hard way in the same run:
+
+- the payload is not always a selector. `sec:#ctl-sound` carries a `#`, `act:themeBtn` does not, so a sweep that treats every
+  payload as a selector reports 50 dead rows that are all fine. The first pass of this round did exactly that, and the number
+  it produced was wrong in the direction that looks like a big find.
+- a row with no key is not a broken row. The expanders have no target by design, so the guard asserts their class instead -
+  a keyless row has to be a `vp-pal-more` row, or the row is genuinely dead.
+
+Guard: `tests/round9993-every-finder-row-resolves.browser.cjs`.
