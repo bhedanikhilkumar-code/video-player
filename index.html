@@ -4473,7 +4473,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.697ddee8bf.js"></script>
+<script src="app-1.e4a6a6d2a8.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -8936,6 +8936,9 @@ html.low-fx :focus-visible { box-shadow: none !important; }
     if (busy) return; busy = true;
     try {
       var s = JSON.parse(localStorage.getItem("vp-stats.v1") || "null"), parts = [];
+      // Round 9938: the card drops a day that has not happened before it reads the store; this line parsed the same store
+      // itself and counted it, so one card answered twice. It asks the card's own rule now.
+      if (s && typeof window.__vpStatsClean9938 === "function") s = window.__vpStatsClean9938(s);
       if (s && s.days) {
         // Round 7588 fix: this line averaged only the days with 30 seconds or more, while the rest
         // of the panel counts any day with watching as an active day - the Last month line called a

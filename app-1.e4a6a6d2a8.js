@@ -20135,7 +20135,17 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // per play" divided that hour by the plays. A second of watching is recorded with the day it landed on now, so the day
   // takes its own rows' time with it. A store written before this round has no such record; there the rows are held to
   // the figure the card counts rather than split by a guess, so no row claims more watching than the total has.
-  (function () {
+  // Round 9938: one reader of the store is not enough. The insights line parses vp-stats.v1 itself, so it kept counting
+  // the day this drops - "Average per active day: 40 min" and "Most replayed: B (5 plays)" beside a card whose own five
+  // active days average 25 min and whose row showed 3 plays. The rule is a function now, called here and by that line, so
+  // both readers of one store get one answer.
+  window.__vpStatsClean9938 = function (store) {
+    var stats;
+    try { stats = JSON.parse(JSON.stringify(store)); } catch (e9938) { return store; }
+    if (!stats || typeof stats !== "object") return store;
+    if (!stats.days || typeof stats.days !== "object") stats.days = {};
+    if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
+    if (!stats.videos || typeof stats.videos !== "object") stats.videos = {};
     var today9935 = dayKey(new Date()), dropped9935 = false;
     Object.keys(stats.days).forEach(function (k) {
       if (!(k > today9935)) return;
@@ -20173,17 +20183,19 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       Object.keys(stats.days).forEach(function (k) { if (!earliest9937 || k < earliest9937) earliest9937 = k; });
       if (earliest9937) stats.firstDay = earliest9937; else delete stats.firstDay;
     }
-    if (!dropped9935) return;
+    if (!dropped9935) return stats;
     var sum9935 = 0;
     Object.keys(stats.videos).forEach(function (id) { sum9935 += Math.max(0, (stats.videos[id] && stats.videos[id].secs) || 0); });
-    if (!(sum9935 > stats.total) || !(sum9935 > 0)) return;
+    if (!(sum9935 > stats.total) || !(sum9935 > 0)) return stats;
     var keep9935 = stats.total / sum9935;
     Object.keys(stats.videos).forEach(function (id) {
       var rec9935b = stats.videos[id];
       if (!rec9935b) return;
       rec9935b.secs = Math.floor(Math.max(0, rec9935b.secs || 0) * keep9935);
     });
-  })();
+    return stats;
+  };
+  stats = window.__vpStatsClean9938(stats);
   function dayKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   // Round 7622 fix: stepping back N days as Date.now() - N * 86400000 walks a 24-hour grid, not
   // calendar days. In a zone that has just changed its clocks the step lands an hour off, and a
