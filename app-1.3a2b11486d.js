@@ -17411,7 +17411,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var snapPS = pl.items.slice(), dir = sortPlaysDesc323 ? -1 : 1;
         played.sort(function (a, b) { var pa = (stats.videos[a.id] && stats.videos[a.id].plays) || 0, pb = (stats.videos[b.id] && stats.videos[b.id].plays) || 0; return dir * (pa - pb); });
         pl.items = played.concat(fresh); var okPl9824 = savePlaylists(); renderPlaylists();
-        if (okPl9824 !== false) toastUndo(dir === -1 ? T("Playlist sorted: most played first") : T("Playlist sorted: least played first"), function () { pl.items = snapPS; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
+        if (okPl9824 !== false) toastUndo(dir === -1 ? T("Playlist sorted: most played first") : T("Playlist sorted: least played first"), function () { pl.items = vpOrderedUndo9911(snapPS, pl.name); savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
         sortPlaysDesc323 = !sortPlaysDesc323;
       });
       btn(T("Add to queue"), "", function () {
@@ -17774,6 +17774,24 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       // chip by Make a copy orders the list best-rated first (ties and unrated keep
       // their order, unrated at the end); the usual Undo takes it back. Hindi and
       // Gujarati text, What's new and feature finder included.
+  // Round 9911 (w18): an undo of a sort is a whole-object restore, and a whole-object restore loses a write that
+  // arrived after the snapshot. This puts the snapshot's order back onto the items the store holds now: what the
+  // snapshot knew comes first in its order, anything added since follows in the order the store has it, and
+  // anything another tab removed stays removed because it is no longer there.
+  function vpOrderedUndo9911(snapshot, name) {
+    var cur = null;
+    try {
+      var arr = JSON.parse(localStorage.getItem(PL_KEY) || "[]");
+      (Array.isArray(arr) ? arr : []).forEach(function (x) { if (x && x.name === name && Array.isArray(x.items)) cur = x.items; });
+    } catch (e) {}
+    if (!cur) cur = pl.items.slice();
+    var byId = {}, order = [];
+    cur.forEach(function (x) { if (x && x.id && !byId[x.id]) { byId[x.id] = x; order.push(x.id); } });
+    var out = [];
+    (snapshot || []).forEach(function (x) { if (x && x.id && byId[x.id]) { out.push(byId[x.id]); delete byId[x.id]; } });
+    order.forEach(function (id) { if (byId[id]) { out.push(byId[id]); delete byId[id]; } });
+    return out;
+  }
       Object.assign(TR_MSG, {
         "By rating": ["\u0930\u0947\u091f\u093f\u0902\u0917 \u0938\u0947", "\u0ab0\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0aa5\u0ac0"],
         "Playlist sorted: best rated first": ["प्लेलिस्ट सॉर्ट हुई: सबसे अच्छी रेटिंग पहले", "પ્લેલિસ્ટ ગોઠવાઈ: સૌથી સારું રેટિંગ પહેલા"],
@@ -17793,7 +17811,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         pl.items = rated254.concat(unrated254);
         var okQ57469 = savePlaylists(); renderPlaylists(); if (okQ57469 === false) return;
         plSay(T("Playlist sorted: best rated first") + " \"" + pl.name + "\".");
-        toastUndo(T("Playlist sorted: best rated first") + " " + pl.name, function () { pl.items = snap254; var okQ57469 = savePlaylists(); renderPlaylists(); if (okQ57469 === false) return; }, T("Playlist restored"));
+        toastUndo(T("Playlist sorted: best rated first") + " " + pl.name, function () { pl.items = vpOrderedUndo9911(snap254, pl.name); var okQ57469 = savePlaylists(); renderPlaylists(); if (okQ57469 === false) return; }, T("Playlist restored"));
       });
       btn(T("Export"), "", function () {
         var data = { app: "hd-video-player", type: "playlist", version: 1, exportedAt: new Date().toISOString(),
