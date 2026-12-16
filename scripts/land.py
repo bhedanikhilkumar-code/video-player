@@ -998,8 +998,11 @@ def main():
     ap.add_argument('--gate-only', action='store_true', help='run the gate with the flags this landing would use, then stop')
     args = ap.parse_args()
 
-    # Round 8544: one place that keeps a lane's tooling current, rather than sixteen habits.
-    if not args.resume and not os.environ.get('VP_LAND_REEXEC'):
+    # Round 8544, and round 8545 for the resumed half: one place that keeps a lane's tooling current, rather than sixteen
+    # habits. A resumed landing is the case that needed it most - a call that died at the Pages poll leaves a pull request
+    # behind, and finishing it from a clone that has since gone stale would merge with the tooling that stuck it. The
+    # VP_LAND_REEXEC guard inside reexec_from_main is what stops this from looping; it is not a reason to skip the resume.
+    if not os.environ.get('VP_LAND_REEXEC'):
         reexec_from_main(os.path.abspath(args.repo_dir or '.'), sys.argv[1:])
 
     if args.resume:
