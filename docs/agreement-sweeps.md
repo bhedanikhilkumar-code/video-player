@@ -227,6 +227,12 @@ Three harness facts that each cost a probe:
   read one without a download;
 - the chart PNG does not, it uses `canvas.toDataURL`, so the same trick needs
   `HTMLCanvasElement.prototype.toDataURL` instead.
+- and one about editing a bundle rather than reading it, which cost round 9707 (w2) a landing: find the app file by the
+  name `index.html` loads, never by globbing `app-1.*.js`. After a hard reset the previous run's untracked bundle is
+  still on disk, the glob picks it, and the edit lands in a file the page does not load - so the tree looks patched,
+  the test passes against the file the page really loads (unpatched), and the landing carries an edit nobody can see.
+  `python3 -c "import re;print(re.search(r'\"(app-1\.[0-9a-f]{10}\.js)\"',open('index.html').read()).group(1))"` is the
+  whole fix, and it is worth applying to app-2 and every other bundle a lane touches.
 
 ## 11. What a person types, round 9108
 
