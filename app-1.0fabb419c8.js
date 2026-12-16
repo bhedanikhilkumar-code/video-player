@@ -37205,7 +37205,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // sentence for the cap already existed but was only appended to the success note, so the path that needs it
         // most never said it.
         if (!added) { window.toastFail9064(skipped ? T("Some did not fit - saved channels stop at 30.") : T("No new channels in that file.")); return; }
-        vpChansSave(); chanRowRender(); chanStarRender();
+        /* Round 10008: this import pushed its rows, called vpChansSave() and never read the answer, then announced
+           "Channels imported: N". With the device store full the write is refused, nothing is kept, and the person read
+           a count of channels they did not have. The add and remove paths beside it already read the verdict and put
+           the row back; this one does the same, and names the refusal in the words the app already uses for it. */
+        var okChanImp10008 = vpChansSave();
+        if (okChanImp10008 === false) {
+          vpChans.splice(0, vpChans.length); before.forEach(function (c) { vpChans.push(c); });
+          chanRowRender(); chanStarRender();
+          window.toastFail9064(T("Could not save. Device storage may be full."));
+          return;
+        }
+        chanRowRender(); chanStarRender();
         toastUndo(T("Channels imported: {n}").replace("{n}", added) + (skipped ? " " + T("Some did not fit - saved channels stop at 30.") : ""),
           function () { vpChans.splice(0, vpChans.length); before.forEach(function (c) { vpChans.push(c); }); vpChansSave(); chanRowRender(); chanStarRender(); },
           T("Channel import undone."));

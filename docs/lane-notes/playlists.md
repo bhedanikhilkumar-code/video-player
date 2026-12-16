@@ -511,6 +511,30 @@ them, while the import's shelf reader drops a row without a usable url. A file c
 checks as "Media shelf 2" and restores none. That is round 8229's class (a promise the import cannot keep) and it needs
 the shelf cleaner reachable from the checker, which is a bigger change than this round.
 
+## Round 10008 - the subscriptions import reads the write it depends on (measured)
+
+Main's question for the two unread imports, taken as one round. The bookmarks import already reads its write: round
+9994 put the rows back and named the refusal when saveLib() says the device did not take them, and its "did not fit"
+sentence covers the one cap it has. Nothing false was left there.
+
+The subscriptions import did not. It pushed its channels, called vpChansSave() and never read the answer, then said
+"Channels imported: N". With the device store full that write is refused: nothing is kept, the rows sit in memory until
+the next reload, and the person reads a count of channels they do not have. The add and remove paths beside it (lines
+22417 and 22426) already read the verdict and put the row back; the import was the one that claimed.
+
+Measured before: store filled to the brim, a two-channel subscriptions.csv imported, the toast read "Channels imported:
+2" and vp-chans.v1 held nothing. After: the same import says a refusal - "Could not save. Device storage may be full." from the card, or the longer
+storage warning vpChansSave raises itself, whichever the toast shows last; both are the app's own words for a refused
+write and both are translated - the list is back to what the device holds, and
+the same file imported with room again says "Channels imported: 2" with both channels in the store.
+
+Test: `tests/round10008-the-subscriptions-import-reads-the-write.browser.cjs`. Red first on the refusal path, green
+after, and the mutation that ignores the verdict again ("(vpChansSave(), true)") goes red on the same assertion.
+
+The rule this round is round 14's, one surface out: a chip that writes a store and then speaks must read the verdict it
+was given. The pattern to copy is round 9320's test - fill the store down through every chunk size, act, read the
+sentence, then empty it and act again so the honest path is proved too.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
