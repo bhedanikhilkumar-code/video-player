@@ -739,7 +739,7 @@
    "This site or link is not supported.": ["यह साइट या लिंक समर्थित नहीं है.", "આ સાઇટ કે લિંક સપોર્ટેડ નથી."],
    "The video is too long.": ["वीडियो बहुत लंबा है.", "વીડિયો બહુ લાંબો છે."],
    "The From/To time is not valid. 'To' must be later than 'From'.": ["से/तक का समय सही नहीं है. 'तक' का समय 'से' के बाद होना चाहिए.", "થી/સુધી સમય સાચો નથી. 'સુધી', 'થી' પછી હોવું જોઈએ."],
-   "Could not get a video from this link. The link must be public.": ["इस लिंक से वीडियो नहीं मिल सका. लिंक सार्वजनिक होनी चाहिए.", "આ લિંકથી વીડિયો ન મળી શક્યો. લિંક જાહેર હોવી જોઈએ."],
+   "Could not get a video from this link. The link may be private, or the site may block the free server - try another link.": ["इस लिंक से वीडियो नहीं मिल सका. लिंक निजी हो सकती है, या साइट फ्री सर्वर को रोक रही हो सकती है - दूसरा लिंक आज़माएं.", "આ લિંકથી વિડિયો ન મળી શક્યો. લિંક ખાનગી હોઈ શકે, અથવા સાઇટ ફ્રી સર્વરને રોકતી હોઈ શકે - બીજી લિંક અજમાવો."],
    "Something went wrong. Please try again.": ["कुछ गड़बड़ हुई. फिर कोशिश करें.", "કંઈક ગડબડ થઈ. ફરી પ્રયાસ કરો."],
    "Could not reach the server.": ["सर्वर तक नहीं पहुंच सके.", "સર્વર સુધી પહોંચી ન શકાય."],
    "Failed": ["नहीं हो सका", "નિષ્ફળ"],
