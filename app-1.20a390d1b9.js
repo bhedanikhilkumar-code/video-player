@@ -5493,7 +5493,10 @@
       // Round 241 fix: links that were valid but already queued reported "No valid YouTube link found";
       // now they say what happened. Round 454 fix: a valid link that only hit the full-queue cap
       // reported the same wrong "No valid link" error; cap drops are counted and named now.
-      linkError.textContent = queueAddLastFull ? T("The queue is full at 50 videos.") : queueAddLastSkipped ? T("Already in the queue - nothing new was added.") : T("No valid YouTube link found to add. Paste one or more full YouTube links.");
+      // Round 9417: with every pasted link refused at the cap this said only "The queue is full at 50 videos." and
+      // threw away the count it had in queueAddLastFull, so a person who pasted ten links did not learn that ten were
+      // waiting in the box. It names the number now, in the words the rest of the queue uses.
+      linkError.textContent = queueAddLastFull ? queueLeftOut9414(queueAddLastFull) : queueAddLastSkipped ? T("Already in the queue - nothing new was added.") : T("No valid YouTube link found to add. Paste one or more full YouTube links.");
       linkError.hidden = false;
     } else {
       linkError.hidden = true; showLibErr(""); linkInput.value = "";
