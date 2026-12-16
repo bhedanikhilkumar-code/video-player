@@ -57249,8 +57249,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
             if (!cancelled) { stats.done++; progress.value = stats.done; paint(); }
           }
         }
-        var keys = await cache.keys(); preparedTrimmed342 = Math.max(0, keys.length-400); for (var j=0; j<preparedTrimmed342; j++) await cache.delete(keys[j]);
-        try { var rec342 = JSON.parse(localStorage.getItem("vp-pics-prepared.v1") || "[]"); if (!Array.isArray(rec342)) rec342 = []; source.slice(0,100).forEach(function (x342) { var at342 = rec342.indexOf(x342.id); if (at342 >= 0) rec342.splice(at342, 1); rec342.push(x342.id); }); while (rec342.length > 200) rec342.shift(); localStorage.setItem("vp-pics-prepared.v1", JSON.stringify(rec342)); } catch (e342) {}
+        try { var rec342 = JSON.parse(localStorage.getItem("vp-pics-prepared.v1") || "[]"); if (!Array.isArray(rec342)) rec342 = []; source.slice(0,100).forEach(function (x342) { var at342 = rec342.indexOf(x342.id); if (at342 >= 0) rec342.splice(at342, 1); rec342.push(x342.id); }); preparedTrimmed342 = 0; while (rec342.length > 200) { var gone342 = rec342.shift(); for (var gi342 = 0; gi342 < 2; gi342++) { if (await cache.delete("https://i.ytimg.com/vi/" + gone342 + "/" + (gi342 ? "default.jpg" : "mqdefault.jpg"))) preparedTrimmed342++; } } localStorage.setItem("vp-pics-prepared.v1", JSON.stringify(rec342)); } catch (e342) {}
         await cacheCount(); reportKey = cancelled ? "Picture preparation cancelled." : "Picture preparation finished.";
       } catch(e) { reportKey = "Picture storage is unavailable or full. Export a backup before clearing app data."; }
       finally { busy = false; progress.hidden = true; controller = null; paint(); }
