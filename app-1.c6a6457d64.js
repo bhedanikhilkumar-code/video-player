@@ -36965,7 +36965,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   Object.assign(TR_MSG, {
     "Watch by dates": ["देखने की तारीखें", "જોવાની તારીખો"],
     "Give a parked video a day to watch it by. Overdue ones float to the top so the plan does not rot.": ["पार्क किए वीडियो को देखने की तारीख दें. जिनकी तारीख निकल गई वे सबसे ऊपर दिखते हैं, ताकि प्लान सड़े नहीं.", "પાર્ક કરેલા વીડિયોને જોવાની તારીખ આપો. જેની તારીખ નિકળી ગઈ તે સૌથી ઉપર દેખાય, જેથી પ્લાન બગડે નહીં."],
-    "Nothing parked in Watch later yet.": ["बाद में देखें में अभी कुछ नहीं रखा.", "પછી જુઓમાં હજી કંઈ નથી."],
+    "No dates to watch by yet - Watch later is empty.": ["अभी देखने की कोई तारीख नहीं - बाद में देखें खाली है.", "હજી જોવાની કોઈ તારીખ નથી - પછી જુઓ ખાલી છે."],
     "Overdue": ["तारीख निकली", "તારીખ નિકળી"],
     "Date saved:": ["तारीख सेव हुई:", "તારીખ સાચવાઈ:"],
     "Date cleared": ["तारीख हटाई", "તારીખ કાઢી"],
@@ -36984,7 +36984,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function paint(){card.querySelector('summary').textContent=T('Watch by dates');card.querySelector('.r239-desc').textContent=T('Give a parked video a day to watch it by. Overdue ones float to the top so the plan does not rot.');
     var L=$('dueList');L.textContent='';$('dueMsg').textContent='';
     var items=(lib.later||[]).filter(validItem);
-    if(!items.length){var p=document.createElement('p');p.className='hint';p.textContent=T('Nothing parked in Watch later yet.');L.appendChild(p);return;}
+    if(!items.length){var p=document.createElement('p');p.className='hint';p.textContent=T('No dates to watch by yet - Watch later is empty.');L.appendChild(p);return;}
     var today=todayStr();
     var rows=items.slice().sort(function(a,b){var da=typeof a.due==='string'?a.due:'9999-12-31',db=typeof b.due==='string'?b.due:'9999-12-31';return da<db?-1:da>db?1:0;});
     rows.slice(0,20).forEach(function(x){var r=document.createElement('div');r.className='due-r';
