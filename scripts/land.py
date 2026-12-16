@@ -1025,6 +1025,19 @@ def unchanged_sentence(path, base):
             'only the files that still differ.' % (path, (base or '')[:8]))
 
 
+def test_failed_sentence(test, code, where=''):
+    """The line a lane reads when its own test fails, with the test's name in it.
+
+    Round 8550, from worker 9's 10055 through main. The abort named the exit code and then printed the test's last twelve
+    lines, which for a crash are the tail of a stack and the "Node.js v22.24.0" line - so the one thing a lane needs, which
+    test failed, was above the part it could see and missing from the part it read. Worker 9 read a failing test as the gate
+    crashing. The name goes in the sentence now, and the sentence is printed immediately before the output it belongs to.
+    """
+    where = (' %s' % where) if where else ''
+    return ("the round's own test failed%s: %s (exit %d), so nothing was committed. Its last lines:"
+            % (where, test, code))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
@@ -1327,7 +1340,7 @@ def main():
             fh.write(run.stdout + run.stderr)
         if run.returncode != 0:
             tail = (run.stdout + run.stderr).strip().splitlines()[-12:]
-            stop(5, "the round's own test failed (exit %d), so nothing was committed. Its last lines:" % run.returncode, tail)
+            stop(5, test_failed_sentence(t, run.returncode), tail)
         ran.append(t)
         print('land: %s passed' % t)
     if ran:
@@ -1516,8 +1529,7 @@ def main():
                 for t in args.test:
                     run = subprocess.run(['node', t], cwd=root, capture_output=True, text=True, env=env)
                     if run.returncode != 0:
-                        stop(5, 'the round\'s own test failed on the re-applied tree (exit %d), so nothing was '
-                                'committed and the lock was not taken. Its last lines:' % run.returncode,
+                        stop(5, test_failed_sentence(t, run.returncode, where='on the re-applied tree'), 
                              (run.stdout + run.stderr).strip().splitlines()[-12:])
                     print('land: %s passed on the re-applied tree' % t)
                 acquire_lock(tok, args.branch)
