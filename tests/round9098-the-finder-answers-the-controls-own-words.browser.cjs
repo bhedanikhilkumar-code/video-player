@@ -49,7 +49,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     'feat:.hist-day-p',             // a day heading in history, once something is watched
     'feat:.hist-day-c',             // the same day heading, copying it
     'feat:.chan-copy',              // a saved channel row, once channels are saved
-    'feat:#vpToast', 'feat:#vpToast', 'feat:#vpToast', 'feat:#vpToast', // four rows point at the toast
+    // Round 9811 (worker 5): the four toast rows used to be listed here because the note element only existed while a
+    // note was showing, so the rows named nothing at boot. Since round 9140 the note region is built at load, empty, so
+    // the element is on the page and those rows are no longer missing - they are counted with the other rows whose
+    // target is a container with no words on it. Measured: the finder still lists all four ("Toast spring", "Toast timer
+    // line", "Glass toasts", "Tap a note to dismiss it"), and none of them appears in this list any more.
     'feat:#vpBootWarn325',          // the startup self-check line, only on a failed check
     'feat:#vpBreak',                // the rest card, only on a break
     'feat:#vpAskBg',                // a dialog surface, only while a dialog is open
@@ -163,7 +167,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.deepEqual(out.byPfx, { feat: 1803, cardtitle: 28, sec: 16, head: 15, act: 8 }, 'the kinds of row are the ones written down (' + JSON.stringify(out.byPfx) + ')');
   assert.deepEqual(out.missing.slice().sort(), NOT_AT_BOOT.slice().sort(), 'the only rows naming nothing are the ones listed as not at boot (' + JSON.stringify(out.missing) + ')');
   assert.equal(out.hidden, 1074, 'rows whose control is off screen at boot (' + out.hidden + ')');
-  assert.equal(out.container, 257, 'rows whose target is a card, a section or a field (' + out.container + ')');
+  // Round 9811 (worker 5): 257 -> 261, the four toast rows. They are containers now that the note region is built at
+  // load, where they used to be missing.
+  assert.equal(out.container, 261, 'rows whose target is a card, a section or a field (' + out.container + ')');
   assert.equal(out.value, 258, 'rows whose control prints a value or a symbol (' + out.value + ')');
   assert.equal(out.nolabel, 12, 'rows whose control has no words on it at all, a bare icon (' + out.nolabel + ')');
   assert.equal(out.checked, 195, 'and this many controls are checked (' + out.checked + ')');
@@ -204,11 +210,18 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // The two directions, named: the deepEqual above already fails when the lists differ, and these say which way.
   STILL_UNFOUND.forEach((k) => assert.ok(fails.indexOf(k) >= 0, 'listed as still unfound, but it now answers to the words on its control - remove it from STILL_UNFOUND: ' + k));
   fails.forEach((k) => assert.ok(STILL_UNFOUND.indexOf(k) >= 0, 'a row that does not answer to the words on its control and is not on the list: ' + k));
-  assert.equal(withFile.checked, 319, 'with a file open this many controls are checked (' + withFile.checked + ')');
+  // Round 9811 (worker 5): 319 -> 318, and hidden 567 -> 568 with it. The control that moved is feat:#lpPip, found by
+  // walking this same pass at the commit that set 319 (9b9fe6ea) and diffing the checked keys: old 305, new 304, the
+  // only one gone being feat:#lpPip. It moved because the chip is hidden when the open file has no picture to float
+  // (round 9805, lane 13), and this pass opens an audio file, so the chip has no box. The row still exists and now says
+  // which reason it is instead of the generic line - see tests/round9811-the-pip-row-says-which-reason-it-is.browser.cjs.
+  assert.equal(withFile.checked, 318, 'with a file open this many controls are checked (' + withFile.checked + ')');
   assert.equal(withFile.select, 15, 'and this many rows reach a select, each walked option by option (' + withFile.select + ')');
   assert.equal(withFile.selectOpts, 89, 'the options asserted across those selects (' + withFile.selectOpts + ')');
-  assert.equal(withFile.hidden, 567, 'and this many are still off screen (' + withFile.hidden + ')');
-  assert.equal(withFile.container, 590, 'cards and fields (' + withFile.container + ')');
+  assert.equal(withFile.hidden, 568, 'and this many are still off screen (' + withFile.hidden + '); the one that moved here is feat:#lpPip, whose chip is hidden for an audio-only file');
+  // Round 9811 (worker 5): 590 -> 594, the four toast rows, which are containers now that the note region is built at
+  // load (round 9140) instead of only while a note shows.
+  assert.equal(withFile.container, 594, 'cards and fields (' + withFile.container + ')');
   assert.equal(withFile.value, 283, 'controls printing a value or a symbol (' + withFile.value + ')');
   assert.equal(withFile.nolabel, 23, 'bare icons (' + withFile.nolabel + ')');
   assert.equal(withFile.total, 1873, 'the index with a file open (' + withFile.total + ')');
