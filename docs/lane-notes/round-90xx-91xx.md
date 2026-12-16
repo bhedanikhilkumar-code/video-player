@@ -2902,3 +2902,23 @@ feature, not a repair.
 Guard: `tests/round9991-toast-queue-says-what-it-dropped.browser.cjs`. It drives the page's own toast function, samples the
 box until the queue drains, and asserts three things together: the disclosure line appears, it names the right number, and
 the messages that did appear came in the order they were fired.
+
+## Round 9992 - the speed-chip dimming rules style a state the app never enters
+
+Two of the four dimming obligations from 9984 are now settled, and not by finding the state: by proving there is none.
+
+`#speedChips .chip:disabled` and `#rushSpeedChips .chip:disabled` both set opacity and pointer-events, so the design expected
+a disabled speed chip. Measured: eight speed chips and three rush chips, none disabled at boot, and none disabled at any
+point while a local file loads (sampled every 400 ms through the load, which is the state a chip would plausibly be disabled
+in). Read from the source: no code writes `.disabled` on a speed chip, and no collection loop that touches chips sets it
+either - the only reference in the bundle is a reader, `if (chip && !chip.disabled)`, which is what is left of a path that no
+longer exists.
+
+So the two rules are unused. That is not a defect a reader meets - a rule for a state that cannot occur costs nothing - but it
+is worth recording twice over: a future sweep must not read the rule as evidence that the chips are meant to be disabled and
+"repair" the missing writer, and a future round that does want a disabled speed chip has to add the writer deliberately.
+
+Guard: `tests/round9992-speed-chips-are-never-disabled.browser.cjs`. It records the fact rather than requiring it: the chips
+exist, and the state the rules style is absent at boot and through a load. If a later round gives them a real disabled state,
+that guard fails and the note above it is where the reason goes. The load half needs a local fixture and says so in its own
+output when the fixture is not there, rather than passing quietly.
