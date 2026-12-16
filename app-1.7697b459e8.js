@@ -3840,7 +3840,7 @@
       if (idx < qPos) qPos--; else if (idx === qPos) { qPos = -1; qAfter = idx; }
       else if (idx < qAfter) qAfter--; else if (idx === qAfter) qAfter = -1;
       var okLib7435_1 = saveLib(); renderLib();
-      if (okLib7435_1 !== false) toastUndo(T("Removed from queue"), function () { lib.queue = snapQ; qPos = snapP; qAfter = snapA; saveLib(); renderLib(); focusRow9009(queueList, findIn(lib.queue, item.id)); }, T("Queue restored"));
+      if (okLib7435_1 !== false) toastUndo(T("Removed from queue"), function () { lib.queue = vpRowUndo9912(snapQ, "queue", item, function () { return lib.queue; }); qPos = snapP; qAfter = snapA; saveLib(); renderLib(); focusRow9009(queueList, findIn(lib.queue, item.id)); }, T("Queue restored"));
     }, function (item, idx) { playQueueAt(idx); }, [{ label: "\uD83D\uDD12", aria: function (item) { return item.pin ? T("Locked - clean-up chips keep it") : T("Lock in the queue"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinQueue297(item.id); } }, { label: T("Play next"), fn: function (item) { queuePlayNext(item); } }, favRowAction()], "queue", [
       { label: T("Paste a link"), fn: function () { var lb = $("pasteLinkBtn"); if (lb) lb.click(); var li2 = $("link"); if (li2) li2.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); var inp = $("linkInput"); if (inp) setTimeout(function () { inp.focus(); }, 350); } },
       { label: T("Import playlist"), fn: function () { var pb = $("plImportBtn"); if (pb) pb.click(); } }
@@ -3966,7 +3966,7 @@
       var fIdx = findIn(lib.favs, item.id); if (fIdx < 0) return;
       var snapFv = lib.favs.slice();
       lib.favs.splice(fIdx, 1); var okLib7434_3 = saveLib(); renderLib();
-      if (okLib7434_3 !== false) toastUndo(T("Removed from favourites"), function () { lib.favs = snapFv; saveLib(); renderLib(); focusRow9009(favList, findIn(lib.favs, item.id)); }, T("Favourites restored"));
+      if (okLib7434_3 !== false) toastUndo(T("Removed from favourites"), function () { lib.favs = vpRowUndo9912(snapFv, "favs", item, function () { return lib.favs; }); saveLib(); renderLib(); focusRow9009(favList, findIn(lib.favs, item.id)); }, T("Favourites restored"));
     }, null, [{ label: "\ud83d\udccc", aria: function (item) { return item.pin ? T("Pinned") : T("Pin"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinFav(item.id); } }, { label: "\u270E", aria: function (item) { return item.why ? T("Edit the saved reason") : T("Add a reason - why a favourite"); }, cls: "why-chip", fn: async function (item) {
       /* Round 284 new 5: a saved reason on a favourite - Watch later rows can carry a "why I
          parked this" note (round 233) and the shared row renderer already shows one on any
@@ -22503,6 +22503,30 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // once per store. A healthy store is untouched by this - the merge still adopts another tab's rows, which is the whole
   // point of the merge.
   var mergeCorruptSaid9403 = {};
+  // Round 9912 (w18): a row undo put the whole list back as it was when the row was removed, so a favourite (or a
+  // queue row) added from another tab between the removal and the undo was dropped while the toast said it had been
+  // restored. The undo now puts back the one row it removed, at the place the snapshot had it, on top of the list as
+  // the store holds it now - so the row comes back and anything that arrived since stays. This is the same question
+  // 9910 (the rate store) and 9911 (a playlist sort) answered: a whole-object restore loses a newer write unless it
+  // says what it does with one. The Watch later row undo and the other "Removed from favourites" undo carry the same
+  // line and are named in the lane note for the next round rather than changed here unmeasured.
+  function vpRowUndo9912(snapshot, listName, item, fallback) {
+    if (!item || !item.id) return fallback();
+    var cur = null;
+    try {
+      var lib9912 = JSON.parse(localStorage.getItem("vp-library.v1") || "null");
+      if (lib9912 && Array.isArray(lib9912[listName])) cur = lib9912[listName].slice();
+    } catch (e) {}
+    if (!cur) cur = fallback().slice();
+    if (findIn(cur, item.id) >= 0) return cur;
+    var pos = 0;
+    for (var i9912 = 0; i9912 < (snapshot || []).length; i9912++) {
+      if (snapshot[i9912] && snapshot[i9912].id === item.id) { pos = i9912; break; }
+    }
+    var out9912 = cur.slice();
+    out9912.splice(Math.min(pos, out9912.length), 0, item);
+    return out9912;
+  }
   function vpMergeSave467(key, cur, base, cap) {
     var rawM9403 = null;
     try { rawM9403 = localStorage.getItem(key); } catch (eR9403) {}
