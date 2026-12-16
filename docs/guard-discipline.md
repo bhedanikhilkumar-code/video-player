@@ -470,3 +470,33 @@ The rule: every measurement and every assertion names the element by id or by a 
 missing id is a failure rather than a fallback to "something that looks similar". A selector that matches the wrong thing is
 worse than no selector, because it returns a number. This is the same failure as counting stores by name and reporting two
 bypasses that did not exist: the instrument answered a question about something else, confidently.
+
+## 33. A duplicate check on one field makes every other field silent
+
+Three rounds in the restore-point panel, each the same shape at a different door. 8834 reported a drop it had caused; 8835
+stopped a promise the trim would break; 8836 stopped a duplicate check from swallowing the pin a file carried - the import
+compared snapshot data only, so a pinned copy of a point already on the card was skipped as a duplicate, and the card said
+"Nothing new in that file" while the file's only new thing was the protection.
+
+The claim was about the whole file and the comparison was about one field of it. Nothing in the guard was wrong: it asked
+whether the snapshot data matched, the answer was yes, and the sentence around that answer said something the check had never
+looked at.
+
+The rule: when a check decides two things are the same, it says which fields it compared, and anything outside that comparison
+is reported rather than assumed unchanged. "Nothing new" is a claim about everything, so either compare everything or say what
+you compared. Two corollaries: a sentence that summarises a check is part of the check, and a duplicate rule that was right
+for one field becomes a false silence the moment a second field starts to matter.
+
+## 34. A shape assertion is a bet that the code stays written the way it is written now
+
+Two of my own assertions rotted in one night, and they are not the same kind. The toast rule from round 8555 - the phone block
+makes `#vpToast` a grid with the text and the mark on one row and the action on the next - is a legitimate shape assertion,
+because the shape is what the person gets: if the rule changes, the layout changes. Round 8553's assertion about the exact form of
+the guard-stage call was not: it matched `ran, skipped, failed = guards_naming(...)` on two lines, and round 8556 gave that call a
+report argument, so the assertion broke while the guard stage went on running exactly the same guards with the same report.
+
+The rule: make that bet only where the shape is the requirement. When a shape assertion is the only way to see the requirement -
+a CSS rule whose effect is what a person sees, a file whose structure is the contract - say so in the file and keep it narrow
+enough that a rewrite which preserves the requirement still passes. When it stands in for behaviour that could be driven, drive
+the behaviour instead: a call that runs the same guards with the same report is not broken, and an assertion that says it is has
+cost a lane a round for nothing.
