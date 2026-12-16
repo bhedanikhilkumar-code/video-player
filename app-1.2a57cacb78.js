@@ -50201,6 +50201,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // only when card.open left the hint and every Clear chip in the language they were written in.
     // The card repaints with the rest now.
     (window.__relang = window.__relang || []).push(function () { paint298s(); });
+    // Round 9807 (w18): this card painted on load, on the toggle and on its own Clear, and never for a store another
+    // tab wrote - so a person with the app open twice read the count and the size the card had at load, and the store
+    // they had just filled in the other tab was missing from the one place that lists what this device holds and can
+    // clear it. Round 9154 is why there is no card.open test here: the content is on screen while the details is
+    // closed. Writes arrive in bursts (a playback position is one), so they coalesce into one paint.
+    var paint298evt = 0;
+    window.addEventListener("storage", function (e) {
+      if (e && e.key !== null && String(e.key).indexOf("vp-") !== 0) return;
+      if (paint298evt) return;
+      paint298evt = setTimeout(function () { paint298evt = 0; paint298s(); }, 150);
+    });
     paint298s();
   })();
   // Loop for minutes (round 298 new 2): the A-B repeat count stops after N passes, but a
