@@ -46998,7 +46998,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "{n} were already here": ["{n} पहले से मौजूद थे", "{n} પહેલેથી હાજર હતા"],
     "1 was already here": ["1 पहले से मौजूद था", "1 પહેલેથી હાજર હતું"],
     "Duplicates in this pick skipped: {n}.": ["इस चुनाव में दोहराई गई फ़ाइलें छोड़ी गईं: {n}।", "આ પસંદગીમાં પુનરાવર્તિત ફાઇલો છોડી: {n}."],
-    "Soft pause on - the sound eases out and back in.": ["\u0928\u0930\u092e \u0930\u0941\u0915\u093e\u0935\u091f \u091a\u093e\u0932\u0942 - \u0906\u0935\u093e\u091c\u093c \u0927\u0940\u0930\u0947 \u0938\u0947 \u0998\u091f\u0924\u0940 \u0914\u0930 \u0932\u094c\u091f\u0924\u0940 \u0939\u0948.".replace("\u0998","\u0918"), "\u0aa8\u0ab0\u0aae \u0a85\u0a9f\u0a95\u0abe\u0ab5 \u0a9a\u0abe\u0ab2\u0ac1 - \u0a85\u0ab5\u0abe\u0a9c \u0aa7\u0ac0\u0ab0\u0ac7\u0aa5\u0ac0 \u0a98\u0a9f\u0ac7 \u0a9b\u0ac7 \u0a85\u0aa8\u0ac7 \u0aaa\u0abe\u0a9b\u0acb \u0a86\u0ab5\u0ac7 \u0a9b\u0ac7."],
+    "Soft pause on - the sound eases out and back in.": ["नरम रुकावट चालू - आवाज़ धीरे से घटती और लौटती है.", "નરમ અટકાવ ચાલુ - અવાજ ધીરેથી ઘટે છે અને પાછો આવે છે."],
     "Soft pause off.": ["\u0928\u0930\u092e \u0930\u0941\u0915\u093e\u0935\u091f \u092c\u0902\u0926.", "\u0aa8\u0ab0\u0aae \u0a85\u0a9f\u0a95\u0abe\u0ab5 \u0aac\u0a82\u0aa7."]
   });
 
@@ -47104,9 +47104,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // card had one sound, one volume and a duck option - no second layer.
   Object.assign(TR_MSG, {
     "Mix a second sound": ["\u0926\u0942\u0938\u0930\u0940 \u0906\u0935\u093e\u091c\u093c \u092e\u093f\u0932\u093e\u090f\u0902", "\u0aac\u0ac0\u0a9c\u0ac0 \u0a85\u0ab5\u0abe\u0a9c \u0aae\u0abf\u0ab2\u0abe\u0ab5\u0acb"],
-    "Mix volume": ["\u092e\u093f\u0915\u094d\u0938 \u0906\u0935\u093e\u091c\u093c \u0a38\u0a4d\u0924\u0930".replace("\u0a38","\u0938"), "\u0aae\u0abf\u0a95\u0acd\u0ab8 \u0a85\u0ab5\u0abe\u0a9c\u0aa8\u0ac1\u0a82 \u0ab8\u0acd\u0aa4\u0ab0"],
+    "Mix volume": ["मिक्स आवाज़ स्तर", "મિક્સ અવાજનું સ્તર"],
     "Off": ["\u092c\u0902\u0926", "\u0aac\u0a82\u0aa7"],
-    "Mix a second ambient sound": ["\u0926\u0942\u0938\u0930\u0940 \u0a0f\u092e\u094d\u092c\u093f\u090f\u0902\u091f \u0906\u0935\u093e\u091c\u093c \u092e\u093f\u0932\u093e\u090f\u0902".replace("\u0a0f","\u090f"), "\u0aac\u0ac0\u0a9c\u0ac0 \u0a8f\u0aae\u0acd\u0aac\u0abf\u0a85\u0a82\u0a9f \u0a85\u0ab5\u0abe\u0a9c \u0aae\u0abf\u0ab2\u0abe\u0ab5\u0acb"]
+    "Mix a second ambient sound": ["दूसरी एम्बिएंट आवाज़ मिलाएं", "બીજી એમ્બિઅંટ અવાજ મિલાવો"]
   });
   (function () {
     var card = $("ambCard270"); if (!card || typeof ambFill270 !== "function") return;
