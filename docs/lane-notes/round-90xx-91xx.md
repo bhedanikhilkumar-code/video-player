@@ -2599,3 +2599,33 @@ exception) and an `<input>` inside a `<label>` (the label is the tappable surfac
 
 Guard: `tests/round9949-the-smallest-phone-on-a-touch-screen.browser.cjs`, which asserts the coarse pointer first, so a
 run that emulates the wrong pointer fails instead of passing quietly.
+
+## Round 9950 - the app's media queries, each in its own state
+
+The page carries 56 media queries over eleven feature families (comments stripped; one apparent query was prose inside a
+comment and is not a query at all). Ten emulable states were measured, and every one of them both matched and moved the
+app:
+
+| state | measured |
+| --- | --- |
+| prefers-reduced-motion: reduce | a chip's transition-duration is 0s (no-preference: 0.16s, 0.2s, 0.2s) |
+| prefers-color-scheme: dark | page background rgb(19, 16, 18) (light: rgb(244, 241, 239)) |
+| forced-colors: active | chip border becomes the system colour, rgb(0, 0, 0) |
+| prefers-contrast: more | chip border darkens to rgb(63, 57, 60) |
+| pointer: coarse / fine | both match when emulated with and without a touch screen |
+| hover: none | matches on a touch screen |
+| orientation: landscape | matches in a 568x320 viewport |
+
+The rule that matters from tonight is inside the guard: it asserts the emulation matched before it measures anything, so a
+run that emulates the wrong pointer or the wrong scheme fails instead of quietly reporting the app healthy.
+
+States the page has no rule for, recorded rather than fixed:
+
+- `prefers-reduced-transparency: reduce` - two rules are written for it and Chromium reports the feature unsupported, so
+  they never apply here. They are Safari-only code, which is fine as long as nobody counts them as coverage on Chrome.
+- `print` - one rule. The page prints as it is drawn, which for a player with a fixed bottom dock and floating pills is
+  worth a look before anyone prints it.
+- `prefers-color-scheme` has two rules and the dark theme is driven by the app's own setting, not by the system scheme -
+  measured: the dark scheme reaches the page background, so the two rules are the parts CSS owns.
+
+Guard: `tests/round9950-every-media-query-applies-in-its-state.browser.cjs`.
