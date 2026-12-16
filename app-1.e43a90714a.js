@@ -39014,8 +39014,33 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     var KEY = "vp-activity.v1", MAXN = 100, NAMES = { queue: "Queue", later: "Watch later", favs: "Favourites" };
     var log = [];
+    // Round 9436: the boot scan only catches a store that will not parse. vp-activity.v1 had two other ways to go bad -
+    // valid JSON of the wrong shape, and a value another tab breaks mid-session - and both became an empty log with
+    // nothing kept and nothing said. Same seam as 9401-9405: keep the bytes first, reset, say it once.
+    var said262 = false, pending262 = null;
+    // The note channel and its element are built later in the bundle, so the sentence waits for them rather than being
+    // lost - the same wait the boot scan does for damage that was there at load.
+    function say262(tries) {
+      tries = tries || 0;
+      try {
+        var say = window.toastFail9064 || window.toast;
+        if (typeof say !== "function" || !document.getElementById("vpToast")) { if (tries < 60) setTimeout(function () { say262(tries + 1); }, 250); return; }
+        if (pending262 && typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389(KEY, pending262.copied);
+      } catch (eS262) {}
+    }
     function loadLog() {
-      log=[];try{var a=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(a))return;
+      log=[];
+      var raw262 = null; try { raw262 = localStorage.getItem(KEY); } catch (eR262) {}
+      var parsed262 = null, damaged262 = false;
+      if (raw262) { try { parsed262 = JSON.parse(raw262); } catch (eP262) { damaged262 = true; } if (!damaged262 && !Array.isArray(parsed262)) damaged262 = true; }
+      if (damaged262) {
+        var copied262 = false;
+        if (raw262.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + KEY, raw262); copied262 = true; } catch (eC262) {} }
+        try { localStorage.setItem(KEY, "[]"); } catch (eW262) {}
+        if (!said262) { said262 = true; pending262 = { copied: copied262 }; setTimeout(function () { say262(0); }, 400); }
+        return;
+      }
+      try{var a=parsed262;if(!Array.isArray(a))return;
         a.forEach(function(e){if(!e||!Number.isFinite(e.t)||e.t<=0||e.t>Date.now()+86400000||["queue","later","favs"].indexOf(e.l)<0||!Array.isArray(e.x)||(e.k!=="a"&&e.k!=="r"))return;
           var titles=e.x.filter(function(x){return typeof x==="string"&&x.trim();}).slice(0,5).map(function(x){return x.slice(0,200);});if(!titles.length)return;
           log.push({t:e.t,l:e.l,k:e.k,x:titles,n:Number.isInteger(e.n)&&e.n>0?Math.min(100000,Math.max(titles.length,e.n)):titles.length});
