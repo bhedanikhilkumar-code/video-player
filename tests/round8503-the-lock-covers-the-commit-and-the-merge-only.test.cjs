@@ -32,14 +32,57 @@ const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 
 // The prep runs with the lock released, and the lock is taken again before the commit. Absolute offsets, because a
 // slice of this file is not a small thing and an early match inside it proves nothing.
-const prepAt = source.indexOf("subprocess.run(['sh', '-c', args.prep]");
-const releasedBeforePrep = source.lastIndexOf('release_lock(tok)', prepAt);
-assert.ok(prepAt > 0 && releasedBeforePrep > 0, 'the prep runs after a release_lock call');
-assert.ok(prepAt - releasedBeforePrep < 3000, 'and that release is the one immediately before it, not an earlier landing');
+//
+// Round 8546: this is checked at every prep site, and the sites are found as CALLS. Round 8543 added a second prep - the one
+// that runs before the first attempt - and the old check broke on it in a way that had nothing to do with the lock: it
+// searched for the first prep, then searched backwards for the nearest `release_lock(tok)`, and the nearest match was the
+// function's own `def release_lock(tok):` forty-five thousand characters earlier. A guard that reads a definition as a call
+// is measuring the wrong thing, so the matchers are anchored to indented call lines now, and each prep site has to show the
+// lock was released before it and not taken again in between.
+const callSites = (text, re) => [...text.matchAll(re)].map((m) => m.index);
+const RELEASE_CALL = /^\s+release_lock\(tok\)$/gm;
+const ACQUIRE_CALL = /^\s+acquire_lock\(tok, args\.branch\)$/gm;
+const PREP_CALL = /subprocess\.run\(\['sh', '-c', args\.prep\]/g;
+
+// The check, as a function, so it can be shown to refuse as well as accept: a prep that runs while the lock is held is the
+// thing this guard exists to catch, and the synthetic case below is that exact shape.
+function prepProblems(text) {
+  const problems = [];
+  const releases = callSites(text, RELEASE_CALL);
+  const acquires = callSites(text, ACQUIRE_CALL);
+  const preps = callSites(text, PREP_CALL);
+  const before = (sites, at) => Math.max(-1, ...sites.filter((i) => i < at));
+  preps.forEach((prepAt) => {
+    const releasedBefore = before(releases, prepAt);
+    const takenBefore = before(acquires, prepAt);
+    if (takenBefore !== -1 && releasedBefore < takenBefore) {
+      problems.push('the prep at ' + prepAt + ' runs while the lock is held');
+    } else if (takenBefore !== -1 && prepAt - releasedBefore >= 3000) {
+      problems.push('the prep at ' + prepAt + ' is far from the release that should precede it');
+    }
+  });
+  return problems;
+}
+
+assert.deepEqual(prepProblems(source), [], 'every prep in the landing runs with the lock released');
+const heldShape = prepProblems([
+  '        acquire_lock(tok, args.branch)',
+  "        subprocess.run(['sh', '-c', args.prep], cwd=root)",
+].join('\n'));
+assert.equal(heldShape.length, 1, 'it refuses a prep inside the lock, which is the shape it exists to catch');
+assert.match(heldShape[0], /runs while the lock is held/, 'and says which one: ' + heldShape[0]);
+assert.deepEqual(prepProblems([
+  '        acquire_lock(tok, args.branch)',
+  '        release_lock(tok)',
+  "        subprocess.run(['sh', '-c', args.prep], cwd=root)",
+].join('\n')), [], 'while the released-before shape is accepted');
+
+const acquireCalls = callSites(source, ACQUIRE_CALL);
+const prepSites = callSites(source, PREP_CALL);
 const rerunAt = source.indexOf('re-running %d test file(s)');
-const lockAfterRerun = source.indexOf('acquire_lock(tok, args.branch)', rerunAt);
-assert.ok(rerunAt > prepAt, 'the round test runs after the prep');
-assert.ok(lockAfterRerun > rerunAt, 'and the lock is taken again only after the test has run on the re-applied tree');
+assert.ok(rerunAt > prepSites[0], 'the round test runs after a prep');
+assert.ok(Math.max(...acquireCalls.filter((i) => i > rerunAt)) > rerunAt,
+  'and the lock is taken again only after the test has run on the re-applied tree');
 assert.match(source, /failed on the re-applied tree/, 'and a failure there stops the landing before the lock is taken');
 
 // A successful merge gives the lock back before anything watches the merged head.
