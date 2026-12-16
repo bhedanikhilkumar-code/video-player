@@ -39,6 +39,11 @@ function langPackPaths(text) {
 // when the network is down or slow, so the queue, Watch later and history still look
 // complete offline. Only thumbnails are cached this way - never videos or pages.
 var THUMBS = "vp-thumbs-v1", THUMB_MAX = 400;
+// Round 9954: a picture the person prepared for a trip is not the same thing as a picture the library happened to
+// show. The prepared set gets its own cache, so the browsing trim can never take one, and the fetch handler below
+// asks it first. The worker cannot read localStorage, so a list of prepared addresses in the app's own storage would
+// be invisible to the half that does the trimming - a second cache is the only place both sides can see.
+var PREPARED = "vp-thumbs-prepared-v1", PREPARED_MAX = 400;
 // Installation and explicit repair use the same validation. A 200 Wi-Fi portal
 // must not become the new offline app and evict a working older shell on activate.
 async function verifiedShellEntry(path) {
@@ -122,11 +127,25 @@ function trimThumbs(cache) {
     return Promise.all(keys.slice(0, Math.max(0, keys.length - THUMB_MAX)).map(function(key) { return cache.delete(key); }));
   });
 }
+// Round 9954: the prepared set has its own cap, and only the card's own preparation calls this. Nothing on the browsing
+// path may ever trim it - that is the whole promise the card makes before a trip.
+function trimPrepared(cache) {
+  return cache.keys().then(function(keys) {
+    return Promise.all(keys.slice(0, Math.max(0, keys.length - PREPARED_MAX)).map(function(key) { return cache.delete(key); }));
+  });
+}
 self.addEventListener("fetch", function(e) {
   var req = e.request, url = new URL(req.url);
   if (req.method === "GET" && req.cache !== "reload" && /^(i\d*\.ytimg\.com|img\.youtube\.com)$/.test(url.hostname)) {
-    e.respondWith(caches.open(THUMBS).catch(function() { return null; }).then(function(cache) {
-      if (!cache) return fetch(req).catch(function() { return Response.error(); });
+    // Round 9954: the prepared set is asked first, and its hit is served exactly as it was saved - not refreshed back
+    // into the browsing cache, because that cache is the one that trims, and putting a prepared picture back in it
+    // would hand it to the trim the prepared cache exists to escape.
+    e.respondWith(caches.open(PREPARED).catch(function() { return null; }).then(function(prep) {
+      return prep ? prep.match(req).then(function(p) { return (p && p.type !== "opaque") ? p : null; }, function() { return null; }) : null;
+    }).then(function(preparedHit) {
+      if (preparedHit) return preparedHit;
+      return caches.open(THUMBS).catch(function() { return null; }).then(function(cache) {
+        if (!cache) return fetch(req).catch(function() { return Response.error(); });
       return cache.match(req).then(function(hit) {
         if (hit && hit.type !== "opaque") {
           // A good readable copy: serve it now and refresh it in the background.
@@ -151,6 +170,7 @@ self.addEventListener("fetch", function(e) {
         // consume a failed offline fetch instead of leaking an unhandled rejection.
         e.waitUntil(net.then(function() {}, function() {}));
         return hit || net.catch(function() { return Response.error(); });
+      });
       });
     }));
     return;
