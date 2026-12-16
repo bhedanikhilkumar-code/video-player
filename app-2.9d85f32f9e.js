@@ -252,7 +252,13 @@
     box.hidden = true; subsEl.innerHTML = "";
     setBusy(true, "Looking up formats...");
     var wake = setTimeout(function () { if (busy) statusEl.innerHTML = '<span class="dl-spin"></span>' + T("Waking up the free server. This can take up to a minute, please wait."); }, 6000);
-    var clearWake = function () { clearTimeout(wake); };
+    // Round 9707 (w2): the six-second line promises "up to a minute" and never expires. The request is allowed ninety
+    // seconds before it aborts, and the start is then retried up to three times, so between sixty seconds and the
+    // first retry the card still told the person to wait for a minute that had already passed. Measured with a
+    // request that never answers: at 7 s and again at 65 s the line read the same promise, and only the 90-second
+    // abort changed it. The promise now expires at the minute it names, and what replaces it is true at that moment.
+    var wake60 = setTimeout(function () { if (busy) statusEl.innerHTML = '<span class="dl-spin"></span>' + T("Still waking the free server - this is taking longer than a minute."); }, 60000);
+    var clearWake = function () { clearTimeout(wake); clearTimeout(wake60); };
     var wake7623 = function () {
       var cur = urlIn.value.trim(), same = (cur === u || "https://" + cur === u), host = "";
       if (!same) { try { host = new URL(u).hostname.replace(/^www\./i, ""); } catch (e) { host = ""; } }
