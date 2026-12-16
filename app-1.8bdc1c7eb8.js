@@ -18002,6 +18002,11 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   //   vp-goal-cheer.v1                   - whether this goal's cheer has been shown
   //   vp-import-restore435               - a snapshot of the last import, and it lives in sessionStorage
   //   vp-remindsnd519.v1, vp-remindntf521.v1 - device choices: this device's chime and its notification permission
+  //   vp-lastrestore.v1                  - the record of the last restore on this device, and the sentence a reload
+  //                                        after an import shows once. Round 9413 writes it directly now (the
+  //                                        boot path takes the line out as it shows it), and it is device-only for
+  //                                        the reason the backup list already gives: a copy on another device would
+  //                                        name a restore that happened somewhere else.
   function vpBuildBackup282() {
     if (typeof noteFlush === "function") noteFlush();
     if (typeof lyricsFlush === "function") lyricsFlush();
