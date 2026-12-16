@@ -55242,9 +55242,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 7372 fix: these three exports pass the filtered view, so an empty file was always explained as an empty
     // list ("No favourites yet") even when the list was full and a filter hid every row. The reason is chosen now.
     function m3uEmpty7372(storeLen, listMsg) { return storeLen ? "The filters hide every video - nothing to save." : listMsg; }
-    var bFav330 = addM3uBtn330("favTxtBtn", "favM3uBtn330", function () { saveM3u330(favView(), "video-player-favourites.m3u", "Favourites saved as an .m3u file.", m3uEmpty7372(lib.favs.length, "No favourites yet. Load a video and tap Add to favourites.")); });
-    var bLat330 = addM3uBtn330("laterTxtBtn", "laterM3uBtn330", function () { saveM3u330(laterView(), "video-player-watch-later.m3u", "Watch later saved as an .m3u file.", m3uEmpty7372(lib.later.length, "Nothing saved for later yet. Load a video and tap Watch later."), lib.later.length); });
-    var bHist330 = addM3uBtn330("histTxtBtn", "histM3uBtn330", function () { saveM3u330(histView(), "video-player-recently-watched.m3u", "Recently watched saved as an .m3u file.", m3uEmpty7372(lib.hist.length, "Videos you play will show up here.")); });
+    var bFav330 = addM3uBtn330("favTxtBtn", "favM3uBtn330", function () { saveM3u330(libSearchNarrow5638(favView(), favList), "video-player-favourites.m3u", "Favourites saved as an .m3u file.", m3uEmpty7372(lib.favs.length, "No favourites yet. Load a video and tap Add to favourites."), lib.favs.length); });
+    var bLat330 = addM3uBtn330("laterTxtBtn", "laterM3uBtn330", function () { saveM3u330(libSearchNarrow5638(laterView(), laterList), "video-player-watch-later.m3u", "Watch later saved as an .m3u file.", m3uEmpty7372(lib.later.length, "Nothing saved for later yet. Load a video and tap Watch later."), lib.later.length); });
+    var bHist330 = addM3uBtn330("histTxtBtn", "histM3uBtn330", function () { saveM3u330(libSearchNarrow5638(histView(), histList), "video-player-recently-watched.m3u", "Recently watched saved as an .m3u file.", m3uEmpty7372(lib.hist.length, "Videos you play will show up here."), lib.hist.length); });
     function paintM3u330() {
       [bFav330, bLat330, bHist330].forEach(function (b) { if (b) b.textContent = T("Save as .m3u"); });
     }
