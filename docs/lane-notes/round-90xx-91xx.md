@@ -2702,3 +2702,27 @@ value for chips and for the local-file card, so nothing looks out of place next 
 Guard: `tests/round9982-disabled-controls-look-disabled.browser.cjs`. It reads each control twice and fails when the two
 readings are identical - the direction that matters, because a check that only looks for a dimming style passes on a
 control that never dims.
+
+## Round 9983 - the disabled inventory from the other side
+
+Round 9982 counted what the script disables. This is the other direction, and it has two answers.
+
+Measured first: nothing on the page looks dead and still takes a tap. Walking every interactive control on the home screen
+and in the finder, multiplying the opacity of the control and all its ancestors, and hit-testing the centre of each one
+below .6 effective opacity, the same four come up both times - `#toTop` and the three sleep-pill buttons. All four are
+`pointer-events:none`, all four hit-test to something else, and none of them is on screen: they look dead because they are
+dead, which is the correct state, not a defect.
+
+The second question - which controls the stylesheet dims but the script never disables - cannot be answered by the
+instrument that did the first inventory, and saying so is the useful half. The id scan sees 290 controls, all disabled
+through `$("id").disabled` or `getElementById("id").disabled`. Seven dimming rules cover cards whose controls are never
+disabled that way: `#vpCar287 .car-btn:disabled`, `#actCalCard .ac-nav .chip:disabled`, `#speedChips .chip:disabled`,
+`#rushSpeedChips .chip:disabled`, `#dwellCard432 .dwell-action432:disabled`, `.dl-chk input[type="checkbox"]:disabled` and
+`.pl-addcur select:disabled`. Reading that as "seven dead rules" would be wrong: the script also disables whole collections,
+and app-1 alone carries 491 `.disabled =` assignments, including `forEach(function (b) { b.disabled = ... })` and
+`forEach.call($('mxAct').children, function (b) { b.disabled = ... })`. A control turned off by a collection has no id in
+the scan, so the rule that dims it looks unused.
+
+The limit, written down so nobody deletes live CSS on the strength of an id scan: to prove a dimming rule dead, the walk
+has to run on the live DOM - every element matching the selector, asked whether it is ever disabled - not on the list of
+ids the script names.
