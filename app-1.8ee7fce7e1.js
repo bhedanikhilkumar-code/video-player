@@ -18132,7 +18132,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     playlists.push(pl); var okP37467 = savePlaylists(); renderPlaylists(); if (okP37467 === false) return;
     var extra = list.length > 50 ? " " + T("Only the first 50 were saved.") : "";
     plSay(T("Saved as playlist:") + " \"" + nm + "\" (" + items.length + ")." + extra);
-    toastUndo(T("Saved as playlist:") + " " + nm + extra, function () { var at = playlists.indexOf(pl); if (at >= 0) { playlists.splice(at, 1); var okP37467 = savePlaylists(); renderPlaylists(); } }, T("Playlist removed")); if (okP37467 === false) return;
+    toastUndo(T("Saved as playlist:") + " " + nm + " (" + items.length + ")." + extra, function () { var at = playlists.indexOf(pl); if (at >= 0) { playlists.splice(at, 1); var okP37467 = savePlaylists(); renderPlaylists(); } }, T("Playlist removed")); if (okP37467 === false) return;
   }
   var favPlBtn = $("favPlBtn");
   function favPlPaint() { if (favPlBtn) favPlBtn.textContent = T("Save as playlist"); }
