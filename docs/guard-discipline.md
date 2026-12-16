@@ -396,3 +396,20 @@ the script.
 
 Evidence: the same tree passed the test twice by hand and failed it twice through the landing script; pointing the
 script at `apply10001b.py` turned the gate to "36 guards, 35 passed, 0 failed" and the round's own test to passed.
+
+## 28. Absence on a line you were not watching is not silence
+
+A guard that watches one line and reports nothing does not know whether the app said nothing or said it somewhere else.
+Round 10013 drove "+ Add to queue" into a full queue with the paste box empty: the queue stayed at fifty, nothing
+appeared where the guard was looking, and the finding - "the button does nothing and says nothing when the queue is full"
+- was written before anyone checked the next element over. It was wrong. The button was answering "No valid YouTube link
+found to add..." into `#linkError`, a line the guard was not watching because it only knew the queue-full wording. The
+app had answered; the instrument was pointed at one line and the conclusion was drawn from another.
+
+The rule: a guard that claims an absence has to watch every place the answer could land, not the place you expect it. In
+this app that means an observer over the whole document, classifying each write by whether its line is a live region,
+rather than a filter for one sentence on one element. Two corollaries, both paid for the same night: a guard keyed to the
+wording you expected passes while testing nothing when the app says it differently ("Nothing new to import" for a wrong
+file, round 10012), and a guard watching mutations reports silence when a toast repeats the sentence it is already
+showing (round 10014). Watch the state of the lines, not the events that usually change them, and make the sweep wide
+enough that "nothing happened" is a fact about the app rather than about the filter.
