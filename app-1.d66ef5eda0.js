@@ -3941,7 +3941,14 @@
       "Reason on a favourite": ["पसंदीदा पर वजह", "મનપસંદ પર કારણ"]
     });
     var fvSearchOn219 = !!(libSearch && libSearch.value && libSearch.value.trim());
-    var fvAll206 = favView(), fvShow206 = (favFoldOpen || fvSearchOn219 || fvAll206.length <= 30) ? fvAll206 : fvAll206.slice(0, 30);
+    /* Round 9882 (w15): while the box had text, every favourite was built and the rows that could not match were
+       hidden afterwards - one keystroke drew 5,000 rows to show 15 (measured: 5,255 ms at 10,000 favourites, 497 ms at
+       200, and the cost follows the drawn rows, not one hot loop). Searching still renders every MATCH, which is round
+       324's promise; what is gone is the building of rows that cannot match. */
+    var fvAll206 = favView();
+    var fvQ9882 = fvSearchOn219 ? libSearch.value.trim().toLowerCase() : "";
+    var fvShow206 = fvQ9882 ? fvAll206.filter(function (x) { return libSearchHit202(x, fvQ9882); })
+                            : (favFoldOpen || fvAll206.length <= 30) ? fvAll206 : fvAll206.slice(0, 30);
     fillList(favList, fvShow206, favEmptyMsg5608(), T("Remove"), function (item) {
       // Round 118: removing a favourite row offers Undo too - the pin flag rides along in the snapshot.
       var fIdx = findIn(lib.favs, item.id); if (fIdx < 0) return;
@@ -15409,7 +15416,20 @@
     var plShown5641 = 0, archShown5641 = 0;
     var queueShown5651 = filt(queueList, lib.queue, "queue", "Queue") || 0;
     var laterShown5651 = filt(laterList, laterView(), "later", "Watch later") || 0;
-    var favsShown5651 = filt(favList, favView(), "favs", "Favourites") || 0;
+    /* Round 9882 (w15): the favourites list draws only the rows that can match the box now, and filt() matches row i
+       against item i - so this walk has to be handed the list it drew, or every row is paired with the wrong favourite
+       and a match is hidden. One pass splits them, because the rows it does NOT draw are still videos in the store and
+       the headline's "of Y" counts those too, by id; without that it shrank to the drawn rows (measured: 5,300 videos
+       read "of 315"). */
+    var qLow9882 = qNow.toLowerCase(), fvAll9882 = favView(), fvShow9882 = fvAll9882, fvNot9882 = [];
+    if (qLow9882) {
+      fvShow9882 = [];
+      for (var fi9882 = 0; fi9882 < fvAll9882.length; fi9882++) {
+        if (libSearchHit202(fvAll9882[fi9882], qLow9882)) fvShow9882.push(fvAll9882[fi9882]); else fvNot9882.push(fvAll9882[fi9882]);
+      }
+    }
+    var favsShown5651 = filt(favList, fvShow9882, "favs", "Favourites") || 0;
+    if (fvNot9882.length && inScope("favs")) { for (var fn9882 = 0; fn9882 < fvNot9882.length; fn9882++) countId9872(totalIds9872, fvNot9882[fn9882]); }
     var histShown5651 = filt(histList, histView(), "hist", "History") || 0;
     if (plList && typeof playlists !== "undefined" && playlists) {
       var scoped = inScope("playlists"), n = 0, plTotal5635 = 0, plHid5658 = 0;
