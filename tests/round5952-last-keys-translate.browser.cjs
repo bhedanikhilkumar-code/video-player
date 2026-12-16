@@ -1,8 +1,9 @@
 // Round 5952 fix (w2): the last seven keys round 373 reported - the local-file recorder's storage-full
-// answers, its unreadable file, the 6000-character cut, the subtitles-off note and the two
+// answers, its unreadable file, the box's character cap (round 9464 retired the row that named the .txt import's
+// cut, which that import no longer makes), the subtitles-off note and the two
 // "all pinned" answers. Checked in Hindi and Gujarati at runtime, not just as rows in the table.
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
-const KEYS=['Could not hide that file: browser storage is full or blocked.','Hidden, but its saved position could not be removed: browser storage is full or blocked.','Only the first 6000 characters of that file were read - split a longer list into smaller files.','That file could not be read. Pick it again, or copy the links into the box.','Subtitles off','The quick opens are all pinned - unpin them first.','The overlapping videos are all pinned - unpin them first.'];
+const KEYS=['Could not hide that file: browser storage is full or blocked.','Hidden, but its saved position could not be removed: browser storage is full or blocked.','The box holds 6000 characters - a longer list goes in as a text file.','That file could not be read. Pick it again, or copy the links into the box.','Subtitles off','The quick opens are all pinned - unpin them first.','The overlapping videos are all pinned - unpin them first.'];
 for(const lang of ['hi','gu']){
   await p.click('#langBtn');
   await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',null,{timeout:20000});
