@@ -25,7 +25,10 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
         text: box.innerText.trim().slice(0, 80),
         chips: chips.map(c => c.textContent.trim()),
         marks: chips.map(c => [...c.querySelectorAll('.lshl5558')].map(m => m.textContent)),
-        hint: (box.querySelector('.hint') || {}).textContent || ''
+        hint: (box.querySelector('.hint') || {}).textContent || '',
+        // Round 9804 moved the answer onto a status line of the finder's own (#noteFindMsg / #markFindMsg),
+        // because a count printed into the results list is a count no screen reader announces.
+        msg: (document.getElementById(id.replace('In', 'Msg')) || {}).textContent || ''
       });
     }, 600));
   }, [id, out, q]);
@@ -40,7 +43,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
 
   const none = await run('noteFindIn', 'noteFindOut', 'zzzz');
   assert.equal(none.chips.length, 0, 'no chip for a word that is not there');
-  assert.equal(none.hint, 'No notes match.', 'and the line still says so');
+  assert.equal(none.msg, 'No notes match.', 'and the line still says so');
 
   const cleared = await run('noteFindIn', 'noteFindOut', '');
   assert.equal(cleared.text, '', 'clearing the box clears the list');
