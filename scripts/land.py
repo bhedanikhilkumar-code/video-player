@@ -796,6 +796,19 @@ def main():
         print('land: --gate-only, so nothing was committed')
         return
 
+    # 1a-bis. A plain page load of the tree being landed, with the page's own errors captured. Round 9882 was green on
+    # its own assertion and dead at boot: a patch threw while the page was still starting, the harness waited for a ready
+    # signal that never came, and the round read as a harness fault for two hours. Ten seconds of a plain load names it,
+    # and a dirty load has to stop the landing before any test runs, because a test that boots a broken page measures
+    # nothing. Round 8501.
+    print('land: loading the tree once, with the page errors captured')
+    smoke = subprocess.run(['node', 'scripts/smoke-load.cjs', '--root', root],
+                           cwd=root, capture_output=True, text=True, env=env)
+    smoke_line = ((smoke.stdout + smoke.stderr).strip().splitlines() or ['SMOKE-FAIL no output'])[-1]
+    print('land: ' + smoke_line)
+    if smoke.returncode != 0:
+        stop(5, 'the tree does not load cleanly, so nothing was committed and no test was run. ' + smoke_line)
+
     # 1b. The round's own test, before anything is committed. Worker 4 ran it by hand through its ship.sh and that was
     # the only thing its ship.sh did that this script did not; a manual step is a step that gets skipped at 3am.
     boot_files = [c for c in args.files if c == 'index.html' or c == 'sw.js' or os.path.basename(c).startswith('app-')]
