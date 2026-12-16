@@ -16130,7 +16130,7 @@
     playlists.push({ name: nm, items: items233 });
     var plOk7430e = savePlaylists();
     // Round 9092: a refused write must not leave a playlist row or block a retry.
-    if (plOk7430e === false) { playlists.pop(); plFail7345 = false; renderPlaylists(); return; }
+    if (plOk7430e === false) { playlists.pop(); renderPlaylists(); return; }
     renderPlaylists();
     if (plOk7430e !== false) toast(T("Playlist saved") + overMsg233);
     plSay(T("Saved") + " \"" + nm + "\"" + T(" with ") + items233.length + " " + (items233.length === 1 ? T("video") : T("videos")) + "." + overMsg233);
@@ -16633,7 +16633,7 @@
   // Round 7345: a failed save wrote the failure into plMsg, and the success line every caller says
   // right after the call overwrote it, so a full storage looked like a saved playlist. The save now
   // reports whether the write went through, and the one message that follows a failure is dropped.
-  var plFail7345 = false;
+  /* Round 9827: the one-shot flag is gone; savePlaylists() returns the verdict and every caller reads it. */
   // Round 7473: playlists are one array written whole, so two tabs saving in the same instant lost one side's
   // list, the case round 7472 closed for the queue and favourites. savePlaylists() merges this tab's own
   // changes onto the stored copy, the playlists storage listener repairs once when the copies disagree, and
@@ -16754,19 +16754,24 @@
           playlists.length = 0; next9316.forEach(function (p) { playlists.push(p); });
         }
         plBase7473 = plSnap7473();
-        plFail7345 = false; return true;
+        return true;
       }
       localStorage.setItem(PL_KEY, JSON.stringify(playlists));
       plBase7473 = plSnap7473();
-      plFail7345 = false; return true;
-    } catch (e) { plMsg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); storageWarn(); plFail7345 = true; return false; }
+      return true;
+    } catch (e) { plMsg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); storageWarn(); return false; }
   }
   Object.assign(TR_MSG, {
     "Save as text file": ["\u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902", "\u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0abe\u0a9a\u0ab5\u0acb"],
     "Playlist saved as a text file.": ["\u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0939\u0941\u0908\u0964", "\u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0ac7\u0ab5 \u0aa5\u0a88."],
     "Save a playlist as a text file": ["\u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902", "\u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0acb"]
   });
-  function plSay(m) { if (plFail7345) { plFail7345 = false; return; } plMsg.textContent = m; }
+  // Round 9827 (playlists lane): this line used to swallow one sentence after a failed save, so a chip's claim was
+  // kept off the card by a neighbour's flag rather than by its own check - and the flag ate whatever sentence came next,
+  // which is not always the claim it was meant for. Round 9825 gave the five chips that had no check one of their own;
+  // this round takes the flag away and gives the last chips that still leaned on it their own read of the save, so
+  // nothing on this card is quiet by luck and nothing is silent by accident.
+  function plSay(m) { plMsg.textContent = m; }
   function plFind(name) { var n = name.toLowerCase(); for (var i = 0; i < playlists.length; i++) if (playlists[i].name.toLowerCase() === n) return i; return -1; }
   function cleanName(v) { return String(v || "").replace(/\s+/g, " ").trim().slice(0, 40); }
   /* Playlists can be shown newest first (default) or sorted A to Z; the choice is remembered on this device. */
@@ -17159,8 +17164,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       function btn(label, cls, fn) { var b = document.createElement("button"); b.type = "button"; b.className = "chip" + (cls ? " " + cls : ""); b.textContent = label; b.setAttribute("aria-label", label + ": " + pl.name); b.addEventListener("click", fn); acts.appendChild(b); return b; }
       var pinBtn = btn(pl.pinned === true ? T("📌 Pinned") : T("📌 Pin"), "", function () {
         pl.pinned = pl.pinned === true ? undefined : true;
-        savePlaylists(); renderPlaylists();
-        plSay(pl.pinned === true ? T("Pinned on top:") + " \"" + pl.name + "\" - " + T("it stays first in every sort.") : T("Unpinned:") + " \"" + pl.name + "\".");
+        var okPin9827 = savePlaylists(); renderPlaylists();
+        if (okPin9827 !== false) plSay(pl.pinned === true ? T("Pinned on top:") + " \"" + pl.name + "\" - " + T("it stays first in every sort.") : T("Unpinned:") + " \"" + pl.name + "\".");
       });
       pinBtn.setAttribute("aria-pressed", String(pl.pinned === true));
       // Playlist lock (round 302 new 3): Pin guards a playlist's place, but one stray
@@ -17171,8 +17176,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       // sorting views and watching are untouched. Hindi/Gujarati text below.
       var lockBtn302 = btn(pl.lock === true ? T("\uD83D\uDD12 Locked") : T("\uD83D\uDD13 Lock"), "", function () {
         pl.lock = pl.lock === true ? undefined : true;
-        savePlaylists(); renderPlaylists();
-        plSay(pl.lock === true ? T("Locked:") + " \"" + pl.name + "\" - " + T("Rename, Delete and removing videos need Unlock first.") : T("Unlocked:") + " \"" + pl.name + "\".");
+        var okLock9827 = savePlaylists(); renderPlaylists();
+        if (okLock9827 !== false) plSay(pl.lock === true ? T("Locked:") + " \"" + pl.name + "\" - " + T("Rename, Delete and removing videos need Unlock first.") : T("Unlocked:") + " \"" + pl.name + "\".");
       });
       lockBtn302.setAttribute("aria-pressed", String(pl.lock === true));
       btn(T("Play"), "", playPl);
@@ -17907,7 +17912,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
             if (!mName) mName = T("Imported playlist");
             var mBase = mName, mk = 2; while (plFind(mName) >= 0) { mName = (mBase.slice(0, 34) + " (" + mk + ")"); mk++; }
             playlists.push({ name: mName, items: mItems }); var mSaveOk7425 = savePlaylists(); renderPlaylists();
-            plSay(T("Imported playlist") + " \"" + mName + "\"" + T(" with ") + mItems.length + " " + (mItems.length === 1 ? T("video") : T("videos")) + "." + (mOver489 ? " " + T("A playlist holds up to 50 videos - the other ") + mOver489 + T(" were left out.") : "") + (mSkip + mDup9821 ? " " + plSkipped9821(mSkip + mDup9821) : ""));
+            if (mSaveOk7425 !== false) plSay(T("Imported playlist") + " \"" + mName + "\"" + T(" with ") + mItems.length + " " + (mItems.length === 1 ? T("video") : T("videos")) + "." + (mOver489 ? " " + T("A playlist holds up to 50 videos - the other ") + mOver489 + T(" were left out.") : "") + (mSkip + mDup9821 ? " " + plSkipped9821(mSkip + mDup9821) : ""));
             if (mSaveOk7425 !== false) toast(T("Playlist saved"));
             return;
           }
@@ -17926,7 +17931,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
           var base = nm, k = 2; while (plFind(nm) >= 0) { nm = (base.slice(0, 34) + " (" + k + ")"); k++; }
           playlists.push({ name: nm, items: items }); var jSaveOk7425 = savePlaylists(); renderPlaylists();
-          plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + plSkipped9821(skip489) : ""));
+          if (jSaveOk7425 !== false) plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + plSkipped9821(skip489) : ""));
           if (jSaveOk7425 !== false) toast(T("Playlist saved"));
         } catch (e) { plSay(T("That file could not be read. Use a backup file made by this app.")); }
       };
@@ -18025,7 +18030,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     // Music was replaced or removed again meanwhile).
     var p={name:"Music",items:lib.queue.map(function(x){return {id:x.id,title:x.title||""};})};
     var hadMusic=i>=0, oldMusic=hadMusic?playlists[i]:null;
-    if(hadMusic)playlists[i]=p;else playlists.push(p);savePlaylists();renderPlaylists();plSay(T("Music saved. Tap Play Music any time."));
+    var okMus9827 = true;if(hadMusic)playlists[i]=p;else playlists.push(p);okMus9827=savePlaylists();renderPlaylists();if(okMus9827!==false)plSay(T("Music saved. Tap Play Music any time."));
     if(hadMusic)toastUndo(T("Music saved. Tap Play Music any time."),function(){
       var at=plFind("Music");if(at>=0&&playlists[at]===p){playlists[at]=oldMusic;savePlaylists();renderPlaylists();}
     },T("Playlist restored"));
@@ -19401,7 +19406,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (findIn(pl.items, curId) >= 0) { plSay("\"" + pl.name + "\" " + T("already has this video.")); return; }
     pl.items.push({ id: curId, title: titleFor(curId) || "" });
     var plOk7430g = savePlaylists(); renderPlaylists();
-    plSay(T("Added to ") + "\"" + pl.name + "\".");
+    if (plOk7430g !== false) plSay(T("Added to ") + "\"" + pl.name + "\".");
     if (plOk7430g !== false) toast(T("Added to ") + "\"" + pl.name + "\".");
   });
   (window.__relang = window.__relang || []).push(plPickRender);
@@ -36329,8 +36334,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         b.addEventListener("click", function () {
           var i = PL_SPEEDS.indexOf(cur), nv = i < 0 ? PL_SPEEDS[0] : (i + 1 < PL_SPEEDS.length ? PL_SPEEDS[i + 1] : 0);
           if (nv) pl.speed = nv; else delete pl.speed;
-          savePlaylists();
-          plSay(nv ? T("Playlist speed: {n}x").replace("{n}", nv) + " - \"" + pl.name + "\"." : T("Playlist speed off.") + " \"" + pl.name + "\".");
+          var okSpd9827 = savePlaylists();
+          if (okSpd9827 !== false) plSay(nv ? T("Playlist speed: {n}x").replace("{n}", nv) + " - \"" + pl.name + "\"." : T("Playlist speed off.") + " \"" + pl.name + "\".");
           addSpd();
         });
         menu.appendChild(b);
@@ -36380,8 +36385,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         b.addEventListener("click", function () {
           var i = PL_VOLS299.indexOf(cur), nv = i < 0 ? PL_VOLS299[0] : (i + 1 < PL_VOLS299.length ? PL_VOLS299[i + 1] : 0);
           if (nv) pl.vol = nv; else delete pl.vol;
-          savePlaylists();
-          plSay(nv ? T("Playlist volume: {n}%").replace("{n}", nv) + " - \"" + pl.name + "\"." : T("Playlist volume off.") + " \"" + pl.name + "\".");
+          var okVol9827 = savePlaylists();
+          if (okVol9827 !== false) plSay(nv ? T("Playlist volume: {n}%").replace("{n}", nv) + " - \"" + pl.name + "\"." : T("Playlist volume off.") + " \"" + pl.name + "\".");
           addVol299();
         });
         menu.appendChild(b);
@@ -36432,8 +36437,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         b.addEventListener("click", function () {
           var i = PL_QUALS301.indexOf(cur), nv = i < 0 ? PL_QUALS301[0] : (i + 1 < PL_QUALS301.length ? PL_QUALS301[i + 1] : "");
           if (nv) pl.qual = nv; else delete pl.qual;
-          savePlaylists();
-          plSay(nv ? T("Playlist quality: {q}").replace("{q}", plQualLabel301(nv)) + " - \"" + pl.name + "\"." : T("Playlist quality off.") + " \"" + pl.name + "\".");
+          var okQual9827 = savePlaylists();
+          if (okQual9827 !== false) plSay(nv ? T("Playlist quality: {q}").replace("{q}", plQualLabel301(nv)) + " - \"" + pl.name + "\"." : T("Playlist quality off.") + " \"" + pl.name + "\".");
           addQual301();
         });
         menu.appendChild(b);
@@ -36512,8 +36517,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           nv = String(nv).replace(/\s+/g, " ").trim().slice(0, 30);
           if (nv === cur) return;
           if (nv) pl.group = nv; else delete pl.group;
-          savePlaylists(); renderPlaylists();
-          plSay(nv ? T("Group saved:") + " " + nv : T("Group removed."));
+          var okGrp9827 = savePlaylists(); renderPlaylists();
+          if (okGrp9827 !== false) plSay(nv ? T("Group saved:") + " " + nv : T("Group removed."));
         });
         menu.appendChild(b);
       });
