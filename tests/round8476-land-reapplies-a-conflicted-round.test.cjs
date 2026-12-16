@@ -52,4 +52,14 @@ const basefiles = call('land._basefile_paths(["' + tmpModule + '"])');
 assert.deepEqual(basefiles.sort(), ['docs/lane-notes/w3.md', 'index.html'],
   'only BASEFILE declarations count as base hashes: ' + JSON.stringify(basefiles));
 console.log('round8476: a WHOLEFILE declaration is not read as a BASEFILE one');
+// 'unstable' is a wait, not a conflict: a Cloudflare Pages preview starts on every push, so a lane that merges within
+// a minute of pushing is refused once. The wait names the check that held it up, because "waiting on Cloudflare Pages"
+// is a sentence a lane can act on and "unstable" is not.
+assert.equal(call('land.merge_conflict_retry({"mergeable": True, "mergeable_state": "unstable"}, True)[0]'), 'wait');
+assert.equal(call('land.merge_conflict_retry({"mergeable": True, "mergeable_state": "unstable"}, False)[0]'), 'wait');
+assert.equal(call('land.holding_check([{"name": "Cloudflare Pages", "status": "in_progress"}])'), 'Cloudflare Pages');
+assert.equal(call('land.holding_check([{"name": "CodeRabbit", "status": "completed"}, {"name": "Pages", "status": "queued"}])'), 'Pages');
+assert.equal(call('land.holding_check([{"name": "CodeRabbit", "status": "completed"}])'), null);
+console.log('round8476: unstable waits for the named check instead of re-applying');
+
 
