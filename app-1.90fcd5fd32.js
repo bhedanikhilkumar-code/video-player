@@ -17648,6 +17648,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // watched, Sort, Split...) offers Undo. One Undo toast now puts it back at its
         // old place (skipped when a playlist with that name exists meanwhile, or the
         // list is full).
+        var hadRes9450 = window.__vpPlResumeForget9450 ? window.__vpPlResumeForget9450(pl.name) : null;
         var gone = playlists.splice(idx, 1)[0];
         var okQ67469 = savePlaylists(); renderPlaylists(); if (okQ67469 === false) return; plSay(T("Deleted."));
         // Round 7360: when the name was taken again (or the list was full) this undo returned without a word
@@ -17657,6 +17658,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           if (playlists.length >= PL_MAX) { window.toastFail9064(T("Could not restore it: the playlist list is full at 30.")); return; }
           playlists.splice(Math.min(idx, playlists.length), 0, gone); var plOk7430f = savePlaylists(); renderPlaylists();
           if (plOk7430f !== false) toast(T("Playlist restored"));
+          if (plOk7430f !== false && hadRes9450 && window.__vpPlResumeKeep9450) { window.__vpPlResumeKeep9450(gone.name, hadRes9450); renderPlaylists(); }
         });
       });
       // Playlist actions More menu (round 199, wiring): the first four chips stay in the
@@ -39961,6 +39963,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (at < 1 || at >= pl.items.length - 1) return null;
       return { index: at, label: T("\u25B6 Continue at video {n} of {m}").replace("{n}", at + 1).replace("{m}", pl.items.length),
         msg: T("Continuing \"{name}\" at video {n} of {m}.").replace("{name}", pl.name).replace("{n}", at + 1).replace("{m}", pl.items.length) };
+    };
+    /* Round 9450: this store is keyed by the playlist's name, and nothing took an entry away when the playlist
+       itself went - so a deleted list left its remembered video behind for good, and a list given that name later
+       opened with a Continue button pointing at a video the person had never reached in it. Deleting a playlist
+       forgets its point; the Undo that puts the list back puts the point back with it. */
+    window.__vpPlResumeForget9450 = function (name) {
+      if (!name || !res[name]) return null;
+      var had = res[name].id; delete res[name]; persist(); return had;
+    };
+    window.__vpPlResumeKeep9450 = function (name, id) {
+      if (!name || typeof id !== "string") return;
+      res[name] = { id: id }; persist();
     };
   })();
 
