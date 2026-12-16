@@ -1830,3 +1830,28 @@ player, as asked.
 
 `tests/round9231-every-visible-workspace-chip-answers.browser.cjs` keeps it true: premise first (the sweep found at least
 40 chips), then every one must answer, and no page error is allowed during the sweep.
+
+## 9232. The #help and library chips answer too - 69 of them, and the instrument had to grow to see it
+
+9231 swept the workspace and player. This is the higher-risk half: `#help`, which is a collapsed section - the reset
+control that mattered tonight was behind exactly that disclosure - and `#library`, which is always open.
+
+Measured: 69 chips clicked, every one answered - 39 by a DOM change, 18 by storage, 7 by a sentence, 4 by a dialog, 8
+named as blind, 3 unmeasurable. No dead control.
+
+The first pass of this sweep reported 27 dead and almost all of them were the instrument:
+
+- Most of these chips answer by revealing a panel somewhere else on the page - "Set a PIN" unhides `#lockPanel288`, "Use
+  current look" reveals the theme-lab panel - so the answer signals had to include any substantial DOM change in the
+  document, not just a change on the clicked chip. Watching the clicked element's own class found none of that.
+- `select.chip` and `input.chip` were being swept as buttons. Opening an OS menu changes nothing in the DOM and read as
+  dead; the sweep is buttons and `[role=button]` only now.
+- Three controls open an OS dialog and cannot be measured here at all: `#wallpaperBtn303` and `#tlImport538` (file
+  picker) and `#reportMail` (mail client). They are named in the test rather than filtered out silently.
+- Two answer by scrolling, which is feedback of a kind but not feedback about what the chip did: `#Top` (this sweep runs
+  with the page already at the top) and the help jump. Named, per the owner's rule that a scroll is answered-but-worth-
+  naming.
+
+`tests/round9232-the-help-and-library-chips-answer-too.browser.cjs` keeps it true: it opens `#help` through its own
+disclosure and asserts the body really opened before touching anything inside it, asserts the library is on the page,
+requires a useful number of chips, then requires every one to answer.
