@@ -215,6 +215,11 @@ only literal trace of a live feature. Liveness is decided by the key the runtime
 appears elsewhere: before deleting a row, look for `T(` calls whose argument is not a literal, and for a literal that is
 a prefix or suffix of the row's key next to a `+`.
 
+What that check does not cover: it finds a key assembled from literal parts. A key assembled from a data table, a template
+string, an array joined at runtime or a value read from the DOM is invisible to it. Nothing in the tree can prove such a
+row dead; only running the card and logging the keys `T()` is asked for can. Say so in the round that deletes the row.
+Audited with this check at the time of writing: the 39 rows removed in rounds 9690, 9693, 9694 and 9698, none built.
+
 Beside it, the same round's other mistake: removal is by bracket-matched substring, never by line. One of those rows
 shares a physical line with dozens of others inside a one-line `Object.assign(TR_MSG, {...})` block, so deleting "its
 line" removed the block, and `round373` named the casualty - "Download reversed excerpt WAV" had no row - which is the
