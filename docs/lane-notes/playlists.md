@@ -458,6 +458,32 @@ writes the card's view and says so. Either is true; a change that makes the play
 without adding the narrowing sentence in the same commit would leave a file that holds a subset under a sentence that
 claims the playlist. Whoever makes that change owes the sentence too.
 
+## Round 10006 - the backup pair: the export names what the file holds, the import what it took (measured)
+
+The pair that carries the most, and the first of the four unread pairs from round 10005. Measured by round-tripping the
+app's own file: a device with two queued videos, one favourite, one Watch later row, one history row and one playlist
+exported, then the same file was imported into a device whose stores had been emptied.
+
+The export said: "Backup saved (2 queued, 1 favourite, 1 playlist). History included: 1. Watch later included: 1. Restore
+points included: 1." The file held exactly that. The import said: "Imported 2 queued, 1 favourite and 1 playlist. Watch
+later restored: 1. History restored: 1." and the stores then held 2 queued, 1 favourite, 1 later, 1 playlist. Both
+sentences describe what they actually did, and the counts agree with each other and with the stores.
+
+One thing that looked like a gap and is not: the import did not name restore points in the first round trip, because the
+restore point the export counted was still on the importing device, so nothing was new - the import names restore points
+when it actually restores any (line 19208). Worth knowing before anyone reports it as missing.
+
+Two traps for the harness, both of which cost this round attempts:
+- The import asks before it merges (`vpConfirm`). A harness that does not answer it sees nothing happen and no message,
+  which reads exactly like a broken import. Answer it, as round 9829's test does for the delete chip.
+- The import reloads the page when it carries settings, so the message must be read after the navigation. Reading
+  straight after the file is set reads an empty line, because the context is destroyed.
+- And a synthetic `change` event on `#libImportFile` does nothing at all: the handler at 35842 sets a `bypass` flag and
+  re-dispatches, so a hand-made `DataTransfer` + event is swallowed. Drive it with `setInputFiles`, as round 9821 does.
+
+Test: `tests/round10006-the-backup-says-what-it-saved-and-what-it-took.browser.cjs`. It pins the current behaviour, so
+the mutation that makes the export count one queue row too many turns it red at the export sentence.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
