@@ -30413,10 +30413,30 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         [["▲", -1], ["▼", 1]].forEach(function (o) {
           var mv = document.createElement("button");
           mv.type = "button"; mv.className = "chip"; mv.textContent = o[0];
-          var tgt = i + o[1];
-          mv.disabled = tgt < 0 || tgt >= pl.items.length;
           mv.setAttribute("aria-label", T(o[1] < 0 ? "Move up" : "Move down") + ": " + (x.title || x.id));
+          // Round 9813 (playlists lane): the arrow moved a row to i + 1 whatever the filters were hiding, so with a
+          // search, length or watched filter on, Move down on the first row a person could see swapped it with an
+          // invisible row: the number went 1. to 2. and the list on screen did not change. The target is now the next
+          // row the filters are showing, worked out when the arrow is pressed - the search box hides rows without
+          // rebuilding this box, so a target fixed at build time would still be the hidden one. With no filter on the
+          // next row the filters show is the next row, so nothing changes there.
+          function plvShownIx9813() {
+            var ix = [];
+            pl.items.forEach(function (y, j) {
+              if (typeof window.__plLenOk304 === "function" && !window.__plLenOk304(y)) return;
+              if (typeof window.__plTxtOk305 === "function" && !window.__plTxtOk305(y)) return;
+              if (typeof window.__plWatOk306 === "function" && !window.__plWatOk306(y)) return;
+              ix.push(j);
+            });
+            return ix;
+          }
+          function plvTgt9813() {
+            var ix = plvShownIx9813(), at = ix.indexOf(i), t = ix[at + o[1]];
+            return typeof t === "number" ? t : -1;
+          }
+          mv.disabled = plvTgt9813() < 0;
           mv.addEventListener("click", function () {
+            var tgt = plvTgt9813();
             if (tgt < 0 || tgt >= pl.items.length) return;
             // Round 304 fix 5: moving a row rewrites the saved order, so the lock covers it too.
             if (pl.lock === true) { toast(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist."), 2200); return; }
