@@ -344,6 +344,31 @@ Test: `tests/round10000-the-playlist-popovers-measure-the-visible-screen.browser
 Round numbers: this lane's band is 10000-10009. 10000 is taken by this round; grep docs/lane-notes and tests for
 "Round 1000x" before taking the next one.
 
+## Round 10001 - the row remove never removed anything
+
+The Videos box's row `✕` is labelled "Remove from playlist" and answers "Removed from the playlist." with an Undo. It
+moved the video to the END of the list. Measured on main before the fix, on a three-video playlist: removing the first
+video left the store at Second, Third, First, in the box and on disk, and it stayed that way across a reload.
+
+The cause is the save's cross-tab merge. `savePlaylists()` merges this tab's copy with the stored one so a video another
+tab added is not dropped, and for that it appends every stored video this tab lacks. It could not tell "another tab
+added this" apart from "this tab deliberately removed this", so the removed video came back at the end. The merge
+already keeps a `removed` set for whole playlists by name; it had nothing for videos inside one.
+
+The merge now reads the baseline it already holds: a video in the baseline's copy of this playlist and gone from this
+tab's copy was removed on purpose, and is not appended back. That is the same shape as the playlist-level `removed`
+set, and it leaves the other-tab case alone - a video this tab never saw is not in its baseline, so it is still
+appended.
+
+Test: `tests/round10001-the-row-remove-really-removes.browser.cjs` - red on the base at the store assertion, and red
+again when the one new condition is taken off. It also removes the row that becomes first after the first removal, so a
+first-row-only fix cannot pass it, and it reloads to prove the removal survives.
+
+Two things found on the way and left alone: the row `▲` move and the `✕` both save without reading the save's verdict,
+so a refused write leaves the box showing a change the device did not take (the library lists got that rule in round
+8773 and this box has not); that is a round of its own, and it is worth doing after this one, because until now the
+remove never worked at all, so the refusal case could not be measured honestly.
+
 ## Traps for the next person
 
 - `savePlaylists()` returns the verdict and there is no second net any more (round 9827 removed the one-shot swallow).
