@@ -535,6 +535,25 @@ The rule this round is round 14's, one surface out: a chip that writes a store a
 was given. The pattern to copy is round 9320's test - fill the store down through every chunk size, act, read the
 sentence, then empty it and act again so the honest path is proved too.
 
+## Round 10009 - the queue's text file round-trips, and the pair sweep closes (measured)
+
+The last of the four unread pairs from round 10005. The export writes one numbered title line above each link
+("1. First video" then "https://youtu.be/aaaaaaaaaaa") and says "Queue saved as a text file"; the import reads titles from
+exactly that shape and says "Added N to the queue."
+
+Measured by round-tripping the app's own file: a queue of two titled rows exported (the chip's own blob captured, not a
+hand-written file), the queue emptied, the same text picked back through Add links from a text file. The file held both
+rows with their titles; the import said "Added 2 to the queue."; the store held the same two ids in the same order with
+the same titles. Both sentences describe what they did, and the file is readable by a person as well as by the app.
+
+Test: `tests/round10009-the-queue-text-pair-round-trips.browser.cjs`. It pins current behaviour, so the mutation that
+makes the export stop writing the title line turns it red at the file assertion - the import then brings rows back with
+empty titles and the sentence would still say "Added 2".
+
+That closes the pair sweep. Of the pairs asked about in round 10005: the backup pair agrees (10006) and its check was
+fixed for five stores the restore already named (10007); the bookmarks import already read its write (9994) and the
+subscriptions import did not (10008); the queue's text file agrees (this round). Nothing from the sweep is left unread.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
