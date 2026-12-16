@@ -22617,9 +22617,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function chQualApply(id) {
     if (!id || id !== curId || chQualAppliedId === id) return;
     var n = chQualCurName(); if (!n) return; // wait for the channel name
+    // Round 10022 (worker 11): ask about the saver before this video is marked as applied. chQualAppliedId is what stops
+    // a second apply for the same video, so marking it while the saver is on meant that turning the saver off during the
+    // video could never apply the channel's remembered quality - the chip kept showing it and the video kept playing 480p.
+    if (prefs.dataSaver) return; // the saver still wins
     chQualAppliedId = id;
     var k = chQualFind(n); if (!k) return;
-    if (prefs.dataSaver) return; // the saver still wins
     var qv = chQual[k];
     window.__vpChQualAutoT = Date.now();
     qlAppliedFor = id; // a channel pick beats the global lock for this load
