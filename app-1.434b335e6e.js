@@ -38439,6 +38439,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "How long your breaks between watching days are, from the last 100 days on this device.": ["पिछले 100 दिनों में देखने के दिनों के बीच आपके ब्रेक कितने लंबे हैं, इसी डिवाइस से.", "છેલ્લા 100 દિવસમાં જોવાના દિવસો વચ્ચેના તમારા બ્રેક કેટલા લાંબા છે, આ ડિવાઇસ પરથી."],
     "Watched today": ["आज देखा", "આજે જોયું"],
     "Last watched {n} days ago": ["आख़िरी बार {n} दिन पहले देखा", "છેલ્લે {n} દિવસ પહેલાં જોયું"],
+     "Last watched {d}": ["आख़िरी बार {d} को देखा", "છેલ્લે {d} જોયું"],
     "Longest break: {n} days without watching": ["सबसे लंबा ब्रेक: {n} दिन बिना देखे", "સૌથી લાંબો બ્રેક: {n} દિવસ જોયા વગર"],
     "No break between your watching days so far.": ["अब तक देखने के दिनों के बीच कोई ब्रेक नहीं.", "અત્યાર સુધી જોવાના દિવસો વચ્ચે કોઈ બ્રેક નથી."],
     "Watched on {a} of the last 30 days": ["पिछले 30 में से {a} दिन देखा", "છેલ્લા 30 માંથી {a} દિવસ જોયું"]
@@ -38457,7 +38458,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (nums.length < 2) { line(T("Not enough watching yet - watch on at least 2 different days to see a pattern.")); return; }
       var now = new Date(), today = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
       var since = today - nums[nums.length - 1];
-      line(since <= 0 ? T("Watched today") : since === 1 ? T("Last watched yesterday") : T("Last watched {n} days ago").replace("{n}", since));
+      line(since < 0 ? T("Last watched {d}").replace("{d}", vpDayDate8777(nums[nums.length - 1] * 86400000 + 43200000)) : since === 0 ? T("Watched today") : since === 1 ? T("Last watched yesterday") : T("Last watched {n} days ago").replace("{n}", since));
       var best = 0, i; for (i = 1; i < nums.length; i++) best = Math.max(best, nums[i] - nums[i - 1] - 1);
       line(best > 0 ? (best === 1 ? T("Longest break: 1 day without watching") : T("Longest break: {n} days without watching").replace("{n}", best)) : T("No break between your watching days so far."));
       var c30 = nums.filter(function (n) { return today - n < 30 && today - n >= 0; }).length;
