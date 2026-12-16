@@ -685,7 +685,6 @@
    "Imported playlist": ["प्लेलिस्ट इम्पोर्ट हुई", "પ્લેલિસ્ટ ઇમ્પોર્ટ થઈ"],
    "Removed from history.": ["इतिहास से हटाया गया.", "ઇતિહાસમાંથી કાઢ્યું."],
    " of ": [" / ", " / "],
-   " matching rows.": [" मिलती पंक्तियाँ.", " મળતી પંક્તિઓ."],
    "Nothing matches while these filters are on.": ["\u092b\u093c\u093f\u0932\u094d\u091f\u0930 \u091a\u093e\u0932\u0942 \u0939\u094b\u0928\u0947 \u0938\u0947 \u0915\u0941\u091b \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u093e.", "\u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0 \u0a9a\u0abe\u0ab2\u0ac1 \u0ab9\u0acb\u0ab5\u0abe\u0aa5\u0ac0 \u0a95\u0a82\u0a88 \u0aae\u0ab3\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82."],
    "Nothing in this list. Use Search all lists to find the matches.": ["\u0907\u0938 \u0938\u0942\u091a\u0940 \u092e\u0947\u0902 \u0915\u0941\u091b \u0928\u0939\u0940\u0902. \u092e\u093f\u0932\u0924\u0947 \u0932\u093f\u0902\u0915 \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0938\u092d\u0940 \u0938\u0942\u091a\u093f\u092f\u093e\u0902 \u0916\u094b\u091c\u0947\u0902 \u0926\u092c\u093e\u090f\u0902.", "\u0a86 \u0aaf\u0abe\u0aa6\u0ac0\u0aae\u0abe\u0a82 \u0a95\u0a82\u0a88 \u0aa8\u0aa5\u0ac0. \u0aae\u0ab3\u0aa4\u0ac0 \u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0a9c\u0acb\u0ab5\u0abe \u0aac\u0aa7\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0\u0a93 \u0ab6\u0acb\u0aa7\u0acb \u0aa6\u0aac\u0abe\u0a93."],
     "Nothing in this list yet. Clear the search to see how to fill it.": ["इस सूची में अभी कुछ नहीं. भरने का तरीका देखने के लिए खोज हटाएं.", "આ યાદીમાં હજી કંઈ નથી. ભરવાની રીત જોવા માટે શોધ ખાલી કરો."],

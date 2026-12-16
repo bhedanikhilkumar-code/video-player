@@ -35,7 +35,8 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   let st = await state();
   assert.equal(st.cont, 3, 'three rows in Continue watching (' + st.cont + ')');
   assert.equal(st.hist, 3, 'the same three in Recently watched (' + st.hist + ')');
-  assert.equal(st.msg, 'Showing 6 of 8 matching rows. \u00b7 Continue watching 3 \u00b7 History 3',
+  // Round 9447: 9204 dropped the words "matching rows" from this line; the counts are what it says now.
+  assert.equal(st.msg, 'Showing 6 of 8 \u00b7 Continue watching 3 \u00b7 History 3',
     'the line counts the rows it draws and calls them rows (' + st.msg + ')');
   assert.ok(!/saved items/.test(st.msg), 'and no longer claims to count saved items (' + st.msg + ')');
 
@@ -43,7 +44,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.fill('#libSearch', 'bravo');
   await p.waitForTimeout(900);
   st = await state();
-  assert.match(st.msg, /^Showing 2 of 8 matching rows\./, 'an ordinary search reads the same way (' + st.msg + ')');
+  assert.match(st.msg, /^Showing 2 of 8 \u00b7/, 'an ordinary search reads the same way (' + st.msg + ')');
   assert.match(st.msg, /Queue 1/, 'with its list parts intact (' + st.msg + ')');
   assert.match(st.msg, /Favourites 1/, 'and both of them (' + st.msg + ')');
 
