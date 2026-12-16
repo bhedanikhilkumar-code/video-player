@@ -1989,3 +1989,35 @@ One wrong turn, worth recording because it is the third time this shape has caug
 English itself, and the app looked like it forgot the choice on every load. With the seed behind a `sessionStorage`
 flag, so it runs once, the page boots in Hindi and stays in Hindi across a reload, and `savePrefs` writes the same
 `lang` back. The app was never at fault. An instrument that re-arms itself proves nothing.
+
+## Round 9794 - collision, test fix, filed after worker 2's 9794; no user-visible change
+
+My 9794 (the finder test's stale count) shares its number with worker 2's 9794, landed at 1:11pm for the shortcut-key
+guard. Two rounds cannot share a number: the ledger is how anyone knows what shipped and when. Main is not rewritten
+to fix it - the collision is recorded here instead. My 9794 changed a test's expectation and one lane note, nothing a
+person using the app can see.
+
+From here the number comes from the shared list, not from my own last-used one: I check `tests/` and every lane note
+for the number before I commit, the way I checked it for 9796 below.
+
+## Round 9796 - the reveal row's number, measured in the states that could make it wrong
+
+Round 9114's "Show the other N in Group" row is the one place a person decides whether to spend a tap on a promise,
+so the number was measured against what the press actually delivers, group by group (the group's own count, not the
+list total, because pressing a reveal row also removes itself):
+
+- plain English page: "Show the other 1763 in Features" -> Features grew by exactly 1763; "Show the other 3 in Cards"
+  -> Cards grew by exactly 3.
+- with a feature row pinned: the pin leaves the group it came from, so the promise read 1762 and the press delivered
+  1762. The count follows the rows, not a stale total.
+- on the Hindi page: the promise read 1762 and pressing both rows took the list from 105 rows to 1,870, the whole
+  catalogue, with no English row among them.
+
+So the number is honest in each state I could put the page in. One thing to know when reading it: the list total
+grows by one less than the promise, because the reveal row itself disappears in the same press. That is the row
+counting the group, which is the useful reading, but a person comparing the two numbers will see the difference.
+
+One observation I did not chase: after revealing everything, the catalogue totals the same 1,870 rows in English and
+in Hindi, but the rows sit in different groups (English: sec 16, head 15, feat 1803, cardtitle 28; Hindi: sec 15,
+head 16, feat 1802, cardtitle 29). Same total, so nothing is lost; it is worth knowing before anyone compares group
+counts across languages and calls the difference a missing row.
