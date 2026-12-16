@@ -2674,3 +2674,31 @@ Round 9970 left the other lanes' vh alone and listed it. This is the ownership, 
   created by `documentPictureInPicture.requestWindow({width:380,height:170})` and its body should fill that window
   exactly. There is no URL bar inside a picture-in-picture window for vh to be larger than, so vh and dvh are the same
   height there and the declaration is the right one.
+
+## Round 9982 - a disabled control that looks enabled
+
+The script disables 290 controls by id. 262 of them are buttons or chips, and the stylesheet dims those (`.btn:disabled`,
+`.chip:disabled`, `#lp button:disabled`, and the per-card rules for the car mode, the speed chips and the calendar). The
+other 28 are inputs, selects and fieldsets, and eleven of those had no rule at all.
+
+Measured, one control at a time, read twice - once enabled, once disabled - for opacity and cursor:
+
+- identical in both states, so they look editable and do nothing: `acMix448`, `ctAnchors513` (a fieldset), `dualTiming499`
+  (a fieldset), `emThreshold564`, `fdThreshold446`, `slRow566`, `wsBin576`, `wsBit588`, `wsClassPick593`, `wsFrame590`,
+  `wsWindowPick591`
+- already dimmed, so they were left alone: `ctShift513`, `exTimestampDuration860`, `exTimestampOffset859`,
+  `galReviewNext494`, `mediaResumeClear347`, `wsGainMatchMode783`, `wsHeadroomTarget782`
+- the selects dim through their own rule (`select:disabled` at .6, and two cards at .7), so they were not touched either
+
+Every one of those eleven is a real state, not a forced one: the waveform controls are disabled until an analysis has run,
+the effect and silence thresholds until there is a capture, the alignment anchors and the bilingual timing fieldset until
+the card has something to work on.
+
+The fix is one rule, next to the local-file card's own:
+`input:disabled,textarea:disabled,fieldset:disabled{opacity:.45;cursor:not-allowed}`
+A fieldset dims its whole group at once, which is the state those two cards mean. `.45` is the app's existing disabled
+value for chips and for the local-file card, so nothing looks out of place next to it.
+
+Guard: `tests/round9982-disabled-controls-look-disabled.browser.cjs`. It reads each control twice and fails when the two
+readings are identical - the direction that matters, because a check that only looks for a dimming style passes on a
+control that never dims.
