@@ -282,3 +282,22 @@ that depends on the worker has to be taken with the interception off. Make the h
 answering on the `Host` header, `--host-resolver-rules=MAP i.ytimg.com:443 127.0.0.1:<port>` to reach it, and that
 host in the certificate's SAN. The row then renders at the size the test served (333 wide here) rather than at the
 fallback's 320, which is what makes the width an instrument rather than a decoration.
+
+## 23. A test that manufactures the condition it tests has to assert the condition exists
+
+Round 9845 (timers) landed a guard for "a frozen tab does not lose the sleep timer" that froze the page with
+`Page.setWebLifecycleState` frozen. That freeze does not freeze. A plain 100 ms interval, put in the page only as a
+meter, counted 10 ticks before the freeze and 40 after three seconds of it; `document.hidden` stayed false throughout;
+and bringing a second page to the front did not hide the first. The page never stopped, so the sleep timer would have
+fired whether or not it held an end time, and the guard was green over a claim it had not tested.
+
+Round 9846 found it and replaced the mechanism. The stall is now the debugger paused, which stops the page's script
+outright, and the same guard passes on it: seven seconds left, stalled twelve, and the timer has fired when the page
+runs again - store cleared, file paused, the card saying so. The same stall answered the eye rest, the one timer that
+counts its own ticks: it comes back where it froze, fifteen then fourteen, so a stalled tab stretches the rest instead
+of ending it early.
+
+The general form: when a test manufactures the condition it tests - a freeze, a throttle, a clock jump, a dropped
+network, an offline state - assert the condition exists before asserting the behaviour. The meter does not have to be
+the thing under test; a counter that must stop, a timestamp that must not advance, a request that must not arrive will
+do. A freeze that does not freeze is a measurement of nothing, and it looks exactly like a pass.
