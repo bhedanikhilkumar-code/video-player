@@ -24860,7 +24860,14 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     if(e.key !== MARKS_KEY && e.key !== null) return;
     // Keep an in-flight local edit for marksSave to merge, rather than erasing it.
     if(JSON.stringify(marks)!==JSON.stringify(marksBaseline261))return;
+    // Round 9912: another tab saving a moment repaints this list without a word, and that is right - the person did not
+    // act, and a running commentary of another window's saves would talk over the video. A clear is the case where
+    // silence misleads: the moments this tab was showing are gone, and nothing said so. Measured: an arrival announced
+    // nothing about the list, a clear announced nothing at all. The clear speaks once, in the app's own words.
+    var had9912 = curId && marks && marks[curId] ? marks[curId].length : 0;
     try { marks = cleanMarks261(JSON.parse(localStorage.getItem(MARKS_KEY)||"{}")); marksBaseline261=JSON.parse(JSON.stringify(marks)); renderMarks(); renderLib(); if (window.__vpMomLibPaint378) window.__vpMomLibPaint378(); } catch(err) {}
+    var has9912 = curId && marks && marks[curId] ? marks[curId].length : 0;
+    if (had9912 > 0 && has9912 === 0) toast(T("Moments cleared in another tab."));
   });
   // Loop a moment (round 146): every saved moment grows a repeat chip - one tap
   // loops the video from that moment to the next saved moment (or to the outro
@@ -24983,6 +24990,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     "Clear moments": ["\ud83d\uddd1 \u092a\u0932 \u092e\u093f\u091f\u093e\u090f\u0902", "\ud83d\uddd1 \u0a95\u0acd\u0ab7\u0aa3\u0acb \u0aad\u0ac2\u0a82\u0ab8\u0acb"],
     "Clear all moments for this video": ["\u0907\u0938 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0947 \u0938\u092d\u0940 \u092a\u0932 \u092e\u093f\u091f\u093e\u090f\u0902", "\u0a86 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0aac\u0aa7\u0ac0 \u0a95\u0acd\u0ab7\u0aa3\u0acb \u0aad\u0ac2\u0a82\u0ab8\u0acb"],
     "Moments cleared": ["\u092a\u0932 \u092e\u093f\u091f\u093e\u090f \u0917\u090f", "\u0a95\u0acd\u0ab7\u0aa3\u0acb \u0aad\u0ac2\u0a82\u0ab8\u0abe\u0a88"],
+    "Moments cleared in another tab.": ["\u092a\u0932 \u0926\u0942\u0938\u0930\u0947 \u091f\u0948\u092c \u092e\u0947\u0902 \u092e\u093f\u091f\u093e \u0926\u093f\u090f \u0917\u090f.", "\u0a95\u0acd\u0ab7\u0aa3\u0acb \u0aac\u0ac0\u0a9c\u0abe \u0a9f\u0ac5\u0aac\u0aae\u0abe\u0a82 \u0aad\u0ac2\u0a82\u0ab8\u0abe\u0a88 \u0a97\u0a88."],
     "Moments restored": ["\u092a\u0932 \u0935\u093e\u092a\u0938 \u0906 \u0917\u090f", "\u0a95\u0acd\u0ab7\u0aa3\u0acb \u0aaa\u0abe\u0a9b\u0ac0 \u0a86\u0ab5\u0ac0"],
     "No moments to clear for this video.": ["\u0907\u0938 \u0935\u0940\u0921\u093f\u092f\u094b \u092e\u0947\u0902 \u092e\u093f\u091f\u093e\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0915\u094b\u0908 \u092a\u0932 \u0928\u0939\u0940\u0902.", "\u0a86 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aae\u0abe\u0a82 \u0aad\u0ac2\u0a82\u0ab8\u0ab5\u0abe \u0aae\u0abe\u0a9f\u0ac7 \u0a95\u0acb\u0a88 \u0a95\u0acd\u0ab7\u0aa3 \u0aa8\u0aa5\u0ac0."],
     "Clear all moments with Undo": ["सभी पल मिटाएं - 'पहले जैसा करें' से वापस लाए जा सकते हैं", "બધી ક્ષણો ભૂંસો - 'પાછું લાવો' થી પાછી લાવી શકાય"]
