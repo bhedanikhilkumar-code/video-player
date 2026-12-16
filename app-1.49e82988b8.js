@@ -20020,11 +20020,45 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   try { var sIn = JSON.parse(localStorage.getItem(STATS_KEY) || "null"); if (sIn && typeof sIn.total === "number" && sIn.videos) stats = sIn; } catch (e) {}
   if (!stats.days || typeof stats.days !== "object") stats.days = {};
   if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
+  if (!stats.vday || typeof stats.vday !== "object") stats.vday = {};
   // Round 9934: a day that has not happened has no watching. A device whose clock ran ahead stamps a future day, and the
   // card read it into some figures and not others - the month and the weekend/weekday split counted it while the week and
   // the daily average's span did not, so "weekends 1 min/day (1 day)" could describe a Sunday still to come. Dropped once,
   // here, where the days are read, so no surface can disagree again.
-  (function () { var today9934 = dayKey(new Date()); Object.keys(stats.days).forEach(function (k) { if (k > today9934) { var gone9934 = Math.floor(stats.days[k] || 0); delete stats.days[k]; if (typeof stats.total === "number" && gone9934 > 0) stats.total = Math.max(0, stats.total - gone9934); } }); })();
+  // Round 9935: the day's seconds come off the per-video rows with it. The rows carried no date, so the card could say
+  // "This month: 1 hr" while a row in Most watched still held the hour from the day that has not happened, and "Average
+  // per play" divided that hour by the plays. A second of watching is recorded with the day it landed on now, so the day
+  // takes its own rows' time with it. A store written before this round has no such record; there the rows are held to
+  // the figure the card counts rather than split by a guess, so no row claims more watching than the total has.
+  (function () {
+    var today9935 = dayKey(new Date()), dropped9935 = false;
+    Object.keys(stats.days).forEach(function (k) {
+      if (!(k > today9935)) return;
+      dropped9935 = true;
+      var gone9935 = Math.floor(stats.days[k] || 0);
+      delete stats.days[k];
+      if (typeof stats.total === "number" && gone9935 > 0) stats.total = Math.max(0, stats.total - gone9935);
+      var vd9935 = stats.vday && stats.vday[k];
+      if (!vd9935) return;
+      Object.keys(vd9935).forEach(function (id) {
+        var rec9935 = stats.videos[id];
+        if (!rec9935) return;
+        var off9935 = Math.floor(vd9935[id] || 0);
+        if (off9935 > 0) rec9935.secs = Math.max(0, (rec9935.secs || 0) - off9935);
+      });
+      delete stats.vday[k];
+    });
+    if (!dropped9935) return;
+    var sum9935 = 0;
+    Object.keys(stats.videos).forEach(function (id) { sum9935 += Math.max(0, (stats.videos[id] && stats.videos[id].secs) || 0); });
+    if (!(sum9935 > stats.total) || !(sum9935 > 0)) return;
+    var keep9935 = stats.total / sum9935;
+    Object.keys(stats.videos).forEach(function (id) {
+      var rec9935b = stats.videos[id];
+      if (!rec9935b) return;
+      rec9935b.secs = Math.floor(Math.max(0, rec9935b.secs || 0) * keep9935);
+    });
+  })();
   function dayKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   // Round 7622 fix: stepping back N days as Date.now() - N * 86400000 walks a 24-hour grid, not
   // calendar days. In a zone that has just changed its clocks the step lands an hour off, and a
@@ -20083,7 +20117,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function statsSnap9902() { try { return JSON.parse(JSON.stringify(stats)); } catch (e) { return null; } }
   function statsDelta9902(base, now) {
     if (!base || !now) return null;
-    var d = { total: (now.total || 0) - (base.total || 0), plays: (now.plays || 0) - (base.plays || 0), days: {}, hours: {}, videos: {}, went: false };
+    var d = { total: (now.total || 0) - (base.total || 0), plays: (now.plays || 0) - (base.plays || 0), days: {}, hours: {}, videos: {}, vday: {}, went: false };
     if (d.total < 0 || d.plays < 0) return null;
     var bd = base.days || {}, bh = base.hours || {}, bv = base.videos || {};
     Object.keys(now.days || {}).forEach(function (k) { var v = (now.days[k] || 0) - (bd[k] || 0); if (v < 0) d.went = true; else if (v) d.days[k] = v; });
@@ -20094,10 +20128,16 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (secs < 0 || plays < 0) { d.went = true; return; }
       if (secs || plays) d.videos[id] = { secs: secs, plays: plays };
     });
+    var bvd9902 = base.vday || {}, nvd9902 = now.vday || {};
+    Object.keys(nvd9902).forEach(function (k) {
+      var a = nvd9902[k] || {}, b = bvd9902[k] || {}, o = {};
+      Object.keys(a).forEach(function (id) { var v = (a[id] || 0) - (b[id] || 0); if (v < 0) d.went = true; else if (v) o[id] = v; });
+      if (Object.keys(o).length) d.vday[k] = o;
+    });
     if (d.went) return null;
     return d;
   }
-  function statsEmpty9902(d) { return !d.total && !d.plays && !Object.keys(d.days).length && !Object.keys(d.hours).length && !Object.keys(d.videos).length; }
+  function statsEmpty9902(d) { return !d.total && !d.plays && !Object.keys(d.days).length && !Object.keys(d.hours).length && !Object.keys(d.videos).length && !Object.keys(d.vday || {}).length; }
   function statsMerge9902(stored, d) {
     var out; try { out = JSON.parse(JSON.stringify(stored)); } catch (e) { return stats; }
     out.total = (out.total || 0) + d.total;
@@ -20109,6 +20149,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var r = out.videos[id] || { secs: 0, plays: 0 };
       r.secs = (r.secs || 0) + d.videos[id].secs; r.plays = (r.plays || 0) + d.videos[id].plays;
       out.videos[id] = r;
+    });
+    out.vday = out.vday || {};
+    Object.keys(d.vday || {}).forEach(function (k) {
+      var src = d.vday[k], dst = out.vday[k] || (out.vday[k] = {});
+      Object.keys(src).forEach(function (id) { dst[id] = (dst[id] || 0) + src[id]; });
     });
     if (!out.firstDay || (stats.firstDay && stats.firstDay < out.firstDay)) out.firstDay = stats.firstDay;
     return out;
@@ -21466,6 +21511,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (goalCrossed7528(tAfter - d, tAfter)) goalCelebrate(g2);
     if (videoId) {
       var rec = statsRec(videoId); rec.secs += d;
+      if (!stats.vday || typeof stats.vday !== "object") stats.vday = {};
+      var vdTick9935 = stats.vday[tickDay] || (stats.vday[tickDay] = {});
+      vdTick9935[videoId] = (vdTick9935[videoId] || 0) + d;
       var ti = titleFor(videoId) || infoTitle.textContent; if (ti && ti !== rec.title) rec.title = ti;
     }
     statsDirty = true;

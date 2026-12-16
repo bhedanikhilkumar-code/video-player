@@ -291,3 +291,29 @@ Two things this round does not settle, both measured and written down rather tha
   save rewrites it; the per-video rows can still show a video whose only watch was on the dropped day.
 - "Yesterday: 1 min · usual day 1 min (2 days)" was read with the earlier days at 45 s and 60 s, where the arithmetic
   says 52 s and `fmtWatch` floors - so the figure is not the plain mean of what I seeded. Worth a round of its own.
+## Round 9935 - a day that has not happened takes its per-video time with it
+
+9934 dropped the future day from `stats.days` and `stats.total`, but the per-video rows carried no date, so the time from
+that day stayed in them: measured on the base with a day four days ahead holding 1 hr of one video, "Average per play" read
+"30 min · 4 YouTube plays" where the card counts 15 min, and Most watched showed that video at "1 hr 40 min" against a total
+of "1 hr". The card counted the day away and a row still counted it - two numbers that cannot both be right.
+
+The fix records the day with the second: `stats.vday[day][videoId]` is written in the same `statsAdd` that bumps the day,
+the hour and the row, and the load-time drop now takes the day's own rows' seconds with it. The two-tab save carries the map
+the way it carries the days, so a tab's own day is not lost. A store written before this round has no such record, and the
+drop does not guess a split for it: the rows are held to the figure the card counts, so no per-video row claims more
+watching than the total has. That is a stated price, not a clean answer - for those stores the individual row numbers are
+scaled, and only the day that has not happened can make that path run.
+
+Test: `tests/round9935-a-day-that-has-not-happened-takes-its-per-video-time-with-it.browser.cjs` seeds three stores - no
+future day, a future day with its per-video record, and a future day without one - and asserts the dated store reads exactly
+like the control (15 min a play, rows of 40 and 20 min) and the undated store never shows a row above the total. Red on the
+base at "the day that has not happened is not in the per-play average: Average per play: 30 min". Two mutations, both
+reverted byte-identically: the attribution subtraction turned off (dated store reads "50 min" and "10 min"), and the
+row-to-total clamp turned off (undated store averages "30 min" a play).
+
+Still open, measured and written down rather than guessed:
+- `stats.hours` has no date either, and a future day's hour buckets survive the drop the same way the video rows did.
+- `stats.plays` has no date, so a play made on the dropped day stays in the count the per-play average divides by.
+- "Yesterday: 1 min · usual day 1 min (2 days)" was read with the earlier days at 45 s and 60 s, where the arithmetic says
+  52 s and `fmtWatch` floors - so the figure is not the plain mean of what I seeded. Worth a round of its own.
