@@ -22439,6 +22439,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     toastUndo(T("Forgot {n} channel speeds.").replace("{n}", cleared10020), function () {
       Object.keys(snap).forEach(function (k) { if (!(k in chSpeed)) chSpeed[k] = snap[k]; });
       chSpeedSave(); chSpeedRender(); chSpeedClearPaint();
+      // Round 10021 (worker 11): ask the store whether the restore landed. A refused write leaves the channels
+      // gone, and "Channel speeds restored." must not be said over that - the same question 9334-9336 asked one
+      // channel at a time and 10020 asked of the clear. Round 8851 built the gate for this; it only reads the
+      // library flag, so the channel stores have to report through its hook.
+      var back10021 = Object.keys(snap).every(function (k) { return chSpeedFind(k); });
+      if (!back10021) {
+        if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
+        try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (e) {}
+      }
     }, T("Channel speeds restored."));
   });
   (window.__relang = window.__relang || []).push(chSpeedClearPaint); chSpeedClearPaint();
@@ -22584,6 +22593,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     toastUndo(T("Forgot {n} channel qualities.").replace("{n}", cleared10020), function () {
       Object.keys(snap).forEach(function (k) { if (!(k in chQual)) chQual[k] = snap[k]; });
       chQualSave(); chQualRender();
+      // Round 10021 (worker 11): ask the store whether the restore landed. A refused write leaves the channels
+      // gone, and "Channel qualities restored." must not be said over that - the same question 9334-9336 asked one
+      // channel at a time and 10020 asked of the clear. Round 8851 built the gate for this; it only reads the
+      // library flag, so the channel stores have to report through its hook.
+      var back10021 = Object.keys(snap).every(function (k) { return chQualFind(k); });
+      if (!back10021) {
+        if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
+        try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (e) {}
+      }
     }, T("Channel qualities restored."));
   });
   function chQualApply(id) {
