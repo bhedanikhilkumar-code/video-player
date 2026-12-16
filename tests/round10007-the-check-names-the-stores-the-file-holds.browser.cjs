@@ -12,8 +12,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     chanQuals: {}, chanVols: {}, chanCcs: {}, ratings: {}, lyrics: {}, lyricSync: {}, dlHistory: [], bin: [],
     settings: {
       'vp-media-shelf346.v1': [{ url: 'https://example.com/one.mkv', name: 'one' }, { url: 'https://example.com/two.mkv', name: 'two' }],
-      'vp-media-progress347.v1': [{ id: 'aaaaaaaaaaa', at: 12 }],
-      'vp-media-collections349.v1': [{ name: 'set', items: [] }],
+      // Round 10070: rows in the shapes the readers keep, since the check now counts what the import would keep.
+      'vp-media-progress347.v1': [{ url: 'https://example.com/a.mkv', time: 30, duration: 600 }],
+      'vp-media-collections349.v1': [{ id: 'c1', name: 'set', items: [{ url: 'https://example.com/a.mkv' }] }],
       'vp-lphist.v1': { 'aaaaaaaaaaa': { name: 'a.mkv' }, 'bbbbbbbbbbb': { name: 'b.mkv' } },
       'vp-lp-pos.v1': { 'aaaaaaaaaaa': 30 }
     } }));

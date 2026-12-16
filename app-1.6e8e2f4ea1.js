@@ -30985,12 +30985,25 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
        unnamed, and the promise this checker has kept since round 230 - every section the export writes is named with
        its count - was broken for them. Same words the storage card and the restore use, and each only when the file
        carries it, so a file that holds none of them is not reported as zero. */
-    var nShelfChk10007 = incChk7651("vp-media-shelf346.v1");
-    if (nShelfChk10007) parts.push(T("Media shelf") + " " + nShelfChk10007);
-    var nMedPosChk10007 = incChk7651("vp-media-progress347.v1");
-    if (nMedPosChk10007) parts.push(T("Media positions") + " " + nMedPosChk10007);
-    var nMedCollChk10007 = incChk7651("vp-media-collections349.v1");
-    if (nMedCollChk10007) parts.push(T("Media collections") + " " + nMedCollChk10007);
+    /* Round 10070: round 10007 named these three stores with the rows the file held, but the import does not keep every
+       row - the shelf reader refuses a row without a usable http(s) link and any YouTube link, the positions reader
+       refuses a position within three seconds of the end, and a collection with nothing readable is dropped whole. A
+       file of refused rows checked as "Media shelf 2 - Media positions 1 - Media collections 1" and restored none of
+       them: round 8229's class, a promise the import cannot keep. Each count is what the reader would keep, the same
+       rule chapters and tags already follow here, and the old count stands in only if a reader is out of reach. */
+    var readChk10070 = function (k) {
+      try {
+        if (d.settings && d.settings[k] !== undefined) return d.settings[k];
+        if (d.settings && d.settings.rawKeys && typeof d.settings.rawKeys[k] === "string") return JSON.parse(d.settings.rawKeys[k]);
+      } catch (e) {}
+      return null;
+    };
+    var nShelfChk10070 = (typeof cleanMediaShelf346 === "function") ? cleanMediaShelf346(readChk10070("vp-media-shelf346.v1")).length : incChk7651("vp-media-shelf346.v1");
+    if (nShelfChk10070) parts.push(T("Media shelf") + " " + nShelfChk10070);
+    var nMedPosChk10070 = (typeof cleanMediaProgress347 === "function") ? cleanMediaProgress347(readChk10070("vp-media-progress347.v1")).length : incChk7651("vp-media-progress347.v1");
+    if (nMedPosChk10070) parts.push(T("Media positions") + " " + nMedPosChk10070);
+    var nMedCollChk10070 = (typeof cleanMediaCollections349 === "function") ? cleanMediaCollections349(readChk10070("vp-media-collections349.v1")).length : incChk7651("vp-media-collections349.v1");
+    if (nMedCollChk10070) parts.push(T("Media collections") + " " + nMedCollChk10070);
     var nLocHistChk10007 = incChk7651("vp-lphist.v1");
     if (nLocHistChk10007) parts.push(T("Local file history") + " " + nLocHistChk10007);
     var nLocPosChk10007 = incChk7651("vp-lp-pos.v1");

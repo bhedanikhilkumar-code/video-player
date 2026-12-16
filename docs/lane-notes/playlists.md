@@ -554,6 +554,23 @@ That closes the pair sweep. Of the pairs asked about in round 10005: the backup 
 fixed for five stores the restore already named (10007); the bookmarks import already read its write (9994) and the
 subscriptions import did not (10008); the queue's text file agrees (this round). Nothing from the sweep is left unread.
 
+## Round 10070 - the check counts the rows the readers keep, closing the gap round 10007 left
+
+Round 10007 named the media shelf, the saved media positions and the media collections in Check backup, counting the
+rows the file held. The import does not keep every row: the shelf reader refuses a row without a usable http(s) link and
+any YouTube link, the positions reader refuses a position within three seconds of the end, and a collection with nothing
+readable is dropped whole. So a file of rows the readers refuse checked as "Media shelf 2 - Media positions 1 - Media
+collections 1" and restored none of them - round 8229's class, a promise the import cannot keep.
+
+Measured before: that file checked with all three named. After: none of the three is named for it, because nothing would
+arrive; a file of rows the readers keep still reads "Media shelf 1 - Media positions 1 - Media collections 1". Each count
+is the reader's own rule now - the same shape chapters and tags already follow in this checker - with the old raw count
+only if a reader is out of reach.
+
+Test: `tests/round10070-the-check-counts-what-the-reader-keeps.browser.cjs`, red first, and the mutation that counts the
+shelf as the file holds it goes red on the same assertion. Round 10007's own test was updated in this landing: its
+fixture's position and collection rows were not shapes the readers keep, which is exactly why it read as a gap.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
