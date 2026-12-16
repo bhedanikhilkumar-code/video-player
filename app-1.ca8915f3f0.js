@@ -50279,12 +50279,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var btn = document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "wdBtn295"; row.appendChild(btn);
     var hint = document.createElement("span"); hint.className = "hint"; hint.style.cssText = "flex-basis:100%"; row.appendChild(hint);
     var wdOn = true; try { wdOn = localStorage.getItem("vp-stall295.v1") !== "0"; } catch (e) {}
-    var bufSince295 = 0, didFor295 = null, droppedFor295 = null;
+    var bufSince295 = 0, didFor295 = null, droppedFor295 = null, lastGate295 = null;
     var prevFx295w = window.__vpStateFx;
     window.__vpStateFx = function (st) {
       if (prevFx295w) prevFx295w(st);
       if (st === 3) { if (!bufSince295) bufSince295 = Date.now(); }
       else bufSince295 = 0;
+    };
+    // Round 8561: a read-only view of this watch's own state, for the test that drives it and for a person debugging a stalled
+    // video in the console. It exists because round 8559 could arm the watch and watch it do nothing with no way to tell which
+    // gate was shut, and every candidate was a guess. Nothing in the app reads it: wdOn is the chip's setting, bufferingSince is
+    // when buffering began (0 when it is not), didFor is the video the first reload was made for, droppedFor the one the quality
+    // drop was made for, ready, curId and seeking are the app's own gates, and lastGate is the snapshot taken inside the tick
+    // that tried the drop - so a failure names the gate instead of leaving it to be worked out.
+    window.__vpStall295 = function () {
+      return { wdOn: wdOn, bufferingSince: bufSince295, didFor: didFor295, droppedFor: droppedFor295,
+               ready: ready, curId: curId, seeking: seeking, lastGate: lastGate295, at: Date.now() };
     };
     btn.addEventListener("click", function () {
       /* Round 8774: the chip flipped its own flag, swallowed a refused write and then announced the new state, so it
@@ -50316,9 +50326,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           // caused the stall.
           var nextQ316 = qi316 <= 0 ? "large" : (qi316 + 1 < QUALITIES.length ? QUALITIES[qi316 + 1].value : null);
           if (!nextQ316) return;
+          // Round 8561: attempt the send FIRST, and record the drop and put the sentence up only if the command actually left.
+          // Before this the branch recorded the drop, saved the preference and announced "quality lowered once to keep it
+          // playing" without the send ever reaching the player - a sentence over a write that did not happen - and the state it
+          // cleared was the only chance the watch had. When the player is not there to be told, nothing is recorded and
+          // bufferingSince stays where it is, so the next tick tries again instead of the watch giving up in silence.
+          var sentQ316 = false;
+          if (ready && iframe && iframe.contentWindow) {
+            try { qlAppliedFor = curId; send("setPlaybackQuality", [nextQ316]); sentQ316 = true; } catch (e) { sentQ316 = false; }
+          }
+          lastGate295 = { ready: ready, hasIframe: !!iframe, hasWindow: !!(iframe && iframe.contentWindow),
+                          sent: sentQ316, at: Date.now(), inDoc: !!(iframe && iframe.isConnected),
+                          src: iframe ? iframe.src : null, frames: document.querySelectorAll('iframe').length };
+          if (!sentQ316) return;
           droppedFor295 = curId; bufSince295 = 0;
           prefs.quality = nextQ316; savePrefs();
-          if (ready && iframe) { try { qlAppliedFor = curId; send("setPlaybackQuality", [nextQ316]); markActive(qualityChips, nextQ316); } catch (e) {} }
+          try { markActive(qualityChips, nextQ316); } catch (e) {}
           var qlab316 = nextQ316; for (var qm = 0; qm < QUALITIES.length; qm++) { if (QUALITIES[qm].value === nextQ316) qlab316 = QUALITIES[qm].label; }
           toast(T("Still buffering - quality lowered once to {q} to keep it playing.").replace("{q}", qlab316));
           linkInput.value = curId;
