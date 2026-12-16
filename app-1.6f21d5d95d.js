@@ -16440,6 +16440,10 @@
   try {
     var savedPl = JSON.parse(localStorage.getItem(PL_KEY) || "null");
     if (Array.isArray(savedPl)) savedPl.forEach(function (p) {
+      // Round 9421: a saved playlist this load cannot read - no string name, or items that are not a list - was skipped
+      // without a word, so a playlist the person made simply was not there. It is a saved row the app could not read,
+      // which is what the load line already counts, so it goes into the same count and is named in the same words.
+      if (!(p && typeof p.name === "string" && Array.isArray(p.items))) { badPl9419++; return; }
       if (p && typeof p.name === "string" && Array.isArray(p.items)) playlists.push({ name: p.name.slice(0, 40), pinned: p.pinned === true ? true : undefined, lock: p.lock === true ? true : undefined, vol: typeof p.vol === "number" && [25, 50, 75, 100].indexOf(p.vol) >= 0 ? p.vol : undefined, note: typeof p.note === "string" ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, items: p.items.filter(function (x) { if (validItem(x)) return true; badPl9419++; return false; }).slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; }) });
     });
   } catch (e) {}
