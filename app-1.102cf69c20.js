@@ -22614,7 +22614,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // must not count them gone - round 8243's rule for the video card, one level up.
     if (Object.keys(chSpeed).length) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (e) {} return; }
     var cleared10020 = keys.length;
-    toastUndo(T("Forgot {n} channel speeds.").replace("{n}", cleared10020), function () {
+    // Round 10028 (worker 11): clearing one saved channel is not "Forgot 1 channel speeds." - the card already
+    // has the row that says it right for one channel, in both languages, so a clear of one uses that row and a
+    // clear of several keeps the count.
+    var said10028 = cleared10020 === 1 ? T("Channel speed forgotten for {c}.").replace("{c}", keys[0]) : T("Forgot {n} channel speeds.").replace("{n}", cleared10020);
+    toastUndo(said10028, function () {
       Object.keys(snap).forEach(function (k) { if (!(k in chSpeed)) chSpeed[k] = snap[k]; });
       chSpeedSave(); chSpeedRender(); chSpeedClearPaint();
       // Round 10021 (worker 11): ask the store whether the restore landed. A refused write leaves the channels
@@ -22768,7 +22772,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // must not count them gone - round 8243's rule for the video card, one level up.
     if (Object.keys(chQual).length) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (e) {} return; }
     var cleared10020 = keys.length;
-    toastUndo(T("Forgot {n} channel qualities.").replace("{n}", cleared10020), function () {
+    // Round 10028 (worker 11): clearing one saved channel is not "Forgot 1 channel speeds." - the card already
+    // has the row that says it right for one channel, in both languages, so a clear of one uses that row and a
+    // clear of several keeps the count.
+    var said10028 = cleared10020 === 1 ? T("Channel quality forgotten for {c}.").replace("{c}", keys[0]) : T("Forgot {n} channel qualities.").replace("{n}", cleared10020);
+    toastUndo(said10028, function () {
       Object.keys(snap).forEach(function (k) { if (!(k in chQual)) chQual[k] = snap[k]; });
       chQualSave(); chQualRender();
       // Round 10021 (worker 11): ask the store whether the restore landed. A refused write leaves the channels
