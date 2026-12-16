@@ -66,7 +66,12 @@ function serve() {
       toast: t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : ''
     };
   });
-  const click = () => p.evaluate(() => { const b = document.getElementById('spoilerBtn'); b.scrollIntoView({ block: 'center' }); b.click(); });
+  // A real pointer click, not el.click(): the person's own press is what may clear the refusal warning's limiter, and a
+  // programmatic click would not prove anything about that.
+  const click = async () => {
+    await p.evaluate(() => { const b = document.getElementById('spoilerBtn'); if (b) b.scrollIntoView({ block: 'center' }); });
+    await p.click('#spoilerBtn', { timeout: 8000 });
+  };
 
   const before = await read();
   assert.equal(before.stored, false, 'the run starts with the preference off in the store');
@@ -81,10 +86,28 @@ function serve() {
   assert.match(refusedOn.word || '', /:\s*off$/i, 'the chip keeps its true word after a refused write: ' + JSON.stringify(refusedOn));
   assert.doesNotMatch(refusedOn.toast || '', /titles hidden/i, 'and nothing announced a change that did not happen: ' + refusedOn.toast);
 
-  // The app's own sentence for a refused write, if it reaches the screen: printed, not asserted, because whether a
-  // warning appears is a separate surface from whether the chip tells the truth.
-  await p.waitForTimeout(1400);
-  const warned = await read();
+  // The app's own sentence for a refused write reaches the screen too - it defers 900 ms, so wait for it rather than
+  // reading at a fixed moment and calling a working warning silent.
+  const warned = await p.waitForFunction(() => {
+    const t = document.getElementById('vpToast');
+    const txt = t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    return /could not save/i.test(txt) ? txt : null;
+  }, null, { timeout: 8000 }).then((h) => h.jsonValue());
+  assert.match(warned, /could not save/i, 'a refused write is said out loud, not only refused: ' + warned);
+
+  // 1b. A person who tries again gets answered again: the warning is not a one-shot for the session.
+  await p.waitForFunction(() => { const t = document.getElementById('vpToast'); return !t || !t.classList.contains('show'); }, null, { timeout: 12000 });
+  await p.evaluate(() => { window.__refusePrefsWrites = 1; });
+  await click();
+  const warnedAgain = await p.waitForFunction(() => {
+    const t = document.getElementById('vpToast');
+    const txt = t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    return /could not save/i.test(txt) ? txt : null;
+  }, null, { timeout: 8000 }).then((h) => h.jsonValue());
+  assert.match(warnedAgain, /could not save/i, 'a second refused attempt is answered again, not met with silence: ' + warnedAgain);
+  const refusedTwice = await read();
+  assert.equal(refusedTwice.stored, false, 'and the store still holds the old value: ' + JSON.stringify(refusedTwice));
+  assert.equal(refusedTwice.pressed, 'false', 'with the chip still on the true state: ' + JSON.stringify(refusedTwice));
 
   // 2. A write the store accepts still works.
   await click();
@@ -111,5 +134,5 @@ function serve() {
   assert.equal(after.pressed, 'true', 'and the chip after a reload says the same thing it said before it: ' + JSON.stringify(after));
 
   await browser.close(); srv.close();
-  console.log('round8771: a chip keeps its word when the store refuses the write -', JSON.stringify({ refusedOn, warning: warned.toast, refusedOff, after }));
+  console.log('round8771: a chip keeps its word when the store refuses the write -', JSON.stringify({ refusedOn, warning: warned, warnedAgain, refusedTwice, refusedOff, after }));
 })().catch((e) => { console.error(e && e.stack || e); process.exit(1); });

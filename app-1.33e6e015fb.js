@@ -1765,6 +1765,11 @@
     var now = Date.now(); if (now - storageWarnAt < 60000) return; storageWarnAt = now;
     setTimeout(function () { try { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."), 6000); } catch (e) {} }, 900);
   }
+  /* Round 8772: the refusal sentence was limited to one a minute, so someone whose toggle would never stick was told
+     once and then clicked into silence - the second attempt looked like a dead control with nothing said. A pointer
+     press clears the limiter, so every attempt the person makes can be answered, while a background save loop still
+     gets one sentence a minute. */
+  try { document.addEventListener("pointerdown", function () { storageWarnAt = 0; }, true); } catch (e) {}
   window.vpStorageWarning276 = storageWarn;
   /* Round 8725: thirty-nine save paths ask `typeof storageWarn === "function"` before warning, and in a closure that
      cannot see this one the check is false - so the write was refused and nothing was said. Publishing it makes
