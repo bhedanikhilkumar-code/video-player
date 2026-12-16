@@ -22,7 +22,6 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 
 const ROW = [
-  ['app-*', 'p.textContent=(i+1)+\'. \'+(c.title||c.id)+\' - \'+mins(c.dur)', 'a numbered row: ordinal, name, length'],
   ['app-*', 'noteEl.textContent = d.name + " " + (d.cents > 0 ? "+" : "")', 'a cost note: the name, then the amount'],
   ['app-*', 'li.textContent = (row.c.name || T(\'Cue name\') + \' \' + (n + 1)) + \' · \'', 'a cue row: the name, then time and action']
 ];
@@ -49,7 +48,8 @@ const FIXED = [
   ['app-*', 'var tNm9964 = document.createElement("bdi");', 'round 9964: the bin chip that names the list the video came from'],
   ['index.html', "opt.textContent='\\u2068'", "round 9965: the saved-frame option isolates the name's edges, because an option cannot hold an element"],
   ['app-*', 'var wNm9966=document.createElement(\'bdi\')', 'round 9966: the unavailable-video row, the name split from the lists it is in'],
-  ['app-*', "var fNm9968=document.createElement('bdi')", 'round 9968: the import preview row, the name split from the size']
+  ['app-*', "var fNm9968=document.createElement('bdi')", 'round 9968: the import preview row, the name split from the size'],
+  ['app-*', "var nNm9969=document.createElement('bdi')", 'round 9969: the mix preview row, the name split from its ordinal and length']
 ];
 
 // Round 9964: the same statements, found in one pass instead of by a regex whose bounded prefix made the engine retry
