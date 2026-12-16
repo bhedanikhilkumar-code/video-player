@@ -24433,7 +24433,21 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     });
     return out;
   }
-  try { marks = cleanMarks261(JSON.parse(localStorage.getItem(MARKS_KEY) || "null")); } catch (e) {}
+  /* Round 9428: the moments store drops a moment whose time cannot be read, and at load it did so without a word - the
+     same loss the load line counts for library rows, playlist rows, unreadable playlists and notes. Only the unusable
+     times are counted here: a duplicate second or a moment past the per-video 30 is a rule the app keeps, not a row it
+     could not read, and saying so would be the wrong reason. */
+  try {
+    var rawMarks9428 = JSON.parse(localStorage.getItem(MARKS_KEY) || "null"), badM9428 = 0;
+    if (rawMarks9428 && typeof rawMarks9428 === "object" && !Array.isArray(rawMarks9428)) {
+      Object.keys(rawMarks9428).forEach(function (kM9428) {
+        if (!Array.isArray(rawMarks9428[kM9428])) return;
+        rawMarks9428[kM9428].forEach(function (mM9428) { var tM9428 = mM9428 ? window.__vpStatedTime(mM9428.t) : null; if (tM9428 === null || tM9428 < 0) badM9428++; });
+      });
+    }
+    marks = cleanMarks261(rawMarks9428);
+    if (badM9428) window.__vpBadRowsLoad9418 = (window.__vpBadRowsLoad9418 || 0) + badM9428;
+  } catch (e) { marks = {}; }
   window.__vpCleanMarks261 = cleanMarks261; /* Round 8222: the reader cleaner, reachable so the restore and the tests use the same rule. */
   // Merge only this tab's timestamp-level edits into the latest stored collection.
   var marksBaseline261 = JSON.parse(JSON.stringify(marks));
