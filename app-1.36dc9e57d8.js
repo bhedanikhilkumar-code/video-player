@@ -49106,7 +49106,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       else bufSince295 = 0;
     };
     btn.addEventListener("click", function () {
-      wdOn = !wdOn; try { localStorage.setItem("vp-stall295.v1", wdOn ? "1" : "0"); } catch (e) {}
+      /* Round 8774: the chip flipped its own flag, swallowed a refused write and then announced the new state, so it
+         read "Stall watch: on" over a store that still held the old value and the next open put it back. The write
+         decides now: a refusal leaves the flag where it was, keeps the chip on the state that is true, and the app's
+         own storage sentence says why. */
+      var nextWd295 = !wdOn, keptWd295 = true;
+      try { localStorage.setItem("vp-stall295.v1", nextWd295 ? "1" : "0"); } catch (e) { keptWd295 = false; }
+      if (!keptWd295) { if (typeof storageWarn === "function") storageWarn(); paint295w(); return; }
+      wdOn = nextWd295;
       paint295w(); toast(T(wdOn ? "Stall watch: on" : "Stall watch: off"));
     });
     setInterval(function () {
