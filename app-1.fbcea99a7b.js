@@ -2306,7 +2306,7 @@
       // or not the restore reached the device - the list showed the restore and the next open showed it undone.
       libWriteRefused8851 = false;
       try { undoFn(); } catch (e) {}
-      if (doneMsg) { if (libWriteRefused8851) window.toastFail9064(T("Could not save. Device storage may be full.")); else toast(doneMsg); }
+      if (doneMsg && !libWriteRefused8851) toast(doneMsg);
     });
     toastEl._undo = b;
     toastEl.appendChild(b);
@@ -2869,7 +2869,28 @@
      the reader had just emptied and would not appear for the third video saved in the same session. */
   var libWriteRefused8851 = false;
   var libCorruptSaid9401 = false;
-  function saveLib() { var ok = saveLibInner(); libWriteRefused8851 = (ok === false); if (ok) { try { document.dispatchEvent(new Event("vp-lib-change")); } catch (e) {} } return ok; }
+  function saveLib() {
+    var ok = saveLibInner();
+    libWriteRefused8851 = (ok === false);
+    if (ok) { try { document.dispatchEvent(new Event("vp-lib-change")); } catch (e) {} return ok; }
+    /* Round 8773: a refused library write left the lists holding rows the device never took, so a removed row vanished
+       from the page and came back on the next open, and a favourite chip read "in" over a store that never changed.
+       Round 8851 taught the undo paths to read the answer; every other path was left alone. One place now decides what
+       a refusal leaves behind: every list goes back to exactly what the store holds, and the one sentence for a refused
+       library write is said here, so no path can show a row the device did not take. */
+    try {
+      var keptLib8773 = JSON.parse(localStorage.getItem(LIB_KEY) || "null");
+      if (keptLib8773 && typeof keptLib8773 === "object") {
+        lib.queue = Array.isArray(keptLib8773.queue) ? keptLib8773.queue : [];
+        lib.favs = Array.isArray(keptLib8773.favs) ? keptLib8773.favs : [];
+        lib.later = Array.isArray(keptLib8773.later) ? keptLib8773.later : [];
+        lib.hist = Array.isArray(keptLib8773.hist) ? keptLib8773.hist : [];
+        lib.playlists = Array.isArray(keptLib8773.playlists) ? keptLib8773.playlists : [];
+      }
+    } catch (eR8773) {}
+    try { if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not save. Device storage may be full.")); } catch (eT8773) {}
+    return ok;
+  }
   // Round 9305: the downloader's recent list lives outside this closure, writes its own store, and then offers Undo.
   // Its undo had no way to tell this path its write had been refused, so the note said "Recent downloads restored"
   // over a restore the device never took - the list showed it and the next open showed it undone, which is exactly
