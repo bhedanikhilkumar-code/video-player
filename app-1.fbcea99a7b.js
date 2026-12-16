@@ -39021,6 +39021,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
        looking for an older change saw a list that ended as if that were all there was. */
     "Showing the newest 30 - {n} older entries are not shown.": ["सबसे नए 30 दिख रहे हैं - {n} पुरानी प्रविष्टियाँ नहीं दिख रही हैं.", "સૌથી નવા 30 દેખાય છે - {n} જૂની નોંધ દેખાતી નથી."],
     "Showing the newest 30 - 1 older entry is not shown.": ["सबसे नए 30 दिख रहे हैं - 1 पुरानी प्रविष्टि नहीं दिख रही है.", "સૌથી નવા 30 દેખાય છે - 1 જૂની નોંધ દેખાતી નથી."],
+    "1 entry in this log could not be read and was left out.": ["इस लॉग में 1 प्रविष्टि पढ़ी नहीं जा सकी और छोड़ दी गई.", "આ લૉગમાં 1 નોંધ વાંચી શકાઈ નહીં અને છોડી દેવાઈ."],
+    "{n} entries in this log could not be read and were left out.": ["इस लॉग में {n} प्रविष्टियाँ पढ़ी नहीं जा सकीं और छोड़ दी गईं.", "આ લૉગમાં {n} નોંધ વાંચી શકાઈ નહીં અને છોડી દેવાઈ."],
     "Activity log cleared": ["गतिविधि लॉग साफ़ हुआ", "પ્રવૃત્તિ લોગ સાફ થયો"],
     "Activity log restored": ["गतिविधि लॉग वापस आया", "પ્રવૃત્તિ લોગ પાછો આવ્યો"]
   });
@@ -39041,8 +39043,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (pending262 && typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389(KEY, pending262.copied);
       } catch (eS262) {}
     }
+    // Round 9440: the log's own validation drops rows it cannot read and the card drew the rest as if that were all of it.
+    // The rows stay in the store, so the honest word is "left out", not "dropped".
+    var bad9440 = 0;
     function loadLog() {
-      log=[];
+      log=[]; bad9440 = 0;
       var raw262 = null; try { raw262 = localStorage.getItem(KEY); } catch (eR262) {}
       var parsed262 = null, damaged262 = false;
       if (raw262) { try { parsed262 = JSON.parse(raw262); } catch (eP262) { damaged262 = true; } if (!damaged262 && !Array.isArray(parsed262)) damaged262 = true; }
@@ -39054,8 +39059,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         return;
       }
       try{var a=parsed262;if(!Array.isArray(a))return;
-        a.forEach(function(e){if(!e||!Number.isFinite(e.t)||e.t<=0||e.t>Date.now()+86400000||["queue","later","favs"].indexOf(e.l)<0||!Array.isArray(e.x)||(e.k!=="a"&&e.k!=="r"))return;
-          var titles=e.x.filter(function(x){return typeof x==="string"&&x.trim();}).slice(0,5).map(function(x){return x.slice(0,200);});if(!titles.length)return;
+        a.forEach(function(e){if(!e||!Number.isFinite(e.t)||e.t<=0||e.t>Date.now()+86400000||["queue","later","favs"].indexOf(e.l)<0||!Array.isArray(e.x)||(e.k!=="a"&&e.k!=="r")){bad9440++;return;}
+          var titles=e.x.filter(function(x){return typeof x==="string"&&x.trim();}).slice(0,5).map(function(x){return x.slice(0,200);});if(!titles.length){bad9440++;return;}
           log.push({t:e.t,l:e.l,k:e.k,x:titles,n:Number.isInteger(e.n)&&e.n>0?Math.min(100000,Math.max(titles.length,e.n)):titles.length});
         });log=log.slice(0,MAXN);
       }catch(e){}
@@ -39086,7 +39091,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (changed) { if (log.length > MAXN) log.length = MAXN; persist(); if (card && card.open) paint(); }
       return r;
     };
-    card = mkCard("activityCard", "weeklyCard", '<div class="row" id="alChips" role="group"></div><ul class="lib-list" id="alList" style="list-style:none;padding:0;margin:6px 0"></ul><p class="hint" role="status" id="alMore9435"></p><p class="hint" id="alEmpty"></p><p><button type="button" class="chip" id="alClear"></button></p>'); if (!card) return;
+    card = mkCard("activityCard", "weeklyCard", '<div class="row" id="alChips" role="group"></div><ul class="lib-list" id="alList" style="list-style:none;padding:0;margin:6px 0"></ul><p class="hint" role="status" id="alMore9435"></p><p class="hint" role="status" id="alBad9440"></p><p class="hint" id="alEmpty"></p><p><button type="button" class="chip" id="alClear"></button></p>'); if (!card) return;
     var filt = "all";
     function ago(t) {
       var m = Math.floor((Date.now() - t) / 60000);
@@ -39117,6 +39122,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       });
       $("alEmpty").hidden = shown > 0; $("alEmpty").textContent = T("Nothing logged yet - changes to your queue, Watch later and Favourites show up here.");
       var more9435 = matching9435 - shown;
+      try { $("alBad9440").textContent = bad9440 > 0 ? T(bad9440 === 1 ? "1 entry in this log could not be read and was left out." : "{n} entries in this log could not be read and were left out.").replace("{n}", bad9440) : ""; } catch (eB9440) {}
       $("alMore9435").textContent = more9435 > 0 ? T(more9435 === 1 ? "Showing the newest 30 - 1 older entry is not shown." : "Showing the newest 30 - {n} older entries are not shown.").replace("{n}", more9435) : "";
       $("alClear").hidden = !log.length; $("alClear").textContent = T("Clear log");
     }
