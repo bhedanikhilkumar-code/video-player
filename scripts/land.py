@@ -273,14 +273,66 @@ def preflight(root, base, patches, touched, markers_path):
     return 0
 
 
+def stale_bundle(declared_paths, main_bundle):
+    """Name the case where main relinked app-1 under a landing.
+
+    Every landing rewrites index.html and renames app-1, so a lane that stages a round and merges a minute later finds
+    its pull request dirty for a reason that has nothing to do with its own change. Worker 5 spent an attempt
+    discovering that as a bare "not mergeable"; the sentence below says what moved and what to do.
+    """
+    mine = [os.path.basename(p) for p in declared_paths if os.path.basename(p).startswith('app-1.')]
+    if not main_bundle or not mine or main_bundle in mine:
+        return ''
+    return ('main relinked app-1 from %s to %s while this landing was being prepared, so the index.html line this round '
+            'carries is against a name that has moved. Re-apply it onto the new base (--prep does it) instead of merging '
+            'this commit.' % (mine[0], main_bundle))
+
+
+def resume(pr_number):
+    """Finish a landing whose pull request already exists: wait out a pending check, merge, and prove the merge.
+
+    Round 8484: the wait used to run inline inside the landing, which held the caller open for a gate, a test, a commit
+    and then up to a minute of polling - past the 120 second wall a lane's shell allows, so the call died while it was
+    waiting and a landed commit looked lost. The wait is its own short call now, and the landing prints this command.
+    """
+    tok = token()
+    pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
+    sha = pull['head']['sha']
+    title = pull.get('title') or ''
+    runs = api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok).get('check_runs', [])
+    name = holding_check(runs)
+    if name:
+        print('land: waiting on the "%s" check; polling up to 60s' % name)
+        for _ in range(12):
+            time.sleep(5)
+            if not holding_check(api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok)
+                                 .get('check_runs', [])):
+                break
+    try:
+        merge = api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pr_number),
+                    {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + title}, tok=tok)
+    except urllib.error.HTTPError as e:
+        stop(5, 'the merge of PR #%s was refused (http %s) after the wait. It is left in place; run --resume again '
+                'rather than re-landing the round.' % (pr_number, e.code))
+    mc = api('GET', '/repos/%s/commits/%s' % (REPO, merge['sha']), tok=tok)
+    parents = [p.get('sha', 'unknown') for p in mc.get('parents', [])] or ['merge has no parents listed']
+    if sha not in parents:
+        stop(6, 'SHA_FINAL is NOT proved - %s is not a parent of %s (parents %s)' % (sha, merge['sha'], parents))
+    print('LANDED commit=%s merge=%s' % (sha, merge['sha']))
+    print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--branch', required=True)
-    ap.add_argument('--base', required=True)
-    ap.add_argument('--message-file', required=True)
-    ap.add_argument('--title-file', required=True)
-    ap.add_argument('--body-file', required=True)
-    ap.add_argument('--files', nargs='+', required=True)
+    ap.add_argument('--branch')
+    ap.add_argument('--base')
+    ap.add_argument('--message-file')
+    ap.add_argument('--title-file')
+    ap.add_argument('--body-file')
+    ap.add_argument('--files', nargs='+')
+    ap.add_argument('--resume', type=int, default=None,
+                    help='finish a landing whose pull request already exists: wait out a pending check, '
+                         'merge it and prove the merge. Nothing is committed or pushed in this mode.')
     ap.add_argument('--patch', nargs='*', default=[])
     ap.add_argument('--delete', nargs='*', default=[])
     ap.add_argument('--test', nargs='+', action='extend', default=[],
@@ -305,6 +357,13 @@ def main():
                          'this flag, so a service-worker-only round needs it')
     ap.add_argument('--gate-only', action='store_true', help='run the gate with the flags this landing would use, then stop')
     args = ap.parse_args()
+
+    if args.resume:
+        resume(args.resume)
+        return
+    for flag in ('branch', 'base', 'message_file', 'title_file', 'body_file', 'files'):
+        if not getattr(args, flag):
+            stop(2, '--%s is required unless --resume names a pull request' % flag.replace('_', '-'))
 
     root = os.path.abspath(args.repo_dir)
     if len(args.base) != 40 or any(c not in '0123456789abcdef' for c in args.base.lower()):
@@ -562,20 +621,18 @@ def main():
                 stop(5, 'the merge call failed (http %s): %s, and no check on the head is still running - so this is a '
                         'failing check or a repository rule, not a wait. PR #%s and branch %s are left in place.'
                      % (e.code, why, pr['number'], args.branch))
-            print('land: the merge is waiting on the "%s" check; polling up to 60s before one retry, no new commit' % name)
-            for _ in range(12):
-                time.sleep(5)
-                if not holding_check(api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok)
-                                     .get('check_runs', [])):
-                    break
-            try:
-                merge = merge_once(pr, title)
-                print('land: the "%s" check finished and the merge went through' % name)
-            except urllib.error.HTTPError as e3:
-                stop(5, 'the merge was refused again after waiting for the "%s" check (http %s). PR #%s and branch %s '
-                        'are left in place. The round is not re-applied for a wait: a correct round is not thrown away '
-                        'to solve one.' % (name, e3.code, pr['number'], args.branch))
+            stop(5, 'the merge is waiting on the "%s" check, and this call does not hold the caller open for it. The '
+                    'commit is verified and PR #%s is open; nothing is lost. Finish it with: python3 scripts/land.py '
+                    '--resume %s' % (name, pr['number'], pr['number']))
         elif verdict != 'retry':
+            try:
+                main_html = base64.b64decode(api('GET', '/repos/%s/contents/index.html?ref=main' % REPO,
+                                                 tok=tok).get('content', '')).decode('utf-8', 'replace')
+                moved = stale_bundle(_declared_hashes(args.patch), (re.findall(r'app-1\.[0-9a-f]+\.js', main_html) or [''])[0])
+            except Exception:
+                moved = ''
+            if moved:
+                print('land: ' + moved)
             stop(5, 'the merge call failed (http %s): %s. PR #%s and branch %s are left in place. Re-apply the round '
                     'onto the new base, regenerate the module and land again - or pass --prep <command> and this script '
                     'does that once for you.' % (e.code, why, pr['number'], args.branch))
