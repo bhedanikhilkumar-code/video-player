@@ -18,7 +18,11 @@ const root = path.join(__dirname, '..');
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 
 const prepAt = src.indexOf('running --prep before the first attempt');
-const firstPreflight = src.indexOf('preflight(root, args.base, args.patch, touched, args.markers)');
+// Round 8573: this used to anchor on the whole call, `preflight(root, args.base, args.patch, touched, args.markers)`, so round
+// 8570's change to the argument list - a base hash is now asked for the files a landing writes, not every dirty file - took the
+// anchor away and this guard went red on main for a reason that had nothing to do with what it checks. The call's prefix is the
+// subject here: that a preflight runs before the lock and after the prep. The arguments are somebody else's assertion.
+const firstPreflight = src.search(/preflight\(root, args\.base,/);
 assert.ok(prepAt > 0, 'the first-attempt prep exists');
 assert.ok(firstPreflight > 0, 'the first preflight exists');
 assert.ok(prepAt < firstPreflight, 'and the prep runs before it');
