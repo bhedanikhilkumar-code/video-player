@@ -18219,6 +18219,12 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     if (typeof noteFlush === "function") noteFlush();
     if (typeof lyricsFlush === "function") lyricsFlush();
     var data = { app: "hd-video-player", version: 2, exportedAt: new Date().toISOString(),
+      // Round 9867 (worker 14): the shelf card says video and audio files are not in a JSON backup, and the file
+      // itself said nothing - the person who needs to know is the one holding the file after the app is gone,
+      // reading a backup that looks complete. The field is a sentence rather than a flag so it reads the same in
+      // a text editor, a notes app or a chat. English like the rest of the file: every key and value in it is
+      // English, and the importer ignores what it does not know.
+      notIncluded: "Offline shelf copies - the video and audio files you saved with Save device files offline - are not in this backup. They stay on the device that saved them, so save them again on the new device.",
       // Round 7383 fix: a queue row's note rode no backup - the export wrote only {id, title, pin} and the import read
       // only the pin, so a restore on a new phone dropped every queue note.
       queue: lib.queue.map(function (x) { var o = { id: x.id, title: x.title || "" }; if (x.pin === true) o.pin = true; if (typeof x.why === "string" && x.why.trim()) o.why = x.why.slice(0, 200); return o; }),
