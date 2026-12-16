@@ -354,3 +354,26 @@ and nobody had looked. If it genuinely cannot be cheap, and a browser launch is 
 and the guard itself carries the reason. A budget is the escape hatch for work that has to be slow, not the first answer
 for a guard that is slow by accident, and "23 seconds of arithmetic looks exactly like 23 seconds of browser" is the
 mistake to make in the other order.
+
+## 26. A round number is not a unique handle
+
+Six commits on `main` are labelled "Round 1001", three are "Round 8462", three are "Round 9805" - all since
+2026-12-16. Two lanes pick the same next free number often enough that it is ordinary, not rare: each lane keeps its own
+block, the blocks overlap, and nobody reconciles them at merge time.
+
+That makes a round number a label in prose, not an identifier. Anything looked up by number alone can land on another
+lane's work: worker 12 read one of its own attempts as aborted when it had merged, because it searched for a number
+another lane also held. The number is still worth writing - it is how a person finds the round in a list - but the
+handle to cite, quote in a message, or check against `main` is the merge sha, and the proof that a round landed is the
+two git facts (both shas are commits, the merge's parents include the round's commit), never the number and never the
+pull request's merged flag.
+
+Two rules follow. First, when a report or a handoff refers to a round, it carries the merge sha next to the number.
+Second, when a lookup by number returns something unexpected, check whether another lane holds the number before
+concluding the round was lost, reverted or duplicated.
+
+The numbering guard makes this page a queue by construction: rule n+1 is refused while rule n is not yet on `main`, so a
+lane with a rule written and staged can be blocked behind another lane's unlanded rule. That is the guard doing its job,
+and the cost is a wait, not a lost round. So a lane should check the highest number on `main` immediately before it
+lands, not when it starts writing - a number that was free when the rule was drafted may be on `main` by the time it is
+ready. If the queue ever costs more than it saves, the answer is stable slugs instead of numbers, not a looser check.
