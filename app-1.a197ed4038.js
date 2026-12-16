@@ -14633,7 +14633,12 @@
     try { raw = localStorage.getItem("vp-rate.v1") || ""; } catch (e) {}
     if (raw !== rateRawCache301) { rateRawCache301 = raw; try { rateMapCache301 = JSON.parse(raw || "{}") || {}; } catch (e) { rateMapCache301 = {}; } }
     var r301 = Number(rateMapCache301[id]);
-    return isFinite(r301) && r301 > 0;
+    // Round 10050: this operator took any positive number as a rating while every surface that draws a star takes a whole
+    // number from 1 to 5 - so a store holding 9 read as unrated on the stars and as rated in the library search, which
+    // listed a video whose rating the app does not show. The store has no cleaning function, so each reader decides for
+    // itself; this one decides the same way the stars do.
+    var rv301 = Math.round(r301);
+    return isFinite(rv301) && rv301 >= 1 && rv301 <= 5;
   }
   // Round 379 new 1: has:photo reads the photo-note store the way rated301 reads
   // ratings - one shared raw-string cache, re-parsed only when the stored text changes.
