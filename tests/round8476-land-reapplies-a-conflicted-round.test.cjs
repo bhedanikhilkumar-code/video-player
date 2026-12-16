@@ -71,6 +71,26 @@ assert.ok(source.indexOf("acorn = module_dir('acorn')") > 0, 'acorn is resolved 
 assert.ok(source.indexOf("acorn = module_dir('acorn')") < source.indexOf('if with_load or args.test:'),
   'and before the branch that only runs for a page load or a test');
 console.log('round8476: acorn is resolved for a docs landing too');
+// An attachment arrives with a hash suffix, and a lane that commits it under that name leaves a file no follow-up
+// test will find. land.py warns and names the canonical filename; it does not rename behind the lane's back.
+const suffixed = 'tests/round9999-probe.browser-abcdef12.cjs';
+fs.writeFileSync(path.join(root, suffixed), '// probe\n');
+let warned = '';
+try {
+  warned = execFileSync('python3', ['scripts/land.py', '--check-only', '--branch', 'probe', '--base',
+    execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
+    '--message-file', path.join(os.tmpdir(), 'round8476-m.txt'), '--title-file', path.join(os.tmpdir(), 'round8476-t.txt'),
+    '--body-file', path.join(os.tmpdir(), 'round8476-b.txt'), '--files', suffixed, '--repo-dir', root],
+    { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+} catch (e) {
+  warned = String(e.stdout || '') + String(e.stderr || '');
+} finally {
+  fs.unlinkSync(path.join(root, suffixed));
+}
+assert.match(warned, /carries an attachment hash suffix/, 'the suffixed path is named: ' + warned.slice(0, 300));
+assert.match(warned, /round9999-probe\.browser\.cjs/, 'and the canonical name is given: ' + warned.slice(0, 300));
+console.log('round8476: an attachment hash suffix is named with the name to use instead');
+
 
 
 
