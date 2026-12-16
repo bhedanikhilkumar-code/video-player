@@ -72686,6 +72686,16 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     if (expired9431 > 0) said9429 += (said9429 ? " " : "") + (expired9431 === 1 ? T("The recently removed list keeps 30 days - the oldest item was dropped.") : T("The recently removed list keeps 30 days - {n} older items were dropped.").replace("{n}", expired9431));
     if (said9429) { var le9418 = document.getElementById("libError"); if (le9418) { le9418.textContent = said9429; le9418.hidden = false; } }
   } catch (e9418) {}
+  // Round 9888: fifteen analysis cards announce their per-video reset - "Cues are disarmed.", "Region frame cleared.",
+  // "Pixel probe cleared." and their neighbours - into cards a person has not opened. A polite live region is announced
+  // on every text change, so loading a video said fifteen sentences about cards nobody was looking at. Those sentences
+  // are states, not answers: the person reads them when they open the card, and the chips that arm each tool carry
+  // their own state. They keep role=status (the card-toast rule reads that marker) and are marked aria-live="off".
+  ["pcStatus509", "rsStatus568", "ppStatus560", "pcStatus565", "lbStatus577", "lbStatus578", "lbStatus575", "slStatus566",
+   "emStatus564", "csStatus563", "rpStatus569", "fwStatus558", "fhStatus556", "wsStatus555", "ciStatus500"].forEach(function (id) {
+    var el9888 = document.getElementById(id);
+    if (el9888 && el9888.getAttribute("role") === "status") el9888.setAttribute("aria-live", "off");
+  });
   window.__vpMainOk325 = true;
 
   // Round 536 new 1 + new 2: What's new entries for the downloader additions
