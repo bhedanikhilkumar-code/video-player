@@ -1397,7 +1397,9 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
 .lib-open .rate-badge { bottom: 30px; }
 .lib-open .note-badge { bottom: 52px; }
 .dark .watched-badge { background: rgba(48,209,88,.92); color: #fff; }
-.rate-badge { font-style: normal; font-size: .68rem; font-weight: 600; line-height: 1; padding: .28rem .5rem; border-radius: 999px; background: rgba(240,160,20,.94); color: #fff; align-self: center; white-space: nowrap; }
+.rate-badge { font-style: normal; font-size: .68rem; font-weight: 600; line-height: 1; padding: .28rem .5rem; border-radius: 999px; background: rgba(240,160,20,.94); color: #fff;
+  /* Round 9832 (worker 11): the badge is a button so a rating can be changed; keep it looking like the pill it was. */
+  border: 0; font-family: inherit; cursor: pointer; align-self: center; white-space: nowrap; }
 .dark .rate-badge { background: rgba(240,160,20,.94); color: #fff; }
 /* Round 116: a small Note pill on a library row when that video has a saved note. */
 .note-badge { font-style: normal; font-size: .68rem; font-weight: 600; line-height: 1; padding: .28rem .5rem; border-radius: 999px; background: rgba(48,92,215,.96); color: #fff; align-self: center; white-space: nowrap; }
@@ -4420,7 +4422,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.5112cd6f3f.js"></script>
+<script src="app-1.eb74f59716.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a

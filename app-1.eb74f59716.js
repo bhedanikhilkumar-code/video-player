@@ -3052,6 +3052,19 @@
     if (okLat8267 !== false) toast(i >= 0 ? T("Removed from Watch later.") : T("Saved to Watch later."));
     else window.toastFail9064(T("Could not save. Device storage may be full."));
   }
+  // Round 9832 (worker 11): one tap on the rating badge steps this video's rating up by one and one more tap past
+  // five clears it, which is the smallest way to let a mis-tap be undone without a rating panel. It writes the store
+  // the Rate backlog card and the after-finishing card write, and says the same sentences they say.
+  function rateStep9832(id) {
+    var m = {}; try { m = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}") || {}; } catch (e) { m = {}; }
+    var cur = Math.round(Number(m[id])); if (!isFinite(cur) || cur < 1 || cur > 5) cur = 0;
+    var next = cur >= 5 ? 0 : cur + 1;
+    if (next) m[id] = next; else delete m[id];
+    try { localStorage.setItem("vp-rate.v1", JSON.stringify(m)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); return; }
+    try { window.dispatchEvent(new Event("vp-rate-changed")); } catch (e) {}
+    if (typeof renderLib === "function") renderLib();
+    toast(next ? T("Rating saved: ") + next + "/5" : T("1 rating cleared"));
+  }
   function vpRateOf(id) {
     if (!id) return 0;
     try { var m = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}") || {}; var r = m[id] | 0; return r >= 1 && r <= 5 ? r : 0; } catch (e) { return 0; }
@@ -3144,7 +3157,12 @@
     open.appendChild(img); if (rowEq) open.appendChild(rowEq); open.appendChild(box);
     if (item.done || (hInfo && hInfo.done)) { if (!isCurrent) li.classList.add("vp-watched481"); var wb = document.createElement("i"); wb.className = "watched-badge"; wb.textContent = "\u2713 " + T("Watched"); open.appendChild(wb); }
     var rr = vpRateOf(item.id);
-    if (rr > 0) { var rb = document.createElement("i"); rb.className = "rate-badge"; rb.textContent = "\u2605 " + rr; rb.title = T("Your rating") + ": " + rr + "/5"; open.appendChild(rb); }
+    // Round 9832 (worker 11): this badge was a read-only <i>, and the only two places that wrote a rating listed
+    // unrated rows, so once a video had a star nothing could change it - "Clear ratings" wiped every rating to undo
+    // one mis-tap. The badge is the control now: a tap steps the rating 1 to 5 and once more clears that one rating,
+    // through the same store write the backlog card makes, so the average line, the spread, the filters and the
+    // backlog counter all follow the vp-rate-changed event.
+    if (rr > 0) { var rb = document.createElement("button"); rb.type = "button"; rb.className = "rate-badge"; rb.textContent = "\u2605 " + rr; rb.title = T("Your rating") + ": " + rr + "/5 - " + T("Tap to change the rating"); rb.setAttribute("aria-label", T("Your rating") + ": " + rr + "/5 - " + T("Tap to change the rating")); rb.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); rateStep9832(item.id); }); open.appendChild(rb); }
     // Round 116: a Note pill on the row when this video has a saved note, so saved notes are
     // visible at a glance in every list (queue, Favourites, Watch later, history, search).
     // Round 223 new 5: a 🔖 pill with the count when this video has saved moments, so the
@@ -45181,7 +45199,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Enjoyed it? Tap a star": ["अच्छा लगा? स्टार पर टैप करें", "ગમ્યું? સ્ટાર પર ટૅપ કરો"],
     "Not now": ["अभी नहीं", "હમણાં નહીં"],
     "Rate right after finishing": ["खत्म होते ही रेटिंग दें", "પૂરું થતાં જ રેટિંગ આપો"],
-    "Your rating": ["आपकी रेटिंग", "તમારી રેટિંગ"]
+    "Your rating": ["आपकी रेटिंग", "તમારી રેટિંગ"],
+    "Tap to change the rating": ["रेटिंग बदलने के लिए टैप करें", "રેટિંગ બદલવા ટૅપ કરો"]
   });
   (function () {
     var card = null, hideT = null, cardId = null;
