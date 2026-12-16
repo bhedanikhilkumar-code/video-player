@@ -383,7 +383,7 @@ def watch_pages(merge_sha, tok, limit=150):
 GUARD_BUDGET = re.compile(r'GUARD-BUDGET:\s*(\d+(?:\.\d+)?)\s*s')
 
 
-def guard_budget(src, default=5.0):
+def guard_budget(src, default=30.0):
     """The budget a guard declares for itself, or the default.
 
     Round 8516, from main: a guard that is slow for a real reason says so in itself rather than in a message nobody
@@ -391,7 +391,10 @@ def guard_budget(src, default=5.0):
 
         // GUARD-BUDGET: 12 s - two browser launches, one clean and one with a thrown error
 
-    and the gate gives it twelve. Everything else stays at five.
+    and the gate gives it twelve. Everything else gets thirty, which is round 8533's change: the sweep measured the whole
+    tree and the tail of slow guards tops out around ten seconds, so a five second clock meant every guard in the seven to
+    ten second range was skipped at the gate and never ran on a landing at all. Thirty seconds never trips that tail, and
+    a guard that does exceed thirty is genuinely broken rather than merely slow.
     """
     m = GUARD_BUDGET.search(src or '')
     if not m:
@@ -410,14 +413,15 @@ def run_guard(path, root, seconds, env=None):
     communicate() then waits for those pipes for ever - so a bounded pool had one worker stuck for good and the whole gate
     waited on it. Starting the guard in its own session and killing the group on timeout ends everything it started.
 
-    Returns the exit code, or None when the guard was killed for running over its budget.
+    Returns (exit code or None, seconds it ran) - None when the guard was killed for running over its budget.
     """
     import signal
+    started = time.time()
     proc = subprocess.Popen(['node', path], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                             env=env or os.environ.copy(), start_new_session=True)
     try:
         proc.communicate(timeout=seconds)
-        return proc.returncode
+        return proc.returncode, round(time.time() - started, 1)
     except subprocess.TimeoutExpired:
         try:
             os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
@@ -427,10 +431,10 @@ def run_guard(path, root, seconds, env=None):
             proc.communicate(timeout=5)
         except subprocess.TimeoutExpired:
             pass
-        return None
+        return None, round(time.time() - started, 1)
 
 
-def guards_naming(root, files, budget=5.0, runner=None, env=None, jobs=6):
+def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6):
     """The node guards that name a file this landing touches, run inside a time budget.
 
     Round 8508. Six of the 36 node guards that name index.html were red on main tonight and nothing ran them: the gate
@@ -464,21 +468,24 @@ def guards_naming(root, files, budget=5.0, runner=None, env=None, jobs=6):
             try:
                 run = runner(path)
             except subprocess.TimeoutExpired:
-                skipped.append(rel)
+                skipped.append((rel, round(budget, 1)))
                 continue
             (ran if run.returncode == 0 else failed).append(rel)
         return ran, skipped, failed
 
     def one(item):
         path, rel, src = item
-        code = run_guard(path, root, guard_budget(src, budget), env)
+        code, took = run_guard(path, root, guard_budget(src, budget), env)
         if code is None:
-            return 'skipped', rel
-        return ('ran' if code == 0 else 'failed'), rel
+            return 'skipped', rel, took
+        return ('ran' if code == 0 else 'failed'), rel, took
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        for kind, rel in pool.map(one, candidates):
-            {'ran': ran, 'skipped': skipped, 'failed': failed}[kind].append(rel)
+        for kind, rel, took in pool.map(one, candidates):
+            if kind == 'skipped':
+                skipped.append((rel, took))
+            else:
+                {'ran': ran, 'failed': failed}[kind].append(rel)
     return ran, skipped, failed
 
 
@@ -1058,12 +1065,10 @@ def main():
         ran, skipped, failed = guards_naming(root, list(args.files) + list(args.delete), env=env)
         print('land: %d guard(s) name a file this landing touches - %d passed, %d over the 5 s budget, %d failed'
               % (len(ran) + len(skipped) + len(failed), len(ran), len(skipped), len(failed)))
-        for rel in skipped:
-            # Round 8528: name the guard's own budget, not a flat five seconds - a guard that declares twelve is not
-            # being skipped for the same reason as one that takes six.
-            print('land: skipped %s - over its %.1f s budget, so it did not run on this landing; run it by hand'
-                  % (rel, guard_budget(open(os.path.join(root, rel), encoding='utf-8', errors='replace').read()
-                                       if os.path.exists(os.path.join(root, rel)) else '', 5.0)))
+        for rel, took in skipped:
+            # Round 8533: a skip is a hole, and a hole has to be visible - the name and the time it ran, so a lane sees
+            # exactly which check did not run on its own landing rather than a count it has to go and look up.
+            print('land: SKIPPED %s - killed at %.1f s, so this check did not run on this landing' % (rel, took))
         # Round 8512: a guard this landing EDITS has to pass - that is the case the check exists for, and it blocks.
         # A guard that merely NAMES a touched file and was already red on the base is a different thing: it is rot
         # somewhere else, and blocking every landing in the tree on it is how a good check gets switched off. Those are
