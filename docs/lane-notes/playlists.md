@@ -59,15 +59,33 @@ Test: `tests/round9804-a-filtered-playlist-row-moves-among-the-rows-it-shows.bro
 first swap assertion, green now. Witnesses run on the patched tree: round7465, round7360, round7372, round7339 (all
 green), and `scripts/ci-static.test.cjs` 125/125.
 
-## Measured, not fixed: a box rebuilt while the search is on cannot be cleared
+## Round 9820: a box rebuilt under a search can be cleared in place
 
-The search box's own handler only toggles `display` on the rows already built, and `plvPaint` skips a row the filters
-hide. So after any re-render with a search on - a row move, a `✕`, a rename, anything that calls `renderPlaylists` -
-the box holds only the matching rows, and clearing the search in place cannot bring the others back: measured
-`rowCount` 2 after clearing `apple` on the three-row playlist above. The card's own sentence in that state is
-`No video in this playlist matches the search - clear the search to see them all.`, which is then false. The way out
-is to close and reopen `🎬 Videos`, which rebuilds the box. Candidate for the next round: either build every row and
-let the filter toggle display, or repaint the box when the search changes.
+**What was false.** The search box's handler only toggled `display` on the rows already built, and `plvPaint` skips a
+row the filters hide. So after any re-render with a search on - a row move, a `✕`, a rename, anything that calls
+`renderPlaylists` - the box held only the matching rows, and clearing the search in place could not bring the others
+back: measured `built` 2 after a row move with `apple` typed on the three-row playlist, and clearing left `built` 2 and
+two rows shown. The card's own sentence in that state is `No video in this playlist matches the search - clear the
+search to see them all.`, which was then false; the only way out was to close and reopen `🎬 Videos`.
+
+**What is true now.** The search box repaints the box from the query, so the search and the rows agree in both
+directions: one row move with `apple` typed, then clearing, shows all three videos again in place. The "nothing
+matches" line is written by the builder alone, so it cannot be left behind either: typing `zzz` shows no rows and the
+sentence, clearing brings all three back with the sentence gone, and the `🎬 Videos (N)` chip keeps the playlist's true
+count through both (3, not the number of matches).
+
+**The trap in the fix.** A repaint replaces the input the person is typing into, so the caret has to be put back:
+`plvPaint()`, then re-set the new input's value to the raw text typed, `setSelectionRange(caret, caret)` and `focus()`.
+The test asserts the caret is still in the search box after a repaint, which is what fails if a later change repaints
+without restoring it.
+
+Test: `tests/round9820-a-videos-box-rebuilt-under-a-search-can-be-cleared.browser.cjs` - red on the base at
+"clearing the search shows every video again" with two rows shown, green now. Witnesses: round9813, round7372,
+round7465, round7360, round7339, and `scripts/ci-static.test.cjs` 125/125.
+
+Considered and not taken: building every row and letting the filters toggle `display`. It reads simpler, but the
+"Pick many" bar picks every `.plv-row[data-vid]` in the box, so hidden rows would be picked by "All" - a new false in
+place of the old one.
 
 ## Traps for the next person
 
@@ -75,6 +93,8 @@ let the filter toggle display, or repaint the box when the search changes.
   visible order means filtering `.plv-row` by `style.display`.
 - The `▲`/`▼` buttons are `arrows[0]` and `arrows[1]` of `.plv-acts`; `✕` is `arrows[2]`.
 - `#plImportFile` is a hidden file input: `setInputFiles` drives it as a person does, no clicking the chip needed.
+- The playlist search box (`#plTxtIn305`) is recreated on every repaint: hold no reference across a `plvPaint()`, and
+  put the caret back after one (round 9820).
 - A clone with `--filter=blob:none` takes about 7 seconds here; the full clone does not return inside the bash limit.
 - `scripts/ci-static.test.cjs` needs `acorn` in the worktree (`npm install --no-save acorn@8`), or the package build
   step inside it fails with the stripper's message and reads like a static-rule failure.
