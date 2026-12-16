@@ -18054,8 +18054,12 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
             if (!mName) mName = T("Imported playlist");
             var mBase = mName, mk = 2; while (plFind(mName) >= 0) { mName = (mBase.slice(0, 34) + " (" + mk + ")"); mk++; }
             playlists.push({ name: mName, items: mItems }); var mSaveOk7425 = savePlaylists(); renderPlaylists();
-            if (mSaveOk7425 !== false) plSay(T("Imported playlist") + " \"" + mName + "\"" + T(" with ") + mItems.length + " " + (mItems.length === 1 ? T("video") : T("videos")) + "." + (mOver489 ? " " + T("A playlist holds up to 50 videos - the other ") + mOver489 + T(" were left out.") : "") + (mSkip + mDup9821 ? " " + plSkipped9821(mSkip + mDup9821) : ""));
-            if (mSaveOk7425 !== false) toast(T("Playlist saved"));
+            /* Round 10072: this half read the write's verdict and, when it was false, said nothing at all - the playlist
+               stayed on the card until the next reload and then was gone, with no word either way. A refused write takes
+               the playlist back out and is named, in the words the app already uses for it. */
+            if (mSaveOk7425 === false) { playlists.pop(); renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
+            plSay(T("Imported playlist") + " \"" + mName + "\"" + T(" with ") + mItems.length + " " + (mItems.length === 1 ? T("video") : T("videos")) + "." + (mOver489 ? " " + T("A playlist holds up to 50 videos - the other ") + mOver489 + T(" were left out.") : "") + (mSkip + mDup9821 ? " " + plSkipped9821(mSkip + mDup9821) : ""));
+            toast(T("Playlist saved"));
             return;
           }
           var d = JSON.parse(rd.result);
@@ -18073,8 +18077,9 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
           var base = nm, k = 2; while (plFind(nm) >= 0) { nm = (base.slice(0, 34) + " (" + k + ")"); k++; }
           playlists.push({ name: nm, items: items }); var jSaveOk7425 = savePlaylists(); renderPlaylists();
-          if (jSaveOk7425 !== false) plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + plSkipped9821(skip489) : ""));
-          if (jSaveOk7425 !== false) toast(T("Playlist saved"));
+          if (jSaveOk7425 === false) { playlists.pop(); renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
+          plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + plSkipped9821(skip489) : ""));
+          toast(T("Playlist saved"));
         } catch (e) { plSay(T("That file could not be read. Use a backup file made by this app.")); }
       };
       rd.readAsText(f);

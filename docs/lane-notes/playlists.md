@@ -588,6 +588,21 @@ mutation that writes the line whenever the box holds anything goes red on the sa
 the three files in the test, because a link kept behind from one import is still there for the next and would answer for
 it.
 
+## Round 10072 - the playlist import reads the write it depends on
+
+Import playlist has two halves, .m3u and this app's JSON. Both pushed the list, called savePlaylists(), and then spoke
+only when the verdict was not false - so a refused write said nothing at all. Measured with the device store full: the
+card showed the imported playlist, plMsg stayed quiet, vp-playlists.v1 held nothing, and the playlist was gone at the
+next reload. The card showed a playlist the device did not have.
+
+Now both halves take the playlist back out of the list, repaint, and name the refusal in the words the app already uses
+("Could not save. Device storage may be full."). With room again the same file says "Imported playlist \"From a file\"
+with 2 videos." and the store holds it.
+
+Test: `tests/round10072-the-playlist-import-reads-its-write.browser.cjs`, red first, and the mutation that puts the JSON
+half back to claiming the write goes red on the same assertion. This is round 10008's rule one surface over: a chip that
+writes a store and then speaks must read the verdict, and on a refusal must take back what it pushed.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
