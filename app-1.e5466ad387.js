@@ -49881,8 +49881,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         head298.appendChild(document.createTextNode(T("Manage app storage")));
         if (items.length) {
           var tail298 = document.createElement("span");
-          tail298.style.whiteSpace = "nowrap";
-          tail298.textContent = " (" + items.length + " " + T(items.length === 1 ? "entry" : "entries") + " \u00b7 " + window.__vpSize9485(total) + ")";
+          /* Round 9425: at 200% text on a 320-wide screen this tail was a single 263 px run inside a 238 px summary, so the
+             closing bracket was clipped - it could not fit on any line and nowrap stopped it breaking. The tail may break
+             now, but only at the separator: the figure is joined to its unit and its bracket by non-breaking spaces, so
+             "7.7 KB)" is never split (round 9489's intent). At 100% nothing needs to break, so nothing moves. */
+          tail298.style.whiteSpace = "normal";
+          tail298.textContent = " (" + items.length + " " + T(items.length === 1 ? "entry" : "entries") + " \u00b7\u00a0" + window.__vpSize9485(total).replace(/ /g, "\u00a0") + ")";
           head298.appendChild(tail298);
         }
         sum.appendChild(head298);
