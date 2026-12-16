@@ -25416,7 +25416,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     $("noteCopyBtn").addEventListener("click", function () {
       var v = b.value; if (!v.trim()) return;
       function ok() { toast(T("Note copied")); }
-      function fb() { try { b.select(); document.execCommand("copy"); ok(); } catch (e) {} }
+      // Round 9819: the fallback called its success handler whatever execCommand answered, and said nothing at all when
+      // it threw - so a copy that failed was announced as "Note copied" over an empty clipboard (round 9230's rule, and
+      // the shape momentLinkCopy already uses: read the result, name the failure).
+      function fb() { try { b.select(); var done9819 = document.execCommand("copy"); if (done9819) ok(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); } }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, fb); else fb();
     });
     $("noteClearBtn").addEventListener("click", function () {

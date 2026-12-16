@@ -154,3 +154,18 @@ The instrument lesson, which cost this round its first version: sampling the toa
 only the storage warning that the refusal queues 900ms later - so the test PASSED on the base while the false sentence
 was still being said. The test now records every sentence the toast carries through a MutationObserver and asserts the
 false one never appears. A toast that is replaced is not a toast that was never said.
+
+## Round 9819: "Note copied" is said only when the copy returned true
+
+The Note card's Copy button fell back to `document.execCommand("copy")` when the clipboard API refused, called its
+success handler whatever that returned, and said nothing at all when the fallback threw. Measured on the base: with the
+clipboard API rejecting and execCommand returning false, the card said "Note copied" over an empty clipboard. Round
+9230 settled this shape for another copy button and `momentLinkCopy` already reads its result; this one did not.
+
+The fallback now reads the result and names the failure in the app's existing words ("Could not copy. Try again."),
+including when it throws. Test: `tests/round9819-note-copied-reads-the-copy.browser.cjs`, red on the base at "a copy
+that failed is not called copied: [Note copied]".
+
+The moment list's own rows, swept the same way in the same pass and already honest: add (7427), rename (7429), the
+share-link copy (`momentLinkCopy` checks `done`), and the Clear chip (9816). The rows that remain unmeasured in this
+seam are the picture and loop chips, which belong to other lanes' surfaces.
