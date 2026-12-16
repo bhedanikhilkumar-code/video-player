@@ -4451,7 +4451,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         try {
           var now = d.get.call(this);
           if (prop === 'hidden') { if (!!now === !!v) return; }
-          else if (now === v) return;
+          // Round 9804 (w15): `textContent` reads the text of the descendants, and a container whose children are
+          // elements with no text - an option list, a row of chips - reads "" however full it is. So `el.textContent = ""`
+          // on such a container looked like a write of the value it already had and was skipped, and the clear never
+          // happened: the link box's suggestion list held every saved video twice at boot and one more copy per library
+          // repaint (measured: 40 options for 20 videos, 100 after three repaints). A skip is only a skip when there is
+          // nothing but text to replace.
+          else if (now === v && !this.childElementCount) return;
         } catch (e) {}
         return d.set.call(this, v);
       }
