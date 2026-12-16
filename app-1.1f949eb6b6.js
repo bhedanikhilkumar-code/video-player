@@ -23665,7 +23665,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#sc5", "<b>M</b>: mute, <b>F</b>: full screen, <b>R</b>: loop on / off, <b>N</b> with a link open: next in queue", "<b>M</b>: म्यूट, <b>F</b>: फुल स्क्रीन, <b>R</b>: लूप चालू / बंद, <b>N</b> लिंक खुला हो तो: कतार में अगला"],
     ["#sc6", "<b>0 - 9</b>: jump to 0% - 90% of the video", "<b>0 - 9</b>: वीडियो के 0% - 90% पर जाएं"],
     ["#sc7", "<b>C</b>: subtitles on / off", "<b>C</b>: सबटाइटल चालू / बंद"],
-    ["#sc8", "<b>?</b>: show or hide this list", "<b>?</b>: यह सूची दिखाएं / छिपाएं"],
+    ["#sc8", "<b>?</b>: show or hide this list (with no video open)", "<b>?</b>: यह सूची दिखाएं / छिपाएं"],
     ["#sc9", "<b>A</b> / <b>B</b>: set loop points A and B, <b>X</b>: clear the A-B loop", "<b>A</b> / <b>B</b>: लूप पॉइंट A और B लगाएं, <b>X</b>: A-B लूप हटाएं"],
     ["#sc7616", "<b>Next end</b>: jumps between the loop's two ends, pausing on each. It is a button in the loop box and has no key of its own.", "<b>अगला सिरा</b>: लूप के दोनों सिरों के बीच जाएं, हर बार वीडियो रुकता है. यह लूप बॉक्स में एक बटन है और इसकी अपनी कोई कुंजी नहीं है."],
     ["#sc10", "<b>T</b> with a link open: cinema mode on / off", "<b>T</b> लिंक खुला होने पर: सिनेमा मोड चालू / बंद"],
