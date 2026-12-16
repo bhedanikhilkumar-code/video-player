@@ -4787,7 +4787,18 @@
     try { vpSafeSet475("vp-rate.v1", "{}"); } catch (e) {}
     try { window.dispatchEvent(new Event("vp-rate-changed")); } catch (e) {}
     toastUndo(n === 1 ? T("1 rating cleared") : n + " " + T("ratings cleared"), function () {
-      try { vpSafeSet475("vp-rate.v1", raw); } catch (e) {}
+      try {
+        // Round 9910 (w18): `raw` is the store as it was when the clear ran, so writing it back replaced a
+        // rating given in another tab between the clear and this undo - the toast said "Ratings restored" and
+        // that person's newer star was gone. The snapshot puts back what the clear took; anything the store has
+        // gained since is somebody's newer decision and the snapshot has nothing to say about it.
+        var snap9910 = {}; try { snap9910 = JSON.parse(raw) || {}; } catch (eSnap) { snap9910 = {}; }
+        var now9910 = window.__vpRateMap9905();
+        var merged9910 = {};
+        Object.keys(snap9910).forEach(function (k9910) { merged9910[k9910] = snap9910[k9910]; });
+        Object.keys(now9910).forEach(function (k9910) { merged9910[k9910] = now9910[k9910]; });
+        vpSafeSet475("vp-rate.v1", JSON.stringify(merged9910));
+      } catch (e) {}
       try { window.dispatchEvent(new Event("vp-rate-changed")); } catch (e) {}
     }, T("Ratings restored"));
   });
