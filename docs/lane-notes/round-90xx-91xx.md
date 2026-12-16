@@ -1706,3 +1706,26 @@ The test is `tests/round9226-six-capabilities-the-app-must-do-without.browser.cj
 anything, and a test that reads a file from `/tmp` is a test that passes only on the machine that made it.
 
 This round adds a guard and changes no product code: there was nothing red once the impossible states were removed.
+
+## 9227. The queue's pin, its drag order and Keep next 10 all survive a reload
+
+Three queue controls that write state: the per-row pin (`li.lib-item .pin-chip`, `aria-pressed`), the drag order
+(`li.lib-item[draggable]`, reordered with a real drag) and Keep next 10 (`#qKeepBtn`). All three write into
+`vp-library.v1` (`lib.queue` rows are `{id, title, pin?, why?}` - `qRow7382` carries `pin` deliberately), and the promise
+is that the queue a person arranged is the queue they get back.
+
+Measured in Chromium at 1200x900 on the local page, with the library seeded once per tab so a reload cannot re-seed:
+
+- A: three favourites queued in order (Alpha, Beta, Gamma, none pinned); the pin chip on Beta sets `pin: true`; a drag
+  of Gamma onto Alpha gives Gamma, Alpha, Beta with Beta still pinned. After the reload: the same order, the same pin in
+  storage, and the same order in the rows the person sees.
+- B: twelve queued rows; `#qKeepBtn` ("Keep next 10") leaves ten; after the reload it is still those same ten rows.
+- No page errors in either scenario.
+
+`tests/round9227-the-queue-rows-pin-order-and-keep-survive-a-reload.browser.cjs` is that measurement, with the premises
+asserted before each step (three rows really queued and none pinned, twelve rows really there) and the DOM read as well
+as storage, because a queue that is right in storage and wrong on screen is not right.
+
+Not covered, and named rather than implied: whether a pinned row plays first (the pin's effect on Next), touch dragging
+(the drag here is Playwright's mouse-based `dragTo` in Chromium), and Keep next 10 with the playhead mid-queue - this run
+had nothing playing, so the trim was measured from the top.
