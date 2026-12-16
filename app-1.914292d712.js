@@ -39456,7 +39456,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // 50-cap path in the app names its left-out count.
       var over255 = pool.length - items.length;
       playlists.push({ name: nm.slice(0, 40), items: items }); var plOk7430h = savePlaylists(); renderPlaylists();
-      if (plOk7430h !== false) toast(T("Saved the playlist") + ": " + nm + (over255 ? " \u00b7 " + T("A playlist holds up to 50 videos - the other ") + over255 + " " + T(over255 === 1 ? "was left out." : "were left out.") : ""));
+      /* Round 10077: this save read the verdict before announcing itself but never took the new playlist back out - with
+         the device store full the card showed "Top rated", the store held nothing, and a reload lost it. Same repair as
+         round 10075: put the row back, repaint, name the refusal in the app's existing words. */
+      if (plOk7430h === false) { playlists.pop(); renderPlaylists(); window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
+      toast(T("Saved the playlist") + ": " + nm + (over255 ? " \u00b7 " + T("A playlist holds up to 50 videos - the other ") + over255 + " " + T(over255 === 1 ? "was left out." : "were left out.") : ""));
     });
   })();
 
