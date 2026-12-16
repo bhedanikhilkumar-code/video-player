@@ -26481,12 +26481,23 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     var card378 = document.createElement("details"); card378.className = "note-find"; card378.id = "momLibCard378"; card378.style.marginTop = "10px";
     card378.innerHTML = "<summary id='momLibSum378'></summary><div id='momLibList378'></div><p class='hint' id='momLibHint378'></p>";
     host378.parentNode.insertBefore(card378, host378.nextSibling);
+    Object.assign(TR_MSG, {
+      "Showing {n} of {m} videos with saved moments.": ["सेव मोमेंट वाले {m} में से {n} वीडियो दिख रहे हैं.", "સાચવેલા મોમેન્ટ વાળા {m} માંથી {n} વીડિયો દેખાય છે."]
+    });
     function paint378() {
       $("momLibSum378").textContent = T("Saved moments library");
       $("momLibHint378").textContent = T("Every video with saved moments on this device. Tap one to jump to its first moment.");
       var box378 = $("momLibList378"); box378.textContent = "";
       var ids378 = Object.keys(marks).filter(function (id) { return Array.isArray(marks[id]) && marks[id].length; });
       if (!ids378.length) { var p378 = document.createElement("p"); p378.className = "hint"; p378.textContent = T("No saved moments yet. Save one while a video plays."); box378.appendChild(p378); return; }
+      // Round 10055: the card says "Every video with saved moments on this device" and lists forty. With moments on more
+      // than forty videos the sentence promised everything while the rest sat unlisted, and nothing said so. A list that is
+      // cut names the cut now, the way the stats list names its top five.
+      if (ids378.length > 40) {
+        var capP378 = document.createElement("p"); capP378.className = "hint";
+        capP378.textContent = T("Showing {n} of {m} videos with saved moments.").replace("{n}", 40).replace("{m}", ids378.length);
+        box378.appendChild(capP378);
+      }
       ids378.slice(0, 40).forEach(function (id) {
         var arr378 = marks[id], first378 = arr378[0], f378 = fmt(first378.t);
         var name378 = typeof first378.name === "string" && first378.name && first378.name !== f378 ? " " + first378.name : "";
