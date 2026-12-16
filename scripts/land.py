@@ -272,6 +272,48 @@ def release_lock(tok):
         return False
 
 
+def pages_verdict(runs):
+    """(settled, red, states) for a merged head's check runs, from the API's own fields."""
+    pages = [r for r in (runs or []) if 'Pages' in (r.get('name') or '')]
+    if not pages:
+        return False, [], []
+    states = [r.get('conclusion') or r.get('status') or 'unknown' for r in pages]
+    if any(st in ('in_progress', 'queued', 'unknown', None) for st in states):
+        return False, [], states
+    red = [st for st in states if st not in ('success', 'neutral', 'skipped')]
+    return True, red, states
+
+
+def watch_pages(merge_sha, tok, limit=150):
+    """Watch the Pages check on a merged head, OUTSIDE the landing lock.
+
+    Round 8503. The lock was never the slow part - seven seconds on a measured landing against 254 s reported by other
+    lanes - but the poll for this check sat inside it, so one lane waiting three minutes for Pages held the tree. The
+    merge is the thing the lock protects; what happens to the merged head afterwards is the merging lane's business.
+    That lane owns the result: a red Pages means it reverts its own merge with `git revert -m 1` and says so, before it
+    starts anything else.
+    """
+    t0 = time.time()
+    while time.time() - t0 < limit:
+        try:
+            runs = api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, merge_sha), tok=tok).get('check_runs', [])
+        except Exception as e:
+            print('land: could not read the Pages check on %s (%s); the lane that merged owns it' % (merge_sha[:8], e))
+            return None
+        settled, red, states = pages_verdict(runs)
+        if settled:
+            if red:
+                print('land: THE PAGES CHECK IS RED on %s (%s). This lane owns the revert: git revert -m 1 %s, then '
+                      'say so in one line.' % (merge_sha[:8], ', '.join(red), merge_sha))
+            else:
+                print('land: the Pages check on %s is %s' % (merge_sha[:8], ', '.join(states)))
+            return settled and not red
+        time.sleep(6)
+    print('land: the Pages check on %s had not settled when this call stopped watching (%d s); the lane that merged '
+          'owns the result.' % (merge_sha[:8], limit))
+    return None
+
+
 def closes_a_pull_request(pr_state):
     """Whether a pull request this landing is giving up on should be closed.
 
@@ -624,6 +666,9 @@ def main():
                          "Required whenever --files names a tests/ path or a boot file. Repeat the flag to name more "
                          "than one: a second --test used to replace the first, so a landing could prove half of what "
                          "it was asked to prove and still report success.")
+    ap.add_argument('--no-watch', dest='no_watch', action='store_true',
+                    help='do not wait for the Pages check on the merged head. The merge and the proof are unaffected; '
+                         'the lane still owns the result, it just does not watch it here.')
     ap.add_argument('--no-prep', dest='no_prep', action='store_true',
                     help='this bundle round will be re-applied by hand, so do not require --prep. A landing that '
                          'touches index.html or any app-<n>.<10 hex>.js bundle, in --files or in --delete, without '
@@ -926,6 +971,11 @@ def main():
     sha, pr, title = push_and_merge(args.base, args.files, args.delete, args.patch)
     try:
         merge = merge_once(pr, title)
+        # Round 8503: the lock exists to protect the commit and the merge. Once the merge is accepted the tree is no
+        # longer contended by this lane, so the lock goes back before anything waits on the merged head.
+        release_lock(tok)
+        if not args.no_watch:
+            watch_pages(merge['sha'], tok)
     except urllib.error.HTTPError as e:
         if e.code not in (405, 409, 422):
             stop(5, 'the merge call failed (http %s). PR #%s and branch %s are left in place; check whether a PR exists '
@@ -977,6 +1027,10 @@ def main():
                 main_now = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
                 print('land: the merge conflicted (%s); main is now %s, so the round is re-applied with --prep '
                       '(attempt %d of 2)' % (why, main_now[:8], attempt))
+                # Round 8503: the prep is the slow half of a bundle landing - a fetch, an apply, a relink and a module
+                # regeneration - and it needs nothing the lock protects. It runs with the lock released, and the lock
+                # is taken again for the commit and the merge only.
+                release_lock(tok)
                 prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=env)
                 if prep.returncode != 0:
                     stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
@@ -992,6 +1046,20 @@ def main():
                 delete2 = plan['delete'] if plan['delete'] is not None else args.delete
                 patches2 = plan['patch'] if plan['patch'] is not None else args.patch
                 preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers)
+                # Round 8503: with the prep outside the lock, the round's own test can run on the re-applied tree at no
+                # cost to the hold - so the invariant is that a commit land.py merges has had its test run on the tree
+                # it is committing. Worker 6's 8818 landed with the honest caveat that its re-applied commit was a
+                # different tree from the one the test passed on, and that gap closes here rather than being documented.
+                print('land: re-running %d test file(s) on the re-applied tree, with the landing lock released'
+                      % len(args.test))
+                for t in args.test:
+                    run = subprocess.run(['node', t], cwd=root, capture_output=True, text=True, env=env)
+                    if run.returncode != 0:
+                        stop(5, 'the round\'s own test failed on the re-applied tree (exit %d), so nothing was '
+                                'committed and the lock was not taken. Its last lines:' % run.returncode,
+                             (run.stdout + run.stderr).strip().splitlines()[-12:])
+                    print('land: %s passed on the re-applied tree' % t)
+                acquire_lock(tok, args.branch)
                 # Round 8487: the gate and the round's tests are NOT re-run here. They ran on this exact content minutes
                 # ago; re-running them takes longer than the gap between two merges on a busy tree, which is what made a
                 # bundle round unlandable at one merge every ten seconds - the re-applied commit was stale before it
@@ -1002,7 +1070,10 @@ def main():
                 sha, pr, title = push_and_merge(plan['base'], files2, delete2, patches2)
                 try:
                     merge = merge_once(pr, title)
+                    release_lock(tok)
                     verify_merged(root, merge['sha'], args.test, env)
+                    if not args.no_watch:
+                        watch_pages(merge['sha'], tok)
                     break
                 except urllib.error.HTTPError as e2:
                     last = (e2, pr, main_now)
