@@ -431,3 +431,37 @@ insights line (9938), the shared week card (9939) and this sort line (9940). Eve
 parses `vp-stats.v1`, not by looking at the card. A grep for that key across `index.html` and the bundles now returns only
 the panel itself, the one function, and the store's own name in the data-management lists - no reader left that computes a
 figure from the raw file.
+
+## New seam: the stores, one at a time - round 10050, vp-rate.v1
+
+The stats seam found three quiet readers of one store in three rounds, so this seam asks the same question of every store:
+who reads it, and does each reader go through a cleaning function or parse the raw file? First inventory, by reader count
+(`localStorage.getItem("<key>")` occurrences across `index.html` and the bundles):
+
+| store | readers | writers | cleaning function |
+| --- | --- | --- | --- |
+| `vp-rate.v1` | 9 | 3 | none |
+| `vp-tags.v1` | 5 | 0 | none for the store itself |
+| `vp-library.v1` | 5 | 1 | none - the library is validated on import only |
+| `vp-dl-hist` | 4 | 0 | none |
+| `vp-chanmap.v1` | 1 | 0 | none |
+
+A store with no cleaning function means every reader decides for itself what a value is, which is the shape that produced
+three rounds in the stats seam. `vp-rate.v1` is the first: nine readers, three writers, no cleaner.
+
+What was false: every surface that draws a rating takes a whole number from 1 to 5 - the stars, the average, the spread, the
+clear-ratings count - but the library search operator `is:rated` took any positive number. A store holding 9 for a video read
+as unrated everywhere a star is drawn and as rated in the search, which listed a video whose rating the app does not show.
+Measured on the base: `is:rated` with 9 reads "Showing 1 of 1 · Favourites 1" and the row carries no star; with 3 the row
+shows the star.
+
+The fix is one predicate: the operator rounds the way the stars round and requires 1 to 5, so one store answers one way.
+
+Test: `tests/round10050-the-rated-filter-counts-the-rating-the-stars-show.browser.cjs` seeds one saved video, rates it 3 and
+then 9, searches `is:rated` and asserts the search's own message. Red on the base at "a 9 is not a rating the app shows, so
+is:rated matches nothing: Showing 1 of 1"; green with the fix; with the old predicate put back the test is red again, and it
+was reverted byte-identically.
+
+Still to come in this seam, from the inventory: `vp-tags.v1` (5 readers), `vp-library.v1` (5 readers, validated only on
+import), `vp-dl-hist` (4 readers), and the stores whose keys reach localStorage through a helper rather than a literal -
+those need a different search and are not counted yet.
