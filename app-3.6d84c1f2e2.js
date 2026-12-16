@@ -3214,6 +3214,11 @@
   // just as an explicit scrub does (8834). Otherwise the old position can jump back later.
   var lpRe85 = $("lpRestartBtn"); if (lpRe85) lpRe85.addEventListener("click", function () { var v = $("lpVideo"); if (v) { delete v.dataset.pendingRestore8812; v.currentTime = 0; toast(T("Back at the start"), 1200); } });
   // Round 86: the Copy current time button copies the current time of the open file, like 1:05, to the clipboard.
+  // Round 9809 (worker 5): fifteen copy chips in the player card said nothing at all when there was nothing to copy -
+  // measured at 390x900 with no file open: the clipboard kept what was on it and no note was raised, so a press read as a
+  // dead control. The card already has the words for this ("Nothing to copy yet.", which the list copy paths use) and the
+  // error chip already says its own version ("There is no error to copy."), so these say the existing sentence.
+  function lpNothing9809() { try { toast(T("Nothing to copy yet."), 1800); } catch (e) {} }
   var lpCt86 = $("lpCopyTimeBtn"); if (lpCt86) lpCt86.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var n = Math.max(0, Math.floor(v.currentTime || 0)), hh = Math.floor(n / 3600), mm = Math.floor(n % 3600 / 60), ss = n % 60, txt = (hh ? hh + ":" + (mm < 10 ? "0" : "") + mm : mm) + ":" + (ss < 10 ? "0" : "") + ss; window.vpCopySay(txt); });
   // Round 87: the Mute or unmute button switches the sound of the open file off and on.
   var lpMu87 = $("lpMuteBtn"); if (lpMu87) lpMu87.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = !v.muted; toast(T(v.muted ? "Muted" : "Sound on"), 1200); });
@@ -3237,7 +3242,7 @@
   if (lpLf88) lpLf88.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.loop = !v.loop; window.__vpSyncLoopFile3362(); toast(T(v.loop ? "Repeat file: on" : "Repeat file: off"), 1200); });
   (function () { var v = $("lpVideo"); if (!v) return; window.__vpSyncLoopFile3362(); try { new MutationObserver(function () { window.__vpSyncLoopFile3362(); }).observe(v, { attributes: true, attributeFilter: ["loop"] }); } catch (e) {} })();
   // Round 89: the Copy file name button copies the name of the open file.
-  var lpCn89 = $("lpCopyNameBtn"); if (lpCn89) lpCn89.addEventListener("click", function () { var f = (typeof localFiles !== "undefined" && localIndex >= 0) ? localFiles[localIndex] : null; if (!f || !f.name) return; window.vpCopySay(f.name); });
+  var lpCn89 = $("lpCopyNameBtn"); if (lpCn89) lpCn89.addEventListener("click", function () { var f = (typeof localFiles !== "undefined" && localIndex >= 0) ? localFiles[localIndex] : null; { lpNothing9809(); return; } window.vpCopySay(f.name); });
   // Round 90: the Back 10 seconds button jumps the open file back, stopping at the start.
   var lpBk90 = $("lpBack10Btn"); if (lpBk90) lpBk90.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, (v.currentTime || 0) - 10); toast(T("Back 10 seconds"), 1000); });
   // Round 91: the Forward 10 seconds button jumps the open file ahead, stopping at the end.
@@ -3261,7 +3266,7 @@
     if (typeof window.__vpFileLen8849 === "function") return window.__vpFileLen8849(v);
     return (isFinite(v.duration) && v.duration > 0) ? v.duration : null;
   }
-  var lpCl94 = $("lpCopyLenBtn"); if (lpCl94) lpCl94.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var L = lpCopyLen8885(v); if (!L) return; var txt = lpClock8815(L); window.vpCopySay(txt); });
+  var lpCl94 = $("lpCopyLenBtn"); if (lpCl94) lpCl94.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var L = lpCopyLen8885(v); { lpNothing9809(); return; } var txt = lpClock8815(L); window.vpCopySay(txt); });
   // Round 95: the Play from the start button restarts the open file and plays it.
   var lpPs95 = $("lpPlayStartBtn"); if (lpPs95) lpPs95.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   // Round 96: the Play or pause button switches the open file between playing and paused.
@@ -3284,7 +3289,7 @@
   // Round 100: the Copy playback speed button copies the current speed of the open file.
   var lpCs100 = $("lpCopySpeedBtn"); if (lpCs100) lpCs100.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var txt = (v.playbackRate || 1) + "x"; window.vpCopySay(txt); });
   // Round 101: the Copy time left button copies how much of the open file is left.
-  var lpCl101 = $("lpCopyLeftBtn"); if (lpCl101) lpCl101.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var L = lpCopyLen8885(v); if (!L) return; var n = Math.max(0, Math.floor(L - (v.currentTime || 0))), hh = Math.floor(n / 3600), mm = Math.floor(n % 3600 / 60), ss = n % 60, txt = (hh ? hh + ":" + (mm < 10 ? "0" : "") + mm : mm) + ":" + (ss < 10 ? "0" : "") + ss; window.vpCopySay(txt); });
+  var lpCl101 = $("lpCopyLeftBtn"); if (lpCl101) lpCl101.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var L = lpCopyLen8885(v); { lpNothing9809(); return; } var n = Math.max(0, Math.floor(L - (v.currentTime || 0))), hh = Math.floor(n / 3600), mm = Math.floor(n % 3600 / 60), ss = n % 60, txt = (hh ? hh + ":" + (mm < 10 ? "0" : "") + mm : mm) + ":" + (ss < 10 ? "0" : "") + ss; window.vpCopySay(txt); });
   // Round 102: the Forward 30 seconds button jumps the open file ahead, stopping at the end.
   var lpF30102 = $("lpFwd30Btn"); if (lpF30102) lpF30102.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; seekLocalTo8842(v.currentTime + 30); toast(T("Forward {n} seconds").replace("{n}", 30), 1000); });
   // Round 103: the Back 30 seconds button jumps the open file back, stopping at the start.
@@ -3294,9 +3299,9 @@
   // Round 105: the Jump to three quarters button moves the open file to three quarters of its length.
   var lpQ3105 = $("lpThreeQBtn"); if (lpQ3105) lpQ3105.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = len8845 * 3 / 4; toast(T("Jump to three quarters"), 1000); });
   // Round 106: the Copy file size button copies the size of the open file.
-  var lpCb106 = $("lpCopyBytesBtn"); if (lpCb106) lpCb106.addEventListener("click", function () { var f = (typeof localFiles !== "undefined" && localIndex >= 0) ? localFiles[localIndex] : null; if (!f || typeof f.size !== "number") return; var b = f.size, txt = b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(1) + " MB"; window.vpCopySay(txt); });
+  var lpCb106 = $("lpCopyBytesBtn"); if (lpCb106) lpCb106.addEventListener("click", function () { var f = (typeof localFiles !== "undefined" && localIndex >= 0) ? localFiles[localIndex] : null; { lpNothing9809(); return; } var b = f.size, txt = b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(1) + " MB"; window.vpCopySay(txt); });
   // Round 107: the Copy file type button copies the type of the open file.
-  var lpCy107 = $("lpCopyTypeBtn"); if (lpCy107) lpCy107.addEventListener("click", function () { var f = (typeof localFiles !== "undefined" && localIndex >= 0) ? localFiles[localIndex] : null; if (!f) return; var m = /\.([A-Za-z0-9]+)$/.exec(f.name || ""), txt = f.type || (m ? m[1].toLowerCase() : ""); if (!txt) return; window.vpCopySay(txt); });
+  var lpCy107 = $("lpCopyTypeBtn"); if (lpCy107) lpCy107.addEventListener("click", function () { var f = (typeof localFiles !== "undefined" && localIndex >= 0) ? localFiles[localIndex] : null; { lpNothing9809(); return; } var m = /\.([A-Za-z0-9]+)$/.exec(f.name || ""), txt = f.type || (m ? m[1].toLowerCase() : ""); if (!txt) return; window.vpCopySay(txt); });
   // Round 108: the Copy volume level button copies the volume of the open file as a percent.
   var lpCv108 = $("lpCopyVolBtn"); if (lpCv108) lpCv108.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var txt = Math.round((v.muted ? 0 : v.volume) * 100) + "%"; window.vpCopySay(txt); });
   // Round 109: the Volume to half button sets the volume of the open file to 50 percent.
@@ -3308,7 +3313,7 @@
   // Round 112: the Speed to half button sets the speed of the open file to 0.5x.
   var lpSh112 = $("lpSpeedHalfBtn"); if (lpSh112) lpSh112.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (window.__vpSetRate3364) window.__vpSetRate3364(0.5); else v.playbackRate = 0.5; toast(T("Speed") + ": 0.5x", 1000); });
   // Round 113: the Copy progress percent button copies how far the open file has played, as a percent.
-  var lpCp113 = $("lpCopyPctBtn"); if (lpCp113) lpCp113.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var L = lpCopyLen8885(v); if (!L) return; var txt = Math.round((v.currentTime || 0) / L * 100) + "%"; window.vpCopySay(txt); });
+  var lpCp113 = $("lpCopyPctBtn"); if (lpCp113) lpCp113.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var L = lpCopyLen8885(v); { lpNothing9809(); return; } var txt = Math.round((v.currentTime || 0) / L * 100) + "%"; window.vpCopySay(txt); });
   // Round 114: the Jump to 10 percent button moves the open file to a tenth of its length.
   var lpTp114 = $("lpTenPctBtn"); if (lpTp114) lpTp114.addEventListener("click", function () { var v = $("lpVideo"); var len8845 = fileLen8845(v); if (!v || !len8845) return; v.currentTime = len8845 / 10; toast(T("Jump to {n} percent").replace("{n}", 10), 1000); });
   // Round 115: the Jump to 90 percent button moves the open file to nine tenths of its length.
@@ -3320,7 +3325,7 @@
   // Round 118: the Volume down a little button lowers the volume of the open file by 10 percent.
   var lpVd118 = $("lpVolDownBtn"); if (lpVd118) lpVd118.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = false; v.volume = Math.max(0, Math.round((v.volume - 0.1) * 100) / 100); toast(T("Volume") + ": " + Math.round(v.volume * 100) + "%", 1000); });
   // Round 119: the Copy name without extension button copies the open file name without its extension.
-  var lpCbn119 = $("lpCopyBaseBtn"); if (lpCbn119) lpCbn119.addEventListener("click", function () { var f = (typeof localFiles !== "undefined" && localIndex >= 0) ? localFiles[localIndex] : null; if (!f || !f.name) return; var txt = f.name.replace(/\.[^.\/]+$/, "") || f.name; window.vpCopySay(txt); });
+  var lpCbn119 = $("lpCopyBaseBtn"); if (lpCbn119) lpCbn119.addEventListener("click", function () { var f = (typeof localFiles !== "undefined" && localIndex >= 0) ? localFiles[localIndex] : null; { lpNothing9809(); return; } var txt = f.name.replace(/\.[^.\/]+$/, "") || f.name; window.vpCopySay(txt); });
   // Round 120: the Back 5 seconds button jumps the open file back, stopping at the start.
   var lpB5120 = $("lpBack5Btn"); if (lpB5120) lpB5120.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.currentTime = Math.max(0, (v.currentTime || 0) - 5); toast(T("Back {n} seconds").replace("{n}", 5), 1000); });
   // Round 121: the Forward 5 seconds button jumps the open file ahead, stopping at the end.
@@ -3328,13 +3333,13 @@
   // Round 122: the Mute and go to start button silences the open file and returns to its start.
   var lpMs122 = $("lpMuteStartBtn"); if (lpMs122) lpMs122.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; v.muted = true; v.currentTime = 0; toast(T("Muted"), 1000); });
   // Round 123: the Copy total length with time button copies the current time and the total length together.
-  var lpCe123 = $("lpCopyEndBtn"); if (lpCe123) lpCe123.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var L = lpCopyLen8885(v); if (!L) return; var txt = lpClock8815(v.currentTime) + " / " + lpClock8815(L); window.vpCopySay(txt); });
+  var lpCe123 = $("lpCopyEndBtn"); if (lpCe123) lpCe123.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var L = lpCopyLen8885(v); { lpNothing9809(); return; } var txt = lpClock8815(v.currentTime) + " / " + lpClock8815(L); window.vpCopySay(txt); });
   // Round 124: the Copy percent left button copies how much of the open file is still to play, as a percent.
-  var lpCq124 = $("lpCopyLeftPctBtn"); if (lpCq124) lpCq124.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var L = lpCopyLen8885(v); if (!L) return; var txt = (100 - Math.round((v.currentTime || 0) / L * 100)) + "%"; window.vpCopySay(txt); });
+  var lpCq124 = $("lpCopyLeftPctBtn"); if (lpCq124) lpCq124.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var L = lpCopyLen8885(v); { lpNothing9809(); return; } var txt = (100 - Math.round((v.currentTime || 0) / L * 100)) + "%"; window.vpCopySay(txt); });
   // Round 327: the Copy video size button copies the pixel size of the open video, like 1280x720.
-  var lpCr327 = $("lpCopyResBtn"); if (lpCr327) lpCr327.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!v.videoWidth) return; var txt = v.videoWidth + "x" + v.videoHeight; window.vpCopySay(txt); });
+  var lpCr327 = $("lpCopyResBtn"); if (lpCr327) lpCr327.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; { lpNothing9809(); return; } var txt = v.videoWidth + "x" + v.videoHeight; window.vpCopySay(txt); });
   // Round 328: the Copy aspect ratio button copies the width to height ratio of the open video, like 16:9.
-  var lpCa328 = $("lpCopyAspectBtn"); if (lpCa328) lpCa328.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!v.videoWidth || !v.videoHeight) return; var txt = (function () { var a = v.videoWidth, b = v.videoHeight; while (b) { var r = a % b; a = b; b = r; } return (v.videoWidth / a) + ":" + (v.videoHeight / a); })(); window.vpCopySay(txt); });
+  var lpCa328 = $("lpCopyAspectBtn"); if (lpCa328) lpCa328.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; { lpNothing9809(); return; } var txt = (function () { var a = v.videoWidth, b = v.videoHeight; while (b) { var r = a % b; a = b; b = r; } return (v.videoWidth / a) + ":" + (v.videoHeight / a); })(); window.vpCopySay(txt); });
   // Round 329: the Copy buffered time button copies how many seconds of the open video are loaded so far.
   var lpCf329 = $("lpCopyBufBtn"); if (lpCf329) lpCf329.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = (v.buffered && v.buffered.length ? Math.round(v.buffered.end(v.buffered.length - 1)) : 0) + "s"; window.vpCopySay(txt); });
   // Round 330: the Copy frame number button copies the approximate frame number at the current time, using the chosen frame rate.
@@ -3346,15 +3351,15 @@
   // Round 331: the Copy sound state button copies whether the open video is muted or has sound on, with the volume.
   var lpCx331 = $("lpCopyMuteBtn"); if (lpCx331) lpCx331.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = (v.muted || v.volume === 0) ? T("Muted") : T("Sound on ({n}%)").replace("{n}", String(Math.round(v.volume * 100))); window.vpCopySay(txt); });
   // Round 332: the Copy quality label button copies a quality label for the open video such as 720p, from its picture height.
-  var lpCz332 = $("lpCopyQualBtn"); if (lpCz332) lpCz332.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!v.videoHeight) return; var txt = Math.round(v.videoHeight) + "p"; window.vpCopySay(txt); });
+  var lpCz332 = $("lpCopyQualBtn"); if (lpCz332) lpCz332.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; { lpNothing9809(); return; } var txt = Math.round(v.videoHeight) + "p"; window.vpCopySay(txt); });
   // Round 333: the Copy time and length button copies the current time and the total length together, like 1:05 / 3:20.
-  var lpCw333 = $("lpCopyPosBtn"); if (lpCw333) lpCw333.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var L = lpCopyLen8885(v); if (!L) return; var txt = (function (s) { s = Math.max(0, Math.floor(s || 0)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), q = s % 60; return (h ? h + ":" + (m < 10 ? "0" : "") + m : m) + ":" + (q < 10 ? "0" : "") + q; })(v.currentTime) + " / " + (function (s) { s = Math.max(0, Math.floor(s || 0)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), q = s % 60; return (h ? h + ":" + (m < 10 ? "0" : "") + m : m) + ":" + (q < 10 ? "0" : "") + q; })(L); window.vpCopySay(txt); });
+  var lpCw333 = $("lpCopyPosBtn"); if (lpCw333) lpCw333.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var L = lpCopyLen8885(v); { lpNothing9809(); return; } var txt = (function (s) { s = Math.max(0, Math.floor(s || 0)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), q = s % 60; return (h ? h + ":" + (m < 10 ? "0" : "") + m : m) + ":" + (q < 10 ? "0" : "") + q; })(v.currentTime) + " / " + (function (s) { s = Math.max(0, Math.floor(s || 0)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), q = s % 60; return (h ? h + ":" + (m < 10 ? "0" : "") + m : m) + ":" + (q < 10 ? "0" : "") + q; })(L); window.vpCopySay(txt); });
   // Round 334: the Copy file number button copies which file of the opened list is playing, like 2 of 5.
-  var lpCu334 = $("lpCopyNumBtn"); if (lpCu334) lpCu334.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (typeof localFiles === "undefined" || typeof localIndex === "undefined" || localIndex < 0) return; var txt = (localIndex + 1) + " of " + localFiles.length; window.vpCopySay(txt); });
+  var lpCu334 = $("lpCopyNumBtn"); if (lpCu334) lpCu334.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; { lpNothing9809(); return; } var txt = (localIndex + 1) + " of " + localFiles.length; window.vpCopySay(txt); });
   // Round 335: the Copy time in seconds button copies the current time as plain seconds with one decimal, like 83.4.
   var lpCj335 = $("lpCopySecBtn"); if (lpCj335) lpCj335.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return;  var txt = (Math.round((v.currentTime || 0) * 10) / 10).toFixed(1); window.vpCopySay(txt); });
   // Round 336: the Copy time left in seconds button copies the time left as plain seconds with one decimal, like 12.5.
-  var lpCk336 = $("lpCopyLeftSecBtn"); if (lpCk336) lpCk336.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var L = lpCopyLen8885(v); if (!L) return; var txt = (Math.round(Math.max(0, L - (v.currentTime || 0)) * 10) / 10).toFixed(1); window.vpCopySay(txt); });
+  var lpCk336 = $("lpCopyLeftSecBtn"); if (lpCk336) lpCk336.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; var L = lpCopyLen8885(v); { lpNothing9809(); return; } var txt = (Math.round(Math.max(0, L - (v.currentTime || 0)) * 10) / 10).toFixed(1); window.vpCopySay(txt); });
   // Round 337: the Copy loop state button copies the practice loop status text, like A 0:01 / B 0:02.
   var lpCk337 = $("lpCopyLoopBtn"); if (lpCk337) lpCk337.addEventListener("click", function () { var v = $("lpVideo"); if (!v) return; if (!String(document.getElementById("lpLoopMsg").textContent || "").trim()) return; var txt = String(document.getElementById("lpLoopMsg").textContent || "").trim(); window.vpCopySay(txt); });
   // Round 338: the Copy play state button copies the play state as one word: Playing, Paused or Ended.
