@@ -2838,3 +2838,20 @@ The rule: the bundle a round carries is the one index.html's own `src="app-1..."
 relink - read it out of index.html, do not glob the directory. A directory listing contains every bundle any earlier attempt
 left behind, and a glob's order is the filesystem's, not the page's. After the relink, assert the new name differs from the
 old one before building the module; if it does not, the relink did not run and the round is not ready.
+
+## Round 9989 - car mode: the buttons look live, take a tap, and say nothing
+
+The first of the four dimming obligations, driven rather than guessed. `#carBtn287` opens `#vpCar287` as a dialog with six
+`.car-btn` controls - previous, minus ten, play, plus ten, next, and exit car mode - and with nothing loaded not one of them
+is disabled, so `#vpCar287 .car-btn:disabled` never applies in that state.
+
+Measured with an empty queue: pressing next, previous and plus ten each produced no message at all. The toast element still
+held the unrelated low-end-mode notice, so the taps changed nothing and said nothing, while the three controls looked fully
+live. That is the same defect as the library's silent scope chips, one screen further in: not a wrong sentence, a missing
+one, attached to a control that invites the tap.
+
+Two facts, one fix: the stylesheet already has the disabled style for these buttons, and nothing sets the attribute. So the
+fix is not new CSS - it is marking the transport controls disabled when there is nothing to act on, which both dims them and
+stops the tap that says nothing. Recorded rather than fixed because it is a bundle round and the run ended before it could
+be driven, tested, relinked and landed properly; the state, the measurement and the shape of the fix are here so the next
+round starts from evidence.
