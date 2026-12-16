@@ -2726,3 +2726,32 @@ the scan, so the rule that dims it looks unused.
 The limit, written down so nobody deletes live CSS on the strength of an id scan: to prove a dimming rule dead, the walk
 has to run on the live DOM - every element matching the selector, asked whether it is ever disabled - not on the list of
 ids the script names.
+
+## Round 9984 - which of the seven dimming rules actually fire
+
+Round 9983 said the seven per-card dimming rules could not be judged from an id scan. This reads the live DOM at boot
+instead: how many elements each selector matches, and how many of those the app has already disabled.
+
+Live, and now asserted so a later sweep cannot delete them:
+
+- `#actCalCard .ac-nav .chip` - 2 chips, 1 disabled at boot (`acNext`, the next-day chip before a day is chosen)
+- `#dwellCard432 .dwell-action432` - 8 actions, all 8 disabled at boot (the card disables its actions until a target is
+  picked), and all 8 dim through the rule
+- `.pl-addcur select` - 1 select (`plPick`), disabled at boot, because there are no saved playlists yet
+
+Measured and left open, with the state each one needs:
+
+- `#vpCar287 .car-btn` - 0 elements at boot. The car card is built later (the id appears 54 times in app-1), so the rule
+  cannot apply until that card exists; the state to hold it in is car mode entered.
+- `#speedChips .chip` - 8 chips, none disabled at boot, and no write in the source names them; the only writes that could
+  reach them are collection loops, which the source cannot exclude. The state is a speed change while media is loading.
+- `#rushSpeedChips .chip` - 3 chips, none disabled at boot, same shape. The state is rush mode on with nothing to rush.
+- `.dl-chk input[type="checkbox"]` - 57 checkboxes, none disabled at boot, and no write in the source names them. The state
+  is a download card with a transfer running.
+
+So three of the seven are live and four are unresolved rather than dead: none of them can be called dead on the evidence
+this round produced, which is the point - the earlier id scan would have said all seven were unused.
+
+Guard: `tests/round9984-dimming-rules-that-actually-fire.browser.cjs`. It asserts the three live rules still match a
+control the app disables and that the control is actually dimmed, and it prints the four unresolved counts so a later round
+can see them move.
