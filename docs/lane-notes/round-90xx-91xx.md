@@ -2098,3 +2098,36 @@ cannot get back with one tap.
 blocked, `?a2hs=1`, the tour marked seen, four seconds after the bar appears so every card has finished arriving - and
 asserts the hit test itself rather than a z-index: the card is not shown, and `elementFromPoint` at the Reload's centre
 lands inside the bar. Failing first with the rule removed: "while the bar is up the local player card is out of the way".
+
+## Round 9804 - a finder row takes you to the control it names
+
+The finder's feature rows are finders: pressing one scrolls to the control and focuses it. Measured at 390x900 from the
+top of the page, pressing "Volume full button" (`feat:#lpVol100Btn`) left the control 4,482px above the viewport, focused,
+with nothing on screen. Two more rows did the same: "Restore one list from a restore point" (`feat:#restoreCard`) and
+"Library search builder" (`feat:#searchBuilder487`). One defect, three rows.
+
+What is actually happening, measured frame by frame after the pick: the document is 11,296px tall before it, 23,564px at
+250ms, 18,580px from 750ms on - `#lp` grows by 12,267px (the local player's cards open) and `#study261` collapses by
+4,984px - while the smooth scroll the jump starts runs until about 1,750ms. The scroll is chasing a target that is moving
+under it, and it ends up where the control used to be.
+
+Three failed attempts before the one that works, all worth recording:
+
+1. A correction at 450ms and 1,200ms inside `focusTarget9103`. It never ran: I had put it inside the branch that handles
+   disabled controls, so it only fired for controls that cannot take focus. A marker counter proved the code ran only
+   after I moved it to the end of the function. Prove the code you added is on the path before reading its effect - the
+   same rule as proving a mutation landed.
+2. Correcting during the smooth scroll loses to the animation, which keeps going toward the position it was given.
+3. Correcting once after the scroll stopped still left the control off screen, because the document height was still
+   changing after the scroll had stopped.
+
+The fix: wait until the page has genuinely stopped moving - the scroll position and the document height both unchanged
+for 300ms - and only then scroll the control into view, once, with `block: "center"` so the result does not depend on
+where the control's top edge happens to land. It also stands down if the person scrolls, taps or presses a key
+themselves, because at that point the page is theirs.
+
+The guard is `tests/round9804-a-finder-row-takes-you-to-its-control.browser.cjs`: it presses the measured row from the
+state it was measured in at 390x900 and 1280x800, then presses every deep feature row at both viewports, and requires the
+named control to be in view afterwards, naming the row and the measured position when it is not. Failing first on the
+unpatched tree: "the row that names the Volume full button takes you to it at 390x900 (its top measured -3770 of 900)".
+With the fix: 13 rows across two viewports, every named control in view.

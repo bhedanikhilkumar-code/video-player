@@ -3076,7 +3076,38 @@
     }
     if (!/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName) && !el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
     try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
-  }
+  
+      // Round 9804 (worker 5): a finder row must take you to the control it names, and it did not. Measured at
+      // 390x900 from the top of the page: pressing "Volume full button" (feat:#lpVol100Btn) left the control 4,482px
+      // above the viewport. The cause is the layout, not the scroll: the pick makes #lp grow by 12,267px and #study261
+      // collapse by 4,984px, and the page is still moving at 2.5s - so the smooth scroll the jump starts is chasing a
+      // target that is moving under it. Correcting the scroll while it runs loses to the animation; correcting once
+      // after it stops still leaves the control off screen. This waits until the page has stopped moving - the scroll
+      // and the document height both unchanged for 300ms - and only then scrolls to the control, once, centred, so the
+      // answer does not depend on where its top edge happens to land.
+      (function (sel9804) {
+        var mine9804 = false;
+        ["wheel", "touchstart", "keydown"].forEach(function (t9804) {
+          window.addEventListener(t9804, function () { mine9804 = true; }, { once: true, passive: true });
+        });
+        function arrived9804(el) {
+          var r = el.getBoundingClientRect();
+          return (r.top >= -2 && r.top <= window.innerHeight - 40) || (r.height > window.innerHeight && r.top < 0 && r.bottom > 40);
+        }
+        var lastY = -1, lastH = -1, quiet = 0, ticks = 0;
+        (function wait9804() {
+          if (mine9804 || ticks++ > 40) return;
+          var y = window.scrollY, h = document.documentElement.scrollHeight;
+          if (Math.abs(y - lastY) < 1 && Math.abs(h - lastH) < 1) quiet += 1; else quiet = 0;
+          lastY = y; lastH = h;
+          if (quiet < 3) { setTimeout(wait9804, 100); return; }
+          var el = null;
+          try { el = document.querySelector(sel9804); } catch (e) { return; }
+          if (!el || arrived9804(el)) return;
+          try { el.scrollIntoView({ block: "center", behavior: "auto" }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+        })();
+      })(sel);
+}
   function targetOf9103(it) {
     if (!it || !it.key) return null;
     if (it.key.indexOf("feat:") === 0) return it.key.slice(5);
