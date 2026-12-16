@@ -544,7 +544,11 @@ def main():
     bundle = needs_prep(args.files)
     if bundle and not args.prep and not args.no_prep:
         stop(2, 'a bundle round must pass --prep <command> so this script can re-apply it onto a moved base, or '
-                '--no-prep to say you will re-apply by hand. This landing touches %s. Nothing was committed.'
+                '--no-prep to say you will re-apply by hand. This landing touches %s. Nothing was committed.\n'
+                'Which one: --prep when the round\'s edit has to be prepared against the fresh tip before the test can '
+                'run. --no-prep only when the landing path re-applies the edit from scratch onto the tip in the same '
+                'run, so nothing can be stale. A stored patch applied to whatever bundle it finds is neither - that is '
+                'the case the gate catches, and it is why the file has to say which it is.'
              % ', '.join(bundle[:3]))
 
     root = os.path.abspath(args.repo_dir)
@@ -826,35 +830,50 @@ def main():
         # Only a conflict re-applies the round. A wait either merged it or stopped with the check named, and
         # falling into this block after a successful wait ran the prep with nothing to run.
         if verdict == 'retry':
-            main_now = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
-            print('land: the merge conflicted (%s); main is now %s, so the round is re-applied once with --prep'
-                  % (why, main_now[:8]))
-            prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=env)
-            if prep.returncode != 0:
-                stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
-                     % prep.returncode, (prep.stdout + prep.stderr).strip().splitlines()[-12:])
-            plan = parse_prep_output(prep.stdout)
-            if not plan['base'] or not plan['files']:
-                stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs, so '
-                        'the round was not re-applied. It printed:', prep.stdout.strip().splitlines()[-8:])
-            if plan['base'] != main_now:
-                stop(5, 'the --prep command re-applied onto %s but main is %s, so a retry would carry the same conflict. '
-                        'Nothing else was attempted.' % (plan['base'], main_now))
-            files2 = plan['files']
-            delete2 = plan['delete'] if plan['delete'] is not None else args.delete
-            patches2 = plan['patch'] if plan['patch'] is not None else args.patch
-            preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers)
-            # Round 8487: the gate and the round's tests are NOT re-run here. They ran on this exact content minutes
-            # ago; re-running them takes longer than the gap between two merges on a busy tree, which is what made a
-            # bundle round unlandable at one merge every ten seconds - the re-applied commit was stale before it merged.
-            # The gate already passed on these bytes; what changed is the base they sit on.
-            print('land: re-applied onto %s and committing at once. The gate and %d test file(s) ran on the pre-move '
-                  'tree; they were not re-run here, because re-running them is what lost the race.' % (plan['base'][:8], len(args.test)))
-            sha, pr, title = push_and_merge(plan['base'], files2, delete2, patches2)
-            try:
-                merge = merge_once(pr, title)
-                verify_merged(root, merge['sha'], args.test, env)
-            except urllib.error.HTTPError as e2:
+            # Round 8496: two attempts, not one. A re-apply that commits at once can still lose the merge to the next
+            # lane's landing. The window is small, but sixteen lanes land through it and worker 3 lost the same round
+            # twice with an edit that applied cleanly both times. So the prep runs again against the newer tip and the
+            # landing is retried once; only if that also loses is the pull request closed. One extra attempt is the
+            # bound because each attempt costs a prep, a commit and a merge against a tree that moves every ten to
+            # thirty seconds - more than one more is a lane spinning, not a lane landing.
+            last = None
+            for attempt in (1, 2):
+                main_now = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
+                print('land: the merge conflicted (%s); main is now %s, so the round is re-applied with --prep '
+                      '(attempt %d of 2)' % (why, main_now[:8], attempt))
+                prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=env)
+                if prep.returncode != 0:
+                    stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
+                         % prep.returncode, (prep.stdout + prep.stderr).strip().splitlines()[-12:])
+                plan = parse_prep_output(prep.stdout)
+                if not plan['base'] or not plan['files']:
+                    stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs, so '
+                            'the round was not re-applied. It printed:', prep.stdout.strip().splitlines()[-8:])
+                if plan['base'] != main_now:
+                    stop(5, 'the --prep command re-applied onto %s but main is %s, so a retry would carry the same conflict. '
+                            'Nothing else was attempted.' % (plan['base'], main_now))
+                files2 = plan['files']
+                delete2 = plan['delete'] if plan['delete'] is not None else args.delete
+                patches2 = plan['patch'] if plan['patch'] is not None else args.patch
+                preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers)
+                # Round 8487: the gate and the round's tests are NOT re-run here. They ran on this exact content minutes
+                # ago; re-running them takes longer than the gap between two merges on a busy tree, which is what made a
+                # bundle round unlandable at one merge every ten seconds - the re-applied commit was stale before it
+                # merged. The gate already passed on these bytes; what changed is the base they sit on.
+                print('land: re-applied onto %s and committing at once. The gate and %d test file(s) ran on the pre-move '
+                      'tree; they were not re-run here, because re-running them is what lost the race.'
+                      % (plan['base'][:8], len(args.test)))
+                sha, pr, title = push_and_merge(plan['base'], files2, delete2, patches2)
+                try:
+                    merge = merge_once(pr, title)
+                    verify_merged(root, merge['sha'], args.test, env)
+                    break
+                except urllib.error.HTTPError as e2:
+                    last = (e2, pr, main_now)
+                    print('land: attempt %d of 2 lost the merge too (http %s), main is %s'
+                          % (attempt, e2.code, main_now[:8]))
+            else:
+                e2, pr, main_now = last
                 try:
                     state2 = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
                 except Exception:
@@ -864,8 +883,9 @@ def main():
                 else:
                     print('land: PR #%s is not conflicted, so it is left open - finish it with: python3 scripts/land.py '
                           '--resume %s' % (pr['number'], pr['number']))
-                stop(5, 'the re-applied landing was refused too (http %s), so this stops after one retry. PR #%s and branch '
-                        '%s are left in place; main is %s.' % (e2.code, pr['number'], args.branch, main_now[:8]))
+                stop(5, 'the re-applied landing was refused on both attempts (http %s), so this stops rather than '
+                        'spinning. PR #%s and branch %s are left in place; main is %s.'
+                     % (e2.code, pr['number'], args.branch, main_now[:8]))
 
     # 4. The proof.
     mc = api('GET', '/repos/%s/commits/%s' % (REPO, merge['sha']), tok=tok)
