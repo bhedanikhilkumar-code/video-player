@@ -90,6 +90,26 @@ try {
 assert.match(warned, /carries an attachment hash suffix/, 'the suffixed path is named: ' + warned.slice(0, 300));
 assert.match(warned, /round9999-probe\.browser\.cjs/, 'and the canonical name is given: ' + warned.slice(0, 300));
 console.log('round8476: an attachment hash suffix is named with the name to use instead');
+// The wait is its own short call now: a landing that hits a running check names the PR and the resume command instead of
+// holding the caller open for a gate, a test, a commit and up to a minute of polling - which is what died at the wall.
+let noArgs = '';
+try {
+  execFileSync('python3', ['scripts/land.py', '--branch', 'probe'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+} catch (e) {
+  noArgs = String(e.stdout || '') + String(e.stderr || '');
+}
+assert.match(noArgs, /--base is required unless --resume names a pull request/,
+  'a fresh landing still needs its base: ' + noArgs.slice(-300));
+assert.match(source, /def resume\(pr_number\)/, 'the resume path exists');
+assert.ok(source.indexOf('--resume %s') > 0, 'and the landing prints the command to finish a waiting merge');
+
+// A bundle relinked under a landing shows up as a dirty pull request; the sentence names what moved.
+assert.match(call('land.stale_bundle(["app-1.aaaa111111.js", "index.html"], "app-1.bbbb222222.js")'),
+  /relinked app-1 from app-1\.aaaa111111\.js to app-1\.bbbb222222\.js/, 'the moved bundle is named');
+assert.equal(call('land.stale_bundle(["app-1.aaaa111111.js"], "app-1.aaaa111111.js")'), '',
+  'and nothing is said when the bundle did not move');
+console.log('round8476: the wait is a separate call and a moved bundle is named');
+
 
 
 
