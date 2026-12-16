@@ -465,3 +465,22 @@ was reverted byte-identically.
 Still to come in this seam, from the inventory: `vp-tags.v1` (5 readers), `vp-library.v1` (5 readers, validated only on
 import), `vp-dl-hist` (4 readers), and the stores whose keys reach localStorage through a helper rather than a literal -
 those need a different search and are not counted yet.
+
+## Round 10051 - the tag breakdown lists the tags the app keeps (vp-tags.v1)
+
+Second store in this seam, and the first with a cleaner of its own: `__vpCleanTags472` keeps an eleven-character video id, up
+to eight tags, each a string cut to twenty characters, and the tag editor, the backup restore and the search all go through
+it. The tag breakdown card on the stats panel did not - it parsed the store itself. Measured on the base with nine tags on one
+watched video, the card listed all nine, including "nine", which the editor does not keep.
+
+The card reads the store through the store's own cleaner now, so the card and the editor answer the same.
+
+Test: `tests/round10051-the-tag-breakdown-lists-the-tags-the-app-keeps.browser.cjs` seeds one watched video with nine tags,
+opens the breakdown and reads its rows: the ninth tag is not listed and the eight the editor keeps are. Red on the base at
+"the ninth tag is not one the app keeps, so the card does not list it"; green with the fix; with the cleaner bypassed the
+test is red again, and it was reverted byte-identically.
+
+Inventory rule for this seam: reader counts are lower bounds, counted by literal key and by named constant, and a constant
+whose name means different stores in different scopes (HK is vp-dl-hist in one block, vp-lphist.v1 and vp-hot288.v1 in
+others) makes any count by name wrong in both directions. Resolve each constant to the key it holds in that scope before
+quoting a number.

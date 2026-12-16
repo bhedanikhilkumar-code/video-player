@@ -31850,7 +31850,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   });
   function tagRows3451() {
     var tmap = {}, rows = [];
-    try { var raw = JSON.parse(localStorage.getItem("vp-tags.v1") || "{}"); if (raw && typeof raw === "object" && !Array.isArray(raw)) tmap = raw; } catch (e) {}
+    // Round 10051: this card parsed the tags store itself while the editor, the restore and the search go through
+    // __vpCleanTags472 - so it could list a ninth tag, or a tag longer than the twenty characters the editor keeps, that the
+    // app does not have. It reads the store through the store's own cleaner, so the card and the editor answer the same.
+    try { var raw = JSON.parse(localStorage.getItem("vp-tags.v1") || "{}"); if (raw && typeof raw === "object" && !Array.isArray(raw)) tmap = (typeof window.__vpCleanTags472 === "function") ? window.__vpCleanTags472(raw) : raw; } catch (e) {}
     var byTag = {}, seen = {}, taggedSecs = 0;
     Object.keys((stats && stats.videos) || {}).forEach(function (id) {
       var sv = stats.videos[id] && stats.videos[id].secs, arr = tmap[id];
