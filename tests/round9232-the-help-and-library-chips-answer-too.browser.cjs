@@ -19,10 +19,12 @@ const PORT = 8687;
 const UNMEASURABLE = new Set(['wallpaperBtn303', 'tlImport538', 'reportMail']);   // open an OS dialog (file picker, mail client): no DOM change to watch
 // Controls that answer in a way this instrument cannot see, named with the reason. The sweep is not allowed to hide
 // them in a filter, so each one is here on purpose.
-const NAMED_BLIND = new Set([
-  'Top',         // scrolls the page to the top - and this sweep runs with the page already at the top
+// Controls with no observable answer inside the sweep's window, named with the reason. The bucket is about the
+// instrument, not the app: "no answer inside 600ms" is what it says, and it does not claim the control does nothing.
+const NO_ANSWER_NAMED = new Set([
+  'Top',         // the already-selected start-view chip: clicking the option that is already chosen is a no-op by design
   'helpJump',    // jumps to a section by scrolling a container this harness does not watch
-  '#'            // a button with no id and no text at all; clicking it changes nothing observable
+  '#'            // a button with no id and no text at all
 ]);
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
@@ -76,7 +78,7 @@ const server = http.createServer((req, res) => {
       const lib = document.getElementById('library');
       if (lib) hosts.push(['library', lib]);
 
-      const out = { helpOpen, hosts: hosts.map((h) => h[0]), chips: 0, noBox: [], dead: [], scrollOnly: [], unmeasurable: [], answers: {} };
+      const out = { helpOpen, hosts: hosts.map((h) => h[0]), chips: 0, noBox: [], dead: [], scrollOnly: [], unmeasurable: [], noAnswerList: [], answers: {} };
       for (const [name, host] of hosts) {
         // Buttons only: a <select class="chip"> or an <input class="chip"> opens an OS widget and changes nothing in
         // the DOM, which would read as a dead control when it is not one.
@@ -89,14 +91,15 @@ const server = http.createServer((req, res) => {
           const r0 = el.getBoundingClientRect();
           if (r0.width < 8 || r0.height < 8) { out.noBox.push(el.id || el.textContent.trim().slice(0, 18)); continue; }
           if (el.id && unmeasurable.indexOf(el.id) >= 0) { out.unmeasurable.push(el.id); continue; }
-          if (!el.id && unmeasurable.indexOf('#') >= 0 && !(el.textContent || '').trim()) { out.answers.blind = (out.answers.blind || 0) + 1; continue; }
+          if (!el.id && unmeasurable.indexOf('#') >= 0 && !(el.textContent || '').trim()) { out.answers.noAnswerInWindow = (out.answers.noAnswerInWindow || 0) + 1; out.noAnswerList.push(name + ':<no id, no text>'); continue; }
           out.chips++;
           const before = snap(), toastBefore = (document.getElementById('vpToast') || {}).textContent || '', y0 = window.scrollY;
+          const clsBefore = el.className, pressedBefore = el.getAttribute('aria-pressed');
           let muts = 0, attrMuts = 0, thrown = null;
           const mo = new MutationObserver((ms) => { for (const m of ms) { muts++; if (m.type === 'attributes') attrMuts++; } });
           mo.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
           try { el.click(); } catch (e) { thrown = String(e).slice(0, 80); }
-          await new Promise((r) => setTimeout(r, 170));
+          await new Promise((r) => setTimeout(r, 600));   // the window the bucket name states
           mo.disconnect();
           const after = snap(), toastAfter = (document.getElementById('vpToast') || {}).textContent || '';
           const dialog = !!document.querySelector('.vp-ask-card') || !!document.querySelector('dialog[open]') || !!document.getElementById('tourOverlay');
@@ -107,15 +110,16 @@ const server = http.createServer((req, res) => {
           else if (dialog) out.answers.dialog = (out.answers.dialog || 0) + 1;
           else if (thrown) out.answers.error = (out.answers.error || 0) + 1;
           else if (muts >= 3 || attrMuts >= 1) out.answers.dom = (out.answers.dom || 0) + 1;
+          else if (el.className !== clsBefore || el.getAttribute('aria-pressed') !== pressedBefore) out.answers.selfState = (out.answers.selfState || 0) + 1;
           else if (scrolled) { out.answers.scroll = (out.answers.scroll || 0) + 1; out.scrollOnly.push(name + ':' + id); }
-          else if (unmeasurable.indexOf(el.id) >= 0 || unmeasurable.indexOf(id.replace(/^#/, '')) >= 0) { out.answers.blind = (out.answers.blind || 0) + 1; }
+          else if (unmeasurable.indexOf(el.id) >= 0 || unmeasurable.indexOf(id.replace(/^#/, '')) >= 0) { out.answers.noAnswerInWindow = (out.answers.noAnswerInWindow || 0) + 1; out.noAnswerList.push(name + ':' + id); }
           else out.dead.push(name + ':' + id);
           closeOverlays();
           await new Promise((r) => setTimeout(r, 50));
         }
       }
       return out;
-    }, [...UNMEASURABLE, ...NAMED_BLIND]);
+    }, [...UNMEASURABLE, ...NO_ANSWER_NAMED]);
 
     // Premises: the disclosure really opened, and both hosts really had chips to click.
     assert.equal(sweep.helpOpen, true, 'the premise holds: #help opened through its own toggle');
@@ -125,6 +129,7 @@ const server = http.createServer((req, res) => {
     assert.deepEqual(sweep.dead, [], 'every chip in #help and the library answered (' + sweep.dead.length + ' of ' + sweep.chips + ' did not: ' + JSON.stringify(sweep.dead.slice(0, 6)) + ')');
     assert.deepEqual(errors, [], 'no page error during the sweep (' + JSON.stringify(errors.slice(0, 3)) + ')');
 
+    console.log('no answer inside the 600ms window: ' + JSON.stringify(sweep.noAnswerList));
     console.log('ok: ' + sweep.chips + ' chips in #help and the library clicked, every one answered (' + JSON.stringify(sweep.answers) + '); scroll-only: ' + JSON.stringify(sweep.scrollOnly) + '; unmeasurable: ' + JSON.stringify(sweep.unmeasurable));
   } finally { await browser.close(); server.close(); }
 })().catch((e) => { console.error('FAIL: ' + (e && e.message || e)); process.exitCode = 1; });

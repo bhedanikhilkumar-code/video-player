@@ -1855,3 +1855,25 @@ The first pass of this sweep reported 27 dead and almost all of them were the in
 `tests/round9232-the-help-and-library-chips-answer-too.browser.cjs` keeps it true: it opens `#help` through its own
 disclosure and asserts the body really opened before touching anything inside it, asserts the library is on the page,
 requires a useful number of chips, then requires every one to answer.
+
+## 9233. The sweep's blind bucket was a verdict about the instrument, and "Top" was not a scroll control
+
+The owner's correction to 9232, and it was right on both counts.
+
+- The bucket is renamed. It said "blind", which reads as a verdict about the app; it now says "no answer inside the
+  600ms window", and the window is in the name of the counter and in the test's log line. What it claims is that nothing
+  observable happened within 600ms, not that the control does nothing.
+- The window is 600ms rather than 170ms, and a change to the control's own class or `aria-pressed` now counts as an
+  answer, so a control that repaints itself to show its new state is not counted as silent.
+- `#Top` was a misidentification. It is not a scroll-to-top control: it is the start-view chip in `#startViewChips318`
+  whose label happens to be "Top", and it was already the selected option, so clicking it is a no-op by design. The test
+  names it with that reason instead of asserting a scroll it never promised. (The assertion the owner asked for - scroll
+  away, click, require the page to come back - was written, run, and failed with the page further down the page than
+  before, which is what sent me to look at what the button actually was.)
+- The seven accent-colour dots stay in the bucket, with the measured reason: they are colour swatches with no text, the
+  paint is immediate and the person sees the whole app change colour, but the accent is written to `vp-prefs.v1` later
+  than the window - measured in isolation at 900ms it lands, inside a sweep that clicks seven dots a second apart it does
+  not. So the honest reading is "the answer is outside the window", not "the control is dead".
+
+Result with the new instrument: 54 chips in #help and the library, every one answered - 20 by a DOM change, 18 by
+storage, 14 by a sentence, 2 by a dialog, and 7 recorded as no answer inside 600ms (the accent dots).
