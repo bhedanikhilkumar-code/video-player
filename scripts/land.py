@@ -387,32 +387,43 @@ def main():
     # naming the missing module. So the directory is resolved here, exported, and named; when there is none the landing
     # stops with one line rather than a stack from a subprocess.
     env = dict(os.environ)
-    if with_load or args.test:
-        want = [os.path.join(root, 'node_modules')]
-        if os.environ.get('VP_NODE_PATH'):
-            want.insert(0, os.environ['VP_NODE_PATH'])
-        for extra in (os.path.expanduser('~/node_modules'), '/tmp/pw/node_modules', '/downloads/pw/node_modules'):
-            want.append(extra)
-        # Worker 4's box keeps playwright at /tmp/deps4/node_modules and its landing aborted until it set VP_NODE_PATH.
-        # A lane should not have to know where its own box put the module, so any /tmp/<dir>/node_modules is searched
-        # too - after the fixed places, so a stale copy elsewhere cannot win over the ones named above.
-        want += sorted(glob.glob('/tmp/*/node_modules'))
-        want += [d for d in os.environ.get('NODE_PATH', '').split(':') if d]
-        found = None
+    want = [os.path.join(root, 'node_modules')]
+    if os.environ.get('VP_NODE_PATH'):
+        want.insert(0, os.environ['VP_NODE_PATH'])
+    for extra in (os.path.expanduser('~/node_modules'), '/tmp/pw/node_modules', '/downloads/pw/node_modules'):
+        want.append(extra)
+    # Worker 4's box keeps playwright at /tmp/deps4/node_modules and its landing aborted until it set VP_NODE_PATH.
+    # A lane should not have to know where its own box put the module, so any /tmp/<dir>/node_modules is searched
+    # too - after the fixed places, so a stale copy elsewhere cannot win over the ones named above.
+    want += sorted(glob.glob('/tmp/*/node_modules'))
+    want += [d for d in os.environ.get('NODE_PATH', '').split(':') if d]
+
+    def module_dir(name):
         for cand in want:
-            if not os.path.isdir(os.path.join(cand, 'playwright')):
+            if not os.path.isdir(os.path.join(cand, name)):
                 continue
-            probe = subprocess.run(['node', '-e', "require.resolve('playwright')"], cwd=root,
+            probe = subprocess.run(['node', '-e', "require.resolve('%s')" % name], cwd=root,
                                    capture_output=True, text=True, env=dict(env, NODE_PATH=cand))
             if probe.returncode == 0:
-                found = cand
-                break
-        if not found:
+                return cand
+        return None
+
+    # The gate's static checks strip every inline script and need acorn for it, and a docs-only landing installs no
+    # devDependencies - so a note failed with "the stripper needs the acorn parser" while a bundle landing passed, and
+    # the only way through was to set VP_NODE_PATH by hand. Resolve it whenever it exists, not only when playwright is
+    # about to run.
+    acorn = module_dir('acorn')
+    if acorn and os.path.realpath(acorn) != os.path.realpath(os.path.join(root, 'node_modules')):
+        env['NODE_PATH'] = acorn
+        print('land: NODE_PATH=%s (the static checks need acorn, and the repo has no devDependencies installed)' % acorn)
+    if with_load or args.test:
+        pw = module_dir('playwright')
+        if not pw:
             stop(2, 'playwright is not loadable, so the page-load guard and the --test files cannot run. Looked in: '
                     '%s. Set VP_NODE_PATH to a node_modules directory that contains it.' % ', '.join(dict.fromkeys(want)))
-        if os.path.realpath(found) != os.path.realpath(os.path.join(root, 'node_modules')):
-            env['NODE_PATH'] = found
-            print('land: NODE_PATH=%s (playwright is not in the repo; found there)' % found)
+        if os.path.realpath(pw) != os.path.realpath(os.path.join(root, 'node_modules')):
+            env['NODE_PATH'] = ':'.join(dict.fromkeys([pw] + ([acorn] if acorn and acorn != pw else [])))
+            print('land: NODE_PATH=%s (playwright is not in the repo; found there)' % env['NODE_PATH'])
 
     # 1. The gate. Its verdict is the condition for everything after it.
     print('land: running the pre-push gate against ' + args.base)
