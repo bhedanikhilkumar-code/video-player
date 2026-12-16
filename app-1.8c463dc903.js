@@ -25911,9 +25911,21 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           add9458.click();
           fromFile9464 = false;
           var grew9458 = lib.queue.length - before9458, boxLeft9458 = box.value.trim();
-          var leftN9458 = boxLeft9458 ? boxLeft9458.split("\n").filter(function (l) { return l.trim(); }).length : 0;
-          if (grew9458 || leftN9458) msg.textContent = T(grew9458 === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", grew9458)
+          /* Round 10071: this counted every line left in the box, so a file's own title line was reported as a link
+             kept behind ("2 links kept in the box" for one link and its title). It counts the lines the add button
+             would take as a link, the same two shapes it reads. */
+          var leftN9458 = boxLeft9458 ? boxLeft9458.split(/\r?\n/).filter(function (l) {
+            l = l.trim();
+            return /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com)\//i.test(l) || /^[A-Za-z0-9_-]{11}$/.test(l);
+          }).length : 0;
+          /* Round 10071: this line was written whenever the box held anything, so a file whose only link was already
+             queued read "Added 0 to the queue. 2 links kept in the box - make room in the queue and add again." Nothing
+             was added, the "2 links" were a title line and its link, and the queue was nowhere near full. It gives a
+             count only when something landed, leaves the add button's own line alone when rows really did stay behind
+             because the queue is full (that line names the reason), and otherwise says the state it is in. */
+          if (grew9458) msg.textContent = T(grew9458 === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", grew9458)
             + (leftN9458 ? " " + T(leftN9458 === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", leftN9458) : "");
+          else if (!leftN9458) msg.textContent = T("Nothing was added.");
         };
         r.readAsText(f);
       });
