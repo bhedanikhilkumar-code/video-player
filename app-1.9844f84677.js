@@ -387,6 +387,8 @@
    "1 was already in the queue, skipped": ["1 पहले से कतार में था, छोड़ दिया", "1 પહેલેથી કતારમાં હતો, છોડ્યો"],
     "1 earlier update skipped": ["1 पहले का अपडेट छूट गया", "1 પહેલાનો અપડેટ છૂટી ગયો"],
     "earlier updates skipped": ["पहले के अपडेट छूट गए", "પહેલાના અપડેટ છૂટી ગયા"],
+    "Picture in picture needs a picture - this file is audio only.": ["पिक्चर इन पिक्चर के लिए तस्वीर चाहिए - यह फ़ाइल सिर्फ़ ऑडियो है.", "પિક્ચર ઇન પિક્ચર માટે ચિત્ર જોઈએ - આ ફાઇલ ફક્ત ઓડિયો છે."],
+    "This browser does not offer picture in picture.": ["यह ब्राउज़र पिक्चर इन पिक्चर नहीं देता.", "આ બ્રાઉઝર પિક્ચર ઇન પિક્ચર આપતું નથી."],
    "were already in the queue, skipped": ["पहले से कतार में थे, छोड़ दिए", "પહેલેથી કતારમાં હતા, છોડ્યા"],
    "This one shows up only when it can be used.": ["यह तभी दिखता है जब इसे इस्तेमाल किया जा सकता है.", "આ ત્યારે જ દેખાય જ્યારે તે વપરાઈ શકે."],
    // Round 9659 (w2): the count lines - "Average watch per play", "Watch later done-by clock", the queue's total
