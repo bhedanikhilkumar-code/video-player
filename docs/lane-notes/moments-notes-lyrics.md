@@ -515,3 +515,40 @@ byte-identically - the finish-rate reader bypassing the cleaner, and the cleaner
 
 Store kinds so far, for the next lane: vp-rate.v1 has no cleaner (one-round predicate fix, 10050); vp-tags.v1 has a cleaner
 with one bypassing card (one-round, 10051); vp-library.v1 had none and thirteen readers (cleaner plus every reader, 10052).
+
+## Seam close - the stores, one at a time (10050-10052, closed by the inventory)
+
+The seam asked one question of every store the app keeps: who reads it, and does each reader go through a cleaning function
+or parse the raw file? Three stores needed work and four are clean. The parameter sweep at the end found no store hiding from
+the counts.
+
+| store | readers (lower bound) | kind | round |
+| --- | --- | --- | --- |
+| `vp-rate.v1` | 9 | no cleaner; one predicate took any positive number as a rating | 10050 |
+| `vp-tags.v1` | 5 | cleaner present; the tag breakdown card bypassed it | 10051 |
+| `vp-library.v1` | 13 | no cleaner; five lists, thirteen readers, one of them discarded the whole store unless `queue` was an array | 10052 |
+| `vp-dl-hist` | 10 | clean: `__dlHistClean` on every value reader; the writers read through it | inventory |
+| `vp-chans.v1` | 4 | clean: load validates name and url, caps at thirty | inventory |
+| `vp-playlists.v1` | 3 | clean: load validates name and items, counts an unreadable row in `badPl9419` | inventory |
+| `vp-chanmap.v1` | 2 | clean: load validates each value, the storage-event path re-cleans | inventory |
+
+What each kind of work cost: a store with a cleaner and one bypass is one round and a one-line call at the bypass. A store
+with no cleaner and one surface is one round and one predicate. A store with no cleaner and thirteen readers is a round that
+is a cleaner plus every reader moved onto it in the same commit - a cleaner nothing calls is a function, not a fix.
+
+The method, and where it is weak:
+
+- Reader counts are lower bounds, counted by literal key and by named constant. Keys that reach localStorage through a
+  function parameter are invisible to both counts; the sweep of those helpers found only `vp-rate.v1` and `vp-stats.v1`,
+  both already fixed, plus the backup machinery that reads raw on purpose.
+- A constant name is not a store. `HK` is `vp-dl-hist` in one scope and `vp-lphist.v1` and `vp-hot288.v1` in others, both
+  object-shaped where `vp-dl-hist` is array-shaped. A count by name reported two bypasses in a store that has none; acting on
+  it would have "fixed" two correct readers. Resolve every constant to the key it holds in that scope before quoting a number.
+- A cleaner reads and does not write. Normalise on read; let the next real save persist the clean shape. A cleaner that
+  writes on read lets a stale tab resurrect a store another tab just cleared.
+- Dropping an unreadable row needs no sentence when the row could not have been acted on (a row without an id cannot be
+  opened). It owes a sentence when the store itself is the wrong shape and nothing could be salvaged - the test is whether
+  dropping it changes anything the person could have done.
+
+For the next lane: pick a store from the table, check its kind first, and the round writes itself - one round for a bypass,
+one for a predicate, a cleaner plus every reader for a store with none.
