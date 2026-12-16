@@ -38,13 +38,21 @@ try {
   fs.copyFileSync(path.join(root, 'index.html'), path.join(tmp, 'index.html'));
   fs.copyFileSync(scan, path.join(tmp, 'scripts', 'check-silent-answer-lines.cjs'));
   fs.copyFileSync(path.join(root, 'tests', 'page-source.cjs'), path.join(tmp, 'tests', 'page-source.cjs'));
+  let skipped = '';
   for (const f of fs.readdirSync(root)) {
-    if (/^app-\d\.[0-9a-f]+\.js$/.test(f) && !/^app-1\./.test(f)) fs.copyFileSync(path.join(root, f), path.join(tmp, f));
+    if (!/^app-\d\.[0-9a-f]+\.js$/.test(f)) continue;
+    if (/^app-1\./.test(f)) { skipped = f; continue; }
+    fs.copyFileSync(path.join(root, f), path.join(tmp, f));
   }
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(tmp, 'node_modules'));
   const missing = run(path.join(tmp, 'scripts', 'check-silent-answer-lines.cjs'), tmp);
   assert.equal(missing.code, 2, 'a page whose own script could not be inlined is refused, not measured: ' + missing.out.slice(-400));
-  assert.match(missing.out, /could not inline it/, 'and it says which script it could not read');
+  // Round 10043: round 8552 taught tests/page-source.cjs to refuse a partial page itself and throw before the scan's own
+  // check can run, so which of the two refuses first is not what this test is for. What has to hold is that the run
+  // exits 2 and names the bundle it could not read - either message is a correct refusal, and the file name is the part
+  // a person needs to act on.
+  assert.match(missing.out, /could not inline it|not in this tree/, 'the run refuses and says why: ' + missing.out.slice(0, 300));
+  assert.ok(skipped && missing.out.includes(skipped), 'and names the bundle it could not read (' + skipped + '): ' + missing.out.slice(0, 300));
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
