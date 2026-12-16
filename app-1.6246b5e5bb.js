@@ -44,7 +44,7 @@
       var say = window.toastFail9064 || window.toast;
       if (typeof say !== "function") return;
       var label = String(key).replace(/^vp-/, "").replace(/\.v1$/, "").replace(/-/g, " ");
-      var msg = T("Your saved {what} could not be read and was reset.").replace("{what}", label);
+      var msg = T("Could not read your saved {what}. Starting fresh.").replace("{what}", label);
       // Round 9411: "It was too large to keep a copy of." was said whenever the copy was missing, and a copy the device
       // refused for want of room is not too large - a seven-byte value reported itself as too large. Measured with the
       // copy write made to throw: vp-corrupt-vp-lp-pos.v1 absent, and the note still blamed the size. One true sentence
@@ -68,12 +68,12 @@
         var ordered9388 = corrupt9388.slice().sort(function (a, b) { return a.copied === b.copied ? 0 : (a.copied ? 1 : -1); });
         var first = ordered9388[0], label = first.k.replace(/^vp-/, "").replace(/\.v1$/, "").replace(/-/g, " ");
         var msg = corrupt9388.length === 1
-          ? T("Your saved {what} could not be read and was reset.").replace("{what}", label)
+          ? T("Could not read your saved {what}. Starting fresh.").replace("{what}", label)
           // Round 9400: one other store read "along with 1 other stores". The app already carries this counted pair as two
           // keys ("1 video" / "{n} videos"), so the singular is its own row and the numeral is written as a digit.
           : (corrupt9388.length === 2
-            ? T("Your saved {what} could not be read and was reset, along with 1 other store.").replace("{what}", label)
-            : T("Your saved {what} could not be read and was reset, along with {n} other stores.").replace("{what}", label).replace("{n}", String(corrupt9388.length - 1)));
+            ? T("Could not read your saved {what}. Starting fresh, along with 1 other store.").replace("{what}", label)
+            : T("Could not read your saved {what}. Starting fresh, along with {n} other stores.").replace("{what}", label).replace("{n}", String(corrupt9388.length - 1)));
         if (first.copied) msg += " " + T("A copy was kept.");
         else msg += " " + T("No copy could be kept.");
         say(msg, 7000);
@@ -2402,9 +2402,9 @@
   // solid without the shine. Works on YouTube videos, translated in Hindi and
   // Gujarati, listed in the feature finder and the What's new card.
   Object.assign(TR_MSG, {
-    "Your saved {what} could not be read and was reset.": ["आपका सहेजा {what} पढ़ा नहीं जा सका और रीसेट कर दिया गया।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં અને રીસેટ કરવામાં આવ્યું."],
-    "Your saved {what} could not be read and was reset, along with {n} other stores.": ["आपका सहेजा {what} पढ़ा नहीं जा सका और {n} अन्य स्टोर के साथ रीसेट कर दिया गया।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં અને {n} અન્ય સ્ટોર સાથે રીસેટ કરવામાં આવ્યું."],
-    "Your saved {what} could not be read and was reset, along with 1 other store.": ["आपका सहेजा {what} पढ़ा नहीं जा सका और 1 अन्य स्टोर के साथ रीसेट कर दिया गया।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં અને 1 અન્ય સ્ટોર સાથે રીસેટ કરવામાં આવ્યું."],
+    "Could not read your saved {what}. Starting fresh.": ["आपका सहेजा {what} पढ़ा नहीं जा सका। नए सिरे से शुरू।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં. નવેસરથી શરૂ."],
+    "Could not read your saved {what}. Starting fresh, along with {n} other stores.": ["आपका सहेजा {what} पढ़ा नहीं जा सका। {n} अन्य स्टोर के साथ नए सिरे से शुरू।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં. {n} અન્ય સ્ટોર સાથે નવેસરથી શરૂ."],
+    "Could not read your saved {what}. Starting fresh, along with 1 other store.": ["आपका सहेजा {what} पढ़ा नहीं जा सका। 1 अन्य स्टोर के साथ नए सिरे से शुरू।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં. 1 અન્ય સ્ટોર સાથે નવેસરથી શરૂ."],
     "A copy was kept.": ["एक कॉपी रख ली गई है।", "એક કૉપી રાખવામાં આવી છે."],
     "No copy could be kept.": ["कोई कॉपी नहीं रखी जा सकी।", "કોઈ કૉપી રાખી શકાઈ નથી."],
     "It was too large to keep a copy of.": ["कॉपी रखने के लिए यह बहुत बड़ा था।", "કૉપી રાખવા માટે તે ઘણું મોટું હતું."],
