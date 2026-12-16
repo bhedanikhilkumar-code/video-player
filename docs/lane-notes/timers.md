@@ -68,6 +68,20 @@ playing while it is up, Keep watching closing it with the video still playing, t
 Pause for a break closing it with the file paused. Doubling the threshold to 30 minutes fails it ("the card is up by
 fifteen and a half minutes").
 
+## Round 9843: the auto sleep timer armed for YouTube and not for a device file
+
+The setting says "Arms the sleep timer by itself every night at the hour you pick, while a video is playing. Uses your
+last timer length." Measured on the tip with the hour set to the current one and a device file playing for a minute:
+nothing armed - no timer in the store, the card read "Off", no note, and the night was not marked as armed - because
+the gate read the YouTube player's own flags (`playing`, `curId`). The sleep timer it arms pauses a device file
+(round 300), so the thing being armed works on files; only the arming did not.
+
+The tick is a named function now (`window.__vpSleepArmTick318`, the way rounds 8820 and 9840 named theirs) so the hour
+it waits for can be driven instead of waited for, and a device file that is playing counts as a video playing. The
+guard drives three states: nothing playing arms nothing; a device file playing arms 15 minutes (the last length used)
+and says "Auto sleep timer set for tonight: 15 min"; a YouTube video playing still arms, so the fix does not trade one
+player for the other. Putting the YouTube-only gate back fails it with "a device file playing arms the timer".
+
 ## Round 9842: the snooze that expires while the app is closed
 
 Measured on the tip, with a store holding one expired snooze and one still in the future: at load the expired stamp is
