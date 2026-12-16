@@ -732,7 +732,7 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
 /* Floating player keeps the original iframe alive. Controls never cover video. */
 #playerSlot { position:relative; }
 #miniTools { display:none; padding:8px; background:var(--bg); gap:8px; justify-content:flex-end; }
-#playerDock.is-mini { position:fixed; inset:auto calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) auto; margin:0; padding:0; border:0; width:min(360px, calc(100vw - 32px)); z-index:80; border-radius:16px; background:var(--bg); box-shadow:0 8px 40px #0005; overflow:hidden; }
+#playerDock.is-mini { position:fixed; inset:auto calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) auto; margin:0; padding:0; border:0; width:min(360px, calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))); z-index:80; border-radius:16px; background:var(--bg); box-shadow:0 8px 40px #0005; overflow:hidden; }
 #playerDock.is-mini #frameBox { margin:0; border-radius:0; min-height:200px; }
 /* Round 7636 (vp-dock-tap-7636): a tap on the docked preview grows the player back. The preview is a
    YouTube iframe, and a tap inside a cross-origin frame never reaches this document, so the round-7557
@@ -745,7 +745,7 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
 #playerDock.is-mini #miniTap7636{display:block}
 html.car-video432 #playerDock.is-mini #miniTap7636,html.switch-open431 #playerDock.is-mini #miniTap7636,html.dwell-open432 #playerDock.is-mini #miniTap7636{display:none}
 #playerDock.is-mini #miniTools { display:flex; }
-@media(max-width:480px) { #playerDock.is-mini { right:calc(8px + env(safe-area-inset-right,0px)); bottom:calc(8px + env(safe-area-inset-bottom,0px)); width:min(320px,calc(100vw - 16px)); } }
+@media(max-width:480px) { #playerDock.is-mini { right:calc(8px + env(safe-area-inset-right,0px)); bottom:calc(8px + env(safe-area-inset-bottom,0px)); width:min(320px,calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))); } }
 /* Round 3344: on a phone held sideways the mini player is taller than the screen, so its
    top edge - the top of the video - sat above the top of the display. On a short screen the
    frame shrinks instead, so the whole mini player stays on screen. */
@@ -2727,6 +2727,7 @@ html.high-contrast #prName262,html.high-contrast #smName262,html.high-contrast #
    overflow, so a window with room looks exactly as it did and a short one scrolls its controls instead of losing them. */
 #playerDock.is-mini { max-height: calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)); display: flex; flex-direction: column; }
 #playerDock.is-mini #frameBox { flex: 0 0 auto; }
+/* Round 10030 (worker 8): the dock's width subtracted nothing for the side safe-area insets - min(520px, calc(100vw - 32px)) against a right offset that did include env() - so on a notched phone held sideways the card hung 12px past the left edge: measured at 568x320 with insets of 44/44, left gap -12 and right gap 60, with the video preview running off the screen. The three width calcs now subtract both side insets. */
 #playerDock.is-mini #miniTools { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 </style>
 <style id="r9296-mini-landscape">
@@ -2738,7 +2739,7 @@ html.high-contrast #prName262,html.high-contrast #smName262,html.high-contrast #
    and the time readout take a right-hand column beside it. The card is about half the height, it uses the width it has
    instead of standing as a 360px strip with 208px of empty screen beside it, and the video is not cut to buy the room. */
 @media (max-height:520px) and (min-width:481px){
-  #playerDock.is-mini { display:grid; grid-template-columns:minmax(0,1fr) 200px; grid-template-rows:auto auto auto; align-content:start; width:min(520px,calc(100vw - 32px)); }
+  #playerDock.is-mini { display:grid; grid-template-columns:minmax(0,1fr) 200px; grid-template-rows:auto auto auto; align-content:start; width:min(520px,calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))); }
   #playerDock.is-mini #frameBox { grid-column:1; grid-row:1 / span 3; height:150px; min-height:0; }
   /* The name row is 26px at 16 and 44 at 32, which is the whole difference between the card fitting under 60% of a
      320-tall screen and not; the name is on the page and the dock's own "Back to player" chip keeps the route back. */
