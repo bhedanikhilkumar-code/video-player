@@ -421,6 +421,7 @@
    "Playlist list copied": ["प्लेलिस्ट की लिस्ट कॉपी हुई", "પ્લેલિસ્ટની યાદી કોપી થઈ"],
    "No videos in this playlist yet.": ["इस प्लेलिस्ट में अभी कोई वीडियो नहीं है.", "આ પ્લેલિસ્ટમાં હજી કોઈ વીડિયો નથી."],
    "That file is too big. Use a text file under 200 KB.": ["फ़ाइल बहुत बड़ी है। 200 KB से छोटी टेक्स्ट फ़ाइल चुनें।", "ફાઇલ ઘણી મોટી છે. 200 KB થી નાની ટેક્સ્ટ ફાઇલ પસંદ કરો."],
+   "{n} of {m} videos - your search and filters narrow the file.": ["{m} में से {n} वीडियो - आपकी खोज और फ़िल्टर फ़ाइल को छोटा करते हैं.", "{m} માંથી {n} વિડિયો - તમારી શોધ અને ફિલ્ટર ફાઇલને નાની કરે છે."],
    "Watch later saved as a text file": ["बाद में देखें लिस्ट टेक्स्ट फ़ाइल में सेव हुई", "પછી જોવાની યાદી ટેક્સ્ટ ફાઇલમાં સચવાઈ"],
    "Notes saved as a text file": ["नोट्स टेक्स्ट फ़ाइल में सेव हुए", "નોંધો ટેક્સ્ટ ફાઇલમાં સચવાઈ"],
    "No notes saved yet.": ["अभी कोई नोट सेव नहीं है।", "હજી કોઈ નોંધ સચવાઈ નથી."],
@@ -4408,7 +4409,7 @@
     try {
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-watch-later.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      toast(T("Watch later saved as a text file"));
+      toast(T("Watch later saved as a text file") + (lib.later.length > lv7366.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", lv7366.length).replace("{m}", lib.later.length) : ""));
     } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
   });
   if (laterBtn) laterBtn.addEventListener("click", function () {
@@ -55097,13 +55098,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         return "#EXTINF:-1," + String(x.title || x.id).replace(/[\r\n,]+/g, " ").trim() + "\nhttps://www.youtube.com/watch?v=" + x.id;
       }).join("\n") + "\n";
     }
-    function saveM3u330(items, file, okMsg, emptyMsg) {
+    function saveM3u330(items, file, okMsg, emptyMsg, total) {
       if (!items.length) { showLibErr(T(emptyMsg)); return; }
       try {
         var blob = new Blob([m3uOf330(items)], { type: "audio/x-mpegurl" }), a = document.createElement("a");
         a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        toast(T(okMsg));
+        /* Round 9455: the file holds the card's view, so a search or a filter leaves rows out of it - and the toast
+           said the list was saved. It names the count when the file is narrower than the list. */
+        toast(T(okMsg) + (typeof total === "number" && total > items.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", items.length).replace("{m}", total) : ""));
       } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
     }
     function addM3uBtn330(afterId, id, fn) {
@@ -55119,7 +55122,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // list ("No favourites yet") even when the list was full and a filter hid every row. The reason is chosen now.
     function m3uEmpty7372(storeLen, listMsg) { return storeLen ? "The filters hide every video - nothing to save." : listMsg; }
     var bFav330 = addM3uBtn330("favTxtBtn", "favM3uBtn330", function () { saveM3u330(favView(), "video-player-favourites.m3u", "Favourites saved as an .m3u file.", m3uEmpty7372(lib.favs.length, "No favourites yet. Load a video and tap Add to favourites.")); });
-    var bLat330 = addM3uBtn330("laterTxtBtn", "laterM3uBtn330", function () { saveM3u330(laterView(), "video-player-watch-later.m3u", "Watch later saved as an .m3u file.", m3uEmpty7372(lib.later.length, "Nothing saved for later yet. Load a video and tap Watch later.")); });
+    var bLat330 = addM3uBtn330("laterTxtBtn", "laterM3uBtn330", function () { saveM3u330(laterView(), "video-player-watch-later.m3u", "Watch later saved as an .m3u file.", m3uEmpty7372(lib.later.length, "Nothing saved for later yet. Load a video and tap Watch later."), lib.later.length); });
     var bHist330 = addM3uBtn330("histTxtBtn", "histM3uBtn330", function () { saveM3u330(histView(), "video-player-recently-watched.m3u", "Recently watched saved as an .m3u file.", m3uEmpty7372(lib.hist.length, "Videos you play will show up here.")); });
     function paintM3u330() {
       [bFav330, bLat330, bHist330].forEach(function (b) { if (b) b.textContent = T("Save as .m3u"); });
