@@ -267,3 +267,18 @@ exits, and the guard now asserts one lock per entry on both routes: one, then tw
 The shape is general: a rule widened to a broader event keeps running wherever it used to run unless that listener is
 removed in the same commit. A duplicate is invisible in a screenshot, in a click, and in any reading that asks "did it
 happen" rather than "how many times did it happen". When a rule is widened, count the calls in the same round.
+
+## 22. A routed request never reaches the service worker
+
+Round 9951 measured the library-pictures card end to end: four pictures saved into `vp-thumbs-v1`, and the favourites
+row still drawing one with the picture host answering 404. The first two runs said the row showed the app's 320-wide
+fallback, which reads exactly like a broken promise. It was the instrument. With `context.route()` active, Chromium
+serves the intercepted request itself and the service worker never sees it, so a saved copy can never be read back:
+the cache held all four pictures, the page could `cache.match` each of them by the very URL the row asked for, and the
+request still went to the route's 404 instead of to the worker.
+
+The shape is general: any interception layer - a page route, a proxy, a stub - sits in front of the worker, and a green
+that depends on the worker has to be taken with the interception off. Make the host real instead: a local https server
+answering on the `Host` header, `--host-resolver-rules=MAP i.ytimg.com:443 127.0.0.1:<port>` to reach it, and that
+host in the certificate's SAN. The row then renders at the size the test served (333 wide here) rather than at the
+fallback's 320, which is what makes the width an instrument rather than a decoration.
