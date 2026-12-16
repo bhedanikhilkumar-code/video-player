@@ -28,7 +28,7 @@
 # a language switch slower than that is its own question, and the test should fail loudly there rather
 # than be handed a longer ceiling to hide in.
 #
-# Seven rules, and nothing else:
+# Eight rules, and nothing else:
 #   1. base      origin/main must still be the commit the patch was applied on. A patch applied to an
 #                older tree and pushed against a newer main is how a lane silently reverts someone else.
 #                A short sha of that commit is accepted, as long as it is at least 7 characters: comparing
@@ -85,6 +85,14 @@
 #                commit exists (git var honours GIT_AUTHOR_EMAIL, GIT_COMMITTER_EMAIL and the config), so the gate
 #                reads it and refuses with both values named, and it reads any commit already ahead of the base too.
 #                GitHub's own merge commits are the one exemption, because that identity is not the lane's to choose.
+#
+#   8. relinked  an app bundle's name carries the first ten hex of the sha1 of its own content, and index.html names
+#                it. The worker serves app-*.js cache-first under the name in the URL, so a bundle edited without a
+#                rename keeps its old name and a returning visitor keeps the older bytes the name was cached with:
+#                the fix ships and never reaches them. Worker 14 relinked its own landing and nothing stopped the next
+#                lane from undoing it, so scripts/check-bundles.sh reads every bundle in the tree and every name the
+#                page points at, and refuses a stale name, a page line that was not updated, a name with no file
+#                behind it, and a bundle the page never loads. No browser, no dependencies.
 #
 # It prints the changed set file by file with its added and removed counts, and says plainly when
 # index.html is not in that set. A round that claims an app fix while changing only a test file shows up
@@ -223,6 +231,24 @@ if [ "$ALLN" -ne "$KEEPN" ]; then
   say "ignored $((ALLN - KEEPN)) path(s) under node_modules"
 fi
 [ -s "$TMPD/changed" ] || no "nothing changed against origin/main in the working tree or this branch"
+# 8. relinked  every app bundle is named by the hash of its own content and pointed at by index.html. The worker serves
+# app-*.js cache-first under the name in the URL, so an edit without a rename keeps the old name and a returning visitor
+# keeps the older bytes: the fix ships and never reaches them. The check itself is scripts/check-bundles.sh, and it has
+# its own test (tests/round8471w4-bundle-names.test.cjs), because a rule whose only proof is a hand run is the shape that
+# shipped blind three times today.
+BUNDLES=scripts/check-bundles.sh
+if [ -f "$BUNDLES" ]; then
+  if sh "$BUNDLES" . > "$TMPD/bundles.log" 2>&1; then
+    say "OK - $(grep -m1 '^check-bundles: ' "$TMPD/bundles.log" | sed 's/^check-bundles: //')"
+  else
+    echo "prepush-check: an app bundle's name does not match its content, or the page does not name it:" >&2
+    sed -n '1,20p' "$TMPD/bundles.log" | sed 's/^/  /' >&2
+    no "NO - run node scripts/vp-relink.cjs on the bundle you edited, then commit the renamed file, the deletion of the old one and the index.html line together"
+  fi
+else
+  no "NO - scripts/check-bundles.sh is not in this repo, so nothing ties an app bundle's name to its bytes"
+fi
+
 # 2b. the boot path. index.html defines everything the page runs at start-up, and any script it loads by src does the
 # same. A parse check cannot say the page runs: a comment that swallowed a function definition still parses, the page
 # throws during boot, and every browser test then hangs for its full ceiling instead of failing. So a change to any of
