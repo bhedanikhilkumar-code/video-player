@@ -65,6 +65,13 @@ console.log('round8476: unstable waits for the named check instead of re-applyin
 // no --prep command by running the prep with None. The re-apply is guarded on the conflict verdict alone.
 assert.match(source, /if verdict == 'retry':\n\s+main_now = api/, 'the re-apply block runs only on a conflict verdict');
 console.log('round8476: a successful wait does not fall into the re-apply');
+// A docs-only landing installs no devDependencies, and the gate's static checks need acorn; resolving the module
+// directory only when playwright was about to run made a note fail where a bundle passed.
+assert.ok(source.indexOf("acorn = module_dir('acorn')") > 0, 'acorn is resolved by name');
+assert.ok(source.indexOf("acorn = module_dir('acorn')") < source.indexOf('if with_load or args.test:'),
+  'and before the branch that only runs for a page load or a test');
+console.log('round8476: acorn is resolved for a docs landing too');
+
 
 
 
