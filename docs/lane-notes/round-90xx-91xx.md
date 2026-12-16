@@ -2241,3 +2241,29 @@ asserting the count is the number dropped, that it rides the next note that show
 said in Hindi when the page is in Hindi rather than falling back to English.
 
 Bundle: app-1.5d7fcf6533.js -> app-1.404d6d44a0.js, relinked.
+
+## Round 9809 - a copy chip with nothing to copy says so
+
+Measured at 390x900 with no file open: pressed every copy control on the page, wrote a sentinel to the clipboard before
+each one, and read the clipboard back after. 41 controls were reachable; 22 wrote nothing and raised no note at all - the
+clipboard kept the sentinel and the press looked like nothing happened. The card already had the right answer twice over:
+"Copy error state" says "There is no error to copy.", and the list copy paths already use "Nothing to copy yet.".
+
+Fixed for the fifteen player-card copy chips that were silent - name, length, time left, size, type, percent, base name,
+time and length, percent left, video size, aspect ratio, quality, position, file number, time left in seconds. They call
+one helper that says the existing sentence, so no new vocabulary and no new translations. Measured after: all 30 player
+copy chips either copy or say why, 14 copied and 16 said "Nothing to copy yet.".
+
+Still silent, and reported rather than fixed: the seven list copy buttons that do nothing on an empty list - contCopyBtn,
+plAllCopyBtn, copyQueueBtn, laterCopyBtn, favCopyBtn, favCopyRatedBtn, histCopyBtn. They are the same defect in another
+cluster and each needs its own sentence about which list is empty.
+
+Guard: tests/round9809-a-copy-chip-with-nothing-to-copy-says-so.browser.cjs. It presses all 30 player copy chips with
+nothing loaded and requires each to copy or to say why, naming any that did neither. Red on the unpatched tree with the
+fifteen listed by id.
+
+A trap worth keeping: the harness page has no clipboard permission, so readText throws NotAllowedError and the test proves
+nothing. p.context().grantPermissions(['clipboard-read','clipboard-write']) at the top of the test is what makes the
+clipboard readable evidence rather than a mock.
+
+Bundle: app-3.2b3d111717.js -> app-3.6d84c1f2e2.js, relinked.
