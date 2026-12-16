@@ -53,11 +53,17 @@ const SWEEP = `(() => {
       .map((c) => Math.round(c.getBoundingClientRect().height)).slice(0, 8) };
 })()`;
 
+// Round 9998 (worker 5): the stylesheet has rules behind `(pointer: coarse)` that a mouse-driven harness never enters, so a
+// 390 measurement in the default state is the mouse branch rather than what a phone gets. The last two cases run the same
+// sweep on a touch pointer and assert the emulation matched first, so a run that fails to emulate fails instead of quietly
+// measuring the mouse branch again.
 const CASES = [
-  { name: 'phone, browser font 16px', viewport: { width: 390, height: 844 }, font: 16, expect: '16px' },
-  { name: 'phone, browser font 20px', viewport: { width: 390, height: 844 }, font: 20, expect: '20px' },
-  { name: 'phone, browser font 24px', viewport: { width: 390, height: 844 }, font: 24, expect: '24px' },
-  { name: 'small phone, browser font 20px', viewport: { width: 320, height: 568 }, font: 20, expect: '20px' }
+  { name: 'phone, mouse pointer, browser font 16px', viewport: { width: 390, height: 844 }, font: 16, expect: '16px', query: '(pointer: fine)' },
+  { name: 'phone, mouse pointer, browser font 20px', viewport: { width: 390, height: 844 }, font: 20, expect: '20px', query: '(pointer: fine)' },
+  { name: 'phone, mouse pointer, browser font 24px', viewport: { width: 390, height: 844 }, font: 24, expect: '24px', query: '(pointer: fine)' },
+  { name: 'small phone, mouse pointer, browser font 20px', viewport: { width: 320, height: 568 }, font: 20, expect: '20px', query: '(pointer: fine)' },
+  { name: 'phone, touch pointer, browser font 20px', viewport: { width: 390, height: 844 }, font: 20, expect: '20px', query: '(pointer: coarse)', opts: { hasTouch: true, isMobile: true } },
+  { name: 'phone, touch pointer, browser font 24px', viewport: { width: 390, height: 844 }, font: 24, expect: '24px', query: '(pointer: coarse)', opts: { hasTouch: true, isMobile: true } }
 ];
 
 (async () => {
@@ -72,7 +78,7 @@ const CASES = [
   try {
     const seen = [];
     for (const c of CASES) {
-      const ctx = await br.newContext({ viewport: c.viewport, serviceWorkers: 'block' });
+      const ctx = await br.newContext({ viewport: c.viewport, serviceWorkers: 'block', ...(c.opts || {}) });
       await ctx.route('**/*', (r) => r.request().url().startsWith(origin) ? r.continue() : r.abort());
       await ctx.addInitScript(() => { if (location.hostname !== '127.0.0.1') return;
         localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en' })); });
@@ -85,6 +91,8 @@ const CASES = [
       await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
       await p.waitForTimeout(600);
 
+      const pointer = await p.evaluate((q) => ({ matched: matchMedia(q).matches }), c.query);
+      assert.equal(pointer.matched, true, c.name + ': the pointer emulation matched ' + c.query + ' before anything was measured');
       const home = await p.evaluate(SWEEP);
       assert.equal(home.rootFont, c.expect, c.name + ': the browser font setting took effect (root font is ' + home.rootFont + ')');
       assert.ok(home.sideways <= 0, c.name + ': the page does not scroll sideways on the home screen (overflow ' + home.sideways + 'px)');
