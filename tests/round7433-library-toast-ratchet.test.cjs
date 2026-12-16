@@ -93,7 +93,10 @@ assert.ok(unguarded.length <= 0, 'round 7434: unguarded library toasts over the 
   'toastUndo(T("Removed from favourites"), function () { lib.favs = snapFv;',
   'toast(v233 ? T("Reason saved on the row.")',
   'toast(v284 ? T("Reason saved on the row.")',
-  'toastUndo(T("Marked {n} videos as watched up to this row")',
+  // Round 9800 (w2): the claim was the call shape `toastUndo(T("Marked {n} videos...")`, and that call now picks a
+  // singular sentence with a ternary before the same templated string - so the claim follows the call rather than the
+  // old shape. The guard it asserts is unchanged: the toast still waits for saveLib()'s result on the same line.
+  'toastUndo(T(changed.length === 1 ? "Marked 1 video as watched up to this row" : "Marked {n} videos as watched up to this row")',
   'toastUndo(T("Playing everything saved in shuffled order: ")',
 ].forEach(function (claim) {
   const hits = lines.filter(function (l) { return l.indexOf(claim) >= 0; });
