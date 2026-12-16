@@ -1,6 +1,6 @@
 # Guard discipline: what a guard has to pass before it counts
 
-Six rules, each paid for by a round that got it wrong first. The round is named beside the rule so the sentence can be
+Nine rules, each paid for by a round that got it wrong first. The round is named beside the rule so the sentence can be
 checked instead of trusted. Read this before writing a guard, and before believing a green one.
 
 ## 1. Read the name the browser computes, not the attribute the page sets
@@ -71,3 +71,39 @@ key. The field turned up only when a round set out to open the sheet on purpose.
 The rule: before a sweep is called complete, list the ways the surfaces it covers come into the document - a `details`
 toggle, a click, a key, a hash, a stored flag - and open one of each. A sweep reports the ground it covered, so a surface
 it never opened is not a clean result; it is ground the instrument never stood on.
+## 9. A state is not an answer: a live region says what happened, not what it holds
+
+A live region is announced on every text change, so whatever the app writes into one is said out loud, whether or not
+anyone asked. The distinction that decides what belongs there is what the sentence is, not when it is written:
+
+- An **answer** is what just happened to the person - a run started or stopped, a save was refused, a range was rejected,
+  another tab cleared what they were reading. It is announced, because they acted and the app owes them the result.
+- A **state** is what the region holds - "No clips yet.", "Itinerary ready.", "Cues are disarmed.", "No companion
+  captions loaded.", "22 sec watched". It is read when the person opens the card and reaches it, and it is not announced.
+  Saying a state on load is the app talking to itself.
+
+Measured, not assumed: rounds 9888, 9910, 9911 and 9913 each drove the state and counted announcing writes into lines
+off the page. One video load announced fifteen analysis-card resets; the first five seconds after load announced three
+closed-card empty states; the clip card announced a stop for a run that never happened; the stats card recited six
+totals every ten seconds of playback, for as long as the video ran. None of those sentences was false - every one was
+still in its line to be read. What was false was that they were spoken.
+
+Two shapes do the work, and they are not interchangeable:
+
+- **Per element**, in the markup: `role="status" aria-live="off"`. The line keeps the marker the app's card-toast rule
+  reads and is never announced. Use it when every sentence the line can hold is a state. It has to be in the markup, not
+  set by a boot-time pass, when the card is built after the page settles (9910 failed its first attempt exactly there).
+- **Per write**, in the writer: mark the region off for a state and `polite` for an answer, so one line can hold both.
+  Use it when the same line carries both kinds (9911's clip line: "No clips yet." and "Itinerary stopped."), and keep
+  the answer reachable - the test proves the answer is still announced after the state is silenced.
+
+The guard has two halves, and a round that proves only one is half a round: nothing is announced with nothing happening,
+and the answer is still announced when something does. Both are shown able to fail, one plant each - the state mark
+removed fails the first, the answer path removed fails the second. And the card must stay readable: a line silenced by
+`aria-hidden`, by an empty region or by a card that cannot be opened is a different failure from one that talks, and the
+guard asserts the text is there and no line is hidden from the tree.
+
+The same rule covers a repaint nobody asked for. A region written because something repainted - a stats tick, another
+window's save - is announcing the app's plumbing, not an event. If a person needs to know that another tab changed what
+they are looking at, that is an answer and gets one sentence, once (9912: a clear from another tab speaks; an arrival
+does not).
