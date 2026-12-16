@@ -4416,7 +4416,7 @@
   window.vpTrAdd({
     "Could not hide that file: browser storage is full or blocked.": ["वह फ़ाइल छिपाई नहीं जा सकी: ब्राउज़र स्टोरेज भरी है या बंद है.", "તે ફાઇલ છુપાવી શકાઈ નહીં: બ્રાઉઝર સ્ટોરેજ ભરેલી છે અથવા બંધ છે."],
     "Hidden, but its saved position could not be removed: browser storage is full or blocked.": ["छिप गई, पर उसकी सेव की गई जगह नहीं हटाई जा सकी: ब्राउज़र स्टोरेज भरी है या बंद है.", "છુપાઈ ગઈ, પણ તેની સાચવેલી જગ્યા કાઢી શકાઈ નહીં: બ્રાઉઝર સ્ટોરેજ ભરેલી છે અથવા બંધ છે."],
-    "Only the first 6000 characters of that file were read - split a longer list into smaller files.": ["उस फ़ाइल के सिर्फ़ पहले 6000 अक्षर पढ़े गए - लंबी सूची को छोटी फ़ाइलों में बांटें.", "તે ફાઇલના ફક્ત પહેલા 6000 અક્ષર વાંચ્યા - લાંબી યાદીને નાની ફાઇલોમાં વહેંચો."],
+    "Only the first 6000 characters fit in the box - split a longer list into smaller files.": ["बॉक्स में सिर्फ़ पहले 6000 अक्षर आते हैं - लंबी सूची को छोटी फ़ाइलों में बांटें.", "બોક્સમાં ફક્ત પહેલા 6000 અક્ષર આવે છે - લાંબી યાદીને નાની ફાઇલોમાં વહેંચો."],
     "That file could not be read. Pick it again, or copy the links into the box.": ["वह फ़ाइल पढ़ी नहीं जा सकी. उसे फिर चुनें, या लिंक बॉक्स में कॉपी करें.", "તે ફાઇલ વાંચી શકાઈ નહીં. તેને ફરી પસંદ કરો, અથવા લિંક બોક્સમાં કૉપી કરો."],
     "Subtitles off": ["सबटाइटल बंद", "સબટાઇટલ બંધ"],
     "Subtitles: off": ["सबटाइटल: बंद", "સબટાઇટલ: બંધ"],
@@ -25402,7 +25402,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         // Round 7361 fix: picking a text file wrote its text straight into the paste box, so links already
         // typed there were thrown away and never added, and nothing said so. The typed links are kept in
         // front of the file's text and both are added in one go; the 6000-character limit covers the box.
-        r.onload = function () { setOpen(true); var full7357 = String(r.result || ""); var typed7361 = box.value.trim() ? box.value.replace(/\s+$/, "") + "\n" : ""; var kept7361 = full7357.slice(0, Math.max(0, 6000 - typed7361.length)); box.value = typed7361 + kept7361; $("plPasteAdd").click(); if (kept7361.length < full7357.length) msg.textContent += " " + T("Only the first 6000 characters of that file were read - split a longer list into smaller files."); };
+        r.onload = function () { setOpen(true); var full7357 = String(r.result || ""); var typed7361 = box.value.trim() ? box.value.replace(/\s+$/, "") + "\n" : ""; var kept7361 = full7357.slice(0, Math.max(0, 6000 - typed7361.length)); box.value = typed7361 + kept7361; $("plPasteAdd").click(); if (kept7361.length < full7357.length) msg.textContent += " " + T("Only the first 6000 characters fit in the box - split a longer list into smaller files."); };
         r.readAsText(f);
       });
     }
