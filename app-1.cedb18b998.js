@@ -3082,7 +3082,7 @@
   // five clears it, which is the smallest way to let a mis-tap be undone without a rating panel. It writes the store
   // the Rate backlog card and the after-finishing card write, and says the same sentences they say.
   function rateStep9832(id) {
-    var m = {}; try { m = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}") || {}; } catch (e) { m = {}; }
+    var m = window.__vpRateMap9905();
     var cur = Math.round(Number(m[id])); if (!isFinite(cur) || cur < 1 || cur > 5) cur = 0;
     var next = cur >= 5 ? 0 : cur + 1;
     if (next) m[id] = next; else delete m[id];
@@ -3091,9 +3091,22 @@
     if (typeof renderLib === "function") renderLib();
     toast(next ? T("Rating saved: ") + next + "/5" : T("1 rating cleared"));
   }
+  window.__vpRateMap9905 = function () {
+    var m = {};
+    try {
+      var raw = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}");
+      if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+        Object.keys(raw).forEach(function (k) {
+          var v = Math.round(Number(raw[k]));
+          if (/^[a-zA-Z0-9_-]{11}$/.test(k) && v >= 1 && v <= 5) m[k] = v;
+        });
+      }
+    } catch (e) {}
+    return m;
+  };
   function vpRateOf(id) {
     if (!id) return 0;
-    try { var m = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}") || {}; var r = m[id] | 0; return r >= 1 && r <= 5 ? r : 0; } catch (e) { return 0; }
+    var m = window.__vpRateMap9905(); var r = m[id] | 0; return r >= 1 && r <= 5 ? r : 0;
   }
   // Length on Watch later rows (round 130): every Watch later row shows the
   // learned length under the title when the app knows it - the same number Pick
@@ -38866,7 +38879,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var card = document.createElement("details"); card.id = "rateBacklogCard"; card.className = "r239-card";
     card.innerHTML = '<summary></summary><p class="hint r239-desc"></p><p class="hint" id="rbCount" role="status"></p><ul class="lib-list" id="rbList"></ul>';
     host.parentNode.insertBefore(card, host.nextSibling);
-    function ratings() { try { return JSON.parse(localStorage.getItem("vp-rate.v1") || "{}") || {}; } catch (e) { return {}; } }
+    function ratings() { return window.__vpRateMap9905(); }
     function rate(id, n) {
       var m = ratings(); m[id] = n;
       try { localStorage.setItem("vp-rate.v1", JSON.stringify(m)); } catch (e) { storageWarn(); return; }
@@ -45796,7 +45809,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var b = document.createElement("button"); b.type = "button"; b.className = "rate-star"; b.textContent = "★";
         b.setAttribute("aria-label", n + " " + T(n > 1 ? "stars" : "star"));
         b.addEventListener("click", function () {
-          var m = {}; try { m = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}") || {}; } catch (e) {}
+          var m = window.__vpRateMap9905();
           m[id] = n;
           try { localStorage.setItem("vp-rate.v1", JSON.stringify(m)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
           try { window.dispatchEvent(new Event("vp-rate-changed")); } catch (e) {}
