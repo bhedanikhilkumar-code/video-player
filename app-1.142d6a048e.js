@@ -1041,7 +1041,7 @@
    "Auto-next stopped. Tap Next when you're ready.": ["ऑटो-अगला रुक गया. तैयार हों तो आगे दबाएं.", "ઓટો-આગળ અટક્યું. તૈયાર હો ત્યારે આગળ દબાવો."],
    "Repeat one": ["एक दोहराएं", "એક દોહરાવો"],
    "Search": ["खोजें", "શોધો"],
-   "Search everything: sections and actions": ["सब कुछ खोजें: सेक्शन और एक्शन", "બધું શોધો: વિભાગો અને ક્રિયાઓ"],
+   
    "Type to filter. Enter opens, Esc closes.": ["फ़िल्टर के लिए टाइप करें. Enter खोलता है, Esc बंद करता है.", "ફિલ્ટર માટે ટાઇપ કરો. Enter ખોલે છે, Esc બંધ કરે છે."],
    "Sections": ["सेक्शन", "વિભાગો"],
    "Cards": ["कार्ड", "કાર્ડ"],
@@ -11863,7 +11863,7 @@
     "Channel feed": ["\u091a\u0948\u0928\u0932 \u092b\u093c\u0940\u0921", "\u0a9a\u0ac7\u0aa8\u0ab2 \u0aab\u0ac0\u0aa1"],
     "When the queue runs out, the next unwatched saved video from the same channel plays on its own. It stays in its list.": ["\u0915\u0924\u093e\u0930 \u0916\u0924\u094d\u092e \u0939\u094b\u0924\u0947 \u0939\u0940 \u0909\u0938\u0940 \u091a\u0948\u0928\u0932 \u0915\u093e \u0905\u0917\u0932\u093e \u0928 \u0926\u0947\u0916\u093e \u0938\u0947\u0935 \u0915\u093f\u092f\u093e \u0935\u0940\u0921\u093f\u092f\u094b \u0905\u092a\u0928\u0947-\u0906\u092a \u091a\u0932\u0924\u093e \u0939\u0948. \u0935\u0939 \u0905\u092a\u0928\u0940 \u0932\u093f\u0938\u094d\u091f \u092e\u0947\u0902 \u0939\u0940 \u0930\u0939\u0924\u093e \u0939\u0948.", "\u0a95\u0aa4\u0abe\u0ab0 \u0aaa\u0ac2\u0ab0\u0ac0 \u0aa5\u0aa4\u0abe\u0a82 \u0a8f \u0a9c \u0a9a\u0ac7\u0aa8\u0ab2\u0aa8\u0acb \u0a86\u0a97\u0ab2\u0acb \u0aa8 \u0a9c\u0acb\u0aaf\u0ac7\u0ab2\u0acb \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0acb \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a86\u0aaa\u0aae\u0ac7\u0ab3\u0ac7 \u0a9a\u0abe\u0ab2\u0ac7 \u0a9b\u0ac7. \u0aa4\u0ac7 \u0aaa\u0acb\u0aa4\u0abe\u0aa8\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0\u0aae\u0abe\u0a82 \u0a9c \u0ab0\u0ab9\u0ac7 \u0a9b\u0ac7."],
     "Next up from the channel": ["\u091a\u0948\u0928\u0932 \u0938\u0947 \u0905\u0917\u0932\u093e", "\u0a9a\u0ac7\u0aa8\u0ab2\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0a86\u0a97\u0ab3\u0aa8\u0ac1\u0a82"],
-    "The channel of the playing video is not known yet.": ["\u091a\u0932 \u0930\u0939\u0947 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u093e \u091a\u0948\u0928\u0932 \u0905\u092d\u0940 \u091c\u094d\u091e\u093e\u0924 \u0928\u0939\u0940\u0902 \u0939\u0948.", "\u0a9a\u0abe\u0ab2\u0aa4\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0a9a\u0ac7\u0aa8\u0ab2 \u0ab9\u0a9c\u0ac0 \u0a9c\u0acd\u0a9e\u0abe\u0aa4 \u0aa8\u0aa5\u0ac0."]
+    
   });
   (function () {
     if (!qPlBtn311 || !qPlBtn311.parentNode) return;
@@ -12420,7 +12420,7 @@
     "Move the sound towards the left or right ear - handy when one earphone sounds louder. Works on files you open here.": ["आवाज़ को बाएं या दाएं कान की ओर ले जाएं - जब एक ईयरफ़ोन तेज़ लगे तो काम आता है. यहां खोली गई फ़ाइलों पर काम करता है.", "અવાજને ડાબા કે જમણા કાન તરફ લઈ જાઓ - જ્યારે એક ઇયરફોન વધુ સંભળાય ત્યારે ઉપયોગી. અહીં ખોલેલી ફાઇલો પર કામ કરે છે."],
     "This browser cannot move sound left or right, so Balance stays in the middle.": ["यह ब्राउज़र आवाज़ को बाएं-दाएं नहीं कर सकता, इसलिए बैलेंस बीच में रहता है.", "આ બ્રાઉઝર અવાજને ડાબે-જમણે ખસેડી શકતું નથી, એટલે બૅલેન્સ વચ્ચે જ રહે છે."],
     "Pick for me": ["मेरे लिए चुनो", "મારા માટે પસંદ કરો"],
-    "Shortest first sort": ["सबसे छोटा पहले क्रम", "સૌથી ટૂંકો પહેલા ક્રમ"]
+    
   });
   var mileBtn = $("mileBtn"), mileFired = {}, mileHideT = 0, mileOv = null;
   var mileSt = document.createElement("style");
@@ -25180,7 +25180,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     "Jump to a random saved moment": ["\u0915\u093f\u0938\u0940 \u092d\u0940 \u0938\u0947\u0935 \u0915\u093f\u090f \u092a\u0932 \u092a\u0930 \u091c\u093e\u090f\u0902", "\u0a95\u0acb\u0a88 \u0aaa\u0aa3 \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0ac0 \u0a95\u0acd\u0ab7\u0aa3 \u0aaa\u0ab0 \u0a9c\u0abe\u0a93"],
     "Random moment: ": ["\u0915\u094b\u0908 \u092d\u0940 \u092a\u0932: ", "\u0a95\u0acb\u0a88 \u0aaa\u0aa3 \u0a95\u0acd\u0ab7\u0aa3: "],
     "Save a moment first, then try Random moment.": ["\u092a\u0939\u0932\u0947 \u090f\u0915 \u092a\u0932 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902, \u092b\u093f\u0930 \u0915\u094b\u0908 \u092d\u0940 \u092a\u0932 \u0906\u091c\u093c\u092e\u093e\u090f\u0902.", "\u0aaa\u0ab9\u0ac7\u0ab2\u0abe\u0a82 \u0a8f\u0a95 \u0a95\u0acd\u0ab7\u0aa3 \u0ab8\u0abe\u0a9a\u0ab5\u0acb, \u0aaa\u0a9b\u0ac0 \u0a95\u0acb\u0a88 \u0aaa\u0aa3 \u0a95\u0acd\u0ab7\u0aa3 \u0a85\u0a9c\u0aae\u0abe\u0ab5\u0acb."],
-    "Jump to a random moment": ["\u0915\u093f\u0938\u0940 \u092d\u0940 \u092a\u0932 \u092a\u0930 \u091c\u093e\u090f\u0902", "\u0a95\u0acb\u0a88 \u0aaa\u0aa3 \u0a95\u0acd\u0ab7\u0aa3 \u0aaa\u0ab0 \u0a9c\u0abe\u0a93"]
+    
   });
   (function () {
     var b = $("markRandBtn"); if (!b) return;
@@ -27088,7 +27088,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     "New": ["नया", "નવું"],
     "Jump to it": ["वहाँ जाएं", "ત્યાં જાઓ"],
     "Watch next card": ["अगले वीडियो का कार्ड", "આગળના વીડિયોનો કાર્ડ"],
-    "Match video colour": ["वीडियो के रंग से ऐप का रंग", "વીડિયોના રંગ સાથે એપનો રંગ"],
+    
     "Mark as watched chip": ["देखा हुआ निशान", "જોયેલ નિશાન"],
     "Played count": ["कितनी बार देखा", "કેટલી વાર જોયું"],
     "Share on WhatsApp": ["WhatsApp पर शेयर करें", "WhatsApp પર શેર કરો"],
@@ -38635,7 +38635,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Hindi and Gujarati text, What's new and feature finder included.
   Object.assign(TR_MSG, {
     "Sort by rating": ["\u0930\u0947\u091f\u093f\u0902\u0917 \u0938\u0947 \u0915\u094d\u0930\u092e", "\u0ab0\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0aa5\u0ac0 \u0a95\u0acd\u0ab0\u0aae"],
-    "Sort queue by rating, best first": ["\u0915\u0924\u093e\u0930 \u0930\u0947\u091f\u093f\u0902\u0917 \u0938\u0947 \u0915\u094d\u0930\u092e\u093f\u0924 \u0915\u0930\u0947\u0902, \u0938\u092c\u0938\u0947 \u0905\u091a\u094d\u091b\u093e \u092a\u0939\u0932\u0947", "\u0a95\u0aa4\u0abe\u0ab0 \u0ab0\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0aa5\u0ac0 \u0a97\u0acb\u0aa0\u0ab5\u0acb, \u0ab8\u0acc\u0aa5\u0ac0 \u0ab8\u0abe\u0ab0\u0ac1\u0a82 \u0aaa\u0ab9\u0ac7\u0ab2\u0abe"],
+    
     "Sort: lowest rated first": ["\u0915\u094d\u0930\u092e: \u0915\u092e \u0930\u0947\u091f\u0947\u0921 \u092a\u0939\u0932\u0947", "\u0a95\u0acd\u0ab0\u0aae: \u0a93\u0a9b\u0ac0 \u0ab0\u0ac7\u0a9f\u0ac7\u0aa1 \u0aaa\u0ab9\u0ac7\u0ab2\u0abe"],
     "Need at least 2 more videos after the current one to sort.": ["\u0915\u094d\u0930\u092e \u0915\u0947 \u0932\u093f\u090f \u0905\u092d\u0940 \u091a\u0932 \u0930\u0939\u0947 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0947 \u092c\u093e\u0926 \u0915\u092e \u0938\u0947 \u0915\u092e 2 \u0935\u0940\u0921\u093f\u092f\u094b \u091a\u093e\u0939\u093f\u090f.", "\u0a95\u0acd\u0ab0\u0aae \u0aae\u0abe\u0a9f\u0ac7 \u0ab9\u0abe\u0ab2 \u0a9a\u0abe\u0ab2\u0aa4\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aaa\u0a9b\u0ac0 \u0a93\u0a9b\u0abe\u0aae\u0abe\u0a82 \u0a93\u0a9b\u0abe 2 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a9c\u0acb\u0a88\u0a8f."],
     "Rate videos with the stars first - at least 2 rated videos are needed to sort.": ["\u092a\u0939\u0932\u0947 \u0938\u094d\u091f\u093e\u0930 \u0938\u0947 \u0930\u0947\u091f\u093f\u0902\u0917 \u0926\u0947\u0902 - \u0915\u094d\u0930\u092e \u0915\u0947 \u0932\u093f\u090f \u0915\u092e \u0938\u0947 \u0915\u092e 2 \u0930\u0947\u091f\u0947\u0921 \u0935\u0940\u0921\u093f\u092f\u094b \u091a\u093e\u0939\u093f\u090f.", "\u0aaa\u0ab9\u0ac7\u0ab2\u0abe \u0ab8\u0acd\u0a9f\u0abe\u0ab0\u0aa5\u0ac0 \u0ab0\u0ac7\u0a9f\u0abf\u0a82\u0a97 \u0a86\u0aaa\u0acb - \u0a95\u0acd\u0ab0\u0aae \u0aae\u0abe\u0a9f\u0ac7 \u0a93\u0a9b\u0abe\u0aae\u0abe\u0a82 \u0a93\u0a9b\u0abe 2 \u0ab0\u0ac7\u0a9f\u0ac7\u0aa1 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a9c\u0acb\u0a88\u0a8f."],
@@ -40067,7 +40067,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "{f} is over 2 MB, so it was not used. No file is open.": ["{f} 2 MB से बड़ी है, इसलिए इस्तेमाल नहीं हुई. कोई फ़ाइल नहीं खुली है.", "{f} 2 MB થી મોટી છે, તેથી વપરાઈ નથી. કોઈ ફાઇલ ખુલ્લી નથી."],
     "{f} is over 2 MB, so it was not used. The lines on the card are the ones from before.": ["{f} 2 MB से बड़ी है, इसलिए इस्तेमाल नहीं हुई. कार्ड पर वही पंक्तियां हैं जो पहले थीं.", "{f} 2 MB થી મોટી છે, તેથી વપરાઈ નથી. કાર્ડ પર એ જ પંક્તિઓ છે જે પહેલાં હતી."],
     "{f} is over 2 MB, so it was not used. Nothing changed - {old} is still open.": ["{f} 2 MB से बड़ी है, इसलिए इस्तेमाल नहीं हुई. कुछ नहीं बदला - {old} अभी भी खुली है.", "{f} 2 MB થી મોટી છે, તેથી વપરાઈ નથી. કંઈ બદલાયું નથી - {old} હજી ખુલ્લી છે."],
-    "Could not read subtitle file.": ["सबटाइटल फ़ाइल पढ़ नहीं सके.", "સબટાઇટલ ફાઇલ વાંચી શકાઈ નથી."],
+    
     "{n} lines · page {a} of {b}": ["{n} पंक्तियां · पन्ना {a}/{b}", "{n} પંક્તિ · પાનું {a}/{b}"],
     // Round 5544 fix: one line read "1 lines". Same slip as the subtitle search counter
     // ("1 matches", round 5535); the reader gets the singular row too.
@@ -43601,7 +43601,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // is saved. Hindi and Gujarati, feature finder and What's new included.
   Object.assign(TR_MSG, {
     "Open with": ["इसके साथ खोलें", "આની સાથે ખોલો"],
-    "Opened from your device: {n} file(s)": ["डिवाइस से खोला: {n} फ़ाइल", "ડિવાઇસમાંથી ખોલ્યું: {n} ફાઇલ"]
+    
   });
   // (The round 274 launch consumer was removed in round 502: round 450 registers a second consumer, and the browser keeps only the last one, so this one never ran.)
   WNEW.unshift(["Open with","#lpPickBtn"]);WNEW.length=Math.min(10,WNEW.length);wnewRender();
@@ -51668,7 +51668,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Left-handed: on": ["बाएं हाथ: चालू", "ડાબા હાથ: ચાલુ"],
     "Left-handed: off": ["बाएं हाथ: बंद", "ડાબા હાથ: બંધ"],
     "Swap the gesture pad sides - left double-tap jumps forward, right jumps back.": ["जेस्चर पैड की साइड बदलें - बायां डबल-टैप आगे, दायां पीछे.", "જેસ્ચર પેડની બાજુ બદલો - ડાબું ડબલ-ટૅપ આગળ, જમણું પાછળ."],
-    "Left-handed layout: the sides are swapped.": ["बाएं हाथ की अर्रेंजमेंट: साइड्स बदली हुई हैं.", "ડાબા હાથની લેઆઉટ: બાજુઓ બદલાયેલી છે."],
+    
     "Left-handed layout on - the pad sides are swapped.": ["बाएं हाथ की अर्रेंजमेंट चालू - पैड की साइड्स बदल गईं.", "ડાબા હાથની લેઆઉટ ચાલુ - પેડની બાજુઓ બદલાઈ ગઈ."],
     "Left-handed layout off - the pad sides are back to usual.": ["बाएं हाथ की अर्रेंजमेंट बंद - पैड की साइड्स फिर सामान्य.", "ડાબા હાથની લેઆઉટ બંધ - પેડની બાજુઓ ફરી સામાન્ય."]
   });
@@ -52325,7 +52325,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Shuffle play from the queue": ["कतार से शफ़ल प्ले", "કતારમાંથી શફલ પ્લે"],
     "Shuffle, repeat and auto-next": ["शफ़ल, रिपीट और ऑटो-नेक्स्ट", "શફલ, રિપીટ અને ઓટો-નેક્સ્ટ"],
     "Sleep picture fade": ["स्लीप पिक्चर फेड", "સ્લીપ પિક્ચર ફેડ"],
-    "Sort: Longest first": ["क्रम: सबसे लंबा पहले", "ક્રમ: સૌથી લાંબો પહેલા"],
+    
     "Tap a note to dismiss it": ["नोट हटाने के लिए उसे टैप करें", "નોંધ કાઢવા તેને ટૅપ કરો"],
     "Up next queue": ["अगली कतार", "આગળની કતાર"],
     "Voice search": ["वॉइस सर्च", "વૉઇસ સર્ચ"],
