@@ -2021,3 +2021,30 @@ One observation I did not chase: after revealing everything, the catalogue total
 in Hindi, but the rows sit in different groups (English: sec 16, head 15, feat 1803, cardtitle 28; Hindi: sec 15,
 head 16, feat 1802, cardtitle 29). Same total, so nothing is lost; it is worth knowing before anyone compares group
 counts across languages and calls the difference a missing row.
+
+## Round 9799 - the mutation rule, in both halves, with the measurements that taught it
+
+A guard is only worth what its red state proves, and a green guard under a mutation is evidence of nothing until two
+questions are answered in order.
+
+1. Did the mutation land? Three of my first attempts did not, and each produced a PASS that looked exactly like a blind
+   guard. The queue chip's lock glyph is written in the bundle as the escape `\uD83D\uDD12`, so replacing the literal
+   character changed nothing; a `"vp-tour.v1",` string I removed matched the tour's own read rather than the reset
+   list; and a sentence I tried to drift in index.html no longer matched the markup. The rule now: grep the file and
+   print the count, or print the slice around the edit, before reading the guard's verdict.
+2. Does the test drive that line? A mutation can land and still be answered elsewhere - worker 2 swapped the speed sign
+   in the YouTube key handler and the guard stayed green because, with a local file open, the file player's own chips
+   answer those keys and the line never runs. When a proven mutation leaves a guard green, the question is not "is the
+   guard blind" but "does this test ever reach this line", and the answer is another mutation on the path the test
+   actually drives.
+
+Measured on my own guards this hour: round9791 broke when "]" was made to seek 20s instead of 30; round9792 broke on a
+drifted sentence and again on a deleted row, naming the row and both sentences; round9793 broke when the dimming rule
+was removed; round9656 broke when one Hindi translation was made English, which also proves the reveal path reads the
+rows behind it; round9225 broke when "vp-tour.v1" left the reset list; round9229 broke when the escaped lock glyph
+became the pin glyph; round9227 broke when `saveLib()` inside `togglePinQueue297` was replaced with `true`, so the pin
+no longer survived the reload the test performs.
+
+The other half of the same lesson, from worker 2: a fixture that is too small makes the test wrong rather than the app -
+a two-second source means End correctly stays put, and an assertion written against "moved" then reads as a failure of
+the app. My own seek rows use a 200-second source for exactly this reason.
