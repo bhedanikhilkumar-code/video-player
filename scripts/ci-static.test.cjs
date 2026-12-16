@@ -178,3 +178,26 @@ test('the index.html guards that have already caught a shipped defect run in the
     assert.ok(out.trim().length > 0, file + ' reports what it checked: ' + what);
   }
 });
+
+// Round 9697 (w2): the rule numbers in docs/guard-discipline.md are references - sixteen lanes cite them in notes,
+// reports and guard comments - and they were being handed out by hand, so two lanes took 8 on the same night and
+// another two took 9. A convention that depends on a lane reading the file at the right moment is the shape every rule
+// on that page warns about, so the page checks itself now: the numbers run 1..N with each exactly once, and no two
+// headings share their opening words (a second copy of a rule usually arrives with a second copy of its title).
+test('docs/guard-discipline.md numbers its rules 1..N, each once, and no two headings open the same way', () => {
+  const file = path.join(root, 'docs', 'guard-discipline.md');
+  const text = fs.readFileSync(file, 'utf8');
+  const headings = [...text.matchAll(/^## (\d+)\.\s*(.+)$/gm)].map(m => ({n: Number(m[1]), title: m[2].trim()}));
+  assert.ok(headings.length >= 15, 'the rule headings are where this check left them - it parsed ' + headings.length);
+  const nums = headings.map(h => h.n);
+  assert.equal(new Set(nums).size, nums.length,
+    'two rules share a number: ' + nums.filter((n, i) => nums.indexOf(n) !== i).join(', ')
+    + ' - the older keeps its number and the newer takes the next free one, and the list is '
+    + headings.map(h => h.n + ' ' + h.title.slice(0, 40)).join(' | '));
+  const sorted = nums.slice().sort((a, b) => a - b);
+  assert.deepEqual(sorted, Array.from({length: sorted.length}, (_, i) => i + 1),
+    'the numbers do not run 1..N without a gap: ' + sorted.join(', '));
+  const opening = headings.map(h => h.title.split(/[.:;,]/)[0].toLowerCase().replace(/[^a-z0-9 ]/g, '').trim());
+  const twin = opening.filter((t, i) => t && opening.indexOf(t) !== i);
+  assert.deepEqual(twin, [], 'two headings open the same way, which is how a rule arrives twice: ' + twin.join(' | '));
+});
