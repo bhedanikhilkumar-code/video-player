@@ -326,3 +326,24 @@ so it stays, and the symptom reads as a broken tip rather than as a leftover.
 A prep that resets has to remove what the previous attempt wrote outside the index: `git clean` scoped to the paths the
 round creates, or an explicit remove of the untracked bundle names before the applier runs. Two lanes read the same
 refusal as "main moved" and re-fetched, which cannot help.
+
+## 25. A guard's cost is part of whether it runs
+
+Round 8822 (w6) took `tests/round8176-gujarati-nothing-to-do-infinitive.test.cjs` from 23.1 s to 0.24 s without changing
+a single assertion. It had been the slowest guard naming index.html, so the landing desk skipped it by name on every
+bundle landing - the check existed, was correct, and never ran.
+
+The cost was one line: `lineOf` was written `src.slice(0, i).split('\n').length` and called once for every table entry,
+so each call copied up to the whole page and split it. At eleven megabytes and some thousands of entries that is
+quadratic in the page size. Nothing about it looked slow - a line number is the cheapest thing in a test - and it only
+became visible when the page grew past the point where a person would ever read it. The fix was one pass to build the
+line starts and a binary search per call; the reported line numbers are identical, which is the only property a faster
+guard may change.
+
+Two rules follow. First, measure a guard's own time before deciding it needs a named budget: 23 seconds of arithmetic
+looked exactly like 23 seconds of browser. Second, a skipped-by-name guard is not a deferred guard, it is a guard that
+rots - it stops catching anything the day it is skipped, and every round after that lands with one fewer check than the
+lane believes it has. Prefer making the check cheap to granting it an exemption.
+
+Evidence: 23.1 s before and 0.24 s after on the same tree, same output (7,453 Gujarati values, 14 rules, the 7 fixed
+lines still present and still used), and the `src.slice(0, i).split('\n').length` shape as the cause.
