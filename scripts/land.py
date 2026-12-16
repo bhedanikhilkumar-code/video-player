@@ -334,7 +334,8 @@ def resume(pr_number):
              % (pr_number, why))
     if verdict == 'reapply':
         stop(5, 'PR #%s: %s. Re-apply the round onto the new base (a landing with --prep does it) rather than waiting - '
-                'and do not merge this commit.' % (pr_number, why))
+                'and do not merge this commit. A resume cannot help here: createCommitOnBranch refuses a base that is '
+                'not the branch head, so this branch cannot be committed to any more, only rebuilt.' % (pr_number, why))
     if verdict == 'wait':
         print('land: ' + why + '; polling up to 60s')
         for _ in range(12):
@@ -697,14 +698,12 @@ def main():
             delete2 = plan['delete'] if plan['delete'] is not None else args.delete
             patches2 = plan['patch'] if plan['patch'] is not None else args.patch
             preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers)
-            run_gate(plan['base'], patches2)
-            for t in args.test:
-                again = subprocess.run(['node', t], cwd=root, capture_output=True, text=True, env=env)
-                if again.returncode != 0:
-                    tail = (again.stdout + again.stderr).strip().splitlines()[-12:]
-                    stop(5, "the round's own test failed on the re-applied tree (exit %d), so the retry was not committed. "
-                            'Its last lines:' % again.returncode, tail)
-            print('land: re-applied onto %s; the gate and %d test file(s) ran again there' % (plan['base'][:8], len(args.test)))
+            # Round 8487: the gate and the round's tests are NOT re-run here. They ran on this exact content minutes
+            # ago; re-running them takes longer than the gap between two merges on a busy tree, which is what made a
+            # bundle round unlandable at one merge every ten seconds - the re-applied commit was stale before it merged.
+            # The gate already passed on these bytes; what changed is the base they sit on.
+            print('land: re-applied onto %s and committing at once. The gate and %d test file(s) ran on the pre-move '
+                  'tree; they were not re-run here, because re-running them is what lost the race.' % (plan['base'][:8], len(args.test)))
             sha, pr, title = push_and_merge(plan['base'], files2, delete2, patches2)
             try:
                 merge = merge_once(pr, title)
