@@ -10605,6 +10605,12 @@ html.high-contrast #vol::-moz-range-thumb, html.high-contrast #dimRange::-moz-ra
    not measured, and a look change on five unmeasured controls is not something this round gets to make. */
 #vol::-webkit-slider-thumb, #dimRange::-webkit-slider-thumb { border-color: var(--ink); }
 #vol::-moz-range-thumb, #dimRange::-moz-range-thumb { border-color: var(--ink); }
+/* Round 8465 (worker 4): the local player's five sliders draw a 22px thumb inside a 10px-tall input, so the thing that
+   receives a finger is less than half the thing a person aims at - a drag that lands two pixels above the visible thumb
+   does nothing. Round 9200 fixed the ambient card's sliders the same way; these five were never given the height. The
+   input grows to the 44px the panel's own .slider already carries and the painted track stays 10px, so nothing about
+   the look changes and only the target does. */
+#lpGain, #lpEqB, #lpEqM, #lpEqT, #lpBal { min-height: 44px; }
 </style>
 <style id="r157-heading-tiles">
 /* Heading tiles (round 157): every section heading gets an iPhone-settings-style frosted glass
