@@ -10592,6 +10592,19 @@ html.high-contrast #vol::-webkit-slider-runnable-track, html.high-contrast #dimR
 html.high-contrast #vol::-webkit-slider-thumb, html.high-contrast #dimRange::-webkit-slider-thumb, html.high-contrast #lpGain::-webkit-slider-thumb, html.high-contrast #lpEqB::-webkit-slider-thumb, html.high-contrast #lpEqM::-webkit-slider-thumb, html.high-contrast #lpEqT::-webkit-slider-thumb, html.high-contrast #lpBal::-webkit-slider-thumb { border: 2px solid var(--ink); }
 html.high-contrast #vol::-moz-range-track, html.high-contrast #dimRange::-moz-range-track, html.high-contrast #lpGain::-moz-range-track, html.high-contrast #lpEqB::-moz-range-track, html.high-contrast #lpEqM::-moz-range-track, html.high-contrast #lpEqT::-moz-range-track, html.high-contrast #lpBal::-moz-range-track { box-shadow: none; outline: 2px solid var(--hairline); }
 html.high-contrast #vol::-moz-range-thumb, html.high-contrast #dimRange::-moz-range-thumb, html.high-contrast #lpGain::-moz-range-thumb, html.high-contrast #lpEqB::-moz-range-thumb, html.high-contrast #lpEqM::-moz-range-thumb, html.high-contrast #lpEqT::-moz-range-thumb, html.high-contrast #lpBal::-moz-range-thumb { border: 2px solid var(--ink); }
+/* Round 8462 (worker 4): the glass sliders' thumb had no edge of its own on the empty side of its track.
+   #vol and #dimRange paint a near-white gradient thumb (index.html, #r157-glass-sliders) with a 1px border of
+   rgba(255,255,255,.7) - white - and on the light theme's #f1f6f4 track that border is the whole boundary. Measured
+   from the pixels on the mounted panel: the thumb's edge against the empty track reads 1.56:1 on both controls, with
+   the thumb's own fill at 1.54:1 against the pixel beside it, so on that side the thumb was findable only by its soft
+   shadow. The filled side already read 5.07:1 and 5.04:1 and the dark theme 15.2:1 and 15.4:1, so nothing else moves.
+   The ring is one hairline in --ink, #1f1a1c here: measured after the change, the empty side of both thumbs reads
+   8.33:1 against the pixel beside it, the filled side 5.14:1 and 5.08:1, and the dark theme 15.21:1 and 15.03:1.
+   Border width stays 1px; size, gradient and glow are untouched.
+   The five local-player sliders (#lpGain, #lpEqB, #lpEqM, #lpEqT, #lpBal) share this rule and are NOT in it: they were
+   not measured, and a look change on five unmeasured controls is not something this round gets to make. */
+#vol::-webkit-slider-thumb, #dimRange::-webkit-slider-thumb { border-color: var(--ink); }
+#vol::-moz-range-thumb, #dimRange::-moz-range-thumb { border-color: var(--ink); }
 </style>
 <style id="r157-heading-tiles">
 /* Heading tiles (round 157): every section heading gets an iPhone-settings-style frosted glass
