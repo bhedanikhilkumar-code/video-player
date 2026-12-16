@@ -1803,3 +1803,30 @@ settles whether a copy happened; a mock only says whether one particular route w
 
 `tests/round9230-a-copy-says-copied-only-when-something-was-copied.browser.cjs` pins both ends: broken routes must say
 "Could not copy" with the clipboard untouched, a working clipboard must say "copied" with the list really in it.
+
+## 9231. Every visible chip in the workspace and the player answers - 110 of them, none dead
+
+The trigger list's last item is "a disabled control looks enabled", and this is the widest net the lane has cast: with an
+empty library and nothing playing - the state a first visit is in - every visible chip in the workspace and the player is
+clicked once, and each must answer. An answer is storage changed, the toast changed (a sentence for the person), a dialog
+opened, or the click threw. A chip that only repaints itself and says nothing is a control that presents as usable and
+does nothing.
+
+Measured: 110 visible chips clicked, 0 dead. Every one of them either wrote storage, said something, or opened something.
+
+Two things about the instrument, because both would have produced a wrong answer:
+
+- The first version ran one click per round trip and timed out at the harness's 118s with 110 chips. The sweep runs
+  inside the page now - one `evaluate`, a MutationObserver per click, 160ms between clicks - and takes about 25s.
+- The sweep clicks the language picker too, so from the third or fourth chip onward the page is in Hindi and every later
+  toast reads in Hindi. That is the sweep's own doing, not a defect: the first run's "the app is in Hindi with an English
+  preference seeded" looked like a finding for a minute and was the sweep pressing हिंदी.
+
+What the instrument cannot see, said plainly: a control that repaints the page without telling the person anything passes
+as long as it also changed the toast from the previous message, so the toast is compared per click rather than once; and
+a control whose whole effect is a visual state answers through storage, which is why storage is accepted rather than a
+stronger signal. The chips inside `#help` and `#lib` were excluded on purpose - this round is the workspace and the
+player, as asked.
+
+`tests/round9231-every-visible-workspace-chip-answers.browser.cjs` keeps it true: premise first (the sweep found at least
+40 chips), then every one must answer, and no page error is allowed during the sweep.
