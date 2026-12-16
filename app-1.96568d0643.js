@@ -7159,6 +7159,12 @@
       // resume point; until it has actually played, ignore that zero so the saved spot survives.
       if (typeof i.currentTime === "number" && !(i.currentTime === 0 && !playedOnce && curTime >= 5)) {
         curTime = i.currentTime;
+        // Round 9864 (lane 13): the card's scrubber follows a link the way it follows a file.
+        if (typeof window.__vpSeek273 !== "function") {
+          window.__vpSeek273 = function (t) { if (typeof t === "number" && isFinite(t)) send("seekTo", [Math.max(0, Math.min(t, duration || 1e9)), true]); };
+          window.__vpSeekBy273 = function (delta) { window.__vpSeek273((curTime || 0) + (delta || 0)); };
+        }
+        if (typeof window.__vpMsPos273 === "function") window.__vpMsPos273(curTime, duration);
         if (abEnabled && abA != null && abB != null && !seeking && curTime >= abB && !(window.__vpCircuitActive421 && window.__vpCircuitActive421() && abB >= duration)) abLoopBack(false);
       }
       var t = (seeking ? Number(seek.value) : i.currentTime) || 0;
@@ -43690,12 +43696,31 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 9863 (lane 13): a link video put its name on the lock screen and registered no control at all, so the
   // pause button the OS drew beside it did nothing, while a local file on the same card paused and seeked. The link
   // registers play and pause for as long as its card is the one on the lock screen, and a local file takes them over.
+  var msOwn273 = false, msPosAt273 = 0;
+  window.__vpMsPos273 = function (pos, dur) {
+    if (!msOwn273 || !("mediaSession" in navigator)) return;
+    var s = navigator.mediaSession;
+    if (typeof s.setPositionState !== "function") return;
+    var now = Date.now();
+    if (msPosAt273 && now - msPosAt273 < 900) return;
+    if (!(dur > 0) || !isFinite(dur) || typeof pos !== "number" || !isFinite(pos)) return;
+    msPosAt273 = now;
+    try { s.setPositionState({ duration: dur, position: Math.max(0, Math.min(pos, dur)), playbackRate: 1 }); } catch (e) {}
+  };
   function msActions273(on) {
     if (!("mediaSession" in navigator) || typeof navigator.mediaSession.setActionHandler !== "function") return;
+    // Round 9864 (lane 13): the card showed where a local file was and offered its scrubber, and a link got no
+    // position at all and no seek action, so the OS drew nothing to drag. The link sets the same position state a
+    // file does and registers the three seek actions; a local file takes both over with the rest of the session.
+    msOwn273 = !!on;
     var acts = {
       play: function () { if (typeof window.__vpPlayAfterBreak === "function") window.__vpPlayAfterBreak(); },
-      pause: function () { if (typeof window.__vpPauseForBreak === "function") window.__vpPauseForBreak(); }
+      pause: function () { if (typeof window.__vpPauseForBreak === "function") window.__vpPauseForBreak(); },
+      seekto: function (d) { if (d && typeof d.seekTime === "number" && typeof window.__vpSeek273 === "function") window.__vpSeek273(d.seekTime); },
+      seekbackward: function (d) { if (typeof window.__vpSeekBy273 === "function") window.__vpSeekBy273(-(d && d.seekOffset || 10)); },
+      seekforward: function (d) { if (typeof window.__vpSeekBy273 === "function") window.__vpSeekBy273(d && d.seekOffset || 10); }
     };
+    if (!on) { try { if (navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState(); } catch (e) {} msPosAt273 = 0; }
     for (var k in acts) { try { navigator.mediaSession.setActionHandler(k, on ? acts[k] : null); } catch (e) {} }
   }
   document.addEventListener("vp-local-playing", function () { msActions273(false); });
