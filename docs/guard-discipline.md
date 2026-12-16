@@ -107,3 +107,14 @@ The same rule covers a repaint nobody asked for. A region written because someth
 window's save - is announcing the app's plumbing, not an event. If a person needs to know that another tab changed what
 they are looking at, that is an answer and gets one sentence, once (9912: a clear from another tab speaks; an arrival
 does not).
+## 8. Check the state you are measuring in, not the state you asked for
+
+Round 8805 (w6) went to read the app's failure sentences in Hindi and Gujarati and got every one of them in English,
+which reads exactly like a whole untranslated family. It was the probe: the language was seeded in one init script and
+passed in through a second, so the seed ran before the language was known and stored `en`. Nothing was wrong with the
+app, and the readings would have been filed as a defect family if the page had not been checked first.
+
+The rule: before recording what a page says, read back the state you meant to put it in - `prefs.lang` and one visible
+word in that language (round 8805 used the search button) - and print them beside the reading. A probe that is silently
+in the wrong language, the wrong theme or the wrong account turns a clean surface into a fake defect, and it is the same
+shape as every other false red in this file: the instrument was never in the state the claim assumes.
