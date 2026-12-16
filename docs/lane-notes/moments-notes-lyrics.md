@@ -409,3 +409,25 @@ was reverted byte-identically.
 Worth noting for the seam: this is the second reader in two rounds, and both were found by asking who else parses the
 store rather than by looking at the panel. The remaining known raw reader is `stats8995` in the bundle, which feeds the
 library's played filter and its most-played sort - the same shape, one surface further out.
+
+## Round 9940 - the sort line counts the same plays the sort did
+
+The last raw reader of the store in this seam. With a plays sort on, the line under a list names the videos that could not
+be placed ("1 video has never been played - it sits at the end."). The sort itself orders by the cleaned per-video plays,
+but this line parsed `vp-stats.v1` itself, so a video whose plays all sat on a day that has not happened was counted as
+played: it sat at the end of the list while the line said nothing about it. Measured on the base - control store: "1 video
+has never been played - it sits at the end."; the same store with that day's two plays on the video: nothing at all.
+
+The line reads the cleaned store now, the same call the insights line and the week card use.
+
+Test: `tests/round9940-the-sort-line-counts-the-same-plays-the-sort-did.browser.cjs` seeds two saved videos with a plays
+sort on, one played and one whose only plays are on a day that has not happened, and asserts the line under the list reads
+the same in both stores. Red on the base at "the sort line counts the same plays the sort did: HIDDEN: vs 1 video has never
+been played - it sits at the end."; with the cleaned-store call mutated to a no-op it goes red again, and the mutation was
+reverted byte-identically.
+
+The seam's shape, now that it is finished: the panel is the visible reader of the store, and the quiet ones were the
+insights line (9938), the shared week card (9939) and this sort line (9940). Every one of them was found by asking who else
+parses `vp-stats.v1`, not by looking at the card. A grep for that key across `index.html` and the bundles now returns only
+the panel itself, the one function, and the store's own name in the data-management lists - no reader left that computes a
+figure from the raw file.
