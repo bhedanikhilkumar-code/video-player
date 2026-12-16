@@ -2681,7 +2681,7 @@
      device held - from the outside that is indistinguishable from data loss, which is how a fixture with
      ten-character ids came back as an empty history. The import has counted these rows since round 8223; the load
      path counts them now, and the boot path says so once in the library's own line, in the same words. */
-  var badLoad9418 = 0;
+  var badLoad9418 = 0, overQ9429 = 0, overL9429 = 0;
   function keepRows9418(a) {
     var out = [];
     if (Array.isArray(a)) a.forEach(function (x) { if (validItem(x)) out.push(x); else badLoad9418++; });
@@ -2692,15 +2692,20 @@
     if (savedLib) {
       if (Array.isArray(savedLib.hist)) { lib.hist = keepRows9418(savedLib.hist); histCapNow(); }
       if (Array.isArray(savedLib.favs)) lib.favs = keepRows9418(savedLib.favs);
-      if (Array.isArray(savedLib.queue)) lib.queue = keepRows9418(savedLib.queue).slice(0, 50);
-      if (Array.isArray(savedLib.later)) lib.later = keepRows9418(savedLib.later).slice(0, 50);
+      /* Round 9429: a store holding more rows than the list holds was cut at load with nothing said - 60 queued rows
+         came back as 50, the other ten stayed in the store until the next save deleted them, and no surface named them.
+         History is different: its size is a setting, so rows over it are hidden, not lost, and come back when the
+         setting is raised (measured: 30 stored at a cap of 20 shows 20, and 30 again at a cap of 200). The queue and
+         Watch later have no such setting, so the cut is named, in the words their own add paths use. */
+      if (Array.isArray(savedLib.queue)) { var qKept9429 = keepRows9418(savedLib.queue); overQ9429 = Math.max(0, qKept9429.length - 50); lib.queue = qKept9429.slice(0, 50); }
+      if (Array.isArray(savedLib.later)) { var lKept9429 = keepRows9418(savedLib.later); overL9429 = Math.max(0, lKept9429.length - 50); lib.later = lKept9429.slice(0, 50); }
       // Round 150: restore the queue's place - qcur holds the video id of the row that
       // was current when the app was last open, so the ▶ marker, Next, Previous and
       // auto-next continue from there instead of jumping back to the first video.
       if (typeof savedLib.qcur === "string") { var rq = findIn(lib.queue, savedLib.qcur); if (rq >= 0) { qPos = rq; qPlaceRestored = true; } }
     }
   } catch (e) {}
-  try { window.__vpBadRowsLoad9418 = badLoad9418; } catch (eBad9418) {}
+  try { window.__vpBadRowsLoad9418 = badLoad9418; window.__vpOverLoad9429 = { queue: overQ9429, later: overL9429 }; } catch (eBad9418) {}
   // Round 7472: two tabs each write the whole library object, and the storage listener further down used to
   // adopt the other tab's lists wholesale once its event arrived - two saves in the same instant still
   // clobbered one side (probed: 5 of 5 rounds lost a queued row). saveLib() now merges this tab's own
@@ -72304,7 +72309,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // card over the page - see keepRows9418.
   try {
     var bad9418 = window.__vpBadRowsLoad9418 || 0;
-    if (bad9418 > 0) { var le9418 = document.getElementById("libError"); if (le9418) { le9418.textContent = T("Left out saved rows it could not read: ") + bad9418 + "."; le9418.hidden = false; } }
+    var over9429 = window.__vpOverLoad9429 || { queue: 0, later: 0 };
+    var said9429 = bad9418 > 0 ? T("Left out saved rows it could not read: ") + bad9418 + "." : "";
+    if (over9429.queue > 0) said9429 += (said9429 ? " " : "") + over9429.queue + " " + T("left out - the queue holds 50 videos.");
+    if (over9429.later > 0) said9429 += (said9429 ? " " : "") + over9429.later + " " + T("left out - Watch later is full at 50.");
+    if (said9429) { var le9418 = document.getElementById("libError"); if (le9418) { le9418.textContent = said9429; le9418.hidden = false; } }
   } catch (e9418) {}
   window.__vpMainOk325 = true;
 
