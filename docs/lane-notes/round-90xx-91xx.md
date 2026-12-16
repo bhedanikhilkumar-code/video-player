@@ -2511,3 +2511,33 @@ unmentioned, but no path in the app creates that store. Recorded rather than fix
 rendering more than the cap or telling the person about rows the app itself will not show.
 
 Guard: `tests/round9946-the-queue-cap-and-what-the-copy-holds-at-it.browser.cjs`.
+
+## Round 9947 - the smallest phone
+
+Three checks on every visible, tappable control at 320x568 and at 568x320, on the page as it boots:
+
+| check | 320x568 | 568x320 |
+| --- | --- | --- |
+| page scrolls sideways | no (scrollWidth 320 in a 320 viewport) | no (568 in 568) |
+| controls painted over at their centre | none of 1,021 | none of 1,020 |
+| controls smaller than 24x24 | none | none |
+| controls 24 to 43 | 111 | 205 |
+| controls 44 or more | 910 | 815 |
+
+So the page passes all three at the smallest size: nothing is unreachable, nothing is covered, and no target is under the
+WCAG 2.5.8 floor of 24 by 24. The 24-to-43 band is the app's own choice of density - it is counted and bounded in the
+guard rather than asserted to zero, because the app's 44px rule applies to some controls (the sleep pill's own buttons)
+and not to the compact rows.
+
+Two instrument notes, both of which changed the answer:
+
+- The first run reported three covered controls - the sleep pill's buttons - and a 16x8 one among them. They are not
+  defects: `#sleepPill` is `opacity:0; pointer-events:none` until it is showing, so they are neither visible nor
+  tappable. A coverage walk has to drop anything an ancestor has made untouchable, or every hidden overlay reads as a
+  collision.
+- Pairwise rectangle overlap is not a usable measure here: it reported 690 "overlaps" at 320, almost all of them
+  containers that share a band with their own children or with an unrelated absolutely positioned row. Hit-testing the
+  centre of each control - "does the thing I would tap actually receive the tap" - gave 3, and then 0 once the
+  untouchable ones were excluded.
+
+Guard: `tests/round9947-the-smallest-phone-reaches-every-control.browser.cjs`.
