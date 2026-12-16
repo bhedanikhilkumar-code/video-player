@@ -23,6 +23,7 @@ import concurrent.futures
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -62,10 +63,20 @@ def run_one(root, name, timeout):
     path = os.path.join(root, 'tests', name)
     env = dict(os.environ)
     started = time.time()
+    proc = subprocess.Popen(['node', path], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            env=env, start_new_session=True)
     try:
-        proc = subprocess.run(['node', path], cwd=root, capture_output=True, text=True, env=env, timeout=timeout)
-        code, out = proc.returncode, (proc.stdout + proc.stderr)
+        stdout, stderr = proc.communicate(timeout=timeout)
+        code, out = proc.returncode, (stdout or '') + (stderr or '')
     except subprocess.TimeoutExpired:
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            proc.kill()
+        try:
+            proc.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
         code, out = 124, 'timed out after %d s' % timeout
         # Round 8528: a guard still running when the sweep's clock runs out is slow, not red - it never reported a
         # verdict. Counting it as red puts a guard that needs a browser in the same list as one whose assertion fails.

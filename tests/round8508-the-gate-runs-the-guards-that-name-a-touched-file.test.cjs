@@ -48,6 +48,7 @@ const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 assert.match(source, /guards_naming\(root, list\(args\.files\) \+ list\(args\.delete\)/, 'the gate calls it with the touched files');
 assert.ok(source.indexOf('guards_naming(root, list(') < source.indexOf('smoke-load.cjs'),
   'and it runs before the plain page load');
-assert.match(source, /skipped %s - over the 5 s budget/, 'a skipped guard is named in the log');
+// Round 8529: the skip line names the guard's own budget now, not a flat five seconds.
+assert.match(source, /skipped %s - over its %\.1f s budget/, 'a skipped guard is named in the log');
 assert.match(source, /--no-guards/, 'and there is an escape');
 console.log('round8508: the gate runs the guards that name a touched file, names the skips, and fails on a red one');

@@ -402,6 +402,34 @@ def guard_budget(src, default=5.0):
         return default
 
 
+def run_guard(path, root, seconds, env=None):
+    """Run one guard in its own process group, and kill the whole group if it runs over.
+
+    Round 8529, from worker 12: two bundle landings died at 112 s with no output at all. subprocess.run(timeout=...) kills
+    the child it started, but a guard that launches a browser leaves grandchildren holding the output pipe, and
+    communicate() then waits for those pipes for ever - so a bounded pool had one worker stuck for good and the whole gate
+    waited on it. Starting the guard in its own session and killing the group on timeout ends everything it started.
+
+    Returns the exit code, or None when the guard was killed for running over its budget.
+    """
+    import signal
+    proc = subprocess.Popen(['node', path], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            env=env or os.environ.copy(), start_new_session=True)
+    try:
+        proc.communicate(timeout=seconds)
+        return proc.returncode
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            proc.kill()
+        try:
+            proc.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+        return None
+
+
 def guards_naming(root, files, budget=5.0, runner=None, env=None, jobs=6):
     """The node guards that name a file this landing touches, run inside a time budget.
 
@@ -443,12 +471,10 @@ def guards_naming(root, files, budget=5.0, runner=None, env=None, jobs=6):
 
     def one(item):
         path, rel, src = item
-        try:
-            run = subprocess.run(['node', path], cwd=root, capture_output=True, text=True,
-                                 env=env or os.environ.copy(), timeout=guard_budget(src, budget))
-        except subprocess.TimeoutExpired:
+        code = run_guard(path, root, guard_budget(src, budget), env)
+        if code is None:
             return 'skipped', rel
-        return ('ran' if run.returncode == 0 else 'failed'), rel
+        return ('ran' if code == 0 else 'failed'), rel
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         for kind, rel in pool.map(one, candidates):
