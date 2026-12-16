@@ -170,6 +170,9 @@ def verify_merged(root, merge_sha, tests, env):
 
 # Round 8504: the ref name and the stale window are overridable so crash recovery can be exercised against a throwaway
 # ref instead of blocking the real one for five minutes. Nothing in a normal landing sets either.
+# Round 8524: a pull request create is retried on 422 - a branch pushed a moment ago is sometimes not there yet for
+# the pulls endpoint, and the retry costs seconds while a dead landing costs a whole run.
+PR_RETRY_PAUSES = [0, 2, 4, 8]
 LOCK_REF = os.environ.get('VP_LOCK_REF', 'refs/locks/land')            # the name in the POST body
 LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF  # the same ref in a URL: no refs/ prefix there
 LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', '90'))  # Round 8518: ninety seconds, not five minutes.
@@ -1071,10 +1074,25 @@ def main():
             stop(4, 'the commit is not Verified (%s), so it is not reported as landed' % ver.get('reason'))
         pr_title = open(args.title_file, encoding='utf8').read().strip()
         pr_body = open(args.body_file, encoding='utf8').read()
-        try:
-            pull = api('POST', '/repos/%s/pulls' % REPO,
-                       {'title': pr_title, 'head': args.branch, 'base': 'main', 'body': pr_body}, tok=tok)
-        except urllib.error.HTTPError as e:
+        pull = None
+        pr_error = None
+        # Round 8524: the branch is pushed and the pull request is created immediately after, and GitHub can answer 422
+        # because the new ref has not propagated yet - the same create succeeds a few seconds later. Three landings
+        # tonight died on that 422 with a good commit already pushed, and the message said only "http 422", because the
+        # response body was thrown away. Retry a few times, and keep the body so the message says what GitHub said.
+        for pause in PR_RETRY_PAUSES:
+            if pause:
+                time.sleep(pause)
+            try:
+                pull = api('POST', '/repos/%s/pulls' % REPO,
+                           {'title': pr_title, 'head': args.branch, 'base': 'main', 'body': pr_body}, tok=tok)
+                break
+            except urllib.error.HTTPError as e:
+                pr_error = (e, e.read().decode('utf8', 'replace')[:400])
+        if pull is not None:
+            pass
+        elif pr_error is not None:
+            e, detail = pr_error
             existing = []
             try:
                 existing = [x for x in api('GET', '/repos/%s/pulls?head=%s:%s&state=open'
@@ -1083,7 +1101,8 @@ def main():
             except Exception:
                 existing = []
             if not existing:
-                stop(5, 'the pull request was not created (http %s) and no open PR exists for %s' % (e.code, args.branch))
+                stop(5, 'the pull request was not created (http %s, after %d attempts) and no open PR exists for %s. '
+                        'GitHub said: %s' % (e.code, len(PR_RETRY_PAUSES), args.branch, detail))
             pull = existing[0]
             print('land: reused the open PR #%s after http %s' % (pull['number'], e.code))
         return new_sha, pull, pr_title
