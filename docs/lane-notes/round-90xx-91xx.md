@@ -2660,3 +2660,17 @@ are correct as they are: a fullscreen element should fill the layout viewport.
 
 Guard: `tests/round9970-text-scaling-holds-at-20-and-24px.browser.cjs`. It sets the browser's own font size through the
 protocol rather than overriding a stylesheet, so it measures the setting a person actually changes.
+
+## Round 9981 - who owns the vh left in the other lanes
+
+Round 9970 left the other lanes' vh alone and listed it. This is the ownership, so the list has one home:
+
+- `.pl-pop` (70vh) and `.pl-more-menu` (min(70vh,480px)) - worker 10
+- `.lp-video` (60vh) with the gallery's 48vh and 70vh, and the car mode's 30vh and `clamp(96px,30vh,140px)` - worker 13
+- the two `100vh` landscape fullscreen rules (`html.vp-land-lp #lp` and `html.vp-land-on.vp-land-yt #playerSlot`) - nobody,
+  because they are correct: a fullscreen element should fill the layout viewport
+- `body{...height:100vh...}` in app-1's `openPip()` - nobody, and it is not the large-viewport problem either. That
+  stylesheet is written into the Document Picture-in-Picture window's own document, not into the app's page: the window is
+  created by `documentPictureInPicture.requestWindow({width:380,height:170})` and its body should fill that window
+  exactly. There is no URL bar inside a picture-in-picture window for vh to be larger than, so vh and dvh are the same
+  height there and the declaration is the right one.
