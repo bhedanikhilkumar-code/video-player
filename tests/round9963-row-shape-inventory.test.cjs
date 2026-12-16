@@ -13,6 +13,9 @@
 //              count to the wrong side, and the sentence keeps its own direction.
 //   FIXED    - closed already; kept here so the shape cannot come back without someone noticing. Closed means the name
 //              got its own element, or - where the element cannot hold one, as an <option> cannot - its own edges.
+//   EXEMPT   - the scan matched, but nothing here is a name: the text is generated, or the "separator" is not one. Each
+//              entry says which, and an exempt site carries no dir and no isolate - decorating it would be a fix without a
+//              defect, which is how a false positive turns into noise in the tree.
 //
 // This is a source test: it reads the tree, so it needs no page and no browser.
 const assert = require('node:assert/strict');
@@ -22,7 +25,6 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 
 const ROW = [
-  ['app-*', 'noteEl.textContent = d.name + " " + (d.cents > 0 ? "+" : "")', 'a cost note: the name, then the amount'],
   ['app-*', 'li.textContent = (row.c.name || T(\'Cue name\') + \' \' + (n + 1)) + \' · \'', 'a cue row: the name, then time and action']
 ];
 
@@ -50,6 +52,14 @@ const FIXED = [
   ['app-*', 'var wNm9966=document.createElement(\'bdi\')', 'round 9966: the unavailable-video row, the name split from the lists it is in'],
   ['app-*', "var fNm9968=document.createElement('bdi')", 'round 9968: the import preview row, the name split from the size'],
   ['app-*', "var nNm9969=document.createElement('bdi')", 'round 9969: the mix preview row, the name split from its ordinal and length']
+];
+
+// Round 10080: the scan reads a " : " as a separator, and a ternary has one. This line is the tuner's reading - the note
+// name comes from a fixed table of pitch classes plus an octave ("A4", "G#3") and the number is the cents it is off by, so
+// neither half is text a person typed and no direction can be wrong. Recorded rather than removed, so the next sweep does
+// not "find" it again and count it as a row nobody fixed.
+const EXEMPT = [
+  ['app-*', 'noteEl.textContent = d.name + " " + (d.cents > 0 ? "+" : "")', 'the tuner reading: d.name is a generated note name from a fixed pitch-class table, never user text, and the " : " the scan matched is a ternary, not a separator']
 ];
 
 // Round 9964: the same statements, found in one pass instead of by a regex whose bounded prefix made the engine retry
@@ -94,7 +104,7 @@ const found = sites();
 const inventory = [...ROW.map((e) => ({ cls: 'ROW', e })), ...SENTENCE.map((e) => ({ cls: 'SENTENCE', e }))];
 // Round 9965: FIXED entries list a site too. An element split takes the statement out of the scan; an option cannot hold
 // an element, so its statement is still one string and is still found - closed by the name's edges, not by a split.
-const listed = [...inventory, ...FIXED.map((e) => ({ cls: 'FIXED', e }))];
+const listed = [...inventory, ...FIXED.map((e) => ({ cls: 'FIXED', e })), ...EXEMPT.map((e) => ({ cls: 'EXEMPT', e }))];
 
 // 1. Every site in the tree is in the inventory, and every inventory entry is a site in the tree.
 const unlisted = [];
@@ -113,15 +123,21 @@ for (const { e } of inventory) {
 assert.deepEqual(missing, [], 'every inventory entry is still a site in the tree: ' + missing.length + ' stale');
 
 // 2. Every entry carries a reason, and the FIXED entries are present (the split has not been undone).
-for (const [cls, list] of [['ROW', ROW], ['SENTENCE', SENTENCE], ['FIXED', FIXED]]) {
+for (const [cls, list] of [['ROW', ROW], ['SENTENCE', SENTENCE], ['FIXED', FIXED], ['EXEMPT', EXEMPT]]) {
   for (const e of list) assert.ok(e[2] && e[2].length > 10, cls + ' entry carries a reason: ' + e[1]);
 }
 const tree = ['index.html', ...fs.readdirSync(ROOT).filter((f) => /^app-[0-9]\.[0-9a-f]+\.js$/.test(f))]
   .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 for (const [, marker, why] of FIXED) assert.ok(tree.includes(marker), 'still split: ' + why);
 
-// 3. No site is in two classes.
+// 3. An exempt site is still a site: the class records that the scan matched and nothing needs doing, so an entry whose
+//    statement has gone fails here rather than sitting in the list as a stale claim.
+for (const [file, marker, why] of EXEMPT) {
+  assert.ok(found.some((f) => f.file === file && f.st.startsWith(marker)), 'the exempt site is still in the tree: ' + why);
+}
+
+// 4. No site is in two classes.
 for (const r of ROW) assert.ok(!SENTENCE.some((s) => s[0] === r[0] && s[1] === r[1]), 'not in two classes: ' + r[1]);
 
 console.log('PASS row-shape inventory: ' + ROW.length + ' ROW, ' + SENTENCE.length + ' SENTENCE, ' + FIXED.length +
-  ' FIXED, ' + found.length + ' site(s) in the tree');
+  ' FIXED, ' + EXEMPT.length + ' EXEMPT, ' + found.length + ' site(s) in the tree');
