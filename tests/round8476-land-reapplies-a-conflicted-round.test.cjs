@@ -38,3 +38,18 @@ const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 assert.ok(!/for attempt in range\(4\)/.test(source), 'the four-attempt retry of the same merge is gone');
 assert.match(source, /--prep/, 'and the re-apply hook is there in its place');
 console.log('round8476: the conflict decision, the prep contract and the removed blind retry all check out');
+// A renamed bundle is declared WHOLEFILE_n "<path> <base> absent" and _declared_hashes reads those too, so the
+// deleted-bundle warning asked the wrong question at first and fired on the correct form as well. Only BASEFILE
+// declarations count.
+const os = require('node:os');
+const tmpModule = path.join(os.tmpdir(), 'round8476-module.py');
+fs.writeFileSync(tmpModule, [
+  'BASEFILE_0 = "index.html ' + 'a'.repeat(64) + '"',
+  'WHOLEFILE_1 = "app-1.dead.js ' + 'b'.repeat(64) + ' absent"',
+  'BASEFILE_2 = "docs/lane-notes/w3.md ' + 'c'.repeat(64) + '"',
+].join('\n') + '\n');
+const basefiles = call('land._basefile_paths(["' + tmpModule + '"])');
+assert.deepEqual(basefiles.sort(), ['docs/lane-notes/w3.md', 'index.html'],
+  'only BASEFILE declarations count as base hashes: ' + JSON.stringify(basefiles));
+console.log('round8476: a WHOLEFILE declaration is not read as a BASEFILE one');
+

@@ -152,6 +152,32 @@ def _declared_hashes(patch_paths):
     return out
 
 
+def _basefile_paths(patch_paths):
+    """Only the paths a module declares as BASEFILE_n.
+
+    A module that renames a bundle must declare the old path as WHOLEFILE_n "<path> <base> absent", and
+    _declared_hashes reads those too, so asking it which paths are BASEFILE declarations answers the wrong question:
+    the first version of the deleted-bundle warning fired on the correct WHOLEFILE form as well, which would have sent
+    every lane that followed the advice straight back to it.
+    """
+    import ast
+    out = []
+    for path in patch_paths:
+        try:
+            tree = ast.parse(open(path, encoding='utf-8').read())
+        except Exception:
+            continue
+        for node in tree.body:
+            if not isinstance(node, ast.Assign) or not isinstance(node.value, ast.Constant):
+                continue
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id.startswith('BASEFILE_'):
+                    parts = str(node.value.value or '').split()
+                    if len(parts) == 2:
+                        out.append(parts[0])
+    return out
+
+
 def _sha_of_blob(root, ref, path):
     r = subprocess.run(['git', 'cat-file', 'blob', ref + ':' + path], cwd=root, capture_output=True)
     if r.returncode != 0:
@@ -325,9 +351,8 @@ def main():
     # Worker 16's four lost attempts: a renamed bundle declared as BASEFILE_n instead of WHOLEFILE_n "<old> <sha>
     # absent" passes preflight and then sends the gate into a line-by-line check of an 11 MB file it is deleting, which
     # dies at the two-minute wall with nothing printed. Name the shape here, before the gate, in one line.
-    declared = _declared_hashes(args.patch)
-    for path in args.delete:
-        if path in declared:
+    for path in _basefile_paths(args.patch):
+        if path in args.delete:
             print('land: WARNING %s is declared BASEFILE_* in a module that also deletes it. Declare it as '
                   'WHOLEFILE_n = "%s <sha256 of %s:%s> absent" instead, or the gate checks the deleted file line by '
                   'line and dies at the wall.' % (path, path, args.base[:8], path))
