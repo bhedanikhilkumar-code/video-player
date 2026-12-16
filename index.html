@@ -4441,7 +4441,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.cba36d34dc.js"></script>
+<script src="app-1.7a09370874.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -9055,7 +9055,7 @@ html.low-fx :focus-visible { box-shadow: none !important; }
     var lab = document.createElement("span"); lab.className = "rr-lab"; lab.textContent = t("Recent"); row.appendChild(lab);
     shown.forEach(function (x) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip";
-      var name = x.title || (t("Video ") + x.id); b.textContent = name; b.title = name + " · " + t("Hold to hide");
+      var name = x.title || (t("Video ") + x.id); b.dir = "auto"; b.textContent = name; b.title = name + " · " + t("Hold to hide");
       b.setAttribute("aria-label", t("Play again: ") + name);
       b.addEventListener("click", function () { if (suppressClick) { suppressClick = false; return; } input.value = "https://youtu.be/" + x.id; load.click(); });
       addHold(b, x.id);
