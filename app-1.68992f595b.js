@@ -9479,6 +9479,7 @@
     // Round 214 new 5: the countdown also names the clock time playback stops ("14:59 (11:45 PM)"),
     // not only for clock-set timers as before - "pauses in 45 minutes" still leaves you doing the math.
     var sleepStopTxt = sleepEnd ? (sleepClockTxt || sleepStopClock(sleepEnd)) : "";
+    sleepLabel.setAttribute("aria-live", "off");
     sleepLabel.textContent = sleepEnd ? T("Pauses in ") + fmt(left) + (sleepStopTxt ? " (" + sleepStopTxt + ")" : "") : T("Off");
     if (sleepExtend) sleepExtend.hidden = !sleepEnd;
     if (typeof sleepShrinkPaint === "function") sleepShrinkPaint();
@@ -24686,7 +24687,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     var needVideo = sleepAtEnd && !curId && !(lpLoad300 && !lpLoad300.hidden);
     if (needVideo) sleepAtEnd = false;
     sleepEndRender();
-    if (needVideo) sleepLabel.textContent = T("Load a video first, then set this.");
+    // Round 9918: this refusal is an answer - the person tapped a chip and the app said no - and 9887 marked the whole
+    // sleep line aria-live="off" because it ticks. The tick is a state and stays silent; the refusal is spoken once, and
+    // the next state write puts the line back to a readout.
+    if (needVideo) { sleepLabel.setAttribute("aria-live", "polite"); sleepLabel.textContent = T("Load a video first, then set this."); }
   });
 
   // Round 300 fix: "Stop at end of video" only watched the YouTube player - a local file
