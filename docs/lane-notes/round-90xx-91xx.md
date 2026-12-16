@@ -2776,3 +2776,23 @@ the whole index behind them - every control, not just the sections - so the tota
 entries in that larger index, and the leading 40 is the number of rows the list will show.
 
 Guard: `tests/round9985-finder-empty-state-says-what-it-is.browser.cjs`.
+
+## Round 9986 - the library's empty states, and the one that says nothing
+
+Measured on a fresh device, so the library is genuinely empty:
+
+- the search box: typing anything shows one visible message, "Nothing saved yet to search. Play or save a video first."
+  That is true for this state and it names a next step, which is what an empty state should do. `#libSearchMsg` carries
+  `role="status"`, so it is announced as well as shown.
+- the scope chips: tapping Queue, Playlists, Favourites, Watch later, Archived or History on the empty library produces no
+  message at all. `#libSearchMsg` stays empty and hidden, `#libListMsg` stays empty, and no rows appear. A reader taps
+  "Favourites" and the page says nothing - it does not say the list is empty, and it does not say what would fill it.
+
+That is the defect class this lane looks for, in its quietest form: not a wrong sentence, a missing one. The search box
+already has the right sentence for the same underlying state ("Nothing saved yet to search. Play or save a video first."),
+so the fix is not new copy, it is making the scope chips say the same kind of thing about their own scope - "Nothing in
+Favourites yet" rather than silence.
+
+Left unfixed in this round on purpose: the copy lives in the library card's script (app-1), and bundle landings are going
+through a guard that is red for reasons outside this lane. The measurement and the shape of the fix are recorded here so the
+next round starts from the evidence rather than repeating the walk.
