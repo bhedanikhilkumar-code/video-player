@@ -38294,6 +38294,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Give stars to videos that have none yet, right here. Ratings power the sort and queue tools.": ["जिन वीडियो पर अभी स्टार नहीं हैं उन्हें यहीं स्टार दें. रेटिंग से सॉर्ट और कतार टूल काम करते हैं.", "જે વીડિયો પર હજુ સ્ટાર નથી તેને અહીં જ સ્ટાર આપો. રેટિંગથી સૉર્ટ અને કતાર ટૂલ કામ કરે છે."],
     "Everything in your favourites and history is rated.": ["आपके पसंदीदा और इतिहास में सब कुछ रेटेड है.", "તમારા પસંદીદા અને ઇતિહાસમાં બધું રેટેડ છે."],
     "Rate {n} stars": ["{n} स्टार दें", "{n} સ્ટાર આપો"],
+    // Round 9830 (worker 11): the five buttons in the Rate backlog card are labelled with this sentence and n
+    // substituted, so the one-star button asked for "1 stars". Hindi and Gujarati need no separate form here -
+    // "1 स्टार दें" / "1 સ્ટાર આપો" is the same sentence with the same numeral - so only the English row is new.
+    "Rate 1 star": ["1 स्टार दें", "1 સ્ટાર આપો"],
     "of your favourites are rated": ["आपके पसंदीदा रेटेड हैं", "તમારા પસંદીદા રેટેડ છે"],
     "Rated {n} stars": ["{n} स्टार दिए", "{n} સ્ટાર આપ્યા"]
   });
@@ -38324,7 +38328,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var row = document.createElement("span"); row.style.cssText = "display:flex;gap:6px";
         for (var n = 1; n <= 5; n++) (function (n) {
           var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = "★".repeat(1) + n;
-          b.setAttribute("aria-label", T("Rate {n} stars").replace("{n}", n) + ": " + (x.title || x.id));
+          b.setAttribute("aria-label", (n === 1 ? T("Rate 1 star") : T("Rate {n} stars").replace("{n}", n)) + ": " + (x.title || x.id));
           b.addEventListener("click", function () { rate(x.id, n); }); row.appendChild(b);
         })(n);
         li.appendChild(t); li.appendChild(row); ul.appendChild(li);
