@@ -38533,6 +38533,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       sub.textContent = prefs.dataSaver === true ? T("Guessed at Data-saver 480p rates; the real number depends on the quality each video picks.") : T("Guessed at mixed-quality rates; turn Data saver on to use less.");
     }
     card.addEventListener("toggle", function () { if (card.open) paint(); });
+    (window.__statsPaint9908 = window.__statsPaint9908 || []).push(paint);
     (window.__relang = window.__relang || []).push(paint);
     paint();
   })();
@@ -38962,6 +38963,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       main.textContent = T("Busiest weekday:") + " " + new Date(2024, 0, 1 + best).toLocaleDateString(loc, { weekday: "long" }) + " (" + fmtWatch(tot[best]) + " " + T("total") + ")";
     }
     card.addEventListener("toggle", function () { if (card.open) paint(); });
+    (window.__statsPaint9908 = window.__statsPaint9908 || []).push(paint);
     (window.__relang = window.__relang || []).push(paint);
     paint();
   })();
@@ -39023,6 +39025,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       main.textContent = T("Best week: {date}").replace("{date}", new Date(weeks[best].start).toLocaleDateString(loc, { day: "numeric", month: "long" })) + " (" + fmtWatch(weeks[best].secs) + " " + T("total") + ")";
     }
     card.addEventListener("toggle", function () { if (card.open) paint(); });
+    (window.__statsPaint9908 = window.__statsPaint9908 || []).push(paint);
     (window.__relang = window.__relang || []).push(paint);
     paint();
   })();
@@ -39295,9 +39298,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // in the tab that watched and in every other tab. Its content is on screen while the details element is shut
     // (round 9154), so there is no open guard here, and nothing in the app announces a stats change, so it follows
     // the store from both directions: saveStats in this tab, the storage event from another.
-    var baseSaveStats9907 = saveStats;
-    saveStats = function () { var r9907 = baseSaveStats9907.apply(this, arguments); try { paint(); } catch (e9907) {} return r9907; };
-    window.addEventListener("storage", function (e9907) { if (e9907.key === "vp-stats.v1" || e9907.key === null) { try { paint(); } catch (e9907p) {} } });
+    // Round 9908 (w18): the stats-reading cards share one paint registry, because nothing in the app announces a
+    // stats change - no event, and no registry the way window.__libPaint serves the list cards - so each of them was
+    // painted only at build and on toggle-while-open. Their content is on screen while the details element is shut
+    // (round 9154), so a day watched in another tab left every one of them reading the build-time store. The
+    // registry is filled by the cards themselves and driven from both directions: saveStats in this tab, and the
+    // storage event from another, including e.key === null for "Reset all", which clears storage without naming keys.
+    function vpStatsPaintAll9908() { (window.__statsPaint9908 || []).forEach(function (f9908) { try { f9908(); } catch (e9908) {} }); }
+    (window.__statsPaint9908 = window.__statsPaint9908 || []).push(paint);
+    var baseSaveStats9908 = saveStats;
+    saveStats = function () { var r9908 = baseSaveStats9908.apply(this, arguments); vpStatsPaintAll9908(); return r9908; };
+    window.addEventListener("storage", function (e9908) { if (e9908.key === "vp-stats.v1" || e9908.key === null) vpStatsPaintAll9908(); });
     (window.__relang = window.__relang || []).push(paint);
     paint();
   })();
@@ -39333,6 +39344,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       line(p >= 50 ? T("Focused - you mostly replay one video.") : p >= 25 ? T("Balanced - a few videos share your time.") : T("Varied - your time is spread widely."), true);
     }
     card.addEventListener("toggle", function () { if (card.open) paint(); });
+    (window.__statsPaint9908 = window.__statsPaint9908 || []).push(paint);
     (window.__relang = window.__relang || []).push(paint);
     paint();
   })();
@@ -39374,6 +39386,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       main.textContent = txt + ". " + T("On a day you watch, weekends average {x} and weekdays {y}.").replace("{x}", fmtWatch(we / weN)).replace("{y}", fmtWatch(wd / wdN));
     }
     card.addEventListener("toggle", function () { if (card.open) paint(); });
+    (window.__statsPaint9908 = window.__statsPaint9908 || []).push(paint);
     (window.__relang = window.__relang || []).push(paint);
     paint();
   })();
@@ -39826,6 +39839,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       }
     };
     card.addEventListener("toggle", function () { if (card.open) paint(); });
+    (window.__statsPaint9908 = window.__statsPaint9908 || []).push(paint);
     (window.__relang = window.__relang || []).push(paint);
     paint();
   })();
