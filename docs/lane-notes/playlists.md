@@ -603,6 +603,46 @@ Test: `tests/round10072-the-playlist-import-reads-its-write.browser.cjs`, red fi
 half back to claiming the write goes red on the same assertion. This is round 10008's rule one surface over: a chip that
 writes a store and then speaks must read the verdict, and on a refusal must take back what it pushed.
 
+## Bundle rounds: pass --prep, do not loop --no-prep
+
+Round 10071 lost its first attempt to a dirty merge: main relinked app-1 while the round was being prepared, and land.py
+closed that PR with the reason in its body. The second attempt only landed because main happened to hold still. Round
+10072 passed `--prep` from the start and landed on the first attempt while main moved twice underneath it.
+
+So for any round that touches index.html or app-1*.js, write the round's own re-apply as a script and give it to land.py
+as `--prep "sh /tmp/w9/prepNNNNN.sh"`. The script must fetch, reset, re-run the applier, relink, delete every bundle
+index.html does not name, regenerate the patch module against the new base, and print the four lines land.py reads. The
+shape that worked, with the two traps that cost lanes whole attempts (the old bundle name comes from git ls-files, never
+from the previous base; and the deleted bundle goes in `delete`, not `files`):
+
+    #!/bin/sh
+    set -e
+    cd /home/sandbox/vp
+    T=tests/roundNNNNN-....browser.cjs
+    git fetch -q origin +refs/heads/main:refs/remotes/origin/main
+    git reset --hard -q origin/main
+    git clean -qfd -e node_modules
+    OLD=$(git ls-files 'app-1.*.js' | head -1)
+    python3 /tmp/w9/applyNNNNN.py "$OLD" >/dev/null      # exact-string edits, count==1 asserts
+    node scripts/vp-relink.cjs "$OLD" >/dev/null
+    NEW=$(grep -o 'app-1\.[0-9a-f]*\.js' index.html | head -1)
+    for f in $(git ls-files 'app-1.*.js') $(ls app-1.*.js 2>/dev/null); do
+      [ "$f" = "$NEW" ] || { [ -f "$f" ] && rm -f "$f"; }
+    done
+    cp /tmp/w9/noteNNNNN.md docs/lane-notes/playlists.md
+    cp /tmp/w9/keepNNNNN-test.cjs "$T"
+    BASE=$(git rev-parse HEAD)
+    python3 scripts/mkpatch.py /tmp/w9/patch-NNNNN.py "$BASE" index.html "$NEW" docs/lane-notes/playlists.md "$T" "$OLD" >/dev/null
+    echo "base $BASE"
+    echo "files index.html $NEW docs/lane-notes/playlists.md $T"
+    echo "delete $OLD"
+    echo "patch /tmp/w9/patch-NNNNN.py"
+
+Run the landing in the background (`nohup setsid sh /tmp/w9/landNNNNN.sh > /tmp/w9/lNNNNN.log 2>&1 &`) and poll the log,
+because a bundle landing is about 140 s against a 118 s shell wall and a killed call leaves the work half-reported. Read
+origin/main for the round's own marker before re-running: a refusal that says "nothing changed against origin/main" is
+usually a landing that merged inside the killed call.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
