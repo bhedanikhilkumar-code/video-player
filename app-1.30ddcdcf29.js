@@ -38830,7 +38830,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       try {
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = "video-player-bookmarks.html";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        $("bmExpMsg").textContent = T("Bookmarks file saved: " + (n === 1 ? "1 video" : "{n} videos") + " in " + (groups.length === 1 ? "1 folder" : "{m} folders")).replace("{n}", n).replace("{m}", groups.length);
+        // Round 9809 (w2): the sentence was assembled from fragments inside one T() call, and three of them - " in ",
+        // "1 folder", "{m} folders" - have no row, so Hindi read "बुकमार्क फ़ाइल सेव हुई: 1 वीडियो in 1 folder". The four
+        // whole sentences that already carry correct Hindi and Gujarati word order are the ones called now; they had been
+        // dead rows until this round.
+        $("bmExpMsg").textContent = (n === 1
+          ? (groups.length === 1 ? T("Bookmarks file saved: 1 video in 1 folder") : T("Bookmarks file saved: 1 video in {m} folders"))
+          : (groups.length === 1 ? T("Bookmarks file saved: {n} videos in 1 folder") : T("Bookmarks file saved: {n} videos in {m} folders"))).replace("{n}", n).replace("{m}", groups.length);
       } catch (e) { $("bmExpMsg").textContent = T("Could not copy. Try again."); }
     });
     (window.__relang = window.__relang || []).push(paint);
