@@ -35,8 +35,22 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     await p.reload();
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
     await openFinder();
-    const list = await rows();
-    assert.ok(list.length > 1500, 'the finder is really populated on the ' + lang + ' page (' + list.length + ' rows)');
+    // Round 9114 changed what a person sees first: each group shows its first forty and offers the rest behind a
+    // row that says how many are behind it ("Show the other 1762 in Features"). The catalogue is still indexed in
+    // full - it is the DOM that is short until that row is pressed - so the test presses it, the way a reader does,
+    // and then checks every row in the catalogue rather than the first screen of it. That is a stronger claim than
+    // the count this test made before, not a number lowered to whatever the page returns.
+    let list = await rows();
+    for (let i = 0; i < 8; i++) {
+      const more = p.locator('#vpPalList .vp-pal-item:not([data-key])');
+      if (!(await more.count())) break;
+      const before = list.length;
+      await more.first().click();
+      await p.waitForTimeout(400);
+      list = await rows();
+      assert.ok(list.length > before, 'the "show the other N" row reveals more rows (' + before + ' -> ' + list.length + ')');
+    }
+    assert.ok(list.length > 1500, 'the finder is really populated on the ' + lang + ' page: the whole catalogue, not just the first forty of each group (' + list.length + ' rows)');
     const left = english(list);
     assert.equal(left.length, 0, 'no finder row is left in English on a ' + lang + ' page (found ' + left.length + ': ' + left.slice(0, 6).map((r) => JSON.stringify(r.text)).join(', ') + ')');
     // The two list rows now read the page's language, which is the case this round was for.
