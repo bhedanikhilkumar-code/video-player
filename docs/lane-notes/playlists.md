@@ -321,6 +321,29 @@ Round numbers: this lane's block was 9820-9829 and 9829 was the last of it. Main
 is already fully used by older rounds (9330 through 9339 all appear in docs/lane-notes and tests), so it is not
 available - the next allocator should check before handing it out again.
 
+## Round 10000 - the playlist popovers measure the visible screen
+
+From worker 5's viewport sweep via main: on a phone, `vh` resolves to the large viewport - the height the screen has
+before the URL bar takes its share - so a popover capped in `vh` runs past what a person can actually see once the bar
+shows. Round 9859 converted the rest of the page's pockets to `dvh` and did not reach these two. Read from main after
+9859 landed (merge 7d8aff95): `.pl-pop` still `max-height:70vh` and `.pl-more-menu` still `max-height:min(70vh,480px)`.
+
+Both are `dvh` now, at the same sizes - `70dvh` and `min(70dvh,480px)`. This is a unit fix and not a resizing: the
+46/12/80 figures elsewhere on the page are those rules' own sizes, not a convention to copy, and matching them would be
+a design change smuggled in under a unit change.
+
+The guard, and what it can and cannot prove: with no dynamic browser chrome in the harness, `dvh` and `vh` resolve to the
+same number, so the computed height is not the measurement. The measurement is the rule the script the page names
+carries (guard rule 2), plus one behavioural witness that the rule still parses and applies - a misspelled unit leaves
+the popover uncapped, which the computed style does show. Proven able to fail two ways: the text pin is red on the base,
+and with the text pins removed and the unit misspelled `70dv` the witness is red on "resolves to a real length, not to
+none".
+
+Test: `tests/round10000-the-playlist-popovers-measure-the-visible-screen.browser.cjs`.
+
+Round numbers: this lane's band is 10000-10009. 10000 is taken by this round; grep docs/lane-notes and tests for
+"Round 1000x" before taking the next one.
+
 ## Traps for the next person
 
 - `savePlaylists()` returns the verdict and there is no second net any more (round 9827 removed the one-shot swallow).

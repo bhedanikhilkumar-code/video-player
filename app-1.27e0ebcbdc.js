@@ -4063,7 +4063,7 @@
   });
   var plPopEl = null, plPopItem = null;
   var plPopStyle = document.createElement("style");
-  plPopStyle.textContent = ".pl-pop{position:fixed;z-index:6000;margin:0;inset:auto;width:min(300px,92vw);max-height:70vh;overflow:auto;padding:12px;border-radius:16px;border:1px solid var(--hairline,rgba(120,130,160,.25));background:var(--card,#fff);color:var(--ink,#111);box-shadow:var(--shadow,0 12px 40px rgba(0,0,0,.35));backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);animation:mp-pop .25s cubic-bezier(.34,1.56,.5,1) both;}"
+  plPopStyle.textContent = ".pl-pop{position:fixed;z-index:6000;margin:0;inset:auto;width:min(300px,92vw);max-height:70dvh;overflow:auto;padding:12px;border-radius:16px;border:1px solid var(--hairline,rgba(120,130,160,.25));background:var(--card,#fff);color:var(--ink,#111);box-shadow:var(--shadow,0 12px 40px rgba(0,0,0,.35));backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);animation:mp-pop .25s cubic-bezier(.34,1.56,.5,1) both;}"
     + ".pl-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:0.875rem;margin-bottom:8px;}"
     + ".pl-pop-x{flex:none;border:0;background:transparent;color:var(--ink2,#555);font-size:1rem;cursor:pointer;min-width:44px;min-height:44px;margin:-10px -10px -10px 0;}"
     + ".pl-pop-list{display:grid;gap:6px;max-height:220px;overflow:auto;}"
@@ -16976,7 +16976,7 @@
   });
   var plMoreSt = document.createElement("style");
   plMoreSt.textContent = ".pl-more{display:inline-block}"
-    + ".pl-more-menu{position:fixed;z-index:4000;inset:auto;margin:0;min-width:210px;max-width:min(260px,calc(100vw - 16px));max-height:min(70vh,480px);overflow:auto;padding:6px;display:flex;flex-direction:column;gap:4px;border-radius:18px;background:linear-gradient(165deg,rgba(255,255,255,.9),rgba(255,255,255,.7));-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.7);box-shadow:0 18px 44px rgba(10,8,20,.26),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25);animation:plMorePop .18s cubic-bezier(.34,1.4,.5,1)}"
+    + ".pl-more-menu{position:fixed;z-index:4000;inset:auto;margin:0;min-width:210px;max-width:min(260px,calc(100vw - 16px));max-height:min(70dvh,480px);overflow:auto;padding:6px;display:flex;flex-direction:column;gap:4px;border-radius:18px;background:linear-gradient(165deg,rgba(255,255,255,.9),rgba(255,255,255,.7));-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.7);box-shadow:0 18px 44px rgba(10,8,20,.26),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25);animation:plMorePop .18s cubic-bezier(.34,1.4,.5,1)}"
     + ".pl-more-menu[hidden]{display:none}"
     + ".pl-more-menu .chip{width:100%;text-align:left;justify-content:flex-start;min-height:40px}"
     // Round 8722: the menu is clamped to the viewport on both axes, but its min-width of 210px is wider than a
