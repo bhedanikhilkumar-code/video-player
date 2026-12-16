@@ -41,6 +41,7 @@ import base64
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -372,6 +373,15 @@ def main():
             print('land: WARNING %s is declared BASEFILE_* in a module that also deletes it. Declare it as '
                   'WHOLEFILE_n = "%s <sha256 of %s:%s> absent" instead, or the gate checks the deleted file line by '
                   'line and dies at the wall.' % (path, path, args.base[:8], path))
+
+    # An attachment arrives as round9830-one-star.browser-699f17df.cjs, and a lane that puts that path in --files
+    # commits it under a name no other test in the repo carries - a follow-up test that references it will guess the
+    # wrong name. Warn, and do not rename: the file the lane asked for is the file it gets.
+    for path in args.files:
+        if re.search(r'-[0-9a-f]{8}\.[A-Za-z0-9]+$', os.path.basename(path)):
+            print('land: WARNING %s carries an attachment hash suffix. Rename it to %s before landing, or every later '
+                  'test that references it will guess the wrong name.'
+                  % (path, re.sub(r'-[0-9a-f]{8}(\.[A-Za-z0-9]+)$', r'\1', os.path.basename(path))))
 
     touched = sorted(set(args.files + args.delete + [c for c in changed if not c.endswith('/')]))
     preflight(root, args.base, args.patch, touched, args.markers)
