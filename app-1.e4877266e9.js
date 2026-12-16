@@ -10720,7 +10720,12 @@
         // missed it. The chip in the own-subtitle row owns that state, so C presses it when it is there.
         var ownC8141 = document.getElementById("subOff314");
         if (ownC8141 && !ownC8141.hidden) ownC8141.click();
-        else if (window.__vpSubToggle5957 && window.__vpSubToggle5957()) { /* the chip toasts and repaints itself */ } else { var lpTt48 = lpv319.textTracks, lpAny48 = false, lpI48; if (lpTt48 && lpTt48.length) { for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) if (lpTt48[lpI48].mode === "showing") lpAny48 = true; for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) lpTt48[lpI48].mode = lpAny48 ? "hidden" : "showing"; toast(lpAny48 ? T("Subtitles off") : T("Subtitles on"), 1500, { kind: "subtoggle" }); } else lpH = false; } }
+        else if (window.__vpSubToggle5957 && window.__vpSubToggle5957()) { /* the chip toasts and repaints itself */ } else { var lpTt48 = lpv319.textTracks, lpAny48 = false, lpI48; if (lpTt48 && lpTt48.length) { for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) if (lpTt48[lpI48].mode === "showing") lpAny48 = true; for (lpI48 = 0; lpI48 < lpTt48.length; lpI48++) lpTt48[lpI48].mode = lpAny48 ? "hidden" : "showing"; toast(lpAny48 ? T("Subtitles off") : T("Subtitles on"), 1500, { kind: "subtoggle" }); } else {
+          // Round 9940 (worker 5): the sheet lists "C: subtitles on / off" and pressing it with no captions anywhere did
+          // nothing and said nothing - measured at 390x900 with an audio file open, every other key in the sheet did
+          // something. The app already has the sentence for this state, so C says it instead of falling through.
+          toast(T("No subtitle file is loaded for this file. Load one, and its lines appear over the video."), 2200);
+        } } }
       // Round 50: O repeats the open file when it ends (or stops repeating), with a short toast.
       else if (k === "o" || k === "O") { lpv319.loop = !lpv319.loop; toast(lpv319.loop ? T("Repeat file: on") : T("Repeat file: off"), 1500); }
       // Round 51: T shows the current time and total length in a short toast, handy in fullscreen.
