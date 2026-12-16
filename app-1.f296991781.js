@@ -35105,7 +35105,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   function paint(){card.querySelector('summary').textContent=T('Library check');card.querySelector('.r239-desc').textContent=T('How full your lists are, empty playlists, and videos missing a title.');var box=$('lcRows');box.textContent='';
     box.appendChild(meter(T('Queue'),lib.queue.length,50));box.appendChild(meter(T('Watch later'),lib.later.length,50));box.appendChild(meter(T('Playlists'),playlists.length,PL_MAX));
     var r=scan(),any=false;
-    if(r.empty.length){any=true;box.appendChild(row(T('Empty playlists:'),String(r.empty.length),T('Delete empty playlists'),function(){var gone=[];playlists.forEach(function(p,i){if(!(p.items&&p.items.length))gone.push([i,p]);});if(!gone.length)return;for(var j=gone.length-1;j>=0;j--)playlists.splice(gone[j][0],1);savePlaylists();renderPlaylists();$('lcMsg').textContent=T('Empty playlists deleted:')+' '+gone.length;paint();toastUndo(T('Empty playlists deleted:')+' '+gone.length,function(){gone.forEach(function(g){if(playlists.length<PL_MAX)playlists.splice(Math.min(g[0],playlists.length),0,g[1]);});savePlaylists();renderPlaylists();paint();},T('Empty playlists restored'));}));}
+    if(r.empty.length){any=true;box.appendChild(row(T('Empty playlists:'),String(r.empty.length),T('Delete empty playlists'),function(){var gone=[];playlists.forEach(function(p,i){if(!(p.items&&p.items.length))gone.push([i,p]);});if(!gone.length)return;for(var j=gone.length-1;j>=0;j--)playlists.splice(gone[j][0],1);var resGone9451b=window.__vpPlResumePrune9451?window.__vpPlResumePrune9451():null;savePlaylists();renderPlaylists();$('lcMsg').textContent=T('Empty playlists deleted:')+' '+gone.length;paint();toastUndo(T('Empty playlists deleted:')+' '+gone.length,function(){gone.forEach(function(g){if(playlists.length<PL_MAX)playlists.splice(Math.min(g[0],playlists.length),0,g[1]);});if(window.__vpPlResumeKeep9451)window.__vpPlResumeKeep9451(resGone9451b);savePlaylists();renderPlaylists();paint();},T('Empty playlists restored'));}));}
     if(r.fix.length){any=true;box.appendChild(row(T('Missing a title (another list knows it):'),String(r.fix.length),T('Fill titles'),function(){var s=scan(),n=0;s.fix.forEach(function(x){if(!x.title&&s.map[x.id]){x.title=s.map[x.id];n++;}});saveLib();savePlaylists();renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;paint();}));}
     if(r.none){any=true;box.appendChild(row(T('No title anywhere:'),String(r.none)));}
     if(!any)box.appendChild(row('',T('Everything looks tidy.')));}
@@ -35342,7 +35342,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   function restoreOne482(p,which){
     if(which==='playlists'){
       window.vpConfirm(T('Playlists')+'. '+T('Restore only this list from this point? Your current lists are saved as a restore point first.'),T('Restore')).then(function(ok){if(!ok)return;
-        add('before',false);var pl=(p.d.playlists||[]).filter(function(x){return x&&typeof x.name==='string'&&Array.isArray(x.items);});playlists.splice(0,playlists.length);pl.forEach(function(x){playlists.push(x);});savePlaylists();renderPlaylists();$('rpMsg').textContent=T('Lists restored.');paint();});
+        add('before',false);var pl=(p.d.playlists||[]).filter(function(x){return x&&typeof x.name==='string'&&Array.isArray(x.items);});playlists.splice(0,playlists.length);pl.forEach(function(x){playlists.push(x);});if(window.__vpPlResumePrune9451)window.__vpPlResumePrune9451();savePlaylists();renderPlaylists();$('rpMsg').textContent=T('Lists restored.');paint();});
       return;
     }
     var label=which==='queue'?T('Queue'):which==='favs'?T('Favourites'):T('Watch later');
@@ -35356,7 +35356,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
       saveLib();renderLib();$('rpMsg').textContent=T('Lists restored.');paint();});
   }
   function restore(p){var q=(p.d.queue||[]).filter(validItem),f=(p.d.favs||[]).filter(validItem),l=(p.d.later||[]).filter(validItem),pl=(p.d.playlists||[]).filter(function(x){return x&&typeof x.name==='string'&&Array.isArray(x.items);});
-    add('before',false);lib.queue=q;lib.favs=f;lib.later=l;playlists.splice(0,playlists.length);pl.forEach(function(x){playlists.push(x);});qPos=-1;qAfter=-1;
+    add('before',false);lib.queue=q;lib.favs=f;lib.later=l;playlists.splice(0,playlists.length);pl.forEach(function(x){playlists.push(x);});if(window.__vpPlResumePrune9451)window.__vpPlResumePrune9451();qPos=-1;qAfter=-1;
     saveLib();savePlaylists();renderLib();renderPlaylists();$('rpMsg').textContent=T('Lists restored.');paint();}
   function paint(){card.querySelector('summary').textContent=T('Restore points');var rpImp483=$('rpImport483');if(rpImp483){rpImp483.textContent=T('Import a point');rpImp483.setAttribute('aria-label',T('Import a restore point'));rpImp483.title=T('Import a restore point');}var rpAll484=$('rpExportAll484');if(rpAll484){rpAll484.textContent=T('Save all points as file');rpAll484.setAttribute('aria-label',T('Export all restore points'));rpAll484.title=T('Export all restore points');}card.querySelector('.r239-desc').textContent=T('Snapshots of your queue, favourites, Watch later and playlists. Restore one if a list goes wrong.');$('rpSave').textContent=T('Save a restore point now');
     var box=$('rpRows');box.textContent='';var a=load();
@@ -35614,8 +35614,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     return out.sort(function(x,y){return y.pct-x.pct;});}
   function merge(p){var snap=playlists.map(function(x){return JSON.parse(JSON.stringify(x));});var big=p.big,sm=p.small,have={};big.items.forEach(function(x){have[x.id]=1;});
     (sm.items||[]).forEach(function(x){if(validItem(x)&&!have[x.id]&&big.items.length<50){big.items.push({id:x.id,title:x.title||''});have[x.id]=1;}});
-    var ix=playlists.indexOf(sm);if(ix>=0)playlists.splice(ix,1);var okM7471 = savePlaylists();renderPlaylists();if(okM7471===false)return;paint();$('ovMsg').textContent=T('Merged playlists:')+' "'+sm.name+'" > "'+big.name+'"';
-    toastUndo(T('Merged playlists:')+' '+sm.name,function(){playlists.splice(0,playlists.length);snap.forEach(function(x){playlists.push(x);});savePlaylists();renderPlaylists();paint();},T('Playlists restored'));}
+    var ix=playlists.indexOf(sm);if(ix>=0)playlists.splice(ix,1);var resGone9451a=window.__vpPlResumePrune9451?window.__vpPlResumePrune9451():null;var okM7471 = savePlaylists();renderPlaylists();if(okM7471===false)return;paint();$('ovMsg').textContent=T('Merged playlists:')+' "'+sm.name+'" > "'+big.name+'"';
+    toastUndo(T('Merged playlists:')+' '+sm.name,function(){playlists.splice(0,playlists.length);snap.forEach(function(x){playlists.push(x);});if(window.__vpPlResumeKeep9451)window.__vpPlResumeKeep9451(resGone9451a);savePlaylists();renderPlaylists();paint();},T('Playlists restored'));}
   function paint(){card.querySelector('summary').textContent=T('Overlapping playlists');card.querySelector('.r239-desc').textContent=T('Finds playlists that share most of their videos and merges them.');var box=$('ovRows');box.textContent='';var ps=pairs();
     if(!ps.length){var e=document.createElement('p');e.className='hint';e.textContent=T('No playlists share half of their videos.');box.appendChild(e);return;}
     ps.forEach(function(p){var d=document.createElement('div');d.className='row';d.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0';var s=document.createElement('span');s.className='hint';s.style.flex='1 1 180px';s.textContent='"'+p.small.name+'" + "'+p.big.name+'": '+p.shared+'/'+p.small.items.length+' '+T('share')+' ('+p.pct+'%)';d.appendChild(s);
@@ -40074,6 +40074,29 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!name || typeof id !== "string") return;
       res[name] = { id: id }; persist();
     };
+    /* Round 9451: the Delete chip was the only path that took a resume point away with its playlist (round 9450).
+       Merge into (the overlap card), Delete empty playlists, a restore point that swaps the lists, and the load all
+       removed playlists and left their entries behind - so the same wrong Continue button could come back through any
+       of them. One rule now: an entry whose playlist is not here goes, and an Undo that puts the list back puts its
+       point back with it. */
+    function namesHere9451() {
+      var has = {};
+      try { (playlists || []).forEach(function (p) { if (p && typeof p.name === "string") has[p.name] = 1; }); } catch (e) {}
+      return has;
+    }
+    window.__vpPlResumePrune9451 = function () {
+      var has = namesHere9451(), dropped = {}, n = 0;
+      Object.keys(res).forEach(function (k) { if (!has[k]) { dropped[k] = res[k].id; delete res[k]; n++; } });
+      if (n) persist();
+      return dropped;
+    };
+    window.__vpPlResumeKeep9451 = function (map) {
+      if (!map) return;
+      var has = namesHere9451(), changed = false;
+      Object.keys(map).forEach(function (k) { if (has[k] && typeof map[k] === "string" && !res[k]) { res[k] = { id: map[k] }; changed = true; } });
+      if (changed) persist();
+    };
+    window.__vpPlResumePrune9451();
   })();
 
   // Round 260 fix 5: saved playlists were kept in memory per tab and written whole on every
