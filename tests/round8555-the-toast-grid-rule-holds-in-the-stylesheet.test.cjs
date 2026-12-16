@@ -8,11 +8,10 @@
 // caught there on any round that names it. What this catches is the rule disappearing - a refactor that folds the media block
 // away, or a later round that re-declares #vpToast's layout after it.
 const assert = require('node:assert');
-const fs = require('node:fs');
-const path = require('node:path');
-
-const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+// Round 9351 caught this file reading index.html directly. The rule it checks lives in the page's own <style>, which the
+// assembled page carries unchanged, so the helper costs nothing here and keeps the guard measuring the page a browser
+// assembles rather than a copy that would lose the script the day it moves out of index.html.
+const html = require('./page-source.cjs')();
 
 // The check as a function, so it can be shown to refuse as well as accept.
 function gridProblems(css) {
