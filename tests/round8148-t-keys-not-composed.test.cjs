@@ -4,9 +4,11 @@
    it was translated. That is exactly what happened on the export card (round 8145): two rows sat in the table
    and could not be reached.
    This guard finds the shape in the source: every T() call whose argument has a top-level + is listed, and the
-   set must be exactly the two known ones - the bookmarks confirmation, whose four branches compose exactly the
-   four rows written for it (pinned by round 8147), and the from/to label, which is two values joined for a
-   heading and not a sentence at all. A new composition fails here, at the moment it is written.
+   set must be exactly the known ones. Only one is left: the from/to label, which is two values joined for a
+   heading and not a sentence at all. The bookmarks confirmation was the other - round 8147 wrote four rows for
+   its four branches - and it has since been rewritten as four whole-sentence calls, which is the shape this
+   guard wants, so it is no longer a known composition and is no longer listed (round 8820). A new composition
+   fails here, at the moment it is written.
    It is a source check: it says nothing about whether the file runs, and it does not see a key that is composed
    somewhere else and passed in as a variable, or a string built outside a T() call and never translated. */
 const assert = require('node:assert/strict');
@@ -18,7 +20,6 @@ const src = file ? fs.readFileSync(file, 'utf8') : require('./page-source.cjs')(
 
 // Known call sites, by their argument with whitespace collapsed, so a moved line is still recognised.
 const KNOWN = [
-  { what: 'the bookmarks saved confirmation, whose four branches compose exactly the four rows written for it (round 8147)', arg: '"Bookmarks file saved: " + (n === 1 ? "1 video" : "{n} videos") + " in " + (groups.length === 1 ? "1 folder" : "{m} folders")' },
   { what: 'the from/to heading label - two values joined, not a sentence', arg: "from+' to '+to" },
 ];
 
@@ -57,4 +58,4 @@ assert.deepEqual(
 for (const k of KNOWN) {
   assert.ok(found.some((h) => h.arg === k.arg), 'the known call site is still there and still reads as documented: ' + k.what);
 }
-console.log('Round 8148: no T() key is assembled from pieces - ' + found.length + ' composed calls, both known: ' + found.map((h) => 'line ' + h.line).join(', '));
+console.log('Round 8148: no T() key is assembled from pieces - ' + found.length + ' composed call(s), all known: ' + found.map((h) => 'line ' + h.line).join(', '));
