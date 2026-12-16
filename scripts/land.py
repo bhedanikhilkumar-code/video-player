@@ -1033,7 +1033,11 @@ def main():
         print('land: %d guard(s) name a file this landing touches - %d passed, %d over the 5 s budget, %d failed'
               % (len(ran) + len(skipped) + len(failed), len(ran), len(skipped), len(failed)))
         for rel in skipped:
-            print('land: skipped %s - over the 5 s budget, run it by hand' % rel)
+            # Round 8528: name the guard's own budget, not a flat five seconds - a guard that declares twelve is not
+            # being skipped for the same reason as one that takes six.
+            print('land: skipped %s - over its %.1f s budget, so it did not run on this landing; run it by hand'
+                  % (rel, guard_budget(open(os.path.join(root, rel), encoding='utf-8', errors='replace').read()
+                                       if os.path.exists(os.path.join(root, rel)) else '', 5.0)))
         # Round 8512: a guard this landing EDITS has to pass - that is the case the check exists for, and it blocks.
         # A guard that merely NAMES a touched file and was already red on the base is a different thing: it is rot
         # somewhere else, and blocking every landing in the tree on it is how a good check gets switched off. Those are
