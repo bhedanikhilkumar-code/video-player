@@ -9,7 +9,10 @@
   var T = window.T || function (x) { return x; };
   var ERR = {
     youtube_blocked: "YouTube links can't be downloaded here. Play them in the player above.",
-    bad_url: "That link doesn't look right. Enter the full https:// link.",
+    // Round 9795 (w2): bad_url covers two things - text that is not a link, and a well-formed https link the server
+    // refuses as a destination (measured: 192.168.1.1 and a dead host both come back bad_url). The old sentence told
+    // the second person to enter a full https link they had already entered.
+    bad_url: "That link cannot be used. Enter a full https:// link to a public video page.",
     busy: "The server is busy. Try again in a moment.",
     site_blocked: "This site blocked the free server (common with Vimeo and Facebook). Try another site.",
     unsupported: "This site or link is not supported.",
