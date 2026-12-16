@@ -1202,3 +1202,35 @@ answer fails on a bad night. What the page did with six pasted links, read from 
 The last two rows are this round's fix at work; the third is the second defect, found by the measurement and fixed here.
 What happens after an id is accepted is the iframe's business and the stubbed suite cannot see it, so nothing here claims
 the video actually played.
+
+## Round 9790 - the downloader told a person their public link was not public
+
+Main's next question was the downloader's own claim, measured rather than read: the panel promises "for example TikTok,
+TED, SoundCloud, Streamable" through a free server, and names Vimeo and Facebook as sites that block it. The server
+answers at `vp-downloader.onrender.com` through `POST /tasks` (`{type:"info",url}`) and a poll on `/tasks/<id>`; the app
+maps the returned `code` through its own `ERR` table and never shows the server's message.
+
+Measured 2026-12-16, one lookup each, cold server (12 s to answer a 404 on the root first, then every task under 7 s):
+
+| pasted | server said | app showed |
+| --- | --- | --- |
+| TikTok `@scout2015/video/6718335390845095173` | done, 11 formats | the formats |
+| SoundCloud `forss/flickermood` | done, 2 formats | the formats |
+| TED `bill_gates_the_next_outbreak_we_re_not_ready` | done, 14 formats | the formats |
+| Streamable `streamable.com/moo` | done, 1 format | the format |
+| Vimeo `vimeo.com/76979871` (public, exists) | error `extract_failed` | "Could not get a video from this link. The link must be public." |
+| Vimeo `vimeo.com/999999999` (does not exist) | error `extract_failed` | the same sentence |
+
+So the four sites the panel names as examples do work, which is the claim kept. The claim broken is the failure sentence:
+one code covers both a link that is not public and a site that blocks the free server, and the app asserted the one cause it
+cannot know - telling a person to make an already-public Vimeo link public. The panel's own hint and FAQ already carry the
+true reason ("Some sites (such as Vimeo and Facebook) block free servers"), so the app contradicted itself one card apart.
+
+The sentence now names both causes and offers the next step: "Could not get a video from this link. The link may be
+private, or the site may block the free server - try another link." Hindi and Gujarati rows replaced in the same edit, in
+app-1's table.
+
+`round9790-downloader-failure-names-the-cause` stubs the two responses that measurement observed (the task id, then the
+`extract_failed` error) and reads `#dlError`. It pins the stubbed shape on purpose: the real server is a free box that
+sleeps, and a suite that needs it fails on a bad night. Red before the patch with the exact false sentence; green after,
+in English and in Hindi. The measurement above is the evidence behind the stub.

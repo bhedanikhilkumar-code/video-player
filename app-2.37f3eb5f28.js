@@ -15,7 +15,10 @@
     unsupported: "This site or link is not supported.",
     too_long: "The video is too long.",
     bad_range: "The From/To time is not valid. 'To' must be later than 'From'.",
-    extract_failed: "Could not get a video from this link. The link must be public.",
+    // Round 9790 (w2): the server sends this one code both for a link that is not public and for a site that blocks
+    // the free server (measured: a public Vimeo link and a Vimeo id that does not exist both come back extract_failed),
+    // so the sentence names both causes instead of asserting the one it cannot know.
+    extract_failed: "Could not get a video from this link. The link may be private, or the site may block the free server - try another link.",
     net_slow: "The site was too slow for the free server. Try again in a moment.",
     no_file: "The file could not be made on the server. Try another format.",
     bad_format: "That format is not available. Pick another one.",
