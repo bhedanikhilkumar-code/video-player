@@ -1117,6 +1117,51 @@ def no_guards_sentence():
             'The gate ran its other checks and the round\'s own test still runs; the guard stage did not.')
 
 
+def main_tip(tok):
+    """origin/main as the server has it right now, or None when it cannot be read.
+
+    Round 8563. A local origin/main is only as fresh as the last fetch, and the question this answers is whether the base a
+    prep applied to is still the tip - so it is asked of the server that owns the ref, not of a copy.
+    """
+    try:
+        return api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
+    except Exception:
+        return None
+
+
+def reprep_if_base_moved(prep_base, tip, run_prep, adopt_plan, say=print):
+    """Re-apply the round inside the lock when the base the prep applied to has moved.
+
+    Round 8563, from main. The prep runs before the first attempt and outside the lock (round 8543), so the base it applied
+    to can go stale while the lane waits for the lock and runs its tests; the commit is then made against a base that has
+    already moved, and every such landing conflicts on index.html and the bundle. Worker 2 lost the same three-line Hindi
+    fix three times that way while app-1 was relinked three times in four minutes. Checking once the lock is ours costs one
+    API read when the base held still and is seconds when it did not, and it happens only on the rounds that would
+    otherwise have conflicted - which is not the same thing as running every prep inside the lock.
+
+    Returns ('kept', 0.0) when the base held still, ('re-prepped', seconds) when the round was re-applied onto the current
+    tip, or ('unknown', 0.0) when either base is unknown - an unreadable tip is not evidence that the base moved, so
+    nothing is re-applied on a guess.
+    """
+    if not prep_base or not tip:
+        say('land: the base the prep applied to is %s and origin/main %s, so the round is not re-applied inside the lock; '
+            'the commit is made against the base the prep printed'
+            % (prep_base[:8] if prep_base else 'unknown',
+               'could not be read' if not tip else tip[:8]))
+        return ('unknown', 0.0)
+    if tip == prep_base:
+        say('land: the base the prep applied to is still origin/main (%s), so nothing is re-applied inside the lock'
+            % tip[:8])
+        return ('kept', 0.0)
+    say('land: the base moved while this landing waited (%s -> %s), so the round is re-applied inside the lock'
+        % (prep_base[:8], tip[:8]))
+    started = time.time()
+    plan = run_prep()
+    elapsed = time.time() - started
+    adopt_plan(plan)
+    return ('re-prepped', elapsed)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
@@ -1442,6 +1487,42 @@ def main():
     # stop(), and goes stale in ninety seconds if the lane dies mid-landing.
     acquire_lock(tok, args.branch)
     atexit.register(release_lock, tok)
+
+    # Round 8563, from main: the lock is ours, so the base the prep applied to is checked now, before anything is committed.
+    # A prep that ran outside the lock can be a whole lock wait and a test run stale by the time it gets here, and a commit
+    # against a moved base conflicts on index.html and the bundle every time. Re-applying here is seconds for a small round
+    # and only on the rounds that would otherwise have conflicted.
+    if args.prep and not args.check_only:
+        def _run_prep_locked():
+            again = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=dict(os.environ))
+            if again.returncode != 0:
+                stop(5, 'the --prep command failed inside the lock (exit %d), so the round was not re-applied and nothing '
+                        'was committed. Its last lines:' % again.returncode,
+                     (again.stdout + again.stderr).strip().splitlines()[-12:])
+            plan_again = parse_prep_output(again.stdout)
+            if not plan_again['base'] or not plan_again['files']:
+                stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs when '
+                        'it was re-run inside the lock, so nothing was committed. It printed:',
+                     again.stdout.strip().splitlines()[-8:])
+            return plan_again
+
+        def _adopt_locked(plan_again):
+            args.base = plan_again['base']
+            args.files = plan_again['files']
+            if plan_again['delete'] is not None:
+                args.delete = plan_again['delete']
+            if plan_again['patch'] is not None:
+                args.patch = plan_again['patch']
+            preflight(root, args.base, args.patch, sorted(set(args.files + args.delete)), args.markers)
+
+        outcome, spent = reprep_if_base_moved(args.base, main_tip(tok), _run_prep_locked, _adopt_locked)
+        if outcome == 're-prepped':
+            # The gate and the round's tests ran on the pre-move tree, as they do on the conflict path; what changed is the
+            # base the same change sits on. verify_merged runs the round's tests again on the merged head, so the commit is
+            # still checked on the tree it produced - and saying that here is better than a lane finding out later.
+            print('land: re-applied inside the lock in %.1f s onto %s. The gate and %d test file(s) ran on the pre-move tree; '
+                  'the merged head runs them again.'
+                  % (spent, args.base[:8], len(args.test)))
 
     # 2. The commit, the PR and the merge, as one step, so a conflicted round can be re-applied and this same step run
     # again inside the same call.
