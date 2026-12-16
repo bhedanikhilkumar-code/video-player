@@ -25116,7 +25116,11 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   // damaged store) made the Video task checklist call text.split on it while the main script was
   // still starting, which stopped everything after it (no player, no queue) for that browser. Only
   // text notes are kept; the cleaned store is written back so the other readers of vp-notes.v1 agree.
-  (function () { var dirty = false; Object.keys(notes).forEach(function (k) { if (typeof notes[k] !== "string") { delete notes[k]; dirty = true; } }); if (dirty) { try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch (e) {} } })();
+  // Round 9422: a note that is not text has to go - round 457 found it stopped the whole script - but it went without a
+  // word, so a note the person wrote could vanish from a damaged store and nothing said so. It is a saved row the app
+  // could not read, which is what the load line counts, so it goes into the same count and the same words.
+  (function () { var dirty = false, badN9422 = 0; Object.keys(notes).forEach(function (k) { if (typeof notes[k] !== "string") { delete notes[k]; dirty = true; badN9422++; } });
+    try { if (badN9422) window.__vpBadRowsLoad9418 = (window.__vpBadRowsLoad9418 || 0) + badN9422; } catch (eBadN9422) {} if (dirty) { try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch (e) {} } })();
   // Round 116: the first library paint ran before the notes were read, so paint the lists
   // again now that the Note pills can show.
   if (typeof renderLib === "function") renderLib();
