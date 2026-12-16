@@ -2737,6 +2737,27 @@ html.high-contrast #prName262,html.high-contrast #smName262,html.high-contrast #
   #playerDock.is-mini #miniTime:not([hidden]) { grid-column:2; grid-row:3; }
 }
 </style>
+<style id="r9298-mini-zoomed">
+/* Round 9298 (worker 8): at 400% browser zoom the viewport is 320x200 CSS px (98x225 on a phone), the dock's content
+   needed about 245px, round 8747's cap held the card at 168 and 193, and the dock's own overflow:hidden cut the time
+   readout off the bottom - measured miniTime [17,242 64x32] under playerDock [8,24 82x193], 25px below the card's
+   bottom edge, with the picture showing black preview, a sliver of seek bar and no time at all. On a viewport that
+   short the frame now takes only what is left after the controls - one tools row of 56, the seek bar 44, the time 32 -
+   so the card is exactly the cap instead of overflowing it, and the title row, 7px tall and rendering a line of
+   nothing, is hidden rather than crushed. */
+@media (max-height:300px){
+  #playerDock.is-mini #frameBox { height:clamp(36px, calc(100dvh - 174px), 72px); min-height:0; }
+  #playerDock.is-mini #miniTitle { display:none; }
+  #playerDock.is-mini #miniTools { min-height:56px; max-height:56px; }
+}
+/* Below 215px of viewport there is no room for a tools row as well: the frame takes what is left after the seek bar and
+   the time, and the row goes. The route back is still the preview itself - round 7636's transparent tap layer sits over
+   it and hands the tap to "Back to player" - so nothing is stranded. */
+@media (max-height:215px){
+  #playerDock.is-mini #frameBox { height:clamp(32px, calc(100dvh - 118px), 96px); }
+  #playerDock.is-mini #miniTools { display:none; }
+}
+</style>
 <style id="r342-mini-time-flow">
 /* The old absolute bottom:62px pill covered play/seek buttons as toolbar rows
    changed. It now has its own flow row, so every control keeps its full hit area. */
