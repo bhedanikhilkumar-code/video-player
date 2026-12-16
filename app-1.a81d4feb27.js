@@ -25589,6 +25589,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     var deb = null;
     function run() {
       var q = inp.value.trim().toLowerCase(), fq5612 = window.__vpFoldHi(q); out.innerHTML = "";
+      // Round 9804: the answer goes on the finder's own status line rather than into the results list - see the
+      // moments finder. Emptying the box clears it with the results.
+      var msg = $("noteFindMsg");
+      if (msg) msg.textContent = "";
       if (!q) return;
       var hits = 0, total = 0;
       Object.keys(notes).forEach(function (id) {
@@ -25622,10 +25626,8 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         });
         out.appendChild(go);
       });
-      if (!total || total <= hits) { if (!total) { var st0 = document.createElement("span"); st0.className = "hint"; st0.textContent = T("No notes match."); out.appendChild(st0); } return; }
-      var st = document.createElement("span"); st.className = "hint";
-      st.textContent = T("Showing ") + hits + T(" of ") + total;
-      out.appendChild(st);
+      if (!total) { if (msg) msg.textContent = T("No notes match."); return; }
+      if (total > hits && msg) msg.textContent = T("Showing ") + hits + T(" of ") + total;
     }
     inp.addEventListener("input", function () { if (deb) clearTimeout(deb); deb = setTimeout(run, 250); });
   })();
@@ -25700,6 +25702,11 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     var deb = null;
     function run() {
       var q = inp.value.trim().toLowerCase(), fq5612 = window.__vpFoldHi(q); out.innerHTML = "";
+      // Round 9804: the count is the answer to "is anything here, should I keep typing", and it used to be
+      // printed into the results list - a plain div, so a screen reader heard none of it. It goes on the
+      // finder's own status line now, and emptying the box clears it with the results.
+      var msg = $("markFindMsg");
+      if (msg) msg.textContent = "";
       if (!q) return;
       var hits = 0, total = 0;
       Object.keys(marks).forEach(function (id) {
@@ -25737,8 +25744,8 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           out.appendChild(go);
         });
       });
-      if (!total) { var st0 = document.createElement("span"); st0.className = "hint"; st0.textContent = T("No moments match."); out.appendChild(st0); return; }
-      if (total > hits) { var st = document.createElement("span"); st.className = "hint"; st.textContent = T("Showing ") + hits + T(" of ") + total; out.appendChild(st); }
+      if (!total) { if (msg) msg.textContent = T("No moments match."); return; }
+      if (msg && total > hits) msg.textContent = T("Showing ") + hits + T(" of ") + total;
     }
     inp.addEventListener("input", function () { if (deb) clearTimeout(deb); deb = setTimeout(run, 250); });
     function mfLang() {
@@ -52318,12 +52325,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     var anchor383 = $("tnoteLibCard382"); if (!anchor383 || !anchor383.parentNode) return;
     var cardF383 = document.createElement("details"); cardF383.className = "note-find"; cardF383.id = "tnoteFindCard383"; cardF383.style.marginTop = "10px";
-    cardF383.innerHTML = "<summary id='tnoteFindSum383'></summary><input id='tnoteFindIn383' type='search' autocomplete='off' spellcheck='false'><div id='tnoteFindOut383'></div>";
+    cardF383.innerHTML = "<summary id='tnoteFindSum383'></summary><input id='tnoteFindIn383' type='search' autocomplete='off' spellcheck='false'><span id='tnoteFindMsg383' role='status'></span><div id='tnoteFindOut383'></div>";
     anchor383.parentNode.insertBefore(cardF383, anchor383.nextSibling);
     var inpF383 = $("tnoteFindIn383"), outF383 = $("tnoteFindOut383");
     function readAllF383() { try { var m = JSON.parse(localStorage.getItem("vp-tnotes306.v1") || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
     function runF383() {
-      var q = inpF383.value.trim().toLowerCase(); outF383.textContent = "";
+      // Round 9804: this finder threw on every keystroke - it compared against fq5612, which nothing in this
+      // function ever declared, so a search for a note that was there came back as a console error, no chips and
+      // no sentence. The folded query is declared here, and the answer goes on the card's own status line.
+      var q = inpF383.value.trim().toLowerCase(), fq5612 = window.__vpFoldHi(q); outF383.textContent = "";
+      var msgF383 = $("tnoteFindMsg383");
+      if (msgF383) msgF383.textContent = "";
       if (!q) return;
       var allF383 = readAllF383(), hits = 0, total = 0;
       Object.keys(allF383).forEach(function (id) {
@@ -52348,8 +52360,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           outF383.appendChild(go);
         });
       });
-      if (!total) { var st0 = document.createElement("span"); st0.className = "hint"; st0.textContent = T("No timed notes match."); outF383.appendChild(st0); return; }
-      if (total > hits) { var st = document.createElement("span"); st.className = "hint"; st.textContent = T("Showing ") + hits + T(" of ") + total; outF383.appendChild(st); }
+      if (!total) { if (msgF383) msgF383.textContent = T("No timed notes match."); return; }
+      if (msgF383 && total > hits) msgF383.textContent = T("Showing ") + hits + T(" of ") + total;
     }
     var debF383 = null;
     inpF383.addEventListener("input", function () { if (debF383) clearTimeout(debF383); debF383 = setTimeout(runF383, 250); });
@@ -52389,7 +52401,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var anchor388 = $("tnoteFindCard383") || $("tnoteLibCard382") || ($("markFindSum") && $("markFindSum").closest ? $("markFindSum").closest("details") : null);
     if (!anchor388 || !anchor388.parentNode) return;
     var card388 = document.createElement("details"); card388.className = "note-find"; card388.id = "findAllCard388"; card388.style.marginTop = "10px";
-    card388.innerHTML = "<summary id='findAllSum388'></summary><input id='findAllIn388' type='search' autocomplete='off' spellcheck='false'><div id='findAllOut388'></div>";
+    card388.innerHTML = "<summary id='findAllSum388'></summary><input id='findAllIn388' type='search' autocomplete='off' spellcheck='false'><span id='findAllMsg388' role='status'></span><div id='findAllOut388'></div>";
     anchor388.parentNode.insertBefore(card388, anchor388.nextSibling);
     var inp388 = $("findAllIn388"), out388 = $("findAllOut388");
     function readObj388(key) { try { var m = JSON.parse(localStorage.getItem(key) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
@@ -52410,6 +52422,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function clip388(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n) + "\u2026" : s; }
     function run388() {
       var q = inp388.value.trim().toLowerCase(), fq5612 = window.__vpFoldHi(q); out388.textContent = "";
+      // Round 9804: the answer on its own status line, cleared with the results.
+      var msg388 = $("findAllMsg388");
+      if (msg388) msg388.textContent = "";
       if (!q) return;
       var shown = 0, total = 0, perStore = 4, cap = 12;
       function title388(id) { return titleFor(id) || (T("Video ") + id); }
@@ -52466,8 +52481,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         g4++; shown++;
         addHit388("\u25b6 " + title388(id) + " - " + clip388(ly[id], 40), T("Open this video at its card"), function () { goCard388(id, "#ctl-lyrics"); });
       });
-      if (!total) { var st0 = document.createElement("span"); st0.className = "hint"; st0.textContent = T("Nothing saved matches anywhere."); out388.appendChild(st0); return; }
-      if (total > shown) { var st = document.createElement("span"); st.className = "hint"; st.textContent = T("Showing ") + shown + T(" of ") + total; out388.appendChild(st); }
+      if (!total) { if (msg388) msg388.textContent = T("Nothing saved matches anywhere."); return; }
+      if (msg388 && total > shown) msg388.textContent = T("Showing ") + shown + T(" of ") + total;
     }
     var deb388 = null;
     inp388.addEventListener("input", function () { if (deb388) clearTimeout(deb388); deb388 = setTimeout(run388, 250); });
