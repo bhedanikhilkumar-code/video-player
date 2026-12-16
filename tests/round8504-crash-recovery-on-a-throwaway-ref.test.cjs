@@ -18,11 +18,12 @@ const read = (env) => execFileSync('python3', ['-c',
   'print(json.dumps([land.LOCK_REF, land.LOCK_PATH, land.LOCK_MAX_AGE, land.lock_sentence("worker 3", 42)]))'],
   { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, env) }).trim().split('\n').pop();
 
-// The production defaults: the real ref and a five-minute window.
+// The production defaults: the real ref and a ninety-second window (round 8518 shortened it from five minutes, because
+// every stale hold measured in one evening was a killed caller and never a landing still working).
 const prod = JSON.parse(read({}));
 assert.equal(prod[0], 'refs/locks/land', 'the production lock is the real ref: ' + prod[0]);
 assert.equal(prod[1], 'locks/land', 'and its URL form drops the refs/ prefix: ' + prod[1]);
-assert.equal(prod[2], 300, 'with a five-minute stale window: ' + prod[2]);
+assert.equal(prod[2], 90, 'with a ninety-second stale window: ' + prod[2]);
 assert.match(prod[3], /refs\/locks\/land/, 'and the waiting sentence names that ref: ' + prod[3]);
 
 // The overrides, which are what make the recovery exercisable without blocking the real lock.
