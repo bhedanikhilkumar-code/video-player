@@ -1448,3 +1448,29 @@ already does (`ids.length === 1 ? T("video") : T("videos")`). The other 72 are t
 labels, several are only ever reached with a count above one, and finding out which needs a state built for each.
 
 Not rendered: the change is one toast's sentence for the count of one, the same length and slot as the plural it replaces.
+
+## Round 9801 - the ratchet round 9800 broke, re-pointed, and the toast put back on its guard line
+
+Main read a report that the watched-up-to toast now carries two literals, both with a hardcoded 1. Checked at the tip: it does
+not. The call site is
+
+    if (okLib7434_7 !== false) toastUndo(T(changed.length === 1 ? "Marked 1 video as watched up to this row" : "Marked {n} videos as watched up to this row").replace("{n}", changed.length), ...
+
+so three rows reads "Marked 3 videos as watched up to this row" - the `.replace` applies to the ternary's result. The only
+`Marked 1 videos` in the file was inside round 9800's own comment, quoting the defect it fixed, and that is almost certainly
+what a grep-shaped read found.
+
+What 9800 did break is round 7433's ratchet, and it was red on main: `claim not found: toastUndo(T("Marked {n} videos as
+watched up to this row")`. The ratchet holds a list of call shapes it has decided must stay guarded, and a ternary in front
+of the templated string is a new shape. Two changes, both here:
+
+- the claim follows the call - the same templated string, with the ternary that now precedes it;
+- the toast is back on the guard's own line. Round 9800 had put a comment between `if (okLib7434_7 !== false)` and the toast,
+  and the ratchet reads an inline guard on the same line, so the claim would have been found but its guard reported lost.
+
+Proved red: replacing the guard with `if (true)` makes the ratchet fail naming the claim ("round 7434: claim lost its
+guard"), with the mutation verified in the file first. Green after restore, 13 checks ok, exit 0.
+
+The general lesson is the day's rule again, from the other side: a claim is a pattern, and a change to the call shape is a
+change to every claim that names it. Round 9800 fixed a sentence and left a guard red without noticing, because I ran the
+audit and the sweep and not the ratchet next door.
