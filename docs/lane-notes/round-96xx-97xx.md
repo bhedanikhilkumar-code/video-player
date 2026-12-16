@@ -1493,3 +1493,24 @@ would call it, which is slow, and the fragments (" favourites, ", " playlists)."
 exactly the shape a sentence assembles from.
 
 Nothing else removed this round. The two that went are the two that were proved.
+
+## Round 9809 - the bookmarks export spoke two languages in one sentence
+
+The message was assembled at the call site from fragments inside one T() call:
+
+    T("Bookmarks file saved: " + (n === 1 ? "1 video" : "{n} videos") + " in " + (groups.length === 1 ? "1 folder" : "{m} folders"))
+
+Three of those fragments - " in ", "1 folder", "{m} folders" - have no row, so a Hindi reader was shown
+"बुकमार्क फ़ाइल सेव हुई: 1 वीडियो in 1 folder". The four whole sentences that already carry correct Hindi and Gujarati word
+order existed in the table the whole time and were dead rows: "Bookmarks file saved: 1 video in 1 folder" and its three
+siblings. This is the plural-family question Main asked for, one step further - not a sibling that was never called, but a
+family that was never called because the sentence was built out of pieces.
+
+The call site now picks one of the four whole sentences by count. Rendered from the app's own table: Hindi gives
+"बुकमार्क फ़ाइल सेव हुई: 1 फ़ोल्डर में 1 वीडियो" and "…2 फ़ोल्डर में 3 वीडियो", Gujarati gives the same shape - no English left
+inside. Coverage went from 4900 literal keys to 4904, which is the four sentences becoming live.
+
+`round9809-bookmarks-saved-sentence-is-whole` is static: it fails if the call site passes any fragment of the sentence
+through a concatenation, requires a sentence for each of the four count combinations, and checks every one of those rows is
+real Hindi and real Gujarati rather than a copy of the English. Red before the patch with the exact fragment list, green
+after.
