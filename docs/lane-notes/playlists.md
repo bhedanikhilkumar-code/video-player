@@ -686,6 +686,27 @@ repaint, name the refusal - and each needs its own red test.
 Test: `tests/round10075-a-refused-music-save-leaves-no-row.browser.cjs`, red first on the card still showing "Music", and
 the mutation that drops the take-back goes red on the same assertion.
 
+## Round 10076 - are the 31 save sites reachable? All of them (measured)
+
+Main asked, before the shape rounds, how many of the 30-odd verdict-reading saves sit on paths a person can actually
+reach, so a dead row is named and routed rather than repaired here. Measured, not guessed: boot the page with one saved
+playlist and read each control's box.
+
+- The five id-based controls are on screen at boot: `#plSaveBtn`, `#plImportBtn`, `#saveMusicBtn`, `#libImport`,
+  `#plAddCurBtn` - all `visible`.
+- The chips inside a playlist's popover (pin, lock, sort by most played, note, add queue, merge into, by length,
+  duplicate, rename, by rating, delete, and the Create chip of the new-playlist form) are built when the popover opens,
+  which is the app's main playlist surface; nothing else gates them.
+- The per-playlist settings chips (speed, volume, quality, group) are appended into each row's `.pl-more-menu`, and one
+  such menu exists as soon as a playlist does (measured: `plMoreMenus: 1`).
+- The move and remove buttons of the Videos box (31394, 31410) and its multi-select remove (56856) live in that box,
+  which the row menu opens.
+- "Save top rated as a playlist" hangs off `#rateBacklogCard`; measured `rateBacklogCard: visible` and
+  `rbSavePlBtn: visible` at boot.
+
+So: 31 of 31 reachable. None is a dead row and nothing here is w2's finding to route. The work is the three shape rounds
+main ordered - create, mutate, settings - with each site named in its round's test.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
