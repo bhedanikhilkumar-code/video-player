@@ -36716,7 +36716,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   });
   (function(){var host=$('plList');if(!host)return;var off=0;
   var card=document.createElement('details');card.id='dailyPickCard';card.className='r239-card';
-  card.innerHTML='<summary></summary><p class="hint r239-desc"></p><p id="dpTitle" class="dp-title" style="font-weight:650;margin:8px 0;overflow-wrap:anywhere"></p><div class="row" id="dpAct" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div><p class="hint" id="dpInfo" role="status"></p>';
+  card.innerHTML='<summary></summary><p class="hint r239-desc"></p><p id="dpTitle" dir="auto" class="dp-title" style="font-weight:650;margin:8px 0;overflow-wrap:anywhere"></p><div class="row" id="dpAct" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div><p class="hint" id="dpInfo" role="status"></p>';
   host.parentNode.insertBefore(card,host);
   function cands(){var seen={},un=[],w=[];[lib.favs,lib.later].forEach(function(l){(l||[]).forEach(function(x){if(!x||!/^[\w-]{11}$/.test(x.id)||seen[x.id])return;seen[x.id]=1;var h=findIn(lib.hist,x.id);((h>=0&&lib.hist[h].done)?w:un).push({id:x.id,title:x.title||titleFor(x.id)||x.id});});});return un.concat(w);}
   function dayNum(){var d=new Date();return d.getFullYear()*372+d.getMonth()*31+d.getDate();}
