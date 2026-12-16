@@ -6933,7 +6933,8 @@
     if (data.event === "onStateChange" && typeof data.info === "number") {
       if ((sleepPaused || playbackCovered345()) && data.info === 1) { send("pauseVideo"); return; }
       if (data.info === 5) rateHudSkipUntil = Date.now() + 2500;
-      playing = data.info === 1; if (data.info === 1) playedOnce = true; document.documentElement.classList.toggle("vp-playing", playing); if (playing) failedQueueCount = 0; if (playing && typeof tabAutoPaused !== "undefined") tabAutoPaused = false;
+      playing = data.info === 1; if (data.info === 1) playedOnce = true;
+      if (data.info === 1 && typeof window.__vpMsPaint273 === "function") { try { window.__vpMsPaint273(); } catch (e9850) {} } document.documentElement.classList.toggle("vp-playing", playing); if (playing) failedQueueCount = 0; if (playing && typeof tabAutoPaused !== "undefined") tabAutoPaused = false;
       if (window.__vpStateFx) window.__vpStateFx(data.info);
       if (typeof qConsumeState === "function") qConsumeState(data.info);
       try { fadeInState(data.info); } catch (e) {}
@@ -42821,7 +42822,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var title = inf.title || (qi && qi.title) || "";
       if (!title) return;
       var key = curId + "|" + title;
-      if (key === msLast273) return;
+      // Round 9850 (lane 13): the guard used to skip whenever this video had been painted once, so a card that
+      // another surface had since cleared (a local file, then Close) was never painted again for the same video.
+      // It now skips only while the card really is showing this video.
+      if (key === msLast273 && navigator.mediaSession.metadata) return;
       msLast273 = key;
       navigator.mediaSession.metadata = new MediaMetadata({
         title: title,
@@ -42834,6 +42838,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       });
     } catch (e) {}
   }
+  // Round 9850 (lane 13): the load event was the only publisher, so a link resumed after a local file had taken
+  // the card over played with an empty lock screen until it was reloaded. The player reports playing through
+  // onStateChange, and that is where the card is published again.
+  window.__vpMsPaint273 = msPaint273;
   document.addEventListener("vp-video-loaded", function () {
     msLast273 = "";
     msPaint273();
