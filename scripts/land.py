@@ -39,6 +39,7 @@ Steps, each of which stops the run on failure:
 import argparse
 import atexit
 import base64
+import concurrent.futures
 import datetime
 import glob
 import json
@@ -211,6 +212,36 @@ def lock_sentence(holder, age, max_age=LOCK_MAX_AGE):
             'it then.' % (LOCK_REF, age, holder or 'a lane that did not name itself', max(0, max_age - age)))
 
 
+def http_detail(err):
+    """What a failed call actually said, for the line a lane reads.
+
+    Round 8527. Three landings tonight died on "the pull request was not created (http 422)" while GitHub was answering
+    "title is too long (maximum 256 characters)" in the body the code threw away. A bare status code is an error message
+    that hides the error: a lane cannot act on 422, and the run it costs is real. Every stop() that reports a failed call
+    now carries this, and a response with no body says so rather than looking like an empty answer.
+    """
+    try:
+        raw = err.read().decode('utf8', 'replace')
+    except Exception:
+        return 'the response had no readable body'
+    if not raw.strip():
+        return 'the response had no body'
+    try:
+        obj = json.loads(raw)
+    except ValueError:
+        return raw.strip().replace('\n', ' ')[:300]
+    if not isinstance(obj, dict):
+        return raw.strip().replace('\n', ' ')[:300]
+    bits = [str(obj.get('message') or '')]
+    for item in (obj.get('errors') or [])[:2]:
+        if isinstance(item, dict):
+            bits.append(str(item.get('message') or item.get('code') or item))
+        else:
+            bits.append(str(item))
+    detail = '; '.join(b for b in bits if b) or raw.strip()
+    return detail[:300]
+
+
 def own_corpse(holder, lane):
     """Whether a held lock is this lane's own dead hold rather than another lane working.
 
@@ -242,7 +273,8 @@ def acquire_lock(tok, lane):
             return lock_commit
         except urllib.error.HTTPError as e:
             if e.code not in (422, 409):
-                stop(5, 'the landing lock could not be created (http %s)' % e.code)
+                stop(5, 'the landing lock could not be created (http %s). GitHub said: %s'
+                     % (e.code, http_detail(e)))
             try:
                 held = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
             except urllib.error.HTTPError as e2:
@@ -299,7 +331,7 @@ def release_lock(tok):
         if e.code == 404:
             print('land: released the landing lock (the ref is gone)')
             return True
-        print('land: could not prove the lock was released (http %s)' % e.code)
+        print('land: could not prove the lock was released (http %s). GitHub said: %s' % (e.code, http_detail(e)))
         return False
     except Exception as e:
         print('land: could not prove the lock was released (%s)' % e)
@@ -370,7 +402,7 @@ def guard_budget(src, default=5.0):
         return default
 
 
-def guards_naming(root, files, budget=5.0, runner=None, env=None):
+def guards_naming(root, files, budget=5.0, runner=None, env=None, jobs=6):
     """The node guards that name a file this landing touches, run inside a time budget.
 
     Round 8508. Six of the 36 node guards that name index.html were red on main tonight and nothing ran them: the gate
@@ -379,12 +411,17 @@ def guards_naming(root, files, budget=5.0, runner=None, env=None):
     help - 36 s against 33 s. Running only the ones that name a touched file is proportional, and a guard slower than the
     budget is skipped BY NAME rather than silently, because a skip nobody sees is how the rot started.
 
+    Round 8527: the guards run in parallel. A bundle landing names up to 37 guards at about a second each, which is 37 s of
+    a landing that had grown to about 130 s end to end against a 120 s shell wall - workers 3, 6, 10, 13, 16 and 18 all
+    lost landings inside it tonight. The guards are separate processes that only read the tree, so the classification is
+    the same and the wall time is not. A fake runner (as the tests pass) still runs sequentially, because a test's runner
+    is not required to be thread-safe.
+
     Returns (ran, skipped, failed).
     """
-    runner = runner or (lambda path: subprocess.run(['node', path], cwd=root, capture_output=True, text=True,
-                                                    env=env or os.environ.copy(), timeout=budget))
     touched = {os.path.basename(f) for f in files if f.endswith(('.html', '.js', '.cjs', '.mjs'))}
     ran, skipped, failed = [], [], []
+    candidates = []
     for path in sorted(glob.glob(os.path.join(root, 'tests', '*.test.cjs'))):
         rel = os.path.relpath(path, root)
         try:
@@ -393,16 +430,29 @@ def guards_naming(root, files, budget=5.0, runner=None, env=None):
             continue
         if not any(name in src for name in touched):
             continue
-        try:
-            if runner is not None:
+        candidates.append((path, rel, src))
+    if runner is not None:
+        for path, rel, src in candidates:
+            try:
                 run = runner(path)
-            else:
-                run = subprocess.run(['node', path], cwd=root, capture_output=True, text=True,
-                                     env=env or os.environ.copy(), timeout=guard_budget(src, budget))
+            except subprocess.TimeoutExpired:
+                skipped.append(rel)
+                continue
+            (ran if run.returncode == 0 else failed).append(rel)
+        return ran, skipped, failed
+
+    def one(item):
+        path, rel, src = item
+        try:
+            run = subprocess.run(['node', path], cwd=root, capture_output=True, text=True,
+                                 env=env or os.environ.copy(), timeout=guard_budget(src, budget))
         except subprocess.TimeoutExpired:
-            skipped.append(rel)
-            continue
-        (ran if run.returncode == 0 else failed).append(rel)
+            return 'skipped', rel
+        return ('ran' if run.returncode == 0 else 'failed'), rel
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        for kind, rel in pool.map(one, candidates):
+            {'ran': ran, 'skipped': skipped, 'failed': failed}[kind].append(rel)
     return ran, skipped, failed
 
 
@@ -749,9 +799,9 @@ def resume(pr_number):
                     {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + title}, tok=tok)
     except urllib.error.HTTPError as e:
         pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
-        stop(5, 'the merge of PR #%s was refused (http %s) with mergeable=%s mergeable_state=%s. It is left in place; '
-                'run --resume again rather than re-landing the round.'
-             % (pr_number, e.code, pull.get('mergeable'), pull.get('mergeable_state')))
+        stop(5, 'the merge of PR #%s was refused (http %s) with mergeable=%s mergeable_state=%s. GitHub said: %s. It is '
+                'left in place; run --resume again rather than re-landing the round.'
+             % (pr_number, e.code, pull.get('mergeable'), pull.get('mergeable_state'), http_detail(e)))
     mc = api('GET', '/repos/%s/commits/%s' % (REPO, merge['sha']), tok=tok)
     parents = [p.get('sha', 'unknown') for p in mc.get('parents', [])] or ['merge has no parents listed']
     if sha not in parents:
@@ -1132,8 +1182,9 @@ def main():
             watch_pages(merge['sha'], tok)
     except urllib.error.HTTPError as e:
         if e.code not in (405, 409, 422):
-            stop(5, 'the merge call failed (http %s). PR #%s and branch %s are left in place; check whether a PR exists '
-                    'before retrying, and report the merge and its parents rather than a number' % (e.code, pr['number'], args.branch))
+            stop(5, 'the merge call failed (http %s). GitHub said: %s. PR #%s and branch %s are left in place; check '
+                    'whether a PR exists before retrying, and report the merge and its parents rather than a number'
+                    % (e.code, http_detail(e), pr['number'], args.branch))
         state = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
         verdict, why = merge_conflict_retry(state, bool(args.prep))
         if verdict == 'ask_again':
