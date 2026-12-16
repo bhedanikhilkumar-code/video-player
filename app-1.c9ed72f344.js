@@ -6431,6 +6431,10 @@
     // the new order, which is why the line is also refreshed after a sort click.
     var read8995 = function (k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } };
     var lensort8995 = read8995("vp-lensort5645.v1"), favdir8995 = read8995("vp-favdir5655.v1"), stats8995 = read8995("vp-stats.v1");
+    // Round 9940: the sort orders by the cleaned per-video plays, but this line counted them from the raw store, so a video
+    // whose plays all sat on a day that has not happened was counted as played and the line said nothing about it while it
+    // sat at the end of the list. It reads the cleaned store the sort read.
+    if (stats8995 && typeof window.__vpStatsClean9938 === "function") stats8995 = window.__vpStatsClean9938(stats8995);
     var rate8995 = read8995("vp-rate.v1");
     var ldir8995 = read8995("vp-ldir5655.v1"), hsort8995 = read8995("vp-hsort5654.v1");
     var raw8995 = function (k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
