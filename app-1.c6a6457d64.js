@@ -39724,7 +39724,6 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Make a backup": ["बैकअप बनाएं", "બેકઅપ બનાવો"],
     "Show me": ["दिखाओ", "બતાવો"],
     "Done": ["हो गया", "થઈ ગયું"],
-    "{a} of {b} done": ["{b} में से {a} पूरे", "{b} માંથી {a} પૂરા"],
     "All 8 steps done. You know your way around.": ["सभी 8 कदम पूरे. आप ऐप जान गए हैं.", "બધાં 8 પગલાં પૂરાં. તમે એપ જાણી ગયા."]
   });
   (function () {
@@ -39762,7 +39761,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         ul.appendChild(li);
       });
       $("gsFill").style.width = (n / STEPS.length * 100) + "%"; $("gsBar").setAttribute("aria-valuenow", String(n));
-      var gsTx = n === STEPS.length ? T("All 8 steps done. You know your way around.") : T("{a} of {b} done").replace("{a}", n).replace("{b}", STEPS.length);
+      // Round 9804 (worker 17): this card kept its own sentence for a count of steps done, so a count of one read
+      // "8 में से 1 पूरे" and "8 માંથી 1 પૂરા" - a plural after a single step. The pair round 9201 fixed asks for
+      // its sentence by count, so this line asks for it there instead of keeping a second sentence beside it.
+      var gsTx = n === STEPS.length ? T("All 8 steps done. You know your way around.") : window.__vpCountLine("One of {t} done", "{n} of {t} done", n, { n: n, t: STEPS.length });
       $("gsMsg").textContent = gsTx;
       $("gsBar").setAttribute("aria-label", T("Getting started"));
       $("gsBar").setAttribute("aria-valuetext", gsTx);
