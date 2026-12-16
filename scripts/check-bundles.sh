@@ -2,8 +2,13 @@
 # Round 8471 (worker 4): an app bundle's name carries the first ten hex of the sha1 of its own content, and index.html
 # names it. The worker serves app-*.js cache-first under that name, so a bundle edited without a rename keeps the old
 # name, and a returning visitor keeps the older bytes the name was cached with: the fix ships and never reaches them.
-# Worker 14 relinked its own landing and nothing stopped the next lane from undoing it, so the check lives here and the
-# pre-push gate calls it.
+# Worker 14 relinked its own landing and nothing stopped the next lane from undoing it, so the check lives here, the
+# pre-push gate calls it, and .github/workflows/bundle-names.yml runs it on every merge that can break it.
+#
+# Round 8472 (worker 4): the gate only runs on the way in and a merge bypasses it, so a merge can leave two app-1
+# bundles in main - it happened twice on 2026-12-16 and every lane was blocked while it stood. Inside a git work tree
+# the check now names the commit that introduced the problem, and that commit's subject names the round and the lane,
+# so the consolidation is a one-minute job instead of a hunt.
 #
 # usage: sh scripts/check-bundles.sh [DIR]      (default: the current directory)
 # exit: 0 every bundle is named by its content and pointed at by index.html; 1 otherwise; 2 bad arguments.
@@ -14,6 +19,20 @@ cd "$DIR" || { echo "check-bundles: cannot enter $DIR" >&2; exit 2; }
 TMP=$(mktemp) || exit 2
 trap 'rm -f "$TMP"' EXIT INT TERM
 
+IS_GIT=0
+if git rev-parse --git-dir >/dev/null 2>&1; then IS_GIT=1; fi
+# The commit that answers "who did this": the one that added the file for a bundle that should not be here, the last one
+# that touched it for a name that no longer matches its bytes.
+blame() {
+  [ "$IS_GIT" = 1 ] || return 0
+  if [ "$2" = "add" ]; then
+    c=$(git log --diff-filter=A --format='%h %s' -1 -- "$1" 2>/dev/null)
+  else
+    c=$(git log --format='%h %s' -1 -- "$1" 2>/dev/null)
+  fi
+  if [ -n "$c" ]; then echo "check-bundles:   introduced by $c" >&2; fi
+}
+
 bad=0
 n=0
 for f in app-*.js; do
@@ -21,6 +40,7 @@ for f in app-*.js; do
   case "$f" in
     app-*.[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].js) ;;
     *) echo "check-bundles: $f is an app bundle whose name carries no ten-hex hash, so nothing ties the name to the bytes" >&2
+       blame "$f" add
        bad=$((bad + 1)); continue ;;
   esac
   want=$(printf '%s' "$f" | sed 's/^app-[0-9]*\.//; s/\.js$//')
@@ -28,6 +48,7 @@ for f in app-*.js; do
   n=$((n + 1))
   if [ "$want" != "$got" ]; then
     echo "check-bundles: $f carries $got in its content but $want in its name - run node scripts/vp-relink.cjs $f, then commit the renamed file, the deletion of the old one and the index.html line together" >&2
+    blame "$f" last
     bad=$((bad + 1))
   fi
 done
@@ -38,13 +59,15 @@ if [ -f index.html ]; then
     [ -n "$named" ] || continue
     if [ ! -f "$named" ]; then
       echo "check-bundles: index.html names $named and there is no such file in the tree, so the page asks for a script it does not have" >&2
+      blame index.html last
       bad=$((bad + 1))
     fi
   done < "$TMP"
   for f in app-*.js; do
     [ -f "$f" ] || continue
     if ! grep -qxF "$f" "$TMP"; then
-      echo "check-bundles: $f is in the tree and index.html does not name it, so the page never loads the bytes it carries" >&2
+      echo "check-bundles: $f is in the tree and index.html does not name it, so the page never loads the bytes it carries - the rename was made and the old file was left behind" >&2
+      blame "$f" add
       bad=$((bad + 1))
     fi
   done

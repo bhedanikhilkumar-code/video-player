@@ -238,13 +238,27 @@ fi
 # shipped blind three times today.
 BUNDLES=scripts/check-bundles.sh
 if [ -f "$BUNDLES" ]; then
-  if sh "$BUNDLES" . > "$TMPD/bundles.log" 2>&1; then
-    say "OK - $(grep -m1 '^check-bundles: ' "$TMPD/bundles.log" | sed 's/^check-bundles: //')"
+  # Round 8473 (worker 4): the check reads the tree as the commit will leave it, not as the working tree is now. A commit
+  # that deletes an orphan bundle still has that file on disk until the deletion is committed, so the worktree form of
+  # this rule refused the very commit that fixed the problem - worker 3 had to delete the file by hand and land the
+  # deletion afterwards. With --commit the check runs against that commit's own tree, taken as a detached worktree of it.
+  BUNDLE_DIR=.
+  BUNDLE_WHERE=""
+  if [ -n "$COMMIT" ]; then
+    if git worktree add --detach "$TMPD/tree" "$COMMIT" >/dev/null 2>&1; then
+      BUNDLE_DIR="$TMPD/tree"
+      BUNDLE_WHERE=" (in the tree of $COMMIT, not the working tree)"
+    fi
+  fi
+  if sh "$BUNDLES" "$BUNDLE_DIR" > "$TMPD/bundles.log" 2>&1; then
+    say "OK - $(grep -m1 '^check-bundles: ' "$TMPD/bundles.log" | sed 's/^check-bundles: //')$BUNDLE_WHERE"
   else
     echo "prepush-check: an app bundle's name does not match its content, or the page does not name it:" >&2
     sed -n '1,20p' "$TMPD/bundles.log" | sed 's/^/  /' >&2
+    if [ "$BUNDLE_DIR" != "." ]; then git worktree remove --force "$BUNDLE_DIR" >/dev/null 2>&1; fi
     no "NO - run node scripts/vp-relink.cjs on the bundle you edited, then commit the renamed file, the deletion of the old one and the index.html line together"
   fi
+  if [ "$BUNDLE_DIR" != "." ]; then git worktree remove --force "$BUNDLE_DIR" >/dev/null 2>&1; fi
 else
   no "NO - scripts/check-bundles.sh is not in this repo, so nothing ties an app bundle's name to its bytes"
 fi

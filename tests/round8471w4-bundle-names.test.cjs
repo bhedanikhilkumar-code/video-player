@@ -82,5 +82,26 @@ check('a bundle whose name carries no hash at all fails', () => {
   assert.match(r.out, /carries no ten-hex hash/);
 });
 
+check('inside a git work tree the refusal names the commit that introduced it', () => {
+  const body = 'console.log("one");\n';
+  const name = 'app-1.' + sha1_10(body) + '.js';
+  const dir = tree({ [name]: body });
+  const git = (args) => spawnSync('git', ['-C', dir].concat(args), { encoding: 'utf8' });
+  const ident = ['-c', 'user.name=Test lane', '-c', 'user.email=test@example.com'];
+  git(['init', '-q']);
+  git(['add', '-A']);
+  git(ident.concat(['commit', '-q', '-m', 'Round 9999 (test lane): the bundle that will be left behind']));
+  const body2 = 'console.log("two");\n';
+  const name2 = 'app-1.' + sha1_10(body2) + '.js';
+  fs.writeFileSync(path.join(dir, name2), body2);
+  fs.writeFileSync(path.join(dir, 'index.html'),
+    '<!doctype html><html><body><script src="' + name2 + '"></script></body></html>\n');
+  git(['add', '-A']);
+  git(ident.concat(['commit', '-q', '-m', 'Round 9998 (test lane): the rename that left the old file behind']));
+  const r = run(dir);
+  assert.equal(r.code, 1, 'the orphan passed inside a git tree: ' + r.out);
+  assert.match(r.out, /introduced by [0-9a-f]+ Round 9999 \(test lane\)/, 'the refusal should name the commit and its subject: ' + r.out);
+});
+
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all checks passed');
