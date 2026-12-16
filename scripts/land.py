@@ -1046,6 +1046,32 @@ def main():
                   'test that references it will guess the wrong name.'
                   % (path, re.sub(r'-[0-9a-f]{8}(\.[A-Za-z0-9]+)$', r'\1', os.path.basename(path))))
 
+    # Round 8543: the prep runs before the FIRST attempt, not only on a conflict. Worker 6's 8834 prepped by hand, main
+    # moved, and the landing refused with "the patch does not declare the base hash of app-1.9f5f027003.js" - the module
+    # named the bundle from its own prep run, the tree carried the one main now has, and the ordering made that refusal
+    # unavoidable rather than informative. The prep prints the base it applied to and the plan it produced, so the landing
+    # uses those: one run decides both what is committed and the base it sits on.
+    if args.prep and not args.check_only:
+        print('land: running --prep before the first attempt, so the plan and the base it lands on come from one run')
+        prep_first = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
+                                    env=dict(os.environ))
+        if prep_first.returncode != 0:
+            stop(5, 'the --prep command failed (exit %d), so the round was not applied and nothing was committed. '
+                    'Its last lines:' % prep_first.returncode,
+                 (prep_first.stdout + prep_first.stderr).strip().splitlines()[-12:])
+        plan_first = parse_prep_output(prep_first.stdout)
+        if not plan_first['base'] or not plan_first['files']:
+            stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs, so '
+                    'nothing was committed. It printed:', prep_first.stdout.strip().splitlines()[-8:])
+        args.base = plan_first['base']
+        args.files = plan_first['files']
+        if plan_first['delete'] is not None:
+            args.delete = plan_first['delete']
+        if plan_first['patch'] is not None:
+            args.patch = plan_first['patch']
+        print('land: prep applied the round onto %s with %d file(s) and %d deletion(s)'
+              % (args.base[:8], len(args.files), len(args.delete)))
+
     touched = sorted(set(args.files + args.delete + [c for c in changed if not c.endswith('/')]))
     preflight(root, args.base, args.patch, touched, args.markers)
     if args.check_only:
