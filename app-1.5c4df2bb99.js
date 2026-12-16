@@ -29912,6 +29912,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     "Channel volume": ["चैनल वॉल्यूम", "ચેનલ વોલ્યુમ"],
     "Volume {v}% remembered for {c}.": ["{c} के लिए {v}% आवाज़ याद रखी गई.", "{c} માટે {v}% અવાજ યાદ રાખ્યો."],
     "Volume {v}% for {c}.": ["{c} के लिए {v}% वॉल्यूम.", "{c} માટે {v}% વોલ્યુમ."],
+    "Volume back to {v}% - no saved volume for {c}.": ["वॉल्यूम {v}% पर वापस - {c} के लिए कोई वॉल्यूम सेव नहीं.", "વોલ્યુમ {v}% પર પાછું - {c} માટે કોઈ વોલ્યુમ સેવ નથી."],
     "Channel volume forgotten for {c}.": ["{c} की चैनल वॉल्यूम भुला दी गई.", "{c} ની ચેનલ વોલ્યુમ ભૂલાઈ ગઈ."],
     "Load a video first, then set a channel volume.": ["पहले वीडियो चलाएं, फिर चैनल वॉल्यूम सेट करें.", "પહેલાં વીડિયો ચલાવો, પછી ચેનલ વોલ્યુમ સેટ કરો."],
     "Remember a volume for this channel and it applies by itself when one of its videos plays. A volume saved for the video itself wins.": ["इस चैनल के लिए आवाज़ याद रखें - उसका वीडियो चलते ही वह अपने आप लग जाती है. वीडियो के लिए अलग से सेव की गई आवाज़ पहले लगती है.", "આ ચેનલ માટે અવાજ યાદ રાખો - તેનો વીડિયો ચાલતાં જ તે આપોઆપ લાગુ થાય. વીડિયો માટે અલગથી સાચવેલો અવાજ પહેલાં લાગુ થાય."],
@@ -29952,6 +29953,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     var n = chVolCurName();
     if (!n) { toastFail9064(T("Load a video first, then set a channel volume.")); return; }
     var k = chVolFind(n);
+    chVolPrev = null; // Round 9837: setting or forgetting a channel volume by hand is the person's choice.
     if (k) {
       delete chVol[k]; chVolSave(); chVolRender();
       // Round 9336: the note asks the store. A refused write puts chVol back to what the device holds, so the volume
@@ -29962,13 +29964,31 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (chVolFind(n)) toast(T("Volume {v}% remembered for {c}.").replace("{v}", prefs.volume).replace("{c}", n));
     }
   });
+  // Round 9837 (worker 11): the same shape round 9836 fixed for speed. chVolApply applies a channel's remembered
+  // volume by writing prefs.volume, and nothing put the previous level back when the next video came from a channel
+  // with no entry - so channel X's 30% kept playing on channel Y while the Channel volume chip on Y read "off".
+  // chVolPrev remembers the level in effect immediately before a channel volume was applied, and is dropped the moment
+  // the person changes the volume by hand, so their own level is never rolled back.
+  var chVolPrev = null;
   function chVolApply(id) {
     if (!id || id !== curId || chVolAppliedId === id) return;
     var n = chVolCurName(); if (!n) return; // wait for the channel name
     chVolAppliedId = id;
-    var k = chVolFind(n); if (!k) return;
+    var k = chVolFind(n);
     var vm = typeof vmem !== "undefined" ? vmem[id] : null;
-    if (prefs.pvVol && vm && typeof vm.vol === "number") return; // the video's own volume wins
+    if (prefs.pvVol && vm && typeof vm.vol === "number") { chVolPrev = null; return; } // the video's own volume wins
+    if (!k) {
+      if (chVolPrev != null && prefs.volume !== chVolPrev) {
+        var back = chVolPrev; chVolPrev = null;
+        prefs.volume = back; savePrefs(); vol.value = back;
+        window.__vpVolAutoT = Date.now();
+        if (ready && iframe) send("setVolume", [effVol()]);
+        paintVolLabel();
+        toast(T("Volume back to {v}% - no saved volume for {c}.").replace("{v}", back).replace("{c}", n));
+      } else chVolPrev = null;
+      return;
+    }
+    if (chVolPrev == null) chVolPrev = prefs.volume;
     var v = chVol[k];
     if (v !== prefs.volume) {
       prefs.volume = v; savePrefs(); vol.value = v;
@@ -29984,6 +30004,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     // viewer choosing a new volume for the channel - only hand-made changes update the memory.
     if (window.__vpVolAutoT && Date.now() - window.__vpVolAutoT < 2500) return;
     var n = chVolCurName(); if (!n) return;
+    chVolPrev = null; // Round 9837: a level the person set is theirs, so nothing is put back under it.
     var k = chVolFind(n);
     if (k && chVol[k] !== v) { chVol[k] = v; chVolSave(); chVolRender(); }
   };
