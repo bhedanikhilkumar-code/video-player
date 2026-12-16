@@ -901,6 +901,56 @@ def drop_branch(tok, branch, root):
               % (branch, (pruned.stderr or '').strip()[:200]))
 
 
+def tooling_source(root, ref='origin/main'):
+    """scripts/land.py as origin/main has it, or None when it cannot be read.
+
+    Round 8544, from main: sixteen lanes each hold their own clone, so every change to land.py reaches a lane only when it
+    happens to pull. Worker 6's 8834 spent two attempts being refused by a land.py from before round 8537, and it only landed
+    after checking out scripts/land.py from origin/main by hand. One place is better than sixteen habits that drift, so the
+    landing reads the tooling from the server and re-execs into it.
+    """
+    try:
+        subprocess.run(['git', '-C', root, 'fetch', '-q', 'origin', 'main'], capture_output=True, text=True, timeout=20)
+        got = subprocess.run(['git', '-C', root, 'show', '%s:scripts/land.py' % ref], capture_output=True, text=True,
+                             timeout=20)
+    except (subprocess.SubprocessError, OSError):
+        return None
+    if got.returncode != 0 or not got.stdout.strip():
+        return None
+    return got.stdout
+
+
+def needs_reexec(mine, theirs):
+    """Whether this copy is older than the one on main. A missing copy is not a reason to re-exec."""
+    return bool(theirs) and theirs != mine
+
+
+def reexec_from_main(root, argv):
+    """Re-exec into origin/main's land.py, once, when this copy is older.
+
+    Guarded by VP_LAND_REEXEC so it can happen at most once per process tree, and silent when the tooling cannot be read -
+    an offline lane lands with the copy it has rather than stopping.
+    """
+    if os.environ.get('VP_LAND_REEXEC'):
+        return
+    try:
+        with open(os.path.abspath(__file__), encoding='utf-8') as fh:
+            mine = fh.read()
+    except OSError:
+        return
+    theirs = tooling_source(root)
+    if not needs_reexec(mine, theirs):
+        return
+    tmp = os.path.join(tempfile.mkdtemp(prefix='land-tooling-'), 'land.py')
+    with open(tmp, 'w', encoding='utf-8') as fh:
+        fh.write(theirs)
+    print("land: this copy of land.py is older than origin/main's, so the landing re-execs into that one "
+          "(scripts/land.py from main, %d bytes)" % len(theirs), flush=True)
+    env = dict(os.environ)
+    env['VP_LAND_REEXEC'] = '1'
+    os.execve(sys.executable, [sys.executable, tmp] + argv, env)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
@@ -947,6 +997,10 @@ def main():
                          'this flag, so a service-worker-only round needs it')
     ap.add_argument('--gate-only', action='store_true', help='run the gate with the flags this landing would use, then stop')
     args = ap.parse_args()
+
+    # Round 8544: one place that keeps a lane's tooling current, rather than sixteen habits.
+    if not args.resume and not os.environ.get('VP_LAND_REEXEC'):
+        reexec_from_main(os.path.abspath(args.repo_dir or '.'), sys.argv[1:])
 
     if args.resume:
         resume(args.resume)
