@@ -18,6 +18,11 @@ one of them is the same: when the time it promises arrives, is what it says and 
 - **Take a break (the chip).** It pauses what is playing, asks for the minutes ("Break time"), and shows
   "Break time - 0:59" counting down with "I'm back". I'm back resumes the file. The card's own sentence, "Rest a
   little - the video waits paused.", is what happens.
+- **Break reminder (`vp-break.v1`, 15 minutes).** The card appears after fifteen minutes of active watching and not
+  before fourteen: "Time for a short break?" / "Rest your eyes for a minute." with "Pause for a break" and "Keep
+  watching". It does not pause anything by itself - it suggests, and the file keeps playing while it is up. Keep
+  watching closes it and leaves the video playing; the next card arrives a full stretch later, not early. Pause for a
+  break closes it and pauses the file. Round 9840 named its tick, so this is measured rather than assumed.
 - **Stall watch.** Driven through the harness's fake player, which answers on the player's own origin: the frame
   posts `onStateChange` state 3 (buffering) and holds it. At 24 s the app reloads the video and says "Buffering for
   a long time - reloading the video once...". A second held stall, posted again after the reload, lowered the
@@ -27,9 +32,6 @@ one of them is the same: when the time it promises arrives, is what it says and 
 
 ## Not measured yet, named so the next round starts here
 
-- **The "Break reminder" card** (`vp-break.v1`, "Suggests a rest after this much active watching."). Its tick is a
-  bare 5-second interval that nothing exposes, and its shortest choice is 15 minutes, so no test can reach the
-  moment it fires. Driving it needs the tick named the way round 8820 named the eye-rest tick.
 - **The snooze on a Watch later row** ("Snoozed for a day" / 3 days / a week, and the wake-up pass inside
   `renderLib`). The wake-up sentence, "A snoozed video is back in Watch later", has not been read at the moment a
   snooze expires.
@@ -54,3 +56,16 @@ half ("while a timer runs, +10 min is there to press").
   video - the harness's fake player is enough - before reading anything in it.
 - **The note keeps its last text after it hides** (the same trap w6 and history.md record), so a reading of
   `#vpToast` alone shows a sentence that is no longer on screen. Read its class with it.
+
+## Round 9840: the break reminder's own minute, reachable at last
+
+The card's clock was a bare 5-second interval nothing could call, and its shortest choice is 15 minutes, so its
+promise - "Suggests a rest after this much active watching." - had never been measured. The tick is a named function
+now, `window.__vpBreakTick`, the way round 8820 named the eye-rest tick, and the guard drives it: `Date.now` is stubbed
+inside one synchronous evaluate and stepped 5 seconds per call, so 180 calls is 15 minutes of watching with no real
+waiting. It requires no card at 14 minutes, the card by 15.5 with its own words and both answers, the file still
+playing while it is up, Keep watching closing it with the video still playing, the next card a full stretch later, and
+Pause for a break closing it with the file paused. Doubling the threshold to 30 minutes fails it ("the card is up by
+fifteen and a half minutes").
+
+Still not measured: the Watch later snooze wake-up sentence.
