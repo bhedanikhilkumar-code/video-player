@@ -39177,8 +39177,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       $("alClear").hidden = !log.length; $("alClear").textContent = T("Clear log");
     }
     $("alClear").addEventListener("click", function () {
-      var old = log.slice(); log = []; persist(); paint();
-      toastUndo(T("Activity log cleared"), function () { log = old.concat(log).slice(0,MAXN); persist(); paint(); }, T("Activity log restored"));
+      /* Round 9444: both halves of this told the person it worked whatever the device did. A refused clear emptied the card
+         and said "Activity log cleared" while the store still held every row; a refused undo said "Activity log restored"
+         over a store that was empty. Each half now waits for its own write, and the undo reports its result the way the
+         library's undos do (__vpUndoWriteRefused8851), so the note and the store agree. */
+      var old = log.slice();
+      log = [];
+      if (persist() === false) { log = old; paint(); try { if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not save. Device storage may be full.")); } catch (eC9444) {} return; }
+      paint();
+      toastUndo(T("Activity log cleared"), function () { log = old.concat(log).slice(0,MAXN); var okU9444 = persist(); if (typeof window.__vpUndoWriteRefused8851 === "function") window.__vpUndoWriteRefused8851(okU9444 === false); /* The library's undos are told about a refused write by saveLib itself (8773); this store has no such place, so the undo says it here rather than letting the note vanish with no word. */ if (okU9444 === false) { try { if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not save. Device storage may be full.")); } catch (eU9444) {} } paint(); }, T("Activity log restored"));
     });
     card.addEventListener("toggle", function () { if (card.open) paint(); });
     (window.__relang = window.__relang || []).push(paint); paint();
