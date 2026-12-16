@@ -61,7 +61,10 @@ for (const sp of splits) {
   const tn = sp.win.indexOf('createTextNode(', sp.appendAt);
   if (sp.appendAt > 0 && tn > sp.appendAt && tn - sp.appendAt < 300) {
     assert.match(sp.win.slice(tn, tn + 300), SEPARATOR, where + ': the text node after the name carries the separator');
-  } else if (sp.textNodeAt > 0 && sp.textNodeAt < sp.appendAt && sp.appendAt - sp.textNodeAt < 300) {
+  } else if (sp.textNodeAt > 0 && sp.textNodeAt < sp.appendAt && sp.appendAt - sp.textNodeAt < 300 &&
+             SEPARATOR.test(sp.win.slice(sp.textNodeAt, sp.appendAt))) {
+    // A text node before the name is not the bug by itself - round 9969's mix row writes its ordinal ("1. ") there, and
+    // that is the row's own order. The bug is a separator written before the name, so the rule reads what the node says.
     assert.fail(where + ': the separator text node is appended before the name, which puts the name on the wrong side of the label');
   }
 }
