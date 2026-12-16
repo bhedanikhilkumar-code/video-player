@@ -49835,9 +49835,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var arm298 = "";
     // Round 7659: a photo note is stored as an ASCII data URL, so its length is its size; doubling it read as twice the photo.
     // Round 9485 (w2): the one size shape, for this card's entries and for the total line above them (fmt8127 asks for it).
-    window.__vpSize9485 = function (bytes) {
-      bytes = Math.max(0, Number(bytes) || 0);
-      return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + " KB";
+    // Round 9420: this takes CHARACTERS, not bytes, and that is the unit this browser enforces - filled with 100,000
+    // character chunks it accepted 5,200,000 characters (52 keys) and refused the next, where a byte count would have
+    // refused at about half that. The parameter was named bytes and every caller passed characters, which is exactly
+    // how a well-meaning fix doubles every figure on this card and tells a person with room left that they are full.
+    // The name says what the number is now, and tests/round9420 pins the figure for a value of known length.
+    window.__vpSize9485 = function (chars) {
+      chars = Math.max(0, Number(chars) || 0);
+      return chars >= 1048576 ? (chars / 1048576).toFixed(1) + " MB" : (chars / 1024).toFixed(chars < 10240 ? 1 : 0) + " KB";
     };
     function fmtB298(chars) { return window.__vpSize9485(chars); }
     // Round 9488 (w2): the card listed the eight biggest entries and said nothing about the whole - a person
