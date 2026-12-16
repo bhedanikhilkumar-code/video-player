@@ -3851,7 +3851,7 @@
       var snapLat = lib.later.slice();
       lib.later.splice(lIdx, 1); var okLib7434_1 = saveLib(); renderLib();
       if (okLib7434_1 !== false) toastUndo(T("Removed from Watch later."), function () { lib.later = snapLat; saveLib(); renderLib(); focusRow9009(laterList, findIn(lib.later, item.id)); }, T("Watch later list restored"));
-    }, null, [{ label: "📌", aria: function (item) { return item.pin ? T("Pinned") : T("Pin"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinLater(item.id); } }, { label: function (item) { return laterSnoozed(item) ? "😴 " + Math.max(1, Math.round((item.snoozeUntil - Date.now()) / 864e5)) + T("d") : "😴"; }, aria: function (item) { return laterSnoozed(item) ? T("Snoozed - tap to wake it sooner") : T("Snooze this video for later"); }, cls: "snooze-chip", on: function (item) { return laterSnoozed(item); }, fn: function (item) { laterSnoozeCycle(item.id); } }, { label: "\u270E", aria: function (item) { return item.why ? T("Edit the saved reason") : T("Add a reason - why saved"); }, cls: "why-chip", fn: async function (item) {
+    }, null, [{ label: "📌", aria: function (item) { return item.pin ? T("Pinned") : T("Pin"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinLater(item.id); } }, { label: function (item) { return laterSnoozed(item) ? "😴 " + Math.max(1, Math.round((item.snoozeUntil - Date.now()) / 864e5)) + T("d") : "😴"; }, aria: function (item) { var st9841 = snoozeStep9841(item); return st9841 === 1 ? T("Snooze this video for later") : st9841 === 3 ? T("Snoozed for 3 days") : st9841 === 7 ? T("Snoozed for a week") : T("Back in Watch later"); }, cls: "snooze-chip", on: function (item) { return laterSnoozed(item); }, fn: function (item) { laterSnoozeCycle(item.id); } }, { label: "\u270E", aria: function (item) { return item.why ? T("Edit the saved reason") : T("Add a reason - why saved"); }, cls: "why-chip", fn: async function (item) {
       var li233 = findIn(lib.later, item.id); if (li233 < 0) return;
       var cur233 = lib.later[li233].why || "";
       var v233 = await vpAsk(item.why ? T("Edit the reason for this video (empty clears it)") : T("Why save this video? Shown on its Watch later row"), cur233);
@@ -30049,11 +30049,19 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     + ".snooze-chip.active{border-color:var(--teal,#3a8a77);color:var(--teal,#3a8a77)}"
     + "html.high-contrast .lib-item.snoozed{opacity:.85}";
   document.head.appendChild(snzSt);
+  // Round 9841 (timers lane): what one tap of the snooze chip will do, in one place. The chip's accessible name and
+  // the cycle both read it now: the name said "tap to wake it sooner" in every snoozed state, while the tap cycles a
+  // day -> three days -> a week -> awake, so two of its three taps put the video further away. Each name is a
+  // sentence the app already says out loud, so no new words and no new translations.
+  function snoozeStep9841(item) {
+    if (!laterSnoozed(item)) return 1;
+    var left9841 = (item.snoozeUntil - Date.now()) / 864e5;
+    return left9841 <= 1.5 ? 3 : (left9841 <= 4.5 ? 7 : 0);
+  }
   function laterSnoozeCycle(id) {
     var i = findIn(lib.later, id); if (i < 0) return;
-    var it = lib.later[i], now = Date.now(), cur = laterSnoozed(it) ? it.snoozeUntil : 0;
-    var step = 1;
-    if (cur) { var left = (cur - now) / 864e5; step = left <= 1.5 ? 3 : (left <= 4.5 ? 7 : 0); }
+    var it = lib.later[i], now = Date.now();
+    var step = snoozeStep9841(it);
     if (!step) { delete it.snoozeUntil; var okLib7443_2 = saveLib(); renderLib(); if (okLib7443_2 !== false) toast(T("Back in Watch later")); return; }
     it.snoozeUntil = now + step * 864e5; var okLib7443_4 = saveLib(); renderLib();
     if (okLib7443_4 !== false) toast(step === 1 ? T("Snoozed for a day") : step === 3 ? T("Snoozed for 3 days") : T("Snoozed for a week"));

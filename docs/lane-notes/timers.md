@@ -68,4 +68,22 @@ playing while it is up, Keep watching closing it with the video still playing, t
 Pause for a break closing it with the file paused. Doubling the threshold to 30 minutes fails it ("the card is up by
 fifteen and a half minutes").
 
-Still not measured: the Watch later snooze wake-up sentence.
+Still not measured: the load-time half of the snooze wake-up - a snooze that expires while the app is closed, and
+whether the row and the sentence "A snoozed video is back in Watch later" both arrive when it next opens.
+
+## Round 9841: the snooze chip named the opposite of what two of its taps do
+
+A snoozed Watch later row's chip carried the accessible name "Snoozed - tap to wake it sooner" in every snoozed
+state, while `laterSnoozeCycle` cycles a day -> three days -> a week -> awake: the first two taps put the video
+further away and only the third wakes it. Driven through the chip itself, the name read
+"Snoozed - tap to wake it sooner: Snoozed video" with a day left, and tapping it answered "Snoozed for 3 days".
+
+What one tap will do is one function now, `snoozeStep9841`, read by both the cycle and the name, and each name is a
+sentence the app already says out loud ("Snoozed for 3 days", "Snoozed for a week", "Back in Watch later",
+"Snooze this video for later"), so nothing new is translated. The guard walks all three taps: the name of each is the
+sentence that tap produces, the store moves with it (a day, three days, a week, no snooze), and the tap that wakes it
+says "Back in Watch later". Putting the old name back fails it with the old name in the message.
+
+Trap: the chip helper composes the accessible name as "<visible label> - <aria>: <row title>", so a guard on the name
+must read the half it owns (endsWith) rather than the whole string, and the note keeps its last text after it hides -
+poll for the sentence instead of sampling it.
