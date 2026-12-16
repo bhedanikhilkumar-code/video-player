@@ -2195,3 +2195,23 @@ focus to be on that section or on the container that holds it, in view. Failing 
 section row leaves focus on that section (focus is on lpSpeed2Btn, not inside #ctl-speed)".
 
 Bundle: app-4.ee0e66c70c.js -> app-4.cd34c2a822.js, relinked.
+
+## Round 9807 - the second search in a row, and a landing rule
+
+The last unmeasured thing in the jump seam. Measured at 390x900 on the tip after 9806:
+
+- pick "Volume full button" (`feat:#lpVol100Btn`): focus on it, in view at 412, scrollY 6,260.
+- pick "Downloader" (`sec:#dl`): focus on the section, in view at 164, scrollY 1,658, and `#study261` shrinks
+  2,838px -> 1,366px as the page makes room.
+- pick "Volume full button" again: focus on it, in view at 412, scrollY 4,788, and no section changes height - `#lp`
+  stayed open across the detour.
+
+So a pick leaves the section it opened open, the next pick lands and takes focus with it, and coming back does not rebuild
+the page. Nothing to fix; `tests/round9807-two-picks-in-a-row.browser.cjs` holds it: three picks in a row, each leaving
+focus on what it picked and in view. It prints `lpVol100Btn@411, dl@164, lpVol100Btn@412`.
+
+Landing rule, from this round's collision: never land your copy of a shared file, land your change onto theirs. `index.html`
+was relinked by two other lanes between my staging and my landing. Each time I reset it to `origin/main`, re-applied only my
+one-line bundle rename, rebuilt the patch module against the new base, and landed. Keeping my copy would have reverted
+`app-1.eec914159a.js` to a bundle those lanes had already replaced. `land.py` also refuses a tree that is not exactly at
+the base, so the sequence is: reset the touched files to `origin/main`, pull, re-apply the change, rebuild the module, land.
