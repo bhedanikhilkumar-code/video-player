@@ -49,6 +49,10 @@ const NOT_CARRIED = {
   'vp-goal-cheer.v1': 'which daily goal was already cheered today',
   'vp-sleep-clock.v1': 'the sleep timer end time, absolute',
   'vp-sleep-end.v1': 'the sleep timer end time, absolute',
+  // Round 9224: the welcome tour store. A walkthrough already seen on another device should not be assumed seen on this
+  // one - restoring your data onto a new phone is exactly when the tour is useful again. Same reasoning as the reset
+  // decision: the tour is about this device's state, not about the person's data.
+  'vp-tour.v1': 'whether the welcome tour was already seen on this device - a restore onto a new phone is when it is useful again',
   'vp-dl-req.v1': 'which address each download request last wrote to - the server drops those addresses about fifteen minutes after their task, so a restored copy would hand a new device a map of links that look real and are not',
   // Round 9405: a copy of a store that could not be read, written as vp-corrupt-<store> by rounds 9388-9405. Not
   // carried on purpose - it is the damaged bytes, and a restore that wrote them back would replace good data with them.
