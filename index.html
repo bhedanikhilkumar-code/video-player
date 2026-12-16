@@ -10629,6 +10629,26 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
    Pure look: nothing new is saved, the fill follows the app's accent colour by itself. */
 #vol, #dimRange, #lpGain, #lpEqB, #lpEqM, #lpEqT, #lpBal { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
 #vol::-webkit-slider-runnable-track, #dimRange::-webkit-slider-runnable-track, #lpGain::-webkit-slider-runnable-track, #lpEqB::-webkit-slider-runnable-track, #lpEqM::-webkit-slider-runnable-track, #lpEqT::-webkit-slider-runnable-track, #lpBal::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: var(--sl-fill, var(--soft)); box-shadow: inset 0 1px 3px rgba(0,0,0,.22); }
+/* Round 8470 (worker 4): in forced-colors mode every background colour becomes Canvas and box-shadows are dropped, so the
+   seven glass sliders' track - painted as background: var(--sl-fill, var(--soft)) plus an inset shadow - came out the
+   same colour as the page behind it and vanished. Measured on #lpGain with forced-colors emulated: the track's own edge
+   rows carried paint on 0% of their span, and the only thing left of the control was the thumb's 1px border, a small
+   circle floating with nothing showing what it moves along. Round 3447 answered exactly this for #lpSeekBar with a
+   CanvasText edge and Highlight fill; the sliders never got it. One border, box-sizing so the 10px track stays 10px, and
+   no fill change: the thumb's position still shows the value and the edge shows the range. */
+@media (forced-colors: active) {
+  #vol::-webkit-slider-runnable-track, #dimRange::-webkit-slider-runnable-track, #lpGain::-webkit-slider-runnable-track, #lpEqB::-webkit-slider-runnable-track, #lpEqM::-webkit-slider-runnable-track, #lpEqT::-webkit-slider-runnable-track, #lpBal::-webkit-slider-runnable-track { border: 1px solid CanvasText; box-sizing: border-box; }
+}
+/* Round 8470 (worker 4): in forced-colors mode every background colour becomes Canvas and box-shadows are dropped, so the
+   seven glass sliders' track - painted as background: var(--sl-fill, var(--soft)) plus an inset shadow - came out the
+   same colour as the page behind it and vanished. Measured on #lpGain with forced-colors emulated: the track's own edge
+   rows carried paint on 0% of their span, and the only thing left of the control was the thumb's 1px border, a small
+   circle floating with nothing showing what it moves along. Round 3447 answered exactly this for #lpSeekBar with a
+   CanvasText edge and Highlight fill; the sliders never got it. One border, box-sizing so the 10px track stays 10px, and
+   no fill change: the thumb's position still shows the value and the edge shows the range. */
+@media (forced-colors: active) {
+  #vol::-webkit-slider-runnable-track, #dimRange::-webkit-slider-runnable-track, #lpGain::-webkit-slider-runnable-track, #lpEqB::-webkit-slider-runnable-track, #lpEqM::-webkit-slider-runnable-track, #lpEqT::-webkit-slider-runnable-track, #lpBal::-webkit-slider-runnable-track { border: 1px solid CanvasText; box-sizing: border-box; }
+}
 #vol::-webkit-slider-thumb, #dimRange::-webkit-slider-thumb, #lpGain::-webkit-slider-thumb, #lpEqB::-webkit-slider-thumb, #lpEqM::-webkit-slider-thumb, #lpEqT::-webkit-slider-thumb, #lpBal::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; margin-top: -6px; border: 1px solid rgba(255,255,255,.7); background: linear-gradient(180deg, #ffffff 0%, rgba(240,238,246,.94) 100%); box-shadow: 0 2px 8px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.9); }
 #vol:active::-webkit-slider-thumb, #dimRange:active::-webkit-slider-thumb, #lpGain:active::-webkit-slider-thumb, #lpEqB:active::-webkit-slider-thumb, #lpEqM:active::-webkit-slider-thumb, #lpEqT:active::-webkit-slider-thumb, #lpBal:active::-webkit-slider-thumb { box-shadow: 0 0 14px var(--teal), 0 2px 8px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.9); }
 #vol::-moz-range-track, #dimRange::-moz-range-track, #lpGain::-moz-range-track, #lpEqB::-moz-range-track, #lpEqM::-moz-range-track, #lpEqT::-moz-range-track, #lpBal::-moz-range-track { height: 10px; border-radius: 99px; background: var(--soft); box-shadow: inset 0 1px 3px rgba(0,0,0,.22); }
