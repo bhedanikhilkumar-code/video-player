@@ -30732,6 +30732,17 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     baseRenderLibSnz();
   };
   renderLib();
+  // Round 9849 (timers lane): the wake-up check rode every list repaint, and nothing scheduled one, so a snooze that
+  // ran out while the app stayed open never came back - measured: a row with four seconds left was still dimmed and
+  // still stamped eleven seconds later, with no note. This asks the same question on a clock, and repaints only when
+  // one is actually due, so an open page keeps the promise its own row made.
+  window.__vpSnoozeWake9849 = function () {
+    var now = Date.now(), due = false;
+    lib.later.forEach(function (it) { if (typeof it.snoozeUntil === "number" && it.snoozeUntil > 0 && it.snoozeUntil <= now) due = true; });
+    if (due) renderLib();
+    return due;
+  };
+  setInterval(window.__vpSnoozeWake9849, 10000);
   function backupCheckSummary(text) {
     var d;
     text = String(text || "").replace(/^\uFEFF/, "");
