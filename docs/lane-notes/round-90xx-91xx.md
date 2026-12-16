@@ -2337,3 +2337,31 @@ answering fails there rather than slipping in behind a count. Measured after: "1
 and 89 select options, 0 still to fix".
 
 Bundle: app-4.ae9daba7d2.js -> app-4.09fb9b0c41.js, relinked.
+
+## Round 9940 - pressing every key the sheet lists
+
+The shortcuts sheet lists 64 rows and 90 individual keys, and nothing checked that pressing one does what the row says.
+Measured at 390x900 with an audio file open: every key pressed in turn, watching the video's paused state and time, the
+volume, the mute flag, the playback rate, the loop flag, fullscreen, the scroll position, the note and the DOM. Every key
+did something except one.
+
+`C`, which the sheet describes as "subtitles on / off", changed nothing and said nothing. The handler tries the own-subtitle
+chip, then the track toggle, then falls through to "not handled" when the file has no text tracks - which is exactly the
+state a local audio file is in. It says the app's existing sentence now: "No subtitle file is loaded for this file. Load
+one, and its lines appear over the video."
+
+Two things this sweep cannot judge, and they are the next round rather than a fix:
+
+- Keys whose effect needs a state this sweep does not create: `N` (next in queue) needs a link open, and `A` / `B`
+  (loop points) read as silent with the file paused. Each needs either a state in the sweep or a sentence saying when it
+  applies.
+- The other direction, not measured at all yet: handlers the sheet does not list. A key that works and is undocumented is
+  the same seam from the other side.
+
+A parsing trap for whoever picks this up: the sheet's `<b>` elements hold more than one key ("Left / Right", "0 - 9"),
+so a sweep must split on "/" and on " or " and skip ranges like "0 - 9", which are not keys.
+
+Guard: `tests/round9940-the-subtitle-key-says-why.browser.cjs` opens an audio file, asserts there are no tracks and no own
+subtitle file, presses C and requires a note that names the subtitles.
+
+Bundle: app-1.cba36d34dc.js -> app-1.b0e5cea77d.js, relinked.
