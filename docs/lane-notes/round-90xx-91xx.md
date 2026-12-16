@@ -2985,3 +2985,23 @@ round was written for, and it is now the property it tests.
 Checked that the guard still bites: with the Gujarati sentence's quoted label altered in memory, it fails with "the Gujarati
 sentence quotes the Gujarati button", naming the drifted sentence. A guard for this class that cannot fail would be worse than
 no guard at all.
+
+## Round 9996 - pinned finder rows keep their order, and a pin acts on its own target
+
+The lane's open question was "a pinned or recent finder row no longer resolves". Measured on a device with nothing saved:
+
+- three rows pinned in order - Sound, Speed, Quality - are stored in that order (`["sec:#ctl-sound","sec:#ctl-speed",
+  "sec:#ctl-quality"]`), listed under a Pinned heading in that order, and still in that order after a reload
+- every pinned row keeps its `kind:payload` key, so it is the same row it was pinned from rather than a copy that lost its
+  target
+- picking the Speed pin closes the finder and marks the target's section with the app's own `pulse` class, the same
+  treatment a searched row gets. The control inside that section stays collapsed either way, which is why the pin path is
+  not a second behaviour to fix
+- a pin whose key no longer resolves is dropped from the list rather than drawn as a row that does nothing
+
+One instrument lesson: my first reader for the Pinned group returned an empty list while a plain dump of the same dialog
+showed the three rows, because it tracked the heading by a loose text match and then lost the flag on the next node. The
+guard now walks the dialog once, in document order, and takes what follows the heading that starts with "Pinned" - the same
+walk the dump used, so a change in the heading's extra text cannot silently empty the list.
+
+Guard: `tests/round9996-pinned-rows-keep-order-and-act.browser.cjs`.
