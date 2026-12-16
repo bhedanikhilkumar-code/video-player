@@ -233,12 +233,23 @@ def main():
     # A test named on --test but left out of --files runs before the commit and never reaches the repo, so the round's
     # proof is a file that only ever lived in a sandbox: worker 3's round 9399 test was never committed at all. The two
     # lists are typed by hand, so one drifts from the other - refuse, and name the path that would have been orphaned.
+    #
+    # A test that is already in the base tree is not orphaned by being left out of --files: it is committed, it is only
+    # being run again as a witness that this landing did not break it, and round 8462 could not name round 8460's test
+    # alongside its own until this exception existed. So the refusal is for a file that is neither in --files nor in the
+    # base tree, and the message says both facts so the next lane knows which half it hit.
     files_norm = [os.path.normpath(f) for f in args.files]
-    orphaned = [t for t in args.test if os.path.normpath(t) not in files_norm]
+
+    def in_base(path):
+        return subprocess.run(['git', 'cat-file', '-e', '%s:%s' % (args.base, path)],
+                              cwd=root, capture_output=True).returncode == 0
+
+    orphaned = [t for t in args.test if os.path.normpath(t) not in files_norm and not in_base(t)]
     if orphaned:
-        stop(2, 'the test %s named by --test but not among --files, so it would run here and never be committed '
-                '(nothing was committed). Add %s to --files.'
-                % (', '.join(orphaned), 'it' if len(orphaned) == 1 else 'them'))
+        stop(2, 'the test %s is named by --test but is neither among --files nor already in %s, so it would run here '
+                'and never be committed (nothing was committed). Add %s to --files, or drop it from --test if it was '
+                'meant to be a regression witness that is already on the branch.'
+                % (', '.join(orphaned), args.base[:8], 'it' if len(orphaned) == 1 else 'them'))
 
     # The load guard is decided from the changed set, not left to whoever remembers: index.html, any app-*.js, and sw.js
     # all sit on the boot path, and the offline shell guard added in round 9156 only runs behind --with-load. An explicit
