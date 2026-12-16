@@ -63630,6 +63630,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   // automatically. Hindi/Gujarati rows below; finder and What's new in the next commit.
   Object.assign(TR_MSG, {
     "Recommended": ["आपके लिए चुने गए", "તમારા માટે પસંદ કરેલા"],
+    "Recommended holds 40 files - {name} dropped off it.": ["आपके लिए चुने गए में 40 फ़ाइलें ही रहती हैं - {name} उससे हट गई।", "તમારા માટે પસંદ કરેલામાં 40 ફાઇલ જ રહે છે - {name} તેમાંથી કઢાઈ ગઈ."],
+    "Recommended holds 40 files - {name} and {n} more dropped off it.": ["आपके लिए चुने गए में 40 फ़ाइलें ही रहती हैं - {name} और {n} और हट गईं।", "તમારા માટે પસંદ કરેલામાં 40 ફાઇલ જ રહે છે - {name} અને {n} વધુ કઢાઈ ગઈ."],
     "Suggestions use only files you opened in this app on this device. A browser cannot scan your phone's storage.": ["सुझाव सिर्फ उन फ़ाइलों से बनते हैं जो आपने इस ऐप में इस डिवाइस पर खोली हैं. ब्राउज़र आपके फ़ोन का स्टोरेज स्कैन नहीं कर सकता.", "સૂચનો ફક્ત એ જ ફાઇલો પરથી બને છે જે તમે આ ઍપમાં આ ડિવાઇસ પર ખોલી છે. બ્રાઉઝર તમારા ફોનનો સ્ટોરેજ સ્કેન કરી શકતું નથી."],
     "No suggestions yet. Play a few device files and this shelf will suggest what to watch next.": ["अभी कोई सुझाव नहीं. कुछ डिवाइस फ़ाइलें चलाएं, फिर यह शेल्फ बताएगी कि आगे क्या देखें.", "હજી કોઈ સૂચનો નથી. થોડી ડિવાઇસ ફાઇલો ચલાવો, પછી આ શેલ્ફ આગળ શું જોવું તે બતાવશે."],
     "Continue from ": ["यहाँ से जारी: ", "અહીંથી ચાલુ: "],
@@ -72381,8 +72383,14 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       if (typeof dur === "number" && isFinite(dur) && dur > 0) e.d = Math.round(dur);
       m[name] = e;
       var ks = Object.keys(m).sort(function (a, b) { return (m[a].t || 0) - (m[b].t || 0); });
-      while (ks.length > 40) delete m[ks.shift()];
-      try { localStorage.setItem(HK, JSON.stringify(m)); /* Round 8208: the Recommended shelf rendered once at boot, so a file opened in this session was recorded and not shown until a reload. */ document.dispatchEvent(new Event("vp-lphist505-change")); } catch (e) { if (window.vpStorageWarning276) window.vpStorageWarning276(); }
+      /* Round 9442: the 40-file cap dropped the least recently opened file with no word, so a file a person was watching
+         vanished from the Recommended shelf as if the app had never known it - the same silence 7643 fixed for per-video
+         memory. It names the file, and only when the write that did the forgetting landed. */
+      var gone505 = [];
+      while (ks.length > 40) { var k505 = ks.shift(); gone505.push(k505); delete m[k505]; }
+      var ok505 = true;
+      try { localStorage.setItem(HK, JSON.stringify(m)); /* Round 8208: the Recommended shelf rendered once at boot, so a file opened in this session was recorded and not shown until a reload. */ document.dispatchEvent(new Event("vp-lphist505-change")); } catch (e) { ok505 = false; if (window.vpStorageWarning276) window.vpStorageWarning276(); }
+      if (ok505 && gone505.length) { try { var msg505 = document.getElementById("lpRecsMsg505"); if (msg505) msg505.textContent = (gone505.length > 1 ? T("Recommended holds 40 files - {name} and {n} more dropped off it.").replace("{name}", gone505[0]).replace("{n}", gone505.length - 1) : T("Recommended holds 40 files - {name} dropped off it.").replace("{name}", gone505[0])); } catch (eM505) {} }
     };
     // Round 8881: the note above runs when the metadata arrives, and on a file whose length only the app knows there is
     // no length yet - its own guard then stores the open with d left at 0, and the Recommended shelf had no length for
