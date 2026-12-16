@@ -33849,7 +33849,9 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (!binItems.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = T("Nothing removed lately. Videos you take out of Favourites or Watch later wait here for 30 days."); listEl.appendChild(p); return; }
       binItems.forEach(function (b, i) {
         var row = document.createElement("div"); row.className = "row bin-row";
-        var t = document.createElement("span"); t.className = "hint bin-t"; t.textContent = (customName480(b.item.id) || b.item.title || b.item.id) + " - " + T(b.list === "favs" ? "Favourites" : "Watch later");
+        var t = document.createElement("span"); t.className = "hint bin-t";
+        var tNm9964 = document.createElement("bdi"); tNm9964.dir = "auto"; tNm9964.textContent = (customName480(b.item.id) || b.item.title || b.item.id); t.appendChild(tNm9964);
+        t.appendChild(document.createTextNode(" - " + T(b.list === "favs" ? "Favourites" : "Watch later")));
         var r = document.createElement("button"); r.type = "button"; r.className = "chip"; r.textContent = T("Restore");
         r.addEventListener("click", function () {
           var list = b.list === "favs" ? lib.favs : lib.later;
