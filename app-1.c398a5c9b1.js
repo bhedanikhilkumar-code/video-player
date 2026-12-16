@@ -43579,7 +43579,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function msPaint273() {
     if (!("mediaSession" in navigator) || typeof MediaMetadata !== "function") return;
     try {
-      if (!curId) return;
+      if (!curId) { msActions273(false); return; }
       var inf = (typeof infoCache === "object" && infoCache && infoCache[curId]) || {};
       var qi = (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos] && lib.queue[qPos].id === curId) ? lib.queue[qPos] : null;
       // Round 9862 (lane 13): the card named the video by its fetched title only, so a video the user had renamed
@@ -43602,10 +43602,23 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         ]
       });
     } catch (e) {}
+      msActions273(true);
   }
   // Round 9850 (lane 13): the load event was the only publisher, so a link resumed after a local file had taken
   // the card over played with an empty lock screen until it was reloaded. The player reports playing through
   // onStateChange, and that is where the card is published again.
+  // Round 9863 (lane 13): a link video put its name on the lock screen and registered no control at all, so the
+  // pause button the OS drew beside it did nothing, while a local file on the same card paused and seeked. The link
+  // registers play and pause for as long as its card is the one on the lock screen, and a local file takes them over.
+  function msActions273(on) {
+    if (!("mediaSession" in navigator) || typeof navigator.mediaSession.setActionHandler !== "function") return;
+    var acts = {
+      play: function () { if (typeof window.__vpPlayAfterBreak === "function") window.__vpPlayAfterBreak(); },
+      pause: function () { if (typeof window.__vpPauseForBreak === "function") window.__vpPauseForBreak(); }
+    };
+    for (var k in acts) { try { navigator.mediaSession.setActionHandler(k, on ? acts[k] : null); } catch (e) {} }
+  }
+  document.addEventListener("vp-local-playing", function () { msActions273(false); });
   window.__vpMsPaint273 = msPaint273;
   document.addEventListener("vp-video-loaded", function () {
     msLast273 = "";
