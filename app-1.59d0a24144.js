@@ -477,7 +477,6 @@
    "off": ["बंद", "બંધ"],
    "Repeat A-B": ["A-B रिपीट", "A-B રિપીટ"],
    "Apply A-B": ["A-B लागू करें", "A-B લાગુ કરો"],
-   "B (seconds)": ["B (सेकंड)", "B (સેકંડ)"],
    " - set B to start repeating": [" - रिपीट शुरू करने के लिए B लगाएं", " - રિપીટ શરૂ કરવા B નાખો"],
    " - set A to start repeating": [" - रिपीट शुरू करने के लिए A लगाएं", " - રિપીટ શરૂ કરવા A નાખો"],
    "Repeating ": ["दोहराव: ", "પુનરાવર્તન: "],
@@ -938,7 +937,6 @@
     "Choose files first, then copy the list.": ["पहले फ़ाइलें चुनें, फिर लिस्ट कॉपी करें.", "પહેલા ફાઇલો પસંદ કરો, પછી યાદી કૉપી કરો."],
     "File list copied": ["फ़ाइल लिस्ट कॉपी हुई", "ફાઇલ યાદી કૉપી થઈ"],
     "Selected files": ["चुनी गई फ़ाइलें", "પસંદ કરેલી ફાઇલો"],
-   "Current file": ["अभी की फ़ाइल", "હાલની ફાઇલ"],
    "Files stay on this device. Pick files again after a reload.": ["फ़ाइलें इसी डिवाइस पर रहती हैं. रीलोड के बाद फिर चुनें.", "ફાઇલો આ ઉપકરણ પર જ રહે છે. રીલોડ પછી ફરી પસંદ કરો."],
     "Remove {name} from the selection": ["{name} को चयन से हटाएँ", "{name} ને પસંદગીમાંથી દૂર કરો"],
     "Removed {name} from the selection while it was open. Playback stopped.": ["{name} खुली रहते चयन से हट गई. प्लेबैक रुक गया.", "{name} ખુલ્લી હતી ત્યારે પસંદગીમાંથી દૂર થઈ. પ્લેબેક થંભી ગયું."],
@@ -17362,7 +17360,6 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         });
       });
       Object.assign(TR_MSG, {
-        "Sort a playlist by play count, most played first": ["\u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u0915\u094b \u092a\u094d\u0932\u0947 \u0917\u093f\u0928\u0924\u0940 \u0938\u0947 \u0915\u094d\u0930\u092e\u093f\u0924 \u0915\u0930\u0947\u0902, \u0938\u092c\u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u091a\u0932\u0947 \u092a\u0939\u0932\u0947", "\u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f\u0aa8\u0ac7 \u0aaa\u0acd\u0ab2\u0ac7 \u0a97\u0aa3\u0aa4\u0ab0\u0ac0\u0aa5\u0ac0 \u0a97\u0acb\u0aa0\u0ab5\u0acb, \u0ab8\u0acc\u0aa5\u0ac0 \u0ab5\u0aa7\u0ac1 \u0ab5\u0a97\u0abe\u0aa1\u0ac7\u0ab2\u0abe \u0aaa\u0ab9\u0ac7\u0ab2\u0abe"],
         "Play some videos in this playlist first - at least 2 with a play count are needed to sort.": ["पहले इस प्लेलिस्ट में कुछ वीडियो चलाएं - सॉर्ट करने के लिए कम से कम 2 ऐसे वीडियो चाहिए जिनकी गिनती हो.", "પહેલાં આ પ્લેલિસ્ટમાં થોડા \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb ચલાવો - ગોઠવવા માટે ઓછામાં ઓછા 2 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb જેની ગણતરી હોય એ જરૂરી છે."],
         "Playlist sorted: most played first": ["प्लेलिस्ट सॉर्ट हुई: सबसे ज़्यादा चले पहले", "પ્લેલિસ્ટ ગોઠવાઈ: સૌથી વધુ ચાલેલા પહેલા"],
         "Playlist sorted: least played first": ["प्लेलिस्ट सॉर्ट हुई: सबसे कम चले पहले", "પ્લેલિસ્ટ ગોઠવાઈ: સૌથી ઓછા ચાલેલા પહેલા"],
@@ -21542,9 +21539,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "One hour": ["एक घंटा", "એક કલાક"],
     "Ten hours": ["दस घंटे", "દસ કલાક"],
     "Early bird": ["सुबह का पंछी", "સવારનો પંખી"],
-    "Watch something between 5 and 9 in the morning": ["सुबह 5 से 9 के बीच कुछ देखें", "સવારે 5 થી 9 વચ્ચે કંઈક જુઓ"],
     "Night owl": ["रात का उल्लू", "રાતનો ઘુવડ"],
-    "Watch something between 10 at night and 4 in the morning": ["रात 10 से सुबह 4 के बीच कुछ देखें", "રાતે 10 થી સવારે 4 વચ્ચે કંઈક જુઓ"],
     "3-day streak": ["3 दिन की स्ट्रीक", "3 દિવસની સ્ટ્રીક"],
     "7-day streak": ["7 दिन की स्ट्रीक", "7 દિવસની સ્ટ્રીક"],
     "Marathon day": ["मैराथन दिन", "મેરેથોન દિવસ"],
@@ -30258,7 +30253,6 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     "Channel volume forgotten for {c}.": ["{c} की चैनल वॉल्यूम भुला दी गई.", "{c} ની ચેનલ વોલ્યુમ ભૂલાઈ ગઈ."],
     "Load a video first, then set a channel volume.": ["पहले वीडियो चलाएं, फिर चैनल वॉल्यूम सेट करें.", "પહેલાં વીડિયો ચલાવો, પછી ચેનલ વોલ્યુમ સેટ કરો."],
     "Remember a volume for this channel and it applies by itself when one of its videos plays. A volume saved for the video itself wins.": ["इस चैनल के लिए आवाज़ याद रखें - उसका वीडियो चलते ही वह अपने आप लग जाती है. वीडियो के लिए अलग से सेव की गई आवाज़ पहले लगती है.", "આ ચેનલ માટે અવાજ યાદ રાખો - તેનો વીડિયો ચાલતાં જ તે આપોઆપ લાગુ થાય. વીડિયો માટે અલગથી સાચવેલો અવાજ પહેલાં લાગુ થાય."],
-    "Channel volume memory": ["चैनल वॉल्यूम मेमोरी", "ચેનલ વોલ્યુમ મેમરી"],
     "Channel volumes included: ": ["चैनल वॉल्यूम शामिल: ", "ચેનલ વોલ્યુમ સામેલ: "],
     "Channel volumes restored: ": ["चैनल वॉल्यूम वापस मिलीं: ", "ચેનલ વોલ્યુમ પાછી મળી: "]
   });
@@ -35292,7 +35286,6 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     "Drop a YouTube link to play it": ["YouTube लिंक छोड़ें, वीडियो यहीं चलेगा", "YouTube લિંક છોડો, વીડિયો અહીં ચાલશે"],
     "Drop YouTube links to add them to the queue": ["YouTube लिंक छोड़ें, कतार में जुड़ जाएंगे", "YouTube લિંક છોડો, કતારમાં ઉમેરાશે"],
     "No YouTube link in that drop.": ["उस ड्रॉप में कोई YouTube लिंक नहीं था.", "તે ડ્રોપમાં કોઈ YouTube લિંક નહોતી."],
-    "Link drop": ["लिंक ड्रॉप", "લિંક ડ્રોપ"],
     "Playing the dropped link": ["ड्रॉप किया लिंक चल रहा है", "ડ્રોપ કરેલી લિંક ચાલે છે"]
   });
   (function () {
@@ -39308,7 +39301,6 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // keep their order at the end); tap again for least played first. Undo restores the order.
   // Hindi and Gujarati text, feature finder included.
   Object.assign(TR_MSG, {
-    "Sort queue by play count, most played first": ["कतार को प्ले गिनती से क्रमित करें, सबसे ज़्यादा चले पहले", "કતારને પ્લે ગણતરીથી ગોઠવો, સૌથી વધુ વગાડેલા પહેલા"],
     "Play some queued videos first - at least 2 with a play count are needed to sort.": ["पहले कुछ कतार वाले वीडियो चलाएँ - क्रम के लिए कम से कम 2 प्ले गिनती वाले चाहिए.", "પહેલા કતારના કેટલાક વીડિયો વગાડો - ક્રમ માટે ઓછામાં ઓછા 2 પ્લે ગણતરીવાળા જોઈએ."],
     "Queue sorted: most played first": ["कतार क्रमित: सबसे ज़्यादा चले पहले", "કતાર ગોઠવાઈ: સૌથી વધુ વગાડેલા પહેલા"],
     "Queue sorted: least played first": ["कतार क्रमित: सबसे कम चले पहले", "કતાર ગોઠવાઈ: સૌથી ઓછા વગાડેલા પહેલા"],
@@ -46541,8 +46533,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Favourite": ["पसंदीदा", "મનપસંદ"],
     "Remove from this list": ["इस लिस्ट से हटाएं", "આ યાદીમાંથી કાઢો"],
     "Removed.": ["हटाया गया.", "કાઢી નાખ્યું."],
-    "Row actions": ["पंक्ति क्रियाएं", "પંક્તિ ક્રિયાઓ"]
-  });
+    });
   (function () {
     var sheet = null, back = null, holdT = null, holdRow = null, holdX = 0, holdY = 0, lastFocus = null;
     function rowVid(row) { var v = row && row.getAttribute("data-vid"); return (v && /^[\w-]{11}$/.test(v)) ? v : null; }
@@ -48761,7 +48752,6 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // finder and What's new included.
   Object.assign(TR_MSG, {
     "Export just one list": ["सिर्फ़ एक लिस्ट एक्सपोर्ट करें", "ફક્ત એક યાદી એક્સપોર્ટ કરો"],
-    "Pick a list, then save it as a small backup file. Importing it on another device adds these videos - nothing there is removed.": ["एक लिस्ट चुनें, फिर उसे छोटी बैकअप फ़ाइल में सेव करें. दूसरे डिवाइस पर इम्पोर्ट करने से ये वीडियो जुड़ जाते हैं - वहाँ कुछ भी नहीं मिटता.", "એક યાદી પસંદ કરો, પછી તેને નાની બેકઅપ ફાઇલમાં સાચવો. બીજા ડિવાઇસ પર ઇમ્પોર્ટ કરવાથી આ વીડિયો ઉમેરાય છે - ત્યાં કંઈ પણ કઢાતું નથી."],
     "The queue": ["कतार", "કતાર"],
     "Playlist: {name}": ["प्लेलिस्ट: {name}", "પ્લેલિસ્ટ: {name}"],
     "Export this list": ["यह लिस्ट एक्सपोर्ट करें", "આ યાદી એક્સપોર્ટ કરો"],
@@ -55529,7 +55519,6 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Hindi and Gujarati text, feature finder and What's new included.
   Object.assign(TR_MSG, {
     "Find dead videos": ["मिटे वीडियो खोजें", "ડિલીટ થયેલા વીડિયો શોધો"],
-    "Checks each saved video once through the same title lookup the app already uses.": ["हर सेव किया वीडियो उसी टाइटल खोज से एक बार जांचा जाता है जो ऐप पहले से करता है.", "દરેક સાચવેલો વીડિયો એપ પહેલેથી કરે તે જ ટાઇટલ શોધથી એક વાર તપાસાય છે."],
     "Nothing saved to check yet - save a video first.": ["जांचने के लिए अभी कुछ सेव नहीं - पहले कोई वीडियो सेव करें.", "તપાસવા માટે હજુ કંઈ સાચવ્યું નથી - પહેલા કોઈ વીડિયો સાચવો."],
     "You are offline - the check needs internet.": ["आप ऑफ़लाइन हैं - जांच के लिए इंटरनेट चाहिए.", "તમે ઓફલાઇન છો - તપાસ માટે ઇન્ટરનેટ જોઈએ."],
     "Checking": ["जांच जारी", "તપાસ ચાલુ"],
@@ -63710,7 +63699,6 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     "Stroke width": ["रेखा की मोटाई", "રેખાની જાડાઈ"],
     "Text for the image": ["चित्र पर लिखने के लिए शब्द", "ચિત્ર પર લખવાના શબ્દો"],
     "Add centred text": ["बीच में शब्द लिखें", "વચ્ચે શબ્દો લખો"],
-    "Undo last mark": ["पिछला निशान हटाएं", "છેલ્લું નિશાન દૂર કરો"],
     "Clear all marks": ["सभी निशान हटाएं", "બધાં નિશાન દૂર કરો"],
     "Save marked PNG": ["निशान वाला PNG सेव करें", "નિશાનવાળો PNG સાચવો"],
     "Discard captured image": ["लिया हुआ चित्र हटाएं", "લીધેલું ચિત્ર દૂર કરો"],
@@ -68491,7 +68479,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     'Excerpt ready: {n} seconds, {k} KB, 24 kHz WAV. Download when ready.': ['अंश तैयार: {n} सेकंड, {k} KB, 24 kHz WAV. तैयार होने पर डाउनलोड करें.','અંશ તૈયાર: {n} સેકન્ડ, {k} KB, 24 kHz WAV. તૈયાર હો ત્યારે ડાઉનલોડ કરો.']
   });
   Object.assign(TR_MSG,{"Reverse audio excerpt": ["उल्टा ऑडियो अंश", "ઊલટો ઑડિયો અંશ"], "Excerpt direction": ["अंश की दिशा", "અંશની દિશા"], "Forward excerpt": ["सीधा अंश", "સીધો અંશ"], "Reverse excerpt": ["उल्टा अंश", "ઊલટો અંશ"], "Download reversed excerpt WAV": ["उल्टे अंश की WAV डाउनलोड करें", "ઊલટા અંશની WAV ડાઉનલોડ કરો"], "Reverse excerpt ready: {n} seconds, {k} KB, 24 kHz WAV. Download when ready.": ["उल्टा अंश तैयार: {n} सेकंड, {k} KB, 24 kHz WAV. तैयार होने पर डाउनलोड करें.", "ઊલટો અંશ તૈયાર: {n} સેકન્ડ, {k} KB, 24 kHz WAV. તૈયાર હો ત્યારે ડાઉનલોડ કરો."],  "Reverse changes only the exported range: its last sample plays first. It does not reverse live playback or swap the left and right channels. Edge fade is applied to the output.": ["उल्टा केवल एक्सपोर्ट किया भाग होता है: आखिरी सैंपल पहले चलता है. लाइव प्लेबैक उल्टा नहीं होता और बायां-दायां चैनल नहीं बदलता. किनारे का फ़ेड आउटपुट पर लगता है.", "ફક્ત એક્સપોર્ટ કરેલો ભાગ ઊલટાય છે: છેલ્લો સૅમ્પલ પહેલાં વાગે છે. લાઇવ પ્લેબૅક ઊલટાતો નથી અને ડાબો-જમણો ચૅનલ બદલાતો નથી. છેડાનો ફેડ આઉટપુટ પર લાગે છે."]});
-  Object.assign(TR_MSG,{"Choose excerpt channels": ["अंश के चैनल चुनें", "અંશના ચૅનલ પસંદ કરો"], "Excerpt output channels": ["अंश के आउटपुट चैनल", "અંશના આઉટપુટ ચૅનલ"], "Keep source channels": ["स्रोत के चैनल रखें", "સ્રોતના ચૅનલ રાખો"], "Left channel as mono": ["बायां चैनल मोनो में", "ડાબો ચૅનલ મોનોમાં"], "Right channel as mono": ["दायां चैनल मोनो में", "જમણો ચૅનલ મોનોમાં"], "Average channels to mono": ["चैनल का औसत मोनो में", "ચૅનલની સરેરાશ મોનોમાં"], "Export channel choice": ["एक्सपोर्ट चैनल चुनाव", "એક્સપોર્ટ ચૅનલ પસંદગી"], "Right-only export needs a stereo source. Choose left, mono or original channels.": ["केवल दायां एक्सपोर्ट करने के लिए स्टीरियो स्रोत चाहिए. बायां, मोनो या मूल चैनल चुनें.", "ફક્ત જમણો એક્સપોર્ટ કરવા સ્ટીરિયો સ્રોત જોઈએ. ડાબો, મોનો કે મૂળ ચૅનલ પસંદ કરો."], "Export a chosen range forward or reversed, with original channels, one selected channel or an averaged mono mix. Original speed, without player effects. Nothing is uploaded; playback and the source file are unchanged.": ["चुना भाग सीधा या उल्टा एक्सपोर्ट करें, मूल चैनल, एक चुना चैनल या औसत मोनो के साथ. मूल गति, प्लेयर इफ़ेक्ट के बिना. कुछ अपलोड नहीं होता; प्लेबैक और स्रोत फ़ाइल नहीं बदलते.", "પસંદ ભાગ સીધો કે ઊલટો એક્સપોર્ટ કરો, મૂળ ચૅનલ, એક પસંદ ચૅનલ કે સરેરાશ મોનો સાથે. મૂળ ગતિ, પ્લેયર ઇફેક્ટ વગર. કંઈ અપલોડ થતું નથી; પ્લેબૅક અને સ્રોત ફાઇલ બદલાતાં નથી."], "Channel selection uses decoded source channels, not player routing. Right-only needs a stereo source. Mono averages (L + R) / 2 and can cancel opposite-polarity sounds; it does not isolate voices.": ["चैनल चुनाव डिकोड किए स्रोत का है, प्लेयर रूटिंग का नहीं. केवल दाएं के लिए स्टीरियो स्रोत चाहिए. मोनो (L + R) / 2 औसत है और उल्टी पोलैरिटी की आवाज़ रद्द हो सकती है; यह आवाज़ अलग नहीं करता.", "ચૅનલ પસંદગી ડિકોડ કરેલા સ્રોતની છે, પ્લેયર રૂટિંગની નહીં. ફક્ત જમણા માટે સ્ટીરિયો સ્રોત જોઈએ. મોનો (L + R) / 2 સરેરાશ છે અને ઊલટી પોલારિટીનો અવાજ રદ્દ થઈ શકે છે; આ બોલવાનો અવાજ અલગ કરતું નથી."]});
+  Object.assign(TR_MSG,{"Choose excerpt channels": ["अंश के चैनल चुनें", "અંશના ચૅનલ પસંદ કરો"], "Excerpt output channels": ["अंश के आउटपुट चैनल", "અંશના આઉટપુટ ચૅનલ"], "Keep source channels": ["स्रोत के चैनल रखें", "સ્રોતના ચૅનલ રાખો"], "Left channel as mono": ["बायां चैनल मोनो में", "ડાબો ચૅનલ મોનોમાં"], "Right channel as mono": ["दायां चैनल मोनो में", "જમણો ચૅનલ મોનોમાં"], "Average channels to mono": ["चैनल का औसत मोनो में", "ચૅનલની સરેરાશ મોનોમાં"], "Export channel choice": ["एक्सपोर्ट चैनल चुनाव", "એક્સપોર્ટ ચૅનલ પસંદગી"], "Right-only export needs a stereo source. Choose left, mono or original channels.": ["केवल दायां एक्सपोर्ट करने के लिए स्टीरियो स्रोत चाहिए. बायां, मोनो या मूल चैनल चुनें.", "ફક્ત જમણો એક્સપોર્ટ કરવા સ્ટીરિયો સ્રોત જોઈએ. ડાબો, મોનો કે મૂળ ચૅનલ પસંદ કરો."], "Channel selection uses decoded source channels, not player routing. Right-only needs a stereo source. Mono averages (L + R) / 2 and can cancel opposite-polarity sounds; it does not isolate voices.": ["चैनल चुनाव डिकोड किए स्रोत का है, प्लेयर रूटिंग का नहीं. केवल दाएं के लिए स्टीरियो स्रोत चाहिए. मोनो (L + R) / 2 औसत है और उल्टी पोलैरिटी की आवाज़ रद्द हो सकती है; यह आवाज़ अलग नहीं करता.", "ચૅનલ પસંદગી ડિકોડ કરેલા સ્રોતની છે, પ્લેયર રૂટિંગની નહીં. ફક્ત જમણા માટે સ્ટીરિયો સ્રોત જોઈએ. મોનો (L + R) / 2 સરેરાશ છે અને ઊલટી પોલારિટીનો અવાજ રદ્દ થઈ શકે છે; આ બોલવાનો અવાજ અલગ કરતું નથી."]});
   // Exposed only for deterministic encoder tests. No network, storage or playback access.
   Object.assign(TR_MSG, {
     'Excerpt sample-peak level':['अंश का सैंपल-पीक स्तर','અંશનું સૅમ્પલ-પીક સ્તર'],
@@ -68549,11 +68537,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         "स्टीरियो अंतर एक्सपोर्ट करें",
         "સ્ટીરિયો તફાવત એક્સપોર્ટ કરો"
     ],
-    "Export a chosen range forward or reversed, with original channels, a selected channel, an averaged mono mix or a stereo-difference mono mix. Original speed, without player effects. Nothing is uploaded; playback and the source file are unchanged.": [
-        "चुना हुआ अंश सीधा या उल्टा एक्सपोर्ट करें: मूल चैनल, चुना हुआ चैनल, औसत मोनो मिक्स या स्टीरियो-अंतर मोनो मिक्स. मूल गति, प्लेयर इफ़ेक्ट के बिना. कुछ अपलोड नहीं होता; प्लेबैक और सोर्स फ़ाइल नहीं बदलते.",
-        "પસંદ કરેલો અંશ સીધો કે ઊલટો એક્સપોર્ટ કરો: મૂળ ચૅનલ, પસંદ કરેલી ચૅનલ, સરેરાશ મોનો મિક્સ કે સ્ટીરિયો-તફાવત મોનો મિક્સ. મૂળ ગતિ, પ્લેયર ઇફેક્ટ વગર. કંઈ અપલોડ થતું નથી; પ્લેબૅક અને સ્રોત ફાઇલ બદલાતાં નથી."
-    ]
-});
+    });
   // Round 786: swapped-stereo export translations.
   Object.assign(TR_MSG, {
     "Swap left and right (stereo)": [
