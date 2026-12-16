@@ -191,9 +191,13 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
     return { edges: out, row, width: r.x - l.x, left: l.x, right: r.x };
   };
 
+  // The reading as a function, so the same code can be run against a planted defect. Round 8468's audit found this
+  // file measuring correctly and unable to fail: it printed "BELOW 3:1: 5" with the real numbers, 1.56:1 on #lpGain and
+  // 1.58:1 on the other four, and exited 0, so the hairline round 8466 shipped had nothing holding it.
+  const sweep = async (themes) => {
   const below = [];
   let checked = 0;
-  for (const theme of ['light', 'dark']) {
+  for (const theme of themes) {
     await p.evaluate((t) => { document.documentElement.setAttribute('data-theme', t); document.documentElement.classList.remove('oled'); }, theme);
     await p.waitForTimeout(400);
     for (const id of ids) {
@@ -212,7 +216,32 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
       checked++;
     }
   }
-  assert.strictEqual(checked, ids.length * 2, 'the check covered ' + checked + ' sliders, not ' + ids.length * 2);
+  assert.strictEqual(checked, ids.length * themes.length, 'the check covered ' + checked + ' sliders, not ' + ids.length * themes.length);
   console.log(below.length ? 'BELOW 3:1: ' + below.length : 'every reading clears 3:1');
   for (const b of below) console.log('  ' + b);
+  return { below, checked };
+  };
+
+  // The plant: the five thumbs' own border put back, which is the state this round measured at 1.56:1 and 1.58:1. It goes
+  // in before the real reading is trusted, and the test asserts it landed, because a plant that changes nothing reads
+  // exactly like a guard that cannot fail. Two rules, not one list: a list mixing ::-webkit-slider-thumb with
+  // ::-moz-range-thumb is dropped whole by Blink.
+  const five = ['#lpGain', '#lpEqB', '#lpEqM', '#lpEqT', '#lpBal'];
+  const plant = () => p.evaluate((list) => {
+    const st = document.createElement('style'); st.id = 'r8463Plant';
+    st.textContent = list.map((s) => s + '::-webkit-slider-thumb{border-color:rgba(255,255,255,.7)!important}').join('')
+      + list.map((s) => s + '::-moz-range-thumb{border-color:rgba(255,255,255,.7)!important}').join('');
+    document.head.appendChild(st);
+    return document.getElementById('r8463Plant') !== null;
+  }, five);
+  const unplant = () => p.evaluate(() => { const st = document.getElementById('r8463Plant'); if (st) st.remove(); return document.getElementById('r8463Plant') === null; });
+  assert.ok(await plant(), 'the plant could not be added');
+  const planted = await sweep(['light']);
+  assert.ok(await unplant(), 'the plant could not be removed');
+  assert.ok(planted.below.length >= 1, 'with the five thumbs own border put back every reading still cleared 3:1, so this check cannot see the defect it was written for: ' + JSON.stringify(planted));
+  console.log('  plant: the borderless thumbs fail this check on ' + planted.below.length + ' reading(s): ' + planted.below[0]);
+
+  const real = await sweep(['light', 'dark']);
+  assert.deepEqual(real.below, [], 'the five thumbs are not all findable against their track:\n  ' + real.below.join('\n  '));
+  console.log('  the planted thumbs fail on ' + planted.below.length + ' reading(s); the real ones clear 3:1 on all ' + real.checked);
 });
