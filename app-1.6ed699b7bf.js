@@ -36440,7 +36440,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var mxLoc=prefs.lang==='hi'?'hi-IN':prefs.lang==='gu'?'gu-IN':'en-US';
     var base=T('Mix builder')+' '+new Date().toLocaleDateString(mxLoc,{day:'numeric',month:'short'}),nm=base,k=2;
     while(playlists.some(function(p){return p.name.toLowerCase()===nm.toLowerCase();}))nm=base+' '+(k++);
-    playlists.push({name:nm,items:last.items.map(function(c){return {id:c.id,title:c.title};})});savePlaylists();renderPlaylists();$('mxMsg').textContent=T('Mix saved as a playlist:')+' '+nm;});
+    /* Round 10074: this save pushed the list, called savePlaylists() and never read the answer, then said "Mix saved as
+       a playlist: <name>" - with the device store full nothing was kept and the person read a save that did not happen.
+       Every other save in this card reads the verdict; this one does now, takes the list back out and names the refusal
+       in the words the app already uses for it. */
+    playlists.push({name:nm,items:last.items.map(function(c){return {id:c.id,title:c.title};})});
+    var okMx10074 = savePlaylists(); renderPlaylists();
+    if (okMx10074 === false) { playlists.pop(); renderPlaylists(); $('mxMsg').textContent = T('Could not save. Device storage may be full.'); return; }
+    $('mxMsg').textContent=T('Mix saved as a playlist:')+' '+nm;});
     paintList();}
   $('mxMin').addEventListener('input',paintList);
   // Round 247 fix 4: 0, 9999 or an empty box was silently built as 30 (or 600) minutes while the box kept showing the typed number; on leaving the box the number is now corrected to what the mix uses.
