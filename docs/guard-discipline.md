@@ -255,3 +255,15 @@ The text-scaling sweep's first run failed at 16px - the size nobody was testing 
 text gets read out without being painted. A sweep that asks "is this box smaller than its text" answers yes for every
 screen-reader-only element on the page, so it fails on the one class of element that is meant to be clipped. Anything
 under about 3px in either dimension is hidden by design; skip it before asking whether it is clipped.
+
+## 21. A fix that moves a rule onto a broader event takes the narrower listener with it
+
+Round 9854 (lane 13) moved "entering full screen turns the video landscape" off the link's Full screen chip and onto
+`fullscreenchange`, so a local file's full screen would get it too. It left the chip's own listener in place. Both
+fired on the same entry, so the link asked `screen.orientation.lock("landscape")` twice for one full screen while the
+file asked once - and nothing a person sees would ever say so. Round 9857 found it an hour later while sweeping the
+exits, and the guard now asserts one lock per entry on both routes: one, then two entries, then three.
+
+The shape is general: a rule widened to a broader event keeps running wherever it used to run unless that listener is
+removed in the same commit. A duplicate is invisible in a screenshot, in a click, and in any reading that asks "did it
+happen" rather than "how many times did it happen". When a rule is widened, count the calls in the same round.
