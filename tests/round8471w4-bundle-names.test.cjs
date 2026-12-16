@@ -1,0 +1,86 @@
+// Round 8471 (worker 4): scripts/check-bundles.sh, the rule the pre-push gate runs so no lane can ship a bundle whose
+// name stopped matching its bytes.
+//
+// The worker serves app-*.js cache-first under the name in the URL, so an edit without a rename keeps the old name and a
+// returning visitor keeps the older bytes: the fix ships and never reaches them. Worker 14 relinked its own landing; this
+// keeps the next lane from undoing it, and it is asserted here rather than only in the gate, because a gate rule with no
+// test is the shape that shipped blind three times today.
+//
+// Every case is a small directory, so the check is read where it acts: a consistent tree passes; one byte added to a
+// bundle fails and the message names the file and both hashes; a relinked bundle whose page line was not updated fails;
+// and a page that names a bundle the tree does not have fails.
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const SCRIPT = path.resolve(__dirname, '..', 'scripts', 'check-bundles.sh');
+const sha1_10 = (text) => crypto.createHash('sha1').update(text).digest('hex').slice(0, 10);
+
+function tree(bundles, pageNames) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bundles8471-'));
+  for (const [name, body] of Object.entries(bundles)) fs.writeFileSync(path.join(dir, name), body);
+  const names = pageNames || Object.keys(bundles);
+  fs.writeFileSync(path.join(dir, 'index.html'),
+    '<!doctype html><html><body>\n' + names.map((n) => '<script src="' + n + '"></script>').join('\n') + '\n</body></html>\n');
+  return dir;
+}
+function run(dir) {
+  const r = spawnSync('sh', [SCRIPT, dir], { encoding: 'utf8' });
+  return { code: r.status, out: (r.stdout || '') + (r.stderr || '') };
+}
+
+let failed = 0;
+const check = (name, fn) => {
+  try { fn(); console.log('PASS ' + name); }
+  catch (e) { failed++; console.log('FAIL ' + name + ' :: ' + e.message); }
+};
+
+check('a bundle named by the hash of its own content passes, and the page names it', () => {
+  const body = 'console.log("one");\n';
+  const dir = tree({ ['app-1.' + sha1_10(body) + '.js']: body });
+  const r = run(dir);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /1 app bundle\(s\) named by their own content hash/);
+});
+
+check('one byte added without a rename fails, naming the file and both hashes', () => {
+  const body = 'console.log("one");\n';
+  const name = 'app-1.' + sha1_10(body) + '.js';
+  const dir = tree({ [name]: body + '\n' });
+  const r = run(dir);
+  assert.equal(r.code, 1, 'the stale name passed: ' + r.out);
+  assert.ok(r.out.includes(name), 'the message should name ' + name + ': ' + r.out);
+  assert.ok(r.out.includes(sha1_10(body + '\n')), 'the message should carry the content hash: ' + r.out);
+  assert.ok(r.out.includes('vp-relink.cjs'), 'the message should say how to fix it: ' + r.out);
+});
+
+check('a relinked bundle whose page line was not updated fails', () => {
+  const oldBody = 'console.log("one");\n', newBody = 'console.log("two");\n';
+  const oldName = 'app-1.' + sha1_10(oldBody) + '.js', newName = 'app-1.' + sha1_10(newBody) + '.js';
+  const dir = tree({ [newName]: newBody }, [oldName]);
+  const r = run(dir);
+  assert.equal(r.code, 1, 'a page that never loads the new bundle passed: ' + r.out);
+  assert.ok(r.out.includes(newName) && /does not name it/.test(r.out), 'the message should name the bundle the page skips: ' + r.out);
+});
+
+check('a page that names a bundle the tree does not have fails', () => {
+  const body = 'console.log("one");\n';
+  const name = 'app-1.' + sha1_10(body) + '.js';
+  const dir = tree({ [name]: body }, [name, 'app-9.0123456789.js']);
+  const r = run(dir);
+  assert.equal(r.code, 1, 'a missing bundle passed: ' + r.out);
+  assert.ok(r.out.includes('app-9.0123456789.js') && /no such file/.test(r.out), 'the message should name the missing bundle: ' + r.out);
+});
+
+check('a bundle whose name carries no hash at all fails', () => {
+  const dir = tree({ 'app-1.js': 'console.log("one");\n' });
+  const r = run(dir);
+  assert.equal(r.code, 1, 'an unhashed bundle passed: ' + r.out);
+  assert.match(r.out, /carries no ten-hex hash/);
+});
+
+if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
+console.log('all checks passed');
