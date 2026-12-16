@@ -841,6 +841,51 @@ def resume(pr_number):
         stop(6, 'SHA_FINAL is NOT proved - %s is not a parent of %s (parents %s)' % (sha, merge['sha'], parents))
     print('LANDED commit=%s merge=%s' % (sha, merge['sha']))
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
+    # resume() has no args: the branch is the pull request's own head, and the tree is the one the caller is in.
+    drop_branch(tok, pull['head']['ref'], os.environ.get('VP_REPO_DIR') or os.getcwd())
+
+
+def branch_ref_path(branch):
+    """The API path that deletes a landed branch's head ref."""
+    return '/repos/%s/git/refs/heads/%s' % (REPO, branch)
+
+
+def drop_branch(tok, branch, root):
+    """Delete the branch this landing merged, once the merge is confirmed on main.
+
+    Round 8534, from main: the repo grew by 200 branches in twenty minutes while fifteen lanes were deleting theirs by hand.
+    A branch per round is litter generated faster than it can be swept, so the landing clears its own. Two rules: only
+    after the merge is proved on main - a branch whose merge was refused belongs to whoever retries the round - and a
+    failure is printed rather than swallowed, because a branch that did not go is a lane's next surprise.
+
+    The delete goes through the API, not `git push origin --delete`: the lane clones carry no credentials on their remote,
+    so a push cannot authenticate.
+    """
+    if not branch:
+        return
+    try:
+        api('DELETE', branch_ref_path(branch), tok=tok)
+    except urllib.error.HTTPError as e:
+        print('land: the merged branch %s was NOT deleted (http %s). GitHub said: %s - delete it by hand or it stays in '
+              'the branch list' % (branch, e.code, http_detail(e)))
+        return
+    # The confirmation is the only evidence: a delete call that returned is not a ref that is gone, and a lane today
+    # reported seven deletions that had not happened because the call exited 0 through a pipe. Read the ref back.
+    try:
+        api('GET', branch_ref_path(branch), tok=tok)
+        print('land: the merged branch %s is STILL THERE after the delete call returned - delete it by hand' % branch)
+        return
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            print('land: the merged branch %s could not be confirmed gone (http %s); it may still be there'
+                  % (branch, e.code))
+            return
+    print('land: deleted the merged branch %s, and read the ref back to confirm it is gone' % branch)
+    pruned = subprocess.run(['git', '-C', root, 'update-ref', '-d', 'refs/remotes/origin/%s' % branch],
+                            capture_output=True, text=True)
+    if pruned.returncode != 0:
+        print('land: the remote-tracking ref for %s was not pruned locally: %s'
+              % (branch, (pruned.stderr or '').strip()[:200]))
 
 
 def main():
@@ -1350,6 +1395,7 @@ def main():
     print('LANDED commit=%s merge=%s' % (sha, merge['sha']))
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     print('  PR #%s %s' % (pr['number'], pr['html_url']))
+    drop_branch(tok, args.branch, root)
 
 
 if __name__ == '__main__':
