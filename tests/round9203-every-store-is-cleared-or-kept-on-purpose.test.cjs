@@ -53,6 +53,9 @@ const KEPT = new Map([
   ['vp-sleep-clock.v1', 'the running sleep timer, which ends on its own'],
   ['vp-stats.v1', 'the watch stats'],
   ['vp-tags.v1', 'the tags the person wrote'],
+  // Round 9221: the add-to-home sheet now asks whether the tour was already seen, which put this store in front of
+  // this check for the first time. It is a record of an action already taken, like vp-backup-last.v1.
+  ['vp-tour.v1', 'the record that the welcome tour was already seen - an action already taken, not a setting'],
   ['vp-vnotes.v1', 'the timestamped notes on videos'],
   ['vp-vphotos.v1', 'the photos attached to videos'],
   ['vp-dl-req.v1', 'which address each download request last wrote to - the server drops those addresses about fifteen minutes after their task, so the map is bookkeeping, not something to keep'],
