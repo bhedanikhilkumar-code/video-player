@@ -662,6 +662,30 @@ Sweeping the call sites: `grep -n "savePlaylists()" app-1.*.js` lists them all, 
 paths that read the verdict but do not take the row back out (the Music save at the queue card is one) - they say nothing
 false, but the card can show a playlist the store does not hold.
 
+## Round 10075 - a refused save leaves no row, and the family it belongs to
+
+The queue card's Save queue as Music read savePlaylists()'s verdict before announcing the save, but never took the row
+back out. Measured with the device store full: the card showed a Music playlist, vp-playlists.v1 held nothing, and the
+reload lost it. The sentence was already true; the row was the lie.
+
+Policy for this family, decided here rather than left to taste: a refused save both takes the row back out and names the
+refusal, in the app's existing words ("Could not save. Device storage may be full."). Silence would leave a person
+looking at a list that shrank or grew with no explanation, and every other refused write in the app speaks. The control
+that proves it is the one in the test: the card after the refusal must equal the card after a reload, with the store
+still full.
+
+The sweep, so the next lane does not rediscover it: `grep -n "savePlaylists()" app-1.*.js` finds 83 call sites. 31 of
+them read the verdict and leave the change on screen - the family - at these lines of app-1.608ca1f43a.js: 4216, 4224,
+4239, 4244, 17278, 17290, 17413, 17414, 17534, 17558, 17623, 17685, 17724, 17753, 17812, 17814, 17906, 18012, 18056,
+18186, 18222, 19140, 19602, 31394, 31410, 37010, 37061, 37113, 37193, 39427, 56873. They fall into three shapes: creating a
+whole row (Music, Top rated, the .m3u and JSON imports), mutating a row (add, remove, sort, rename, duplicate, reverse,
+keep-first-N, merge, split, move to top), and the per-playlist settings saves. Round 10074 fixed the mix builder's create
+(it never read the verdict at all) and this round fixes Music. The rest are the same repair - put back what was there,
+repaint, name the refusal - and each needs its own red test.
+
+Test: `tests/round10075-a-refused-music-save-leaves-no-row.browser.cjs`, red first on the card still showing "Music", and
+the mutation that drops the take-back goes red on the same assertion.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not

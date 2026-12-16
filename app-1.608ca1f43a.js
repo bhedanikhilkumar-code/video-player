@@ -18183,7 +18183,18 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     // Music was replaced or removed again meanwhile).
     var p={name:"Music",items:lib.queue.map(function(x){return {id:x.id,title:x.title||""};})};
     var hadMusic=i>=0, oldMusic=hadMusic?playlists[i]:null;
-    var okMus9827 = true;if(hadMusic)playlists[i]=p;else playlists.push(p);okMus9827=savePlaylists();renderPlaylists();if(okMus9827!==false)plSay(T("Music saved. Tap Play Music any time."));
+    var okMus9827 = true;if(hadMusic)playlists[i]=p;else playlists.push(p);okMus9827=savePlaylists();renderPlaylists();
+    /* Round 10075: this save read the verdict before announcing itself, but never took the row back out - with the
+       device store full the card showed a Music playlist the store did not hold, said nothing, and a reload lost it.
+       The sentence was true; the row was the lie. A refused write now puts back what was there (the old Music list, or
+       nothing) and names the refusal in the words the app already uses for it. */
+    if(okMus9827===false){
+      if(hadMusic)playlists[i]=oldMusic;else playlists.pop();
+      renderPlaylists();
+      plSay(T("Could not save. Device storage may be full."));
+      return;
+    }
+    plSay(T("Music saved. Tap Play Music any time."));
     if(hadMusic)toastUndo(T("Music saved. Tap Play Music any time."),function(){
       var at=plFind("Music");if(at>=0&&playlists[at]===p){playlists[at]=oldMusic;savePlaylists();renderPlaylists();}
     },T("Playlist restored"));
