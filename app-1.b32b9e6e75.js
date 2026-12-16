@@ -15230,6 +15230,12 @@
     if (wantFullLater399 !== laterSearchOpen399) { laterSearchOpen399 = wantFullLater399; renderLib(); return; }
     qPickSearchPaint();
     var q = libSearch.value.trim().toLowerCase(), shown = 0, total = 0, parts = [];
+    // Round 9872 (w15): the headline counted rows, and Continue watching is a second view of videos that are also
+    // in Recently watched - so ten saved videos with six of them unfinished read "Showing 16 of 16", and a person
+    // searching their library was told they had sixteen. The two headline numbers count videos now, keyed by id;
+    // the parts beside them still count rows per list, because each list's own count is true.
+    var shownIds9872 = {}, totalIds9872 = {}, idN9872 = 0;
+    function countId9872(map, x) { var k = (x && typeof x.id === "string" && x.id) ? "i:" + x.id : "r:" + (++idN9872); map[k] = 1; }
     // Round 5557 fix: the "Search all lists" chip (round 5551) appeared whenever a scope was
     // picked and nothing showed in it, even when the word matched nothing in any list - it
     // promised a match one tap away and the tap led to the same "Nothing matches" screen.
@@ -15288,7 +15294,7 @@
         if (li.classList && (li.classList.contains("hist-day") || li.classList.contains("fav-fold-row"))) { li.style.display = q ? "none" : ""; return; }
         var it = items[vi]; vi++;
         if (!it) return;
-        if (scoped) total++;
+        if (scoped) { total++; countId9872(totalIds9872, it); }
         var hit5557 = !q || libSearchHit202(it, q);
         // Round 5634: a queue row the queue's Filter box is hiding is not a place the round
         // 5551 chip can lead to - pressing it would land on the same empty screen - so it is
@@ -15311,7 +15317,7 @@
         // Only this box's own verdict is recorded, so clearing the queue Filter brings back
         // the rows this search matched instead of leaving them marked hidden.
         if (li.dataset) li.dataset.libhide = libOk ? "" : "1";
-        if (ok) { shown++; n++; }
+        if (ok) { shown++; n++; countId9872(shownIds9872, it); }
       });
       // Round 5628 fix: a day heading hid the moment the box had any text, which was right
       // when the word emptied a group and wrong when it did not - a search that left one row
@@ -15346,7 +15352,7 @@
         var plIndex = Number(li.dataset.playlistIndex);
         var pl = Number.isInteger(plIndex) ? playlists[plIndex] : null;
         if (!pl) return;
-        if (scoped) { total++; plTotal5635++; }
+        if (scoped) { total++; plTotal5635++; countId9872(totalIds9872, pl); }
         var hay = pl.name.toLowerCase();
         pl.items.forEach(function (x) { hay += " " + (x.title || "").toLowerCase() + " " + x.id + " " + customName480(x.id).toLowerCase(); if (libSearchNotes202 && typeof notes !== "undefined" && notes && typeof notes[x.id] === "string") hay += " " + notes[x.id].toLowerCase(); });
         var sp259 = q ? sqParse259(q) : null;
@@ -15365,7 +15371,7 @@
         // card's find box counted a card the search had hidden as visible and its "both boxes" line
         // could never appear from the search side.
         if (li.dataset) li.dataset.libhide = hit5557 ? "" : "1";
-        if (ok) { shown++; n++; }
+        if (ok) { shown++; n++; countId9872(shownIds9872, pl); }
       });
       // Round 5635 fix: the playlists card keeps its heading and its tools while the search box
       // has text (round 5631), so a search that matched no playlist left "Saved playlists (1)"
@@ -15412,12 +15418,12 @@
       Array.prototype.forEach.call(contUl.children, function (li) {
         var it = continueItems[ci]; ci++;
         if (!it) return;
-        if (scopedC) total++;
+        if (scopedC) { total++; countId9872(totalIds9872, it); }
         var hit5557 = !q || libSearchHit202(it, q);
         if (hit5557 && q) anywhere5557++;
         var ok = scopedC && hit5557;
         li.style.display = ok ? "" : "none";
-        if (ok) { shown++; nc++; }
+        if (ok) { shown++; nc++; countId9872(shownIds9872, it); }
       });
       if (q && scopedC && nc) parts.push(part5555(contUl, "Continue watching", nc));
     }
@@ -15710,7 +15716,7 @@
     var tagMiss8974 = (q && !shown) ? libTagMissHint8974(q) : "";
     var sq5636 = q ? sqParse259(q) : null;
     var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + shown + T(" of ") + total + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T((deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
+    libSearchMsg.textContent = q ? (shown ? T("Showing ") + Object.keys(shownIds9872).length + T(" of ") + Object.keys(totalIds9872).length + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T((deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
     qfHid5634Last = qfHid5634;
     qfHidAny5673Last = qfHidAny5673;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
