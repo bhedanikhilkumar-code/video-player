@@ -4541,7 +4541,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var T = window.T || function (x) { return x; };
   if (!vid || !btn) return;
   if (!document.pictureInPictureEnabled || vid.disablePictureInPicture) return;
-  btn.hidden = false;
+  // Round 9805 (lane 13): a file with no picture has nothing to float. requestPictureInPicture rejects for a media
+  // element with no video track, so with a music file open the chip was offered, a press was accepted, and the answer
+  // was "PiP not available" - a sentence that blames the browser for a limit of the file. The chip now appears when
+  // the browser allows PiP and the open file has a picture; with no file open it stays, because its own
+  // "Play a file first" answer is still the truth there.
+  function pipOffered9805() { return !(vid.currentSrc || vid.src) || vid.videoWidth > 0; }
+  function syncPip9805() { btn.hidden = !pipOffered9805(); }
+  ["loadedmetadata", "loadeddata", "emptied"].forEach(function (e) { vid.addEventListener(e, syncPip9805); });
+  syncPip9805();
   btn.addEventListener("click", function () {
     if (document.pictureInPictureElement) { document.exitPictureInPicture().catch(function () {}); return; }
     if (!vid.currentSrc || vid.readyState === 0) { btn.textContent = T("Play a file first"); setTimeout(function () { btn.textContent = "PiP"; }, 2000); return; }
