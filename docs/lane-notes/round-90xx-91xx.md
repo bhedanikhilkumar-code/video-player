@@ -1877,3 +1877,41 @@ The owner's correction to 9232, and it was right on both counts.
 
 Result with the new instrument: 54 chips in #help and the library, every one answered - 20 by a DOM change, 18 by
 storage, 14 by a sentence, 2 by a dialog, and 7 recorded as no answer inside 600ms (the accent dots).
+
+## Round 9791 - the shortcut list keeps its promises, and the one row that has a rule
+
+The documented-shortcut check: the sheet (57 rows in `#scBox`, shown as a modal by `?`) had never been driven
+against the app. Every row it could answer was driven, and each one holds.
+
+Driven and correct, with the state named:
+
+- No file open: `?` opens the sheet and a second `?` closes it; `/` puts focus in `#libSearch`; `Ctrl+K` opens the
+  finder; `D` moves `data-theme` light -> dark and writes `prefs.theme` auto -> dark.
+- On a 200-second source (a generated 200 s WAV, so +30 and +60 can be told apart from the ends): `]` +30, `[` -30,
+  PageDown +60, PageUp -60, `L` +10, `J` -10, Left/Right by the seek step (10 with the default step, and Left mirrors
+  Right), Shift+Left/Right 1 s, digits 0/2/5/9 -> 0/20/50/90%, Home -> 0, End -> a second before the end, Space and `K`
+  play/pause, Up/Down and `=`/`-` volume by 0.05, `M` mute.
+
+Two instrument lessons, both mine, both worth passing on:
+
+- `D` first read as a dead key. It was not: the probe had pressed `/` earlier, which leaves focus in the library
+  search box, and the app correctly ignores letter keys while you are typing in a field. Blur before every key press,
+  and never read "nothing happened" as a verdict without checking where focus was.
+- A 30-second clip cannot check "+30 seconds": at 15 s, "add 30" and "jump to the end" both land on the duration. The
+  +30 and +60 rows need a source longer than 120 s, which is why the test builds a 200 s one rather than using a
+  fixture.
+
+The `?` row has a priority rule, and the list states it in its own neighbouring row (sc45: "? with a file open: next
+sound preset"). Measured: with a file open and paused, `?` moves the preset (Bass boost -> Vocal) and the sheet stays
+shut; with no file it opens the sheet. The test pins both, so a future change to that guard has to answer for the row
+that documents it.
+
+Not explained, and worth a round of its own: editing the Page Up row's sentence in `index.html` did not change what
+the sheet displays - the page still showed the old words after the file on disk said otherwise. Either that row's
+markup differs from the plain string I replaced, or the displayed list is built somewhere other than `#scBox`. A
+documentation edit that never reaches the page is the same class of defect as a fix nobody receives, so it should be
+pinned down rather than left as a shrug.
+
+Test: `tests/round9791-documented-shortcut-rows-do-what-they-say.browser.cjs`. The round number is taken from the
+current tip (9424) rather than my lane's 92xx, because the repo has moved past that range; the note stays in this
+file so the lane's history still reads in one place.
