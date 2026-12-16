@@ -432,8 +432,37 @@ at "the file holds the whole playlist".
 
 Test: `tests/round10004-a-searched-playlist-leaves-as-the-whole-playlist.browser.cjs`. No product change.
 
+## Round 10005 (source only) - the export and import pairs, first pass
+
+Main's next seam: for each export/import pair, does the export's sentence describe what the file actually holds, and
+does the import's sentence describe what it actually took. This is the first pass over the pairs, read from the source
+rather than driven, and it says plainly which ones are read and which are not.
+
+| pair | what the file holds | what the export says | verdict |
+| --- | --- | --- | --- |
+| Watch later text | the card's view - search and filters narrow it | "Watch later saved as a text file" + "{n} of {m} videos - your search and filters narrow the file" | agrees (round 7366, 5643) |
+| Favourites / Watch later / Recently watched .m3u | the card's view | the same narrowing sentence through saveM3u330 (round 9455) | agrees |
+| Queue .m3u | the card's view | "Queue saved as an .m3u file." + the narrowing sentence (round 9457) | agrees |
+| A playlist's .json / .txt / .m3u | the whole playlist, search ignored | "Playlist saved as ..." with no mention of the search | agrees, and pinned by round 10004 |
+| All playlists as text / copy | every playlist with rows; empties skipped | "All {n} playlists saved as a text file." + "{n} empty playlists were skipped" | agrees (round 7355) |
+| Playlist import (.json and .m3u) | the rows the file holds | "Imported playlist "X" with N videos." + rows left out by the 50 cap | agrees (rounds 489, 9821) |
+| Backup export | queue, favourites, playlists | "Backup saved (N queued, M favourites, P playlists)" | agrees (round 18501's fix) |
+
+Not read yet, and this round does not claim anything about them: the backup import's own sentence about what it took
+(and what it skipped), the Check backup chip's verdict, the bookmarks and subscriptions imports, and the queue's own text
+file. Those are the next pass.
+
+The danger this table exists to name, and the reason it belongs here rather than in one round's section: two exports can
+be honest and still disagree about the same gesture. A playlist's export writes the whole playlist while the library's
+writes the card's view and says so. Either is true; a change that makes the playlist export follow the card's search
+without adding the narrowing sentence in the same commit would leave a file that holds a subset under a sentence that
+claims the playlist. Whoever makes that change owes the sentence too.
+
 ## Traps for the next person
 
+- An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
+  imply it: the library's exports name the narrowing (rounds 9455, 9457) while a playlist's export writes the whole
+  playlist (round 10004). Check which one you are editing before touching either.
 - `savePlaylists()` returns the verdict and there is no second net any more (round 9827 removed the one-shot swallow).
   A chip that saves and then claims without reading the save now says a false thing, immediately and visibly: read it
   (`var ok = savePlaylists(); ... if (ok !== false) plSay(...)`).
