@@ -2075,3 +2075,26 @@ Two things the measurement turned up that are not this round's to fix, both reco
   button. The card is a popover, and the top layer paints above every z-index, so the bar's `z-index:99999` loses to it.
   A tap on the bar's only action closes a card instead. That is the same family as the original 9220 and needs its own
   round; the guard now prints a note when it sees it rather than asserting it.
+
+## Round 9803 - the crash bar's only action was not tappable
+
+Found while settling 9220: in the state where the core ran and a chunk did not (app-2 blocked), the crash bar was up and
+its Reload was not tappable. `document.elementsFromPoint` at the centre of the Reload returned `BUTTON.lp360-x`,
+`DIV.lp360-card`, `DIV#lp360`, and only then the bar: the local player card (`#lp360`, fixed, z-index 10010) painted
+above the bar's 99999 there. A tap on the only thing the bar offers closed a card instead. The card is present from
+load, and it covers the bar from about 3s on - the bar is tappable for its first second and not after.
+
+The tempting fix, and why it is not the fix: put the bar in the top layer with `showPopover()`, which is the pattern the
+shortcut sheet uses. Measured: the bar becomes a manual popover and reports `:popover-open`, and the Reload is still
+covered, because the card is shown after the bar and the last surface shown wins. Any ordering trick breaks again the
+moment a card opens later.
+
+So the bar does not fight for the top. While it is up, the local player card is out of the way:
+`body:has(#vpBootWarn325) #lp360{display:none}`. Of the two surfaces the card is the one a person can reopen and the bar
+is the one that recovers a broken start, so in that moment the bar is the more urgent. Nothing is lost that a person
+cannot get back with one tap.
+
+`tests/round9803-the-crash-bars-reload-is-tappable.browser.cjs` drives the state that produced the mis-hit - app-2
+blocked, `?a2hs=1`, the tour marked seen, four seconds after the bar appears so every card has finished arriving - and
+asserts the hit test itself rather than a z-index: the card is not shown, and `elementFromPoint` at the Reload's centre
+lands inside the bar. Failing first with the rule removed: "while the bar is up the local player card is out of the way".

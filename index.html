@@ -768,6 +768,14 @@ html.car-video432 #playerDock.is-mini #miniTap7636,html.switch-open431 #playerDo
 .listen-trouble p { color:var(--ink2); margin:12px 0 0; }
 .listen-trouble a { color:var(--ink); text-underline-offset:3px; }
 @media(max-width:420px) { .listen-top h2 { font-size:1.125rem; } .listen-actions a,.listen-actions .chip { flex:1 1 100%; } }
+
+/* Round 9803 (worker 5): the crash bar's Reload was not tappable. Measured at 390x780 on an iPhone UA with
+   app-2 blocked: elementsFromPoint at the centre of the Reload returned BUTTON.lp360-x, DIV.lp360-card,
+   DIV#lp360, and only then the bar - the local player card (#lp360, fixed, z-index 10010) painted above the
+   bar's 99999 in that state. Ordering tricks lose the moment a card is shown after the bar, so the bar does not
+   fight for the top: while it is up, the local player card is out of the way. Nothing is lost - the card is the
+   one surface here that a person can reopen, and the bar is the one that recovers a broken start. */
+body:has(#vpBootWarn325) #lp360{display:none}
 </style>
 <style>
   /* Feature menu + iOS-style glass redesign */
