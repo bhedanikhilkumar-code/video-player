@@ -15,8 +15,9 @@ const assert = require('node:assert/strict');
 
 const root = path.resolve(__dirname, '..');
 const files = fs.readdirSync(root).filter((f) => /^app-[0-9]+\.[0-9a-f]+\.js$/.test(f)).sort().map((f) => path.join(root, f));
-files.push(path.join(root, 'index.html'));
-const src = files.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+// Round 8514: the page goes through tests/page-source.cjs like every other source reader, so this list is the page a
+// browser assembles rather than the source page with its script still external.
+const src = files.map((f) => fs.readFileSync(f, 'utf8')).join('\n') + '\n' + require('./page-source.cjs')();
 
 // 1. the call site
 const call = src.match(/bmExpMsg"\)\.textContent = ([^;]{0,400});/g) || [];

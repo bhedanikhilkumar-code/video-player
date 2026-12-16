@@ -27,7 +27,7 @@ function acorn() {
 }
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = require('../tests/page-source.cjs')();
 let bundle = process.argv[2];
 if (!bundle) {
   const named = [...html.matchAll(/app-1\.[0-9a-f]{10}\.js/g)].map((m) => m[0]);
