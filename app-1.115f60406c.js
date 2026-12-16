@@ -22595,7 +22595,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   Object.assign(TR_MSG, {
     "Forget every channel speed": ["सभी चैनल गति भूलें", "બધી ચેનલ ગતિ ભૂલો"],
     "Forgot {n} channel speeds.": ["{n} चैनल स्पीड भुला दी गईं.", "{n} ચેનલ સ્પીડ ભૂલાઈ ગઈ."],
-    "Channel speeds restored.": ["चैनल स्पीड वापस आ गईं.", "ચેનલ સ્પીડ પાછી આવી."]
+    "Channel speeds restored.": ["चैनल स्पीड वापस आ गईं.", "ચેનલ સ્પીડ પાછી આવી."],
+    // Round 10029 (worker 11): the Undo after clearing one saved channel said "Channel speeds restored." - the plural the
+    // clear message stopped using in round 10028. The singular is the same sentence with the singular verb; Gujarati does
+    // not change, Hindi drops the nasal.
+    "Channel speed restored.": ["चैनल स्पीड वापस आ गई.", "ચેનલ સ્પીડ પાછી આવી."]
   });
   var chSpeedClearBtn = $("chSpeedClearBtn");
   function chSpeedClearPaint() {
@@ -22630,7 +22634,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
         try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (e) {}
       }
-    }, T("Channel speeds restored."));
+    }, cleared10020 === 1 ? T("Channel speed restored.") : T("Channel speeds restored."));
   });
   (window.__relang = window.__relang || []).push(chSpeedClearPaint); chSpeedClearPaint();
   // Round 9836 (worker 11): a channel's remembered speed is applied by writing prefs.speed, and nothing put the speed
@@ -22700,6 +22704,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "Forget every channel quality": ["सभी चैनल क्वालिटी भूलें", "બધી ચેનલ ક્વાલિટી ભૂલો"],
     "Forgot {n} channel qualities.": ["{n} चैनल क्वालिटी भुला दी गई.", "{n} ચેનલ ક્વાલિટી ભૂલાઈ ગઈ."],
     "Channel qualities restored.": ["चैनल क्वालिटी वापस आ गई.", "ચેનલ ક્વાલિટી પાછી આવી."],
+    "Channel quality restored.": ["चैनल क्वालिटी वापस आ गई.", "ચેનલ ક્વાલિટી પાછી આવી."],
     "Channel qualities included: ": ["चैनल क्वालिटी शामिल: ", "ચેનલ ક્વાલિટી સામેલ: "],
     "Channel qualities restored: ": ["चैनल क्वालिटी वापस मिलीं: ", "ચેનલ ક્વાલિટી પાછી મળી: "]
   });
@@ -22788,7 +22793,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
         try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (e) {}
       }
-    }, T("Channel qualities restored."));
+    }, cleared10020 === 1 ? T("Channel quality restored.") : T("Channel qualities restored."));
   });
   function chQualApply(id) {
     if (!id || id !== curId || chQualAppliedId === id) return;
