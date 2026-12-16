@@ -1514,3 +1514,20 @@ inside. Coverage went from 4900 literal keys to 4904, which is the four sentence
 through a concatenation, requires a sentence for each of the four count combinations, and checks every one of those rows is
 real Hindi and real Gujarati rather than a copy of the English. Red before the patch with the exact fragment list, green
 after.
+## Round 9811 - ten badge rows phrased the old way
+
+Main asked for batches, so this is one: ten rows removed together, each proved the same way rather than by size.
+
+The badges card paints two strings per badge - `T(b.label)` and `T(b.rule)` - and both come from the badge objects, whose live
+labels are "3-day streak", "Marathon day", "Collector", "Channel fan", "Big planner" and whose live rules read "Earned on 3
+days in a row with watching", "Earned at 3 hours watched on one day", "Earned at 5 favourites saved" and so on. The ten rows
+removed here are an older phrasing of the same requirements - "Watch on 3 days in a row", "Watch 3 hours on one day", "Save 5
+favourites", "Save 3 channels with the star", "Keep 5 videos in Watch later", "Play 10 videos", "Play 100 videos", "Watch 1
+hour in total", "Watch 10 hours in total", "Watch on 7 days in a row". Each appears exactly once in the whole tree, in the
+table; none is a badge label or a badge rule; and none is called from anywhere else.
+
+Coverage after: 4903 literal keys, 12795 rows, down from 12805 - ten rows fewer, still green, which is the proof nothing
+called them.
+
+The evidence per row is the same three facts: one occurrence in the tree, the live string named, coverage green after. That is
+what makes a batch honest rather than a sweep.
