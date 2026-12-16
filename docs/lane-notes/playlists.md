@@ -707,6 +707,26 @@ playlist and read each control's box.
 So: 31 of 31 reachable. None is a dead row and nothing here is w2's finding to route. The work is the three shape rounds
 main ordered - create, mutate, settings - with each site named in its round's test.
 
+## Round 10077 - create shape, site 1: Save top rated as a playlist
+
+The Rate backlog card's "Save top rated as a playlist" reads savePlaylists()'s verdict before announcing the save, but
+never took the new playlist back out. Measured with the device store full: the card's list showed "Top rated",
+vp-playlists.v1 held nothing, and a reload lost it. Round 10075 fixed the Music save, the same shape one site along.
+
+Now a refused write pops the row, repaints and names the refusal in the app's existing words. With room again the same
+button says "Saved the playlist: Top rated" and the store holds it. The test carries the reload control: the card after
+the refusal equals the card after a reload with the store still full.
+
+Test: `tests/round10077-the-top-rated-save-leaves-no-row.browser.cjs`, red first on the card still showing "Top rated".
+It seeds two rated videos, because the button refuses below two, and opens the card before clicking - a collapsed
+details element swallows a click and the failure reads as a timeout, not as a refusal.
+
+Create shape, sites and where they stand: Music (fixed, 10075), the .m3u and JSON imports (fixed, 10072), Top rated
+(fixed here), and plRowCreate's two branches (4239 multi, 4244 single) still open. Those two are fixed next, with their
+own assertions, and the driving is the work: plRowCreate needs plPopItem set, which means opening a playlist popover for
+a loaded video or for a multi pick, so the test has to get there through the player chip or the Videos box rather than by
+calling the function.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
