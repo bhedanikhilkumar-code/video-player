@@ -16,13 +16,16 @@ const py = (expr) => JSON.parse(execFileSync('python3', ['-c',
   'utc = datetime.timezone.utc; print(json.dumps(' + expr + '))'],
   { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
 
-// A lock older than five minutes is stale, and the age comes from the server's committer date, not the holder's clock.
-assert.equal(py('land.lock_stale("2026-12-16T17:00:00Z", now=datetime.datetime(2026,12,16,17,6,0,tzinfo=utc))'), true,
-  'a six-minute-old lock is stale');
-assert.equal(py('land.lock_stale("2026-12-16T17:04:00Z", now=datetime.datetime(2026,12,16,17,6,0,tzinfo=utc))'), false,
-  'a two-minute-old lock is not');
-assert.equal(py('land.lock_stale("2026-12-16T17:04:59Z", now=datetime.datetime(2026,12,16,17,6,0,tzinfo=utc))'), false,
-  'and the boundary is the five minutes, not a guess');
+// A lock older than the stale window is stale, and the age comes from the server's committer date, not the holder's
+// clock. Round 8526: the window is read out of land.py rather than written here. It moved twice tonight - five minutes to
+// ninety seconds, then a reclaim path added in front of it - and each move turned this guard red for a reason that said
+// nothing about the lock. The boundary is tested against the constant itself: one second past it, and one second inside.
+const NOW = 'datetime.datetime(2026,12,16,17,6,0,tzinfo=utc)';
+const ago = (seconds) => '(datetime.datetime(2026,12,16,17,6,0,tzinfo=utc) - datetime.timedelta(seconds=' + seconds + ')).strftime("%Y-%m-%dT%H:%M:%SZ")';
+assert.equal(py('land.lock_stale(' + ago('land.LOCK_MAX_AGE + 1') + ', now=' + NOW + ')'), true, 'one second past the window is stale');
+assert.equal(py('land.lock_stale(' + ago('land.LOCK_MAX_AGE - 1') + ', now=' + NOW + ')'), false, 'one second inside it is not');
+const window = py('land.LOCK_MAX_AGE');
+assert.ok(Number.isFinite(window) && window > 0 && window <= 300, 'the window is a sane number of seconds, and no longer the five minutes it was: ' + window);
 assert.equal(py('land.lock_stale("")'), false,
   'a missing date is not read as stale, so a broken lock cannot be broken by accident');
 assert.equal(py('land.lock_stale("not-a-date")'), false, 'and neither is an unparseable one');
@@ -54,4 +57,10 @@ assert.match(source, /released as this call reached for it/, 'a lock released be
 // ref back, and says so loudly when it is still there.
 assert.match(source, /THE LOCK IS STILL HELD after the release call/, 'a release that did not take says so loudly');
 assert.match(source, /the ref is gone/, 'and a release that took says the ref is gone, because it read it');
-console.log('round8499: the landing lock is a ref, goes stale in five minutes, and is released however the call ends');
+// Round 8526: and the reclaim rule from 8521, which runs before the stale check - our own branch's corpse is taken at
+// once, another lane's lock is never ours to break however old it is, and an unnamed holder is not assumed to be ours.
+assert.equal(py('land.own_corpse("w4-8499-lock", "w4-8499-lock")'), true, 'our own branch lock is ours to reclaim');
+assert.equal(py('land.own_corpse("round9987", "w4-8499-lock")'), false, 'another lane lock is not, whatever its age');
+assert.equal(py('land.own_corpse("", "w4-8499-lock")'), false, 'and an unnamed holder is not assumed to be ours');
+
+console.log('round8499: the landing lock is a ref, goes stale at the window land.py declares, is reclaimed at once when it is our own branch, and is released however the call ends');
