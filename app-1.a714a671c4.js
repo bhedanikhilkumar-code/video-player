@@ -43917,6 +43917,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 9864 (lane 13): the card showed where a local file was and offered its scrubber, and a link got no
     // position at all and no seek action, so the OS drew nothing to drag. The link sets the same position state a
     // file does and registers the three seek actions; a local file takes both over with the rest of the session.
+    // Round 9866 (lane 13): the clear below ran on every "a local file is playing" event, and the file dispatches
+    // that at the END of claiming the session - after it has set the state to "playing" - so the clear took the
+    // file's own state away. It now clears only what the link set.
+    var wasOwn273 = msOwn273;
     msOwn273 = !!on;
     var acts = {
       play: function () { if (typeof window.__vpPlayAfterBreak === "function") window.__vpPlayAfterBreak(); },
@@ -43925,7 +43929,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       seekbackward: function (d) { if (typeof window.__vpSeekBy273 === "function") window.__vpSeekBy273(-(d && d.seekOffset || 10)); },
       seekforward: function (d) { if (typeof window.__vpSeekBy273 === "function") window.__vpSeekBy273(d && d.seekOffset || 10); }
     };
-    if (!on) { try { if (navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState(); } catch (e) {} try { navigator.mediaSession.playbackState = "none"; } catch (e) {} msPosAt273 = 0; }
+    if (!on) { if (wasOwn273) { try { if (navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState(); } catch (e) {} try { navigator.mediaSession.playbackState = "none"; } catch (e) {} } msPosAt273 = 0; }
     for (var k in acts) { try { navigator.mediaSession.setActionHandler(k, on ? acts[k] : null); } catch (e) {} }
   }
   document.addEventListener("vp-local-playing", function () { msActions273(false); });
