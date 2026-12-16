@@ -14,11 +14,15 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const page = fs.readFileSync(path.join(root, 'docs', 'guard-discipline.md'), 'utf8');
 
+// Round 8549: written against the highest rule on the page rather than against 30, so landing rule 31 does not mean editing
+// the guard for rule 30. A gap or a duplicate is what makes a rule number useless, and neither depends on how many there are.
 const numbers = [...page.matchAll(/^## (\d+)\./gm)].map((m) => Number(m[1]));
 const unique = [...new Set(numbers)].sort((a, b) => a - b);
-assert.deepEqual(unique, Array.from({ length: 30 }, (_, i) => i + 1),
-  'the page has rules 1 to 30 with no gap and no duplicate: ' + numbers.join(','));
-assert.equal(numbers.length, 30, 'and each number is used once: ' + numbers.join(','));
+const highest = unique[unique.length - 1];
+assert.ok(highest >= 30, 'the page still has rule 30 and every number below it: ' + highest);
+assert.deepEqual(unique, Array.from({ length: highest }, (_, i) => i + 1),
+  'the page has rules 1 to ' + highest + ' with no gap and no duplicate: ' + numbers.join(','));
+assert.equal(numbers.length, unique.length, 'and each number is used once: ' + numbers.join(','));
 
 const start = page.indexOf('## 30. ');
 assert.ok(start > 0, 'rule 30 is on the page');

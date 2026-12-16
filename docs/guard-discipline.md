@@ -447,3 +447,26 @@ Two habits from the same hour. Prefer a guard that runs the entry point over one
 cheap and safe. And when a round changes the top-level shape of a file - a new top-level `def`, a moved block, a function
 split in two - treat the smoke run as mandatory rather than nice to have, because that is exactly the change a function
 test cannot see.
+
+## 31. A control measured in its hidden state is not the control
+
+Round 8547's follow-up measured the back-to-top arrow at 39x39 and reported it under the 44px minimum. `#toTop` is
+`width:44px;height:44px` with `transform:scale(.88)` while hidden, and 44 times 0.88 is 38.7 - so the number was a correct
+measurement of a state nobody taps. A size assertion has to bring the thing into the state a person meets it in, or it
+measures the wrong object and reports a defect that is really a transform.
+
+The rule: before asserting anything about a control's box, put it in the state a person uses - shown, scrolled into view,
+not mid-transition - and assert on that. If the state is hard to reach, say the measurement is of the hidden state rather
+than quietly reporting it as the size of the control. Opacity 0, `pointer-events:none`, `scale`, and `content-visibility`
+are all states where the box is real and the size is not the one that matters.
+
+## 32. Measure by id, never by the first element that looks like one
+
+In the same hour the toast's close mark was reported at 30x26 while the element whose CSS I had just read, `#vpToastClose`,
+was `flex:0 0 44px` with width, height and both minimums at 44. The 30x26 was a different element's dismiss: I had taken the
+first "✕" in the DOM instead of the element by its id. It looked like an answer and it was a different element.
+
+The rule: every measurement and every assertion names the element by id or by a selector that can only match it, and a
+missing id is a failure rather than a fallback to "something that looks similar". A selector that matches the wrong thing is
+worse than no selector, because it returns a number. This is the same failure as counting stores by name and reporting two
+bypasses that did not exist: the instrument answered a question about something else, confidently.
