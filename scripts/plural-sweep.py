@@ -40,6 +40,33 @@ def page_files():
     return [os.path.join(here, n) for n in names]
 
 
+PLACEHOLDER = re.compile(r'\{(?:n|count)\}')
+
+
+def sweep_placeholders(path):
+    """Round 9800 (w2): the sweep above reads a count joined to a string with "+". Most of this app's counts are written
+    the other way - T("Marked {n} videos as watched up to this row").replace("{n}", n) - and that shape was never swept,
+    so 94 distinct rows carrying a plural noun and a count placeholder were outside it. The question this pass asks is the
+    one round 9799 taught: how many ways can a plural row be written, and which of them does the pattern match.
+
+    A placeholder row is a candidate unless the nearest 160 characters before it pick a singular branch (the app's own
+    habit is `n === 1 ? T("1 video ...") : T("{n} videos ...")`). Like the pass above, every candidate still needs a
+    person: some are labels, and some are only ever reached with a count above one."""
+    src = open(path, encoding='utf-8').read()
+    found = {}
+    for m in CALL.finditer(src):
+        value = m.group(2)
+        if not PLACEHOLDER.search(value) or not NOUN.search(value):
+            continue
+        before = src[max(0, m.start() - 160):m.start()]
+        if re.search(r'=== ?1', before):
+            continue
+        found.setdefault(value, []).append(src.count('\n', 0, m.start()) + 1)
+    for value, lines in sorted(found.items()):
+        print('%s %-58r lines %s  [placeholder]' % (os.path.basename(path), value, lines[:6]))
+    return len(found)
+
+
 def main(*paths):
     if not paths:
         paths = page_files()
@@ -47,6 +74,10 @@ def main(*paths):
     for path in paths:
         total += sweep(path)
     print('candidates:', total)
+    placeholders = 0
+    for path in paths:
+        placeholders += sweep_placeholders(path)
+    print('placeholder candidates (never swept before round 9800):', placeholders)
 
 
 def sweep(path):
