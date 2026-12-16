@@ -26315,7 +26315,11 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     if (lyrSyncState && lyrSyncState.bar) lyrSyncState.bar.remove();
     lyrSyncState = null;
     lyrForId = null; lyricsPaintBtns(); lyricsPaintOv();
-    if (saved) toast(T("Lyrics synced - lines now follow the song exactly."));
+    if (saved === "saved") toast(T("Lyrics synced - lines now follow the song exactly."));
+    // Round 9818: the sync claim went up whether or not the device took the times - the merge helper returns the stored
+    // value on a refusal, so the sentence said the lines follow the song exactly and the next reload had no sync. A
+    // refusal says so instead, in the app's one refusal sentence.
+    else if (saved === "refused") window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
   }
   function lyrSyncPaint() {
     var s = lyrSyncState; if (!s) return;
@@ -26347,7 +26351,13 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       var t = Math.max(0, Math.round(curTime * 10) / 10);
       if (s.times.length && t < s.times[s.times.length - 1]) t = s.times[s.times.length - 1];
       s.times.push(t);
-      if (s.times.length >= s.lines.length) { lyrSync[s.id] = s.times.slice(); lyrSyncSave(); lyrSyncStop(true); }
+      if (s.times.length >= s.lines.length) {
+        var times9818 = s.times.slice();
+        lyrSync[s.id] = times9818; lyrSyncSave();
+        var kept9818 = lyrSync[s.id];
+        var ok9818 = Array.isArray(kept9818) && kept9818.length === times9818.length && kept9818.every(function (t, i) { return t === times9818[i]; });
+        lyrSyncStop(ok9818 ? "saved" : "refused");
+      }
       else lyrSyncPaint();
     });
     backB.addEventListener("click", function () { var s = lyrSyncState; if (s && s.times.length) { s.times.pop(); lyrSyncPaint(); } });
