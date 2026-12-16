@@ -7402,6 +7402,10 @@
   (function showResume() {
     var r; try { r = JSON.parse(localStorage.getItem(RK) || "null"); } catch (e) {}
     if (!r || !r.id || !(r.t >= 10) || curId) return;
+    // Round 8794 (w6): a video watched to its last second kept a card reading "Continue where you left off: Title at
+    // 10:00", and Continue landed on the final frame and ended. A finished video is not something to continue, so a saved
+    // point at or past the end is dropped here, the same way a done history row already was.
+    if (typeof r.dur === "number" && r.dur > 0 && r.t >= r.dur - 1) { try { localStorage.removeItem(RK); } catch (e) {} return; }
     // Round 460 fix: only the playing video's own "Mark as watched" chip cleared the saved
     // resume point. Every other path - the playlist "All watched" batch, list row marks,
     // an import or a backup restore - left it behind, so the app opened with "Continue
