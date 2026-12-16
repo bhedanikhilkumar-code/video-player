@@ -37,7 +37,9 @@ const py = (expr) => JSON.parse(execFileSync('python3', ['-c',
 
 // Round 8516: a guard that is slow for a real reason declares its own budget in itself, so the next reader does not
 // have to find the message that explained it.
-assert.equal(py('land.guard_budget("no budget here")'), 5.0, 'a guard with no declaration gets the default five seconds');
+// Round 8533: the default is thirty seconds now. The sweep measured the slow tail topping out around ten, so a five second
+// clock skipped every guard in the seven to ten second range and they never ran on a landing at all.
+assert.equal(py('land.guard_budget("no budget here")'), 30.0, 'a guard with no declaration gets the default thirty seconds');
 assert.equal(py('land.guard_budget("// GUARD-BUDGET: 12 s - two browser launches")'), 12.0, 'a declared budget is read');
 assert.equal(py('land.guard_budget("// GUARD-BUDGET: 7.5 s")'), 7.5, 'including a fractional one');
 const guard8501 = fs.readFileSync(path.join(root, 'tests', 'round8501-a-dirty-load-fails-before-any-test.test.cjs'), 'utf8');
@@ -49,6 +51,6 @@ assert.match(source, /guards_naming\(root, list\(args\.files\) \+ list\(args\.de
 assert.ok(source.indexOf('guards_naming(root, list(') < source.indexOf('smoke-load.cjs'),
   'and it runs before the plain page load');
 // Round 8529: the skip line names the guard's own budget now, not a flat five seconds.
-assert.match(source, /skipped %s - over its %\.1f s budget/, 'a skipped guard is named in the log');
+assert.match(source, /SKIPPED %s - killed at %\.1f s/, 'a skipped guard is named with the time it ran');
 assert.match(source, /--no-guards/, 'and there is an escape');
 console.log('round8508: the gate runs the guards that name a touched file, names the skips, and fails on a red one');
