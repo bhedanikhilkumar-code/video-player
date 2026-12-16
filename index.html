@@ -2386,6 +2386,15 @@ html.low-fx section::after, html.high-contrast section::after { content: none !i
    of the page still ended behind it - at full scroll the footer's bottom edge sat 3px under the
    dock's top edge at 320 and at 390 wide. Reserve the dock's own measured height (--vp-dock-h, set
    from offsetHeight since round 3362) plus the gap it floats above the bottom edge by. */
+/* Round 10032 (worker 8): with the app's own "Larger text" toggle on, the dock took 320x447 at 360x640 - 70% of the
+   screen - and 304x447 at 320x568, 79%, where the page kept 121px of a 568px viewport. A person who turns Larger text
+   on is asking for bigger type, not for the page to disappear. The card is now capped at 70% of the viewport wherever
+   the screen is tall enough to be outside round 9298's zoom tiers, and it scrolls inside itself rather than clipping,
+   so the frame gives way to the page instead of the page giving way to the frame. At 360x640 the cap is 448 against
+   today's 447 and changes nothing; at 320x568 it is 398 against 447, and the page keeps 170 instead of 121. */
+@media (min-height:301px){
+  html body #playerDock.is-mini { max-height: min(calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)), 70dvh); overflow-y: auto; overscroll-behavior: contain; }
+}
 html.mini-on body { padding-bottom: calc(var(--vp-dock-h, 316px) + 12px); }
 /* Round 10031 (worker 8): the on-screen keyboard covers the bottom of the layout viewport, and the dock stays where
    it is - so while the keyboard is open most of the dock is behind it. The page still reserved the whole dock height:
