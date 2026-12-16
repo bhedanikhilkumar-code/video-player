@@ -25682,10 +25682,28 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     var btn = $("plPasteBtn"), panel = $("plPastePanel"), box = $("plPasteBox"), msg = $("plPasteMsg");
     if (!btn || !panel || !box) return;
     function setOpen(o) { panel.hidden = !o; btn.setAttribute("aria-expanded", o ? "true" : "false"); if (o) { try { box.focus(); } catch (e) {} } }
+    /* Round 9469: the two files this card writes carry each video's own title - "1. Title" on the line above the link
+       in the text file, "#EXTINF:-1,Title" in the .m3u - and the import read only the links, so a queue re-imported
+       from the app's own file came back as bare ids until a fetch answered, and stayed bare for anything that could
+       not be fetched (offline, removed, or a title the person had corrected). The titles the file carries are read
+       with the links now; a fetch still replaces them when it answers. */
+    function titlesById9469(text) {
+      var map = Object.create(null), pending = null;
+      String(text || "").split(/\r?\n/).forEach(function (ln) {
+        var t = ln.trim(), m;
+        if (!t) return;
+        if ((m = /^#EXTINF:[^,]*,(.*)$/.exec(t))) { pending = m[1]; return; }
+        if ((m = /^\d+\.\s*(.*)$/.exec(t))) { pending = m[1]; return; }
+        var id = parseVideoId(t) || (/^[A-Za-z0-9_-]{11}$/.test(t) ? t : null);
+        if (id) { if (pending && pending.length <= 200) map[id] = pending; pending = null; return; }
+        pending = null;
+      });
+      return map;
+    }
     btn.addEventListener("click", function () { setOpen(panel.hidden); });
     $("plPasteCancel").addEventListener("click", function () { setOpen(false); try { btn.focus(); } catch (e) {} });
     $("plPasteAdd").addEventListener("click", function () {
-      var text = box.value, cands = [];
+      var text = box.value, cands = [], titles9469 = titlesById9469(text);
       (text.match(/(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com)\/[^\s<>"']+/gi) || []).forEach(function (u) { cands.push(u); });
       text.split(/\r?\n/).forEach(function (ln) { var w = ln.trim(); if (/^[A-Za-z0-9_-]{11}$/.test(w) && /[0-9_-]/.test(w)) cands.push(w); });
       if (!cands.length) { msg.textContent = T("Paste at least one YouTube link."); return; }
@@ -25697,7 +25715,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         // Round 236 fix 5: links that only missed because the queue was full used to be wiped with the box.
         if (id && !seen[id] && lib.queue.length >= 50) { seen[id] = 1; left.push(c); skipped++; return; }
         if (!id || seen[id] || lib.queue.length >= 50) { skipped++; return; }
-        seen[id] = 1; lib.queue.push({ id: id, title: titleFor(id) }); added++; fetchTitle(id);
+        seen[id] = 1; lib.queue.push({ id: id, title: titles9469[id] || titleFor(id) }); added++; fetchTitle(id);
       });
       // Round 9320: with the device store full, saveLib() refused the write and the app's storage warning spoke -
       // and this line still said "Added 1 to the queue." over a queue the device had not kept, so the row was there
