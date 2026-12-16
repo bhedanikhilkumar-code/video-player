@@ -20,7 +20,13 @@ const path = require('node:path');
 // page and not the source page this guard is about - page-source.cjs cannot stand in for it, because what that test
 // asserts is that the packaged copy carries every reference. It is named here with its reason instead of being left as
 // an offender, and every other source reader still has to go through the helper.
-const ALLOWED = ['tests/page-source.cjs', 'scripts/vp-relink.cjs', 'scripts/extract-inline.cjs', 'scripts/check-card-toasts.cjs', 'tests/prepush-check.test.cjs', 'tests/round9170-the-artifact-carries-every-reference.test.cjs'];
+const ALLOWED = ['tests/page-source.cjs', 'scripts/vp-relink.cjs', 'scripts/extract-inline.cjs', 'scripts/check-card-toasts.cjs', 'tests/prepush-check.test.cjs', 'tests/round9170-the-artifact-carries-every-reference.test.cjs',
+  // Round 8514: these two write a two-line fixture page into a temporary directory to test what a tool does with a
+  // tree, and never read the app's page - page-source.cjs cannot stand in for a fixture that has to be written.
+  'tests/round8471w4-bundle-names.test.cjs', 'tests/round8490-the-harness-serves-the-tree-it-was-launched-from.test.cjs',
+  // Round 8514: these two assert WHICH script the page names, which the assembled page no longer shows - the script
+  // is inlined there by definition. Reading the raw page is the thing they are for, so they are named with it.
+  'tests/round9792-the-two-copies-of-the-shortcut-rows-agree.test.cjs', 'tests/round9859-lane13-vh-pockets-become-dvh.test.cjs'];
 const root = path.join(__dirname, '..');
 const files = []
   .concat(fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.cjs')).map(f => 'tests/' + f))

@@ -11,7 +11,7 @@ const path = require('path');
 const assert = require('node:assert/strict');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = require('./page-source.cjs')();
 const apps = fs.readdirSync(root).filter((f) => /^app-[0-9]+\.[0-9a-f]+\.js$/.test(f)).map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
 
 const start = html.indexOf('var TIPS = [');

@@ -9,7 +9,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const bundles = fs.readdirSync(root).filter((f) => /^app-\d+\.[0-9a-f]{10}\.js$/.test(f)).sort();
 assert.ok(bundles.length >= 5, 'the five bundles are there: ' + JSON.stringify(bundles));
-const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const page = require('./page-source.cjs')();
 const js = bundles.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
 const all = page + '\n' + js;
 const has = (s) => all.includes(s);
