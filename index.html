@@ -4897,7 +4897,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (ns && window.MediaMetadata) {
       try {
         var meta = { title: tags.title || "", artist: tags.artist || "", album: tags.album || "" };
-        if (tags.art) { if (!artUrl) artUrl = URL.createObjectURL(tags.art); meta.artwork = [{ src: artUrl, sizes: "512x512", type: tags.art.type }]; }
+        if (tags.art) {
+          if (!artUrl) artUrl = URL.createObjectURL(tags.art);
+          // Round 9851 (lane 13): the cover was declared 512x512 whatever it was, so a 300x300 JPEG told the OS a
+          // size it does not have, and an OS that picks artwork by size picks on a false number. The picture's own
+          // size is read and declared; when it cannot be read the entry carries no size rather than a wrong one.
+          var art9851 = { src: artUrl, type: tags.art.type };
+          try {
+            var bmp9851 = (typeof createImageBitmap === "function") ? await createImageBitmap(tags.art) : null;
+            if (bmp9851 && bmp9851.width && bmp9851.height) art9851.sizes = bmp9851.width + "x" + bmp9851.height;
+          } catch (e9851) {}
+          meta.artwork = [art9851];
+        }
         if (meta.title) ns.metadata = new MediaMetadata(meta);
       } catch (e) {}
     }
