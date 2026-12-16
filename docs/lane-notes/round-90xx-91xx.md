@@ -1778,3 +1778,28 @@ decoding the two escaped values and checking each is really in its own script.
 Not covered, and named: the queue's own filter wording still says "Only pinned videos upcoming - pinned rows stay." That
 is the same meaning under the old word, and it is a string to move in a later round if the owner wants the queue to stop
 saying "pin" altogether.
+
+## 9230. A copy says "copied" only when something was copied - read back, not assumed
+
+The lane's trigger list carries "a copy action reports success when it did not write". Round 8419 rewrote thirty copy
+chips to go through one helper: `copyLibList` (and the queue's own copy) waits on `navigator.clipboard.writeText`, and on
+a rejection falls back to `document.execCommand("copy")` on a hidden textarea - and only then chooses between the success
+sentence and "Could not copy. Try again."
+
+Measured through the real chips (`#favCopyBtn`, `#copyQueueBtn`) with clipboard permissions granted, reading the
+clipboard back after every click:
+
+- writeText rejects AND `document.execCommand` returns false: "Could not copy. Try again.", and the clipboard still holds
+  the sentinel the probe wrote before the click.
+- writeText rejects, execCommand works: "copied", and the clipboard really holds the list - the fallback is not a lie.
+- no clipboard API at all: the same, the fallback carries it.
+- the real API: "copied", list present.
+
+So the copy surface is honest in every state I could construct, and the round is a guard rather than a fix.
+
+The instrument lesson is the one worth keeping: the first probe counted `writeText` calls and read the toast, which made
+the fallback look like a false claim - "it says copied and my mock never wrote". Reading the clipboard back is what
+settles whether a copy happened; a mock only says whether one particular route was tried.
+
+`tests/round9230-a-copy-says-copied-only-when-something-was-copied.browser.cjs` pins both ends: broken routes must say
+"Could not copy" with the clipboard untouched, a working clipboard must say "copied" with the list really in it.
