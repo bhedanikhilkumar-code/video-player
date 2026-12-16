@@ -2469,3 +2469,25 @@ five length-dependent ones, `!v.videoWidth` and friends for the video-size ones,
 size, and the local-file-index check for the file number.
 
 Bundle: app-3.288624af21.js -> app-3.343e8a5443.js, relinked.
+
+## Round 9945 - what the clipboard holds, read back
+
+Four promises a copy chip makes in three words, measured at 390x900 by reading the clipboard after each press:
+
+| case | result |
+| --- | --- |
+| a name with an emoji, Arabic and Chinese | copied exactly, character for character |
+| copy twice in a row | the second press copies the same fresh text, not the first press's |
+| a list with no filter | every row, numbered, with its link: 20 lines for 10 rows |
+| a list with the filter "Video 3" | 2 lines - the filtered row only, agreeing with the card's own "Showing 1 of 10" |
+
+Two things that made the filter case measurable at all:
+
+- The list keeps every row in the DOM and hides the ones the filter drops, so counting rows in the DOM says 10 either
+  way. The card's own count line ("Showing 1 of 10 · Queue 1") is the sentence a person reads before pressing Copy list,
+  so the clipboard is compared with that, not with the DOM.
+- The queue cannot hold 10,000 rows - it caps at 50 - so the "10,000 rows" case cannot arise there. Ten rows seeded
+  through `vp-library.v1` in the shape the app stores (`{hist, favs, later, queue: [{id, title}]}`) is what the copy has
+  to agree with.
+
+Guard: `tests/round9945-the-clipboard-holds-what-the-chip-promised.browser.cjs`.
