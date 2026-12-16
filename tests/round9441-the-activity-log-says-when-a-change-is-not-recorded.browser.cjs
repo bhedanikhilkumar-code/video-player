@@ -36,7 +36,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(res.clicked, true, 'and the change that should be logged was really made');
   await p.waitForTimeout(400);
   assert.equal(await stored(), before, 'the record did not land in the store: ' + before + ' -> ' + await stored());
-  assert.equal(await msg(), 'The last change could not be recorded. Free some browser storage and try again.', 'the card says the record did not land: ' + JSON.stringify(await msg()));
+  assert.match(await msg(), /Could not save: browser storage is full or blocked\. Your latest changes may be lost - export a backup\./, 'the card says the record did not land, in the one refused-save sentence: ' + JSON.stringify(await msg()));
   // a write that lands clears the note
   await p.evaluate(() => {
     const add = document.getElementById('queueAdd347');
@@ -59,7 +59,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     });
     await p.waitForTimeout(400);
     const t = await msg();
-    assert.ok(t && !/could not be recorded/.test(t), lang + ': the sentence is translated: ' + JSON.stringify(t));
+    assert.ok(t && !/Could not save: browser storage/.test(t), lang + ': the sentence is translated: ' + JSON.stringify(t));
   }
   console.log('PASS the activity log says when a change is not recorded');
 }).catch(e => { console.error(e); process.exitCode = 1; });

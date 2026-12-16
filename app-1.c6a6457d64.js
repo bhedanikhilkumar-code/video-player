@@ -2888,7 +2888,10 @@
         lib.playlists = Array.isArray(keptLib8773.playlists) ? keptLib8773.playlists : [];
       }
     } catch (eR8773) {}
-    try { if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not save. Device storage may be full.")); } catch (eT8773) {}
+    /* Round 9445: this said a shorter sentence than storageWarn, so the same failure read two ways depending on which store
+       refused - prefs said the long one, the library the short one. One sentence everywhere now, the one that names the
+       consequence and the remedy. */
+    try { if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); } catch (eT8773) {}
     return ok;
   }
   // Round 9305: the downloader's recent list lives outside this closure, writes its own store, and then offers Undo.
@@ -39119,7 +39122,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
        complete until the next load lost it - a sentence outliving its state, on the surface a person uses to find out what
        happened. The write reports itself now and the card says when it did not land. */
     var state9441 = "";
-    function persist() { try { localStorage.setItem(KEY, JSON.stringify(log)); state9441 = ""; return true; } catch (e) { state9441 = "The last change could not be recorded. Free some browser storage and try again."; return false; } }
+    function persist() { try { localStorage.setItem(KEY, JSON.stringify(log)); state9441 = ""; return true; } catch (e) { state9441 = "Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."; return false; } }
     // Round 262 fix: with the app open in two tabs, the other tab's changes were never shown here
     // and this tab's next save diffed against a stale snapshot, so the same add or remove was
     // logged a second time. A library save elsewhere resets the snapshot (the other tab already
@@ -39184,9 +39187,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
          library's undos do (__vpUndoWriteRefused8851), so the note and the store agree. */
       var old = log.slice();
       log = [];
-      if (persist() === false) { log = old; paint(); try { if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not save. Device storage may be full.")); } catch (eC9444) {} return; }
+      if (persist() === false) { log = old; paint(); try { if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); } catch (eC9444) {} return; }
       paint();
-      toastUndo(T("Activity log cleared"), function () { log = old.concat(log).slice(0,MAXN); var okU9444 = persist(); if (typeof window.__vpUndoWriteRefused8851 === "function") window.__vpUndoWriteRefused8851(okU9444 === false); /* The library's undos are told about a refused write by saveLib itself (8773); this store has no such place, so the undo says it here rather than letting the note vanish with no word. */ if (okU9444 === false) { try { if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not save. Device storage may be full.")); } catch (eU9444) {} } paint(); }, T("Activity log restored"));
+      toastUndo(T("Activity log cleared"), function () { log = old.concat(log).slice(0,MAXN); var okU9444 = persist(); if (typeof window.__vpUndoWriteRefused8851 === "function") window.__vpUndoWriteRefused8851(okU9444 === false); /* The library's undos are told about a refused write by saveLib itself (8773); this store has no such place, so the undo says it here rather than letting the note vanish with no word. */ if (okU9444 === false) { try { if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); } catch (eU9444) {} } paint(); }, T("Activity log restored"));
     });
     card.addEventListener("toggle", function () { if (card.open) paint(); });
     (window.__relang = window.__relang || []).push(paint); paint();
