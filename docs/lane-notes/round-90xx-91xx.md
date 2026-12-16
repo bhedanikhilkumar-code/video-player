@@ -2365,3 +2365,33 @@ Guard: `tests/round9940-the-subtitle-key-says-why.browser.cjs` opens an audio fi
 subtitle file, presses C and requires a note that names the subtitles.
 
 Bundle: app-1.cba36d34dc.js -> app-1.b0e5cea77d.js, relinked.
+
+## Round 9941 - the other direction: which keys the sheet does not list, and what a press sweep cannot see
+
+Reading the handler's own key table instead of pressing keys: the keydown chain compares against 76 distinct keys and
+every one of them is in the sheet. The only key it mentions that the sheet does not is Enter, and that mention is a guard
+clause - "if the focus is on a button and the key is Enter, leave it to the button" - not a shortcut. The sheet's odd row,
+"Next end", already says in its own words that it is a button in the loop box with no key of its own. So the reverse
+direction is clean: no undocumented shortcut and no documented key without a handler.
+
+Two corrections to round 9940's sweep, both the same lesson one panel further along:
+
+- A and B are not silent. Pressing A sets the loop point and the loop box says "A 0:01"; X clears it with "Loop cleared".
+  The sweep watched the video, the note and the DOM but not the loop box's own line.
+- S is not silent. With three files loaded, pressing it flips the chip from "Shuffle: off" to "Shuffle: on" and back. The
+  sweep had one file, where the chip is disabled and the key correctly falls through, and it never watched the chip's own
+  label.
+
+What a press sweep cannot settle on this page, named with the state each needs rather than called silent:
+
+| key | state it needs |
+| --- | --- |
+| pipe | a subtitle file, and it opens a file picker this harness cannot drive |
+| colon | the same subtitle row |
+| Y | an own-subtitle file loaded, to have something to turn on |
+| Home / End | a position away from the start; the harness fixture is three seconds long |
+| comma / full stop | a frame step larger than the player's readout step, which a three-second file cannot show |
+
+A guard over the whole sheet is therefore not worth building in a lane: its exemption list would be longer than its
+assertions, and a guard that mostly exempts has stopped being a guard. The narrow guard that is on main - the C sentence
+from round 9940 - is the part that was worth pinning.
