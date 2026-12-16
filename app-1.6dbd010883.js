@@ -5744,14 +5744,18 @@
   // Save the whole queue as a plain .txt file (title line + link per video) made on this device.
   var queueTxtBtn = $("queueTxtBtn");
   if (queueTxtBtn) queueTxtBtn.addEventListener("click", function () {
-    var qRows5649 = libSearchNarrow5638(lib.queue, queueList);
-    if (!qRows5649.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
+    /* Round 9457: this file followed the library search (round 5649) but not the queue's own filter box, which
+       hid rows on screen while the file kept them, and the toast never named the narrowing. It saves the rows the
+       card is drawing now, and says how many of how many when it is narrower than the queue. */
+    var qShown9457 = libVisibleRows9457(queueList);
+    var qRows5649 = qShown9457 ? lib.queue.filter(function (x) { return x && qShown9457[x.id]; }) : lib.queue.slice();
+    if (!qRows5649.length) { showLibErr(T(lib.queue.length ? "The filters hide every video - nothing to save." : "Queue is empty. Add links with Add to queue.")); return; }
     var text = qRows5649.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n";
     try {
       var blob = new Blob([text], { type: "text/plain" }), a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = "video-player-queue.txt"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      toast(T("Queue saved as a text file"));
+      toast(T("Queue saved as a text file") + (lib.queue.length > qRows5649.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", qRows5649.length).replace("{m}", lib.queue.length) : ""));
     } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
   });
   // Save queue as .m3u (round 300): the queue could leave as a readable text file but
@@ -5760,15 +5764,19 @@
   // main closure, in the feature finder and the What's new card.
   var queueM3uBtn300 = $("queueM3uBtn300");
   if (queueM3uBtn300) queueM3uBtn300.addEventListener("click", function () {
-    if (!lib.queue.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
-    var text = "#EXTM3U\n" + lib.queue.map(function (x) {
+    /* Round 9457: the text file beside this one saved the rows on screen; this one saved the whole queue, so the
+       same card offered two files with different contents. It follows the card too, and says the count. */
+    var qShownM9457 = libVisibleRows9457(queueList);
+    var qRowsM9457 = qShownM9457 ? lib.queue.filter(function (x) { return x && qShownM9457[x.id]; }) : lib.queue.slice();
+    if (!qRowsM9457.length) { showLibErr(T(lib.queue.length ? "The filters hide every video - nothing to save." : "Queue is empty. Add links with Add to queue.")); return; }
+    var text = "#EXTM3U\n" + qRowsM9457.map(function (x) {
       return "#EXTINF:-1," + String(x.title || x.id).replace(/[\r\n,]+/g, " ").trim() + "\nhttps://www.youtube.com/watch?v=" + x.id;
     }).join("\n") + "\n";
     try {
       var blob = new Blob([text], { type: "audio/x-mpegurl" }), a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = "video-player-queue.m3u"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      toast(T("Queue saved as an .m3u file."));
+      toast(T("Queue saved as an .m3u file.") + (lib.queue.length > qRowsM9457.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", qRowsM9457.length).replace("{m}", lib.queue.length) : ""));
     } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
   });
   // Copy list for Watch later, Favourites and Recently watched (round 116): one tap puts the
@@ -32032,6 +32040,20 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     var shown = libSearchShown5638(ul);
     if (!shown || !arr) return arr || [];
     return arr.filter(function (it) { return it && it.id && shown[it.id]; });
+  }
+  // Round 9457: libSearchShown5638 only answers while the library search has text, and the queue card has a
+  // filter box of its own ("Filter the queue", which says "{v} of {t} shown"). Both hide rows with display:none,
+  // so this reads the rows the card is actually drawing, whichever of the two narrowed it.
+  function libVisibleRows9457(ul) {
+    if (!ul) return null;
+    var seen = Object.create(null), any = false;
+    Array.prototype.forEach.call(ul.querySelectorAll("li[data-vid]"), function (li) {
+      if (!li.dataset || !li.dataset.vid) return;
+      any = true;
+      if (li.style.display === "none") return;
+      seen[li.dataset.vid] = 1;
+    });
+    return any ? seen : null;
   }
   var favQueueBtn = $("favQueueBtn");
   function favQueuePaint() { if (favQueueBtn) { favQueueBtn.textContent = T("➕ Queue favourites"); favQueueBtn.setAttribute("aria-label", T("Add every Favourites video to the end of the queue")); } }
