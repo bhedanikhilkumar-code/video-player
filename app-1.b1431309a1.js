@@ -17797,7 +17797,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           // (50 videos, 30 playlists, duplicate names get a (2)).
           var rawText = String(rd.result || "");
           if (/^\s*#EXTM3U/i.test(rawText) || /\.m3u8?$/i.test(f.name || "")) {
-            var mName = "", mItems = [], mTitle = "", mSkip = 0, mOver489 = 0;
+            var mName = "", mItems = [], mTitle = "", mSkip = 0, mDup9821 = 0, mOver489 = 0;
             rawText.split(/\r?\n/).forEach(function (ln) {
               var t = ln.trim(); if (!t) return;
               var pm = t.match(/^#PLAYLIST:(.*)$/i); if (pm) { mName = cleanName(pm[1]); return; }
@@ -17805,7 +17805,11 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
               if (t.charAt(0) === "#") return;
               var mm = t.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
               var mid = mm ? mm[1] : (/^[\w-]{11}$/.test(t) ? t : "");
-              if (!mid || mItems.some(function (x) { return x.id === mid; })) { if (!mm && !/^[\w-]{11}$/.test(t)) mSkip++; mTitle = ""; return; }
+              // Round 9821 (playlists lane): a repeated link was dropped without a word here while the JSON half of the
+              // same chip counts its repeats, so one file of four rows gave two different accounts of what was left
+              // out. A repeat is counted now, and both halves say the same sentence about it.
+              if (!mid) { mSkip++; mTitle = ""; return; }
+              if (mItems.some(function (x) { return x.id === mid; })) { mDup9821++; mTitle = ""; return; }
               if (mItems.length < 50) mItems.push({ id: mid, title: mTitle }); else mOver489++;
               mTitle = "";
             });
@@ -17815,7 +17819,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
             if (!mName) mName = T("Imported playlist");
             var mBase = mName, mk = 2; while (plFind(mName) >= 0) { mName = (mBase.slice(0, 34) + " (" + mk + ")"); mk++; }
             playlists.push({ name: mName, items: mItems }); var mSaveOk7425 = savePlaylists(); renderPlaylists();
-            plSay(T("Imported playlist") + " \"" + mName + "\"" + T(" with ") + mItems.length + " " + (mItems.length === 1 ? T("video") : T("videos")) + "." + (mOver489 ? " " + T("A playlist holds up to 50 videos - the other ") + mOver489 + T(" were left out.") : "") + (mSkip ? " " + mSkip + " " + T("lines were not YouTube links - skipped.") : ""));
+            plSay(T("Imported playlist") + " \"" + mName + "\"" + T(" with ") + mItems.length + " " + (mItems.length === 1 ? T("video") : T("videos")) + "." + (mOver489 ? " " + T("A playlist holds up to 50 videos - the other ") + mOver489 + T(" were left out.") : "") + (mSkip + mDup9821 ? " " + plSkipped9821(mSkip + mDup9821) : ""));
             if (mSaveOk7425 !== false) toast(T("Playlist saved"));
             return;
           }
@@ -17834,7 +17838,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
           var base = nm, k = 2; while (plFind(nm) >= 0) { nm = (base.slice(0, 34) + " (" + k + ")"); k++; }
           playlists.push({ name: nm, items: items }); var jSaveOk7425 = savePlaylists(); renderPlaylists();
-          plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + skip489 + " " + T("rows were not videos or were repeats - skipped.") : ""));
+          plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + plSkipped9821(skip489) : ""));
           if (jSaveOk7425 !== false) toast(T("Playlist saved"));
         } catch (e) { plSay(T("That file could not be read. Use a backup file made by this app.")); }
       };
@@ -17843,6 +17847,13 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     // Deferred like the round 280/282 registrations: the What's new list is declared
     // later in this script, so a direct call here would throw and lose the entry.
     setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Import an .m3u playlist", "#plImportBtn"); }, 0);
+  }
+  // Round 9821 (playlists lane): "1 rows were not videos or were repeats - skipped." counted one row with a plural,
+  // and the same sentence said "1 lines" on the .m3u half before it was folded in. One helper asks for the sentence
+  // that agrees with the count, like every other count line in the app (round 9200's __vpCountLine).
+  function plSkipped9821(n) {
+    return n === 1 ? "1 " + T("row was not a video or was a repeat - skipped.")
+                   : n + " " + T("rows were not videos or were repeats - skipped.");
   }
   // Save all playlists as one text file (round 225): a single playlist can already leave
   // as a .txt, but moving every playlist to a new phone (or keeping one readable backup)
@@ -17853,6 +17864,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     "Save all playlists as a text file": ["सभी प्लेलिस्ट टेक्स्ट फ़ाइल में सेव करें", "બધી પ્લેલિસ્ટ ટેક્સ્ટ ફાઇલમાં સાચવો"],
     "No saved playlists yet.": ["अभी कोई सेव प्लेलिस्ट नहीं.", "હજી કોઈ સાચવેલી પ્લેલિસ્ટ નથી."],
     "rows were not videos or were repeats - skipped.": ["पंक्तियाँ वीडियो नहीं थीं या दोहराई गई थीं - छोड़ी गईं.", "પંક્તિઓ \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb નહોતી અથવા પુનરાવર્તિત હતી - છોડી દીધી."],
+    "row was not a video or was a repeat - skipped.": ["पंक्ति वीडियो नहीं थी या दोहराई गई थी - छोड़ी गई.", "પંક્તિ વિડિયો નહોતી અથવા પુનરાવર્તિત હતી - છોડી દીધી."],
     "All {n} playlists saved as a text file.": ["सभी {n} प्लेलिस्ट टेक्स्ट फ़ाइल में सेव हुईं.", "બધી {n} પ્લેલિસ્ટ ટેક્સ્ટ ફાઇલમાં સાચવાઈ."]
   });
   var plAllTxtBtn = $("plAllTxtBtn");

@@ -87,6 +87,26 @@ Considered and not taken: building every row and letting the filters toggle `dis
 "Pick many" bar picks every `.plv-row[data-vid]` in the box, so hidden rows would be picked by "All" - a new false in
 place of the old one.
 
+## Round 9821: the import names every row it leaves out, and counts one rightly
+
+**What was false.** The `.m3u` half of `Import playlist` dropped a repeated link without a word, while the JSON half
+of the same chip counts its repeats - so one file of four rows gave two different accounts of what was left out. And
+both halves counted one row with a plural: the `.m3u` half said `1 lines were not YouTube links - skipped.` and the
+JSON half said `1 rows were not videos or were repeats - skipped.` Measured on four rows (two links, one repeat, one
+plain sentence) and on a four-row JSON file with the same repeat: the `.m3u` import said only `Imported playlist
+"Trip" with 3 videos.`
+
+**What is true now.** Both halves say one sentence, and it agrees with the count: `Imported playlist "Trip" with 3
+videos. 1 row was not a video or was a repeat - skipped.`, and `2 rows were not videos or were repeats - skipped.` for
+two. A repeated link is counted as a skipped row on the `.m3u` side now, and the singular sentence
+`row was not a video or was a repeat - skipped.` is the app's existing plural sentence with the agreement the app
+already uses everywhere (`__vpCountLine`, round 9200). The old `lines were not YouTube links - skipped.` sentence is
+no longer said; no test pinned it.
+
+Test: `tests/round9821-an-import-names-the-rows-it-leaves-out-and-counts-one-rightly.browser.cjs` - red on the base at
+the first assertion (the `.m3u` import said nothing about the repeat), green now. Witnesses: round7339 (which pins the
+plural sentence), round7372, round9820, round9813.
+
 ## Traps for the next person
 
 - `plv-row` is a `div`, not an `li`, and the numbers are storage positions, not visible positions. Asserting the
@@ -98,6 +118,11 @@ place of the old one.
 - A clone with `--filter=blob:none` takes about 7 seconds here; the full clone does not return inside the bash limit.
 - `scripts/ci-static.test.cjs` needs `acorn` in the worktree (`npm install --no-save acorn@8`), or the package build
   step inside it fails with the stripper's message and reads like a static-rule failure.
+- The import's `catch` swallows the exception and says `That file could not be read.`, so a thrown error inside the
+  reader reads like a bad file: put a temporary `console.error` in the catch and hook `console.error` from an init
+  script when the message does not fit the file. It cost this lane a round of guessing at a counter that was declared
+  under one name and incremented under another.
 - Pre-existing red found while running witnesses, not this lane's: `round5635-playlist-card-says-why-it-is-empty`
   expects `Showing 1 of 2 matching rows. · Queue 1` and the app prints `Showing 1 of 2 · Queue 1`. It is red on the
-  base too, so a sentence moved without its pin.
+  base too, so a sentence moved without its pin. Moved by b2103725c (round 9204), per main's request reported, not
+  fixed here.
