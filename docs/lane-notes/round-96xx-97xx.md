@@ -1550,3 +1550,20 @@ green after. Coverage went from 4904 literal keys and 12805 rows to 4904 keys an
 The rule I applied, and the reason the transcript card's "Skipped N subtitle lines" rows were NOT removed: a single occurrence
 proves no literal call site, not that nothing shows it. Those rows are painted through a variable - `T(notice).replace('{n}',
 ...)` - so they stay. A row only goes when it appears once AND no painter can be found for it.
+
+## Round 9691 - the tip card's tips are translated; the guard that they stay translated
+
+A sighting said the tip card's tips were English-only in Hindi. Measured, they are not: the array in index.html holds 13
+tips, every one has a row with Hindi and Gujarati, the card paints them through `T(TIPS[idx][0])`, and the card's own
+`render` is registered with `__relang`, so a language switch repaints it. Booted with the saved language set to hi and then
+gu, the card reads "देखते-देखते सो जाएं - स्लीप टाइमर वीडियो खुद रोक देगा." and "જોતાં જોતાં ઊંઘી જાઓ - સ્લીપ ટાઇમર વિડિયો પોતે
+રોકી દેશે."; in English it reads the English tip.
+
+That is the third sighting today that does not reproduce with a persisted language (Car mode, Skip to the player, these), and
+all three are the same shape: a matcher that reads English cannot tell a translated row from an untranslated one, while the
+row-level check answers it in one pass.
+
+What the sighting did find is a real gap in coverage: a tip added to that array without rows would show English in a Hindi
+card and nothing would notice. `round9691-every-tip-has-translations` reads the array as the page assembles it and requires a
+row per tip whose Hindi is Hindi and whose Gujarati is Gujarati. Proved red by adding a tip with no rows - the mutation
+verified present in index.html first - and green again after restoring it, with all 13 tips named.
