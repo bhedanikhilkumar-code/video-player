@@ -2293,3 +2293,30 @@ to leave the clipboard alone, and not to claim it copied anything.
 The instrument lesson, and it is the seventh tonight: a copy control answers on more than one channel. Watching the toast
 alone finds silence where the app answered in the card next to the list, which is exactly where a person would look. Watch
 the clipboard, the note and the card line together before calling a control silent.
+
+## Round 9811 - 9098's numbers earn their reasons, and the PiP row says which reason it is
+
+Three changes, all in the same seam: the stale exemptions in the 9098 guard, the counts that moved with them, and the one
+row whose control went missing from the file-open pass.
+
+What moved and why, measured rather than guessed:
+
+- Four `feat:#vpToast` exemptions were stale. Round 9140 builds the note region at load, empty, so `#vpToast` is on the
+  page from the start; the finder still lists all four rows ("Toast spring", "Toast timer line", "Glass toasts", "Tap a
+  note to dismiss it") and they are containers now, not missing. Removed, with the reason written where they stood.
+- `withFile.container` 590 -> 594, the same four rows arriving in that bucket.
+- `withFile.checked` 319 -> 318 and `withFile.hidden` 567 -> 568. The control that moved is `feat:#lpPip`, found by
+  walking the same file-open pass at the commit that set 319 (9b9fe6ea, round 9106) and at main, then diffing the checked
+  keys: old 305, new 304, the only one gone being `feat:#lpPip`, with the two counts agreeing exactly. It moved because
+  the chip is hidden when the open file has no picture to float (round 9805, lane 13) and that pass opens an audio file.
+
+And the row itself: picking `feat:#lpPip` with an audio file open said "This one shows up only when it can be used." - the
+generic line, which sends a person looking for a video they already opened. It now names the reason it can see, and the
+two reasons are different, so it says which: "Picture in picture needs a picture - this file is audio only." when the
+browser offers PiP and the file has no picture, "This browser does not offer picture in picture." when it does not. Both
+sentences are translated (hi/gu) in the same table as the rest.
+
+Guard: `tests/round9811-the-pip-row-says-which-reason-it-is.browser.cjs` opens an audio file, asserts the chip has no box
+(the premise), picks the row and requires the note to name the picture and to not be the generic line.
+
+Bundles: app-1.d0c910ab1b.js -> app-1.e6a2298064.js and app-4.cd34c2a822.js -> app-4.ae9daba7d2.js, both relinked.
