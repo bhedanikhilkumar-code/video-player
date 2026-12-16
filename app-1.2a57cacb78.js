@@ -9464,6 +9464,12 @@
       return;
     }
     clearInterval(sleepTick); sleepTick = null; sleepEnd = 0; sleepPaused = true; sleepTimerEnded = true;
+    // Round 9810 (timers lane): "+10 min" and "-10 min" belong to a timer that is running. This path writes the
+    // finished sentence straight into the label instead of going through sleepRender, so those two chips kept standing
+    // beside a timer that was off - and both handlers open with "if (!sleepEnd) return;", so pressing one did nothing
+    // and said nothing. They leave with the timer they belong to.
+    if (typeof sleepShrinkPaint === "function") sleepShrinkPaint();
+    if (sleepExtend) sleepExtend.hidden = true;
     // Round 8631: the queue's own failure countdown checks window.__vpSleepStopped300, which only the
     // end-of-video stop set - so a countdown armed before this timer fired started the next link seconds after
     // the timer had said "paused". The timer sets the same flag, and the countdown cancels itself with the sleep
