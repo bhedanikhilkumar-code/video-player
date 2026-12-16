@@ -16432,12 +16432,18 @@
   var PL_KEY = "vp-playlists.v1", PL_MAX = 30;
   var plList = $("plList"), plName = $("plName"), plMsg = $("plMsg");
   var playlists = [];
+  /* Round 9419: the same silent drop round 9418 closed for the library happened one store over - a playlist's rows
+     were filtered by the validator at load, so a playlist came back with fewer videos than the device held and
+     nothing said so. The rows it leaves out are counted into the same load count, and the boot line that reads
+     that count names them in the same words. */
+  var badPl9419 = 0;
   try {
     var savedPl = JSON.parse(localStorage.getItem(PL_KEY) || "null");
     if (Array.isArray(savedPl)) savedPl.forEach(function (p) {
-      if (p && typeof p.name === "string" && Array.isArray(p.items)) playlists.push({ name: p.name.slice(0, 40), pinned: p.pinned === true ? true : undefined, lock: p.lock === true ? true : undefined, vol: typeof p.vol === "number" && [25, 50, 75, 100].indexOf(p.vol) >= 0 ? p.vol : undefined, note: typeof p.note === "string" ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, items: p.items.filter(validItem).slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; }) });
+      if (p && typeof p.name === "string" && Array.isArray(p.items)) playlists.push({ name: p.name.slice(0, 40), pinned: p.pinned === true ? true : undefined, lock: p.lock === true ? true : undefined, vol: typeof p.vol === "number" && [25, 50, 75, 100].indexOf(p.vol) >= 0 ? p.vol : undefined, note: typeof p.note === "string" ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, items: p.items.filter(function (x) { if (validItem(x)) return true; badPl9419++; return false; }).slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; }) });
     });
   } catch (e) {}
+  try { if (badPl9419) window.__vpBadRowsLoad9418 = (window.__vpBadRowsLoad9418 || 0) + badPl9419; } catch (eBadPl9419) {}
   // Round 7345: a failed save wrote the failure into plMsg, and the success line every caller says
   // right after the call overwrote it, so a full storage looked like a saved playlist. The save now
   // reports whether the write went through, and the one message that follows a failure is dropped.
