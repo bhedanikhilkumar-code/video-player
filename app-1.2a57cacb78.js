@@ -31966,6 +31966,11 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     (window.__relang = window.__relang || []).push(uPaint); uPaint();
     uBtn.addEventListener("click", function () {
       if (!("serviceWorker" in navigator) || location.protocol !== "https:") { if (uMsg) uMsg.textContent = T("Update check needs a secure (https) page."); return; }
+      // Round 9812 (worker 14): with the network down the browser's update check resolves without fetching
+      // anything, so `found` stayed false and the four-second fallback below said "You have the latest version."
+      // for a comparison that never happened. Offline is a state the app already names (round 9064's sentence),
+      // and it is the honest answer here: nothing was fetched, so nothing is claimed.
+      if (navigator.onLine === false) { if (uMsg) uMsg.textContent = T("You are offline - the check needs internet."); return; }
       uBtn.disabled = true; if (uMsg) uMsg.textContent = T("Checking for an update...");
       function uDone(t) { uBtn.disabled = false; if (uMsg) uMsg.textContent = t; }
       navigator.serviceWorker.getRegistration().then(function (reg) {
