@@ -121,3 +121,20 @@ Measured and already true, so nothing was changed: the Clear-all notes chip no l
 round 9445's unification reached it before this lane got there. Its test was written red-first anyway
 (`tests/round9816-the-clear-all-chip-says-the-one-sentence.browser.cjs`) and passes on the base, which is the record
 that the leftover was already closed.
+
+## Round 9817: the moment card's heading is in the person's language
+
+The moment card drew its heading as the literal `"SAVED MOMENT"` while the video card next to it drew
+`T("NOW PLAYING")`. Measured in Hindi with both cards drawn on one page: the video card said "अभी चल रहा है" and the
+moment card said "SAVED MOMENT", with the title, the moment name and the scan line around it all in Hindi. A share card
+is the most public sentence in this seam - it goes into someone else's chat as a picture - so a heading in English in a
+Hindi app is a hole the person cannot close by switching language.
+
+The heading now goes through `T("SAVED MOMENT")` with the app's own words for a moment, the same ones "My saved
+moments" already uses, minus the "my" (hi "सेव किए पल", gu "સાચવેલી ક્ષણો"). Test:
+`tests/round9817-the-moment-card-heading-is-in-the-persons-language.browser.cjs` draws the card in en, hi and gu,
+records what the canvas is asked to draw, and asserts the heading is the app's own table value and not the English
+literal. Red on the base at "the hi card does not say SAVED MOMENT".
+
+The test asks the page for `T("SAVED MOMENT")` instead of carrying the Hindi and Gujarati strings itself: a hand-copied
+Gujarati constant failed against a card that was already right, which is the instrument lying rather than the app.
