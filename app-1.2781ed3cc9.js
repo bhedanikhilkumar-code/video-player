@@ -33097,7 +33097,19 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   // the other one had just added (a favourite, a Watch later save, queue rows). A storage event from
   // the other tab now refreshes this tab's lists (queue place kept by video id) before its next save.
   window.addEventListener("storage", function (e) {
-    if (e.key !== LIB_KEY || !e.newValue) return;
+    if (e.key !== LIB_KEY) return;
+    // Round 9900: a removal is adopted like any other copy. This line used to return on !e.newValue, so a clear
+    // in the other tab left this tab holding the lists it had read at load, and its next save wrote them back
+    // over the clear. The lists empty here, the snapshot is taken with them empty so the merge in saveLib has
+    // nothing of its own to write, and the tab repaints.
+    if (!e.newValue) {
+      try {
+        lib.queue = []; lib.favs = []; lib.later = []; lib.hist = []; qPos = -1;
+        libBase7472 = libSnap7472();
+        renderLib();
+      } catch (err) {}
+      return;
+    }
     try {
       var o = JSON.parse(e.newValue); if (!o || typeof o !== "object") return;
       var curQ = (qPos >= 0 && lib.queue[qPos]) ? lib.queue[qPos].id : null;
