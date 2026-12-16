@@ -26561,6 +26561,22 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   // empty box shows nothing - and has:moment (round 301) filters a list search; nothing
   // listed every marked video in one place (the same gap round 377 new 2 closed for saved
   // lyrics). Hindi and Gujarati text in the main closure; What's new and feature finder.
+  // Round 10057: the library cards that list one row per video each promise "Every video with ... on this device" and
+  // draw at most forty rows. With more than forty in the store the sentence promised everything while the rest sat
+  // unlisted, and nothing said so - the same false promise round 10055 fixed on the moments card alone. The cut names
+  // itself now, from one rule every one of these cards asks: a card shows the line only when the store holds more rows
+  // than the card draws. The sentences live here, with the rule, because the rule is one sentence said for each card.
+  function vpCapLine10057(shown, total, key) {
+    return total > shown ? T(key).replace("{n}", shown).replace("{m}", total) : "";
+  }
+  window.__vpCapLine10057 = vpCapLine10057;
+  Object.assign(TR_MSG, {
+    "Showing {n} of {m} videos with saved moments.": ["सेव मोमेंट वाले {m} में से {n} वीडियो दिख रहे हैं.", "સાચવેલા મોમેન્ટ વાળા {m} માંથી {n} વીડિયો દેખાય છે."],
+    "Showing {n} of {m} videos with a note.": ["नोट वाले {m} में से {n} वीडियो दिख रहे हैं.", "નોંધ વાળા {m} માંથી {n} વીડિયો દેખાય છે."],
+    "Showing {n} of {m} videos with a photo note.": ["फोटो नोट वाले {m} में से {n} वीडियो दिख रहे हैं.", "ફોટો નોંધ વાળા {m} માંથી {n} વીડિયો દેખાય છે."],
+    "Showing {n} of {m} videos with saved words.": ["बोल वाले {m} में से {n} वीडियो दिख रहे हैं.", "બોલ વાળા {m} માંથી {n} વીડિયો દેખાય છે."],
+    "Showing {n} of {m} videos with a voice note.": ["वॉइस नोट वाले {m} में से {n} वीडियो दिख रहे हैं.", "વૉઇસ નોટ વાળા {m} માંથી {n} વીડિયો દેખાય છે."]
+  });
   Object.assign(TR_MSG, {
     "Saved moments library": ["सेव किए पल लाइब्रेरी", "સાચવેલી ક્ષણો લાઇબ્રેરી"],
     "Every video with saved moments on this device. Tap one to jump to its first moment.": ["इस डिवाइस पर जिन वीडियो में पल सेव हैं. किसी पर टैप करते ही उसके पहले पल पर पहुँचें.", "આ ડિવાઇસ પર જે વીડિયોમાં ક્ષણો સાચવેલી છે. કોઈ પર ટૅપ કરતાં તેની પહેલી ક્ષણ પર જાઓ."],
@@ -26573,9 +26589,6 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     var card378 = document.createElement("details"); card378.className = "note-find"; card378.id = "momLibCard378"; card378.style.marginTop = "10px";
     card378.innerHTML = "<summary id='momLibSum378'></summary><div id='momLibList378'></div><p class='hint' id='momLibHint378'></p>";
     host378.parentNode.insertBefore(card378, host378.nextSibling);
-    Object.assign(TR_MSG, {
-      "Showing {n} of {m} videos with saved moments.": ["सेव मोमेंट वाले {m} में से {n} वीडियो दिख रहे हैं.", "સાચવેલા મોમેન્ટ વાળા {m} માંથી {n} વીડિયો દેખાય છે."]
-    });
     function paint378() {
       $("momLibSum378").textContent = T("Saved moments library");
       $("momLibHint378").textContent = T("Every video with saved moments on this device. Tap one to jump to its first moment.");
@@ -26584,12 +26597,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (!ids378.length) { var p378 = document.createElement("p"); p378.className = "hint"; p378.textContent = T("No saved moments yet. Save one while a video plays."); box378.appendChild(p378); return; }
       // Round 10055: the card says "Every video with saved moments on this device" and lists forty. With moments on more
       // than forty videos the sentence promised everything while the rest sat unlisted, and nothing said so. A list that is
-      // cut names the cut now, the way the stats list names its top five.
-      if (ids378.length > 40) {
-        var capP378 = document.createElement("p"); capP378.className = "hint";
-        capP378.textContent = T("Showing {n} of {m} videos with saved moments.").replace("{n}", 40).replace("{m}", ids378.length);
-        box378.appendChild(capP378);
-      }
+      // cut names the cut now, the way the stats list names its top five. Round 10057 moved the sentence into the rule
+      // the other library cards share, so this card asks for the line instead of writing it out.
+      var capLine378 = vpCapLine10057(40, ids378.length, "Showing {n} of {m} videos with saved moments.");
+      if (capLine378) { var capP378 = document.createElement("p"); capP378.className = "hint"; capP378.textContent = capLine378; box378.appendChild(capP378); }
       ids378.slice(0, 40).forEach(function (id) {
         var arr378 = marks[id], first378 = arr378[0], f378 = fmt(first378.t);
         var name378 = typeof first378.name === "string" && first378.name && first378.name !== f378 ? " " + first378.name : "";
@@ -27168,6 +27179,8 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       var box = $("lyricLibList377"); box.textContent = "";
       var ids = Object.keys(lyrics).filter(function (id) { return typeof lyrics[id] === "string" && lyrics[id].trim() !== ""; });
       if (!ids.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = T("No saved lyrics yet. Paste a song's words in the Lyrics card first."); box.appendChild(p); return; }
+      var capLine377 = vpCapLine10057(40, ids.length, "Showing {n} of {m} videos with saved words.");
+      if (capLine377) { var capP = document.createElement("p"); capP.className = "hint"; capP.textContent = capLine377; box.appendChild(capP); }
       ids.slice(0, 40).forEach(function (id) {
         var firstLine = lyrics[id].split("\n").map(function (s) { return s.trim(); }).filter(function (s) { return s; })[0] || "";
         var firstLine9814 = vpGraphemes9814(firstLine);
@@ -59087,6 +59100,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var ids = Object.keys(all).filter(function (id) { return all[id] && typeof all[id].d === "string" && all[id].d; });
       if (!ids.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = T("No voice notes yet. Record one while a video plays."); box.appendChild(p); return; }
       ids.sort(function (a, b) { return (all[b].t || 0) - (all[a].t || 0); });
+      var capLine380 = vpCapLine10057(40, ids.length, "Showing {n} of {m} videos with a voice note.");
+      if (capLine380) { var capP = document.createElement("p"); capP.className = "hint"; capP.textContent = capLine380; box.appendChild(capP); }
       ids.slice(0, 40).forEach(function (id) {
         var m = all[id];
         var r = document.createElement("div"); r.className = "row"; r.style.marginTop = "8px";
@@ -59149,6 +59164,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var all = readAll381();
       var ids = Object.keys(all).filter(function (id) { return typeof all[id] === "string" && all[id].trim(); });
       if (!ids.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = T("No notes yet. Write one while a video plays."); box.appendChild(p); return; }
+      var capLine381 = vpCapLine10057(40, ids.length, "Showing {n} of {m} videos with a note.");
+      if (capLine381) { var capP = document.createElement("p"); capP.className = "hint"; capP.textContent = capLine381; box.appendChild(capP); }
       ids.slice(0, 40).forEach(function (id) {
         var firstLine = all[id].split("\n")[0].replace(/\s+/g, " ").trim();
         if (firstLine.length > 60) firstLine = firstLine.slice(0, 60) + "\u2026";
@@ -59205,6 +59222,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var ids = Object.keys(all).filter(function (id) { return all[id] && typeof all[id].d === "string" && all[id].d; });
       if (!ids.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = T("No photo notes yet. Add one from the Notes card while a video plays."); box.appendChild(p); return; }
       ids.sort(function (a, b) { return (all[b].t || 0) - (all[a].t || 0); });
+      var capLine381p = vpCapLine10057(40, ids.length, "Showing {n} of {m} videos with a photo note.");
+      if (capLine381p) { var capP = document.createElement("p"); capP.className = "hint"; capP.textContent = capLine381p; box.appendChild(capP); }
       ids.slice(0, 40).forEach(function (id) {
         var m = all[id], when = "";
         try { if (m.t) when = new Date(m.t).toLocaleDateString(prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US"); } catch (e) {}
