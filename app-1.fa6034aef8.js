@@ -45,7 +45,11 @@
       if (typeof say !== "function") return;
       var label = String(key).replace(/^vp-/, "").replace(/\.v1$/, "").replace(/-/g, " ");
       var msg = T("Your saved {what} could not be read and was reset.").replace("{what}", label);
-      msg += " " + (copied ? T("A copy was kept.") : T("It was too large to keep a copy of."));
+      // Round 9411: "It was too large to keep a copy of." was said whenever the copy was missing, and a copy the device
+      // refused for want of room is not too large - a seven-byte value reported itself as too large. Measured with the
+      // copy write made to throw: vp-corrupt-vp-lp-pos.v1 absent, and the note still blamed the size. One true sentence
+      // for both cases now; the storage card names any copy that does exist.
+      msg += " " + (copied ? T("A copy was kept.") : T("No copy could be kept."));
       say(msg, 7000);
     } catch (e) {}
   };
@@ -71,7 +75,7 @@
             ? T("Your saved {what} could not be read and was reset, along with 1 other store.").replace("{what}", label)
             : T("Your saved {what} could not be read and was reset, along with {n} other stores.").replace("{what}", label).replace("{n}", String(corrupt9388.length - 1)));
         if (first.copied) msg += " " + T("A copy was kept.");
-        else msg += " " + T("It was too large to keep a copy of.");
+        else msg += " " + T("No copy could be kept.");
         say(msg, 7000);
       } catch (e) {}
     };
@@ -2357,6 +2361,7 @@
     "Your saved {what} could not be read and was reset, along with {n} other stores.": ["आपका सहेजा {what} पढ़ा नहीं जा सका और {n} अन्य स्टोर के साथ रीसेट कर दिया गया।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં અને {n} અન્ય સ્ટોર સાથે રીસેટ કરવામાં આવ્યું."],
     "Your saved {what} could not be read and was reset, along with 1 other store.": ["आपका सहेजा {what} पढ़ा नहीं जा सका और 1 अन्य स्टोर के साथ रीसेट कर दिया गया।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં અને 1 અન્ય સ્ટોર સાથે રીસેટ કરવામાં આવ્યું."],
     "A copy was kept.": ["एक कॉपी रख ली गई है।", "એક કૉપી રાખવામાં આવી છે."],
+    "No copy could be kept.": ["कोई कॉपी नहीं रखी जा सकी।", "કોઈ કૉપી રાખી શકાઈ નથી."],
     "It was too large to keep a copy of.": ["कॉपी रखने के लिए यह बहुत बड़ा था।", "કૉપી રાખવા માટે તે ઘણું મોટું હતું."],
     "New badge shine": ["\u0928\u094d\u092f\u0942 \u092c\u0948\u091c \u0936\u093e\u0907\u0928", "\u0aa8\u0acd\u0aaf\u0ac2 \u0aac\u0ac7\u0a9c \u0ab6\u0abe\u0a87\u0aa8"]
   });

@@ -32,6 +32,6 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   assert.equal(await get('vp-notes.v1'), null, 'the oversized corrupt store is reset');
   assert.equal(await get('vp-corrupt-vp-notes.v1'), null, 'no copy is kept for it');
   const said3 = await note();
-  assert.ok(/too large to keep a copy/.test(said3), 'and the note says the copy was skipped (' + said3 + ')');
+  assert.ok(/No copy could be kept/.test(said3), 'and the note says the copy was skipped (' + said3 + ')');
   console.log('PASS an unreadable store is reset, copied and announced; a plain string is left alone; an oversized value is reset without a copy');
 }).catch(e => { console.error(e); process.exitCode = 1; });
