@@ -22472,7 +22472,16 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var goneC = vpChans.splice(i, 1)[0];
       if (vpChansSave() === false) { vpChans.splice(Math.min(i, vpChans.length), 0, goneC); chanStarRender(); chanRowRender(); return; }
       chanStarRender(); chanRowRender();
-      toastUndo(T("Channel removed"), function () { if (chanFind(goneC.n) < 0 && vpChans.length < 30) { vpChans.splice(Math.min(i, vpChans.length), 0, goneC); vpChansSave(); chanRowRender(); chanStarRender(); } }, T("Channel restored"));
+      // Round 10091 (worker 11): the star removes the same channel the chip row removes and offers the same Undo, but it still
+      // put the channel back only while the list had room and then said nothing when it did not, while the done message read
+      // "Channel restored" over a restore that never happened. Round 10090 fixed the chip row; this is that fix on the star,
+      // with the row the import already uses for this cap and round 8851's gate told not to print the done message.
+      toastUndo(T("Channel removed"), function () {
+        if (chanFind(goneC.n) < 0 && vpChans.length < 30) { vpChans.splice(Math.min(i, vpChans.length), 0, goneC); vpChansSave(); chanRowRender(); chanStarRender(); return; }
+        if (chanFind(goneC.n) >= 0) return; // it is already back, so the done message is true
+        if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
+        try { window.toastFail9064(T("Some did not fit - saved channels stop at 30.")); } catch (e) {}
+      }, T("Channel restored"));
     }
     else {
       if (vpChans.length >= 30) { window.toastFail9064(T("You can keep up to 30 channels. Remove one first.")); return; }
