@@ -138,3 +138,19 @@ literal. Red on the base at "the hi card does not say SAVED MOMENT".
 
 The test asks the page for `T("SAVED MOMENT")` instead of carrying the Hindi and Gujarati strings itself: a hand-copied
 Gujarati constant failed against a card that was already right, which is the instrument lying rather than the app.
+
+## Round 9818: the sync bar claims a sync only when the device took it
+
+The tap-to-sync bar stamped a second per line and, on the last line, wrote the times and said "Lyrics synced - lines now
+follow the song exactly." without reading what the write answered. `lyrSyncSave()` hands the write to the round-467
+merge helper, which returns the stored value when the device refused it, so on a refused write the person was told the
+lines follow the song exactly and the next reload had no sync at all.
+
+The completion path now compares what the store holds with the times it meant to write, and `lyrSyncStop` speaks either
+the synced sentence or the app's one refusal sentence. Test:
+`tests/round9818-lyrics-synced-reads-its-write.browser.cjs`.
+
+The instrument lesson, which cost this round its first version: sampling the toast once, 1200ms after the sync, read
+only the storage warning that the refusal queues 900ms later - so the test PASSED on the base while the false sentence
+was still being said. The test now records every sentence the toast carries through a MutationObserver and asserts the
+false one never appears. A toast that is replaced is not a toast that was never said.
