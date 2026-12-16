@@ -1371,3 +1371,20 @@ Two things measured and not fixed, because they are the server's behaviour and n
 SoundCloud returns an .m4a, and "Audio file (no conversion)" on Streamable returns an .mp4. The file name in the note is
 true in both cases, so nothing in the app lies - but a person who asked for video and got an .m4a has been surprised by the
 server, and that is worth a round if Main wants the panel to name what it actually got.
+
+## Round 9797 - the guard that excused the one row it could not see
+
+Round 9788's sheet guard carried `'0 - 9'` in its documented-side allowlist. That excused the row from the check, and the
+handler's digit path - `/^[0-9]$/.test(k)` - was invisible to a matcher that only reads `k === "x"` comparisons. So the
+digits row was unchecked in both directions: delete it from the sheet and the guard still said PASS (measured: 83
+documented, still green). The row a person is most likely to break was the one row nothing watched.
+
+Fixed by reading the range from the source like any other key - the character-class test becomes the entry `0 - 9` - and by
+letting that entry through the single-key filter on the handled side, so the row has to exist in the sheet as well. Proved
+red: with the digits row deleted the guard now reports `0 - 9` as handled but undocumented; restored, it passes with 84
+documented and 162 compared.
+
+The mechanism, which is the general one: an allowlist entry and a matcher blind spot covered the same row. The allowlist
+said "this documented thing needs no check", the matcher said "this handled thing does not exist", and the two together
+made a row that is checked nowhere while the suite reports green. When a guard has an allowlist, every entry on it is a
+claim that something else checks that case - and here nothing did.
