@@ -52080,20 +52080,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       (window.__relang = window.__relang || []).push(paint);
       inp.addEventListener("input", function () {
         q305 = norm(inp.value).trim();
-        var box = inp.closest(".plv-box"); if (!box) return;
-        var shown = 0, any = false;
-        Array.prototype.forEach.call(box.querySelectorAll(".plv-row"), function (row) {
-          any = true;
-          var tt = row.querySelector(".plv-title");
-          var ok = matches(tt ? tt.textContent : row.textContent);
-          row.style.display = ok ? "" : "none";
-          if (ok) shown++;
-        });
-        var note = box.querySelector(".plv-txtnote305");
-        if (any && !shown && q305) {
-          if (!note) { note = document.createElement("div"); note.className = "plv-empty plv-txtnote305"; box.appendChild(note); }
-          note.textContent = T("No video in this playlist matches the search - clear the search to see them all.");
-        } else if (note) note.remove();
+        // Round 9820 (playlists lane): this handler used to hide rows the box already held, and the box only ever holds
+        // the rows the filters let through - so once anything rebuilt it while the search was on (a row move, a remove,
+        // a rename), clearing the search could not bring the other videos back and the card's own "clear the search to
+        // see them all" was false. The box is repainted from the query now, so the search and the rows agree in both
+        // directions and the "nothing matches" line is written by the builder alone. The caret is put back because the
+        // repaint replaces the input the person is typing into.
+        var raw9820 = inp.value, caret9820 = inp.selectionStart;
+        plvPaint();
+        var next9820 = document.getElementById("plTxtIn305");
+        if (next9820) {
+          next9820.value = raw9820;
+          if (typeof caret9820 === "number") { try { next9820.setSelectionRange(caret9820, caret9820); } catch (e) {} }
+          try { next9820.focus(); } catch (e) {}
+        }
       });
       return inp;
     };
