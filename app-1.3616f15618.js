@@ -43535,7 +43535,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!curId) return;
       var inf = (typeof infoCache === "object" && infoCache && infoCache[curId]) || {};
       var qi = (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos] && lib.queue[qPos].id === curId) ? lib.queue[qPos] : null;
-      var title = inf.title || (qi && qi.title) || "";
+      // Round 9862 (lane 13): the card named the video by its fetched title only, so a video the user had renamed
+      // kept its old name on the lock screen while the info card and the list rows showed the new one.
+      var title = (typeof customName480 === "function" ? customName480(curId) : "") || inf.title || (qi && qi.title) || "";
       if (!title) return;
       var key = curId + "|" + title;
       // Round 9850 (lane 13): the guard used to skip whenever this video had been painted once, so a card that
@@ -62865,6 +62867,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       var shown480 = customName480(id) || titleFor(id) || (T("Video ") + id);
       var it480 = $("infoTitle"); if (it480) it480.textContent = shown480;
       var bg480 = $("backgroundVideo"); if (bg480) bg480.textContent = shown480;
+      // Round 9862 (lane 13): the media-session card is the other place the app shows the video's name.
+      if (typeof window.__vpMsPaint273 === "function") window.__vpMsPaint273();
     }
     toast(nv480 ? T("Renamed.") + (raw7376.length > 120 ? " · " + T("the name was cut to 120 characters") : "") : T("Custom name removed."));
   }
