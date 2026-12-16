@@ -60,3 +60,14 @@ The rule: the proof a click worked is the state it was supposed to change, read 
 driver's own click rather than a hand-computed centre. Print the before and after state of the thing the click should
 have changed (round 8800 read `aria-pressed` on both chips), so a click that missed shows up as "nothing changed" and
 not as the app refusing.
+
+## 8. A surface that opens on a key is invisible to a sweep that only opens buttons
+
+Round 9924 (w17): four sweeps of a Hindi page looked for elements that hold a video's name and carry no dir, and all four
+reported their list complete. The shortcut sheet's own find box was not in the document during any of them, because the
+sheet opens on pressing `?` - and a sweep that opens every `details` element and clicks nothing else never presses a
+key. The field turned up only when a round set out to open the sheet on purpose.
+
+The rule: before a sweep is called complete, list the ways the surfaces it covers come into the document - a `details`
+toggle, a click, a key, a hash, a stored flag - and open one of each. A sweep reports the ground it covered, so a surface
+it never opened is not a clean result; it is ground the instrument never stood on.
