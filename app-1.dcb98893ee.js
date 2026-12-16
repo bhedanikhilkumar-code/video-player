@@ -43850,7 +43850,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       chip.setAttribute("aria-pressed", String(on()));
     }
     chip.addEventListener("click", function () {
-      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
+      if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Loop memory removed for this video.")); paint(); return; }
       if (abA == null || abB == null) { window.toastFail9064(T("Set A and B first to remember them.")); return; }
       mem[curId] = { a: Math.round(abA * 2) / 2, b: Math.round(abB * 2) / 2 }; touch(curId);
@@ -43910,7 +43910,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       chip.setAttribute("aria-pressed", String(on()));
     }
     chip.addEventListener("click", function () {
-      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
+      if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Speed memory removed for this video.")); paint(); return; }
       mem[curId] = prefs.speed; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
@@ -43937,6 +43937,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }, 1000);
     Object.assign(TR_MSG, {
       "Remember this speed": ["यह गति याद रखें", "આ ગતિ યાદ રાખો"],
+      "This memory is for YouTube videos, not local files.": ["यह याद YouTube वीडियो के लिए है, लोकल फ़ाइलों के लिए नहीं.", "આ યાદ YouTube વિડિયો માટે છે, લોકલ ફાઇલો માટે નહીં."],
       "Speed memory removed for this video.": ["इस वीडियो की गति याद हटा दी.", "આ વીડિયોની ગતિ યાદ કાઢી નાખી."],
       "Speed remembered for this video: ": ["इस वीडियो के लिए गति याद रखी: ", "આ વીડિયો માટે ગતિ યાદ રાખી: "],
       "Remembered speed back: ": ["याद गति वापस: ", "યાદદાર ગતિ પાછી: "],
@@ -43994,7 +43995,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       chip.setAttribute("aria-pressed", String(on()));
     }
     chip.addEventListener("click", function () {
-      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
+      if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Rotation memory removed for this video.")); paint(); return; }
       mem[curId] = [0, 90, 180, 270].indexOf(prefs.rot) >= 0 ? prefs.rot : 0; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
@@ -44049,7 +44050,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       chip.setAttribute("aria-pressed", String(on()));
     }
     chip.addEventListener("click", function () {
-      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
+      if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Picture look memory removed for this video.")); paint(); return; }
       mem[curId] = { b: prefs.picBright, c: prefs.picContrast, s: prefs.picSat }; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
@@ -57359,7 +57360,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       chip.setAttribute("aria-pressed", String(on()));
     }
     chip.addEventListener("click", function () {
-      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
+      if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Zoom memory removed for this video.")); paint(); return; }
       mem[curId] = zoomNow(); touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
