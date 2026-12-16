@@ -48,6 +48,19 @@ function ready() {
 }
 // The app may not send "listening" before it is ready to hear back; answer once on load as well.
 setTimeout(ready, 50);
+// Round 8558: the fake reported one infoDelivery and then said nothing, so a player that has stalled and a player that is
+// playing looked the same from the app's side - the reported time never moved either way. It ticks now, a quarter second at a
+// time, and it can be told to stop ticking and start again, which is what a stall is. Without that, any watch on a stalled
+// player could only be read in the source; with it, one can be driven.
+window.__t = 0;
+window.__stalled = false;
+window.__stall = function () { window.__stalled = true; };
+window.__resume = function () { window.__stalled = false; };
+setInterval(function () {
+  if (!window.__ready || window.__stalled) return;
+  window.__t = Math.round((window.__t + 0.25) * 100) / 100;
+  reply({ event: 'infoDelivery', info: { currentTime: window.__t, duration: 60, playerState: 1 } });
+}, 250);
 </script>
 </body></html>`;
 
@@ -62,6 +75,25 @@ async function install(page) {
 
 function playerFrame(page) {
   return page.frames().find((f) => /youtube(-nocookie)?\.com/.test(f.url()));
+}
+
+// Round 8558: what the fake is reporting, and how to stop it reporting. A stall is the absence of movement, so a test drives it
+// by freezing the clock rather than by asking the app what it thinks.
+async function time(page) {
+  const f = playerFrame(page);
+  return f ? f.evaluate(() => window.__t) : null;
+}
+
+async function stall(page) {
+  const f = playerFrame(page);
+  if (!f) throw new Error('fake-player-iframe: no player frame to stall - the app has not loaded a link');
+  await f.evaluate(() => window.__stall());
+}
+
+async function resume(page) {
+  const f = playerFrame(page);
+  if (!f) throw new Error('fake-player-iframe: no player frame to resume - the app has not loaded a link');
+  await f.evaluate(() => window.__resume());
 }
 
 async function commands(page) {
@@ -93,4 +125,4 @@ async function waitForCommand(page, func, timeoutMs = 8000) {
   return null;
 }
 
-module.exports = { HTML, install, commands, clear, waitForCommand, playerFrame };
+module.exports = { HTML, install, commands, clear, waitForCommand, playerFrame, time, stall, resume };
