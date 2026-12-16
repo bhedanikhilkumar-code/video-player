@@ -2710,6 +2710,25 @@ html.high-contrast #prName262,html.high-contrast #smName262,html.high-contrast #
 #playerDock.is-mini #frameBox { flex: 0 0 auto; }
 #playerDock.is-mini #miniTools { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 </style>
+<style id="r9296-mini-landscape">
+/* Round 9296 (worker 8): on a phone held sideways the mini dock was 360x288 in a 568x320 viewport - 90% of the height,
+   360 of the 568 width used, and html.mini-on body then reserved 300px of the 320, so the page kept 20px of visible
+   content. Round 3344's goal was that the whole mini player stays on screen, and it does; what it did not do is leave
+   the page anywhere to live. The controls stack because round 8747 made the dock a flex column, so on a short wide
+   screen the column becomes two: the frame keeps its 150 height on the left, and the title, the tools row, the seek bar
+   and the time readout take a right-hand column beside it. The card is about half the height, it uses the width it has
+   instead of standing as a 360px strip with 208px of empty screen beside it, and the video is not cut to buy the room. */
+@media (max-height:520px) and (min-width:481px){
+  #playerDock.is-mini { display:grid; grid-template-columns:minmax(0,1fr) 200px; grid-template-rows:auto auto auto; align-content:start; width:min(520px,calc(100vw - 32px)); }
+  #playerDock.is-mini #frameBox { grid-column:1; grid-row:1 / span 3; height:150px; min-height:0; }
+  /* The name row is 26px at 16 and 44 at 32, which is the whole difference between the card fitting under 60% of a
+     320-tall screen and not; the name is on the page and the dock's own "Back to player" chip keeps the route back. */
+  #playerDock.is-mini #miniTitle { display:none; }
+  #playerDock.is-mini #miniTools { grid-column:2; grid-row:1; flex:none; min-height:44px; max-height:64px; overflow-y:auto; }
+  #playerDock.is-mini #miniBar { grid-column:2; grid-row:2; }
+  #playerDock.is-mini #miniTime:not([hidden]) { grid-column:2; grid-row:3; }
+}
+</style>
 <style id="r342-mini-time-flow">
 /* The old absolute bottom:62px pill covered play/seek buttons as toolbar rows
    changed. It now has its own flow row, so every control keeps its full hit area. */
