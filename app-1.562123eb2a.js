@@ -33023,7 +33023,17 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   // the other one had just added (a favourite, a Watch later save, queue rows). A storage event from
   // the other tab now refreshes this tab's lists (queue place kept by video id) before its next save.
   window.addEventListener("storage", function (e) {
-    if (e.key !== LIB_KEY || !e.newValue) return;
+    if (e.key !== LIB_KEY) return;
+    // Round 9900 (w18): the Manage app storage card deletes a store, and this listener returned on a removal, so a
+    // tab that was open kept the lists it had read at load and wrote them back on its next save - the rows a person
+    // had just cleared from the other tab came back, and the card says clearing is permanent. A removal is adopted
+    // like any other copy: the lists empty here, and the base empties with them, so this tab cannot resurrect them.
+    if (!e.newValue) {
+      lib.queue = []; lib.favs = []; lib.later = []; lib.hist = []; qPos = -1;
+      libBase7472 = libSnap7472();
+      renderLib(); refresh();
+      return;
+    }
     try {
       var o = JSON.parse(e.newValue); if (!o || typeof o !== "object") return;
       var curQ = (qPos >= 0 && lib.queue[qPos]) ? lib.queue[qPos].id : null;
