@@ -68,8 +68,20 @@ playing while it is up, Keep watching closing it with the video still playing, t
 Pause for a break closing it with the file paused. Doubling the threshold to 30 minutes fails it ("the card is up by
 fifteen and a half minutes").
 
-Still not measured: the load-time half of the snooze wake-up - a snooze that expires while the app is closed, and
-whether the row and the sentence "A snoozed video is back in Watch later" both arrive when it next opens.
+## Round 9842: the snooze that expires while the app is closed
+
+Measured on the tip, with a store holding one expired snooze and one still in the future: at load the expired stamp is
+cleared, the row comes back undimmed with its "Snoozed - back" line gone, the future row is untouched, and the app
+says "A snoozed video is back in Watch later" 1.1 s after the page starts. Two expired rows say "2 snoozed videos are
+back in Watch later". So the wake-up is computed from the stamp at load, not only in a live ticker - no defect here,
+and the round is the first guard for the promise
+(tests/round9842-the-snooze-wakes-at-load-and-says-so.browser.cjs).
+
+Instrument trap, paid for twice: the note is built lazily by `toastBuild` and replaces `#vpToast`'s node, so a
+MutationObserver attached to that element at boot watches a detached copy and reports silence for a sentence that was
+said. Record what the note says by polling its text from the page's own start (an init script), not by observing the
+element and not by reading it after the boot's readiness flag, which lands after the sentence is gone. Suppressing the
+sentence makes the guard fail waiting for it.
 
 ## Round 9841: the snooze chip named the opposite of what two of its taps do
 
