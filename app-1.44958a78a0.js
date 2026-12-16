@@ -25893,7 +25893,13 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         var id = parseVideoId(c);
         // Round 236 fix 5: links that only missed because the queue was full used to be wiped with the box.
         if (id && !seen[id] && lib.queue.length >= 50) { seen[id] = 1; left.push(c); skipped++; return; }
-        if (!id || seen[id] || lib.queue.length >= 50) { skipped++; return; }
+        if (!id || seen[id] || lib.queue.length >= 50) {
+          skipped++;
+          // Round 9481: the file import writes its own line and needs the rows that were not links or were already
+          // queued, counted apart from the rows that simply did not fit - the ones it keeps in the box.
+          try { if (typeof window.__vpAddOther9481 === "number") window.__vpAddOther9481++; } catch (e) {}
+          return;
+        }
         seen[id] = 1; lib.queue.push({ id: id, title: titles9469[id] || titleFor(id) }); added++; fetchTitle(id);
       });
       // Round 9320: with the device store full, saveLib() refused the write and the app's storage warning spoke -
@@ -25952,6 +25958,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           var typed9458 = box.value.trim() ? box.value.replace(/\s+$/, "") + "\n" : "";
           var add9458 = $("plPasteAdd"), before9458 = lib.queue.length, rest9458 = typed9458 + full9458, guard9458 = 0;
           var refused9474 = false;
+          try { window.__vpAddOther9481 = 0; } catch (e) {}
           while (rest9458.length > 6000 && guard9458++ < 400) {
             /* Round 9470: this cut landed at exactly 6000 characters, so a row that straddled it was split from the
                title line above its link and came back with an empty title while its neighbours kept theirs. The cut
@@ -25986,9 +25993,15 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           /* Round 9474: with the device store full the handler restores the queue and says the storage sentence, and
              this line then replaced it - "Nothing was added." over links the device refused to keep, which blames
              nothing and names no cause. The refusal is read from the handler and named here instead. */
+          /* Round 9481: with the queue full and rows already queued in the same file, this line named the rows it added
+             and the rows it kept in the box, and the rows it skipped were in neither count - 32 rows in, "Added 10 ...
+             20 kept", with two unaccounted for. The skipped rows are named with the sentence the paste panel already
+             uses, and only when there are some, so a clean import reads exactly as it did. */
+          var other9481 = 0; try { other9481 = window.__vpAddOther9481 || 0; } catch (e) {}
           if (refused9474) msg.textContent = T("Could not save. Device storage may be full.");
           else if (grew9458) msg.textContent = T(grew9458 === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", grew9458)
-            + (leftN9458 ? " " + T(leftN9458 === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", leftN9458) : "");
+            + (leftN9458 ? " " + T(leftN9458 === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", leftN9458) : "")
+            + (other9481 ? " " + T("{n} skipped (not a YouTube link, already queued, or queue full).").replace("{n}", other9481) : "");
           else if (!leftN9458) msg.textContent = T("Nothing was added.");
         };
         r.readAsText(f);
