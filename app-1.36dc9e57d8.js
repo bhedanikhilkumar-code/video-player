@@ -39021,6 +39021,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
        looking for an older change saw a list that ended as if that were all there was. */
     "Showing the newest 30 - {n} older entries are not shown.": ["सबसे नए 30 दिख रहे हैं - {n} पुरानी प्रविष्टियाँ नहीं दिख रही हैं.", "સૌથી નવા 30 દેખાય છે - {n} જૂની નોંધ દેખાતી નથી."],
     "Showing the newest 30 - 1 older entry is not shown.": ["सबसे नए 30 दिख रहे हैं - 1 पुरानी प्रविष्टि नहीं दिख रही है.", "સૌથી નવા 30 દેખાય છે - 1 જૂની નોંધ દેખાતી નથી."],
+    "The last change could not be recorded. Free some browser storage and try again.": ["पिछला बदलाव दर्ज नहीं हो सका. ब्राउज़र में जगह खाली करके फिर कोशिश करें.", "છેલ્લો ફેરફાર નોંધી શકાયો નથી. બ્રાઉઝરમાં જગ્યા ખાલી કરીને ફરી પ્રયાસ કરો."],
     "1 entry in this log could not be read and was left out.": ["इस लॉग में 1 प्रविष्टि पढ़ी नहीं जा सकी और छोड़ दी गई.", "આ લૉગમાં 1 નોંધ વાંચી શકાઈ નહીં અને છોડી દેવાઈ."],
     "{n} entries in this log could not be read and were left out.": ["इस लॉग में {n} प्रविष्टियाँ पढ़ी नहीं जा सकीं और छोड़ दी गईं.", "આ લૉગમાં {n} નોંધ વાંચી શકાઈ નહીં અને છોડી દેવાઈ."],
     "Activity log cleared": ["गतिविधि लॉग साफ़ हुआ", "પ્રવૃત્તિ લોગ સાફ થયો"],
@@ -39069,7 +39070,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function snap() { var o = {}; Object.keys(NAMES).forEach(function (k) { o[k] = (lib[k] || []).map(function (x) { return { id: x.id, title: x.title || "" }; }); }); return o; }
     var prev = snap(), card = null;
     window.__vpActivityReload262=function(){loadLog();prev=snap();if(card&&card.open)paint();};
-    function persist() { try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (e) {} }
+    /* Round 9441: this swallowed a refused write. The change stayed in memory and the card showed it logged, so the log looked
+       complete until the next load lost it - a sentence outliving its state, on the surface a person uses to find out what
+       happened. The write reports itself now and the card says when it did not land. */
+    var state9441 = "";
+    function persist() { try { localStorage.setItem(KEY, JSON.stringify(log)); state9441 = ""; return true; } catch (e) { state9441 = "The last change could not be recorded. Free some browser storage and try again."; return false; } }
     // Round 262 fix: with the app open in two tabs, the other tab's changes were never shown here
     // and this tab's next save diffed against a stale snapshot, so the same add or remove was
     // logged a second time. A library save elsewhere resets the snapshot (the other tab already
@@ -39091,7 +39096,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (changed) { if (log.length > MAXN) log.length = MAXN; persist(); if (card && card.open) paint(); }
       return r;
     };
-    card = mkCard("activityCard", "weeklyCard", '<div class="row" id="alChips" role="group"></div><ul class="lib-list" id="alList" style="list-style:none;padding:0;margin:6px 0"></ul><p class="hint" role="status" id="alMore9435"></p><p class="hint" role="status" id="alBad9440"></p><p class="hint" id="alEmpty"></p><p><button type="button" class="chip" id="alClear"></button></p>'); if (!card) return;
+    card = mkCard("activityCard", "weeklyCard", '<div class="row" id="alChips" role="group"></div><ul class="lib-list" id="alList" style="list-style:none;padding:0;margin:6px 0"></ul><p class="hint" role="status" id="alMore9435"></p><p class="hint" role="status" id="alBad9440"></p><p class="hint" role="status" id="alSave9441"></p><p class="hint" id="alEmpty"></p><p><button type="button" class="chip" id="alClear"></button></p>'); if (!card) return;
     var filt = "all";
     function ago(t) {
       var m = Math.floor((Date.now() - t) / 60000);
@@ -39122,6 +39127,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       });
       $("alEmpty").hidden = shown > 0; $("alEmpty").textContent = T("Nothing logged yet - changes to your queue, Watch later and Favourites show up here.");
       var more9435 = matching9435 - shown;
+      try { $("alSave9441").textContent = state9441 ? T(state9441) : ""; } catch (eS9441) {}
       try { $("alBad9440").textContent = bad9440 > 0 ? T(bad9440 === 1 ? "1 entry in this log could not be read and was left out." : "{n} entries in this log could not be read and were left out.").replace("{n}", bad9440) : ""; } catch (eB9440) {}
       $("alMore9435").textContent = more9435 > 0 ? T(more9435 === 1 ? "Showing the newest 30 - 1 older entry is not shown." : "Showing the newest 30 - {n} older entries are not shown.").replace("{n}", more9435) : "";
       $("alClear").hidden = !log.length; $("alClear").textContent = T("Clear log");
