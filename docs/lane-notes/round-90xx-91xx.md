@@ -1434,3 +1434,21 @@ that is my instrument failing, not the app, and I am not reporting it as either.
 
 Also unmeasured here: the "Install app" chip and what an installed copy does differently (the install path is the other
 half of this promise), and iOS Safari, where install is a share-sheet action rather than a prompt.
+
+## 9217. The saved link plays when the network returns - the gap 9216 left is closed
+
+9216 proved a link queued offline is stored and shown again; it did not prove it plays, because my probe looked in the
+wrong card. The card is `#offLinks470` ("Waiting for internet (n)"), not the offline file shelf (`offlineShelf432`, which
+is device files), and each `.ol470-row` carries Play, Queue and a remove chip.
+
+Measured on the live site: offline, a YouTube link is saved; the card is visible with one row and reads
+"Waiting for internet (1) dQw4w9WgXcQ Play Queue ✕"; with the network back the same row is still there; pressing **Play**
+loads the player iframe for that video (`youtube-nocookie.com/embed/dQw4w9WgXcQ?...&autoplay=1`) and the app raises its
+first-watch badge. So the whole promise holds: saved, shown, and playable once there is a connection.
+
+Instrument note worth keeping: my first two attempts reported `clicked: false` because I looked inside the wrong card and
+then for the wrong clickable ancestor. The app was fine both times; the probe was not. Saying "not measured" was right, and
+the reason it was not measured was mine.
+
+Not measured: the Queue button on that row (which should put the waiting link into the play queue), the remove chip, and
+what happens if the network is still down when Play is pressed.
