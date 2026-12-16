@@ -5765,7 +5765,7 @@
     var qRowsM9457 = qShownM9457 ? lib.queue.filter(function (x) { return x && qShownM9457[x.id]; }) : lib.queue.slice();
     if (!qRowsM9457.length) { showLibErr(T(lib.queue.length ? "The filters hide every video - nothing to save." : "Queue is empty. Add links with Add to queue.")); return; }
     var text = "#EXTM3U\n" + qRowsM9457.map(function (x) {
-      return "#EXTINF:-1," + String(x.title || x.id).replace(/[\r\n,]+/g, " ").trim() + "\nhttps://www.youtube.com/watch?v=" + x.id;
+      return "#EXTINF:-1," + String(x.title || x.id).replace(/[\r\n]+/g, " ").trim() + "\nhttps://www.youtube.com/watch?v=" + x.id;
     }).join("\n") + "\n";
     try {
       var blob = new Blob([text], { type: "audio/x-mpegurl" }), a = document.createElement("a");
@@ -17712,7 +17712,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       btn(T("Save as .m3u"), "", function () {
         if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
         var text = "#EXTM3U\n#PLAYLIST:" + pl.name + "\n" + pl.items.map(function (x) {
-          return "#EXTINF:-1," + String(x.title || x.id).replace(/[\r\n,]+/g, " ").trim() + "\nhttps://www.youtube.com/watch?v=" + x.id;
+          return "#EXTINF:-1," + String(x.title || x.id).replace(/[\r\n]+/g, " ").trim() + "\nhttps://www.youtube.com/watch?v=" + x.id;
         }).join("\n") + "\n";
         try {
           var safe = pl.name.replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40);
@@ -55299,7 +55299,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     function m3uOf330(items) {
       return "#EXTM3U\n" + items.map(function (x) {
-        return "#EXTINF:-1," + String(x.title || x.id).replace(/[\r\n,]+/g, " ").trim() + "\nhttps://www.youtube.com/watch?v=" + x.id;
+        return "#EXTINF:-1," + String(x.title || x.id).replace(/[\r\n]+/g, " ").trim() + "\nhttps://www.youtube.com/watch?v=" + x.id;
       }).join("\n") + "\n";
     }
     function saveM3u330(items, file, okMsg, emptyMsg, total) {
