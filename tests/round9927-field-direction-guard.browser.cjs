@@ -53,10 +53,8 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     lockPass322: 'a passphrase'
   };
   // Fields that hold a name, a note or a query and have no dir yet. Each line is an obligation, not a decision.
-  const PENDING = [
-    'picName266', 'ivRoutineName440', 'ycName514', 'practiceName', 'circuitPresetName421', 'loopSearch419',
-    'wordIn271', 'tnoteFindIn383', 'findAllIn388', 'rcQ261', 'rcA261', 'smName262', 'smQuery262', 'prName262',
-    'edText262', 'czPhrase262', 'hoTitle263', 'pcName509', 'fmText490', 'ciName500', 'lpSubSearchQ', 'lpChPasteText',
+  const PENDING = [ 'loopSearch419',
+    'wordIn271', 'tnoteFindIn383', 'findAllIn388', 'rcQ261', 'rcA261', 'czPhrase262', 'hoTitle263', 'fmText490', 'lpSubSearchQ', 'lpChPasteText',
     'offlineSavedName435', 'roughInput490', 'sbWords487', 'sbPhrase487', 'sbOmit487', 'plFilterIn', 'lpGalName492'
   ];
 
