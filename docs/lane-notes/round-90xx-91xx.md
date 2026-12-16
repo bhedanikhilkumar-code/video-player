@@ -2755,3 +2755,24 @@ this round produced, which is the point - the earlier id scan would have said al
 Guard: `tests/round9984-dimming-rules-that-actually-fire.browser.cjs`. It asserts the three live rules still match a
 control the app disables and that the control is actually dimmed, and it prints the four unresolved counts so a later round
 can see them move.
+
+## Round 9985 - the finder's empty state, measured
+
+An empty state is a state a reader meets, so it has to say what happened, say it once, say it to a screen reader too, and
+not pretend something happened. The finder's three states, each asserted:
+
+- open, nothing typed: 106 rows and no empty state
+- a query that matches nothing: no rows, exactly one visible `.vp-pal-empty` carrying "No matches.", and the polite status
+  region `#vpPalLive` carrying the same words - so the message is announced, and the copy a reader sees is one copy, not
+  the same sentence printed twice
+- Enter on that empty list: the finder stays open and nothing claims to have opened anything; the announcement still reads
+  "No matches."
+- a query of spaces: falls back to the whole list instead of claiming there are no matches
+- a query that matches: the counter reads "40 of 102 match. Keep typing to narrow it."
+
+Two numbers worth writing down, because they look like a contradiction and are not: the unfiltered list is 106 rows, and a
+one-letter query reported "40 of 1841 match". The default list is the sections a reader can jump to, while search runs over
+the whole index behind them - every control, not just the sections - so the total in the counter is the number of matching
+entries in that larger index, and the leading 40 is the number of rows the list will show.
+
+Guard: `tests/round9985-finder-empty-state-says-what-it-is.browser.cjs`.
