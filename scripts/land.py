@@ -252,9 +252,24 @@ def release_lock(tok):
     round that found it rather than queued."""
     try:
         api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
-        print('land: released the landing lock')
     except Exception as e:
-        print('land: could not release the landing lock (%s) - it goes stale in five minutes' % e)
+        print('land: the release call failed (%s) - checking whether the ref is actually gone' % e)
+    # Round 8502: a delete is not proof. Worker 11 saw a 422 "Reference does not exist" against a ref that git ls-remote
+    # could see, so the call and the truth disagreed. The release is proved by reading the ref back: gone is success,
+    # still there is a loud line, because every other lane waits on it.
+    try:
+        api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
+        print('land: THE LOCK IS STILL HELD after the release call - every lane will wait on it until it goes stale')
+        return False
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            print('land: released the landing lock (the ref is gone)')
+            return True
+        print('land: could not prove the lock was released (http %s)' % e.code)
+        return False
+    except Exception as e:
+        print('land: could not prove the lock was released (%s)' % e)
+        return False
 
 
 def closes_a_pull_request(pr_state):
@@ -321,6 +336,9 @@ def close_pull(pr_number, reason, tok=None):
         return False
     print('land: closed PR #%s, with the reason in its body, so it is not read later as a round that landed'
           % pr_number)
+    # Round 8502: worker 17 came back to find its PR closed and its branch deleted with main still at its base, and
+    # nothing in what it saw said plainly that the round had not landed. One line, unmissable, at the moment it happens.
+    print('land: NOTHING LANDED - PR #%s is closed without a merge; main does not contain this round' % pr_number)
     return True
 
 
