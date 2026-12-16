@@ -3840,7 +3840,17 @@
       if (idx < qPos) qPos--; else if (idx === qPos) { qPos = -1; qAfter = idx; }
       else if (idx < qAfter) qAfter--; else if (idx === qAfter) qAfter = -1;
       var okLib7435_1 = saveLib(); renderLib();
-      if (okLib7435_1 !== false) toastUndo(T("Removed from queue"), function () { lib.queue = vpRowUndo9912(snapQ, "queue", item, function () { return lib.queue; }); qPos = snapP; qAfter = snapA; saveLib(); renderLib(); focusRow9009(queueList, findIn(lib.queue, item.id)); }, T("Queue restored"));
+      if (okLib7435_1 !== false) toastUndo(T("Removed from queue"), function () { // Round 9913 (w18): the queue undo put the row back whatever the queue held, and saveLib's cut to 50 then dropped
+      // the newest row - measured: a full queue, this tab removing one, another tab adding one, and the undo left the
+      // restored row in and the other tab's row out while "Queue restored" was on screen. The undo declines when
+      // there is no room, in the words the queue's own add chip uses, and withholds the done message.
+      var cur9913 = vpLibList9912("queue") || lib.queue;
+      if (findIn(cur9913, item.id) < 0 && cur9913.length >= 50) {
+        libWriteRefused8851 = true;
+        if (typeof window.toastFail9064 === "function") window.toastFail9064(T("The queue is full (50 videos)."));
+        return;
+      }
+      lib.queue = vpRowUndo9912(snapQ, "queue", item, function () { return lib.queue; }); qPos = snapP; qAfter = snapA; saveLib(); renderLib(); focusRow9009(queueList, findIn(lib.queue, item.id)); }, T("Queue restored"));
     }, function (item, idx) { playQueueAt(idx); }, [{ label: "\uD83D\uDD12", aria: function (item) { return item.pin ? T("Locked - clean-up chips keep it") : T("Lock in the queue"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinQueue297(item.id); } }, { label: T("Play next"), fn: function (item) { queuePlayNext(item); } }, favRowAction()], "queue", [
       { label: T("Paste a link"), fn: function () { var lb = $("pasteLinkBtn"); if (lb) lb.click(); var li2 = $("link"); if (li2) li2.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); var inp = $("linkInput"); if (inp) setTimeout(function () { inp.focus(); }, 350); } },
       { label: T("Import playlist"), fn: function () { var pb = $("plImportBtn"); if (pb) pb.click(); } }
@@ -22539,13 +22549,16 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // 9910 (the rate store) and 9911 (a playlist sort) answered: a whole-object restore loses a newer write unless it
   // says what it does with one. The Watch later row undo and the other "Removed from favourites" undo carry the same
   // line and are named in the lane note for the next round rather than changed here unmeasured.
-  function vpRowUndo9912(snapshot, listName, item, fallback) {
-    if (!item || !item.id) return fallback();
-    var cur = null;
+  function vpLibList9912(listName) {
     try {
       var lib9912 = JSON.parse(localStorage.getItem("vp-library.v1") || "null");
-      if (lib9912 && Array.isArray(lib9912[listName])) cur = lib9912[listName].slice();
+      if (lib9912 && Array.isArray(lib9912[listName])) return lib9912[listName].slice();
     } catch (e) {}
+    return null;
+  }
+  function vpRowUndo9912(snapshot, listName, item, fallback) {
+    if (!item || !item.id) return fallback();
+    var cur = vpLibList9912(listName);
     if (!cur) cur = fallback().slice();
     if (findIn(cur, item.id) >= 0) return cur;
     var pos = 0;
