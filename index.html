@@ -10419,13 +10419,19 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     paint();
     if (window.toast) window.toast(on ? T("Auto-rotate on") : T("Auto-rotate off"));
   });
-  fsBtn.addEventListener("click", function () {
+  function lockNow() {
     if (!on || !coarse || !supported()) return;
     setTimeout(function () {
       if (!inFs()) return;
       try { var p = screen.orientation.lock("landscape"); if (p && p.catch) p.catch(function () {}); } catch (e) {}
     }, 80);
-  });
+  }
+  fsBtn.addEventListener("click", lockNow);
+  // Round 9854 (lane 13): the rule hung off the link's own chip, so a file opened here went full screen and stayed
+  // portrait although the chip says entering full screen turns the video landscape. It runs on the full-screen
+  // change itself, which every route goes through - the link chip, the file's chip, the F key, a double-click.
+  document.addEventListener("fullscreenchange", lockNow);
+  document.addEventListener("webkitfullscreenchange", lockNow);
   function freed() {
     if (inFs() || !supported()) return;
     try { if (screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
