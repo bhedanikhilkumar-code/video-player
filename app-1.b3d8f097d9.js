@@ -14549,6 +14549,7 @@
   Object.assign(TR_MSG, {
     "Search all lists": ["सभी सूचियों में खोजें", "બધી યાદીઓમાં શોધો"],
     "Nothing saved yet to search. Play or save a video first.": ["खोजने के लिए अभी कुछ सेव नहीं. पहले कोई वीडियो चलाएं या सेव करें.", "શોધવા માટે હજી કંઈ સાચવ્યું નથી. પહેલાં કોઈ \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb ચલાવો કે સાચવો."],
+      "Nothing in {list} yet.": ["{list} में अभी कुछ नहीं है.", "{list} માં હજી કંઈ નથી."],
     "Turn off length filters": ["लंबाई फ़िल्टर बंद करें", "લંબાઈ ફિલ્ટર બંધ કરો"],
     "Turn off the list filters": ["सूची फ़िल्टर बंद करें", "યાદી ફિલ્ટર બંધ કરો"],
     "Turn off the filters": ["फ़िल्टर बंद करें", "ફિલ્ટર બંધ કરો"],
@@ -15815,6 +15816,15 @@
     }
     // Round 8764 (w6): a filter typed with nothing after its colon ("channel:", "is:", "has:", "tag:") is not a word,
     // so "Try another word." cannot help - no word rescues an operator with no value. The line names the missing value.
+    // Round 9987 (worker 5): tapping a scope chip on an empty list said nothing at all. The search box already
+    // says what an empty library means, so the chips say the same kind of thing about their own scope, in one key with a
+    // placeholder so each language can put the list name where it belongs.
+    function libScopeName8443() {
+      for (var b8443 = 0; b8443 < libScopeBtns.length; b8443++) {
+        if (libScopeBtns[b8443].getAttribute("aria-pressed") === "true") return (libScopeBtns[b8443].textContent || "").trim();
+      }
+      return T(LIB_SCOPE_LABELS[libScope] || "");
+    }
     function libDanglingOp8764(qq) {
       var toks8764 = String(qq || "").trim().split(/\s+/);
       for (var i8764 = 0; i8764 < toks8764.length; i8764++) {
@@ -15825,7 +15835,7 @@
     var tagMiss8974 = (q && !shown) ? libTagMissHint8974(q) : "";
     var sq5636 = q ? sqParse259(q) : null;
     var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + Object.keys(shownIds9872).length + T(" of ") + Object.keys(totalIds9872).length + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T((deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Play or save a video first."))) : "";
+    libSearchMsg.textContent = q ? (shown ? T("Showing ") + Object.keys(shownIds9872).length + T(" of ") + Object.keys(totalIds9872).length + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T((deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Play or save a video first."))) : (libScopeEmpty8443() ? T("Nothing in {list} yet.").replace("{list}", libScopeName8443()) : "");
     qfHid5634Last = qfHid5634;
     qfHidAny5673Last = qfHidAny5673;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();

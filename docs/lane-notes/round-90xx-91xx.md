@@ -2796,3 +2796,33 @@ Favourites yet" rather than silence.
 Left unfixed in this round on purpose: the copy lives in the library card's script (app-1), and bundle landings are going
 through a guard that is red for reasons outside this lane. The measurement and the shape of the fix are recorded here so the
 next round starts from the evidence rather than repeating the walk.
+
+## Round 9987 - an empty scope now says which scope is empty
+
+Round 9986 found the gap: on an empty library the search box says "Nothing saved yet to search. Play or save a video
+first.", but tapping Queue, Playlists, Favourites, Watch later, Archived or History produced no line at all. The message
+line was set only when there was a query - `libSearchMsg.textContent = q ? ... : ""` - so the no-query case was silence.
+
+The fix uses the sentence the app already had rather than new copy: when no query is typed and the chosen scope holds
+nothing, the line reads "Nothing in <scope> yet." for the scope the reader just pressed, in the same `role="status"` region,
+so it is announced as well as shown. Measured after the change, one chip at a time on a device that has never saved
+anything: Queue, Playlists, Favourites, Watch later, Archived, History each produce their own line, one visible copy, and
+the chip that was pressed is the one that is `aria-pressed`.
+
+The scope name comes from the pressed chip's own text rather than a second list of names, so it is the words the reader is
+looking at, in their language, and it cannot drift from the buttons. The existing `libScopeEmpty8443()` decides emptiness,
+which is the same test the query case already used - so an empty scope and an empty search result now agree about what is
+empty, instead of one speaking and the other staying silent.
+
+Guard: `tests/round9987-empty-scope-says-its-scope.browser.cjs`. It fails on the old build at the first chip ("the library
+says something after the tap, instead of nothing") and passes on this one.
+
+Two things the gate taught this round, both worth keeping:
+
+- A new literal `T()` key fails `tests/round373-trcoverage.test.cjs` unless it has a Hindi and a Gujarati row. The first
+  version of this fix built the sentence from two fragments, `T("Nothing in ")` and `T(" yet.")`, and the gate refused it
+  for exactly that reason. The app's own convention is one key with a `{n}`-style placeholder and `.replace(...)`, the way
+  "Showing " and " of " are *not* used elsewhere for a sentence with a noun in the middle - so the fix is one key,
+  "Nothing in {list} yet.", with both translation rows.
+- Fragments are also wrong for Hindi word order: "Nothing in " + "Queue" + " yet." reads as the English order, while the
+  Hindi sentence puts the list name first. One key with a placeholder lets each language put the name where it belongs.
