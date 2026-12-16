@@ -25081,7 +25081,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     function show() {
       try { if (localStorage.getItem(KEY) === today()) return; } catch (e) {}
       var o = oldest(); if (!o || curId) return;
-      var days = Math.max(1, Math.floor((Date.now() - o.ts) / 864e5));
+      var days = Math.max(1, vpDayDiff8777(o.ts));
       $("laterNudgeText").textContent = "\ud83d\udd52 " + T("Waiting in Watch later: ") + (customName480(o.id) || o.title || o.id) + " (" + days + " " + T(days === 1 ? "day" : "days") + ")";
       box._id = o.id; shownId483 = o.id; box.hidden = false;
     }
@@ -25102,7 +25102,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (box.hidden || !shownId483) return;
       var o = null; lib.later.forEach(function (it) { if (it && it.id === shownId483) o = it; });
       if (!o) return;
-      var days = Math.max(1, Math.floor((Date.now() - o.ts) / 864e5));
+      var days = Math.max(1, vpDayDiff8777(o.ts));
       $("laterNudgeText").textContent = "\ud83d\udd52 " + T("Waiting in Watch later: ") + (customName480(o.id) || o.title || o.id) + " (" + days + " " + T(days === 1 ? "day" : "days") + ")";
     }
     (window.__relang = window.__relang || []).push(relang483);
@@ -35842,7 +35842,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     $('rdL').textContent=T('Not played for');var s=$('rdAge');s.textContent='';[[14,'2 weeks'],[30,'1 month'],[90,'3 months']].forEach(function(a){var o=document.createElement('option');o.value=a[0];o.textContent=T(a[1]);if(a[0]===days)o.selected=true;s.appendChild(o);});
     var all=list(),shown=all.slice(0,10),box=$('rdRows');box.textContent='';var act=$('rdAct');act.textContent='';
     if(!all.length){var e=document.createElement('p');e.className='hint';e.textContent=T('Nothing to rediscover - you played your favourites recently.');box.appendChild(e);return;}
-    shown.forEach(function(c){var d=document.createElement('div');d.style.cssText='display:flex;gap:6px;align-items:center;margin:5px 0';var sp=document.createElement('span');sp.className='hint';sp.style.cssText='flex:1;min-width:0';var age=c.ts?Math.floor((Date.now()-c.ts)/86400000)+' '+T('days ago'):T('not in history');sp.textContent=c.title+' · '+age;
+    shown.forEach(function(c){var d=document.createElement('div');d.style.cssText='display:flex;gap:6px;align-items:center;margin:5px 0';var sp=document.createElement('span');sp.className='hint';sp.style.cssText='flex:1;min-width:0';var age=c.ts?Math.max(1,vpDayDiff8777(c.ts))+' '+T('days ago'):T('not in history');sp.textContent=c.title+' · '+age;
       var pb=document.createElement('button');pb.type='button';pb.className='chip';pb.textContent=T('Play');pb.setAttribute('aria-label',T('Play')+': '+c.title);pb.addEventListener('click',function(){
         // Round 246 fix 2: on a full queue (50) the video was not added, findIn returned -1 and
         // playQueueAt(-1) returned without a word - a tap on Play that looked dead. Say why instead.
@@ -36615,7 +36615,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function ab(tx,fn,lab){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);if(lab)b.setAttribute('aria-label',T(tx)+': '+lab);A.appendChild(b);b.addEventListener('click',fn);return b;}
     var it=cur();
     if(!ids||!it){if(ids){trSay443('Triage done. Kept {k}, moved to Favourites {f}, removed {r}.',{k:cnt.k,f:cnt.f,r:cnt.r});ids=null;}ab('Start triage',start);if(trNote443)trSay443(trNote443.k,trNote443.v);return;}
-    var t=it.title||titleFor(it.id)||it.id,d=it.ts?Math.floor((Date.now()-it.ts)/86400000):-1;
+    var t=it.title||titleFor(it.id)||it.id,d=it.ts?vpDayDiff8777(it.ts):-1;
     var h=document.createElement('p');h.className='hint';h.textContent=T('Video {n} of {t}').replace('{n}',pos+1).replace('{t}',ids.length)+(d>0?' · '+(d===1?T('Saved 1 day ago'):T('Saved {n} days ago').replace('{n}',d)):d===0?' · '+T('Saved today'):'');B.appendChild(h);
     var p=document.createElement('p');p.style.cssText='font-weight:650;margin:6px 0;overflow-wrap:anywhere';p.textContent=t;B.appendChild(p);
     var id=it.id;
