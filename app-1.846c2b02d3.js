@@ -32049,7 +32049,11 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       uBtn.disabled = true; if (uMsg) uMsg.textContent = T("Checking for an update...");
       function uDone(t) { uBtn.disabled = false; if (uMsg) uMsg.textContent = t; }
       navigator.serviceWorker.getRegistration().then(function (reg) {
-        if (!reg) { uDone(T("You have the latest version.")); return; }
+        // Round 9860 (worker 14): no registration is not "nothing newer exists". A deploy that cannot hand out
+        // /sw.js leaves the page with none, and the chip answered "You have the latest version." for a check
+        // that never ran - on the page that was not even saved for offline. The app already has the honest
+        // sentence for a check that could not run.
+        if (!reg) { uDone(T("Could not check. Try again.")); return; }
         var found = false, settled = false;
         function fin(t) { if (settled) return; settled = true; uDone(t); }
         reg.addEventListener("updatefound", function () {
