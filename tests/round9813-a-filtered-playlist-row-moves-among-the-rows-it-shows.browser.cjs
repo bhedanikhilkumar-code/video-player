@@ -69,8 +69,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(lastDown.up, false, 'and Move up is offered there');
 
   // with no filter on, the arrow still moves the row one step. The search is cleared and the box closed and reopened
-  // first: a box rebuilt while the search was on holds only the rows the search matched, so clearing the search in
-  // place cannot bring the others back (measured here, recorded in the lane note as the next round's candidate).
+  // first, so the step starts from a box built with no filter on. Round 9820 made clearing the search repaint the box,
+  // so the reopen is no longer the only way back to the full list; it stays because this test is about the arrow.
   await filter('');
   const toggle = () => p.evaluate(async () => {
     const chip = Array.prototype.slice.call(document.querySelectorAll('#plList .pl-item button'))
