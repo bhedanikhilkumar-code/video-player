@@ -24,7 +24,9 @@ assert.match(said, /the round's own test still runs/, 'including the round test,
 // The wiring: the print is on the --no-guards path, not somewhere else. A shape assertion, said so.
 const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 assert.match(source, /if args\.no_guards:\s*\n\s*print\(no_guards_sentence\(\)\)/, 'the landing prints it when the flag is used');
-assert.match(source, /else:\s*\n\s*ran, skipped, failed = guards_naming\(/, 'and the guard stage is the else of that branch');
+// Round 8556 added a report to that call so the sample can be printed; the branch is still the else of the same if.
+assert.match(source, /else:\s*\n\s*sample = \{\}\s*\n\s*ran, skipped, failed = guards_naming\(/,
+  'and the guard stage is the else of that branch');
 
 // And the landing still runs (rule 30: a guard that only calls the function cannot see a program that stopped).
 const smoke = spawnSync('python3', ['scripts/land.py', '--branch', 'x'], { cwd: root, encoding: 'utf8', timeout: 60000,
