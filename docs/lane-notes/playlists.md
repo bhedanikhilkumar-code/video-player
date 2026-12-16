@@ -303,6 +303,24 @@ way worth copying from - it looked for the verdict anywhere in the handler. The 
 statement itself. Neither scan can see a claim written in a shape the scan does not expect, so the table is a starting
 point, not a proof: the statements above were read, not only counted.
 
+## Round 9829 - two chips claimed a queue the app had already rolled back
+
+Add to queue and To Watch later are the two chips on this card that write the library, and both said what they had done
+without reading the save. `saveLib()` puts every list back to exactly what the store holds when the write is refused
+(round 8773) and says one sentence for it - so the card was claiming "Added 2 videos to the queue." over a queue the
+device had refused and the app had already emptied again. Measured on the base with `vp-library.v1` refusing every
+write: "Added 2 videos to the queue." and "Parked in Watch later: 2 (Study)." both said over empty stores.
+
+Both read the save now. With the writer restored, both speak and the rows really land (queue 2, later 2). Mutations:
+taking off the Add gate goes red at "a refused add is not announced"; taking off the Park gate goes red at "a refused
+park is not announced".
+
+Test: `tests/round9829-a-queue-claim-after-a-refused-write.browser.cjs`.
+
+Round numbers: this lane's block was 9820-9829 and 9829 was the last of it. Main then allocated 9330-9339, but that band
+is already fully used by older rounds (9330 through 9339 all appear in docs/lane-notes and tests), so it is not
+available - the next allocator should check before handing it out again.
+
 ## Traps for the next person
 
 - `savePlaylists()` returns the verdict and there is no second net any more (round 9827 removed the one-shot swallow).
