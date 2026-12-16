@@ -39162,6 +39162,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // substituted, so the one-star button asked for "1 stars". Hindi and Gujarati need no separate form here -
     // "1 स्टार दें" / "1 સ્ટાર આપો" is the same sentence with the same numeral - so only the English row is new.
     "Rate 1 star": ["1 स्टार दें", "1 સ્ટાર આપો"],
+    // Round 10026 (worker 11): the confirmation after a tap had the same one-star bug the labels had before round 9830 -
+    // "Rated 1 stars". The same comment holds: Hindi and Gujarati need no separate form, so only the English row is new.
+    "Rated 1 star": ["1 स्टार दिए", "1 સ્ટાર આપ્યા"],
     "of your favourites are rated": ["आपके पसंदीदा रेटेड हैं", "તમારા પસંદીદા રેટેડ છે"],
     "Rated {n} stars": ["{n} स्टार दिए", "{n} સ્ટાર આપ્યા"]
   });
@@ -39175,7 +39178,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var m = ratings(); m[id] = n;
       try { localStorage.setItem("vp-rate.v1", JSON.stringify(m)); } catch (e) { storageWarn(); return; }
       try { window.dispatchEvent(new Event("vp-rate-changed")); } catch (e) {}
-      toast(T("Rated {n} stars").replace("{n}", n)); paint();
+      toast(n === 1 ? T("Rated 1 star") : T("Rated {n} stars").replace("{n}", n)); paint();
     }
     function paint() {
       card.querySelector("summary").textContent = T("Rate backlog");
