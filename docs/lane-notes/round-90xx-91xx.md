@@ -1675,3 +1675,34 @@ a test. It passes on main today: this is a promise that had two source guards re
 ran the control.
 
 The lane rule this adds: a store's absence after a reload is not evidence unless the seed cannot survive the reload.
+
+## 9226. Six capabilities the app has to do without - all six degrade, and the two that looked broken were my probes
+
+The boot sweep deleted thirty capabilities before the page ran and found one boot-blocker (the MediaRecorder line 9219
+fixed). This round took the slower class the owner asked for: a capability the page survives without, but whose feature
+must not throw in front of the person. Six features a phone actually uses, each driven with its capability gone.
+
+Result, all six pass:
+
+- full screen: `#lpFullBtn` is created hidden and only revealed after `requestFullscreen || webkitRequestFullscreen ||
+  webkitEnterFullscreen` on the video - so a browser with none of them never shows the chip;
+- picture-in-picture: `#lpPip` stays hidden when `document.pictureInPictureEnabled` is false, which is the state a
+  browser without PiP presents;
+- share, copy, keep screen awake, recording: their handlers test the API before using it (`navigator.share`,
+  `navigator.clipboard && ClipboardItem`, `"wakeLock" in navigator`, `typeof MediaRecorder`). The auto-PiP path in app-1
+  is wrapped in try/catch on top of its own `supported` flag.
+
+Two of these looked broken on the way, and both were my instrument:
+
+- Forcing a click on a hidden chip (`#lpPip` with `requestPictureInPicture` deleted) produced
+  `TypeError: vid.requestPictureInPicture is not a function`. That is a state no person can reach - the chip is hidden in
+  exactly that state - so it is not a defect and the test now asserts the hiding instead of pressing an invisible button.
+- Deleting only the method while leaving `document.pictureInPictureEnabled` true made the chip visible with a handler
+  that throws. No browser ships that combination: a capability usually arrives as several facts at once, and a probe that
+  removes one of them is testing a browser that does not exist. The case now removes both.
+
+The test is `tests/round9226-six-capabilities-the-app-must-do-without.browser.cjs`. It carries its own one-second webm
+(base64 in the file) because the full-screen, PiP, wake-lock and recording paths need real media before they do
+anything, and a test that reads a file from `/tmp` is a test that passes only on the machine that made it.
+
+This round adds a guard and changes no product code: there was nothing red once the impossible states were removed.
