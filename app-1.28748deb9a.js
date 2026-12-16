@@ -799,8 +799,6 @@
    "Skipped {n} subtitle lines whose timing or text could not be used.": ["{n} सबटाइटल पंक्तियाँ छोड़ी गईं, जिनका समय या लिखावट इस्तेमाल नहीं हो सकी.", "{n} સબટાઇટલ પંક્તિઓ છોડી, જેનો સમય કે લખાણ વાપરી શકાયું નહીં."],
    "Gesture pad. Left-handed layout: double-tap the left side to go forward {a} seconds, the right side to go back {b} seconds on the swapped pad. Swipe up or down to change the volume.": ["जेस्चर पैड. बाएं हाथ का लेआउट: बाईं ओर डबल-टैप से {a} सेकंड आगे, दाईं ओर डबल-टैप से {b} सेकंड पीछे. आवाज़ के लिए ऊपर/नीचे स्वाइप करें.", "જેસ્ચર પૅડ. ડાબા હાથનું લેઆઉટ: ડાબી બાજુ ડબલ-ટૅપથી {a} સેકંડ આગળ, જમણી બાજુ ડબલ-ટૅપથી {b} સેકંડ પાછળ. અવાજ માટે ઉપર/નીચે સ્વાઇપ કરો."],
    "Gesture pad. Double-tap the left side to go back {a} seconds, the right side to go forward {b} seconds. Swipe up or down to change the volume.": ["जेस्चर पैड. बाईं ओर डबल-टैप से {a} सेकंड पीछे, दाईं ओर डबल-टैप से {b} सेकंड आगे. आवाज़ के लिए ऊपर/नीचे स्वाइप करें.", "જેસ્ચર પૅડ. ડાબી બાજુ ડબલ-ટૅપથી {a} સેકંડ પાછળ, જમણી બાજુ ડબલ-ટૅપથી {b} સેકંડ આગળ. અવાજ માટે ઉપર/નીચે સ્વાઇપ કરો."],
-   "The queue is full (20 items). Clear finished items first.": ["कतार भर गई (20 आइटम). पहले पूरे हुए आइटम हटाएं.", "કતાર ભરાઈ ગઈ (20 આઇટમ). પહેલા પૂરા થયેલા આઇટમ કાઢો."],
-   "The queue is full (20 items). Remove an item to make room.": ["कतार भर गई (20 आइटम). जगह बनाने के लिए कोई आइटम हटाएं.", "કતાર ભરાઈ ગઈ (20 આઇટમ). જગ્યા કરવા માટે કોઈ આઇટમ કાઢો."],
    "Waiting": ["इंतज़ार में", "રાહમાં"],
    "Save": ["सेव", "સેવ"],
    "Save link may have expired. Check Save to try it.": ["सेव लिंक की अवधि शायद समाप्त हो गई है। जाँचने के लिए सेव दबाएँ।", "સેવ લિંક કદાચ સમાપ્ત થઈ ગઈ છે. તપાસવા માટે સેવ દબાવો."],
