@@ -107,6 +107,21 @@ Test: `tests/round9821-an-import-names-the-rows-it-leaves-out-and-counts-one-rig
 the first assertion (the `.m3u` import said nothing about the repeat), green now. Witnesses: round7339 (which pins the
 plural sentence), round7372, round9820, round9813.
 
+## Round 9822: a playlist rename says when it cut the name
+
+**What was false.** A playlist name is cut to the 40 characters the card keeps, and the rename answered only
+`Renamed.` - so a pasted 60-character name came back shorter with nothing saying why. Round 7376 gave a video's custom
+name the same word at 120 characters (`Renamed. · the name was cut to 120 characters`); the playlist rename kept the
+silence. Measured: renaming `Alpha` to a 57-character name left the card holding the first 40 and the status line
+saying `Renamed.`
+
+**What is true now.** The same shape as round 7376: `Renamed. · the name was cut to 40 characters`, and a name that
+fits still says only `Renamed.` The sentence is the existing one with the count this card uses, and its Hindi and
+Gujarati rows sit beside the 120-character ones with the same words.
+
+Test: `tests/round9822-a-playlist-rename-says-when-it-cut-the-name.browser.cjs` - red on the base at the cut
+assertion, green now.
+
 ## Traps for the next person
 
 - `plv-row` is a `div`, not an `li`, and the numbers are storage positions, not visible positions. Asserting the

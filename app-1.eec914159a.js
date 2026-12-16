@@ -4361,6 +4361,7 @@
     "1 empty playlist was skipped.": ["1 खाली प्लेलिस्ट छोड़ दी गई.", "1 ખાલી પ્લેલિસ્ટ છોડી દીધી."],
     "empty playlists were skipped.": ["खाली प्लेलिस्ट छोड़ दी गईं.", "ખાલી પ્લેલિસ્ટ છોડી દીધી."],
     "the name was cut to 120 characters": ["नाम 120 अक्षरों पर काटा गया", "નામ 120 અક્ષરો પર કાપ્યું"],
+    "the name was cut to 40 characters": ["नाम 40 अक्षरों पर काटा गया", "નામ 40 અક્ષરો પર કાપ્યું"],
     "the whole history, filters ignored": ["पूरी हिस्ट्री, फ़िल्टर छोड़कर", "આખી હિસ્ટ્રી, ફિલ્ટર છોડીને"]
   });
   // Round 5952 fix (w2): the last seven keys round 373 reported - the local-file recorder's two
@@ -17540,9 +17541,13 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       });
       btn(T("Rename"), "", async function () {
         if (pl.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); return; }
-        var nv = cleanName(await vpAsk(T("New name for this playlist"), pl.name)); if (!nv || nv === pl.name) return;
+        // Round 9822 (playlists lane): cleanName cuts a name to the 40 the card keeps, and this said only "Renamed." -
+        // so a pasted 60-character name came back shorter with nothing saying why. Round 7376 gave a video's custom
+        // name the same word at 120 characters; the playlist rename says it too now.
+        var raw9822 = String((await vpAsk(T("New name for this playlist"), pl.name)) || "");
+        var nv = cleanName(raw9822); if (!nv || nv === pl.name) return;
         var f = plFind(nv); if (f >= 0 && f !== idx) { plSay(T("You already have a playlist named") + " \"" + nv + "\"."); return; }
-        var oldNm247 = pl.name; pl.name = nv; if (window.__vpPlanRename) window.__vpPlanRename(oldNm247, nv); savePlaylists(); renderPlaylists(); plSay(T("Renamed."));
+        var oldNm247 = pl.name; pl.name = nv; if (window.__vpPlanRename) window.__vpPlanRename(oldNm247, nv); savePlaylists(); renderPlaylists(); plSay(T("Renamed.") + (raw9822.replace(/\s+/g, " ").trim().length > 40 ? " \u00b7 " + T("the name was cut to 40 characters") : ""));
       });
       btn(T("Make a copy"), "", function () {
         var base = pl.name.replace(/\s*\(\d+\)\s*$/, ""), nm = base + " (2)", nn = 2;
