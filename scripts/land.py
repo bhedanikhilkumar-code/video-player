@@ -818,6 +818,18 @@ def _sha_of_blob(root, ref, path):
     return hashlib.sha256(r.stdout).hexdigest()
 
 
+def landing_files(files, delete):
+    """The files a landing writes, which are the only ones it has to declare a base hash for.
+
+    Round 8570, from main. The declaration check used to run over every file that was dirty in the worktree, so a tracked patch
+    module left behind by an earlier round - or a probe sitting beside a test - made the gate demand a BASEFILE entry for a file
+    the landing does not write and will not commit. Worker 6 lost four attempts to that, and the sentence it produced named a file
+    nobody had changed. A file the commit does not carry cannot land a stale copy of itself, so the check belongs on the commit's
+    own file list.
+    """
+    return sorted(set(files + delete))
+
+
 def preflight(root, base, patches, touched, markers_path):
     """Refuse a patch written against a file that has moved, and a tree that lost another lane's work.
 
@@ -1382,8 +1394,11 @@ def main():
         print('land: prep applied the round onto %s with %d file(s) and %d deletion(s)'
               % (args.base[:8], len(args.files), len(args.delete)))
 
+    # Round 8570: the guard sample still follows every file the tree shows as changed, because a guard that names a dirty file is
+    # worth running; the base-hash declaration follows only the files this landing writes, because those are the only ones a stale
+    # copy could land through.
     touched = sorted(set(args.files + args.delete + [c for c in changed if not c.endswith('/')]))
-    preflight(root, args.base, args.patch, touched, args.markers)
+    preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers)
     if args.check_only:
         print('land: check-only - preflight passed, nothing committed')
         return
