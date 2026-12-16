@@ -168,9 +168,12 @@ def verify_merged(root, merge_sha, tests, env):
         subprocess.run(['git', '-C', root, 'worktree', 'remove', '--force', worktree], capture_output=True, text=True)
 
 
-LOCK_REF = 'refs/locks/land'  # the name in the POST body
-LOCK_PATH = 'locks/land'          # the same ref in a URL: the API takes it without the refs/ prefix
-LOCK_MAX_AGE = 300  # five minutes: long enough for a prep, a commit and a merge; short enough that a dead lane is not fatal
+# Round 8504: the ref name and the stale window are overridable so crash recovery can be exercised against a throwaway
+# ref instead of blocking the real one for five minutes. Nothing in a normal landing sets either.
+LOCK_REF = os.environ.get('VP_LOCK_REF', 'refs/locks/land')            # the name in the POST body
+LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF  # the same ref in a URL: no refs/ prefix there
+LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', '300'))  # five minutes: long enough for a commit and a
+# merge, short enough that a dead lane is not fatal
 
 
 def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):
@@ -192,9 +195,9 @@ def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):
 
 def lock_sentence(holder, age):
     """What a lane waiting on the lock is told."""
-    return ('another lane holds the landing lock (refs/locks/land, held %d s ago by %s). Bundle landings are serialized '
+    return ('another lane holds the landing lock (%s, held %d s ago by %s). Bundle landings are serialized '
             'because sixteen lanes rewriting index.html cannot all win that race - wait for it to be released rather '
-            'than re-rolling the merge.' % (age, holder or 'a lane that did not name itself'))
+            'than re-rolling the merge.' % (LOCK_REF, age, holder or 'a lane that did not name itself'))
 
 
 def acquire_lock(tok, lane):
