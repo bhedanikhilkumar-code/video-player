@@ -6952,7 +6952,7 @@
     if (!isPlaying || !id || prefs.privateView) return false;
     if (lastPlayId === id) return false;
     lastPlayId = id;
-    stats.plays += 1; statsRec(id).plays += 1; saveStats(); renderStats();
+    stats.plays += 1; statsRec(id).plays += 1; statsPlayDay9936(id); saveStats(); renderStats();
     return true;
   }
   function vpPlayEnded7539() { lastPlayId = null; }
@@ -20049,6 +20049,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   if (!stats.days || typeof stats.days !== "object") stats.days = {};
   if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
   if (!stats.vday || typeof stats.vday !== "object") stats.vday = {};
+  if (!stats.hday || typeof stats.hday !== "object") stats.hday = {};
   // Round 9934: a day that has not happened has no watching. A device whose clock ran ahead stamps a future day, and the
   // card read it into some figures and not others - the month and the weekend/weekday split counted it while the week and
   // the daily average's span did not, so "weekends 1 min/day (1 day)" could describe a Sunday still to come. Dropped once,
@@ -20070,11 +20071,22 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (!vd9935) return;
       Object.keys(vd9935).forEach(function (id) {
         var rec9935 = stats.videos[id];
-        if (!rec9935) return;
-        var off9935 = Math.floor(vd9935[id] || 0);
-        if (off9935 > 0) rec9935.secs = Math.max(0, (rec9935.secs || 0) - off9935);
+        var e9936 = vd9935[id];
+        var offSecs9936 = Math.floor((e9936 && typeof e9936 === "object") ? (e9936.secs || 0) : (e9936 || 0));
+        var offPlays9936 = Math.floor((e9936 && typeof e9936 === "object") ? (e9936.plays || 0) : 0);
+        if (rec9935 && offSecs9936 > 0) rec9935.secs = Math.max(0, (rec9935.secs || 0) - offSecs9936);
+        if (rec9935 && offPlays9936 > 0) rec9935.plays = Math.max(0, (rec9935.plays || 0) - offPlays9936);
+        if (offPlays9936 > 0 && typeof stats.plays === "number") stats.plays = Math.max(0, stats.plays - offPlays9936);
       });
       delete stats.vday[k];
+      var hd9936 = stats.hday && stats.hday[k];
+      if (hd9936) {
+        Object.keys(hd9936).forEach(function (h) {
+          var offH9936 = Math.floor(hd9936[h] || 0);
+          if (offH9936 > 0 && stats.hours && typeof stats.hours[h] !== "undefined") stats.hours[h] = Math.max(0, Math.floor(stats.hours[h] || 0) - offH9936);
+        });
+        delete stats.hday[k];
+      }
     });
     if (!dropped9935) return;
     var sum9935 = 0;
@@ -20145,7 +20157,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function statsSnap9902() { try { return JSON.parse(JSON.stringify(stats)); } catch (e) { return null; } }
   function statsDelta9902(base, now) {
     if (!base || !now) return null;
-    var d = { total: (now.total || 0) - (base.total || 0), plays: (now.plays || 0) - (base.plays || 0), days: {}, hours: {}, videos: {}, vday: {}, went: false };
+    var d = { total: (now.total || 0) - (base.total || 0), plays: (now.plays || 0) - (base.plays || 0), days: {}, hours: {}, videos: {}, vday: {}, hday: {}, went: false };
     if (d.total < 0 || d.plays < 0) return null;
     var bd = base.days || {}, bh = base.hours || {}, bv = base.videos || {};
     Object.keys(now.days || {}).forEach(function (k) { var v = (now.days[k] || 0) - (bd[k] || 0); if (v < 0) d.went = true; else if (v) d.days[k] = v; });
@@ -20156,16 +20168,28 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (secs < 0 || plays < 0) { d.went = true; return; }
       if (secs || plays) d.videos[id] = { secs: secs, plays: plays };
     });
+    var bhd9902 = base.hday || {}, nhd9902 = now.hday || {};
+    Object.keys(nhd9902).forEach(function (k) {
+      var a = nhd9902[k] || {}, b = bhd9902[k] || {}, o = {};
+      Object.keys(a).forEach(function (h) { var v = (a[h] || 0) - (b[h] || 0); if (v < 0) d.went = true; else if (v) o[h] = v; });
+      if (Object.keys(o).length) d.hday[k] = o;
+    });
     var bvd9902 = base.vday || {}, nvd9902 = now.vday || {};
     Object.keys(nvd9902).forEach(function (k) {
       var a = nvd9902[k] || {}, b = bvd9902[k] || {}, o = {};
-      Object.keys(a).forEach(function (id) { var v = (a[id] || 0) - (b[id] || 0); if (v < 0) d.went = true; else if (v) o[id] = v; });
+      Object.keys(a).forEach(function (id) {
+        var av = a[id], bvv = b[id];
+        var asecs = (av && typeof av === "object") ? (av.secs || 0) : (av || 0), aplays = (av && typeof av === "object") ? (av.plays || 0) : 0;
+        var bsecs = (bvv && typeof bvv === "object") ? (bvv.secs || 0) : (bvv || 0), bplays = (bvv && typeof bvv === "object") ? (bvv.plays || 0) : 0;
+        if (asecs - bsecs < 0 || aplays - bplays < 0) { d.went = true; return; }
+        if (asecs - bsecs || aplays - bplays) o[id] = { secs: asecs - bsecs, plays: aplays - bplays };
+      });
       if (Object.keys(o).length) d.vday[k] = o;
     });
     if (d.went) return null;
     return d;
   }
-  function statsEmpty9902(d) { return !d.total && !d.plays && !Object.keys(d.days).length && !Object.keys(d.hours).length && !Object.keys(d.videos).length && !Object.keys(d.vday || {}).length; }
+  function statsEmpty9902(d) { return !d.total && !d.plays && !Object.keys(d.days).length && !Object.keys(d.hours).length && !Object.keys(d.videos).length && !Object.keys(d.vday || {}).length && !Object.keys(d.hday || {}).length; }
   function statsMerge9902(stored, d) {
     var out; try { out = JSON.parse(JSON.stringify(stored)); } catch (e) { return stats; }
     out.total = (out.total || 0) + d.total;
@@ -20181,7 +20205,17 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     out.vday = out.vday || {};
     Object.keys(d.vday || {}).forEach(function (k) {
       var src = d.vday[k], dst = out.vday[k] || (out.vday[k] = {});
-      Object.keys(src).forEach(function (id) { dst[id] = (dst[id] || 0) + src[id]; });
+      Object.keys(src).forEach(function (id) {
+        var s = src[id], o = dst[id];
+        if (!o || typeof o !== "object") o = dst[id] = { secs: typeof o === "number" ? o : 0, plays: 0 };
+        o.secs = (o.secs || 0) + ((s && typeof s === "object") ? (s.secs || 0) : (s || 0));
+        o.plays = (o.plays || 0) + ((s && typeof s === "object") ? (s.plays || 0) : 0);
+      });
+    });
+    out.hday = out.hday || {};
+    Object.keys(d.hday || {}).forEach(function (k) {
+      var src = d.hday[k], dst = out.hday[k] || (out.hday[k] = {});
+      Object.keys(src).forEach(function (h) { dst[h] = (dst[h] || 0) + src[h]; });
     });
     if (!out.firstDay || (stats.firstDay && stats.firstDay < out.firstDay)) out.firstDay = stats.firstDay;
     return out;
@@ -20198,6 +20232,17 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       localStorage.setItem(STATS_KEY, JSON.stringify(stats));
       statsBase9902 = statsSnap9902();
     } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
+  }
+  // Round 9936: a play carries the day it happened on, so a day that has not happened takes its plays with it the way it
+  // takes its seconds. Kept beside the seconds in the same per-day record.
+  function statsPlayDay9936(id) {
+    if (!id) return;
+    var pd = dayKey(new Date());
+    if (!stats.vday || typeof stats.vday !== "object") stats.vday = {};
+    var pv = stats.vday[pd] || (stats.vday[pd] = {});
+    var pr = pv[id];
+    if (!pr || typeof pr !== "object") pr = pv[id] = { secs: typeof pr === "number" ? pr : 0, plays: 0 };
+    pr.plays += 1;
   }
   function statsRec(id) {
     var v = stats.videos[id];
@@ -21530,6 +21575,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var tickHr = new Date().getHours();
     if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
     stats.hours[tickHr] = (stats.hours[tickHr] || 0) + d;
+    if (!stats.hday || typeof stats.hday !== "object") stats.hday = {};
+    var hdTick9936 = stats.hday[tickDay] || (stats.hday[tickDay] = {});
+    hdTick9936[tickHr] = (hdTick9936[tickHr] || 0) + d;
     var g2 = goalMin(), tAfter = stats.days[dayKey(new Date())] || 0;
     // Round 7528 fix: the celebration fired when the raw seconds crossed the goal, while the
     // goal line and the calendar count a day reached on the whole seconds they print (rounds
@@ -21540,8 +21588,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (videoId) {
       var rec = statsRec(videoId); rec.secs += d;
       if (!stats.vday || typeof stats.vday !== "object") stats.vday = {};
-      var vdTick9935 = stats.vday[tickDay] || (stats.vday[tickDay] = {});
-      vdTick9935[videoId] = (vdTick9935[videoId] || 0) + d;
+      var vdTick9936 = stats.vday[tickDay] || (stats.vday[tickDay] = {});
+      var vrec9936 = vdTick9936[videoId];
+      if (!vrec9936 || typeof vrec9936 !== "object") vrec9936 = vdTick9936[videoId] = { secs: typeof vrec9936 === "number" ? vrec9936 : 0, plays: 0 };
+      vrec9936.secs += d;
       var ti = titleFor(videoId) || infoTitle.textContent; if (ti && ti !== rec.title) rec.title = ti;
     }
     statsDirty = true;
