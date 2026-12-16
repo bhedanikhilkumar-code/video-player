@@ -73,7 +73,9 @@ const rowFor = (key) => {
   const found = [];
   let i = text.indexOf(q);
   while (i >= 0) {
-    const rest = text.slice(i + q.length);
+    // 40 characters is all the row opener needs. Slicing the whole tail copied about 10 MB per occurrence of every key and took
+    // 8.7 of the guard's 8.7 seconds, which put it over the landing gate's budget so it was skipped on every bundle landing.
+    const rest = text.slice(i + q.length, i + q.length + 40);
     const m = rest.match(/^\s*\]?\s*[:=]\s*\[/);
     if (m) {
       const open = i + q.length + m[0].length - 1;
@@ -139,14 +141,13 @@ const carries = (lg, rowText) => {
 const missing = { hi: [], gu: [] };
 for (const key of used) {
   if (neutral(key)) continue;
-  const rows = rowFor(key);
   for (const lg of ['hi', 'gu']) {
     const inPack = packs[lg][key];
     // The same words in both packs is the app saying the term is the same in every language - "BPM" and "RMS (dBFS)"
     // are rows like that, and their inline entry is a null the page fills later, so neither shape looks like a row here.
     const packSame = !!inPack && packs.hi[key] === packs.gu[key];
     const packOk = !!inPack && ((lg === 'hi' ? DEV : GUJ).test(String(inPack)) || packSame);
-    const inlineOk = rows.some((r) => carries(lg, r));
+    const inlineOk = !packOk && rowFor(key).some((r) => carries(lg, r));
     if (!packOk && !inlineOk) missing[lg].push(key);
   }
 }
