@@ -25766,8 +25766,14 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           var typed9458 = box.value.trim() ? box.value.replace(/\s+$/, "") + "\n" : "";
           var add9458 = $("plPasteAdd"), before9458 = lib.queue.length, rest9458 = typed9458 + full9458, guard9458 = 0;
           while (rest9458.length > 6000 && guard9458++ < 400) {
-            box.value = rest9458.slice(0, 6000);
-            rest9458 = rest9458.slice(6000);
+            /* Round 9470: this cut landed at exactly 6000 characters, so a row that straddled it was split from the
+               title line above its link and came back with an empty title while its neighbours kept theirs. The cut
+               lands on the last line break before the cap now, so a row is never split; a single line longer than the
+               cap still splits, because there is nowhere else to cut it. */
+            var cut9470 = rest9458.lastIndexOf("\n", 6000);
+            if (cut9470 <= 0) cut9470 = 6000;
+            box.value = rest9458.slice(0, cut9470);
+            rest9458 = rest9458.slice(cut9470);
             add9458.click();
             var kept9458 = box.value.trim();
             if (kept9458) rest9458 = kept9458 + "\n" + rest9458;
