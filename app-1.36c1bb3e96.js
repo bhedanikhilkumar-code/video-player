@@ -11587,10 +11587,16 @@
       toast(T("Favourites feed") + ": " + T(o.favFeed ? "on" : "off"));
     });
     (window.__relang = window.__relang || []).push(favPaint272); favPaint272();
-    // Feed limit (round 272 new 2): stop both feeds after 3, 5 or 10 videos in a row.
+    // Feed limit (round 272 new 2): stop the feeds after 3, 5 or 10 videos in a row.
+    // Round 9811 (worker 11): this chip described itself as stopping "the Watch later and Favourites feeds" while
+    // rounds 311, 320 and 471 put the playlist, channel and search feeds behind the same limit - qFeedPeek() checks
+    // the limit before qNext272() asks any of them for a pick, so a limit of 3 stops whichever of the five is on.
+    // It says every feed now, in the words the row already uses ("every ... feed", "हर", "દરેક"), because a person
+    // with the playlist feed on was told the limit did not reach it. tests/round9811-feed-limit-names-every-feed
+    // holds the sentence to the row, and tests/round9811-feed-limit-stops-the-playlist-feed drives the limit.
     Object.assign(TR_MSG, {
       "Feed limit": ["फ़ीड की सीमा", "ફીડની મર્યાદા"],
-      "Stops the Watch later and Favourites feeds after this many videos in a row. Picking a video yourself starts the count again.": ["बाद में देखें और पसंदीदा फ़ीड इतने वीडियो लगातार चलने के बाद रुक जाते हैं. खुद कोई वीडियो चुनने पर गिनती फिर शुरू होती है.", "પછી જુઓ અને મનપસંદ ફીડ આટલા વીડિયો સતત ચાલ્યા પછી અટકી જાય છે. જાતે કોઈ વીડિયો પસંદ કરો ત્યારે ગણતરી ફરી શરૂ થાય છે."],
+      "Stops every feed after this many videos in a row. Picking a video yourself starts the count again.": ["हर फ़ीड इतने वीडियो लगातार चलने के बाद रुक जाती है. खुद कोई वीडियो चुनने पर गिनती फिर शुरू होती है.", "દરેક ફીડ આટલા વીડિયો સતત ચાલ્યા પછી અટકી જાય છે. જાતે કોઈ વીડિયો પસંદ કરો ત્યારે ગણતરી ફરી શરૂ થાય છે."],
       "Feed stopped after {n} videos.": ["फ़ीड {n} वीडियो के बाद रुकी.", "ફીડ {n} વીડિયો પછી અટકી."]
     });
     var qLimBtn272 = document.createElement("button"); qLimBtn272.type = "button"; qLimBtn272.className = qFeedBtn.className; qLimBtn272.id = "qFeedLimitBtn272";
@@ -11602,7 +11608,7 @@
       // aria-pressed; this one lit up when it was set and told a screen reader nothing. It carries the
       // same state now, pressed while the limit is on.
       qLimBtn272.setAttribute("aria-pressed", String(!!m));
-      qLimBtn272.setAttribute("aria-label", T("Feed limit") + " - " + T("Stops the Watch later and Favourites feeds after this many videos in a row. Picking a video yourself starts the count again."));
+      qLimBtn272.setAttribute("aria-label", T("Feed limit") + " - " + T("Stops every feed after this many videos in a row. Picking a video yourself starts the count again."));
     };
     qLimBtn272.addEventListener("click", function () {
       var seq = [0, 3, 5, 10], o = cleanR271(prefs.r271); o.feedMax = seq[(seq.indexOf(feedMax272()) + 1) % 4]; prefs.r271 = o; savePrefs();
