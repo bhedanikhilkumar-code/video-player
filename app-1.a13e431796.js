@@ -30947,6 +30947,23 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     // question asked before an import and the line that followed it described one file differently.
     var nArchChk8254 = incChk7651("vp-archive388.v1");
     if (nArchChk8254) parts.push(T("Archive") + " " + nArchChk8254);
+    /* Round 10007: rounds 9460 and 9467 taught the restore line to name the media shelf, the saved media positions,
+       the media collections, the local file history and the saved positions for local files - the line named none of
+       them, so a person could not read whether they came back. The sentence read BEFORE an import never got the same
+       five: a file whose only content was a shelf of two films checked as "Settings ✓. Looks good" with the shelf
+       unnamed, and the promise this checker has kept since round 230 - every section the export writes is named with
+       its count - was broken for them. Same words the storage card and the restore use, and each only when the file
+       carries it, so a file that holds none of them is not reported as zero. */
+    var nShelfChk10007 = incChk7651("vp-media-shelf346.v1");
+    if (nShelfChk10007) parts.push(T("Media shelf") + " " + nShelfChk10007);
+    var nMedPosChk10007 = incChk7651("vp-media-progress347.v1");
+    if (nMedPosChk10007) parts.push(T("Media positions") + " " + nMedPosChk10007);
+    var nMedCollChk10007 = incChk7651("vp-media-collections349.v1");
+    if (nMedCollChk10007) parts.push(T("Media collections") + " " + nMedCollChk10007);
+    var nLocHistChk10007 = incChk7651("vp-lphist.v1");
+    if (nLocHistChk10007) parts.push(T("Local file history") + " " + nLocHistChk10007);
+    var nLocPosChk10007 = incChk7651("vp-lp-pos.v1");
+    if (nLocPosChk10007) parts.push(T("Continue watching") + " " + nLocPosChk10007);
     parts.push(T("Settings") + " " + (d.settings ? "✓" : "✗"));
     // Round 7652: an empty file - no lists, no stores, no settings - still closed with "Looks good - Import backup
     // above merges it into this device." A backup that carries nothing was the one file the checker should be
