@@ -3,6 +3,11 @@
 // had just put in memory, whatever saveLib() returned, so a full device heard the picks were saved and
 // found Watch later without them at the next open. The success toast now waits for the write; the
 // "Watch later is full (50 videos)" failure message is untouched and still fires.
+//
+// ROUND 8773 REVERSED THE ROW EXPECTATION HERE, ON PURPOSE, and the old count was measuring a placeholder: this list
+// keeps one <li> holding "Nothing saved for later yet" when it is empty, so "rows === 2" counted the empty-state line
+// as a pick. 7456 wanted the picks to show after a refused write; 8773 makes the list follow the store, so the honest
+// assertions are that nothing is stored, no real row is shown, and the note says why.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.evaluate(() => {
@@ -31,10 +36,15 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
       if (t && seen.indexOf(t) < 0) seen.push(t);
       await new Promise(function (r) { setTimeout(r, 50); });
     }
-    return { seen: seen, rows: document.querySelectorAll('#laterList li').length };
+    var lib = {}; try { lib = JSON.parse(localStorage.getItem('vp-library.v1') || '{}'); } catch (e) {}
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#laterList li'));
+    var real = rows.filter(function (li) { return li.getAttribute('data-vid'); }).length;
+    return { seen: seen, rows: rows.length, real: real, empty: rows.length === 1 && !rows[0].getAttribute('data-vid'), stored: (lib.later || []).length };
   });
   assert.ok(!out.err, out.err);
-  assert.equal(out.rows, 2, 'the chip itself must still move the picks: saw ' + out.rows + ' Watch later rows');
+  assert.equal(out.stored, 0, 'the store took none of the picks: ' + JSON.stringify(out));
+  assert.equal(out.real, 0, 'and no row is shown for a pick that did not land: ' + JSON.stringify(out));
+  assert.ok(out.empty, 'the list says it is empty rather than showing a pick the device refused: ' + JSON.stringify(out));
   assert.ok(!out.seen.some(function (t) { return /Saved to Watch later/.test(t); }),
     'a refused library write must not claim the picks were saved; saw ' + JSON.stringify(out.seen.slice(0, 3)));
   assert.ok(out.seen.some(function (t) { return /storage is full or blocked/.test(t); }),
