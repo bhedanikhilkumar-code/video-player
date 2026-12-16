@@ -409,6 +409,29 @@ Trap for the next person, and it cost a run here: the assertion first looked for
 `#plMsg`, and it is not there - a refused *library* write is answered by a toast, while the playlist store's own
 refusals use `#plMsg` through `plSay`. Check which store refused before deciding where the sentence should be.
 
+## Round 10004 - a searched playlist leaves as the whole playlist, and the import agrees (measured, nothing changed)
+
+Main asked whether the .m3u export's sentence and the import's sentence agree about a playlist whose card is searched.
+They do, and this round records why rather than changing anything.
+
+Measured on a three-video playlist with the card searched to two rows: pressing Save as .m3u wrote a file holding all
+three links, and the card said "Playlist saved as an .m3u file." with no mention of the search. Importing that same file
+back said "Imported playlist "Study (2)" with 3 videos." So the export does not narrow to the card's search at all - it
+writes `pl.items` - and both sentences describe the whole playlist, which is what both of them do.
+
+That is the opposite of the library's exports, and deliberately so as of this measurement: favourites, Watch later and
+Recently watched narrow to the library search and say so (rounds 9455 and 9457, "{n} of {m} videos - your search and
+filters narrow the file"), while a playlist's export is the playlist. Neither sentence is false. The difference is worth
+knowing before anyone "fixes" the playlist export to match the library's: that change would need the narrowing sentence
+added in the same commit, or the export would claim a whole playlist over a narrowed file.
+
+The test pins the current behaviour so that a future change which makes the playlist export follow the search cannot
+land silently: it captures the real download, counts the links in the file, and imports it back to compare the import's
+count. Mutation: making the .m3u builder filter by the card's search turns the file into two links and the test goes red
+at "the file holds the whole playlist".
+
+Test: `tests/round10004-a-searched-playlist-leaves-as-the-whole-playlist.browser.cjs`. No product change.
+
 ## Traps for the next person
 
 - `savePlaylists()` returns the verdict and there is no second net any more (round 9827 removed the one-shot swallow).
