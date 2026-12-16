@@ -1,3 +1,6 @@
+// GUARD-BUDGET: 12 s - this guard launches a browser, which costs seconds it cannot avoid; the gate gives it twelve
+// instead of the usual five, and the reason is here so the next reader does not have to ask.
+//
 // Round 8501 (worker 4), tooling: a tree that throws while it loads fails the landing before any test runs.
 //
 // Round 9882 was green on its own assertion and dead at boot: worker 15's patch threw "fvShow206 is not defined" while
