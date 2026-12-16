@@ -652,15 +652,21 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
   #archList388 .lib-item > .lib-act { flex: 1 1 100%; }
   #archList388 .lib-item > .chip:not(.lib-act) { flex: 1 1 0; }
   .side .lib-item .q-move { flex: 1 1 100%; flex-direction: row; justify-content: flex-end; margin-left: 0; }
-  /* Round 8571, from a picture of the queue card at 390: the row's icon chips measured 27, 31 and 32 wide and the reorder chips
-     under them 28x30, 29x30 and 29x30, in a row where Remove and Play next held 44. The floor for `.lib-item > .chip` was already
-     in the phone block and was losing to the side panel's `.side .lib-item > .chip { min-width: 0 }`, which is written outside any
-     media query for the narrow desktop panel - right for that panel, wrong on a phone. A plain rule placed after the side rules
-     still lost, so the floor is stated with !important: a tap target is a minimum, not a preference, and the measurement is the
-     proof (27, 31, 32, 28x30, 29x30, 29x30 before; 44 each after). */
+  /* Round 8572, naming what beat round 8571's floor. A cascade dump on the queue row's pin chip at 390 lists, in order:
+     `.lib-item .pin-chip` (44, order 185), `.lib-item > .chip` in the phone block (0 then 44, 197 and 198), the side panel's
+     `.side .lib-item > .chip` (0 then 44, 202 and 203) - and then, at order 1256, a long list beginning
+     `#ytTakeCard .chip, #ytTakeCard button, ... #queueList .chip, #queueList button, ...` setting `min-width: 0`. The queue card
+     lives in #queueList, so `#queueList button` (1-0-1) beat every class rule above it and the row's icon chips collapsed to 27,
+     31 and 32 wide. That is the winner: an ID-scoped zero, not the side panel rule 8571 blamed. The floor is now stated at the same
+     ID weight and scoped to the queue, so it wins where it must and the take card, the later picker and the mix card keep the
+     compact chips that list exists for. The height needed one more step: `.q-grip { min-height:30px!important }` (line 1215) beats
+     a plain declaration whatever its weight, so the 44 is stated !important at this ID weight, where specificity still decides.
+     Also worth knowing: `@media (hover:none) and (pointer:coarse)` (line 1301) already lifted these chips on a touch screen - to
+     40x44 and 44x40, each short in one direction - and a mouse-driven test never enters that state, which is how the row was
+     measured at 28x30 in the first place. Both are 44x44 there now. */
   @media (max-width: 520px) {
-    .side .lib-item > .chip { min-width: 44px !important; }
-    .side .lib-item .q-move .chip { min-width: 44px !important; min-height: 44px !important; }
+    #queueList .lib-item > .chip { min-width: 44px; }
+    #queueList .lib-item .q-move .chip { min-width: 44px; min-height: 44px !important; }
   }
   .lib-empty { color: var(--ink2); font-size:0.875rem; margin: 0; padding: 6px 2px; }
 
@@ -1296,7 +1302,7 @@ body{overflow-x:clip}
 .faq summary{min-height:44px;display:flex;align-items:center}
 .info-meta a,.info-yt{min-height:40px;display:inline-flex;align-items:center}
 .dl-chk{min-height:44px;display:flex;align-items:center;gap:8px}
-@media (hover:none) and (pointer:coarse){.q-mv{min-height:40px!important;min-width:44px!important}.q-move{gap:2px}.q-grip{min-height:44px!important;min-width:40px!important}}
+@media (hover:none) and (pointer:coarse){.q-mv{min-height:44px!important;min-width:44px!important}.q-move{gap:2px}.q-grip{min-height:44px!important;min-width:44px!important}}
 #plMsg{margin:6px 0 12px}
 .pl-save{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:0 0 6px}
 .pl-save input{flex:1 1 180px;min-width:0;min-height:46px;padding:8px 12px;font-size:1rem;border-radius:12px;border:1px solid var(--hairline);background:var(--card);color:var(--ink)}
