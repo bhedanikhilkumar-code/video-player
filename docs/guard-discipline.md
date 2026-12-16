@@ -214,3 +214,15 @@ And the gate belongs where the mistake cannot escape. The same landing was refus
 (`benedanikhilkumar`) that the author override had hidden from me and that nothing in my own report would have caught;
 the gate read the committer, refused before the push, and nothing had to be undone. A rule that depends on a person
 reading their own output is a rule with a hole in it.
+
+## 9. A scan for `id="` cannot see an element whose id is assigned by script
+
+Round 9960 (w17): three sweeps of the app looked for every text field on the page and each reported its inventory
+complete, while the subtitle-search box was in the app the whole time. It is built by a script - `var inp =
+document.createElement("input"); inp.id = "lpSubSearchQ"; ...` - so it has no `id="..."` anywhere in the source, and a
+scan that reads markup only sees the box's CSS and the two help entries that name it. That reads exactly like a help entry
+pointing at something the app does not have, which is a different bug and would have been fixed in the wrong file.
+
+The rule: a sweep of "every field" or "every element with an id" looks for both shapes - `id="..."` in markup and
+`.id = "..."` or `setAttribute("id", ...)` in script - and the two lists are compared before either is called complete.
+A surface the scan cannot see is not absent; it is unmeasured.

@@ -38340,7 +38340,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     var list = $("plList"); if (!list || !list.parentNode) return;
     var inp = document.createElement("input");
-    inp.type = "search"; inp.id = "plFilterIn"; inp.autocomplete = "off"; inp.spellcheck = false;
+    inp.type = "search"; inp.id = "plFilterIn"; inp.dir = "auto"; inp.autocomplete = "off"; inp.spellcheck = false;
     inp.className = "pl-filter"; inp.setAttribute("aria-label", T("Find a playlist"));
     var msg = document.createElement("p"); msg.className = "hint"; msg.id = "plFilterMsg"; msg.hidden = true;
     list.parentNode.insertBefore(inp, list); list.parentNode.insertBefore(msg, list);
@@ -43169,7 +43169,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var card = card268("wordCard271", "Skip by title words", "#blockCard271"); if (!card) return;
     var hint = document.createElement("p"); hint.className = "hint"; card.appendChild(hint);
     var row = document.createElement("div"); row.className = "row"; row.style.cssText = "gap:8px;align-items:center"; card.appendChild(row);
-    var inp = document.createElement("input"); inp.type = "text"; inp.id = "wordIn271"; inp.maxLength = 30; inp.autocomplete = "off"; inp.style.cssText = "min-height:40px;padding:6px 14px;border-radius:999px;flex:1;min-width:0;font:inherit"; row.appendChild(inp);
+    var inp = document.createElement("input"); inp.type = "text"; inp.id = "wordIn271"; inp.dir = "auto"; inp.maxLength = 30; inp.autocomplete = "off"; inp.style.cssText = "min-height:40px;padding:6px 14px;border-radius:999px;flex:1;min-width:0;font:inherit"; row.appendChild(inp);
     var add = document.createElement("button"); add.type = "button"; add.className = "chip"; add.id = "wordAdd271"; row.appendChild(add);
     var list = document.createElement("div"); list.className = "chips"; list.id = "wordList271"; list.style.marginTop = "8px"; card.appendChild(list);
     var sub = document.createElement("p"); sub.className = "hint"; card.appendChild(sub);
@@ -63039,7 +63039,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       var lab = document.createElement("label"); lab.className = "sb-field487";
       lab.appendChild(text(document.createElement("span"), key));
       var el = document.createElement(options ? "select" : "input"); el.id = id;
-      if (!options) { el.type = "text"; el.maxLength = 100; el.autocomplete = "off"; }
+      if (!options) { el.type = "text"; el.maxLength = 100; el.autocomplete = "off"; el.dir = "auto"; }
       else options.forEach(function (x) { var o = document.createElement("option"); o.value = x[0]; text(o, x[1]); el.appendChild(o); });
       lab.appendChild(el); grid.appendChild(lab); return el;
     }
