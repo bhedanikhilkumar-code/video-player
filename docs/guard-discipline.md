@@ -133,3 +133,28 @@ count that measures the instrument's retries.
 twice and the second half of the test carried the first half's entry - which read exactly like the app lying about a
 copy. Capture the real function once (`window.__realExec = window.__realExec || document.execCommand.bind(document)`) and
 always wrap from that.
+
+## 10. A shared harness that serves its own tree makes every old-tree comparison meaningless
+
+Round 8490 (w4) found `tests/round538-harness.cjs` resolving its document root from `__dirname`, so it always served
+the tree the harness file lived in, whatever directory the test was launched from. A lane ran a probe from a worktree
+at an older commit to compare against that tree, got an identical result, and only caught it because that tree's bundle
+had no `lpNothing9809` and no "Nothing to copy yet." string at all - the probe could not have been running it. Two
+lanes lost an hour to it, and every old-tree comparison made that night rested on the same line.
+
+The harness serves the launch directory now, prints which tree it served and which commit that tree is on when it
+differs from its own, and refuses to run at all when the launch directory has no `index.html`. When a comparison
+against an older tree matters, say in the report which commit the instrument served, not which commit you meant it to
+serve - a run that names the tree is the only run that proves anything.
+
+## 11. A cleanup that fires on the wrong condition destroys the thing it was cleaning up
+
+Round 8488 (w4) taught land.py to close the pull request it abandons, so a lane cannot leave an open PR with a verified
+commit that a reader later takes for a landed round. The first version closed on any 405, and its own landing was
+refused with `mergeable_state` `clean` - a head that had moved a moment earlier, not a conflict - so it closed its own
+PR #3439 with a verified commit in it and nothing merged.
+
+The rule now is `closes_a_pull_request()`: only a pull request that cannot merge (`mergeable` false, or state `dirty`)
+is closed. A refused merge on a clean or blocked state is a head that moved or a check that has not settled, and the
+same pull request still merges, so it is left open with the `--resume` command printed. A guard that tidies up after a
+failure has to be as careful about what it tidies as the landing is about what it lands.
