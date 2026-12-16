@@ -260,6 +260,13 @@
             // Round 9657 (w2): the greeting card's whole destination is the card itself, and the card is hidden
             // until there is something to come back to, so the pick had nothing to show and answered with the
             // generic line. It says when the card appears now, the way the Watch later fold chip does.
+            // Round 9811 (worker 5): the picture-in-picture chip is hidden for two different reasons and the generic
+            // line told the person neither. Measured with an audio file open: the chip has no box and picking its row
+            // said "This one shows up only when it can be used." - which leaves them looking for a video they already
+            // opened. The two reasons are the file and the browser, so it says which one it is.
+            else if (el.id === "lpPip") whyHidden = document.pictureInPictureEnabled
+              ? T("Picture in picture needs a picture - this file is audio only.")
+              : T("This browser does not offer picture in picture.");
             else if (el.id === "greetCard296" || (el.closest && el.closest("#greetCard296"))) whyHidden = T("This card appears once you have something to come back to - a queue, or a half-watched video.");
             else if (el.closest && (el.closest("#controls") || el.closest(".info-card") || el.closest("#frameBox"))) whyHidden = T("Load a video first - this one works on the playing video.");
             if (el.closest && el.closest("#lpCtl") && !el.closest("#lpCtl").offsetParent) {
