@@ -101,6 +101,19 @@ def parse_prep_output(text):
     return plan
 
 
+def needs_prep(files):
+    """The files that make a landing a bundle round, and so one that must say how it re-applies itself.
+
+    Every bundle round rewrites index.html and renames app-1, so a merge that lands while the lane is preparing
+    touches the same two files and the conflict is certain rather than unlucky. Three rounds in one evening were lost
+    to that window, which is a bigger cost than one automatic re-apply per landing - so a bundle round now has to pass
+    --prep, or --no-prep to say it will re-apply by hand. Refused before anything is committed, so nothing is left
+    half-landed.
+    """
+    return [c for c in files if c == 'index.html'
+            or re.match(r'app-\d+\.[0-9a-f]{10}\.js$', os.path.basename(c))]
+
+
 def merged_tip_tests(tests):
     """Split the --test files into the ones a merged tip can run and the ones that need the browser slot."""
     node = [t for t in tests if t.endswith('.test.cjs')]
@@ -497,6 +510,10 @@ def main():
                          "Required whenever --files names a tests/ path or a boot file. Repeat the flag to name more "
                          "than one: a second --test used to replace the first, so a landing could prove half of what "
                          "it was asked to prove and still report success.")
+    ap.add_argument('--no-prep', dest='no_prep', action='store_true',
+                    help='this bundle round will be re-applied by hand, so do not require --prep. A landing that '
+                         'touches index.html or app-1*.js without --prep and without this flag is refused before '
+                         'anything is committed.')
     ap.add_argument('--prep', default=None,
                     help='a command run in --repo-dir to re-apply this round when the merge conflicts because main '
                          'moved after the gate ran. It must print three lines: "base <40-hex>", "files <paths>" and '
@@ -521,6 +538,14 @@ def main():
     for flag in ('branch', 'base', 'message_file', 'title_file', 'body_file', 'files'):
         if not getattr(args, flag):
             stop(2, '--%s is required unless --resume names a pull request' % flag.replace('_', '-'))
+
+    # 0. A bundle round says how it re-applies itself. This is the one rule that has to be checked rather than
+    # remembered: three rounds in one evening died to the relink race while every lane knew about it.
+    bundle = needs_prep(args.files)
+    if bundle and not args.prep and not args.no_prep:
+        stop(2, 'a bundle round must pass --prep <command> so this script can re-apply it onto a moved base, or '
+                '--no-prep to say you will re-apply by hand. This landing touches %s. Nothing was committed.'
+             % ', '.join(bundle[:3]))
 
     root = os.path.abspath(args.repo_dir)
     if len(args.base) != 40 or any(c not in '0123456789abcdef' for c in args.base.lower()):
