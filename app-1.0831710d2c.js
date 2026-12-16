@@ -43489,7 +43489,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if(fmt==='mp4')return audioOnly?['audio/mp4']:['video/mp4'];
       return audioOnly?['audio/webm;codecs=opus','audio/webm']:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
     }
-    (function(){var f=$('clipFmt586');if(f&&!MediaRecorder.isTypeSupported('video/mp4')&&!MediaRecorder.isTypeSupported('audio/mp4')){var o=f.querySelector('option[value="mp4"]');if(o)o.remove();}})();
+    (function(){var f=$('clipFmt586');if(f&&typeof MediaRecorder!=='undefined'&&!MediaRecorder.isTypeSupported('video/mp4')&&!MediaRecorder.isTypeSupported('audio/mp4')){var o=f.querySelector('option[value="mp4"]');if(o)o.remove();}})();
     function recordRangeInner7609(rA,rB,audioOnly,onProg,fmt){
       return new Promise(function(resolve,reject){
         chunks=[];var token=++run;
