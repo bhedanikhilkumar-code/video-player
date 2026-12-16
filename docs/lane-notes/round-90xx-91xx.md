@@ -1915,3 +1915,30 @@ pinned down rather than left as a shrug.
 Test: `tests/round9791-documented-shortcut-rows-do-what-they-say.browser.cjs`. The round number is taken from the
 current tip (9424) rather than my lane's 92xx, because the repo has moved past that range; the note stays in this
 file so the lane's history still reads in one place.
+
+## Round 9792 - the shortcut rows live twice, and the copy nobody edits is the one that ships
+
+Chasing the loose end from 9791 (a row edited in `index.html` that never changed on the page). It was not the
+service worker: every probe ran with `serviceWorkers` blocked. The mechanism is in the code. `app-1.<hash>.js`
+carries its own translation table for the shortcut rows - `["#sc8", "<b>?</b>: show or hide this list", "<hindi>",
+"<gujarati>"]` and 62 more - and writes them into `#scBox` and `#scHelpOverlay` on boot. So the English sentence a
+person reads is the bundle's copy, and an edit to `index.html` is overwritten as designed.
+
+Comparing the two copies row by row: 62 of 63 agreed, and the one that did not was the row 9791 had measured by hand.
+`index.html` already said "?: show or hide this list (with no video open)" - the qualification that makes the row
+true when a file is open, which is the very case where `?` moves the sound preset instead - and the page had been
+showing the unqualified sentence, because the bundle rewrote it. A documentation fix had been sitting on disk,
+unshipped, for as long as it took nobody to notice.
+
+The fix and the guard, in one commit:
+
+- the bundle's English entry for `#sc8` now matches `index.html`, and `scripts/vp-relink.cjs` renamed the bundle
+  (`app-1.eb560e85b7.js` -> `app-1.1f949eb6b6.js`), repointed `index.html` and deleted the old file, because the
+  bundle URLs are immutable and a returning visitor would otherwise keep the old copy for ever.
+- `tests/round9792-the-two-copies-of-the-shortcut-rows-agree.test.cjs` compares the two copies row by row. It fails
+  in either direction - a row only `index.html` carries, a row only the bundle carries - and on a differing sentence
+  it names the row and prints both sentences, so the next person does not have to work out which copy wins.
+
+Run failing first: against the unrepaired bundle it failed on `#sc8` and printed both sentences; after the fix it
+passes on all 63 rows. The 9791 sheet test still passes against the relinked bundle, which is the check that the
+rename did not leave the page pointing at a bundle that no longer exists.
