@@ -22394,9 +22394,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // speed is still remembered and the sentence must not say it was forgotten.
       if (!chSpeedFind(n)) toast(T("Channel speed forgotten for {c}.").replace("{c}", n));
     } else {
+      // Round 9839 (worker 11): the store keeps 30 channels and drops the oldest to make room, so a channel the
+      // person had saved can vanish while the chip only names the one it kept. Say every channel the save dropped.
+      var before9839 = Object.keys(chSpeed);
       chSpeed[n] = prefs.speed; chSpeedSave(); chSpeedRender();
       // Round 9334: and the other direction - the speed is remembered only if the store kept it.
       if (chSpeedFind(n)) toast(T("Speed {s}x remembered for {c}.").replace("{s}", prefs.speed).replace("{c}", n));
+      var dropped9839 = before9839.filter(function (k) { return k !== n && !chSpeedFind(k); });
+      dropped9839.forEach(function (k) { toast(T("Channel speed forgotten for {c}.").replace("{c}", k)); });
+      if (dropped9839.length) toast(T("Some did not fit - saved channels stop at 30."));
     }
   });
   // Forget every channel speed (round 225): channel speeds pile up quietly - each is set
@@ -22545,8 +22551,14 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // chQual back to what the device holds, so the quality is still remembered and the sentence must not say it went.
       if (!chQualFind(n)) toast(T("Channel quality forgotten for {c}.").replace("{c}", n));
     } else {
+      // Round 9839 (worker 11): the store keeps 30 channels and drops the oldest to make room, so a channel the
+      // person had saved can vanish while the chip only names the one it kept. Say every channel the save dropped.
+      var before9839 = Object.keys(chQual);
       chQual[n] = prefs.quality; chQualSave(); chQualRender();
       if (chQualFind(n)) toast(T("Quality {q} remembered for {c}.").replace("{q}", chQualLabel(prefs.quality)).replace("{c}", n));
+      var dropped9839 = before9839.filter(function (k) { return k !== n && !chQualFind(k); });
+      dropped9839.forEach(function (k) { toast(T("Channel quality forgotten for {c}.").replace("{c}", k)); });
+      if (dropped9839.length) toast(T("Some did not fit - saved channels stop at 30."));
     }
   });
   if (chQualClearBtn) chQualClearBtn.addEventListener("click", function () {
@@ -30075,8 +30087,14 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       // is still remembered and the sentence must not say it was forgotten.
       if (!chVolFind(n)) toast(T("Channel volume forgotten for {c}.").replace("{c}", n));
     } else {
+      // Round 9839 (worker 11): the store keeps 30 channels and drops the oldest to make room, so a channel the
+      // person had saved can vanish while the chip only names the one it kept. Say every channel the save dropped.
+      var before9839 = Object.keys(chVol);
       chVol[n] = prefs.volume; chVolSave(); chVolRender();
       if (chVolFind(n)) toast(T("Volume {v}% remembered for {c}.").replace("{v}", prefs.volume).replace("{c}", n));
+      var dropped9839 = before9839.filter(function (k) { return k !== n && !chVolFind(k); });
+      dropped9839.forEach(function (k) { toast(T("Channel volume forgotten for {c}.").replace("{c}", k)); });
+      if (dropped9839.length) toast(T("Some did not fit - saved channels stop at 30."));
     }
   });
   // Round 9837 (worker 11): the same shape round 9836 fixed for speed. chVolApply applies a channel's remembered
@@ -38236,8 +38254,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Round 9336: the same question as the volume chip above - the captions are forgotten only if the store let go.
       if (!chCcFind(n)) toast(T("Channel captions forgotten for {c}.").replace("{c}", n));
     } else {
+      // Round 9839 (worker 11): the store keeps 30 channels and drops the oldest to make room, so a channel the
+      // person had saved can vanish while the chip only names the one it kept. Say every channel the save dropped.
+      var before9839 = Object.keys(chCc);
       chCc[n] = prefs.cc; chCcSave(); chCcRender();
       if (chCcFind(n)) toast(T("Captions {s} remembered for {c}.").replace("{s}", prefs.cc ? T("on") : T("Off")).replace("{c}", n));
+      var dropped9839 = before9839.filter(function (k) { return k !== n && !chCcFind(k); });
+      dropped9839.forEach(function (k) { toast(T("Channel captions forgotten for {c}.").replace("{c}", k)); });
+      if (dropped9839.length) toast(T("Some did not fit - saved channels stop at 30."));
     }
   });
   function chCcApply(id) {
