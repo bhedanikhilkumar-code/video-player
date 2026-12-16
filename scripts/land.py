@@ -230,6 +230,16 @@ def main():
         if not os.path.exists(os.path.join(root, p)):
             stop(2, 'the patch module %r does not exist' % p)
 
+    # A test named on --test but left out of --files runs before the commit and never reaches the repo, so the round's
+    # proof is a file that only ever lived in a sandbox: worker 3's round 9399 test was never committed at all. The two
+    # lists are typed by hand, so one drifts from the other - refuse, and name the path that would have been orphaned.
+    files_norm = [os.path.normpath(f) for f in args.files]
+    orphaned = [t for t in args.test if os.path.normpath(t) not in files_norm]
+    if orphaned:
+        stop(2, 'the test %s named by --test but not among --files, so it would run here and never be committed '
+                '(nothing was committed). Add %s to --files.'
+                % (', '.join(orphaned), 'it' if len(orphaned) == 1 else 'them'))
+
     # The load guard is decided from the changed set, not left to whoever remembers: index.html, any app-*.js, and sw.js
     # all sit on the boot path, and the offline shell guard added in round 9156 only runs behind --with-load. An explicit
     # --with-load still wins, for a round that knows something the changed set does not say.
