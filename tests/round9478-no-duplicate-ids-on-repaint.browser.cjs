@@ -13,6 +13,7 @@
 //
 // The detector checks itself first, by putting a duplicate into the page and watching it be reported, so a
 // passing run means the page is clean rather than that the check looked at nothing.
+const path = require('node:path'); // Round 9453: fixture paths are built from this directory
 const assert = require('node:assert/strict');
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
@@ -44,7 +45,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.deepEqual(await dups(), [], 'no id is used twice with every panel open');
 
   // A file loaded, which is what builds the player cards.
-  await p.locator('#lpFile').setInputFiles('/tmp/vp2/tests/round9192-dark-frame.mp4');
+  await p.locator('#lpFile').setInputFiles(path.resolve(__dirname, 'round9192-dark-frame.mp4'));
   await p.waitForFunction(() => lpVideo.readyState >= 2);
   await p.waitForTimeout(800);
   assert.deepEqual(await dups(), [], 'no id is used twice after a file loads');

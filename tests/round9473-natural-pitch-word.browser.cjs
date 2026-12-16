@@ -9,6 +9,7 @@
 // The same round fixes what round 9472 got wrong on this row: #lpPitchChips was already a group named by
 // #lpPitchLab, and 9472 named the row around it as well, so a screen reader would say "Voice pitch, Voice
 // pitch" before the chips. The choice set is now named exactly once.
+const path = require('node:path'); // Round 9453: fixture paths are built from this directory
 const assert = require('node:assert/strict');
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
@@ -19,7 +20,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     await p.evaluate((l) => { const s = JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}'); s.lang = l; s.langPick360 = true; localStorage.setItem('vp-prefs.v1', JSON.stringify(s)); }, lang);
     await p.reload({ waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 });
-    await p.locator('#lpFile').setInputFiles('/tmp/vp2/tests/round9192-dark-frame.mp4');
+    await p.locator('#lpFile').setInputFiles(path.resolve(__dirname, 'round9192-dark-frame.mp4'));
     await p.waitForFunction(() => lpVideo.readyState >= 2);
     await p.waitForTimeout(600);
 

@@ -6,6 +6,7 @@
 // also opens at the default after the first was changed; and reopening the first file comes back at the speed it
 // was left at. The middle one is what makes the third mean something - without it, "reopening gives 2" could be
 // the default rather than the memory.
+const path = require('node:path'); // Round 9453: fixture paths are built from this directory
 const assert = require('node:assert/strict');
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
@@ -32,8 +33,8 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     return p.evaluate(() => document.getElementById('lpVideo').playbackRate);
   };
 
-  const A = '/tmp/vp2/tests/round9218-thirty-seconds.mp4';
-  const B = '/tmp/vp2/tests/round9248-black-thirty-seconds.mp4';
+  const A = path.resolve(__dirname, 'round9218-thirty-seconds.mp4');
+  const B = path.resolve(__dirname, 'round9248-black-thirty-seconds.mp4');
 
   const first = await open(A);
   assert.ok(Math.abs(first - 1.25) < 0.001, 'a file with no memory opens at the stored default (got ' + first + ')');

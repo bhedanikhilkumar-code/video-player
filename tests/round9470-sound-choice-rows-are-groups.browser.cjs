@@ -13,6 +13,7 @@
 // nothing saying they are alternatives for one setting. The card's own summary is that name, so each row is a
 // group labelled by it, the way round 5984 did for the subtitle position row. The label follows the language
 // because it points at the summary, which the cards already translate.
+const path = require('node:path'); // Round 9453: fixture paths are built from this directory
 const assert = require('node:assert/strict');
 
 const ROWS = { lowCut557: 'lcChoices557', highCut562: 'hcChoices562', notch561: 'ntChoices561', crossfeed554: 'cfChoices554',
@@ -24,7 +25,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     await p.evaluate((l) => { const s = JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}'); s.lang = l; s.langPick360 = true; localStorage.setItem('vp-prefs.v1', JSON.stringify(s)); }, lang);
     await p.reload({ waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 });
-    await p.locator('#lpFile').setInputFiles('/tmp/vp2/tests/round9192-dark-frame.mp4');
+    await p.locator('#lpFile').setInputFiles(path.resolve(__dirname, 'round9192-dark-frame.mp4'));
     await p.waitForFunction(() => lpVideo.readyState >= 2);
     await p.waitForTimeout(600);
 

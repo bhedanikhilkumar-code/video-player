@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 
 require('./round538-harness.cjs')(async ({ p, errors }) => {
-  await p.locator('#lpFile').setInputFiles('/tmp/vp2/tests/round9192-dark-frame.mp4');
+  await p.locator('#lpFile').setInputFiles(path.resolve(__dirname, 'round9192-dark-frame.mp4'));
   await p.waitForFunction(() => lpVideo.readyState >= 2);
   await p.waitForTimeout(500);
   await p.locator('#lpSubFile').setInputFiles('' + path.join(__dirname, 'f6-sync.vtt'));
