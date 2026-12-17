@@ -949,6 +949,32 @@ Test: `tests/round10096-a-refused-rating-sort-leaves-the-order.browser.cjs`, ref
 needs no new room), red first on the cover mosaic, the reload control, the mutation that drops the take-back going red on
 the same assertion.
 
+## Round 10106 - mutate shape, site 11: Delete (the playlist goes back at its index, and the resume marker with it)
+
+The playlist's Delete chip took the playlist out of `playlists`, saved, repainted, and on a refused write only returned.
+So a device that refused the write showed one fewer playlist until the next reload, while the store still held it - the
+same lie round 10002 fixed for a row inside the box, one level up.
+
+Two things were lost on that path, not one. The resume marker the delete takes away (`__vpPlResumeForget9450`) was not
+put back, so even a reader who noticed the playlist was still there had lost the place they were at in it.
+
+Now: on `savePlaylists() === false` the playlist goes back with `splice(Math.min(idx, playlists.length), 0, gone)` - the
+same index it came from, clamped, because the undo path above already clamps for the same reason - the resume marker
+goes back through `__vpPlResumeKeep9450`, the card repaints, and `plSay` names the refusal in the app's existing words
+("Could not save. Device storage may be full."). The happy path is asserted in the same test: with writes allowed the
+delete lands, the store holds one playlist and the card shows one.
+
+A delete shrinks the store, so a real fill cannot refuse it; the refusal is injected on `Storage.prototype.setItem` for
+`vp-playlists.v1` and the real `setItem` is restored for the happy path. The card is read from each row's own Delete
+button label (`Delete: <name>`) in page order, so "back at its own index" is what the assertion measures, not "a row
+came back".
+
+Red first: on main's code the store still read `["Keep","Doomed"]` while the card read `["Doomed"]`.
+Mutation proof: with the take-back removed and nothing else changed, the same assertion fails the same way.
+
+This closes site 11 of the mutate inventory. Four sites remain, all snapshot sites: add current, remove picked, and the
+two branches of `plRowCreate` (single and multi).
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a

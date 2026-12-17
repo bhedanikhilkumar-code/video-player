@@ -18074,7 +18074,18 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // list is full).
         var hadRes9450 = window.__vpPlResumeForget9450 ? window.__vpPlResumeForget9450(pl.name) : null;
         var gone = playlists.splice(idx, 1)[0];
-        var okQ67469 = savePlaylists(); renderPlaylists(); if (okQ67469 === false) return; plSay(T("Deleted."));
+        var okQ67469 = savePlaylists(); renderPlaylists();
+        /* Round 10106: a refused write only returned, so the playlist was gone from the card while the store still held
+           it, and the resume marker the delete took away was not put back either. The row goes back at its own index,
+           the marker with it, and the refusal is named. */
+        if (okQ67469 === false) {
+          playlists.splice(Math.min(idx, playlists.length), 0, gone);
+          if (hadRes9450 && window.__vpPlResumeKeep9450) { window.__vpPlResumeKeep9450(gone.name, hadRes9450); }
+          renderPlaylists();
+          plSay(T("Could not save. Device storage may be full."));
+          return;
+        }
+        plSay(T("Deleted."));
         // Round 7360: when the name was taken again (or the list was full) this undo returned without a word
         // and the toast still said "Playlist restored", so the button promised a restore it did not make.
         toastUndo(T("Playlist deleted:") + " " + gone.name, function () {
