@@ -2706,7 +2706,12 @@
     setTimeout(wire9470, 0);
   })();
   window.__vpWhyMissing9467 = function (sel) {
-    if (sel === "#laterFoldBtn324") return T("This chip appears when Watch later holds more than 30 videos - it folds the long list.");
+    // Round 11241 (w2): the fold chip is drawn only when the shelf holds more than 30 videos AND no search is on, but the
+    // answer to "why is it missing?" named only the count. Measured with 31 videos saved and a search typed: the chip was
+    // gone and the explanation said it appears when the shelf holds more than 30 - which it did. The search is named now.
+    if (sel === "#laterFoldBtn324") return (libSearch && libSearch.value && libSearch.value.trim())
+      ? T("This chip is hidden while a search is on - clear the search to fold the long list.")
+      : T("This chip appears when Watch later holds more than 30 videos - it folds the long list.");
     return T("This one shows up only when it can be used.");
   };
   (function () {
@@ -74278,6 +74283,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
   TR_MSG["Chapter {t} is past the end of this file, so it plays from the end."] = ["\u0905\u0927\u094d\u092f\u093e\u092f {t} \u0907\u0938 \u095e\u093c\u093e\u0907\u0932 \u0915\u0947 \u0905\u0902\u0924 \u0938\u0947 \u0906\u0917\u0947 \u0939\u0948, \u0907\u0938\u0932\u093f\u090f \u092f\u0939 \u0905\u0902\u0924 \u0938\u0947 \u091a\u0932\u0947\u0917\u093e.", "\u0aaa\u0acd\u0ab0\u0a95\u0ab0\u0aa3 {t} \u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aa8\u0abe \u0a85\u0a82\u0aa4\u0aa5\u0ac0 \u0a86\u0a97\u0ab3 \u0a9b\u0ac7, \u0aa4\u0ac7\u0aa5\u0ac0 \u0aa4\u0ac7 \u0a85\u0a82\u0aa4\u0aa5\u0ac0 \u0a9a\u0abe\u0ab2\u0ab6\u0ac7."];
   TR_MSG["Previous video"] = ["\u092a\u093f\u091b\u0932\u093e \u0935\u0940\u0921\u093f\u092f\u094b", "\u0aaa\u0abe\u0a9b\u0ab2\u0acb \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb"];
   TR_MSG["This chip appears when Watch later holds more than 30 videos - it folds the long list."] = ["\u092f\u0939 \u091a\u093f\u092a \u0924\u092c \u0926\u093f\u0916\u0924\u0940 \u0939\u0948 \u091c\u092c \u092c\u093e\u0926 \u092e\u0947\u0902 \u0926\u0947\u0916\u0947\u0902 \u092e\u0947\u0902 30 \u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0935\u0940\u0921\u093f\u092f\u094b \u0939\u094b\u0902 - \u092f\u0939 \u0932\u0902\u092c\u0940 \u0938\u0942\u091a\u0940 \u0915\u094b \u092e\u094b\u0921\u093c\u0924\u0940 \u0939\u0948.", "\u0a86 \u0a9a\u0abf\u0aaa \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0aa6\u0ac7\u0a96\u0abe\u0aaf \u0a9b\u0ac7 \u0a9c\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0aaa\u0a9b\u0ac0 \u0a9c\u0ac1\u0a93\u0aae\u0abe\u0a82 30 \u0aa5\u0ac0 \u0ab5\u0aa7\u0ac1 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab9\u0acb\u0aaf - \u0aa4\u0ac7 \u0ab2\u0abe\u0a82\u0aac\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0\u0aa8\u0ac7 \u0aab\u0acb\u0ab2\u0acd\u0aa1 \u0a95\u0ab0\u0ac7 \u0a9b\u0ac7."];
+  // Round 11241 (w2): the answer to "why is the fold chip missing?" when a search is what is hiding it.
+  TR_MSG["This chip is hidden while a search is on - clear the search to fold the long list."] = ["खोज चालू होने पर यह चिप छिप जाती है - लंबी सूची समेटने के लिए खोज हटाएं.", "શોધ ચાલુ હોય ત્યારે આ ચિપ છુપાય છે - લાંબી યાદી સંકેલવા શોધ દૂર કરો."];
   TR_MSG["No shortcut matches that. Try another key or word."] = ["इससे मिलता कोई शॉर्टकट नहीं. कोई और कुंजी या शब्द आज़माएँ.", "એનાથી મળતું કોઈ શોર્ટકટ નથી. બીજી કી કે શબ્દ અજમાવો."];
   // Round 9775 (w2): the two answers the playback-profiles card now gives in its own line.
   TR_MSG["Profile saved."] = ["प्रोफ़ाइल सेव हुई.", "પ્રોફાઇલ સાચવી."];
