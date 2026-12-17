@@ -3429,25 +3429,7 @@
     if (ul === histList) histCapNote10059();
     /* Round 10910 (w15): the search's own cap note, hooked the way history's cap note is - in the list, where a person
        who has scrolled past the summary still reads it. */
-    if (ul === favList && favMatchTotal10014 > favCapDrawn10014) {
-      var capLi10014 = document.createElement("li");
-      capLi10014.className = "hint fav-cap-10014";
-      capLi10014.textContent = T("Showing the first") + " " + favCapDrawn10014 + " " + T("of") + " " + favMatchTotal10014 + " " + T("matches - type more of the title to narrow it.");
-      // Round 11342 (w4): and the matches past this point are reachable without changing the question - the next step draws
-      // them, a step at a time, so the work per click stays bounded the way the first draw was.
-      var moreBtn10014 = document.createElement("button");
-      moreBtn10014.type = "button"; moreBtn10014.className = "chip fav-more-10014";
-      moreBtn10014.textContent = T("Show more matches");
-      moreBtn10014.addEventListener("click", function () {
-        favCapDrawn10014 += FAV_MATCH_CAP10014;
-        renderLib();
-        var again10014 = favList.querySelector(".fav-more-10014");
-        if (again10014) { try { again10014.focus(); } catch (e) {} }
-      });
-      capLi10014.appendChild(document.createTextNode(" "));
-      capLi10014.appendChild(moreBtn10014);
-      ul.appendChild(capLi10014);
-    }
+    if (ul === favList && favMatchTotal10014 > items.length) favCapNote10014(items.length, favMatchTotal10014);
   }
   // Round 10059: history is trimmed to the last N rows (HIST_MAX, or the size control), and a row leaving says so at the
   // moment it goes - but a person who comes back later saw twenty rows out of sixty and nothing said the other forty had
@@ -15642,6 +15624,37 @@
   // next 150, and the count it names stays the whole match set. Reset whenever the query changes, so a new search
   // starts at the first step again.
   var favCapDrawn10014 = FAV_MATCH_CAP10014, favCapQuery10014 = null;
+  /* Round 11324 (w15): round 10910 capped a search at 150 drawn rows and put the sentence that says so inside the
+     favourites list, and two things were wrong with it. The pass that follows the painter hides every child of that list
+     with no video behind it (round 10278), and the sentence is such a child - so it carried display:none at every query
+     and the truncation it exists to announce was silent again, and with it round 11342's step past the cap, which lives
+     inside this line. And the painter only runs when the fold flips, so from the second keystroke the sentence still
+     named the first query's count: measured before this round, "Video 1" narrowed the list to 102 rows while the sentence
+     still read "of 10000", and the true count was 4168. It is rebuilt by both the painter and the pass now, from what is
+     actually on screen - the rows the list is showing, and the matches the box found - and the step is built here with it,
+     so a rebuild cannot take the step away. */
+  function favCapNote10014(shown, total) {
+    if (!favList) return;
+    var old10014 = favList.querySelector(".fav-cap-10014"); if (old10014) old10014.remove();
+    if (!(total > shown && shown > 0)) return;
+    var capLi10014 = document.createElement("li");
+    capLi10014.className = "hint fav-cap-10014";
+    capLi10014.textContent = T("Showing the first") + " " + shown + " " + T("of") + " " + total + " " + T("matches - type more of the title to narrow it.");
+    // Round 11342 (w4): the matches past this point are reachable without changing the question - the next step draws
+    // them, a step at a time, so the work per click stays bounded the way the first draw was.
+    var moreBtn10014 = document.createElement("button");
+    moreBtn10014.type = "button"; moreBtn10014.className = "chip fav-more-10014";
+    moreBtn10014.textContent = T("Show more matches");
+    moreBtn10014.addEventListener("click", function () {
+      favCapDrawn10014 = Math.max(favCapDrawn10014, shown) + FAV_MATCH_CAP10014;
+      renderLib();
+      var again10014 = favList.querySelector(".fav-more-10014");
+      if (again10014) { try { again10014.focus(); } catch (e) {} }
+    });
+    capLi10014.appendChild(document.createTextNode(" "));
+    capLi10014.appendChild(moreBtn10014);
+    favList.appendChild(capLi10014);
+  }
   var archAutoOpen393 = false;
   var laterSearchOpen399 = false;
   // Round 5556 fix: the lists' length chips (Favourites, Watch later, Recently watched,
@@ -16155,6 +16168,10 @@
       }
     }
     var favsShown5651 = filt(favList, fvShow9882, "favs", "Favourites", true) || 0;
+    /* Round 11324 (w15): the sentence under the rows is rebuilt here, after the pass above has hidden the rows that do not
+       match the word in the box now - so it names the rows this list is showing and the matches this word found, rather
+       than the ones the painter drew for the word before it. */
+    if (q) favCapNote10014(favsShown5651, fvShow9882.length);
     if (fvNot9882.length && inScope("favs")) { for (var fn9882 = 0; fn9882 < fvNot9882.length; fn9882++) countId9872(totalIds9872, fvNot9882[fn9882]); }
     var histShown5651 = filt(histList, histView(), "hist", "History") || 0;
     if (plList && typeof playlists !== "undefined" && playlists) {

@@ -749,3 +749,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11349 | w4 | 2026-12-18 | Round 11349 (w4): a released lock reads as released |
 | 10733 | w12 | 2026-12-18 | Round 10733 (w12): a clock-time timer keeps its clock, even with "Count down only while playing" on |
 | 11348 | w9 | 2026-12-18 | Round 11348 (playlists lane): the playlist import guard could not load, and pinned a sentence the import no longer prints |
+| 11324 | w15 | 2026-12-18 | Round 11324 (w15): the sentence that says the search is capped was in the page and hidden |
