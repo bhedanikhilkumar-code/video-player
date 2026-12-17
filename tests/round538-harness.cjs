@@ -33,8 +33,16 @@ function harnessRoot(){
 function boxState(){
  const os=require('node:os');let live=0,zombie=0;
  try{for(const n of fs.readdirSync('/proc')){if(!/^[0-9]+$/.test(n))continue;try{if(!fs.readFileSync('/proc/'+n+'/comm','utf8').includes('chrome'))continue;const st=fs.readFileSync('/proc/'+n+'/stat','utf8').slice(fs.readFileSync('/proc/'+n+'/stat','utf8').lastIndexOf(')')+1).trim();if(st[0]==='Z')zombie++;else live++;}catch(e){}}}catch(e){}
- const load=os.loadavg()[0];
- return 'round538-harness: box - '+os.cpus().length+' CPU(s), load '+load.toFixed(2)+', '+live+' live and '+zombie+' zombie chrome process(es). A time from this run is the box, not the guard.';
+ // Round 11142, from main, after I blamed the machine for a number I had made myself: os.loadavg() inside a container is the
+ // HOST's load average. This box reported 3.1 to 6.4 while /proc/loadavg showed 1 runnable process, 0 in uninterruptible
+ // wait, and 986 zombies holding no CPU - so every timing line quoting it described someone else's box. The container's own
+ // stall time is /sys/fs/cgroup/cpu.pressure, and the runnable count and the zombie count say the rest. Zombies are pid
+ // pressure, not load, and nobody had looked at them in a week.
+ let p10=null,p60=null,runnable=0,zombies=0;
+ try{for(const tok of fs.readFileSync('/sys/fs/cgroup/cpu.pressure','utf8').split(/\s+/)){if(tok.startsWith('avg10='))p10=parseFloat(tok.slice(6));else if(tok.startsWith('avg60='))p60=parseFloat(tok.slice(6));}}catch(e){}
+ try{for(const n of fs.readdirSync('/proc')){if(!/^[0-9]+$/.test(n))continue;try{const st=fs.readFileSync('/proc/'+n+'/stat','utf8');const s2=st.slice(st.lastIndexOf(')')+2)[0];if(s2==='R')runnable++;else if(s2==='Z')zombies++;}catch(e){}}}catch(e){}
+ const pressure=p10===null?'cpu pressure unreadable (no cgroup pressure file)':'cpu pressure some avg10='+p10.toFixed(1)+'% avg60='+(p60||0).toFixed(1)+'% (this container) which is the number to read, not load average which is the host\'s';
+ return 'round538-harness: box - '+os.cpus().length+' CPU(s), '+pressure+', '+runnable+' runnable, '+zombies+' zombie process(es) (pid pressure, not load), '+live+' live and '+zombie+' zombie chrome. A time from this run is the box, not the guard.';
 }
 module.exports=async function(test){
  const root=harnessRoot();

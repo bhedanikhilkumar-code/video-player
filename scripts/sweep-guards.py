@@ -121,6 +121,66 @@ def live_and_zombie_browsers():
     return live, zombie
 
 
+def pressure_state():
+    """What this container is actually starved of, from its own cgroup, not from the host's load average.
+
+    Round 11142, from main, after I blamed the machine for a number I had made myself. os.getloadavg() inside a container is
+    the host's load average: this box reported 3.1 to 6.4 while /proc/loadavg showed 1 runnable process and 0 in
+    uninterruptible wait, and 986 of its 1,061 processes were zombies holding no CPU at all. Every timing line that quoted
+    that number was describing someone else's box, in both directions - it made lanes discount real measurements and trust
+    false ones.
+
+    /sys/fs/cgroup/cpu.pressure is this container's own stall time: the share of the window in which work was runnable and
+    waiting for a CPU. That is the number a lane needs, with the runnable count and the zombie count beside it - the zombies
+    are pid pressure, not load, and nobody had looked at them in a week.
+    """
+    out = {'cpu_pressure_avg10': None, 'cpu_pressure_avg60': None, 'runnable': None, 'zombies': None}
+    try:
+        with open('/sys/fs/cgroup/cpu.pressure', encoding='utf-8') as fh:
+            for token in fh.read().split():
+                if token.startswith('avg10='):
+                    out['cpu_pressure_avg10'] = float(token.split('=', 1)[1])
+                elif token.startswith('avg60='):
+                    out['cpu_pressure_avg60'] = float(token.split('=', 1)[1])
+    except (OSError, ValueError):
+        pass
+    runnable = zombies = 0
+    try:
+        for name in os.listdir('/proc'):
+            if not name.isdigit():
+                continue
+            try:
+                with open('/proc/%s/stat' % name, encoding='utf-8', errors='replace') as fh:
+                    stat = fh.read()
+                state = stat[stat.rfind(')') + 2:][:1]
+            except OSError:
+                continue
+            if state == 'R':
+                runnable += 1
+            elif state == 'Z':
+                zombies += 1
+        out['runnable'] = runnable
+        out['zombies'] = zombies
+    except OSError:
+        pass
+    return out
+
+
+def pressure_line(prefix):
+    """One line naming what this container is short of, for a lane deciding whether to trust a time."""
+    p = pressure_state()
+    if p['cpu_pressure_avg10'] is None:
+        return ('%s cpu pressure unreadable (no /sys/fs/cgroup/cpu.pressure here), %s runnable, %s zombie process(es) - a '
+                'time from this run cannot be read as the guard\'s'
+                % (prefix, p['runnable'] if p['runnable'] is not None else '?',
+                   p['zombies'] if p['zombies'] is not None else '?'))
+    return ('%s cpu pressure some avg10=%.1f%% avg60=%.1f%% (this container\'s own stall time), %s runnable, %s zombie '
+            'process(es) (pid pressure, not load - they hold no CPU). A time from this run is the box, not the guard.'
+            % (prefix, p['cpu_pressure_avg10'], p['cpu_pressure_avg60'] or 0.0,
+               p['runnable'] if p['runnable'] is not None else '?',
+               p['zombies'] if p['zombies'] is not None else '?'))
+
+
 def box_line(jobs):
     """One line naming the box a run is measuring, so no time from it is read as the guard's."""
     try:
@@ -128,9 +188,8 @@ def box_line(jobs):
     except NotImplementedError:
         cpus = 1
     live, zombie = live_and_zombie_browsers()
-    return ('sweep: box - %d CPU(s), %d job(s) at once, load %.2f, %s live and %s zombie chrome process(es). A time from '
-            'this run is the box, not the guard.' % (cpus, jobs, os.getloadavg()[0] if hasattr(os, 'getloadavg') else 0.0,
-                                                     '?' if live is None else live, '?' if zombie is None else zombie))
+    return pressure_line('sweep: box - %d CPU(s), %d job(s) at once; ' % (cpus, jobs)) + \
+        ' (%s live and %s zombie chrome process(es))' % ('?' if live is None else live, '?' if zombie is None else zombie)
 
 
 SWEEP_NODE_PATH = None
@@ -540,9 +599,9 @@ def main(argv=None):
     print('sweep: %d guard(s) ran - %d fine, %d over budget, %d RED, %d did not finish in %ds, %d killed by a signal'
           % (len(results), len(ok), len(slow), len(red), len(timed_out), args.timeout, len(killed)))
     if loads:
-        print('sweep: provenance - jobs %d, load average %.2f to %.2f, %s to %s node processes alive. A time measured '
-              'under load is the machine, not the guard.' % (jobs, min(loads), max(loads),
-                                                             min(nodes) if nodes else '?', max(nodes) if nodes else '?'))
+        print('sweep: provenance - jobs %d, %s to %s node processes alive. A time measured while this container is '
+              'stalled is the machine, not the guard.' % (jobs, min(nodes) if nodes else '?', max(nodes) if nodes else '?'))
+        print(pressure_line('sweep: provenance -'))
     # Round 8567: the five numbers main asked for, so a browser guard that rots is visible on a night nobody named it.
     print('sweep: browser guards - %d exist, %d ran (%d newest by add commit, %d by sha1 rotation), %d left to the next '
           'sweep, %d RED' % (len(all_browser), len(browser_results), len(bnewest), len(brotation),
