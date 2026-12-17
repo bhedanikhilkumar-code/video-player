@@ -2210,11 +2210,17 @@
       msg9808 = msg + " - " + (toastSkipped9263 === 1 ? T("1 earlier update skipped") : toastSkipped9263 + " " + T("earlier updates skipped"));
       toastSkipped9263 = 0;
     }
-    text3391.textContent = msg9808;
+    // Round 11100 (w16): a note whose words are already on the line changed nothing, and a live region is announced
+    // on every text change - so the second raise of the same sentence was never spoken. Measured: three raises of
+    // "Queue sorted" made one announcing write. A repeat now clears the line and puts the words back a frame later,
+    // so the region changes and the answer is said again, while the note keeps its own words on screen.
+    var repeat11100 = msg9808 === toastMsg9263;
+    text3391.textContent = repeat11100 ? "" : msg9808;
     // Round 8743 (w6): remember which key these words came from so a language change can write them again.
     try { text3391._key8743 = noteKey8743(msg); } catch (e) {}
     toastMsg9263 = String(msg);
     toastEl.replaceChildren(text3391);
+    if (repeat11100) requestAnimationFrame(function () { text3391.textContent = msg9808; });
     try { window.__p9385.push({ k: 'TEXTSET2', at: Math.round(performance.now()), msg: String(msg).slice(0,30), all: Array.prototype.map.call(document.querySelectorAll('#vpToast'), function (n) { return { parent: n.parentNode ? (n.parentNode.id || n.parentNode.tagName) : 'none', cls: n.className, txt: (n.textContent || '').slice(0,30), same: n === toastEl }; }) }); } catch (e) {}
     toastEl._undo = null;
     carry.forEach(function (cb) { toastEl.appendChild(cb); });
