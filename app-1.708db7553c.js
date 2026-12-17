@@ -593,6 +593,8 @@
    "Waking up the free server. This can take up to a minute, please wait.": ["फ्री सर्वर जग रहा है. इसमें एक मिनट तक लग सकता है, कृपया रुकें.", "ફ્રી સર્વર જાગી રહ્યો છે. તેમાં એક મિનિટ લાગી શકે, કૃપા કરી રાહ જુઓ."],
    "Still waking the free server - this is taking longer than a minute.": ["फ्री सर्वर अब भी जग रहा है - एक मिनट से ज़्यादा लग रहा है.", "ફ્રી સર્વર હજી જાગી રહ્યો છે - એક મિનિટથી વધુ લાગી રહી છે."],
    "YouTube blocked the free server for this playlist. Try again later.": ["इस प्लेलिस्ट के लिए YouTube ने फ्री सर्वर को रोक दिया. बाद में फिर कोशिश करें.", "આ પ્લેલિસ્ટ માટે YouTubeએ ફ્રી સર્વરને રોક્યો. પછી ફરી પ્રયાસ કરો."],
+   // Round 10511 (w2): the sentence for the code the server actually sends when it cannot read a playlist.
+   "The free server could not read that playlist. Try again later.": ["मुफ़्त सर्वर यह प्लेलिस्ट पढ़ नहीं सका. बाद में फिर कोशिश करें.", "મફત સર્વર આ પ્લેલિસ્ટ વાંચી શક્યું નહીં. પછી ફરી પ્રયાસ કરો."],
    "Could not read that playlist. Check the link is a public playlist.": ["वह प्लेलिस्ट नहीं पढ़ी जा सकी. देखें कि लिंक सार्वजनिक प्लेलिस्ट का है.", "તે પ્લેલિસ્ટ વાંચી ન શકાઈ. જુઓ કે લિંક જાહેર પ્લેલિસ્ટની છે."],
    "Could not reach the server. Check your connection or try again in a minute (the free server may be asleep).": ["सर्वर तक नहीं पहुंच सके. कनेक्शन जांचें या एक मिनट में फिर कोशिश करें (फ्री सर्वर सोया हो सकता है).", "સર્વર સુધી પહોંચી ન શકાય. કનેક્શન જુઓ અથવા એક મિનિટમાં ફરી પ્રયાસ કરો (ફ્રી સર્વર સૂતો હોઈ શકે)."],
    "Paste a YouTube playlist link first (it has list=... in it).": ["पहले YouTube प्लेलिस्ट का लिंक पेस्ट करें (उसमें list=... होता है).", "પહેલા YouTube પ્લેલિસ્ટની લિંક પેસ્ટ કરો (તેમાં list=... હોય છે)."],
@@ -14187,9 +14189,15 @@
       .then(function (d) {
         clearTimeout(wake); plBtn.disabled = false;
         if (d.error) {
+          // Round 10511 (w2): the server answers a playlist it cannot read with code "extract_failed" and the message
+          // "Could not read that playlist. Try again later." - measured against the live server on 2026-12-17. Every code
+          // but "site_blocked" was sent to "Check the link is a public playlist.", so a transient failure on the server's
+          // side sent a person to look at their playlist privacy settings for something that works again in a minute.
           plStatus.textContent = d.error.code === "site_blocked"
             ? T("YouTube blocked the free server for this playlist. Try again later.")
-            : T("Could not read that playlist. Check the link is a public playlist.");
+            : d.error.code === "extract_failed"
+              ? T("The free server could not read that playlist. Try again later.")
+              : T("Could not read that playlist. Check the link is a public playlist.");
           return;
         }
         var vids = Array.isArray(d.videos) ? d.videos : [], room = Math.max(0, 50 - lib.queue.length), firstNew = lib.queue.length, added = 0, dup = 0;
