@@ -4638,7 +4638,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.c7945f0e01.js"></script>
+<script src="app-1.061297f6e5.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -10363,7 +10363,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     c.fillText(location.host + " \u00b7 " + T("Made on this device"), 130, H - 100);
     var fname = "my-week-" + dayKey(new Date()) + ".png";
     cv.toBlob(function (blob) {
-      if (!blob) { if (typeof window.toast === "function") window.toastFail9064(T("Could not make the share card.")); return; }
+      if (!blob) { if (typeof window.toast === "function") window.toastFail9064(T("Could not make the share card - this browser could not save the picture. Share the link instead.")); return; }
       var file = null; try { file = new File([blob], fname, { type: "image/png" }); } catch (e) {}
       function save() {
         var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname;
