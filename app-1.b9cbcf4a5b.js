@@ -35942,7 +35942,15 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (!add.length) { window.toastFail9064(T("No short videos (5 minutes or less) with a learned length in Watch later.")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
       var okLib7436_8 = saveLib(); renderLib();
-      if (okLib7436_8 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      if (okLib7436_8 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () {
+      // Round 9977 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
+      // between came back - "Queue restored" restored a queue that was never the person's. Measured: two short videos
+      // queued here, one row removed in the other tab, the undo leaving all three. It takes out the rows this add put
+      // in and leaves everything else where it is.
+      var added9977 = add.map(function (x) { return x.id; });
+      lib.queue = lib.queue.filter(function (x) { return added9977.indexOf(x.id) < 0; });
+      qPos = sp; saveLib(); renderLib();
+    }, T("Queue restored"));
     });
   })();
 
