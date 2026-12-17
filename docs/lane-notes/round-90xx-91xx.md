@@ -3719,3 +3719,26 @@ looks like a defect and is not: `textContent` keeps the text of a hidden line, s
 The guard is `tests/round@N@-the-finder-count-steps-aside-when-nothing-matches.browser.cjs`. It asserts the row count, the
 count line's visibility and its words against the rows on screen, and the sentence in both directions, so a finder that
 reported "Showing 5 of 64" over no rows would fail it.
+
+## Round 10283 (w5, single-switch): every control the keyboard reaches shows a ring
+
+This app is used with one switch as well as with a mouse, and a control that takes focus without any visible change leaves a
+keyboard user guessing where they are. The walk starts in the library search box and presses Tab through the library cards,
+reading the computed outline and shadow of whatever holds focus.
+
+Measured (390x844, English, three seeded rows, the library panel opened with `window.vpExpandSection` because it is
+collapsed at boot and this harness has no network):
+
+| reading | value |
+| --- | --- |
+| Tabs | 22 |
+| distinct controls reached | 15 |
+| controls with no ring | 0 |
+
+The walk reads `vsMic > libNotesBtn > dimWatchedBtn481 > ssSave > ... > contManyBtn333 > contSortBtn > contQueueBtn >
+contShufBtn > contCopyBtn > contTxtBtn > contClearBtn > plSurpriseBtn > playMusicBtn`, so it crosses the search row, the
+storage cards and the Continue watching row.
+
+No defect found. The guard is `tests/round@N@-every-chip-the-keyboard-reaches-shows-a-ring.browser.cjs`: it asserts the walk
+reached every Tab, that it covered at least ten distinct controls, and that each one shows an outline of at least a pixel or
+a coloured shadow. A chip that took focus with nothing to show for it would fail it, and so would a walk that stalled.
