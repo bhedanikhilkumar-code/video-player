@@ -48275,9 +48275,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       + "html.calm-motion .lib-item .lib-open,html.low-fx .lib-item .lib-open,html.calm-motion #recentRow button,html.calm-motion .rv-row,html.calm-motion #resumeText,html.low-fx #recentRow button,html.low-fx .rv-row,html.low-fx #resumeText{transition:none;-webkit-transition:none}"
       + "#spoilerBtn.active{box-shadow:inset 0 0 0 1.5px var(--teal)}";
     document.head.appendChild(st);
-    var hint = document.createElement("p");
+    var hint = $("spoilerHint285") || document.createElement("p");
     hint.className = "hint"; hint.id = "spoilerHint285";
-    btn.parentNode.insertBefore(hint, btn.nextSibling);
+    // Round 11126, from main: the hint is in the markup with its sentence, so the row it sits in does not grow
+    // a line and a half when this script runs. Insert only what this run made.
+    if (!hint.parentNode) btn.parentNode.insertBefore(hint, btn.nextSibling);
     function paint() {
       btn.textContent = prefs.spoiler285 ? T("🙈 Spoiler-free: on") : T("🙈 Spoiler-free: off");
       btn.setAttribute("aria-pressed", prefs.spoiler285 ? "true" : "false");
