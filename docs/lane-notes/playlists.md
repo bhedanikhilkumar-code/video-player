@@ -899,6 +899,26 @@ Test: `tests/round10092-a-refused-add-queue-leaves-the-playlist.browser.cjs`, re
 control, the mutation that drops the take-back going red on the same assertion, and the happy path asserted too - the
 rows are only appended, so the snapshot cannot change what a successful add writes.
 
+## Round 10093 - a renamed video is announced by the name the person gave it (w11's finding, swept)
+
+w11 found it and left it: in a playlist's Videos box the row printed the person's own name for a video while the open
+button, the two move arrows and the remove button all announced `x.title || x.id` - a name they never gave it. Measured
+before: the row read "My own name" and its four labels read "Old title".
+
+The repair is the shape w11 used in 10099/10120: the name is worked out once in the row (`customName480(x.id) || x.title ||
+T("Video ") + x.id`) and every label uses that one value, so the row and its labels cannot drift apart again.
+
+The sweep, so the class is a number: within the playlist surface, a label built from `.title || <x>.id` occurs exactly four
+times. Three were the row's labels (fixed here); the fourth was the playlist's own text export, which wrote the stored
+title into the file while the card showed the custom name - fixed here too, and asserted on the file's text. After this
+round the count in that surface is zero.
+
+Test: `tests/round10093-a-renamed-video-is-announced-by-its-own-name.browser.cjs`. It opens the Videos box through the
+row's own "Show the videos in this playlist" button (a 900 ms wait: at 500 ms the box is not built yet, which is what made
+an earlier attempt look like an unreachable control), asserts the row text and all four labels, then captures the text
+export's blob and asserts the file too. The mutation that puts the export back to the stored title goes red on the file
+assertion.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
