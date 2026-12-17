@@ -63536,7 +63536,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "One small file with this video's moments, note, remembered settings and lyrics - move them to another device or keep a single-video backup.": ["इस वीडियो के पल, नोट, याद रखी सेटिंग और बोल एक छोटी फ़ाइल में - दूसरे डिवाइस पर ले जाएं या एकल वीडियो बैकअप रखें.", "આ વીડિયોના ક્ષણો, નોંધ, યાદ રાખેલી સેટિંગ અને બોલ એક નાની ફાઇલમાં - બીજા ડિવાઇસ પર લઈ જાઓ કે એકલ વીડિયો બૅકઅપ રાખો."],
     "Passport saved - it carries this video's moments, note, remembered settings and lyrics.": ["पासपोर्ट सेव हुआ - इसमें इस वीडियो के पल, नोट, याद रखी सेटिंग और बोल हैं.", "પાસપોર્ટ સાચવ્યો - તેમાં આ વીડિયોના ક્ષણો, નોંધ, યાદ રાખેલી સેટિંગ અને બોલ છે."],
     "Nothing saved for this video yet - add a moment, note or lyrics first.": ["इस वीडियो के लिए अभी कुछ सेव नहीं - पहले कोई पल, नोट या बोल जोड़ें.", "આ વીડિયો માટે હજી કંઈ સાચવેલું નથી - પહેલા કોઈ ક્ષણ, નોંધ કે બોલ ઉમેરો."],
-    "That file is not a video passport.": ["वह फ़ाइल वीडियो पासपोर्ट नहीं है.", "તે ફાઇલ વીડિયો પાસપોર્ટ નથી."],
+    // Round 11246: three different refusals in the passport import shared one sentence, "That file is not a video
+    // passport.", and none of them said what to do next: a file over the 1 MB cap, a file that is not JSON, and a
+    // JSON file whose kind is not this app's passport. Each branch knows which it is, so each says so.
+    "That file is too big to be a video passport. Pick the passport file, not the video.": ["\u0935\u0939 \u092b\u093c\u093e\u0907\u0932 \u0935\u0940\u0921\u093f\u092f\u094b \u092a\u093e\u0938\u092a\u094b\u0930\u094d\u091f \u0915\u0947 \u0932\u093f\u090f \u092c\u0939\u0941\u0924 \u092c\u0921\u093c\u0940 \u0939\u0948. \u0935\u0940\u0921\u093f\u092f\u094b \u0928\u0939\u0940\u0902, \u092a\u093e\u0938\u092a\u094b\u0930\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u091a\u0941\u0928\u0947\u0902.", "\u0aa4\u0ac7 \u0aab\u0abe\u0a87\u0ab2 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aaa\u0abe\u0ab8\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0aae\u0abe\u0a9f\u0ac7 \u0a98\u0aa3\u0ac0 \u0aae\u0acb\u0a9f\u0ac0 \u0a9b\u0ac7. \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aa8\u0ab9\u0ac0\u0a82, \u0aaa\u0abe\u0ab8\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2 \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb."],
+    "That file is not a video passport - pick the file the passport was saved as.": ["\u0935\u0939 \u092b\u093c\u093e\u0907\u0932 \u0935\u0940\u0921\u093f\u092f\u094b \u092a\u093e\u0938\u092a\u094b\u0930\u094d\u091f \u0928\u0939\u0940\u0902 \u0939\u0948 - \u0935\u0939\u0940 \u092b\u093c\u093e\u0907\u0932 \u091a\u0941\u0928\u0947\u0902 \u091c\u093f\u0938\u092e\u0947\u0902 \u092a\u093e\u0938\u092a\u094b\u0930\u094d\u091f \u0938\u0947\u0935 \u0939\u0941\u0906 \u0925\u093e.", "\u0aa4\u0ac7 \u0aab\u0abe\u0a87\u0ab2 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aaa\u0abe\u0ab8\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0aa8\u0aa5\u0ac0 - \u0a9c\u0ac7 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0aaa\u0abe\u0ab8\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0ab8\u0ac7\u0ab5 \u0aa5\u0aaf\u0acb \u0ab9\u0aa4\u0acb \u0aa4\u0ac7 \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb."],
+    "That file is not a video passport from this app - pick the file the passport was saved as.": ["\u0935\u0939 \u092b\u093c\u093e\u0907\u0932 \u0907\u0938 \u0910\u092a \u0915\u093e \u0935\u0940\u0921\u093f\u092f\u094b \u092a\u093e\u0938\u092a\u094b\u0930\u094d\u091f \u0928\u0939\u0940\u0902 \u0939\u0948 - \u0935\u0939\u0940 \u092b\u093c\u093e\u0907\u0932 \u091a\u0941\u0928\u0947\u0902 \u091c\u093f\u0938\u092e\u0947\u0902 \u092a\u093e\u0938\u092a\u094b\u0930\u094d\u091f \u0938\u0947\u0935 \u0939\u0941\u0906 \u0925\u093e.", "\u0aa4\u0ac7 \u0aab\u0abe\u0a87\u0ab2 \u0a86 \u0a90\u0aaa\u0aa8\u0acb \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aaa\u0abe\u0ab8\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0aa8\u0aa5\u0ac0 - \u0a9c\u0ac7 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0aaa\u0abe\u0ab8\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0ab8\u0ac7\u0ab5 \u0aa5\u0aaf\u0acb \u0ab9\u0aa4\u0acb \u0aa4\u0ac7 \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb."],
     "This passport is for a different video - it is saved under that video.": ["यह पासपोर्ट किसी दूसरे वीडियो का है - यह उसी वीडियो के नीचे सेव होगा.", "આ પાસપોર્ટ બીજા વીડિયોનો છે - તે એ જ વીડિયો નીચે સાચવાશે."],
     "{n} new moments added.": ["{n} नए पल जुड़े.", "{n} નવા ક્ષણો ઉમેરાયા."],
     "1 new moment added.": ["1 नया पल जुड़ा.", "1 નવો ક્ષણ ઉમેરાયો."],
@@ -63818,13 +63823,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     file.addEventListener("change", function () {
       var f = file.files && file.files[0]; file.value = "";
       if (!f) return;
-      if (f.size > 1048576) { toast(T("That file is not a video passport.")); return; }
+      if (f.size > 1048576) { toast(T("That file is too big to be a video passport. Pick the passport file, not the video.")); return; }
       var generation453 = ++passportRead453;
       var rd = new FileReader();
       rd.onload = async function () {
         if (generation453 !== passportRead453) return;
-        var d; try { d = JSON.parse(String(rd.result || "")); } catch (e) { toast(T("That file is not a video passport.")); return; }
-        if (!d || d.kind !== "vp-video-passport" || !/^[A-Za-z0-9_-]{11}$/.test(d.id || "")) { toast(T("That file is not a video passport.")); return; }
+        var d; try { d = JSON.parse(String(rd.result || "")); } catch (e) { toast(T("That file is not a video passport - pick the file the passport was saved as.")); return; }
+        if (!d || d.kind !== "vp-video-passport" || !/^[A-Za-z0-9_-]{11}$/.test(d.id || "")) { toast(T("That file is not a video passport from this app - pick the file the passport was saved as.")); return; }
         d = await reviewPassport453(d); if (!d || generation453 !== passportRead453) return;
         var id = d.id, before453 = passportSnapshot453(d.id), parts = [], added = 0;
         if (Array.isArray(d.marks) && d.marks.length) {
