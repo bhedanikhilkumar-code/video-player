@@ -17863,7 +17863,11 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // at the app volume instead of the one the original was set to.
         if (typeof pl.vol === "number" && [25, 50, 75, 100].indexOf(pl.vol) >= 0) dup247.vol = pl.vol;
         playlists.splice(idx + 1, 0, dup247);
-        var okPl9825d = savePlaylists(); renderPlaylists(); if (okPl9825d !== false) plSay(T("Duplicated as") + " \"" + nm.slice(0, 40) + "\".");
+        var okPl9825d = savePlaylists(); renderPlaylists();
+        /* Round 10091: a refused write left the copy in the list, so the card showed a playlist the store did not hold and
+           a reload lost it. The copy is one object, so taking it back out is exact. */
+        if (okPl9825d === false) { var dupI10091 = playlists.indexOf(dup247); if (dupI10091 >= 0) playlists.splice(dupI10091, 1); renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
+        plSay(T("Duplicated as") + " \"" + nm.slice(0, 40) + "\".");
       });
       btn(T("To top"), "", function () {
         // Round 242 fix 3 (corrected): pinned playlists always display first (plDisplayOrder's
@@ -17909,7 +17913,10 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // Round 7417: same hole as Duplicate - the copy kept the note, group and speed but not the saved volume.
         if (typeof pl.vol === "number" && [25, 50, 75, 100].indexOf(pl.vol) >= 0) cp.vol = pl.vol;
         playlists.splice(idx + 1, 0, cp);
-        var okP17467 = savePlaylists(); renderPlaylists(); if (okP17467 === false) return;
+        var okP17467 = savePlaylists(); renderPlaylists();
+        /* Round 10091: this one read the verdict but only returned, leaving the copy on the card - the same lie as
+           Duplicate above, so the copy comes back out here too. */
+        if (okP17467 === false) { var cpI10091 = playlists.indexOf(cp); if (cpI10091 >= 0) playlists.splice(cpI10091, 1); renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
         toastUndo(T("Copy made:") + " \"" + nm + "\"", function () {
           var ci = playlists.indexOf(cp); if (ci >= 0) playlists.splice(ci, 1);
           savePlaylists(); renderPlaylists();
