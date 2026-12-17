@@ -19455,7 +19455,14 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
             if (chanFind(c.n.trim().slice(0, 60)) >= 0) return;
             vpChans.push({ n: c.n.trim().slice(0, 60), u: /^https:\/\/(www\.)?youtube\.com\//.test(c.u) ? c.u : "" }); cn++;
           });
-          if (cn) { vpChansSave(); chanRowRender(); chanStarRender(); }
+          if (cn) {
+            // Round 11008 (worker 11): this path ignored what the save returned, so a device that refused the write kept the
+            // imported channels on the card and the summary counted them - "Channels restored: 3." - over a store that took
+            // none, and they were gone at the next open. Round 10096 asks this question of the removal and round 11007 of
+            // the four per-channel stores; this is the same one on the import's own add path.
+            if (vpChansSave() === false) { vpChans.splice(Math.max(0, vpChans.length - cn), cn); cn = 0; }
+            chanRowRender(); chanStarRender();
+          }
         }
         var csn = 0;
         var added11007 = {};
