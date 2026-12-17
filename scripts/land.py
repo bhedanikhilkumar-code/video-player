@@ -1445,8 +1445,8 @@ def release_lock(tok, landed=None, lane=None):
     except urllib.error.HTTPError as e:
         if e.code == 404:
             if release_error:
-                print('land: the release call answered %s and the read-back shows the ref is gone, so the landing lock is '
-                      'released - the answer was the delete racing the ref, not a lock left held.' % release_error)
+                print('land: the landing lock is released - the read-back shows the ref is gone. The delete raced the ref '
+                      'and answered %s, which is not a lock left held.' % release_error)
             else:
                 print('land: released the landing lock (the ref is gone)')
             return True
