@@ -1096,6 +1096,22 @@ Undo puts the store back exactly where it was and the box shows the rows it had.
 Red first: on main's code the box read two rows over a store holding one. Mutation proof: with the take-back removed, the
 same assertion fails the same way.
 
+## Round 10147 - the picked Remove's Undo promised "Playlists restored." and never read the write
+
+Round 10107 repaired the bar's Remove over picked rows: a refused write puts the rows back where the store has them and
+the refusal is named. One press later the same lie was still there, and it is the neighbour of the row Undo repaired in
+round 10145. The Undo callback put every playlist's snapshot back, saved, and never read the result, so a device that
+refused the write showed the picked rows back on the page while the store still held them removed - and the next open
+showed them gone again.
+
+Now the restore reads its write. A refused one puts the removal back where it was (`g.snap` minus `g.ids`, the same two
+fields the removal itself uses), repaints, and names the refusal in the app's existing words. The happy path is asserted
+in the same test: with room, pick and Remove, then Undo restores exactly what the store held and the box shows the rows
+it had.
+
+Red first: on main's code the box read two rows over a store holding one. Mutation proof: with the take-back removed, the
+same assertion fails the same way.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a

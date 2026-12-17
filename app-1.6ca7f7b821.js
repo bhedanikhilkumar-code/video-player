@@ -57447,8 +57447,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         return;
       }
       toastUndo(T("Removed from the playlists.") + (gone ? " (" + gone + ")" : ""), function () {
+        /* Round 10147: this Undo put every playlist's snapshot back and did not read the write, so a refused save left the
+           rows on the page and not in the store - the same lie the picked remove had before round 10107, one press later.
+           A refused restore puts the removal back where it was and says why. */
         byPl.forEach(function (g) { g.pl.items = g.snap; });
-        savePlaylists(); renderPlaylists();
+        var okUndo10147 = savePlaylists(); renderPlaylists();
+        if (okUndo10147 === false) {
+          byPl.forEach(function (g) { g.pl.items = g.snap.filter(function (x) { return g.ids.indexOf(x.id) < 0; }); });
+          renderPlaylists();
+          window.toastFail9064(T("Could not save. Device storage may be full."));
+        }
       }, T("Playlists restored."));
     });
     plvPaint = (function (prev) { return function () { var r = prev.apply(this, arguments); try { decorate333(); } catch (e) {} paint333(); return r; }; })(plvPaint);
