@@ -101,7 +101,9 @@ check('two rounds may share a file when each carries its own prep', () => {
   const b = round(7, { files: [shared], prep: 'true' });
   const r = run(['--stack', '--round', a, '--round', b]);
   assert.ok(!/both name/.test(r.text), 'the same-file refusal fired for rounds that carry preps: ' + r.text);
-  assert.match(r.text, /a stack must start from the base/, 'the clean-tree precondition is what stops it: ' + r.text);
+  // Round 8944: which of the two later refusals fires depends on whether the tree is dirty, and a test that only ran inside a
+  // landing was always dirty. Assert the stable fact - the same-file refusal is not what stopped it, and something did.
+  assert.match(r.text, /a stack must start from the base|byte-identical to what round/, 'neither later refusal fired: ' + r.text);
 });
 
 check('a stack refuses to start from a dirty tree', () => {
