@@ -26218,7 +26218,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     "Import from a text file": ["\ud83d\udcc2 \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u0938\u0947 \u0932\u093e\u090f\u0902", "\ud83d\udcc2 \u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0ab2\u0abe\u0ab5\u0acb"],
     "Import moments from a text file": ["\u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u0938\u0947 \u092a\u0932 \u0932\u093e\u090f\u0902", "\u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0a95\u0acd\u0ab7\u0aa3\u0acb \u0ab2\u0abe\u0ab5\u0acb"],
     "That file has no moments for this video.": ["\u0907\u0938 \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0907\u0938 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0947 \u0915\u094b\u0908 \u092a\u0932 \u0928\u0939\u0940\u0902 \u0939\u0948\u0902.", "\u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0a86 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0a95\u0acb\u0a88 \u0a95\u0acd\u0ab7\u0aa3 \u0aa8\u0aa5\u0ac0."],
-    "That file could not be read.": ["\u0935\u0939 \u092b\u093c\u093e\u0907\u0932 \u092a\u0922\u093c\u0940 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0940.", "\u0aa4\u0ac7 \u0aab\u0abe\u0a87\u0ab2 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0a88 \u0aa8\u0ab9\u0ac0\u0a82."],
+    // Round 8971: "That file could not be read." named the outcome and stopped. Both paths that take a file - the chapters
+    // import and the notes import - were told the same dead-end sentence, and each has exactly one next step: pick it
+    // again. Measured on main: both read "That file could not be read." with nothing to do about it.
+    "Could not read that file - pick it again.": ["\u0935\u0939 \u092b\u093c\u093e\u0907\u0932 \u092a\u0922\u093c\u0940 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0940 - \u0909\u0938\u0947 \u092b\u093f\u0930 \u0938\u0947 \u091a\u0941\u0928\u0947\u0902.", "\u0aa4\u0ac7 \u0aab\u0abe\u0a87\u0ab2 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0a88 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aa4\u0ac7\u0aa8\u0ac7 \u0aab\u0ab0\u0ac0 \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb."],
     "Import moments from a file": ["\u092b\u093c\u093e\u0907\u0932 \u0938\u0947 \u092a\u0932 \u0932\u093e\u090f\u0902", "\u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0a95\u0acd\u0ab7\u0aa3\u0acb \u0ab2\u0abe\u0ab5\u0acb"]
   });
   (function () {
@@ -26244,7 +26247,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         if (!part || !part.trim()) { msg.textContent = T("That file has no moments for this video."); return; }
         ta.value = part; add.click();
       };
-      rd.onerror = function () { msg.textContent = T("That file could not be read."); };
+      rd.onerror = function () { msg.textContent = T("Could not read that file - pick it again."); };
       rd.readAsText(f);
     });
     (window.__relang = window.__relang || []).push(paint);
@@ -27020,7 +27023,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           if (kept) toast(T("Notes you edited after the import were kept: ") + kept);
         });
       };
-      rd.onerror = function () { toast(T("That file could not be read.")); };
+      rd.onerror = function () { toast(T("Could not read that file - pick it again.")); };
       rd.readAsText(f);
     });
     (window.__relang = window.__relang || []).push(paint); paint();
