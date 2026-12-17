@@ -1278,7 +1278,7 @@ behind because nobody searched for the assertions that depended on the behaviour
 the tests for the chip or the sentence the round changes, and run the ones that name it. Six reds were on main at once
 for this reason - each of them a true statement about a bug that had since been fixed.
 
-## Round 10170 - the round-7430 guard read only one of the two shapes a guarded toast has
+## Round 10172 - the round-7430 guard read only one of the two shapes a guarded toast has
 
 The sweep found tests/round7430-playlist-save-toasts-guarded.test.cjs red on main, failing inside its own claims: "9017: 1
 toast(s) not guarded by plOk7430d". The site it names is the new-playlist writer's single branch, which reads its save,
