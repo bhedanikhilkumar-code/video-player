@@ -1410,6 +1410,28 @@ tree does not hold, so none of the three can go quiet the same way again.
 `round7427-moment-save-refused-toast` and `round7472-cross-tab-same-instant` carry the same absolute harness path. Left
 alone and reported rather than touched.
 
+## Round 11505 - the merge-cut guard wiped the toasts it was measuring
+
+**What was false.** `tests/round7644-playlist-merge-cut-says-so.browser.cjs` is the guard for a merge that cuts playlists
+past the 30 this device keeps: "the tab whose playlist was cut must say so, and name the one it left out". It could not
+run - playwright was required as `/downloads/node_modules/playwright`, a path from another machine - so it died at
+`require()` before one assertion. Made loadable it failed, and the failure was the guard's own doing: after the two adds
+it was measuring, it emptied `window.__toasts7644` and attached a second observer, then read the array. The toast the cut
+raised had already been thrown away, so `toasts` was `[]` and the guard reported an app that had done what it promised.
+
+**What is true now.** Playwright is required by name, and the guard reads what the observers installed before the adds
+collected instead of resetting them. It passes: `PASS a merge that cuts a playlist past the 30 cap names the one it left
+out`. The app's line is `The playlist list keeps 30 at most - {name} was left out of this save.`, raised from
+`savePlaylistsInner` when the two-tab merge comes back longer than 30, and it names the playlist it cut.
+
+**Why this one mattered.** Round 11371 revived three other guards in this family and left this file switched off, because
+made loadable it failed. That was the right call then and the wrong conclusion: the failure was the instrument, not the
+surface. A guard that collects evidence and then clears the collection is the same class of fault as one that cannot
+load - it reports on a measurement it did not take.
+
+Test: the file itself, `tests/round7644-playlist-merge-cut-says-so.browser.cjs`. Red on the base (it cannot load), red
+again after the require alone (the toast assertion), green after both edits.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
