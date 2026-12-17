@@ -342,3 +342,21 @@ Each of these asks a question whose answer is yes or no and whose two halves
 are already on the page. That is what makes it a sweep rather than a review:
 it does not need to know what any single control is for, so it covers every
 control at once, including the ones added last week.
+
+## Two landing rules this lane learned the hard way (w2, rounds 9707-9999)
+
+**A WHOLEFILE pair must be written on the base the lock holds.** index.html moves every time another lane relinks a
+bundle, so a pair written before the lock is stale by the time the gate reads it. The gate then falls back to the line
+check and refuses with "a removed line is not authored by any patch script", naming the old `<script src="app-2...">`
+tag - a message about a line, when the real fault is a hash taken from the wrong base. The fix is to have the re-apply
+script write the patch module itself, inside the lock, from the base it reset to and the tree it produced. Round 9998
+refused three times on this before the module was moved inside the hook.
+
+**A rewritten guard needs a WHOLEFILE pair of its own.** The line audit wants every removed line carried by a patch
+script. A guard rewrite is mostly removed lines - comments, a loop, its console line - and pasting eleven of them into a
+patch module to say "I replaced the loop" is worse evidence than the two hashes that say exactly which file went from
+what to what. Round 9999 needed this for an eighty-line test file, and the gate accepted it without complaint once the
+base and result hashes were declared.
+
+Neither rule weakens the audit: both hashes are checked against the base and the working tree, and a wrong one falls
+back to the line check and fails there.
