@@ -76,6 +76,19 @@ check('a round file that is not there refuses by path', () => {
   assert.match(r.text, /absent\.json does not exist/, r.text);
 });
 
+check('two rounds that name the same file are refused, with the reason', () => {
+  // Round 8937, from main: each commit is built from the working tree, which holds the final content of every file, so two
+  // rounds touching one file would put the final content in the first commit - both verified, both green, and the first
+  // commit carrying the second round's work. The limit is mechanical here rather than a note, because a note gets skipped.
+  const same = round(4, { files: ['docs/guard-discipline.md'] });
+  const alsoSame = round(5, { files: ['docs/guard-discipline.md'] });
+  const r = run(['--stack', '--round', same, '--round', alsoSame]);
+  assert.equal(r.code, 2, 'exit code: ' + r.code);
+  assert.match(r.text, /round 1 and round 2 of this stack both name docs\/guard-discipline\.md/, r.text);
+  assert.match(r.text, /built from the working tree/, r.text);
+  assert.match(r.text, /one at a time/, r.text);
+});
+
 check('the commits stack on each other rather than collapsing into one', () => {
   const src = fs.readFileSync(path.join(root, 'scripts/land.py'), 'utf8');
   assert.match(src, /'expectedHeadOid': shas\[-1\] if shas else base/, 'the stack does not chain expectedHeadOid');
