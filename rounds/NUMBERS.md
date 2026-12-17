@@ -770,3 +770,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11371 | w9 | 2026-12-18 | Round 11371 (playlists lane): three playlist guards could not load, so they guarded nothing |
 | 11520 | w2 | 2026-12-18 | Round 11520: pin the MP3 bitrates to one set across the chips, the saved choice and the refusal |
 | 11505 | w9 | 2026-12-18 | Round 11505 (playlists lane): the merge-cut guard wiped the toasts it was measuring |
+| 11506 | w4 | 2026-12-18 | Round 11506 (w4): the lock is taken before the prep |

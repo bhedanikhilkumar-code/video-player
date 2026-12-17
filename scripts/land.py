@@ -249,7 +249,8 @@ except Exception:
     pass
 
 LOCK_REF = os.environ.get('VP_LOCK_REF', 'refs/locks/land')            # the name in the POST body
-LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF  # the same ref in a URL: no refs/ prefix there
+LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF
+LOCK_POLL_PAUSE = float(os.environ.get('VP_LOCK_POLL_PAUSE', '2'))  # how often a waiting lane reads the lock ref over git  # the same ref in a URL: no refs/ prefix there
 # Round 8590, from main: the lock gets a heartbeat, and round 8589's constants come back with it - 8585 rebuilt land.py from a
 # backup taken before 8589 landed, so the re-declared wait and age were silently reverted for one landing. Both are here again, in
 # the form the heartbeat makes correct.
@@ -258,7 +259,9 @@ LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF  # the sa
 # lock, the in-lock gate from 8578, the round's own tests - so any constant picked for it goes wrong the next time the path grows.
 # Instead the holder re-points the lock ref at a fresh commit every LOCK_BEAT seconds while it works, and staleness stops meaning
 # "held too long" and starts meaning "no heartbeat": a dead holder is detectable in half a minute instead of at a guessed age.
-LOCK_STALE_AFTER = int(os.environ.get('VP_LOCK_STALE_AFTER', '60'))   # no heartbeat for this long and the holder is dead
+# A hold now spans the prep, a round test and the merge, so nothing under the reserve plus a margin can be
+# abandoned. The guard reads this number against WAIT_RESERVE.
+LOCK_STALE_AFTER = int(os.environ.get('VP_LOCK_STALE_AFTER', '150'))   # no heartbeat for this long and the holder is dead
 LOCK_BEAT = float(os.environ.get('VP_LOCK_BEAT', '20'))              # how often a holder re-points the ref while it works
 LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', str(LOCK_STALE_AFTER)))  # the name the rest of the file and lanes use
 
@@ -329,7 +332,10 @@ def prep_for_files(files):
         if BUNDLE_FILE.match(os.path.basename(str(path))):
             return BUNDLE_PREP_HIGH
     return PREP_FLOOR
-LOCK_RESERVE = int(os.environ.get('VP_LOCK_RESERVE', '25'))  # what the commit and the merge need once the lock is ours
+LOCK_RESERVE = int(os.environ.get('VP_LOCK_RESERVE', '25'))
+ROUND_TEST = int(os.environ.get('VP_ROUND_TEST', '20'))  # the round's own test file, which is what a landing passes as --test
+PREP_ALLOW = int(os.environ.get('VP_PREP_ALLOW', '15'))  # the prep run itself, from the lock to the plan it prints
+WAIT_RESERVE = LOCK_RESERVE + ROUND_TEST + PREP_ALLOW  # what a lane must still have left after a wait: the prep, the round test and the merge  # what the commit and the merge need once the lock is ours
 MIN_WAIT = int(os.environ.get('VP_MIN_WAIT', '20'))
 # Round 11340 (w4), from w19: the estimate added a guard pass to every round, including the ones that say --no-guards.
 GUARD_COST = int(os.environ.get('VP_GUARD_COST', '30'))  # the sampled guard pass the wall includes
@@ -1285,6 +1291,31 @@ def stop_heartbeat():
     if thread is not None and thread.is_alive():
         thread.join(timeout=LOCK_BEAT + 5)
     _BEAT_THREAD = None
+
+
+def lock_ref_present(root):
+    """Whether the landing lock ref exists, read over the git protocol - no REST calls at all.
+
+    Round 11506 (w4), from main and w12: the lock is a ref, and `git ls-remote` answers whether it is there for free.
+    Waiting for a held lock over the REST API costs a call every few seconds per waiting lane, which is what emptied the
+    hour; waiting over git costs nothing.
+    """
+    out = subprocess.run(['git', 'ls-remote', 'origin', LOCK_REF], cwd=root, capture_output=True, text=True)
+    return bool((out.stdout or '').strip())
+
+
+def wait_for_lock_free(root, budget, pause=LOCK_POLL_PAUSE):
+    """Wait until the lock ref is gone, over ls-remote only. True when it is free, False when the budget ran out.
+
+    A lane that cannot get the lock inside its budget gives up before it does any prep work, so a busy night costs a lane
+    a wait rather than a prep it then throws away.
+    """
+    deadline = time.time() + max(0.0, float(budget))
+    while time.time() < deadline:
+        if not lock_ref_present(root):
+            return True
+        time.sleep(pause)
+    return not lock_ref_present(root)
 
 
 def acquire_lock(tok, lane):
@@ -3373,6 +3404,23 @@ def main():
     # named the bundle from its own prep run, the tree carried the one main now has, and the ordering made that refusal
     # unavoidable rather than informative. The prep prints the base it applied to and the plan it produced, so the landing
     # uses those: one run decides both what is committed and the base it sits on.
+    # Round 11506 (w4), from main, w14 and w6: the lock is taken BEFORE the prep and held until after the merge, so the
+    # tip cannot move under a prep. w6's re-apply reset to the origin/main its call had fetched at the start and committed
+    # onto a base that had already moved; w14 lost a landing to a second move inside one call. Waiting for the lock is
+    # ls-remote reads, which are free, and a lane that cannot get it inside its budget does no prep at all.
+    _held_early = False
+    if not args.check_only and not args.gate_only and not args.from_gate:
+        _wait_from = time.time()
+        _budget = max(0.0, CALL_BUDGET - WAIT_RESERVE)
+        if not wait_for_lock_free(root, _budget):
+            stop(2, 'another lane held the landing lock for the whole %d s this call could give it, so this round did no prep,'
+                    ' committed nothing and pushed nothing. The %d s it kept back is the prep, a %d s round test and the'
+                    ' merge: a lane that waits that long and then preps lands outside its wall. Retry when the lock is free.'
+                    % (int(_budget), WAIT_RESERVE, ROUND_TEST))
+        acquire_lock(tok, args.branch)
+        _held_early = True
+        print('land: took the landing lock before the prep after %.1f s of waiting, leaving %.0f s for the prep, a %d s'
+              ' round test and the merge' % (time.time() - _wait_from, CALL_BUDGET - (time.time() - _wait_from), ROUND_TEST))
     if args.prep and not args.check_only:
         print('land: running --prep before the first attempt, so the plan and the base it lands on come from one run')
         prep_first = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
@@ -3667,7 +3715,8 @@ def main():
     # cannot all win that race, and tonight it cost worker 3 two rounds that applied cleanly and worker 11 two
     # merges refused on a round that was already green. The lock is released however this call ends, including on a
     # stop(), and goes stale in ninety seconds if the lane dies mid-landing.
-    acquire_lock(tok, args.branch)
+    if not _held_early:
+        acquire_lock(tok, args.branch)
     atexit.register(release_lock, tok)
 
     # Round 8563, from main: the lock is ours, so the base the prep applied to is checked now, before anything is committed.
