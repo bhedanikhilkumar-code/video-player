@@ -694,6 +694,56 @@ def ledger_line(number, lane, title, today=None):
     return '| %s | %s | %s | %s |' % (number, lane, today, clean)
 
 
+def report_ledger_gaps(root):
+    """After the merge, say loudly whether every round that landed has a row.
+
+    Round TBD (w4), from main and w13. The ledger can lose a row in the merge rather than in the round commit: a commit whose
+    copy of the file lacks rows another lane had already added shows +0/-0 against its own parent. So the check reads the
+    merged tip - the merge subjects are the record of what landed - and names the numbers that have no row. It reports and
+    never blocks: a repair is its own signed round, and a landing that has already merged cannot be undone by a refusal.
+    """
+    import datetime
+    import re
+    import subprocess
+
+    ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+    try:
+        subprocess.run(['git', 'fetch', '-q', 'origin'], cwd=root, capture_output=True, timeout=45)
+        shown = subprocess.run(['git', 'show', 'origin/main:' + LEDGER], cwd=root, capture_output=True, text=True, timeout=30)
+        log = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %s', '-n', '600'],
+                             cwd=root, capture_output=True, text=True, timeout=30)
+    except Exception as exc:                                    # a check that cannot run says so, and says nothing else
+        print('ledger: not checked after the merge (%s)' % exc.__class__.__name__)
+        return
+    if shown.returncode != 0 or log.returncode != 0:
+        print('ledger: not checked after the merge (origin/main unreadable)')
+        return
+    body = shown.stdout
+    days = sorted(m.group(1) for m in (re.search(r'\|\s*(\d{4}-\d{2}-\d{2})\s*\|', l) for l in body.splitlines()) if m)
+    have = {l.split('|')[1].strip() for l in body.splitlines()
+            if l.startswith('|') and l.count('|') >= 4 and l.split('|')[1].strip().isdigit()}
+    if not days:
+        print('ledger: not checked after the merge (no dated row to scope by)')
+        return
+    started = days[0]
+    landed = []
+    for line in log.stdout.splitlines():
+        parts = line.split(' ', 1)
+        if len(parts) < 2:
+            continue
+        m = re.search(r'Round (\d{4,6})(?:\s*\([^)]*\))?:', parts[1])
+        if not m or m.group(1) in landed:
+            continue
+        if datetime.datetime.fromtimestamp(int(parts[0]), ist).strftime('%Y-%m-%d') >= started:
+            landed.append(m.group(1))
+    missing = [n for n in landed if n not in have]
+    if missing:
+        print('ledger: %d round(s) landed since %s have NO ROW: %s%s - repair in its own round'
+              % (len(missing), started, ', '.join(missing[:12]), ' ...' if len(missing) > 12 else ''))
+    else:
+        print('ledger: every round that landed since %s has a row (%d checked)' % (started, len(landed)))
+
+
 def merge_ledger_with_tip(root, number, lane, title):
     """Write the ledger as the tip has it plus this round's row, never the worktree copy as it stands.
 
@@ -3627,6 +3677,8 @@ def main():
         # before the watch, and before any verification that needs the network. The base is named with it, because a commit on its
         # own does not say what it was built on, and the command beside it is the proof a lane can run when this line is all it has.
         print(merge_line(args.base, sha, merge['sha'], pr.get('number'), stack_shas))
+        # Round 11321, from main and w13: the merged tip is the only place a row lost in the merge can be seen.
+        report_ledger_gaps(root)
         # Round 11226: the claim this landing took goes with the landing. It is cleared here, before the lock goes back,
         # because a claim that outlives its round is a number no other lane can ever use and nothing later in this call
         # would have noticed.
