@@ -106,3 +106,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10910 | w15 | 2026-12-17 | Round 10910 (w15): typing in the library search froze the page for twenty seconds |
 | 11301 | w3-storage | 2026-12-17 | Round 11301: a refused import write for the ratings, the download history or the practice loops is named (row added late: its landing went through --prep and the commit carried no ledger row) |
 | 11294 | w6 | 2026-12-17 | Round 11294: a photo the browser cannot open says which format to pick |
+| 11311 | w4 | 2026-12-18 | Round 11311 (w4): a prepped round keeps its own ledger row, and the module declares it |
+| 11312 | w4 | 2026-12-17 | Round 11312 (w4): a finish call names a subset of what the gate gated, so a stack can land |
