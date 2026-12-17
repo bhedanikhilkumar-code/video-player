@@ -112,3 +112,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11313 | w4 | 2026-12-17 | Round 11313 (w4): the style-order question is written down as closed |
 | 11314 | w4 | 2026-12-17 | Round 11314 (w4): the ledger dates a round by the IST day, the same boundary the count uses |
 | 8994 | lane4/gate-split-probe | 2026-12-18 | The gate split probe |
+| 11315 | w4 | 2026-12-18 | Round 11315 (w4): a whole landing can be driven without the network, so the landing path has a guard |
