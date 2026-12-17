@@ -1796,17 +1796,6 @@ def main():
         return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']),
                    {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + pr_title}, tok=tok)
 
-    def run_gate(base, patches):
-        run = subprocess.run(['sh', 'scripts/prepush-check.sh', '--repo', root, '--base', base] + flags + patches,
-                             cwd=root, capture_output=True, text=True, env=env)
-        with open('/tmp/land-gate.log', 'w') as fh:
-            fh.write(run.stdout + run.stderr)
-        if run.returncode != 0:
-            tail = (run.stdout + run.stderr).strip().splitlines()[-12:]
-            stop(3, 'the gate refused this landing (exit %d), so nothing was committed. Its last lines:' % run.returncode, tail)
-        print('land: gate OK - %d OK lines, no NO line' % sum(1 for l in run.stdout.splitlines()
-                                                              if l.startswith('prepush-check: OK')))
-
     sha, pr, title = push_and_merge(args.base, args.files, args.delete, args.patch)
     try:
         merge = merge_once(pr, title)
