@@ -1501,3 +1501,25 @@ rather than from memory, and each one driven with a write underneath a standing 
 So the family is five finders over a store and two static searches, and the count is the closure: two of the five were broken
 (lyrics, moments), three were already right (notes, library, recall cards), and both static boxes cannot be wrong about a store
 they do not read.
+
+## Round 10415 - the lyrics box follows another tab, so the next keystroke cannot save an empty box over real lyrics
+
+Found by asking round 10414's question of my own fixes: name every path that writes this store, not just the one I hooked. The
+lyrics store is written by the box, by Clear lyrics, by the LRC import and by another tab, and the finder fix at 10409 hooked
+only the box's own input.
+
+Two defects came out of it. The one this round fixes is the worse one: the storage listener adopts another tab's lyrics into
+memory - its own comment says "a change from another tab is adopted at once" - but the box is never repainted. Measured with a
+video open and an empty box: another tab writes lyrics for that video, the store holds them, and the box stays empty. The next
+keystroke in this tab saves that empty box over them, so the tab that was behind silently wins.
+
+The box now follows the store on a cross-tab change, unless the person is in it - the one case where their own typing is the
+newer truth, and the guard measures both halves: after another tab's write the box shows the words, and with the box focused
+and half-typed, another tab's write leaves the typing alone.
+
+Red first: on the base bundle the guard fails at "this tab box shows them, so the next keystroke cannot save an empty box over
+them", reading an empty string while the store held the other tab's lyrics. The bundle was restored byte-identically.
+
+The second defect is measured and not yet fixed, and it is the same shape one layer out: Clear lyrics empties the box and the
+store without an input event, so the finder from 10409 keeps its "1 of 1 matches" over lyrics that are gone - the fix travelled
+to the box's input and not to the card's other writers. That is the next round.
