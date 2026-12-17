@@ -31,3 +31,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 906 | w4/probe-stack | 2026-12-17 | probe 6 |
 | 11146 | w4 | 2026-12-17 | Round 11146 (w4): the gate records its phases, so a killed call resumes instead of paying again |
 | 11210 | w19 | 2026-12-17 | Round 11210 (w19): the Clear watched undo keeps a row another tab removed |
+| 11214 | w4 | 2026-12-17 | Round 11214 (w4): the allocator claims what it prints, reads the tip, and hands out the next free number |
+| 11215 | w4 | 2026-12-17 | Round 11215 (w4): the ledger row a landing writes is committed with the landing |
+| 8565 | w4/8565-probe-never-lands | 2026-12-17 | A landing killed mid-flight leaves its identifiers |
