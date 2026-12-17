@@ -711,3 +711,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10725 | w12 | 2026-12-18 | Round 10725 (w12): the break reminder waits a full interval after Keep watching |
 | 11016 | round11016-both-channel-undos-ask-the-store | 2026-12-18 | A pin: both channel Undos read the save and gate the sentence |
 | 10726 | w12 | 2026-12-18 | Round 10726 (w12): Keep it paused means the rest waits for you |
+| 11309 | w16 | 2026-12-18 | Round 11309: the two recap cards give the focus back to their own toggle |
