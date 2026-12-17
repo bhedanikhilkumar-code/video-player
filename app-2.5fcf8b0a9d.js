@@ -605,7 +605,12 @@
     // named as one, with a singular sentence of its own because "All 1 downloads failed" is not English. The failed
     // count stays, because that is what the person has to act on.
     statusEl.textContent = failed
-      ? (done ? T("{done} finished, {failed} failed.").replace("{done}", done).replace("{failed}", failed)
+      // Round 10300 (w2): the mixed sentence is a plural in Hindi and Gujarati, so a batch of one finished and one
+      // failed read "1 पूरे हुए, 1 नहीं हुआ." - a plural verb on a count of one. English past participles do not
+      // inflect, which is why the English row never showed it. This pair gets its own sentence in all three
+      // languages, the way Round 9312a gave "All 1 downloads failed." its singular; every other combination keeps
+      // the plural row. Measured on the card in each language before and after.
+      ? (done ? (done === 1 && failed === 1 ? T("1 finished, 1 failed.") : T("{done} finished, {failed} failed.").replace("{done}", done).replace("{failed}", failed))
         : failed === 1 ? T("The download failed.") : T("All {failed} downloads failed.").replace("{failed}", failed))
       // Round 10200 (w2): the failure side has had a singular since Round 9312a - one failed download says "The
       // download failed." rather than "All 1 downloads failed." - and the success side never did, so a single
