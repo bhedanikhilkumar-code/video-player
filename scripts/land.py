@@ -820,11 +820,11 @@ def guard_budget(src, default=30.0):
     """The budget a guard declares for itself, or the default.
 
     Round 8516, from main: a guard that is slow for a real reason says so in itself rather than in a message nobody
-    reads later. round8501 launches a browser, which costs seconds it cannot avoid, so it carries
-
-        // GUARD-BUDGET: 12 s - two browser launches, one clean and one with a thrown error
-
-    and the gate gives it twelve. Everything else gets thirty, which is round 8533's change: the sweep measured the whole
+    reads later. round8501 launches a browser, which costs seconds it cannot avoid, so it carries a declaration of its
+    own and the gate gives it that number - never a constant. Round 8924: this paragraph used to quote that guard's
+    declaration as "12 s" and say "the gate gives it twelve", which stopped being true when the guard was re-measured to
+    20 s; a docstring that names a number is a constant with a comment, and w18 read a stale sweep and reported the guard
+    failing at twelve. The declaration is the only place the number lives. Everything else gets thirty, which is round 8533's change: the sweep measured the whole
     tree and the tail of slow guards tops out around ten seconds, so a five second clock meant every guard in the seven to
     ten second range was skipped at the gate and never ran on a landing at all. Thirty seconds never trips that tail, and
     a guard that does exceed thirty is genuinely broken rather than merely slow.
