@@ -1,0 +1,66 @@
+"""A stand-in GitHub API for guards that drive a whole landing.
+
+Round TBD (worker 4). land.py uses this module instead of its HTTP calls when VP_LAND_API_STUB names it, so a guard can drive
+prep, row, commit, pull request, merge and finish without the repository token. It answers the endpoints a landing uses and
+records every call, so a guard can assert what the landing did rather than what it printed.
+"""
+import json
+import os
+
+CALLS = []
+STATE = {'main': os.environ.get('VP_LAND_API_STUB_MAIN') or 'a' * 40, 'commit': 'd' * 40, 'merge': 'c' * 40, 'pr': 1}
+
+
+def calls_path():
+    return os.environ.get('VP_LAND_API_STUB_LOG') or ''
+
+
+def api(method, path, body=None, tok=None):
+    CALLS.append({'method': method, 'path': path, 'body': body})
+    log = calls_path()
+    if log:
+        with open(log, 'w', encoding='utf-8') as fh:
+            json.dump(CALLS, fh)
+    if '/matching-refs/' in path:
+        return []
+    if path.endswith('/git/ref/heads/main'):
+        return {'object': {'sha': STATE['main']}}
+    if '/git/ref/' in path and method == 'GET':
+        if path.endswith('/heads/main'):
+            return {'object': {'sha': STATE['main']}}
+        # a lock ref nobody holds: the landing has to be able to take it
+        import urllib.error
+        raise urllib.error.HTTPError(path, 404, 'Not Found', {}, None)
+    if path.endswith('/git/refs') and method == 'POST':
+        return {}
+    if path.endswith('/git/commits') and method == 'POST':
+        return {'sha': 'e' * 40}
+    if path.endswith('/git/refs') and method == 'PATCH':
+        return {}
+    if method == 'DELETE':
+        return {}
+    if '/graphql' in path:
+        return {'data': {'createCommitOnBranch': {'commit': {'oid': STATE['commit']}}}}
+    if '/commits/' in path and path.endswith('/check-runs'):
+        return {'check_runs': [{'name': 'Cloudflare Pages', 'status': 'completed', 'conclusion': 'success'}]}
+    if '/commits/' in path and method == 'GET' and path.rsplit('/', 1)[-1] == STATE['merge']:
+        # the merge commit has both parents, so the landing can prove what it did
+        return {'sha': STATE['merge'], 'parents': [{'sha': STATE['main']}, {'sha': STATE['commit']}],
+                'commit': {'tree': {'sha': 'f' * 40}, 'message': 'merge',
+                           'verification': {'verified': True, 'reason': 'valid'}}}
+    if '/commits/' in path and method == 'GET':
+        sha = path.rsplit('/', 1)[-1]
+        tree = 'b' * 40 if sha == STATE['main'] else 'f' * 40   # the round's commit must not have the base's tree
+        return {'sha': sha, 'commit': {'tree': {'sha': tree}, 'message': 'stub',
+                                       'verification': {'verified': True, 'reason': 'valid'}},
+                'tree': {'sha': 'b' * 40}, 'files': []}
+    if path.endswith('/pulls') and method == 'POST':
+        return {'number': STATE['pr'], 'html_url': 'https://example.invalid/pull/1', 'state': 'open'}
+    if '/pulls/' in path and '/merge' in path:
+        return {'merged': True, 'sha': STATE['merge']}
+    if '/pulls/' in path:
+        return {'number': STATE['pr'], 'state': 'open', 'mergeable': True, 'mergeable_state': 'clean',
+                'merged': True, 'merge_commit_sha': STATE['merge'],
+                'head': {'sha': STATE['commit']}, 'base': {'sha': STATE['main']},
+                'html_url': 'https://example.invalid/pull/1'}
+    return {}
