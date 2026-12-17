@@ -19,5 +19,7 @@ assert.ok(/8962/.test(section) && /8970/.test(section),
 assert.ok(/args\.rounds/.test(section), 'rule 40 should say where the stack rounds live');
 assert.ok(/introduced by/.test(section), 'rule 40 should carry the second half about the gate line');
 assert.ok(/fresh clone/.test(section), 'rule 40 should say how to check before reporting a gate line as another lane\'s defect');
+assert.ok(/a restore whose own first line raises is a restore that has never run/.test(section),
+  'rule 40 should carry the sentence that says why: a restore that raises has never run');
 
 console.log('round 8974: the page names rule 40, its worked example, and the gate-line half');

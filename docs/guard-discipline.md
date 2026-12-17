@@ -1376,7 +1376,10 @@ stack's rounds live on `args.rounds` - so every `--stack` landing raised `NameEr
 round 8970 fixed it a round later.
 
 Both rounds were proved against the refusal they were written for, and neither test reached the line that broke the
-path. The rule is not "test the refusal" - 8962 did that - it is: when the change sits on a path, the test runs that
+path. Put the plainest way, from main: a restore whose own first line raises is a restore that has never run - the
+feature meant to make refusals self-cleaning was the thing that broke the path, and four green checks did not notice
+because none of them drove a real stack. So the test is a stack that fails on purpose, with the tree shown clean
+afterwards, not a stack that succeeds. The rule is not "test the refusal" - 8962 did that - it is: when the change sits on a path, the test runs that
 path end to end, with a real invocation of the command a lane types. A test that calls the new function directly
 proves the function; it says nothing about whether the path reaches it.
 
