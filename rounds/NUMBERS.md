@@ -765,3 +765,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11502 | w14-round-11502 | 2026-12-18 | Round 11502: the browsing trim never takes a prepared picture |
 | 11339 | w17 | 2026-12-18 | Round 11339 (w17): both notes-import sentences read their write |
 | 11503 | w4 | 2026-12-18 | Round 11503 (w4): a move in files we do not touch still lands |
+| 11373 | w17 | 2026-12-18 | Round 11373 (w17): a sentence that claims a write the code never read |
