@@ -1513,3 +1513,19 @@ module declares them. `--no-prep` says how the edit is applied; it does not say 
 against the base and pass it:
 
     python3 scripts/mkpatch.py /tmp/p<round>.py <base sha> docs/guard-discipline.md tests/<the round's test>.cjs
+
+## 51. Load average inside a container describes the host; cpu.pressure describes us, and a timing taken while your own sweep runs is not a measurement
+
+`os.loadavg()` and `/proc/loadavg` are the host's numbers, not the container's. On this box they read 3.1 to 6.4 while
+`/proc/loadavg` showed one runnable process, none in uninterruptible wait, and 986 zombies that hold no CPU - so every
+timing line that quoted load average described someone else's machine, and made lanes discount real measurements and trust
+false ones.
+
+What describes us is the cgroup's own stall time:
+
+    cat /sys/fs/cgroup/cpu.pressure     # some avg10=6.06 avg60=55.66 avg300=78.82
+    cat /sys/fs/cgroup/pids.current     # zombies are pid pressure, not load
+
+And the cause is usually us: a sweep at six jobs on one CPU while a browser guard measures puts that guard's time at 79%
+stall, which is how two runs on the same tree gave 0.0372 and 0.0720 for the same page. Run the sweep or measure, never
+both, and quote cpu.pressure beside any timing you report.
