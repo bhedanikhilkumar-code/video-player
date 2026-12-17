@@ -789,3 +789,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11607 | w4 | 2026-12-18 | Round 11607 (w4): both lock branches reach the stale check |
 | 11328 | moments-notes-lyrics | 2026-12-18 | Round 11328: the Shift moments undo restores by name, and says so when it cannot |
 | 10290 | w5 | 2026-12-18 | Round 10290 (w5, finder ranking): the finder keeps the list's order |
+| 11608 | w4 | 2026-12-18 | Round 11608 (w4): a free round never waits for the lock |

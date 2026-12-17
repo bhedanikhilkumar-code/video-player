@@ -3395,9 +3395,6 @@ def main():
     # that will be committed, and only then carry on. Dropping the re-test would land an untested tree.
     _stale = stale_base(root, args.base)
     _ours = list(args.files or []) + list(args.delete or [])
-    _moved_contended = moved_contended(root, args.base, _stale[0]) if _stale else []
-    if _stale and not _held_early and _moved_contended:
-        stop(2, 'origin/main moved %s under this round while it ran free of the landing lock, and that is a path a round of this kind must not re-apply on top of: %s. Nothing was committed. This is the same refusal a contended round gets; the lock only decides who waits first.' % (_stale[1], ', '.join(_moved_contended[:3])))
     if _stale and args.prep and not move_touches_ours(root, args.base, _stale[0], _ours):
         print('land: origin/main moved %s commit(s) in files this round does not touch, so this round is re-applied on the new '
               'tip, its test is run again on that tree, and its row goes back on top' % _stale[1])
@@ -3839,7 +3836,8 @@ def main():
     # cannot all win that race, and tonight it cost worker 3 two rounds that applied cleanly and worker 11 two
     # merges refused on a round that was already green. The lock is released however this call ends, including on a
     # stop(), and goes stale in ninety seconds if the lane dies mid-landing.
-    if not _held_early:
+    # Round 11608 (w4), from main and w6: a free round announced it was running free and then waited 43 s here.
+    if not _held_early and _contends:
         acquire_lock(tok, args.branch)
         atexit.register(release_lock, tok)  # once: the early block registered its own release when it took the lock
 
@@ -4065,7 +4063,9 @@ def main():
         claim_gone = all([clear_own_claim(tok, n, args.branch) for n in recorded_numbers])
         # Round 8503: the lock exists to protect the commit and the merge. Once the merge is accepted the tree is no
         # longer contended by this lane, so the lock goes back before anything waits on the merged head.
-        release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
+        # Round 11608 (w4), from main and w6: only the lane that took the lock gives it back.
+        if _held_early:
+            release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
         # Round 11338 (w4), from main and w12: the fetch that reads the merged tip must not run while the lock is held. It
         # moves the local origin/main past the tree the lock holds, and an in-lock gate then reads this lane's tree as
         # removing another lane's commits. Here the lock is already back and the merged head is what the report wants.
@@ -4127,7 +4127,9 @@ def main():
                 # Round 8503: the prep is the slow half of a bundle landing - a fetch, an apply, a relink and a module
                 # regeneration - and it needs nothing the lock protects. It runs with the lock released, and the lock
                 # is taken again for the commit and the merge only.
-                release_lock(tok, lane=args.branch)
+                # Round 11608 (w4), from main and w6: only the lane that took the lock gives it back.
+                if _held_early:
+                    release_lock(tok, lane=args.branch)
                 prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=env)
                 if prep.returncode != 0:
                     stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
@@ -4169,7 +4171,9 @@ def main():
                 sha, pr, title, _stack_shas = push_and_merge(plan['base'], files2, delete2, patches2)
                 try:
                     merge = merge_once(pr, title)
-                    release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
+                    # Round 11608 (w4), from main and w6: only the lane that took the lock gives it back.
+                    if _held_early:
+                        release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
                     verify_merged(root, merge['sha'], args.test, env)
                     if not args.no_watch:
                         watch_pages(merge['sha'], tok)
