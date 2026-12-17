@@ -3193,3 +3193,22 @@ Measured (390x844, English), one titled row seeded through the backup import:
 
 Both sentences are true for their own chip, and neither refusal moves anything. The guard asserts the absence of the
 other chip's word ("titles") in the length refusal, so the two sentences cannot quietly merge into one.
+
+## Round 10005 (w5): the queue progress bar follows the queue
+
+The queue carries a slim bar above the list with a count ("0 / 3") and a fill that advances as the queue does; its own
+comment says it is hidden while the queue is empty. Three ways that claim can be false, none of them caught by a sort or
+filter test: an empty queue that still shows the bar, a bar claiming progress nobody made, and a denominator that stops
+following the queue.
+
+Measured (390x844, English), seeded through the backup import and then emptied through the rows' own Remove chips:
+
+| state | `#qProg` | `#qProgTxt` | fill |
+| --- | --- | --- | --- |
+| empty | hidden | - | - |
+| three rows, nothing played | shown | "0 / 3" | 0px |
+| one row removed | shown | "0 / 2" | 0px |
+| all rows removed | hidden | - | - |
+
+The interesting one is the last: emptying the queue hides the bar again instead of leaving "0 / 0" on screen, and the
+count at three rows reads "0 / 3" rather than "1 / 3" while nothing is playing. No defect found; the guard pins both.
