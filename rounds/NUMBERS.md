@@ -734,3 +734,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11018 | round11018-both-clear-all-undos-ask-what-they-put-back | 2026-12-18 | A pin: both per-channel clear-all Undos ask what they put back |
 | 11322 | w9 | 2026-12-18 | Round 11322 (playlists lane): the Undo restores in the three-press guard too, and the open question closes |
 | 10285 | w5 | 2026-12-18 | Round 10285 (w5): round 10277's guard says which round it is |
+| 11019 | round11019-every-import-write-reads-the-setter | 2026-12-18 | A pin: every import write reads what the setter said |
