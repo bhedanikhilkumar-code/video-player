@@ -3049,7 +3049,8 @@
     // said the favourite was kept and the next open showed neither.
     if (okFav8267 === false) { lib.favs.length = 0; snapFav8267.forEach(function (x) { lib.favs.push(x); }); renderLib(); }
     if (okFav8267 !== false) { if (i < 0) fetchTitle(id); vpPop(favBtn); if (i < 0 && typeof window.__vpSavePop === "function") window.__vpSavePop("fav", id); }
-    if (okFav8267 !== false) toast(i >= 0 ? T("Removed from favourites") : T("Added to favourites"));
+    // Round 10045 (w16): the favourite confirmation waited behind whatever note the app had raised on its own - a badge unlock, an offer - and measured ten seconds between the key press and the answer, which reads as a dead key. It is an answer to something the person just did, so it raises round 9062's flag and takes the line while a passive note is up; that path sets the showing note aside and puts it back afterwards, so nothing is dropped.
+    if (okFav8267 !== false) { var wasAnswer10045 = window.__vpPickAnswer9062; window.__vpPickAnswer9062 = true; try { toast(i >= 0 ? T("Removed from favourites") : T("Added to favourites")); } finally { window.__vpPickAnswer9062 = wasAnswer10045; } }
     else window.toastFail9064(T("Could not save. Device storage may be full."));
   }
   // Round 94: pin a favourite so it stays at the top of the list, whatever the sort.
