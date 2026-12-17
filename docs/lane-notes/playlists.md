@@ -1199,6 +1199,26 @@ run on its own: with the take-back removed the card listed the pre-move order ov
 
 With this the Undo sweep of the playlist card closes for good: nine on the items, two on the operations that read and
 returned, and these two on the two orders. Thirteen sites, three shapes, one question asked of each.
+## Round 10156 - the popover's row: adding to a playlist that already exists
+
+The add-to-playlist popover has three ways out and two of them were repaired: its create form (round 10079) and the
+row's own remove (round 10002). The path between them - tapping a playlist row to file the playing video into a playlist
+that already exists - only gated its toast. A refused write left the video in the playlist the card draws while the store
+kept it out, and the row's own "n/50" count went up over a store that had not moved. Nothing was said either way.
+
+Now the item comes back out on a refusal, the card repaints, the row's count is repainted with it, and the refusal is named
+in the app's existing words. The popover closes as it does on a successful add, so the surface is the same shape either way
+- what changes is that it is true.
+
+The test drives the real entry point: a video loaded through the app's own link box, the player docked, the add-to-playlist
+chip, and the popover's own row. Refused: the store, the box and the row's count all still read one. With room: the store
+and the box read two.
+
+Red first: on main the box read two rows over a store holding one. Mutation proof: take-back removed, the same assertion
+fails the same way.
+
+The multi branch of the same function (`item.multi`, the picked rows) still has the shape: it pushes what fits, saves, and
+gates only its toast, so a refused write leaves the picked rows in the playlist. It is the next round.
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
