@@ -1,0 +1,38 @@
+/* Round 10493 (w2): the lyrics card's hint, and the reason it could not be changed for months.
+
+   The hint said "Load a video first." for a group that stays disabled until words are typed, so with a file playing from
+   this device it asked for a video that was already on screen. Changing that one string killed the page: three
+   vpWhyCard declarations share the reason key "lyrics-open" - the box and Show on video, Big lyrics, and Auto-scroll -
+   so they share one line, and each card's observer rewrites that line from its own sentence. When the three disagree,
+   every write is a mutation the other two react to, and the tab dies before DOMContentLoaded without a pageerror.
+
+   This guard reads the line in both states and after a language switch, so the sentence is pinned and so is the fact
+   that the page still boots with it. */
+const assert = require('node:assert/strict');
+require('./round538-harness.cjs')(async ({ p, errors }) => {
+  const line = () => p.evaluate(() => { const l = document.getElementById('why-lyrics-open-ctl-lyrics'); return l ? l.textContent.trim() : null; });
+  const SENTENCE = 'Open a video, then type the lyrics.';
+
+  assert.equal(await line(), SENTENCE, 'with nothing loaded the card asks for a video and the words');
+
+  await p.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());
+  await p.waitForFunction(() => window.lpVideo && lpVideo.readyState >= 2, null, { timeout: 60000 });
+  await p.locator('#lpVideo').evaluate((v) => v.pause());
+  await p.waitForTimeout(800);
+  assert.equal(await line(), SENTENCE, 'and with a file playing it does not ask for a video that is already open');
+
+  await p.locator('#langBtn').click();
+  await p.waitForFunction(() => document.documentElement.lang === 'hi' && document.querySelector('#langBtn').getAttribute('aria-busy') === 'false', null, { timeout: 15000 });
+  await p.waitForTimeout(800);
+  const hi = await line();
+  assert.ok(/[\u0900-\u097F]/.test(hi), 'the sentence answers in Hindi: ' + hi);
+
+  await p.locator('#langBtn').click();
+  await p.waitForFunction(() => document.documentElement.lang === 'gu' && document.querySelector('#langBtn').getAttribute('aria-busy') === 'false', null, { timeout: 15000 });
+  await p.waitForTimeout(800);
+  const gu = await line();
+  assert.ok(/[\u0A80-\u0AFF]/.test(gu), 'and in Gujarati: ' + gu);
+
+  assert.deepEqual(errors, []);
+  console.log('PASS the lyrics hint reads "' + SENTENCE + '" in both states, and answers in Hindi and Gujarati');
+});
