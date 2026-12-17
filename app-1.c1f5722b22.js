@@ -6156,10 +6156,47 @@
     var dropped = tail.length - kept.length;
     if (dropped <= 0) { toast(T("Only pinned videos upcoming - pinned rows stay.")); return; }
     if (sa >= base && qAfterNew === sa) qAfterNew = -1;
+    // Round 11212 (worker 19): the Undo wrote the whole queue snapshot back (lib.queue = snap; qPos = sp; qAfter = sa),
+    // so a row another tab queued between the clear and the undo was dropped while the note said "Queue restored" - the
+    // other side of 11210's coin, and the same lost-update family. The chip records the rows it takes with the places
+    // they held, and the undo puts exactly those back into the queue the store has then, so a row queued since stays.
+    var playing11212 = lib.queue[qPos >= 0 ? qPos : -1];
+    var gone11212 = [];
+    tail.forEach(function (x, ti) { if (!x.pin) gone11212.push({ at: base + ti, row: x }); });
     lib.queue = lib.queue.slice(0, base).concat(kept);
     qAfter = qAfterNew;
     var okLib7435_5 = saveLib(); renderLib();
-    if (okLib7435_5 !== false) toastUndo(T("Upcoming queue cleared") + " (" + dropped + ")", function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7435_5 !== false) toastUndo(T("Upcoming queue cleared") + " (" + dropped + ")", function () {
+      var back11212 = vpRemovedUndo11210(gone11212, playing11212, 0);
+      lib.queue = back11212.list;
+      // Round 11212 (worker 19): the rows go back where they held, and the store has to be written in that order rather
+      // than left to the library merge. Measured: the restore built [A, B, C, D] and the merge wrote [A, B, D, C], because
+      // the row another tab queued sits at stored position 1 and every other row takes the lower of its two positions -
+      // so a row that arrived after the clear landed ahead of a row that was there before it. A restore must not reorder
+      // rows the person did not touch, so the queue is written as the restore placed it, with the store's own other keys
+      // kept, and the merge base re-snapshotted to match. The merge still owns every other write; this is the one place
+      // whose intent it cannot express (round 9982 wrote the store directly for the same reason).
+      try {
+        var raw11212 = localStorage.getItem("vp-library.v1");
+        var st11212 = raw11212 ? JSON.parse(raw11212) : null;
+        if (st11212 && typeof st11212 === "object" && !Array.isArray(st11212)) {
+          st11212.queue = back11212.list.slice(0, 50);
+          localStorage.setItem("vp-library.v1", JSON.stringify(st11212));
+        }
+      } catch (eW11212) { try { if (typeof storageWarn === "function") storageWarn(); } catch (e2) {} }
+      if (back11212.pos >= 0) { qPos = back11212.pos; qAfter = -1; }
+      else {
+        // Round 3267's case: the playing row is not in the queue and qAfter remembers the first upcoming row. The row
+        // the snapshot had at that place is the one to point at again, wherever the restore put it.
+        qPos = -1;
+        var rowSa11212 = (sa >= 0 && sa < snap.length) ? snap[sa] : null;
+        qAfter = (rowSa11212 && rowSa11212.id) ? findIn(back11212.list, rowSa11212.id) : -1;
+      }
+      libBase7472 = libSnap7472();
+      saveLib(); renderLib();
+      if (back11212.refused) { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); try { window.toastFail9064(T("The queue is full (50 videos).")); } catch (e11212) {} }
+    }, T("Queue restored"));
+
   });
   // Round 292 fix 4: clearing the queue forgot to clear qAfter, the "removed row took
   // this place" pointer. Remove the video that is playing (qAfter = its old row), clear
