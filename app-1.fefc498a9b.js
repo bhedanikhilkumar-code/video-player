@@ -4908,7 +4908,12 @@
     var n = Object.keys(m).filter(function (k) { var v = Math.round(Number(m[k])); return v >= 1 && v <= 5; }).length;
     if (!n) { showLibErr(T("No ratings to clear.")); return; }
     showLibErr("");
-    try { vpSafeSet475("vp-rate.v1", "{}"); } catch (e) {}
+    // Round 11002 (worker 11): vpSafeSet475 returns false when the device refuses the write and speaks the storage warning
+    // itself, and this chip went on to say "N ratings cleared" over a store that still held every one of them. The count
+    // is claimed only when the write landed - the shape rounds 10020 and 10090 fixed for the channel stores.
+    var cleared11002 = true;
+    try { cleared11002 = vpSafeSet475("vp-rate.v1", "{}"); } catch (e) { cleared11002 = false; }
+    if (cleared11002 === false) return;
     try { window.dispatchEvent(new Event("vp-rate-changed")); } catch (e) {}
     toastUndo(n === 1 ? T("1 rating cleared") : n + " " + T("ratings cleared"), function () {
       try {
@@ -4921,7 +4926,10 @@
         var merged9910 = {};
         Object.keys(snap9910).forEach(function (k9910) { merged9910[k9910] = snap9910[k9910]; });
         Object.keys(now9910).forEach(function (k9910) { merged9910[k9910] = now9910[k9910]; });
-        vpSafeSet475("vp-rate.v1", JSON.stringify(merged9910));
+        // Round 11002 (worker 11): the same question one level down - a refused restore must not let "Ratings restored" be
+        // said over ratings that never came back.
+        var back11002 = vpSafeSet475("vp-rate.v1", JSON.stringify(merged9910));
+        if (back11002 === false) { try { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); } catch (e11002) {} }
       } catch (e) {}
       try { window.dispatchEvent(new Event("vp-rate-changed")); } catch (e) {}
     }, T("Ratings restored"));
