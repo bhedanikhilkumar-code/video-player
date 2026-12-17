@@ -1523,3 +1523,24 @@ them", reading an empty string while the store held the other tab's lyrics. The 
 The second defect is measured and not yet fixed, and it is the same shape one layer out: Clear lyrics empties the box and the
 store without an input event, so the finder from 10409 keeps its "1 of 1 matches" over lyrics that are gone - the fix travelled
 to the box's input and not to the card's other writers. That is the next round.
+
+## Round 10416 - Clear lyrics recounts the finder, so the card stops claiming a match over nothing
+
+Round 10409 made the lyrics finder recount when the box changed, and it hung that recount on the box's input event. The lyrics
+store has four writers, not one. Clear lyrics empties the box and the store and fires no input event, so the finder kept its
+old sentence over lyrics that were gone.
+
+Measured on the tree 10415 landed, with a video open and the lyrics "first line / chorus line": typing `chorus` in the finder
+gives "1 of 1 matches". Pressing Clear lyrics empties the box and `vp-lyrics.v1` no longer holds the line, and the finder still
+reads "1 of 1 matches" - the same shape as round 10414, one layer out: the fix travelled to the box's input and not to the
+card's other writers of the store.
+
+The fix is the one the notes finder has carried since round 224: wrap the save, not the control. `lyricsSave` is wrapped at the
+finder's own block, so every writer recounts - the box, Clear lyrics, the LRC import, and anything added later that saves
+through the same function. The named function is also exposed as `window.__vpLyrFindRecount1009`, so the cross-tab repaint from
+round 10415 can ask for a recount without dispatching a synthetic input event (which would have re-entered the box's own save
+handler and looped).
+
+Red first: on the bundle without this round, the test fails at "the finder stops claiming a match once Clear lyrics has emptied
+them: \"1 of 1 matches\"". With the wrapper it passes, and the other three writers were checked by reading the callers of
+`lyricsSave` rather than by remembering them.
