@@ -733,9 +733,11 @@ carries `REQUIRED_WALL = 120` and prints one line when the call's budget is unde
 after the merge: the branch deletion and the cleanup, because those run last.
 
 **Two things follow from a killed call.** A merged branch left on origin is a real leftover - the merge is in, the branch ref is not,
-and nothing in the round notices - so a resume step that finds the branch named on a merged landing and deletes it is what makes that
-tail recoverable without a person. And before re-running anything, prove the state first: `git cat-file -t <sha>`, then
-`git merge-base --is-ancestor <sha> origin/main`. A killed landing is not an unlanded one.
+and nothing in the round notices. `python3 scripts/resume-tail.py <branch>` finishes that tail, and its rule is the merge rather than
+the name: the branch's head has to be `behind` or `identical` to main in a compare before anything is deleted, `ahead` or `diverged`
+is refused by name and left alone, a branch that is already gone is nothing to do, and a delete that answers 422 is reported as that
+rather than as success. It reads the ref back afterwards, because a delete is not proof. And before re-running anything, prove the
+state first: `git cat-file -t <sha>`, then `git merge-base --is-ancestor <sha> origin/main`. A killed landing is not an unlanded one.
 
 **The module must be handed to land.py.** `--patch` is what carries it. A module regenerated after a base move but never passed reads
 as no declaration at all, and the refusal is the base-hash one - which looks like a bad patch rather than a missing argument.
