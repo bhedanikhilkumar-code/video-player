@@ -3332,6 +3332,12 @@ def main():
     # one statement before this line assigned it, so every landing since died with UnboundLocalError before the gate -
     # sixteen lanes blocked by a check whose own test called the function directly and never ran this ordering.
     root = os.path.abspath(args.repo_dir)
+    # Round 11607 (w4), from main, w6, w5 and w11: 11603 made the lock conditional and left this flag initialised inside
+    # the block it made conditional. The stale check reads it, and because `if _stale and not _held_early and ...`
+    # short-circuits, only a free-running round with a base that had moved reached it - nine clean landings and a tenth
+    # that died. Initialised here, where every path below can see it.
+    _held_early = False
+    _contends = False
 
     # Round 8908: the round number is read here as well as inside the lock. A number already on main is worth knowing
     # before the gate rather than after it, and this line is a warning only - the refusal that counts is still the one
