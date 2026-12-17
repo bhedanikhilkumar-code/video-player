@@ -900,3 +900,36 @@ back and it goes red.
 That is the same move as a mutation, applied to a test case instead of to the code: before believing a case guards anything, make the
 old behaviour true again and watch it fail. A case that cannot distinguish the two readings is documentation of an intention, not a
 guard.
+
+## A rect against a container edge is not a painted ring
+
+The focus census began by comparing rectangles: does this control's box, plus its outline width and offset, fit inside its
+overflow-hidden container? It flagged 324 controls across five sections. Two screenshots - `libSearch` at an outline offset of 1 px and
+`lpPlayPauseBtn` at -3 px - showed **complete rings on all four sides of both**. The geometry was answering a different question from
+the one a person asks, and the layout it measured (three sections expanded at once) was not the layout those controls render in.
+
+Then the census asked the pixel question and got a second wrong answer: does this line of pixels equal the ring colour
+`rgb(58,138,119)`? On `libSearch`'s left edge it said no. The 10x zoom showed the ring was there - the pixel is the blended
+`rgb(82,189,165)`, 51 away in green, just outside the tolerance. **A colour-equality test is a test of the tolerance.**
+
+## A pixel that differs from the surface is not automatically the ring
+
+The next version compared each edge against the surface behind it, and reported all four edges on every control. It was counting the
+control's own border: with the focus ring removed, the vertical edges still reported a line 8 px in. So the sampler needs a per-control
+**baseline** - the same control with the ring removed - and an edge is a ring only where the focused capture and the baseline disagree.
+
+## Two mechanisms draw rings here, and removing one is not a baseline
+
+Every control sampled carries **both** an outline and a box-shadow on focus. Which edge comes from which is not uniform: on
+`libSearch` the top and bottom edges came from the shadow (removing the outline changed nothing at all), on `lpPlayPauseBtn` the top and
+left came from the outline, on `libExport` the left and right did. If a theme change ever removes one mechanism, the other will still
+show on some edges and hide the loss.
+
+**And the removal has to be `!important`.** The app's ring rules are declared with it (index.html:254 and :269 do), so an inline
+`style.outline = 'none'` loses to the stylesheet and the "baseline" captures the ring it was meant to remove. The first baseline did
+exactly that and the sampler reported no ring at all on a control that had one.
+
+Three failures of the instrument in one night - a rectangle, a colour, and a baseline that was not a baseline - and **zero confirmed
+defects** so far: 22 controls reached by real Tab presses all carry a solid 3 px teal outline, and the five sampled at the pixel level
+show two or three ring edges each once the baseline is taken properly. The census may turn out to be the defect, and that is a result
+worth having: a measured "fine" is worth more than an unmeasured suspicion.
