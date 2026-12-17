@@ -1612,6 +1612,19 @@ def skipped_sentence(rel, took):
             'having run it' % (rel, took))
 
 
+def budget_failure_sentence(rel, budget):
+    """What a landing says about a guard that cannot finish inside the budget it declares for itself.
+
+    Round 10809 (w17), from main: round9692 declared 20 s and took 5.9 s alone but over 20 s beside five other guards on
+    one CPU, so the gate killed it and recorded it as skipped - on every landing that sampled it. A skip is not a verdict:
+    the landing passed, the guard never ran, and nothing in the record said the check was gone. A guard that runs over its
+    own budget even when it is run alone is now a failure, and this is the sentence that says which kind.
+    """
+    return ('land: BUDGET FAILURE %s - it did not finish inside the %.1f s budget it declares for itself, even run alone, '
+            'so this landing would have sampled a hole. Nothing was committed. Make the guard measure less, or raise its '
+            'GUARD-BUDGET line to a number it actually finishes inside, before landing again' % (rel, budget))
+
+
 def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, report=None):
     """The node guards that name a file this landing touches, run inside a time budget.
 
@@ -1631,6 +1644,7 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
     """
     touched = {os.path.basename(f) for f in files if f.endswith(GUARDED_EXTENSIONS)}
     ran, skipped, failed = [], [], []
+    over = []                                   # round 10809: guards that could not finish inside their own budget
     candidates = []
     for path in sorted(glob.glob(os.path.join(root, 'tests', '*.test.cjs'))):
         rel = os.path.relpath(path, root)
@@ -1659,18 +1673,33 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
                         ran.append(rel)
                         continue
             except subprocess.TimeoutExpired:
-                skipped.append((rel, round(budget, 1)))
+                # Round 10809: the same one-alone retry a red gets. A guard killed beside five others may be the machine;
+                # a guard killed alone cannot fit the budget it declares, and that is a hole the landing has been sampling.
+                try:
+                    runner(path)
+                except subprocess.TimeoutExpired:
+                    failed.append(rel)
+                    over.append((rel, round(budget, 1)))
+                    continue
+                flaky.append((rel, round(budget, 1)))
+                ran.append(rel)
                 continue
             (ran if run.returncode == 0 else failed).append(rel)
         if report is not None:
             report['flaky'] = [rel for rel, _ in flaky]
+            report['over_budget'] = over
         return ran, skipped, failed
 
     def one(item):
         path, rel, src = item
         code, took = run_guard(path, root, guard_budget(src, budget), env)
         if code is None:
-            return 'skipped', rel, took
+            # Round 10809: killed at its own budget is a hole, not a pass. It gets the retry a red gets, alone; if it still
+            # cannot finish, the landing fails as a budget failure instead of recording a skip nobody reads.
+            code2, took2 = run_guard(path, root, guard_budget(src, budget), env)
+            if code2 is None:
+                return 'overbudget', rel, round(took + took2, 1)
+            return 'flaky', rel, round(took + took2, 1)
         if code != 0:
             # Round 8961, from main through the 8959 landing: a guard that fails in the parallel run is re-run alone once
             # before it is called red. 8959 reported tests/round9692 as already red on the base; it passes alone in 3.4 s and
@@ -1688,6 +1717,9 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
         for kind, rel, took in pool.map(one, candidates):
             if kind == 'skipped':
                 skipped.append((rel, took))
+            elif kind == 'overbudget':
+                failed.append(rel)
+                over.append((rel, took))
             elif kind == 'flaky':
                 flaky.append((rel, took))
                 ran.append(rel)
@@ -1695,6 +1727,7 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
                 {'ran': ran, 'failed': failed}[kind].append(rel)
     if report is not None:
         report['flaky'] = [rel for rel, _ in flaky]
+        report['over_budget'] = over
     return ran, skipped, failed
 
 
@@ -3406,6 +3439,15 @@ def main():
             # Round 8533: a skip is a hole, and a hole has to be visible - the name and the time it ran, so a lane sees
             # exactly which check did not run on its own landing rather than a count it has to go and look up.
             print(skipped_sentence(rel, took))
+        over = sample.get('over_budget') or []
+        for rel, took in over:
+            print(budget_failure_sentence(rel, took))
+        if over:
+            # Round 10809: this blocks. A guard that cannot finish inside its own budget, even alone, did not run on this
+            # landing and will not run on the next one either - the landing has been sampling a hole and calling it green.
+            stop(5, 'a guard that names a touched file could not finish inside the budget it declares for itself, so this '
+                    'landing would have sampled a hole rather than a check: %s. Nothing was committed.'
+                 % ', '.join(rel for rel, _ in over[:4]))
         # Round 8512: a guard this landing EDITS has to pass - that is the case the check exists for, and it blocks.
         # A guard that merely NAMES a touched file and was already red on the base is a different thing: it is rot
         # somewhere else, and blocking every landing in the tree on it is how a good check gets switched off. Those are
