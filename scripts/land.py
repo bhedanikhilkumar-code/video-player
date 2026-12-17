@@ -224,6 +224,10 @@ LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', str(LOCK_STALE_AFTER)))  # 
 # own budget is the real limit; this number is only a ceiling for a caller that gives itself a long wall.
 LOCK_WAIT = int(os.environ.get('VP_LOCK_WAIT', '600'))       # the ceiling on a wait; the call's budget is the real limit
 LOCK_POLL = float(os.environ.get('VP_LOCK_POLL', '3'))       # sleep between polls of a held lock
+# Round 8599, from main: sixteen lanes landing at once all reach for the same ref in the same second, and every poll after a refusal
+# happens in lockstep too, so the queue keeps colliding with itself. A lane-derived offset desynchronises them: the same lane always
+# waits the same amount, so the ordering is stable and reproducible, but no two lanes share a moment.
+LOCK_STAGGER = float(os.environ.get('VP_LOCK_STAGGER', '6'))  # the spread of the lane-derived offset, in seconds
 CALL_BUDGET = int(os.environ.get('VP_CALL_BUDGET', '105'))   # the wall a lane's shell allows, less a small margin
 LOCK_RESERVE = int(os.environ.get('VP_LOCK_RESERVE', '25'))  # what the commit and the merge need once the lock is ours
 MIN_WAIT = int(os.environ.get('VP_MIN_WAIT', '20'))          # Round 8583: what the wait keeps when someone else holds the lock
@@ -308,6 +312,20 @@ def wall_needed(gate_seconds, lock_held, reserve=None, margin=5):
     """
     reserve = LOCK_RESERVE if reserve is None else reserve
     return int(round(gate_seconds)) + (MIN_WAIT if lock_held else 0) + int(reserve) + int(margin)
+
+
+def lane_offset(lane, spread=None):
+    """A stable, lane-derived offset in [0, spread), so sixteen lanes do not reach for the lock in the same second.
+
+    Round 8599. Deterministic on the lane name rather than random: the same lane always waits the same amount, so a retry does not
+    re-roll its place in the queue, and two lanes cannot draw the same number unless their names hash that way. The spread is a
+    ceiling, not a delay every lane pays - a lane whose offset is 0.2 s is not held up by it.
+    """
+    spread = LOCK_STAGGER if spread is None else spread
+    if spread <= 0:
+        return 0.0
+    digest = hashlib.sha256((lane or 'a lane that did not name itself').encode('utf8')).hexdigest()
+    return (int(digest[:8], 16) % 1000) / 1000.0 * spread
 
 
 def lock_wait_budget(elapsed, wait=None, budget=None, reserve=None):
@@ -544,7 +562,14 @@ def acquire_lock(tok, lane):
                 stop(5, lock_sentence(holder, age, waited=now - wait_started if wait_started is not None else 0))
             if wait_started is None:
                 wait_started = now
-            time.sleep(max(0.5, min(LOCK_POLL, wait_deadline - now)))
+                # Round 8599: the first sleep after a refusal carries this lane's own offset, so the lanes refused together do not all
+                # come back in the same second and refuse each other again.
+                offset = lane_offset(lane)
+                if offset:
+                    print('land: waiting this lane\'s offset of %.1f s before the next attempt, so the lanes refused together do not '
+                          'all return at once' % offset)
+                    time.sleep(min(offset, max(0.0, wait_deadline - now)))
+            time.sleep(max(0.5, min(LOCK_POLL, wait_deadline - time.monotonic())))
 
 
 def release_lock(tok, landed=None):
