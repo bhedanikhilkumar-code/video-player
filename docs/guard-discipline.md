@@ -1335,3 +1335,10 @@ full clone.
 
 The related trap is the one that made this visible: a lane's own round count and the repo's commit count are different claims, and
 the commit count moves with the clone's depth while the lane count does not move at all.
+
+## `sweep-guards.py --only` takes a substring, not a file list
+
+`--only` filters guard paths by substring. A lane that passes a list of file names gets a **narrower selection than it asked for** -
+the guards whose paths do not contain any of those substrings are silently left out - so a sweep run that way is not the sweep the
+lane described. Say which selection was used when the numbers are reported, and use the substring form deliberately: one substring
+that matches the set you mean, checked by the count it selects, rather than several that look like a list.
