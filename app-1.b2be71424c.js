@@ -15138,7 +15138,11 @@
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = Math.max(0, sa - goneBeforeAfter);
     qPicked = []; resetShuffle(); var okLib7437_9 = saveLib(); renderLib();
-    if (okLib7437_9 !== false) toastUndo(T("Kept only the picked videos"), function () { lib.queue = snapQ; qPos = snapP; qAfter = sa; qPicked = snapSel; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7437_9 !== false) toastUndo(T("Kept only the picked videos"), function () {
+      // Round 11333 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the clean
+      // and the undo was dropped. This site is a removal, so it needs the snapshot's rows back AND the row queued
+      // since; vpOrderedUndoQueueKept11333 does both.
+      vpOrderedUndoQueueKept11333(snapQ, snapP, sa); qPicked = snapSel; saveLib(); renderLib(); }, T("Queue restored"));
   });
   function updateQProg() {
     if (!qProg) return;
@@ -23593,6 +23597,39 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // order, and a row another tab removed stays removed because it is no longer there. The two pointers follow their rows
   // by id, so an undo that moved the playing row still lands on it. Sort by length shares this undo body and is left as
   // it was on purpose: it cannot be driven without learned lengths, so it has no guard of its own yet.
+  // Round 11333 (worker 19): a removal undo has to bring back the rows the clean took AND keep a row another tab
+  // queued since. vpOrderedUndoQueue11228 can only reorder the queue as it is now, so a row that left never returns;
+  // this restores the snapshot and re-inserts each row queued since right after the nearest live row above it.
+  function vpOrderedUndoQueueKept11333(snapshot, sp, sa) {
+    var live = vpLibList9912("queue");
+    if (!live) live = lib.queue.slice();
+    var inSnap = {}, have = {}, out = [];
+    (snapshot || []).forEach(function (x) { if (x && x.id) inSnap[x.id] = 1; });
+    (snapshot || []).forEach(function (x) {
+      if (!x || !x.id || have[x.id]) return;
+      var hit = null;
+      live.forEach(function (y) { if (!hit && y && y.id === x.id) hit = y; });
+      out.push(hit || x); have[x.id] = 1;
+    });
+    var inLive = {};
+    live.forEach(function (x) { if (x && x.id) inLive[x.id] = 1; });
+    live.forEach(function (x, i) {
+      if (!x || !x.id || inSnap[x.id] || have[x.id]) return;
+      var at = 0;
+      for (var j = i - 1; j >= 0; j--) {
+        var p = -1;
+        if (live[j] && live[j].id) for (var k = 0; k < out.length; k++) if (out[k].id === live[j].id) { p = k; break; }
+        if (p >= 0) { at = p + 1; break; }
+      }
+      // skip the rows the clean took that sat after that anchor: in the queue as it was when this row was queued,
+      // they were not there, so the row queued since stays behind them (round 11245's order).
+      while (at < out.length && !inLive[out[at].id]) at++;
+      out.splice(at, 0, x); have[x.id] = 1;
+    });
+    lib.queue = out;
+    qPos = (sp >= 0 && snapshot && snapshot[sp] && snapshot[sp].id) ? findIn(out, snapshot[sp].id) : sp;
+    qAfter = (sa >= 0 && snapshot && snapshot[sa] && snapshot[sa].id) ? findIn(out, snapshot[sa].id) : sa;
+  }
   function vpOrderedUndoQueue11228(snapshot, sp, sa) {
     var cur = vpLibList9912("queue");
     if (!cur) cur = lib.queue.slice();
