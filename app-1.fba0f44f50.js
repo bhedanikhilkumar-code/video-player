@@ -38839,6 +38839,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "📺 Channel captions": ["📺 चैनल कैप्शन", "📺 ચેનલ કૅપ્શન"],
     "Channel captions": ["चैनल कैप्शन", "ચેનલ કૅપ્શન"],
     "on": ["चालू", "ચાલુ"],
+    // Round 10098 (worker 11): the chip has two off states - this channel remembered as off, and nothing remembered
+    // at all - and both read "off" in English apart from the capital and the same word in Hindi and Gujarati. The
+    // remembered state gets its own row, in the phrase the chips already use for a channel, so the distinction is
+    // carried by words in all three languages.
+    "Off for this channel": ["इस चैनल के लिए बंद", "આ ચેનલ માટે બંધ"],
     "Captions {s} remembered for {c}.": ["{c} के लिए कैप्शन {s} याद रखे गए.", "{c} માટે કૅપ્શન {s} યાદ રાખ્યા."],
     "Channel captions forgotten for {c}.": ["{c} के चैनल कैप्शन भुला दिए गए.", "{c} ના ચેનલ કૅપ્શન ભૂલાઈ ગયા."],
     "Captions {s} for {c}.": ["{c} के लिए कैप्शन {s}.", "{c} માટે કૅપ્શન {s}."],
@@ -38880,7 +38885,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function chCcRender() {
     if (!chCcBtn) return;
     var n = chCcCurName(), k = n ? chCcFind(n) : null;
-    chCcBtn.textContent = T("📺 Channel captions") + ": " + (k ? (chCc[k] ? T("on") : T("Off")) : T("off"));
+    chCcBtn.textContent = T("📺 Channel captions") + ": " + (k ? (chCc[k] ? T("on") : T("Off for this channel")) : T("off"));
     chCcBtn.setAttribute("aria-pressed", String(!!k));
     chCcBtn.classList.toggle("active", !!k);
     chCcBtn.setAttribute("aria-label", T("Channel captions") + " - " + T("Remember the CC on/off for this channel and it applies by itself when one of its videos plays. A choice saved for the video itself wins."));
