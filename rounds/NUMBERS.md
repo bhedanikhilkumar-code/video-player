@@ -731,3 +731,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11340 | w4 | 2026-12-18 | Round 11340 (w4): the wall estimate counts only what the round pays |
 | 10729 | w12 | 2026-12-18 | Round 10729 (w12): the fade reaches the file a person watches |
 | 9886 | 13 | 2026-12-18 | Round 9886 (lane 13): the song surface bar tells a screen reader its value |
+| 11018 | round11018-both-clear-all-undos-ask-what-they-put-back | 2026-12-18 | A pin: both per-channel clear-all Undos ask what they put back |
