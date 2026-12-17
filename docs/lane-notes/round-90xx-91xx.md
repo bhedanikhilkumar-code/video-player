@@ -3806,3 +3806,22 @@ shows exactly one non-stub sentence, and that the two empty shelves stay hidden 
 rather than passing as "nothing to see".
 
 The guard is `tests/round@N@-every-empty-list-says-why.browser.cjs`.
+
+## Round 10287 (w5, filter chips): the queue's own filter says what it left
+
+The queue has a Filter box of its own above the list, with a line beside it. Measured (390x844, English, two queue rows, the
+library panel opened with `window.vpExpandSection` because it is collapsed at boot and this harness has no network):
+
+| the box holds | rows on screen | the line |
+| --- | --- | --- |
+| nothing | 2, in order | empty |
+| "apple" | 1, and it is the Apple row | "1 of 2 shown" |
+| "zzz" | 0 | "No queue rows match." |
+| cleared | 2, back in order | empty again |
+
+The queue's total line keeps saying "2 videos in queue" while one row is shown, which is right rather than wrong: it names
+the queue, and the line beside the filter says "1 of 2 shown", so the two together describe both the queue and the view.
+
+No defect found. The guard is `tests/round@N@-the-queue-filter-says-what-it-left.browser.cjs`: it asserts which row survives,
+the words of the line in all three states, and that clearing the box brings the rows back in their own order - a filter that
+hid everything and said nothing would fail it.
