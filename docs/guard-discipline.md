@@ -875,9 +875,28 @@ So the rule: **a tool that deletes or refuses needs one real object at least onc
 prove the wiring; only a real object proves the understanding. A throwaway branch costs a minute and risks nothing - create it, run
 the tool against it, check what it did, delete it by hand, read the ref back as gone.
 
+All three states of that decision have now met one, on the same night: a **merged** branch was deleted and read back as gone, a branch
+with **no shared history** was refused by name (after the 404 above), and a **diverged** branch - a common ancestor plus its own commit -
+was refused by name and left on origin. The three together are what makes the rule a rule rather than a story about one bug.
+
 Two shapes worth naming because they hide best:
 
 - **direction** - an API that compares two things has a base and a head, and getting them the wrong way round produces a plausible
   status that means the opposite of what the code assumes;
 - **the case that has no status at all** - a 404, an empty list, a missing field. Code written against the happy shape treats these as
   "not a match" or crashes; both are wrong when the honest answer is "this object carries work I must not touch".
+
+## A test case that passes under both readings proves nothing
+
+The round-number preflight refuses a landing whose number is already on origin/main. It first searched the whole message, so a round
+whose **body** named an earlier round - which is how a lane explains what it is repairing - was refused for reusing a number it was not
+using. It now reads the first line only: the number a landing is refused for has to be the number it is taking.
+
+The test case for that fix is worth more than the fix. My first version put the taken number in the subject *and* the body, so the case
+passed whether the code read the subject or the whole message - a green assertion that could not fail. The case that discriminates has
+**no** number above the mention: a subject with no round number at all, and a body naming a taken one. Put the whole-message search
+back and it goes red.
+
+That is the same move as a mutation, applied to a test case instead of to the code: before believing a case guards anything, make the
+old behaviour true again and watch it fail. A case that cannot distinguish the two readings is documentation of an intention, not a
+guard.
