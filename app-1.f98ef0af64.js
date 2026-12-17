@@ -3598,7 +3598,7 @@
       });
       if (!pool.length) { showLibErr(T("Nothing unwatched saved to shuffle.")); return; }
       var snapA475 = lib.queue.slice(), spA475 = qPos, saA475 = qAfter;
-      lib.queue = plShuffled(pool).slice(0, 50);
+      queueShuffleFill10144(pool);
       qPos = -1; resetShuffle(); var okLib7434_8 = saveLib(); renderLib(); showLibErr("");
       if (okLib7434_8 !== false) toastUndo(T("Playing everything saved in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapA475; qPos = spA475; qAfter = saA475; saveLib(); renderLib(); }, T("Queue restored"));
       playQueueAt(0);
@@ -4918,7 +4918,7 @@
     if (!pool.length) { showLibErr(T("Nothing active in Watch later to shuffle.")); return; }
     // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
-    lib.queue = plShuffled(pool).slice(0, 50);
+    queueShuffleFill10144(pool);
     qPos = -1; resetShuffle(); var okLib7436_11 = saveLib(); renderLib(); showLibErr("");
     if (okLib7436_11 !== false) toastUndo(T("Playing Watch later in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
     playQueueAt(0);
@@ -4947,7 +4947,7 @@
     if (!pool.length) { showLibErr(T("No favourites to shuffle.")); return; }
     // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
-    lib.queue = plShuffled(pool).slice(0, 50);
+    queueShuffleFill10144(pool);
     qPos = -1; resetShuffle(); var okLib7436_12 = saveLib(); renderLib(); showLibErr("");
     if (okLib7436_12 !== false) toastUndo(T("Playing favourites in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
     playQueueAt(0);
@@ -17314,6 +17314,16 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   // lib.queue.length. The store keeps 50 (saveLib slices the queue on the way out) and the load path names anything over 50 it
   // has to drop, but five of the six shuffles queued the whole pool - with 60 saved rows the sentence claimed 60 were playing
   // over a store that wrote 50. The "everything saved" shuffle already capped; the other five do the same now.
+  // Round 10144 (worker 11): a shuffle that fills the queue from a card cut silently at 50 - round 10141 made the count in its
+  // sentence true, and the rows that did not fit still went unmentioned, while every queue-add path in the app carries the row
+  // "{n} not added: the queue is full at 50 videos." One helper, one sentence, the same words the add paths use.
+  function queueShuffleFill10144(pool) {
+    var shuffled10144 = plShuffled(pool);
+    var dropped10144 = Math.max(0, shuffled10144.length - 50);
+    lib.queue = shuffled10144.slice(0, 50);
+    if (dropped10144) { try { toastFail9064(T("{n} not added: the queue is full at 50 videos.").replace("{n}", dropped10144)); } catch (e10144) {} }
+    return dropped10144;
+  }
   function plShuffled(items) {
     // Round 7385 fix: every row was rebuilt as {id, title}, so a pinned saved video lost its pin and note on the way
     // into the shuffled queue - and the queue's clean-up chips could then drop it. The fields travel now.
@@ -25275,7 +25285,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     if (!pool.length) { window.toastFail9064(T("No continue watching videos to shuffle.")); return; }
     // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
-    lib.queue = plShuffled(pool).slice(0, 50);
+    queueShuffleFill10144(pool);
     qPos = -1; resetShuffle(); var okLib7437_12 = saveLib(); renderLib();
     if (okLib7437_12 !== false) toastUndo(T("Playing Continue watching in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
     playQueueAt(0);
@@ -25367,7 +25377,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     if (!pool.length) { toast(histEmptyMsg5607()); return; }
     // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
-    lib.queue = plShuffled(pool).slice(0, 50);
+    queueShuffleFill10144(pool);
     qPos = -1; resetShuffle(); var okLib7440_8 = saveLib(); renderLib();
     if (okLib7440_8 !== false) toastUndo(T("Playing history in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
     playQueueAt(0);
@@ -34097,7 +34107,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         if (!pool.length) { showLibErr(T("No unwatched videos to shuffle.")); return; }
         // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
         var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
-        lib.queue = plShuffled(pool).slice(0, 50);
+        queueShuffleFill10144(pool);
         qPos = -1; resetShuffle(); var okLib7440_12 = saveLib(); renderLib(); showLibErr("");
         if (okLib7440_12 !== false) toastUndo(T("Playing unwatched in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
         playQueueAt(0);
