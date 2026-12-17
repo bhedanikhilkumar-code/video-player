@@ -743,3 +743,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10287 | w5, filter chips | 2026-12-18 | Round 10287 (w5, filter chips): the queue's own filter says what it left |
 | 11342 | w4 | 2026-12-18 | Round 11342 (w4): every favourite match is reachable, a step at a time |
 | 10732 | w12 | 2026-12-18 | Round 10732 (w12): a paused video is not active watching |
+| 11343 | w4 | 2026-12-18 | Round 11343 (w4): the Pages poll backs off and the lock beats less often |

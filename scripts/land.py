@@ -258,8 +258,8 @@ LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF  # the sa
 # lock, the in-lock gate from 8578, the round's own tests - so any constant picked for it goes wrong the next time the path grows.
 # Instead the holder re-points the lock ref at a fresh commit every LOCK_BEAT seconds while it works, and staleness stops meaning
 # "held too long" and starts meaning "no heartbeat": a dead holder is detectable in half a minute instead of at a guessed age.
-LOCK_STALE_AFTER = int(os.environ.get('VP_LOCK_STALE_AFTER', '30'))   # no heartbeat for this long and the holder is dead
-LOCK_BEAT = float(os.environ.get('VP_LOCK_BEAT', '10'))              # how often a holder re-points the ref while it works
+LOCK_STALE_AFTER = int(os.environ.get('VP_LOCK_STALE_AFTER', '60'))   # no heartbeat for this long and the holder is dead
+LOCK_BEAT = float(os.environ.get('VP_LOCK_BEAT', '20'))              # how often a holder re-points the ref while it works
 LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', str(LOCK_STALE_AFTER)))  # the name the rest of the file and lanes use
 
 # Round 8546, from main: the lock waits instead of aborting. A lane that aborts and re-invokes pays a whole round trip, a
@@ -1469,6 +1469,27 @@ def merge_line(base, sha, merge_sha, pr_number, stack_shas):
             % (pr_number, base, sha, merge_sha, proof, pr_number))
 
 
+PAGES_POLL_FIRST = float(os.environ.get('VP_PAGES_POLL_FIRST', '6'))    # the first wait between reads of the Pages check
+PAGES_POLL_CEILING = float(os.environ.get('VP_PAGES_POLL_CEILING', '30'))  # the longest wait, so a slow check still settles
+
+
+def pages_poll_delays(limit=150, first=PAGES_POLL_FIRST, ceiling=PAGES_POLL_CEILING):
+    """How long to wait between reads of the Pages check, until the window runs out.
+
+    Round 11343 (w4), from main and the fleet's secondary rate limit: the poll asked every 6 s for up to 150 s, so one
+    landing could spend 25 REST calls watching a check that had not finished. A 6, 12, 24, 30 s ladder covers the same
+    window in about six calls and learns nothing less - the check settles when it settles, and asking again while it is
+    still running tells nobody anything new.
+    """
+    waits, spent, wait = [], 0.0, float(first)
+    while spent < limit:
+        step = min(wait, limit - spent)
+        waits.append(step)
+        spent += step
+        wait = min(float(ceiling), wait * 2)
+    return waits
+
+
 def watch_pages(merge_sha, tok, limit=150):
     """Watch the Pages check on a merged head, OUTSIDE the landing lock.
 
@@ -1478,8 +1499,10 @@ def watch_pages(merge_sha, tok, limit=150):
     That lane owns the result: a red Pages means it reverts its own merge with `git revert -m 1` and says so, before it
     starts anything else.
     """
+    # Round 11343 (w4): one REST call per wait, and the waits grow, so watching costs about six calls instead of
+    # twenty-five. The verdict is the same, and the lane still owns a red Pages the moment it is known.
     t0 = time.time()
-    while time.time() - t0 < limit:
+    for wait in pages_poll_delays(limit):
         try:
             runs = api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, merge_sha), tok=tok).get('check_runs', [])
         except Exception as e:
@@ -1493,7 +1516,7 @@ def watch_pages(merge_sha, tok, limit=150):
             else:
                 print('land: the Pages check on %s is %s' % (merge_sha[:8], ', '.join(states)))
             return settled and not red
-        time.sleep(6)
+        time.sleep(wait)
     print('land: the Pages check on %s had not settled when this call stopped watching (%d s); the lane that merged '
           'owns the result.' % (merge_sha[:8], limit))
     return None
