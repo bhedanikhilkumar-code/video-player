@@ -4747,6 +4747,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var T = window.T || function (x) { return x; };
   if (!vid || !btn) return;
   if (!document.pictureInPictureEnabled || vid.disablePictureInPicture) return;
+  // Round 9881 (lane 13): the chip had no words for "this needs a local file", so a link got the file sentence.
+  if (window.vpTrAdd) window.vpTrAdd({ "PiP is for local files": ["PiP \u0938\u093f\u0930\u094d\u092b\u093c \u0932\u094b\u0915\u0932 \u092b\u093c\u093e\u0907\u0932 \u0915\u0947 \u0932\u093f\u090f", "PiP \u0aab\u0a95\u0acd\u0aa4 \u0ab2\u0acb\u0a95\u0ab2 \u0aab\u0abe\u0a87\u0ab2 \u0aae\u0abe\u0a9f\u0ac7"] });
   // Round 9805 (lane 13): a file with no picture has nothing to float. requestPictureInPicture rejects for a media
   // element with no video track, so with a music file open the chip was offered, a press was accepted, and the answer
   // was "PiP not available" - a sentence that blames the browser for a limit of the file. The chip now appears when
@@ -4758,7 +4760,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   syncPip9805();
   btn.addEventListener("click", function () {
     if (document.pictureInPictureElement) { document.exitPictureInPicture().catch(function () {}); return; }
-    if (!vid.currentSrc || vid.readyState === 0) { btn.textContent = T("Play a file first"); setTimeout(function () { btn.textContent = "PiP"; }, 2000); return; }
+    if (!vid.currentSrc || vid.readyState === 0) {
+      // Round 9881 (lane 13): "Play a file first" is false while a YouTube link is playing - the card names the
+      // video and says it is playing, and the press still asked the person to play one. This page cannot float a
+      // link (the frame belongs to YouTube), so the answer names what PiP needs instead of denying the video.
+      var linkOn9881 = !!document.querySelector("#frameBox iframe");
+      btn.textContent = T(linkOn9881 ? "PiP is for local files" : "Play a file first");
+      setTimeout(function () { btn.textContent = "PiP"; }, 2000); return;
+    }
     vid.requestPictureInPicture().catch(function () {
       btn.textContent = T("PiP not available"); setTimeout(function () { btn.textContent = "PiP"; }, 2000);
     });
