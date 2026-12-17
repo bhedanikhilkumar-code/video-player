@@ -74,3 +74,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11236 | w4 | 2026-12-17 | Round 11236 (w4): a resumed landing clears its claim, on both routes a resume can take |
 | 11249 | w4 | 2026-12-17 | Round 11249 (w4): seven rules for the guard page, from tonight's reds across five lanes |
 | 11263 | w4 | 2026-12-17 | Round 11263 (w4): the seven foldable sections carry their wrapper in the markup, so nothing moves when the app starts |
+| 11264 | w9 | 2026-12-17 | Round 11264 (playlists lane): Merge into, Split and Keep first answer once, and two stale entries go |

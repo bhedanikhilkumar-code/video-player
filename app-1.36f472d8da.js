@@ -18260,8 +18260,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
            store still held the old list. The snapshot the Undo uses puts them back exactly, and the refusal is named. */
         if (okQ27469 === false) { tgt.items = snap; renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
         var outM7410 = fullM7410 ? " " + fullM7410 + " " + T("left out - a playlist holds 50 videos.") : "";
-        plSay(T("Videos merged:") + " " + n + " (\"" + pl.name + "\" > \"" + tgt.name + "\")." + outM7410);
-        toastUndo(T("Videos merged:") + " " + n + " > " + tgt.name + outM7410, function () {
+        toastUndo(T("Videos merged:") + " " + n + " (\"" + pl.name + "\" > \"" + tgt.name + "\")." + outM7410, function () {
           /* Round 10151: this Undo read the write and only returned on a refusal, so the card showed the merge undone while
              the store still held it - the same lie as the five in round 10148, with the read in place and nothing done with it.
              A refused restore puts the merge back and says why. */
@@ -18287,8 +18286,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         pl.items = snap.slice(0, keepN);
         playlists.splice(idx + 1, 0, np);
         var okQ37469 = savePlaylists(); renderPlaylists(); if (okQ37469 === false) return;
-        plSay(T("Playlist split:") + " \"" + pl.name + "\" " + keepN + " + \"" + nm + "\" " + np.items.length + ".");
-        toastUndo(T("Playlist split:") + " " + pl.name, function () {
+        toastUndo(T("Playlist split:") + " \"" + pl.name + "\" " + keepN + " + \"" + nm + "\" " + np.items.length + ".", function () {
           /* Round 10151: same shape as the merge beside it - the write was read and a refusal only returned, so the card
              showed one playlist while the store still held two. A refused restore puts the split back and says why. */
           var atS10151 = playlists.indexOf(np), afterS10151 = pl.items.slice();
@@ -18314,7 +18312,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var snap = pl.items.slice(), gone = snap.length - keepN;
         pl.items = snap.slice(0, keepN);
         var okPl57465 = savePlaylists(); renderPlaylists();
-        if (okPl57465 !== false) { plSay(T("Kept the first videos:") + " " + keepN + ", " + gone + " " + T("removed") + " (\"" + pl.name + "\")."); toastUndo(T("Kept the first videos:") + " " + keepN + " (" + pl.name + ")", function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
+        if (okPl57465 !== false) { toastUndo(T("Kept the first videos:") + " " + keepN + ", " + gone + " " + T("removed") + " (\"" + pl.name + "\").", function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
       });
       btn(T("By length"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -42487,6 +42485,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   /* Round 11252 (playlists lane): two more chips on this card answered one press on both channels - Shuffle order and
      Update - the card's status line and a toast carrying the Undo. The toast is the answer wherever it carries the Undo,
      so the card line goes and the answer is the toast alone. The static count drops from 16 doubles to 14. */
+  /* Round 11255 (playlists lane): three chips that ask a question first answered the press on both channels as well -
+     Merge into, Split and Keep first - the card's status line and a toast carrying the Undo. The toast is the answer
+     wherever it carries the Undo, and it now takes every fact the card line carried, so one press says one thing and says
+     all of it. The static count drops from 14 doubles to 11. */
   // Copied link prompt (round 259 new 5): a link copied in another app or tab had to be pasted
   // by hand. With this switched on (off by default), coming back to the app checks the
   // clipboard once per return, and if it holds a YouTube video link that has not been offered
