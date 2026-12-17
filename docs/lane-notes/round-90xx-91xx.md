@@ -3259,3 +3259,34 @@ Measured (390x844), three titled rows:
 | languages | en "Find the playing video in the queue (0 / 3)", hi "\u0915\u0924\u093e\u0930 ... (0 / 3)", gu "\u0a95\u0aa4\u0abe\u0ab0 ... (0 / 3)" |
 
 The test fails on the tree before this round (`role="img"`), which is what makes it a round rather than a note.
+
+## Round 10262 (w5, bulk-pick component): the first pick lands, the count is announced, the chip is a target
+
+Three measured defects in the bulk-pick panel, all on the tree before this round.
+
+**The first pick was lost.** With pick mode on and a fresh panel, the first click on a pick chip did nothing: capture
+listeners showed the click reaching the right chip, the chip's box unchanged at top 442 / height 30 through pointerdown,
+mousedown, pointerup, mouseup and click, `aria-pressed` still false and the count still "Tap videos to pick them.". The
+row's own open chip behaved the same, and every pick after the first worked. `qPicked` matched rows by object identity
+(`lib.queue.indexOf(it) >= 0`) while a render replaces those objects, so the first pick was pruned away by the repaint its
+own click caused. The membership test is by id now (`qPickHas`), in the toggle, in the prune and in the decorate pass.
+
+**The count was silent.** `#qPickCount` carried no role and no aria-live, so the one piece of feedback the panel exists to
+give changed silently for anyone not looking at it. It is `role="status" aria-live="polite" aria-atomic="true"` now, and
+its sentence was already translated.
+
+**The chip was 30x30.** Every other control in this queue holds the app's 44px. `.q-pick-box{width:44px;min-width:44px;
+min-height:44px}` - min-height alone left it at 30x44, so the width has to be stated.
+
+Measured (390x844), three titled rows, English then Hindi:
+
+| step | result |
+| --- | --- |
+| panel opens | role=status, aria-live=polite, aria-atomic=true, "Tap videos to pick them." |
+| chip | 44x44 |
+| first click | "1 picked", and the clicked row is the row that shows the tick |
+| second click | "2 picked", picked rows [true, true, false] |
+| Hindi | "2 \u091a\u0941\u0928\u0947" and the region is still a status region |
+
+The test fails on the tree before this round at `the count is a status region: null`, and would fail at the first-pick
+assertion and the 44px assertion behind it.

@@ -4405,7 +4405,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <div id="musicQueue">
       <div class="lib-head"><h3 id="lhQueue">Up next (queue)</h3><span class="row"><button class="chip" id="nextBtn">Next ⏭</button><button class="chip" id="shareQueueBtn" type="button">Share</button><button class="chip" id="copyQueueBtn" type="button">Copy list</button><button class="chip" id="mixQueueBtn" type="button">Mix order</button><button class="chip" id="reverseQueueBtn" type="button">Reverse order</button><button class="chip" id="shufflePlayBtn" type="button">🎲 Shuffle play</button><button class="chip" id="qSurpriseBtn" type="button">🎲 Surprise me</button><button class="chip" id="qAllShufBtn475" type="button">🎰 Shuffle play everything</button><button class="chip" id="qKeepBtn" type="button">✂️ Keep next 10</button><button class="chip" id="sortLenQueueBtn" type="button">Sort by length</button><button class="chip" id="sortAzQueueBtn" type="button">Sort A to Z</button><button class="chip" id="queueToLaterBtn" type="button">Save all to Watch later</button><button class="chip" id="queueToFavBtn" type="button">Save all to favourites</button><button class="chip" id="dedupeQueueBtn" type="button">Remove duplicates</button><button class="chip" id="clearPlayedBtn" type="button">Clear watched</button><button class="chip" id="qDropLongBtn" type="button">⏱️ Drop 30+ min</button><button class="chip" id="qSkipWBtn" type="button" aria-pressed="false">Skip watched: off</button><button class="chip" id="qConsumeBtn" type="button" aria-pressed="false">Remove played: off</button><button class="chip" id="qFeedBtn" type="button" aria-pressed="false">Watch later feed: off</button><button class="chip" id="qPickBtn" type="button" aria-pressed="false">☑ Pick many: off</button><button class="chip" id="clearUpcomingBtn" type="button">Clear upcoming</button><button class="chip" id="clearQueueBtn">Clear</button></span></div>
       <div class="q-pick-bar" id="qPickBar" hidden>
-        <div class="hint q-pick-count" role="status"><span id="qPickCount"></span><span id="qPickTime" style="display:block;margin-top:4px"></span></div>
+        <div class="hint q-pick-count" role="status"><span id="qPickCount" role="status" aria-live="polite" aria-atomic="true"></span><span id="qPickTime" style="display:block;margin-top:4px"></span></div>
         <span class="row">
           <button class="chip" id="qPickAllBtn" type="button">All</button>
           <button class="chip" id="qPickNoneBtn" type="button">None</button>
@@ -4561,7 +4561,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.a783961b1f.js"></script>
+<script src="app-1.22b07d5f2d.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a

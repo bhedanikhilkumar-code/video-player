@@ -14375,6 +14375,7 @@
     + "#queueList.q-picking .q-move{display:none}"
     + ".qprog{display:flex;align-items:center;gap:10px;margin:2px 0 10px;min-height:44px;padding:0 6px;border-radius:12px;cursor:pointer;transition:background-color .15s ease}"
     + ".qprog:hover{background:rgba(127,127,127,.12)}"
+    + ".q-pick-box{width:44px;min-width:44px;min-height:44px}"
     + ".qprog:focus-visible{outline:2px solid var(--accent,#7c5cff);outline-offset:2px}"
     + ".qprog[hidden]{display:none}"
     + ".qprog-track{flex:1;height:6px;border-radius:999px;background:var(--hairline);overflow:hidden}"
@@ -14386,9 +14387,14 @@
   var qProg = $("qProg"), qProgFill = $("qProgFill"), qProgTxt = $("qProgTxt");
   var qPicked = [];
   function qPickOn() { return prefs.qPick === true; }
-  function qPickPrune() { qPicked = qPicked.filter(function (it) { return lib.queue.indexOf(it) >= 0; }); }
+  // Round 10262 (w5, bulk-pick component): the picked list matched rows by object identity, and a render replaces those
+  // objects - so the first pick after the panel opened was pruned away by the very next repaint, and every pick after it
+  // survived only because the objects had settled. Measured: the first click on the pick chip OR the row's open chip left
+  // the count at "Tap videos to pick them."; the second click worked. Ids are stable across a render; objects are not.
+  function qPickHas(item) { for (var k = 0; k < qPicked.length; k++) { if (qPicked[k] && item && qPicked[k].id === item.id) return k; } return -1; }
+  function qPickPrune() { qPicked = qPicked.filter(function (it) { return it && lib.queue.some(function (x) { return x && x.id === it.id; }); }); }
   function qPickToggle(item) {
-    var i = qPicked.indexOf(item);
+    var i = qPickHas(item);
     if (i >= 0) qPicked.splice(i, 1); else qPicked.push(item);
     saveLib(); renderLib();
   }
@@ -14402,7 +14408,7 @@
       if (!qPickOn()) { li.classList.remove("q-picked"); return; }
       var box = document.createElement("button");
       box.type = "button"; box.className = "q-pick-box";
-      var on = qPicked.indexOf(item) >= 0;
+      var on = qPickHas(item) >= 0;
       box.classList.toggle("on", on);
       box.textContent = on ? "\u2713" : "";
       box.setAttribute("aria-pressed", String(on));
