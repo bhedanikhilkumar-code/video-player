@@ -752,3 +752,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11324 | w15 | 2026-12-18 | Round 11324 (w15): the sentence that says the search is capped was in the page and hidden |
 | 11020 | round11020-every-apply-path-restores | 2026-12-18 | A pin: every per-channel apply path restores the previous value |
 | 11370 | w2 | 2026-12-18 | Round 11370: pin the reminder card's limits to the numbers its sentences state |
+| 11354 | w6 | 2026-12-18 | Round 11354: a rule for the trap that makes a landed round read as a failed one |
