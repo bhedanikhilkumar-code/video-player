@@ -18104,7 +18104,22 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         playlists.splice(idx, 1); playlists.unshift(pl);
         var okQ47469 = savePlaylists(); renderPlaylists(); if (okQ47469 === false) return;
         plSay(T("Moved to the top:") + " \"" + pl.name + "\"." + (plSortAZ ? " " + T("Sort is A to Z, so the new order shows when you switch Sort back to Newest.") : ""));
-        toastUndo(T("Moved to the top:") + " " + pl.name, function () { var at = playlists.indexOf(pl); if (at >= 0) { playlists.splice(at, 1); playlists.splice(Math.min(oldAt, playlists.length), 0, pl); var okQ47469 = savePlaylists(); renderPlaylists(); if (okQ47469 === false) return; } }, T("Playlist order restored"));
+        toastUndo(T("Moved to the top:") + " " + pl.name, function () {
+          var at = playlists.indexOf(pl);
+          if (at >= 0) {
+            /* Round 10154: this Undo read the write and only returned on a refusal, so the card showed the old order while
+               the store kept the new one - the shape rounds 10148 and 10151 closed on the items, here on the playlist order.
+               A refused restore puts the order back as the move left it and says why. */
+            var afterT10154 = playlists.slice();
+            playlists.splice(at, 1); playlists.splice(Math.min(oldAt, playlists.length), 0, pl);
+            var okQ47469 = savePlaylists(); renderPlaylists();
+            if (okQ47469 === false) {
+              playlists.length = 0; afterT10154.forEach(function (x) { playlists.push(x); });
+              renderPlaylists();
+              window.toastFail9064(T("Could not save. Device storage may be full."));
+            }
+          }
+        }, T("Playlist order restored"));
       });
       btn(T("Rename"), "", async function () {
         if (pl.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); return; }
@@ -18186,7 +18201,14 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
            The snapshot the Undo uses puts it back exactly, and the refusal is named. */
         if (okQ57469 === false) { pl.items = snap254; renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
         plSay(T("Playlist sorted: best rated first") + " \"" + pl.name + "\".");
-        toastUndo(T("Playlist sorted: best rated first") + " " + pl.name, function () { pl.items = vpOrderedUndo9911(snap254, pl.name); var okQ57469 = savePlaylists(); renderPlaylists(); if (okQ57469 === false) return; }, T("Playlist restored"));
+        toastUndo(T("Playlist sorted: best rated first") + " " + pl.name, function () {
+          /* Round 10154: same read-and-return shape as To top beside it - the card showed the old order over a store that kept
+             the sort. A refused restore puts the sorted order back and says why. */
+          var afterR10154 = pl.items.slice();
+          pl.items = vpOrderedUndo9911(snap254, pl.name);
+          var okQ57469 = savePlaylists(); renderPlaylists();
+          if (okQ57469 === false) { pl.items = afterR10154; renderPlaylists(); window.toastFail9064(T("Could not save. Device storage may be full.")); }
+        }, T("Playlist restored"));
       });
       btn(T("Export"), "", function () {
         var data = { app: "hd-video-player", type: "playlist", version: 1, exportedAt: new Date().toISOString(),

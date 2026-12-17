@@ -1177,6 +1177,28 @@ playlists over a store holding three. Mutation proof: each take-back removed on 
 
 Two sites in this menu still hold the same read-and-return shape and are not in this round: To top and By rating. They are
 the next round.
+## Round 10154 - To top and By rating: the last two read-and-return Undos, and both orders on this card
+
+These were the last two Undos on the playlist card's More menu that read the write and only returned on a refusal. To top
+restores the playlist order, By rating the item order; both showed the old order on the card while the store kept the new
+one, and neither said anything.
+
+Now a refused restore puts the order back as the operation left it and names the refusal. For To top the whole list is
+taken before the move and put back by refilling the same array in place, so every object a handler holds stays the one the
+card reads; for By rating it is the sorted items.
+
+Two measurement notes for the next person. The card's own order is the surface for To top only when the card is not
+sorting A-Z - in A-Z the display order is by name and a storage-order lie is invisible there, which is why the test runs
+in the card's default order and compares the card with what the move left rather than with the store's array. And the
+card keeps the menus it has built, so a menu item has to be clicked inside the row whose Delete label names that
+playlist; clicking the first "To top" in the document hits another playlist's menu and reads "This playlist is already
+first."
+
+Red first: By rating's box showed the original order over a store holding the sorted one. To top's red is its mutation,
+run on its own: with the take-back removed the card listed the pre-move order over the moved store.
+
+With this the Undo sweep of the playlist card closes for good: nine on the items, two on the operations that read and
+returned, and these two on the two orders. Thirteen sites, three shapes, one question asked of each.
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
