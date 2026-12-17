@@ -24,6 +24,7 @@ exit: 0 every guard that ran passed; 1 one or more are red.
 """
 import argparse
 import concurrent.futures
+import glob
 import hashlib
 import json
 import os
@@ -132,6 +133,39 @@ def box_line(jobs):
                                                      '?' if live is None else live, '?' if zombie is None else zombie))
 
 
+SWEEP_NODE_PATH = None
+_LANE_BY_ROUND = None
+
+
+def resolve_node_path(root):
+    """The node_modules directory the guards have to run against, resolved the way land.py resolves it.
+
+    Round 11132, from main, through my own full sweep: the sweep ran guards without NODE_PATH and reported three of them
+    red - round10041, round10042 and round11108 - that all pass when run with the directory the landing exports. They need
+    acorn. A sweep that does not run a guard in the environment the landing runs it in sends a false red to a lane that
+    owns nothing, which is the wrong-person hazard in the one tool that is supposed to catch rot. So the search order is
+    land.py's, and the line naming the directory is printed with every run.
+    """
+    want = [os.path.join(root, 'node_modules')]
+    if os.environ.get('VP_NODE_PATH'):
+        want.insert(0, os.environ['VP_NODE_PATH'])
+    for extra in (os.path.expanduser('~/node_modules'), '/tmp/pw/node_modules', '/downloads/pw/node_modules'):
+        want.append(extra)
+    want += sorted(glob.glob('/tmp/*/node_modules'))
+    want += [d for d in os.environ.get('NODE_PATH', '').split(':') if d]
+    found = []
+    for name in ('acorn', 'playwright'):
+        for cand in want:
+            if not os.path.isdir(os.path.join(cand, name)):
+                continue
+            probe = subprocess.run(['node', '-e', "require.resolve('%s')" % name], cwd=root,
+                                   capture_output=True, text=True, env=dict(os.environ, NODE_PATH=cand))
+            if probe.returncode == 0:
+                found.append(cand)
+                break
+    return ':'.join(dict.fromkeys(found)) or None
+
+
 def guard_owner(root, rel):
     """The lane a guard says owns it, read from the guard's own first lines, or '' when it names none.
 
@@ -146,7 +180,39 @@ def guard_owner(root, rel):
     except OSError:
         return ''
     m = re.search(r'\((?:worker|w)\s*(\d+)\b', head)
-    return ('w%s' % m.group(1)) if m else ''
+    if m:
+        return 'w%s' % m.group(1)
+    # Round 11132, from main: a guard whose header predates that convention still has its round in its filename, and the
+    # lane notes record which lane took which round - so the fallback is the notes, not a guess. A round the notes do not
+    # name stays unowned, which is an answer a person can act on.
+    r = re.search(r'round(\d+)', os.path.basename(rel), re.I)
+    if not r:
+        return ''
+    return lane_for_round(root, r.group(1))
+
+
+def lane_for_round(root, number):
+    """The lane the notes say took this round number, or '' when no note names it."""
+    global _LANE_BY_ROUND
+    if _LANE_BY_ROUND is None:
+        _LANE_BY_ROUND = {}
+        notes = os.path.join(root, 'docs', 'lane-notes')
+        try:
+            names = sorted(os.listdir(notes))
+        except OSError:
+            names = []
+        for name in names:
+            lane = re.match(r'(w\d+)\.md$', name)
+            if not lane:
+                continue
+            try:
+                with open(os.path.join(notes, name), encoding='utf-8', errors='replace') as fh:
+                    text = fh.read()
+            except OSError:
+                continue
+            for num in re.findall(r'[Rr]ound\s+(\d{3,6})\b', text):
+                _LANE_BY_ROUND.setdefault(num, lane.group(1))
+    return _LANE_BY_ROUND.get(number, '')
 
 
 def by_owner(root, rows):
@@ -263,6 +329,8 @@ def run_one(root, name, timeout):
     """Run one guard and report what it cost and whether it passed."""
     path = os.path.join(root, 'tests', name)
     env = dict(os.environ)
+    if SWEEP_NODE_PATH:
+        env['NODE_PATH'] = SWEEP_NODE_PATH
     started = time.time()
     before = box_state()          # sampled at launch: after the guard exits there is nothing left to count
     proc = subprocess.Popen(['node', path], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
@@ -334,7 +402,30 @@ def main(argv=None):
     ap.add_argument('--log', help='append one JSON line per finished guard to this file as it completes, so a call that '
                                   'is killed still leaves the guards it did run and the next call resumes with --after N '
                                   'where N is the number of lines already in the log')
+    ap.add_argument('--resume', metavar='LOG',
+                    help='continue a sweep from the log a killed one left: the same file as --log, with --after taken '
+                         'from the lines already in it (round 11132, from main - most of the suite has never run, and a '
+                         'sweep that completes over a day is worth more than one that stops at 1,339 of 2,006)')
     args = ap.parse_args(argv)
+
+    # Round 11132: --resume is the same log with the offset read from it, so a lane continuing a killed sweep does not
+    # count lines by hand and cannot get the count wrong.
+    if args.resume:
+        args.log = args.resume
+        try:
+            with open(args.resume, encoding='utf-8', errors='replace') as fh:
+                args.after = sum(1 for line in fh if line.strip())
+        except OSError:
+            args.after = 0
+        print('sweep: resuming from %s at guard %d' % (args.resume, args.after))
+
+    # Round 11132: the same module directory the landing exports, so a red here is a red there. Named out loud, because a
+    # sweep that silently ran without it reported three false reds in one night.
+    global SWEEP_NODE_PATH
+    SWEEP_NODE_PATH = resolve_node_path(args.root)
+    if not args.json:
+        print('sweep: NODE_PATH=%s (the same directory the landing exports; without it a guard that needs acorn reads as '
+              'red)' % (SWEEP_NODE_PATH or 'none found - guards needing acorn will fail here and pass on a landing'))
 
     # Round 8577, from main: the width is the box's, not a constant. One CPU gets one job, and the run says so before it
     # starts rather than leaving a lane to infer it from a timeout.
@@ -476,6 +567,20 @@ def main(argv=None):
         print('sweep: reach - %d node guard(s) and %d browser guard(s) exist, and a landing runs only the guards whose own '
               'name mentions a file it touches plus a fixed sample, so the rest are run here and nowhere else'
               % (len(results), len(all_browser)))
+    # Round 11132, from main: most of the suite has never run, and a number that climbs is the only way to see a sweep
+    # finishing over a day instead of stopping at 1,339 of 2,006. This says what this run covered and what the log holds.
+    done_before = 0
+    if args.log:
+        try:
+            with open(args.log, encoding='utf-8', errors='replace') as fh:
+                done_before = sum(1 for line in fh if line.strip())
+        except OSError:
+            done_before = 0
+    covered = done_before if args.log else len(results)
+    print('sweep: coverage - this run covered %d guard(s) of %d; the log at %s holds %d, so %d node guard(s) and %d of '
+          'the %d browser guards are still to run'
+          % (len(results), len(names), args.log or '(none)', covered, max(0, len(names) - covered),
+             browser_numbers['browser_left'], len(all_browser)))
     return 1 if (red or b_red) else 0
 
 
