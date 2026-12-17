@@ -345,7 +345,10 @@ CLAIM_TTL = 6 * 3600          # a claim older than this is reported as stale, ne
 LEDGER = 'rounds/NUMBERS.md'
 LEDGER_HEAD = ('# Round numbers\n\nOne line per number, added by the landing that took it. The live claim is the ref\n'
                '`refs/claims/<number>`; this file is the record of what landed. A claim older than six hours is reported\n'
-               'as stale and broken deliberately, never swept away by a machine.\n\n| number | lane | date | round |\n'
+               'as stale and broken deliberately, never swept away by a machine.\n\n'
+               '`scripts/land.py --number` is the only way to take a number, and it claims the number it prints: there is\n'
+               'no separate --claim step to forget. A number picked without a claim is invisible to the next lane, which\n'
+               'is how two lanes collided on the same number twice.\n\n| number | lane | date | round |\n'
                '| --- | --- | --- | --- |\n')
 
 
@@ -418,40 +421,73 @@ def highest_round(root, git=None):
     return max(numbers) if numbers else 0
 
 
-def number_sentence(root, tok):
-    """What --number prints: the next free number, and every number it skipped with the reason."""
+def ledger_numbers_at(root, ref='origin/main'):
+    """Every number recorded in rounds/NUMBERS.md as origin/main has it, not as this worktree has it.
+
+    Round 11214, from main: the allocator read the ledger out of the worktree, so a lane whose clone was one fetch behind
+    was handed a number another lane had already landed. The tip is the only copy every lane can agree on, and the answer
+    has to match the answer a lane that read the tip would give.
+    """
+    out = subprocess.run(['git', 'show', ref + ':' + LEDGER], cwd=root, capture_output=True, text=True)
+    body = out.stdout if out.returncode == 0 else ''
+    if not body:
+        return ledger_numbers(root)
+    return {line.split('|')[1].strip() for line in body.splitlines()
+            if line.startswith('|') and line.count('|') >= 4 and line.split('|')[1].strip().isdigit()}
+
+
+def number_sentence(root, tok, lane='an unnamed lane'):
+    """What --number prints: the number it has just claimed, alone on the first line, then what it skipped and why.
+
+    Round 11214, from main. Two things were wrong and one was a decision. Wrong: the sentence said lanes take the next
+    even number while the arithmetic handed out top + 2, which is odd whenever the top is odd; and the ledger was read
+    from the worktree, so a stale clone gave a number the tip already had. Decision: block allocation is dead, so there
+    is no even-number rule and no range to keep clear - the allocator respects nothing but the ledger and the claims.
+
+    Picking IS claiming now. A number that has been picked and not claimed is invisible to every other lane, which is how
+    w16 was offered a number w19 had already staged, so the claim ref is created before the number is printed and a claim
+    that cannot be made stops the call instead of printing a number somebody else may take. The first line is the number
+    alone so a lane can pipe it; the explanation follows it rather than sharing the line.
+    """
+    subprocess.run(['git', 'fetch', '-q', 'origin'], cwd=root, capture_output=True, text=True)
     top = highest_round(root)
     if not top:
         stop(2, 'no round number could be read from origin/main, so there is no next number to give. Fetch first.')
-    candidate = top + 2
     claims = claims_now(tok)
-    ledger = ledger_numbers(root)
+    ledger = ledger_numbers_at(root)
     skipped = []
+    candidate = top + 1
     for _ in range(200):
         number = str(candidate)
         if number in ledger:
-            skipped.append('%s is already in %s' % (number, LEDGER))
-            candidate += 2
+            skipped.append('%s is already in %s on main' % (number, LEDGER))
+            candidate += 1
             continue
         claim = claims.get(number)
         if claim:
-            lane = claim_lane(claim) or 'a lane that did not name itself'
+            held = claim_lane(claim) or 'a lane that did not name itself'
             age = claim.get('age')
             if age is not None and age > CLAIM_TTL:
                 skipped.append('%s is claimed by %s %d h ago, which is STALE - report it to the desk rather than '
-                               'waiting on it' % (number, lane, age // 3600))
+                               'waiting on it' % (number, held, age // 3600))
             else:
-                skipped.append('%s is claimed by %s' % (number, lane))
-            candidate += 2
+                skipped.append('%s is claimed by %s' % (number, held))
+            candidate += 1
             continue
-        lines = ['land: number - %s is the next free number (highest on main is %d, and lanes take the next even number '
-                 'after it)' % (number, top)]
+        claim_number(tok, number, lane, 'picked by --number, which claims what it prints', quiet=True)
+        lines = [number,
+                 'land: number - %s is claimed for %s now; the ref is %s and it goes when the round lands'
+                 % (number, lane, claim_ref(number)),
+                 'land: number - the highest round on main is %d, and this is the next number the ledger and the claims '
+                 'leave free' % top,
+                 'land: number - the number is taken from the moment it is printed. A lane that picks one and stages '
+                 'work without a claim is invisible to the next lane, which is how two lanes collided twice tonight.']
         lines += ['land: skipped %s' % s for s in skipped]
         return '\n'.join(lines)
     stop(2, 'no free number in the next 200 candidates - that is a defect in the ledger, not a busy night')
 
 
-def claim_number(tok, number, lane, why):
+def claim_number(tok, number, lane, why, quiet=False):
     """Take a number by creating its ref. The create IS the allocation: a second lane is refused by the server."""
     number = str(number)
     main = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
@@ -465,10 +501,15 @@ def claim_number(tok, number, lane, why):
         if e.code not in (422, 409):
             stop(5, 'the claim for %s could not be created (http %s). GitHub said: %s' % (number, e.code, http_detail(e)))
         held = claims_now(tok).get(number) or {}
+        if claim_lane(held) == lane:
+            print('land: %s already holds the claim on %s - nothing to do' % (lane, number))
+            return
         stop(2, 'number %s is already claimed by %s, so it is not yours to take. Run --number for the next free one, or '
                 'ask the desk to break the claim if that lane is gone.' % (number, claim_lane(held) or 'a lane that did '
                 'not name itself'))
-    print('land: claimed number %s for %s - the ref is %s, and it goes when the round lands' % (number, lane, claim_ref(number)))
+    if not quiet:
+        print('land: claimed number %s for %s - the ref is %s, and it goes when the round lands'
+              % (number, lane, claim_ref(number)))
 
 
 def release_claim(tok, number, lane, why):
@@ -2416,9 +2457,11 @@ def main():
                          'this clone is shallow, then exit. Round 11140: the number every landing report quotes was being '
                          'built by hand, and a shallow clone printed a smaller one without saying so.')
     ap.add_argument('--number', action='store_true',
-                    help='print the next free round number, and every number skipped with the reason (a claim ref or a '
-                         'ledger line), then exit. Round 11144: two lanes claimed 10170 tonight and a third staged a number '
-                         'another lane already held.')
+                    help='print the next free round number, alone on the first line so it can be piped, and every number '
+                         'skipped with the reason (a claim ref or a ledger line), then exit. Picking IS claiming: the '
+                         'claim ref is created before the number is printed, so there is no step after it. Round 11214, '
+                         'from main: a picked number that was not claimed was invisible, and w16 was offered one w19 had '
+                         'already staged.')
     ap.add_argument('--claim', metavar='N', help='claim round number N by creating refs/claims/N; the create is the '
                                                 'allocation, so a second lane is told who holds it instead of finding '
                                                 'out at the gate')
@@ -2462,7 +2505,7 @@ def main():
         tok = token()
         lane = args.lane or args.branch or 'an unnamed lane'
         if args.number:
-            print(number_sentence(os.path.abspath(args.repo_dir or '.'), tok))
+            print(number_sentence(os.path.abspath(args.repo_dir or '.'), tok, lane))
         if args.claim:
             claim_number(tok, args.claim, lane, args.why)
         if args.break_claim:

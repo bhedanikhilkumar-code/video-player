@@ -20,6 +20,7 @@ spec = importlib.util.spec_from_file_location("land", "scripts/land.py")
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 calls = []
+refs = []
 ${body}
 `;
   // Written to a file rather than passed with -c: the bodies carry quotes, newlines and a dict literal, and -c mangles
@@ -40,21 +41,45 @@ def fake_api(method, p, body=None, tok=None):
     calls.append((method, p))
     if '/matching-refs/' in p:
         return [{'ref': 'refs/claims/10170', 'object': {'sha': 'aa11'}}]
-    if '/git/commits/' in p:
+    if '/git/commits/' in p and '/commits/main-sha' not in p:
         return {'message': 'number 10170 claimed 2026-12-17T10:00:00Z by w9 - library shelf work',
                 'committer': {'date': '2026-12-17T10:00:00Z'}}
+    if p.endswith('/git/ref/heads/main'):
+        return {'object': {'sha': 'main-sha'}}
+    if p.endswith('/commits/main-sha'):
+        return {'commit': {'tree': {'sha': 'tree-sha'}}}
+    if method == 'POST' and p.endswith('/git/commits'):
+        return {'sha': 'claim-sha'}
+    if method == 'POST' and p.endswith('/git/refs'):
+        refs.append(body['ref'])
+        return {}
     if method == 'DELETE':
         return {}
     raise urllib.error.HTTPError(p, 404, 'Not Found', {}, io.BytesIO(b''))
 m.api = fake_api
 m.highest_round = lambda root, git=None: 10168
+# The real ledger on main carries 10169, and this case is about the claim rather than the record, so the record is
+# empty here: the number this test is about is the one the claim is holding.
+m.ledger_numbers_at = lambda root, ref='origin/main': {'10169'}
 `;
 
+
+
 const numbered = py(CLAIM + `
-print(json.dumps({'said': m.number_sentence('.', 'tok')}))
+said = m.number_sentence('.', 'tok', 'w4')
+claimed = [r.rsplit('/', 1)[-1] for r in refs]
+print(json.dumps({'said': said, 'claimed': claimed}))
 `);
-assert.match(numbered.said, /10172 is the next free number/, 'the next free number skips the claim: ' + numbered.said);
+// Round 11214 changed the contract this line was written against, and the claim it makes is unchanged: the number it
+// prints is free, and it names who holds the one it skipped. What changed is that the allocator no longer reserves even
+// numbers for blocks (block allocation is dead) and it claims what it prints, so the number is 10171 rather than 10172
+// and the first line is the number alone. If the even-number rule ever comes back, this line is the one that should go
+// red first.
+const firstLine = numbered.said.split('\n')[0];
+assert.equal(firstLine, '10171', 'the number is alone on the first line and is the next free one: ' + numbered.said);
+assert.match(numbered.said, /skipped 10169 is already in rounds\/NUMBERS.md on main/, 'a landed number is skipped: ' + numbered.said);
 assert.match(numbered.said, /skipped 10170 is claimed by w9/, 'and says who holds the one it skipped: ' + numbered.said);
+assert.ok(numbered.claimed.includes('10171'), 'and the number it printed is claimed before it prints it: ' + numbered.claimed);
 
 // A round landing on a claimed number is refused before the gate, naming the holder.
 const refused = py(CLAIM + `
