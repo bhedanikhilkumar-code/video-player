@@ -1,0 +1,73 @@
+// GUARD-BUDGET: 120 s - this guard runs the real gate three times (once to prove the phases, once to take them from the
+// log, once to prove a changed tree cannot take them), and the gate is 24 to 29 s a run on this box.
+// Round 11146 (worker 4, from main). w15 lost six attempts and w19 two to a gate that costs about 34 s idle and four to
+// five times that on a contended box: the call dies at the 120 s wall just before the report is written, and the next
+// attempt pays for the static checks again to get back where it was.
+//
+// The gate's expensive phases now record themselves as they finish, keyed by a hash of the tree they ran against, and a
+// later run takes the ones already proved FOR THIS TREE. A log that could be handed another tree's results would be worse
+// than no log, so the hash is part of every line - and that is the case this guard drives, not just the happy one.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const root = path.join(__dirname, '..');
+// The guard runs the gate on a clean worktree of origin/main, not on the landing's own tree: a round's changes are
+// unauthored removals until its patch module declares them, and this guard is about the gate's phases, not that diff.
+const wt = fs.mkdtempSync(path.join(os.tmpdir(), 'phase-guard-wt-'));
+execFileSync('git', ['worktree', 'add', '--detach', wt, 'origin/main'], { cwd: root, encoding: 'utf8', stdio: 'ignore' });
+// A clean worktree has nothing to gate - the script says so and stops - so the guard gives it one line of change to
+// gate. Additions only: a removal without a patch module is refused, and that refusal is not what this guard is about.
+fs.appendFileSync(path.join(wt, 'docs', 'guard-discipline.md'), '\n<!-- phase guard: one line of change to gate -->\n');
+// The worktree is origin/main, which does not carry this round's prepush-check.sh yet - so the guard puts the round's own
+// script in it. Testing the landed script against a tree it did not come from would prove the wrong file.
+fs.copyFileSync(path.join(root, 'scripts', 'prepush-check.sh'), path.join(wt, 'scripts', 'prepush-check.sh'));
+const log = path.join(os.tmpdir(), 'phase-guard-' + process.pid + '.log');
+const env = {
+  ...process.env,
+  NODE_PATH: '/home/sandbox/vp-test-tools/node_modules:/tmp/base-8306/node_modules',
+};
+
+const runGate = () => {
+  const started = Date.now();
+  const out = execFileSync('sh', ['scripts/prepush-check.sh', '--repo', '.', '--with-load', '--phase-log', log],
+    { cwd: wt, encoding: 'utf8', env });
+  return { out, seconds: (Date.now() - started) / 1000 };
+};
+
+// 1. The first run proves both phases and records them, keyed by the tree it ran against.
+const first = runGate();
+assert.match(first.out, /the page also loads: PASS/, 'the first run proves the page load: ' + first.out.slice(-300));
+assert.match(first.out, /the offline shell: PASS/, 'and the offline shell');
+const lines = fs.readFileSync(log, 'utf8').trim().split('\n');
+assert.equal(lines.length, 2, 'and records exactly two phases: ' + JSON.stringify(lines));
+for (const name of ['load', 'shell']) {
+  assert.ok(lines.some((l) => l.startsWith('phase ' + name + ' ok ') && / [0-9a-f]{64}$/.test(l)),
+    'the ' + name + ' phase is recorded with the tree hash on the line: ' + JSON.stringify(lines));
+}
+
+// 2. The same tree again takes both from the log instead of running them, and says so.
+const second = runGate();
+assert.match(second.out, /the page also loads: already proved for this tree/, 'the second run takes the load phase from the log');
+assert.match(second.out, /the offline shell: already proved for this tree/, 'and the shell phase');
+assert.ok(second.seconds < first.seconds - 5,
+  'and it is meaningfully faster: ' + second.seconds.toFixed(1) + ' s against ' + first.seconds.toFixed(1) + ' s');
+
+// 3. A tree that changed cannot use the log. This is the case that matters: a resume handed another tree's results would
+// be worse than no resume at all.
+const probe = path.join(wt, 'zz-phase-guard-probe.tmp');
+fs.writeFileSync(probe, 'a different tree\n');
+try {
+  const third = runGate();
+  assert.doesNotMatch(third.out, /already proved for this tree/,
+    'a changed tree re-runs the phases rather than taking the log\'s word: ' + third.out.slice(-300));
+  assert.match(third.out, /the page also loads: PASS/, 'and proves the page load itself again');
+} finally {
+  fs.unlinkSync(probe);
+}
+fs.unlinkSync(log);
+execFileSync('git', ['worktree', 'remove', '--force', wt], { cwd: root, stdio: 'ignore' });
+
+console.log('round11146: the gate records its phases against the tree, takes them back on a resume, and refuses another tree\'s');
