@@ -1078,3 +1078,22 @@ the same button with a 2.5 s wait says the sentence. A copy probe waits at least
 Not measured yet, named: the text-file exports in this lane (`#noteTxtBtn`, `#markTxtBtn`) and the library-style lists beside
 them. They are the next round in this seam, with the same questions plus one of their own - a file is read later, so it has
 to say what it left out, which is what rounds 10060 and 10061 taught on the stats side.
+
+## Round 10076 - the notes file and the moments file carry every row, in the card's order
+
+The copy/export seam's own question, asked of the two text-file exports in this lane: a file is read later, so it has to say
+what it left out. Measured with forty-five notes and two moments.
+
+The notes file carries all forty-five - title, link and the note, separated by a line of dashes - with nothing cut and no
+cap to declare. The moments file carries the current video's moments in time order ("0:05 intro", then "0:30 chorus"), the
+same order the card lists them in, with the names the person gave them.
+
+So both exports are clean on the questions this seam asks, and there is no silent cut to fix. The test pins that: forty-five
+notes in the store, and the file must hold forty-five rows and the last one.
+
+Two method notes, both from this round's own mistakes. The first mutation was aimed at the wrong builder: `#notesCopyAllBtn`
+and `#noteTxtBtn` each build the same text from the same store, so cutting the copy path left the file test green - the
+mutation has to be aimed at the builder the test actually drives. With it aimed at the file builder (`ids.slice(0, 40)` in
+the `dl(...)` call) the test goes red at "the notes file carries the first and the last note", which is the proof the pin
+can fail. The bundle was restored byte-identically (sha256
+e6d7fa863653f7ce33554b8aaf0056cbc1a248182fcb97f8489f81b9289433c4).
