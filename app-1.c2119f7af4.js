@@ -32258,7 +32258,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     var out = [], byChan = {};
     Object.keys((stats && stats.videos) || {}).forEach(function (id) { var c = chanMap[id], sv = stats.videos[id] && stats.videos[id].secs; if (c && typeof sv === "number" && sv > 0) byChan[c] = (byChan[c] || 0) + sv; });
     var cr = Object.keys(byChan).map(function (c) { return { name: c, s: byChan[c] }; }).filter(function (r) { return r.s >= 60; }).sort(function (x, y) { return y.s - x.s; });
-    var section = function (title, rows, sum, note) {
+    // Round 10061: the file writes the same ten rows the card does, and unlike the card its sections carried no cut
+    // line - a person who saved the file and read it later saw ten channels out of fifteen with nothing saying five
+    // were missing. The section says it now, in the card s own words, before the note about the column.
+    var section = function (title, rows, sum, note, cut) {
       out.push(""); out.push(T(title) + ":");
       // Round 7524 fix: the saved file kept the old rounded share, so a channel or tag the card
       // shows as "<1%" was written into the file as "0%" - the file no longer matches the card.
@@ -32268,13 +32271,14 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       // up to the same total the card's do instead of drifting a point either way.
       var col8501 = shareCol8501(rows.map(function (r) { return r.s; }), sum);
       rows.slice(0, 10).forEach(function (r, ri) { out.push(r.name + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + shareTxt8501(col8501, ri)); });
+      if (cut && rows.length > 10) out.push(T(cut).replace("{n}", rows.length));
       out.push(T(note));
     };
     // Round 7645 fix: the file divided by the listed channels too, so it repeated the card's inflated
     // share. It divides by every known channel's time, like the card.
-    if (cr.length >= 2) { var cs = 0; Object.keys(byChan).forEach(function (c) { cs += byChan[c]; }); section("Channel breakdown", cr, cs, "of time on videos with a known channel"); }
+    if (cr.length >= 2) { var cs = 0; Object.keys(byChan).forEach(function (c) { cs += byChan[c]; }); section("Channel breakdown", cr, cs, "of time on videos with a known channel", "Top 10 of {n} channels."); }
     var tg = tagRows3451();
-    if (tg.rows.length) section("Tag breakdown", tg.rows, tg.taggedSecs, "of time on tagged videos. A video with several tags counts in each of them, so these shares can add up to more than 100%.");
+    if (tg.rows.length) section("Tag breakdown", tg.rows, tg.taggedSecs, "of time on tagged videos. A video with several tags counts in each of them, so these shares can add up to more than 100%.", "Top 10 of {n} tags.");
     return out;
   };
 

@@ -724,3 +724,26 @@ channels." / "Top 10 of 15 tags.". Red on the base at the channel case; green wi
 
 Not fixed, named: the saved text file's Channel breakdown and Tag breakdown sections (round 3453) write the same ten rows
 and carry no cut line either. That is a different surface from the card and this round did not touch it.
+
+## Round 10061 - the saved stats file says which rows it left out
+
+Round 10060 fixed the card and named this as not fixed: the saved watch-stats text file writes the same Channel breakdown
+and Tag breakdown sections, ten rows each, and carried no cut line. A person who saved the file and read it later saw ten
+channels out of fifteen with nothing saying five were missing - the same defect, one surface over.
+
+Both sections name the cut now, before the note about the column: "Top 10 of {n} channels." and "Top 10 of {n} tags.",
+the sentences round 10060 added, so nothing new was written.
+
+The rest of that file, counted rather than assumed: six sections. Two cut silently (the two breakdowns, fixed here). One
+already names its cut - Most watched writes its heading as "Most watched (top 10):" when it is cut, from round 3421. Three
+cannot cut: Last 7 days is seven days by definition, By month lists every month that has watching, and the lines above them
+are the card's own summary lines copied into the file. Seen and not touched: the card's "Top channels:" insight line names
+three channels and no "of N" - it says "Top channels", which reads as a sample rather than a claim of completeness, and it
+is the card's line rather than the file's section.
+
+Test: `tests/round10061-the-saved-stats-file-says-which-rows-it-left-out.browser.cjs` measures the file itself rather than
+the helper: it captures the Blob the "Save as text file" chip creates and reads its text. Four channels and four tags: the
+file says nothing about a cut. Fifteen and fifteen: both sections say "Top 10 of 15 ..." and the Most watched heading still
+names its own cut. Red on the base at "the file names the channels it left out"; green with the lines; the guard mutated to
+false goes red again, and the bundle was restored byte-identically (sha256
+e25cecd30a0c1960af7fa9fcab9c191cb28b899eb35bf8bb20eeceb5d2228bd3).
