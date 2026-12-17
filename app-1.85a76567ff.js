@@ -618,6 +618,7 @@
    " with ": [" जिसमें ", " જેમાં "],
    "Backup saved": ["बैकअप सेव हुआ", "બેકઅપ સેવ થયું"],
    " queued, ": [" कतार में, ", " કતારમાં, "],
+   "Nothing new was added to your lists - this library already held every row in that file.": ["आपकी सूचियों में कुछ नया नहीं जुड़ा - इस लाइब्रेरी के पास पहले से ही उस फ़ाइल की हर पंक्ति थी.", "તમારી યાદીઓમાં કંઈ નવું ઉમેરાયું નહીં - આ લાઇબ્રેરી પાસે પહેલેથી જ એ ફાઇલની દરેક પંક્તિ હતી."],
    "Nothing new to import - use a backup file made by this app.": ["इम्पोर्ट के लिए कुछ नया नहीं - इसी ऐप की बनाई बैकअप फ़ाइल इस्तेमाल करें.", "ઇમ્પોર્ટ કરવા કંઈ નવું નથી - આ જ એપની બનાવેલી બેકઅપ ફાઇલ વાપરો."],
    "Imported ": ["इम्पोर्ट किए ", "ઇમ્પોર્ટ થયા "],
    "No backup yet.": ["अभी कोई बैकअप नहीं.", "હજી કોઈ બેકઅપ નહીં."],
@@ -19362,6 +19363,12 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (pnLoops3317) add7650(T("Practice loops restored: ") + pnLoops3317 + ".", false);
         // Round 7662: with exactly one kind left over the line read "1 more kinds of saved data restored."
         if (more7650) libBackupMsg.textContent += " " + (more7650 === 1 ? T("One more kind of saved data restored.") : T("{n} more kinds of saved data restored.").replace("{n}", more7650));
+        /* Round 10111: re-importing the app's own export into a library that already held every row in it read
+           "Imported 0 queued, 0 favourites and 0 playlists." - true counts, but a row of zeros that makes the file
+           sound worthless when the library had simply matched it. The all-zero sentence above cannot cover this case
+           because it also requires that no setting landed, and a backup carries settings. An empty ledger is the
+           honest test: every list, cap and store writes a clause into it, so nothing in the file was new. */
+        if (!qn && !fn && !pn && !ledger7650.length && !more7650) libBackupMsg.textContent = T("Nothing new was added to your lists - this library already held every row in that file.");
         // Round 8252: the ledger is the record of what came back, written for the card to read after the reload. A
         // refused write left the card claiming a restore with nothing behind it, so a refusal takes the same line a
         // refused settings write takes and the page does not reload.
