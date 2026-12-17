@@ -627,6 +627,11 @@ rather than burning a fire on the queue.
 
     git ls-remote origin refs/locks/land
 
+**A 422 from the release call means "nothing there to delete", not "the lock is stuck".** Measured on a landing that released its
+lock: the DELETE answered 422 twice, the read-back found the ref gone, and `git ls-remote` agreed. So a 422 on that delete is not a
+held lock, and it should never be read as one - the read-back is what knows. Before 8585 the two cases reached lanes in the same
+words, and lanes spent ten minutes on the version that was already fine.
+
 A sha means someone holds it. A lane that reads this before an expensive round starts when the lock is free instead of spending its
 gate and then waiting for a queue it could have skipped; that is the only thing that worked for w12 after three aborts, and it is
 cheaper than any retry policy. The ref is empty - no line - when nobody holds it, so an empty answer is the good one.

@@ -1,5 +1,9 @@
-// GUARD-BUDGET: 12 s - this guard launches a browser, which costs seconds it cannot avoid; the gate gives it twelve
+// GUARD-BUDGET: 20 s - this guard launches a browser, which costs seconds it cannot avoid; the gate gives it twenty
 // instead of the usual five, and the reason is here so the next reader does not have to ask.
+//
+// Round 8592: the budget said 12 s and the guard took 16.1 s alone on an idle box, so it was being skipped for a budget that was
+// never true. Measured three times at load average 0.09 to 0.19: 17.1 s, 16.5 s, 16.3 s. The assertion did not get slower - the page
+// boot did - so the number is re-declared from the measurement with a margin rather than the assertion being cut down to fit a guess.
 //
 // Round 8501 (worker 4), tooling: a tree that throws while it loads fails the landing before any test runs.
 //
