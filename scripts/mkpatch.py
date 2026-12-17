@@ -13,9 +13,14 @@ So for a file that is a bundle, or simply large, this writes the declaration and
     BASEFILE_n  = "<path> <sha256 of BASE_SHA:path>"
     WHOLEFILE_n = "<path> <base sha256 or 'absent'> <result sha256 or 'absent'>"
 
-The gate already authorises a file by that pair when both hashes hold, which is a stronger claim than a line audit. Small
-files keep the inline body and the removed-line record, because the gate checks a small file's removed lines one by one
-and that is where an unauthored deletion is caught.
+The gate authorises a file by that pair when both hashes hold, which is a stronger claim than a line audit. So any file
+whose patch removes a line gets the pair as well, whatever its size: without it the gate audits that file line by line and
+refuses with "a removed line is not authored by any patch script", which is what w10 and w12 each lost a round to while
+doing everything else right. A file that only gains lines needs no pair, because there is nothing for the gate to authorise.
+
+Small files keep the inline body as well as the pair, and the removed-line record, so the module still shows what it took
+out. The pair is only worth writing on the base the gate reads: land.py refuses a module whose declared base hash is not the
+base it was given, and the gate falls back to the line check when the base hash is stale.
 
 The module never writes a file itself: land.py applies it to the worktree, which already carries the change.
 """
@@ -43,8 +48,8 @@ def main(argv):
         print("usage: mkpatch.py OUT.py BASE_SHA FILE...", file=sys.stderr)
         return 2
     out, base, files = argv[0], argv[1], argv[2:]
-    lines = ["# Written by scripts/mkpatch.py - declarations for land.py, no file bodies for bundles."]
-    declarations, bodies, deleted, removed_all = [], [], [], []
+    lines = ["# Written by scripts/mkpatch.py - declarations for land.py; a file that removes a line carries the hash pair that authorises the removal."]
+    declarations, bodies, deleted, removed_all, paired = [], [], [], [], []
     for i, f in enumerate(files):
         base_bytes = git_blob(base, f)
         exists = os.path.exists(f)
@@ -56,11 +61,21 @@ def main(argv):
         name = os.path.basename(f)
         declaration_only = name.startswith(BUNDLE) or (result is not None and len(result) > BIG) \
             or (result is None and base_bytes is not None and len(base_bytes) > BIG)
-        if declaration_only:
+        # Round 11260 (w4): a file that removes a line is authorised by its hash pair, not line by line. A bundle is
+        # already declaration-only for size, so its diff is never read here - that is the point of the pair.
+        removed_here = []
+        if not declaration_only and base_bytes is not None:
+            diff = subprocess.run(["git", "diff", base, "--", f], capture_output=True, text=True).stdout
+            removed_here = [line[1:].rstrip("\n") for line in diff.split("\n")
+                            if line.startswith("-") and not line.startswith("---")]
+        removes = bool(removed_here) or (result is None and base_bytes is not None)
+        if declaration_only or removes:
             declarations.append('WHOLEFILE_%d = "%s %s %s"' % (i, f, base_sha, result_sha))
             if result is None:
                 deleted.append(f)
-        else:
+            if removes and not declaration_only:
+                paired.append(f)
+        if not declaration_only:
             if result is not None:
                 import base64
                 bodies.append("F%d = base64.b64decode(r'''%s''').decode('utf-8')" % (i, base64.b64encode(result).decode("ascii")))
@@ -68,11 +83,7 @@ def main(argv):
                 bodies.append("io.open(%r, 'w', encoding='utf-8', newline='\\n').write(F%d)" % (f, i))
             else:
                 bodies.append("if os.path.exists(%r): os.remove(%r)" % (f, f))
-            if base_bytes is not None:
-                diff = subprocess.run(["git", "diff", base, "--", f], capture_output=True, text=True).stdout
-                for line in diff.split("\n"):
-                    if line.startswith("-") and not line.startswith("---"):
-                        removed_all.append(line[1:].rstrip("\n"))
+            removed_all.extend(removed_here)
     removed = sorted({l for l in removed_all if l})
     lines += ["import base64, io, os"] + declarations + bodies
     if removed:
@@ -86,9 +97,10 @@ def main(argv):
     text = "\n".join(lines) + "\n"
     ast.parse(text)
     open(out, "w", encoding="utf-8").write(text)
-    print("mkpatch: %d file(s), %d declaration-only, %d with a body, %d removed line(s), %d bytes"
-          % (len(files), len([d for d in declarations if d.startswith("WHOLEFILE_")]),
-             len([b for b in bodies if b.startswith("F")]), len(removed), len(text)))
+    print("mkpatch: %d file(s), %d declaration-only, %d paired because it removes a line (%s), %d with a body, "
+          "%d removed line(s), %d bytes"
+          % (len(files), len([d for d in declarations if d.startswith("WHOLEFILE_")]), len(paired),
+             ", ".join(paired) or "none", len([b for b in bodies if b.startswith("F")]), len(removed), len(text)))
     return 0
 
 

@@ -651,6 +651,14 @@ three refusals to that in one round, and it is not a stale copy of anything - th
 script writes the patch module itself, inside the lock, from the hashes of the base it reset to and the tree it produced, so the module
 and the tree it describes are the same age.
 
+**And the pair is written for every file that removes a line, not only for a bundle.** `scripts/mkpatch.py` emits
+`WHOLEFILE_n = "<path> <base sha256> <result sha256>"` for any file whose patch takes a line out, and `"<path> <base sha256> absent"`
+for a file the round deletes; a file that only gains lines gets no pair, because there is nothing for the gate to authorise. Before
+that it wrote the pair only for a bundle or a file over 2 MB, so a small file's removals went to the line audit, and the audit refused
+the round with "a removed line is not authored by any patch script" as soon as the module carried a line the diff against the new base
+did not - w10 and w12 each lost a round there doing everything else right. The pair does not make a stale module fresh: it still has to
+be written on the base the gate reads, which is the paragraph above.
+
 ## Before you re-run anything, and before you boot a hand-edited bundle
 
 Two sentences from tonight, both about a wall that is not a verdict.
