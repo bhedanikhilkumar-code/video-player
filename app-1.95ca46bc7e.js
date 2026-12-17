@@ -19977,10 +19977,10 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   Object.assign(TR_MSG, { "Saved files and frames are removed in the Offline file shelf and the frame gallery, not here.": ["सेव की गई फ़ाइलें और फ़्रेम ऑफ़लाइन फ़ाइल शेल्फ और फ़्रेम गैलरी में हटाए जाते हैं, यहाँ नहीं.", "સાચવેલી ફાઇલો અને ફ્રેમ ઑફલાઇન ફાઇલ શેલ્ફ અને ફ્રેમ ગેલરીમાં દૂર થાય છે, અહીં નહિં."] });
   Object.assign(TR_MSG, {
     "Remove all offline copies": ["सभी ऑफ़लाइन कॉपी हटाएं", "બધી ઑફલાઇન કોપી દૂર કરો"],
-    "Remove all {n} offline copies ({size} MB)? The original files stay on your device.": ["सभी {n} ऑफ़लाइन कॉपियाँ ({size} MB) हटाएं? मूल फ़ाइलें आपके डिवाइस पर रहती हैं.", "બધી {n} ઑફલાઇન કોપીઓ ({size} MB) દૂર કરવી છે? મૂળ ફાઇલો તમારા ડિવાઇસ પર રહે છે."],
+    "Remove all {n} offline copies ({size})? The original files stay on your device.": ["सभी {n} ऑफ़लाइन कॉपियाँ ({size}) हटाएं? मूल फ़ाइलें आपके डिवाइस पर रहती हैं.", "બધી {n} ઑફલાઇન કોપીઓ ({size}) દૂર કરવી છે? મૂળ ફાઇલો તમારા ડિવાઇસ પર રહે છે."],
     // Round 9201 (w2): "सभी {n} ऑफ़लाइन कॉपी" kept the singular for every count, so five copies read "सभी 5
     // कॉपी". The many form takes the plural noun and the one case asks for its own sentence.
-    "Remove the offline copy ({size} MB)? The original files stay on your device.": ["यह ऑफ़लाइन कॉपी ({size} MB) हटाएं? मूल फ़ाइलें आपके डिवाइस पर रहती हैं.", "આ ઑફલાઇન કોપી ({size} MB) દૂર કરવી છે? મૂળ ફાઇલો તમારા ડિવાઇસ પર રહે છે."],
+    "Remove the offline copy ({size})? The original files stay on your device.": ["यह ऑफ़लाइन कॉपी ({size}) हटाएं? मूल फ़ाइलें आपके डिवाइस पर रहती हैं.", "આ ઑફલાઇન કોપી ({size}) દૂર કરવી છે? મૂળ ફાઇલો તમારા ડિવાઇસ પર રહે છે."],
     "All offline copies removed. The original files are still on your device.": ["सभी ऑफ़लाइन कॉपी हट गईं. मूल फ़ाइलें अभी भी आपके डिवाइस पर हैं.", "બધી ઑફલાઇન કોપી દૂર થઈ ગઈ. મૂળ ફાઇલો હજી પણ તમારા ડિવાઇસ પર છે."],
     "The offline copies could not be removed. Try again, or remove them one at a time.": ["ऑफ़लाइन कॉपी हटाई नहीं जा सकीं. फिर कोशिश करें, या एक-एक करके हटाएं.", "ઑફલાઇન કોપી દૂર થઈ શકી નહીં. ફરી પ્રયત્ન કરો, અથવા એક એક કરીને દૂર કરો."]
   });
@@ -62126,8 +62126,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var clearAllBtn8129=$("offlineClearAll8129");
     if(clearAllBtn8129)clearAllBtn8129.addEventListener('click',async function(){
       if(busy||!rows.length)return;
-      var n8129=rows.length,mb8129=(rows.reduce(function(a,x){return a+x.size;},0)/1048576).toFixed(1);
-      if(!window.vpConfirm||!await window.vpConfirm(window.__vpCountLine("Remove the offline copy ({size} MB)? The original files stay on your device.","Remove all {n} offline copies ({size} MB)? The original files stay on your device.",n8129,{n:n8129,size:mb8129}),T("Remove all offline copies")))return;
+      var n8129=rows.length,tot8129=rows.reduce(function(a,x){return a+x.size;},0),sz8129=(typeof window.__vpSize9485==="function")?window.__vpSize9485(tot8129):((tot8129/1048576).toFixed(1)+" MB");
+      if(!window.vpConfirm||!await window.vpConfirm(window.__vpCountLine("Remove the offline copy ({size})? The original files stay on your device.","Remove all {n} offline copies ({size})? The original files stay on your device.",n8129,{n:n8129,size:sz8129}),T("Remove all offline copies")))return;
       if(busy)return;busy=true;paint();
       try{
         var d8129=await db();
