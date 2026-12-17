@@ -1988,6 +1988,25 @@ def resume_plan(pr_state, runs):
     return ('merge', 'nothing is holding it')
 
 
+def lane_from_title(title):
+    """The worker a round title names, as the lane a claim should be cleared under.
+
+    Round 11236, from my own landing of 11226: the cleanup that round added sits on the merge path, and --resume merges by
+    another route - so the claim survived the very round written to clear it. resume() has no arguments, so the lane comes
+    from the pull request's title, which is the round's own title.
+    """
+    m = re.search(r'\((w\d+)\)', title or '')
+    return m.group(1) if m else ''
+
+
+def clear_claim_after_resume(tok, title):
+    """Clear the claim of the round a resumed landing just merged, and say so if it survives."""
+    number = round_number(title or '')
+    if not number:
+        return True
+    return clear_own_claim(tok, number, lane_from_title(title) or 'the resumed landing')
+
+
 def resume(pr_number):
     """Finish a landing whose pull request already exists: wait out a pending check, merge, and prove the merge.
 
@@ -2012,6 +2031,8 @@ def resume(pr_number):
               'does the two things it left: delete the branch and read the Pages check' % (pr_number, merge_sha[:8] or '?'))
         print('LANDED commit=%s merge=%s' % (sha, merge_sha))
         print('  proof: GitHub says this pull request is merged; the merge commit is its merge_commit_sha')
+        # Round 11236: the claim goes with the round on this path too, not only on the merge path.
+        clear_claim_after_resume(tok, title)
         drop_branch(tok, pull['head']['ref'], os.environ.get('VP_REPO_DIR') or os.getcwd())
         watch_pages(merge_sha, tok)
         return
@@ -2059,6 +2080,9 @@ def resume(pr_number):
         stop(6, 'SHA_FINAL is NOT proved - %s is not a parent of %s (parents %s)' % (sha, merge['sha'], parents))
     print('LANDED commit=%s merge=%s' % (sha, merge['sha']))
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
+    # Round 11236: same here. The merge path clears the claim in main(); a resume merges by another route and used to leave
+    # the claim on the remote, which is the defect the round that added the cleanup was written to prevent.
+    clear_claim_after_resume(tok, title)
     # resume() has no args: the branch is the pull request's own head, and the tree is the one the caller is in.
     drop_branch(tok, pull['head']['ref'], os.environ.get('VP_REPO_DIR') or os.getcwd())
     # Round 11138: a resumed landing owes the same Pages read as any other, and it was the second thing a killed call
