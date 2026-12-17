@@ -975,6 +975,30 @@ Mutation proof: with the take-back removed and nothing else changed, the same as
 This closes site 11 of the mutate inventory. Four sites remain, all snapshot sites: add current, remove picked, and the
 two branches of `plRowCreate` (single and multi).
 
+## Round 10107 - mutate shape, site 12: Remove picked (the rows go back, and the picks with them)
+
+The playlist bar's Remove took the picked rows out of every playlist they were picked in, saved, repainted, and on a
+refused write only returned. The snapshots it takes for the Undo were already there (`g.snap`, one per playlist); the
+refusal path just never used them, so the Videos boxes showed the rows gone while the store still held them.
+
+It also cleared `plPicked333` before the save, so a person whose write was refused lost the picks as well as the
+evidence - the retry was a re-pick of every row, not a second press.
+
+Now: on `savePlaylists() === false` each playlist gets its own snapshot back, `plPicked333` gets the picks back from
+`pickedBefore10107`, the card repaints, and the refusal is the one `savePlaylists` already names (it writes plMsg on its
+own catch - no second sentence was added). The happy path is asserted in the same test: with writes allowed the remove
+lands, one item in the store and one row in the box.
+
+A removal shrinks the store, so a real fill cannot refuse it; the refusal is injected on `Storage.prototype.setItem` for
+`vp-playlists.v1` and the real `setItem` restored for the happy path. The test drives the site through its own entry
+point: the playlist's "Show the videos in this playlist" button, the box's own pick boxes, and the bar's own Remove.
+
+Red first: on main's code the store read both ids while the box read one row. Mutation proof: with the take-back removed
+and nothing else changed, the same assertion fails the same way.
+
+This closes site 12 of the mutate inventory. Three remain, all snapshot sites: add current, and plRowCreate's two
+branches (single and multi).
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
