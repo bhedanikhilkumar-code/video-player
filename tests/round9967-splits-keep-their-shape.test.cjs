@@ -16,7 +16,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const FILES = ['index.html', ...fs.readdirSync(ROOT).filter((f) => /^app-[0-9]\.[0-9a-f]+\.js$/.test(f))];
-const NAME_EXPR = /\.title\b|\.name\b|customName|hostOf|it\.url/;
+const NAME_EXPR = /\.title\b|\.name\b|customName|hostOf|it\.url|\bnm\d{3,}\b/;
 const SEPARATOR = /['"][^'"]*[-·][^'"]*['"]/;
 
 const splits = [];

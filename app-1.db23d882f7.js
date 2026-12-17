@@ -33714,7 +33714,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       // Round 10122 (worker 11): the visible text printed the person's own name for the video and the aria-label beside it built the
       // same name as title || id - the row on screen and the label disagreeing about the same video, in one element.
       var nm10122 = customName480(pick.id) || pick.title || titleFor(pick.id) || (T("Video ") + pick.id);
-      btn.textContent = "\u{1F570} " + T("Longest unwatched") + ": " + nm10122 + " · " + age;
+      btn.textContent = "\u{1F570} " + T("Longest unwatched") + ": " + '\u2068' + nm10122 + '\u2069' + " · " + age;
       btn.setAttribute("aria-label", T("Play the favourite you have not watched for the longest time") + ": " + nm10122);
       btn._pick = pick.id;
     }
