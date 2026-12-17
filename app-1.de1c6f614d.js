@@ -23150,6 +23150,14 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     out9912.splice(Math.min(pos, out9912.length), 0, item);
     return out9912;
   }
+  // Round 11005 (worker 11): the four per-channel chips said a value was remembered when the store had kept a different
+  // one, and said nothing at all when it kept none. vpMergeSave467 returns what the store holds when a write is refused
+  // (round 9324), so "the channel still has a row" proved nothing about the row's value: a refused save over a channel
+  // that already had 1.25x said "Speed 1.5x remembered" while the device still held 1.25x, and a refused save of a new
+  // channel said nothing. Kept means the row holds the value just set; when it does not, the chip speaks the storage
+  // warning the rest of the app uses for a refused write. No new strings.
+  function chKept11005(found, store, value) { return !!found && store[found] === value; }
+  function chNotKept11005() { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (e) {} }
   function vpMergeSave467(key, cur, base, cap) {
     var rawM9403 = null;
     try { rawM9403 = localStorage.getItem(key); } catch (eR9403) {}
@@ -23233,7 +23241,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var before9839 = Object.keys(chSpeed);
       chSpeed[n] = prefs.speed; chSpeedSave(); chSpeedRender();
       // Round 9334: and the other direction - the speed is remembered only if the store kept it.
-      if (chSpeedFind(n)) toast(T("Speed {s}x remembered for {c}.").replace("{s}", prefs.speed).replace("{c}", n));
+      // Round 11005 (worker 11): kept is the row holding the speed just set, not the channel having a row.
+      var keptS11005 = chSpeedFind(n);
+      if (chKept11005(keptS11005, chSpeed, prefs.speed)) toast(T("Speed {s}x remembered for {c}.").replace("{s}", prefs.speed).replace("{c}", n));
+      else chNotKept11005();
       var dropped9839 = before9839.filter(function (k) { return k !== n && !chSpeedFind(k); });
       dropped9839.forEach(function (k) { toast(T("Channel speed forgotten for {c}.").replace("{c}", k)); });
       if (dropped9839.length) toast(T("Some did not fit - saved channels stop at 30."));
@@ -23412,7 +23423,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // person had saved can vanish while the chip only names the one it kept. Say every channel the save dropped.
       var before9839 = Object.keys(chQual);
       chQual[n] = prefs.quality; chQualSave(); chQualRender();
-      if (chQualFind(n)) toast(T("Quality {q} remembered for {c}.").replace("{q}", chQualLabel(prefs.quality)).replace("{c}", n));
+      // Round 11005 (worker 11): the same question as the speed chip - the store keeps what the device holds.
+      var keptQ11005 = chQualFind(n);
+      if (chKept11005(keptQ11005, chQual, prefs.quality)) toast(T("Quality {q} remembered for {c}.").replace("{q}", chQualLabel(prefs.quality)).replace("{c}", n));
+      else chNotKept11005();
       var dropped9839 = before9839.filter(function (k) { return k !== n && !chQualFind(k); });
       dropped9839.forEach(function (k) { toast(T("Channel quality forgotten for {c}.").replace("{c}", k)); });
       if (dropped9839.length) toast(T("Some did not fit - saved channels stop at 30."));
@@ -31090,7 +31104,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       // person had saved can vanish while the chip only names the one it kept. Say every channel the save dropped.
       var before9839 = Object.keys(chVol);
       chVol[n] = prefs.volume; chVolSave(); chVolRender();
-      if (chVolFind(n)) toast(T("Volume {v}% remembered for {c}.").replace("{v}", prefs.volume).replace("{c}", n));
+      // Round 11005 (worker 11): the same question as the speed chip - the store keeps what the device holds.
+      var keptV11005 = chVolFind(n);
+      if (chKept11005(keptV11005, chVol, prefs.volume)) toast(T("Volume {v}% remembered for {c}.").replace("{v}", prefs.volume).replace("{c}", n));
+      else chNotKept11005();
       var dropped9839 = before9839.filter(function (k) { return k !== n && !chVolFind(k); });
       dropped9839.forEach(function (k) { toast(T("Channel volume forgotten for {c}.").replace("{c}", k)); });
       if (dropped9839.length) toast(T("Some did not fit - saved channels stop at 30."));
@@ -39468,7 +39485,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // person had saved can vanish while the chip only names the one it kept. Say every channel the save dropped.
       var before9839 = Object.keys(chCc);
       chCc[n] = prefs.cc; chCcSave(); chCcRender();
-      if (chCcFind(n)) toast(T("Captions {s} remembered for {c}.").replace("{s}", prefs.cc ? T("on") : T("Off")).replace("{c}", n));
+      // Round 11005 (worker 11): the same question as the speed chip - the store keeps what the device holds.
+      var keptC11005 = chCcFind(n);
+      if (chKept11005(keptC11005, chCc, prefs.cc)) toast(T("Captions {s} remembered for {c}.").replace("{s}", prefs.cc ? T("on") : T("Off")).replace("{c}", n));
+      else chNotKept11005();
       var dropped9839 = before9839.filter(function (k) { return k !== n && !chCcFind(k); });
       dropped9839.forEach(function (k) { toast(T("Channel captions forgotten for {c}.").replace("{c}", k)); });
       if (dropped9839.length) toast(T("Some did not fit - saved channels stop at 30."));
