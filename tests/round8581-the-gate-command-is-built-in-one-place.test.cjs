@@ -21,7 +21,9 @@ assert.ok(at > gateTree && at < nextDef, 'and the one place is inside gate_tree:
 // The ref reaches the command, and it is passed where the tree was prepared on a base that main may have moved past.
 const cmd = src.slice(at - 3, at + 4).join('\n');
 assert.match(cmd, /\['--ref', ref\] if ref else \[\]/, 'the command takes the ref when one is given');
-assert.match(src.join('\n'), /gate_tree\(root, args\.base, flags, args\.patch, env, 'the prepared tree', ref=args\.base\)/,
+// Round 11128: this pinned the call's whole argument list, so it went red when the call gained a timeout= share in a
+// later round - the claim is that the prepared tree passes its own base as the ref, not what else the call carries.
+assert.match(src.join('\n'), /gate_tree\(root, args\.base, flags, args\.patch, env, 'the prepared tree', ref=args\.base\b/,
   'and the prepared tree is gated against the base it was built from');
 
 // The dead copy stays dead: no second function building the same command.

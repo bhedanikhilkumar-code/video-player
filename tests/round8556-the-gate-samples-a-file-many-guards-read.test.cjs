@@ -43,8 +43,12 @@ const said = py('land.sample_sentence({"named": 1643, "matched": 7, "sampled": 1
 for (const part of [/1643 guard\(s\) name a file/, /24 ran/, /7 whose own name mentions the file/, /17 from a sample ordered by the sha1/, /1619 left to the nightly sweep/]) {
   assert.match(said, part, 'the sentence says ' + part + ': ' + said);
 }
-assert.equal(py('land.sample_sentence({"named": 3, "matched": 3, "sampled": 0, "ran": ["a", "b", "c"], "left": 0})'), null,
-  'and says nothing when every guard that names the file ran');
+// Round 11104, from main: the sampler's decision to run everything is printed rather than left silent - a tool that
+// escalates from 24 guards to the whole tree has taken a decision a person wants to see, and this pinned the `null`
+// from before that. The claim is that the sentence says what it did, so it is asserted on the words now.
+const allRan = py('land.sample_sentence({"named": 3, "matched": 3, "sampled": 0, "ran": ["a", "b", "c"], "left": 0})');
+assert.match(allRan, /ALL of them ran/, 'and says so when every guard that names the file ran: ' + allRan);
+assert.match(allRan, /nothing was left to the nightly sweep/, 'naming what it did not hand to the nightly: ' + allRan);
 
 const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 assert.match(source, /guards_naming\(root, list\(args\.files\) \+ list\(args\.delete\), env=env, report=sample\)/,

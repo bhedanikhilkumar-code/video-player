@@ -18,7 +18,12 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
 # The delete fails silently and the read-back says the ref is still there: the branch a lane reads.
+# Round 11128: the read-back now asks whose lock survived, by reading the commit the ref points at (round 8694), so the
+# stand-in has to answer that too and the call has to name its lane - without either, the verdict cannot tell this
+# round's own lock from another lane's and correctly falls through to "names no lane".
 def fake_api(method, path, body=None, tok=None):
+    if method == 'GET' and '/git/commits/' in path:
+        return {'message': 'landing lock for tests by w4'}
     if method == 'GET':
         return {'object': {'sha': 'deadbeef'}}
     raise urllib.error.HTTPError('u', 422, 'Unprocessable Entity', {}, io.BytesIO(b''))
@@ -28,7 +33,7 @@ out = {}
 for name, landed in (('landed', 'commit abc1234 and merge def5678'), ('unlanded', None)):
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        ok = m.release_lock('tok', landed=landed)
+        ok = m.release_lock('tok', landed=landed, lane='w4')
     out[name] = {'ok': ok, 'said': buf.getvalue().strip()}
 print(json.dumps(out))
 `;
