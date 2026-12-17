@@ -3956,7 +3956,10 @@
       var lIdx = findIn(lib.later, item.id); if (lIdx < 0) return;
       var snapLat = lib.later.slice();
       lib.later.splice(lIdx, 1); var okLib7434_1 = saveLib(); renderLib();
-      if (okLib7434_1 !== false) toastUndo(T("Removed from Watch later."), function () { lib.later = snapLat; saveLib(); renderLib(); focusRow9009(laterList, findIn(lib.later, item.id)); }, T("Watch later list restored"));
+      if (okLib7434_1 !== false) toastUndo(T("Removed from Watch later."), function () { // Round 9914 (w18): this undo wrote the whole Watch later list back as it was when the row was removed, so a row
+      // added from another tab in between was dropped - measured: one row, this tab removing it, another tab adding
+      // one, and the undo leaving only the restored row. Same line 9912 fixed for the favourites row.
+      lib.later = vpRowUndo9912(snapLat, "later", item, function () { return lib.later; }); saveLib(); renderLib(); focusRow9009(laterList, findIn(lib.later, item.id)); }, T("Watch later list restored"));
     }, null, [{ label: "📌", aria: function (item) { return item.pin ? T("Pinned") : T("Pin"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinLater(item.id); } }, { label: function (item) { return laterSnoozed(item) ? "😴 " + Math.max(1, Math.round((item.snoozeUntil - Date.now()) / 864e5)) + T("d") : "😴"; }, aria: function (item) { var st9841 = snoozeStep9841(item); return st9841 === 1 ? T("Snooze this video for later") : st9841 === 3 ? T("Snoozed for 3 days") : st9841 === 7 ? T("Snoozed for a week") : T("Back in Watch later"); }, cls: "snooze-chip", on: function (item) { return laterSnoozed(item); }, fn: function (item) { laterSnoozeCycle(item.id); } }, { label: "\u270E", aria: function (item) { return item.why ? T("Edit the saved reason") : T("Add a reason - why saved"); }, cls: "why-chip", fn: async function (item) {
       var li233 = findIn(lib.later, item.id); if (li233 < 0) return;
       var cur233 = lib.later[li233].why || "";
