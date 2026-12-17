@@ -67,6 +67,7 @@ import concurrent.futures
 import datetime
 import glob
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -82,13 +83,35 @@ REPO = 'bhedanikhilkumar-code/video-player'
 DEFAULT_TOKEN_FILE = '/home/sandbox/.vault/github-video-player-repo-token-fa21ce/password'
 
 
+API_STUB = os.environ.get('VP_LAND_API_STUB')   # a module path a guard hands in instead of the network
+
+
 def token():
+    if API_STUB:
+        return 'stub-token'
     path = os.environ.get('VP_GH_TOKEN_FILE') or DEFAULT_TOKEN_FILE
     with open(path) as fh:
         return fh.read().strip()
 
 
+_STUB_CACHE = {}
+
+
+def api_stub():
+    if not API_STUB:
+        return None
+    if API_STUB not in _STUB_CACHE:
+        spec = importlib.util.spec_from_file_location('land_api_stub', API_STUB)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _STUB_CACHE[API_STUB] = mod
+    return _STUB_CACHE[API_STUB]
+
+
 def api(method, path, body=None, tok=None):
+    stub = api_stub()
+    if stub is not None:
+        return stub.api(method, path, body=body, tok=tok)
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request('https://api.github.com' + path, data=data, method=method,
                                  headers={'Authorization': 'Bearer ' + tok,
@@ -112,6 +135,9 @@ def describe_request(sent, limit=400):
 
 
 def graphql(query, variables, tok):
+    stub = api_stub()
+    if stub is not None:
+        return stub.api('POST', '/graphql', body={'query': query, 'variables': variables}, tok=tok)
     req = urllib.request.Request('https://api.github.com/graphql',
                                  data=json.dumps({'query': query, 'variables': variables}).encode(),
                                  method='POST',
