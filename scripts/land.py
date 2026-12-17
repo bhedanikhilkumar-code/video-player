@@ -466,6 +466,43 @@ def claim_lane(claim):
     return tail.split(' - ')[0].strip()
 
 
+def lane_identity():
+    """A per-sandbox id, so two lanes that chose the same short name are still told apart.
+
+    Round 11602 (w4), from main and w9: identity was the lane name, and same_lane() reads w9 and w9-round11505 as
+    one lane, so the playlists lane (which passes --lane w9) read w9's live lock as its own corpse and deleted it.
+    The sandbox id is the only identity here that two lanes cannot share. It changes when a sandbox restarts, so it
+    is a second signal beside the name and never replaces it.
+    """
+    return (os.environ.get('VP_LANE_ID') or os.environ.get('MODAL_SANDBOX_ID') or '').strip()
+
+
+def identity_tag(identity=None):
+    """The "[id ...]" field a claim or lock message carries, or '' when this box has no id."""
+    identity = lane_identity() if identity is None else identity
+    return ' [id %s]' % identity if identity else ''
+
+
+def identity_of(message):
+    """The id a claim or lock message records, or '' when it records none."""
+    m = re.search(r'\[id ([^\]]+)\]', message or '')
+    return m.group(1).strip() if m else ''
+
+
+def same_claimant(claim, lane, identity=None):
+    """Whether a claim is this lane's own: the name matches and the ids do not disagree.
+
+    A name match with a different id is another lane, which is the whole point of the round. A claim written before
+    ids existed records none, and those keep the old name-only reading rather than becoming unlandable.
+    """
+    message = (claim or {}).get('message') or ''
+    if not same_lane(claim_lane(claim), lane):
+        return False
+    theirs = identity_of(message)
+    mine = lane_identity() if identity is None else identity
+    return not (theirs and mine and theirs != mine)
+
+
 def same_lane(a, b):
     """Whether two lane names are the same lane: equal, or the same worker prefix (w4 and w4/11219-x).
 
@@ -628,7 +665,7 @@ def claim_number(tok, number, lane, why, quiet=False, race_ok=False):
     main = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
     tree = api('GET', '/repos/%s/commits/%s' % (REPO, main), tok=tok)['commit']['tree']['sha']
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    message = 'number %s claimed %s by %s - %s' % (number, stamp, lane, (why or 'no purpose given').strip())
+    message = 'number %s claimed %s by %s - %s%s' % (number, stamp, lane, (why or 'no purpose given').strip(), identity_tag())
     sha = api('POST', '/repos/%s/git/commits' % REPO, {'message': message, 'tree': tree, 'parents': []}, tok=tok)['sha']
     try:
         api('POST', '/repos/%s/git/refs' % REPO, {'ref': claim_ref(number), 'sha': sha}, tok=tok)
@@ -636,7 +673,7 @@ def claim_number(tok, number, lane, why, quiet=False, race_ok=False):
         if e.code not in (422, 409):
             stop(5, 'the claim for %s could not be created (http %s). GitHub said: %s' % (number, e.code, http_detail(e)))
         held = claims_now(tok).get(number) or {}
-        if same_lane(claim_lane(held), lane):
+        if same_claimant(held, lane):
             print('land: %s already holds the claim on %s - nothing to do' % (lane, number))
             return
         # Round 11374 (w4), from main, w15, w17 and w2: the allocator lost races here and the whole call stopped, so a
