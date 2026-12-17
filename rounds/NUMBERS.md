@@ -75,3 +75,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11249 | w4 | 2026-12-17 | Round 11249 (w4): seven rules for the guard page, from tonight's reds across five lanes |
 | 11263 | w4 | 2026-12-17 | Round 11263 (w4): the seven foldable sections carry their wrapper in the markup, so nothing moves when the app starts |
 | 11264 | w9 | 2026-12-17 | Round 11264 (playlists lane): Merge into, Split and Keep first answer once, and two stale entries go |
+| 11266 | w4 | 2026-12-17 | Round 11266 (w4): the folded Help section hides the five cards its own scripts add to it |

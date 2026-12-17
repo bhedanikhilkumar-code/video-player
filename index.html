@@ -8602,6 +8602,29 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     });
   }
   DEFS.forEach(function (d) { setup(d[0], d[1]); });
+  // Round 11266 (w4): the section's own scripts add cards after this one has run, so they landed beside the fold body
+  // instead of inside it and stayed on screen while the section said it was folded. Adopt whatever arrives after the
+  // body once the document is parsed; the toggle stays where it is, and a second run finds nothing left to move.
+  function adoptLater() {
+    DEFS.forEach(function (d) {
+      var sec = document.getElementById(d[0]); if (!sec) return;
+      var body = null;
+      for (var c = sec.firstElementChild; c; c = c.nextElementSibling) {
+        if (c.classList && c.classList.contains("sec-body")) { body = c; break; }
+      }
+      if (!body) return;
+      var inner = body.querySelector(".sec-body-in"); if (!inner) return;
+      var n = body.nextElementSibling;
+      while (n) {
+        var nx = n.nextElementSibling;
+        if (!(n.classList && n.classList.contains("sec-toggle"))) inner.appendChild(n);
+        n = nx;
+      }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", adoptLater);
+  else adoptLater();
+  window.addEventListener("load", adoptLater);
   var initial = null;
   try { initial = JSON.parse(localStorage.getItem(SEC_KEY) || "null"); } catch (e) {}
   if (!Array.isArray(initial)) initial = DEFS.filter(function (d) { return d[2]; }).map(function (d) { return d[0]; });
