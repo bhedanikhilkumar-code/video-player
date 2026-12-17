@@ -4529,7 +4529,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.8e9775192c.js"></script>
+<script src="app-1.8209b6170c.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -9555,7 +9555,14 @@ html.low-fx main.main.lang-swap { animation: none; }
       setTimeout(function () { m.classList.remove("lang-swap"); }, 400);
       // Round 334 fix 3: the toast kept its "Language:" prefix in English in Hindi/Gujarati.
       var T0 = window.T || function (x) { return x; };
-      if (window.toast) window.toast(T0("Language") + ": " + (document.documentElement.lang === "hi" ? "हिंदी" : document.documentElement.lang === "gu" ? "ગુજરાતી" : "English"));
+      // Round 10130 (w2): this confirmation was raised 60 ms after the switch whether or not anything was on the line,
+      // so when a note was already showing it waited in the queue and surfaced seconds later, in the middle of
+      // something else. Measured in the blocked-picker flow: a person who switched language and pressed the speaker
+      // chip read "Language: Hindi" over the sentence about their sound not moving, and a press that is meant to say
+      // nothing at all was followed by this note. The app has already changed language in front of them; the
+      // confirmation is worth a line only when the line is free, and a queued one is worth nothing at all.
+      var line10130 = document.getElementById("vpToast");
+      if (window.toast && !(line10130 && line10130.classList.contains("show"))) window.toast(T0("Language") + ": " + (document.documentElement.lang === "hi" ? "हिंदी" : document.documentElement.lang === "gu" ? "ગુજરાતી" : "English"));
     }, 60);
   });
 })();
