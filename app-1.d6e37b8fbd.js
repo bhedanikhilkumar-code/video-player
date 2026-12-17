@@ -39598,11 +39598,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!todo.length) { var li0 = document.createElement("li"); li0.className = "hint"; li0.textContent = T("Everything in your favourites and history is rated."); ul.appendChild(li0); return; }
       todo.slice(0, 5).forEach(function (x) {
         var li = document.createElement("li"); li.style.cssText = "display:flex;flex-direction:column;gap:4px;padding:8px 0";
-        var t = document.createElement("span"); t.dir = "auto"; t.textContent = customName480(x.id) || x.title || x.id; t.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+        // Round 10099 (worker 11): the row prints the person's own name for the video first, and the star buttons beside it
+        // were labelled from title || id alone - a renamed video was read out under a different name than the one on screen.
+        // The name is computed once here and both use it.
+        var nm10099 = customName480(x.id) || x.title || x.id;
+        var t = document.createElement("span"); t.dir = "auto"; t.textContent = nm10099; t.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
         var row = document.createElement("span"); row.style.cssText = "display:flex;gap:6px";
         for (var n = 1; n <= 5; n++) (function (n) {
           var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = "★".repeat(1) + n;
-          b.setAttribute("aria-label", (n === 1 ? T("Rate 1 star") : T("Rate {n} stars").replace("{n}", n)) + ": " + (x.title || x.id));
+          b.setAttribute("aria-label", (n === 1 ? T("Rate 1 star") : T("Rate {n} stars").replace("{n}", n)) + ": " + nm10099);
           b.addEventListener("click", function () { rate(x.id, n); }); row.appendChild(b);
         })(n);
         li.appendChild(t); li.appendChild(row); ul.appendChild(li);
