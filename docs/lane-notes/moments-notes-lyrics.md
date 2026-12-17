@@ -1286,3 +1286,22 @@ This round lands the fix with a source-shape guard, and the browser guard follow
 the shape - the row exposes the paint, the open path calls it, the interval is still there - and it is red without the call,
 green with it. The browser guard, which reads the row inside the window with the interval silenced so its red cannot depend on
 where the timer is in its cycle, comes next.
+
+## Round 10404 - the browser guard for the photo-note row, and the pair is whole
+
+The browser half of 10403. A video that has a photo note is opened on a page that has just loaded, and the row is read inside
+the window: it says "Replace the photo note" with the view button showing. On the base bundle, with the net silenced, the same
+read says "Add a photo note" about a video that has one, because nothing painted the row for the video at all.
+
+The 1500 ms net is silenced for this page so the read measures the open paint alone. That is round 10402's lesson applied
+before it could bite again: without silencing, the guard's red depends on where the interval is in its cycle when the video
+opens, and a guard that passes with the fix removed proves nothing on the runs where it is green.
+
+One open, not a switch, and that is measured rather than assumed. The first version of this guard opened one video, then
+clicked a second queue row and expected the row to change. It failed on a tree that has the fix, and the reason was not the
+fix: a second queue-row click does not open the second video here - the note box still holds the first video's note after the
+click, measured - because switching needs a real playback that a blocked YouTube frame does not give. So the guard reads the
+paint the open itself causes, which is the same defect and does not depend on a switch this harness cannot make.
+
+With this landed the pair is whole for the photo-note row: the source shape says where the paint is called from, and this says
+what the row reads when a video opens on a page that has just come back.
