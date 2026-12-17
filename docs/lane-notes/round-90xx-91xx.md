@@ -3442,3 +3442,8 @@ VP_WORKTREE=/home/sandbox/vp VP_TOOLS=/home/sandbox/vp-test-tools sh setup-vp.sh
 
 It reads the token from the vault file rather than carrying one, and stops with a sentence when the token is gone. Run it
 once from a clean start to prove it, then run tests with NODE_PATH pointing at VP_TOOLS/node_modules.
+
+## Three rounds share one file the same way two do (round 8952)
+
+Nothing about the mechanism changes when a stack grows: each round carries its own prep, the landing reads the bytes that prep
+produced, and the commits are built from those snapshots in order. A third round is a third snapshot, not a third rule.
