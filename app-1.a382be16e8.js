@@ -19762,7 +19762,10 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (lastNew7648["vp-offline-links.v1"]) add7650(T("Links saved while offline") + " " + T("restored: ") + lastNew7648["vp-offline-links.v1"] + ".", false);
         // Round 8253: a shelf of archived videos came back without a word, while every other store a person builds
         // was named. It is named now, in the same words and from the same count.
-        if (lastNew7648["vp-archive388.v1"]) add7650(T("Archive") + " " + T("restored: ") + lastNew7648["vp-archive388.v1"] + ".", false);
+        /* Round 10155: round 8253 added this clause to the ledger with matters=false, so the shelf was counted and
+           then hidden behind "One more kind of saved data restored." while Watch later, favourites, history and the
+           playlists were all named on the card. The shelf is a list a person builds; it is named the same way now. */
+        if (lastNew7648["vp-archive388.v1"]) add7650(T("Archive") + " " + T("restored: ") + lastNew7648["vp-archive388.v1"] + ".", true);
         /* Round 10147: the shelf holds 200, and a backup that carried more lost the rest in silence - the result line
            said a kind of saved data came back and never named what did not. */
         /* Round 10153: the count now covers rows the file carried and rows this device already had, so the sentence
