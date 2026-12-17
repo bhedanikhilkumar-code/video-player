@@ -242,6 +242,8 @@ LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', str(LOCK_STALE_AFTER)))  # 
 # Round 8590: with a heartbeat a dead holder is detectable in seconds, so the wait can be as long as the call allows. The call's
 # own budget is the real limit; this number is only a ceiling for a caller that gives itself a long wall.
 LOCK_WAIT = int(os.environ.get('VP_LOCK_WAIT', '600'))       # the ceiling on a wait; the call's budget is the real limit
+# Round 11140: the day every landing report counts from. Overridable so the count can be asked for another day without an edit.
+DAY_START = os.environ.get('VP_DAY_START', '2026-12-17T00:00:00+05:30')
 LOCK_POLL = float(os.environ.get('VP_LOCK_POLL', '3'))       # sleep between polls of a held lock
 # Round 8599, from main: sixteen lanes landing at once all reach for the same ref in the same second, and every poll after a refusal
 # happens in lockstep too, so the queue keeps colliding with itself. A lane-derived offset desynchronises them: the same lane always
@@ -299,6 +301,43 @@ MIN_WAIT = int(os.environ.get('VP_MIN_WAIT', '20'))
 # where a single landing loses one.
 STACK_MAX = int(os.environ.get('VP_STACK_MAX', '3'))          # Round 8583: what the wait keeps when someone else holds the lock
 CALL_STARTED = time.monotonic()                              # when this landing began, for the wait's own budget
+
+
+def day_count(root, sha=None, since=None, git=None):
+    """(resolved sha, commits, merges, shallow) for the day starting at `since`, counted at `sha`.
+
+    Round 11140, from main: the day's commit count is quoted in every landing report and it was being built by hand every
+    time - a git log piped into wc -l, run against whatever sha the caller happened to name, in whatever clone they were
+    in. w13's clone is shallow, so the same command printed a smaller number there and nothing in the output said why. This
+    returns the number together with the two facts that make it mean something: the resolved commit it was counted at, and
+    whether the clone can even see the whole day.
+    """
+    git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
+    sha = sha or 'origin/main'
+    since = since or DAY_START
+    resolved = (git('rev-parse', '--verify', '--quiet', sha + '^{commit}').stdout or '').strip()
+    if not resolved:
+        return None, 0, 0, None
+    def counted(*extra):
+        out = git('log', resolved, '--since=' + since, *(list(extra) + ['--oneline'])).stdout or ''
+        return len([l for l in out.splitlines() if l.strip()])
+    shallow = (git('rev-parse', '--is-shallow-repository').stdout or '').strip() == 'true'
+    return resolved, counted(), counted('--merges'), shallow
+
+
+def day_count_sentence(root, sha=None, since=None):
+    """What --count prints: the number, what it is counted at, and whether this clone can see the whole day."""
+    since = since or DAY_START
+    resolved, commits, merges, shallow = day_count(root, sha, since)
+    if resolved is None:
+        stop(2, '%r is not a commit in this clone, so there is no count to give. Fetch it first, or name one that is here.'
+             % (sha or 'origin/main'))
+    line = ('land: count - %d commit(s) since %s at %s, %d of them merges; clone is %s'
+            % (commits, since, resolved[:8], merges, 'SHALLOW' if shallow else 'full (rev-parse --is-shallow-repository says false)'))
+    if shallow:
+        line += ('\nland: a shallow clone cannot see the whole day, so this number is a floor and not the count. Fetch the '
+                 'full history before quoting it.')
+    return line
 
 
 def wall_note(budget=None, wall=None, prep=None, wait=None):
@@ -2153,6 +2192,10 @@ def main():
                          '"delete <paths>", plus "patch <paths>" when it regenerated the module. One retry, then it '
                          'stops.')
     ap.add_argument('--repo-dir', default='.')
+    ap.add_argument('--count', nargs='?', const='origin/main', metavar='SHA',
+                    help='print the day\'s commit count at SHA (default origin/main) with its merge count and whether '
+                         'this clone is shallow, then exit. Round 11140: the number every landing report quotes was being '
+                         'built by hand, and a shallow clone printed a smaller one without saying so.')
     ap.add_argument('--markers', default='scripts/land-markers.txt',
                     help='one "<path> <marker>" line per lane marker that must still be present in the tree after the '
                          'patch is applied; a landing refuses when one is missing, because that means this patch was '
@@ -2178,6 +2221,11 @@ def main():
 
     if args.resume:
         resume(args.resume)
+        return
+    # Round 11140: the day's count is a question, not a landing - it answers and returns before anything reads a base,
+    # takes a lock or looks at a branch. The re-exec above still applies, so the answer comes from the desk on main.
+    if args.count:
+        print(day_count_sentence(os.path.abspath(args.repo_dir or '.'), args.count))
         return
     args.rounds = []
     # Round 11128: --files is not required when --from-gate is given, because the report carries the list the gate
