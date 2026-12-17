@@ -1,0 +1,77 @@
+// Round 11311 (worker 4), from main. The --prep path dropped the round's own ledger row twice: 11301 lost its row, and 11310
+// landed with 11301's row folded in and none of its own. The cause is an ordering the path cannot see: the landing writes
+// the row before the gate so the gate sees the file it commits, and then the prep resets the tree and hands back its own
+// file list - so the row is gone from the tree and out of the list, and the commit carries whatever the tip had.
+//
+// land.py writes the row again after each prep and declares rounds/NUMBERS.md in the module the prep produced. This guard
+// drives that insertion on the real ledger, with the reset a prep does staged between the two writes. Exactly one row naming
+// the round must be there afterwards, and the module must declare the file, or the gate refuses a file no patch authored.
+//
+// The ledger is restored at the end whatever happens, so a failing guard cannot leave a fake row on the tree.
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const LEDGER = path.join(root, 'rounds', 'NUMBERS.md');
+const original = fs.readFileSync(LEDGER, 'utf8');
+const NUMBER = '99001';
+const modPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ledger-')), 'mod.py');
+
+const py = (body) => {
+  const file = path.join(os.tmpdir(), 'keeprow-' + process.pid + '-' + body.length + '.py');
+  fs.writeFileSync(file, `
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("land", "scripts/land.py")
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+${body}
+`);
+  const out = execFileSync('python3', [file], { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { VP_LAND_REEXEC: '1' }) });
+  return JSON.parse(out.trim().split('\n').filter((l) => l.trim().startsWith('{')).pop());
+};
+
+try {
+  fs.writeFileSync(modPath, 'BASEFILE_0 = "docs/probe.md absent"\n');
+  const result = py(`
+first = m.record_in_ledger('.', '${NUMBER}', 'w4', 'Round ${NUMBER} (w4): a probe round')
+rows = [l for l in open(m.LEDGER, encoding='utf-8').read().splitlines() if l.startswith('| ${NUMBER} ')]
+print(json.dumps({'first': first, 'after_first': len(rows)}))
+`);
+  assert.equal(result.first, true, 'the landing writes the row before the gate: ' + JSON.stringify(result));
+  assert.equal(result.after_first, 1, 'and it is there once: ' + JSON.stringify(result));
+
+  fs.writeFileSync(LEDGER, original);
+  assert.equal(/^\| 99001 /m.test(fs.readFileSync(LEDGER, 'utf8')), false, 'the reset takes the row away, which is the defect');
+
+  const again = py(`
+wrote = m.record_in_ledger('.', '${NUMBER}', 'w4', 'Round ${NUMBER} (w4): a probe round')
+declared = m.declare_ledger_in_module('${modPath}', 'HEAD', '.')
+text = open(m.LEDGER, encoding='utf-8').read()
+rows = [l for l in text.splitlines() if l.startswith('| ${NUMBER} ')]
+print(json.dumps({'wrote': wrote, 'declared': declared, 'rows': len(rows), 'row': rows[0] if rows else ''}))
+`);
+  assert.equal(again.wrote, true, 'the insertion writes the row again after the prep: ' + JSON.stringify(again));
+  assert.equal(again.rows, 1, 'and exactly one row names this round: ' + JSON.stringify(again));
+  assert.match(again.row, /Round 99001 \(w4\)/, 'and the row is this round\'s: ' + JSON.stringify(again));
+  assert.equal(again.declared, true, 'and the module declares the ledger file: ' + JSON.stringify(again));
+  const mod = fs.readFileSync(modPath, 'utf8');
+  assert.match(mod, /WHOLEFILE_1 = "rounds\/NUMBERS\.md /, 'the declaration is the hash pair, not a bare BASEFILE: ' + mod);
+  assert.match(mod, /BASEFILE_1 = "rounds\/NUMBERS\.md /, 'and it carries the base hash too: ' + mod);
+
+  const twice = py(`
+wrote = m.record_in_ledger('.', '${NUMBER}', 'w4', 'Round ${NUMBER} (w4): a probe round')
+declared = m.declare_ledger_in_module('${modPath}', 'HEAD', '.')
+rows = [l for l in open(m.LEDGER, encoding='utf-8').read().splitlines() if l.startswith('| ${NUMBER} ')]
+print(json.dumps({'wrote': wrote, 'declared': declared, 'rows': len(rows)}))
+`);
+  assert.equal(twice.wrote, false, 'a second write is a no-op: ' + JSON.stringify(twice));
+  assert.equal(twice.declared, false, 'and so is a second declaration: ' + JSON.stringify(twice));
+  assert.equal(twice.rows, 1, 'so the row is still there exactly once: ' + JSON.stringify(twice));
+
+  console.log('PASS a prepped round keeps exactly one row naming it, the module declares the ledger, and both are idempotent');
+} finally {
+  fs.writeFileSync(LEDGER, original);
+}
