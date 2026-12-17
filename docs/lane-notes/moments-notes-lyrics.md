@@ -1373,3 +1373,25 @@ from the app's own Copy backup) was not accepted by the importer - the message l
 import/undo half needs a round that starts from a backup the app itself wrote and modified, rather than a hand-built one. What
 is already known about it from another lane's work: the import undo records both sides of the change (round 9915) so it can
 keep what was saved after the import. Whether that holds for notes specifically is the next round's question.
+
+## Round 10408 - the import undo keeps a note saved after the import, and the import closes the video rather than losing it
+
+The third reader of `vp-notes.v1`, and the promise its chip makes: "Put back what the last import changed and keep what was
+saved since" (round 9915). Measured with a backup the app wrote itself - the round before this one learned that a hand-built
+backup is refused, so the file comes from Copy backup - and with a note the store had lost, so the import has something to
+restore.
+
+Delete the note (store `{}`), import the backup: the store holds `alpha note` again and the Library card says "Notes restored",
+with the undo chip offered. Type a new note for the same video: the store holds `newer note`. Press the chip: the import's
+note goes, `newer note` stays, and the card says "Import undone, but what was saved after it was kept." That is the promise
+kept, measured through the store rather than the screen at every step.
+
+The guard holds it, and the mutation is the defect it is meant to catch: restoring the snapshot whole - the pre-9915 behaviour,
+where the record held the device before the import and nothing else - turns it red at "the note saved after the import is kept
+by the undo", with the store reading `{}`: every note gone, including the one typed after the import. Bundle restored
+byte-identically.
+
+One behaviour recorded because it looks like a loss and is not: an import closes the open video, so the notes box is empty and
+disabled afterwards. Measured directly - the box is `disabled` and the store still holds the note - which is the app's "load a
+video first" state, not a lost note. It is worth knowing because the empty box is the first thing a person sees after an
+import, and the honest reading of it is that the player closed, not that the note went.
