@@ -106,7 +106,7 @@ try {
   try {
     warned = execFileSync('python3', ['scripts/land.py', '--check-only', '--branch', 'probe', '--base', base,
       '--message-file', path.join(tmpRepo, 'm.txt'), '--title-file', path.join(tmpRepo, 't.txt'),
-      '--body-file', path.join(tmpRepo, 'b.txt'), '--files', suffixed, '--repo-dir', tmpRepo],
+      '--body-file', path.join(tmpRepo, 'b.txt'), '--files', suffixed, '--repo-dir', tmpRepo, '--no-prep'],
       { cwd: tmpRepo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   } catch (e) {
     warned = String(e.stdout || '') + String(e.stderr || '');
