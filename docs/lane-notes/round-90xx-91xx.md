@@ -3526,3 +3526,22 @@ would make a person wait, and one that showed only Alpha and Echo would lose thr
 No defect found. Worth noting the app's own Low-end-mode note arrived after the five, and a test that reads the element
 without filtering for its own prefix would call that a failure - the guard filters to `Probe ` lines for exactly that
 reason.
+
+## Round 10274 (w5, filter chips): is:pinned, and the two empty-state sentences
+
+Three queue rows seeded through the backup import with the first one pinned in the file (the pin rides the row in the
+store, so it is the same shape a person's queue has). Measured (390x844, English):
+
+| query | visible rows | line |
+| --- | --- | --- |
+| `is:pinned` | Zebra | "Showing 1 of 3 \u00b7 Queue 1 \u00b7 History 1" |
+| `is:queued` | all three | "Showing 3 of 3 ..." |
+| `is:new` | all three (nothing played here) | "Showing 3 of 3 ..." |
+| `is:pinned zzz` | none | "Nothing matches. Try another word." |
+
+The last line is worth writing down: the app has two empty-state sentences, "Nothing matches these rules." for a query made
+only of operators and "Nothing matches. Try another word." when a plain word is what failed. My first run asserted the
+first sentence for the mixed query and failed - the app was right and the assertion was wrong. The sentence it does say is
+the more useful one, because the word is the part a person can change.
+
+No defect found; the guard pins the operator, the plain-word operator, and which of the two sentences a mixed query gets.
