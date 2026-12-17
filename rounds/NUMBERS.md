@@ -45,3 +45,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 903 | w4/probe-stack | 2026-12-17 | probe |
 | 11218 | w4 | 2026-12-17 | Round 11218 (w4): the guard that starts a landing runs it in a copy, so it cannot write into the gated tree |
 | 11235 | w4 | 2026-12-17 | Round 11235 (w4): a claim names the lane that lands, and the landing matches its own claim |
+| 11226 | w4 | 2026-12-17 | Round 11226 (w4): the claim goes with the landing, and the allocator reads the claims on every call |

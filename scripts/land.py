@@ -543,6 +543,37 @@ def claim_number(tok, number, lane, why, quiet=False):
               % (number, lane, claim_ref(number)))
 
 
+def clear_own_claim(tok, number, lane):
+    """Delete this landing's claim and prove it is gone.
+
+    Round 11226, from w2's landing: refs/claims/11224 was still on the remote after the round merged, because nothing in the
+    landing path ever deleted a claim - every lane had been doing it by hand, and a call killed at the wall left one behind.
+    A claim that outlives its landing is not a bookkeeping detail: no landing can match it, so the allocator skips that
+    number forever, which is the dead weight that made eleven numbers unallocatable tonight.
+
+    The merge has already happened when this runs, so a surviving claim does not mean the landing failed. It means the number
+    is still held by a round that is on main, and that is reported as a failure of the call rather than a quiet success. The
+    delete is verified by reading the refs back, because a 422 here is a delete racing the ref, not a refusal.
+    """
+    if not number:
+        return True
+    number = str(number)
+    try:
+        api('DELETE', claim_api_path(number), tok=tok)
+    except urllib.error.HTTPError as e:
+        if e.code not in (404, 422):
+            print('land: the claim on %s could not be deleted (http %s). Delete %s by hand.'
+                  % (number, e.code, claim_ref(number)))
+            return False
+    still = claims_now(tok).get(number)
+    if still:
+        print('land: FAILED CLEANUP - %s still exists after the merge, held by %s. The round is on main; the number is '
+              'not free.' % (claim_ref(number), claim_lane(still) or 'a lane that did not name itself'))
+        return False
+    print('land: released the claim on %s, and read the refs back to confirm it is gone' % number)
+    return True
+
+
 def release_claim(tok, number, lane, why):
     """Break a claim deliberately, saying who did it and why. Never called automatically."""
     number = str(number)
@@ -2718,6 +2749,7 @@ def main():
     # two lanes tonight, and the whole point is to catch it before the gate rather than after it. The line this round
     # records goes in before the gate too, so the gate sees the file that will be committed.
     _number = round_number(_message_text)
+    recorded_numbers = []
     if _number:
         try:
             _title = open(args.title_file, encoding='utf8').read().strip()
@@ -2725,6 +2757,7 @@ def main():
             _title = ''
         _lane = args.lane or (re.search(r'\((w\d+)\)', _title).group(1) if re.search(r'\((w\d+)\)', _title) else args.branch)
         claim_check(root, token(), _number, _lane)
+        recorded_numbers.append(_number)
         if record_in_ledger(root, _number, _lane, _title):
             if LEDGER not in (args.files or []):
                 args.files = list(args.files or []) + [LEDGER]
@@ -3330,6 +3363,10 @@ def main():
               % (args.base, sha, merge['sha'],
                  ' && '.join('git cat-file -t %s && git merge-base --is-ancestor %s origin/main' % (s, s)
                              for s in (stack_shas or [sha]))))
+        # Round 11226: the claim this landing took goes with the landing. It is cleared here, before the lock goes back,
+        # because a claim that outlives its round is a number no other lane can ever use and nothing later in this call
+        # would have noticed.
+        claim_gone = all([clear_own_claim(tok, n, args.branch) for n in recorded_numbers])
         # Round 8503: the lock exists to protect the commit and the merge. Once the merge is accepted the tree is no
         # longer contended by this lane, so the lock goes back before anything waits on the merged head.
         release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
