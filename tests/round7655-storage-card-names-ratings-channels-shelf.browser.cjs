@@ -5,17 +5,19 @@
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.evaluate(() => {
-    const pad = n => 'x'.repeat(n);
-    const ids = Array.from({ length: 90 }, (_, i) => 'id' + String(i).padStart(9, '0'));
-    const rate = {}; ids.forEach((id, i) => { rate[id] = (i % 5) + 1; });
-    localStorage.setItem('vp-rate.v1', JSON.stringify(rate) + pad(6000));
-    localStorage.setItem('vp-chans.v1', JSON.stringify(ids.map((id, i) => ({ n: 'Channel ' + i, u: 'https://www.youtube.com/@c' + i }))).slice(0, -1) + pad(6000) + ']');
-    const vols = Object.fromEntries(ids.map((id, i) => [id, 40 + (i % 50)]));
-    vols.pad = pad(14000);
+    /* Round 10166: this fixture padded each store with raw 'x' characters AFTER the JSON to make it big, which is not
+       JSON at all. The app now quarantines a store it cannot read - it copies the bytes to vp-corrupt-<key>.v1 and starts
+       the store fresh - so two of the five stores vanished from the card and the corrupt copies took their places in the
+       top five. The card was naming the five correctly all along; the padding was the fault. Each store is now made big
+       with more real entries, which survives the load and keeps the names where the test looks for them. */
+    const ids = n => Array.from({ length: n }, (_, i) => 'id' + String(i).padStart(9, '0'));
+    const rate = {}; ids(900).forEach((id, i) => { rate[id] = (i % 5) + 1; });
+    localStorage.setItem('vp-rate.v1', JSON.stringify(rate));
+    localStorage.setItem('vp-chans.v1', JSON.stringify(ids(300).map((id, i) => ({ n: 'Channel ' + i, u: 'https://www.youtube.com/@c' + i }))));
+    const vols = {}; ids(900).forEach((id, i) => { vols[id] = 40 + (i % 50); });
     localStorage.setItem('vp-chanvol.v1', JSON.stringify(vols));
-    localStorage.setItem('vp-media-shelf346.v1', JSON.stringify(ids.map((id, i) => ({ id, t: 'Shelf item ' + i, k: 'audio' }))));
-    const tnotes = Object.fromEntries(ids.map((id, i) => [id, [{ t: i * 5, x: 'note ' + i }]]));
-    tnotes.pad = [{ t: 0, x: pad(12000) }];
+    localStorage.setItem('vp-media-shelf346.v1', JSON.stringify(ids(300).map((id, i) => ({ id, t: 'Shelf item ' + i, k: 'audio' }))));
+    const tnotes = {}; ids(300).forEach((id, i) => { tnotes[id] = [{ t: i * 5, x: 'note ' + i + ' '.repeat(40) }]; });
     localStorage.setItem('vp-tnotes306.v1', JSON.stringify(tnotes));
   });
   await boot();
