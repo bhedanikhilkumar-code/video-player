@@ -71,6 +71,16 @@ print(json.dumps({'wrote': wrote, 'declared': declared, 'rows': len(rows)}))
   assert.equal(twice.declared, false, 'and so is a second declaration: ' + JSON.stringify(twice));
   assert.equal(twice.rows, 1, 'so the row is still there exactly once: ' + JSON.stringify(twice));
 
+  // The shape land.py actually passes: args.patch is a list, and the first version of this helper took it as a path, so
+  // the first landing that used it crashed with "stat: path should be string ... not list" before it committed anything.
+  const asList = py(`
+declared = m.declare_ledger_in_module(['${modPath}', '/tmp/absent-module-${NUMBER}.py'], 'HEAD', '.')
+rows = [l for l in open(m.LEDGER, encoding='utf-8').read().splitlines() if l.startswith('| ${NUMBER} ')]
+print(json.dumps({'declared': declared, 'rows': len(rows)}))
+`);
+  assert.equal(asList.declared, false, 'a list is accepted and an already-declared module is a no-op: ' + JSON.stringify(asList));
+  assert.equal(asList.rows, 1, 'and the row is still there once: ' + JSON.stringify(asList));
+
   console.log('PASS a prepped round keeps exactly one row naming it, the module declares the ledger, and both are idempotent');
 } finally {
   fs.writeFileSync(LEDGER, original);
