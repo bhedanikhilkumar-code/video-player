@@ -804,6 +804,21 @@ the row before changing it:
 Each site gets its own small commit and its own assertion inside the shape's round, and the six without a snapshot are
 code changes (capture the row before mutating), not just a take-back on refusal.
 
+## Round 10085 - mutate shape, sites 1 and 2: pin and lock
+
+Both chips flip the playlist's own flag, call savePlaylists() and only speak when the write lands. Measured with the
+device store full: the chip read "📌 Pinned: Seed" (and the lock the same) while vp-playlists.v1 held neither flag, and a
+reload put it back. The restore is exact here because the flag is one value - the old value goes back before the repaint -
+so this is one of the nine snapshot-group sites, not one of the six that need a snapshot added.
+
+Now a refused write puts the old flag back, repaints and names the refusal; with room again the same chip pins and the
+store holds `pinned: true`, and the lock does the same. The happy path is asserted for both, as main asked for the six:
+a snapshot that quietly changes a successful write would be worse than the defect.
+
+Test: `tests/round10085-a-refused-pin-leaves-the-row-as-it-was.browser.cjs`, red first on the chip claiming "Pinned", a
+block per site (pin, then lock) so a fix covering one and not the other fails under its own name, the reload control
+between them, and the mutation that drops the lock's take-back going red on the lock's own assertion.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
