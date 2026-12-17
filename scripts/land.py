@@ -15,6 +15,12 @@ The order a lane works in changes with this script: edit the tree and do NOT com
 --base and creates the commit itself. Running the gate on its own is `--gate-only`, which decides the same flags and
 stops before committing.
 
+The message file's first line is the subject: that is the line the round number is read from, and the line the merge
+carries. A lane that writes one paragraph makes its own prose the subject, so a mention of an earlier round inside that
+paragraph reads as the round being taken - which is a refusal quoting a number the lane never took. Round 8964, from main
+after w12's abort: nothing in this script reads a body for a round number, and w12's file was one paragraph, so the abort
+was the convention working as written. Write "Round N: ..." on line 1 and mention earlier rounds in the body freely.
+
 Every lane uses the same script; the lane-specific parts are arguments, not code. The GitHub token is read from
 $VP_GH_TOKEN_FILE when set, otherwise from the vault path this box uses.
 
@@ -1944,7 +1950,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
     ap.add_argument('--base')
-    ap.add_argument('--message-file')
+    ap.add_argument('--message-file',
+                    help="the round's message file. Its FIRST LINE is the subject - the line the round number is read from and "
+                         "the line the merge carries. A one-paragraph file makes its own prose the subject, so a mention of an "
+                         "earlier round inside that paragraph reads as the round being taken: put 'Round N: ...' on line 1 and "
+                         "mention earlier rounds in the body.")
     ap.add_argument('--allow-taken-round', action='store_true', help='land a round whose number is already on origin/main (a genuine re-land)')
     ap.add_argument('--title-file')
     ap.add_argument('--body-file')
