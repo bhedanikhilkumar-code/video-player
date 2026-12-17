@@ -3436,6 +3436,12 @@ document.addEventListener("fullscreenchange", function () {
 });
 window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full screen is not available in this browser."));}catch(e){}};
   var el=(v&&v.closest)?(v.closest("#lpFullWrap")||v):v;
+  /* Round 9880 (lane 13): a video that is floating in the browser's own picture-in-picture window does not come
+     back into the page when full screen is asked for the page's player: the page goes full screen around an empty
+     player while the picture keeps playing in the small window. Asking for full screen means "show me this big",
+     so the floating window is closed first, in the same press. The close is not awaited on purpose - full screen
+     needs the press that asked for it, and an awaited promise spends it. */
+  if(document.pictureInPictureElement&&document.exitPictureInPicture){try{document.exitPictureInPicture().catch(function(){});}catch(e){}}
   try{if(el&&el.requestFullscreen){var p=el.requestFullscreen();if(p&&p.catch)p.catch(no);}
   else if(el&&el.webkitRequestFullscreen){el.webkitRequestFullscreen();}
   else if(v&&v.webkitEnterFullscreen&&v.readyState>0){v.webkitEnterFullscreen();}
