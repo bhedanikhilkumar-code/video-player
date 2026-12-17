@@ -1039,6 +1039,26 @@ passes. Both runs are in the round's report.
 This closes the last open item of the mutate inventory: the ten snapshot sites fixed in rounds 10085-10117, the two
 branches of `plRowCreate`, and this driving test.
 
+## Round 10142 - surface sweep: the queue's Save claimed a save its neighbour never would
+
+The instrument this round was the surface, not the census: walk the create path as a person does and compare it with the
+path beside it. "Save queue as playlist" (type a name under the playlist card, tap Save) and the add-to-playlist
+popover's own create both make a playlist out of a batch. The popover's create was repaired - it takes its row back and
+names the refusal. The queue's Save only gated its toast: the sentence under the form was written whether or not the
+device took the write, and a new playlist stayed on the card.
+
+So a full device was told `Saved "Q" with 1 video.` over a store holding nothing, and the card carried a playlist that
+was gone at the next reload. That is the claim-false-on-one-path shape: same action, same promise, two different answers
+depending on which door you came in.
+
+Now: the list is put back as it was (a new playlist is popped, a replaced one gets its own items back), the card
+repaints, and the refusal is the one `savePlaylists` already names in plMsg. The success sentence and the toast both sit
+behind the same early return, so neither can be reached on a refused write. The happy path is asserted in the same test:
+with room the save lands, the store holds the queue and the form says `Saved "Q" with 1 video.`
+
+Red first: on main's code the card held `["Q"]` and the store held nothing. Mutation proof: with the take-back removed,
+the same assertion fails the same way.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
