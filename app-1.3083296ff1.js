@@ -52552,6 +52552,23 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (paint298evt) return;
       paint298evt = setTimeout(function () { paint298evt = 0; paint298s(); }, 150);
     });
+    /* Round 10175: this card heard another tab's write (9807), its own Clear, and - since 10165 - the shelf, because that
+       one write site calls the exposed paint. Every other store it lists could change in this tab with nothing moving:
+       a playlist save, a collection edit, a queue change, a history row, a rating. The names are registered here as one
+       set, the same set the storage check card listens for (10169), instead of a write site at a time - and on the
+       document and on the window, because the app dispatches some of them on one and some on the other. The timer above
+       coalesces a burst into one paint, so a playback position is still one repaint. */
+    ["vp-lib-change", "vp-playlists-change", "vp-rate-changed", "vp-playback-cues509-change", "vp-lphist505-change",
+     "vp-media-collections349-change", "vp-media-shelf346-change", "vp-media-queue349-change",
+     "vp-circuit-presets421-change", "vp-interval-routines440-change",
+     "vp-offline-links484-change", "vp-offline-sessions435-change"].forEach(function (evtName10175) {
+      var hear10175 = function () {
+        if (paint298evt) return;
+        paint298evt = setTimeout(function () { paint298evt = 0; paint298s(); }, 150);
+      };
+      document.addEventListener(evtName10175, hear10175);
+      window.addEventListener(evtName10175, hear10175);
+    });
     paint298s();
   })();
   // Loop for minutes (round 298 new 2): the A-B repeat count stops after N passes, but a
