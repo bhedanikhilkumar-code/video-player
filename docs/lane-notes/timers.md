@@ -119,3 +119,32 @@ Measured at a busy tip on 2026-12-17 between 06:30 and 06:40 IST, inside one 118
 That is about 140 s of work, so a bundle round carrying a browser test does not fit one call while the tip is busy.
 `--no-guards --no-watch` and one test claim instead of four are what brought it from 160 s to 140 s. A test-only round
 touches no bundle, so it lands in about half the time, and that is where extra claims belong.
+
+## Rounds 10716, 10715 and 10717: three pins, landed one at a time, and none of them guarded
+
+Three pins landed on 2026-12-17 between 17:47 and 17:51, as three single landings rather than the one stack they were
+prepared as: commits `d94e1dc1` (10716, the sleep timer's twelve-hour ceiling), `0927b188` (10715, the daily limit
+card's fifteen minutes) and `dfd395e1` (10717, the alarm's snooze ringing ten minutes later), merged as `ad646619`,
+`63bef704` and `380a6707`.
+
+**Read those three commits as unguarded.** Every one ran with `--no-guards`, because three browser tests in one gate do
+not fit the 120 s wall a landing call gets, and the stack path was down. The gate's own checks ran on each tree and
+each round's own test ran and passed; the guard stage, which selects the node guards naming a touched file, did not
+run at all. Nothing in those commits says so by itself, which is why it is written here.
+
+**Why they were not a stack: the ledger is written before the clean check.** `land.py` records the round's line in
+`rounds/NUMBERS.md` before the gate, so the gate sees the file it will commit - and the stack path then refuses its
+own tree with "a stack must start from the base and this tree is not clean: M rounds/NUMBERS.md". The write happens
+first, the check second, so a stack can never add its first round's ledger line: any stack whose first round is not
+already in the ledger is refused by its own bookkeeping, before a prep runs. The documented fallback is what this
+lane took, and the three landings cost three lock takes instead of one.
+
+**What each landing cost, measured inside a 112-116 s call:** gate on the prepared tree about 8 s, the round's own
+test 20 s (10716), 35 s (10715) and 21 s (10717), commit, push, pull request, merge and the merge proof 30 to 40 s.
+Every one of the three calls printed MERGED and was then cut by the wall, so the branch delete and the lock release
+were the dropped steps: finish them by hand (DELETE the branch ref, read `refs/locks/land` back and expect 404) and
+prove the commit an ancestor of `origin/main` before starting the next round.
+
+**The count to quote is `land.py --count`, not the repo total.** At `380a6707` it reads 1,423 commits since
+2026-12-17T00:00:00+05:30, 707 of them merges, from a full clone; `git rev-list --count` on the same sha reads 14,770,
+which is the whole history and answers a different question.
