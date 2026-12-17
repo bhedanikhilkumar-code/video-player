@@ -12069,6 +12069,9 @@
   }
   function qChanFeedPeek320() { return qChanFeedCand320() ? 300000 : -1; }
   function qNext272() { var f = qFavPeek272(); if (f >= 0) return f; var p = qPlFeedPeek311(); if (p >= 0) return p; return qChanFeedPeek320(); }
+  // Round 10120 (worker 11): all four "Next up from ..." toasts named the video as title || id, while every list row, the
+  // info card and the history lines print customName480(id) || title || id. A renamed video was announced by the feed under a
+  // name the person never gave it - the same break round 10099 fixed in the rate backlog, one surface over.
   function qFeedPull() {
     var fi = qFeedPeek();
     if (fi < 0) return false;
@@ -12080,7 +12083,7 @@
       // Round 10024 (worker 11): the sentence is built to name the channel, so an unknown name left a hole between two
       // spaces and a colon ("Next up from the channel : Title"). Drop the slot when there is no name; no new strings.
       var chn7437 = (typeof chanMap === "object" && chanMap && chanMap[curId]) || "";
-      if (okLib7437_1 !== false) toast(T("Next up from the channel") + (chn7437 ? " " + chn7437 : "") + ": " + (cf320.title || cf320.id));
+      if (okLib7437_1 !== false) toast(T("Next up from the channel") + (chn7437 ? " " + chn7437 : "") + ": " + (customName480(cf320.id) || cf320.title || cf320.id));
       return true;
     }
     if (fi >= 200000) {
@@ -12088,17 +12091,17 @@
       var pv311 = pl311.items[fi - 200000]; if (!pv311) return false;
       lib.queue.push({ id: pv311.id, title: pv311.title || "" });
       feedCount272++; feedIds272[pv311.id] = 1;
-      var okLib7437_2 = saveLib(); renderLib(); if (okLib7437_2 !== false) toast(T("Next up from playlist") + " " + pl311.name + ": " + (pv311.title || pv311.id)); return true;
+      var okLib7437_2 = saveLib(); renderLib(); if (okLib7437_2 !== false) toast(T("Next up from playlist") + " " + pl311.name + ": " + (customName480(pv311.id) || pv311.title || pv311.id)); return true;
     }
     if (fi >= 100000) {
       var fv = lib.favs[fi - 100000]; lib.queue.push({ id: fv.id, title: fv.title || "" });
       feedCount272++; feedIds272[fv.id] = 1;
-      var okLib7437_3 = saveLib(); renderLib(); if (okLib7437_3 !== false) toast(T("Next up from Favourites") + ": " + (fv.title || fv.id)); return true;
+      var okLib7437_3 = saveLib(); renderLib(); if (okLib7437_3 !== false) toast(T("Next up from Favourites") + ": " + (customName480(fv.id) || fv.title || fv.id)); return true;
     }
     var it = lib.later.splice(fi, 1)[0]; feedCount272++; feedIds272[it.id] = 1;
     lib.queue.push({ id: it.id, title: it.title || "" });
     var okLib7437_4 = saveLib(); renderLib();
-    if (okLib7437_4 !== false) toast(T("Next up from Watch later") + ": " + (it.title || it.id));
+    if (okLib7437_4 !== false) toast(T("Next up from Watch later") + ": " + (customName480(it.id) || it.title || it.id));
     return true;
   }
 
