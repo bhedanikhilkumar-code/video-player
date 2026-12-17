@@ -4564,7 +4564,7 @@
     shareMsg.textContent = findIn(lib.later, curId) >= 0 ? T("Saved to Watch later.") : T("Removed from Watch later.");
   });
   // Round 7392 fix: same for Watch later - the Clear wiped a pinned parked row silently; the toast names it now.
-  if (laterClearBtn) laterClearBtn.addEventListener("click", function () { var snap = lib.later.slice(); var drop9378l = restoreWrite9378("later", snap, null); var pinL7392 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.later = []; var okLib7445_1 = saveLib(); renderLib(); if (snap.length) if (okLib7445_1 !== false) toastUndo(T("Watch later list cleared") + restoreNote9378(drop9378l, snap.length) + (function(){var CLEARED = snap.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinL7392 ? " \u00b7 " + pinL7392 + " " + T(pinL7392 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later list restored")); });
+  if (laterClearBtn) laterClearBtn.addEventListener("click", function () { var snap = lib.later.slice(); var drop9378l = restoreWrite9378("later", snap, null); var pinL7392 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.later = []; var okLib7445_1 = saveLib(); renderLib(); if (snap.length) if (okLib7445_1 !== false) toastUndo(T("Watch later list cleared") + restoreNote9378(drop9378l, snap.length) + (function(){var CLEARED = snap.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinL7392 ? " \u00b7 " + pinL7392 + " " + T(pinL7392 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { laterRestore11000(snap); renderLib(); }, T("Watch later list restored")); });
   // Sort Watch later A to Z (round 227 new 5): the backlog parks videos in the order they
   // were saved, which is right for "what did I park first" but wrong for "where is that one
   // lecture" in a forty-video pile; the queue, playlists and favourites can already be
@@ -4600,7 +4600,7 @@
     // manual order first; pinned and snoozed rows still float and sink as the card rules say.
     if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new");
     lib.later = named.concat(unnamed); var okLib7435_3 = saveLib(); renderLib();
-    if (okLib7435_3 !== false) toastUndo(dir === 1 ? T("Watch later sorted: A to Z") : T("Watch later sorted: Z to A"), function () { lib.later = snap; saveLib(); renderLib(); laterAzMode5646 = prevAzL5646; if (prevAzL5646) azSort5646.later = prevAzL5646; else delete azSort5646.later; azSortSave5646(); laterSortAzPaint(); }, T("Watch later list restored"));
+    if (okLib7435_3 !== false) toastUndo(dir === 1 ? T("Watch later sorted: A to Z") : T("Watch later sorted: Z to A"), function () { laterRestore11000(snap); renderLib(); laterAzMode5646 = prevAzL5646; if (prevAzL5646) azSort5646.later = prevAzL5646; else delete azSort5646.later; azSortSave5646(); laterSortAzPaint(); }, T("Watch later list restored"));
     laterAzMode5646 = nextAzL5646 ? "az" : "za"; azSort5646.later = laterAzMode5646; azSortSave5646();
     laterSortAzNext = !laterSortAzNext; laterSortAzPaint();
   });
@@ -5685,6 +5685,18 @@
     if (dropped) restoreSave9378(live);
     return live;
   }
+  // Round 11000 (worker 11): eight Undo callbacks on the Watch later card restored the list and then let the done message say
+  // "Watch later restored" without asking the store. A refused write leaves the device holding the new order while the screen
+  // shows the old one, and the sentence claims a restore that did not land - the shape rounds 10021 and 10090 fixed for the
+  // channel list. saveLib already speaks the storage warning; this only withholds the claim.
+  function laterRestore11000(snap) {
+    lib.later = snap;
+    if (saveLib() === false) {
+      try { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); } catch (e11000) {}
+      return false;
+    }
+    return true;
+  }
   function restoreWrite9378(key, rows, extra) {
     if (!rows || !rows.length) return 0;
     var all = restoreRead9378(), kept = rows.slice(-RESTORE_CAP9378);
@@ -6252,7 +6264,7 @@
     });
     if (!added) { showLibErr(full7351 ? T("Watch later is full at 50 videos.") : T("Everything in the queue is already in Watch later.")); return; }
     var okLib7436_16 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7436_16 !== false) toastUndo((added === 1 ? T("1 video saved to Watch later") : added + " " + T("videos saved to Watch later")) + (full7351 ? " " + full7351 + " " + T("left out - Watch later is full at 50.") : ""), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later restored"));
+    if (okLib7436_16 !== false) toastUndo((added === 1 ? T("1 video saved to Watch later") : added + " " + T("videos saved to Watch later")) + (full7351 ? " " + full7351 + " " + T("left out - Watch later is full at 50.") : ""), function () { laterRestore11000(snap); renderLib(); }, T("Watch later restored"));
   });
   // Round 210 new 3: Save all to favourites - the queue could be saved to Watch later, as a playlist or as a
   // text file, but not kept as favourites in one tap. Videos not yet favourites go to the top of Favourites
@@ -6899,7 +6911,7 @@
       if (lib.later.length <= 10) { toast(T("Watch later already has 10 or fewer videos.")); return; }
       var snap = lib.later.slice();
       lib.later = lib.later.slice(0, 10); var okLib7438_6 = saveLib(); renderLib();
-      if (okLib7438_6 !== false) toastUndo(T("Watch later kept to the first 10"), function () { lib.later = snap; saveLib(); renderLib(); }, T("Watch later restored"));
+      if (okLib7438_6 !== false) toastUndo(T("Watch later kept to the first 10"), function () { laterRestore11000(snap); renderLib(); }, T("Watch later restored"));
     });
     r.appendChild(b);
     b.refresh = function () { b.textContent = T("✂️ Keep first 10"); b.setAttribute("aria-label", T("Keep first 10 in Watch later")); b.title = T("Keep only the first 10 saved videos; undo brings the rest back."); b.hidden = lib.later.length <= 10; };
@@ -35149,7 +35161,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           var snap = lib.later.slice(), ids = {}; gr.rows.forEach(function (x) { ids[x.id] = 1; });
           lib.later = lib.later.filter(function (x) { return !ids[x.id]; });
           var okLib7440_2 = saveLib(); renderLib(); paint();
-          if (okLib7440_2 !== false) toastUndo(T("Removed from Watch later") + " " + gr.rows.length, function () { lib.later = snap; saveLib(); renderLib(); paint(); }, T("Watch later restored"));
+          if (okLib7440_2 !== false) toastUndo(T("Removed from Watch later") + " " + gr.rows.length, function () { laterRestore11000(snap); renderLib(); paint(); }, T("Watch later restored"));
         });
         row.appendChild(t); row.appendChild(b); panel.appendChild(row);
       });
@@ -40058,7 +40070,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new");
       lib.later = rated.concat(unrated); var okLib7439_5 = saveLib(); renderLib();
       var next5657 = dir === -1 ? "best" : "lowest";
-      if (okLib7439_5 !== false) toastUndo(dir === -1 ? T("Watch later sorted: best rated first") : T("Watch later sorted: lowest rated first"), function () { lib.later = snap; saveLib(); renderLib(); nextBest = wasNext5657; lRate5655 = prev5657; lDirSet5655("rate", prev5657); paint(); }, T("Watch later restored"));
+      if (okLib7439_5 !== false) toastUndo(dir === -1 ? T("Watch later sorted: best rated first") : T("Watch later sorted: lowest rated first"), function () { laterRestore11000(snap); renderLib(); nextBest = wasNext5657; lRate5655 = prev5657; lDirSet5655("rate", prev5657); paint(); }, T("Watch later restored"));
       nextBest = !nextBest; lRate5655 = next5657; lDirSet5655("rate", next5657); paint();
     });
   })();
@@ -40365,7 +40377,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var snap = lib.later.slice(), keep = lib.later.filter(function (x) { return !test(x); }), n = snap.length - keep.length;
       if (!n) return;
       lib.later = keep; var okLib7442_16 = saveLib(); renderLib(); paint();
-      if (okLib7442_16 !== false) toastUndo(T("{n} removed from Watch later").replace("{n}", n), function () { lib.later = snap; saveLib(); renderLib(); paint(); }, T("Watch later restored"));
+      if (okLib7442_16 !== false) toastUndo(T("{n} removed from Watch later").replace("{n}", n), function () { laterRestore11000(snap); renderLib(); paint(); }, T("Watch later restored"));
     }
     $("loQ").addEventListener("click", function () { drop(inQ); });
     $("loF").addEventListener("click", function () { drop(inF); });
@@ -41868,7 +41880,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new");
       lib.later = played.concat(fresh); var okLib7445_8 = saveLib(); renderLib();
       var next5657 = dir === -1 ? "most" : "least";
-      if (okLib7445_8 !== false) toastUndo(dir === -1 ? T("Watch later sorted: most played first") : T("Watch later sorted: least played first"), function () { lib.later = snap; saveLib(); renderLib(); nextMost = wasNext5657; lPlays5655 = prev5657; lDirSet5655("plays", prev5657); paint(); }, T("Watch later restored"));
+      if (okLib7445_8 !== false) toastUndo(dir === -1 ? T("Watch later sorted: most played first") : T("Watch later sorted: least played first"), function () { laterRestore11000(snap); renderLib(); nextMost = wasNext5657; lPlays5655 = prev5657; lDirSet5655("plays", prev5657); paint(); }, T("Watch later restored"));
       nextMost = !nextMost; lPlays5655 = next5657; lDirSet5655("plays", next5657); paint();
     });
   })();
