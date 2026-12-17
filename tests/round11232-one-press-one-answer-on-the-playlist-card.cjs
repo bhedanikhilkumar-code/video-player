@@ -68,9 +68,7 @@ for (const f of found) {
 
 // The sites that say it twice in the same branch: work to do, one round at a time.
 const doubles = [
-  'plSay(message);',
   'Playing in shuffled order:',
-  'if (okPl9825c !== false) plSay(said);',
   'Playlist sorted: best rated first',
   'Music saved. Tap Play Music any time.',
 ];
