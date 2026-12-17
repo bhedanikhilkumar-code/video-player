@@ -747,6 +747,27 @@ Driver attempts, all measured, so the next lane does not repeat them:
 Until then the two branches are a known gap: they read savePlaylists()'s verdict, announce only on success, and leave the
 new playlist on the card when the store refuses it - the same defect rounds 10075 and 10077 fixed one site along.
 
+## Round 10079 - the add-to-playlist popover is reachable, and plRowCreate stops leaving the row
+
+Round 10078 left this open because the driver was not found. It is found: the "invisible" chip was `#miniPl477`, the mini
+player's folder chip, and its container `#miniTools` is `display:none` until the player docks. So it was neither a dead
+control nor a harness quirk - it is a session state a person reaches by watching something and scrolling. Load a video
+(`#linkInput` + `#loadBtn`), scroll so the player docks (`#miniTools` becomes `flex`, `#playerDock` `fixed`), and the chip
+is on screen. Click it and the popover appears with `.pl-pop-new input` and its Create chip.
+
+Two ordering facts that cost attempts: fill the store AFTER opening the popover (filling first stops the chip from opening
+it at all - a different defect than this round's and worth a look of its own), and open the popover with the chip's own
+click rather than a Playwright pointer sequence, because the popover closes on an outside pointerdown and a synthetic
+pointer pair reads as one.
+
+Now plRowCreate's single-video branch takes the new playlist back out on a refused write, repaints and names the refusal;
+with room again the same chip creates "Fresh" and the store holds it. The multi branch carries the same three lines and is
+NOT driven yet: its item comes from a multi pick (the Videos box or the queue's picked rows), and reaching that popover is
+the next driver to solve.
+
+Test: `tests/round10079-the-new-playlist-from-the-mini-player-leaves-no-row.browser.cjs`, red first on the card showing
+"Fresh", with the reload control; the mutation that drops the take-back goes red on the same assertion.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not

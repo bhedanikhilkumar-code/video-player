@@ -4273,12 +4273,16 @@
       var made = item.multi.slice(0, 50).map(function (m) { return { id: m.id, title: m.title || titleFor(m.id) || "" }; });
       playlists.push({ name: name, items: made });
       var plOk7430c = savePlaylists(); renderPlaylists();
-      if (plOk7430c !== false) toast(plMultiMsg(name, made.length, item.multi.length - made.length));
+      /* Round 10078: a refused write left the new playlist on the card until the next reload, with no word. It is
+         taken back out and the refusal is named, the same repair as rounds 10075 and 10077. */
+      if (plOk7430c === false) { playlists.pop(); renderPlaylists(); window.toastFail9064(T("Could not save. Device storage may be full.")); plPopClose(); return; }
+      toast(plMultiMsg(name, made.length, item.multi.length - made.length));
       plPopClose(); return;
     }
     playlists.push({ name: name, items: [{ id: item.id, title: item.title || titleFor(item.id) || "" }] });
     var plOk7430d = savePlaylists(); renderPlaylists();
-    if (plOk7430d !== false) toast(T("Added to ") + "\"" + name + "\".");
+    if (plOk7430d === false) { playlists.pop(); renderPlaylists(); window.toastFail9064(T("Could not save. Device storage may be full.")); plPopClose(); return; }
+    toast(T("Added to ") + "\"" + name + "\".");
     plPopClose();
   }
   function updateLaterBtn() {
