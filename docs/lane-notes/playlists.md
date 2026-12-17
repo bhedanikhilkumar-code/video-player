@@ -1325,6 +1325,30 @@ the end of a shift. The measurement is the round, and the shape it names - card 
 for anything with an Undo, and never both for one press - is the smallest rule that would make the card predictable. It is
 written here so the next person can decide it once, in daylight, with the list in hand.
 
+## Round 10177 - four controls that answered one press twice, and the card's rule written down
+
+Last round measured where each press answers and found four that answer on both channels, in different words: Reverse
+order, Sort A-Z, To Watch later and Play. A reader hears both, so one press says two things - the same defect as a doubled
+note, in a different coat.
+
+They are one answer each now, on the channel that carries their Undo, which is the rule this card follows from here:
+
+- the card's own line (plMsg) is for the playlist's own state, when the press has no Undo to offer;
+- the toast is the answer for anything that carries an Undo;
+- never both for one press.
+
+The other six controls measured last round are left alone: which single channel an answer uses is a preference, and
+churning six controls to make them uniform buys nothing a person can feel.
+
+One answer had to grow to stay complete: "Parked in Watch later" on the card used to add the playlist's name and the rows
+the 50-cap left out, and the toast now carries both, so the single answer lost nothing when the second one went.
+
+The test drives each of the four through its own control and asserts each under its own name: the answer is on the toast
+and names what changed, and the card line did not answer a second time. Red first: on main all four failed on the card
+line, each with the sentence it used to say. The card's guards that depend on these paths still pass after the change -
+the static save-toast guard over 62 sites, the refusal guards for sort, rating sort and the five Undos, and the two
+stale-guard repairs from earlier tonight.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
