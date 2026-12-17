@@ -396,9 +396,36 @@ def claims_now(tok):
 
 
 def claim_lane(claim):
-    """The lane a claim names, or '' when its message names none."""
+    """The lane a claim names, or '' when its message names none.
+
+    Round 11219, from w10 and w16: the message reads "number N claimed <stamp> by <lane> - <why>", and this took the first
+    word after the LAST " by " - so a claim whose reason said "picked by --number" came back as held by "--number", and the
+    lane that made it could neither land on it nor re-claim it. The lane is everything between the first " by " and the
+    " - " that starts the reason.
+    """
     message = (claim or {}).get('message') or ''
-    return message.split(' by ')[-1].split(' ')[0] if ' by ' in message else ''
+    if ' by ' not in message:
+        return ''
+    tail = message.split(' by ', 1)[1]
+    return tail.split(' - ')[0].strip()
+
+
+def same_lane(a, b):
+    """Whether two lane names are the same lane: equal, or the same worker prefix (w4 and w4/11219-x).
+
+    Round 11219: a claim taken with --lane w4 and a landing whose branch is w4/11219-x are the same lane, and comparing the
+    strings refused the lane its own number. The worker prefix is the identity that matters, because the desk derives one
+    or the other depending on which flag the caller used.
+    """
+    a = (a or '').strip()
+    b = (b or '').strip()
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    pa = re.match(r'(w\d+)(?:$|[/-])', a)
+    pb = re.match(r'(w\d+)(?:$|[/-])', b)
+    return bool(pa and pb and pa.group(1) == pb.group(1))
 
 
 def ledger_numbers(root):
@@ -474,7 +501,11 @@ def number_sentence(root, tok, lane='an unnamed lane'):
                 skipped.append('%s is claimed by %s' % (number, held))
             candidate += 1
             continue
-        claim_number(tok, number, lane, 'picked by --number, which claims what it prints', quiet=True)
+        # Round 11219, from w10: the reason used to read "picked by --number", and claim_lane took the lane from the
+        # last " by " in the message - so the holder came back as the flag. The parse is fixed to the first " by ", and the
+        # reason carries no " by " of its own, because two defences against one string is cheaper than finding out which one
+        # a future message shape defeats.
+        claim_number(tok, number, lane, 'the allocator picked it and claims what it prints', quiet=True)
         lines = [number,
                  'land: number - %s is claimed for %s now; the ref is %s and it goes when the round lands'
                  % (number, lane, claim_ref(number)),
@@ -501,7 +532,7 @@ def claim_number(tok, number, lane, why, quiet=False):
         if e.code not in (422, 409):
             stop(5, 'the claim for %s could not be created (http %s). GitHub said: %s' % (number, e.code, http_detail(e)))
         held = claims_now(tok).get(number) or {}
-        if claim_lane(held) == lane:
+        if same_lane(claim_lane(held), lane):
             print('land: %s already holds the claim on %s - nothing to do' % (lane, number))
             return
         stop(2, 'number %s is already claimed by %s, so it is not yours to take. Run --number for the next free one, or '
@@ -579,7 +610,9 @@ def claim_check(root, tok, number, lane):
     """
     number = str(number)
     row = ledger_row(root, number)
-    if row and (len(row) < 2 or not lane or row[1] != lane):
+    # Round 11219: the record is compared the same way the claim is - by worker, so a row written against w4 does not
+    # refuse a landing whose branch is w4/11219-allocator-lane. This is the same collision as the claim's, one table over.
+    if row and (len(row) < 2 or not lane or not same_lane(row[1], lane)):
         stop(2, 'round %s is already recorded in %s against %s, so that number is taken. Run --number for the next free '
                 'one; nothing was committed.' % (number, LEDGER, row[1] if len(row) > 1 else 'another lane'))
     claim = claims_now(tok).get(number)
@@ -587,7 +620,7 @@ def claim_check(root, tok, number, lane):
         return
     holder = claim_lane(claim) or ''
     age = claim.get('age')
-    if holder == lane:
+    if same_lane(holder, lane):
         return
     if age is not None and age > CLAIM_TTL:
         print('land: number %s is claimed by %s %d h ago and that claim is STALE - the desk should break it with '
@@ -2521,9 +2554,11 @@ def main():
     ap.add_argument('--number', action='store_true',
                     help='print the next free round number, alone on the first line so it can be piped, and every number '
                          'skipped with the reason (a claim ref or a ledger line), then exit. Picking IS claiming: the '
-                         'claim ref is created before the number is printed, so there is no step after it. Round 11214, '
-                         'from main: a picked number that was not claimed was invisible, and w16 was offered one w19 had '
-                         'already staged.')
+                         'claim ref is created before the number is printed, so there is no step after it. Pass --lane '
+                         'wN: that is the lane the claim records, and the landing has to use the same one or it refuses '
+                         'its own number. The whole invocation is: --number --lane w16 --why "what the round does". '
+                         'Round 11214, from main: a picked number that was not claimed was invisible, and w16 was offered '
+                         'one w19 had already staged.')
     ap.add_argument('--claim', metavar='N', help='claim round number N by creating refs/claims/N; the create is the '
                                                 'allocation, so a second lane is told who holds it instead of finding '
                                                 'out at the gate')
@@ -2565,7 +2600,15 @@ def main():
     # --break-claim is the deliberate, explained way to free a number a dead lane is holding.
     if args.number or args.claim or args.break_claim:
         tok = token()
-        lane = args.lane or args.branch or 'an unnamed lane'
+        lane = args.lane or args.branch or ''
+        # Round 11219, from w10 and w16: --number used to claim under whatever it could find - the placeholder "an unnamed
+        # lane", or, once the reason text was read as the holder, the literal name "--number" - and the landing that
+        # followed refused its own number. A claim that names nobody is worse than no convenience at all, so the lane is
+        # required here: the same identity the landing will use.
+        if not lane:
+            stop(2, '--%s needs the lane it acts for: pass --lane wN (or --branch <branch>). A claim under no lane cannot '
+                    'be matched by the landing that follows it, so that landing would refuse its own number.'
+                 % ('number' if args.number else ('claim' if args.claim else 'break-claim')))
         if args.number:
             print(number_sentence(os.path.abspath(args.repo_dir or '.'), tok, lane))
         if args.claim:
@@ -2577,7 +2620,10 @@ def main():
     # Round 11128: --files is not required when --from-gate is given, because the report carries the list the gate
     # approved and this call takes it from there. Requiring it here would have forced the caller to retype the very
     # list the report exists to stop them retyping.
-    needed = ('branch', 'base') + (() if (args.round or args.from_gate) else ('message_file', 'title_file', 'body_file', 'files'))
+    # Round 11219, from w16: with --from-gate the branch and the base come out of the report a few lines below, so
+    # demanding them here refused the one invocation the abort text told lanes to use.
+    needed = (() if args.from_gate else ('branch', 'base')) + (() if (args.round or args.from_gate)
+                                                              else ('message_file', 'title_file', 'body_file', 'files'))
     for flag in needed:
         if not getattr(args, flag):
             stop(2, '--%s is required unless --resume names a pull request, --round names the rounds of a stack, or '
@@ -2598,8 +2644,17 @@ def main():
                 rep = json.load(fh)
         except (OSError, ValueError) as e:
             stop(2, 'the --from-gate report %r could not be read (%s), so nothing was committed' % (args.from_gate, e))
+        # Round 11219, from w16: the report carries the branch and the base it was written for, and the abort text told
+        # lanes to finish with --from-gate alone - so a lane that did exactly that was then told, one at a time, that the
+        # branch and the base were missing. Both are taken from the report when the call does not name them, the same way
+        # the file list is, and for the same reason: the report exists so the second call does not retype the first one.
         took = []
-        for key in ('files', 'delete', 'patch', 'test'):
+        for key in ('files', 'delete', 'patch', 'test', 'branch', 'base'):
+            if key in ('branch', 'base'):
+                if not getattr(args, key) and rep.get(key):
+                    setattr(args, key, rep[key])
+                    took.append(key)
+                continue
             mine = list(getattr(args, key) or [])
             if not mine:
                 setattr(args, key, list(rep.get(key) or []))
