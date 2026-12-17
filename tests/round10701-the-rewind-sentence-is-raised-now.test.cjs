@@ -10,14 +10,10 @@
    What this cannot claim: that the sentence actually reaches the screen first. That needs a browser and lives in the
    timing guard. */
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-
-const root = path.resolve(__dirname, '..');
-const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const bundles = (index.match(/app-1\.[0-9a-f]{10}\.js/g) || []);
-assert.ok(bundles.length >= 1, 'the page names its app bundle');
-const src = bundles.map((b) => fs.readFileSync(path.join(root, b), 'utf8')).join('\n');
+// the page as a browser assembles it (tests/page-source.cjs), not index.html read raw: guard 9351's rule, and the day the
+// inline extraction lands a raw read returns a page with no script in it, so a guard written that way goes green
+// measuring nothing
+const src = require('./page-source.cjs')();
 
 const SENTENCE = 'T("Went back {n} seconds after the break.")';
 const sites = [];
