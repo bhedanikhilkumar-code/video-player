@@ -59415,7 +59415,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   Object.assign(TR_MSG, {
     "Language on the first open": ["\u092a\u0939\u0932\u0940 \u092c\u093e\u0930 \u0916\u094b\u0932\u0928\u0947 \u092a\u0930 \u092d\u093e\u0937\u093e", "\u0aaa\u0ab9\u0ac7\u0ab2\u0ac0 \u0ab5\u0abe\u0ab0 \u0a96\u0acb\u0ab2\u0aa4\u0abe\u0a82 \u0aad\u0abe\u0ab7\u0abe"],
     "Language set - the whole app now speaks your pick.": ["\u092d\u093e\u0937\u093e \u092c\u0926\u0932 \u0917\u0908 - \u092a\u0942\u0930\u0940 \u0910\u092a \u0905\u092c \u0906\u092a\u0915\u0940 \u092d\u093e\u0937\u093e \u092c\u094b\u0932\u0924\u0940 \u0939\u0948.", "\u0aad\u0abe\u0ab7\u0abe \u0aac\u0aa6\u0ab2\u0abe\u0a88 - \u0a86\u0a96\u0ac0 \u0a8d\u0aaa \u0ab9\u0ab5\u0ac7 \u0aa4\u0aae\u0abe\u0ab0\u0ac0 \u0aad\u0abe\u0ab7\u0abe \u0aac\u0acb\u0ab2\u0ac7 \u0a9b\u0ac7."]
-  });
+,
+    "Saved for offline use. The app opens without internet; videos still need a connection.": ["ऑफ़लाइन के लिए सेव हो गया. ऐप बिना इंटरनेट के खुलता है; वीडियो के लिए कनेक्शन चाहिए.", "ઑફલાઇન માટે સેવ થઈ ગયું. એપ ઇન્ટરનેટ વિના ખૂલે છે; વીડિયો માટે કનેક્શન જરૂરી છે."],  });
   (function () {
     if (!vpFresh360 || prefs.langPick360 === true) return;
     // Same rule as the welcome tour (round 341 fix 4): a shared video link wins.
