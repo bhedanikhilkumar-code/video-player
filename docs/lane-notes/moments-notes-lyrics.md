@@ -887,3 +887,27 @@ the base at "the refused tag stays in the box" with an empty box and no message;
 to keep the box but say nothing goes red at "the card says why at its own line", so the two halves of the guard fail
 separately. Bundle restored byte-identically (sha256
 5f0859190aeaf9b6a9b93e57bcaa29e86a3a75e457df0d44ab9fa030bf774566). No new sentences.
+
+## Round 10068 - a refused photo note does not erase the one already saved
+
+The photo note writer, asked the save-path seam's three questions with `vp-vphotos.v1` refusing every write. Heard it: yes
+- "Could not save the photo note - this device is out of storage." Kept it: no, and worse than no. The refused capture was
+deleted from memory, and a video that already had a photo note went back to "Add a photo note" while the store still held
+the earlier photo: the card claimed a deletion that had not happened, and the earlier photo note looked gone until a reload.
+Claimed success: no.
+
+Fixed in the shape round 9815 gave the note box: the entry the store holds goes back into memory when the write is
+refused, so the card keeps showing the photo that is really saved, and the refusal is still said in its own sentence. A
+save that lands is unchanged - "Photo note saved.", and the row offers to replace it.
+
+Test: `tests/round10068-a-refused-photo-does-not-erase-the-one-saved.browser.cjs` loads a queue row so the photo card has
+a video, gives the card's own file input an id, and picks a one-pixel PNG twice: the first saves (the row offers to
+replace, the store holds a jpeg), the second is refused (the sentence is said, the row still offers to replace, and it never
+reads "Add a photo note"). Red on the base at the second half; green with the restore; the restore mutated back to deleting
+goes red at the same assertion. Bundle restored byte-identically (sha256
+35b07b7b4db2220ecff4e2e4027a9809e5dd4113b77ff00d189c01bcefda2d11). No new sentences.
+
+The voice note writer has the same shape - line 49995 deletes the entry when the store refuses - and cannot be driven here:
+recording needs a microphone, and the harness launches Chrome without the fake-media flags. That is a harness change
+(`--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`), not a lane decision, and the note says so rather than
+guessing at the behaviour.

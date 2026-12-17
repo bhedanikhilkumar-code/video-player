@@ -51413,9 +51413,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
             var cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, cv.width, cv.height);
             var d = cv.toDataURL("image/jpeg", 0.72);
             if (d.length > 1500000) { window.toastFail9064(T("Could not save the photo note - this device is out of storage.")); return; }
+            // Round 10068: a refused save deleted the entry outright, so a video that already had a photo note showed
+            // "Add a photo note" while the store still held the earlier photo - the card claimed a deletion that had not
+            // happened, the same shape round 9815 fixed on the note box. The entry the store holds goes back instead, so
+            // the card keeps showing the photo that is really saved, and the refusal is still said in its own sentence.
+            var prev10068 = vphotos[vid];
             vphotos[vid] = { d: d, t: Date.now() };
             if (vpSave()) toast(T("Photo note saved."));
-            else { delete vphotos[vid]; window.toastFail9064(T("Could not save the photo note - this device is out of storage.")); }
+            else {
+              if (prev10068) vphotos[vid] = prev10068; else delete vphotos[vid];
+              window.toastFail9064(T("Could not save the photo note - this device is out of storage."));
+            }
             paint298p();
           } catch (e) { window.toastFail9064(T("Could not read that image.")); }
         };
