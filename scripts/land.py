@@ -242,9 +242,32 @@ LOCK_POLL = float(os.environ.get('VP_LOCK_POLL', '3'))       # sleep between pol
 # waits the same amount, so the ordering is stable and reproducible, but no two lanes share a moment.
 LOCK_STAGGER = float(os.environ.get('VP_LOCK_STAGGER', '6'))  # the spread of the lane-derived offset, in seconds
 CALL_BUDGET = int(os.environ.get('VP_CALL_BUDGET', '105'))   # the wall a lane's shell allows, less a small margin
+# Round 8602, from main's arithmetic through w2's four-attempt landing: a bundle round of the shape this repo produces needs about
+# 120 s of wall and a lane's shell allows 105, so the round is killed after the merge and the branch and cleanup are what get dropped.
+# The three measurements behind the number, taken by w2: the prepared-tree gate 21 s, 24 guards about 30 s, the re-applied gate
+# another 21 s - 72 s of gate work before the commit is even reached - and the rest is the smoke load, the test file, the commit, the
+# pull request and the merge. w2 raised its own wrapper to 118 s and the fourth attempt finished. Written down once here so a lane
+# sizes its call from the sum instead of rediscovering it by losing a round.
+REQUIRED_WALL = int(os.environ.get('VP_REQUIRED_WALL', '120'))
 LOCK_RESERVE = int(os.environ.get('VP_LOCK_RESERVE', '25'))  # what the commit and the merge need once the lock is ours
 MIN_WAIT = int(os.environ.get('VP_MIN_WAIT', '20'))          # Round 8583: what the wait keeps when someone else holds the lock
 CALL_STARTED = time.monotonic()                              # when this landing began, for the wait's own budget
+
+
+def wall_note(budget=None, wall=None):
+    """The one line a lane needs when its call is shorter than the work a round of this shape needs. Empty when it fits.
+
+    Round 8602: the number is not a verdict, it is arithmetic, and it is the same arithmetic for every lane that lands a bundle
+    round. Printing it at the start costs one line and saves the round that dies after the merge, which is the expensive kind.
+    """
+    budget = CALL_BUDGET if budget is None else int(budget)
+    wall = REQUIRED_WALL if wall is None else int(wall)
+    if budget >= wall:
+        return ''
+    return ('land: this call allows %d s and a round of this shape needs about %d s - prepared-tree gate 21 s, guards about 30 s, '
+            're-applied gate another 21 s, and the rest is the smoke load, the test, the commit, the pull request and the merge. '
+            'If the call dies after the merge, the branch deletion and the cleanup are what get dropped; give the shell more time '
+            'or raise VP_CALL_BUDGET to at least %d.' % (budget, wall, wall))
 
 
 def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):
@@ -1604,6 +1627,9 @@ def main():
         marker = open(args.message_file, encoding='utf8').read().strip().split('\n')[0][:110]
     except Exception:
         marker = ''
+    _wall = wall_note()
+    if _wall:
+        print(_wall)
     print('land: starting branch %s from %s with %d file(s), %d deletion(s) and %d test(s)'
           % (args.branch, (args.base or 'unknown')[:8], len(args.files), len(args.delete), len(args.test)))
     if marker:
