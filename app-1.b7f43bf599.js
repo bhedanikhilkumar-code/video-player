@@ -14283,7 +14283,32 @@
     });
   }
   var baseRenderLib = renderLib;
-  renderLib = function () { baseRenderLib(); decorateQueue(); };
+  renderLib = function () {
+    // Round 11103 (w16): the reorder chips are added after the row is painted, and the focus restore inside
+    // baseRenderLib runs before them - so the control it looks for by its own words is not in the row yet and it
+    // falls back to the row's first button, the open one. Measured: Move up on the last of ten rows moved it once,
+    // and the next press moved nothing, so a keyboard user could not walk a row up. The restore runs again here,
+    // once the chips exist, and only when it finds the control still enabled.
+    var keep11103 = null;
+    try {
+      var a11103 = document.activeElement, r11103 = a11103 && a11103.closest ? a11103.closest(".lib-item") : null;
+      if (r11103 && r11103.getAttribute("data-vid")) keep11103 = { vid: r11103.getAttribute("data-vid"), label: String(a11103.textContent || "").trim() };
+    } catch (e11103) { keep11103 = null; }
+    baseRenderLib();
+    decorateQueue();
+    if (keep11103) {
+      try {
+        var back11103 = document.querySelector('.lib-item[data-vid="' + keep11103.vid + '"]');
+        if (back11103) {
+          var pick11103 = null, cands11103 = back11103.querySelectorAll("button");
+          for (var c11103 = 0; c11103 < cands11103.length; c11103++) {
+            if (String(cands11103[c11103].textContent || "").trim() === keep11103.label) { pick11103 = cands11103[c11103]; break; }
+          }
+          if (pick11103 && !pick11103.disabled) pick11103.focus();
+        }
+      } catch (e11103b) {}
+    }
+  };
   decorateQueue();
 
   // Round 209: each upcoming queue row shows the wall-clock time it starts at,
