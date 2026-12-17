@@ -6219,7 +6219,22 @@
   // Round 7393 fix: this wiped a pinned queue row without a word, while Drop 30+ min, Remove duplicates, Clear
   // watched and Keep next 10 all leave a pinned row alone. The wipe stays (Clear means clear, Undo restores it) and
   // the toast names the pinned rows that went with it.
-  clearQueueBtn.addEventListener("click", function () { var snap = lib.queue.slice(), sp = qPos, sa = qAfter; var drop9378q = restoreWrite9378("queue", snap, { qPos: sp, qAfter: sa }); var pinQ7393 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.queue = []; qPos = -1; qAfter = -1; showLibErr(""); var okLib7445_2 = saveLib(); renderLib(); if (snap.length) if (okLib7445_2 !== false) toastUndo(T("Queue cleared") + restoreNote9378(drop9378q, snap.length) + (function(){var CLEARED = snap.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinQ7393 ? " \u00b7 " + pinQ7393 + " " + T(pinQ7393 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored")); });
+  clearQueueBtn.addEventListener("click", function () { var snap = lib.queue.slice(), sp = qPos, sa = qAfter; var drop9378q = restoreWrite9378("queue", snap, { qPos: sp, qAfter: sa }); var pinQ7393 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.queue = []; qPos = -1; qAfter = -1; showLibErr(""); var okLib7445_2 = saveLib(); renderLib(); if (snap.length) if (okLib7445_2 !== false) toastUndo(T("Queue cleared") + restoreNote9378(drop9378q, snap.length) + (function(){var CLEARED = snap.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinQ7393 ? " \u00b7 " + pinQ7393 + " " + T(pinQ7393 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () {
+    // Round 11245 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the clear and
+    // the undo was dropped while the note said "Queue restored". The rows the clear took go back at the places they held,
+    // into the queue the store has then, and the queue is written as the restore placed it - 11212's and 11240's answer
+    // at this site, because the merge ties a restored row against a row queued since and loses on id.
+    var gone11245 = snap.map(function (x, i) { return { at: i, row: x }; });
+    var back11245 = vpRemovedUndo11210(gone11245, null, 0);
+    lib.queue = back11245.list;
+    qPos = (sp >= 0 && snap[sp] && snap[sp].id) ? findIn(back11245.list, snap[sp].id) : -1;
+    qAfter = (sa >= 0 && snap[sa] && snap[sa].id) ? findIn(back11245.list, snap[sa].id) : -1;
+    vpQueueOrderWrite11240(back11245.list);
+    libBase7472 = libSnap7472();
+    saveLib(); renderLib();
+    // Round 9913's rule at this site: an undo with no room says so with the queue's own cap row and withholds the note.
+    if (back11245.refused) { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); try { window.toastFail9064(T("The queue is full (50 videos).")); } catch (e11245) {} }
+  }, T("Queue restored")); });
   var dedupeQueueBtn = $("dedupeQueueBtn");
   if (dedupeQueueBtn) dedupeQueueBtn.addEventListener("click", function () {
     // Round 292 fix 5: rows before the qAfter removal pointer shifting down never moved
