@@ -707,3 +707,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11292 | w19 | 2026-12-18 | Round 11292 (w19): no test names the soak fixture path directly |
 | 11293 | w19 | 2026-12-18 | Round 11293 (w19): the Move to end undo keeps a row another tab queued, and the ratchet drops to 48 |
 | 10808 | w17 | 2026-12-18 | Round 10808 (w17): a guard on the page's automatic-direction elements |
+| 11015 | round11015-every-feed-pull-reads-the-save | 2026-12-18 | A pin: every feed pull reads what the save said |
