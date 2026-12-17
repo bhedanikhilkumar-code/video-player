@@ -1529,3 +1529,16 @@ What describes us is the cgroup's own stall time:
 And the cause is usually us: a sweep at six jobs on one CPU while a browser guard measures puts that guard's time at 79%
 stall, which is how two runs on the same tree gave 0.0372 and 0.0720 for the same page. Run the sweep or measure, never
 both, and quote cpu.pressure beside any timing you report.
+
+## 52. A clock-emulated wait measures an interval only if the interval gets to tick through it
+
+`page.clock.fastForward(240000)` looks like four minutes and is not: an interval the page set up fires a small, bounded
+number of times across one jump, so a guard that waits three minutes of a three-second interval in a single call measures
+almost none of the ticks. Round 11253 was built on that mistake - the first version of its guard "proved" that the paused
+clock never came up on YouTube, when the real answer was that the interval had barely run.
+
+Two rules follow. Install the clock **before** the page boots when the thing being measured is created at boot: an
+interval created before `clock.install()` keeps real time and no amount of fast-forwarding moves it. And step the clock
+in units the interval can actually see - four one-minute steps for a three-second interval - with a short wait between
+steps so the page can paint. Say in a comment why the steps are there, or the next person will simplify them back into
+one jump and believe the result.

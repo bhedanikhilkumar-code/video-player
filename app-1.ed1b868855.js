@@ -13319,9 +13319,17 @@
   }
   function prgTick() {
     if (!prgEl) return;
-    var on = prefs.progLine === true && duration > 0 && !controls.hidden;
+    // Round 11256 (w2): the chip promises a line that fills as you watch and the round that added it says it works on
+    // YouTube and local videos, but this read the YouTube player's duration and currentTime, which a device file leaves
+    // at zero - so the line was display:none for every local file. Measured with the chip on and a device file playing:
+    // display none, no scaleX. The file in front answers for itself now; the YouTube path is unchanged.
+    var prgV = document.getElementById("lpVideo");
+    var prgLocal = prgV && !prgV.hidden && prgV.readyState >= 2;
+    var prgDur = prgLocal ? prgV.duration : duration;
+    var prgAt = prgLocal ? prgV.currentTime : curTime;
+    var on = prefs.progLine === true && prgDur > 0 && !controls.hidden;
     prgEl.style.display = on ? "" : "none";
-    if (on) prgBar.style.transform = "scaleX(" + Math.max(0, Math.min(1, curTime / duration)).toFixed(4) + ")";
+    if (on) prgBar.style.transform = "scaleX(" + Math.max(0, Math.min(1, prgAt / prgDur)).toFixed(4) + ")";
   }
   setInterval(prgTick, 500);
   function prgRender() {
