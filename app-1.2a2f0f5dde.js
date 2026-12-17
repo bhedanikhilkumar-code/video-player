@@ -35864,7 +35864,26 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     (window.__relang = window.__relang || []).push(paint); paint();
     // Round 8201: the panel measured the device once, when it was opened. Clearing a list while it was open left
     // the old sizes on screen, so it re-measures on the same library change the reminder follows, and on another tab.
-    document.addEventListener("vp-lib-change", function () { if (!panel.hidden) paint(); });
+    /* Round 10169: one repaint per task. The app dispatches some of these events on the document and some on the window,
+       and an event that bubbles reaches both listeners - so without this a single change could paint the card twice, and
+       a double paint on one change is the kind of waste that hides a real bug later. */
+    var paintQueued10169 = false;
+    var repaint10169 = function () {
+      if (panel.hidden || paintQueued10169) return;
+      paintQueued10169 = true;
+      setTimeout(function () { paintQueued10169 = false; paint(); }, 0);
+    };
+    /* Round 10169: this registered one event and the app dispatches eleven. A store whose change the card could not hear
+       left the card reading the size it had at open - the shelf until round 10165, the playlists until round 10167 gave
+       them an event at all. The names are listed once here rather than a write site at a time, and each is taken on the
+       document and on the window because the app dispatches some of them on one and some on the other. */
+    ["vp-lib-change", "vp-playlists-change", "vp-rate-changed", "vp-playback-cues509-change", "vp-lphist505-change",
+     "vp-media-collections349-change", "vp-media-shelf346-change", "vp-media-queue349-change",
+     "vp-circuit-presets421-change", "vp-interval-routines440-change",
+     "vp-offline-links484-change", "vp-offline-sessions435-change"].forEach(function (evtName10169) {
+      document.addEventListener(evtName10169, repaint10169);
+      window.addEventListener(evtName10169, repaint10169);
+    });
     window.addEventListener("storage", function () { if (!panel.hidden) paint(); });
     btn.addEventListener("click", function () { panel.hidden = !panel.hidden; btn.setAttribute("aria-expanded", String(!panel.hidden)); paint(); if (!panel.hidden && window.vpExpandSection) window.vpExpandSection("library"); });
   })();
