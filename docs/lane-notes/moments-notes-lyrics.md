@@ -956,3 +956,22 @@ sentence, and keeping the person's text when the device refuses.
 Still unmeasured, and why: voice notes needs a microphone and the harness launches Chrome without the fake-media flags (the
 desk has been told); practice loops need a real A-B range, which needs playback, which a blocked YouTube frame does not
 give. Everything else in this lane's writes is in the table.
+
+## Round 10071 - practice loops and the scratch pad, measured
+
+Two more writers from the save-path seam, driven rather than read.
+
+The scratch pad (`#scratchBox` -> `vp-scratch.v1`) is clean on all three questions. With the store refusing, the text stays
+in the box, the store keeps what it held, and the app says "Could not save: browser storage is full or blocked. Your latest
+changes may be lost - export a backup." With the store healthy the text is written. Nothing claims a save that did not
+happen.
+
+Practice loops are a different answer: there is nothing to measure, because setting a loop does not write a loop store at
+all. With a real file loaded through the harness's fake-media path, Set A at 0:00.5 and Set B at 0:01.6, the panel says "A
+0:00.5 / B 0:01.6 · 1.1s · Loop active" - and the only keys that change are `vp-ctl-use.v1` (a chip-use counter) and
+`vp-lp-pos.v1` (empty). No key holding the loop is written, healthy device or refusing device, so the loop lives in memory
+and is gone on reload with nothing said. Round 7459's comment says the practice loop is remembered per device file under
+`vp-lploops.v1`; that store is written by the backup export and the restore import, and I did not find the trigger that
+writes it from the player. Said plainly rather than guessed: either the memory has a trigger I did not drive, or the
+comment describes something the player does not do. The next round in this seam should find which, and if it is the
+second, that is a false claim to fix rather than a save path to measure.
