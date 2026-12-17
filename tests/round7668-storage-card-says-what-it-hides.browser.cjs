@@ -18,14 +18,14 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     return { keys: n, card: (document.getElementById('storChkPanel') || {}).textContent || '' };
   });
   assert.ok(res.keys > 5, 'the profile holds more than five stores: ' + res.keys);
-  const shown = Number((res.card.match(/and (\d+) more kinds of saved data/) || [])[1]);
+  const shown = Number((res.card.match(/Show (\d+) more kinds of saved data/) || [])[1]);
   assert.equal(shown, res.keys - 5, 'the card names how many kinds it is not showing (' + (res.keys - 5) + ' of ' + res.keys + '); it said ' + JSON.stringify(res.card.slice(0, 400)));
   assert.ok(!/and 0 more/.test(res.card), 'and never says zero more');
   for (const [lang, re_] of [['hi', /[\u0900-\u097F]/], ['gu', /[\u0A80-\u0AFF]/]]) {
     await p.click('#langBtn');
     await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') === 'false', null, { timeout: 60000 });
     assert.equal(await p.evaluate(() => document.documentElement.lang), lang);
-    const t = await p.evaluate(() => window.T('and {n} more kinds of saved data'));
+    const t = await p.evaluate(() => window.T('Show {n} more kinds of saved data'));
     assert.match(t, re_, 'the sentence a ' + lang + ' reader sees: ' + JSON.stringify(t));
     assert.ok(/\{n\}/.test(t), 'and it still takes the count in ' + lang + ': ' + JSON.stringify(t));
   }

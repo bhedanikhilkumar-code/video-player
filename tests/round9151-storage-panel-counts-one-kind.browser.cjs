@@ -36,7 +36,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await open();
   let st = await read();
   assert.equal(st.count, 9, 'nine stores are on the device');
-  assert.match(st.text, /and 4 more kinds of saved data/, 'the plural still counts what it hides: ' + JSON.stringify(st.text));
+  assert.match(st.text, /Show 4 more kinds of saved data/, 'the plural still counts what it hides: ' + JSON.stringify(st.text));
 
   // six stores: five rows and one kind left over
   await seed(6);
@@ -44,7 +44,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   st = await read();
   assert.equal(st.count, 6, 'six stores are on the device');
   assert.ok(st.text, 'the leftover line is on screen: ' + JSON.stringify(st.text));
-  assert.match(st.text, /and one more kind of saved data/, 'one leftover kind is singular: ' + JSON.stringify(st.text));
+  assert.match(st.text, /Show one more kind of saved data/, 'one leftover kind is singular: ' + JSON.stringify(st.text));
   assert.ok(!/1 more kinds/.test(st.text), 'and never "1 more kinds": ' + JSON.stringify(st.text));
 
   // the same line in Hindi, so a missing translation cannot pass as correct English
