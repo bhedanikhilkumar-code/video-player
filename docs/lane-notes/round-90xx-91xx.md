@@ -3073,3 +3073,26 @@ not be read as "the coarse block changes nothing".
 Open for a later round, not done here: when w3's file-import pattern lands in the shared harness note, the one-line reason
 this lane's guards are pointer-aware belongs beside it - an assertion that cannot fail when the state is wrong is not an
 assertion about that state.
+
+## Round 10000 - sorting: what this harness can and cannot measure
+
+Sorting is the last item on this lane's list that has no guard, and this round records why rather than pretending otherwise.
+
+What the harness can produce: rows added from the link box while offline. They carry an id and nothing else -
+`{"id":"aaaaaaaaaaa","title":""}` - because the title comes from the network, which the harness does not have.
+
+Measured with three such rows added out of alphabetical order (ccc, aaa, bbb):
+
+- the A-Z chip leaves the order exactly as it was and says nothing
+- the length chip leaves the order exactly as it was and says nothing
+
+Both are silent no-ops, and both are honest about it in the only sense that matters here: the app never claims it sorted.
+But the state is not a real one - a person adding a link offline gets a row that is named by its id until a title arrives -
+so this is a boundary of the instrument, not a defect to fix. A guard that asserted "A-Z sorts untitled rows" would be
+pinning behaviour nobody wants.
+
+What a real sorting guard needs is a seeded library: rows with titles and durations, which means a backup import with a
+known schema. That is a round of its own, and it should start by reading the import path rather than by inventing a store
+shape - the same rule as round 9988's bundle name, one layer down.
+
+Until then this lane's sorting item stays open and named, and the rest of the lane's guards are green on main.
