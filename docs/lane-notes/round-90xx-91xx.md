@@ -3563,3 +3563,29 @@ lengths at all the line reads only "3 videos in queue" - no time, no clock, noth
 
 No defect found. The guard exists because "about 5 min" for a 17-minute queue would be the wrong number in the one place a
 person looks for the right one.
+
+## Round 10276 (w5, finder): the shortcut finder shows the row it found
+
+The shortcut list has a finder: type a word and it hides every row that does not match, reports how many are left, and says
+so when nothing matches. Its rows are `#sc1`..`#sc64`, its count line is `#scFindCount` (role=status, aria-live=polite) and
+its empty sentence is `#scFindEmpty`.
+
+**State set, not reached.** The list lives in `<details id="scBox">` inside `#controls`, and the bundle unhides `#controls`
+in exactly one place - the line that appends the YouTube iframe - so this harness (no network) cannot arrive at the state by
+loading a video. The test unhides `#controls` and opens the details directly. That is honest rather than convenient: the
+rows are static markup that render as soon as the panel is shown, and the state is one a person reaches by loading a link
+video and opening the list. Only the arrival is stubbed, and the test says so in its own name, its header and its message.
+
+Measured (390x844, English):
+
+| query | rows on screen | line |
+| --- | --- | --- |
+| none | 60 | count line hidden |
+| `sort` | 1, "\u2026 with files picked: sort by name, size, date" | "Showing one of 64 shortcuts." |
+| `pick` | 3, each mentioning pick | "Showing 3 of 64 shortcuts." |
+| `zzz` | 0 | "No shortcut matches that. Try another key or word.", count hidden |
+| cleared | 60 | count line hidden |
+
+60 of the 64 rows carry a rect in this state - the other four are hidden by the list itself - so the guard works from what is
+on screen and never from the total. The row assertions are the point: a finder that reported "one of 64" while showing the
+wrong row would pass every count-based test.
