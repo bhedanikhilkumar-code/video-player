@@ -1303,3 +1303,25 @@ went stale.
 three was a preview dialog waiting for an answer; the third run's "Import cancelled - nothing changed" was that dialog timing out. If a
 step is silent in some runs and not others, ask whether something on the page is waiting for a click before asking what is wrong with
 the code.
+
+## A positional measurement is taken in the state a person sees
+
+The library section is **collapsed by default**, with its content laid out and clipped: `clientHeight` 516 against
+`scrollHeight` 33,321. In that state the queue chips sit at document y 28,210, beyond the document's own scroll height, so a
+positional probe measures a clipped box and reports controls that look unreachable. Opening the section the way a person opens it
+takes it to `clientHeight` 33,339 and the document from 11,358 to 52,104, and every reading makes sense.
+
+So a document-position reading taken while a section is collapsed is a statement about a clipped box, not about the page. Before
+any positional measurement, put the page in the state a person sees: open what they open, scroll where they scroll, and say in the
+note which state the number was taken in. A control that looks unreachable is worth checking against the container's
+`scrollHeight` before it is reported as a defect - it is usually clipped, and it does have its pointer-rest state.
+
+## The landing lock's arrival rate is the number that moves, and it moved tonight
+
+Two measurements of the same lock, seventy minutes apart: **1.62 merges a minute at 10:15 IST** and **1.98 at 10:35** (2.10 in the
+last ten minutes of that window). At a 25 s hold that is utilisation **0.67 then 0.88**; a two-round stack, which halves the
+arrivals, would be **0.34 then 0.44**.
+
+0.88 is what a lane sees as "held every time I looked": four consecutive polls can all find the lock busy, and waits of 42 s stop
+being surprising. That is the model agreeing with the field rather than contradicting it, and it is why the rate, not the hold, is
+the number to quote when a lane asks why the lock feels worse than it did.

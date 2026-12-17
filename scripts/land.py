@@ -1891,7 +1891,8 @@ def main():
                          'and capped at two rounds. A lane that hits a fault here falls back to single landings.')
     ap.add_argument('--round', action='append', default=[], metavar='JSON',
                     help='one round of a --stack, as a JSON file naming {"message_file","title_file","body_file","files",'
-                         '"patch","delete","test"}. Repeat it once per round. --stack is required with it.')
+                         '"patch","delete","test","prep"}. `prep` is a shell command that produces that round\'s tree, and a round '
+                         'without one is built from the working tree. Repeat the flag once per round. --stack is required with it.')
     ap.add_argument('--no-watch', dest='no_watch', action='store_true',
                     help='do not wait for the Pages check on the merged head. The merge and the proof are unaffected; '
                          'the lane still owns the result, it just does not watch it here.')
@@ -2100,10 +2101,11 @@ def main():
         # git command catches that, and it catches every dirty retry rather than only the shared-file shape.
         dirty = subprocess.run(['git', 'status', '--porcelain'], cwd=root, capture_output=True, text=True).stdout.strip()
         if dirty:
-            stop(2, 'a stack must start from the base and this tree is not clean: %s. Nothing was committed. A refused attempt '
-                    'leaves its rounds in the tree, an idempotent prep then does nothing, and the commit built from that tree '
-                    'carries the other round\'s work with every test green. Commit, stash or reset the tree, then land the stack.'
-                 % ', '.join(dirty.splitlines()[:5]))
+            stop(2, 'a stack must start from the base and this tree is not clean: %s. Nothing was committed. Untracked files '
+                    'count - a probe file left in the tree is enough to refuse the stack. A refused attempt leaves its rounds in the '
+                    'tree, an idempotent prep then does nothing, and the commit built from that tree carries the other round\'s work '
+                    'with every test green. Commit, stash or reset the tree, then land the stack.'
+                 % '; '.join(dirty.splitlines()[:8]))
         args.round_blobs = []
         last_plan = None
         for n, rnd in enumerate(args.rounds, 1):
