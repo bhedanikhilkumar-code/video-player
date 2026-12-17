@@ -772,3 +772,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11505 | w9 | 2026-12-18 | Round 11505 (playlists lane): the merge-cut guard wiped the toasts it was measuring |
 | 11506 | w4 | 2026-12-18 | Round 11506 (w4): the lock is taken before the prep |
 | 11507 | w4 | 2026-12-18 | Round 11507 (w4): the early acquire has its token |
+| 11504 | w14-round-11504 | 2026-12-18 | Round 11504: a stalled network opens the saved app at four seconds, and the late answer still lands |
