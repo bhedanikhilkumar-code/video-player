@@ -3096,3 +3096,35 @@ known schema. That is a round of its own, and it should start by reading the imp
 shape - the same rule as round 9988's bundle name, one layer down.
 
 Until then this lane's sorting item stays open and named, and the rest of the lane's guards are green on main.
+
+## Round 10001 (w5): sorting, measured on a queue that has titles
+
+Round 10000 recorded a boundary rather than a defect: rows added offline carry `{id, title: ""}`, both sort chips are
+silent no-ops on them, and the toast never appears. That is the instrument, not the app - a queue of untitled rows has
+nothing to order by.
+
+The way past it is the app's own backup import. A file with three titled rows (`{queue:[{id,title}...], favourites:[]}`)
+goes through `#libImportFile` -> `parseBackupSecurity` -> preview -> `window.vpConfirm`. Two things a harness has to do:
+
+* set `window.vpConfirm = async () => true` **before** `setInputFiles`; without it the confirm never resolves and nothing
+  merges
+* `setInputFiles` navigates (`location.reload`), so the test awaits `p.waitForNavigation` and then `__vpMainOk325`
+  again. Seed once, behind a flag - an init script that re-seeds every navigation makes a working import look broken.
+
+Measured on that seeded queue (390x844, English):
+
+| step | queue (`vp-library.v1`) | what it said |
+| --- | --- | --- |
+| after import | `Zebra, Apple, Mango` | - |
+| A-Z chip | `Apple, Mango, Zebra` | toast "Queue sorted: A to Z" + Undo (Alt+Z); chip relabels "Sort: A to Z" |
+| length chip | unchanged | `#libError`: "Lengths are learned once a video plays here - at least 2 known lengths are needed to sort." |
+
+So the sort works on rows that carry titles, and the length chip refuses for the true reason when the file carried no
+durations. The guard asserts the order, the toast, the relabel, and - the negative side - that the refusal leaves no
+claim of a sort behind it.
+
+Open, handed to the desk (same path, not fixed here): an import that merges rows can still end on "That file could not
+be read. Use a backup file made by this app." The rows are in the store; the sentence says the file was unreadable.
+The import handler is one `try` around the whole merge, and its `catch` sets that sentence, so a throw in any later
+section (settings restore, ledger, practice loops) reports the file unreadable after the queue already landed. A file
+with no rows imports cleanly, so the throw only happens when rows are merged.
