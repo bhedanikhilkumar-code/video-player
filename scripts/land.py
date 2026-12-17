@@ -2554,7 +2554,13 @@ def main():
                 return steps
             msg = open(args.message_file, encoding='utf8').read().rstrip().split('\n')
             additions = []
+            # Round 8990, from main: a deletion-only round must name the deleted path in --files (the landing path refuses
+            # to start without it), and this loop then tried to read the bytes of a file that is gone - FileNotFoundError
+            # at the commit step, after the gate and the round's own test had both passed. A path in the delete list is a
+            # deletion, not an addition, so it is skipped here.
             for path in files:
+                if path in (delete or []):
+                    continue
                 with open(os.path.join(root, path), 'rb') as fh:
                     additions.append({'path': path, 'contents': base64.b64encode(fh.read()).decode()})
             return [(msg, additions, delete)]
