@@ -11432,7 +11432,13 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     window.vpAsk(T("Break time"), "2", {}).then(function (ans) {
       if (ans === null) { closeCard301(true); return; }
       var n = parseInt(ans, 10);
-      if ([1, 2, 5].indexOf(n) < 0) n = 2;
+      // Round 10720 (w12): the answer was read and then thrown away unless it was 1, 2 or 5 - a person who typed ten
+      // got a two-minute card and no word about it, which is a timer quietly taking a number that is not the one it was
+      // given. The number in the box is theirs: it is taken as typed, a blank or a word falls back to the two minutes
+      // the box offered, and above the twelve hours the sleep timer already refuses the app says the sentence it says
+      // there and opens the longest break it will run rather than dropping silently back to two.
+      if (!(n > 0)) n = 2;
+      if (n * 60000 > 12 * 3600 * 1000) { window.toast(T("The timer can't run longer than 12 hours.")); n = 12 * 60; }
       openCard301(n);
     });
   });

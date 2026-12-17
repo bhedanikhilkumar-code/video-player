@@ -49,3 +49,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11211 | w19 | 2026-12-17 | Round 11211 (w19): the round272 guard asks the save contract, and the feed context mirrors the helper it calls |
 | 11239 | w19 | 2026-12-17 | Round 11239 (w19): the queue undo ratchet holds the family while the tail is worked down |
 | 11228 | w19 | 2026-12-17 | Round 11228 (w19): the queue reorder undos keep a row another tab queued |
+| 10720 | w12 | 2026-12-17 | Round 10720 (w12): the break takes the minutes it was given |
