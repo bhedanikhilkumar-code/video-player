@@ -32159,12 +32159,16 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       row.textContent = r.c + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + shareTxt8501(chCol8501, ri);
       chanList3448.appendChild(row);
     });
+    // Round 10060: the list draws ten names and the shares note says nothing about a cut, so fifteen channels read as the
+    // whole story with five of them missing. The cut names itself, in the words the stats list already uses for its top five.
+    if (all.length > 10) { var capCh10060 = document.createElement("div"); capCh10060.className = "hint"; capCh10060.textContent = T("Top 10 of {n} channels.").replace("{n}", all.length); chanList3448.appendChild(capCh10060); }
     var note = document.createElement("div"); note.className = "hint"; note.textContent = T("of time on videos with a known channel");
     chanList3448.appendChild(note);
   }
   Object.assign(TR_MSG, {
     "<1%": ["<1%", "<1%"],
     "Channel breakdown": ["\u091a\u0948\u0928\u0932 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0a9a\u0ac7\u0aa8\u0ab2 \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"],
+    "Top 10 of {n} channels.": ["{n} में से टॉप 10 चैनल.", "{n} માંથી ટોપ 10 ચેનલ."],
     "Hide channel breakdown": ["\u091a\u0948\u0928\u0932 \u0938\u0942\u091a\u0940 \u091b\u093f\u092a\u093e\u090f\u0902", "\u0a9a\u0ac7\u0aa8\u0ab2 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9b\u0ac1\u0aaa\u0abe\u0ab5\u0acb"],
     "of time on videos with a known channel": ["\u091c\u093f\u0928 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u093e \u091a\u0948\u0928\u0932 \u092a\u0924\u093e \u0939\u0948 \u0909\u0928\u0915\u0947 \u0938\u092e\u092f \u092e\u0947\u0902 \u0938\u0947", "\u0a9c\u0ac7 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0a9a\u0ac7\u0aa8\u0ab2 \u0a96\u0aac\u0ab0 \u0a9b\u0ac7 \u0aa4\u0ac7\u0aa8\u0abe \u0ab8\u0aae\u0aaf\u0aae\u0abe\u0a82\u0aa5\u0ac0"]
   });
@@ -32181,6 +32185,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   var tagOpen3451 = false, tagBtn3451 = null, tagList3451 = null;
   Object.assign(TR_MSG, {
     "Tag breakdown": ["\u091f\u0948\u0917 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0a9f\u0ac7\u0a97 \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"],
+    "Top 10 of {n} tags.": ["{n} में से टॉप 10 टैग.", "{n} માંથી ટોપ 10 ટૅગ."],
     "Hide tag breakdown": ["\u091f\u0948\u0917 \u0938\u0942\u091a\u0940 \u091b\u093f\u092a\u093e\u090f\u0902", "\u0a9f\u0ac7\u0a97 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9b\u0ac1\u0aaa\u0abe\u0ab5\u0acb"],
     "of time on tagged videos. A video with several tags counts in each of them, so these shares can add up to more than 100%.": ["टैग वाले वीडियो के समय में से। कई टैग वाला वीडियो हर टैग में गिना जाता है, इसलिए ये हिस्से 100% से ज़्यादा जुड़ सकते हैं।", "ટૅગ કરેલા વીડિયોના સમયમાંથી. એકથી વધુ ટૅગવાળો વીડિયો દરેકમાં ગણાય છે, તેથી આ ભાગ 100% થી વધુ થઈ શકે છે."]
   });
@@ -32235,6 +32240,8 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       row.textContent = r.name + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + shareTxt8501(tgCol8501, ri);
       tagList3451.appendChild(row);
     });
+    // Round 10060: same cut, same words - ten tags listed of however many there are, and the shares note did not say so.
+    if (rows.length > 10) { var capTg10060 = document.createElement("div"); capTg10060.className = "hint"; capTg10060.textContent = T("Top 10 of {n} tags.").replace("{n}", rows.length); tagList3451.appendChild(capTg10060); }
     var note = document.createElement("div"); note.className = "hint"; note.textContent = T("of time on tagged videos. A video with several tags counts in each of them, so these shares can add up to more than 100%.");
     tagList3451.appendChild(note);
   }
