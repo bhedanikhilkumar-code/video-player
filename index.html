@@ -203,6 +203,13 @@ window.vpReducedMotion = function () {
   /* Round 8922: measured, a .btn inside .actions in a section body still lost its left edge at -4px, because that control
      sits flush against the body's clipped edge. Two pixels further in puts the whole ring inside its own box. */
   html .sec-body-in .actions .btn:focus-visible { outline-offset: -6px; }
+  /* Round 8959 (worker 4): measured with the census at 390 coarse, three controls paint their focus ring at 1.29:1 against
+     their own fill - the ring is var(--teal) rgb(58,138,119) and the fill is rgb(50,119,102), so a keyboard user gets no
+     visible ring on a control that is otherwise perfectly ringed. The difference test could not see it either: the pixels do
+     change, just not enough to clear its threshold, which is why the census read them as shadow rather than ring. White is
+     5.0:1 on that fill. These three ids are the teal-filled ones; a control with a translucent fill is not listed here because
+     its contrast has to be taken against the surface it composites onto, not against its own alpha colour. */
+  html #loadBtn:focus-visible, html #musicModeBtn:focus-visible, html #dlInfoBtn:focus-visible { outline-color: #fff; }
   .wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px calc(40px + env(safe-area-inset-bottom)); }
 
   /* Header */
