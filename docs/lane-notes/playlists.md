@@ -1388,14 +1388,11 @@ then renumbered has left a second, wrong number in every commit message that men
   fixed Shuffle order and Update but its patch copied a guard made before round 11254 repaired it, so the two entries
   stayed while the sites went, and main went red on its own guard. Round 11264 deleted them. Copy the file out of the
   tree in the prep, not out of /tmp.
-- OPEN QUESTION, its own round after the tail: an Undo that restores in one guard and not in another on the same
-  tree. Case A: `tests/round11233-...` with three presses in one file - the click on `#vpToast .vp-undo` finds no
-  button and the restore never happens. Case B: the same press, the same click, as the only press in the file - it
-  clicks and the list comes back. Both on the same tree, same base, 1280x720. The toast's outerHTML printed the
-  button present immediately before the miss, so it is not a missing Undo: either the app drops the button under a
-  second press, or the harness's second pass differs. A restore that only works when it is the only thing you did is
-  the kind of bug a one-action test can never see. Until it is settled, guards pin the Undo's presence at the moment
-  of the answer, not its restore.
+- CLOSED, and it was a race, not the app: an Undo that restored in a one-press guard and not in a three-press one on
+  the same tree. The same three-press sequence now clicks `#vpToast .vp-undo` and the list comes back, and a probe of
+  the one-press case shows the button present at 3.9 s and the restore at 4.8 s. What made the first attempt fail was
+  the same thing that has bitten this lane twice tonight: a wait that assumed an answer had arrived. Round 11322 puts
+  the click and its restore back into the three-press guard, after the answer has settled.
 - A selection is a playlist, not a position. `plPick` restored the chosen playlist by index, so another tab saving a
   playlist moved the choice without a word - round 10179 measured "hindi" chosen and the select saying "news" after the
   other tab saved. Options carry `data-pl-name` and the selection is restored by name; do the same for any new control
