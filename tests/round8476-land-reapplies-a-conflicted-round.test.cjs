@@ -77,19 +77,42 @@ assert.ok(source.indexOf("acorn = module_dir('acorn')") < source.indexOf('if wit
 console.log('round8476: acorn is resolved for a docs landing too');
 // An attachment arrives with a hash suffix, and a lane that commits it under that name leaves a file no follow-up
 // test will find. land.py warns and names the canonical filename; it does not rename behind the lane's back.
+//
+// Round 11276 (w4): this used to drive land.py against the clone the guard happened to be sitting in, and land.py
+// refuses a base that is behind origin/main - so on any commit that was not the tip the call aborted before the
+// warning was printed and this guard read red for a tree where the tool was fine. w6 reproduced exactly that at
+// b32d4d2f, and the guard passed at the tip with a byte-identical land.py. The tool is driven in a throwaway
+// repository with its own origin/main now, so the guard asks about the tool and not about which commit the clone is on.
 const suffixed = 'tests/round9999-probe.browser-abcdef12.cjs';
-fs.writeFileSync(path.join(root, suffixed), '// probe\n');
+const tmpRepo = fs.mkdtempSync(path.join(os.tmpdir(), 'round8476-'));
 let warned = '';
 try {
-  warned = execFileSync('python3', ['scripts/land.py', '--check-only', '--branch', 'probe', '--base',
-    execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
-    '--message-file', path.join(os.tmpdir(), 'round8476-m.txt'), '--title-file', path.join(os.tmpdir(), 'round8476-t.txt'),
-    '--body-file', path.join(os.tmpdir(), 'round8476-b.txt'), '--files', suffixed, '--repo-dir', root],
-    { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-} catch (e) {
-  warned = String(e.stdout || '') + String(e.stderr || '');
+  const git = (args) => execFileSync('git', args, { cwd: tmpRepo, encoding: 'utf8' }).trim();
+  git(['init', '-q']);
+  git(['config', 'user.email', 'round@example.test']);
+  git(['config', 'user.name', 'round']);
+  fs.mkdirSync(path.join(tmpRepo, 'scripts'));
+  fs.mkdirSync(path.join(tmpRepo, 'tests'));
+  fs.copyFileSync(path.join(root, 'scripts', 'land.py'), path.join(tmpRepo, 'scripts', 'land.py'));
+  fs.writeFileSync(path.join(tmpRepo, 'README.md'), 'probe\n');
+  git(['add', '-A']);
+  git(['commit', '-qm', 'base']);
+  const base = git(['rev-parse', 'HEAD']);
+  git(['update-ref', 'refs/remotes/origin/main', base]);
+  for (const [name, text] of [['m', 'a probe round'], ['t', 'probe'], ['b', 'probe']]) {
+    fs.writeFileSync(path.join(tmpRepo, name + '.txt'), text + '\n');
+  }
+  fs.writeFileSync(path.join(tmpRepo, suffixed), '// probe\n');
+  try {
+    warned = execFileSync('python3', ['scripts/land.py', '--check-only', '--branch', 'probe', '--base', base,
+      '--message-file', path.join(tmpRepo, 'm.txt'), '--title-file', path.join(tmpRepo, 't.txt'),
+      '--body-file', path.join(tmpRepo, 'b.txt'), '--files', suffixed, '--repo-dir', tmpRepo],
+      { cwd: tmpRepo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (e) {
+    warned = String(e.stdout || '') + String(e.stderr || '');
+  }
 } finally {
-  fs.unlinkSync(path.join(root, suffixed));
+  fs.rmSync(tmpRepo, { recursive: true, force: true });
 }
 assert.match(warned, /carries an attachment hash suffix/, 'the suffixed path is named: ' + warned.slice(0, 300));
 assert.match(warned, /round9999-probe\.browser\.cjs/, 'and the canonical name is given: ' + warned.slice(0, 300));
