@@ -21520,7 +21520,21 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     statsPlaysBtn.setAttribute("aria-label", T("Order the top videos by play count instead of watch time"));
   }
   if (statsPlaysBtn) statsPlaysBtn.addEventListener("click", function () {
-    statsSortPlays = !statsSortPlays; prefs.statsSortPlays = statsSortPlays; savePrefs(); statsPlaysPaint(); renderStats();
+    var wasStatsPlays11271 = statsSortPlays;
+    statsSortPlays = !statsSortPlays; prefs.statsSortPlays = statsSortPlays;
+    /* Round 11271: the save's answer was thrown away and the line claimed a new order whether or not the setting was
+       stored - with the settings write refused the toggle stayed on and the toast said the order had changed, and the
+       next load put it back. Counted first: of 183 pressed-state controls, 90 attempt a settings write and this was the
+       only one that flipped its state and said nothing when that write was refused, so it is fixed on its own rather
+       than in a shared writer. A refused save puts the toggle back where it was and the store says why. */
+    var okStatsPlays11271 = savePrefs();
+    if (okStatsPlays11271 === false) {
+      statsSortPlays = wasStatsPlays11271; prefs.statsSortPlays = statsSortPlays;
+      statsPlaysPaint(); renderStats();
+      try { if (typeof storageWarn === "function") storageWarn(); } catch (eS11271) {}
+      return;
+    }
+    statsPlaysPaint(); renderStats();
     toast(statsSortPlays ? T("Top videos now ordered by play count.") : T("Top videos ordered by watch time."));
   });
   (window.__relang = window.__relang || []).push(statsPlaysPaint);
