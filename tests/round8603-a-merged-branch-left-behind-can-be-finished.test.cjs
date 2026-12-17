@@ -23,6 +23,7 @@ def run(branch_exists, compare_status, delete_ok=True):
             if not state['there']: raise http(404)
             return {'object': {'sha': 'b' * 40}}
         if method == 'GET' and '/compare/' in path:
+            if compare_status == '404': raise http(404)
             return {'status': compare_status}
         if method == 'DELETE':
             if not delete_ok: raise http(422, '{"message":"Unprocessable Entity"}')
@@ -40,6 +41,7 @@ print(json.dumps({
     'diverged': run(True, 'diverged'),
     'gone': run(False, None),
     'delete_fails': run(True, 'identical', delete_ok=False),
+    'no_history': run(True, '404'),
 }))
 `;
 const r = JSON.parse(execFileSync('python3', ['-c', PY], {cwd: process.cwd(), encoding: 'utf8'}).trim().split('\n').pop());
@@ -65,3 +67,10 @@ console.log('PASS a branch that is behind or diverged from main is refused and l
 assert.strictEqual(r.gone.ok, true, 'a branch that is already gone was not treated as nothing to do');
 assert.strictEqual(r.delete_fails.ok, false, 'a delete that answered 422 was treated as done');
 console.log('PASS a branch already gone is nothing to do, and a delete that answers 422 is not reported as success');
+
+// 4. Round 8684: a branch with no common history with main makes the compare answer 404. That is the refusal case reached by another
+//    route, and the first version let the traceback out instead of saying so.
+assert.strictEqual(r.no_history.ok, false, 'a branch with no shared history was treated as merged');
+assert.ok(!r.no_history.calls.some((c) => c.startsWith('DELETE')), 'it issued a delete for a branch with no shared history');
+assert.ok(/shares no history with main/.test(r.no_history.printed), 'the refusal does not say why: ' + r.no_history.printed);
+console.log('PASS a branch with no shared history is refused by name and left alone');

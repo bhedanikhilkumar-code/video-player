@@ -42,7 +42,18 @@ def resume_tail(tok, branch, api=None):
     # compare/BRANCH...main, so GitHub's "ahead" means MAIN is ahead of the branch - the branch is behind and therefore merged - and
     # "behind" means main is behind it, which is unmerged work. The first version had those two the wrong way round, and its own test
     # encoded the same mistake, so the test agreed with the bug. A real branch that was already on main is what caught it.
-    cmp = api('GET', '/repos/%s/compare/%s...main' % (land.REPO, head), tok=tok)
+    # Round 8684, found by pointing this at a throwaway branch whose commit shares no history with main: the compare answers 404, not
+    # a status, and the first version let that traceback out. A branch with no common ancestor with main carries work main does not
+    # have, so it is the refusal case - the same answer as "behind", reached by a different route.
+    try:
+        cmp = api('GET', '/repos/%s/compare/%s...main' % (land.REPO, head), tok=tok)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            print('resume-tail: %s is at %s and shares no history with main, so it carries work main does not have and it stays.'
+                  % (branch, head[:8]))
+            return False
+        print('resume-tail: could not compare %s with main (http %s), so nothing was deleted.' % (branch, e.code))
+        return False
     status = cmp.get('status')
     if status not in ('identical', 'ahead'):
         print('resume-tail: %s is at %s and compares as %s against main, so it carries work main does not have and it stays.'
