@@ -548,6 +548,23 @@ And a store the app reads conditionally needs the whole shape it asks for, not t
 `total` is not a number is ignored entirely (`sIn && typeof sIn.total === "number" && sIn.videos`), so a seed holding only `videos`
 reads as no stats at all and every surface that counts plays answers as if nothing had been watched.
 
+## 37. The page names five scripts, so a search of app-1 alone is not a search of the app
+
+Round 10116 probed the download queue's text export by grepping `app-1.*.js` alone, found no handler for `#dlQTxtBtn`,
+and was one step from reporting a dead button. The handler is in `app-2`. The page loads five bundles, and which one
+carries a symbol is decided by the relink, not by the number:
+
+    grep -o 'src="app-[0-9]*\.[a-f0-9]*\.js"' index.html | sort
+
+At the time of writing that prints app-1 through app-5. To find the bundle that carries a symbol, ask all of them:
+
+    for f in $(grep -o 'app-[0-9]*\.[a-f0-9]*\.js' index.html | sort -u); do grep -l '<symbol>' "$f"; done
+
+A clean result from one bundle is a clean result about a fifth of the code - the false clean that gets landed, and the
+same shape as rule 2, one directory wider. Rule 2 says read the script the page names; this says read all of them, and
+enumerate the set from `index.html` rather than from a filename someone remembered.
+
+
 ## The canonical invocation, in the order the gates fire
 
 Five refusals reached one lane one at a time on 2026-12-17 - files, prep, tree at base, test among files, base hashes - and each cost a
