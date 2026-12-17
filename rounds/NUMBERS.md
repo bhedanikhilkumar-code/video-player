@@ -785,3 +785,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11603 | w4 | 2026-12-18 | Round 11603 (w4): only a contended round takes the lock |
 | 11022 | round11022-every-chip-names-what-the-cap-dropped | 2026-12-18 | A pin: every per-channel chip names what the 30-cap dropped |
 | 11604 | w14 | 2026-12-18 | Round 11604 (w14): an update that did not touch the worker is still an update |
+| 11606 | w4 | 2026-12-18 | Round 11606 (w4): every bundle in the tree is named by the page |
