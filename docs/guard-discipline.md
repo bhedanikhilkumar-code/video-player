@@ -990,3 +990,15 @@ land: took the landing lock after waiting W s (refs/locks/land)
 `W` is the wait term in the budget arithmetic, and until it is measured it is a guess sitting inside a number lanes size their calls
 from. Keep the probe's hold inside `LOCK_MAX_AGE`, or the landing will break the lock as stale instead of waiting for it - and give the
 probe a lane name that says what it is, because the next lane reads it in the wait line.
+
+Measured on 2026-12-17 with that probe as the holder: it took `refs/locks/land` at `2026-12-17T03:35:18Z` and beat it at +9, +19, +28,
++37 and +46 s so the lock never looked stale, then released after 47 s. A docs-only landing started inside that hold printed:
+
+```
+land: the landing lock is held (refs/locks/land, held 2 s ago by w4-probe/contended-hold); waiting up to 157 s for it rather than re-rolling this round
+land: took the landing lock after waiting 30 s (refs/locks/land)
+```
+
+The whole call took 70 s and 30 of them were that wait, so the contended term is measured rather than assumed - and on a docs round it
+was 43% of the call. A bundle round adds its prep and its relink on top; w5's 10264 log puts the re-apply inside the lock at 1.7 s with
+the round's test at 5.1 s, so a second pass over a moved base is about seven seconds and the gate, not the re-apply, is the expensive part.
