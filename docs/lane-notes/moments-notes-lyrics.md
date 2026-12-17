@@ -1126,3 +1126,45 @@ its bundle since, so that hash names the tree this was measured on, not the file
 With that, the copy/export seam in this lane has no false sentence left to fix: four clipboard paths (10075), two text-file
 exports carrying every row (10076), and the two questions above. Nothing here was fixed, which is the honest result of
 measuring a seam that was already telling the truth - what the rounds bought is the proof, not a patch.
+
+## The copy/export seam, closed - four clipboard paths and two text-file exports, all measured, nothing false to fix
+
+The seam asked whether the text a person copies or saves carries what the card shows, in the card's order, including the
+parts they renamed, and what it says when the copy is refused or the file has nothing to write. Every path was driven, not
+read off the code: four clipboard paths (10075), the notes file and the moments file carrying every row (10076), the moments
+file with no moments at all and with its store broken mid-session (10077).
+
+All six are clean. The copy carries the note, every note, the lyrics and the moments with the names the person gave them; a
+refused clipboard says "Could not copy. Try again."; the files carry every row in the card's order; an empty list writes no
+file and says so in the app's own words; and a store broken by another tab mid-session leaves the file carrying the rows the
+card is showing, so the card and the file agree. Nothing in this seam needed a fix, which is the honest result of measuring
+a surface that was already telling the truth - what these rounds bought is the proof, not a patch.
+
+## Round 10078 - every writer in this lane keeps its value across a reload
+
+The other end of the inventory from round 10070. That round asked whether a writer hears a refusal; this one asks whether
+what it wrote is still there when the page comes back, because a value that lives only in memory looks exactly like a save
+until the reload.
+
+Eight writers, each driven through its own control, then one reload, then read back from the card, the count and the file:
+
+| writer | what it was given | after the reload |
+| --- | --- | --- |
+| notes | `reload note` in the note box | the box holds it, and the notes file carries it |
+| lyrics | `reload lyric line` | the box holds it |
+| tags | `reloadtag` | the tag is on the card |
+| moments | `1:23 Chorus` through the bulk box | the card lists `1:23 · Chorus`, and the moments file carries it |
+| favourite | the favourite button on the loaded video | the favourite list holds the video |
+| playlists | a playlist named `Study` | the playlist list holds it |
+| photo notes | a picked picture | the row offers to replace the saved photo |
+| recall cards | a front and a back | the list holds the card and the count says one card |
+
+All eight survive. No writer in this lane loses a value across a reload, so there is nothing to fix here either - the
+evidence is the test, not a patch.
+
+The test can fail, and each half of it can fail for its own reason. Making the notes save write to another key turns the
+notes assertion red with an empty box after the reload. Making the moments load skip the store turns the moments assertion
+red with "No moments saved for this video yet." after the reload - and that mutation is the one that matters here, because
+the moment is on the card before the reload either way: only a read-back after the reload can tell a save from a value that
+never left memory. The bundle `app-1.8e9775192c.js` was restored byte-identically after each mutation (sha256
+bf456fa76376236842288becc9a7cde6de4469e2e0a5d19278500f2b117a3902).
