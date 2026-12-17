@@ -27860,6 +27860,16 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   window.addEventListener("storage", function (e) {
     if (e.key !== LYR_KEY && e.key !== null) return;
     lyrics = vpReadObj467(LYR_KEY); lyricsBase467 = vpSnap467(lyrics);
+    /* Round 10415: the store was adopted and the box was not repainted, so lyrics written in another tab left this tab
+       showing an empty box - and the next keystroke here saved that empty box over them. The box follows the store now
+       unless the person is in it, which is the one case where their own typing is the newer truth. */
+    try {
+      var bx1015 = $("lyricsBox");
+      if (bx1015 && !bx1015.disabled && document.activeElement !== bx1015) {
+        var want1015 = curId && typeof lyrics[curId] === "string" ? lyrics[curId] : "";
+        if (bx1015.value !== want1015) { bx1015.value = want1015; if (typeof renderLyrics === "function") renderLyrics(); }
+      }
+    } catch (eP1015) {}
   });
   function lyricsUiSave() { vpSafeSet475(LYR_UI_KEY, JSON.stringify(lyricsUi)); }
   var lyrOv = null, lyrLines = [], lyrForId = null, lyrForText = null, lyrForSync = false;
