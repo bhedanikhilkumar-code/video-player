@@ -1477,3 +1477,39 @@ bundle, count its definitions -
     grep -c "loadVideo" app-1.<the name index.html uses>.js
 
 - and patch the one that runs.
+
+## 48. The byte comparison pins a tree; the tip-marker grep only does when the last round touched the same bundle
+
+Round 9876 changed `app-3`. The next round grepped `app-1` for the tip's marker, found none, and read that as "the tree is
+the tip" - but `app-1` had no marker for 9876 to find, so the grep was vacuous. A rule that quietly stops applying is worse
+than no rule, because the lane reports it as satisfied.
+
+The load-bearing check is the bytes:
+
+    sha256sum app-1.<the name index.html uses>.js
+    git show HEAD:app-1.<the same name>.js | sha256sum
+
+Those two hashes being equal is what says the working bundle is the one on the tip. The marker grep is a bonus that applies
+only when the previous round touched the same bundle, and when it does not apply the lane has to say so rather than report a
+pass.
+
+## 49. A landing call that dies after the merge line leaves work undone, and the marker line is how you find it
+
+The landing prints the commit and the merge, then deletes the merged branch and reads the Pages check. A call killed between
+those leaves the branch on the remote and the Pages watch unread - three times in one night, and the lock line printed on a
+later landing is not evidence that the earlier one finished.
+
+So a call that ended without a `LANDED` line is not a call that did nothing. Find it with git:
+
+    git log origin/main --grep 'Round <n> ' --format='%H %s'
+
+If the merge is there, the round is in: delete the branch and read the Pages check by hand. If the commit is there and no
+merge is, the branch is ready to finish rather than to redo.
+
+## 50. A doc-plus-test round needs a patch module, because "no bundle" is not "no patch"
+
+A round whose only files are a note and its test removes lines, so the gate refuses it as unauthored removals unless a patch
+module declares them. `--no-prep` says how the edit is applied; it does not say what the base hashes are. Generate the module
+against the base and pass it:
+
+    python3 scripts/mkpatch.py /tmp/p<round>.py <base sha> docs/guard-discipline.md tests/<the round's test>.cjs

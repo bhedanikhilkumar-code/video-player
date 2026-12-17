@@ -23,7 +23,14 @@ assert.match(page, /Before 8585 the two cases reached lanes in the same\s+words/
 
 const guard = path.join(root, 'tests', 'round8501-a-dirty-load-fails-before-any-test.test.cjs');
 const src = fs.readFileSync(guard, 'utf8');
-assert.match(src, /GUARD-BUDGET: 20 s/, 'the guard declares the budget it actually needs');
+// Round 11136: this pinned the number 20, and round 11114 raised the guard's declared budget to 60 s after measuring it
+// at 16.9 and 16.5 s alone with six guards sharing one CPU - so this went red on a round that made the number more true,
+// not less. What the claim is about is that the guard declares a budget that covers what it costs, and that the sweep
+// reads the same number the file declares.
+const declaredMatch = /GUARD-BUDGET: (\d+(?:\.\d+)?) s/.exec(src);
+assert.ok(declaredMatch, 'the guard declares a budget of its own');
+const declared = Number(declaredMatch[1]);
+assert.ok(declared >= 17, 'and the number covers the 16.3 to 17.1 s it takes alone: ' + declared);
 assert.match(src, /17\.1 s, 16\.5 s, 16\.3 s/, 'with the measurement that set it');
 assert.match(src, /at load average 0\.09 to 0\.19/, 'and its provenance');
 
@@ -36,6 +43,6 @@ spec.loader.exec_module(m)
 print(json.dumps({"budget": m.declared_budget(${JSON.stringify(guard)})}))
 `;
 const r = JSON.parse(execFileSync('python3', ['-c', py], { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
-assert.equal(r.budget, 20, 'and the sweep parses 20 s from it: ' + JSON.stringify(r));
+assert.equal(r.budget, declared, 'and the sweep parses the declared number from it: ' + JSON.stringify(r));
 
 console.log('round8592: a 422 on the release means nothing to delete, and the dirty-load guard declares what it costs');
