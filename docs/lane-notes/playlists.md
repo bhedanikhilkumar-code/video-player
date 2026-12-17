@@ -785,6 +785,25 @@ claimed defect would have) turns it red with `pop: 0`.
 
 Test: `tests/round10083-the-add-to-playlist-chip-opens-when-the-store-is-full.browser.cjs`.
 
+## Round numbers are not unique handles - and the mutate shape, inventoried
+
+Two lanes landed a round numbered 10083 within the hour: w17's punctuation-edge measurement (merge 27933f26) and this
+lane's add-to-playlist open check (merge 551d2005). Nothing broke, but the number no longer identifies a round, so grep
+the merge side as well as `docs/lane-notes` and `tests/` before taking one - a note-only grep misses another lane's
+in-flight round entirely.
+
+Mutate shape, inventoried before touching it. The rule main set: the restore must be exact, because a row that comes back
+with the right name and the wrong order is still a lie. That splits the sites by whether they already hold a snapshot of
+the row before changing it:
+
+- Hold a snapshot, so a refused write can put the row back exactly: pin (17278), lock (17290), sort by most played
+  (17413), note (17534), add queue (17558), merge into (17623), by length (17685), duplicate (17724), rename (17753).
+- No snapshot before the change, so an exact restore needs one added first: by rating (17812), delete (17906), add
+  current (19602), move row (31394), remove row (31410), remove picked (56873).
+
+Each site gets its own small commit and its own assertion inside the shape's round, and the six without a snapshot are
+code changes (capture the row before mutating), not just a take-back on refusal.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
