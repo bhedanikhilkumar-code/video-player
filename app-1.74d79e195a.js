@@ -44638,7 +44638,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       nexttrack: function () { var b = document.getElementById("nextBtn"); if (b) b.click(); }
     };
     if (!on) { if (wasOwn273) { try { if (navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState(); } catch (e) {} try { navigator.mediaSession.playbackState = "none"; } catch (e) {} } msPosAt273 = 0; }
-    for (var k in acts) { try { navigator.mediaSession.setActionHandler(k, on ? acts[k] : null); } catch (e) {} }
+    // Round 9874 (lane 13): the clear ran on every "a local file is playing" event, and the file dispatches that at the
+    // end of claiming the session - after it has registered its own play, pause and seek - so the link's release took
+    // the file's seven actions off the card and left a playing file with no controls at all. It now clears only what
+    // the link registered, the same narrowing round 9866 made for the state.
+    for (var k in acts) { if (!on && !wasOwn273) continue; try { navigator.mediaSession.setActionHandler(k, on ? acts[k] : null); } catch (e) {} }
   }
   document.addEventListener("vp-local-playing", function () { msActions273(false); });
   window.__vpMsPaint273 = msPaint273;
