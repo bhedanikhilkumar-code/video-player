@@ -92,6 +92,19 @@ def api(method, path, body=None, tok=None):
         return json.loads(r.read().decode() or '{}')
 
 
+def describe_request(sent, limit=400):
+    """Round 8600, from main: one line naming the request that failed, so a 422 body can be read against the call that drew it.
+
+    Round 8598 names the step; that is not enough to read a body. w2 saw "Reference cannot be updated" twice in the wild and it is none
+    of the four mechanisms probed on a throwaway ref - a gone ref, a ghost sha, a non-commit object and a non-fast-forward each give a
+    different body or a 200 - so the next occurrence has to print what was actually sent beside what came back.
+    """
+    body = json.dumps(sent.get('body'), sort_keys=True) if sent.get('body') is not None else ''
+    if len(body) > limit:
+        body = body[:limit] + '...'
+    return '%s %s %s' % (sent.get('method'), sent.get('path'), body)
+
+
 def graphql(query, variables, tok):
     req = urllib.request.Request('https://api.github.com/graphql',
                                  data=json.dumps({'query': query, 'variables': variables}).encode(),
@@ -419,11 +432,17 @@ def heartbeat_once(tok, lane, tree, previous=None):
     """
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     step = 'creating the beat commit'
+    # Round 8600: the request is carried beside the step name, so a failure prints both. The beat is two calls and they fail for
+    # different reasons - a commit that cannot be created is a tree or a permission, a ref that cannot be re-pointed is the lock - so
+    # the step alone does not say which call drew the body.
+    sent = {'method': 'POST', 'path': '/repos/%s/git/commits' % REPO,
+            'body': {'message': 'land lock %s by %s' % (stamp, lane), 'tree': tree, 'parents': []}}
     try:
-        fresh = api('POST', '/repos/%s/git/commits' % REPO,
-                    {'message': 'land lock %s by %s' % (stamp, lane), 'tree': tree, 'parents': []}, tok=tok)['sha']
+        fresh = api(sent['method'], sent['path'], sent['body'], tok=tok)['sha']
         step = 're-pointing the lock ref'
-        api('PATCH', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), {'sha': fresh, 'force': True}, tok=tok)
+        sent = {'method': 'PATCH', 'path': '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH),
+                'body': {'sha': fresh, 'force': True}}
+        api(sent['method'], sent['path'], sent['body'], tok=tok)
         return fresh
     except urllib.error.HTTPError as e:
         raw = ''
@@ -438,12 +457,15 @@ def heartbeat_once(tok, lane, tree, previous=None):
             return 'gone'
         print('land: LOCK NOT BEATING - %s failed (http %s: %s). Other lanes will read this lock as stale within %d s and may break '
               'it, so this landing no longer has exclusivity. It carries on, and the merge proof at the end decides whether it landed.'
-              % (step, e.code, raw.strip()[:300] or 'no body', LOCK_MAX_AGE))
+              % (step, e.code, (raw.strip() or 'no body')[:200], LOCK_MAX_AGE))
+        print('land:   the request was %s' % describe_request(sent))
+        print('land:   the response body, whole: %s' % (raw.strip()[:800] or 'no body'))
         return None
     except Exception as e:
         print('land: LOCK NOT BEATING - %s failed (%s). Other lanes will read this lock as stale within %d s and may break it, so this '
               'landing no longer has exclusivity. It carries on, and the merge proof at the end decides whether it landed.'
               % (step, e, LOCK_MAX_AGE))
+        print('land:   the request was %s' % describe_request(sent))
         return None
 
 
