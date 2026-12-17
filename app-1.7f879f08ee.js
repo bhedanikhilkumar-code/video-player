@@ -19425,6 +19425,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
               if (Object.keys(embClean8248).length) { gotSettings = true; if (!impSet3314("vp-chapters-embedded.v1", JSON.stringify(embClean8248))) prefOk7426 = false; }
             }
           } catch (eEmb8248) {}
+          // Round 10147: how many parked rows the shelf could not keep, so the result line can say so.
+          var archDrop10147 = 0;
           try {
             // Round 8247: the shelf rode the raw-key path, so a backup row the shelf cannot show landed in the store
             // and sat there until the next archive action rewrote it - the shelf showed fewer entries than the store
@@ -19433,6 +19435,9 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
             if (archRaw8247 !== null && window.__vpArchClean388) {
               var archParsed8247 = JSON.parse(archRaw8247);
               var archClean8247 = window.__vpArchClean388(archParsed8247);
+              /* Round 10147: the cleaner keeps the newest 200 and used to drop the rest without a word. Counted here,
+                 said in the result line below, the way the queue, Watch later, history and playlists already report a cap. */
+              if (Array.isArray(archParsed8247)) archDrop10147 = Math.max(0, archParsed8247.length - archClean8247.length);
               if (Array.isArray(archParsed8247) && archClean8247.length !== archParsed8247.length) {
                 // Round 8252: a refused write left the store holding rows the shelf cannot show, silently - the
                 // symptom 8247 fixed, one storage-full device away from coming back.
@@ -19652,6 +19657,9 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // Round 8253: a shelf of archived videos came back without a word, while every other store a person builds
         // was named. It is named now, in the same words and from the same count.
         if (lastNew7648["vp-archive388.v1"]) add7650(T("Archive") + " " + T("restored: ") + lastNew7648["vp-archive388.v1"] + ".", false);
+        /* Round 10147: the shelf holds 200, and a backup that carried more lost the rest in silence - the result line
+           said a kind of saved data came back and never named what did not. */
+        if (archDrop10147 > 0) add7650(T("The archive holds 200 videos at most, so {n} parked rows in that file were left out.").replace("{n}", archDrop10147), true);
         if (pnLoops3317) add7650(T("Practice loops restored: ") + pnLoops3317 + ".", false);
         // Round 7662: with exactly one kind left over the line read "1 more kinds of saved data restored."
         if (more7650) libBackupMsg.textContent += " " + (more7650 === 1 ? T("One more kind of saved data restored.") : T("{n} more kinds of saved data restored.").replace("{n}", more7650));
@@ -59945,6 +59953,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Remove from the archive for good": ["संग्रह से हमेशा के लिए हटाएं", "સંગ્રહમાંથી કાયમ માટે કાઢો"],
     "Removed from the archive.": ["संग्रह से हटाया गया.", "સંગ્રહમાંથી કાઢી નાખ્યું."],
     "The archive is full at 200 videos. Remove one first.": ["संग्रह 200 वीडियो पर भरा है. पहले एक हटाएँ.", "સંગ્રહ 200 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb પર ભરાઈ ગયો છે. પહેલા એક કાઢો."],
+    "The archive holds 200 videos at most, so {n} parked rows in that file were left out.": ["संग्रह में अधिकतम 200 वीडियो रहते हैं, इसलिए उस फ़ाइल की {n} पार्क की गई पंक्तियाँ छोड़ दी गईं.", "સંગ્રહમાં વધુમાં વધુ 200 વિડિયો રહે છે, તેથી તે ફાઇલની {n} પાર્ક કરેલી પંક્તિઓ છોડી દેવાઈ."],
     "The archive is full at 200 videos - left in Watch later: ": ["संग्रह 200 वीडियो पर भरा है - बाद में देखें में बचे: ", "સંગ્રહ 200 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb પર ભરાઈ ગયો છે - પછી જુઓ માં બચ્યા: "],
     "Archive entry restored": ["संग्रह की प्रविष्टि वापस आई", "સંગ્રહ ની એન્ટ્રી પાછી આવી"],
     "Nothing archived yet. Tap 📥 on a Watch later row to park a video here.": ["अभी कुछ संग्रहीत नहीं. किसी बाद में देखें पंक्ति पर 📥 दबाकर वीडियो यहां रखें.", "હજી કંઈ સંગ્રહિત નથી. પછી જુઓ પંક્તિ પર 📥 દબાવી વીડિયો અહીં મૂકો."],
