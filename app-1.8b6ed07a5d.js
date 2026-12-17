@@ -35970,7 +35970,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
        left the card reading the size it had at open - the shelf until round 10165, the playlists until round 10167 gave
        them an event at all. The names are listed once here rather than a write site at a time, and each is taken on the
        document and on the window because the app dispatches some of them on one and some on the other. */
-    ["vp-lib-change", "vp-playlists-change", "vp-rate-changed", "vp-playback-cues509-change", "vp-lphist505-change",
+    ["vp-lib-change", "vp-playlists-change", "vp-rate-changed", "vp-playback-cues509-change", "vp-lphist505-change", "vp-archive388-change",
      "vp-media-collections349-change", "vp-media-shelf346-change", "vp-media-queue349-change",
      "vp-circuit-presets421-change", "vp-interval-routines440-change",
      "vp-offline-links484-change", "vp-offline-sessions435-change"].forEach(function (evtName10169) {
@@ -52644,7 +52644,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
        set, the same set the storage check card listens for (10169), instead of a write site at a time - and on the
        document and on the window, because the app dispatches some of them on one and some on the other. The timer above
        coalesces a burst into one paint, so a playback position is still one repaint. */
-    ["vp-lib-change", "vp-playlists-change", "vp-rate-changed", "vp-playback-cues509-change", "vp-lphist505-change",
+    ["vp-lib-change", "vp-playlists-change", "vp-rate-changed", "vp-playback-cues509-change", "vp-lphist505-change", "vp-archive388-change",
      "vp-media-collections349-change", "vp-media-shelf346-change", "vp-media-queue349-change",
      "vp-circuit-presets421-change", "vp-interval-routines440-change",
      "vp-offline-links484-change", "vp-offline-sessions435-change"].forEach(function (evtName10175) {
@@ -52655,6 +52655,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       document.addEventListener(evtName10175, hear10175);
       window.addEventListener(evtName10175, hear10175);
     });
+    /* Round 11205: the shelf tells this card by hand (10165) and now also announces its write, so one archive action would
+       paint the card twice - once when told, once when the event arrives. The hand-off queues through the timer below
+       instead, and whichever route arrives first, the other finds the paint already queued. */
+    window.__vpStorageQueue298 = function () {
+      if (paint298evt) return;
+      paint298evt = setTimeout(function () { paint298evt = 0; paint298s(); }, 150);
+    };
     paint298s();
   })();
   // Loop for minutes (round 298 new 2): the A-B repeat count stops after N passes, but a
@@ -60543,13 +60550,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     return v.filter(function (x) { return x && validItem(x); }).slice(0, 200);
   };
   try { var aRaw388 = JSON.parse(localStorage.getItem("vp-archive388.v1") || "null"); if (Array.isArray(aRaw388)) archData388 = window.__vpArchClean388(aRaw388); } catch (e) {}
-  function saveArch388() { /* Round 7449: the archive write reports itself, so the chips that claim an archive change can wait for it. */ try { localStorage.setItem("vp-archive388.v1", JSON.stringify(archData388)); return true; } catch (e) { if (typeof storageWarn === "function") storageWarn(); return false; } }
+  function saveArch388() { /* Round 7449: the archive write reports itself, so the chips that claim an archive change can wait for it. */ try { localStorage.setItem("vp-archive388.v1", JSON.stringify(archData388)); /* Round 11205: the shelf's write reported itself (7449) and announced nothing, so only the two surfaces told by hand could follow it. The event is dispatched after the write returns, so a refused write announces nothing - the same shape saveLib and savePlaylists have. */ try { window.dispatchEvent(new Event("vp-archive388-change")); } catch (eEv11205) {} return true; } catch (e) { if (typeof storageWarn === "function") storageWarn(); return false; } }
   function archIdx388(id) { for (var ai = 0; ai < archData388.length; ai++) if (archData388[ai].id === id) return ai; return -1; }
   var archOpen388 = false;
   function paintArch388() {
     /* Round 10165: every shelf change (archive, unarchive, remove, an import's merge) lands here, so the storage card is
        told here too rather than only on its own toggle. */
-    try { if (window.__vpStoragePaint298) window.__vpStoragePaint298(); } catch (eSt10165) {}
+    try { if (window.__vpStorageQueue298) window.__vpStorageQueue298(); else if (window.__vpStoragePaint298) window.__vpStoragePaint298(); } catch (eSt10165) {}
     var b = $("laterArchBtn388"); if (b) { b.textContent = "📥 " + T("Archived") + (archData388.length ? " (" + archData388.length + ")" : ""); b.setAttribute("aria-label", T("Show or hide the archived shelf")); b.setAttribute("aria-pressed", archOpen388 ? "true" : "false"); }
     var h = $("lhArch388"); if (h) h.textContent = T("Archived") + (archData388.length ? " (" + archData388.length + ")" : "");
   }
