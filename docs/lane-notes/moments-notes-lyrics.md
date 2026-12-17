@@ -644,3 +644,57 @@ script.
 Where the seam stands: empty (the default sentence), filter (the library choosers, and 10054's two playlist chips),
 damaged (10056, eleven stores measured at load) and cap (10055's moments card, and the other four library cards here).
 Cap surfaces outside these five stores were not measured and are not claimed.
+
+## Round 10058 - the cap surfaces outside the five stores, measured
+
+Round 10057 said plainly that cap surfaces outside the five library stores were unmeasured. This round measured the
+library's own lists, which is where a person's rows pile up fastest. Store seeded past every draw limit - queue 60,
+Watch later 45, Favourites 45, History 60, download history 12 - then booted and counted drawn rows against stored rows,
+and read every sentence the panel says about a count.
+
+| surface | stored | drawn | says it? |
+| --- | --- | --- | --- |
+| Queue | 60 | 50 | yes - the library's own line reads "10 left out - the queue holds 50 videos." |
+| Watch later | 45 | 30 + fold row | yes - "Show all (15 more)" |
+| Favourites | 45 | 30 + fold row | yes - "Show all (15 more)" |
+| History | 60 | 20 (+ a day header) | yes, but only at the moment of dropping: "History is full at {n} videos - forgot {name}." on the push-out, plus a "History size: {n}" control; the list itself carries no count line |
+| Download history | 12 | 12 | no cut at draw - the list draws what the store holds; the ten-row cap lives at the write, not here |
+
+So: five surfaces measured, none cut without saying so, and four of the five name the cut where the cut is (History names
+it at the moment it happens rather than in the list, which is a weaker place but not a silent one). No surface rendered
+nothing, so none of these five rows is a hand-built store that failed to draw.
+
+What this does not claim: the stats lists (the top-videos card and its neighbours), the tag breakdown card, the playlist
+rows, the channels list, the recall cards (200, refused at the add), the circuit and loop libraries (both carry a count
+line), the Archived shelf, Continue watching and the recently-removed list (30 days, says so) were read but not measured
+this round. A cap that lives in a store trim rather than in a list draw is a different question from a list that cuts,
+and only History above sits on that boundary.
+
+## Round 10059 - the history list says what it keeps
+
+History is trimmed to the last N rows (HIST_MAX 20, or whatever the size control sets) and a row leaving says so at the
+moment it goes: "History is full at {n} videos - forgot {name}." A person who comes back later saw twenty rows out of
+sixty and nothing said the other forty had ever been there. The list says what it is now: once it holds as many rows as it
+keeps, one line under the rows reads "History holds the last {n} videos - older ones are dropped.", with Hindi and
+Gujarati in the app's own words.
+
+Two decisions this round had to make and states rather than assumes. It names the cap and not a count left out, because
+history is trimmed rather than refused - the older rows are gone, so a count would be a number nobody can act on, while
+the cap is the rule the size control sets and the fact a returning person needs. And it sits once at the end of the list
+rather than under a day header: a header belongs to one day, the cap belongs to the whole list, and per-day it would say
+the same thing five times.
+
+Two failed shapes worth writing down. The line was first hung on a `renderLib` wrapper; a later wrapper refilled the list
+over it, so the line never survived a repaint - it is drawn inside `fillList` now, where every refill passes. Then it wore
+the `.lib-empty` class for the list styling, and round 8436's empty-line refresh - which picks the first `.lib-empty` child
+without a button and rewrites its words - turned the note back into the list's empty line ("Videos you play will show up
+here."). An element wearing another feature's class is an element that feature may rewrite; the note has its own class now.
+
+Test: `tests/round10059-the-history-list-says-what-it-keeps.browser.cjs` seeds fifteen history rows and asserts the list
+draws them and says nothing about a cap, then sixty and asserts the store is cut to twenty at load and the list says
+"History holds the last 20 videos - older ones are dropped." Red on the base at the sixty-row case; green with the line;
+the guard mutated to return always (`if (!(lib.hist.length >= cap)) return;` -> `if (true) return;`) goes red again, and
+the bundle was restored byte-identically (sha256 b69859fb31454361a9e7dc03cf56e90734a1c5e509998e4212dfb640a24ce973).
+Translation rows read 11805 with no mixed script.
+
+This commit also carries round 10058's note, the measurement of the library panel's own cap surfaces.

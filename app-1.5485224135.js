@@ -3311,7 +3311,33 @@
       var act9008 = target9008.querySelector(".lib-act") || target9008.querySelector("button");
       if (act9008) { try { act9008.focus(); } catch (e) {} }
     }, onOpen ? function () { onOpen(item, idx); } : null, ul === queueList && idx === qPos, extraAction, showAge)); });
+    if (ul === histList) histCapNote10059();
   }
+  // Round 10059: history is trimmed to the last N rows (HIST_MAX, or the size control), and a row leaving says so at the
+  // moment it goes - but a person who comes back later saw twenty rows out of sixty and nothing said the other forty had
+  // ever been there. The list says what it is: once it holds as many rows as it keeps, one line under the rows names that
+  // number, in the shape the queue's line uses for the rows it leaves out. It names the cap and not a count left out,
+  // because history is trimmed rather than refused - the older rows are gone, so a count would be a number nobody can act
+  // on, while the cap is the rule the size control sets. It sits once at the end of the list, not under a day header: a
+  // header belongs to one day and the cap belongs to the whole list, and repeating it per day would say the same thing
+  // five times. It is drawn inside fillList so every repaint, from any wrapper, carries it.
+  Object.assign(TR_MSG, {
+    "History holds the last {n} videos - older ones are dropped.": ["इतिहास में आखिरी {n} वीडियो ही रहते हैं - उससे पुराने हट जाते हैं.", "ઇતિહાસમાં છેલ્લા {n} વિડિયો જ રહે છે - તેનાથી જૂના નીકળી જાય છે."]
+  });
+  function histCapNote10059() {
+    if (!histList) return;
+    var old10059 = histList.querySelector(".hist-cap-note"); if (old10059) old10059.remove();
+    var cap10059 = typeof histCapMax395 === "function" ? histCapMax395() : HIST_MAX;
+    if (!(lib.hist.length >= cap10059)) return;
+    // Not .lib-empty: the empty-line refresh at round 8436 picks the first .lib-empty child without a button and
+    // rewrites its words, which turned this note back into the list's empty line. Its own class keeps it out of that pass.
+    var li10059 = document.createElement("li"); li10059.className = "hist-cap-note"; li10059.style.cssText = "list-style:none;margin:8px 2px 2px";
+    var p10059 = document.createElement("p"); p10059.className = "hint";
+    p10059.textContent = T("History holds the last {n} videos - older ones are dropped.").replace("{n}", cap10059);
+    li10059.appendChild(p10059); histList.appendChild(li10059);
+  }
+  window.__vpHistCapNote10059 = histCapNote10059;
+  (window.__relang = window.__relang || []).push(histCapNote10059);
   // Round 209 fix: the main Add to queue path took duplicates - the same link twice in
   // one paste, or a video already sitting in the queue - while every other add path
   // (E key, playlist import, backup import, Watch later feed) skips them and the
