@@ -734,3 +734,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11018 | round11018-both-clear-all-undos-ask-what-they-put-back | 2026-12-18 | A pin: both per-channel clear-all Undos ask what they put back |
 | 11322 | w9 | 2026-12-18 | Round 11322 (playlists lane): the Undo restores in the three-press guard too, and the open question closes |
 | 10285 | w5 | 2026-12-18 | Round 10285 (w5): round 10277's guard says which round it is |
+| 10286 | w5/10286-empty-lists | 2026-12-18 | Round 10286 (w5, empty states): every empty list says why it is empty |
