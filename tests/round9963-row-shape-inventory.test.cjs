@@ -51,7 +51,8 @@ const FIXED = [
   ['app-*', "s.textContent='\\u2068'+g.title", 'round 10085: the repeat-titles row, the title edges isolated so the count after it stays put'],
   ['app-*', "s.textContent='\"'+'\\u2068'+p.small.name", 'round 10086: the overlapping-playlists row, both name edges isolated so the names keep their order and the count stays after them'],
   ['app-*', "laterOldLine.textContent = T(\"Oldest parked\") + \": \" + '\\u2068'", 'round 10088: the oldest-parked line, the name edges isolated so the separator and the age stay after it'],
-  ['app-*', "btn.textContent = \"\\u{1F570} \" + T(\"Longest unwatched\") + \": \" + '\\u2068'", 'round 10131: the longest-unwatched chip, the name edges isolated so the separator and the age stay after it']
+  ['app-*', "btn.textContent = \"\\u{1F570} \" + T(\"Longest unwatched\") + \": \" + '\\u2068'", 'round 10131: the longest-unwatched chip, the name edges isolated so the separator and the age stay after it'],
+  ['app-*', "mm11106.textContent = T(to < from ? \"Moved up\" : \"Moved down\") + \": \" + '\\u2068'", 'round 11224: the queue move note, the name edges isolated so the " - Video 3 of 12" after it stays put for a title with no Latin tail']
 ];
 
 // Round 10080: the scan reads a " : " as a separator, and a ternary has one. This line is the tuner's reading - the note
