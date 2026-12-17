@@ -1351,3 +1351,25 @@ other tab's removal on its own.
 So the whole family closes with no fix: two rows that lagged the open video and were fixed (voice notes 10401/10402, photo
 notes 10403/10404), two cards that are about the whole device and cannot lag it (tags, voice-note library, 10405), and the
 removed-while-open case, where keeping the cards is the true answer (measured here).
+
+## Round 10407 - find-in-notes reads the store on every query, it does not hold a copy
+
+The multi-reader seam: `vp-notes.v1` is read by three surfaces - the notes box, find-in-notes, and the import/restore path -
+and every round so far drove one of them at a time. This round drives two of them at once.
+
+Measured with two notes and a search on screen. Query "note" finds both. A write through the notes box then changes the
+visible result line itself, from "alpha note" to "alpha note changed", with no new query - so the finder is not showing a list
+it built once. A query for the new word finds only that note ("Showing 1 of 1"), and deleting the note through the box leaves
+the search saying "No notes match." while the store drops the entry. Three readings, all taken after the write and the delete,
+not from the box's own value.
+
+The guard holds that, and the mutation is the defect it is meant to catch: caching the notes map on the finder's first query
+turns it red at "the visible result follows the write, without a new query", reading "▶ vid one - alpha note" after the store
+had already moved to "alpha note changed". That is exactly the copy a search index built once would be.
+
+The third reader is not measured here, and the note says so rather than implying it was. The import path takes a backup file
+(`#libImportFile`), and a backup I constructed from the app's own format (`{"app":"hd-video-player","version":2,...}`, taken
+from the app's own Copy backup) was not accepted by the importer - the message line stayed empty and nothing changed - so the
+import/undo half needs a round that starts from a backup the app itself wrote and modified, rather than a hand-built one. What
+is already known about it from another lane's work: the import undo records both sides of the change (round 9915) so it can
+keep what was saved after the import. Whether that holds for notes specifically is the next round's question.
