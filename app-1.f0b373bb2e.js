@@ -65967,7 +65967,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       }
       sorted().forEach(function (row, n) {
         var li = document.createElement('li');
-        li.textContent = (row.c.name || T('Cue name') + ' ' + (n + 1)) + ' · ' + fmt(row.c.time) + ' · ' + actionText(row.c) + ' ';
+        var cNm10081 = document.createElement('bdi'); cNm10081.dir = 'auto'; cNm10081.textContent = row.c.name || T('Cue name') + ' ' + (n + 1); li.appendChild(cNm10081); li.appendChild(document.createTextNode(' · ' + fmt(row.c.time) + ' · ' + actionText(row.c) + ' '));
         var del = document.createElement('button'); del.type = 'button'; del.className = 'chip'; del.textContent = T('Delete cue');
         del.setAttribute('aria-label', T('Delete cue') + ' ' + (n + 1) + ' ' + fmt(row.c.time));
         del.addEventListener('click', function () {
