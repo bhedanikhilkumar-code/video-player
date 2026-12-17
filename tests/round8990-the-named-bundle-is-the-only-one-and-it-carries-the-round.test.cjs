@@ -24,9 +24,10 @@ assert.ok(/app bundle\(s\) named by their own content hash and pointed at by ind
   'check-bundles should say the bundles are named and pointed at: ' + out.trim());
 
 // 2. the named bundle carries w15's round, by marker: the fix it introduced is in the bytes the page loads
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const named = (html.match(/app-1\.[0-9a-f]+\.js/) || [])[0];
-assert.ok(named, 'index.html should name an app-1 bundle');
+// Round 8998: the name comes from page-source, not from index.html read directly (round 9351 refuses the latter).
+const pageSource = require('./page-source.cjs');
+const named = pageSource.namedScripts().find((f) => /^app-1\.[0-9a-f]+\.js$/.test(f));
+assert.ok(named, 'the page should name an app-1 bundle');
 const bundle = fs.readFileSync(path.join(ROOT, named), 'utf8');
 assert.ok(/ten thousand|10,000/.test(bundle),
   'the bundle index.html names should carry the round-10903 marker (the 10,000-favourite fix), so the page ships it: ' + named);
