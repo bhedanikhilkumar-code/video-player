@@ -1420,3 +1420,20 @@ reads the caret and the focus BEFORE the edit event is dispatched - read after i
 comparison proves nothing, which is how the first version of this guard passed on the mutation. With that corrected, the
 mutation (re-running the finder instead of recounting) is red at "the recount leaves the caret and the focus where the person
 had them", with the caret moved from (2,7) to (6,10).
+
+## Round 10411 - the moment count has a singular, in all three languages
+
+Found while measuring the moments store's four readers (10410): at one moment the count read "1 moments across 1 video". The
+sentence is a moment count plus "moments across" plus a video count, and only the video count had a singular pair in the
+translation table - so the app that takes that care everywhere else ("1 video" / "{n} videos", "1 card" / "{n} cards") said
+"1 moments" on this card.
+
+The fix adds the missing row and uses it: `"1 moment across": ["1 पल,", "1 ક્ષણ,"]`, beside the existing `"moments across"`,
+and the sentence reads the singular when the count is one. The words are the app's own rather than new ones - Hindi and
+Gujarati keep the noun as it is after a numeral, so the singular row is the same word the moment buttons already say ("पल" in
+the moment buttons, "ક્ષણ" in Save this moment), and the trailing comma matches the plural row it sits beside.
+
+Red first, and the guard reads all four cases so neither half can rot: on the base bundle, one moment on one video reads
+"🔖 1 moments across 1 video" and the guard fails there; with the fix it reads "🔖 1 moment across 1 video", two moments on two
+videos still read "🔖 2 moments across 2 videos", and the same sentence in Hindi and in Gujarati carries the digit and the
+language's own word for a moment. The bundle was restored byte-identically after the red run.
