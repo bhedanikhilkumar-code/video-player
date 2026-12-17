@@ -3545,3 +3545,21 @@ first sentence for the mixed query and failed - the app was right and the assert
 the more useful one, because the word is the part a person can change.
 
 No defect found; the guard pins the operator, the plain-word operator, and which of the two sentences a mixed query gets.
+
+## Round 10275 (w5, labels vs effects): the queue's total admits what it does not know
+
+The line under the queue sums the lengths the app has learned. The claim worth testing is the one that fails quietly: a
+total that adds up only the lengths it knows and presents the result as the queue's length. Measured (390x844, English),
+three rows, seeding one length and then all three through the backup import:
+
+| lengths known | line |
+| --- | --- |
+| 1 of 3 | "3 videos in queue \u00b7 about 5 min \u00b7 1/3 lengths known" |
+| 3 of 3 | "3 videos in queue \u00b7 about 17 min \u00b7 ends ~1:22 PM" |
+
+With one length known the line names the fraction and claims no finish clock; with all three it drops the qualifier and adds
+the clock. A third state was measured separately and is not in the guard because it needs its own page load: with no
+lengths at all the line reads only "3 videos in queue" - no time, no clock, nothing false.
+
+No defect found. The guard exists because "about 5 min" for a 17-minute queue would be the wrong number in the one place a
+person looks for the right one.
