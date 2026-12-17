@@ -1367,7 +1367,12 @@ then renumbered has left a second, wrong number in every commit message that men
   only one of which runs). Fixing a handler makes its entry stale and the guard red until the entry is deleted, so a
   fix and the smaller number land together. Quote the number going down; do not re-derive it by eye. It stood at 22
   sites and 19 doubles when the guard landed (round 11232), 19 and 16 after round 11233 took three chips (Remove
-  watched, Remove duplicates, To top), and 17 and 14 after round 11252 took two more (Shuffle order, Update).
+  watched, Remove duplicates, To top), 17 and 14 after round 11252 took two more (Shuffle order, Update), and 14 and
+  11 after round 11264 took the three that ask a question first (Merge into, Split, Keep first).
+- A round that fixes sites must carry the guard file as it is on the tip, not a copy taken earlier: round 11252
+  fixed Shuffle order and Update but its patch copied a guard made before round 11254 repaired it, so the two entries
+  stayed while the sites went, and main went red on its own guard. Round 11264 deleted them. Copy the file out of the
+  tree in the prep, not out of /tmp.
 - OPEN QUESTION, its own round after the tail: an Undo that restores in one guard and not in another on the same
   tree. Case A: `tests/round11233-...` with three presses in one file - the click on `#vpToast .vp-undo` finds no
   button and the restore never happens. Case B: the same press, the same click, as the only press in the file - it
