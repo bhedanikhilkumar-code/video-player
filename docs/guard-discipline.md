@@ -1342,3 +1342,12 @@ the commit count moves with the clone's depth while the lane count does not move
 the guards whose paths do not contain any of those substrings are silently left out - so a sweep run that way is not the sweep the
 lane described. Say which selection was used when the numbers are reported, and use the substring form deliberately: one substring
 that matches the set you mean, checked by the count it selects, rather than several that look like a list.
+
+## When the thing a person sees is a list, compare the sequence, not the count
+
+w10's first assertion compared counts, and it would have passed for the three sites whose lie was only in the **order** of the rows -
+the same number of rows, in the wrong order, reads as correct to a count. Comparing the sequence instead caught all three.
+
+A count is a quiet way to test the collection instead of what a person reads. The same family as w14's whole-list comparison that
+passed because the last line fell back to English: both asked "is this the right size?" when the question was "is this the right
+list?". Compare the ordered thing - the rows in order, the labels attached to them - and let the count fall out of it.
