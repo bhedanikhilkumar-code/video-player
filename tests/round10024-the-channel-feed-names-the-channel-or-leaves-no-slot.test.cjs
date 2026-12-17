@@ -11,11 +11,20 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const html = require('./page-source.cjs')();
 
-const a = html.indexOf('var feedCount272 = 0, feedIds272 = {}, feedStopped272 = false;');
-const end = '    if (okLib7437_4 !== false) toast(T("Next up from Watch later") + ": " + (it.title || it.id));\n    return true;\n  }';
-const b = html.indexOf(end, a);
-assert.ok(a > 0 && b > a, 'the feed slice is where this test expects it');
-const block = html.slice(a, b + end.length);
+// Round 10128 (worker 11): this slice used to start on the exact text of the counter declaration and end on the exact text of
+// the Watch later toast. Round 10092 added a flag to that declaration and round 10120 changed that toast, so both landmarks
+// moved and the guard went red on main over lines it was only using to find its way. The landmarks are the declaration's
+// prefix and the qFeedPull function itself now - brace-matched - so neither can move it again.
+const a = html.indexOf('var feedCount272 = 0, feedIds272 = {}');
+assert.ok(a > 0, 'the feed slice is where this test expects it');
+const fnAt = html.indexOf('function qFeedPull() {', a);
+assert.ok(fnAt > a, 'qFeedPull follows the feed counter');
+let i = html.indexOf('{', fnAt), depth = 0;
+for (; i < html.length; i++) {
+  if (html[i] === '{') depth++;
+  else if (html[i] === '}') { depth--; if (depth === 0) { i++; break; } }
+}
+const block = html.slice(a, i);
 
 function run(chanMap) {
   const toasts = [];
@@ -32,6 +41,9 @@ function run(chanMap) {
     window: { addEventListener() {} },
     $: () => null,
     findIn: (arr, id) => (arr || []).findIndex((x) => x && x.id === id),
+    // Round 10128 (worker 11): round 10120 made the toasts name the video the way every list does, so the slice reads
+    // the person's own name first. No custom name here, so it falls through to the title exactly as before.
+    customName480: () => '',
     neverHas316: () => false,
     laterSnoozed: () => false,
     qNext272: () => -1,
