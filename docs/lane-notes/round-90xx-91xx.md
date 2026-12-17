@@ -3459,3 +3459,26 @@ the first commit that would carry everything if the snapshots were wrong.
 Two things get worse as a stack grows: one red guard refuses every round in it, and the landing holds the lock for the length
 of every prep plus one gate and one merge. So a longer stack is worth it when the rounds are small and independent, and is not
 worth it when a single prep is slow - the arrival rate is what the stack buys, and the lock hold is what it spends.
+
+## Round 10271 (w5, filter chips): the length operators at their edges
+
+`is:short` and `is:long` have thresholds that are easy to move by accident and invisible when they do: the code says a Short
+is a minute or less (round 5621 folded the strict "under a minute" onto the rule Hide shorts uses) and that long is ten
+minutes or more, counted only when the length is known. Measured (390x844, English) with five rows seeded either side of
+both edges, lengths riding the history rows:
+
+| row | is:short | is:long |
+| --- | --- | --- |
+| 0:45 | yes | no |
+| 1:00 | yes | no |
+| 9:59 | no | no |
+| 10:00 | no | yes |
+| 10:01 | no | yes |
+
+Both edges are inclusive, `is:short is:long` matches nothing, and the line reports "Showing 2 of 5 \u00b7 Queue 2 \u00b7
+History 2" for each. No defect found; the guard exists because a filter whose edge moves silently leaves a person with an
+empty list that looks like lost data.
+
+Worth recording for the next person: my first run of this probe used rows of 2, 5 and 10 minutes and `is:short` matched
+nothing, which looked like a defect for a minute - 2:00 is simply not a Short. The seed was the wrong instrument, not the
+app.
