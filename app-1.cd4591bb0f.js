@@ -17738,6 +17738,10 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // screen for a sort nothing had written - the one chip in this card whose claim outran the store, because the
         // shared swallow only covers plSay and not the toast.
         var okPl9825c = savePlaylists(); renderPlaylists();
+        /* Round 10086: a refused write left the new order in memory, so the card's cover mosaic showed an order the
+           store did not hold and a reload put the old one back. The chip already keeps the snapshot it uses for Undo, so
+           the restore is exact - the order and the direction it would sort next time both go back. */
+        if (okPl9825c === false) { pl.items = snap; window.__plLenDir[pl.name] = dir; renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
         var said = T(dir === 1 ? "Playlist sorted, shortest first:" : "Playlist sorted, longest first:") + " \"" + pl.name + "\".";
         if (unknown.length) said += " " + (unknown.length === 1 ? T("1 video with unknown length stayed at the end") : unknown.length + " " + T("videos with unknown length stayed at the end"));
         if (okPl9825c !== false) plSay(said);
