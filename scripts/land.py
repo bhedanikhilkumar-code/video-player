@@ -969,13 +969,23 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
                        'ran': [c[1] for c in chosen], 'left': len(left)})
     candidates = chosen
     if runner is not None:
+        flaky = []
         for path, rel, src in candidates:
             try:
                 run = runner(path)
+                if run.returncode != 0:
+                    # the same retry as the parallel path, so a test's fake runner and a real run classify alike
+                    run = runner(path)
+                    if run.returncode == 0:
+                        flaky.append((rel, round(budget, 1)))
+                        ran.append(rel)
+                        continue
             except subprocess.TimeoutExpired:
                 skipped.append((rel, round(budget, 1)))
                 continue
             (ran if run.returncode == 0 else failed).append(rel)
+        if report is not None:
+            report['flaky'] = [rel for rel, _ in flaky]
         return ran, skipped, failed
 
     def one(item):
@@ -983,14 +993,30 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
         code, took = run_guard(path, root, guard_budget(src, budget), env)
         if code is None:
             return 'skipped', rel, took
-        return ('ran' if code == 0 else 'failed'), rel, took
+        if code != 0:
+            # Round 8961, from main through the 8959 landing: a guard that fails in the parallel run is re-run alone once
+            # before it is called red. 8959 reported tests/round9692 as already red on the base; it passes alone in 3.4 s and
+            # in the sweep at both budgets, so the red was the run - fifty-four guards at six at once on one CPU. Red means
+            # the tree is broken and the next lane should act; a guard that only fails under load is the run, and the two
+            # must not arrive in the same word.
+            code2, took2 = run_guard(path, root, guard_budget(src, budget), env)
+            if code2 == 0:
+                return 'flaky', rel, round(took + took2, 1)
+            return 'failed', rel, round(took + took2, 1)
+        return 'ran', rel, took
 
+    flaky = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         for kind, rel, took in pool.map(one, candidates):
             if kind == 'skipped':
                 skipped.append((rel, took))
+            elif kind == 'flaky':
+                flaky.append((rel, took))
+                ran.append(rel)
             else:
                 {'ran': ran, 'failed': failed}[kind].append(rel)
+    if report is not None:
+        report['flaky'] = [rel for rel, _ in flaky]
     return ran, skipped, failed
 
 
@@ -2249,8 +2275,10 @@ def main():
     else:
         sample = {}
         ran, skipped, failed = guards_naming(root, list(args.files) + list(args.delete), env=env, report=sample)
-        print('land: %d guard(s) name a file this landing touches - %d passed, %d over the 5 s budget, %d failed'
-              % (len(ran) + len(skipped) + len(failed), len(ran), len(skipped), len(failed)))
+        flaky = sample.get('flaky') or []
+        print('land: %d guard(s) name a file this landing touches - %d passed, %d over the 5 s budget, %d failed%s'
+              % (len(ran) + len(skipped) + len(failed), len(ran), len(skipped), len(failed),
+                 (', %d passed only when re-run alone' % len(flaky)) if flaky else ''))
         said = sample_sentence(sample)
         if said:
             print(said)
