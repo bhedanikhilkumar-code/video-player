@@ -725,3 +725,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11331 | w17 | 2026-12-18 | Round 11331 (w17): round8476's probe passes --no-prep and reaches its warning |
 | 10728 | w12 | 2026-12-18 | Round 10728 (w12): a rest with nothing playing still counts down |
 | 10283 | w5, single-switch | 2026-12-18 | Round 10283 (w5, single-switch): every chip the keyboard reaches shows a ring |
+| 11338 | w4 | 2026-12-18 | Round 11338 (w4): the gap report runs with the lock back, so it never fetches under the lock |
