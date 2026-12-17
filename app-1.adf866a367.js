@@ -15482,15 +15482,34 @@
     "Nothing here matches \"{w}\". 1 row is on a channel matching {w} - try channel:{w}.": ["यहां \"{w}\" से कुछ नहीं मिलता. 1 पंक्ति का चैनल {w} से मेल खाता है - channel:{w} आज़माएं.", "અહીં \"{w}\" સાથે કંઈ મળતું નથી. 1 પંક્તિની ચેનલ {w} સાથે મેળ ખાય છે - channel:{w} અજમાવો."],
     "Nothing here matches \"{w}\". {n} rows are on a channel matching {w} - try channel:{w}.": ["यहां \"{w}\" से कुछ नहीं मिलता. {n} पंक्तियों का चैनल {w} से मेल खाता है - channel:{w} आज़माएं.", "અહીં \"{w}\" સાથે કંઈ મળતું નથી. {n} પંક્તિઓની ચેનલ {w} સાથે મેળ ખાય છે - channel:{w} અજમાવો."]
   });
+  // Round 11350 (w4), from main: the index a keystroke needs, built once per store version. The match text of a
+  // favourite was rebuilt and lowercased for every item on every keystroke, and the query was parsed inside the same
+  // loop, so a library of 10,000 did 10,000 lowercases of strings that had not changed and 10,000 parses of one query.
+  // The lowercased text is kept per item and rebuilt only when that item's title or custom name changes; the parsed
+  // query is kept for the query it came from. Nothing about what matches changes.
+  var libParse10014 = { q: null, p: null }, libHay10014 = {};
+  function libHay10014For(it) {
+    var id = it.id || "", name = customName480(it.id) || "";
+    var hit = libHay10014[id];
+    if (!hit || hit.t !== it.title || hit.n !== name) {
+      hit = { t: it.title, n: name, h: ((it.title || "") + " " + (it.id || "") + " " + name).toLowerCase() };
+      libHay10014[id] = hit;
+    }
+    return hit.h;
+  }
+  function libQuery10014(q) {
+    if (libParse10014.q !== q) { libParse10014.q = q; libParse10014.p = sqParse259(q); }
+    return libParse10014.p;
+  }
   function libSearchHit202(it, q) {
     if (!it) return false;
     // Round 480 fix 3: a video renamed with the new pencil (round 480 new 1) could not be
     // found by its custom name - the haystack was only the YouTube title, the id and the
     // note. Your own name joins the match text now, like the note already does.
-    var hay = (it.title || "") + " " + (it.id || "") + " " + customName480(it.id);
-    if (libSearchNotes202 && typeof notes !== "undefined" && notes && typeof notes[it.id] === "string") hay += " " + notes[it.id];
-    var p = sqParse259(q);
-    return sqText259(hay.toLowerCase(), p) && libItemFilters5609(it, p);
+    var hay = libHay10014For(it);
+    if (libSearchNotes202 && typeof notes !== "undefined" && notes && typeof notes[it.id] === "string") hay += " " + notes[it.id].toLowerCase();
+    var p = libQuery10014(q);
+    return sqText259(hay, p) && libItemFilters5609(it, p);
   }
   // Round 5609: a playlist can apply the same video operators as other library rows.
   function libItemFilters5609(it, p) {
