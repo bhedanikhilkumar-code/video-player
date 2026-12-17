@@ -5370,6 +5370,11 @@
       else if (pos8215 >= saveLen8812 - 10) delete m[posKey];
       var keys = Object.keys(m); while (keys.length > 30) delete m[keys.shift()];
       localStorage.setItem(PK, JSON.stringify(m));
+      /* Round 10119: round 8208 taught the Recommended shelf to follow the file history in the same session, by telling it
+         when a history row is written. The saved place is a different store, written here by the player, and it told nobody:
+         a file watched in this session kept its place in the store and the shelf still said "Opened once" until the next
+         boot, where the same row read "Continue from 0:59". The place tells the shelf the same way the history does. */
+      try { document.dispatchEvent(new Event("vp-lphist505-change")); } catch (ePos10119) {}
     } catch (e) { /* Round 7450: a refused resume write used to vanish; the local player now shows the same storage note the other stores do. */ if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); }
   }
   vid.addEventListener("pause",saveLocalPositionNow);window.addEventListener("pagehide",saveLocalPositionNow);
