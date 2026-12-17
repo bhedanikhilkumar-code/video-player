@@ -23936,7 +23936,14 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function gringTick() {
     if (!gringEl) return;
     var goal = gringGoalMin();
-    var on = prefs.goalRing === true && goal > 0 && controls && !controls.hidden && !!curId;
+    // Round 11262 (w2): the Goal ring chip promises a ring that fills towards today's watch goal and the round that added
+    // it says it works on YouTube and local videos. This gate asked for a curId, and a device file has none, so the ring
+    // was hidden for every local file however much had been watched - measured with a 15-minute goal and the chip on:
+    // #vpGoalRing hidden true, display none. The ring reads today's seconds from the same stats the daily limit uses,
+    // which are not per-source, so the file in front answers for itself here too. The YouTube path is unchanged.
+    var gringV = document.getElementById("lpVideo");
+    var gringLocal = gringV && !gringV.hidden && gringV.readyState >= 2;
+    var on = prefs.goalRing === true && goal > 0 && controls && !controls.hidden && (gringLocal || !!curId);
     gringEl.hidden = !on;
     if (!on) return;
     var secs = 0;
