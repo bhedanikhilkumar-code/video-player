@@ -30,16 +30,22 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   }
   assert.ok(keys.size > 200, 'the scan found the inline scripts, got ' + keys.size + ' keys');
   const allowed = new Set(['...']);
+  // The detector proves itself before it reports: a sentence no row can carry must come back in English in both
+  // languages. Without this, a table that answered everything would make this guard pass on a page of untranslated
+  // sentences, and the guard's own green would be the thing to distrust.
+  const sentinel = 'w2 sentinel - no row carries this sentence';
   const answer = {};
   for (const lg of ['hi', 'gu']) {
     await p.locator('#langBtn').click();
     await p.waitForFunction(l => document.documentElement.lang === l && document.querySelector('#langBtn').getAttribute('aria-busy') === 'false', lg, { timeout: 15000 });
-    answer[lg] = await p.evaluate(ks => ks.map(k => [k, window.T(k)]), [...keys]);
+    answer[lg] = await p.evaluate(ks => ks.map(k => [k, window.T(k)]), [...keys, sentinel]);
+    const sent = answer[lg][answer[lg].length - 1];
+    assert.equal(sent[1], sentinel, 'the detector sees a sentence with no row in ' + lg + ' - without this the green below proves nothing');
   }
   const missing = [];
   for (let i = 0; i < answer.hi.length; i++) {
     const k = answer.hi[i][0];
-    if (allowed.has(k)) continue;
+    if (allowed.has(k) || k === sentinel) continue;  // the sentinel is asserted missing above, on purpose
     if (answer.hi[i][1] === k) missing.push('hi: ' + k.slice(0, 80));
     if (answer.gu[i][1] === k) missing.push('gu: ' + k.slice(0, 80));
   }
