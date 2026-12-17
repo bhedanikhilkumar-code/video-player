@@ -819,6 +819,30 @@ Test: `tests/round10085-a-refused-pin-leaves-the-row-as-it-was.browser.cjs`, red
 block per site (pin, then lock) so a fix covering one and not the other fails under its own name, the reload control
 between them, and the mutation that drops the lock's take-back going red on the lock's own assertion.
 
+## Round 10086 - mutate shape, site 3: By length (and a fact about refusing a sort at all)
+
+The By length chip rewrites pl.items from `snap`, calls savePlaylists() and only speaks when the write lands. On a refusal
+the new order stayed in memory: the card's cover mosaic - the first four videos, in order - showed an order the store did
+not hold, and a reload put the old one back. Measured red exactly that way, with the cover's image ids as the witness.
+
+Now a refused write puts `snap` back, restores the direction the chip would sort next time (`window.__plLenDir`), repaints
+and names the refusal. With room again the same chip sorts shortest first and the store holds it.
+
+A fact worth having before anyone writes another test like this: **a sort cannot be refused by filling the device.** The
+sorted store is the same number of bytes as the old one, and the browser only refuses a write that needs new room - a
+fill down to a one-byte probe that throws still lets the sort through. So the test injects the refusal on the playlists
+key itself (a `Storage.prototype.setItem` that throws for `vp-playlists.v1`, the same exception savePlaylists() catches)
+and proves the take-back from there, restoring the real setItem for the happy path. Fill-to-full works for writes that
+grow (rounds 10072, 10075, 10077, 10085); it does not work for rewrites of the same size.
+
+Not done: Sort by most played (the chip beside it) has the same shape and is NOT fixed yet - I wrote the take-back, could
+not get the test's play-count seed read by the app (the chip answered "Play some videos in this playlist first"), and
+reverted the fix rather than land it unproven. Seeding `vp-stats.v1` so `stats.videos[id].plays` is non-zero at boot is
+the next thing to solve.
+
+Test: `tests/round10086-a-refused-sort-leaves-the-order-as-it-was.browser.cjs`, red first on the cover mosaic, the reload
+control, and the mutation that drops the take-back going red on the same assertion.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
