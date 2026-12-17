@@ -3696,3 +3696,26 @@ The narrowest phone this app is used on is 320px wide. A row of chips that fits 
 
 The feature band's chips do extend past 320, but they live in a strip that scrolls sideways on purpose, so the guard reads
 the queue's own chips rather than every element on the page. No defect found.
+
+## Round 10282 (w5, finder): the count line steps aside when nothing matches
+
+The finder beside the shortcut list hides every row that does not match, reports what is left on `#scFindCount`, and has a
+separate sentence for a word that matches nothing in `#scFindEmpty`. The two are mutually exclusive, because the count
+describes rows on screen.
+
+Measured (390x844, English, the panel opened with `#controls` unhidden and `#scBox` open - the state is set, not reached:
+the bundle unhides `#controls` only on the YouTube iframe path and this harness has no network):
+
+| query | rows on screen | count line | nothing-matches sentence |
+| --- | --- | --- | --- |
+| "queue" | 5 | shown, "Showing 5 of 64 shortcuts." | hidden |
+| "zzz" | 0 | hidden | shown, "No shortcut matches that. Try another key or word." |
+| cleared | 63 | hidden | hidden |
+
+No defect found. The count's words were still the last query's in the hidden element, which is exactly the reading that
+looks like a defect and is not: `textContent` keeps the text of a hidden line, so the guard reads whether the line is shown
+(rects plus display) and not what its node says.
+
+The guard is `tests/round@N@-the-finder-count-steps-aside-when-nothing-matches.browser.cjs`. It asserts the row count, the
+count line's visibility and its words against the rows on screen, and the sentence in both directions, so a finder that
+reported "Showing 5 of 64" over no rows would fail it.
