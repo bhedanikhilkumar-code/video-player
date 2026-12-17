@@ -38539,6 +38539,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Pick the subscriptions.csv from a Google Takeout export. It is read on this device only.": ["Google Takeout से निकाला subscriptions.csv चुनें. फ़ाइल सिर्फ़ इसी डिवाइस पर पढ़ी जाती है.", "Google Takeoutમાંથી subscriptions.csv પસંદ કરો. ફાઇલ ફક્ત આ જ ડિવાઇસ પર વાંચાય છે."],
     "No new channels in that file.": ["उस फ़ाइल में कोई नया चैनल नहीं.", "તે ફાઇલમાં કોઈ નવી ચેનલ નથી."],
     "That file could not be read as a subscriptions list.": ["वह फ़ाइल सब्सक्रिप्शन लिस्ट के रूप में नहीं पढ़ी जा सकी.", "તે ફાઇલ સબ્સ્ક્રિપ્શન યાદી તરીકે વાંચાઈ શકી નહીં."],
+    // Round 11247: a subscriptions file that was read fine and had no channel rows in it said the same thing as one the
+    // browser could not read at all - "could not be read" for a file that had just been read. The empty case now says
+    // so and names the file to pick; the read failure reuses 8971's sentence, which already says to pick it again.
+    "That file was read but has no channels in it - pick subscriptions.csv from a Google Takeout export.": ["\u0935\u0939 \u092b\u093c\u093e\u0907\u0932 \u092a\u0922\u093c\u0940 \u0917\u0908 \u092a\u0930 \u0909\u0938\u092e\u0947\u0902 \u0915\u094b\u0908 \u091a\u0948\u0928\u0932 \u0928\u0939\u0940\u0902 \u0939\u0948 - Google Takeout \u0938\u0947 \u0928\u093f\u0915\u093e\u0932\u0940 subscriptions.csv \u091a\u0941\u0928\u0947\u0902.", "\u0aa4\u0ac7 \u0aab\u0abe\u0a87\u0ab2 \u0ab5\u0abe\u0a82\u0a9a\u0abe\u0a88 \u0aaa\u0aa3 \u0aa4\u0ac7\u0aae\u0abe\u0a82 \u0a95\u0acb\u0a88 \u0a9a\u0ac7\u0aa8\u0ab2 \u0aa8\u0aa5\u0ac0 - Google Takeout \u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0a95\u0abe\u0aa2\u0ac7\u0ab2\u0ac0 subscriptions.csv \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb."],
     "Channels imported: {n}": ["चैनल जुड़े: {n}", "ચેનલ ઉમેરાઈ: {n}"],
     "Some did not fit - saved channels stop at 30.": ["कुछ नहीं जुड़े - सेव चैनल 30 तक सीमित हैं.", "કંઈક ઉમેરાયા નહીં - સેવ ચેનલ 30 સુધી મર્યાદિત છે."],
     "Channel import undone.": ["चैनल इम्पोर्ट वापस लिया.", "ચેનલ ઇમ્પોર્ટ પાછું લીધું."]
@@ -38551,7 +38555,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var f = file.files && file.files[0]; file.value = "";
       if (!f) return;
       var rd = new FileReader();
-      rd.onerror = function () { toast(T("That file could not be read as a subscriptions list.")); };
+      rd.onerror = function () { toast(T("Could not read that file - pick it again.")); };
       rd.onload = function () {
         var text = String(rd.result || "");
         var lines = text.split(/\r\n|\r|\n/), added = 0, skipped = 0, rows = 0;
@@ -38571,7 +38575,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           if (vpChans.length >= 30) { skipped++; return; }
           vpChans.push({ n: name, u: url }); added++;
         });
-        if (!rows) { toast(T("That file could not be read as a subscriptions list.")); return; }
+        if (!rows) { toast(T("That file was read but has no channels in it - pick subscriptions.csv from a Google Takeout export.")); return; }
         // Round 9835 (worker 11): with the list at its 30-channel cap every new row was skipped, added stayed 0, and
         // this said "No new channels in that file." - false, the file held new channels and they did not fit. The
         // sentence for the cap already existed but was only appended to the success note, so the path that needs it

@@ -59,3 +59,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11234 | w14-round-11234 | 2026-12-17 | Round 11234: a one-file bundle says one file |
 | 9020 | w6 | 2026-12-17 | Round 9020 (w6): a failed undo says why and that nothing changed |
 | 11246 | w6 | 2026-12-17 | Round 11246 (w6): the passport import says which refusal it was |
+| 11247 | w6 | 2026-12-17 | Round 11247 (w6): a subscriptions file that was read but empty no longer claims it could not be read |
