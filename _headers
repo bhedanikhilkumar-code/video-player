@@ -1,0 +1,13 @@
+/*
+  Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+/sw.js
+  Cache-Control: no-cache
+
+# The app's script files carry a content hash in their name, so a given name never changes and a repeat visit can
+# reuse it without asking. The page itself stays no-cache, so a new deploy is picked up on the next load.
+/*.js
+  Cache-Control: public, max-age=31536000, immutable
