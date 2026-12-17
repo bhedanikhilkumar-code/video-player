@@ -3422,3 +3422,10 @@ announced; that was measured rather than assumed, and it is why this is a guard 
 working tree, which is why a stack refuses a dirty tree and why two rounds that share a file need a `prep` each. The dirty-tree
 refusal names the files it means, untracked ones included - a probe file left in the tree counts, and that is what costs a lane its
 first two attempts if it reads the refusal as being about tracked changes only.
+
+## A restart takes /tmp and leaves /home/sandbox (round 8948)
+
+A sandbox restart wipes /tmp and leaves /home/sandbox. A worktree built in /tmp is gone and has to be rebuilt; one built in
+/home/sandbox/vp is still there with its git config, and the vault token under /home/sandbox/.vault survives with it. The
+same restart takes any background process and any shell variable, which is why a held-lock probe has to sit in the same
+call as the landing it contends with rather than being started for a later one.
