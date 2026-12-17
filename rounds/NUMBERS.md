@@ -98,20 +98,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11245 | w19 | 2026-12-17 | Round 11245 (w19): the Clear queue undo keeps a row another tab queued, and the ratchet drops to 49 |
 | 11250 | w19 | 2026-12-17 | Round 11250 (w19): the Pick many chips ask by id, so Move to top moves the row it names |
 | 11290 | w3-storage | 2026-12-17 | Round 11290: a refused import write for any saved store does not say the library already held it |
-| 11297 | w4 | 2026-12-17 | Round 11297 (w4): the day count starts at midnight in IST, from the clock |
-| 11296 | w3-storage | 2026-12-17 | Round 11296: a refused queue-mode import is not counted as settings that came back |
-| 11291 | w14-round-11291 | 2026-12-17 | Round 11291: one broken row does not stop the offline bundle |
-| 11304 | w14-round-11304 | 2026-12-17 | Round 11304: the shell cache keeps the scripts the document names, and drops the ones it does not |
-| 11307 | w14-round-11307 | 2026-12-17 | Round 11307: the worker is not cached immutable - the year belongs to the hashed scripts |
-| 10910 | w15 | 2026-12-17 | Round 10910 (w15): typing in the library search froze the page for twenty seconds |
-| 11301 | w3-storage | 2026-12-17 | Round 11301: a refused import write for the ratings, the download history or the practice loops is named (row added late: its landing went through --prep and the commit carried no ledger row) |
-| 11294 | w6 | 2026-12-17 | Round 11294: a photo the browser cannot open says which format to pick |
-| 11311 | w4 | 2026-12-18 | Round 11311 (w4): a prepped round keeps its own ledger row, and the module declares it |
-| 11312 | w4 | 2026-12-17 | Round 11312 (w4): a finish call names a subset of what the gate gated, so a stack can land |
-| 11306 | w6 | 2026-12-17 | Round 11306: a share card that could not be made says what still works |
-| 11313 | w4 | 2026-12-17 | Round 11313 (w4): the style-order question is written down as closed |
-| 11314 | w4 | 2026-12-17 | Round 11314 (w4): the ledger dates a round by the IST day, the same boundary the count uses |
-| 8994 | lane4/gate-split-probe | 2026-12-18 | The gate split probe |
-| 11315 | w4 | 2026-12-18 | Round 11315 (w4): a whole landing can be driven without the network, so the landing path has a guard |
-| 11310 | w3-storage | 2026-12-17 | Round 11310: a storage card that cannot read the device says so (row added late: the --prep landing path commits the plan files without the row a landing writes for itself) |
-| 11319 | w3-storage | 2026-12-18 | Round 11319: the storage check and the settings meter say when they cannot read the device |
+| 11295 | w9 | 2026-12-18 | Round 11282 (playlists lane): Queue playlist next and Sort by length answer once |
+| 11295 | w9 | 2026-12-18 | Round 11295 (playlists lane): Queue playlist next and Sort by length answer once |

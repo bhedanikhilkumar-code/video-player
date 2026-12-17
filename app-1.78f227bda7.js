@@ -17812,7 +17812,6 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     resetShuffle(); saveLib(); renderLib();
     var message = T("Playlist lined up next:") + " " + pl.name + " (" + add.length + ")";
     if (skipped) message += " · " + T("Already before or at the current video, or queue full:") + " " + skipped;
-    plSay(message);
     toastUndo(message, function () { lib.queue = snap; qPos = sp; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
   }
   // Compare without editing: membership uses unique video IDs, never titles or row indexes.
@@ -18411,8 +18410,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (okPl9825c === false) { pl.items = snap; window.__plLenDir[pl.name] = dir; renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
         var said = T(dir === 1 ? "Playlist sorted, shortest first:" : "Playlist sorted, longest first:") + " \"" + pl.name + "\".";
         if (unknown.length) said += " " + (unknown.length === 1 ? T("1 video with unknown length stayed at the end") : unknown.length + " " + T("videos with unknown length stayed at the end"));
-        if (okPl9825c !== false) plSay(said);
-        if (okPl9825c !== false) toastUndo(T(dir === 1 ? "Playlist sorted, shortest first:" : "Playlist sorted, longest first:") + " " + pl.name, function () { plUndoItems10148(pl, snap); }, T("Playlist restored"));
+        if (okPl9825c !== false) toastUndo(said, function () { plUndoItems10148(pl, snap); }, T("Playlist restored"));
       });
       btn(T("Sort A-Z"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -42668,6 +42666,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
      Merge into, Split and Keep first - the card's status line and a toast carrying the Undo. The toast is the answer
      wherever it carries the Undo, and it now takes every fact the card line carried, so one press says one thing and says
      all of it. The static count drops from 14 doubles to 11. */
+  /* Round 11295 (playlists lane): Queue playlist next and Sort by length each answered one press on both channels - the
+     card's status line and a toast carrying the Undo. The toast is the answer wherever it carries the Undo, and for the
+     sort it now takes the whole sentence the card line had, including the note about the videos whose length is not known.
+     The static count drops from 5 doubles to 3. */
   // Copied link prompt (round 259 new 5): a link copied in another app or tab had to be pasted
   // by hand. With this switched on (off by default), coming back to the app checks the
   // clipboard once per return, and if it holds a YouTube video link that has not been offered

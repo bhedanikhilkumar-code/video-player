@@ -1361,6 +1361,8 @@ then renumbered has left a second, wrong number in every commit message that men
 
 ## Traps for the next person
 
+- The count after round 11295 is 6 sites and 3 doubles: Queue playlist next and Sort by length answer once now, and
+  the length sort's toast carries the whole sentence the card line had, including the note about unknown lengths.
 - The count after round 11281 is 8 sites and 5 doubles: Save as playlist, the two playlist imports and the queue save
   answer once now. Round 11281 also deleted two entries 11270 left behind - the same /tmp copy mistake, twice - so the
   prep scripts copy the guard out of the tree with `git show origin/main:...` and never out of a saved copy.
