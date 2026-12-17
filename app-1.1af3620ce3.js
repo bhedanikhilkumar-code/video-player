@@ -65528,9 +65528,15 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         var sub = document.createElement("span"); sub.className = "rec-sub"; sub.textContent = it.sub; top.appendChild(sub);
         if (it.pct > 0) { var bar = document.createElement("span"); bar.className = "rec-bar"; var fill = document.createElement("span"); fill.className = "rec-fill"; fill.style.width = it.pct + "%"; bar.appendChild(fill); top.appendChild(bar); }
         var acts = document.createElement("div"); acts.className = "pl-acts";
+        /* Round 10125: the chips said "Play" and "Hide" with nothing about the file they act on, so a screen reader read
+           "Play, Play, Hide, Hide" down a list of files - the same gap the storage card's Clear closed by naming its store.
+           The app's convention is visible text, then " - ", then the description (guard rule 1), so each chip names its file
+           and the words follow the language the shelf is in. */
         var play = document.createElement("button"); play.type = "button"; play.className = "chip"; play.textContent = T("Play");
+        play.setAttribute("aria-label", T("Play") + " - " + it.name);
         play.addEventListener("click", function () { playRow(it.name, play); });
         var hide = document.createElement("button"); hide.type = "button"; hide.className = "chip pl-del"; hide.textContent = T("Hide");
+        hide.setAttribute("aria-label", T("Hide") + " - " + it.name);
         hide.addEventListener("click", function () { hideRow(it.name); });
         acts.appendChild(play); acts.appendChild(hide);
         li.appendChild(top); li.appendChild(acts); list.appendChild(li);
