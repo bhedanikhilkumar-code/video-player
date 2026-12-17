@@ -975,3 +975,21 @@ and is gone on reload with nothing said. Round 7459's comment says the practice 
 writes it from the player. Said plainly rather than guessed: either the memory has a trigger I did not drive, or the
 comment describes something the player does not do. The next round in this seam should find which, and if it is the
 second, that is a false claim to fix rather than a save path to measure.
+
+## Round 10072 - the local loop's memory: settled from evidence, and the comment corrected
+
+Round 10071 left a question open rather than guessing: setting A and B in the local player wrote no loop store, while a
+comment from round 7459 said the loop is remembered per device file under `vp-lploops.v1`. Settled now, from evidence.
+
+What the code says: `vp-lploops.v1` appears in exactly four places - the backup export, the backup import, the storage
+card's name table, and that comment. No writer. The storage card's name table only names keys that exist, and this one never
+does, so the card never shows it either. What the measurement says: with a real file loaded, Set A at 0:00.5 and Set B at
+0:01.6 leaves the panel reading "A 0:00.5 / B 0:01.6 · 1.1s · Loop active", and the only keys that change are
+`vp-ctl-use.v1` (a chip-use counter) and `vp-lp-pos.v1` (empty).
+
+So nothing on screen promises the loop is remembered, and the only false claim is the comment. It is corrected here rather
+than implemented: the comment now states what the code does - the loop lives in memory and is gone on reload - and says
+why the export and import stay (a backup from a build that did write the store still restores).
+
+Said plainly: this round changes a comment, not behaviour, so there is no test that can go red for it. The evidence is the
+four-place grep and the two measured runs, both in this note.

@@ -18461,10 +18461,13 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   VP_RAW_KEYS["vp-lpvols.v1"] = /^\{[\s\S]{0,4000}\}$/;
   VP_RAW_KEYS["vp-lpeqs.v1"] = /^\{[\s\S]{0,4000}\}$/;
   VP_RAW_KEYS["vp-lphist.v1"] = /^\{[\s\S]{0,8000}\}$/;
-  // Round 7459: the remembered practice loop per device file (round 7547, kept under vp-lploops.v1 with the
-  // repeat count from round 7549) rode no backup - the export list and the import list both missed it, so a
-  // restore on a new phone forgot every passage that had been drilled and kept, while the storage panel names
-  // that store as your saved data. The same cleaner is used on the way out and on the way in.
+  // Round 7459: vp-lploops.v1 rode no backup - the export list and the import list both missed it, so a restore on a new
+  // phone could not carry it. The same cleaner is used on the way out and on the way in.
+  // Round 10072: the rest of that comment was not true of this code, and is corrected rather than repeated. Measured with a
+  // real file loaded: setting A and B in the local player writes no loop store at all - the only keys that change are
+  // vp-ctl-use.v1 (a chip-use counter) and vp-lp-pos.v1 - so the loop lives in memory and is gone on reload. Nothing on
+  // screen promises otherwise either: the storage card names only keys that exist, and this one never does. The export and
+  // import below stay, so a backup carrying the store from a build that did write it still restores.
   function cleanLpLoops7459(v) {
     var o = {}, ks, i, k, e, a, b;
     if (!v || typeof v !== "object" || Array.isArray(v)) return o;
