@@ -763,3 +763,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11327 | w3-storage | 2026-12-18 | Round 11327: a backup that could not read a store says so |
 | 11501 | w4 | 2026-12-18 | Round 11501 (w4): a base that moved only in the ledger still lands |
 | 11502 | w14-round-11502 | 2026-12-18 | Round 11502: the browsing trim never takes a prepared picture |
+| 11339 | w17 | 2026-12-18 | Round 11339 (w17): both notes-import sentences read their write |

@@ -27628,18 +27628,29 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         // Nothing imported is a state and is named as one; the reasons that follow still say which ones were
         // skipped and why.
         if (!added.length) { toast(T("No notes were imported.") + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : "") + (fullN3330 ? T(" (not added, notes list is full: ") + fullN3330 + ")" : "")); return; }
-        notesSave(); renderNotes(); if (typeof renderLib === "function") renderLib();
+        var okNoteImport11339 = notesSave(); renderNotes(); if (typeof renderLib === "function") renderLib();
         // Round 229 fix: the Undo deleted every imported note by id, so a note you edited
         // after the import (one added line, then a tap on Undo) lost your edit with it.
         // The sibling 'Clear all notes' Undo already protects newer typing; this one now
         // removes only notes that still read exactly as the import wrote them and says
         // how many edited ones were kept.
         var importedMap = {}; added.forEach(function (id) { importedMap[id] = notes[id]; });
-        toastUndo(T("Notes imported: {n}").replace("{n}", added.length) + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : "") + (fullN3330 ? T(" (not added, notes list is full: ") + fullN3330 + ")" : ""), function () {
+        // Round 11339 (w17): notesSave() answers true or false, and on a refusal it keeps the text in memory (round 9815)
+        // while the device takes nothing. The count is a claim about the store, so a refusal says what happened instead.
+        var noteImportMsg11339 = okNoteImport11339 === false
+          ? T("Could not save. Device storage may be full.")
+          : T("Notes imported: {n}").replace("{n}", added.length) + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : "") + (fullN3330 ? T(" (not added, notes list is full: ") + fullN3330 + ")" : "");
+        toastUndo(noteImportMsg11339, function () {
           var kept = 0;
           added.forEach(function (id) { if (notes[id] === importedMap[id]) delete notes[id]; else kept++; });
-          notesSave(); renderNotes(); if (typeof renderLib === "function") renderLib();
-          if (kept) toast(T("Notes you edited after the import were kept: ") + kept);
+          var okKeptNotes11339 = notesSave(); renderNotes(); if (typeof renderLib === "function") renderLib();
+          // Round 11339 (w17): the kept count is a claim about the store too. This half is guarded but not covered by a
+          // test: it needs an imported note edited afterwards, and imported notes are keyed by YouTube id, which this box
+          // cannot open. The lane note says so rather than leaving a green that proves nothing.
+          if (kept) {
+            if (okKeptNotes11339 === false) window.toastFail9064(T("Could not save. Device storage may be full."));
+            else toast(T("Notes you edited after the import were kept: ") + kept);
+          }
         });
       };
       rd.onerror = function () { toast(T("Could not read that file - pick it again.")); };
