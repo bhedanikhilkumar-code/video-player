@@ -9,8 +9,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const GUARD = 'tests/round660-variation.test.cjs';
-const MEASURED = 12.68;
+const DECLARED = [
+  ['tests/round660-variation.test.cjs', 12.68],
+  ['tests/prepush-check.test.cjs', 18.4],
+];
 
 let failed = 0;
 const check = (name, fn) => {
@@ -18,11 +20,13 @@ const check = (name, fn) => {
   catch (e) { failed++; console.log('FAIL ' + name + ' :: ' + e.message); }
 };
 
-check('round660 declares a budget in its own header, where the sweep reads it', () => {
-  const head = fs.readFileSync(path.join(root, GUARD), 'utf8').split('\n').slice(0, 20).join('\n');
-  const m = head.match(/^\/\/\s*GUARD-BUDGET:\s*([0-9]+(?:\.[0-9]+)?)\s*s/m);
-  assert.ok(m, 'no "// GUARD-BUDGET: <n> s" line in the first 20 lines of ' + GUARD);
-  assert.ok(Number(m[1]) >= MEASURED, 'the declared budget ' + m[1] + ' s is under the measured ' + MEASURED + ' s');
+check('every guard the census found over the default declares its own budget', () => {
+  for (const [guard, measured] of DECLARED) {
+    const head = fs.readFileSync(path.join(root, guard), 'utf8').split('\n').slice(0, 20).join('\n');
+    const m = head.match(/^\/\/\s*GUARD-BUDGET:\s*([0-9]+(?:\.[0-9]+)?)\s*s/m);
+    assert.ok(m, 'no GUARD-BUDGET line in the first 20 lines of ' + guard);
+    assert.ok(Number(m[1]) >= measured, guard + ' declares ' + m[1] + ' s, under its measured ' + measured + ' s');
+  }
 });
 
 check('the sweep still parses that form, so the declaration is not decoration', () => {
