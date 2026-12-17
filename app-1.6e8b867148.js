@@ -20766,14 +20766,23 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
        lyrics under a standing query left the card claiming a match that no longer exists - measured: search "chorus",
        1 of 1 matches, then replace the lyrics with text that has no "chorus", and the card still says 1 of 1. The box
        now recounts on its own edits, without moving the caret or the selection. */
-    box.addEventListener("input", function () {
+    function recount1009() {
       if (!q.value.trim() || box.disabled) return;
       var needle = q.value.trim().toLowerCase(), v = box.value.toLowerCase(), i = 0;
       hits = []; hi = 0;
       while ((i = v.indexOf(needle, i)) >= 0) { hits.push(i); i += needle.length; }
       msg.hidden = false;
       msg.textContent = hits.length ? T("{a} of {n} matches").replace("{a}", "1").replace("{n}", hits.length) : T("No match in these lyrics.");
-    });
+    }
+    box.addEventListener("input", recount1009);
+    /* Round 10416: the recount hung on the box's input event, and Clear lyrics empties the box and the store without one -
+       measured: search "chorus" gave 1 of 1 matches, Clear lyrics emptied both, and the finder still said 1 of 1 over
+       nothing. The save is wrapped the way the notes finder has been since round 224, so every writer of the store recounts:
+       the box, Clear lyrics, the LRC import and anything else that saves through it. */
+    window.__vpLyrFindRecount1009 = recount1009;
+    if (typeof lyricsSave === "function") lyricsSave = (function (orig) {
+      return function () { var r = orig.apply(this, arguments); try { recount1009(); } catch (e) {} return r; };
+    })(lyricsSave);
     q.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && hits.length) { e.preventDefault(); hi = (hi + 1) % hits.length; showHit(); }
     });
