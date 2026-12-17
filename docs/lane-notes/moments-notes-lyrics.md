@@ -1325,3 +1325,29 @@ depend on which video is open, so an open cannot leave it describing the wrong o
 
 So the family is closed at four surfaces: two rows that were about the open video and lagged it (voice notes, 10401/10402;
 photo notes, 10403/10404), and two cards that are about the whole device and cannot (tags, voice-note library, measured here).
+
+## Round 10406 - a video removed from the library while it is open: every card keeps naming it, and none says anything false
+
+The last seam in the family, and the one that looked most likely to produce a lie: every card in this lane keys on a video id,
+and a removal deletes the row that id came from. Measured twice - removed from the queue in this tab, and removed by another
+tab while this one was showing it.
+
+| surface | removed in this tab | removed by another tab |
+| --- | --- | --- |
+| note box | keeps the note (`note one`) | keeps the note (`note one`) |
+| lyrics box | keeps the lyrics (`lyric one`) | not measured |
+| moments card | keeps the moment (`▶ 0:05 · intro`) | keeps the moment |
+| photo row | keeps `Replace the photo note` and the view button | not measured |
+| voice note row | keeps the play button, not hidden | not measured |
+| player info title | still `vid one` | still `vid one` |
+| tags card chips | not measured | still `alpha (1)` |
+| queue list | drops the row | drops the row |
+
+Nothing goes blank and nothing says anything false, and that is the right answer rather than a lucky one: the video is still
+open, so its note, its lyrics, its moments, its photo, its memo and its name are still its own. What the removal changes is the
+library, and the library is what changes - the queue row goes, in both cases, and in the cross-tab case the page follows the
+other tab's removal on its own.
+
+So the whole family closes with no fix: two rows that lagged the open video and were fixed (voice notes 10401/10402, photo
+notes 10403/10404), two cards that are about the whole device and cannot lag it (tags, voice-note library, 10405), and the
+removed-while-open case, where keeping the cards is the true answer (measured here).
