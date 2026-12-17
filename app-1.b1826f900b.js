@@ -36770,14 +36770,24 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
         if (x.keep320 === true) histKept8233++; else histPlain8233++;
       });
       var histFits8233 = Math.max(0, histCapMax395() - lib.hist.length);
-      var parts=[],a=news(lib.queue,d.queue,50),b=news(lib.favs,fv),c=news(lib.later,d.later,50),h2=histKept8233 + Math.min(histPlain8233, histFits8233);/* Round 7336 fix: the preview trimmed the queue and Watch later counts to their 50-row caps but counted every history row, so a backup promised "History +3" on a device whose history was already at its cap and the import then dropped all three. The history count follows the cap now, like the import does. Round 8233: and a kept row is counted as one that arrives, because the import lets it past the cap. */
-      if(a)parts.push(T('Queue')+' +'+a);if(b)parts.push(T('Favourites')+' +'+b);if(c)parts.push(T('Watch later')+' +'+c);if(pn)parts.push(T('Playlists')+' +'+pn);if(h2)parts.push(T('History')+' +'+h2);
+      var parts=[],a=news(lib.queue,d.queue,50),b=news(lib.favs,fv),c=news(lib.later,d.later,50),h2=histKept8233 + Math.min(histPlain8233, histFits8233);
+      /* Round 10158: the preview counted the five lists and never the archived shelf, and since round 10153 the shelf
+         merges into what the device holds - so a backup carrying parked videos changed the library with no preview at
+         all, because the dialog is skipped when no list is mentioned. Counted here the same way the import counts it,
+         against the shelf's own 200. */
+      var archRows10158 = (d.settings && Array.isArray(d.settings['vp-archive388.v1'])) ? d.settings['vp-archive388.v1'] : [];
+      var archNew10158 = 0, seenA10158 = {};
+      archRows10158.forEach(function (x) { if (!validItem(x) || seenA10158[x.id] || findIn(archData388, x.id) >= 0) return; seenA10158[x.id] = 1; archNew10158++; });
+      var archShown10158 = Math.min(archNew10158, Math.max(0, 200 - archData388.length));/* Round 7336 fix: the preview trimmed the queue and Watch later counts to their 50-row caps but counted every history row, so a backup promised "History +3" on a device whose history was already at its cap and the import then dropped all three. The history count follows the cap now, like the import does. Round 8233: and a kept row is counted as one that arrives, because the import lets it past the cap. */
+      if(a)parts.push(T('Queue')+' +'+a);if(b)parts.push(T('Favourites')+' +'+b);if(c)parts.push(T('Watch later')+' +'+c);if(pn)parts.push(T('Playlists')+' +'+pn);if(h2)parts.push(T('History')+' +'+h2);if(archShown10158)parts.push(T('Archived')+' +'+archShown10158);
       // Round 8232: rows this device cannot take because a list is already full. news() trims to the cap, so the
       // difference between the trimmed and the untrimmed count is what the cap would refuse.
       var dropQ8232 = news(lib.queue, d.queue) - news(lib.queue, d.queue, 50);
       var dropL8232 = news(lib.later, d.later) - news(lib.later, d.later, 50);
       var dropH8232 = Math.max(0, histPlain8233 - histFits8233);
-      if(!parts.length && !(dropQ8232 + dropL8232 + dropH8232)){go();return;}
+      /* Round 10158: a file whose parked rows the shelf has no room for still goes straight through - the result card
+         names them (round 10149) - but one that fits gets the preview it was missing. */
+      if(!parts.length && !(dropQ8232 + dropL8232 + dropH8232) && !archShown10158){go();return;}
       // Round 8224: the sentence that asks for the decision now carries the count the restore line reports after
       // it - what the file would add, and what it would have to leave out.
       var badPre8224 = leftOutRows8225(d);
