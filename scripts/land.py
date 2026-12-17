@@ -2126,20 +2126,21 @@ def stale_base(root, base, git=None):
     return (upstream, behind)
 
 
-def ledger_only_move(root, base, upstream, git=None):
-    """Whether the only thing origin/main moved in, since this landing's base, is the ledger.
+def move_touches_ours(root, base, upstream, ours, git=None):
+    """Whether anything origin/main moved in, since this landing's base, is a path this round also touches.
 
-    Round 11501 (w4), from main and w16: every round edits the ledger to record its row, so two concurrent landings
-    always touch that file and the base moves under whichever loses. A move that touched nothing else is not a
-    conflict - the round can be re-applied on the new tip and its row rebuilt on top of everyone else's. Anything
-    else that moved is a real conflict and still refuses.
+    Round 11503 (w4), from main. Every round edits the ledger, so two landings always touch that file and the base moves
+    under whichever loses - but a tests-only pin or a docs round does the same to a lane whose round never touches them,
+    and a whitelist of "only the ledger" refuses work that cannot conflict. The rule is the general one: a move is safe
+    when none of the paths that moved are ours. The ledger is always safe, because the union rebuilds it from the tip.
 
-    `git` is injectable, the way stale_base takes it, so the two cases can be proved without building them in a repo.
+    `git` is injectable, the way stale_base takes it, so the cases can be proved without building them in a repo.
     """
     git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
     out = git('diff', '--name-only', '%s..%s' % (base, upstream))
-    paths = [l.strip() for l in (out.stdout or '').splitlines() if l.strip()]
-    return bool(paths) and all(p == LEDGER for p in paths)
+    moved = {l.strip() for l in (out.stdout or '').splitlines() if l.strip()}
+    mine = {f for f in (ours or []) if f and f != LEDGER}
+    return bool(moved & mine)
 
 
 def stale_base_sentence(base, upstream, behind):
@@ -3247,18 +3248,27 @@ def main():
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True).stdout.strip()
     if head != args.base:
         stop(2, 'the tree is at %s, not at the base this landing was written against (%s)' % (head, args.base))
-    # Round 11501 (w4), from main and w16: a base that moved ONLY in the ledger is not a conflict. Every round writes a
-    # row there, so two landings always touch it, and refusing that cost w16 two attempts tonight. The round is
-    # re-applied on the new tip and its row is rebuilt on top; anything else that moved still refuses below.
+    # Round 11503 (w4), from main: a base that moved in files this round does not touch is not a conflict - a tests-only
+    # pin, a docs round or another lane's ledger row can land while a lane preps, and refusing that made every such move
+    # cost a re-prep. The order here is the contract: reset to the tip, re-apply the round, RE-RUN its test on the tree
+    # that will be committed, and only then carry on. Dropping the re-test would land an untested tree.
     _stale = stale_base(root, args.base)
-    if _stale and args.prep and ledger_only_move(root, args.base, _stale[0]):
-        print('land: origin/main moved %s commit(s) and only in %s, so this round is re-applied on the new tip and its '
-              'row goes back on top of the rows that landed in between' % (_stale[1], LEDGER))
+    _ours = list(args.files or []) + list(args.delete or [])
+    if _stale and args.prep and not move_touches_ours(root, args.base, _stale[0], _ours):
+        print('land: origin/main moved %s commit(s) in files this round does not touch, so this round is re-applied on the new '
+              'tip, its test is run again on that tree, and its row goes back on top' % _stale[1])
         subprocess.run(['git', 'reset', '--hard', '-q', _stale[0]], cwd=root, check=False)
         _again = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=dict(os.environ))
         if _again.returncode != 0:
-            stop(2, 'origin/main moved only in %s, so this round could be re-applied, but the prep failed on the new tip: %s'
-                    % (LEDGER, ((_again.stderr or _again.stdout).strip()[-300:] or 'no output')))
+            stop(2, 'the base moved in files this round does not touch, so it could be re-applied, but the prep failed on the '
+                    'new tip: %s' % ((_again.stderr or _again.stdout).strip()[-300:] or 'no output'))
+        for _t in (args.test or []):
+            _ran = subprocess.run(['node', _t], cwd=root, capture_output=True, text=True, env=dict(os.environ))
+            if _ran.returncode != 0:
+                stop(2, 'the base moved in files this round does not touch and the round re-applied, but %s failed on the new '
+                        'tree - so this is a real conflict between the round and what landed: %s'
+                     % (_t, ((_ran.stdout or '') + (_ran.stderr or '')).strip()[-400:] or 'no output'))
+            print('land: %s passed again on the tree this landing will commit' % _t)
         args.base = _stale[0]
     # Round 8980: a base that was already behind origin/main when the prep ran lands work the repo has moved past.
     stale = stale_base(root, args.base)
