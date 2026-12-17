@@ -18166,7 +18166,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // one confirm, and the old list was gone for good - the sharpest of the row's
         // actions, and the only one without Undo. One Undo toast now restores the old list.
         var snap = pl.items.slice();
-        pl.items = lib.queue.map(function (x) { return { id: x.id, title: x.title || "" }; }); var okQ17469 = savePlaylists(); renderPlaylists(); if (okQ17469 === false) return; plSay(T("Updated") + " \"" + pl.name + "\".");
+        pl.items = lib.queue.map(function (x) { return { id: x.id, title: x.title || "" }; }); var okQ17469 = savePlaylists(); renderPlaylists(); if (okQ17469 === false) return;
         toastUndo(T("Updated") + " " + pl.name, function () { pl.items = snap; var okQ17469 = savePlaylists(); renderPlaylists(); if (okQ17469 === false) return; }, T("Playlist restored"));
       });
       btn(T("Add queue"), "", function () {
@@ -18230,7 +18230,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         } while (tries < 5 && mix.every(function (x, i) { return x === snap[i]; }));
         pl.items = mix;
         var okPl47465 = savePlaylists(); renderPlaylists();
-        if (okPl47465 !== false) { plSay(T("Playlist order shuffled:") + " \"" + pl.name + "\"."); toastUndo(T("Playlist order shuffled:") + " " + pl.name, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
+        if (okPl47465 !== false) { toastUndo(T("Playlist order shuffled:") + " " + pl.name, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
       });
       btn(T("Merge into"), "", async function () {
         if (playlists.length < 2) { plSay(T("You need a second playlist to merge into.")); return; }
@@ -42469,6 +42469,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
      duplicates and To top - the card's status line and a toast carrying the Undo. The toast is the answer wherever it
      carries the Undo, and it takes the facts the card line added, so one press says one thing and says all of it. The
      static count in tests/round11232 drops from 19 doubles to 16 with this round. */
+  /* Round 11252 (playlists lane): two more chips on this card answered one press on both channels - Shuffle order and
+     Update - the card's status line and a toast carrying the Undo. The toast is the answer wherever it carries the Undo,
+     so the card line goes and the answer is the toast alone. The static count drops from 16 doubles to 14. */
   // Copied link prompt (round 259 new 5): a link copied in another app or tab had to be pasted
   // by hand. With this switched on (off by default), coming back to the app checks the
   // clipboard once per return, and if it holds a YouTube video link that has not been offered
