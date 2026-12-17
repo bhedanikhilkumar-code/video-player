@@ -1623,3 +1623,47 @@ to decline.
 
 Red first: on the bundle without this round the guard fails at "the other tab's moment survives the Undo", reading a store that
 holds only "intro". With the merge both moments are in the store and in the list.
+
+## Round 11316 - the finder family as a class: none of them held a copy; two of them had no one to call them back
+
+The two static searches, measured, and then the class the whole family belongs to.
+
+The static searches cannot go stale because they read the page on every keystroke. Measured on the FAQ search: a question
+appended to the help section after load, and the word from its title answered "One of 13 questions" - the box counts the
+questions as they are now, not as they were at boot. The shortcut search's paint does the same: it asks the panel for its rows
+(`box.querySelectorAll("ul li")`) inside the paint that each keystroke runs, so there is no list to go stale.
+
+That measurement is what makes the class legible, because it rules out the explanation I would otherwise have reached for. None
+of the seven searches holds a copy of what it searches - not the two that were broken, either. Both of them re-read their data
+on every query; the defect was that a query was the only thing that ever re-ran them. A write underneath a standing query
+changed the data and nothing asked the finder to look again.
+
+The triggers, read off the code rather than guessed:
+
+| finder | what calls its paint |
+| --- | --- |
+| notes | its own input, and `notesSave` wrapped at round 224 to re-run the search whenever the box has text |
+| library search | its own input, and the library repaint, which runs it as part of `renderLib` |
+| recall card search | its own input, and its own repaint after a card is saved or deleted |
+| lyrics | its own input only, until 10409 |
+| moments | its own input only, until 10412 |
+| FAQ and shortcut searches | their own input, over the DOM as it stands |
+
+So the shape to look for in a third is not "does it cache" - none of them cache - but "name every caller of its paint". A finder
+whose only caller is its own input box is a finder that will describe yesterday's data the moment something else writes. The
+moments finder is the sharper case of the two: the notes finder had carried the fix since round 224, in the same file, so the
+pattern was already there to be copied and this lane's finder never was.
+
+That is not a defect in a finder, it is a defect in how a fix travels. Round 224 found the shape, fixed the one finder in front
+of it, and left the rule nowhere a later reader would meet it - so the same shape came back two finders later and cost two more
+rounds tonight. The rule belongs where a family is audited: for every finder, name its callers; if the only one is its own input
+box, it has no way to hear that its data changed. That sentence is cheaper to check than a family of bugs and it does not
+depend on anyone remembering round 224.
+
+Two of the seven were broken, five were not, and the count is the closure - a later reader can re-run the table by grepping each
+finder's paint for its callers, which is cheaper than trusting this note.
+
+Correction, round 10418: the table was short by one. The timed-notes finder (`#tnoteFindIn383`, query box and a "Showing {n} of
+{m}" line) is a finder by this note's own definition and it was missing from the list, so the family is eight and the third
+broken one was found by re-running this table rather than by remembering it. That is the table working as intended - it can be
+re-run - and the count it closed at was one row short.
