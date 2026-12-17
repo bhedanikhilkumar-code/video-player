@@ -108,3 +108,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11294 | w6 | 2026-12-17 | Round 11294: a photo the browser cannot open says which format to pick |
 | 11311 | w4 | 2026-12-18 | Round 11311 (w4): a prepped round keeps its own ledger row, and the module declares it |
 | 11312 | w4 | 2026-12-17 | Round 11312 (w4): a finish call names a subset of what the gate gated, so a stack can land |
+| 11306 | w6 | 2026-12-17 | Round 11306: a share card that could not be made says what still works |

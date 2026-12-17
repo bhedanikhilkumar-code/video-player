@@ -1081,7 +1081,11 @@
    "Reminder hidden until tomorrow": ["रिमाइंडर कल तक छिपा", "રિમાઇન્ડર કાલ સુધી છુપાવ્યું"],
    "Share card for moment": ["पल का शेयर कार्ड", "ક્ષણનું શેર કાર્ડ"],
    "Scan to open at this time": ["इस समय पर खोलने के लिए स्कैन करें", "આ સમયે ખોલવા સ્કેન કરો"],
-   "Could not make the share card.": ["शेयर कार्ड नहीं बन सका.", "શેર કાર્ડ બની શક્યું નહીં."],
+    // Round 11306: all five share-card paths answered a canvas that produced no picture with "Could not make the share
+    // card." - true, and a dead end. The picture is made on this device and a second tap fails the same way (a browser
+    // that refuses a canvas this size, or a canvas holding a picture from another origin), so the row now says that and
+    // names the step that still works.
+    "Could not make the share card - this browser could not save the picture. Share the link instead.": ["\u0936\u0947\u092f\u0930 \u0915\u093e\u0930\u094d\u0921 \u0928\u0939\u0940\u0902 \u092c\u0928 \u0938\u0915\u093e - \u092f\u0939 \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0924\u0938\u094d\u0935\u0940\u0930 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0915\u0930 \u0938\u0915\u093e. \u0907\u0938\u0915\u0947 \u092c\u091c\u093e\u092f \u0932\u093f\u0902\u0915 \u0936\u0947\u092f\u0930 \u0915\u0930\u0947\u0902.", "\u0ab6\u0ac7\u0ab0 \u0a95\u0abe\u0ab0\u0acd\u0aa1 \u0aac\u0aa8\u0ac0 \u0ab6\u0a95\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0a86 \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0a9a\u0abf\u0aa4\u0acd\u0ab0 \u0ab8\u0abe\u0a9a\u0ab5\u0ac0 \u0ab6\u0a95\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82. \u0aa4\u0ac7\u0aa8\u0abe \u0aac\u0aa6\u0ab2\u0ac7 \u0ab2\u0abf\u0a82\u0a95 \u0ab6\u0ac7\u0ab0 \u0a95\u0ab0\u0acb."],
    "Share card saved as an image": ["शेयर कार्ड इमेज के रूप में सेव हुआ", "શેર કાર્ડ ઇમેજ તરીકે સેવ થયું"],
    "No earlier moment": ["इससे पहले कोई पल नहीं", "આની પહેલાં કોઈ ક્ષણ નથી"],
    "No later moment": ["इसके बाद कोई पल नहीं", "આના પછી કોઈ ક્ષણ નથી"],
@@ -26947,7 +26951,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       c.fillStyle = "#fff"; c.font = "700 42px " + FF; c.fillText(T("Scan to open at this time"), 560, qy + 140);
       c.fillStyle = "rgba(255,255,255,.7)"; c.font = "500 32px " + FF; c.fillText(location.host, 560, qy + 195);
       cv.toBlob(function (blob) {
-        if (!blob) { window.toastFail9064(T("Could not make the share card.")); return; }
+        if (!blob) { window.toastFail9064(T("Could not make the share card - this browser could not save the picture. Share the link instead.")); return; }
         var file = null; try { file = new File([blob], "moment-" + curId + "-" + m.t + "s.png", { type: "image/png" }); } catch (e) {}
         function save() {
           var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "moment-" + curId + "-" + m.t + "s.png";
@@ -26958,7 +26962,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           navigator.share({ files: [file], text: link }).catch(function (e) { if (e && e.name !== "AbortError") save(); });
         } else save();
       }, "image/png");
-    } catch (e) { window.toastFail9064(T("Could not make the share card.")); }
+    } catch (e) { window.toastFail9064(T("Could not make the share card - this browser could not save the picture. Share the link instead.")); }
   }
   // Watch later reminder: once a day, if something has waited in Watch later for 24 hours or more, a small card offers to play it.
   (function () {
@@ -51571,7 +51575,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       c.fillText(location.host + " \u00b7 " + T("Made on this device"), 130, H - 100);
       var fname = "my-month-" + dayKey(new Date()) + ".png";
       cv.toBlob(function (blob) {
-        if (!blob) { window.toastFail9064(T("Could not make the share card.")); return; }
+        if (!blob) { window.toastFail9064(T("Could not make the share card - this browser could not save the picture. Share the link instead.")); return; }
         var file = null; try { file = new File([blob], fname, { type: "image/png" }); } catch (e) {}
         function save() {
           var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname;
@@ -52695,7 +52699,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         c.fillStyle = "#fff"; c.font = "700 42px " + FF; c.fillText(T("Scan to open this video"), 520, qy + 130);
         c.fillStyle = "rgba(255,255,255,.7)"; c.font = "500 32px " + FF; c.fillText(location.host, 520, qy + 185);
         cv.toBlob(function (blob) {
-          if (!blob) { window.toastFail9064(T("Could not make the share card.")); return; }
+          if (!blob) { window.toastFail9064(T("Could not make the share card - this browser could not save the picture. Share the link instead.")); return; }
           var file = null; try { file = new File([blob], "video-" + curId + ".png", { type: "image/png" }); } catch (e) {}
           function save() {
             var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "video-" + curId + ".png";
@@ -52706,7 +52710,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
             navigator.share({ files: [file], text: link }).catch(function (e) { if (e && e.name !== "AbortError") save(); });
           } else save();
         }, "image/png");
-      } catch (e) { window.toastFail9064(T("Could not make the share card.")); }
+      } catch (e) { window.toastFail9064(T("Could not make the share card - this browser could not save the picture. Share the link instead.")); }
     }
     btn.addEventListener("click", function () {
       if (!curId) { toastFail9064(T("Load a video first, then make its card.")); return; }
