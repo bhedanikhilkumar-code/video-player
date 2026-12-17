@@ -34119,6 +34119,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   // Hindi and Gujarati text, What's new and feature finder included.
   Object.assign(TR_MSG, {
     "moments across": ["पल,", "ક્ષણો,"],
+    // Round 10411: the count sentence had a singular pair for the video count and none for the moment count, so one
+    // moment read "1 moments across 1 video". The words are the app's own: Hindi and Gujarati keep the noun as it is
+    // after a numeral, so the singular row is the same word the moment buttons already say.
+    "1 moment across": ["1 पल,", "1 ક્ષણ,"],
     "Moments across videos": ["वीडियोज़ में कुल पल", "વીડિયોમાં કુલ ક્ષણો"]
   });
   (function () {
@@ -34128,7 +34132,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       var vids = 0, n = 0;
       Object.keys(marks).forEach(function (id) { var a = marks[id]; if (Array.isArray(a) && a.length) { vids++; n += a.length; } });
       el.hidden = n === 0;
-      el.textContent = n === 0 ? "" : "\u{1F516} " + n + " " + T("moments across") + " " + vids + " " + (vids === 1 ? T("video") : T("videos"));
+      el.textContent = n === 0 ? "" : "\u{1F516} " + (n === 1 ? T("1 moment across") : n + " " + T("moments across")) + " " + vids + " " + (vids === 1 ? T("video") : T("videos"));
     }
     if (typeof renderMarks === "function") renderMarks = (function (orig) { return function () { var r = orig.apply(this, arguments); try { paintMarksTotal(); } catch (e) {} return r; }; })(renderMarks);
     (window.__relang = window.__relang || []).push(paintMarksTotal);
