@@ -591,6 +591,8 @@
    "Could not make the QR code in this browser. Copy link at this time still works.": ["इस ब्राउज़र में QR कोड नहीं बन सका. इसी समय से शेयर फिर भी काम करता है.", "આ બ્રાઉઝરમાં QR કોડ ન બની શક્યો. આ સમયથી શેર કરો છતાં કામ કરે છે."],
    "Reading the playlist...": ["प्लेलिस्ट पढ़ी जा रही है...", "પ્લેલિસ્ટ વાંચાઈ રહી છે..."],
    "Waking up the free server. This can take up to a minute, please wait.": ["फ्री सर्वर जग रहा है. इसमें एक मिनट तक लग सकता है, कृपया रुकें.", "ફ્રી સર્વર જાગી રહ્યો છે. તેમાં એક મિનિટ લાગી શકે, કૃપા કરી રાહ જુઓ."],
+   // Round 11230 (w2): the sentence the card says when the free server never answers at all.
+   "The free server did not answer within a minute. Try again - the first request after a sleep can take that long.": ["मुफ़्त सर्वर ने एक मिनट में जवाब नहीं दिया. फिर कोशिश करें - सोने के बाद पहला रिक्वेस्ट इतना समय ले सकता है.", "મફત સર્વરે એક મિનિટમાં જવાબ ન આપ્યો. ફરી પ્રયાસ કરો - સૂવા પછીની પહેલી વિનંતી એટલો સમય લઈ શકે છે."],
    "Still waking the free server - this is taking longer than a minute.": ["फ्री सर्वर अब भी जग रहा है - एक मिनट से ज़्यादा लग रहा है.", "ફ્રી સર્વર હજી જાગી રહ્યો છે - એક મિનિટથી વધુ લાગી રહી છે."],
    "YouTube blocked the free server for this playlist. Try again later.": ["इस प्लेलिस्ट के लिए YouTube ने फ्री सर्वर को रोक दिया. बाद में फिर कोशिश करें.", "આ પ્લેલિસ્ટ માટે YouTubeએ ફ્રી સર્વરને રોક્યો. પછી ફરી પ્રયાસ કરો."],
    // Round 10511 (w2): the sentence for the code the server actually sends when it cannot read a playlist.
@@ -14228,10 +14230,21 @@
     plBtn.disabled = true;
     plStatus.textContent = T("Reading the playlist...");
     var wake = setTimeout(function () { plStatus.innerHTML = '<span class="dl-spin"></span>' + T("Waking up the free server. This can take up to a minute, please wait."); }, 6000);
-    fetch(DL_API + "/playlist?id=" + encodeURIComponent(pid))
+    // Round 11230 (w2): the card promises "This can take up to a minute, please wait." and had no deadline of its own -
+    // fetch has none - so a free server that accepts the connection and then never answers left the spinner and a
+    // disabled button on screen with nothing to press and no sentence ever coming. Measured with the endpoint stubbed to
+    // hang: at 90 s the card still read "Waking up the free server" and the button was still disabled. The card now gives
+    // up at the minute it promised, says so, and hands the button back.
+    var give11230 = null, ctl11230 = (typeof AbortController === "function" ? new AbortController() : null);
+    give11230 = setTimeout(function () {
+      if (ctl11230) { try { ctl11230.abort(); } catch (eA11230) {} }
+      clearTimeout(wake); plBtn.disabled = false;
+      plStatus.textContent = T("The free server did not answer within a minute. Try again - the first request after a sleep can take that long.");
+    }, 60000);
+    fetch(DL_API + "/playlist?id=" + encodeURIComponent(pid), ctl11230 ? { signal: ctl11230.signal } : undefined)
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        clearTimeout(wake); plBtn.disabled = false;
+        clearTimeout(wake); clearTimeout(give11230); plBtn.disabled = false;
         if (d.error) {
           // Round 10511 (w2): the server answers a playlist it cannot read with code "extract_failed" and the message
           // "Could not read that playlist. Try again later." - measured against the live server on 2026-12-17. Every code
@@ -14273,7 +14286,8 @@
         if (added && !iframe) playQueueAt(firstNew);
       })
       .catch(function () {
-        clearTimeout(wake); plBtn.disabled = false;
+        clearTimeout(wake); clearTimeout(give11230); plBtn.disabled = false;
+        if (ctl11230 && ctl11230.signal && ctl11230.signal.aborted) return;
         plStatus.textContent = T("Could not reach the server. Check your connection or try again in a minute (the free server may be asleep).");
       });
   });
