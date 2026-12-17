@@ -5232,6 +5232,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     toggle.setAttribute("aria-label", T(vid.paused ? "Play" : "Pause"));
     var d = vid.duration;
     fill.style.width = (d > 0 && isFinite(d)) ? Math.max(0, Math.min(100, (vid.currentTime / d) * 100)) + "%" : "0%";
+    // Round 9886 (lane 13): the bar tells assistive technology it is a slider and then gives it no value at all.
+    // It now carries the position, the length and a spoken form of both, and they follow the song.
+    function clock9886(t) { t = Math.max(0, Math.round(t || 0)); var m = Math.floor(t / 60), sec = t % 60; return m + ":" + (sec < 10 ? "0" : "") + sec; }
+    if (d > 0 && isFinite(d)) {
+      bar.setAttribute("aria-valuemin", "0");
+      bar.setAttribute("aria-valuemax", String(Math.round(d)));
+      bar.setAttribute("aria-valuenow", String(Math.round(Math.min(vid.currentTime || 0, d))));
+      bar.setAttribute("aria-valuetext", clock9886(vid.currentTime) + " / " + clock9886(d));
+    } else {
+      bar.removeAttribute("aria-valuemin"); bar.removeAttribute("aria-valuemax");
+      bar.removeAttribute("aria-valuenow"); bar.removeAttribute("aria-valuetext");
+    }
   }
   function isAudioOnScreen() {
     var src = vid.currentSrc || vid.getAttribute("src");
