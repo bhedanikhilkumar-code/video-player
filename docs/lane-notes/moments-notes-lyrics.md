@@ -1168,3 +1168,53 @@ red with "No moments saved for this video yet." after the reload - and that muta
 the moment is on the card before the reload either way: only a read-back after the reload can tell a save from a value that
 never left memory. The bundle `app-1.8e9775192c.js` was restored byte-identically after each mutation (sha256
 bf456fa76376236842288becc9a7cde6de4469e2e0a5d19278500f2b117a3902).
+
+## The save-path seam, closed - nine writers, each measured for both halves: a refusal and a reload
+
+The seam asked two questions of every writer in this lane. When the device refuses, does the person hear it at the card they
+are looking at, and is their text kept? And when the page comes back, is the value still there - in the card, the count and
+the file - or did it only ever live in memory?
+
+Nine writers, each driven through its own control, each measured on both halves rather than read off the code: notes, lyrics,
+moments, tags, photo notes, playlists, the library store (a favourite), recall cards, and voice notes.
+
+Refusals (10067-10073): three failed the first half and are fixed - tags said nothing at the card's own line and cleared the
+typed tag (10067), a refused photo note deleted the entry and made the saved photo look gone (10068), a refused playlist
+stayed listed with no word (10069). The other six were already right: they speak at their own line or in the app's own
+sentence, and they keep what the person typed.
+
+Survival (10078, 10152): all nine keep their value across a reload. Eight were driven in one round (10078); voice notes were
+the ninth and needed the harness's fake microphone to be drivable at all (10079). The reload is what makes this half a
+measurement rather than a reading of the code: the moment is on the card before the reload either way, so only a read-back
+after a reload separates a save from a value that never left memory.
+
+## Round 10152 - a voice note survives a reload
+
+The one writer round 10078 left out, and the one that loses the most when a value never reaches the store: a spoken memo
+cannot be recorded again from memory, and the card would offer to record a memo it says is saved.
+
+Measured with the fake microphone: record, wait past a second, stop and save ("Voice note saved (2 sec)."), the row offers
+to play it, the store holds it. Then the page is reloaded, the video is opened again, and the row offers to play the memo with
+its length, with the store still holding it. Nothing lost.
+
+Measured on the way, and named rather than fixed: on a reloaded page the row paints "Record a voice note" with the play
+button hidden for about two seconds after the video opens, then repaints with the memo. Read three times on the same tree:
+hidden at 1.3 s after the open, shown with "(2s)" at 3.3 s, and still shown on a second open. So the memo is in the store and
+on the card, and the first paint is the part that is late - a person who opens a video straight after a reload sees the row
+offer to record over a memo they already have, for as long as that repaint takes. The test waits for the repaint rather than
+sleeping past it, so the day the paint gets early the wait returns immediately instead of the test hiding it.
+
+The guard can fail, and the mutation says which reader matters. Aimed at the voice-notes library reader (the one the
+"What's new" style library card uses) the test stayed green, because the row under the player reads the store through its
+own load, not through that library - the same wrong-reader mistake as round 10076. Aimed at the row's own load
+(`vnotes` read from `vp-vnotes.v1`) it goes red at "the reloaded row carries the memo its length", which also shows why the
+length is in the assertion: the row's hidden buttons carry their labels in `textContent` either way, so "Play the voice note"
+alone would pass on an empty store.
+
+Two rules from this round, stated plainly because both cost a false green tonight. Aim the mutation at the reader the test
+drives, not at the reader with the same job - a store can be read by two readers, and mutating the one the test does not
+touch proves nothing. And the assertion has to include the thing that cannot be there unless the value survived: a hidden
+button carries its label in `textContent` whether or not the store holds a memo, so the label alone passes on an empty store,
+and the length is what makes the sentence mean something. The bundle `app-1.1af3620ce3.js` was restored byte-identically (sha256
+d900cfa049a2821e88297f5dbd1538268f5b05bb1ae7b3ea4ee563ea4a469fe4); the mutation makes the row never read the store, and the
+test then times out waiting for a play button that never appears.
