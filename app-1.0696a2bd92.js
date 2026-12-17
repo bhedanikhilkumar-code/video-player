@@ -10461,7 +10461,6 @@
       "Looping {a} - {b}": ["लूप {a} - {b}", "લૂપ {a} - {b}"],
       "Loop cleared.": ["लूप हटाया गया.", "લૂપ કાઢી નાખ્યો."],
       "A cleared.": ["A हटाया गया.", "A કાઢ્યું."],
-      "Set B after A - play a little more first.": ["B, A के बाद लगाएं - पहले थोड़ा और चलाएं.", "B, A પછી લગાવો - પહેલા થોડું વધુ ચલાવો."],
       "A-B loop from the mini player": ["मिनी प्लेयर से A-B लूप", "મિની પ્લેયરથી A-B લૂપ"]
     });
     var miniAb324 = $("miniAb324");
@@ -50248,8 +50247,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   Object.assign(TR_MSG, {
     "Reverse the queue": ["कतार उलटें", "કતાર ઊંધી કરો"],
     "Reverse the order of the videos after the current one": ["अभी चल रहे के बाद के वीडियो का क्रम उलटें", "ચાલુ વીડિયો પછીના વીડિયોનો ક્રમ ઊંધો કરો"],
-    "Queue reversed - last is next now.": ["कतार उलट गई - आखिरी अब अगला है.", "કતાર ઊંધી થઈ - છેલ્લો હવે આગળનો છે."]
-  });
+    });
   // Round 296 fix 5: this chip duplicated the older "Reverse order" chip (reverseQueueBtn,
   // same tail-reverse with Undo) - the round's own grep missed the synonym, so the queue
   // header carried two chips doing one thing. The duplicate is removed; the What's new and
@@ -55855,7 +55853,6 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "not found": ["नहीं मिले", "મળ્યા નહીં"],
     "could not be checked": ["जांचे नहीं जा सके", "તપાસી શકાયા નહીં"],
     "Every saved video is still there.": ["हर सेव किया वीडियो मौजूद है.", "દરેક સાચવેલો વીડિયો હજી છે."],
-    "Not found on YouTube - removed or made private?": ["YouTube पर नहीं मिला - मिटाया गया या निजी किया गया?", "YouTube પર મળ્યો નહીં - ડિલીટ થયો કે પ્રાઇવેટ કરાયો?"],
     "Remove everywhere": ["हर जगह से हटाएं", "બધ્ધેથી કાઢો"],
     "Clear results": ["नतीजे हटाएं", "પરિણામો કાઢો"],
     "Removed everywhere": ["हर जगह से हटाए गए", "બધ્ધેથી કાઢ્યા"],
@@ -55984,8 +55981,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Add to playlist": ["प्लेलिस्ट में डालें", "પ્લેલિસ્ટમાં નાખો"],
     "picked": ["चुने", "પસંદ"],
     "Tap favourites to pick them.": ["चुनने के लिए पसंदीदा पर टैप करें.", "પસંદ કરવા મનપસંદ પર ટૅપ કરો."],
-    "queued, already in or full skipped": ["कतार में डाले, पहले से मौजूद या भरी होने से छोड़े", "કતારમાં નાખ્યા, પહેલેથી હોવાથી કે ભરાઈ હોવાથી છોડ્યા"]
-  });
+    });
   var favPicked328 = [];
   (function () {
     var favHeadBtn = $("favShufBtn");
@@ -60819,8 +60815,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "No new circuits to add.": ["जोड़ने के लिए नए सर्किट नहीं हैं.", "ઉમેરવા નવા સર્કિટ નથી."],
       "Circuit import undone.": ["सर्किट इम्पोर्ट वापस लिया.", "સર્કિટ આયાત પાછી લીધી."],
       "Circuit file exported.": ["सर्किट फ़ाइल निकाली गई.", "સર્કિટ ફાઇલ નિકાસ થઈ."],
-      "Could not read that circuit file.": ["वह सर्किट फ़ाइल नहीं पढ़ सके.", "તે સર્કિટ ફાઇલ વાંચી શકાઈ નહીં."]
-    });
+      });
     var exchange422 = document.createElement("details"); exchange422.id = "circuitExchange422"; exchange422.className = "r239-card";
     exchange422.innerHTML = '<summary></summary><p class="hint" id="ceHint422"></p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="chip" id="ceExport422"></button><label class="chip" for="ceFile422" id="ceFileLabel422"></label></div><input type="file" id="ceFile422" accept=".json,application/json" style="display:block;width:100%;max-width:100%;margin:10px 0"><p class="hint" id="ceLimit422"></p><div id="cePreview422" style="overflow-wrap:anywhere"></div><p class="hint" role="status" id="ceStatus422"></p><div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="chip" id="ceAdd422" disabled></button><button type="button" class="chip" id="ceCancel422" hidden></button></div>';
     card.appendChild(exchange422);
