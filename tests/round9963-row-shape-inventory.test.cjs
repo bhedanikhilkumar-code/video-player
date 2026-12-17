@@ -35,7 +35,7 @@ const SENTENCE = [
   ['app-*', 'label.textContent=T(\'Original file\')+\': \'+f.name', 'a label and a name, prose framing'],
   ['app-*', 'p.textContent=T(\'Replacement file\')+\': \'+(r?r.name', 'a label and a name, prose framing'],
   ['app-*', '$(\'fiCompareStatus551\').textContent=other?T(', 'a translated sentence with a {name} placeholder'],
-  ['app-*', '$(\'fiStatus551\').textContent=T(', 'a translated sentence with a {name} placeholder']
+  ['app-*', '$(\'fiStatus551\').textContent=T(', 'a translated sentence with a {name} placeholder - measured in round 10138: the size stays right of the file name because the name ends in an ASCII extension and the tail carries the word "bytes", while a name with no Latin tail and a bare number in brackets pulls that number to its left']
 ];
 
 const FIXED = [
