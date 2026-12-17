@@ -1619,11 +1619,27 @@ def resume(pr_number):
     Round 8484: the wait used to run inline inside the landing, which held the caller open for a gate, a test, a commit
     and then up to a minute of polling - past the 120 second wall a lane's shell allows, so the call died while it was
     waiting and a landed commit looked lost. The wait is its own short call now, and the landing prints this command.
+
+    Round 11138, from main through three kills in one night: the same call can also die AFTER the merge line, and then
+    the two things that run last - deleting the merged branch and reading the Pages check - were simply never done. A
+    lane's next --resume merged a pull request that was already merged, or refused, and the branch sat on the remote.
+    So a pull request that is already merged is finished here instead: the branch goes, the Pages check is read, and the
+    proof line is printed from the merge GitHub already recorded.
     """
     tok = token()
     pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
     sha = pull['head']['sha']
     title = pull.get('title') or ''
+
+    if pull.get('merged') or pull.get('merged_at'):
+        merge_sha = pull.get('merge_commit_sha') or ''
+        print('land: PR #%s was already merged as %s - the call that merged it died before it could finish, so this one '
+              'does the two things it left: delete the branch and read the Pages check' % (pr_number, merge_sha[:8] or '?'))
+        print('LANDED commit=%s merge=%s' % (sha, merge_sha))
+        print('  proof: GitHub says this pull request is merged; the merge commit is its merge_commit_sha')
+        drop_branch(tok, pull['head']['ref'], os.environ.get('VP_REPO_DIR') or os.getcwd())
+        watch_pages(merge_sha, tok)
+        return
 
     def runs_now():
         return api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok).get('check_runs', [])
@@ -1670,6 +1686,9 @@ def resume(pr_number):
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     # resume() has no args: the branch is the pull request's own head, and the tree is the one the caller is in.
     drop_branch(tok, pull['head']['ref'], os.environ.get('VP_REPO_DIR') or os.getcwd())
+    # Round 11138: a resumed landing owes the same Pages read as any other, and it was the second thing a killed call
+    # left undone.
+    watch_pages(merge['sha'], tok)
 
 
 def branch_ref_path(branch):
